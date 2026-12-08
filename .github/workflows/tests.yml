@@ -24,8 +24,9 @@ permissions:
 # first-party actions; the toolchain and its components come from rustup.
 #
 # The UI suite drives cargo against a sibling `cgp` checkout at `../cgp`, so the
-# test job checks out both repositories under the workspace root. Every other job
-# needs this repository alone.
+# test job checks out both repositories under the workspace root, with `cgp` on
+# its `v0.9.0` branch, whose features the fixtures pin. Every other job needs this
+# repository alone.
 defaults:
   run:
     working-directory: cargo-cgp
@@ -133,6 +134,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: contextgeneric/cgp
+          ref: v0.9.0
           path: cgp
       - name: Install the pinned nightly and its components
         run: rustup toolchain install
@@ -165,6 +167,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: contextgeneric/cgp
+          ref: v0.9.0
           path: cgp
       - name: Install the pinned nightly and its components
         run: rustup toolchain install
