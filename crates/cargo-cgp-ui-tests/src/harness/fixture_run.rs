@@ -195,9 +195,9 @@ fn join_flags(base: Option<&str>, extra: Option<&str>) -> String {
 /// run `cargo-cgp` with the given arguments, under `env` from [`tool_env`] and with
 /// `CARGO_CGP_NO_MANAGE` set; see `cgp-knowledge-base/cargo-cgp/implementation/testing.md`.
 ///
-/// `CARGO_TARGET_DIR` is the worker's own `target/`, where the tool builds in `target/cgp`, so a
-/// `build.target-dir` in the user's cargo configuration, or an inherited `CARGO_TARGET_DIR`, cannot
-/// make the workers share one build directory.
+/// Each worker's tool passes build in that worker's own `target/cgp`: `CARGO_TARGET_DIR` names the
+/// worker's `target/`, so a `build.target-dir` in the user's cargo configuration, or an inherited
+/// `CARGO_TARGET_DIR`, cannot make the workers share one build directory.
 pub fn run_cargo_cgp(
     harness_crate: &Path,
     fixture: &Path,
