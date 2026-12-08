@@ -1,0 +1,45 @@
+error[E0277]: the trait bound `__Context__: CanRaiseError<_>` is not satisfied
+  --> src/main.rs:22:25
+   |
+22 |     text.parse::<u32>().raise_error()
+   |                         ^^^^^^^^^^^ the trait `ErrorRaiser<__Context__, _>` is not implemented for `__Context__`
+   |
+help: the trait `ErrorRaiser<__Context__, SourceError>` is conditionally implemented for `__Provider__`
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error.rs:10:1
+   |
+10 |   #[cgp_component(ErrorRaiser)]
+   |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^
+   | | |
+   | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserComponent>`
+   | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserComponent, _, _>`
+11 | | #[prefix(@cgp.core.error in DefaultNamespace)]
+12 | | #[derive_delegate(UseDelegate<SourceError>)]
+13 | | #[use_type(HasErrorType.Error)]
+14 | | pub trait CanRaiseError<SourceError> {
+   | |____________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<ErrorRaiserComponent>>::Delegate: ErrorRaiser<_, _>`
+   = note: required for `__Context__` to implement `CanRaiseError<_>`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: CanRaiseError<_>` is not satisfied
+  --> src/main.rs:35:29
+   |
+35 |         text.parse::<u32>().raise_error()
+   |                             ^^^^^^^^^^^ the trait `ErrorRaiser<__Context__, _>` is not implemented for `__Context__`
+   |
+help: the trait `ErrorRaiser<__Context__, SourceError>` is conditionally implemented for `__Provider__`
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error.rs:10:1
+   |
+10 |   #[cgp_component(ErrorRaiser)]
+   |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^
+   | | |
+   | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserComponent>`
+   | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserComponent, _, _>`
+11 | | #[prefix(@cgp.core.error in DefaultNamespace)]
+12 | | #[derive_delegate(UseDelegate<SourceError>)]
+13 | | #[use_type(HasErrorType.Error)]
+14 | | pub trait CanRaiseError<SourceError> {
+   | |____________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<ErrorRaiserComponent>>::Delegate: ErrorRaiser<_, _>`
+   = note: required for `__Context__` to implement `CanRaiseError<_>`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

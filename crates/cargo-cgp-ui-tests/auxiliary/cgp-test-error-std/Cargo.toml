@@ -1,0 +1,15 @@
+# Auxiliary crate for the UI suite: re-exports the `cgp-error-std` backend from the sibling `cgp`
+# checkout, so a fixture can wire a real error backend. The harness replaces `__CGP_CRATE_DIR__`
+# with the checkout's `cgp` crate path, from which the backend's path is relative, and the empty
+# `[workspace]` table detaches it from the cargo-cgp workspace above `target/`.
+[package]
+name    = "cgp-test-error-std"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+cgp           = { path = "__CGP_CRATE_DIR__" }
+cgp-error-std = { path = "__CGP_CRATE_DIR__/../../standalone/error/cgp-error-std" }
+
+[workspace]
