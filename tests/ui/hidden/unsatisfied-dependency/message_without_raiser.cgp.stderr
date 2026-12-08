@@ -1,7 +1,7 @@
 error[E0599]: [CGP-E003] missing wiring for `@ErrorRaiserComponent.ArgumentsWithContext<'_, App>` on `App`
-  --> src/main.rs:44:17
+  --> src/main.rs:45:17
    |
-44 |     let _ = App.parse_port("80");
+45 |     let _ = App.parse_port("80");
    |                 ^^^^^^^^^^
    |
    = note: root cause: [CGP-E113] missing wiring for `@ErrorRaiserComponent.ArgumentsWithContext<'_, App>` on `App`

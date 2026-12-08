@@ -1,10 +1,10 @@
 error[E0599]: the method `parse_port` exists for struct `App`, but its trait bounds were not satisfied
-  --> src/main.rs:44:17
+  --> src/main.rs:45:17
    |
-31 | pub struct App;
+32 | pub struct App;
    | -------------- method `parse_port` not found for this struct because it doesn't satisfy `App: ParsePort`
 ...
-44 |     let _ = App.parse_port("80");
+45 |     let _ = App.parse_port("80");
    |                 ^^^^^^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
    |
   ::: $CGP/crates/core/cgp-component/src/providers/redirect_lookup.rs:7:1
@@ -13,22 +13,22 @@ error[E0599]: the method `parse_port` exists for struct `App`, but its trait bou
    | ------------------------------------------ doesn't satisfy `_: IsProviderFor<ErrorRaiserComponent, App, ArgumentsWithContext<'__message, App>>`
    |
 note: trait bound `RedirectLookup<App, PathCons<ErrorRaiserComponent, Nil>>: IsProviderFor<ErrorRaiserComponent, App, ArgumentsWithContext<'__message, App>>` was not satisfied
-  --> src/main.rs:33:1
+  --> src/main.rs:34:1
    |
-33 | / delegate_components! {
-34 | |     App {
+34 | / delegate_components! {
+35 | |     App {
    | |     ---
-35 | |         open ErrorRaiserComponent;
+36 | |         open ErrorRaiserComponent;
 ...  |
-41 | | }
+42 | | }
    | | ^ unsatisfied trait bound introduced here
    | |_|
    |
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `ParsePort` defines an item `parse_port`, perhaps you need to implement it
-  --> src/main.rs:22:1
+  --> src/main.rs:23:1
    |
-22 | #[cgp_fn]
+23 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

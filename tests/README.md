@@ -110,9 +110,10 @@ passing as empty.
 
 ## Cross-crate fixtures
 
-Most fixtures are one standalone crate depending only on `cgp`, but a cross-crate scenario, such as
-the orphan rule or cross-crate coherence, exists only *between* crates, and a fixture may need a crate
-beside `cgp`, such as an error backend, so the harness supports **auxiliary crates**. A fixture opts in with a directive naming a companion crate:
+Most fixtures are one standalone crate depending only on `cgp`. Some need more: a cross-crate
+scenario, such as the orphan rule or cross-crate coherence, exists only *between* crates, and a
+fixture may need a crate beside `cgp`, such as an error backend. For these, the harness supports
+**auxiliary crates**. A fixture opts in with a directive naming a companion crate:
 
 ```rust
 //@aux-build: cgp-test-crate-a
@@ -153,7 +154,7 @@ declare several. The auxiliary crates and the fixtures they back:
   which pins that a CGP crate keeps a suggestion at a token an attribute macro re-spanned, and
   [`ui/pass-through/function_macro_suggestion.rs`](ui/pass-through/function_macro_suggestion.rs),
   which pins that it keeps one at the end of a function-like macro's call.
-- `cgp-test-error-std`: the `cgp-error-std` backend from the sibling `cgp` checkout, re-exported. It
+- `cgp-test-error-std`: re-exports the `cgp-error-std` backend from the sibling `cgp` checkout. It
   backs
   [`ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs`](ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs),
   which routes a `String` to the backend's raise provider.

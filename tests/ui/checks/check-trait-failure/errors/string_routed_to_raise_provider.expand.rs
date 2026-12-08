@@ -1,13 +1,13 @@
 #![feature(prelude_import)]
 //! A `String` source routed to `cgp-error-std`'s raise provider, checked for `String`.
 //!
-//! `RaiseBoxedStdError` raises any source with an `ErrorImplKind`: the kind trait's blanket impl
-//! covers the standard errors, and `cgp` declares a kind for the formatted messages of
-//! `#[handle_error]`, but nothing gives `String` one. The check names the provider's
-//! `E: ErrorImplKind` bound, ``[CGP-E001] the trait bound `String: ErrorImplKind` is not
-//! satisfied``, over the chain from `CanRaiseError<String>`, though the user never wrote the kind
-//! trait; the fix routes `String` to `DisplayBoxedStdError` behind `open ErrorRaiserComponent;`.
-//! The backend comes from the `cgp-test-error-std` auxiliary crate.
+//! The check reports the provider's unmet bound,
+//! ``[CGP-E001] the trait bound `String: ErrorImplKind` is not satisfied``, over the chain from
+//! `CanRaiseError<String>`, and so names a kind trait the user never wrote. `RaiseBoxedStdError`
+//! raises any source with an `ErrorImplKind`: the kind trait's blanket impl covers the standard
+//! errors, and `cgp` declares a kind for the formatted messages of `#[handle_error]`, but `String`
+//! lacks one. The fix routes `String` to `DisplayBoxedStdError` behind
+//! `open ErrorRaiserComponent;`. The backend comes from the `cgp-test-error-std` auxiliary crate.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
