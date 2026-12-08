@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E003] missing wiring for `@ErrorRaiserComponent.ArgumentsWithContext<'_, App>` on `App`
+  --> src/main.rs:44:17
+   |
+44 |     let _ = App.parse_port("80");
+   |                 ^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@ErrorRaiserComponent.ArgumentsWithContext<'_, App>` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `ParsePort` for `App`
+             └─ [CGP-E101] consumer trait impl `CanRaiseError<ArgumentsWithContext<'_, App>>` for context `App`
+               └─ [CGP-E103] redirect lookup to `@ErrorRaiserComponent` in `App`
+                 └─ [CGP-E113] missing wiring for `@ErrorRaiserComponent.ArgumentsWithContext<'_, App>` on `App`
+
+For more information about this error, try `rustc --explain E0599`.

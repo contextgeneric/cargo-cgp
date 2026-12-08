@@ -1,0 +1,127 @@
+#![feature(prelude_import)]
+//! A `#[handle_error]` function whose `raise_error!` message the context's raiser does not cover.
+//!
+//! `raise_error!` raises an `ArgumentsWithContext<'_, App>`, so `parse_port` requires
+//! `for<'__message> CanRaiseError<ArgumentsWithContext<'__message, Self>>`. `App` opens its raiser
+//! with entries for `ParseIntError` and `String` alone, and calling the method fails with rustc's
+//! `E0599` "the method exists but its trait bounds were not satisfied", whose note names the
+//! `RedirectLookup` bound. The call-site anchor walks `App: ParsePort` through the redirect to the
+//! missing path entry, ``[CGP-E003] missing wiring for
+//! `@ErrorRaiserComponent.ArgumentsWithContext<'_, App>` on `App` ``.
+//!
+//! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use core::num::ParseIntError;
+use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
+use cgp::extra::error::{DebugError, RaiseFrom};
+use cgp::prelude::*;
+///The trait for the `parse_port` operation.
+pub trait ParsePort: HasErrorType {
+    ///The `parse_port` operation.
+    fn parse_port(&self, raw: &str) -> Result<u16, <Self as HasErrorType>::Error>;
+}
+impl<__Context__> ParsePort for __Context__
+where
+    Self: CanRaiseError<ParseIntError>
+        + for<'__message> CanRaiseError<ArgumentsWithContext<'__message, Self>>,
+    Self: HasErrorType,
+{
+    fn parse_port(&self, raw: &str) -> Result<u16, <Self as HasErrorType>::Error> {
+        if raw.is_empty() {
+            return Err(
+                <Self as CanRaiseError<
+                    _,
+                >>::raise_error(
+                    ArgumentsWithContext::new(
+                        ::core::borrow::Borrow::<Self>::borrow(&self),
+                        format_args!("no port given"),
+                    ),
+                ),
+            );
+        }
+        match raw.parse::<u16>() {
+            ::core::result::Result::Ok(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            ::core::result::Result::Err(__error__) => {
+                ::core::result::Result::Err(
+                    <Self as CanRaiseError<_>>::raise_error(__error__),
+                )
+            }
+        }
+    }
+}
+pub struct App;
+impl DelegateComponent<ErrorRaiserComponent> for App {
+    type Delegate = RedirectLookup<App, Path!(@ErrorRaiserComponent)>;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ErrorRaiserComponent, __Context__, __Params__> for App
+where
+    RedirectLookup<
+        App,
+        Path!(@ErrorRaiserComponent),
+    >: IsProviderFor<ErrorRaiserComponent, __Context__, __Params__>,
+{}
+impl DelegateComponent<ErrorTypeProviderComponent> for App {
+    type Delegate = UseType<String>;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ErrorTypeProviderComponent, __Context__, __Params__> for App
+where
+    UseType<String>: IsProviderFor<ErrorTypeProviderComponent, __Context__, __Params__>,
+{}
+impl<
+    __Wildcard__,
+> DelegateComponent<
+    PathCons<ErrorRaiserComponent, PathCons<ParseIntError, __Wildcard__>>,
+> for App {
+    type Delegate = DebugError;
+}
+impl<
+    __Wildcard__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<
+    PathCons<ErrorRaiserComponent, PathCons<ParseIntError, __Wildcard__>>,
+    __Context__,
+    __Params__,
+> for App
+where
+    DebugError: IsProviderFor<
+        PathCons<ErrorRaiserComponent, PathCons<ParseIntError, __Wildcard__>>,
+        __Context__,
+        __Params__,
+    >,
+{}
+impl<
+    __Wildcard__,
+> DelegateComponent<PathCons<ErrorRaiserComponent, PathCons<String, __Wildcard__>>>
+for App {
+    type Delegate = RaiseFrom;
+}
+impl<
+    __Wildcard__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<
+    PathCons<ErrorRaiserComponent, PathCons<String, __Wildcard__>>,
+    __Context__,
+    __Params__,
+> for App
+where
+    RaiseFrom: IsProviderFor<
+        PathCons<ErrorRaiserComponent, PathCons<String, __Wildcard__>>,
+        __Context__,
+        __Params__,
+    >,
+{}
+fn main() {
+    let _ = App.parse_port("80");
+}
