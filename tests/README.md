@@ -111,8 +111,8 @@ passing as empty.
 ## Cross-crate fixtures
 
 Most fixtures are one standalone crate depending only on `cgp`, but a cross-crate scenario, such as
-the orphan rule or cross-crate coherence, exists only *between* crates, so the harness supports
-**auxiliary crates**. A fixture opts in with a directive naming a companion crate:
+the orphan rule or cross-crate coherence, exists only *between* crates, and a fixture may need a crate
+beside `cgp`, such as an error backend, so the harness supports **auxiliary crates**. A fixture opts in with a directive naming a companion crate:
 
 ```rust
 //@aux-build: cgp-test-crate-a

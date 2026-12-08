@@ -5,10 +5,12 @@
 //! generated impl, outside the function's body, where the body's `CodeError` is out of scope. Every
 //! pass reports `E0425` "cannot find type `CodeError` in this scope" on the turbofish, though the
 //! user's code declares the type a few lines above it, and the output never says the type is named
-//! in a bound. The fix declares or imports the type at the module's level. `#[handle_error]`'s
-//! reference records the limitation among its known issues.
+//! in a bound, though the caret on a turbofish in a `#[handle_error]` body is enough to tell. The
+//! fix declares or imports the type at the module's level. `#[handle_error]`'s reference records the
+//! limitation among its known issues.
 //!
 //! CGP error class: out-of-scope generated name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/out-of-scope-generated-name.md).
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

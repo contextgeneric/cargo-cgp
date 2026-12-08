@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `__Context__: CanRaiseError<_>` is not satisfied
-  --> src/main.rs:21:25
+  --> src/main.rs:22:25
    |
-21 |     text.parse::<u32>().raise_error()
+22 |     text.parse::<u32>().raise_error()
    |                         ^^^^^^^^^^^ the trait `ErrorRaiser<__Context__, _>` is not implemented for `__Context__`
    |
 help: the trait `ErrorRaiser<__Context__, SourceError>` is conditionally implemented for `__Provider__`
@@ -21,9 +21,9 @@ help: the trait `ErrorRaiser<__Context__, SourceError>` is conditionally impleme
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: CanRaiseError<_>` is not satisfied
-  --> src/main.rs:34:29
+  --> src/main.rs:35:29
    |
-34 |         text.parse::<u32>().raise_error()
+35 |         text.parse::<u32>().raise_error()
    |                             ^^^^^^^^^^^ the trait `ErrorRaiser<__Context__, _>` is not implemented for `__Context__`
    |
 help: the trait `ErrorRaiser<__Context__, SourceError>` is conditionally implemented for `__Provider__`

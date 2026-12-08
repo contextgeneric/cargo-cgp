@@ -2,8 +2,8 @@
 //! A `String` source routed to `cgp-error-std`'s raise provider, checked for `String`.
 //!
 //! `RaiseBoxedStdError` raises any source with an `ErrorImplKind`: the kind trait's blanket impl
-//! covers the standard errors, and the backend declares the formatted messages of
-//! `#[handle_error]` itself, but nothing gives `String` a kind. The check names the provider's
+//! covers the standard errors, and `cgp` declares a kind for the formatted messages of
+//! `#[handle_error]`, but nothing gives `String` one. The check names the provider's
 //! `E: ErrorImplKind` bound, ``[CGP-E001] the trait bound `String: ErrorImplKind` is not
 //! satisfied``, over the chain from `CanRaiseError<String>`, though the user never wrote the kind
 //! trait; the fix routes `String` to `DisplayBoxedStdError` behind `open ErrorRaiserComponent;`.
