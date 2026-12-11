@@ -8,13 +8,13 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProvider
    = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
              IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
              IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
              IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
              IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
              IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
              IsProviderFor<ErrorTypeProviderComponent, __Context__>
              IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
-             IsProviderFor<HandlerComponent, __Context__, (Code, Input)>
-           and 10 others
+           and 14 others
 note: required for `App` to implement `IsProviderFor<VariantEncoderComponent, App, f64>`
   --> src/main.rs:71:1
    |
