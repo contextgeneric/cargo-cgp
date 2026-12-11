@@ -7,13 +7,13 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProvider
     = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
               IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
               IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
               IsProviderFor<EncoderComponent, __Context__, Value>
               IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
               IsProviderFor<ErrorTypeProviderComponent, __Context__>
-              IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
-            and 12 others
+            and 16 others
 note: required for `App` to implement `IsProviderFor<EncoderComponent, App, Element<u32>>`
    --> src/main.rs:74:1
     |
@@ -62,13 +62,13 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProvider
     = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
               IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
               IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
               IsProviderFor<EncoderComponent, __Context__, Value>
               IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
               IsProviderFor<ErrorTypeProviderComponent, __Context__>
-              IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
-            and 12 others
+            and 16 others
 note: required for `App` to implement `IsProviderFor<EncoderComponent, App, Element<u64>>`
    --> src/main.rs:74:1
     |
