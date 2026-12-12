@@ -7,11 +7,15 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::paths::{aux_build_root, auxiliary_src_dir, cgp_crate_dir};
+use crate::paths::{aux_build_root, auxiliary_src_dir, cgp_crate_dir, cgp_crates_dir};
 
 /// The token a stored auxiliary manifest uses for the `cgp` crate path, replaced
 /// with the resolved sibling checkout when the crate is materialized.
 const CGP_PLACEHOLDER: &str = "__CGP_CRATE_DIR__";
+
+/// The token a stored auxiliary manifest uses for the sibling `cgp-crates` checkout, replaced
+/// only in a manifest that contains it, so that only such a crate needs the checkout.
+const CGP_CRATES_PLACEHOLDER: &str = "__CGP_CRATES_DIR__";
 
 /// Materialize every stored auxiliary crate once and return a map from crate name
 /// to its materialized directory. Run at setup, before any worker starts, so the
@@ -44,8 +48,9 @@ pub fn materialize_all() -> Vec<(String, PathBuf)> {
 }
 
 /// Copy one auxiliary crate's `src/` tree into `dest` and write its manifest with
-/// the `cgp` path placeholder resolved. The previous copy of `src/` is removed first, so a
-/// file deleted from the stored crate does not survive in the materialized one.
+/// the `cgp` path placeholder resolved, and the `cgp-crates` placeholder where the
+/// manifest uses it. The previous copy of `src/` is removed first, so a file deleted
+/// from the stored crate does not survive in the materialized one.
 fn materialize_one(src: &Path, dest: &Path, cgp_crate_dir: &Path) {
     let dest_src = dest.join("src");
     if dest_src.exists() {
@@ -56,7 +61,13 @@ fn materialize_one(src: &Path, dest: &Path, cgp_crate_dir: &Path) {
 
     let template = fs::read_to_string(src.join("Cargo.toml"))
         .unwrap_or_else(|e| panic!("reading aux manifest {}: {e}", src.display()));
-    let manifest = template.replace(CGP_PLACEHOLDER, &cgp_crate_dir.display().to_string());
+    let mut manifest = template.replace(CGP_PLACEHOLDER, &cgp_crate_dir.display().to_string());
+    if manifest.contains(CGP_CRATES_PLACEHOLDER) {
+        manifest = manifest.replace(
+            CGP_CRATES_PLACEHOLDER,
+            &cgp_crates_dir().display().to_string(),
+        );
+    }
     fs::create_dir_all(dest).expect("creating the aux crate directory");
     fs::write(dest.join("Cargo.toml"), manifest).expect("writing the aux manifest");
 }

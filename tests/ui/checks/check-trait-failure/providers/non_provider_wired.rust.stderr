@@ -18,7 +18,7 @@ help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `N
              `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-           and 217 others
+           and 225 others
 note: required for `WrapGreeter<NotAGreeter>` to implement `IsProviderFor<GreeterComponent, App>`
   --> src/main.rs:40:1
    |

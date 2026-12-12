@@ -1,12 +1,13 @@
 #![feature(prelude_import)]
 //! An untyped `.raise_error()` in `#[handle_error]` bodies whose source type nothing lists.
 //!
-//! rustc reports `E0277`, the trait bound `__Context__: CanRaiseError<_>` is not satisfied, with
-//! its caret on the magic method's name in each host, and the tool passes it through unchanged,
-//! naming the generated `__Context__` and leaving the source type as `_`. Without a turbofish,
-//! `.raise_error()` does not add a bound, so its `CanRaiseError` for the inferred `ParseIntError`
-//! must come from the attribute's list or another dependency, and neither the `#[cgp_fn]` function
-//! nor the `#[cgp_impl]` provider declares it. The fix is `#[handle_error(ParseIntError)]` or
+//! rustc reports `E0277`, the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not
+//! satisfied, with its caret on the magic method's name in each host, and the tool passes it
+//! through unchanged, naming the generated `__Context__` and leaving the source type as `_`.
+//! Without a turbofish, `.raise_error()` does not add a bound. Both methods have a receiver, so
+//! their `CanRaiseErrorWithContext` for the inferred `ParseIntError` must come from the attribute's
+//! list or another dependency, and neither the `#[cgp_fn]` function nor the `#[cgp_impl]` provider
+//! declares it. The fix is `#[handle_error(ParseIntError)]` or
 //! `.raise_error::<ParseIntError>()`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
@@ -31,7 +32,12 @@ where
             }
             ::core::result::Result::Err(__error__) => {
                 ::core::result::Result::Err(
-                    <Self as CanRaiseError<_>>::raise_error(__error__),
+                    <Self as CanRaiseErrorWithContext<
+                        _,
+                    >>::raise_error_with_context(
+                        ::core::borrow::Borrow::<Self>::borrow(&self),
+                        __error__,
+                    ),
                 )
             }
         }
@@ -140,7 +146,12 @@ where
             }
             ::core::result::Result::Err(__error__) => {
                 ::core::result::Result::Err(
-                    <__Context__ as CanRaiseError<_>>::raise_error(__error__),
+                    <__Context__ as CanRaiseErrorWithContext<
+                        _,
+                    >>::raise_error_with_context(
+                        ::core::borrow::Borrow::<__Context__>::borrow(&__context__),
+                        __error__,
+                    ),
                 )
             }
         }

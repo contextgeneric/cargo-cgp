@@ -4,7 +4,7 @@
 //! ``[CGP-E001] the trait bound `String: ErrorImplKind` is not satisfied``, over the chain from
 //! `CanRaiseError<String>`, and so names a kind trait the user never wrote. `RaiseBoxedStdError`
 //! raises any source with an `ErrorImplKind`: the kind trait's blanket impl covers the standard
-//! errors, and `cgp` declares a kind for the formatted messages of `#[handle_error]`, but `String`
+//! errors, and `cgp` declares a kind for the formatted message of `#[handle_error]`, but `String`
 //! lacks one. The fix routes `String` to `DisplayBoxedStdError` behind
 //! `open ErrorRaiserComponent;`. The backend comes from the `cgp-test-error-std` auxiliary crate.
 //!
@@ -16,13 +16,13 @@
 
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
 use cgp::prelude::*;
-use cgp_test_error_std::{RaiseBoxedStdError, UseBoxedStdError};
+use cgp_test_error_std::{RaiseBoxedStdError, UseBoxedStdErrorType};
 
 pub struct App;
 
 delegate_components! {
     App {
-        ErrorTypeProviderComponent: UseBoxedStdError,
+        ErrorTypeProviderComponent: UseBoxedStdErrorType,
         ErrorRaiserComponent: RaiseBoxedStdError,
     }
 }
