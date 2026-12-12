@@ -18,7 +18,7 @@ help: the trait `IsProviderFor<NameGetterComponent, Account>` is not implemented
              `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-           and 218 others
+           and 226 others
    = note: required for `Account` to implement `CanUseComponent<NameGetterComponent>`
 note: required by a bound in `__CheckAccount`
   --> src/main.rs:44:1

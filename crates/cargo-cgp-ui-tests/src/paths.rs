@@ -46,6 +46,17 @@ pub fn cgp_crate_dir() -> PathBuf {
         .expect("resolving the cgp crate (expected a sibling ../cgp checkout)")
 }
 
+/// The sibling `cgp-crates` checkout at `../cgp-crates`, which holds the standalone crates, such as
+/// the error backends, that an auxiliary crate can depend on through the `__CGP_CRATES_DIR__`
+/// placeholder. The harness resolves it only for a template that uses it, so a run without such a
+/// crate works without a `cgp-crates` checkout.
+pub fn cgp_crates_dir() -> PathBuf {
+    workspace_root()
+        .join("../cgp-crates")
+        .canonicalize()
+        .expect("resolving the cgp-crates checkout (expected a sibling ../cgp-crates checkout)")
+}
+
 /// The root of the cgp checkout (`crates/main/cgp` stripped from [`cgp_crate_dir`]). Its
 /// absolute path appears in cross-crate diagnostic notes, so snapshots normalize it away.
 pub fn cgp_root() -> PathBuf {

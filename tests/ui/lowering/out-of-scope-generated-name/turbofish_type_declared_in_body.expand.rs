@@ -3,11 +3,11 @@
 //!
 //! Every pass reports `E0425` "cannot find type `CodeError` in this scope" on the turbofish, though
 //! the function's body declares the type a few lines above it. `#[handle_error]` turns the
-//! turbofish into the bound `Self: CanRaiseError<CodeError>` on the generated impl, outside the
-//! body, where `CodeError` is out of scope. The output does not mention the bound, but the caret on
-//! a turbofish in a `#[handle_error]` body is enough to find the cause. The fix declares or imports
-//! the type at the module's level, and `#[handle_error]`'s reference records the limitation among
-//! its known issues.
+//! turbofish into the bound `Self: CanRaiseErrorWithContext<CodeError>` on the generated impl,
+//! outside the body, where `CodeError` is out of scope. The output does not mention the bound, but
+//! the caret on a turbofish in a `#[handle_error]` body is enough to find the cause. The fix
+//! declares or imports the type at the module's level, and `#[handle_error]`'s reference records
+//! the limitation among its known issues.
 //!
 //! CGP error class: out-of-scope generated name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/out-of-scope-generated-name.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
@@ -22,7 +22,7 @@ pub trait CheckCode: HasErrorType {
 }
 impl<__Context__> CheckCode for __Context__
 where
-    Self: CanRaiseError<CodeError>,
+    Self: CanRaiseErrorWithContext<CodeError>,
     Self: HasErrorType,
 {
     fn check_code(&self, code: u32) -> Result<u32, <Self as HasErrorType>::Error> {
@@ -50,7 +50,12 @@ where
             }
             ::core::result::Result::Err(__error__) => {
                 ::core::result::Result::Err(
-                    <Self as CanRaiseError<CodeError>>::raise_error(__error__),
+                    <Self as CanRaiseErrorWithContext<
+                        CodeError,
+                    >>::raise_error_with_context(
+                        ::core::borrow::Borrow::<Self>::borrow(&self),
+                        __error__,
+                    ),
                 )
             }
         }

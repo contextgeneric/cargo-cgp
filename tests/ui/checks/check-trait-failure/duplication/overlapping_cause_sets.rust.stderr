@@ -12,8 +12,8 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProvider
               IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
               IsProviderFor<EncoderComponent, __Context__, Value>
               IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
-              IsProviderFor<ErrorTypeProviderComponent, __Context__>
-            and 16 others
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+            and 18 others
 note: required for `App` to implement `IsProviderFor<EncoderComponent, App, Element<u32>>`
    --> src/main.rs:74:1
     |
@@ -67,8 +67,8 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProvider
               IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
               IsProviderFor<EncoderComponent, __Context__, Value>
               IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
-              IsProviderFor<ErrorTypeProviderComponent, __Context__>
-            and 16 others
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+            and 18 others
 note: required for `App` to implement `IsProviderFor<EncoderComponent, App, Element<u64>>`
    --> src/main.rs:74:1
     |

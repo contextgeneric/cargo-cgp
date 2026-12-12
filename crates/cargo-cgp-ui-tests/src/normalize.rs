@@ -182,13 +182,19 @@ pub fn normalize_source(raw: &str, harness_dir: &Path, cgp_root: &Path, sysroot:
         .join("\n")
 }
 
-/// Replace the throwaway-crate, cgp-checkout, and sysroot absolute paths with
-/// `$DIR`/`$CGP`/`$SYSROOT`.
+/// Replace the throwaway-crate, cgp-checkout, cgp-crates-checkout, and sysroot absolute paths with
+/// `$DIR`/`$CGP`/`$CGP_CRATES`/`$SYSROOT`.
+///
+/// The `cgp-crates` checkout is the sibling of the `cgp` checkout, as
+/// [`cgp_crates_dir`](crate::paths::cgp_crates_dir) resolves it, so this function derives its root
+/// from `cgp_root`. It replaces that root first, because `cgp_root`'s path is its prefix.
 pub fn replace_paths(text: &str, harness_dir: &Path, cgp_root: &Path, sysroot: &Path) -> String {
     let dir = harness_dir.display().to_string();
     let cgp = cgp_root.display().to_string();
+    let cgp_crates = cgp_root.with_file_name("cgp-crates").display().to_string();
     let sysroot = sysroot.display().to_string();
     text.replace(&dir, "$DIR")
+        .replace(&cgp_crates, "$CGP_CRATES")
         .replace(&cgp, "$CGP")
         .replace(&sysroot, "$SYSROOT")
 }

@@ -136,6 +136,11 @@ jobs:
           repository: contextgeneric/cgp
           ref: v0.9.0
           path: cgp
+      - name: Check out cgp-crates as a sibling
+        uses: actions/checkout@v4
+        with:
+          repository: contextgeneric/cgp-crates
+          path: cgp-crates
       - name: Install the pinned nightly and its components
         run: rustup toolchain install
       - name: Cache the cargo registry and target directory
@@ -169,6 +174,11 @@ jobs:
           repository: contextgeneric/cgp
           ref: v0.9.0
           path: cgp
+      - name: Check out cgp-crates as a sibling
+        uses: actions/checkout@v4
+        with:
+          repository: contextgeneric/cgp-crates
+          path: cgp-crates
       - name: Install the pinned nightly and its components
         run: rustup toolchain install
       - name: Cache the cargo registry and target directory

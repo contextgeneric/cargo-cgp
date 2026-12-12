@@ -49,9 +49,9 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, _>>: IsProviderFo
               IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
               IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
               IsProviderFor<ErrorTypeProviderComponent, __Context__>
-              IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
-            and 13 others
+            and 15 others
 note: required for `App` to implement `IsProviderFor<HandlerComponent, App, (ReadName, _)>`
    --> src/main.rs:87:1
     |
@@ -82,9 +82,9 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, _>>: IsProviderFo
               IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
               IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
               IsProviderFor<ErrorTypeProviderComponent, __Context__>
-              IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
-            and 13 others
+            and 15 others
 note: required for `App` to implement `IsProviderFor<HandlerComponent, App, (ReadName, _)>`
    --> src/main.rs:87:1
     |
@@ -132,9 +132,9 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, _>>: IsProviderFo
               IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
               IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
               IsProviderFor<ErrorTypeProviderComponent, __Context__>
-              IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
-            and 13 others
+            and 15 others
 note: required for `App` to implement `IsProviderFor<HandlerComponent, App, (ReadName, (&str, u8, bool, char, u8, f32))>`
    --> src/main.rs:87:1
     |

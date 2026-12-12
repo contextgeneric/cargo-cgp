@@ -11,9 +11,9 @@ error[E0277]: the trait bound `RedirectLookup<AppComponents, PathCons<_, _>>: Is
              IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
              IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
              IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
              IsProviderFor<ErrorTypeProviderComponent, __Context__>
-             IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
-           and 15 others
+           and 17 others
 note: required for `AppComponents` to implement `IsProviderFor<NamerComponent, App>`
   --> src/main.rs:40:1
    |
