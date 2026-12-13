@@ -1,0 +1,39 @@
+//! An open import of a generic associated type of a module whose `#[generics]` parameter has a
+//! default, written without the trait's argument. The alias of a type with parameters of its own
+//! keeps no default, so the pin gives it too few arguments (`E0107`), and the misplaced arguments
+//! add `E0277` errors. The fix is to name the trait's argument, as `Tags<u8>.{open Tagged<u32>}`.
+//!
+//! CGP error class: none yet; a mistake in a `#[cgp_module]` type or an open import, outside the
+//! catalog.
+
+//@quality: usability
+//@codes: none
+
+use cgp::prelude::*;
+
+#[cgp_type]
+pub trait HasCurrencyType {
+    type Currency;
+}
+
+#[cgp_module]
+#[generics(T = u8)]
+#[use_type(HasCurrencyType.Currency)]
+pub mod tags {
+    use super::HasCurrencyType;
+
+    pub struct Tagged<V> {
+        pub currency: Currency,
+        pub tag: T,
+        pub value: V,
+    }
+}
+
+#[cgp_fn]
+#[use_type(Tags.{open Tagged<u32>})]
+pub fn value_of(&self, tagged: Tagged<u32>) -> u32 {
+    let Tagged { value, .. } = tagged;
+    value
+}
+
+fn main() {}

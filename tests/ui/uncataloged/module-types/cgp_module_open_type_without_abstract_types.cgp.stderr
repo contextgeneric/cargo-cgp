@@ -1,0 +1,18 @@
+error[E0107]: struct takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:27:26
+   |
+26 |   #[cgp_fn]
+   |  __________-
+27 | | #[use_type(Markers.{open Marker})]
+   | |                          ^^^^^-
+   | |__________________________|____|
+   |                            |    help: remove the unnecessary generics
+   |                            expected 0 generic arguments
+   |
+note: struct defined here, with 0 generic parameters
+  --> src/main.rs:21:16
+   |
+21 |     pub struct Marker {
+   |                ^^^^^^
+
+For more information about this error, try `rustc --explain E0107`.

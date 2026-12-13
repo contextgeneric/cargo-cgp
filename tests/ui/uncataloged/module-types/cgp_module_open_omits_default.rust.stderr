@@ -1,0 +1,95 @@
+error[E0107]: type alias takes 3 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:34:32
+   |
+34 | pub fn value_of(&self, tagged: Tagged<u32>) -> u32 {
+   |                                ^^^^^^ --- supplied 1 generic argument
+   |                                |
+   |                                expected 3 generic arguments
+   |
+note: type alias defined here, with 3 generic parameters: `Context`, `T`, `V`
+  --> src/main.rs:25:16
+   |
+20 | #[generics(T = u8)]
+   |            -
+...
+25 |     pub struct Tagged<V> {
+   |                ^^^^^^ -
+help: add missing generic arguments
+   |
+34 | pub fn value_of(&self, tagged: Tagged<u32, T, V>) -> u32 {
+   |                                          ++++++
+
+error[E0107]: type alias takes 3 generic arguments but 2 generic arguments were supplied
+  --> src/main.rs:33:23
+   |
+32 | #[cgp_fn]
+   | ---------
+33 | #[use_type(Tags.{open Tagged<u32>})]
+   |                       ^^^^^^ --- supplied 2 generic arguments
+   |                       |
+   |                       expected 3 generic arguments
+   |
+note: type alias defined here, with 3 generic parameters: `Context`, `T`, `V`
+  --> src/main.rs:25:16
+   |
+20 | #[generics(T = u8)]
+   |            -
+...
+25 |     pub struct Tagged<V> {
+   |                ^^^^^^ -
+help: add missing generic argument
+   |
+32 ~ #[cgp_fn, V]
+33 ~ #[use_type(Tags.{open Tagged<u32, V>})]
+   |
+
+error[E0277]: the trait bound `u32: CurrencyTypeProvider<u32>` is not satisfied
+  --> src/main.rs:34:32
+   |
+34 | pub fn value_of(&self, tagged: Tagged<u32>) -> u32 {
+   |                                ^^^^^^^^^^^ the trait `CurrencyTypeProvider<u32>` is not implemented for `u32`
+   |
+help: the following other types implement trait `CurrencyTypeProvider<__Context__>`
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_type]
+   | ^^^^^^^^^^^
+   | |
+   | `RedirectLookup<__Components__, __Path__>`
+   | `UseContext`
+   | `UseType<Currency>`
+   | `WithProvider<__Provider__>`
+note: required for `u32` to implement `HasCurrencyType`
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_type]
+   | ^^^^^^^^^^^
+15 | pub trait HasCurrencyType {
+   |           ^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0107]: type alias takes 3 generic arguments but 2 generic arguments were supplied
+  --> src/main.rs:33:23
+   |
+32 | #[cgp_fn]
+   | ---------
+33 | #[use_type(Tags.{open Tagged<u32>})]
+   |                       ^^^^^^ --- supplied 2 generic arguments
+   |                       |
+   |                       expected 3 generic arguments
+   |
+note: type alias defined here, with 3 generic parameters: `Context`, `T`, `V`
+  --> src/main.rs:25:16
+   |
+20 | #[generics(T = u8)]
+   |            -
+...
+25 |     pub struct Tagged<V> {
+   |                ^^^^^^ -
+help: add missing generic argument
+   |
+33 | #[use_type(Tags.{open Tagged<u32, V>})]
+   |                                 +++
+
+Some errors have detailed explanations: E0107, E0277.
+For more information about an error, try `rustc --explain E0107`.

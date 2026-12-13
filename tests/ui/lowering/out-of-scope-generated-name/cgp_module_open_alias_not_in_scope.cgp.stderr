@@ -1,0 +1,34 @@
+error[E0422]: cannot find struct, variant or union type `Amount` in this scope
+  --> src/main.rs:39:26
+   |
+39 | #[use_type(Amounts.{open Amount})]
+   |                          ^^^^^^ not found in this scope
+   |
+help: consider importing this type alias through its public re-export
+   |
+12 + use crate::ledger::Amount;
+   |
+
+error[E0425]: cannot find type `Amount` in this scope
+  --> src/main.rs:39:26
+   |
+39 | #[use_type(Amounts.{open Amount})]
+   |                          ^^^^^^ not found in this scope
+   |
+note: similarly named trait `Amounts` defined here
+  --> src/main.rs:24:5
+   |
+24 |     #[cgp_module]
+   |     ^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_module` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: a trait with a similar name exists
+   |
+39 | #[use_type(Amounts.{open Amounts})]
+   |                                +
+help: consider importing this type alias through its public re-export
+   |
+12 + use crate::ledger::Amount;
+   |
+
+Some errors have detailed explanations: E0422, E0425.
+For more information about an error, try `rustc --explain E0422`.

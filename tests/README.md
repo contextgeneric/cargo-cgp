@@ -43,7 +43,9 @@ mirror the error catalog:
 - [`ui/data/extensible-data/`](ui/data/extensible-data): a builder, extractor, or cast applied in a
   state its value does not allow, or to a type without the data derive it needs.
 - [`ui/uncataloged/`](ui/uncataloged): mistakes the catalog does not cover yet, one directory per
-  class: `implicit-arguments/` and `macro-defects/` (mistakes a `cgp` macro mishandles).
+  class: `implicit-arguments/`, `macro-defects/` (mistakes a `cgp` macro mishandles), and
+  `module-types/` (a `#[cgp_module]` type that leaves a parameter unused or lacks an outlives bound,
+  and an open import whose pin takes the wrong arguments).
 
 Three more directories hold fixtures that belong to no error class:
 
