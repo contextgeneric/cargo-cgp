@@ -1,7 +1,8 @@
-//! An open import of a generic associated type of a module whose `#[generics]` parameter has a
-//! default, written without the trait's argument. The alias of a type with parameters of its own
-//! keeps no default, so the pin gives it too few arguments (`E0107`), and the misplaced arguments
-//! add `E0277` errors. The fix is to name the trait's argument, as `Tags<u8>.{open Tagged<u32>}`.
+//! An open import of a module's generic associated type, written without the trait's argument, in
+//! a module whose `#[generics]` parameter has a default. The alias of a type with parameters of its
+//! own keeps no default, so the pin gives it too few arguments (`E0107`), and the misplaced
+//! arguments add `E0277` errors. The fix is to name the trait's argument, as
+//! `Tags<u8>.{open Tagged<u32>}`.
 //!
 //! CGP error class: none yet; a mistake in a `#[cgp_module]` type or an open import, outside the
 //! catalog.

@@ -1,7 +1,7 @@
 #![feature(prelude_import)]
-//! An open import with a lifetime argument of a hand-written trait's associated type whose alias
-//! takes no lifetime. The open import passes the lifetime to the associated type and the alias, so
-//! both reject it (`E0107`). The fix is to drop the lifetime, or give the type and its alias one.
+//! An open import that gives a lifetime argument to a hand-written trait's associated type, whose
+//! type and alias take none. The open import passes the lifetime to both, so both reject it
+//! (`E0107`). The fix is to drop the lifetime, or give the type and its alias one.
 //!
 //! CGP error class: none yet; a mistake in a `#[cgp_module]` type or an open import, outside the
 //! catalog.
