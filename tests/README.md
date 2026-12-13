@@ -35,8 +35,10 @@ mirror the error catalog:
   reached by calling a method rather than through a check, whose cause plain `cargo check` hides.
 - [`ui/lowering/`](ui/lowering): failures in what a macro lowered the user's input into, among
   them `undeclared-dependency/` (a trait, inner provider, or abstract type a definition uses
-  without declaring it) and `wrong-component-half/` (a construct that names or sits on the wrong
-  half of a component, such as a consumer trait where its provider trait belongs).
+  without declaring it), `wrong-component-half/` (a construct that names or sits on the wrong
+  half of a component, such as a consumer trait where its provider trait belongs), and
+  `module-type-parameters/` (a `#[cgp_module]` type that leaves a parameter unused or lacks an
+  outlives bound, and an open import whose pin takes the wrong arguments).
 - [`ui/wiring/`](ui/wiring): structural wiring failures, such as conflicting wiring, orphan-rule
   violations, cycles, and unconstrained generics, and `unresolved-wiring-name/` (a wiring key,
   value, or provider that names nothing, or the wrong kind of item).
