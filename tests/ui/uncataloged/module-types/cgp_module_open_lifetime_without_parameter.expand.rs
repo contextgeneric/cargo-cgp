@@ -111,16 +111,16 @@ pub type View<Context> = ViewOf<Context>;
 ///The trait for the `make_view` operation.
 pub trait MakeView: HasView {
     ///The `make_view` operation.
-    fn make_view(&self) -> View<'static>;
+    fn make_view(&self);
 }
 impl<__Context__> MakeView for __Context__
 where
     Self: HasView<View<'static> = View<'static, Self>>,
 {
-    fn make_view(&self) -> View<'static> {
-        View::<'static, Self> {
+    fn make_view(&self) {
+        let _ = View::<'static, Self> {
             0: core::marker::PhantomData,
-        }
+        };
     }
 }
 fn main() {}

@@ -25,8 +25,8 @@ pub type View<Context> = ViewOf<Context>;
 
 #[cgp_fn]
 #[use_type(HasView.{open View<'static>})]
-pub fn make_view(&self) -> View<'static> {
-    View(core::marker::PhantomData)
+pub fn make_view(&self) {
+    let _ = View(core::marker::PhantomData);
 }
 
 fn main() {}

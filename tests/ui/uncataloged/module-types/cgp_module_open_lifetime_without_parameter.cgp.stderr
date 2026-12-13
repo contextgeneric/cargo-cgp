@@ -30,34 +30,4 @@ note: type alias defined here, with 0 lifetime parameters
 24 | pub type View<Context> = ViewOf<Context>;
    |          ^^^^
 
-error[E0107]: type alias takes 0 lifetime arguments but 1 lifetime argument was supplied
-  --> src/main.rs:28:28
-   |
-28 | pub fn make_view(&self) -> View<'static> {
-   |                            ^^^^--------- help: remove the unnecessary generics
-   |                            |
-   |                            expected 0 lifetime arguments
-   |
-note: type alias defined here, with 0 lifetime parameters
-  --> src/main.rs:24:10
-   |
-24 | pub type View<Context> = ViewOf<Context>;
-   |          ^^^^
-
-error[E0107]: type alias takes 1 generic argument but 0 generic arguments were supplied
-  --> src/main.rs:28:28
-   |
-28 | pub fn make_view(&self) -> View<'static> {
-   |                            ^^^^ expected 1 generic argument
-   |
-note: type alias defined here, with 1 generic parameter: `Context`
-  --> src/main.rs:24:10
-   |
-24 | pub type View<Context> = ViewOf<Context>;
-   |          ^^^^ -------
-help: add missing generic argument
-   |
-28 | pub fn make_view(&self) -> View<'static, Context> {
-   |                                        +++++++++
-
 For more information about this error, try `rustc --explain E0107`.
