@@ -11,11 +11,6 @@
 
 use cgp::prelude::*;
 
-#[cgp_type]
-pub trait HasCurrencyType {
-    type Currency;
-}
-
 #[cgp_module]
 pub mod markers {
     pub struct Marker {

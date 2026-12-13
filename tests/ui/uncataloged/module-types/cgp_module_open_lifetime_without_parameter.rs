@@ -10,11 +10,6 @@
 
 use cgp::prelude::*;
 
-#[cgp_type]
-pub trait HasCurrencyType {
-    type Currency;
-}
-
 pub trait HasView {
     type View;
 }

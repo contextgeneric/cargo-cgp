@@ -10,28 +10,14 @@
 
 use cgp::prelude::*;
 
-#[cgp_type]
-pub trait HasCurrencyType {
-    type Currency;
-}
-
 #[cgp_module]
-#[use_type(HasCurrencyType.Currency)]
 pub mod limits {
-    use super::HasCurrencyType;
-
     pub fn limit(&self, #[implicit] max: u32) -> u32 {
         max
     }
 }
 
 pub struct App;
-
-delegate_components! {
-    App {
-        CurrencyTypeProviderComponent: UseType<String>,
-    }
-}
 
 fn main() {
     let _ = App.limit();

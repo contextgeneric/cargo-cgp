@@ -10,11 +10,6 @@
 
 use cgp::prelude::*;
 
-#[cgp_type]
-pub trait HasCurrencyType {
-    type Currency;
-}
-
 #[cgp_module]
 #[generics(T)]
 pub mod boxes {
