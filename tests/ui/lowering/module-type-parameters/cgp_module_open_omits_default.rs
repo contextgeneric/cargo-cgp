@@ -1,7 +1,7 @@
 //! An open import of a module's generic associated type, written without the trait's argument, in
 //! a module whose `#[generics]` parameter has a default. The alias of a type with parameters of its
 //! own keeps no default, so the pin gives it too few arguments (`E0107`), and the misplaced
-//! arguments add `E0277` errors. The fix is to name the trait's argument, as
+//! argument adds an `E0277`. The fix is to name the trait's argument, as
 //! `Tags<u8>.{open Tagged<u32>}`.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
