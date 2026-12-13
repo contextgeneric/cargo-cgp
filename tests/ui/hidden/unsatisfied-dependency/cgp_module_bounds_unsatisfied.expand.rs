@@ -1,8 +1,8 @@
 #![feature(prelude_import)]
 //! A `#[cgp_module]` type with `#[bounds(Clone)]` and `#[derive(Clone)]` over an abstract type that
-//! the context sets to a type without `Clone`, and `main` calls the module's builder. Both impls
-//! require `Wallet<Self>: Clone`, which the derive meets only for a `Clone` currency, so the call
-//! fails with `E0599`. The fix is a `Clone` currency, or dropping the bound.
+//! the context sets to a type without `Clone`, and `main` calls the module's builder. The module's
+//! impl requires `Wallet<Self>: Clone`, which the derive meets only for a `Clone` currency, so the
+//! call fails with `E0599`. The fix is a `Clone` currency, or dropping the bound.
 //!
 //! CGP error class: unsatisfied dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;
