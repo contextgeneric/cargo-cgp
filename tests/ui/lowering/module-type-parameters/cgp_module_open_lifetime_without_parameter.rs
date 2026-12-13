@@ -2,8 +2,7 @@
 //! type and alias take none. The open import passes the lifetime to both, so both reject it
 //! (`E0107`). The fix is to drop the lifetime, or give the type and its alias one.
 //!
-//! CGP error class: none yet; a mistake in a `#[cgp_module]` type or an open import, outside the
-//! catalog.
+//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 
 //@quality: acceptable
 //@codes: none

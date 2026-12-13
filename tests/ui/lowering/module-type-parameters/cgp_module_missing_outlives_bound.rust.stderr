@@ -1,11 +1,15 @@
 error[E0309]: the associated type `<__Context__ as HasCurrencyType>::Currency` may not live long enough
-  --> src/main.rs:19:1
+  --> src/main.rs:18:1
    |
-19 | #[cgp_module]
+18 | #[cgp_module]
    | ^^^^^^^^^^^^^ ...so that the type `<__Context__ as HasCurrencyType>::Currency` will meet its required lifetime bounds
-20 | #[generics('a)]
+19 | #[generics('a)]
    |            -- the associated type `<__Context__ as HasCurrencyType>::Currency` must be valid for the lifetime `'a` as defined here...
    |
    = note: this error originates in the attribute macro `cgp_module` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider adding an explicit lifetime bound
+   |
+18 | #[cgp_module] where <__Context__ as HasCurrencyType>::Currency: 'a
+   |               ++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 For more information about this error, try `rustc --explain E0309`.

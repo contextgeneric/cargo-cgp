@@ -1,7 +1,7 @@
 error[E0392]: lifetime parameter `'a` is never used
-  --> src/main.rs:19:12
+  --> src/main.rs:18:12
    |
-19 | #[generics('a)]
+18 | #[generics('a)]
    |            ^^ unused lifetime parameter
    |
    = help: consider removing `'a`, referring to it in a field, or using a marker such as `PhantomData`

@@ -4,8 +4,7 @@
 //! struct that takes no parameters (`E0107`). The fix is a plain import, since the type is already
 //! concrete.
 //!
-//! CGP error class: none yet; a mistake in a `#[cgp_module]` type or an open import, outside the
-//! catalog.
+//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

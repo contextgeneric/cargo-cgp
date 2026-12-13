@@ -1,11 +1,9 @@
 #![feature(prelude_import)]
-//! A `#[cgp_module]` type that borrows an abstract type for the module's lifetime, `&'a Currency`,
-//! without the outlives bound the impl's associated type needs, so the generated impl fails with
-//! `E0309`. The fix is the bound on the module, as `#[uses(HasCurrencyType<Currency: 'a>)]` or
-//! `#[extend_where(Currency: 'a)]`.
+//! A `#[cgp_module]` with `#[generics('a)]` whose type does not use `'a`. Every type takes the
+//! module's lifetimes, so the hidden item fails with `E0392` on `'a`. The fix is a
+//! `PhantomData<&'a ()>` field.
 //!
-//! CGP error class: none yet; a mistake in a `#[cgp_module]` type or an open import, outside the
-//! catalog.
+//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -107,21 +105,21 @@ where
 mod views {
     use super::HasCurrencyType;
     #[doc(hidden)]
-    pub struct __View<'a, Currency> {
-        pub currency: &'a Currency,
+    pub struct __Marker<'a, Currency> {
+        pub currency: Currency,
     }
-    pub type View<'a, Context> = __View<'a, <Context as HasCurrencyType>::Currency>;
+    pub type Marker<'a, Context> = __Marker<'a, <Context as HasCurrencyType>::Currency>;
     ///The trait for the `views` module.
     pub trait Views<'a>: HasCurrencyType {
-        ///The `View` type.
-        type View;
+        ///The `Marker` type.
+        type Marker;
     }
     impl<'a, __Context__> Views<'a> for __Context__
     where
         Self: HasCurrencyType,
     {
-        ///The `View` type.
-        type View = View<'a, Self>;
+        ///The `Marker` type.
+        type Marker = Marker<'a, Self>;
     }
 }
 pub use views::*;

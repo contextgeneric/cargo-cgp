@@ -2,8 +2,7 @@
 //! `#[generics(T)]`. Every capturing type's alias takes the context, so `Boxed<Context, T>` fails
 //! with `E0091` on its unused `Context`. The fix is a `PhantomData<Self>` field.
 //!
-//! CGP error class: none yet; a mistake in a `#[cgp_module]` type or an open import, outside the
-//! catalog.
+//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 
 //@quality: acceptable
 //@codes: none

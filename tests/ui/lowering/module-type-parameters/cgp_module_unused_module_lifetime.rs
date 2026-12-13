@@ -2,8 +2,7 @@
 //! module's lifetimes, so the hidden item fails with `E0392` on `'a`. The fix is a
 //! `PhantomData<&'a ()>` field.
 //!
-//! CGP error class: none yet; a mistake in a `#[cgp_module]` type or an open import, outside the
-//! catalog.
+//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 
 //@quality: acceptable
 //@codes: none

@@ -1,7 +1,7 @@
 error[E0091]: type parameter `Context` is never used
-  --> src/main.rs:16:16
+  --> src/main.rs:15:16
    |
-16 |     pub struct Boxed {
+15 |     pub struct Boxed {
    |                ^^^^^ unused type parameter
    |
    = help: consider removing `Context` or referring to it in the body of the type alias

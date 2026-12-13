@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
-//! A `#[cgp_module]` with `#[generics(T)]` whose type leaves `T` unused. Every type of a generic
-//! module takes every module generic, so the hidden item `__Tag<Currency, T>` fails with `E0392`.
-//! The fix is a `PhantomData<T>` field, or a module of its own for the type.
+//! A `#[cgp_module]` type that borrows an abstract type for the module's lifetime, `&'a Currency`,
+//! without the outlives bound the impl's associated type needs, so the generated impl fails with
+//! `E0309`. The fix is the bound on the module, as `#[uses(HasCurrencyType<Currency: 'a>)]` or
+//! `#[extend_where(Currency: 'a)]`.
 //!
-//! CGP error class: none yet; a mistake in a `#[cgp_module]` type or an open import, outside the
-//! catalog.
+//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -103,25 +103,25 @@ where
         Type = Currency,
     >,
 {}
-mod tags {
+mod views {
     use super::HasCurrencyType;
     #[doc(hidden)]
-    pub struct __Tag<Currency, T> {
-        pub currency: Currency,
+    pub struct __View<'a, Currency> {
+        pub currency: &'a Currency,
     }
-    pub type Tag<Context, T> = __Tag<<Context as HasCurrencyType>::Currency, T>;
-    ///The trait for the `tags` module.
-    pub trait Tags<T>: HasCurrencyType {
-        ///The `Tag` type.
-        type Tag;
+    pub type View<'a, Context> = __View<'a, <Context as HasCurrencyType>::Currency>;
+    ///The trait for the `views` module.
+    pub trait Views<'a>: HasCurrencyType {
+        ///The `View` type.
+        type View;
     }
-    impl<__Context__, T> Tags<T> for __Context__
+    impl<'a, __Context__> Views<'a> for __Context__
     where
         Self: HasCurrencyType,
     {
-        ///The `Tag` type.
-        type Tag = Tag<Self, T>;
+        ///The `View` type.
+        type View = View<'a, Self>;
     }
 }
-pub use tags::*;
+pub use views::*;
 fn main() {}

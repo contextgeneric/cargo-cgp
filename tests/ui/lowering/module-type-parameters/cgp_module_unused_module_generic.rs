@@ -2,8 +2,7 @@
 //! module takes every module generic, so the hidden item `__Tag<Currency, T>` fails with `E0392`.
 //! The fix is a `PhantomData<T>` field, or a module of its own for the type.
 //!
-//! CGP error class: none yet; a mistake in a `#[cgp_module]` type or an open import, outside the
-//! catalog.
+//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 
 //@quality: acceptable
 //@codes: none

@@ -1,10 +1,9 @@
 #![feature(prelude_import)]
-//! A `#[cgp_module]` with `#[generics('a)]` whose type does not use `'a`. Every type takes the
-//! module's lifetimes, so the hidden item fails with `E0392` on `'a`. The fix is a
-//! `PhantomData<&'a ()>` field.
+//! A `#[cgp_module]` with `#[generics(T)]` whose type leaves `T` unused. Every type of a generic
+//! module takes every module generic, so the hidden item `__Tag<Currency, T>` fails with `E0392`.
+//! The fix is a `PhantomData<T>` field, or a module of its own for the type.
 //!
-//! CGP error class: none yet; a mistake in a `#[cgp_module]` type or an open import, outside the
-//! catalog.
+//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -103,25 +102,25 @@ where
         Type = Currency,
     >,
 {}
-mod views {
+mod tags {
     use super::HasCurrencyType;
     #[doc(hidden)]
-    pub struct __Marker<'a, Currency> {
+    pub struct __Tag<Currency, T> {
         pub currency: Currency,
     }
-    pub type Marker<'a, Context> = __Marker<'a, <Context as HasCurrencyType>::Currency>;
-    ///The trait for the `views` module.
-    pub trait Views<'a>: HasCurrencyType {
-        ///The `Marker` type.
-        type Marker;
+    pub type Tag<Context, T> = __Tag<<Context as HasCurrencyType>::Currency, T>;
+    ///The trait for the `tags` module.
+    pub trait Tags<T>: HasCurrencyType {
+        ///The `Tag` type.
+        type Tag;
     }
-    impl<'a, __Context__> Views<'a> for __Context__
+    impl<__Context__, T> Tags<T> for __Context__
     where
         Self: HasCurrencyType,
     {
-        ///The `Marker` type.
-        type Marker = Marker<'a, Self>;
+        ///The `Tag` type.
+        type Tag = Tag<Self, T>;
     }
 }
-pub use views::*;
+pub use tags::*;
 fn main() {}
