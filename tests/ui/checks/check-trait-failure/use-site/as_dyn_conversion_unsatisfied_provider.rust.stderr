@@ -1,0 +1,40 @@
+error[E0277]: the trait bound `NotifyByEmail: Notifier<App>` is not satisfied
+  --> src/main.rs:44:19
+   |
+44 |         notifier: Arc::new(AsDyn::<NotifyByEmail>::new()),
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `Notifier<App>` is not implemented for `NotifyByEmail`
+  --> src/main.rs:24:16
+   |
+24 | #[cgp_impl(new NotifyByEmail)]
+   |                ^^^^^^^^^^^^^
+help: the trait `Notifier<__Context__>` is conditionally implemented for `NotifyByEmail`
+  --> src/main.rs:25:1
+   |
+24 |   #[cgp_impl(new NotifyByEmail)]
+   |   ------------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<10, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<10, Chars<..>>>>::Value: AsRef<str>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<10, Chars<..>>>>::Value: 'static`
+25 | / impl Notifier {
+26 | |     fn notify(&self, #[implicit] smtp_relay: &str, message: &str) -> String {
+27 | |         format!("email via {smtp_relay}: {message}")
+28 | |     }
+29 | | }
+   | |_^
+note: required for `AsDyn<NotifyByEmail>` to implement `DynNotifier<App>`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_component(Notifier)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required because it appears within the type `AsDyn<NotifyByEmail>`
+  --> $CGP/crates/core/cgp-component/src/providers/as_dyn.rs:10:12
+   |
+10 | pub struct AsDyn<Provider>(pub PhantomData<fn() -> Provider>);
+   |            ^^^^^
+   = note: required for the cast from `Arc<AsDyn<NotifyByEmail>>` to `Arc<(dyn DynNotifier<App> + 'static)>`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
