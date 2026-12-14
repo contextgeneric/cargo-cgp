@@ -6,6 +6,10 @@
 //! `impl Trait` is not dyn compatible, so the field's `Box<dyn DynFetcher<App>>` fails with
 //! `E0038`. The `async-trait` crate, which boxes each future, gives a dyn-compatible trait instead.
 //!
+//! `#[derive(HasField)]` names the field's type too, so rustc repeats the error there, and twice at
+//! the field, once with a suggestion to write `Self`. The tool keeps one copy per place and drops
+//! that suggestion, which does not apply.
+//!
 //! CGP error class: dyn-incompatible generated trait (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/dyn-incompatible-trait.md).
 extern crate std;
 #[prelude_import]

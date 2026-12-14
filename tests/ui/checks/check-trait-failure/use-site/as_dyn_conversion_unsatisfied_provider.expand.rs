@@ -4,7 +4,9 @@
 //!
 //! `AsDyn<P>` implements `DynNotifier<App>` only when `P: Notifier<App>`. `NotifyByEmail` reads an
 //! `smtp_relay` field, which `App` lacks, so the coercion into the field's
-//! `Arc<dyn DynNotifier<App>>` fails on that bound at the conversion.
+//! `Arc<dyn DynNotifier<App>>` fails on that bound at the conversion. The tool passes the `E0277`
+//! through, so the missing field appears only in a `help:` note on the provider, where
+//! `check_providers_unsatisfied_dyn_provider` reports it as the root cause.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -183,8 +185,7 @@ where
     >: IsProviderFor<NotifierComponent, __Context__, __Params__>,
 {}
 fn main() {
-    let app = App {
+    let _app = App {
         notifier: Arc::new(AsDyn::<NotifyByEmail>::new()),
     };
-    let _ = app.notify("deployed");
 }
