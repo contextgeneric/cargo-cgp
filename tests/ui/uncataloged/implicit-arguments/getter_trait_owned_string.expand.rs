@@ -2,8 +2,8 @@
 //! A getter trait whose owned return is `String`.
 //!
 //! `#[cgp_auto_getter]` copies an owned return through `copy_value`, which requires the trait's
-//! declared return type to be `Copy`. The context has the `name: String` field the getter reads,
-//! so the failure is `String: Copy`, not a missing `HasField` bound.
+//! declared return type to be `Copy`. That failure at the declaration does not depend on the
+//! context below, whose `name: String` field the getter reads, or the `check_components!` entry.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
 //!

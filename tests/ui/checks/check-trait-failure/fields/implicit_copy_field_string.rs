@@ -1,7 +1,7 @@
 //! A bare owned `#[implicit]` `String` argument read through `CopyField`.
 //!
-//! A bare owned implicit argument now reads through `CopyField`, whose `ValueGetter` impl requires
-//! the context's concrete field type to be `Copy`. `App` has the `name: String` field the argument
+//! A bare owned implicit argument reads through `CopyField`, whose `ValueGetter` impl requires the
+//! context's concrete field type to be `Copy`. `App` has the `name: String` field the argument
 //! names, so the missing requirement is `String: Copy`, which reaches the failure through the
 //! provider check rather than a missing `HasField` bound.
 //!
