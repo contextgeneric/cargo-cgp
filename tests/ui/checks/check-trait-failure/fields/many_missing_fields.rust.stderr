@@ -10,6 +10,8 @@ help: the trait `HasField<Symbol<5, Chars<..>>>` is not implemented for `App`
    |
 40 |     pub name: String,
    |         ^^^^
+   = note: required for `UseContext` to implement `FieldGetter<App, Symbol<5, Chars<..>>>`
+   = note: required for `CopyField` to implement `ValueGetter<App, Symbol<5, Chars<..>>>`
 note: required for `SumFields` to implement `IsProviderFor<SummerComponent, App>`
   --> src/main.rs:23:1
    |

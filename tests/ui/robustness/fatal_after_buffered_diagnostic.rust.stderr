@@ -10,6 +10,8 @@ help: the trait `HasField<Symbol<6, Chars<..>>>` is not implemented for `Rectang
    |
 32 |     pub width: f64,
    |         ^^^^^
+   = note: required for `UseContext` to implement `FieldGetter<Rectangle, Symbol<6, Chars<..>>>`
+   = note: required for `CopyField` to implement `ValueGetter<Rectangle, Symbol<6, Chars<..>>>`
 note: required for `RectangleArea` to implement `IsProviderFor<AreaCalculatorComponent, Rectangle>`
   --> src/main.rs:23:1
    |

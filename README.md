@@ -70,8 +70,8 @@ check_components! {
 }
 ```
 
-Plain `cargo check` reports an unsatisfied bound on a generated check trait, and leaves you to work
-out the field from the type and the chain from its notes:
+Plain `cargo check` reports an unsatisfied bound on a generated check trait and leaves you to work
+out the field from the type and the chain in its notes:
 
 ```text
 error[E0277]: the trait bound `Rectangle: CanUseComponent<AreaCalculatorComponent>` is not satisfied
@@ -79,8 +79,10 @@ error[E0277]: the trait bound `Rectangle: CanUseComponent<AreaCalculatorComponen
    |         AreaCalculatorComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
-help: the trait `HasField<Symbol<6, Chars<'h', Chars<'e', Chars<'i', Chars<'g', Chars<_, cgp::macro_prelude::Chars<'t', Nil>>>>>>>>` is not implemented for `Rectangle`
-      but trait `HasField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', Chars<_, Nil>>>>>>>` is implemented for it
+help: the trait `HasField<Symbol<6, Chars<..>>>` is not implemented for `Rectangle`
+      but trait `HasField<Symbol<5, Chars<..>>>` is implemented for it
+   = note: required for `UseContext` to implement `FieldGetter<Rectangle, Symbol<6, Chars<..>>>`
+   = note: required for `CopyField` to implement `ValueGetter<Rectangle, Symbol<6, Chars<..>>>`
 note: required for `RectangleArea` to implement `IsProviderFor<AreaCalculatorComponent, Rectangle>`
    = note: required for `Rectangle` to implement `CanUseComponent<AreaCalculatorComponent>`
 note: required by a bound in `__CheckRectangle`
@@ -99,8 +101,10 @@ error[E0277]: [CGP-E001] missing field `height` on `Rectangle`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
              └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
-               └─ [CGP-E110] missing field `height` on `Rectangle`
-   = help: add the field `height: f64` to `Rectangle`
+               └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("height")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("height")>` for `UseContext`
+                   └─ [CGP-E110] missing field `height` on `Rectangle`
+   = help: add the field `height` to `Rectangle`
 ```
 
 The Rust error code stays, so `rustc --explain E0277` still works, and the

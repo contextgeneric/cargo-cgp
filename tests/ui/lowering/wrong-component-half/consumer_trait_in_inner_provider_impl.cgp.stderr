@@ -18,10 +18,12 @@ error[E0277]: [CGP-E001] the consumer trait `CanCalculateArea` is not implemente
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
              └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `ScaledArea<RectangleArea>`
-               ├─ [CGP-E110] missing field `scale` on `Rectangle`
+               ├─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("scale")>` for `CopyField`
+               │ └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("scale")>` for `UseContext`
+               │   └─ [CGP-E110] missing field `scale` on `Rectangle`
                └─ [CGP-E102] provider trait `AreaCalculator` required of provider `RectangleArea` with context `Rectangle`
                  └─ [CGP-E115] `RectangleArea` is not a provider of `AreaCalculator`
-   = help: add the field `scale: f64` to `Rectangle`
+   = help: add the field `scale` to `Rectangle`
 
 Some errors have detailed explanations: E0107, E0277.
 For more information about an error, try `rustc --explain E0107`.
