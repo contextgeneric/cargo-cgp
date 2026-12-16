@@ -18,7 +18,9 @@ the note:
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
              └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
-               └─ [CGP-E110] missing field `height` on `Rectangle`
+               └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("height")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("height")>` for `UseContext`
+                   └─ [CGP-E110] missing field `height` on `Rectangle`
 ```
 
 `cargo cgp check` leads with the root cause for the classes it recognizes, and the tool does not yet
