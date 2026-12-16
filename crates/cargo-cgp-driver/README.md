@@ -10,8 +10,7 @@ that expand to ordinary Rust, so when a context lacks something a provider needs
 reports the mistake in terms of the generated code. `cargo cgp check` compiles
 your workspace through this crate, a `rustc` driver that reads CGP's diagnostics inside the compiler
 and rewrites them to lead with the cause. For a `Rectangle` context whose area provider reads a
-`height` field it does not have, the driver reports the mistake at the context's `check_components!`
-entry:
+`height` field it lacks, the driver reports the mistake at the context's `check_components!` entry:
 
 ```text
 error[E0277]: [CGP-E001] missing field `height` on `Rectangle`
@@ -34,8 +33,8 @@ error[E0277]: [CGP-E001] missing field `height` on `Rectangle`
 reshape every class.
 
 The driver links the compiler's internal crates, so it builds only under the nightly toolchain
-`cargo-cgp` pins, and must match the front end's own version. That is why you install it through the
-front end rather than on its own. CGP itself compiles on stable Rust, and the pinned nightly serves
+that `cargo-cgp` pins and must match the front end's own version. That is why you install it through
+the front end rather than on its own. CGP itself compiles on stable Rust. The pinned nightly serves
 only the tool's check, so your project keeps its own toolchain:
 
 ```sh

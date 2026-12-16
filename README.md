@@ -70,8 +70,8 @@ check_components! {
 }
 ```
 
-Plain `cargo check` reports an unsatisfied bound on a generated check trait, and leaves you to work
-out the field from the type and the chain from its notes:
+Plain `cargo check` reports an unsatisfied bound on a generated check trait and leaves you to work
+out the field from the type and the chain in its notes:
 
 ```text
 error[E0277]: the trait bound `Rectangle: CanUseComponent<AreaCalculatorComponent>` is not satisfied

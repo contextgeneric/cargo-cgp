@@ -28,8 +28,8 @@ reshape every class.
 
 The crate links no compiler internals, so it builds and tests on any toolchain, while the driver
 needs the pinned nightly. It is published so that `cargo-cgp-driver` and `cargo-cgp-expand` can
-depend on it, and its API serves those two crates alone, so it may change in any release. To read
-CGP's errors this way, install `cargo-cgp` instead.
+depend on it. Its API serves those two crates alone, so it may change in any release. To read CGP's
+errors this way, install `cargo-cgp` instead.
 
 The [CGP website](https://contextgeneric.dev/) explains how to
 [read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output) and
