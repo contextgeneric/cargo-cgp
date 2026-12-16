@@ -98,7 +98,7 @@ where
     __Context__: HasField<Symbol!("base_area"), Value = f64>,
 {
     fn base_area(&self) -> f64 {
-        ::core::clone::Clone::clone(
+        copy_value(
             HasField::get_field(
                 self,
                 ::core::marker::PhantomData::<Symbol!("base_area")>,
@@ -114,7 +114,7 @@ where
     __Context__: HasField<Symbol!("scale_factor"), Value = f64>,
 {
     fn scale_factor(&self) -> f64 {
-        ::core::clone::Clone::clone(
+        copy_value(
             HasField::get_field(
                 self,
                 ::core::marker::PhantomData::<Symbol!("scale_factor")>,

@@ -14,12 +14,24 @@ error[E0277]: [CGP-E001] missing fields `alpha`, `beta`, `gamma`, and 3 more on 
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanSum` for context `App`
              └─ [CGP-E102] provider trait impl `Summer` with context `App` for provider `SumFields`
-               ├─ [CGP-E110] missing field `alpha` on `App`
-               ├─ [CGP-E110] missing field `beta` on `App`
-               ├─ [CGP-E110] missing field `gamma` on `App`
-               ├─ [CGP-E110] missing field `delta` on `App`
-               ├─ [CGP-E110] missing field `epsilon` on `App`
-               └─ [CGP-E110] missing field `zeta` on `App`
-   = help: add the fields `alpha: u64`, `beta: u64`, `gamma: u64`, `delta: u64`, `epsilon: u64`, and `zeta: u64` to `App`
+               ├─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("alpha")>` for `CopyField`
+               │ └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("alpha")>` for `UseContext`
+               │   └─ [CGP-E110] missing field `alpha` on `App`
+               ├─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("beta")>` for `CopyField`
+               │ └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("beta")>` for `UseContext`
+               │   └─ [CGP-E110] missing field `beta` on `App`
+               ├─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("gamma")>` for `CopyField`
+               │ └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("gamma")>` for `UseContext`
+               │   └─ [CGP-E110] missing field `gamma` on `App`
+               ├─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("delta")>` for `CopyField`
+               │ └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("delta")>` for `UseContext`
+               │   └─ [CGP-E110] missing field `delta` on `App`
+               ├─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("epsilon")>` for `CopyField`
+               │ └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("epsilon")>` for `UseContext`
+               │   └─ [CGP-E110] missing field `epsilon` on `App`
+               └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("zeta")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("zeta")>` for `UseContext`
+                   └─ [CGP-E110] missing field `zeta` on `App`
+   = help: add the fields `alpha`, `beta`, `gamma`, `delta`, `epsilon`, and `zeta` to `App`
 
 For more information about this error, try `rustc --explain E0277`.
