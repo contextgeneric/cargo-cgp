@@ -2,8 +2,8 @@
 //! A builder step whose source calls a provider that reads a field the partial record lacks.
 //!
 //! `LabelFromName` reads the context's `name` field. The step runs before `name` is built, so the
-//! provider does not serve the partial record, and the step's method does not apply. The `E0599`
-//! names the unmet `IsProviderFor` of `LabelFromName` but not the field `name`.
+//! provider does not serve the partial record. The step's method therefore does not apply. The
+//! `E0599` names the unmet `IsProviderFor` of `LabelFromName` but not the field `name`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

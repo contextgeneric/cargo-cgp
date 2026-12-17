@@ -2,9 +2,9 @@
 //! Two `#[use_builder]` chains that share their first step without naming its output.
 //!
 //! Each chain's unnamed step gets a hidden output of its own, so the impl bounds `Self` by
-//! `BuildConfig` twice, with two different outputs, and rustc cannot tell which one the body's
+//! `BuildConfig` twice, with two different outputs. rustc cannot tell which one the body's
 //! `self.build_config()` returns. The definition fails with `E0284` and `E0282` at the attribute,
-//! without naming the unnamed step; naming the step in both chains, as `BuildConfig => WithConfig`,
+//! without naming the unnamed step. Naming the step in both chains, as `BuildConfig => WithConfig`,
 //! makes the chains share it.
 //!
 //! CGP error class: none yet; a composite whose chains share an unnamed step gets an expansion that

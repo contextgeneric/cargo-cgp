@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
 //! Two builder steps that build the same field.
 //!
-//! `build_config` and `build_other_config` both insert `config`, and `BuildField` takes a field
-//! only while it is unset, so the second step's method does not apply to the partial record. The
-//! `E0599` names the unmet `Mapper = IsNothing` bound for `config`, and `cargo-cgp` passes it
-//! through as rustc wrote it.
+//! `build_config` and `build_other_config` both insert `config`. `BuildField` takes a field only
+//! while it is unset, so the second step's method does not apply to the partial record. The `E0599`
+//! names the unmet `Mapper = IsNothing` bound for `config`, and `cargo-cgp` passes it through
+//! unchanged.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

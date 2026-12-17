@@ -2,9 +2,9 @@
 //! A builder step called before the step that builds the field it reads.
 //!
 //! `build_database` runs `connect_database`, which reads `config` through an `#[implicit]`
-//! argument, on a partial record whose `config` is not built yet. The method call is an `E0599`
-//! whose note names the unmet `HasField` for `config` among the step's other bounds, and
-//! `cargo-cgp` passes it through as rustc wrote it.
+//! argument. The partial record's `config` is not built yet. The method call is an `E0599` whose
+//! note names the unmet `HasField` for `config` among the step's other bounds. `cargo-cgp` passes
+//! it through unchanged.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

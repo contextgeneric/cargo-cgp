@@ -2,9 +2,9 @@
 //!
 //! The chain declares `BuildConfig` then `BuildDatabase`, so the impl bounds `Self` by
 //! `BuildConfig` alone. The body calls `build_database` on `self` first, which the composite's
-//! generic context does not implement. rustc reports it at the definition, and its help suggests a
-//! bound on the context rather than the declared order; `cargo-cgp` drops that help, which points
-//! into the attribute.
+//! generic context does not implement. rustc reports it at the definition. Its help suggests a
+//! bound on the context rather than the declared order, and `cargo-cgp` drops that help, which
+//! points into the attribute.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 

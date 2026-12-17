@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
 //! A `#[cgp_module]` builder step whose module also reads the field the step builds.
 //!
-//! The module's one blanket impl needs every function's requirements, so `cache_for_config`'s
-//! `#[implicit] config` makes the module trait need `config` present, and the `config` step cannot
-//! run on an empty partial record. The `E0599` names the module's unmet `HasField` for `config`,
-//! and `cargo-cgp` passes it through as rustc wrote it.
+//! The module's one blanket impl needs every function's requirements. `cache_for_config`'s
+//! `#[implicit] config` therefore makes the module trait need `config` present, so the `config`
+//! step cannot run on an empty partial record. The `E0599` names the module's unmet `HasField` for
+//! `config`, and `cargo-cgp` passes it through unchanged.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

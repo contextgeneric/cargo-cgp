@@ -1,9 +1,9 @@
 #![feature(prelude_import)]
 //! Two `#[use_builder]` chains that end in different partial records under one name.
 //!
-//! One chain builds `config` and `database`, the other `config` and `cache`, so no partial record
-//! is the output of both, and `Built` has no value. The composite's definition compiles, and its
-//! call fails with an `E0599` that does not name the cause.
+//! One chain builds `config` and `database`, the other `config` and `cache`, so the two chains end
+//! in different partial records. The composite's definition compiles. Its call fails with an
+//! `E0599` that names a `BuildCache` `Output` bound rather than the diverging chains.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;
