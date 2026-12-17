@@ -190,6 +190,21 @@ for __PartialConfig<__F0__, IsPresent> {
         &self.verbose
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialConfig<__F0__, __F1__> {
+    type Delegate = Config;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialConfig<__F0__, __F1__>
+where
+    Config: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let partial = Config::builder().build_field(PhantomData::<Symbol!("port")>, 8080);
     let _ = TransformMapFields::<OnlyAbsent, IsPresent>::transform_map_fields(partial)

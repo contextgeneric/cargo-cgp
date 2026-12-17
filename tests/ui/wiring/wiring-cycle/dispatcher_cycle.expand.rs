@@ -238,6 +238,42 @@ for __PartialRefExpr<'__a__, __R__, __F0__, IsPresent> {
         }
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialExpr<__F0__, __F1__> {
+    type Delegate = Expr;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialExpr<__F0__, __F1__>
+where
+    Expr: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialRefExpr<'__a__, __R__, __F0__, __F1__> {
+    type Delegate = Expr;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefExpr<'__a__, __R__, __F0__, __F1__>
+where
+    Expr: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 impl<__Context__, Code> Computer<__Context__, Code, Plus<Expr>> for EvalAdd
 where
     __Context__: CanCompute<Code, Expr, Output = u64>,

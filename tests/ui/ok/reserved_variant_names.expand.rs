@@ -1158,4 +1158,86 @@ for __PartialRefToken<
         }
     }
 }
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __F3__: MapType,
+    __F4__: MapType,
+    __F5__: MapType,
+    __F6__: MapType,
+    __Component__,
+> DelegateComponent<__Component__>
+for __PartialToken<__F0__, __F1__, __F2__, __F3__, __F4__, __F5__, __F6__> {
+    type Delegate = Token;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __F3__: MapType,
+    __F4__: MapType,
+    __F5__: MapType,
+    __F6__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialToken<__F0__, __F1__, __F2__, __F3__, __F4__, __F5__, __F6__>
+where
+    Token: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __F3__: MapType,
+    __F4__: MapType,
+    __F5__: MapType,
+    __F6__: MapType,
+    __Component__,
+> DelegateComponent<__Component__>
+for __PartialRefToken<
+    '__a__,
+    __R__,
+    __F0__,
+    __F1__,
+    __F2__,
+    __F3__,
+    __F4__,
+    __F5__,
+    __F6__,
+> {
+    type Delegate = Token;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __F3__: MapType,
+    __F4__: MapType,
+    __F5__: MapType,
+    __F6__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefToken<
+    '__a__,
+    __R__,
+    __F0__,
+    __F1__,
+    __F2__,
+    __F3__,
+    __F4__,
+    __F5__,
+    __F6__,
+>
+where
+    Token: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {}

@@ -243,6 +243,44 @@ for __PartialRefPolygon<'__a__, __R__, __F0__, IsPresent> {
         }
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialPolygon<__F0__, __F1__> {
+    type Delegate = Polygon;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialPolygon<__F0__, __F1__>
+where
+    Polygon: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__>
+for __PartialRefPolygon<'__a__, __R__, __F0__, __F1__> {
+    type Delegate = Polygon;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefPolygon<'__a__, __R__, __F0__, __F1__>
+where
+    Polygon: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 impl HasShape for Triangle {
     fn area(&self) -> f64 {
         self.base * self.height / 2.0
