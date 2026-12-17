@@ -1,0 +1,81 @@
+warning: unused import: `FinalizeBuild`
+  --> src/main.rs:13:32
+   |
+13 | use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
+   |                                ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0277]: the trait bound `__PartialApp<IsNothing, IsNothing>: BuildDatabase` is not satisfied
+  --> src/main.rs:48:43
+   |
+48 |     let _ = BuildDatabase::build_database(App::builder());
+   |             ----------------------------- ^^^^^^^^^^^^^^ unsatisfied trait bound
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `HasField<Symbol<6, cgp::macro_prelude::Chars<..>>>` is not implemented for `__PartialApp<IsNothing, IsNothing>`
+  --> src/main.rs:26:1
+   |
+26 | pub struct App {
+   | ^^^^^^^^^^^^^^
+help: the trait `HasField<Symbol<6, Chars<..>>>` is implemented for `__PartialApp<IsPresent, __F1__>`
+  --> src/main.rs:27:9
+   |
+27 |     pub config: Config,
+   |         ^^^^^^
+note: required for `__PartialApp<IsNothing, IsNothing>` to implement `ConnectDatabase`
+  --> src/main.rs:39:1
+   |
+39 | #[cgp_fn]
+   | ^^^^^^^^^
+40 | #[builder(database => build_database)]
+41 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+   |        ^^^^^^^^^^^^^^^^
+note: required for `__PartialApp<IsNothing, IsNothing>` to implement `BuildDatabase`
+  --> src/main.rs:39:1
+   |
+39 | #[cgp_fn]
+   | ^^^^^^^^^
+40 | #[builder(database => build_database)]
+   |                       ^^^^^^^^^^^^^^
+41 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+   |        ---------------- unsatisfied trait bound introduced here
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__PartialApp<IsNothing, IsNothing>: HasField<Symbol<6, Chars<..>>>` is not satisfied
+  --> src/main.rs:48:13
+   |
+48 |     let _ = BuildDatabase::build_database(App::builder());
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<Symbol<6, cgp::macro_prelude::Chars<..>>>` is not implemented for `__PartialApp<IsNothing, IsNothing>`
+  --> src/main.rs:26:1
+   |
+26 | pub struct App {
+   | ^^^^^^^^^^^^^^
+help: the trait `HasField<Symbol<6, Chars<..>>>` is implemented for `__PartialApp<IsPresent, __F1__>`
+  --> src/main.rs:27:9
+   |
+27 |     pub config: Config,
+   |         ^^^^^^
+note: required for `__PartialApp<IsNothing, IsNothing>` to implement `ConnectDatabase`
+  --> src/main.rs:39:1
+   |
+39 | #[cgp_fn]
+   | ^^^^^^^^^
+40 | #[builder(database => build_database)]
+41 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+   |        ^^^^^^^^^^^^^^^^
+note: required for `__PartialApp<IsNothing, IsNothing>` to implement `BuildDatabase`
+  --> src/main.rs:39:1
+   |
+39 | #[cgp_fn]
+   | ^^^^^^^^^
+40 | #[builder(database => build_database)]
+   |                       ^^^^^^^^^^^^^^
+41 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+   |        ---------------- unsatisfied trait bound introduced here
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

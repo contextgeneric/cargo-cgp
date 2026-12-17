@@ -184,6 +184,21 @@ for __PartialPerson<__F0__, IsPresent> {
         &self.surname
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialPerson<__F0__, __F1__> {
+    type Delegate = Person;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialPerson<__F0__, __F1__>
+where
+    Person: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct Employee {
     pub first_name: String,
     pub last_name: String,
@@ -356,6 +371,21 @@ for __PartialEmployee<__F0__, IsPresent> {
         &self.last_name
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialEmployee<__F0__, __F1__> {
+    type Delegate = Employee;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialEmployee<__F0__, __F1__>
+where
+    Employee: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _: Employee = Employee::builder()
         .build_from(Person {

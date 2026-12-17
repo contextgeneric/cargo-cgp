@@ -356,6 +356,51 @@ for __PartialRefToken<'__a__, 'a, __R__, __F0__, IsPresent> {
         }
     }
 }
+impl<
+    'a,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialToken<'a, __F0__, __F1__> {
+    type Delegate = Token<'a>;
+}
+impl<
+    'a,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialToken<'a, __F0__, __F1__>
+where
+    Token<'a>: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    'a: '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__>
+for __PartialRefToken<'__a__, 'a, __R__, __F0__, __F1__> {
+    type Delegate = Token<'a>;
+}
+impl<
+    '__a__,
+    'a: '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefToken<'__a__, 'a, __R__, __F0__, __F1__>
+where
+    Token<'a>: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct App;
 impl DelegateComponent<ValueShowerComponent> for App {
     type Delegate = ShowFields;

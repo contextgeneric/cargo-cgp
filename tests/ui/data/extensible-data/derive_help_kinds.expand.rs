@@ -215,6 +215,39 @@ for __PartialRefBig<'__a__, __R__, IsPresent> {
         }
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialBig<__F0__> {
+    type Delegate = Big;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialBig<__F0__>
+where
+    Big: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialRefBig<'__a__, __R__, __F0__> {
+    type Delegate = Big;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefBig<'__a__, __R__, __F0__>
+where
+    Big: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub fn extract_person(person: Person) {
     let _ = person.to_extractor();
 }

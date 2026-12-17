@@ -1,0 +1,21 @@
+warning: unused import: `FinalizeBuild`
+  --> src/main.rs:13:32
+   |
+13 | use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
+   |                                ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0277]: [CGP-E003] the trait bound `App: UpdateField<Symbol!("database"), IsPresent>` is not satisfied
+  --> src/main.rs:48:43
+   |
+48 |     let _ = BuildDatabase::build_database(App::builder());
+   |                                           ^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `App: UpdateField<Symbol!("database"), IsPresent>` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildDatabase` for `App`
+             └─ [CGP-E104] trait impl `BuildField<Symbol!("database")>` for `App`
+               └─ [CGP-E117] the trait bound `App: UpdateField<Symbol!("database"), IsPresent>` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.

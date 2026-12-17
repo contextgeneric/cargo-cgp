@@ -153,6 +153,20 @@ impl<__F0__: MapType> HasField<Index<1>> for __PartialPair<__F0__, IsPresent> {
         &self.1
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialPair<__F0__, __F1__> {
+    type Delegate = Pair;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialPair<__F0__, __F1__>
+where
+    Pair: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Pair::builder()
         .build_field(PhantomData::<Index<{ 0 + 1 }>>, 3)

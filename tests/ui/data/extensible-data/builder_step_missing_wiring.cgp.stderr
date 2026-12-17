@@ -1,0 +1,34 @@
+error[E0599]: the method `build_audited_cache` exists for struct `__PartialApp<IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:36:33
+   |
+19 | pub struct App {
+   | -------------- method `build_audited_cache` not found for this struct because it doesn't satisfy `_: IsProviderFor<AuditorComponent, __PartialApp<IsNothing>>` or `__PartialApp<IsNothing>: BuildAuditedCache`
+...
+36 |     let _: App = App::builder().build_audited_cache().finalize_build();
+   |                                 ^^^^^^^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsNothing>` due to unsatisfied trait bounds
+   |
+note: trait bound `App: IsProviderFor<AuditorComponent, __PartialApp<IsNothing>>` was not satisfied
+  --> src/main.rs:18:10
+   |
+18 | #[derive(CgpData)]
+   |          ^^^^^^^ type parameter would need to implement `IsProviderFor`
+   = note: the following trait bounds were not satisfied:
+           `&__PartialApp<IsNothing>: UpdateField<Symbol!("cache"), IsPresent>`
+           which is required by `&__PartialApp<IsNothing>: BuildAuditedCache`
+           `&mut __PartialApp<IsNothing>: UpdateField<Symbol!("cache"), IsPresent>`
+           which is required by `&mut __PartialApp<IsNothing>: BuildAuditedCache`
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: consider manually implementing the trait to avoid undesired bounds
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildAuditedCache` defines an item `build_audited_cache`, perhaps you need to implement it
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the derive macro `CgpData` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.
