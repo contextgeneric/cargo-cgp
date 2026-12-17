@@ -1,16 +1,16 @@
 error[E0599]: the method `build_audited_cache` exists for struct `__PartialApp<IsNothing>`, but its trait bounds were not satisfied
-  --> src/main.rs:36:33
+  --> src/main.rs:37:33
    |
-19 | pub struct App {
+20 | pub struct App {
    | -------------- method `build_audited_cache` not found for this struct because it doesn't satisfy `_: IsProviderFor<AuditorComponent, __PartialApp<IsNothing>>` or `__PartialApp<IsNothing>: BuildAuditedCache`
 ...
-36 |     let _: App = App::builder().build_audited_cache().finalize_build();
+37 |     let _: App = App::builder().build_audited_cache().finalize_build();
    |                                 ^^^^^^^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsNothing>` due to unsatisfied trait bounds
    |
 note: trait bound `App: IsProviderFor<AuditorComponent, __PartialApp<IsNothing>>` was not satisfied
-  --> src/main.rs:18:10
+  --> src/main.rs:19:10
    |
-18 | #[derive(CgpData)]
+19 | #[derive(CgpData)]
    |          ^^^^^^^ type parameter would need to implement `IsProviderFor`
    = note: the following trait bounds were not satisfied:
            `&__PartialApp<IsNothing>: UpdateField<Symbol<5, cgp::macro_prelude::Chars<..>>, IsPresent>`
@@ -25,9 +25,9 @@ note: the trait `IsProviderFor` must be implemented
    = help: consider manually implementing the trait to avoid undesired bounds
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `BuildAuditedCache` defines an item `build_audited_cache`, perhaps you need to implement it
-  --> src/main.rs:28:1
+  --> src/main.rs:29:1
    |
-28 | #[cgp_fn]
+29 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the derive macro `CgpData` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

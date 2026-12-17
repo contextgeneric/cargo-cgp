@@ -1,7 +1,8 @@
 //! A builder step whose source function needs a component the record does not wire.
 //!
 //! The partial record forwards every component to `App`, whose table lacks `AuditorComponent`, so
-//! the step's method does not apply.
+//! the step's method does not apply. The `E0599` names `App`'s unmet `IsProviderFor` for
+//! `AuditorComponent`, and `cargo-cgp` passes it through as rustc wrote it.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 
