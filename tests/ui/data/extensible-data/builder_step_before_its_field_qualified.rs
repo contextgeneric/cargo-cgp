@@ -10,7 +10,7 @@
 //@quality: hidden
 //@codes: CGP-E003 CGP-E104 CGP-E117
 
-use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
+use cgp::core::field::traits::HasBuilder;
 use cgp::prelude::*;
 
 #[derive(Clone)]
