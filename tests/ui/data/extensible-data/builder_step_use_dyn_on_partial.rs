@@ -1,7 +1,7 @@
 //! A builder step that calls a component wired to `UseDyn` on a partial record.
 //!
 //! The `greeter` field holds `dyn DynGreeter<Service>`, while `UseDyn` on the partial record needs
-//! a trait object over the partial record, so the step fails even after it builds the field.
+//! a trait object over the partial record, so the step fails even once `greeter` is built.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 
