@@ -11,12 +11,18 @@ error[E0599]: the method `try_compute` exists for struct `App`, but its trait bo
 note: the candidate is defined in the trait `TryComputer`
   --> $CGP/crates/extra/cgp-handler/src/components/try_compute.rs:24:5
    |
+19 |   pub trait CanTryCompute<Code, Input> {
+20 |       /// The transform's output.
+21 |       type Output;
+22 |
+23 |       /// Computes the output from the input.
 24 | /     fn try_compute(
 25 | |         &self,
 26 | |         _code: PhantomData<Code>,
 27 | |         #[dispatch] input: Input,
 28 | |     ) -> Result<Self::Output, Error>;
    | |_____________________________________^
+29 |   }
    = note: the following trait bounds were not satisfied:
            `App: ErrorTypeProvider<App>`
            which is required by `App: CanTryCompute<_, _>`

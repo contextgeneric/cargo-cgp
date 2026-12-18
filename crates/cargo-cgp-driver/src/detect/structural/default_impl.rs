@@ -37,7 +37,7 @@ pub fn detect_generic_default_impl(
         }
         let uses_param = |arg: ty::GenericArg<'_>| {
             arg.walk()
-                .any(|inner| match inner.as_type().map(|ty| *ty.kind()) {
+                .any(|inner| match inner.as_type().map(|ty| ty.kind()) {
                     Some(ty::Param(used)) => used.index == param.index,
                     _ => false,
                 })

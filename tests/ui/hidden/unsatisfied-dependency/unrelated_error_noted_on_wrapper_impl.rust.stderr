@@ -57,8 +57,11 @@ error[E0599]: the method `greet` exists for reference `&Person`, but its trait b
 note: the candidate is defined in the trait `Greeter`
   --> src/main.rs:21:5
    |
+20 | pub trait CanGreet {
 21 |     fn greet(&self) -> String;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | }
+   |
 note: trait bound `&Person: Greeter<&Person>` was not satisfied
   --> src/main.rs:19:1
    |

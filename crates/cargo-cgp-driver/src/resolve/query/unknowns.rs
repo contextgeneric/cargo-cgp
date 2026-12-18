@@ -32,7 +32,7 @@ where
             self.tcx
         }
         fn fold_ty(&mut self, ty: Ty<'tcx>) -> Ty<'tcx> {
-            let var = match *ty.kind() {
+            let var = match ty.kind() {
                 ty::Infer(ty::TyVar(vid)) => vid.as_u32(),
                 ty::Infer(ty::IntVar(vid)) => (1 << 20) + vid.as_u32(),
                 ty::Infer(ty::FloatVar(vid)) => (1 << 21) + vid.as_u32(),
@@ -141,7 +141,7 @@ where
             self.infcx.tcx
         }
         fn fold_ty(&mut self, ty: Ty<'tcx>) -> Ty<'tcx> {
-            if let ty::Placeholder(p) = *ty.kind()
+            if let ty::Placeholder(p) = ty.kind()
                 && p.universe == ty::UniverseIndex::ROOT
             {
                 let key = p.bound.var.as_u32();

@@ -5,7 +5,7 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 
 use rustc_session::EarlyDiagCtxt;
-use rustc_session::config::ErrorOutputType;
+use rustc_session::output::ErrorOutputType;
 
 use crate::args::{expand_arg_files, is_wrapper_mode, rustc_args};
 use crate::callbacks::CgpCallbacks;

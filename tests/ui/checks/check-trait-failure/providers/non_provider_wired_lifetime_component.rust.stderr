@@ -14,8 +14,11 @@ error[E0599]: the method `greet` exists for struct `App`, but its trait bounds w
 note: the candidate is defined in the trait `Greeter`
   --> src/main.rs:18:5
    |
+17 | pub trait CanGreet<'a> {
 18 |     fn greet(&self, other: &'a str) -> String;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | }
+   |
 note: trait bound `NotAGreeter: IsProviderFor<GreeterComponent, App, Life<'_>>` was not satisfied
   --> src/main.rs:26:1
    |

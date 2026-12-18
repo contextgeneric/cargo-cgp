@@ -135,7 +135,7 @@ fn is_from_cgp_macro(tcx: TyCtxt<'_>, span: Span) -> bool {
 fn is_local_type(ty: Ty<'_>) -> bool {
     match ty.kind() {
         ty::Adt(def, _) => def.did().is_local(),
-        ty::Ref(_, inner, _) => is_local_type(*inner),
+        ty::Ref(_, inner, _) => is_local_type(inner),
         _ => false,
     }
 }

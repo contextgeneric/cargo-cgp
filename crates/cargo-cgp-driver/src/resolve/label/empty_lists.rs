@@ -86,6 +86,6 @@ impl<'tcx> TypeFolder<TyCtxt<'tcx>> for EmptyLists<'tcx> {
         let mut new_args: Vec<ty::GenericArg<'tcx>> = args.iter().collect();
         new_args[0] = head.into();
         new_args[1] = tail.into();
-        Ty::new_adt(self.tcx, *def, self.tcx.mk_args(&new_args))
+        Ty::new_adt(self.tcx, def, self.tcx.mk_args(&new_args))
     }
 }

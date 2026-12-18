@@ -1,4 +1,4 @@
-//! Tests for the processing of the diagnostics queued during `analysis`
+//! Tests for the processing of the diagnostics queued during the analysis
 //! ([`cargo_cgp_driver::emitter::drain_queue`]), over plain items standing in for diagnostics.
 
 use std::any::Any;
@@ -203,7 +203,7 @@ fn a_lookup_that_returns_gives_its_answer() {
 }
 
 // Concern: the check-entry lookup forces queries outside a transform's containment, so a panic in
-//   one would unwind out of the `analysis` wrapper with the batch already taken from the queue.
+//   one would unwind out of the processing with the batch already taken from the queue.
 // Handled: `contained_lookup` contains the panic and answers no.
 #[test]
 fn a_lookup_that_panics_answers_no() {
@@ -238,7 +238,7 @@ fn a_fatal_error_is_kept_and_stops_later_lookups() {
 }
 
 // Concern: the read of the first batch forces queries under a containment that lets a fatal error
-//   through, which would unwind out of the `analysis` wrapper with the batch already taken.
+//   through, which would unwind out of the processing with the batch already taken.
 // Handled: `unless_fatal` keeps the fatal error and returns `None`, and runs no later step.
 // Property: the postcondition of `unless_fatal`, for a step that returns and for one that raises a
 //   fatal error.

@@ -66,8 +66,10 @@ error[E0599]: the method `area` exists for struct `Rectangle`, but its trait bou
 note: the candidate is defined in the trait `AreaCalculator`
   --> src/main.rs:19:5
    |
+18 | pub trait CanCalculateArea {
 19 |     fn area(&self) -> f64;
    |     ^^^^^^^^^^^^^^^^^^^^^^
+20 | }
    = note: the following trait bounds were not satisfied:
            `Rectangle: cgp::macro_prelude::HasField<Symbol<6, cgp::macro_prelude::Chars<..>>>`
            which is required by `Rectangle: CanCalculateArea`

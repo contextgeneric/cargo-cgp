@@ -31,7 +31,7 @@ note: method defined here
    |
 17 | pub trait CanRead<'a, Source> {
 18 |     fn read(&self, source: &'a Source) -> &'a str;
-   |        ^^^^  ----
+   |        ^^^^ -----
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 Some errors have detailed explanations: E0107, E0308.
