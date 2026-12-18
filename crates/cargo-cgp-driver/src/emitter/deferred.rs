@@ -40,6 +40,10 @@ pub const MAX_ROUNDS: usize = 8;
 
 /// Whether the analysis is running, so a diagnostic arriving now is queued rather than
 /// transformed.
+///
+/// Invariant: `DEFERRING` holds only from [`required_analysis_deferred`]'s call of the original
+/// provider until the queue's processing starts ([`transform_deferred`] or [`transform_queue`]),
+/// or until that call unwinds with a panic other than a fatal error.
 static DEFERRING: AtomicBool = AtomicBool::new(false);
 
 /// The diagnostics queued while the analysis runs or while the processing holds the emitter, in
@@ -102,9 +106,19 @@ pub fn override_required_analysis(_session: &Session, providers: &mut Providers)
 }
 
 /// Run the original `required_analysis` with the diagnostics queued. When it raised a fatal error
-/// or reported an error, `full_analysis` stops the crate right after it, so transform the queue
-/// now ([`transform_deferred`]) and resume the fatal error; otherwise keep queueing through the
-/// lint passes that follow, for the `after_analysis` callback to transform.
+/// or reported an error other than a lint's, `full_analysis` stops the crate right after it, so
+/// transform the queue now ([`transform_queue`]) and resume the fatal error; otherwise keep
+/// queueing through the lint passes that follow, for the `after_analysis` callback to transform
+/// ([`transform_deferred`]).
+///
+/// Relies on (assumed from `rustc_interface::passes::full_analysis` on `nightly-2026-12-18`):
+/// `full_analysis` calls `required_analysis` first, raises a fatal error right after it when
+/// `has_errors_excluding_lint_errors()` holds, and otherwise returns to `rustc_driver`, which then
+/// calls `after_analysis`.
+///
+/// Postcondition: when the wrapper returns or unwinds with a fatal error, the queue is open
+/// (`DEFERRING` holds) exactly when the original returned and no error other than a lint's was
+/// reported; otherwise the queue has been transformed.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md` for the batches and the
 /// unwinds.
@@ -132,17 +146,23 @@ fn required_analysis_deferred(tcx: TyCtxt<'_>, key: ()) {
     if !stops_here {
         return;
     }
-    if let Some(payload) = unwound.or(transform_queue(tcx)) {
+    // The queue is transformed even when the query unwound, and the query's own fatal error then
+    // takes precedence over one the processing kept.
+    let kept = transform_queue(tcx);
+    if let Some(payload) = unwound.or(kept) {
         panic::resume_unwind(payload);
     }
 }
 
 /// End the queueing that [`override_required_analysis`] started and transform the queue in the
-/// canonical order, resuming a fatal error the processing kept. Called from the `after_analysis`
-/// callback, once rustc's analysis has returned; does nothing when nothing is queueing, as after a
-/// crate whose required analysis already transformed the queue.
+/// canonical order, resuming a fatal error the processing kept; does nothing when nothing is
+/// queueing, as after a crate whose required analysis already transformed the queue.
+///
+/// Precondition: rustc's analysis has returned and no diagnostic lock is held, as in the
+/// `after_analysis` callback; a call from the emitter would transform under rustc's lock.
+/// Postcondition: the queue is closed (`DEFERRING` is false), and a second call does nothing.
 pub fn transform_deferred(tcx: TyCtxt<'_>) {
-    if !DEFERRING.load(Ordering::SeqCst) {
+    if !DEFERRING.swap(false, Ordering::SeqCst) {
         return;
     }
     if let Some(payload) = transform_queue(tcx) {

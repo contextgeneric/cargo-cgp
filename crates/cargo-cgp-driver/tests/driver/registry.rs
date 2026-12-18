@@ -1,4 +1,4 @@
-//! Tests for the registration the panic hook and the `analysis` wrapper look up
+//! Tests for the registration the panic hook and the processing of the analysis's queue look up
 //! ([`cargo_cgp_driver::emitter::Registry`]).
 //!
 //! rustc's thread-safe mode is set once per process, so this binary runs these tests in that mode,
@@ -25,7 +25,7 @@ fn read_on_another_thread() -> Option<u32> {
         .unwrap()
 }
 
-// Concern: under the parallel front end a crash, or the `analysis` query, can come on a worker
+// Concern: under the parallel front end a crash, or rustc's analysis, can come on a worker
 //   thread, where a registration kept on the thread that made it is not found.
 // Handled: while rustc runs thread-safe, the registry keeps the registration process-wide.
 // Property: for all values registered while rustc runs thread-safe, `get` on another thread
