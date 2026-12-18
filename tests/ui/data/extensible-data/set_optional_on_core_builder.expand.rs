@@ -182,6 +182,21 @@ impl<__F0__: MapType> HasField<Symbol!("bar")> for __PartialContext<__F0__, IsPr
         &self.bar
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialContext<__F0__, __F1__> {
+    type Delegate = Context;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialContext<__F0__, __F1__>
+where
+    Context: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Context::builder().set(PhantomData::<Symbol!("foo")>, "foo".to_owned());
 }

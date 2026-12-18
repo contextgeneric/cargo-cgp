@@ -1,0 +1,35 @@
+error[E0599]: the method `serve` exists for struct `App`, but its trait bounds were not satisfied
+  --> src/main.rs:51:9
+   |
+40 | pub struct App;
+   | -------------- method `serve` not found for this struct because it doesn't satisfy `App: Serve`
+...
+51 |     App.serve(8080);
+   |         ^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
+   |
+  ::: $CGP/crates/core/cgp-component/src/providers/redirect_lookup.rs:7:1
+   |
+ 7 | pub struct RedirectLookup<Key, Components>(pub PhantomData<(Key, Components)>);
+   | ------------------------------------------ doesn't satisfy `_: IsProviderFor<LogFilterComponent, App, LevelInfo>`
+   |
+note: trait bound `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<4, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<6, cgp::macro_prelude::Chars<..>>, PathCons<LogFilterComponent, Nil>>>>>>: IsProviderFor<LogFilterComponent, App, LevelInfo>` was not satisfied
+  --> src/main.rs:42:1
+   |
+42 | / delegate_components! {
+43 | |     App {
+   | |     ---
+44 | |         namespace DefaultNamespace;
+...  |
+48 | | }
+   | | ^ unsatisfied trait bound introduced here
+   | |_|
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `Serve` defines an item `serve`, perhaps you need to implement it
+  --> src/main.rs:34:1
+   |
+34 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

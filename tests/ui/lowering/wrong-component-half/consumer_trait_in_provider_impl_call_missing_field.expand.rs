@@ -3,10 +3,10 @@
 //!
 //! Two mistakes: `impl CanCalculateArea` should be `impl AreaCalculator`, and `Rectangle` lacks the
 //! `height` field the provider reads. No check lists the component, so the field surfaces only at
-//! the call `rectangle.area()`, whose `E0599` names the impl's unmet `HasField` bound among its
-//! method-probe notes. The tool reports the header as `[CGP-E032]` and resolves the call through the
-//! impl's requirements as written, so the call reads `[CGP-E001] missing field height`, the error
-//! the program gives once the header is fixed.
+//! the call `rectangle.area()`, whose `E0599` names the unmet `HasField` bound in its trait-bounds
+//! note. The tool reports the header as `[CGP-E032]` and resolves the call through the impl's
+//! requirements as written, so the call reads `[CGP-E001] missing field height` through the
+//! `CopyField` and `UseContext` chain, the error the program gives once the header is fixed.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
 extern crate std;
@@ -85,30 +85,26 @@ where
 {}
 impl<__Context__> CanCalculateArea<__Context__> for RectangleArea
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        let width: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("width")>,
-            ),
-        );
-        let height: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("height")>,
-            ),
-        );
+        let width: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("width"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
+        let height: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("height"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
         width * height
     }
 }
 impl<__Context__> IsProviderFor<CanCalculateAreaComponent, __Context__, ()>
 for RectangleArea
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
 {}
 ///Provider `RectangleArea` for [`CanCalculateArea`].
 pub struct RectangleArea;

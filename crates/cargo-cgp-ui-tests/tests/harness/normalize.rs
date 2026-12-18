@@ -35,6 +35,24 @@ error: boom
     );
 }
 
+// Property: for all paths under the sibling `cgp-crates` checkout, normalization writes
+// `$CGP_CRATES`, not `$CGP` followed by the rest of the directory's name.
+// Concern: the `cgp` checkout's path is a prefix of the `cgp-crates` checkout's path, so replacing
+// `$CGP` first would turn `/home/x/cgp-crates/…` into `$CGP-crates/…`.
+// Handled: `replace_paths` replaces the `cgp-crates` root before the `cgp` root.
+#[test]
+fn replaces_the_cgp_crates_checkout_before_the_cgp_checkout() {
+    let raw = "\
+  --> /home/x/cgp-crates/crates/error/cgp-error-std/src/impls/raise_boxed.rs:75:1
+  --> /home/x/cgp/crates/core/cgp-error/src/traits/can_raise_error.rs:10:1";
+    assert_eq!(
+        normalize(raw, &harness_dir(), &cgp_root(), &sysroot()),
+        "\
+  --> $CGP_CRATES/crates/error/cgp-error-std/src/impls/raise_boxed.rs:75:1
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error.rs:10:1"
+    );
+}
+
 #[test]
 fn collapses_chars_spines_regardless_of_truncation() {
     // The baseline renders a field-name spine non-deterministically: sometimes spelled to `Nil`,

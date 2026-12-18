@@ -224,4 +224,40 @@ for __PartialRefMode<'__a__, __R__, __F0__, IsPresent> {
         }
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialMode<__F0__, __F1__> {
+    type Delegate = Mode;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialMode<__F0__, __F1__>
+where
+    Mode: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialRefMode<'__a__, __R__, __F0__, __F1__> {
+    type Delegate = Mode;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefMode<'__a__, __R__, __F0__, __F1__>
+where
+    Mode: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {}

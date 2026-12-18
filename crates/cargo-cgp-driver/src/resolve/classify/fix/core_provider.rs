@@ -35,7 +35,7 @@ pub fn core_provider_hint<'tcx>(
         tcx.all_impls(parent.def_id).find_map(|impl_did| {
             match tcx.impl_trait_ref(impl_did).skip_binder().self_ty().kind() {
                 ty::Adt(def, _) if is_cgp_item(tcx, def.did(), name, CGP_COMPONENT_CRATE) => {
-                    Some(*def)
+                    Some(def)
                 }
                 _ => None,
             }

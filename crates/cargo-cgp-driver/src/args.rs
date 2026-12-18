@@ -4,7 +4,7 @@ use std::ffi::OsStr;
 use std::path::Path;
 
 use rustc_session::EarlyDiagCtxt;
-use rustc_session::config::ErrorOutputType;
+use rustc_session::output::ErrorOutputType;
 
 use crate::config::{VERBOSE_FLAG, VERBOSE_SHORT_FLAG};
 

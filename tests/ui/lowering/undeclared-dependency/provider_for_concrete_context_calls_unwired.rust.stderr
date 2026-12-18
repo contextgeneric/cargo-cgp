@@ -11,8 +11,11 @@ error[E0599]: the method `wave` exists for reference `&Person`, but its trait bo
 note: the candidate is defined in the trait `Waver`
   --> src/main.rs:23:5
    |
+22 | pub trait CanWave {
 23 |     fn wave(&self) -> String;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+24 | }
+   |
 note: the following trait bounds were not satisfied:
       `&Person: Waver<&Person>`
       `Person: Waver<Person>`

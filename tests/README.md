@@ -35,8 +35,11 @@ mirror the error catalog:
   reached by calling a method rather than through a check, whose cause plain `cargo check` hides.
 - [`ui/lowering/`](ui/lowering): failures in what a macro lowered the user's input into, among
   them `undeclared-dependency/` (a trait, inner provider, or abstract type a definition uses
-  without declaring it) and `wrong-component-half/` (a construct that names or sits on the wrong
-  half of a component, such as a consumer trait where its provider trait belongs).
+  without declaring it), `wrong-component-half/` (a construct that names or sits on the wrong
+  half of a component, such as a consumer trait where its provider trait belongs), and
+  `module-type-parameters/` (a `#[cgp_module]` type that leaves a parameter unused, lacks an
+  outlives bound, or names `Self` in a signature without `Self: Sized`, and an open import whose pin
+  takes the wrong arguments).
 - [`ui/wiring/`](ui/wiring): structural wiring failures, such as conflicting wiring, orphan-rule
   violations, cycles, and unconstrained generics, and `unresolved-wiring-name/` (a wiring key,
   value, or provider that names nothing, or the wrong kind of item).
@@ -110,8 +113,9 @@ passing as empty.
 
 ## Cross-crate fixtures
 
-Most fixtures are one standalone crate depending only on `cgp`, but a cross-crate scenario, such as
-the orphan rule or cross-crate coherence, exists only *between* crates, so the harness supports
+Most fixtures are one standalone crate depending only on `cgp`. Some need more: a cross-crate
+scenario, such as the orphan rule or cross-crate coherence, exists only *between* crates, and a
+fixture may need a crate beside `cgp`, such as an error backend. For these, the harness supports
 **auxiliary crates**. A fixture opts in with a directive naming a companion crate:
 
 ```rust
@@ -153,6 +157,11 @@ declare several. The auxiliary crates and the fixtures they back:
   which pins that a CGP crate keeps a suggestion at a token an attribute macro re-spanned, and
   [`ui/pass-through/function_macro_suggestion.rs`](ui/pass-through/function_macro_suggestion.rs),
   which pins that it keeps one at the end of a function-like macro's call.
+- `cgp-test-error-std`: re-exports the `cgp-error-std` backend from a sibling `cgp-crates` checkout,
+  through the `__CGP_CRATES_DIR__` placeholder. The backend names `cgp` by Git, so every throwaway
+  crate's manifest patches that Git source to the sibling `cgp` checkout. It backs
+  [`ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs`](ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs),
+  which routes a `String` to the backend's raise provider.
 
 One class compiles clean under the tool: two namespaces that inherit from each other, pinned by
 [`namespace_inheritance_cycle`](ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs).

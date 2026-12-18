@@ -420,12 +420,10 @@ impl<E: Emitter> DeferredTarget for CgpEmitter<E> {
 }
 
 /// The [`Emitter`] the session holds: it transforms a diagnostic as it arrives, through its
-/// [`CgpEmitter`], except while rustc's `analysis` query runs, when it queues the diagnostic for
-/// the wrapper around that query to transform once the query ends
-/// ([`crate::emitter::override_analysis`]).
+/// [`CgpEmitter`], except while rustc's analysis runs, when it queues the diagnostic to be
+/// transformed once the analysis ends ([`crate::emitter::override_required_analysis`]).
 pub struct DeferringEmitter<E: Emitter> {
-    /// The transforming half, shared with the `analysis` wrapper, which locks it while it processes
-    /// the queue.
+    /// The transforming half, which the processing of the queue shares and locks while it runs.
     emitter: Arc<Mutex<CgpEmitter<E>>>,
     /// The source map the inner emitter renders against, kept here because
     /// [`Emitter::source_map`] lends it out, which a value behind the lock cannot be.
@@ -434,7 +432,7 @@ pub struct DeferringEmitter<E: Emitter> {
 
 impl<E: Emitter + DynSend + 'static> DeferringEmitter<E> {
     /// Wrap `inner`, which renders against `source_map`, and register the transforming half for the
-    /// panic hook and for the `analysis` wrapper.
+    /// panic hook and for the processing of the queue.
     pub fn new(inner: E, source_map: Option<Arc<SourceMap>>) -> Self {
         let emitter = Arc::new(Mutex::new(CgpEmitter::new(inner, source_map.clone())));
         register_target(&emitter);
@@ -453,8 +451,8 @@ impl<E: Emitter> DeferringEmitter<E> {
 }
 
 impl<E: Emitter> Emitter for DeferringEmitter<E> {
-    /// Queue `diag` while `analysis` runs, or while the `analysis` wrapper holds the transforming
-    /// half, as when a query a transform forced emits; transform it now otherwise.
+    /// Queue `diag` while the analysis runs, or while the processing of the queue holds the
+    /// transforming half, as when a query a transform forced emits. Transform it now otherwise.
     fn emit_diagnostic(&mut self, diag: DiagInner) {
         if is_deferring() {
             return defer(diag);
@@ -536,7 +534,7 @@ impl<E: Emitter> Drop for CgpEmitter<E> {
         // it, and the repeats merged into an earlier block are the same whatever order rustc
         // produced the diagnostics in.
         let buffer = match self.source_map.as_deref() {
-            // The diagnostics without a span keep their order: those of `analysis` were sorted by
+            // The diagnostics without a span keep their order: those of the analysis were sorted by
             // content in their batch, and rustc's closing lines come last in a fixed order.
             Some(source_map) => {
                 sort_canonically(buffer, BufEntry::diag, source_map, Spanless::InArrivalOrder)

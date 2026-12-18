@@ -107,6 +107,19 @@ impl HasField<Symbol!("width")> for __PartialScene<IsPresent> {
         &self.width
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialScene<__F0__> {
+    type Delegate = Scene;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialScene<__F0__>
+where
+    Scene: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct ComputeArea;
 impl<Context, Code> Computer<Context, Code, f64> for ComputeArea {
     type Output = f64;

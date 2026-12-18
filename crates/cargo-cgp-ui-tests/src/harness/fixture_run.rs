@@ -194,6 +194,10 @@ fn join_flags(base: Option<&str>, extra: Option<&str>) -> String {
 /// Copy the fixture in as the throwaway crate's `src/main.rs`, which forces cargo to recompile, and
 /// run `cargo-cgp` with the given arguments, under `env` from [`tool_env`] and with
 /// `CARGO_CGP_NO_MANAGE` set; see `cgp-knowledge-base/cargo-cgp/implementation/testing.md`.
+///
+/// Each worker's tool passes build in that worker's own `target/cgp`: `CARGO_TARGET_DIR` names the
+/// worker's `target/`, so a `build.target-dir` in the user's cargo configuration, or an inherited
+/// `CARGO_TARGET_DIR`, cannot make the workers share one build directory.
 pub fn run_cargo_cgp(
     harness_crate: &Path,
     fixture: &Path,
@@ -208,6 +212,7 @@ pub fn run_cargo_cgp(
     command
         .current_dir(harness_crate)
         .env("CARGO_CGP_NO_MANAGE", "1")
+        .env("CARGO_TARGET_DIR", harness_crate.join("target"))
         .envs(env.iter().map(|(key, value)| (key, value)))
         .args(args);
     capture(&mut command, timeout)

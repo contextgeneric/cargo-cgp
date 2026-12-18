@@ -14,8 +14,11 @@ error[E0599]: the method `greet` exists for struct `Robot`, but its trait bounds
 note: the candidate is defined in the trait `Greeter`
   --> src/main.rs:16:5
    |
+15 | pub trait CanGreet {
 16 |     fn greet(&self);
    |     ^^^^^^^^^^^^^^^^
+17 | }
+   |
 note: trait bound `GreetPerson: IsProviderFor<GreeterComponent, Robot>` was not satisfied
   --> src/main.rs:27:1
    |

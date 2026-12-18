@@ -1,15 +1,15 @@
-error[E0277]: [CGP-E001] `BindErr<IdentMonadic, Double>` implements `Computer` only with `Input = Result<_, _>`, not `Input = u64`
+error[E0277]: [CGP-E001] `AndThen<IdentMonadic, Double>` implements `Computer` only with `Input = Result<_, _>`, not `Input = u64`
   --> src/main.rs:39:9
    |
 39 |         ComputerComponent: ((), u64),
    |         ^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E127] `BindErr<IdentMonadic, Double>` implements `Computer` only with `Input = Result<_, _>`, not `Input = u64`
+   = note: root cause: [CGP-E127] `AndThen<IdentMonadic, Double>` implements `Computer` only with `Input = Result<_, _>`, not `Input = u64`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCompute<(), u64>` for context `App`
-             └─ [CGP-E102] provider trait impl `Computer<(), u64>` with context `App` for provider `PipeMonadic<ErrMonadic, Product![Double, Double]>`
-               └─ [CGP-E102] provider trait impl `Computer<(), u64>` with context `App` for provider `ComposeHandlers<Double, BindErr<IdentMonadic, Double>>`
-                 └─ [CGP-E102] provider trait impl `Computer<(), u64>` with context `App` for provider `BindErr<IdentMonadic, Double>`
-                   └─ [CGP-E127] `BindErr<IdentMonadic, Double>` implements `Computer` only with `Input = Result<_, _>`, not `Input = u64`
+             └─ [CGP-E102] provider trait impl `Computer<(), u64>` with context `App` for provider `PipeMonadic<AndThenMonadic, Product![Double, Double]>`
+               └─ [CGP-E102] provider trait impl `Computer<(), u64>` with context `App` for provider `ComposeHandlers<Double, AndThen<IdentMonadic, Double>>`
+                 └─ [CGP-E102] provider trait impl `Computer<(), u64>` with context `App` for provider `AndThen<IdentMonadic, Double>`
+                   └─ [CGP-E127] `AndThen<IdentMonadic, Double>` implements `Computer` only with `Input = Result<_, _>`, not `Input = u64`
 
 For more information about this error, try `rustc --explain E0277`.

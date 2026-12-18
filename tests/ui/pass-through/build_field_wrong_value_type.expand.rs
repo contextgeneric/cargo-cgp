@@ -182,6 +182,21 @@ for __PartialPerson<__F0__, IsPresent> {
         &self.last_name
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialPerson<__F0__, __F1__> {
+    type Delegate = Person;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialPerson<__F0__, __F1__>
+where
+    Person: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Person::builder().build_field(PhantomData::<Symbol!("first_name")>, 42_u32);
 }

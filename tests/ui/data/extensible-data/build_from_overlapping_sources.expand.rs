@@ -181,6 +181,21 @@ impl<__F0__: MapType> HasField<Symbol!("bar")> for __PartialFooBar<__F0__, IsPre
         &self.bar
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialFooBar<__F0__, __F1__> {
+    type Delegate = FooBar;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialFooBar<__F0__, __F1__>
+where
+    FooBar: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct BarBaz {
     pub bar: String,
     pub baz: bool,
@@ -350,6 +365,21 @@ impl<__F0__: MapType> HasField<Symbol!("baz")> for __PartialBarBaz<__F0__, IsPre
         &self.baz
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialBarBaz<__F0__, __F1__> {
+    type Delegate = BarBaz;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialBarBaz<__F0__, __F1__>
+where
+    BarBaz: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct FooBarBaz {
     pub foo: u64,
     pub bar: String,
@@ -589,6 +619,26 @@ for __PartialFooBarBaz<__F0__, __F1__, IsPresent> {
         &self.baz
     }
 }
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialFooBarBaz<__F0__, __F1__, __F2__> {
+    type Delegate = FooBarBaz;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialFooBarBaz<__F0__, __F1__, __F2__>
+where
+    FooBarBaz: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _: FooBarBaz = FooBarBaz::builder()
         .build_from(FooBar {

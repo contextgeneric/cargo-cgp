@@ -1,0 +1,7 @@
+error[E0609]: no field `cents` on type `&<__Context__ as amounts::Amounts>::Amount`
+  --> src/main.rs:29:12
+   |
+29 |     amount.cents
+   |            ^^^^^ unknown field
+
+For more information about this error, try `rustc --explain E0609`.

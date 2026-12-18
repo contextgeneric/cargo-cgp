@@ -66,13 +66,13 @@ error[E0599]: the method `area` exists for struct `Rectangle`, but its trait bou
 note: the candidate is defined in the trait `AreaCalculator`
   --> src/main.rs:19:5
    |
+18 | pub trait CanCalculateArea {
 19 |     fn area(&self) -> f64;
    |     ^^^^^^^^^^^^^^^^^^^^^^
-note: trait bound `Rectangle: cgp::macro_prelude::HasField<Symbol<6, cgp::macro_prelude::Chars<..>>>` was not satisfied
-  --> src/main.rs:22:1
-   |
-22 | #[cgp_impl(new RectangleArea)]
-   | ^^^^^^^^^^^^^^^-------------^^ unsatisfied trait bound introduced here
+20 | }
+   = note: the following trait bounds were not satisfied:
+           `Rectangle: cgp::macro_prelude::HasField<Symbol<6, cgp::macro_prelude::Chars<..>>>`
+           which is required by `Rectangle: CanCalculateArea`
 note: the trait `cgp::macro_prelude::HasField` must be implemented
   --> $CGP/crates/core/cgp-field/src/traits/has_field.rs:10:1
    |
@@ -85,7 +85,6 @@ note: `CanCalculateArea` defines an item `area`, perhaps you need to implement i
 18 | pub trait CanCalculateArea {
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^
 19 |     fn area(&self) -> f64;
-   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
    |
 43 -     let _ = rectangle.area();

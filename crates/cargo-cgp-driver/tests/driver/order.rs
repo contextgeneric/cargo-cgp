@@ -130,8 +130,9 @@ fn messages(diags: &[DiagInner]) -> Vec<String> {
         .collect()
 }
 
-// Concern: a batch of `analysis` can hold two diagnostics with a dummy span, which rustc's threads
-//   emit in either order, and the batch would then be processed and printed in that order.
+// Concern: a batch of the analysis's queue can hold two diagnostics with a dummy span, which
+//   rustc's threads emit in either order, and the batch would then be processed and printed in
+//   that order.
 // Handled: the batch sorts with `Spanless::ByContent`, which reads the message into the order.
 // Property: for both arrival orders of two diagnostics with a dummy span, `sort_canonically` with
 //   `Spanless::ByContent` gives one order; with `Spanless::InArrivalOrder`, as the flush sorts,

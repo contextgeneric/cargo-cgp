@@ -94,5 +94,5 @@ fn adapt<'tcx>(
     if matches!(provider.kind(), ty::Adt(own, _) if own.did() == adapter.did()) {
         return None;
     }
-    Some(Ty::new_adt(tcx, *adapter, tcx.mk_args(&[provider.into()])))
+    Some(Ty::new_adt(tcx, adapter, tcx.mk_args(&[provider.into()])))
 }

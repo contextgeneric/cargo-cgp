@@ -29,8 +29,11 @@ error[E0599]: the method `area` exists for reference `&__Context__`, but its tra
 note: the candidate is defined in the trait `AreaCalculator`
   --> src/main.rs:18:5
    |
+17 | pub trait CanCalculateArea<Shape> {
 18 |     fn area(&self, shape: &Shape) -> f64;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | }
+   |
 note: the following trait bounds were not satisfied:
       `&__Context__: AreaCalculator<&__Context__, _>`
       `__Context__: AreaCalculator<__Context__, _>`

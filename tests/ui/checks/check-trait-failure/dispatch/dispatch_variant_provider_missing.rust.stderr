@@ -1,0 +1,64 @@
+error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProviderFor<_, App, Bar>` is not satisfied
+  --> src/main.rs:50:9
+   |
+50 |         EncoderComponent: FooBar,
+   |         ^^^^^^^^^^^^^^^^ the trait `IsProviderFor<EncoderComponent, App, Bar>` is not implemented for `RedirectLookup<App, PathCons<EncoderComponent, Nil>>`
+   |
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<EncoderComponent, __Context__, T>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+           and 16 others
+note: required for `App` to implement `IsProviderFor<EncoderComponent, App, Bar>`
+  --> src/main.rs:39:1
+   |
+39 | / delegate_components! {
+40 | |     App {
+   | |     ^^^
+41 | |         open EncoderComponent;
+...  |
+46 | | }
+   | |_^
+note: required for `App` to implement `Encoder<App, Bar>`
+  --> src/main.rs:15:1
+   |
+15 |   #[cgp_component(Encoder)]
+   |  _^^^^^^^^^^^^^^^^^^^^^^^^^
+16 | | #[derive_dispatch]
+17 | | pub trait CanEncode<T> {
+   | |______________________^
+note: required for `App` to implement `CanEncode<Bar>`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Encoder)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+16 | #[derive_dispatch]
+17 | pub trait CanEncode<T> {
+   |           ^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `UseContext` to implement `Encoder<App, Bar>`
+note: required for `Either<Field<Symbol<3, Chars<..>>, Bar>, Void>` to implement `__Encoder__method__encode<'__a__, App, UseContext, _>`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Encoder)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 3 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<EncoderComponent, Nil>>` to implement `IsProviderFor<EncoderComponent, App, FooBar>`
+   = note: required for `App` to implement `CanUseComponent<EncoderComponent, FooBar>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:48:1
+   |
+48 | / check_components! {
+49 | |     App {
+50 | |         EncoderComponent: FooBar,
+51 | |     }
+52 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

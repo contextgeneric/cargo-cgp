@@ -1,0 +1,22 @@
+error[E0277]: the size for values of type `Self` cannot be known at compilation time
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_module]
+   | ^^^^^^^^^^^^^ doesn't have a size known at compile-time
+   |
+note: required by an implicit `Sized` bound in `__Holder`
+  --> src/main.rs:18:12
+   |
+18 |     struct Holder {
+   |            ^^^^^^ required by the implicit `Sized` requirement on this type parameter in `__Holder`
+   = note: this error originates in the attribute macro `cgp_module` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting `Self`
+   |
+22 |     fn take(holder: Holder) -> u8 where Self: Sized {
+   |                                   +++++++++++++++++
+help: consider relaxing the implicit `Sized` restriction
+   |
+18 |     struct Holder: ?Sized {
+   |                  ++++++++
+
+For more information about this error, try `rustc --explain E0277`.

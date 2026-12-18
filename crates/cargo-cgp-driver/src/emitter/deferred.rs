@@ -1,12 +1,16 @@
-//! Holding the diagnostics rustc emits during its `analysis` query, and transforming them once the
-//! query ends.
+//! Holding the diagnostics rustc emits during its analysis passes, and transforming them once the
+//! passes end.
 //!
 //! rustc emits each diagnostic while holding its diagnostic context's lock, and the emitter's
 //! transforms force compiler queries. A query that emits re-enters that lock, which panics on one
-//! thread and blocks under the parallel front end. So while `analysis` runs, the emitter only
-//! queues what arrives ([`defer`]), and a wrapper around the query ([`override_analysis`])
-//! transforms the queue once type checking has finished and no lock is held. Diagnostics emitted
-//! before or after `analysis`, such as name resolution's, keep the streaming path. See
+//! thread and blocks under the parallel front end. So while the analysis runs, the emitter only
+//! queues what arrives ([`defer`]). rustc's `full_analysis` first runs the `required_analysis`
+//! query, where the crate is type-checked, and stops a crate that reported an error there with a
+//! fatal error. For any other crate, it runs the lint passes and returns. A wrapper around the
+//! query ([`override_required_analysis`]) starts the queue and transforms it at once for a crate
+//! that stops, and the `after_analysis` callback transforms it for one that does not
+//! ([`transform_deferred`]), each with no lock held. Diagnostics emitted before or after the
+//! analysis, such as name resolution's, keep the streaming path. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
 
 use std::any::Any;
@@ -34,15 +38,20 @@ use crate::resolve::anchor::check_entry_obligation;
 /// untransformed, so a transform whose queries keep emitting cannot loop.
 pub const MAX_ROUNDS: usize = 8;
 
-/// Whether `analysis` is running, so a diagnostic arriving now is queued rather than transformed.
+/// Whether the analysis is running, so a diagnostic arriving now is queued rather than
+/// transformed.
+///
+/// Invariant: `DEFERRING` holds only from [`required_analysis_deferred`]'s call of the original
+/// provider until the queue's processing starts ([`transform_deferred`] or [`transform_queue`]),
+/// or until that call unwinds with a panic other than a fatal error.
 static DEFERRING: AtomicBool = AtomicBool::new(false);
 
-/// The diagnostics queued while `analysis` runs or while the processing holds the emitter, in
+/// The diagnostics queued while the analysis runs or while the processing holds the emitter, in
 /// arrival order.
 static QUEUE: Mutex<Vec<DiagInner>> = Mutex::new(Vec::new());
 
-/// The `analysis` provider the compiler would have run, which the wrapper calls.
-static ORIGINAL_ANALYSIS: OnceLock<for<'tcx> fn(TyCtxt<'tcx>, ())> = OnceLock::new();
+/// The `required_analysis` provider the compiler would have run, which the wrapper calls.
+static ORIGINAL_REQUIRED_ANALYSIS: OnceLock<for<'tcx> fn(TyCtxt<'tcx>, ())> = OnceLock::new();
 
 /// What the processing can do with the emitter, without knowing its inner emitter's type.
 pub trait DeferredTarget {
@@ -57,7 +66,7 @@ pub trait DeferredTarget {
     fn keep_untransformed(&mut self, diag: DiagInner);
 }
 
-/// The registered emitter, as the wrapper around `analysis` reaches it.
+/// The registered emitter, as the processing of the queue reaches it.
 type SharedTarget = Mutex<dyn DeferredTarget + DynSend>;
 
 thread_local! {
@@ -65,7 +74,7 @@ thread_local! {
     static LOCAL_TARGET: LocalSlot<SharedTarget> = const { RefCell::new(None) };
 }
 
-/// The emitter the wrapper processes the queue with, found on whichever thread runs `analysis`.
+/// The emitter the queue is processed with, found on whichever thread runs the analysis.
 static TARGET: Registry<SharedTarget> = Registry::new(&LOCAL_TARGET);
 
 /// Register `target` as the emitter that processes the queue.
@@ -74,7 +83,7 @@ pub fn register_target<T: DeferredTarget + DynSend + 'static>(target: &Arc<Mutex
     TARGET.register(&target);
 }
 
-/// Whether a diagnostic arriving now must be queued, because `analysis` is running.
+/// Whether a diagnostic arriving now must be queued, because the analysis is running.
 pub fn is_deferring() -> bool {
     DEFERRING.load(Ordering::SeqCst)
 }
@@ -89,35 +98,83 @@ pub fn take_queued() -> Vec<DiagInner> {
     std::mem::take(&mut *lock_output(&QUEUE))
 }
 
-/// Replace the `analysis` provider with one that processes the queue when the query ends. Passed
-/// to the compiler as `Config::override_queries`.
-pub fn override_analysis(_session: &Session, providers: &mut Providers) {
-    let _ = ORIGINAL_ANALYSIS.set(providers.queries.analysis);
-    providers.queries.analysis = analysis_then_transform;
+/// Replace the `required_analysis` provider with one that queues the diagnostics of the analysis.
+/// Passed to the compiler as `Config::override_queries`.
+pub fn override_required_analysis(_session: &Session, providers: &mut Providers) {
+    let _ = ORIGINAL_REQUIRED_ANALYSIS.set(providers.queries.required_analysis);
+    providers.queries.required_analysis = required_analysis_deferred;
 }
 
-/// Run the original `analysis` with the diagnostics queued, then transform the queue in the
-/// canonical order ([`sort_canonically`], [`preferred_first`]) and resume the fatal-error unwind
-/// `analysis` ends a failing crate with.
+/// Run the original `required_analysis` with the diagnostics queued, and transform the queue
+/// ([`transform_queue`]) when `full_analysis` stops the crate right after the query. It stops a
+/// crate whose query raised a fatal error or reported an error other than a lint's. Any other
+/// crate keeps queueing through the lint passes that follow, for the `after_analysis` callback to
+/// transform ([`transform_deferred`]).
+///
+/// Relies on (assumed from `rustc_interface::passes::full_analysis` on `nightly-2026-12-18`):
+/// `full_analysis` calls `required_analysis` first, raises a fatal error right after it when
+/// `has_errors_excluding_lint_errors()` holds, and otherwise returns to `rustc_driver`, which then
+/// calls `after_analysis`.
+///
+/// Postcondition: when the wrapper returns or unwinds with a fatal error, the queue is open
+/// (`DEFERRING` holds) exactly when the original returned and no error other than a lint's was
+/// reported; otherwise the queue has been transformed.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md` for the batches and the
 /// unwinds.
-fn analysis_then_transform(tcx: TyCtxt<'_>, key: ()) {
-    let original = *ORIGINAL_ANALYSIS
+fn required_analysis_deferred(tcx: TyCtxt<'_>, key: ()) {
+    let original = *ORIGINAL_REQUIRED_ANALYSIS
         .get()
-        .expect("the original analysis is stored with the override");
-    let Some(target) = registered_target() else {
+        .expect("the original required analysis is stored with the override");
+    if registered_target().is_none() {
         return original(tcx, key);
-    };
+    }
 
     DEFERRING.store(true, Ordering::SeqCst);
     let result = panic::catch_unwind(AssertUnwindSafe(|| original(tcx, key)));
-    DEFERRING.store(false, Ordering::SeqCst);
     let unwound = match result {
         Ok(()) => None,
         Err(payload) if payload.is::<FatalErrorMarker>() => Some(payload),
-        Err(payload) => panic::resume_unwind(payload),
+        Err(payload) => {
+            DEFERRING.store(false, Ordering::SeqCst);
+            panic::resume_unwind(payload)
+        }
     };
+    // `full_analysis` raises a fatal error on this condition once the query returns, before the
+    // `after_analysis` callback could transform the queue.
+    let stops_here = unwound.is_some() || tcx.dcx().has_errors_excluding_lint_errors().is_some();
+    if !stops_here {
+        return;
+    }
+    // The queue is transformed even when the query unwound, and the query's own fatal error then
+    // takes precedence over one the processing kept.
+    let kept = transform_queue(tcx);
+    if let Some(payload) = unwound.or(kept) {
+        panic::resume_unwind(payload);
+    }
+}
+
+/// End the queueing that [`override_required_analysis`] started and transform the queue in the
+/// canonical order, resuming a fatal error the processing kept. A closed queue is left as it is,
+/// as after a crate whose required analysis already transformed it.
+///
+/// Precondition: rustc's analysis has returned and no diagnostic lock is held, as in the
+/// `after_analysis` callback; a call from the emitter would transform under rustc's lock.
+/// Postcondition: the queue is closed (`DEFERRING` is false), and a second call does nothing.
+pub fn transform_deferred(tcx: TyCtxt<'_>) {
+    if !DEFERRING.swap(false, Ordering::SeqCst) {
+        return;
+    }
+    if let Some(payload) = transform_queue(tcx) {
+        panic::resume_unwind(payload);
+    }
+}
+
+/// Stop queueing, then transform the queue in the canonical order ([`sort_canonically`],
+/// [`preferred_first`]), and return a fatal error the processing kept, for the caller to resume.
+fn transform_queue(tcx: TyCtxt<'_>) -> Option<Box<dyn Any + Send>> {
+    DEFERRING.store(false, Ordering::SeqCst);
+    let target = registered_target()?;
 
     // A query a transform forces may emit; that diagnostic finds the emitter locked and is queued,
     // to be taken in the next batch.
@@ -159,9 +216,7 @@ fn analysis_then_transform(tcx: TyCtxt<'_>, key: ()) {
             Handling::KeepUntransformed => target.keep_untransformed(diag),
         })
     };
-    if let Some(payload) = unwound.or(stopped).or(fatal.into_inner()) {
-        panic::resume_unwind(payload);
-    }
+    stopped.or(fatal.into_inner())
 }
 
 /// The fatal error a step of the processing raised, kept for the caller to resume.

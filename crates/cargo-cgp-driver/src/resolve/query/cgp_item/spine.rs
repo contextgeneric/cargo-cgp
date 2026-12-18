@@ -63,7 +63,7 @@ pub fn trim_unknown_path_tail<'tcx>(tcx: TyCtxt<'tcx>, path: Ty<'tcx>) -> Option
     }
 
     Some(segments[..kept].iter().rev().fold(rest, |tail, &head| {
-        Ty::new_adt(tcx, *cons_def, tcx.mk_args(&[head.into(), tail.into()]))
+        Ty::new_adt(tcx, cons_def, tcx.mk_args(&[head.into(), tail.into()]))
     }))
 }
 

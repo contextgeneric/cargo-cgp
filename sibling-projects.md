@@ -14,6 +14,7 @@ error-code catalog.
 |---|---|---|---|
 | `cgp` | <https://github.com/contextgeneric/cgp> | `main` | The CGP library: the proc-macro suite and the runtime crates its expansions target. |
 | `cgp-skills` | <https://github.com/contextgeneric/cgp-skills> | `main` | The agent skills for CGP, deployed on their own, the `/cgp` skill among them. |
+| `cgp-crates` | <https://github.com/contextgeneric/cgp-crates> | `main` | The repository for CGP's standalone crates, kept apart from the `cgp` repository: one Cargo workspace with a directory per family of crates, holding the error backends `cgp-error-anyhow`, `cgp-error-eyre`, and `cgp-error-std` and the logging backends `cgp-log-tracing`, `cgp-log-log`, and `cgp-log-slog`. |
 | `cgp-knowledge-base` | <https://github.com/contextgeneric/cgp-knowledge-base> | `main` | The consolidated documentation for every CGP project, written by and for AI agents. |
 
 The knowledge base's [sibling-projects.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/sibling-projects.md) is the authoritative list of the whole ecosystem,

@@ -1,0 +1,39 @@
+error[E0277]: the trait bound `NotifyByEmail: IsProviderFor<NotifierComponent, App>` is not satisfied
+  --> src/main.rs:52:23
+   |
+52 |     #[check_providers(NotifyByEmail, NotifyBySlack)]
+   |                       ^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<NotifierComponent, App>` is not implemented for `NotifyByEmail`
+  --> src/main.rs:24:16
+   |
+24 | #[cgp_impl(new NotifyByEmail)]
+   |                ^^^^^^^^^^^^^
+help: the trait `IsProviderFor<NotifierComponent, __Context__>` is conditionally implemented for `NotifyByEmail`
+  --> src/main.rs:25:1
+   |
+24 |   #[cgp_impl(new NotifyByEmail)]
+   |   ------------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<10, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<10, Chars<..>>>>::Value: AsRef<str>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<10, Chars<..>>>>::Value: 'static`
+25 | / impl Notifier {
+26 | |     fn notify(&self, #[implicit] smtp_relay: &str, message: &str) -> String {
+27 | |         format!("email via {smtp_relay}: {message}")
+28 | |     }
+29 | | }
+   | |_^
+note: required by a bound in `CheckSelectableNotifiers`
+  --> src/main.rs:50:1
+   |
+50 | / check_components! {
+51 | |     #[check_trait(CheckSelectableNotifiers)]
+52 | |     #[check_providers(NotifyByEmail, NotifyBySlack)]
+53 | |     App {
+...  |
+56 | | }
+   | |_^ required by this bound in `CheckSelectableNotifiers`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

@@ -139,6 +139,19 @@ impl HasField<Symbol!("db_path")> for __PartialDb<IsPresent> {
         &self.db_path
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialDb<__F0__> {
+    type Delegate = Db;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialDb<__F0__>
+where
+    Db: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct Http {
     pub url: String,
 }
@@ -231,6 +244,19 @@ impl HasField<Symbol!("url")> for __PartialHttp<IsPresent> {
         &self.url
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialHttp<__F0__> {
+    type Delegate = Http;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialHttp<__F0__>
+where
+    Http: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct App {
     pub db_path: String,
 }
@@ -325,6 +351,19 @@ impl HasField<Symbol!("db_path")> for __PartialApp<IsPresent> {
         &self.db_path
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialApp<__F0__> {
+    type Delegate = App;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialApp<__F0__>
+where
+    App: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 impl<__Context__, Code, Input> Handler<__Context__, Code, Input> for BuildDb
 where
     __Context__: HasErrorType,

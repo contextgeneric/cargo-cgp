@@ -1,0 +1,15 @@
+error[E0599]: [CGP-E003] missing wiring for `@cgp.core.log.filter.LogFilterComponent.LevelInfo` on `App`
+  --> src/main.rs:51:9
+   |
+51 |     App.serve(8080);
+   |         ^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@cgp.core.log.filter.LogFilterComponent.LevelInfo` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `Serve` for `App`
+             └─ [CGP-E101] consumer trait impl `CanFilterLog<LevelInfo>` for context `App`
+               └─ [CGP-E103] redirect lookup to `@cgp.core.log.filter.LogFilterComponent` in `App`
+                 └─ [CGP-E113] missing wiring for `@cgp.core.log.filter.LogFilterComponent.LevelInfo` on `App`
+   = help: wire `@cgp.core.log.filter.LogFilterComponent.LevelInfo` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0599`.

@@ -106,6 +106,19 @@ impl HasField<Symbol!("host")> for __PartialHost<IsPresent> {
         &self.host
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialHost<__F0__> {
+    type Delegate = Host;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialHost<__F0__>
+where
+    Host: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct Server {
     pub host: String,
     pub port: Port,
@@ -275,6 +288,21 @@ impl<__F0__: MapType> HasField<Symbol!("port")> for __PartialServer<__F0__, IsPr
         &self.port
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialServer<__F0__, __F1__> {
+    type Delegate = Server;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialServer<__F0__, __F1__>
+where
+    Server: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Server::build_with_default(Host { host: "h".into() });
 }

@@ -1,0 +1,36 @@
+error[E0038]: the trait `DynFetcher` is not dyn compatible
+  --> src/main.rs:27:10
+   |
+27 | #[derive(HasField)]
+   |          ^^^^^^^^ `DynFetcher` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> src/main.rs:22:1
+   |
+20 | #[cgp_component(Fetcher)]
+   |                 ------- this trait is not dyn compatible...
+21 | #[derive_dyn]
+22 | #[async_trait]
+   | ^^^^^^^^^^^^^^ ...because method `fetch` references an `impl Trait` type in its return type
+   = help: consider moving `fetch` to another trait
+   = note: this error originates in the derive macro `HasField` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0038]: the trait `DynFetcher` is not dyn compatible
+  --> src/main.rs:29:22
+   |
+29 |     pub fetcher: Box<dyn DynFetcher<App>>,
+   |                      ^^^^^^^^^^^^^^^^^^^ `DynFetcher` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> src/main.rs:22:1
+   |
+20 | #[cgp_component(Fetcher)]
+   |                 ------- this trait is not dyn compatible...
+21 | #[derive_dyn]
+22 | #[async_trait]
+   | ^^^^^^^^^^^^^^ ...because method `fetch` references an `impl Trait` type in its return type
+   = help: consider moving `fetch` to another trait
+
+For more information about this error, try `rustc --explain E0038`.

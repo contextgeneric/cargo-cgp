@@ -18,7 +18,9 @@ the note:
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
              └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
-               └─ [CGP-E110] missing field `height` on `Rectangle`
+               └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("height")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("height")>` for `UseContext`
+                   └─ [CGP-E110] missing field `height` on `Rectangle`
 ```
 
 `cargo cgp check` leads with the root cause for the classes it recognizes, and the tool does not yet
@@ -26,8 +28,8 @@ reshape every class.
 
 The crate links no compiler internals, so it builds and tests on any toolchain, while the driver
 needs the pinned nightly. It is published so that `cargo-cgp-driver` and `cargo-cgp-expand` can
-depend on it, and its API serves those two crates alone, so it may change in any release. To read
-CGP's errors this way, install `cargo-cgp` instead.
+depend on it. Its API serves those two crates alone, so it may change in any release. To read CGP's
+errors this way, install `cargo-cgp` instead.
 
 The [CGP website](https://contextgeneric.dev/) explains how to
 [read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output) and

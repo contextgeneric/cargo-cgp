@@ -77,61 +77,49 @@ where
 {}
 impl<__Context__> Summer<__Context__> for SumFields
 where
-    __Context__: HasField<Symbol!("alpha"), Value = u64>
-        + HasField<Symbol!("beta"), Value = u64>
-        + HasField<Symbol!("gamma"), Value = u64>
-        + HasField<Symbol!("delta"), Value = u64>
-        + HasField<Symbol!("epsilon"), Value = u64>
-        + HasField<Symbol!("zeta"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("alpha"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("beta"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("gamma"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("delta"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("epsilon"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("zeta"), Value = u64>,
 {
     fn sum(__context__: &__Context__) -> u64 {
-        let alpha: u64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("alpha")>,
-            ),
-        );
-        let beta: u64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("beta")>,
-            ),
-        );
-        let gamma: u64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("gamma")>,
-            ),
-        );
-        let delta: u64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("delta")>,
-            ),
-        );
-        let epsilon: u64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("epsilon")>,
-            ),
-        );
-        let zeta: u64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("zeta")>,
-            ),
-        );
+        let alpha: u64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("alpha"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
+        let beta: u64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("beta"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
+        let gamma: u64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("gamma"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
+        let delta: u64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("delta"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
+        let epsilon: u64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("epsilon"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
+        let zeta: u64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("zeta"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
         alpha + beta + gamma + delta + epsilon + zeta
     }
 }
 impl<__Context__> IsProviderFor<SummerComponent, __Context__, ()> for SumFields
 where
-    __Context__: HasField<Symbol!("alpha"), Value = u64>
-        + HasField<Symbol!("beta"), Value = u64>
-        + HasField<Symbol!("gamma"), Value = u64>
-        + HasField<Symbol!("delta"), Value = u64>
-        + HasField<Symbol!("epsilon"), Value = u64>
-        + HasField<Symbol!("zeta"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("alpha"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("beta"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("gamma"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("delta"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("epsilon"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("zeta"), Value = u64>,
 {}
 ///Provider `SumFields` for [`Summer`].
 pub struct SumFields;

@@ -1,0 +1,347 @@
+#![feature(prelude_import)]
+//! A computer's enum input wired to `UseDispatch` while its first variant's payload has no entry.
+//!
+//! `CanCompute` carries `#[derive_dispatch]`, so `@ComputerComponent.<Code> Code.Shape:
+//! UseDispatch` sends each payload back through the context's wiring. `UseDispatch` takes the
+//! associated `Output` from the first variant's provider, and the context wires `Square` but not
+//! `Circle`. Both the `Output` helper and the walk reach the missing entry, so the tree has two
+//! branches that end at
+//! ``[CGP-E113] missing wiring for `@ComputerComponent.Area.Circle` on `App` ``.
+//!
+//! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use core::marker::PhantomData;
+use cgp::core::component::UseDispatch;
+use cgp::extra::handler::{Computer, ComputerComponent};
+use cgp::prelude::*;
+pub struct Area;
+pub enum Shape {
+    Circle(Circle),
+    Square(Square),
+}
+impl HasFields for Shape {
+    type Fields = Enum! { Circle(Circle), Square(Square) };
+}
+impl HasFieldsRef for Shape {
+    type FieldsRef<'__a> = Enum! { Circle(&'__a Circle), Square(&'__a Square) }
+    where
+        Self: '__a;
+}
+impl FromFields for Shape {
+    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
+        match rest {
+            Either::Left(field) => {
+                let field = field.value;
+                Self::Circle(field)
+            }
+            Either::Right(rest) => {
+                match rest {
+                    Either::Left(field) => {
+                        let field = field.value;
+                        Self::Square(field)
+                    }
+                    Either::Right(rest) => match rest {}
+                }
+            }
+        }
+    }
+}
+impl ToFields for Shape {
+    fn to_fields(self) -> <Self as HasFields>::Fields {
+        match self {
+            Self::Circle(field) => Either::Left(::core::convert::Into::into(field)),
+            Self::Square(field) => {
+                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            }
+        }
+    }
+}
+impl ToFieldsRef for Shape {
+    fn to_fields_ref<'__a>(&'__a self) -> <Self as HasFieldsRef>::FieldsRef<'__a>
+    where
+        Self: '__a,
+    {
+        match self {
+            Self::Circle(field) => Either::Left(::core::convert::Into::into(field)),
+            Self::Square(field) => {
+                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            }
+        }
+    }
+}
+impl FromVariant<Symbol!("Circle")> for Shape {
+    type Value = Circle;
+    fn from_variant(
+        _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
+        value: <Self as FromVariant<Symbol!("Circle")>>::Value,
+    ) -> Self {
+        Self::Circle(value)
+    }
+}
+impl FromVariant<Symbol!("Square")> for Shape {
+    type Value = Square;
+    fn from_variant(
+        _tag: ::core::marker::PhantomData<Symbol!("Square")>,
+        value: <Self as FromVariant<Symbol!("Square")>>::Value,
+    ) -> Self {
+        Self::Square(value)
+    }
+}
+///The partial extractor for [`Shape`].
+pub enum __PartialShape<__F0__: MapType, __F1__: MapType> {
+    Circle(<__F0__ as MapType>::Map<Circle>),
+    Square(<__F1__ as MapType>::Map<Square>),
+}
+///The borrowed partial extractor for [`Shape`].
+pub enum __PartialRefShape<'__a__, __R__: MapTypeRef, __F0__: MapType, __F1__: MapType> {
+    Circle(<__F0__ as MapType>::Map<<__R__ as MapTypeRef>::Map<'__a__, Circle>>),
+    Square(<__F1__ as MapType>::Map<<__R__ as MapTypeRef>::Map<'__a__, Square>>),
+}
+impl<__F0__: MapType, __F1__: MapType> PartialData for __PartialShape<__F0__, __F1__> {
+    type Target = Shape;
+}
+impl<'__a__, __R__: MapTypeRef, __F0__: MapType, __F1__: MapType> PartialData
+for __PartialRefShape<'__a__, __R__, __F0__, __F1__> {
+    type Target = Shape;
+}
+impl HasExtractor for Shape {
+    type Extractor = __PartialShape<IsPresent, IsPresent>;
+    fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
+        match self {
+            Self::Circle(value) => __PartialShape::Circle(value),
+            Self::Square(value) => __PartialShape::Square(value),
+        }
+    }
+    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
+        match extractor {
+            __PartialShape::Circle(value) => Self::Circle(value),
+            __PartialShape::Square(value) => Self::Square(value),
+        }
+    }
+}
+impl HasExtractorRef for Shape {
+    type ExtractorRef<'__a__> = __PartialRefShape<'__a__, IsRef, IsPresent, IsPresent>
+    where
+        Self: '__a__;
+    fn extractor_ref<'__a__>(
+        &'__a__ self,
+    ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
+        match self {
+            Self::Circle(value) => __PartialRefShape::Circle(value),
+            Self::Square(value) => __PartialRefShape::Square(value),
+        }
+    }
+}
+impl HasExtractorMut for Shape {
+    type ExtractorMut<'__a__> = __PartialRefShape<'__a__, IsMut, IsPresent, IsPresent>
+    where
+        Self: '__a__;
+    fn extractor_mut<'__a__>(
+        &'__a__ mut self,
+    ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
+        match self {
+            Self::Circle(value) => __PartialRefShape::Circle(value),
+            Self::Square(value) => __PartialRefShape::Square(value),
+        }
+    }
+}
+impl FinalizeExtract for __PartialShape<IsVoid, IsVoid> {
+    fn finalize_extract<__T__>(self) -> __T__ {
+        match self {}
+    }
+}
+impl<'__a__, __R__: MapTypeRef> FinalizeExtract
+for __PartialRefShape<'__a__, __R__, IsVoid, IsVoid> {
+    fn finalize_extract<__T__>(self) -> __T__ {
+        match self {}
+    }
+}
+impl<__F1__: MapType> ExtractField<Symbol!("Circle")>
+for __PartialShape<IsPresent, __F1__> {
+    type Value = Circle;
+    type Remainder = __PartialShape<IsVoid, __F1__>;
+    fn extract_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
+    ) -> Result<
+        <Self as ExtractField<Symbol!("Circle")>>::Value,
+        <Self as ExtractField<Symbol!("Circle")>>::Remainder,
+    > {
+        match self {
+            __PartialShape::Circle(value) => Ok(value),
+            __PartialShape::Square(value) => Err(__PartialShape::Square(value)),
+        }
+    }
+}
+impl<__F0__: MapType> ExtractField<Symbol!("Square")>
+for __PartialShape<__F0__, IsPresent> {
+    type Value = Square;
+    type Remainder = __PartialShape<__F0__, IsVoid>;
+    fn extract_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("Square")>,
+    ) -> Result<
+        <Self as ExtractField<Symbol!("Square")>>::Value,
+        <Self as ExtractField<Symbol!("Square")>>::Remainder,
+    > {
+        match self {
+            __PartialShape::Circle(value) => Err(__PartialShape::Circle(value)),
+            __PartialShape::Square(value) => Ok(value),
+        }
+    }
+}
+impl<'__a__, __R__: MapTypeRef, __F1__: MapType> ExtractField<Symbol!("Circle")>
+for __PartialRefShape<'__a__, __R__, IsPresent, __F1__> {
+    type Value = <__R__ as MapTypeRef>::Map<'__a__, Circle>;
+    type Remainder = __PartialRefShape<'__a__, __R__, IsVoid, __F1__>;
+    fn extract_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
+    ) -> Result<
+        <Self as ExtractField<Symbol!("Circle")>>::Value,
+        <Self as ExtractField<Symbol!("Circle")>>::Remainder,
+    > {
+        match self {
+            __PartialRefShape::Circle(value) => Ok(value),
+            __PartialRefShape::Square(value) => Err(__PartialRefShape::Square(value)),
+        }
+    }
+}
+impl<'__a__, __R__: MapTypeRef, __F0__: MapType> ExtractField<Symbol!("Square")>
+for __PartialRefShape<'__a__, __R__, __F0__, IsPresent> {
+    type Value = <__R__ as MapTypeRef>::Map<'__a__, Square>;
+    type Remainder = __PartialRefShape<'__a__, __R__, __F0__, IsVoid>;
+    fn extract_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("Square")>,
+    ) -> Result<
+        <Self as ExtractField<Symbol!("Square")>>::Value,
+        <Self as ExtractField<Symbol!("Square")>>::Remainder,
+    > {
+        match self {
+            __PartialRefShape::Circle(value) => Err(__PartialRefShape::Circle(value)),
+            __PartialRefShape::Square(value) => Ok(value),
+        }
+    }
+}
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialShape<__F0__, __F1__> {
+    type Delegate = Shape;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialShape<__F0__, __F1__>
+where
+    Shape: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialRefShape<'__a__, __R__, __F0__, __F1__> {
+    type Delegate = Shape;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefShape<'__a__, __R__, __F0__, __F1__>
+where
+    Shape: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+pub struct Circle(pub f64);
+pub struct Square(pub f64);
+impl<Context, Code> Computer<Context, Code, Square> for SquareArea {
+    type Output = f64;
+    fn compute(_context: &Context, _code: PhantomData<Code>, input: Square) -> f64 {
+        input.0 * input.0
+    }
+}
+impl<Context, Code> IsProviderFor<ComputerComponent, Context, (Code, Square)>
+for SquareArea {}
+///Provider `SquareArea` for [`Computer`].
+pub struct SquareArea;
+pub struct App;
+impl DelegateComponent<ComputerComponent> for App {
+    type Delegate = RedirectLookup<App, Path!(@ComputerComponent)>;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ComputerComponent, __Context__, __Params__> for App
+where
+    RedirectLookup<
+        App,
+        Path!(@ComputerComponent),
+    >: IsProviderFor<ComputerComponent, __Context__, __Params__>,
+{}
+impl<
+    Code,
+    __Wildcard__,
+> DelegateComponent<
+    PathCons<ComputerComponent, PathCons<Code, PathCons<Square, __Wildcard__>>>,
+> for App {
+    type Delegate = SquareArea;
+}
+impl<
+    Code,
+    __Wildcard__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<
+    PathCons<ComputerComponent, PathCons<Code, PathCons<Square, __Wildcard__>>>,
+    __Context__,
+    __Params__,
+> for App
+where
+    SquareArea: IsProviderFor<
+        PathCons<ComputerComponent, PathCons<Code, PathCons<Square, __Wildcard__>>>,
+        __Context__,
+        __Params__,
+    >,
+{}
+impl<
+    Code,
+    __Wildcard__,
+> DelegateComponent<
+    PathCons<ComputerComponent, PathCons<Code, PathCons<Shape, __Wildcard__>>>,
+> for App {
+    type Delegate = UseDispatch;
+}
+impl<
+    Code,
+    __Wildcard__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<
+    PathCons<ComputerComponent, PathCons<Code, PathCons<Shape, __Wildcard__>>>,
+    __Context__,
+    __Params__,
+> for App
+where
+    UseDispatch: IsProviderFor<
+        PathCons<ComputerComponent, PathCons<Code, PathCons<Shape, __Wildcard__>>>,
+        __Context__,
+        __Params__,
+    >,
+{}
+trait __CheckApp<
+    __Component__,
+    __Params__: ?Sized,
+>: CanUseComponent<__Component__, __Params__> {}
+impl __CheckApp<ComputerComponent, (Area, Shape)> for App {}
+fn main() {}

@@ -29,8 +29,11 @@ error[E0599]: no method named `read` found for type parameter `&__Context__` in 
 note: the candidate is defined in the trait `Reader`
   --> src/main.rs:18:5
    |
+17 | pub trait CanRead<'a, Source> {
 18 |     fn read(&self, source: &'a Source) -> &'a str;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | }
+   |
 note: the following trait bounds were not satisfied:
       `&__Context__: Reader<'_, &__Context__, _>`
       `__Context__: Reader<'_, __Context__, _>`
