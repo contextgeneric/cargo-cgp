@@ -14,10 +14,15 @@ error[E0599]: the method `handle` exists for struct `AppBuilder`, but its trait 
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Handler`
-  --> $CGP/crates/extra/cgp-handler/src/components/handler.rs:23:11
+  --> $CGP/crates/extra/cgp-handler/src/components/handler.rs:24:11
    |
-23 |     async fn handle(&self, _tag: PhantomData<Code>, input: Input) -> Result<Self::Output, Error>;
-   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |       async fn handle(
+   |  ___________^
+25 | |         &self,
+26 | |         _tag: PhantomData<Code>,
+27 | |         #[dispatch] input: Input,
+28 | |     ) -> Result<Self::Output, Error>;
+   | |_____________________________________^
    = note: the following trait bounds were not satisfied:
            `BuildAndMerge<BuildHttp>: IsProviderFor<HandlerComponent, AppBuilder, (_, __PartialApp<IsPresent>)>`
            which is required by `AppBuilder: CanHandle<_, _>`

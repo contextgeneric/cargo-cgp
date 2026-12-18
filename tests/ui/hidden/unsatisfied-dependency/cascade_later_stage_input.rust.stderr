@@ -45,7 +45,7 @@ help: the trait `Handler<App, Hex, ByteStream>` is not implemented for `App`
               `HandleFetch` implements `Handler<__Context__, Fetch, Input>`
               `HandleHex` implements `Handler<__Context__, Hex, Input>`
               `Promote<Provider>` implements `Handler<Context, Code, Input>`
-            and 8 others
+            and 9 others
     = note: required for `App` to implement `CanHandle<Hex, ByteStream>`
 note: required for `Call<Hex>` to implement `IsProviderFor<HandlerComponent, App, (Prog, ByteStream)>`
    --> src/main.rs:64:1

@@ -1,0 +1,14 @@
+error[E0277]: [CGP-E001] the trait bound `Enum! { Square(Square) }: __AreaCalculator__method__area<'_, UseContext, __PartialRefShape<'_, IsRef, IsVoid, IsPresent>>` is not satisfied
+  --> src/main.rs:52:9
+   |
+52 |         AreaCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `Enum! { Square(Square) }: __AreaCalculator__method__area<'_, UseContext, __PartialRefShape<'_, IsRef, IsVoid, IsPresent>>` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasArea` for context `Shape`
+             └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Shape` for provider `UseDispatch`
+               └─ [CGP-E104] trait impl `__AreaCalculator__method__area<'_, UseContext, __PartialRefShape<'_, IsRef, IsPresent, IsPresent>>` for `Enum! { Circle(Circle), Square(Square) }`
+                 └─ [CGP-E117] the trait bound `Enum! { Square(Square) }: __AreaCalculator__method__area<'_, UseContext, __PartialRefShape<'_, IsRef, IsVoid, IsPresent>>` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.
