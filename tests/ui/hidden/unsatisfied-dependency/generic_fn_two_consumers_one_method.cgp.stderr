@@ -8,13 +8,19 @@ error[E0599]: no method named `greet` found for type parameter `&Context` in the
 note: candidate #1 is defined in the trait `Greeter`
   --> src/main.rs:19:5
    |
+18 | pub trait CanGreet {
 19 |     fn greet(&self);
    |     ^^^^^^^^^^^^^^^^
+20 | }
+   |
 note: candidate #2 is defined in the trait `Welcomer`
   --> src/main.rs:24:5
    |
+23 | pub trait CanWelcome {
 24 |     fn greet(&self);
    |     ^^^^^^^^^^^^^^^^
+25 | }
+   |
 note: the following trait bounds were not satisfied:
       `&Context: Greeter<&Context>`
       `Context: Greeter<Context>`

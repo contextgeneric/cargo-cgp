@@ -1,11 +1,11 @@
 //! A registration that code on any of the compiler's threads can look up.
 //!
-//! The emitter registers its output for the panic hook, and its transforming half for the wrapper
-//! around rustc's `analysis` query. Under the parallel front end, a crash or that query can come on
-//! any of rustc's threads, so a registration kept on the thread that installed the emitter would
-//! not be found there. A [`Registry`] keeps it in a process-wide slot whenever rustc runs
-//! thread-safe, and in a thread-local slot otherwise, when the compiler runs on the one thread that
-//! registered it.
+//! The emitter registers its output for the panic hook, and its transforming half for the
+//! processing of the diagnostics rustc's analysis queued. Under the parallel front end, a crash or
+//! that analysis can come on any of rustc's threads, so a registration kept on the thread that
+//! installed the emitter would not be found there. A [`Registry`] keeps it in a process-wide slot
+//! whenever rustc runs thread-safe, and in a thread-local slot otherwise, when the compiler runs on
+//! the one thread that registered it.
 
 use std::cell::RefCell;
 use std::sync::{Arc, Mutex, Weak};

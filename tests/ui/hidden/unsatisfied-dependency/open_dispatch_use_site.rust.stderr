@@ -16,8 +16,11 @@ error[E0599]: the method `encode_item` exists for struct `App`, but its trait bo
 note: the candidate is defined in the trait `ItemEncoder`
   --> src/main.rs:26:5
    |
+25 | pub trait CanEncodeItem<Value> {
 26 |     fn encode_item(&self, value: &Value) -> String;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+27 | }
+   |
 note: trait bound `RedirectLookup<App, PathCons<ItemEncoderComponent, Nil>>: IsProviderFor<ItemEncoderComponent, App, u64>` was not satisfied
   --> src/main.rs:45:1
    |

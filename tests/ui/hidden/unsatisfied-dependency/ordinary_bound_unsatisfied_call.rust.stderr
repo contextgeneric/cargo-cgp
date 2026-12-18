@@ -11,8 +11,11 @@ error[E0599]: the method `scalars_equal` exists for struct `App`, but its trait 
 note: the candidate is defined in the trait `ScalarEquality`
   --> src/main.rs:33:5
    |
+32 | pub trait CanCompareScalars {
 33 |     fn scalars_equal(&self, a: &Scalar, b: &Scalar) -> bool;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+34 | }
+   |
 note: trait bound `f64: Eq` was not satisfied
   --> src/main.rs:40:13
    |

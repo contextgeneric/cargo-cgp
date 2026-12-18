@@ -92,7 +92,7 @@ pub fn register_output<E: Emitter + DynSend + 'static>(output: &Arc<Mutex<Output
 }
 
 /// Emit the registered output's buffered diagnostics, and the diagnostics still queued during
-/// `analysis` after them, untransformed. Called by the panic hook on a crash, before rustc's
+/// the analysis after them, untransformed. Called by the panic hook on a crash, before rustc's
 /// report, on the thread that panicked. Does nothing when no output is registered, or when the
 /// output is locked, since the emitter is then mid-way through writing it.
 pub fn flush_registered_output() {
@@ -104,7 +104,7 @@ pub fn flush_registered_output() {
         Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
         Err(std::sync::TryLockError::WouldBlock) => return,
     };
-    // A crash during `analysis` leaves its diagnostics in the queue, ahead of the report too.
+    // A crash during the analysis leaves its diagnostics in the queue, ahead of the report too.
     for diag in take_queued() {
         guard.buffer_mut().push(BufEntry::Plain(Box::new(diag)));
     }

@@ -45,7 +45,7 @@ error: internal compiler error[E0308]: mismatched types
    |     ^^^^^^^^^^^^^^ expected `u32`, found `&str`
 
 
-thread 'rustc' ($TID) panicked at /rustc-dev/5f4effd579500175af844241eb179e756190f1e7/compiler/rustc_errors/src/lib.rs:1448:17:
+thread 'rustc' ($TID) panicked at /rustc-dev/78147363537551730187a46a130ed2bc2b08a8bd/compiler/rustc_errors/src/lib.rs:1453:17:
 aborting after 2 errors due to `-Z treat-err-as-bug=2`
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
@@ -55,14 +55,14 @@ note: we would appreciate a bug report: https://github.com/contextgeneric/cargo-
 
 note: please make sure that you have updated to the latest nightly
 
-note: rustc 1.102.0-nightly (5f4effd57 2026-11-13) running on $HOST
+note: rustc 1.102.0-nightly (781473635 2026-12-17) running on $HOST
 
-note: compiler flags: --crate-type bin -C embed-bitcode=no -C debuginfo=2 -Z treat-err-as-bug=2
+note: compiler flags: --crate-type bin -C embed-bitcode=no -C debuginfo=line-tables-only -Z treat-err-as-bug=2
 
 note: some of the compiler flags provided by cargo are hidden
 
 query stack during panic:
 #0 [typeck_root] type-checking `after`
-#1 [analysis] running analysis passes on crate `ui`
+#1 [required_analysis] running required analysis passes on crate `ui`
 end of query stack
 note: cargo-cgp-driver version: $VERSION

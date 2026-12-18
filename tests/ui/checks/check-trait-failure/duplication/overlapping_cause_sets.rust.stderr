@@ -126,8 +126,11 @@ error[E0599]: the method `report_first` exists for struct `App`, but its trait b
 note: the candidate is defined in the trait `FirstReporter`
    --> src/main.rs:48:5
     |
+ 47 | pub trait CanReportFirst {
  48 |     fn report_first(&self) -> String;
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 49 | }
+    |
 note: trait bound `RedirectLookup<App, PathCons<EncoderComponent, Nil>>: IsProviderFor<EncoderComponent, App, Element<u32>>` was not satisfied
    --> src/main.rs:74:1
     |

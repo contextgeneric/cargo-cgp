@@ -8,8 +8,11 @@ error[E0599]: the method `prefix` exists for reference `&__Context__`, but its t
 note: the candidate is defined in the trait `PrefixGetter`
   --> src/main.rs:16:5
    |
+15 | pub trait CanGetPrefix<'a> {
 16 |     fn prefix(&self, text: &'a str) -> &'a str;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 | }
+   |
 note: the following trait bounds were not satisfied:
       `&__Context__: PrefixGetter<'_, &__Context__>`
       `__Context__: PrefixGetter<'_, __Context__>`
