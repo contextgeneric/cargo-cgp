@@ -1,0 +1,14 @@
+error[E0271]: [CGP-E001] the trait bound `Enum! { Loud(Loud) }: __Validator__method__validate<'_, UseContext, __PartialRefMixed<'_, IsRef, IsVoid, IsPresent>, String>` is not satisfied
+  --> src/main.rs:69:9
+   |
+69 |         ValidatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `Enum! { Loud(Loud) }: __Validator__method__validate<'_, UseContext, __PartialRefMixed<'_, IsRef, IsVoid, IsPresent>, String>` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanValidate` for context `Mixed`
+             └─ [CGP-E102] provider trait impl `Validator` with context `Mixed` for provider `UseDispatch`
+               └─ [CGP-E104] trait impl `__Validator__method__validate<'_, UseContext, __PartialRefMixed<'_, IsRef, IsPresent, IsPresent>, String>` for `Enum! { Quiet(Quiet), Loud(Loud) }`
+                 └─ [CGP-E117] the trait bound `Enum! { Loud(Loud) }: __Validator__method__validate<'_, UseContext, __PartialRefMixed<'_, IsRef, IsVoid, IsPresent>, String>` is not satisfied
+
+For more information about this error, try `rustc --explain E0271`.

@@ -1,27 +1,27 @@
-error[E0277]: the trait bound `BindErr<IdentMonadic, Double>: IsProviderFor<ComputerComponent, App, ((), u64)>` is not satisfied
+error[E0277]: the trait bound `AndThen<IdentMonadic, Double>: IsProviderFor<ComputerComponent, App, ((), u64)>` is not satisfied
    --> src/main.rs:39:9
     |
  39 |         ComputerComponent: ((), u64),
-    |         ^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ComputerComponent, App, ((), u64)>` is not implemented for `BindErr<IdentMonadic, Double>`
+    |         ^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ComputerComponent, App, ((), u64)>` is not implemented for `AndThen<IdentMonadic, Double>`
     |
-help: `BindErr<M, Cont>` implements trait `IsProviderFor<Component, Context, Params>`
-   --> $CGP/crates/extra/cgp-monad/src/monadic/err.rs:84:1
+help: `AndThen<M, Cont>` implements trait `IsProviderFor<Component, Context, Params>`
+   --> $CGP/crates/extra/cgp-monad/src/monadic/and_then.rs:85:1
     |
- 84 | / impl<Context, Code, T1, T2, E, M, Cont> Computer<Context, Code, Result<T1, E>> for BindErr<M, Cont>
- 85 | | where
- 86 | |     Cont: Computer<Context, Code, T1>,
- 87 | |     M: ContainsValue<Cont::Output, Value = Result<T2, E>> + LiftValue<Result<T2, E>, Cont::Output>,
+ 85 | / impl<Context, Code, T1, T2, E, M, Cont> Computer<Context, Code, Result<T1, E>> for AndThen<M, Cont>
+ 86 | | where
+ 87 | |     Cont: Computer<Context, Code, T1>,
+ 88 | |     M: ContainsValue<Cont::Output, Value = Result<T2, E>> + LiftValue<Result<T2, E>, Cont::Output>,
     | |___________________________________________________________________________________________________^ `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
 ...
-100 | / impl<Context, Code, T1, T2, E, M, Cont> AsyncComputer<Context, Code, Result<T1, E>>
-101 | |     for BindErr<M, Cont>
-102 | | where
-103 | |     Cont: AsyncComputer<Context, Code, T1>,
-104 | |     M: ContainsValue<Cont::Output, Value = Result<T2, E>> + LiftValue<Result<T2, E>, Cont::Output>,
+101 | / impl<Context, Code, T1, T2, E, M, Cont> AsyncComputer<Context, Code, Result<T1, E>>
+102 | |     for AndThen<M, Cont>
+103 | | where
+104 | |     Cont: AsyncComputer<Context, Code, T1>,
+105 | |     M: ContainsValue<Cont::Output, Value = Result<T2, E>> + LiftValue<Result<T2, E>, Cont::Output>,
     | |___________________________________________________________________________________________________^ `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
-    = note: required for `ComposeHandlers<Double, BindErr<IdentMonadic, Double>>` to implement `IsProviderFor<ComputerComponent, App, ((), u64)>`
+    = note: required for `ComposeHandlers<Double, AndThen<IdentMonadic, Double>>` to implement `IsProviderFor<ComputerComponent, App, ((), u64)>`
     = note: 1 redundant requirement hidden
-    = note: required for `PipeMonadic<ErrMonadic, Cons<Double, Cons<Double, Nil>>>` to implement `IsProviderFor<ComputerComponent, App, ((), u64)>`
+    = note: required for `PipeMonadic<AndThenMonadic, Cons<Double, Cons<Double, Nil>>>` to implement `IsProviderFor<ComputerComponent, App, ((), u64)>`
     = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), u64)>`
 note: required by a bound in `__CheckApp`
    --> src/main.rs:37:1

@@ -1,0 +1,20 @@
+error[E0277]: [CGP-E001] missing wiring for `@EncoderComponent.Bar` on `App`
+  --> src/main.rs:50:9
+   |
+50 |         EncoderComponent: FooBar,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@EncoderComponent.Bar` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanEncode<FooBar>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Encoder<FooBar>` with context `App` for provider `UseDispatch`
+                 └─ [CGP-E104] trait impl `__Encoder__method__encode<'_, App, UseContext, __PartialRefFooBar<'_, IsRef, IsPresent, IsPresent>>` for `Enum! { Foo(Foo), Bar(Bar) }`
+                   └─ [CGP-E104] trait impl `__Encoder__method__encode<'_, App, UseContext, __PartialRefFooBar<'_, IsRef, IsVoid, IsPresent>>` for `Enum! { Bar(Bar) }`
+                     └─ [CGP-E102] provider trait impl `Encoder<Bar>` with context `App` for provider `UseContext`
+                       └─ [CGP-E101] consumer trait impl `CanEncode<Bar>` for context `App`
+                         └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+                           └─ [CGP-E113] missing wiring for `@EncoderComponent.Bar` on `App`
+   = help: wire `@EncoderComponent.Bar` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0277`.

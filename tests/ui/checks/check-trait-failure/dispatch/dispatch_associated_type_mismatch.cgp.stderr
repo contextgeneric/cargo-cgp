@@ -1,0 +1,15 @@
+error[E0271]: [CGP-E001] the trait bound `Enum! { Pen(Pen) }: __Summarizer__method__summarize<'_, App, UseContext, __PartialRefItem<'_, IsRef, IsVoid, IsPresent>, String>` is not satisfied
+  --> src/main.rs:67:9
+   |
+67 |         SummarizerComponent: Item,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `Enum! { Pen(Pen) }: __Summarizer__method__summarize<'_, App, UseContext, __PartialRefItem<'_, IsRef, IsVoid, IsPresent>, String>` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanSummarize<Item>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@SummarizerComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Summarizer<Item>` with context `App` for provider `UseDispatch`
+                 └─ [CGP-E104] trait impl `__Summarizer__method__summarize<'_, App, UseContext, __PartialRefItem<'_, IsRef, IsPresent, IsPresent>, String>` for `Enum! { Book(Book), Pen(Pen) }`
+                   └─ [CGP-E117] the trait bound `Enum! { Pen(Pen) }: __Summarizer__method__summarize<'_, App, UseContext, __PartialRefItem<'_, IsRef, IsVoid, IsPresent>, String>` is not satisfied
+
+For more information about this error, try `rustc --explain E0271`.

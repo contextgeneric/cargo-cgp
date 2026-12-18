@@ -18,7 +18,7 @@ help: the trait `TryComputer<App, (), u64>` is not implemented for `Double`
              `PromoteRef<Provider>` implements `TryComputer<Context, Code, Input>`
              `RedirectLookup<__Components__, __Path__>` implements `TryComputer<__Context__, Code, Input>`
              `ReturnInput` implements `TryComputer<Context, Code, Input>`
-           and 4 others
+           and 5 others
    = note: required for `PromoteAsync<Double>` to implement `IsProviderFor<HandlerComponent, App, ((), u64)>`
    = note: 1 redundant requirement hidden
    = note: required for `PromoteComputer<Double>` to implement `IsProviderFor<HandlerComponent, App, ((), u64)>`
