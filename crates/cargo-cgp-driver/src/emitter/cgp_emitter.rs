@@ -423,8 +423,7 @@ impl<E: Emitter> DeferredTarget for CgpEmitter<E> {
 /// [`CgpEmitter`], except while rustc's analysis runs, when it queues the diagnostic to be
 /// transformed once the analysis ends ([`crate::emitter::override_required_analysis`]).
 pub struct DeferringEmitter<E: Emitter> {
-    /// The transforming half, shared with the processing of the queue, which locks it while it
-    /// runs.
+    /// The transforming half, which the processing of the queue shares and locks while it runs.
     emitter: Arc<Mutex<CgpEmitter<E>>>,
     /// The source map the inner emitter renders against, kept here because
     /// [`Emitter::source_map`] lends it out, which a value behind the lock cannot be.
@@ -453,7 +452,7 @@ impl<E: Emitter> DeferringEmitter<E> {
 
 impl<E: Emitter> Emitter for DeferringEmitter<E> {
     /// Queue `diag` while the analysis runs, or while the processing of the queue holds the
-    /// transforming half, as when a query a transform forced emits; transform it now otherwise.
+    /// transforming half, as when a query a transform forced emits. Transform it now otherwise.
     fn emit_diagnostic(&mut self, diag: DiagInner) {
         if is_deferring() {
             return defer(diag);

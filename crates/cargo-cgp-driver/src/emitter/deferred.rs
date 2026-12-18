@@ -5,10 +5,10 @@
 //! transforms force compiler queries. A query that emits re-enters that lock, which panics on one
 //! thread and blocks under the parallel front end. So while the analysis runs, the emitter only
 //! queues what arrives ([`defer`]). rustc's `full_analysis` first runs the `required_analysis`
-//! query, where the crate is type-checked, and stops a crate that failed there with a fatal error;
-//! otherwise it runs the lint passes and returns. A wrapper around the query
-//! ([`override_required_analysis`]) starts the queue and transforms it at once for a crate that
-//! failed, and the `after_analysis` callback transforms it for one that did not
+//! query, where the crate is type-checked, and stops a crate that reported an error there with a
+//! fatal error. For any other crate, it runs the lint passes and returns. A wrapper around the
+//! query ([`override_required_analysis`]) starts the queue and transforms it at once for a crate
+//! that stops, and the `after_analysis` callback transforms it for one that does not
 //! ([`transform_deferred`]), each with no lock held. Diagnostics emitted before or after the
 //! analysis, such as name resolution's, keep the streaming path. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
@@ -105,11 +105,11 @@ pub fn override_required_analysis(_session: &Session, providers: &mut Providers)
     providers.queries.required_analysis = required_analysis_deferred;
 }
 
-/// Run the original `required_analysis` with the diagnostics queued. When it raised a fatal error
-/// or reported an error other than a lint's, `full_analysis` stops the crate right after it, so
-/// transform the queue now ([`transform_queue`]) and resume the fatal error; otherwise keep
-/// queueing through the lint passes that follow, for the `after_analysis` callback to transform
-/// ([`transform_deferred`]).
+/// Run the original `required_analysis` with the diagnostics queued, and transform the queue
+/// ([`transform_queue`]) when `full_analysis` stops the crate right after the query. It stops a
+/// crate whose query raised a fatal error or reported an error other than a lint's. Any other
+/// crate keeps queueing through the lint passes that follow, for the `after_analysis` callback to
+/// transform ([`transform_deferred`]).
 ///
 /// Relies on (assumed from `rustc_interface::passes::full_analysis` on `nightly-2026-12-18`):
 /// `full_analysis` calls `required_analysis` first, raises a fatal error right after it when
@@ -140,8 +140,8 @@ fn required_analysis_deferred(tcx: TyCtxt<'_>, key: ()) {
             panic::resume_unwind(payload)
         }
     };
-    // `full_analysis` raises a fatal error on this condition once the query returns, so no
-    // `after_analysis` callback would see this queue.
+    // `full_analysis` raises a fatal error on this condition once the query returns, before the
+    // `after_analysis` callback could transform the queue.
     let stops_here = unwound.is_some() || tcx.dcx().has_errors_excluding_lint_errors().is_some();
     if !stops_here {
         return;
@@ -155,8 +155,8 @@ fn required_analysis_deferred(tcx: TyCtxt<'_>, key: ()) {
 }
 
 /// End the queueing that [`override_required_analysis`] started and transform the queue in the
-/// canonical order, resuming a fatal error the processing kept; does nothing when nothing is
-/// queueing, as after a crate whose required analysis already transformed the queue.
+/// canonical order, resuming a fatal error the processing kept. A closed queue is left as it is,
+/// as after a crate whose required analysis already transformed it.
 ///
 /// Precondition: rustc's analysis has returned and no diagnostic lock is held, as in the
 /// `after_analysis` callback; a call from the emitter would transform under rustc's lock.
