@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E003] the trait bound `Enum! { Square(Square) }: __CgpDispatchWalk__HasUnit__unit<'_, __PartialRefShape<'_, IsRef, IsVoid, IsPresent>, &str>` is not satisfied
+  --> src/main.rs:53:35
+   |
+53 |     let _ = Shape::Circle(Circle).unit();
+   |                                   ^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `Enum! { Square(Square) }: __CgpDispatchWalk__HasUnit__unit<'_, __PartialRefShape<'_, IsRef, IsVoid, IsPresent>, &str>` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasUnit` for `Shape`
+             └─ [CGP-E104] trait impl `__CgpDispatchWalk__HasUnit__unit<'_, __PartialRefShape<'_, IsRef, IsPresent, IsPresent>, &str>` for `Enum! { Circle(Circle), Square(Square) }`
+               └─ [CGP-E117] the trait bound `Enum! { Square(Square) }: __CgpDispatchWalk__HasUnit__unit<'_, __PartialRefShape<'_, IsRef, IsVoid, IsPresent>, &str>` is not satisfied
+
+For more information about this error, try `rustc --explain E0599`.

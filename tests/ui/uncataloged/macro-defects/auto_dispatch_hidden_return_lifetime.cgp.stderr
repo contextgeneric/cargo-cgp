@@ -1,0 +1,9 @@
+error[E0106]: missing lifetime specifier
+  --> src/main.rs:34:26
+   |
+34 |     fn name(&self) -> Cow<str>;
+   |                          ^ expected named lifetime parameter
+   |
+   = help: this function's return type contains a borrowed value, but there is no value for it to be borrowed from
+
+For more information about this error, try `rustc --explain E0106`.
