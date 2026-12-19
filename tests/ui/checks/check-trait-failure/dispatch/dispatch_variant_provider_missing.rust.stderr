@@ -42,7 +42,7 @@ note: required for `App` to implement `CanEncode<Bar>`
    |           ^^^^^^^^^^^^
    = note: 1 redundant requirement hidden
    = note: required for `UseContext` to implement `Encoder<App, Bar>`
-note: required for `Either<Field<Symbol<3, Chars<..>>, Bar>, Void>` to implement `__Encoder__method__encode<'__a__, App, UseContext, _>`
+note: required for `Either<Field<Symbol<3, Chars<..>>, Bar>, Void>` to implement `__CgpDispatchWalk__Encoder__encode<'__a__, App, UseContext, _>`
   --> src/main.rs:15:1
    |
 15 | #[cgp_component(Encoder)]

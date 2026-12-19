@@ -7,7 +7,7 @@ use crate::config::{
     HAS_FIELD_TRAIT, IS_PROVIDER_FOR_TRAIT,
 };
 use crate::resolve::data::is_data_trait;
-use crate::resolve::query::{is_cgp_item, is_provider_trait};
+use crate::resolve::query::{dispatch_walk_method, is_cgp_item, is_provider_trait};
 
 /// Whether `pred` is the check-trait scaffolding (`CanUseComponent` or `IsProviderFor`), which the
 /// walk resolves *around* rather than through. These sit beside the real consumer/provider-trait
@@ -24,14 +24,19 @@ pub fn is_workaround_plumbing<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitClause
 /// Whether the descent should walk *into* `pred`'s dependencies, rather than treat `pred` as a
 /// terminal leaf: a [context-side](is_context_side) obligation, or one of CGP's
 /// **extensible-data traits** (a cast, a builder or extractor operation), whose blanket impl leads
-/// to the presence-marker bound that names the field or variant at fault. It stops at everything
-/// else: an ordinary bound like `f64: Eq`, whose `Self` is a foreign type, is a leaf.
+/// to the presence-marker bound that names the field or variant at fault, or a step of a
+/// **dispatch walk**, whose variant's own bound (its payload's impl, or the inner provider's for
+/// the payload) holds the cause. It stops at everything else: an ordinary bound like `f64: Eq`,
+/// whose `Self` is a foreign type, is a leaf.
 pub fn is_descendable<'tcx>(
     tcx: TyCtxt<'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
 ) -> bool {
-    is_context_side(tcx, pred, context) || is_data_trait(tcx, pred.skip_binder().def_id())
+    let did = pred.skip_binder().def_id();
+    is_context_side(tcx, pred, context)
+        || is_data_trait(tcx, did)
+        || dispatch_walk_method(tcx, did).is_some()
 }
 
 /// Whether `pred` belongs to the context's own wiring: any **provider trait** (a `ProvideFoo:

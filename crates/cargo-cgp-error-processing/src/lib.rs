@@ -44,7 +44,7 @@ pub use diagnosis::{
     unresolved_wiring_name_fix_message, unresolved_wiring_name_help, unresolved_wiring_name_note,
     use_type_misspelling_help, wiring_conflict_help, wiring_overflow_help, wiring_overflow_reason,
 };
-pub use naming::{is_reserved_name, reserved_names};
+pub use naming::{dispatch_walk_name, is_reserved_name, reserved_names};
 pub use postprocess::{
     AmbiguousNames, Origin, context_has_hasfield_impls, postprocess_fragments, postprocess_message,
     resugar_lists, resugar_path, resugar_symbol, rewrite_missing_fields, scan_head_tail,

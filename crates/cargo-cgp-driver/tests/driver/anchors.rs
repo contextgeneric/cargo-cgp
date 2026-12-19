@@ -7,8 +7,11 @@ use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};
 use rustc_span::DUMMY_SP;
 
-/// The position of the data-call anchor in the list, the eighth tried.
-const DATA_CALL: usize = 7;
+/// The position of the anchor for a call through a `#[cgp_auto_dispatch]` trait, the eighth tried.
+const DISPATCH_CALL: usize = 7;
+
+/// The position of the data-call anchor in the list, the ninth tried.
+const DATA_CALL: usize = 8;
 
 fn input(code: ErrCode, data_call_only: bool) -> AnchorInput<'static> {
     AnchorInput {
@@ -31,40 +34,47 @@ fn reached(input: &AnchorInput<'_>) -> Vec<usize> {
         .collect()
 }
 
-// Property: for all data-call-only diagnostics, the only entry reached is the data-call anchor.
+// Property: a data-call-only `E0599` reaches the dispatch-call and data-call anchors alone, and a
+// data-call-only `E0308` the data-call anchor alone.
 #[test]
-fn a_data_call_only_shape_reaches_the_data_call_anchor_alone() {
-    for code in [E0599, E0308] {
-        assert_eq!(
-            reached(&input(code, true)),
-            [DATA_CALL],
-            "{code:?} on a data-call-only shape reaches only the data-call anchor",
-        );
-    }
+fn a_data_call_only_shape_reaches_the_data_call_anchors_alone() {
+    assert_eq!(
+        reached(&input(E0599, true)),
+        [DISPATCH_CALL, DATA_CALL],
+        "a method the probe did not find reaches the two call anchors that read it",
+    );
+    assert_eq!(
+        reached(&input(E0308, true)),
+        [DATA_CALL],
+        "a mismatched argument reaches only the data-call anchor",
+    );
 }
 
-// Property: an unmet obligation other than `E0277` reaches the first nine entries, and the last
-// three read a trait used as a bound, so they stay shut.
+// Property: an unmet obligation other than `E0277` reaches the first ten entries but the
+// dispatch-call anchor, which reads only a method the probe did not find, and the last three read
+// a trait used as a bound, so they stay shut.
 #[test]
 fn the_bound_anchors_stay_shut_for_a_projection_and_a_method_call() {
-    let first_nine: Vec<usize> = (0..9).collect();
+    let unmet: Vec<usize> = (0..10).filter(|&at| at != DISPATCH_CALL).collect();
     for code in [E0271, E0599] {
         assert_eq!(
             reached(&input(code, false)),
-            first_nine,
-            "{code:?} leaves the anchors for a trait bound shut",
+            unmet,
+            "{code:?} leaves the anchors for a trait bound and the dispatch call shut",
         );
     }
 }
 
-// Property: an `E0277` reaches every entry.
+// Property: an `E0277` reaches every entry but the dispatch-call anchor.
 #[test]
-fn a_trait_bound_failure_reaches_every_anchor() {
-    let every: Vec<usize> = (0..ANCHORS.len()).collect();
+fn a_trait_bound_failure_reaches_every_anchor_but_the_dispatch_call() {
+    let every: Vec<usize> = (0..ANCHORS.len())
+        .filter(|&at| at != DISPATCH_CALL)
+        .collect();
     assert_eq!(
         reached(&input(E0277, false)),
         every,
-        "E0277 opens every gate"
+        "E0277 opens every gate but the dispatch call's"
     );
 }
 

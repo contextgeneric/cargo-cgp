@@ -4,13 +4,14 @@ use cargo_cgp_error_processing::byte_range::{self as range, Operand};
 use cargo_cgp_error_processing::{Resolved, ResolvedClass};
 use rustc_hir::{Expr, ExprKind, HirId};
 use rustc_middle::ty::{TyCtxt, TypeVisitableExt as _};
+use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
 
 use crate::resolve::call_site::{CallForm, receiver_context, seed_from_call, unbounded_receiver};
 use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::query::{
-    CallTrait, byte_range, carries_wiring, holds, is_context_adt, local_body_exprs,
-    traits_with_method,
+    CallTrait, byte_range, carries_wiring, holds, is_auto_dispatch_trait, is_context_adt,
+    local_body_exprs, traits_with_method,
 };
 use crate::resolve::walk::resolve_leaves;
 
@@ -21,6 +22,23 @@ use crate::resolve::walk::resolve_leaves;
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/call-site.md`.
 pub fn resolve_call_site(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+    resolve_call_site_through(cx, spans, |_, _| true)
+}
+
+/// [`resolve_call_site`] for a call through a `#[cgp_auto_dispatch]` trait alone, for the "no
+/// method named" `E0599` rustc gives when the trait's blanket impl fails on the enum's own bounds,
+/// such as a missing data derive. Only such a trait is tried, so a misspelled method never reaches
+/// another trait of that name.
+pub fn resolve_dispatch_call_site(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+    resolve_call_site_through(cx, spans, is_auto_dispatch_trait)
+}
+
+/// [`resolve_call_site`] through the traits that `admits` accepts.
+pub fn resolve_call_site_through(
+    cx: ResolveCtx<'_, '_>,
+    spans: &[Span],
+    admits: fn(TyCtxt<'_>, DefId) -> bool,
+) -> Option<Resolved> {
     let tcx = cx.tcx;
     for call in method_calls_at(tcx, spans) {
         let Some(context) = receiver_context(tcx, call.receiver) else {
@@ -37,6 +55,9 @@ pub fn resolve_call_site(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resol
             continue;
         }
         for (trait_did, method_did, kind) in traits_with_method(tcx, call.method) {
+            if !admits(tcx, trait_did) {
+                continue;
+            }
             let Some(top) = seed_from_call(
                 tcx,
                 context,

@@ -46,3 +46,8 @@ pub const CGP_IMPL_CONTEXT_PARAM: &str = "__Context__";
 /// runs in. The impls `cgp_namespace!` writes for its own entries are generic over it, where a
 /// `#[default_impl]` or `#[prefix]` registration names its table `__Components__`.
 pub const NAMESPACE_TABLE_PARAM: &str = "__Table__";
+
+/// The prefix of the name of each method's walk that `#[derive_dispatch]` and
+/// `#[cgp_auto_dispatch]` generate, `__CgpDispatchWalk__{Trait}__{method}`, a contract with `cgp`'s
+/// dispatch module.
+pub const DISPATCH_WALK_PREFIX: &str = "__CgpDispatchWalk__";

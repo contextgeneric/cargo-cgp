@@ -2,15 +2,13 @@
 //!
 //! Under receiver dispatch, each payload calls its own wiring of the component. `Square` wires
 //! `AreaCalculatorComponent` to `RectangleArea`, whose implicit `height` argument `Square` lacks.
-//! rustc's `E0277` names the missing `height` read, but the tool's tree ends at the walk's step for
-//! `Square`, `` `Enum! { Square(Square) }: __CgpDispatchWalk__AreaCalculator__area<…>` ``.
+//! The tool's tree descends through the walk's step for `Square` and its wiring to
+//! ``[CGP-E110] missing field `height` on `Square` ``, with a help to add the field.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E104 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E104 CGP-E105 CGP-E110
 
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;

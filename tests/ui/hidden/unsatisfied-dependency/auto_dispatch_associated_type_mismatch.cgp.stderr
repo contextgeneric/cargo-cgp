@@ -1,13 +1,13 @@
-error[E0599]: [CGP-E003] the trait bound `Enum! { Square(Square) }: __CgpDispatchWalk__HasUnit__unit<'_, __PartialRefShape<'_, IsRef, IsVoid, IsPresent>, &str>` is not satisfied
-  --> src/main.rs:53:35
+error[E0599]: [CGP-E003] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required
+  --> src/main.rs:51:35
    |
-53 |     let _ = Shape::Circle(Circle).unit();
+51 |     let _ = Shape::Circle(Circle).unit();
    |                                   ^^^^
    |
-   = note: root cause: [CGP-E117] the trait bound `Enum! { Square(Square) }: __CgpDispatchWalk__HasUnit__unit<'_, __PartialRefShape<'_, IsRef, IsVoid, IsPresent>, &str>` is not satisfied
+   = note: root cause: [CGP-E116] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required
            this is required through the dependency chain:
              [CGP-E104] trait impl `HasUnit` for `Shape`
-             └─ [CGP-E104] trait impl `__CgpDispatchWalk__HasUnit__unit<'_, __PartialRefShape<'_, IsRef, IsPresent, IsPresent>, &str>` for `Enum! { Circle(Circle), Square(Square) }`
-               └─ [CGP-E117] the trait bound `Enum! { Square(Square) }: __CgpDispatchWalk__HasUnit__unit<'_, __PartialRefShape<'_, IsRef, IsVoid, IsPresent>, &str>` is not satisfied
+             └─ [CGP-E105] the dispatch of `unit` to the variant `Square`
+               └─ [CGP-E116] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required
 
 For more information about this error, try `rustc --explain E0599`.

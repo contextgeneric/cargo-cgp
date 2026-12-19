@@ -3,12 +3,11 @@
 //!
 //! Under receiver dispatch, the method's imported `Error` belongs to the enum, so `UseDispatch`
 //! requires each payload's `HasErrorType` to give the enum's own error type. `Mixed` uses `String`
-//! and `Loud` uses `u8`. rustc's `E0271` names `<Loud as HasErrorType>::Error == String`, but the
-//! tool's tree ends at the walk's step for `Loud`, `` `Enum! { Loud(Loud) }: __Validator__method__validate<…>` ``.
+//! and `Loud` uses `u8`. The tool's tree descends through the walk's step for `Loud` to
+//! ``[CGP-E116] abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is
+//! required``, with a help to wire `Loud`'s error type.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -57,7 +56,12 @@ where
 pub struct ValidatorComponent;
 #[doc(hidden)]
 #[allow(non_camel_case_types)]
-pub trait __Validator__method__validate<'__a__, __Inner__, __Extractor__, __Error__> {
+pub trait __CgpDispatchWalk__Validator__validate<
+    '__a__,
+    __Inner__,
+    __Extractor__,
+    __Error__,
+> {
     fn dispatch(__arg_0__: __Extractor__) -> Result<(), __Error__>;
 }
 impl<
@@ -68,7 +72,7 @@ impl<
     __Tag__,
     __Value__,
     __Rest__,
-> __Validator__method__validate<'__a__, __Inner__, __Extractor__, __Error__>
+> __CgpDispatchWalk__Validator__validate<'__a__, __Inner__, __Extractor__, __Error__>
 for Either<Field<__Tag__, __Value__>, __Rest__>
 where
     __Value__: HasErrorType,
@@ -76,7 +80,7 @@ where
     __Value__: HasErrorType<Error = __Error__>,
     __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
     __Inner__: Validator<__Value__>,
-    __Rest__: __Validator__method__validate<
+    __Rest__: __CgpDispatchWalk__Validator__validate<
         '__a__,
         __Inner__,
         <__Extractor__ as ExtractField<__Tag__>>::Remainder,
@@ -92,7 +96,7 @@ where
                 <__Inner__ as Validator<__Value__>>::validate(__value__)
             }
             ::core::result::Result::Err(__remainder__) => {
-                <__Rest__ as __Validator__method__validate<
+                <__Rest__ as __CgpDispatchWalk__Validator__validate<
                     '__a__,
                     __Inner__,
                     <__Extractor__ as ExtractField<__Tag__>>::Remainder,
@@ -107,7 +111,8 @@ impl<
     __Inner__,
     __Extractor__,
     __Error__,
-> __Validator__method__validate<'__a__, __Inner__, __Extractor__, __Error__> for Void
+> __CgpDispatchWalk__Validator__validate<'__a__, __Inner__, __Extractor__, __Error__>
+for Void
 where
     __Extractor__: FinalizeExtract,
 {
@@ -162,7 +167,7 @@ impl<__Context__, __Inner__> Validator<__Context__> for UseDispatch<__Inner__>
 where
     __Context__: HasErrorType,
     __Context__: HasFields + HasExtractorRef,
-    for<'__a__> <__Context__ as HasFields>::Fields: __Validator__method__validate<
+    for<'__a__> <__Context__ as HasFields>::Fields: __CgpDispatchWalk__Validator__validate<
         '__a__,
         __Inner__,
         <__Context__ as HasExtractorRef>::ExtractorRef<'__a__>,
@@ -172,7 +177,7 @@ where
     fn validate(
         __arg_0__: &__Context__,
     ) -> Result<(), <__Context__ as HasErrorType>::Error> {
-        <<__Context__ as HasFields>::Fields as __Validator__method__validate<
+        <<__Context__ as HasFields>::Fields as __CgpDispatchWalk__Validator__validate<
             '_,
             __Inner__,
             _,
@@ -185,7 +190,7 @@ for UseDispatch<__Inner__>
 where
     __Context__: HasErrorType,
     __Context__: HasFields + HasExtractorRef,
-    for<'__a__> <__Context__ as HasFields>::Fields: __Validator__method__validate<
+    for<'__a__> <__Context__ as HasFields>::Fields: __CgpDispatchWalk__Validator__validate<
         '__a__,
         __Inner__,
         <__Context__ as HasExtractorRef>::ExtractorRef<'__a__>,

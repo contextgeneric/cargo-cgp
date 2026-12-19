@@ -2,13 +2,11 @@
 //! An enum context wired to `UseDispatch` while one variant's payload lacks the consumer trait.
 //!
 //! Under receiver dispatch, each payload becomes the context of its own call, so `Shape`'s
-//! `UseDispatch` needs `HasArea` on `Circle` and on `Square`. Only `Circle` implements it. rustc
-//! names `Square: AreaCalculator<Square>`, but the tool's tree ends at the walk's step for the
-//! variant, `` `Enum! { Square(Square) }: __AreaCalculator__method__area<…>` ``, and drops the leaf.
+//! `UseDispatch` needs `HasArea` on `Circle` and on `Square`. Only `Circle` implements it. The
+//! tool's tree descends through the walk's step for `Square` into `Square`'s own wiring, and leads
+//! with ``[CGP-E113] missing wiring for `AreaCalculatorComponent` on `Square` ``.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -49,7 +47,7 @@ where
 pub struct AreaCalculatorComponent;
 #[doc(hidden)]
 #[allow(non_camel_case_types)]
-pub trait __AreaCalculator__method__area<'__a__, __Inner__, __Extractor__> {
+pub trait __CgpDispatchWalk__AreaCalculator__area<'__a__, __Inner__, __Extractor__> {
     fn dispatch(__arg_0__: __Extractor__) -> f64;
 }
 impl<
@@ -59,13 +57,13 @@ impl<
     __Tag__,
     __Value__,
     __Rest__,
-> __AreaCalculator__method__area<'__a__, __Inner__, __Extractor__>
+> __CgpDispatchWalk__AreaCalculator__area<'__a__, __Inner__, __Extractor__>
 for Either<Field<__Tag__, __Value__>, __Rest__>
 where
     __Value__: '__a__,
     __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
     __Inner__: AreaCalculator<__Value__>,
-    __Rest__: __AreaCalculator__method__area<
+    __Rest__: __CgpDispatchWalk__AreaCalculator__area<
         '__a__,
         __Inner__,
         <__Extractor__ as ExtractField<__Tag__>>::Remainder,
@@ -80,7 +78,7 @@ where
                 <__Inner__ as AreaCalculator<__Value__>>::area(__value__)
             }
             ::core::result::Result::Err(__remainder__) => {
-                <__Rest__ as __AreaCalculator__method__area<
+                <__Rest__ as __CgpDispatchWalk__AreaCalculator__area<
                     '__a__,
                     __Inner__,
                     <__Extractor__ as ExtractField<__Tag__>>::Remainder,
@@ -93,7 +91,7 @@ impl<
     '__a__,
     __Inner__,
     __Extractor__,
-> __AreaCalculator__method__area<'__a__, __Inner__, __Extractor__> for Void
+> __CgpDispatchWalk__AreaCalculator__area<'__a__, __Inner__, __Extractor__> for Void
 where
     __Extractor__: FinalizeExtract,
 {
@@ -141,14 +139,14 @@ where
 impl<__Context__, __Inner__> AreaCalculator<__Context__> for UseDispatch<__Inner__>
 where
     __Context__: HasFields + HasExtractorRef,
-    for<'__a__> <__Context__ as HasFields>::Fields: __AreaCalculator__method__area<
+    for<'__a__> <__Context__ as HasFields>::Fields: __CgpDispatchWalk__AreaCalculator__area<
         '__a__,
         __Inner__,
         <__Context__ as HasExtractorRef>::ExtractorRef<'__a__>,
     >,
 {
     fn area(__arg_0__: &__Context__) -> f64 {
-        <<__Context__ as HasFields>::Fields as __AreaCalculator__method__area<
+        <<__Context__ as HasFields>::Fields as __CgpDispatchWalk__AreaCalculator__area<
             '_,
             __Inner__,
             _,
@@ -159,7 +157,7 @@ impl<__Context__, __Inner__> IsProviderFor<AreaCalculatorComponent, __Context__,
 for UseDispatch<__Inner__>
 where
     __Context__: HasFields + HasExtractorRef,
-    for<'__a__> <__Context__ as HasFields>::Fields: __AreaCalculator__method__area<
+    for<'__a__> <__Context__ as HasFields>::Fields: __CgpDispatchWalk__AreaCalculator__area<
         '__a__,
         __Inner__,
         <__Context__ as HasExtractorRef>::ExtractorRef<'__a__>,

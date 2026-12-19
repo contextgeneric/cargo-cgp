@@ -6,7 +6,7 @@
 
 use cargo_cgp_error_processing::Resolved;
 use rustc_errors::ErrCode;
-use rustc_errors::codes::{E0277, E0308};
+use rustc_errors::codes::{E0277, E0308, E0599};
 use rustc_span::Span;
 
 use crate::resolve::ResolveCtx;
@@ -16,7 +16,8 @@ use crate::resolve::anchor::{
     resolve_wrapper_chain,
 };
 use crate::resolve::call_site::{
-    resolve_bound_call, resolve_call_site, resolve_data_call, resolve_provider_call,
+    resolve_bound_call, resolve_call_site, resolve_data_call, resolve_dispatch_call_site,
+    resolve_provider_call,
 };
 
 /// What the anchors read from a diagnostic.
@@ -78,7 +79,7 @@ fn accept_data_call(input: &AnchorInput<'_>, resolved: &Resolved) -> bool {
 }
 
 /// The anchors, in the order they are tried.
-pub static ANCHORS: [Anchor; 12] = [
+pub static ANCHORS: [Anchor; 13] = [
     // A check entry: the obligation recovered from the check impl at the caret.
     Anchor {
         gate: unmet_obligation,
@@ -134,6 +135,14 @@ pub static ANCHORS: [Anchor; 12] = [
     Anchor {
         gate: unmet_obligation,
         run: |cx, input| resolve_call_site(cx, input.primary_spans),
+        accept: accept_any,
+        at_call: true,
+    },
+    // A "no method named" call through a `#[cgp_auto_dispatch]` trait, whose blanket impl fails
+    // on the enum's own bounds, such as a missing data derive, before rustc lists any.
+    Anchor {
+        gate: |input| input.data_call_only && input.code == Some(E0599),
+        run: |cx, input| resolve_dispatch_call_site(cx, input.primary_spans),
         accept: accept_any,
         at_call: true,
     },

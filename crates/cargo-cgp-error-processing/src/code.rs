@@ -216,6 +216,10 @@ pub const DEP_REDIRECT_LOOKUP: &str = "CGP-E103";
 /// blanket trait, a getter, or an ordinary bound restated as an impl).
 pub const DEP_TRAIT_IMPL: &str = "CGP-E104";
 
+/// `CGP-E105`: a step of a dispatch walk into one variant of an enum, worded as the dispatch of the
+/// method to that variant. `#[derive_dispatch]` and `#[cgp_auto_dispatch]` generate the walk.
+pub const DEP_DISPATCH_STEP: &str = "CGP-E105";
+
 // The root causes a dependency chain ends at (`CGP-E110` onward).
 
 /// `CGP-E110`: a field the wiring reads is absent, `missing field \`f\` on \`T\``.

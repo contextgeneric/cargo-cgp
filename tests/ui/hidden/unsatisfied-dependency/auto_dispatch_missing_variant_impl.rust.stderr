@@ -1,24 +1,27 @@
 error[E0599]: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied
   --> src/main.rs:42:35
    |
+22 | pub struct Square;
+   | ----------------- doesn't satisfy `Square: HasArea`
+...
 25 | pub enum Shape {
    | -------------- method `area` not found for this enum because it doesn't satisfy `Shape: HasArea`
 ...
 42 |     let _ = Shape::Circle(Circle).area();
    |                                   ^^^^ method cannot be called on `Shape` due to unsatisfied trait bounds
    |
-  ::: $CGP/crates/extra/cgp-dispatch/src/providers/matchers/match_with_field_handlers.rs:34:1
-   |
-34 | pub struct MatchWithValueHandlersRef<Provider = UseContext>(pub PhantomData<Provider>);
-   | ----------------------------------------------------------- doesn't satisfy `<_ as Computer<(), (), &Shape>>::Output = f64`
-   |
-note: trait bound `<MatchWithValueHandlersRef<ComputeArea> as Computer<(), (), &'__a__ Shape>>::Output = f64` was not satisfied
-  --> src/main.rs:30:1
+note: trait bound `Square: HasArea` was not satisfied
+  --> src/main.rs:31:11
    |
 30 | #[cgp_auto_dispatch]
-   | ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound introduced here
+   | --------------------
 31 | pub trait HasArea {
-   |           -------
+   |           ^^^^^^^ unsatisfied trait bound introduced here
+note: the trait `HasArea` must be implemented
+  --> src/main.rs:31:1
+   |
+31 | pub trait HasArea {
+   | ^^^^^^^^^^^^^^^^^
 note: the method `area` exists on the type `Circle`
   --> src/main.rs:32:5
    |
@@ -31,6 +34,6 @@ note: `HasArea` defines an item `area`, perhaps you need to implement it
 31 | pub trait HasArea {
    | ^^^^^^^^^^^^^^^^^
 32 |     fn area(&self) -> f64;
-   = note: this error originates in the attribute macro `cgp_auto_dispatch` (in Nightly builds, run with -Z macro-backtrace for more info)
+   |
 
 For more information about this error, try `rustc --explain E0599`.
