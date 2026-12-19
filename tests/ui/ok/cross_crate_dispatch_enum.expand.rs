@@ -4,20 +4,16 @@
 //! `cgp-test-dispatch-traits` declares the `#[cgp_auto_dispatch]` traits and
 //! nothing implementing them. This crate defines the payloads, implements the
 //! foreign traits for them alongside the foreign enum-level blanket impl, derives
-//! the enum, and calls every dispatched method on it. It also runs the foreign
-//! per-variant provider `ComputeArea` through a matcher by name, and calls the
-//! foreign `#[cgp_computer]` and `#[cgp_producer]` providers. The program compiles
+//! the enum, and calls every dispatched method on it. It also calls the foreign
+//! `#[cgp_computer]` and `#[cgp_producer]` providers. The program compiles
 //! clean, so the snapshot of cargo-cgp's output is empty.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
 use cgp::core::error::ErrorTypeProviderComponent;
-use cgp::extra::dispatch::MatchWithValueHandlersRef;
 use cgp::extra::handler::{Computer, Producer, TryComputer};
 use cgp::prelude::*;
-use cgp_test_dispatch_traits::{
-    CanDescribe, CheckedHalve, ComputeArea, Double, HasShape, UnitScale,
-};
+use cgp_test_dispatch_traits::{CanDescribe, CheckedHalve, Double, HasShape, UnitScale};
 pub struct Triangle {
     pub base: f64,
     pub height: f64,
@@ -369,26 +365,6 @@ fn main() {
         }
     };
     let _ = polygon.describe();
-    {
-        match (
-            &<MatchWithValueHandlersRef<
-                ComputeArea,
-            > as Computer<(), (), &Polygon>>::compute(&(), PhantomData, &polygon),
-            &12.0,
-        ) {
-            (left_val, right_val) => {
-                if !(*left_val == *right_val) {
-                    let kind = ::core::panicking::AssertKind::Eq;
-                    ::core::panicking::assert_failed(
-                        kind,
-                        &*left_val,
-                        &*right_val,
-                        ::core::option::Option::None,
-                    );
-                }
-            }
-        }
-    };
     {
         match (&polygon.into_name(), &"triangle") {
             (left_val, right_val) => {

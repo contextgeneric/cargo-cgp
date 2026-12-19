@@ -27,16 +27,14 @@ impl Verdict {
 }
 
 /// Every edit a reshaping stage makes, as data: the class's wording, which of rustc's spans stay,
-/// whether the result's spans anchor a later `?` cascade, and the edit of the diagnostics already
-/// buffered. Replacing the header always drops rustc's own notes and suggestions.
+/// and the edit of the diagnostics already buffered. Replacing the header always drops rustc's own
+/// notes and suggestions.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Reshape {
     /// The class's wording: the header, notes, and helps that replace rustc's.
     pub plan: ClassPlan,
     /// Which of rustc's spans stay.
     pub span: SpanPolicy,
-    /// Whether the result's spans anchor a later `?` cascade on the same expression.
-    pub records_spans: bool,
     /// The edit of the diagnostics already buffered.
     pub buffer_edit: BufferEdit,
     /// A fix added as a structured suggestion after the plan's helps, boxed since few stages
@@ -51,7 +49,6 @@ impl Reshape {
         Self {
             plan,
             span,
-            records_spans: true,
             buffer_edit: BufferEdit::None,
             fix: None,
         }
@@ -100,10 +97,4 @@ pub enum BufferEdit {
         /// The macro's call site.
         macro_span: Span,
     },
-    /// Remove the buffered entry at this index, the partner the reshape words together with its
-    /// own diagnostic.
-    Remove(usize),
-    /// Remove the buffered entry at this index and word it in place of the incoming diagnostic,
-    /// which is dropped: the partner that arrived first is the one the reshape is written on.
-    TakeAsSubject(usize),
 }

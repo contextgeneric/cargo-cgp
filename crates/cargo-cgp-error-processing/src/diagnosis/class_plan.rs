@@ -16,9 +16,9 @@ use crate::diagnosis::{
     plan_provider_trait_in_uses, plan_structural_mistake, plan_undeclared_requirement,
     plan_undeclared_trait, plan_unimported_abstract_type, plan_unresolved_wiring_name,
     plan_wiring_conflict, provider_impl_without_macro_help, provider_trait_in_uses_help,
-    structural_mistake_help, structural_mistake_note, undeclared_requirement_helps,
-    undeclared_trait_help, unimported_abstract_type_help, unresolved_wiring_name_help,
-    unresolved_wiring_name_note, wiring_conflict_help,
+    structural_mistake_help, undeclared_requirement_helps, undeclared_trait_help,
+    unimported_abstract_type_help, unresolved_wiring_name_help, unresolved_wiring_name_note,
+    wiring_conflict_help,
 };
 
 /// The wording of one reshaped diagnostic: the coded header that replaces rustc's message, the
@@ -54,12 +54,11 @@ impl ClassPlan {
         }
     }
 
-    /// A structural mistake in a wiring or its checks, with its fix and, for the mistakes whose
-    /// header does not say why the program fails, a note.
+    /// A structural mistake in a wiring or its checks, with its fix.
     pub fn structural_mistake(mistake: &StructuralMistake) -> Self {
         Self {
             header: plan_structural_mistake(mistake),
-            notes: structural_mistake_note(mistake).into_iter().collect(),
+            notes: Vec::new(),
             helps: vec![structural_mistake_help(mistake)],
         }
     }

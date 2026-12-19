@@ -50,7 +50,12 @@ where
 pub struct EvaluatorComponent;
 #[doc(hidden)]
 #[allow(non_camel_case_types)]
-pub trait __Evaluator__method__evaluate<'__a__, __Context__, __Inner__, __Extractor__> {
+pub trait __CgpDispatchWalk__Evaluator__evaluate<
+    '__a__,
+    __Context__,
+    __Inner__,
+    __Extractor__,
+> {
     fn dispatch(__arg_0__: &__Context__, __arg_1__: __Extractor__) -> i64;
 }
 impl<
@@ -61,13 +66,13 @@ impl<
     __Tag__,
     __Value__,
     __Rest__,
-> __Evaluator__method__evaluate<'__a__, __Context__, __Inner__, __Extractor__>
+> __CgpDispatchWalk__Evaluator__evaluate<'__a__, __Context__, __Inner__, __Extractor__>
 for Either<Field<__Tag__, __Value__>, __Rest__>
 where
     __Value__: '__a__,
     __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
     __Inner__: Evaluator<__Context__, __Value__>,
-    __Rest__: __Evaluator__method__evaluate<
+    __Rest__: __CgpDispatchWalk__Evaluator__evaluate<
         '__a__,
         __Context__,
         __Inner__,
@@ -86,7 +91,7 @@ where
                 >>::evaluate(__arg_0__, __value__)
             }
             ::core::result::Result::Err(__remainder__) => {
-                <__Rest__ as __Evaluator__method__evaluate<
+                <__Rest__ as __CgpDispatchWalk__Evaluator__evaluate<
                     '__a__,
                     __Context__,
                     __Inner__,
@@ -101,7 +106,8 @@ impl<
     __Context__,
     __Inner__,
     __Extractor__,
-> __Evaluator__method__evaluate<'__a__, __Context__, __Inner__, __Extractor__> for Void
+> __CgpDispatchWalk__Evaluator__evaluate<'__a__, __Context__, __Inner__, __Extractor__>
+for Void
 where
     __Extractor__: FinalizeExtract,
 {
@@ -154,7 +160,7 @@ where
 impl<__Context__, T, __Inner__> Evaluator<__Context__, T> for UseDispatch<__Inner__>
 where
     T: HasFields + HasExtractorRef,
-    for<'__a__> <T as HasFields>::Fields: __Evaluator__method__evaluate<
+    for<'__a__> <T as HasFields>::Fields: __CgpDispatchWalk__Evaluator__evaluate<
         '__a__,
         __Context__,
         __Inner__,
@@ -162,7 +168,7 @@ where
     >,
 {
     fn evaluate(__arg_0__: &__Context__, __arg_1__: &T) -> i64 {
-        <<T as HasFields>::Fields as __Evaluator__method__evaluate<
+        <<T as HasFields>::Fields as __CgpDispatchWalk__Evaluator__evaluate<
             '_,
             __Context__,
             __Inner__,
@@ -174,7 +180,7 @@ impl<__Context__, T, __Inner__> IsProviderFor<EvaluatorComponent, __Context__, (
 for UseDispatch<__Inner__>
 where
     T: HasFields + HasExtractorRef,
-    for<'__a__> <T as HasFields>::Fields: __Evaluator__method__evaluate<
+    for<'__a__> <T as HasFields>::Fields: __CgpDispatchWalk__Evaluator__evaluate<
         '__a__,
         __Context__,
         __Inner__,

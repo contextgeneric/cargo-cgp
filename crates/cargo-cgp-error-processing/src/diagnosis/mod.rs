@@ -10,7 +10,6 @@
 mod cgp_impl_misuse;
 mod class_plan;
 mod coalesce;
-mod dispatch_names;
 mod graph;
 mod group;
 mod internal_error;
@@ -36,7 +35,6 @@ mod wording;
 pub use cgp_impl_misuse::*;
 pub use class_plan::*;
 pub use coalesce::*;
-pub use dispatch_names::*;
 pub use graph::*;
 pub use group::*;
 pub use internal_error::*;

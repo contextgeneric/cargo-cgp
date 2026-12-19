@@ -2,10 +2,10 @@
 //! `#[cgp_computer]`, and `#[cgp_producer]`.
 //!
 //! It defines dispatch traits but no type implementing them, so every payload and
-//! enum lives downstream: the generated enum-level blanket impl, the per-variant
-//! `Compute{Method}` providers, and the helper functions they call all have to
-//! work from a crate other than the one that declared the trait. It also defines
-//! a computer and a producer for downstream code to call and wire.
+//! enum lives downstream: the generated enum-level blanket impl and the hidden walk
+//! trait of each method have to work from a crate other than the one that declared
+//! the trait. It also defines a computer and a producer for downstream code to call
+//! and wire.
 //!
 //! A fixture pulls it in with a `//@aux-build: cgp-test-dispatch-traits` header
 //! directive; `cgp-test-dispatch-shapes` builds on it.

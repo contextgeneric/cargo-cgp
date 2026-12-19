@@ -1,6 +1,8 @@
 //! Tests for the rule CGP macros follow for the names they invent.
 
-use cargo_cgp_error_processing::{dispatch_walk_name, is_reserved_name, reserved_names};
+use cargo_cgp_error_processing::{
+    dispatch_walk_name, elide_generated_lifetimes, is_reserved_name, reserved_names,
+};
 
 // Property: `is_reserved_name` holds exactly for two underscores at each end of a non-empty name
 // that neither starts nor ends with an underscore of its own.
@@ -91,4 +93,43 @@ fn dispatch_walk_name_rejects_other_names() {
             "the name {name:?}"
         );
     }
+}
+
+// Property: the postcondition of `elide_generated_lifetimes`: `Some` exactly when `text` holds a
+// generated reserved name and each one is a lifetime, with each written as `'_` and every other
+// character kept.
+#[test]
+fn a_generated_lifetime_is_written_as_the_elided_lifetime() {
+    let generated = |name: &str| name != "__b__";
+    // rustc's insertion for a hidden lifetime, alone and in a whole type.
+    assert_eq!(
+        elide_generated_lifetimes("'__a__, ", generated).as_deref(),
+        Some("'_, ")
+    );
+    assert_eq!(
+        elide_generated_lifetimes("Cow<'__a__, str>", generated).as_deref(),
+        Some("Cow<'_, str>")
+    );
+    // Two generated lifetimes, and one beside a reserved lifetime the source writes, which stays.
+    assert_eq!(
+        elide_generated_lifetimes("&'__a__ Foo<'__c__>", generated).as_deref(),
+        Some("&'_ Foo<'_>")
+    );
+    assert_eq!(
+        elide_generated_lifetimes("Foo<'__a__, '__b__>", generated).as_deref(),
+        Some("Foo<'_, '__b__>")
+    );
+    // No generated name, or a generated name that is not a lifetime, beside a lifetime or alone.
+    assert_eq!(elide_generated_lifetimes("Cow<'a, str>", generated), None);
+    assert_eq!(elide_generated_lifetimes("Foo<'__b__>", generated), None);
+    assert_eq!(
+        elide_generated_lifetimes("__Context__: Bar", generated),
+        None
+    );
+    assert_eq!(
+        elide_generated_lifetimes("Foo<'__a__, __Context__>", generated),
+        None
+    );
+    // A lifetime whose name only starts like a reserved one is the program's own.
+    assert_eq!(elide_generated_lifetimes("Foo<'__a__0>", generated), None);
 }

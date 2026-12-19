@@ -49,7 +49,7 @@ where
 pub struct LengthGetterComponent;
 #[doc(hidden)]
 #[allow(non_camel_case_types)]
-pub trait __LengthGetter__method__length<'__a__, __Inner__, __Extractor__> {
+pub trait __CgpDispatchWalk__LengthGetter__length<'__a__, __Inner__, __Extractor__> {
     fn dispatch(__arg_0__: __Extractor__) -> usize;
 }
 impl<
@@ -59,13 +59,13 @@ impl<
     __Tag__,
     __Value__,
     __Rest__,
-> __LengthGetter__method__length<'__a__, __Inner__, __Extractor__>
+> __CgpDispatchWalk__LengthGetter__length<'__a__, __Inner__, __Extractor__>
 for Either<Field<__Tag__, __Value__>, __Rest__>
 where
     __Value__: '__a__,
     __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
     __Inner__: LengthGetter<__Value__>,
-    __Rest__: __LengthGetter__method__length<
+    __Rest__: __CgpDispatchWalk__LengthGetter__length<
         '__a__,
         __Inner__,
         <__Extractor__ as ExtractField<__Tag__>>::Remainder,
@@ -80,7 +80,7 @@ where
                 <__Inner__ as LengthGetter<__Value__>>::length(__value__)
             }
             ::core::result::Result::Err(__remainder__) => {
-                <__Rest__ as __LengthGetter__method__length<
+                <__Rest__ as __CgpDispatchWalk__LengthGetter__length<
                     '__a__,
                     __Inner__,
                     <__Extractor__ as ExtractField<__Tag__>>::Remainder,
@@ -93,7 +93,7 @@ impl<
     '__a__,
     __Inner__,
     __Extractor__,
-> __LengthGetter__method__length<'__a__, __Inner__, __Extractor__> for Void
+> __CgpDispatchWalk__LengthGetter__length<'__a__, __Inner__, __Extractor__> for Void
 where
     __Extractor__: FinalizeExtract,
 {
@@ -139,14 +139,14 @@ where
 impl<__Context__, __Inner__> LengthGetter<__Context__> for UseDispatch<__Inner__>
 where
     __Context__: HasFields + HasExtractorRef,
-    for<'__a__> <__Context__ as HasFields>::Fields: __LengthGetter__method__length<
+    for<'__a__> <__Context__ as HasFields>::Fields: __CgpDispatchWalk__LengthGetter__length<
         '__a__,
         __Inner__,
         <__Context__ as HasExtractorRef>::ExtractorRef<'__a__>,
     >,
 {
     fn length(__arg_0__: &__Context__) -> usize {
-        <<__Context__ as HasFields>::Fields as __LengthGetter__method__length<
+        <<__Context__ as HasFields>::Fields as __CgpDispatchWalk__LengthGetter__length<
             '_,
             __Inner__,
             _,
@@ -157,7 +157,7 @@ impl<__Context__, __Inner__> IsProviderFor<LengthGetterComponent, __Context__, (
 for UseDispatch<__Inner__>
 where
     __Context__: HasFields + HasExtractorRef,
-    for<'__a__> <__Context__ as HasFields>::Fields: __LengthGetter__method__length<
+    for<'__a__> <__Context__ as HasFields>::Fields: __CgpDispatchWalk__LengthGetter__length<
         '__a__,
         __Inner__,
         <__Context__ as HasExtractorRef>::ExtractorRef<'__a__>,

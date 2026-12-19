@@ -1,4 +1,4 @@
-error[E0277]: the trait bound `Sum![]: __Summarizer__type__Summary<App, UseContext>` is not satisfied
+error[E0277]: the trait bound `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` is not satisfied
   --> src/main.rs:40:9
    |
 40 |         SummarizerComponent: Never,
@@ -8,6 +8,6 @@ error[E0277]: the trait bound `Sum![]: __Summarizer__type__Summary<App, UseConte
              [CGP-E101] consumer trait impl `CanSummarize<Never>` for context `App`
              └─ [CGP-E103] redirect lookup to `@SummarizerComponent` in `App`
                └─ [CGP-E102] provider trait impl `Summarizer<Never>` with context `App` for provider `UseDispatch`
-                 └─ [CGP-E117] the trait bound `Sum![]: __Summarizer__type__Summary<App, UseContext>` is not satisfied
+                 └─ [CGP-E117] the trait bound `Sum![]: __CgpDispatchType__Summarizer__Summary<App, UseContext>` is not satisfied
 
 For more information about this error, try `rustc --explain E0277`.

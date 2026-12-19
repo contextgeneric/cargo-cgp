@@ -49,8 +49,7 @@ impl StructuralStage {
                 second: SECOND_CHECK_TABLE_LABEL,
             },
             // rustc's carets on the two sites stay.
-            StructuralMistake::DuplicateCheck { .. }
-            | StructuralMistake::SharedDispatchMethod { .. } => SpanPolicy::Keep,
+            StructuralMistake::DuplicateCheck { .. } => SpanPolicy::Keep,
         };
         Verdict::Reshape(Reshape::new(ClassPlan::structural_mistake(&mistake), span))
     }

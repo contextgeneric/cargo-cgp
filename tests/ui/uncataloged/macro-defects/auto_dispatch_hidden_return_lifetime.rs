@@ -2,15 +2,13 @@
 //!
 //! The walk's method takes the receiver's extractor rather than `&self`, so the return type's
 //! hidden lifetime has no borrowed input to come from, and rustc reports `E0106`. Its help suggests
-//! the lifetime the macro generated, a reserved name the program cannot write. The tool drops that
-//! help but names no fix, though writing the lifetime, as `Cow<'_, str>`, compiles. This header
-//! must not spell the generated name, or the source would write it.
+//! the lifetime the macro generated, a reserved name the program cannot write. The tool writes that
+//! lifetime as `'_` instead, so its help gives `Cow<'_, str>`, which compiles. This header must not
+//! spell the generated name, or the source would write it.
 //!
 //! CGP error class: none yet; a failure of what a macro lowers, outside the catalog.
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: none
 
 use std::borrow::Cow;

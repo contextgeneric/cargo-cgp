@@ -1,4 +1,4 @@
-//! Tests for the flush's coalescing and for pairing the two `E0428`s of a shared dispatch method.
+//! Tests for the flush's coalescing.
 //!
 //! Each test builds its buffer by hand over one in-memory source file, so the carets fall on known
 //! positions. The wording of a block is the error-processing crate's and is pinned there; these
@@ -6,16 +6,16 @@
 //! carries.
 
 use cargo_cgp_driver::emitter::{
-    BufEntry, ChainNodeSet, ResolvedEntry, Verdict, coalesced_groups, insert_note, merged_diag,
-    render_blocks, shared_dispatch_method,
+    BufEntry, ChainNodeSet, ResolvedEntry, coalesced_groups, insert_note, merged_diag,
+    render_blocks,
 };
 use cargo_cgp_error_processing::{
     AmbiguousNames, COALESCED_SITE_LABEL, Cause, Causes, ChainNode, DepNode, FieldFix, FieldIssue,
-    Leaf, PendingNote, Resolved, ResolvedClass, dispatch_computer_name, dispatch_helper_method,
+    Leaf, PendingNote, Resolved, ResolvedClass,
 };
-use rustc_errors::codes::{E0277, E0428};
+use rustc_errors::codes::E0277;
 use rustc_errors::{
-    DiagArgValue, DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag, Sublevel, Suggestions,
+    DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag, Sublevel, Suggestions,
 };
 use rustc_span::Span;
 
@@ -376,50 +376,5 @@ fn a_note_goes_ahead_of_the_first_help() {
         );
         assert_eq!(no_help.children.len(), 1);
         assert_eq!(no_help.children[0].level, Sublevel::Note);
-    });
-}
-
-/// An `E0428` reporting `name`, the way a derived diagnostic carries it.
-fn defined_twice(name: &str, caret: Span) -> DiagInner {
-    let mut diag = error("the name is defined multiple times", caret);
-    diag.code = Some(E0428);
-    diag.args
-        .insert("name".into(), DiagArgValue::Str(name.to_owned().into()));
-    diag
-}
-
-// Concern: the shared dispatch method's stage could pair an `E0428` with any buffered one that
-// names the method's helper.
-// Handled: the helper's caret must come from a `#[cgp_auto_dispatch]` expansion, so a helper-shaped
-// name the program wrote itself, at a caret with no expansion, pairs with nothing.
-// Property: for all diagnostics that are not one half of the pair with the other half buffered, the
-// helper's from that expansion, `shared_dispatch_method` leaves the diagnostic to the next stage,
-// in either arrival order. The positive pairing needs an expansion span, so
-// `tests/ui/wiring/conflicting-wiring/auto_dispatch_shared_method_name.rs` covers it end to end.
-#[test]
-fn a_diagnostic_without_its_helper_goes_to_the_next_stage() {
-    source::with_source(SOURCE, |_, span| {
-        // The names really are a pair, so only the caret keeps the last case from pairing.
-        assert_eq!(
-            dispatch_helper_method("__compute_area__").map(dispatch_computer_name),
-            Some("ComputeArea".to_owned())
-        );
-        let computer = || defined_twice("ComputeArea", span(SECOND));
-        let written_helper = || defined_twice("__compute_area__", span(FIRST));
-        for (diag, buffer) in [
-            (error("another error", span(SECOND)), vec![]),
-            (computer(), vec![]),
-            (
-                computer(),
-                vec![BufEntry::Plain(Box::new(written_helper()))],
-            ),
-            // The other order: a helper-shaped name arriving after the buffered computer.
-            (
-                written_helper(),
-                vec![BufEntry::Plain(Box::new(computer()))],
-            ),
-        ] {
-            assert_eq!(shared_dispatch_method(&diag, &buffer), Verdict::Continue);
-        }
     });
 }

@@ -268,851 +268,309 @@ pub trait HasShape {
     fn into_name(self) -> &'static str;
     fn label(&self, prefix: &str) -> String;
 }
+#[doc(hidden)]
+#[allow(non_camel_case_types)]
+pub trait __CgpDispatchWalk__HasShape__area<'__a__, __Extractor__> {
+    fn dispatch(__arg_0__: __Extractor__) -> f64;
+}
+impl<
+    '__a__,
+    __Extractor__,
+    __Tag__,
+    __Value__,
+    __Rest__,
+> __CgpDispatchWalk__HasShape__area<'__a__, __Extractor__>
+for Either<Field<__Tag__, __Value__>, __Rest__>
+where
+    __Value__: '__a__,
+    __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
+    __Value__: HasShape,
+    __Rest__: __CgpDispatchWalk__HasShape__area<
+        '__a__,
+        <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+    >,
+{
+    fn dispatch(__arg_0__: __Extractor__) -> f64 {
+        match ExtractField::extract_field(
+            __arg_0__,
+            ::core::marker::PhantomData::<__Tag__>,
+        ) {
+            ::core::result::Result::Ok(__value__) => {
+                <__Value__ as HasShape>::area(__value__)
+            }
+            ::core::result::Result::Err(__remainder__) => {
+                <__Rest__ as __CgpDispatchWalk__HasShape__area<
+                    '__a__,
+                    <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+                >>::dispatch(__remainder__)
+            }
+        }
+    }
+}
+impl<'__a__, __Extractor__> __CgpDispatchWalk__HasShape__area<'__a__, __Extractor__>
+for Void
+where
+    __Extractor__: FinalizeExtract,
+{
+    fn dispatch(__arg_0__: __Extractor__) -> f64 {
+        FinalizeExtract::finalize_extract(__arg_0__)
+    }
+}
+#[doc(hidden)]
+#[allow(non_camel_case_types)]
+pub trait __CgpDispatchWalk__HasShape__scale<'__a__, __Extractor__> {
+    fn dispatch(__arg_0__: __Extractor__, __arg_1__: f64);
+}
+impl<
+    '__a__,
+    __Extractor__,
+    __Tag__,
+    __Value__,
+    __Rest__,
+> __CgpDispatchWalk__HasShape__scale<'__a__, __Extractor__>
+for Either<Field<__Tag__, __Value__>, __Rest__>
+where
+    __Value__: '__a__,
+    __Extractor__: ExtractField<__Tag__, Value = &'__a__ mut __Value__>,
+    __Value__: HasShape,
+    __Rest__: __CgpDispatchWalk__HasShape__scale<
+        '__a__,
+        <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+    >,
+{
+    fn dispatch(__arg_0__: __Extractor__, __arg_1__: f64) {
+        match ExtractField::extract_field(
+            __arg_0__,
+            ::core::marker::PhantomData::<__Tag__>,
+        ) {
+            ::core::result::Result::Ok(__value__) => {
+                <__Value__ as HasShape>::scale(__value__, __arg_1__)
+            }
+            ::core::result::Result::Err(__remainder__) => {
+                <__Rest__ as __CgpDispatchWalk__HasShape__scale<
+                    '__a__,
+                    <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+                >>::dispatch(__remainder__, __arg_1__)
+            }
+        }
+    }
+}
+impl<'__a__, __Extractor__> __CgpDispatchWalk__HasShape__scale<'__a__, __Extractor__>
+for Void
+where
+    __Extractor__: FinalizeExtract,
+{
+    fn dispatch(__arg_0__: __Extractor__, _: f64) {
+        FinalizeExtract::finalize_extract(__arg_0__)
+    }
+}
+#[doc(hidden)]
+#[allow(non_camel_case_types)]
+pub trait __CgpDispatchWalk__HasShape__into_name<__Extractor__> {
+    fn dispatch(__arg_0__: __Extractor__) -> &'static str;
+}
+impl<
+    __Extractor__,
+    __Tag__,
+    __Value__,
+    __Rest__,
+> __CgpDispatchWalk__HasShape__into_name<__Extractor__>
+for Either<Field<__Tag__, __Value__>, __Rest__>
+where
+    __Extractor__: ExtractField<__Tag__, Value = __Value__>,
+    __Value__: HasShape,
+    __Rest__: __CgpDispatchWalk__HasShape__into_name<
+        <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+    >,
+{
+    fn dispatch(__arg_0__: __Extractor__) -> &'static str {
+        match ExtractField::extract_field(
+            __arg_0__,
+            ::core::marker::PhantomData::<__Tag__>,
+        ) {
+            ::core::result::Result::Ok(__value__) => {
+                <__Value__ as HasShape>::into_name(__value__)
+            }
+            ::core::result::Result::Err(__remainder__) => {
+                <__Rest__ as __CgpDispatchWalk__HasShape__into_name<
+                    <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+                >>::dispatch(__remainder__)
+            }
+        }
+    }
+}
+impl<__Extractor__> __CgpDispatchWalk__HasShape__into_name<__Extractor__> for Void
+where
+    __Extractor__: FinalizeExtract,
+{
+    fn dispatch(__arg_0__: __Extractor__) -> &'static str {
+        FinalizeExtract::finalize_extract(__arg_0__)
+    }
+}
+#[doc(hidden)]
+#[allow(non_camel_case_types)]
+pub trait __CgpDispatchWalk__HasShape__label<'__a__, __Extractor__> {
+    fn dispatch(__arg_0__: __Extractor__, __arg_1__: &str) -> String;
+}
+impl<
+    '__a__,
+    __Extractor__,
+    __Tag__,
+    __Value__,
+    __Rest__,
+> __CgpDispatchWalk__HasShape__label<'__a__, __Extractor__>
+for Either<Field<__Tag__, __Value__>, __Rest__>
+where
+    __Value__: '__a__,
+    __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
+    __Value__: HasShape,
+    __Rest__: __CgpDispatchWalk__HasShape__label<
+        '__a__,
+        <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+    >,
+{
+    fn dispatch(__arg_0__: __Extractor__, __arg_1__: &str) -> String {
+        match ExtractField::extract_field(
+            __arg_0__,
+            ::core::marker::PhantomData::<__Tag__>,
+        ) {
+            ::core::result::Result::Ok(__value__) => {
+                <__Value__ as HasShape>::label(__value__, __arg_1__)
+            }
+            ::core::result::Result::Err(__remainder__) => {
+                <__Rest__ as __CgpDispatchWalk__HasShape__label<
+                    '__a__,
+                    <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+                >>::dispatch(__remainder__, __arg_1__)
+            }
+        }
+    }
+}
+impl<'__a__, __Extractor__> __CgpDispatchWalk__HasShape__label<'__a__, __Extractor__>
+for Void
+where
+    __Extractor__: FinalizeExtract,
+{
+    fn dispatch(__arg_0__: __Extractor__, _: &str) -> String {
+        FinalizeExtract::finalize_extract(__arg_0__)
+    }
+}
 impl<__Variants__> HasShape for __Variants__
 where
-    MatchWithValueHandlersRef<
-        ComputeArea,
-    >: for<'__a__> Computer<(), (), &'__a__ __Variants__, Output = f64>,
-    MatchFirstWithValueHandlersMut<
-        ComputeScale,
-    >: for<'__a__> Computer<(), (), (&'__a__ mut __Variants__, (f64)), Output = ()>,
-    MatchWithValueHandlers<
-        ComputeIntoName,
-    >: Computer<(), (), __Variants__, Output = &'static str>,
-    MatchFirstWithValueHandlersRef<
-        ComputeLabel,
-    >: for<'__a__, '__a1__> Computer<
-        (),
-        (),
-        (&'__a__ __Variants__, (&'__a1__ str)),
-        Output = String,
+    __Variants__: HasFields + HasExtractorRef + HasExtractorMut + HasExtractor,
+    for<'__a__> <__Variants__ as HasFields>::Fields: __CgpDispatchWalk__HasShape__area<
+        '__a__,
+        <__Variants__ as HasExtractorRef>::ExtractorRef<'__a__>,
     >,
-    __Variants__: HasExtractor,
+    for<'__a__> <__Variants__ as HasFields>::Fields: __CgpDispatchWalk__HasShape__scale<
+        '__a__,
+        <__Variants__ as HasExtractorMut>::ExtractorMut<'__a__>,
+    >,
+    <__Variants__ as HasFields>::Fields: __CgpDispatchWalk__HasShape__into_name<
+        <__Variants__ as HasExtractor>::Extractor,
+    >,
+    for<'__a__> <__Variants__ as HasFields>::Fields: __CgpDispatchWalk__HasShape__label<
+        '__a__,
+        <__Variants__ as HasExtractorRef>::ExtractorRef<'__a__>,
+    >,
 {
     fn area(&self) -> f64 {
-        <MatchWithValueHandlersRef<
-            ComputeArea,
-        > as Computer<_, _, _>>::compute(&(), ::core::marker::PhantomData::<()>, self)
+        <<__Variants__ as HasFields>::Fields as __CgpDispatchWalk__HasShape__area<
+            '_,
+            _,
+        >>::dispatch(HasExtractorRef::extractor_ref(self))
     }
-    fn scale(&mut self, arg_0: f64) {
-        <MatchFirstWithValueHandlersMut<
-            ComputeScale,
-        > as Computer<
+    fn scale(&mut self, __arg_1__: f64) {
+        <<__Variants__ as HasFields>::Fields as __CgpDispatchWalk__HasShape__scale<
+            '_,
             _,
-            _,
-            _,
-        >>::compute(&(), ::core::marker::PhantomData::<()>, (self, (arg_0)))
+        >>::dispatch(HasExtractorMut::extractor_mut(self), __arg_1__)
     }
     fn into_name(self) -> &'static str {
-        <MatchWithValueHandlers<
-            ComputeIntoName,
-        > as Computer<_, _, _>>::compute(&(), ::core::marker::PhantomData::<()>, self)
-    }
-    fn label(&self, arg_0: &str) -> String {
-        <MatchFirstWithValueHandlersRef<
-            ComputeLabel,
-        > as Computer<
+        <<__Variants__ as HasFields>::Fields as __CgpDispatchWalk__HasShape__into_name<
             _,
+        >>::dispatch(HasExtractor::to_extractor(self))
+    }
+    fn label(&self, __arg_1__: &str) -> String {
+        <<__Variants__ as HasFields>::Fields as __CgpDispatchWalk__HasShape__label<
+            '_,
             _,
-            _,
-        >>::compute(&(), ::core::marker::PhantomData::<()>, (self, (arg_0)))
+        >>::dispatch(HasExtractorRef::extractor_ref(self), __arg_1__)
     }
 }
-fn __compute_area__<'__a__, __Variants__: HasShape>(
-    __Variants__: &'__a__ __Variants__,
-) -> f64 {
-    __Variants__.area()
-}
-impl<
-    '__a__,
-    __Variants__: HasShape,
-    __Context__,
-    __Code__,
-> Computer<__Context__, __Code__, (&'__a__ __Variants__)> for ComputeArea {
-    type Output = f64;
-    fn compute(
-        _context: &__Context__,
-        _code: ::core::marker::PhantomData<__Code__>,
-        (arg_0): (&'__a__ __Variants__),
-    ) -> Self::Output {
-        __compute_area__(arg_0)
-    }
-}
-impl<
-    '__a__,
-    __Variants__: HasShape,
-    __Context__,
-    __Code__,
-> IsProviderFor<ComputerComponent, __Context__, (__Code__, (&'__a__ __Variants__))>
-for ComputeArea {}
-///Provider `ComputeArea` for [`Computer`](cgp::macro_prelude::Computer).
-pub struct ComputeArea;
-impl DelegateComponent<ComputerRefComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<ComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<ComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<ComputerRefComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<ComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        ComputerRefComponent,
-    >>::Delegate: IsProviderFor<ComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<TryComputerComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<TryComputerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<TryComputerComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        TryComputerComponent,
-    >>::Delegate: IsProviderFor<TryComputerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<TryComputerRefComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<TryComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<TryComputerRefComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        TryComputerRefComponent,
-    >>::Delegate: IsProviderFor<TryComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<AsyncComputerComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<AsyncComputerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AsyncComputerComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        AsyncComputerComponent,
-    >>::Delegate: IsProviderFor<AsyncComputerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<AsyncComputerRefComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<AsyncComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        AsyncComputerRefComponent,
-    >>::Delegate: IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<HandlerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerComponent,
-    >>::Delegate: IsProviderFor<HandlerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerRefComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<HandlerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerRefComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerRefComponent,
-    >>::Delegate: IsProviderFor<HandlerRefComponent, __Context__, __Params__>,
-{}
-fn __compute_scale__<'__a__, __Variants__: HasShape>(
-    __Variants__: &'__a__ mut __Variants__,
-    (arg_0): (f64),
-) {
-    __Variants__.scale(arg_0)
-}
-impl<
-    '__a__,
-    __Variants__: HasShape,
-    __Context__,
-    __Code__,
-> Computer<__Context__, __Code__, (&'__a__ mut __Variants__, (f64))> for ComputeScale {
-    type Output = ();
-    fn compute(
-        _context: &__Context__,
-        _code: ::core::marker::PhantomData<__Code__>,
-        (arg_0, arg_1): (&'__a__ mut __Variants__, (f64)),
-    ) -> Self::Output {
-        __compute_scale__(arg_0, arg_1)
-    }
-}
-impl<
-    '__a__,
-    __Variants__: HasShape,
-    __Context__,
-    __Code__,
-> IsProviderFor<
-    ComputerComponent,
-    __Context__,
-    (__Code__, (&'__a__ mut __Variants__, (f64))),
-> for ComputeScale {}
-///Provider `ComputeScale` for [`Computer`](cgp::macro_prelude::Computer).
-pub struct ComputeScale;
-impl DelegateComponent<ComputerRefComponent> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<ComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<ComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<ComputerRefComponent, __Context__, __Params__> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<ComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        ComputerRefComponent,
-    >>::Delegate: IsProviderFor<ComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<TryComputerComponent> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<TryComputerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<TryComputerComponent, __Context__, __Params__> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        TryComputerComponent,
-    >>::Delegate: IsProviderFor<TryComputerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<TryComputerRefComponent> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<TryComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<TryComputerRefComponent, __Context__, __Params__> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        TryComputerRefComponent,
-    >>::Delegate: IsProviderFor<TryComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<AsyncComputerComponent> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<AsyncComputerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AsyncComputerComponent, __Context__, __Params__> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        AsyncComputerComponent,
-    >>::Delegate: IsProviderFor<AsyncComputerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<AsyncComputerRefComponent> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<AsyncComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        AsyncComputerRefComponent,
-    >>::Delegate: IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerComponent> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<HandlerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerComponent, __Context__, __Params__> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerComponent,
-    >>::Delegate: IsProviderFor<HandlerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerRefComponent> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<HandlerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerRefComponent, __Context__, __Params__> for ComputeScale
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerRefComponent,
-    >>::Delegate: IsProviderFor<HandlerRefComponent, __Context__, __Params__>,
-{}
-fn __compute_into_name__<__Variants__: HasShape>(
-    __Variants__: __Variants__,
-) -> &'static str {
-    __Variants__.into_name()
-}
-impl<
-    __Variants__: HasShape,
-    __Context__,
-    __Code__,
-> Computer<__Context__, __Code__, (__Variants__)> for ComputeIntoName {
-    type Output = &'static str;
-    fn compute(
-        _context: &__Context__,
-        _code: ::core::marker::PhantomData<__Code__>,
-        (arg_0): (__Variants__),
-    ) -> Self::Output {
-        __compute_into_name__(arg_0)
-    }
-}
-impl<
-    __Variants__: HasShape,
-    __Context__,
-    __Code__,
-> IsProviderFor<ComputerComponent, __Context__, (__Code__, (__Variants__))>
-for ComputeIntoName {}
-///Provider `ComputeIntoName` for [`Computer`](cgp::macro_prelude::Computer).
-pub struct ComputeIntoName;
-impl DelegateComponent<ComputerRefComponent> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<ComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<ComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<ComputerRefComponent, __Context__, __Params__> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<ComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        ComputerRefComponent,
-    >>::Delegate: IsProviderFor<ComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<TryComputerComponent> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<TryComputerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<TryComputerComponent, __Context__, __Params__> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        TryComputerComponent,
-    >>::Delegate: IsProviderFor<TryComputerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<TryComputerRefComponent> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<TryComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<TryComputerRefComponent, __Context__, __Params__> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        TryComputerRefComponent,
-    >>::Delegate: IsProviderFor<TryComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<AsyncComputerComponent> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<AsyncComputerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AsyncComputerComponent, __Context__, __Params__> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        AsyncComputerComponent,
-    >>::Delegate: IsProviderFor<AsyncComputerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<AsyncComputerRefComponent> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<AsyncComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        AsyncComputerRefComponent,
-    >>::Delegate: IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerComponent> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<HandlerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerComponent, __Context__, __Params__> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerComponent,
-    >>::Delegate: IsProviderFor<HandlerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerRefComponent> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<HandlerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerRefComponent, __Context__, __Params__> for ComputeIntoName
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerRefComponent,
-    >>::Delegate: IsProviderFor<HandlerRefComponent, __Context__, __Params__>,
-{}
-fn __compute_label__<'__a__, '__a1__, __Variants__: HasShape>(
-    __Variants__: &'__a__ __Variants__,
-    (arg_0): (&'__a1__ str),
-) -> String {
-    __Variants__.label(arg_0)
-}
-impl<
-    '__a__,
-    '__a1__,
-    __Variants__: HasShape,
-    __Context__,
-    __Code__,
-> Computer<__Context__, __Code__, (&'__a__ __Variants__, (&'__a1__ str))>
-for ComputeLabel {
-    type Output = String;
-    fn compute(
-        _context: &__Context__,
-        _code: ::core::marker::PhantomData<__Code__>,
-        (arg_0, arg_1): (&'__a__ __Variants__, (&'__a1__ str)),
-    ) -> Self::Output {
-        __compute_label__(arg_0, arg_1)
-    }
-}
-impl<
-    '__a__,
-    '__a1__,
-    __Variants__: HasShape,
-    __Context__,
-    __Code__,
-> IsProviderFor<
-    ComputerComponent,
-    __Context__,
-    (__Code__, (&'__a__ __Variants__, (&'__a1__ str))),
-> for ComputeLabel {}
-///Provider `ComputeLabel` for [`Computer`](cgp::macro_prelude::Computer).
-pub struct ComputeLabel;
-impl DelegateComponent<ComputerRefComponent> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<ComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<ComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<ComputerRefComponent, __Context__, __Params__> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<ComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        ComputerRefComponent,
-    >>::Delegate: IsProviderFor<ComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<TryComputerComponent> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<TryComputerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<TryComputerComponent, __Context__, __Params__> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        TryComputerComponent,
-    >>::Delegate: IsProviderFor<TryComputerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<TryComputerRefComponent> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<TryComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<TryComputerRefComponent, __Context__, __Params__> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        TryComputerRefComponent,
-    >>::Delegate: IsProviderFor<TryComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<AsyncComputerComponent> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<AsyncComputerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AsyncComputerComponent, __Context__, __Params__> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        AsyncComputerComponent,
-    >>::Delegate: IsProviderFor<AsyncComputerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<AsyncComputerRefComponent> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<AsyncComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        AsyncComputerRefComponent,
-    >>::Delegate: IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerComponent> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<HandlerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerComponent, __Context__, __Params__> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerComponent,
-    >>::Delegate: IsProviderFor<HandlerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerRefComponent> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<HandlerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerRefComponent, __Context__, __Params__> for ComputeLabel
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerRefComponent,
-    >>::Delegate: IsProviderFor<HandlerRefComponent, __Context__, __Params__>,
-{}
 pub trait CanDescribe {
     fn describe(&self) -> impl ::core::future::Future<Output = String>;
 }
+#[doc(hidden)]
+#[allow(non_camel_case_types)]
+pub trait __CgpDispatchWalk__CanDescribe__describe<__Extractor__> {
+    fn dispatch(
+        __arg_0__: __Extractor__,
+    ) -> impl ::core::future::Future<Output = String>;
+}
+impl<
+    __Extractor__,
+    __Tag__,
+    __Value__,
+    __Rest__,
+> __CgpDispatchWalk__CanDescribe__describe<__Extractor__>
+for Either<Field<__Tag__, __Value__>, __Rest__>
+where
+    __Extractor__: ExtractField<__Tag__>,
+    <__Extractor__ as ExtractField<__Tag__>>::Value: ::core::borrow::Borrow<__Value__>,
+    __Value__: CanDescribe,
+    __Rest__: __CgpDispatchWalk__CanDescribe__describe<
+        <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+    >,
+{
+    fn dispatch(
+        __arg_0__: __Extractor__,
+    ) -> impl ::core::future::Future<Output = String> {
+        async move {
+            match ExtractField::extract_field(
+                __arg_0__,
+                ::core::marker::PhantomData::<__Tag__>,
+            ) {
+                ::core::result::Result::Ok(__value__) => {
+                    <__Value__ as CanDescribe>::describe(
+                            ::core::borrow::Borrow::<__Value__>::borrow(&__value__),
+                        )
+                        .await
+                }
+                ::core::result::Result::Err(__remainder__) => {
+                    <__Rest__ as __CgpDispatchWalk__CanDescribe__describe<
+                        <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+                    >>::dispatch(__remainder__)
+                        .await
+                }
+            }
+        }
+    }
+}
+impl<__Extractor__> __CgpDispatchWalk__CanDescribe__describe<__Extractor__> for Void
+where
+    __Extractor__: FinalizeExtract,
+{
+    fn dispatch(
+        __arg_0__: __Extractor__,
+    ) -> impl ::core::future::Future<Output = String> {
+        async move { FinalizeExtract::finalize_extract(__arg_0__) }
+    }
+}
 impl<__Variants__> CanDescribe for __Variants__
 where
-    MatchWithValueHandlersRef<
-        ComputeDescribe,
-    >: for<'__a__> AsyncComputer<(), (), &'__a__ __Variants__, Output = String>,
-    __Variants__: HasExtractor,
+    __Variants__: HasFields + HasExtractorRef,
+    for<'__a__> <__Variants__ as HasFields>::Fields: __CgpDispatchWalk__CanDescribe__describe<
+        <__Variants__ as HasExtractorRef>::ExtractorRef<'__a__>,
+    >,
 {
     async fn describe(&self) -> String {
-        <MatchWithValueHandlersRef<
-            ComputeDescribe,
-        > as AsyncComputer<
+        <<__Variants__ as HasFields>::Fields as __CgpDispatchWalk__CanDescribe__describe<
             _,
-            _,
-            _,
-        >>::compute_async(&(), ::core::marker::PhantomData::<()>, self)
+        >>::dispatch(HasExtractorRef::extractor_ref(self))
             .await
     }
 }
-async fn __compute_describe__<'__a__, __Variants__: CanDescribe>(
-    __Variants__: &'__a__ __Variants__,
-) -> String {
-    __Variants__.describe().await
-}
-impl<
-    '__a__,
-    __Variants__: CanDescribe,
-    __Context__,
-    __Code__,
-> AsyncComputer<__Context__, __Code__, (&'__a__ __Variants__)> for ComputeDescribe {
-    type Output = String;
-    async fn compute_async(
-        _context: &__Context__,
-        _code: ::core::marker::PhantomData<__Code__>,
-        (arg_0): (&'__a__ __Variants__),
-    ) -> Self::Output {
-        __compute_describe__(arg_0).await
-    }
-}
-impl<
-    '__a__,
-    __Variants__: CanDescribe,
-    __Context__,
-    __Code__,
-> IsProviderFor<AsyncComputerComponent, __Context__, (__Code__, (&'__a__ __Variants__))>
-for ComputeDescribe {}
-///Provider `ComputeDescribe` for [`AsyncComputer`](cgp::macro_prelude::AsyncComputer).
-pub struct ComputeDescribe;
-impl DelegateComponent<AsyncComputerRefComponent> for ComputeDescribe
-where
-    PromoteAsyncComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-{
-    type Delegate = <PromoteAsyncComputer<
-        Self,
-    > as DelegateComponent<AsyncComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__> for ComputeDescribe
-where
-    PromoteAsyncComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-    <PromoteAsyncComputer<
-        Self,
-    > as DelegateComponent<
-        AsyncComputerRefComponent,
-    >>::Delegate: IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerComponent> for ComputeDescribe
-where
-    PromoteAsyncComputer<Self>: DelegateComponent<HandlerComponent>,
-{
-    type Delegate = <PromoteAsyncComputer<
-        Self,
-    > as DelegateComponent<HandlerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerComponent, __Context__, __Params__> for ComputeDescribe
-where
-    PromoteAsyncComputer<Self>: DelegateComponent<HandlerComponent>,
-    <PromoteAsyncComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerComponent,
-    >>::Delegate: IsProviderFor<HandlerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerRefComponent> for ComputeDescribe
-where
-    PromoteAsyncComputer<Self>: DelegateComponent<HandlerRefComponent>,
-{
-    type Delegate = <PromoteAsyncComputer<
-        Self,
-    > as DelegateComponent<HandlerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerRefComponent, __Context__, __Params__> for ComputeDescribe
-where
-    PromoteAsyncComputer<Self>: DelegateComponent<HandlerRefComponent>,
-    <PromoteAsyncComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerRefComponent,
-    >>::Delegate: IsProviderFor<HandlerRefComponent, __Context__, __Params__>,
-{}
 impl HasShape for Circle {
     fn area(&self) -> f64 {
         3.0 * self.radius * self.radius
