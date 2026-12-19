@@ -5,6 +5,7 @@ pub mod deferred;
 pub mod expand;
 pub mod flush;
 pub mod footers;
+pub mod generated_names;
 pub mod help;
 pub mod order;
 pub mod pending;
