@@ -1,9 +1,9 @@
 //! Two `#[cgp_auto_dispatch]` traits in one module that share the method names `area` and
 //! `perimeter`, one attribute written by its path.
 //!
-//! The macro names each method's hidden walk after its trait and the method, so the two traits'
-//! walks differ, and the module compiles. An enum dispatches both traits, each call written with
-//! its trait, since a method call alone would be ambiguous. The program compiles clean, so the
+//! The macro names each method's hidden walk after its trait and the method. The two traits' walks
+//! therefore differ, and the module compiles. An enum dispatches both traits, each call written
+//! with its trait, since a method call alone would be ambiguous. The program compiles clean, so the
 //! snapshot of cargo-cgp's output is empty.
 
 use cgp::prelude::*;

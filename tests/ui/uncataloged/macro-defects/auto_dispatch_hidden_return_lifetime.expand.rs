@@ -4,8 +4,8 @@
 //! The walk's method takes the receiver's extractor rather than `&self`, so the return type's
 //! hidden lifetime has no borrowed input to come from, and rustc reports `E0106`. Its help suggests
 //! the lifetime the macro generated, a reserved name the program cannot write. The tool writes that
-//! lifetime as `'_` instead, so its help gives `Cow<'_, str>`, which compiles. This header must not
-//! spell the generated name, or the source would write it.
+//! lifetime as `'_` instead. Its help then gives `Cow<'_, str>`, which compiles. This header must
+//! not spell the generated name, or the source would write it.
 //!
 //! CGP error class: none yet; a failure of what a macro lowers, outside the catalog.
 extern crate std;

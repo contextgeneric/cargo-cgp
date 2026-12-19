@@ -35,9 +35,9 @@ pub fn drop_generated_name_suggestions(tcx: TyCtxt<'_>) {
     });
 }
 
-/// Drop each substitution of `diag`'s suggestions that inserts a reserved name the file it edits
-/// does not contain, and a suggestion left with none, after an `E0106`'s generated lifetimes are
-/// written as `'_`. Call it only for a crate that uses CGP.
+/// Write an `E0106`'s generated lifetimes as `'_`, then drop each substitution of `diag`'s
+/// suggestions that inserts a reserved name the file it edits does not contain, and a suggestion
+/// left with none. Call it only for a crate that uses CGP.
 pub fn drop_generated_names(diag: &mut DiagInner, source_map: &SourceMap) {
     if diag.code == Some(E0106) {
         elide_generated_lifetime_suggestions(diag, source_map);
@@ -47,10 +47,9 @@ pub fn drop_generated_names(diag: &mut DiagInner, source_map: &SourceMap) {
     });
 }
 
-/// Write each generated lifetime that `diag`'s suggestions insert as the elided `'_`. A missing
-/// lifetime that rustc fills with a walk's `'__a__` is one the user's own signature elides, so `'_`
-/// names the lifetime the signature's elision gives; the fix is `MaybeIncorrect`, since the tool
-/// does not check it.
+/// Write each generated lifetime that `diag`'s suggestions insert as the elided `'_`. rustc fills a
+/// walk's missing lifetime with the walk's `'__a__`. The user's own signature elides that lifetime,
+/// so `'_` names it. The tool does not check the fix, so it is `MaybeIncorrect`.
 ///
 /// Postcondition: a suggestion each of whose substitutions held a generated lifetime is worded
 /// [`ELIDED_LIFETIME_HELP`]; one that also holds other alternatives keeps rustc's wording, which
@@ -72,7 +71,7 @@ fn elide_generated_lifetime_suggestions(diag: &mut DiagInner, source_map: &Sourc
             .substitutions
             .iter_mut()
             .map(|substitution| {
-                // Every part is elided, so no short-circuiting `any`.
+                // Elide every part: a short-circuiting `any` would stop at the first.
                 let mut elided = false;
                 for part in &mut substitution.parts {
                     elided |= elide_part(part);
