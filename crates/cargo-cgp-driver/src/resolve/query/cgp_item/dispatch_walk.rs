@@ -12,7 +12,8 @@ use crate::resolve::query::{decode_symbol, is_cgp_item};
 /// `Void`. The impls anchor the recognition to CGP, so a trait that only takes the name is not a
 /// walk.
 ///
-/// See `cgp-knowledge-base/cgp/implementation/asts/dispatch.md`.
+/// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/walk.md` for the descent, and
+/// `cgp-knowledge-base/cgp/implementation/asts/dispatch.md` for the walk's names.
 pub fn dispatch_walk_method(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
     if !tcx.is_trait(def_id) {
         return None;
