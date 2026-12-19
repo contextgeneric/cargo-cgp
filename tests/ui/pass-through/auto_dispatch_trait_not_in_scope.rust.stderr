@@ -1,0 +1,23 @@
+error[E0599]: no method named `area` found for enum `Shape` in the current scope
+  --> src/main.rs:36:51
+   |
+17 |     pub enum Shape {
+   |     -------------- method `area` not found for this enum
+...
+36 |     let _ = shapes::Shape::Circle(shapes::Circle).area();
+   |                                                   ^^^^ method not found in `Shape`
+   |
+note: the method is available on trait `HasArea` for `Shape`
+  --> src/main.rs:23:5
+   |
+23 |     #[cgp_auto_dispatch]
+   |     ^^^^^^^^^^^^^^^^^^^^ the method is available here
+24 |     pub trait HasArea {
+   = help: items from traits can only be used if the trait is in scope
+   = note: this error originates in the attribute macro `cgp_auto_dispatch` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: trait `HasArea` which provides `area` is implemented but not in scope; perhaps you want to import it
+   |
+13 + use crate::shapes::HasArea;
+   |
+
+For more information about this error, try `rustc --explain E0599`.
