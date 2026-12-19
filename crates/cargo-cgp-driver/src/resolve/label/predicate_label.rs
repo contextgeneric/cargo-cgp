@@ -10,7 +10,8 @@ use crate::config::{
 use crate::resolve::data::{is_data_list_recursion, read_partial};
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{
-    carries_wiring, is_cgp_item, is_consumer_trait, is_namespace_lookup_trait, is_provider_trait,
+    carries_wiring, dispatch_step_variant, dispatch_walk_method, is_cgp_item, is_consumer_trait,
+    is_namespace_lookup_trait, is_provider_trait,
 };
 
 /// The human-readable label for one predicate in a dependency path, replacing each CGP wiring
@@ -32,7 +33,8 @@ use crate::resolve::query::{
 /// The steps that carry no information for a reader return `None` and are dropped: the
 /// `CanUseComponent`/`IsProviderFor` scaffolding, a provider-trait obligation *for the context
 /// itself* (delegation routing), the `DelegateComponent` table lookup, a namespace lookup, and an
-/// extensible-data trait's recursion over a type-level list. A trait implemented for a builder or
+/// extensible-data trait's recursion over a type-level list, and a dispatch walk's step, whose hop
+/// [`dispatch_hop`] names per child. A trait implemented for a builder or
 /// an extractor names that partial value in words. The missing-delegate leaf a wiring chain bottoms
 /// out on is not rendered here: the caller
 /// ([`resolve_leaves`](crate::resolve::walk::resolve_leaves)) re-states the root cause as the
@@ -54,6 +56,7 @@ pub fn label_for<'tcx>(
         || is_cgp_item(tcx, did, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)
         || is_namespace_lookup_trait(tcx, did)
         || is_data_list_recursion(tcx, pred)
+        || dispatch_walk_method(tcx, did).is_some()
     {
         return None;
     }
@@ -188,4 +191,29 @@ pub fn redirect_lookup_args<'tcx>(
     };
     is_cgp_item(tcx, def.did(), REDIRECT_LOOKUP_TYPE, CGP_COMPONENT_CRATE)
         .then(|| (args.type_at(0), args.type_at(1)))
+}
+
+/// The hop of a dispatch walk's step `pred` into `child`: the dispatch of the walk's method to the
+/// step's variant, when `child` is the variant's own bound rather than the walk's next step, or
+/// `None` otherwise, so a chain names only the variant whose bound fails.
+pub fn dispatch_hop<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    pred: ty::PolyTraitClause<'tcx>,
+    child: ty::PolyTraitClause<'tcx>,
+) -> Option<DepNode> {
+    if child.skip_binder().def_id() == pred.skip_binder().def_id() {
+        return None;
+    }
+    dispatch_step_hop(tcx, pred)
+}
+
+/// The hop of the dispatch walk's step `pred`, the dispatch of the walk's method to the step's
+/// variant, or `None` when `pred` is not a walk's step.
+pub fn dispatch_step_hop<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    pred: ty::PolyTraitClause<'tcx>,
+) -> Option<DepNode> {
+    let method = dispatch_walk_method(tcx, pred.skip_binder().def_id())?;
+    let variant = dispatch_step_variant(tcx, pred.skip_binder().self_ty())?;
+    Some(DepNode::Dispatch { method, variant })
 }

@@ -1,16 +1,14 @@
 //! An enum context wired to `UseDispatch` while one variant's payload lacks the consumer trait.
 //!
 //! Under receiver dispatch, each payload becomes the context of its own call, so `Shape`'s
-//! `UseDispatch` needs `HasArea` on `Circle` and on `Square`. Only `Circle` implements it. rustc
-//! names `Square: AreaCalculator<Square>`, but the tool's tree ends at the walk's step for the
-//! variant, `` `Enum! { Square(Square) }: __AreaCalculator__method__area<…>` ``, and drops the leaf.
+//! `UseDispatch` needs `HasArea` on `Circle` and on `Square`. Only `Circle` implements it. The
+//! tool's tree descends through the walk's step for `Square` into `Square`'s own wiring, and leads
+//! with ``[CGP-E113] missing wiring for `AreaCalculatorComponent` on `Square` ``.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E104 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E105 CGP-E113
 
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;

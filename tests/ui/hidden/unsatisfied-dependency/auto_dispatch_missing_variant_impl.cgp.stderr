@@ -7,15 +7,7 @@ error[E0599]: [CGP-E003] the trait bound `Square: HasArea` is not satisfied
    = note: root cause: [CGP-E117] the trait bound `Square: HasArea` is not satisfied
            this is required through the dependency chain:
              [CGP-E104] trait impl `HasArea` for `Shape`
-             └─ [CGP-E102] provider trait impl `Computer<(), &Shape>` with context `()` for provider `MatchWithValueHandlersRef<ComputeArea>`
-               └─ [CGP-E102] provider trait impl `Computer<(), &Shape>` with context `()` for provider `UseInputDelegate<MatchWithFieldHandlersInputsRef<HandleFieldValue<ComputeArea>>>`
-                 └─ [CGP-E102] provider trait impl `Computer<(), &Shape>` with context `()` for provider `MatchWithHandlersRef<Product![ExtractFieldAndHandle<Symbol!("Circle"), HandleFieldValue<ComputeArea>>, ExtractFieldAndHandle<Symbol!("Square"), HandleFieldValue<ComputeArea>>]>`
-                   └─ [CGP-E102] provider trait impl `Computer<(), __PartialRefShape<'_, IsRef, IsPresent, IsPresent>>` with context `()` for provider `PipeMonadic<OrElseMonadic, Product![ExtractFieldAndHandle<Symbol!("Circle"), HandleFieldValue<ComputeArea>>, ExtractFieldAndHandle<Symbol!("Square"), HandleFieldValue<ComputeArea>>]>`
-                     └─ [CGP-E102] provider trait impl `Computer<(), __PartialRefShape<'_, IsRef, IsPresent, IsPresent>>` with context `()` for provider `ComposeHandlers<ExtractFieldAndHandle<Symbol!("Circle"), HandleFieldValue<ComputeArea>>, OrElse<IdentMonadic, ExtractFieldAndHandle<Symbol!("Square"), HandleFieldValue<ComputeArea>>>>`
-                       └─ [CGP-E102] provider trait impl `Computer<(), Result<f64, __PartialRefShape<'_, IsRef, IsVoid, IsPresent>>>` with context `()` for provider `OrElse<IdentMonadic, ExtractFieldAndHandle<Symbol!("Square"), HandleFieldValue<ComputeArea>>>`
-                         └─ [CGP-E102] provider trait impl `Computer<(), __PartialRefShape<'_, IsRef, IsVoid, IsPresent>>` with context `()` for provider `ExtractFieldAndHandle<Symbol!("Square"), HandleFieldValue<ComputeArea>>`
-                           └─ [CGP-E102] provider trait impl `Computer<(), Field<Symbol!("Square"), &Square>>` with context `()` for provider `HandleFieldValue<ComputeArea>`
-                             └─ [CGP-E102] provider trait impl `Computer<(), &Square>` with context `()` for provider `ComputeArea`
-                               └─ [CGP-E117] the trait bound `Square: HasArea` is not satisfied
+             └─ [CGP-E105] the dispatch of `area` to the variant `Square`
+               └─ [CGP-E117] the trait bound `Square: HasArea` is not satisfied
 
 For more information about this error, try `rustc --explain E0599`.

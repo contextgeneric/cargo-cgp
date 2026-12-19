@@ -7,7 +7,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt};
 
 use crate::resolve::cache::{NodeKey, ResolveCache, SubCause, SubResult, pred_fingerprint};
 use crate::resolve::ctx::ResolveCtx;
-use crate::resolve::label::label_for;
+use crate::resolve::label::{dispatch_hop, dispatch_step_hop, label_for};
 use crate::resolve::query::{is_consumer_trait, is_context_adt};
 use crate::resolve::walk::{
     NodeStep, growing_lookup, is_has_field, provider_step, select_children, terminal_result,
@@ -69,7 +69,9 @@ pub fn resolve_node<'tcx>(
 
     match select_children(tcx, erased, parent, context, self_fp) {
         NodeStep::Terminal(result) => result,
-        NodeStep::Complete(result) => cache_if_complete(cx.cache, key, result),
+        NodeStep::Complete(result) => {
+            cache_if_complete(cx.cache, key, with_own_dispatch_hop(tcx, erased, result))
+        }
         NodeStep::Descend(children) => {
             let result = merge_children(cx, erased, context, prefix, depth, children, self_fp);
             cache_if_complete(cx.cache, key, result)
@@ -181,6 +183,11 @@ pub fn merge_children<'tcx>(
     let mut incomplete = false;
     let mut cut: Option<WiringOverflow> = None;
     for child in children {
+        // A dispatch walk's step has no hop of its own: it names the variant only for the child
+        // that is the variant's own bound.
+        let child_hop = node_hop
+            .clone()
+            .or_else(|| dispatch_hop(tcx, erased, child));
         let sub = resolve_node(cx, child, Some(leaf_ref), context, &child_prefix, depth + 1);
         incomplete |= sub.incomplete;
         // A cycle explains a lookup that never resolves better than a depth cut does, so it wins.
@@ -193,7 +200,7 @@ pub fn merge_children<'tcx>(
         }
         reachable.extend(sub.reachable);
         for mut sc in sub.causes {
-            if let Some(hop) = &node_hop {
+            if let Some(hop) = &child_hop {
                 // Prepend this node's hop so the stored sub-path is rooted at this node.
                 sc.path.insert(0, ChainNode::Hop(hop.clone()));
             }
@@ -214,6 +221,21 @@ pub fn merge_children<'tcx>(
 pub fn cache_if_complete(cache: &ResolveCache, key: NodeKey, result: SubResult) -> SubResult {
     if !result.incomplete {
         cache.insert(key, result.clone());
+    }
+    result
+}
+
+/// `result` with the dispatch hop of `erased` before each cause, when `erased` is a dispatch walk's
+/// step whose cause is its own, such as its variant's associated type, rather than a child's.
+pub fn with_own_dispatch_hop<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    erased: ty::PolyTraitClause<'tcx>,
+    mut result: SubResult,
+) -> SubResult {
+    if let Some(hop) = dispatch_step_hop(tcx, erased) {
+        for cause in &mut result.causes {
+            cause.path.insert(0, ChainNode::Hop(hop.clone()));
+        }
     }
     result
 }

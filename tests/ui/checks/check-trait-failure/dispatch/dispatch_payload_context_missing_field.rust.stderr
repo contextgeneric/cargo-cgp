@@ -1,0 +1,57 @@
+error[E0277]: the trait bound `CopyField: ValueGetter<Square, Symbol<6, Chars<..>>>` is not satisfied
+  --> src/main.rs:66:9
+   |
+66 |         AreaCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `ValueGetter<Square, Symbol<6, Chars<..>>>` is not implemented for `CopyField`
+      but trait `ValueGetter<Square, Symbol<5, Chars<..>>>` is implemented for it
+  --> $CGP/crates/core/cgp-field/src/impls/copy_field.rs:13:1
+   |
+13 | / impl<Context, Tag, Getter, Value> ValueGetter<Context, Tag> for CopyField<Getter>
+14 | | where
+15 | |     Getter: FieldGetter<Context, Tag, Value = Value>,
+16 | |     Value: Copy,
+   | |________________^
+note: required for `RectangleArea` to implement `IsProviderFor<AreaCalculatorComponent, Square>`
+  --> src/main.rs:22:1
+   |
+22 | #[cgp_impl(new RectangleArea)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `Square` to implement `IsProviderFor<AreaCalculatorComponent, Square>`
+note: required for `Square` to implement `AreaCalculator<Square>`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `Square` to implement `HasArea`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 | #[derive_dispatch]
+18 | pub trait HasArea {
+   |           ^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `UseContext` to implement `AreaCalculator<Square>`
+note: required for `Either<Field<Symbol<6, Chars<..>>, Square>, Void>` to implement `__CgpDispatchWalk__AreaCalculator__area<'__a__, UseContext, _>`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 2 redundant requirements hidden
+   = note: required for `UseDispatch` to implement `IsProviderFor<AreaCalculatorComponent, Shape>`
+   = note: required for `Shape` to implement `CanUseComponent<AreaCalculatorComponent>`
+note: required by a bound in `__CheckShape`
+  --> src/main.rs:64:1
+   |
+64 | / check_components! {
+65 | |     Shape {
+66 | |         AreaCalculatorComponent,
+67 | |     }
+68 | | }
+   | |_^ required by this bound in `__CheckShape`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

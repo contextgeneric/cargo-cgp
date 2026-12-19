@@ -2,12 +2,12 @@
 //! A `#[cgp_auto_dispatch]` trait implemented for only one of an enum's two payload types.
 //!
 //! The generated blanket impl requires every variant's payload to implement the trait, so calling
-//! the method on the enum fails with `E0599` at the call, whose notes list the matcher's
-//! unsatisfied `Computer` bound rather than naming the payload, `Square`, that lacks the impl.
+//! the method on the enum fails with `E0599` at the call. rustc's notes name `Square: HasArea`
+//! among the unsatisfied bounds, below a headline about the method's bounds on `Shape`.
 //!
-//! The call-site anchor reads the enum off the variant constructor and walks the matcher down to
-//! the per-variant computer, whose requirement `Square: HasArea` is the cause: the walk stops there
-//! rather than following the enum-matching blanket impl, which `Square` cannot use, so the block
+//! The call-site anchor reads the enum off the variant constructor, and the tree descends through
+//! the walk's step for `Square` to its requirement `Square: HasArea`, the cause. The walk stops
+//! there rather than following the trait's blanket impl, which `Square` cannot use, so the block
 //! leads with ``[CGP-E003] the trait bound `Square: HasArea` is not satisfied``.
 //!
 //! Error class: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md, with the headline under
@@ -267,188 +267,69 @@ where
 pub trait HasArea {
     fn area(&self) -> f64;
 }
+#[doc(hidden)]
+#[allow(non_camel_case_types)]
+pub trait __CgpDispatchWalk__HasArea__area<'__a__, __Extractor__> {
+    fn dispatch(__arg_0__: __Extractor__) -> f64;
+}
+impl<
+    '__a__,
+    __Extractor__,
+    __Tag__,
+    __Value__,
+    __Rest__,
+> __CgpDispatchWalk__HasArea__area<'__a__, __Extractor__>
+for Either<Field<__Tag__, __Value__>, __Rest__>
+where
+    __Value__: '__a__,
+    __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
+    __Value__: HasArea,
+    __Rest__: __CgpDispatchWalk__HasArea__area<
+        '__a__,
+        <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+    >,
+{
+    fn dispatch(__arg_0__: __Extractor__) -> f64 {
+        match ExtractField::extract_field(
+            __arg_0__,
+            ::core::marker::PhantomData::<__Tag__>,
+        ) {
+            ::core::result::Result::Ok(__value__) => {
+                <__Value__ as HasArea>::area(__value__)
+            }
+            ::core::result::Result::Err(__remainder__) => {
+                <__Rest__ as __CgpDispatchWalk__HasArea__area<
+                    '__a__,
+                    <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+                >>::dispatch(__remainder__)
+            }
+        }
+    }
+}
+impl<'__a__, __Extractor__> __CgpDispatchWalk__HasArea__area<'__a__, __Extractor__>
+for Void
+where
+    __Extractor__: FinalizeExtract,
+{
+    fn dispatch(__arg_0__: __Extractor__) -> f64 {
+        FinalizeExtract::finalize_extract(__arg_0__)
+    }
+}
 impl<__Variants__> HasArea for __Variants__
 where
-    MatchWithValueHandlersRef<
-        ComputeArea,
-    >: for<'__a__> Computer<(), (), &'__a__ __Variants__, Output = f64>,
-    __Variants__: HasExtractor,
+    __Variants__: HasFields + HasExtractorRef,
+    for<'__a__> <__Variants__ as HasFields>::Fields: __CgpDispatchWalk__HasArea__area<
+        '__a__,
+        <__Variants__ as HasExtractorRef>::ExtractorRef<'__a__>,
+    >,
 {
     fn area(&self) -> f64 {
-        <MatchWithValueHandlersRef<
-            ComputeArea,
-        > as Computer<_, _, _>>::compute(&(), ::core::marker::PhantomData::<()>, self)
+        <<__Variants__ as HasFields>::Fields as __CgpDispatchWalk__HasArea__area<
+            '_,
+            _,
+        >>::dispatch(HasExtractorRef::extractor_ref(self))
     }
 }
-fn __compute_area__<'__a__, __Variants__: HasArea>(
-    __Variants__: &'__a__ __Variants__,
-) -> f64 {
-    __Variants__.area()
-}
-impl<
-    '__a__,
-    __Variants__: HasArea,
-    __Context__,
-    __Code__,
-> Computer<__Context__, __Code__, (&'__a__ __Variants__)> for ComputeArea {
-    type Output = f64;
-    fn compute(
-        _context: &__Context__,
-        _code: ::core::marker::PhantomData<__Code__>,
-        (arg_0): (&'__a__ __Variants__),
-    ) -> Self::Output {
-        __compute_area__(arg_0)
-    }
-}
-impl<
-    '__a__,
-    __Variants__: HasArea,
-    __Context__,
-    __Code__,
-> IsProviderFor<ComputerComponent, __Context__, (__Code__, (&'__a__ __Variants__))>
-for ComputeArea {}
-///Provider `ComputeArea` for [`Computer`](cgp::macro_prelude::Computer).
-pub struct ComputeArea;
-impl DelegateComponent<ComputerRefComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<ComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<ComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<ComputerRefComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<ComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        ComputerRefComponent,
-    >>::Delegate: IsProviderFor<ComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<TryComputerComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<TryComputerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<TryComputerComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        TryComputerComponent,
-    >>::Delegate: IsProviderFor<TryComputerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<TryComputerRefComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<TryComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<TryComputerRefComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<TryComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        TryComputerRefComponent,
-    >>::Delegate: IsProviderFor<TryComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<AsyncComputerComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<AsyncComputerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AsyncComputerComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        AsyncComputerComponent,
-    >>::Delegate: IsProviderFor<AsyncComputerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<AsyncComputerRefComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<AsyncComputerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<AsyncComputerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        AsyncComputerRefComponent,
-    >>::Delegate: IsProviderFor<AsyncComputerRefComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<HandlerComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerComponent,
-    >>::Delegate: IsProviderFor<HandlerComponent, __Context__, __Params__>,
-{}
-impl DelegateComponent<HandlerRefComponent> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerRefComponent>,
-{
-    type Delegate = <PromoteComputer<
-        Self,
-    > as DelegateComponent<HandlerRefComponent>>::Delegate;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<HandlerRefComponent, __Context__, __Params__> for ComputeArea
-where
-    PromoteComputer<Self>: DelegateComponent<HandlerRefComponent>,
-    <PromoteComputer<
-        Self,
-    > as DelegateComponent<
-        HandlerRefComponent,
-    >>::Delegate: IsProviderFor<HandlerRefComponent, __Context__, __Params__>,
-{}
 impl HasArea for Circle {
     fn area(&self) -> f64 {
         3.0

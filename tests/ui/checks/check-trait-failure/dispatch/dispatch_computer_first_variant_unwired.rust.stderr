@@ -29,7 +29,7 @@ note: required for `App` to implement `IsProviderFor<ComputerComponent, App, (Ar
    = note: required for `App` to implement `CanCompute<Area, Circle>`
    = note: 1 redundant requirement hidden
    = note: required for `UseContext` to implement `Computer<App, Area, Circle>`
-   = note: required for `Either<Field<Symbol<6, Chars<..>>, Circle>, _>` to implement `cgp::cgp_extra::cgp_handler::__Computer__type__Output<App, Area, UseContext>`
+   = note: required for `Either<Field<Symbol<6, Chars<..>>, Circle>, _>` to implement `cgp::cgp_extra::cgp_handler::__CgpDispatchType__Computer__Output<App, Area, UseContext>`
    = note: 2 redundant requirements hidden
    = note: required for `RedirectLookup<App, PathCons<ComputerComponent, Nil>>` to implement `IsProviderFor<ComputerComponent, App, (Area, Shape)>`
    = note: required for `App` to implement `CanUseComponent<ComputerComponent, (Area, Shape)>`

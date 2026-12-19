@@ -1,40 +1,40 @@
 error[E0271]: type mismatch resolving `<UseContext as Summarizer<App, Pen>>::Summary == String`
-  --> src/main.rs:67:9
+  --> src/main.rs:65:9
    |
-67 |         SummarizerComponent: Item,
+65 |         SummarizerComponent: Item,
    |         ^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<UseContext as Summarizer<App, Pen>>::Summary == String`
    |
 note: expected this to be `String`
-  --> src/main.rs:18:1
+  --> src/main.rs:16:1
    |
-18 | #[cgp_component(Summarizer)]
+16 | #[cgp_component(Summarizer)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-note: required for `Either<Field<Symbol<3, Chars<..>>, Pen>, Void>` to implement `__Summarizer__method__summarize<'__a__, App, UseContext, _, String>`
-  --> src/main.rs:18:1
+note: required for `Either<Field<Symbol<3, Chars<..>>, Pen>, Void>` to implement `__CgpDispatchWalk__Summarizer__summarize<'__a__, App, _, _, String>`
+  --> src/main.rs:16:1
    |
-18 | #[cgp_component(Summarizer)]
+16 | #[cgp_component(Summarizer)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ...
-21 |     type Summary;
+19 |     type Summary;
    |          ------- unsatisfied trait bound introduced here
    = note: 1 redundant requirement hidden
-   = note: required for `Either<Field<Symbol<4, Chars<..>>, Book>, _>` to implement `__Summarizer__method__summarize<'__a__, App, UseContext, _, String>`
+   = note: required for `Either<Field<Symbol<4, Chars<..>>, Book>, _>` to implement `__CgpDispatchWalk__Summarizer__summarize<'__a__, App, _, _, String>`
 note: required for `UseDispatch` to implement `IsProviderFor<SummarizerComponent, App, Item>`
-  --> src/main.rs:18:1
+  --> src/main.rs:16:1
    |
-18 | #[cgp_component(Summarizer)]
+16 | #[cgp_component(Summarizer)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: 1 redundant requirement hidden
    = note: required for `RedirectLookup<App, PathCons<SummarizerComponent, Nil>>` to implement `IsProviderFor<SummarizerComponent, App, Item>`
    = note: required for `App` to implement `CanUseComponent<SummarizerComponent, Item>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:65:1
+  --> src/main.rs:63:1
    |
-65 | / check_components! {
-66 | |     App {
-67 | |         SummarizerComponent: Item,
-68 | |     }
-69 | | }
+63 | / check_components! {
+64 | |     App {
+65 | |         SummarizerComponent: Item,
+66 | |     }
+67 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

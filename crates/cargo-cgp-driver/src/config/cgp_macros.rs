@@ -22,10 +22,6 @@ pub const DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX: &str = "__CanUse";
 /// definition.
 pub const CGP_MACRO_NAME_PREFIX: &str = "cgp_";
 
-/// The name of the `#[cgp_auto_dispatch]` attribute macro, recognized like
-/// [`CHECK_COMPONENTS_MACRO`] in the `E0428`s of two dispatch traits that share a method name.
-pub const CGP_AUTO_DISPATCH_MACRO: &str = "cgp_auto_dispatch";
-
 /// The attribute macro that lowers a function into a blanket trait impl.
 pub const CGP_FN_MACRO: &str = "cgp_fn";
 
@@ -46,3 +42,8 @@ pub const CGP_IMPL_CONTEXT_PARAM: &str = "__Context__";
 /// runs in. The impls `cgp_namespace!` writes for its own entries are generic over it, where a
 /// `#[default_impl]` or `#[prefix]` registration names its table `__Components__`.
 pub const NAMESPACE_TABLE_PARAM: &str = "__Table__";
+
+/// The prefix of the name of each method's walk that `#[derive_dispatch]` and
+/// `#[cgp_auto_dispatch]` generate, `__CgpDispatchWalk__{Trait}__{method}`, a contract with `cgp`'s
+/// dispatch module.
+pub const DISPATCH_WALK_PREFIX: &str = "__CgpDispatchWalk__";

@@ -3,14 +3,14 @@
 //! `CanCompute` carries `#[derive_dispatch]`, so `@ComputerComponent.<Code> Code.Shape:
 //! UseDispatch` sends each payload back through the context's wiring. `UseDispatch` takes the
 //! associated `Output` from the first variant's provider, and the context wires `Square` but not
-//! `Circle`. Both the `Output` helper and the walk reach the missing entry, so the tree has two
-//! branches that end at
+//! `Circle`. Both the `Output` helper and the walk's step for `Circle` reach the missing entry, so
+//! the tree has two branches that end at
 //! ``[CGP-E113] missing wiring for `@ComputerComponent.Area.Circle` on `App` ``.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
 //@quality: acceptable
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E103 CGP-E104 CGP-E113
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E103 CGP-E104 CGP-E105 CGP-E113
 
 use core::marker::PhantomData;
 

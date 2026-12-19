@@ -44,7 +44,12 @@ where
 pub struct EncoderComponent;
 #[doc(hidden)]
 #[allow(non_camel_case_types)]
-pub trait __Encoder__method__encode<'__a__, __Context__, __Inner__, __Extractor__> {
+pub trait __CgpDispatchWalk__Encoder__encode<
+    '__a__,
+    __Context__,
+    __Inner__,
+    __Extractor__,
+> {
     fn dispatch(__arg_0__: &__Context__, __arg_1__: __Extractor__) -> String;
 }
 impl<
@@ -55,13 +60,13 @@ impl<
     __Tag__,
     __Value__,
     __Rest__,
-> __Encoder__method__encode<'__a__, __Context__, __Inner__, __Extractor__>
+> __CgpDispatchWalk__Encoder__encode<'__a__, __Context__, __Inner__, __Extractor__>
 for Either<Field<__Tag__, __Value__>, __Rest__>
 where
     __Value__: '__a__,
     __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
     __Inner__: Encoder<__Context__, __Value__>,
-    __Rest__: __Encoder__method__encode<
+    __Rest__: __CgpDispatchWalk__Encoder__encode<
         '__a__,
         __Context__,
         __Inner__,
@@ -80,7 +85,7 @@ where
                 >>::encode(__arg_0__, __value__)
             }
             ::core::result::Result::Err(__remainder__) => {
-                <__Rest__ as __Encoder__method__encode<
+                <__Rest__ as __CgpDispatchWalk__Encoder__encode<
                     '__a__,
                     __Context__,
                     __Inner__,
@@ -95,7 +100,8 @@ impl<
     __Context__,
     __Inner__,
     __Extractor__,
-> __Encoder__method__encode<'__a__, __Context__, __Inner__, __Extractor__> for Void
+> __CgpDispatchWalk__Encoder__encode<'__a__, __Context__, __Inner__, __Extractor__>
+for Void
 where
     __Extractor__: FinalizeExtract,
 {
@@ -148,7 +154,7 @@ where
 impl<__Context__, T, __Inner__> Encoder<__Context__, T> for UseDispatch<__Inner__>
 where
     T: HasFields + HasExtractorRef,
-    for<'__a__> <T as HasFields>::Fields: __Encoder__method__encode<
+    for<'__a__> <T as HasFields>::Fields: __CgpDispatchWalk__Encoder__encode<
         '__a__,
         __Context__,
         __Inner__,
@@ -156,7 +162,7 @@ where
     >,
 {
     fn encode(__arg_0__: &__Context__, __arg_1__: &T) -> String {
-        <<T as HasFields>::Fields as __Encoder__method__encode<
+        <<T as HasFields>::Fields as __CgpDispatchWalk__Encoder__encode<
             '_,
             __Context__,
             __Inner__,
@@ -168,7 +174,7 @@ impl<__Context__, T, __Inner__> IsProviderFor<EncoderComponent, __Context__, (T)
 for UseDispatch<__Inner__>
 where
     T: HasFields + HasExtractorRef,
-    for<'__a__> <T as HasFields>::Fields: __Encoder__method__encode<
+    for<'__a__> <T as HasFields>::Fields: __CgpDispatchWalk__Encoder__encode<
         '__a__,
         __Context__,
         __Inner__,

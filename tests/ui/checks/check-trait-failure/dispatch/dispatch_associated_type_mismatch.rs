@@ -1,16 +1,14 @@
 //! An enum wired to `UseDispatch` whose variants' providers give different associated types.
 //!
 //! `UseDispatch` takes `Summary` from the first variant's provider, `String`, and requires every
-//! other variant's provider to give the same type. `SummarizePen` gives `u32`. rustc's `E0271`
-//! names `<UseContext as Summarizer<App, Pen>>::Summary == String`, but the tool's tree ends at the
-//! walk's step for `Pen`, `` `Enum! { Pen(Pen) }: __Summarizer__method__summarize<…>` ``.
+//! other variant's provider to give the same type. `SummarizePen` gives `u32`. The tool's tree
+//! descends through the walk's step for `Pen` to the mismatch, ``[CGP-E116] associated type
+//! `Summary` of `Summarizer` on `UseContext` is `u32`, but `String` is required``.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E103 CGP-E104 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E005 CGP-E101 CGP-E102 CGP-E103 CGP-E105 CGP-E116
 
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;

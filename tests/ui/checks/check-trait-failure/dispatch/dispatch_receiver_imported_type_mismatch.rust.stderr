@@ -1,33 +1,33 @@
 error[E0271]: type mismatch resolving `<Loud as HasErrorType>::Error == String`
-  --> src/main.rs:69:9
+  --> src/main.rs:68:9
    |
-69 |         ValidatorComponent,
+68 |         ValidatorComponent,
    |         ^^^^^^^^^^^^^^^^^^ expected `String`, found `u8`
    |
-note: required for `Either<Field<Symbol<4, Chars<..>>, Loud>, Void>` to implement `__Validator__method__validate<'__a__, UseContext, _, String>`
-  --> src/main.rs:19:1
+note: required for `Either<Field<Symbol<4, Chars<..>>, Loud>, Void>` to implement `__CgpDispatchWalk__Validator__validate<'__a__, UseContext, _, String>`
+  --> src/main.rs:18:1
    |
-19 | #[cgp_component(Validator)]
+18 | #[cgp_component(Validator)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ...
-23 |     fn validate(#[dispatch] &self) -> Result<(), Error>;
+22 |     fn validate(#[dispatch] &self) -> Result<(), Error>;
    |                                                  ----- unsatisfied trait bound introduced here
    = note: 1 redundant requirement hidden
-   = note: required for `Either<Field<Symbol<5, Chars<..>>, Quiet>, _>` to implement `__Validator__method__validate<'__a__, UseContext, _, String>`
+   = note: required for `Either<Field<Symbol<5, Chars<..>>, Quiet>, _>` to implement `__CgpDispatchWalk__Validator__validate<'__a__, UseContext, _, String>`
 note: required for `UseDispatch` to implement `IsProviderFor<ValidatorComponent, Mixed>`
-  --> src/main.rs:19:1
+  --> src/main.rs:18:1
    |
-19 | #[cgp_component(Validator)]
+18 | #[cgp_component(Validator)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: required for `Mixed` to implement `CanUseComponent<ValidatorComponent>`
 note: required by a bound in `__CheckMixed`
-  --> src/main.rs:67:1
+  --> src/main.rs:66:1
    |
-67 | / check_components! {
-68 | |     Mixed {
-69 | |         ValidatorComponent,
-70 | |     }
-71 | | }
+66 | / check_components! {
+67 | |     Mixed {
+68 | |         ValidatorComponent,
+69 | |     }
+70 | | }
    | |_^ required by this bound in `__CheckMixed`
    = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

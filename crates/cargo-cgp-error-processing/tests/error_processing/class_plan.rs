@@ -120,11 +120,6 @@ fn structural_rows() -> Vec<Row> {
         context: "Shop".to_owned(),
         entry: "PricerComponent".to_owned(),
     };
-    let shared = StructuralMistake::SharedDispatchMethod {
-        method: "price".to_owned(),
-        helper: "__compute_price__".to_owned(),
-        computer: "ComputePrice".to_owned(),
-    };
     vec![
         (
             "a duplicate check",
@@ -155,14 +150,6 @@ fn structural_rows() -> Vec<Row> {
             )),
             "CGP-E016",
             0,
-            1,
-        ),
-        // The catalog gives `CGP-E061` a note naming the two generated items, beside its fix.
-        (
-            "a shared dispatch method",
-            ClassPlan::structural_mistake(&shared),
-            "CGP-E061",
-            1,
             1,
         ),
     ]

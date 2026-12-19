@@ -7,7 +7,8 @@
 //! Each node renders to the label template of its code.
 
 use crate::code::{
-    DEP_CONSUMER_TRAIT_IMPL, DEP_PROVIDER_TRAIT_IMPL, DEP_REDIRECT_LOOKUP, DEP_TRAIT_IMPL,
+    DEP_CONSUMER_TRAIT_IMPL, DEP_DISPATCH_STEP, DEP_PROVIDER_TRAIT_IMPL, DEP_REDIRECT_LOOKUP,
+    DEP_TRAIT_IMPL,
 };
 use crate::diagnosis::leaf::Leaf;
 use crate::diagnosis::wording::{dependency_tree_leaf, quoted_list};
@@ -70,6 +71,14 @@ pub enum DepNode {
         trait_ref: String,
         /// The type the trait is implemented for.
         self_ty: String,
+    },
+    /// `CGP-E105`: a hop through the step of a dispatch walk that tries one variant, whose payload
+    /// the dispatched method is called with.
+    Dispatch {
+        /// The dispatched method.
+        method: String,
+        /// The variant the step tries.
+        variant: String,
     },
     /// `CGP-E104`: a hop through a trait implemented for a partial value of extensible data, a
     /// builder or an extractor, named in words since its type is generated.
@@ -199,6 +208,11 @@ impl DepNode {
             }
             DepNode::Trait { trait_ref, self_ty } => {
                 format!("[{DEP_TRAIT_IMPL}] trait impl `{trait_ref}` for `{self_ty}`")
+            }
+            DepNode::Dispatch { method, variant } => {
+                format!(
+                    "[{DEP_DISPATCH_STEP}] the dispatch of `{method}` to the variant `{variant}`"
+                )
             }
             DepNode::PartialTrait { trait_ref, value } => {
                 format!(

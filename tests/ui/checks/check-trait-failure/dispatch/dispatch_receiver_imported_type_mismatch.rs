@@ -2,15 +2,14 @@
 //!
 //! Under receiver dispatch, the method's imported `Error` belongs to the enum, so `UseDispatch`
 //! requires each payload's `HasErrorType` to give the enum's own error type. `Mixed` uses `String`
-//! and `Loud` uses `u8`. rustc's `E0271` names `<Loud as HasErrorType>::Error == String`, but the
-//! tool's tree ends at the walk's step for `Loud`, `` `Enum! { Loud(Loud) }: __Validator__method__validate<…>` ``.
+//! and `Loud` uses `u8`. The tool's tree descends through the walk's step for `Loud` to
+//! ``[CGP-E116] abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is
+//! required``, with a help to wire `Loud`'s error type.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E104 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E005 CGP-E101 CGP-E102 CGP-E105 CGP-E116
 
 use cgp::core::component::UseDispatch;
 use cgp::core::error::ErrorTypeProviderComponent;

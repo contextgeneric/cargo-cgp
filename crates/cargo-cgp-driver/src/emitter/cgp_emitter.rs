@@ -34,8 +34,8 @@ use crate::emitter::stage::{
     CgpImplMisuseStage, MacrolessProviderStage, Resolution, ResolvedFailure, StructuralStage,
     UnimportedStage, consumer_trait_as_key, derived_component_without_args,
     is_cgp_impl_sibling_entry, missing_use_provider, orphan_conflict, provider_trait_in_uses,
-    question_mark_cascade, resolve_or_rewrite, shared_dispatch_method, undeclared_requirement,
-    undeclared_trait, unresolved_wiring_overflow, wiring_conflict,
+    question_mark_cascade, resolve_or_rewrite, undeclared_requirement, undeclared_trait,
+    unresolved_wiring_overflow, wiring_conflict,
 };
 use crate::resolve::ResolveCtx;
 use crate::resolve::cache::ResolveCache;
@@ -140,29 +140,23 @@ impl<E: Emitter> CgpEmitter<E> {
         let Reshape {
             plan,
             span,
-            records_spans,
             buffer_edit,
             fix,
         } = reshape;
-        if let Some(subject) = self.edit_buffer(buffer_edit) {
-            diag = subject;
-        }
+        self.edit_buffer(buffer_edit);
         apply_reshape(&mut diag, plan, span);
         if let Some(fix) = fix {
             push_name_fix(&mut diag, *fix);
         }
         self.postprocess(&mut diag, Origin::Rewritten);
-        if records_spans {
-            self.record_cgp_spans(&diag);
-        }
+        self.record_cgp_spans(&diag);
         self.push(BufEntry::Plain(Box::new(diag)));
     }
 
-    /// Apply a reshape's edit of the diagnostics already buffered, and return the buffered
-    /// diagnostic the reshape is worded on in place of the incoming one, if the edit takes one.
-    fn edit_buffer(&self, edit: BufferEdit) -> Option<DiagInner> {
+    /// Apply a reshape's edit of the diagnostics already buffered.
+    fn edit_buffer(&self, edit: BufferEdit) {
         match edit {
-            BufferEdit::None => None,
+            BufferEdit::None => {}
             BufferEdit::DropCgpImplSiblings {
                 impl_span,
                 macro_span,
@@ -170,21 +164,6 @@ impl<E: Emitter> CgpEmitter<E> {
                 self.output()
                     .buffer
                     .retain(|entry| !is_cgp_impl_sibling_entry(entry, impl_span, macro_span));
-                None
-            }
-            BufferEdit::Remove(index) => {
-                self.output().buffer.remove(index);
-                None
-            }
-            BufferEdit::TakeAsSubject(index) => {
-                let mut output = self.output();
-                match output.buffer.remove(index) {
-                    BufEntry::Plain(subject) => Some(*subject),
-                    other => {
-                        output.buffer.insert(index, other);
-                        None
-                    }
-                }
             }
         }
     }
@@ -239,7 +218,6 @@ impl<E: Emitter> CgpEmitter<E> {
             .or_else(|| consumer_trait_as_key(tcx, &diag))
             .or_else(|| wiring_conflict(tcx, &diag))
             .or_else(|| orphan_conflict(tcx, &diag))
-            .or_else(|| shared_dispatch_method(&diag, &self.output().buffer))
             .or_else(|| self.structural.run(tcx, &diag))
             .or_else(|| undeclared_trait(tcx, &diag))
             .or_else(|| missing_use_provider(tcx, &diag))

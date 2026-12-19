@@ -9,12 +9,12 @@ error[E0277]: [CGP-E001] missing wiring for `@ComputerComponent.Area.Circle` on 
              [CGP-E101] consumer trait impl `CanCompute<Area, Shape>` for context `App`
              └─ [CGP-E103] redirect lookup to `@ComputerComponent` in `App`
                └─ [CGP-E102] provider trait impl `Computer<Area, Shape>` with context `App` for provider `UseDispatch`
-                 ├─ [CGP-E104] trait impl `__Computer__type__Output<App, Area, UseContext>` for `Enum! { Circle(Circle), Square(Square) }`
+                 ├─ [CGP-E104] trait impl `__CgpDispatchType__Computer__Output<App, Area, UseContext>` for `Enum! { Circle(Circle), Square(Square) }`
                  │ └─ [CGP-E102] provider trait impl `Computer<Area, Circle>` with context `App` for provider `UseContext`
                  │   └─ [CGP-E101] consumer trait impl `CanCompute<Area, Circle>` for context `App`
                  │     └─ [CGP-E103] redirect lookup to `@ComputerComponent` in `App`
                  │       └─ [CGP-E113] missing wiring for `@ComputerComponent.Area.Circle` on `App`
-                 └─ [CGP-E104] trait impl `__Computer__method__compute<App, Area, UseContext, __PartialShape<IsPresent, IsPresent>, _>` for `Enum! { Circle(Circle), Square(Square) }`
+                 └─ [CGP-E105] the dispatch of `compute` to the variant `Circle`
                    └─ [CGP-E102] provider trait impl `Computer<Area, Circle>` with context `App` for provider `UseContext` (*)
    = help: wire `@ComputerComponent.Area.Circle` to a provider in the wiring of `App`
 

@@ -55,7 +55,7 @@ where
 pub struct SummarizerComponent;
 #[doc(hidden)]
 #[allow(non_camel_case_types)]
-pub trait __Summarizer__type__Summary<__Context__, __Inner__> {
+pub trait __CgpDispatchType__Summarizer__Summary<__Context__, __Inner__> {
     type Summary;
 }
 impl<
@@ -64,7 +64,7 @@ impl<
     __Tag__,
     __Value__,
     __Rest__,
-> __Summarizer__type__Summary<__Context__, __Inner__>
+> __CgpDispatchType__Summarizer__Summary<__Context__, __Inner__>
 for Either<Field<__Tag__, __Value__>, __Rest__>
 where
     __Inner__: Summarizer<__Context__, __Value__>,
@@ -73,7 +73,7 @@ where
 }
 #[doc(hidden)]
 #[allow(non_camel_case_types)]
-pub trait __Summarizer__method__summarize<
+pub trait __CgpDispatchWalk__Summarizer__summarize<
     '__a__,
     __Context__,
     __Inner__,
@@ -91,7 +91,7 @@ impl<
     __Tag__,
     __Value__,
     __Rest__,
-> __Summarizer__method__summarize<
+> __CgpDispatchWalk__Summarizer__summarize<
     '__a__,
     __Context__,
     __Inner__,
@@ -102,7 +102,7 @@ where
     __Value__: '__a__,
     __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
     __Inner__: Summarizer<__Context__, __Value__, Summary = __Summary__>,
-    __Rest__: __Summarizer__method__summarize<
+    __Rest__: __CgpDispatchWalk__Summarizer__summarize<
         '__a__,
         __Context__,
         __Inner__,
@@ -122,7 +122,7 @@ where
                 >>::summarize(__arg_0__, __value__)
             }
             ::core::result::Result::Err(__remainder__) => {
-                <__Rest__ as __Summarizer__method__summarize<
+                <__Rest__ as __CgpDispatchWalk__Summarizer__summarize<
                     '__a__,
                     __Context__,
                     __Inner__,
@@ -139,7 +139,7 @@ impl<
     __Inner__,
     __Extractor__,
     __Summary__,
-> __Summarizer__method__summarize<
+> __CgpDispatchWalk__Summarizer__summarize<
     '__a__,
     __Context__,
     __Inner__,
@@ -203,12 +203,12 @@ impl<__Context__, T, __Inner__, __Summary__> Summarizer<__Context__, T>
 for UseDispatch<__Inner__>
 where
     T: HasFields + HasExtractorRef,
-    <T as HasFields>::Fields: __Summarizer__type__Summary<
+    <T as HasFields>::Fields: __CgpDispatchType__Summarizer__Summary<
         __Context__,
         __Inner__,
         Summary = __Summary__,
     >,
-    for<'__a__> <T as HasFields>::Fields: __Summarizer__method__summarize<
+    for<'__a__> <T as HasFields>::Fields: __CgpDispatchWalk__Summarizer__summarize<
         '__a__,
         __Context__,
         __Inner__,
@@ -218,7 +218,7 @@ where
 {
     type Summary = __Summary__;
     fn summarize(__arg_0__: &__Context__, __arg_1__: &T) -> Self::Summary {
-        <<T as HasFields>::Fields as __Summarizer__method__summarize<
+        <<T as HasFields>::Fields as __CgpDispatchWalk__Summarizer__summarize<
             '_,
             __Context__,
             __Inner__,
@@ -235,12 +235,12 @@ impl<
 > IsProviderFor<SummarizerComponent, __Context__, (T)> for UseDispatch<__Inner__>
 where
     T: HasFields + HasExtractorRef,
-    <T as HasFields>::Fields: __Summarizer__type__Summary<
+    <T as HasFields>::Fields: __CgpDispatchType__Summarizer__Summary<
         __Context__,
         __Inner__,
         Summary = __Summary__,
     >,
-    for<'__a__> <T as HasFields>::Fields: __Summarizer__method__summarize<
+    for<'__a__> <T as HasFields>::Fields: __CgpDispatchWalk__Summarizer__summarize<
         '__a__,
         __Context__,
         __Inner__,

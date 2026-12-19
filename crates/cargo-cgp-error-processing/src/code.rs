@@ -185,9 +185,9 @@ pub const DATA_OPERATION_UNIMPLEMENTED: &str = "CGP-E050";
 /// component at the unit parameters `()`. The Rust code stays `E0277`.
 pub const CHECK_AT_UNIT_PARAMETERS: &str = "CGP-E060";
 
-/// `CGP-E061`: two `#[cgp_auto_dispatch]` traits in one module declare a method of one name, so the
-/// macro generates the method's helper and computer twice. The Rust code stays `E0428`.
-pub const SHARED_DISPATCH_METHOD: &str = "CGP-E061";
+// `CGP-E061` is reserved and unused: `#[cgp_auto_dispatch]` names each method's walk after its
+// trait and the method, so two dispatch traits in one module may share a method name. Do not
+// reuse the code.
 
 // More macro input mistakes (`CGP-E070` to `CGP-E079`): `CGP-E030` to
 // `CGP-E039` are all taken.
@@ -215,6 +215,10 @@ pub const DEP_REDIRECT_LOOKUP: &str = "CGP-E103";
 /// `CGP-E104`: a step through any other trait, `trait impl \`Trait\` for \`Type\`` (a user's
 /// blanket trait, a getter, or an ordinary bound restated as an impl).
 pub const DEP_TRAIT_IMPL: &str = "CGP-E104";
+
+/// `CGP-E105`: a step of a dispatch walk into one variant of an enum, worded as the dispatch of the
+/// method to that variant. `#[derive_dispatch]` and `#[cgp_auto_dispatch]` generate the walk.
+pub const DEP_DISPATCH_STEP: &str = "CGP-E105";
 
 // The root causes a dependency chain ends at (`CGP-E110` onward).
 

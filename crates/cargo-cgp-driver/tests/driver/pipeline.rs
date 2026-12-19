@@ -23,6 +23,9 @@ const SOURCE: &str = "fn first() {}\nfn second() {}\n";
 const FIRST: (u32, u32) = (3, 8);
 const SECOND: (u32, u32) = (17, 23);
 
+/// The header a reshape writes in these tests.
+const HEADER: &str = "[CGP-E016] the reshaped header";
+
 /// rustc's diagnostic before a reshape: a header, a labelled primary caret at `primary`, a labelled
 /// secondary span at `secondary`, one note of its own, and one suggestion.
 fn rustc_diagnostic(primary: Span, secondary: Span) -> DiagInner {
@@ -48,7 +51,7 @@ fn rustc_diagnostic(primary: Span, secondary: Span) -> DiagInner {
 /// A plan with one note and two helps.
 fn plan() -> ClassPlan {
     ClassPlan {
-        header: "[CGP-E061] the reshaped header".to_owned(),
+        header: HEADER.to_owned(),
         notes: vec!["why it fails".to_owned()],
         helps: vec!["the first fix".to_owned(), "the second fix".to_owned()],
     }
@@ -94,7 +97,7 @@ fn the_plan_replaces_the_header_notes_and_suggestions() {
         apply_reshape(&mut diag, plan(), SpanPolicy::Keep);
         assert_eq!(diag.messages.len(), 1, "the header is one message");
         assert!(
-            matches!(&diag.messages[0].0, DiagMessage::Str(text) if text == "[CGP-E061] the reshaped header"),
+            matches!(&diag.messages[0].0, DiagMessage::Str(text) if text == HEADER),
             "the header is the plan's",
         );
         assert_eq!(

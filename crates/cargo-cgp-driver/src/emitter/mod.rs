@@ -45,5 +45,4 @@ pub use output::*;
 pub use pipeline::*;
 pub use registry::{LocalSlot, Registry};
 pub use repeats::merge_repeats;
-pub use stage::shared_dispatch_method;
 pub use use_type_misspelling::reshape_use_type_misspellings;
