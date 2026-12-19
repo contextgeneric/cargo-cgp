@@ -16,7 +16,8 @@ use crate::emitter::edit::retain_substitutions;
 use crate::emitter::output::with_registered_buffer;
 use crate::resolve;
 
-/// Drop, from every buffered diagnostic, each suggested substitution that inserts a reserved name
+/// Edit every buffered diagnostic as [`drop_generated_names`] does: write an `E0106` suggestion's
+/// generated lifetime as `'_`, then drop each suggested substitution that inserts a reserved name
 /// the source file it edits never writes. Call once name resolution is over, while a `TyCtxt` is
 /// available.
 pub fn drop_generated_name_suggestions(tcx: TyCtxt<'_>) {
