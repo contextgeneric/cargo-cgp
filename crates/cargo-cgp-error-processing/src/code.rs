@@ -185,8 +185,9 @@ pub const DATA_OPERATION_UNIMPLEMENTED: &str = "CGP-E050";
 /// component at the unit parameters `()`. The Rust code stays `E0277`.
 pub const CHECK_AT_UNIT_PARAMETERS: &str = "CGP-E060";
 
-// `CGP-E061` is retired: it named two `#[cgp_auto_dispatch]` traits in one module that declared a
-// method of one name, a clash the macro no longer causes. The code stays reserved, never reused.
+// `CGP-E061` is reserved and unused: `#[cgp_auto_dispatch]` names each method's walk after its
+// trait and the method, so two dispatch traits in one module may share a method name. Do not
+// reuse the code.
 
 // More macro input mistakes (`CGP-E070` to `CGP-E079`): `CGP-E030` to
 // `CGP-E039` are all taken.
