@@ -1,8 +1,8 @@
 //! A `#[cgp_auto_dispatch]` trait implemented for only one of an enum's two payload types.
 //!
 //! The generated blanket impl requires every variant's payload to implement the trait, so calling
-//! the method on the enum fails with `E0599` at the call, whose notes name the walk's unsatisfied
-//! bound rather than the payload, `Square`, that lacks the impl.
+//! the method on the enum fails with `E0599` at the call. rustc's notes name `Square: HasArea`
+//! among the unsatisfied bounds, below a headline about the method's bounds on `Shape`.
 //!
 //! The call-site anchor reads the enum off the variant constructor, and the tree descends through
 //! the walk's step for `Square` to its requirement `Square: HasArea`, the cause. The walk stops
