@@ -1,0 +1,16 @@
+error[E0599]: no method named `config_name` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:51:18
+   |
+45 | #[cgp_builder]
+   | -------------- method `config_name` not found for this type parameter
+...
+51 |     let _ = self.config_name();
+   |                  ^^^^^^^^^^^ method cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `config_name`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+45 | #[cgp_builder]: ConfigName
+   |               ++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,9 @@
+error[E0599]: [CGP-E072] the builder step `config_name` runs on `WithConfig`, the output of `build_config` in the chain that `#[use_builder]` declares
+  --> src/main.rs:51:18
+   |
+51 |     let _ = self.config_name();
+   |                  ^^^^^^^^^^^
+   |
+   = help: call `build_config` first, as the chain declares
+
+For more information about this error, try `rustc --explain E0599`.
