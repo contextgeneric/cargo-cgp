@@ -3,8 +3,8 @@
 //!
 //! A bare owned implicit argument reads through `CopyField`, which requires the field's type to be
 //! `Copy`. `Handle` is neither `Copy` nor `Clone`, so the provider check fails at `CopyField`'s
-//! impl. The tool leads with `[CGP-E131]` on the field `handle`. Its help says to borrow the field
-//! as `handle: &Handle`, and it leaves `CloneField` out, since `Handle` is not `Clone`.
+//! impl. The tool leads with `[CGP-E131]` on the field `handle`. Its help borrows the field as
+//! `handle: &Handle`. It leaves `CloneField` out, since `Handle` is not `Clone`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

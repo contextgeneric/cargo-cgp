@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] the field `name` of `App` is read by value, and `String` is not `Copy`
-  --> src/main.rs:41:9
+  --> src/main.rs:42:9
    |
-41 |         GreeterComponent,
+42 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy`

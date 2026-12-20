@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E071] the getter `name` returns `String` by value, and `String` is not `Copy`
-  --> src/main.rs:15:1
+  --> src/main.rs:16:1
    |
-15 | #[cgp_getter]
+16 | #[cgp_getter]
    | ^^^^^^^^^^^^^
    |
    = help: return a reference, as `fn name(&self) -> &str`

@@ -4,9 +4,9 @@
 //! `connect_database` reads `#[implicit] config: Config`, which reads through `CopyField` and needs
 //! `Config: Copy`. `Config` holds a `String`. The call-site anchor types the receiver as the
 //! builder with `config` set, through `build_config`'s trait. The block leads with `[CGP-E131]` on
-//! the field `config` of `App`, the struct the builder builds. Its help says to borrow the field
-//! as `config: &Config`, or to clone it with `#[implicit(CloneField)]`. rustc's suggestion to
-//! derive `Copy` on `Config` is gone.
+//! the field `config` of `App`, the struct the builder builds. Its help says to borrow the field as
+//! `config: &Config`, or to clone it with `#[implicit(CloneField)]`. rustc's suggestion to annotate
+//! `Config` with `#[derive(Clone, Copy)]` is gone.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

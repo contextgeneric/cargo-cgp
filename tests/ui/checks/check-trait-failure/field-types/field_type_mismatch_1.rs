@@ -2,8 +2,9 @@
 //! shorter-chain counterpart of [`field_type_mismatch`](field_type_mismatch.rs). `RectangleArea`
 //! takes `height` as a bare owned `#[implicit]` argument of type `f64`, so the argument reads
 //! through `CopyField` and requires `CopyField: ValueGetter<Self, Symbol!("height"), Value = f64>`.
-//! `Rectangle` derives `HasField` with `height: i32`, so the field exists but `CopyField`'s
-//! `ValueGetter::Value` resolves to `i32` where `f64` is required, an `E0271` type mismatch.
+//! `Rectangle` derives `HasField` with `height: i32`, so the field exists. `CopyField`'s
+//! `ValueGetter::Value` therefore resolves to `i32` where `f64` is required, an `E0271` type
+//! mismatch.
 //!
 //! With no getter trait in between, the failing projection sits directly on the provider's
 //! `IsProviderFor`, so the resolved chain is

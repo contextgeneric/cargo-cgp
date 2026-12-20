@@ -1,4 +1,4 @@
-//! A `CopyField` over `UseField`, which reads a field the argument does not name.
+//! A `CopyField` over `UseField`, reading a field that the argument does not name.
 //!
 //! `#[implicit(CopyField<UseField<Symbol!("full_name")>>)] name: String` copies the `full_name`
 //! field, a `String`, so the provider check fails on `String: Copy`. The tool names that bound

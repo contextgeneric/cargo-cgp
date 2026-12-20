@@ -1,10 +1,10 @@
 error[E0599]: no method named `config_name` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:51:18
+  --> src/main.rs:52:18
    |
-45 | #[cgp_builder]
+46 | #[cgp_builder]
    | -------------- method `config_name` not found for this type parameter
 ...
-51 |     let _ = self.config_name();
+52 |     let _ = self.config_name();
    |                  ^^^^^^^^^^^ method cannot be called on `__Context__` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait

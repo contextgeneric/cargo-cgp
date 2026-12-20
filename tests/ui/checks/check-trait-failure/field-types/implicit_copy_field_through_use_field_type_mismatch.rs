@@ -1,7 +1,7 @@
 //! A `CopyField` over `UseField` whose field's type is not the argument's.
 //!
 //! `#[implicit(CopyField<UseField<Symbol!("height_cm")>>)] height: f64` copies the `height_cm`
-//! field, an `i32`, so `CopyField`'s `ValueGetter::Value` resolves to `i32` where `f64` is
+//! field, an `i32`. `CopyField`'s `ValueGetter::Value` therefore resolves to `i32` where `f64` is
 //! required, an `E0271`. The argument's name is not the field's, so the tool names the mismatch on
 //! the `Value` of `ValueGetter` on `CopyField<UseField<…>>`, under `[CGP-E005]`. `App` also has a
 //! `height` field, which the getter does not read. The tool leaves it out, although the argument's
