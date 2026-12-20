@@ -79,27 +79,43 @@ fn a_data_call_only_shape_reaches_the_data_call_anchors_alone() {
     );
 }
 
-// Property: an unmet obligation other than `E0277` reaches every entry but the dispatch-call
-// anchor, which reads only a method the probe did not find, and the three anchors that read a
-// trait used as a bound, which stay shut.
-#[test]
-fn the_bound_anchors_stay_shut_for_a_projection_and_a_method_call() {
-    let shut = [
-        AnchorKind::DispatchCall,
-        AnchorKind::BoundCall,
-        AnchorKind::UseSiteBlanketTrait,
-        AnchorKind::ForwardingEntry,
-    ];
-    let unmet: Vec<usize> = (0..ANCHORS.len())
+/// The positions of every entry but those of `shut`.
+fn every_but(shut: &[AnchorKind]) -> Vec<usize> {
+    (0..ANCHORS.len())
         .filter(|&at| !shut.contains(&ANCHORS[at].kind))
-        .collect();
-    for code in [E0271, E0599] {
-        assert_eq!(
-            reached(&input(code, false)),
-            unmet,
-            "{code:?} leaves the anchors for a trait bound and the dispatch call shut",
-        );
-    }
+        .collect()
+}
+
+// Property: a method call (`E0599`) reaches every entry but the dispatch-call anchor, which reads
+// only a method the probe did not find, and the three anchors that read a bound, which stay shut.
+#[test]
+fn the_bound_anchors_stay_shut_for_a_method_call() {
+    assert_eq!(
+        reached(&input(E0599, false)),
+        every_but(&[
+            AnchorKind::DispatchCall,
+            AnchorKind::BoundCall,
+            AnchorKind::UseSiteBlanketTrait,
+            AnchorKind::ForwardingEntry,
+        ]),
+        "a method call leaves the anchors for a bound and the dispatch call shut",
+    );
+}
+
+// Property: a projection mismatch (`E0271`) reaches the bound-call anchor, whose generic
+// function's bound can fail on an associated type, and leaves the dispatch-call anchor and the two
+// anchors that read a trait used as a bound shut.
+#[test]
+fn a_projection_mismatch_reaches_the_bound_call_anchor() {
+    assert_eq!(
+        reached(&input(E0271, false)),
+        every_but(&[
+            AnchorKind::DispatchCall,
+            AnchorKind::UseSiteBlanketTrait,
+            AnchorKind::ForwardingEntry,
+        ]),
+        "E0271 opens the bound-call anchor's gate, and not the two trait-bound gates",
+    );
 }
 
 // Property: an `E0277` reaches every entry but the dispatch-call anchor.

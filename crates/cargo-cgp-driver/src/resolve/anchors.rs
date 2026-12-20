@@ -6,7 +6,7 @@
 
 use cargo_cgp_error_processing::Resolved;
 use rustc_errors::ErrCode;
-use rustc_errors::codes::{E0277, E0308, E0599};
+use rustc_errors::codes::{E0271, E0277, E0308, E0599};
 use rustc_span::Span;
 
 use crate::resolve::ResolveCtx;
@@ -94,6 +94,12 @@ fn unmet_obligation(input: &AnchorInput<'_>) -> bool {
 /// A trait used as a bound, rather than a method call or a projection.
 fn trait_bound(input: &AnchorInput<'_>) -> bool {
     input.code == Some(E0277)
+}
+
+/// A failing bound of a call's generic function: on its trait (`E0277`), or on an associated type
+/// it constrains (`E0271`).
+fn called_function_bound(input: &AnchorInput<'_>) -> bool {
+    matches!(input.code, Some(E0277) | Some(E0271))
 }
 
 /// Any resolution explains its diagnostic.
@@ -210,10 +216,10 @@ pub static ANCHORS: [Anchor; 13] = [
     },
     // A bound of a generic function the call instantiates (`fail::<App>()`), read off the
     // function's own `where` clauses: an `E0277` whose trait no span names and whose context no
-    // receiver carries.
+    // receiver carries, or an `E0271` on an associated type the bound's impl constrains.
     Anchor {
         kind: AnchorKind::BoundCall,
-        gate: trait_bound,
+        gate: called_function_bound,
         run: |cx, input| resolve_bound_call(cx, input.primary_spans),
         accept: accept_any,
         at_call: true,

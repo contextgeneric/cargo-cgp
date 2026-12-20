@@ -2,15 +2,15 @@
 //! gives differently.
 //!
 //! Dispatch takes `Unit` from the first variant, `Circle`'s `&'static str`, and `Square` gives
-//! `u32`. Reached through `units<T: HasUnit>`, the mismatch keeps rustc's `E0271` unrewritten:
-//! "type mismatch resolving `<Square as HasUnit>::Unit == &str`". Its notes name the walk. The
-//! method-call form of the same mistake gets the tool's tree.
+//! `u32`. Reached through `units<T: HasUnit>`, rustc reports an `E0271`. The bound-call anchor
+//! reads it and leads with
+//! ``[CGP-E005] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required``.
+//! Its tree is the method-call form's, through the dispatch of `unit` to the variant `Square`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E005 CGP-E104 CGP-E105 CGP-E116
 
 use cgp::prelude::*;
 pub struct Circle;

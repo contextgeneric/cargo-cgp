@@ -1,38 +1,12 @@
-error[E0271]: type mismatch resolving `<Square as HasUnit>::Unit == &str`
+error[E0271]: [CGP-E005] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required
   --> src/main.rs:44:19
    |
 44 |     let _ = units(&[Shape::Circle(Circle)]);
-   |             ----- ^^^^^^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<Square as HasUnit>::Unit == &str`
-   |             |
-   |             required by a bound introduced by this call
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^
    |
-note: expected this to be `&'static str`
-  --> src/main.rs:30:17
-   |
-30 |     type Unit = u32;
-   |                 ^^^
-note: required for `Enum! { Square(Square) }` to implement `for<'__a__> __CgpDispatchWalk__HasUnit__unit<'__a__, __PartialRefShape<'__a__, IsRef, IsVoid, IsPresent>, &'static str>`
-  --> src/main.rs:18:1
-   |
-18 | #[cgp_auto_dispatch]
-   | ^^^^^^^^^^^^^^^^^^^^
-19 | pub trait HasUnit {
-20 |     type Unit;
-   |          ---- unsatisfied trait bound introduced here
-   = note: 1 redundant requirement hidden
-   = note: required for `Enum! { Circle(Circle), Square(Square) }` to implement `for<'__a__> __CgpDispatchWalk__HasUnit__unit<'__a__, __PartialRefShape<'__a__, IsRef, IsPresent, IsPresent>, &'static str>`
-note: required for `Shape` to implement `HasUnit`
-  --> src/main.rs:18:1
-   |
-18 | #[cgp_auto_dispatch]
-   | ^^^^^^^^^^^^^^^^^^^^
-19 | pub trait HasUnit {
-   |           ^^^^^^^
-note: required by a bound in `units`
-  --> src/main.rs:40:13
-   |
-40 | fn units<T: HasUnit>(items: &[T]) -> usize {
-   |             ^^^^^^^ required by this bound in `units`
-   = note: this error originates in the attribute macro `cgp_auto_dispatch` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: this is required through the dependency chain:
+             [CGP-E104] trait impl `HasUnit` for `Shape`
+             └─ [CGP-E105] the dispatch of `unit` to the variant `Square`
+               └─ [CGP-E116] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required
 
 For more information about this error, try `rustc --explain E0271`.
