@@ -1,13 +1,13 @@
-error[E0599]: [CGP-E051] field `config` on `__PartialApp<IsPresent, IsNothing>` has type `<IsPresent as MapType>::Map<Settings>`, but `Config` is required
-  --> src/main.rs:57:10
+error[E0599]: [CGP-E051] field `config` on `App` has type `Settings`, but `Config` is required
+  --> src/main.rs:56:10
    |
-57 |         .build_database()
+56 |         .build_database()
    |          ^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E112] field `config` on `__PartialApp<IsPresent, IsNothing>` has type `<IsPresent as MapType>::Map<Settings>`, but `Config` is required
+   = note: root cause: [CGP-E112] field `config` on `App` has type `Settings`, but `Config` is required
            this is required through the dependency chain:
              [CGP-E104] trait impl `BuildDatabase` for the builder of `App` with `config` set
              └─ [CGP-E104] trait impl `ConnectDatabase` for the builder of `App` with `config` set
-               └─ [CGP-E112] field `config` on `__PartialApp<IsPresent, IsNothing>` has type `<IsPresent as MapType>::Map<Settings>`, but `Config` is required
+               └─ [CGP-E112] field `config` on `App` has type `Settings`, but `Config` is required
 
 For more information about this error, try `rustc --explain E0599`.

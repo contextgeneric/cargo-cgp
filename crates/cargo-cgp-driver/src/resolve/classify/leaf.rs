@@ -11,9 +11,10 @@ use crate::config::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT, HAS_FIELD_TRAIT,
 };
 use crate::resolve::classify::{
-    classify_data_leaf, core_provider_hint, field_issue, field_type, has_named_fields,
-    is_blanket_dead_end, is_dispatch_lookup, provided_components, provider_for_other_arguments,
-    required_field_type, similar_field, similar_wired_key, tuple_index_tag, wrapping_adapters,
+    builder_target, classify_data_leaf, core_provider_hint, field_issue, field_type,
+    has_named_fields, is_blanket_dead_end, is_dispatch_lookup, provided_components,
+    provider_for_other_arguments, required_field_type, similar_field, similar_wired_key,
+    tuple_index_tag, unset_builder_field, wrapping_adapters,
 };
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
@@ -249,7 +250,8 @@ fn namespace_lookup_leaf<'tcx>(
 
 /// Classify an unmet `HasField` for the field `name`: a field present with another type when the
 /// branch carried an unmet projection, and otherwise a field missing or present but underived, with
-/// the facts its fix names.
+/// the facts its fix names. On a builder, a field it does not hold is not set, and a field it holds
+/// with another type is named on the struct it builds.
 fn field_leaf<'tcx>(
     tcx: TyCtxt<'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
@@ -258,7 +260,15 @@ fn field_leaf<'tcx>(
     mismatch: Option<ProjectionMismatch<'tcx>>,
 ) -> Leaf {
     let owner = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
+    if mismatch.is_none()
+        && let Some(leaf) = unset_builder_field(tcx, owner, &name)
+    {
+        return leaf;
+    }
     if let Some(mismatch) = mismatch {
+        // A builder stores the field as its marker's `Map` of the struct's own field type, so the
+        // struct names the field and its type.
+        let owner = builder_target(tcx, owner).unwrap_or(owner);
         let expected = mismatch.expected.to_string();
 
         // A required type read off the projection may itself project through the context's own

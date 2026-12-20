@@ -2,9 +2,10 @@
 //!
 //! The partial record forwards every component to `App`. `App`'s table lacks `AuditorComponent`, so
 //! the step's method does not apply. The call-site anchor types `App::builder()` as the partial
-//! record and walks the step on it. The tree reaches `CanAudit` on the partial record, whose lookup
-//! forwards to `App`. The walk then continues with `App` as its context. The block leads with
-//! ``[CGP-E051] missing wiring for `AuditorComponent` on `App` ``, with the help to wire it.
+//! record and walks the step on it. The tree reaches `CanAudit` on the builder of `App`, named in
+//! words, whose lookup forwards to `App`. The walk then continues with `App` as its context. The
+//! block leads with ``[CGP-E051] missing wiring for `AuditorComponent` on `App` ``, with the help
+//! to wire it.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 

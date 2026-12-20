@@ -1,15 +1,15 @@
 #![feature(prelude_import)]
-//! A builder step called before its field is set, beside a step for another struct's field of
-//! that name.
+//! A builder step called before its field is set, beside a step for another struct's field of that
+//! name.
 //!
-//! `build_database` reads `config` through an `#[implicit]` argument, and `App`'s builder does
-//! not hold `config` yet. `build_config` inserts the `Config` that `App` stores. `build_settings`
+//! `build_database` reads `config` through an `#[implicit]` argument, and `App`'s builder does not
+//! hold `config` yet. `build_config` inserts the `Config` that `App` stores. `build_settings`
 //! inserts a `config` of type `Settings`, which only `Report` stores. The block leads with
-//! `[CGP-E051]` and reads the unset `config` as a missing `HasField` derive on
-//! `__PartialApp<IsNothing, IsNothing>`.
+//! ``[CGP-E051] field `config` of `App` is not set ``. Its help names `build_config` alone.
+//! `build_settings` sets a `config` of another type, and `build_backup` sets another field of type
+//! `Config`. `init_config` sets `config`, but it starts a build and cannot run on a builder.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -36,6 +36,7 @@ pub struct Database {
 }
 pub struct App {
     pub config: Config,
+    pub backup: Config,
     pub database: Database,
 }
 impl HasField<Symbol!("config")> for App {
@@ -53,6 +54,23 @@ impl HasFieldMut<Symbol!("config")> for App {
         key: ::core::marker::PhantomData<Symbol!("config")>,
     ) -> &mut Self::Value {
         &mut self.config
+    }
+}
+impl HasField<Symbol!("backup")> for App {
+    type Value = Config;
+    fn get_field(
+        &self,
+        key: ::core::marker::PhantomData<Symbol!("backup")>,
+    ) -> &Self::Value {
+        &self.backup
+    }
+}
+impl HasFieldMut<Symbol!("backup")> for App {
+    fn get_field_mut(
+        &mut self,
+        key: ::core::marker::PhantomData<Symbol!("backup")>,
+    ) -> &mut Self::Value {
+        &mut self.backup
     }
 }
 impl HasField<Symbol!("database")> for App {
@@ -73,17 +91,20 @@ impl HasFieldMut<Symbol!("database")> for App {
     }
 }
 impl HasFields for App {
-    type Fields = Struct! { config: Config, database: Database };
+    type Fields = Struct! { config: Config, backup: Config, database: Database };
 }
 impl HasFieldsRef for App {
-    type FieldsRef<'__a> = Struct! { config: &'__a Config, database: &'__a Database }
+    type FieldsRef<'__a> = Struct! { config: &'__a Config, backup: &'__a Config, database: &'__a Database }
     where
         Self: '__a;
 }
 impl FromFields for App {
-    fn from_fields(Cons(config, Cons(database, Nil)): Self::Fields) -> Self {
+    fn from_fields(
+        Cons(config, Cons(backup, Cons(database, Nil))): Self::Fields,
+    ) -> Self {
         Self {
             config: config.value,
+            backup: backup.value,
             database: database.value,
         }
     }
@@ -92,7 +113,10 @@ impl ToFields for App {
     fn to_fields(self) -> Self::Fields {
         Cons(
             ::core::convert::Into::into(self.config),
-            Cons(::core::convert::Into::into(self.database), Nil),
+            Cons(
+                ::core::convert::Into::into(self.backup),
+                Cons(::core::convert::Into::into(self.database), Nil),
+            ),
         )
     }
 }
@@ -103,40 +127,48 @@ impl ToFieldsRef for App {
     {
         Cons(
             ::core::convert::Into::into(&self.config),
-            Cons(::core::convert::Into::into(&self.database), Nil),
+            Cons(
+                ::core::convert::Into::into(&self.backup),
+                Cons(::core::convert::Into::into(&self.database), Nil),
+            ),
         )
     }
 }
 ///The partial builder for [`App`].
-pub struct __PartialApp<__F0__: MapType, __F1__: MapType> {
+pub struct __PartialApp<__F0__: MapType, __F1__: MapType, __F2__: MapType> {
     pub config: <__F0__ as MapType>::Map<Config>,
-    pub database: <__F1__ as MapType>::Map<Database>,
+    pub backup: <__F1__ as MapType>::Map<Config>,
+    pub database: <__F2__ as MapType>::Map<Database>,
 }
 impl HasBuilder for App {
-    type Builder = __PartialApp<IsNothing, IsNothing>;
+    type Builder = __PartialApp<IsNothing, IsNothing, IsNothing>;
     fn builder() -> Self::Builder {
         __PartialApp {
             config: (),
+            backup: (),
             database: (),
         }
     }
 }
 impl IntoBuilder for App {
-    type Builder = __PartialApp<IsPresent, IsPresent>;
+    type Builder = __PartialApp<IsPresent, IsPresent, IsPresent>;
     fn into_builder(self) -> Self::Builder {
         __PartialApp {
             config: self.config,
+            backup: self.backup,
             database: self.database,
         }
     }
 }
-impl<__F0__: MapType, __F1__: MapType> PartialData for __PartialApp<__F0__, __F1__> {
+impl<__F0__: MapType, __F1__: MapType, __F2__: MapType> PartialData
+for __PartialApp<__F0__, __F1__, __F2__> {
     type Target = App;
 }
-impl FinalizeBuild for __PartialApp<IsPresent, IsPresent> {
+impl FinalizeBuild for __PartialApp<IsPresent, IsPresent, IsPresent> {
     fn finalize_build(self) -> Self::Target {
         App {
             config: self.config,
+            backup: self.backup,
             database: self.database,
         }
     }
@@ -145,10 +177,11 @@ impl<
     __M1__: MapType,
     __M2__: MapType,
     __F1__: MapType,
-> UpdateField<Symbol!("config"), __M2__> for __PartialApp<__M1__, __F1__> {
+    __F2__: MapType,
+> UpdateField<Symbol!("config"), __M2__> for __PartialApp<__M1__, __F1__, __F2__> {
     type Value = Config;
     type Mapper = __M1__;
-    type Output = __PartialApp<__M2__, __F1__>;
+    type Output = __PartialApp<__M2__, __F1__, __F2__>;
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("config")>,
@@ -158,6 +191,7 @@ impl<
             self.config,
             __PartialApp {
                 config: value,
+                backup: self.backup,
                 database: self.database,
             },
         )
@@ -167,10 +201,35 @@ impl<
     __F0__: MapType,
     __M1__: MapType,
     __M2__: MapType,
-> UpdateField<Symbol!("database"), __M2__> for __PartialApp<__F0__, __M1__> {
+    __F2__: MapType,
+> UpdateField<Symbol!("backup"), __M2__> for __PartialApp<__F0__, __M1__, __F2__> {
+    type Value = Config;
+    type Mapper = __M1__;
+    type Output = __PartialApp<__F0__, __M2__, __F2__>;
+    fn update_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("backup")>,
+        value: __M2__::Map<Self::Value>,
+    ) -> (__M1__::Map<Self::Value>, Self::Output) {
+        (
+            self.backup,
+            __PartialApp {
+                config: self.config,
+                backup: value,
+                database: self.database,
+            },
+        )
+    }
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __M1__: MapType,
+    __M2__: MapType,
+> UpdateField<Symbol!("database"), __M2__> for __PartialApp<__F0__, __F1__, __M1__> {
     type Value = Database;
     type Mapper = __M1__;
-    type Output = __PartialApp<__F0__, __M2__>;
+    type Output = __PartialApp<__F0__, __F1__, __M2__>;
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("database")>,
@@ -180,12 +239,14 @@ impl<
             self.database,
             __PartialApp {
                 config: self.config,
+                backup: self.backup,
                 database: value,
             },
         )
     }
 }
-impl<__F1__: MapType> HasField<Symbol!("config")> for __PartialApp<IsPresent, __F1__> {
+impl<__F1__: MapType, __F2__: MapType> HasField<Symbol!("config")>
+for __PartialApp<IsPresent, __F1__, __F2__> {
     type Value = Config;
     fn get_field(
         &self,
@@ -194,7 +255,18 @@ impl<__F1__: MapType> HasField<Symbol!("config")> for __PartialApp<IsPresent, __
         &self.config
     }
 }
-impl<__F0__: MapType> HasField<Symbol!("database")> for __PartialApp<__F0__, IsPresent> {
+impl<__F0__: MapType, __F2__: MapType> HasField<Symbol!("backup")>
+for __PartialApp<__F0__, IsPresent, __F2__> {
+    type Value = Config;
+    fn get_field(
+        &self,
+        tag: ::core::marker::PhantomData<Symbol!("backup")>,
+    ) -> &Self::Value {
+        &self.backup
+    }
+}
+impl<__F0__: MapType, __F1__: MapType> HasField<Symbol!("database")>
+for __PartialApp<__F0__, __F1__, IsPresent> {
     type Value = Database;
     fn get_field(
         &self,
@@ -203,17 +275,23 @@ impl<__F0__: MapType> HasField<Symbol!("database")> for __PartialApp<__F0__, IsP
         &self.database
     }
 }
-impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
-for __PartialApp<__F0__, __F1__> {
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialApp<__F0__, __F1__, __F2__> {
     type Delegate = App;
 }
 impl<
     __F0__: MapType,
     __F1__: MapType,
+    __F2__: MapType,
     __Component__,
     __Context__,
     __Params__: ?Sized,
-> IsProviderFor<__Component__, __Context__, __Params__> for __PartialApp<__F0__, __F1__>
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialApp<__F0__, __F1__, __F2__>
 where
     App: IsProviderFor<__Component__, __Context__, __Params__>,
 {}
@@ -358,6 +436,76 @@ where
         >>::build_field(__context__, ::core::marker::PhantomData, __value__)
     }
 }
+///The trait for the `default_backup` operation.
+pub trait DefaultBackup {
+    ///The `default_backup` operation.
+    fn default_backup(&self) -> Config;
+}
+impl<__Context__> DefaultBackup for __Context__ {
+    fn default_backup(&self) -> Config {
+        Config {
+            url: "db://backup".to_owned(),
+        }
+    }
+}
+///The builder step `build_backup`, which inserts the value of `default_backup`.
+pub trait BuildBackup: IsFieldBuilderStep<Symbol!("backup")> {
+    ///The partial record after this step.
+    type Output;
+    ///Runs `default_backup` and inserts its value into the record.
+    fn build_backup(self) -> Self::Output;
+}
+impl<__Context__, __Output__> BuildBackup for __Context__
+where
+    __Context__: DefaultBackup,
+    __Context__: BuildField<Symbol!("backup"), Value = Config, Output = __Output__>,
+{
+    ///The partial record after this step.
+    type Output = __Output__;
+    fn build_backup(self) -> Self::Output {
+        let __context__ = self;
+        let __value__ = <__Context__ as DefaultBackup>::default_backup(&__context__);
+        <__Context__ as BuildField<
+            Symbol!("backup"),
+        >>::build_field(__context__, ::core::marker::PhantomData, __value__)
+    }
+}
+///The trait for the `parse_config` operation.
+pub trait ParseConfig {
+    ///The `parse_config` operation.
+    fn parse_config(url: &str) -> Config;
+}
+impl<__Context__> ParseConfig for __Context__ {
+    fn parse_config(url: &str) -> Config {
+        Config { url: url.to_owned() }
+    }
+}
+///The builder step `init_config`, which inserts the value of `parse_config`.
+pub trait InitConfig: IsFieldBuilderStep<Symbol!("config")> {
+    ///The partial record after this step.
+    type Output;
+    ///Runs `parse_config` and inserts its value into the record.
+    fn init_config(__arg0__: &str) -> Self::Output;
+}
+impl<__Context__, __Output__> InitConfig for __Context__
+where
+    __Context__: ParseConfig + HasBuilder,
+    <__Context__ as HasBuilder>::Builder: BuildField<
+        Symbol!("config"),
+        Value = Config,
+        Output = __Output__,
+    >,
+{
+    ///The partial record after this step.
+    type Output = __Output__;
+    fn init_config(__arg0__: &str) -> Self::Output {
+        let __value__ = <__Context__ as ParseConfig>::parse_config(__arg0__);
+        let __context__ = <__Context__ as HasBuilder>::builder();
+        <<__Context__ as HasBuilder>::Builder as BuildField<
+            Symbol!("config"),
+        >>::build_field(__context__, ::core::marker::PhantomData, __value__)
+    }
+}
 ///The trait for the `default_settings` operation.
 pub trait DefaultSettings {
     ///The `default_settings` operation.
@@ -433,5 +581,13 @@ where
 }
 fn main() {
     let _: Report = Report::builder().build_settings().finalize_build();
-    let _: App = App::builder().build_database().build_config().finalize_build();
+    let _: App = App::init_config("db://main")
+        .build_backup()
+        .build_database()
+        .finalize_build();
+    let _: App = App::builder()
+        .build_database()
+        .build_config()
+        .build_backup()
+        .finalize_build();
 }

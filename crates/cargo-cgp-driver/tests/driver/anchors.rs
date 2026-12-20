@@ -2,7 +2,7 @@
 //! anchor runs: a diagnostic's shape reaches only the anchors that can read it.
 
 use cargo_cgp_driver::resolve::{ANCHORS, AnchorInput, AnchorKind};
-use cargo_cgp_error_processing::{Causes, ChainNode, Leaf, Resolved, ResolvedClass};
+use cargo_cgp_error_processing::{Causes, ChainNode, Leaf, Resolved, ResolvedClass, StepsFix};
 use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};
 use rustc_span::DUMMY_SP;
@@ -138,6 +138,7 @@ fn data_state() -> Leaf {
     Leaf::FieldAlreadySet {
         name: "name".to_owned(),
         owner: "Person".to_owned(),
+        steps: StepsFix::default(),
     }
 }
 

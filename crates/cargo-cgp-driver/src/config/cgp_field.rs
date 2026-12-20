@@ -145,3 +145,7 @@ pub const IS_RECORD_BUILDER_STEP_TRAIT: &str = "IsRecordBuilderStep";
 /// The marker supertrait (defined by [`CGP_FIELD_CRATE`]) of a composite step that
 /// `#[cgp_builder]` generates.
 pub const IS_COMPOSITE_BUILDER_STEP_TRAIT: &str = "IsCompositeBuilderStep";
+
+/// `cgp-field`'s `BuildField<Tag>`, which a field step's blanket impl bounds with the field's
+/// `Value`.
+pub const BUILD_FIELD_TRAIT: &str = "BuildField";

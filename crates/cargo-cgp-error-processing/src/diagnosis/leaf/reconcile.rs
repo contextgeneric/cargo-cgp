@@ -87,6 +87,13 @@ impl Leaf {
                     ..
                 },
             ) if fix.0 != theirs.0 => fix.0 = None,
+            (
+                Leaf::FieldsNotSet { steps, .. } | Leaf::FieldAlreadySet { steps, .. },
+                Leaf::FieldsNotSet { steps: theirs, .. }
+                | Leaf::FieldAlreadySet { steps: theirs, .. },
+            ) if steps.fields != theirs.fields || steps.before != theirs.before => {
+                *steps = Default::default();
+            }
             _ => {}
         }
     }

@@ -4,12 +4,10 @@
 //! `LabelFromName` reads the context's `name` field. The step runs before `name` is built, so the
 //! provider does not serve the partial record. The call-site anchor types `Page::builder()` as the
 //! partial record and walks the step on it. The tree reaches `LabelFromName` through the partial
-//! record's forwarding to `Page`. It reads the unbuilt `name` as a missing `HasField` derive on
-//! `__PartialPage<IsNothing, IsNothing>`. Its help to derive `HasField` there names no fix the
-//! program can make, since the field is only unset.
+//! record's forwarding to `Page`, and names the builder in words at each hop. The block leads with
+//! ``[CGP-E051] field `name` of `Page` is not set ``. No step sets `name`, so it has no step help.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

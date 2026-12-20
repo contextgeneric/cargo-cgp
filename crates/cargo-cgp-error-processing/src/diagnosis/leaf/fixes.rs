@@ -121,6 +121,37 @@ pub struct SuggestedCall {
     pub trait_path: Option<String>,
 }
 
+/// The builder steps a `help` names for a field a builder lacks or holds twice: a
+/// [`Leaf::FieldsNotSet`](crate::diagnosis::Leaf::FieldsNotSet) or a
+/// [`Leaf::FieldAlreadySet`](crate::diagnosis::Leaf::FieldAlreadySet). Like [`NearMiss`], it is
+/// carried for the `help` and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct StepsFix {
+    /// The steps that set each field the leaf names, in the leaf's order.
+    pub fields: Vec<FieldSteps>,
+    /// The operation the fields must be set before, such as `finalize_build`, or `None` when a
+    /// builder step's own call needs them.
+    pub before: Option<String>,
+}
+
+/// The builder steps that set one field.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FieldSteps {
+    /// The field, e.g. `config`.
+    pub field: String,
+    /// Each step's method that sets the field, in definition order, e.g. `["build_config"]`.
+    pub steps: Vec<String>,
+}
+
+impl StepsFix {
+    /// Leave out the step whose method is `step` from every field's list.
+    pub fn without_step(&mut self, step: &str) {
+        for field in &mut self.fields {
+            field.steps.retain(|listed| listed != step);
+        }
+    }
+}
+
 /// Equality and hashing that treat every value alike, for the facts a leaf carries for its `help`s
 /// alone.
 macro_rules! identity_free {
@@ -147,3 +178,4 @@ identity_free!(NearMiss);
 identity_free!(DeriveFix);
 identity_free!(EntryFix);
 identity_free!(MethodFix);
+identity_free!(StepsFix);

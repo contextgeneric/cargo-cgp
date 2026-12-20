@@ -6,7 +6,9 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::data::{is_data_operation, read_partial};
 use crate::resolve::label::{render_ty, trait_generics};
-use crate::resolve::query::{builder_step_marker, carries_wiring, is_consumer_trait};
+use crate::resolve::query::{
+    builder_step_marker, builder_step_method, carries_wiring, is_consumer_trait,
+};
 use crate::resolve::walk::resolve_node;
 
 /// The class of a walked seed, and whether its subject reads as a context.
@@ -142,17 +144,23 @@ pub fn compute_leaves<'tcx>(
 
     // One cause per distinct leaf; a leaf reached by several paths keeps each path, so the graph
     // can render the convergence rather than dropping every path but the first.
-    let causes = Causes::from_sub_chains(sub.causes.into_iter().map(|sc| (sc.leaf, sc.path)));
+    let mut causes = Causes::from_sub_chains(sub.causes.into_iter().map(|sc| (sc.leaf, sc.path)));
 
     if causes.is_empty() {
         return None;
+    }
+
+    // A builder step whose own call fails cannot set a field before it runs, so the step helps
+    // of its causes leave it out.
+    let top_ref = top.skip_binder().trait_ref;
+    if let Some(step) = builder_step_method(tcx, top_ref.def_id) {
+        causes.without_step(&step);
     }
 
     // The consumer trait is the seed obligation's own trait, named straight off its `DefId` with
     // its parameters reattached from the obligation's arguments, with no marker, no name map, no
     // `IsProviderFor`. The `DefId` is exact, so two same-named components in different modules
     // cannot be confused.
-    let top_ref = top.skip_binder().trait_ref;
     let consumer = format!(
         "{}{}",
         tcx.item_name(top_ref.def_id),

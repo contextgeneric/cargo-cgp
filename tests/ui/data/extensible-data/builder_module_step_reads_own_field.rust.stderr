@@ -1,19 +1,19 @@
 error[E0599]: the method `build_default_config` exists for struct `__PartialApp<IsNothing, IsNothing>`, but its trait bounds were not satisfied
-  --> src/main.rs:52:10
+  --> src/main.rs:50:10
    |
-30 | pub struct App {
+28 | pub struct App {
    | -------------- method `build_default_config` not found for this struct because it doesn't satisfy `_: BuildDefaultConfig` or `_: HasField<Symbol<6, Chars<..>>>`
 ...
-51 |     let _: App = App::builder()
-52 |         .build_default_config()
+49 |     let _: App = App::builder()
+50 |         .build_default_config()
    |          ^^^^^^^^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsNothing, IsNothing>` due to unsatisfied trait bounds
    |
 note: trait bound `__PartialApp<IsNothing, IsNothing>: HasField<Symbol<6, cgp::macro_prelude::Chars<..>>>` was not satisfied
-  --> src/main.rs:35:1
+  --> src/main.rs:33:1
    |
-35 | #[cgp_module]
+33 | #[cgp_module]
    | ^^^^^^^^^^^^^
-36 | pub mod config_setup {
+34 | pub mod config_setup {
    |         ^^^^^^^^^^^^
    = note: the following trait bounds were not satisfied:
            `&__PartialApp<IsNothing, IsNothing>: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
@@ -27,9 +27,9 @@ note: the trait `HasField` must be implemented
    | ^^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `config_setup::BuildDefaultConfig` defines an item `build_default_config`, perhaps you need to implement it
-  --> src/main.rs:35:1
+  --> src/main.rs:33:1
    |
-35 | #[cgp_module]
+33 | #[cgp_module]
    | ^^^^^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_module` (in Nightly builds, run with -Z macro-backtrace for more info)
 

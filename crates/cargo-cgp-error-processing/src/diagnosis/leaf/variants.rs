@@ -2,7 +2,7 @@
 
 use crate::diagnosis::leaf::{
     AdapterFix, CoreProviderFix, DeriveFix, EntryFix, FieldFix, FieldIssue, MethodFix, NearMiss,
-    ProvidesFix,
+    ProvidesFix, StepsFix,
 };
 use crate::diagnosis::node::PartialKind;
 
@@ -224,6 +224,9 @@ pub enum Leaf {
         name: String,
         /// The struct the builder builds, e.g. `Person`.
         owner: String,
+        /// The builder steps that set the field, for the `help`. Like [`NearMiss`], it is not part
+        /// of the leaf's identity.
+        steps: StepsFix,
     },
     /// Fields of a record builder that an operation needs set, which the builder lacks: a
     /// `finalize_build` before every field is built, or a `take_field` of a field never built.
@@ -232,6 +235,9 @@ pub enum Leaf {
         names: Vec<String>,
         /// The struct the builder builds, e.g. `Config`.
         owner: String,
+        /// The builder steps that set each field, for the `help`s. Like [`NearMiss`], it is not
+        /// part of the leaf's identity.
+        steps: StepsFix,
     },
     /// A variant an extensible-data operation names that the enum does not declare: a cast whose
     /// other enum lacks one of the variants it moves, or a construction by a tag the enum lacks.
@@ -324,6 +330,15 @@ pub enum Leaf {
 }
 
 impl Leaf {
+    /// Leave out the builder step whose method is `step` from the steps an unset field's `help`
+    /// names, since a step whose own call fails cannot set a field before it runs. Any other leaf
+    /// is unchanged.
+    pub fn without_step(&mut self, step: &str) {
+        if let Leaf::FieldsNotSet { steps, .. } = self {
+            steps.without_step(step);
+        }
+    }
+
     /// Whether this cause is the state of a field or variant that an extensible-data operation does
     /// not allow (set twice, not set, extracted twice, not extracted, not optional), a variant the
     /// operation names that the enum lacks, or a partial value given where its struct or enum

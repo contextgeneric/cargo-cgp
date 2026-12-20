@@ -1,7 +1,8 @@
 //! Classifying an unmet extensible-data obligation by the presence markers it reads.
 
 use cargo_cgp_error_processing::{
-    DeriveFix, FieldFix, FieldIssue, Leaf, MethodFix, NearMiss, PartialKind, SuggestedCall,
+    DeriveFix, FieldFix, FieldIssue, FieldSteps, Leaf, MethodFix, NearMiss, PartialKind, StepsFix,
+    SuggestedCall,
 };
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -15,8 +16,8 @@ use crate::config::{
 use crate::resolve::classify::{similar_field, similar_variant};
 use crate::resolve::data::{Marker, PartialRead, data_derive, is_data_trait, marker, read_partial};
 use crate::resolve::query::{
-    ProjectionMismatch, decode_index, decode_symbol, find_cgp_trait, holds, import_path,
-    is_cgp_item, owner_has_impl_of, projected_type,
+    ProjectionMismatch, builder_steps_setting, decode_index, decode_symbol, find_cgp_trait, holds,
+    import_path, is_cgp_item, owner_has_impl_of, projected_type,
 };
 
 /// The data leaf for an unmet obligation of one of CGP's extensible-data traits, or `None` when the
@@ -56,7 +57,7 @@ pub fn classify_data_leaf<'tcx>(
         return update_field_leaf(tcx, leaf_ref, self_ty, mismatch);
     }
     if is_trait(FINALIZE_BUILD_TRAIT) && mismatch.is_none() {
-        return finalize_build_leaf(tcx, self_ty);
+        return finalize_build_leaf(tcx, did, self_ty);
     }
     if is_trait(EXTRACT_FIELD_TRAIT) && mismatch.is_none() {
         return extract_field_leaf(tcx, leaf_ref, self_ty);
@@ -97,8 +98,13 @@ fn update_field_leaf<'tcx>(
             issue: FieldIssue::Missing,
         }),
         (_, Some(mapper)) => match (marker(tcx, mapper.expected), partial.marker_of(&name)?) {
-            (Marker::Nothing, Marker::Present) => Some(Leaf::FieldAlreadySet { name, owner }),
+            (Marker::Nothing, Marker::Present) => Some(Leaf::FieldAlreadySet {
+                steps: field_steps(tcx, partial.target, std::slice::from_ref(&name), None),
+                name,
+                owner,
+            }),
             (Marker::Present, Marker::Nothing) => Some(Leaf::FieldsNotSet {
+                steps: field_steps(tcx, partial.target, std::slice::from_ref(&name), None),
                 names: vec![name],
                 owner,
             }),
@@ -113,8 +119,13 @@ fn update_field_leaf<'tcx>(
     }
 }
 
-/// The leaf for an unmet `FinalizeBuild` on a builder: the fields it does not hold are not set.
-fn finalize_build_leaf<'tcx>(tcx: TyCtxt<'tcx>, self_ty: Ty<'tcx>) -> Option<Leaf> {
+/// The leaf for an unmet `FinalizeBuild` on a builder: the fields it does not hold are not set,
+/// each to be set before the finalize, whose trait is `finalize`.
+fn finalize_build_leaf<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    finalize: DefId,
+    self_ty: Ty<'tcx>,
+) -> Option<Leaf> {
     let partial = builder(tcx, self_ty)?;
     let names: Vec<String> = partial
         .members
@@ -123,9 +134,51 @@ fn finalize_build_leaf<'tcx>(tcx: TyCtxt<'tcx>, self_ty: Ty<'tcx>) -> Option<Lea
         .map(|(name, _)| name.clone())
         .collect();
     (!names.is_empty()).then(|| Leaf::FieldsNotSet {
-        names,
+        steps: field_steps(tcx, partial.target, &names, only_method(tcx, finalize)),
         owner: partial.target.to_string(),
+        names,
     })
+}
+
+/// The leaf for a field read through `HasField` on a builder that does not hold it: the field of
+/// the target struct is not set. `None` for any other owner or field state, such as a field the
+/// builder holds, whose unmet bound is then a type mismatch.
+pub fn unset_builder_field<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>, name: &str) -> Option<Leaf> {
+    let partial = builder(tcx, owner)?;
+    if partial.marker_of(name)? != Marker::Nothing {
+        return None;
+    }
+    let names = vec![name.to_owned()];
+    Some(Leaf::FieldsNotSet {
+        steps: field_steps(tcx, partial.target, &names, None),
+        owner: partial.target.to_string(),
+        names,
+    })
+}
+
+/// The builder steps that set each of `names` on the struct `target`, for a `help`, with the
+/// operation `before` that needs them.
+fn field_steps<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    target: Ty<'tcx>,
+    names: &[String],
+    before: Option<String>,
+) -> StepsFix {
+    StepsFix {
+        fields: names
+            .iter()
+            .map(|name| FieldSteps {
+                field: name.clone(),
+                steps: builder_steps_setting(tcx, target, name),
+            })
+            .collect(),
+        before,
+    }
+}
+
+/// The struct a builder `owner` builds, or `None` when `owner` is no builder.
+pub fn builder_target<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>) -> Option<Ty<'tcx>> {
+    builder(tcx, owner).map(|partial| partial.target)
 }
 
 /// The leaf for an unmet `ExtractField<Tag>` on an extractor: the enum lacks the variant, or the

@@ -61,6 +61,14 @@ impl Causes {
         merged
     }
 
+    /// Leave out the builder step whose method is `step` from every cause's step `help`s, as
+    /// [`Leaf::without_step`] does for one leaf.
+    pub fn without_step(&mut self, step: &str) {
+        for cause in &mut self.0 {
+            cause.leaf.without_step(step);
+        }
+    }
+
     /// Head every path with `node`, so a recovered CGP chain hangs beneath the trait the programmer
     /// actually wrote (the wrapper an `impl` block names). Prepending a single constant hop cannot
     /// change any leaf's identity, so the grouping is unaffected and the operation needs no

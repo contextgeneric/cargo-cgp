@@ -3,7 +3,8 @@
 //! The chain builds `config` and never `database`, so the partial record lacks a `finalize_build`
 //! method. The data-call anchor types `App::builder().build_config()` through the step's trait in
 //! scope, as the builder with `config` set. The block leads with
-//! ``[CGP-E050] field `database` of `App` is not set ``.
+//! ``[CGP-E050] field `database` of `App` is not set ``. Its help names `build_database` to run
+//! before `finalize_build`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 

@@ -1,7 +1,7 @@
 error[E0599]: [CGP-E051] field `config` of `App` is already set
-  --> src/main.rs:59:10
+  --> src/main.rs:60:10
    |
-59 |         .build_other_config()
+60 |         .build_other_config()
    |          ^^^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E118] field `config` of `App` is already set
@@ -9,5 +9,6 @@ error[E0599]: [CGP-E051] field `config` of `App` is already set
              [CGP-E104] trait impl `BuildOtherConfig` for the builder of `App` with `config` set
              └─ [CGP-E104] trait impl `BuildField<Symbol!("config")>` for the builder of `App` with `config` set
                └─ [CGP-E118] field `config` of `App` is already set
+   = help: remove one of the steps that set `config`: `build_config` or `build_other_config`
 
 For more information about this error, try `rustc --explain E0599`.

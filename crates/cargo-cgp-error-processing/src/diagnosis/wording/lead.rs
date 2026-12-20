@@ -119,10 +119,10 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
                 "{noun} `{assoc}` of `{trait_name}` on `{owner}` is `{actual}`, but {required} is required"
             )
         }
-        Leaf::FieldAlreadySet { name, owner } => {
+        Leaf::FieldAlreadySet { name, owner, .. } => {
             format!("field `{name}` of `{owner}` is already set")
         }
-        Leaf::FieldsNotSet { names, owner } => match names.as_slice() {
+        Leaf::FieldsNotSet { names, owner, .. } => match names.as_slice() {
             [one] => format!("field `{one}` of `{owner}` is not set"),
             _ => format!("fields {} of `{owner}` are not set", quoted_list(names)),
         },

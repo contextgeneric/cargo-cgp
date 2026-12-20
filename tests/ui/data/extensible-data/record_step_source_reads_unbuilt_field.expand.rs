@@ -3,12 +3,10 @@
 //!
 //! `open_storage` reads `#[implicit] config: &Config`, and `build_storage` runs before
 //! `build_config`. The call-site anchor types `App::builder()` as the partial record and walks the
-//! step on it. The block leads with `[CGP-E051]` and reads the unbuilt `config` as a missing
-//! `HasField` derive on `__PartialApp<IsNothing, IsNothing, IsNothing>`. Its help to derive
-//! `HasField` there names no fix the program can make, since the field is only unset.
+//! step on it. The block leads with ``[CGP-E051] field `config` of `App` is not set ``. Its help
+//! names `build_config` to run first.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

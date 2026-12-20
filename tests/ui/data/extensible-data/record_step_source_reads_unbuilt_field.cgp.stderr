@@ -1,14 +1,14 @@
-error[E0599]: [CGP-E051] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing, IsNothing>`
-  --> src/main.rs:65:10
+error[E0599]: [CGP-E051] field `config` of `App` is not set
+  --> src/main.rs:63:10
    |
-65 |         .build_storage()
+63 |         .build_storage()
    |          ^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E111] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing, IsNothing>`
+   = note: root cause: [CGP-E119] field `config` of `App` is not set
            this is required through the dependency chain:
              [CGP-E104] trait impl `BuildStorage` for the builder of `App` with no field set
              └─ [CGP-E104] trait impl `OpenStorage` for the builder of `App` with no field set
-               └─ [CGP-E111] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing, IsNothing>`
-   = help: add `#[derive(HasField)]` to `__PartialApp<IsNothing, IsNothing, IsNothing>`
+               └─ [CGP-E119] field `config` of `App` is not set
+   = help: set `config` first, with `build_config`
 
 For more information about this error, try `rustc --explain E0599`.

@@ -1,19 +1,18 @@
 error[E0599]: [CGP-E051] the builder step `BuildCache` cannot run on the builder of `App` with no field set: 2 root causes
-  --> src/main.rs:44:28
+  --> src/main.rs:43:28
    |
-44 |     let _ = App::builder().build_cache();
+43 |     let _ = App::builder().build_cache();
    |                            ^^^^^^^^^^^
    |
    = note: root causes:
-             - [CGP-E111] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing>`
+             - [CGP-E119] field `config` of `App` is not set
              - [CGP-E113] missing wiring for `AuditorComponent` on `App`
            this is required through the dependency chain:
              [CGP-E104] trait impl `BuildCache` for the builder of `App` with no field set
              └─ [CGP-E104] trait impl `MakeCache` for the builder of `App` with no field set
-               ├─ [CGP-E111] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing>`
-               └─ [CGP-E101] consumer trait impl `CanAudit` for context `__PartialApp<IsNothing, IsNothing>`
+               ├─ [CGP-E119] field `config` of `App` is not set
+               └─ [CGP-E101] consumer trait impl `CanAudit` for the builder of `App` with no field set
                  └─ [CGP-E113] missing wiring for `AuditorComponent` on `App`
-   = help: add `#[derive(HasField)]` to `__PartialApp<IsNothing, IsNothing>`
    = help: wire `AuditorComponent` to a provider in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0599`.

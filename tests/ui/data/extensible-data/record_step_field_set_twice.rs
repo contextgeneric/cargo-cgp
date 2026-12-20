@@ -4,7 +4,8 @@
 //! `Storage` through `CanBuildFrom`. `build_database` runs first and sets `database`, which
 //! `Storage` holds too. The call-site anchor types the receiver as the builder with `database` set,
 //! through `build_database`'s trait. The block leads with
-//! ``[CGP-E051] field `database` of `App` is already set ``, through `CanBuildFrom<Storage>`.
+//! ``[CGP-E051] field `database` of `App` is already set ``, through `CanBuildFrom<Storage>`. Its
+//! help names both steps that set `database`, the field step and the record step, to remove one.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 

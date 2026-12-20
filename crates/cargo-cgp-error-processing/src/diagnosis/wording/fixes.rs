@@ -2,7 +2,7 @@
 
 use crate::diagnosis::leaf::{
     Adapter, AdapterFix, CoreProviderFix, CoreProviderHint, DeriveFix, EntryFix, FieldIssue, Leaf,
-    MethodFix, NearMiss, ProvidedComponent, ProvidesFix, SuggestedCall,
+    MethodFix, NearMiss, ProvidedComponent, ProvidesFix, StepsFix, SuggestedCall,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -93,6 +93,10 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fixes.extend(core.as_ref().map(|hint| core_provider_help(provider, hint)));
         }
         Leaf::AssocTypeMismatch { .. } => fixes.extend(assoc_mismatch_help(leaf).map(whole)),
+        Leaf::FieldsNotSet { steps, .. } => fixes.extend(set_field_helps(steps).map(whole)),
+        Leaf::FieldAlreadySet { name, steps, .. } => {
+            fixes.extend(remove_step_help(name, steps).map(whole));
+        }
         Leaf::MissingVariant { owner, similar, .. } => {
             if let Some(similar) = &similar.0 {
                 fixes.push(whole(format!(
@@ -156,6 +160,50 @@ fn adapter_help(provider: &str, adapters: &[Adapter]) -> Option<(FixKind, String
         "wire {} in place of `{provider}`{scope}",
         named.join(" or ")
     )))
+}
+
+/// The `help` for each unset field that a builder step sets: the step to run first, or before the
+/// operation that needs the field, as `set `config` first, with `build_config``.
+fn set_field_helps(steps: &StepsFix) -> impl Iterator<Item = String> + '_ {
+    let when = match &steps.before {
+        Some(operation) => format!("before `{operation}`"),
+        None => "first".to_owned(),
+    };
+    steps
+        .fields
+        .iter()
+        .filter(|field| !field.steps.is_empty())
+        .map(move |field| {
+            format!(
+                "set `{}` {when}, with {}",
+                field.field,
+                alternatives(&field.steps)
+            )
+        })
+}
+
+/// The `help` for a field set twice, naming the steps that set it, when at least two do. A field
+/// that one step and a hand-written trait both set gets none, since the help would name only one
+/// of the two.
+fn remove_step_help(name: &str, steps: &StepsFix) -> Option<String> {
+    let field = steps.fields.iter().find(|field| field.field == name)?;
+    (field.steps.len() >= 2).then(|| {
+        format!(
+            "remove one of the steps that set `{name}`: {}",
+            alternatives(&field.steps)
+        )
+    })
+}
+
+/// Quoted names joined as alternatives: `` `a` ``, `` `a` or `b` ``, or `` `a`, `b`, or `c` ``.
+fn alternatives(items: &[String]) -> String {
+    let quoted: Vec<String> = items.iter().map(|item| format!("`{item}`")).collect();
+    match quoted.as_slice() {
+        [] => String::new(),
+        [one] => one.clone(),
+        [a, b] => format!("{a} or {b}"),
+        [rest @ .., last] => format!("{}, or {last}", rest.join(", ")),
+    }
 }
 
 /// The `help` for a misused CGP core provider: what serves the slot in its place.

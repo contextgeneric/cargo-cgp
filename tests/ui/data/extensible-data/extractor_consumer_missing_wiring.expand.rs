@@ -4,7 +4,8 @@
 //! Concern: the walk re-roots a partial value's forwarded provider lookup at its target. Only a
 //! builder's struct had a fixture, while an extractor's target is an enum. Handled: an extractor
 //! forwards every component to `Shape`, as a builder forwards to its struct. The lookup's provider
-//! obligation therefore re-roots there too. The block leads with
+//! obligation therefore re-roots there too. The tree's consumer hop names the extractor of `Shape`
+//! in words. The block leads with
 //! ``[CGP-E001] missing wiring for `DescriberComponent` on `Shape` ``, with the help to wire it.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).

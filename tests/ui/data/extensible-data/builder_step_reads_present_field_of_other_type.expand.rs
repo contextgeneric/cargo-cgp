@@ -5,11 +5,10 @@
 //! `#[implicit] config: &Config`. The field is already set for `build_database`, so its marker is
 //! `IsPresent`. The call-site anchor types the receiver as the builder with `config` set, through
 //! `build_config`'s trait. The block leads with `[CGP-E051]` and the field-type mismatch
-//! `[CGP-E112]`. It writes the field's type unnormalized, as
-//! `<IsPresent as MapType>::Map<Settings>`, against the `Config` required.
+//! `[CGP-E112]`. The mismatch names the field on `App`, with its type `Settings` against the
+//! `Config` required.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

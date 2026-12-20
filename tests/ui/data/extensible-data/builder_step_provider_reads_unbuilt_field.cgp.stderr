@@ -1,16 +1,15 @@
-error[E0599]: [CGP-E051] `HasField` not derived for field `name` of `__PartialPage<IsNothing, IsNothing>`
-  --> src/main.rs:52:10
+error[E0599]: [CGP-E051] field `name` of `Page` is not set
+  --> src/main.rs:50:10
    |
-52 |         .build_title()
+50 |         .build_title()
    |          ^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E111] `HasField` not derived for field `name` of `__PartialPage<IsNothing, IsNothing>`
+   = note: root cause: [CGP-E119] field `name` of `Page` is not set
            this is required through the dependency chain:
              [CGP-E104] trait impl `BuildTitle` for the builder of `Page` with no field set
              └─ [CGP-E104] trait impl `MakeTitle` for the builder of `Page` with no field set
-               └─ [CGP-E101] consumer trait impl `CanLabel` for context `__PartialPage<IsNothing, IsNothing>`
-                 └─ [CGP-E102] provider trait impl `Labeler` with context `__PartialPage<IsNothing, IsNothing>` for provider `LabelFromName`
-                   └─ [CGP-E111] `HasField` not derived for field `name` of `__PartialPage<IsNothing, IsNothing>`
-   = help: add `#[derive(HasField)]` to `__PartialPage<IsNothing, IsNothing>`
+               └─ [CGP-E101] consumer trait impl `CanLabel` for the builder of `Page` with no field set
+                 └─ [CGP-E102] provider trait impl `Labeler` for provider `LabelFromName` on the builder of `Page` with no field set
+                   └─ [CGP-E119] field `name` of `Page` is not set
 
 For more information about this error, try `rustc --explain E0599`.

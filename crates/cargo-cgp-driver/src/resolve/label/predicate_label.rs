@@ -76,10 +76,19 @@ pub fn label_for<'tcx>(
     }
 
     if is_consumer_trait(tcx, did) && self_ty == context {
-        // `Ctx: ConsumerTrait<Params…>`: the consumer name and its parameters read directly.
+        // `Ctx: ConsumerTrait<Params…>`: the consumer name and its parameters read directly. A
+        // builder or an extractor is named in words, since its type is a derive's generated
+        // partial value.
         let generics = trait_generics(tcx, trait_ref, 1);
+        let trait_ref = format!("{}{generics}", tcx.item_name(did));
+        if let Some(partial) = read_partial(tcx, self_ty) {
+            return Some(DepNode::PartialConsumer {
+                trait_ref,
+                value: partial.value(),
+            });
+        }
         return Some(DepNode::Consumer {
-            trait_ref: format!("{}{generics}", tcx.item_name(did)),
+            trait_ref,
             context: render_ty(tcx, self_ty),
             is_context: carries_wiring(tcx, self_ty),
         });
@@ -133,8 +142,17 @@ fn provider_label<'tcx>(tcx: TyCtxt<'tcx>, trait_ref: ty::TraitRef<'tcx>) -> Opt
     // emits, so it falls through to the plain label.
     if let Some(provider_context) = trait_ref.args.types().nth(1) {
         let generics = trait_generics(tcx, trait_ref, 2);
+        let trait_name = format!("{}{generics}", tcx.item_name(trait_ref.def_id));
+        // A builder or an extractor as the context is named in words, as for a consumer hop.
+        if let Some(partial) = read_partial(tcx, provider_context) {
+            return Some(DepNode::PartialProvider {
+                trait_ref: trait_name,
+                value: partial.value(),
+                provider: render_ty(tcx, self_ty),
+            });
+        }
         return Some(DepNode::Provider {
-            trait_ref: format!("{}{generics}", tcx.item_name(trait_ref.def_id)),
+            trait_ref: trait_name,
             context: render_ty(tcx, provider_context),
             provider: render_ty(tcx, self_ty),
         });

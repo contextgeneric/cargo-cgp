@@ -1,10 +1,10 @@
 error[E0599]: no method named `finalize_build` found for struct `__PartialApp<__F0__, __F1__>` in the current scope
-  --> src/main.rs:48:48
+  --> src/main.rs:49:48
    |
-26 | pub struct App {
+27 | pub struct App {
    | -------------- method `finalize_build` not found for this struct
 ...
-48 |     let _: App = App::builder().build_config().finalize_build();
+49 |     let _: App = App::builder().build_config().finalize_build();
    |                                                ^^^^^^^^^^^^^^ method not found in `__PartialApp<IsPresent, IsNothing>`
    |
    = help: items from traits can only be used if the trait is implemented and in scope

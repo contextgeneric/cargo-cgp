@@ -1,12 +1,12 @@
 error[E0599]: [CGP-E001] missing wiring for `DescriberComponent` on `Shape`
-  --> src/main.rs:34:34
+  --> src/main.rs:35:34
    |
-34 |     let _ = shape.to_extractor().describe();
+35 |     let _ = shape.to_extractor().describe();
    |                                  ^^^^^^^^
    |
    = note: root cause: [CGP-E113] missing wiring for `DescriberComponent` on `Shape`
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanDescribe` for context `__PartialShape<IsPresent, IsPresent>`
+             [CGP-E101] consumer trait impl `CanDescribe` for the extractor of `Shape`
              └─ [CGP-E113] missing wiring for `DescriberComponent` on `Shape`
    = help: wire `DescriberComponent` to a provider in the wiring of `Shape`
 

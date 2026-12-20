@@ -4,13 +4,11 @@
 //! The module's one blanket impl needs every function's requirements. `cache_for_config`'s
 //! `#[implicit] config` therefore makes the module trait need `config` present, so the `config`
 //! step cannot run on an empty partial record. The call-site anchor types `App::builder()` as the
-//! partial record and walks the step on it. The block leads with `[CGP-E051]` and reads the unset
-//! `config` as a missing `HasField` derive on `__PartialApp<IsNothing, IsNothing>`. Its help to
-//! derive `HasField` on the partial record names no fix the program can make, since the field is
-//! only unset.
+//! partial record and walks the step on it. The block leads with
+//! ``[CGP-E051] field `config` of `App` is not set ``. It has no step help, since the only step
+//! that sets `config` is the one whose call fails.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -4,7 +4,8 @@
 //! while it is unset, so the second step's method does not apply to the partial record. The
 //! call-site anchor types the receiver as the builder with `config` set, through `build_config`'s
 //! trait. The block leads with ``[CGP-E051] field `config` of `App` is already set ``, through
-//! `BuildOtherConfig` and its `BuildField`.
+//! `BuildOtherConfig` and its `BuildField`. Its help names both steps that set `config`, to remove
+//! one.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 

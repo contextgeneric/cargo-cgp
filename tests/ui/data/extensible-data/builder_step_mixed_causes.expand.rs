@@ -5,11 +5,10 @@
 //! not wire. The causes differ in kind, so the headline keeps the class sentence with their count.
 //! The headline names the step `BuildCache` and the builder of `App` in words, under `[CGP-E051]`.
 //! The tree reaches the missing `AuditorComponent` on `App` through the partial record's
-//! forwarding. The tree reads the unset `config` as a missing `HasField` derive on
-//! `__PartialApp<IsNothing, IsNothing>`. That leaf's help does not name a fix the program can make.
+//! forwarding, and reads the unset `config` as ``[CGP-E119] field `config` of `App` is not set ``.
+//! No step sets `config`, so only the wiring has a help.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -30,12 +30,30 @@ pub enum DepNode {
         /// Whether that type carries wiring of its own.
         is_context: bool,
     },
+    /// `CGP-E101`: a hop through a consumer-trait impl for a partial value of extensible data, a
+    /// builder or an extractor, named in words since its type is generated.
+    PartialConsumer {
+        /// The consumer trait, with its arguments.
+        trait_ref: String,
+        /// The partial value the trait is implemented for.
+        value: PartialValue,
+    },
     /// `CGP-E102`: a hop through a provider's provider-trait impl.
     Provider {
         /// The provider trait, with its arguments after the context.
         trait_ref: String,
         /// The context the provider trait is implemented for.
         context: String,
+        /// The provider.
+        provider: String,
+    },
+    /// `CGP-E102`: a hop through a provider's provider-trait impl whose context is a partial value
+    /// of extensible data, named in words since its type is generated.
+    PartialProvider {
+        /// The provider trait, with its arguments after the context.
+        trait_ref: String,
+        /// The partial value the provider trait is implemented with as its context.
+        value: PartialValue,
         /// The provider.
         provider: String,
     },
@@ -195,6 +213,18 @@ impl DepNode {
                 provider,
             } => format!(
                 "[{DEP_PROVIDER_TRAIT_IMPL}] provider trait impl `{trait_ref}` with context `{context}` for provider `{provider}`"
+            ),
+            DepNode::PartialConsumer { trait_ref, value } => format!(
+                "[{DEP_CONSUMER_TRAIT_IMPL}] consumer trait impl `{trait_ref}` for {}",
+                value.describe()
+            ),
+            DepNode::PartialProvider {
+                trait_ref,
+                value,
+                provider,
+            } => format!(
+                "[{DEP_PROVIDER_TRAIT_IMPL}] provider trait impl `{trait_ref}` for provider `{provider}` on {}",
+                value.describe()
             ),
             DepNode::ProviderRequired {
                 trait_ref,

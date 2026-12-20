@@ -1,7 +1,9 @@
 //! The extensible-data causes: their sentences and codes, how several merge, the derive and method
 //! `help`s, the data class headline, and the partial value a chain hop names in words.
 
-use cargo_cgp_error_processing::{DeriveFix, MethodFix, PartialKind, PartialValue, SuggestedCall};
+use cargo_cgp_error_processing::{
+    Causes, DeriveFix, FieldSteps, MethodFix, PartialKind, PartialValue, StepsFix, SuggestedCall,
+};
 
 use super::*;
 
@@ -49,6 +51,7 @@ fn data_leaves_have_their_sentences_and_codes() {
             Leaf::FieldAlreadySet {
                 name: "first_name".to_owned(),
                 owner: "Person".to_owned(),
+                steps: StepsFix::default(),
             },
             "[CGP-E118] field `first_name` of `Person` is already set",
         ),
@@ -56,6 +59,7 @@ fn data_leaves_have_their_sentences_and_codes() {
             Leaf::FieldsNotSet {
                 names: vec!["port".to_owned()],
                 owner: "Config".to_owned(),
+                steps: StepsFix::default(),
             },
             "[CGP-E119] field `port` of `Config` is not set",
         ),
@@ -63,6 +67,7 @@ fn data_leaves_have_their_sentences_and_codes() {
             Leaf::FieldsNotSet {
                 names: vec!["host".to_owned(), "port".to_owned()],
                 owner: "Config".to_owned(),
+                steps: StepsFix::default(),
             },
             "[CGP-E119] fields `host` and `port` of `Config` are not set",
         ),
@@ -419,5 +424,175 @@ fn a_partial_value_is_named_in_words() {
         })
         .render(),
         "[CGP-E104] trait impl `BuildField<Symbol!(\"host\")>` for the builder of `Person` with `host` set"
+    );
+}
+
+/// The steps that set each field of `fields`, needed before `before`.
+fn steps(fields: &[(&str, &[&str])], before: Option<&str>) -> StepsFix {
+    StepsFix {
+        fields: fields
+            .iter()
+            .map(|(field, steps)| FieldSteps {
+                field: (*field).to_owned(),
+                steps: steps.iter().map(|step| (*step).to_owned()).collect(),
+            })
+            .collect(),
+        before: before.map(str::to_owned),
+    }
+}
+
+/// The fields of `App` in `names` not set, with the steps that set them.
+fn not_set(names: &[&str], steps: StepsFix) -> Leaf {
+    Leaf::FieldsNotSet {
+        names: names.iter().map(|name| (*name).to_owned()).collect(),
+        owner: "App".to_owned(),
+        steps,
+    }
+}
+
+/// The field `config` of `App` set twice, with the steps that set it.
+fn set_twice(steps: StepsFix) -> Leaf {
+    Leaf::FieldAlreadySet {
+        name: "config".to_owned(),
+        owner: "App".to_owned(),
+        steps,
+    }
+}
+
+// Property: an unset field gets one `help` naming each step that sets it, to run first or before
+//   the operation that needs it, and a field that no step sets gets none (the error-code catalog's
+//   `CGP-E119`).
+#[test]
+fn an_unset_field_names_the_steps_that_set_it() {
+    let cases: [(StepsFix, &[&str]); 4] = [
+        (
+            steps(&[("config", &["build_config"])], None),
+            &["set `config` first, with `build_config`"],
+        ),
+        (
+            steps(&[("config", &["build_config", "load_config"])], None),
+            &["set `config` first, with `build_config` or `load_config`"],
+        ),
+        (
+            steps(
+                &[("config", &["build_config"]), ("database", &[])],
+                Some("finalize_build"),
+            ),
+            &["set `config` before `finalize_build`, with `build_config`"],
+        ),
+        (steps(&[("config", &[])], None), &[]),
+    ];
+    for (fix, helps) in cases {
+        let names: Vec<&str> = fix
+            .fields
+            .iter()
+            .map(|field| field.field.as_str())
+            .collect();
+        let causes = vec![one_path(not_set(&names, fix.clone()), vec![])];
+        assert_eq!(fix_help_messages(&causes), helps, "helps for {fix:?}");
+    }
+}
+
+// Property: a field set twice gets a `help` naming the steps that set it only when at least two
+//   do, since one step beside a hand-written trait would name only one of the two (the error-code
+//   catalog's `CGP-E118`).
+#[test]
+fn a_field_set_twice_names_its_steps_only_when_two_set_it() {
+    let two = vec![one_path(
+        set_twice(steps(
+            &[("config", &["build_config", "build_other_config"])],
+            None,
+        )),
+        vec![],
+    )];
+    assert_eq!(
+        fix_help_messages(&two),
+        ["remove one of the steps that set `config`: `build_config` or `build_other_config`"]
+    );
+    let one = vec![one_path(
+        set_twice(steps(&[("config", &["build_config"])], None)),
+        vec![],
+    )];
+    assert!(fix_help_messages(&one).is_empty());
+}
+
+// Property: for all causes, leaving out the step `s` removes `s` from every unset field's steps
+//   and leaves a field set twice, whose own step is one of those that set it, unchanged
+//   (`Leaf::without_step`'s doc).
+#[test]
+fn the_called_step_is_left_out_of_an_unset_fields_steps_only() {
+    let mut causes = Causes::from_sub_chains([
+        (
+            not_set(
+                &["config"],
+                steps(
+                    &[("config", &["build_default_config", "build_config"])],
+                    None,
+                ),
+            ),
+            vec![],
+        ),
+        (
+            set_twice(steps(
+                &[("config", &["build_default_config", "build_config"])],
+                None,
+            )),
+            vec![],
+        ),
+    ]);
+    causes.without_step("build_default_config");
+    assert_eq!(
+        fix_help_messages(&causes),
+        [
+            "set `config` first, with `build_config`",
+            "remove one of the steps that set `config`: `build_default_config` or `build_config`",
+        ]
+    );
+}
+
+// Property: one unset field reached by two routes that name different steps keeps no step
+//   `help`, since a help naming one route's steps would not fix the other (`reconcile_fix`'s doc).
+#[test]
+fn routes_that_name_different_steps_keep_no_step_help() {
+    let causes = Causes::from_sub_chains([
+        (
+            not_set(&["config"], steps(&[("config", &["build_config"])], None)),
+            vec![trait_hop("BuildDatabase", "App")],
+        ),
+        (
+            not_set(&["config"], steps(&[("config", &["load_config"])], None)),
+            vec![trait_hop("BuildCache", "App")],
+        ),
+    ]);
+    assert_eq!(causes.len(), 1, "one cause reached by two routes");
+    assert!(fix_help_messages(&causes).is_empty());
+}
+
+// Property: a consumer or provider hop whose context is a partial value names it in words, never
+//   by its generated type (the catalog's `CGP-E101` and `CGP-E102`).
+#[test]
+fn a_hop_on_a_partial_value_names_it_in_words() {
+    let builder = PartialValue {
+        kind: PartialKind::Builder,
+        target: "Page".to_owned(),
+        marked: Vec::new(),
+        optional: Vec::new(),
+    };
+    assert_eq!(
+        ChainNode::Hop(DepNode::PartialConsumer {
+            trait_ref: "CanLabel".to_owned(),
+            value: builder.clone(),
+        })
+        .render(),
+        "[CGP-E101] consumer trait impl `CanLabel` for the builder of `Page` with no field set"
+    );
+    assert_eq!(
+        ChainNode::Hop(DepNode::PartialProvider {
+            trait_ref: "Labeler".to_owned(),
+            value: builder,
+            provider: "LabelFromName".to_owned(),
+        })
+        .render(),
+        "[CGP-E102] provider trait impl `Labeler` for provider `LabelFromName` on the builder of `Page` with no field set"
     );
 }
