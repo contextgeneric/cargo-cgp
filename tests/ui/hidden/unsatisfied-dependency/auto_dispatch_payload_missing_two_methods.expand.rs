@@ -3,8 +3,9 @@
 //!
 //! `Square` does not implement `HasGeometry`, and the program calls both `area` and `perimeter` on
 //! `Shape`. The tool reports the first call and leads with
-//! ``[CGP-E003] the trait bound `Square: HasGeometry` is not satisfied``. The tree reaches that one
-//! cause through the dispatch of each method to `Square`, without a help.
+//! ``[CGP-E003] the payload `Square` of the variant `Square` does not implement `HasGeometry` ``.
+//! The tree reaches that one cause through the dispatch of each method to `Square`. The help names
+//! the payload once.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

@@ -2,7 +2,7 @@
 
 use crate::diagnosis::leaf::{
     AdapterFix, CopiedFieldFix, CoreProviderFix, DeriveFix, EntryFix, FieldFix, FieldIssue,
-    MethodFix, NearMiss, ProvidesFix, StepsFix,
+    MethodFix, NearMiss, PayloadFix, ProvidesFix, StepsFix,
 };
 use crate::diagnosis::node::PartialKind;
 
@@ -333,6 +333,33 @@ pub enum Leaf {
         /// The borrow and the clone a `help` names. Like [`NearMiss`], it is not part of the
         /// leaf's identity.
         fix: CopiedFieldFix,
+    },
+    /// A payload of an enum's variant that lacks the trait a `#[cgp_auto_dispatch]` trait's walk
+    /// dispatches to it. The macro implements the trait for the enum by calling each variant's
+    /// payload, so its blanket impl requires every payload to implement the trait.
+    PayloadWithoutTrait {
+        /// The payload's type, e.g. `Square`.
+        payload: String,
+        /// The variant that holds it, e.g. `Square`.
+        variant: String,
+        /// The dispatched trait, e.g. `HasArea`.
+        trait_name: String,
+        /// The enum, when the walk's context is the enum that declares the variant, e.g. `Shape`.
+        owner: Option<String>,
+        /// Whether the crate may implement the trait for the payload. Like [`NearMiss`], it is not
+        /// part of the leaf's identity.
+        fix: PayloadFix,
+    },
+    /// A fieldless variant of an enum under a `#[cgp_auto_dispatch]` trait's walk. The walk reads
+    /// its payload as `Nil`, which lacks the trait, and an impl for `Nil` would conflict with the
+    /// macro's blanket impl.
+    FieldlessVariant {
+        /// The variant, e.g. `Empty`.
+        variant: String,
+        /// The dispatched trait, e.g. `HasArea`.
+        trait_name: String,
+        /// The enum, when the walk's context is the enum that declares the variant, e.g. `Shape`.
+        owner: Option<String>,
     },
     /// Any other terminal unmet bound: an ordinary trait bound such as `f64: Eq`, or a trait
     /// bound the walk cannot descend further. The emitter keeps rustc's own header for these and

@@ -1,15 +1,16 @@
-error[E0599]: [CGP-E003] the trait bound `Square: HasGeometry` is not satisfied
-  --> src/main.rs:36:19
+error[E0599]: [CGP-E003] the payload `Square` of the variant `Square` does not implement `HasGeometry`
+  --> src/main.rs:37:19
    |
-36 |     let _ = shape.area() + shape.perimeter();
+37 |     let _ = shape.area() + shape.perimeter();
    |                   ^^^^
    |
-   = note: root cause: [CGP-E117] the trait bound `Square: HasGeometry` is not satisfied
+   = note: root cause: [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasGeometry`
            this is required through the dependency chain:
              [CGP-E104] trait impl `HasGeometry` for `Shape`
              ├─ [CGP-E105] the dispatch of `area` to the variant `Square`
-             │ └─ [CGP-E117] the trait bound `Square: HasGeometry` is not satisfied
+             │ └─ [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasGeometry`
              └─ [CGP-E105] the dispatch of `perimeter` to the variant `Square`
-               └─ [CGP-E117] the trait bound `Square: HasGeometry` is not satisfied
+               └─ [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasGeometry`
+   = help: implement `HasGeometry` for `Square`: `#[cgp_auto_dispatch]` implements it for `Shape` by calling each variant's payload
 
 For more information about this error, try `rustc --explain E0599`.

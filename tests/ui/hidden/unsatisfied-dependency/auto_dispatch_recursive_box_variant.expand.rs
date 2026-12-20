@@ -2,9 +2,9 @@
 //! A recursive enum under `#[cgp_auto_dispatch]`, whose variant holds `Box<Expr>`.
 //!
 //! The variant `Neg`'s payload is `Box<Expr>`, which does not implement `CanEval`. The tool leads
-//! with ``[CGP-E003] the trait bound `Box<Expr>: CanEval` is not satisfied``, through the walk's
-//! step for `Neg`, without a help. An impl for `Box<Expr>` compiles, since `Box` is a fundamental
-//! type.
+//! with ``[CGP-E003] the payload `Box<Expr>` of the variant `Neg` does not implement `CanEval` ``,
+//! through the walk's step for `Neg`. `Box` is a fundamental type, so `Box<Expr>` counts as local,
+//! and an impl for it compiles. The help therefore implements `CanEval` for `Box<Expr>`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

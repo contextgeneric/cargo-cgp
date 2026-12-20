@@ -13,6 +13,7 @@
 
 mod copied_field;
 mod data;
+mod dispatch_payload;
 mod field;
 mod fix;
 mod known;
@@ -21,6 +22,7 @@ mod reportable;
 
 pub use copied_field::*;
 pub use data::*;
+pub use dispatch_payload::*;
 pub use field::*;
 pub use fix::*;
 pub use known::*;

@@ -2,8 +2,9 @@
 //! A `#[cgp_auto_dispatch]` trait that two of an enum's three payloads lack.
 //!
 //! The blanket impl requires every variant's payload to implement `HasArea`, and `Square` and
-//! `Triangle` do not. The call fails with `E0599`. The tool leads with one headline over both root
-//! causes, each behind the walk's step for its variant, without a help.
+//! `Triangle` do not. The call fails with `E0599`. The tool leads with one headline,
+//! ``[CGP-E003] the payloads `Square` and `Triangle` do not implement `HasArea` ``, over both root
+//! causes, each behind the walk's step for its variant. One help implements `HasArea` for both.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

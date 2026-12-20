@@ -3,12 +3,12 @@
 //! fieldless variant.
 //!
 //! The payload of `Empty` is `Nil`, which does not implement `HasArea`. Reached through
-//! `total<T: HasArea>`, the tool prints the tree through the walk's step for `Empty`. The tree sits
-//! under rustc's own headline, ``the trait bound `Product![]: HasArea` is not satisfied``, without
-//! a code in the headline or a `root cause:` note.
+//! `total<T: HasArea>`, the tool leads with
+//! ``[CGP-E003] the fieldless variant `Empty` has no payload that implements `HasArea` ``, as the
+//! method-call form does. The tree goes through the walk's step for `Empty`. The help gives the
+//! variant a payload struct, or dispatches the enum with `#[derive_dispatch]`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

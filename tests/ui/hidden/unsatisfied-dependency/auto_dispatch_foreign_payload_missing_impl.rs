@@ -2,16 +2,15 @@
 //! trait.
 //!
 //! The blanket impl requires the payload `String` to implement `HasArea`. The tool leads with
-//! ``[CGP-E003] the trait bound `String: HasArea` is not satisfied``, through the dispatch of
-//! `area` to the variant `Named`, without a help. An impl of `HasArea` for `String` would conflict
-//! with the macro's blanket impl, so the fix is a local payload type, which the output does not
-//! name.
+//! ``[CGP-E003] the payload `String` of the variant `Named` does not implement `HasArea` ``,
+//! through the dispatch of `area` to `Named`. An impl of `HasArea` for `String` would conflict with
+//! the macro's blanket impl. The help therefore holds the string in a payload struct,
+//! `Named(Named)`, and implements `HasArea` for it.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
-//@codes: CGP-E003 CGP-E104 CGP-E105 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E003 CGP-E104 CGP-E105 CGP-E130
 
 use cgp::prelude::*;
 pub struct Circle;

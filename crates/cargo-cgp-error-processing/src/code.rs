@@ -313,6 +313,11 @@ pub const DEP_WIRING_WITHOUT_PROVIDER_FOR: &str = "CGP-E128";
 /// by the consumer trait, `the type parameter \`T\` of \`f\` is not bounded by \`Trait\``.
 pub const DEP_UNBOUNDED_PARAMETER: &str = "CGP-E129";
 
+/// `CGP-E130`: a payload of an enum's variant, or a fieldless variant, without the trait a
+/// `#[cgp_auto_dispatch]` trait's walk dispatches to it,
+/// `the payload \`Square\` of the variant \`Square\` does not implement \`HasArea\``.
+pub const DEP_PAYLOAD_WITHOUT_TRAIT: &str = "CGP-E130";
+
 /// `CGP-E131`: a field that a bare owned `#[implicit]` argument reads by value through `CopyField`,
 /// whose type is not `Copy`,
 /// `the field \`f\` of \`T\` is read by value, and \`String\` is not \`Copy\``.

@@ -64,6 +64,16 @@ pub fn fix_help_messages(causes: &[Cause]) -> Vec<String> {
                     format!("add {entry} for {items} to `{owner}`")
                 }
                 FixKind::DeriveData => format!("add `#[derive({derives})]` to `{owner}`"),
+                FixKind::ImplementForPayloads { owner_enum } => {
+                    let enum_name = match owner_enum {
+                        Some(name) => format!("`{name}`"),
+                        None => "the enum".to_owned(),
+                    };
+                    format!(
+                        "implement `{owner}` for {items}: `#[cgp_auto_dispatch]` implements it for \
+                         {enum_name} by calling each variant's payload"
+                    )
+                }
                 FixKind::Whole => owner,
             }
         })

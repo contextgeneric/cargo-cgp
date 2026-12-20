@@ -1,13 +1,14 @@
-error[E0599]: [CGP-E003] the trait bound `Square: HasArea` is not satisfied
-  --> src/main.rs:42:35
+error[E0599]: [CGP-E003] the payload `Square` of the variant `Square` does not implement `HasArea`
+  --> src/main.rs:43:35
    |
-42 |     let _ = Shape::Circle(Circle).area();
+43 |     let _ = Shape::Circle(Circle).area();
    |                                   ^^^^
    |
-   = note: root cause: [CGP-E117] the trait bound `Square: HasArea` is not satisfied
+   = note: root cause: [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasArea`
            this is required through the dependency chain:
              [CGP-E104] trait impl `HasArea` for `Shape`
              └─ [CGP-E105] the dispatch of `area` to the variant `Square`
-               └─ [CGP-E117] the trait bound `Square: HasArea` is not satisfied
+               └─ [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasArea`
+   = help: implement `HasArea` for `Square`: `#[cgp_auto_dispatch]` implements it for `Shape` by calling each variant's payload
 
 For more information about this error, try `rustc --explain E0599`.

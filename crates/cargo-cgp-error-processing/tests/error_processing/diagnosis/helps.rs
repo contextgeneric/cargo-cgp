@@ -2,7 +2,7 @@
 
 use cargo_cgp_error_processing::{
     Adapter, AdapterFix, BorrowShape, Causes, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
-    DeriveFix, EntryFix, FieldFix, MethodFix, NearMiss, PartialKind, ProvidedComponent,
+    DeriveFix, EntryFix, FieldFix, MethodFix, NearMiss, PartialKind, PayloadFix, ProvidedComponent,
     ProvidesFix, SuggestedCall, borrowed_type,
 };
 
@@ -734,5 +734,95 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
     assert_eq!(
         helps_of_two_routes([partial("downcast_fields"), partial("downcast_fields")]),
         vec!["call `downcast_fields` in place of `downcast` on an extractor".to_owned()]
+    );
+}
+
+/// The payload `payload` of the variant `variant` without `HasArea`, under `#[cgp_auto_dispatch]`.
+fn payload_without_trait(payload: &str, variant: &str, owner: Option<&str>, local: bool) -> Leaf {
+    Leaf::PayloadWithoutTrait {
+        payload: payload.to_owned(),
+        variant: variant.to_owned(),
+        trait_name: "HasArea".to_owned(),
+        owner: owner.map(str::to_owned),
+        fix: PayloadFix { local },
+    }
+}
+
+// Property: for all local payloads that lack one dispatched trait, the causes share one `help` that
+//   implements the trait for each payload once, and it names the enum when the leaves know it (the
+//   error-code catalog's `CGP-E130`).
+#[test]
+fn local_payloads_without_the_trait_share_one_implement_help() {
+    let square = payload_without_trait("Square", "Square", Some("Shape"), true);
+    assert_eq!(
+        dependency_tree_leaf(&square),
+        "[CGP-E130] the payload `Square` of the variant `Square` does not implement `HasArea`"
+    );
+    let causes = [
+        app_cause(square.clone()),
+        app_cause(payload_without_trait(
+            "Triangle",
+            "Triangle",
+            Some("Shape"),
+            true,
+        )),
+        app_cause(square),
+    ];
+    assert_eq!(
+        fix_help_messages(&causes),
+        vec![
+            "implement `HasArea` for `Square` and `Triangle`: `#[cgp_auto_dispatch]` implements \
+             it for `Shape` by calling each variant's payload"
+                .to_owned()
+        ]
+    );
+    let unnamed = payload_without_trait("Box<Expr>", "Neg", None, true);
+    assert_eq!(
+        fix_help_messages(&[app_cause(unnamed)]),
+        vec![
+            "implement `HasArea` for `Box<Expr>`: `#[cgp_auto_dispatch]` implements it for the \
+             enum by calling each variant's payload"
+                .to_owned()
+        ]
+    );
+}
+
+// Property: a payload the crate may not implement the trait for gets the payload-struct `help`,
+//   named after its variant, in place of an impl that would conflict with the blanket impl.
+#[test]
+fn a_foreign_payload_gets_the_payload_struct_help() {
+    let named = payload_without_trait("String", "Named", Some("Shape"), false);
+    assert_eq!(
+        fix_help_messages(&[app_cause(named)]),
+        vec![
+            "hold `String` in a payload struct, as `Named(Named)` with `pub struct Named(pub \
+             String);`, and implement `HasArea` for `Named`; an impl for `String` conflicts with \
+             the macro's blanket impl"
+                .to_owned()
+        ]
+    );
+}
+
+// Property: a fieldless variant gets the `CGP-E130` lead and the `help` that gives it a payload
+//   struct or dispatches the enum with `#[derive_dispatch]`, never an impl for `Nil`.
+#[test]
+fn a_fieldless_variant_gets_the_payload_help() {
+    let empty = Leaf::FieldlessVariant {
+        variant: "Empty".to_owned(),
+        trait_name: "HasArea".to_owned(),
+        owner: Some("Shape".to_owned()),
+    };
+    assert_eq!(
+        dependency_tree_leaf(&empty),
+        "[CGP-E130] the fieldless variant `Empty` has no payload that implements `HasArea`"
+    );
+    assert_eq!(
+        fix_help_messages(&[app_cause(empty)]),
+        vec![
+            "give the variant `Empty` a payload, as `Empty(Empty)` with `pub struct Empty;`, and \
+             implement `HasArea` for `Empty`, or dispatch the enum with `#[derive_dispatch]`; an \
+             impl for `Nil` conflicts with the macro's blanket impl"
+                .to_owned()
+        ]
     );
 }

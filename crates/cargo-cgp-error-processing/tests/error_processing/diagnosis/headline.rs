@@ -197,3 +197,59 @@ fn a_coalesced_block_names_each_subject_when_its_causes_are_mixed() {
          `CanShow` is not implemented for context `Third`: 2 root causes"
     );
 }
+
+/// A dispatched cause on `Shape`: the payload `name` without `trait_name`, or the fieldless variant
+/// `name` when `fieldless` holds.
+fn dispatched(name: &str, trait_name: &str, fieldless: bool) -> Cause {
+    let leaf = if fieldless {
+        Leaf::FieldlessVariant {
+            variant: name.to_owned(),
+            trait_name: trait_name.to_owned(),
+            owner: Some("Shape".to_owned()),
+        }
+    } else {
+        Leaf::PayloadWithoutTrait {
+            payload: name.to_owned(),
+            variant: name.to_owned(),
+            trait_name: trait_name.to_owned(),
+            owner: Some("Shape".to_owned()),
+            fix: Default::default(),
+        }
+    };
+    one_path(leaf, vec![consumer("HasArea", "Shape")])
+}
+
+// Property: dispatched payloads, or fieldless variants, that lack one trait are stated together,
+//   while payloads that lack different traits, or a payload beside a fieldless variant, keep the
+//   class sentence with their count (the error-code catalog's `CGP-E130`).
+#[test]
+fn dispatched_causes_merge_by_kind_and_trait() {
+    let payloads = [
+        dispatched("Square", "HasArea", false),
+        dispatched("Triangle", "HasArea", false),
+    ];
+    assert_eq!(
+        merged_cause(&payloads).as_deref(),
+        Some("the payloads `Square` and `Triangle` do not implement `HasArea`")
+    );
+    let fieldless = [
+        dispatched("Empty", "HasArea", true),
+        dispatched("Unknown", "HasArea", true),
+    ];
+    assert_eq!(
+        merged_cause(&fieldless).as_deref(),
+        Some(
+            "the fieldless variants `Empty` and `Unknown` have no payload that implements `HasArea`"
+        )
+    );
+    let two_traits = [
+        dispatched("Square", "HasArea", false),
+        dispatched("Square", "HasName", false),
+    ];
+    assert_eq!(merged_cause(&two_traits), None);
+    let mixed = [
+        dispatched("Square", "HasArea", false),
+        dispatched("Empty", "HasArea", true),
+    ];
+    assert_eq!(merged_cause(&mixed), None);
+}

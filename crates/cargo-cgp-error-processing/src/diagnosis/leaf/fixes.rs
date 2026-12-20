@@ -190,6 +190,16 @@ pub fn borrowed_type(shape: BorrowShape, field_ty: &str) -> String {
     }
 }
 
+/// What a `help` names for a
+/// [`Leaf::PayloadWithoutTrait`](crate::diagnosis::Leaf::PayloadWithoutTrait). Like [`NearMiss`],
+/// it is carried for the `help` and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct PayloadFix {
+    /// Whether the payload is a type of the checked crate, through `#[fundamental]` wrappers such
+    /// as `Box`, so an impl of the trait for it does not conflict with the macro's blanket impl.
+    pub local: bool,
+}
+
 /// Equality and hashing that treat every value alike, for the facts a leaf carries for its `help`s
 /// alone.
 macro_rules! identity_free {
@@ -218,3 +228,4 @@ identity_free!(EntryFix);
 identity_free!(MethodFix);
 identity_free!(StepsFix);
 identity_free!(CopiedFieldFix);
+identity_free!(PayloadFix);

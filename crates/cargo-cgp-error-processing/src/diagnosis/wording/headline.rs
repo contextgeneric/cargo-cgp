@@ -22,7 +22,8 @@ pub const MERGED_CAUSE_NAMES: usize = 3;
 
 /// One sentence stating every cause, when they can share one: a single cause, or several of one
 /// kind on one owner (fields missing from one struct, wiring missing from one context, entries
-/// missing from one provider's table, data traits one type lacks). A long list names its first
+/// missing from one provider's table, data traits one type lacks, dispatched payloads that lack one
+/// trait). A long list names its first
 /// [`MERGED_CAUSE_NAMES`] items and counts the rest, which the note lists in full. `None` for no
 /// causes or a mix.
 pub fn merged_cause(causes: &[Cause]) -> Option<String> {
@@ -47,6 +48,12 @@ pub fn merged_cause(causes: &[Cause]) -> Option<String> {
                     format!("missing entries for {items} in provider `{owner}`")
                 }
                 MergeKind::DataTrait => format!("`{owner}` does not implement {items}"),
+                MergeKind::Payload => format!("the payloads {items} do not implement `{owner}`"),
+                MergeKind::FieldlessVariant => {
+                    format!(
+                        "the fieldless variants {items} have no payload that implements `{owner}`"
+                    )
+                }
             })
         }
     }
@@ -119,13 +126,16 @@ fn coalesced_class_sentence(members: &[&Resolved]) -> String {
 }
 
 /// The kinds of missing thing that several of, on one owner, state as one: fields, wiring entries,
-/// table entries, and the data traits a type lacks.
+/// table entries, the data traits a type lacks, and the dispatched payloads or fieldless variants
+/// that lack one trait, whose owner is the trait.
 #[derive(PartialEq, Eq)]
 enum MergeKind {
     Field,
     Wiring,
     Entry,
     DataTrait,
+    Payload,
+    FieldlessVariant,
 }
 
 /// A cause's merge kind, its owner, and the item it names, or `None` for a cause that is never
@@ -148,6 +158,16 @@ fn mergeable(leaf: &Leaf) -> Option<(MergeKind, &str, &str)> {
         Leaf::DataTraitUnimplemented {
             owner, trait_name, ..
         } => Some((MergeKind::DataTrait, owner, trait_name)),
+        Leaf::PayloadWithoutTrait {
+            payload,
+            trait_name,
+            ..
+        } => Some((MergeKind::Payload, trait_name, payload)),
+        Leaf::FieldlessVariant {
+            variant,
+            trait_name,
+            ..
+        } => Some((MergeKind::FieldlessVariant, trait_name, variant)),
         _ => None,
     }
 }

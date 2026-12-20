@@ -5,10 +5,11 @@
 //! the method on the enum fails with `E0599` at the call. rustc's notes name `Square: HasArea`
 //! among the unsatisfied bounds, below a headline about the method's bounds on `Shape`.
 //!
-//! The call-site anchor reads the enum off the variant constructor, and the tree descends through
-//! the walk's step for `Square` to its requirement `Square: HasArea`, the cause. The walk stops
-//! there rather than following the trait's blanket impl, which `Square` cannot use, so the block
-//! leads with ``[CGP-E003] the trait bound `Square: HasArea` is not satisfied``.
+//! The call-site anchor reads the enum off the variant constructor. The tree descends through the
+//! walk's step for `Square` to its requirement `Square: HasArea`, the cause. The walk stops there
+//! rather than following the trait's blanket impl, which `Square` cannot use. The block leads with
+//! ``[CGP-E003] the payload `Square` of the variant `Square` does not implement `HasArea` ``, the
+//! `[CGP-E130]` leaf, and its help implements `HasArea` for `Square`.
 //!
 //! Error class: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md, with the headline under
 //! https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/error_codes/e0599.md.

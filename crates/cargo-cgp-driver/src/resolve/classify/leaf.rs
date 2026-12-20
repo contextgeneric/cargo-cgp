@@ -12,9 +12,9 @@ use crate::config::{
 };
 use crate::resolve::classify::{
     builder_target, classify_data_leaf, copied_field_type_mismatch, core_provider_hint,
-    field_issue, field_type, has_named_fields, is_blanket_dead_end, is_dispatch_lookup,
-    provided_components, provider_for_other_arguments, required_field_type, similar_field,
-    similar_wired_key, tuple_index_tag, unset_builder_field, wrapping_adapters,
+    dispatch_payload_leaf, field_issue, field_type, has_named_fields, is_blanket_dead_end,
+    is_dispatch_lookup, provided_components, provider_for_other_arguments, required_field_type,
+    similar_field, similar_wired_key, tuple_index_tag, unset_builder_field, wrapping_adapters,
 };
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
@@ -37,7 +37,8 @@ use crate::resolve::query::{
 /// an aggregate provider); an unmet namespace lookup (`Path: DefaultNamespace<Table>` or a user
 /// `cgp_namespace!` trait), a `RedirectLookup` whose path the table does not terminate, becomes a
 /// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
-/// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; any other bound becomes a
+/// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; a `#[cgp_auto_dispatch]` walk's
+/// bound on a variant's payload becomes the [`dispatch_payload_leaf`]; any other bound becomes a
 /// [`Leaf::Bound`] restating it as `self: Trait`.
 pub fn classify_leaf<'tcx>(
     tcx: TyCtxt<'tcx>,
@@ -88,6 +89,10 @@ pub fn classify_leaf<'tcx>(
         && let Some(name) = decode_symbol(tcx, leaf_ref.args.type_at(1))
     {
         return Some(field_leaf(tcx, leaf_ref, name, parent, mismatch));
+    }
+    // A `#[cgp_auto_dispatch]` walk's step names the variant whose payload lacks the trait.
+    if let Some(leaf) = dispatch_payload_leaf(tcx, leaf_ref, context, parent) {
+        return Some(leaf);
     }
     // An empty list in the bound reads as the `Product![]` the program wrote.
     let leaf_ref = fold_empty_lists(tcx, leaf_ref);

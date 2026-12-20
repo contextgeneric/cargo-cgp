@@ -2,8 +2,8 @@
 
 use crate::diagnosis::leaf::{
     Adapter, AdapterFix, CopiedFieldFix, CoreProviderFix, CoreProviderHint, DeriveFix, EntryFix,
-    FieldIssue, Leaf, MethodFix, NearMiss, ProvidedComponent, ProvidesFix, StepsFix, SuggestedCall,
-    borrowed_type,
+    FieldIssue, Leaf, MethodFix, NearMiss, PayloadFix, ProvidedComponent, ProvidesFix, StepsFix,
+    SuggestedCall, borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -101,6 +101,41 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fix,
             ..
         } => fixes.push(whole(copied_field_help(field, field_ty, fix))),
+        Leaf::PayloadWithoutTrait {
+            payload,
+            trait_name,
+            owner,
+            fix: PayloadFix { local: true },
+            ..
+        } => {
+            fixes.push((
+                FixKind::ImplementForPayloads {
+                    owner_enum: owner.clone(),
+                },
+                trait_name.clone(),
+                Some(payload.clone()),
+            ));
+        }
+        Leaf::PayloadWithoutTrait {
+            payload,
+            variant,
+            trait_name,
+            ..
+        } => fixes.push(whole(format!(
+            "hold `{payload}` in a payload struct, as `{variant}({variant})` with \
+             `pub struct {variant}(pub {payload});`, and implement `{trait_name}` for `{variant}`; \
+             an impl for `{payload}` conflicts with the macro's blanket impl"
+        ))),
+        Leaf::FieldlessVariant {
+            variant,
+            trait_name,
+            ..
+        } => fixes.push(whole(format!(
+            "give the variant `{variant}` a payload, as `{variant}({variant})` with \
+             `pub struct {variant};`, and implement `{trait_name}` for `{variant}`, or dispatch the \
+             enum with `#[derive_dispatch]`; an impl for `Nil` conflicts with the macro's blanket \
+             impl"
+        ))),
         Leaf::FieldAlreadySet { name, steps, .. } => {
             fixes.extend(remove_step_help(name, steps).map(whole));
         }

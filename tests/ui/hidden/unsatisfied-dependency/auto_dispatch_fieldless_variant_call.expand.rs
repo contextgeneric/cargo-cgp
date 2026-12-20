@@ -4,11 +4,12 @@
 //! `Shape::Empty` has no fields, so its payload is `Nil`, which does not implement `HasArea`. The
 //! generated blanket impl requires every variant's payload to implement the trait. The call-site
 //! anchor types the unit variant `Shape::Empty` as `Shape` and walks `Shape: HasArea`. The block
-//! leads with ``[CGP-E003] the trait bound `Product![]: HasArea` is not satisfied ``, through the
-//! dispatch of `area` to `Empty`. It writes the payload as `Product![]` and names no fix.
+//! leads with
+//! ``[CGP-E003] the fieldless variant `Empty` has no payload that implements `HasArea` ``, through
+//! the dispatch of `area` to `Empty`. Its help gives the variant a payload struct, or dispatches
+//! the enum with `#[derive_dispatch]`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
