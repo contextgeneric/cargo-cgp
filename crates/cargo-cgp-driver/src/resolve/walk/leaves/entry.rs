@@ -157,9 +157,9 @@ pub fn compute_leaves<'tcx>(
     Some(Resolved {
         context: context.to_string(),
         consumers: vec![consumer],
-        // A consumer obligation is the default seed; an anchor whose seed's trait may be another
-        // kind sets the class from [`class_for`], and the impl-site anchor overrides it for a plain
-        // wrapper.
+        // The class defaults to a consumer's. An anchor whose seed may name another kind of trait
+        // applies [`class_for`], and the impl-site and wrapper-chain anchors choose a class from
+        // the trait of the impl they start at.
         class: ResolvedClass::Consumer,
         // The subject is the checked context itself.
         subject_is_context: true,
