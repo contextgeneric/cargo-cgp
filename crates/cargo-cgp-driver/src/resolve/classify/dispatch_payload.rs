@@ -1,32 +1,29 @@
 //! Reading an ordinary bound that a `#[cgp_auto_dispatch]` walk's step puts on a variant's payload.
 
-use cargo_cgp_error_processing::{
-    BoundLeafFacts, BoundLeafShape, DispatchPayload, DispatchStep, Leaf, PayloadFix,
-    bound_leaf_shape,
-};
+use cargo_cgp_error_processing::{DispatchPayload, DispatchStep, Leaf, PayloadFix};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::query::{
     dispatch_step_payload, dispatch_walk_method, is_auto_dispatch_trait, is_nil,
 };
 
-/// The [`Leaf::PayloadWithoutTrait`] or [`Leaf::FieldlessVariant`] that the ordinary bound
-/// `leaf_ref` is, when [`bound_leaf_shape`] reads it so, and `None` for any other bound.
+/// The dispatch step whose own bound the ordinary bound `leaf_ref` is, the fact
+/// [`bound_leaf_shape`](cargo_cgp_error_processing::bound_leaf_shape) reads first, or `None` for
+/// any other bound.
 ///
-/// The dispatch fact holds when `parent` is a step of a dispatch walk, `leaf_ref`'s trait is a
+/// The fact holds when `parent` is a step of a dispatch walk, `leaf_ref`'s trait is a
 /// `#[cgp_auto_dispatch]` trait, and `leaf_ref`'s `Self` is the step's payload. The payload must
 /// also have no impl of the trait beside the macro's blanket impl. A payload with an impl of its
 /// own that fails deeper keeps the ordinary bound, since implementing the trait is then not the
 /// fix.
-pub fn dispatch_payload_leaf<'tcx>(
+pub fn dispatch_step_fact<'tcx>(
     tcx: TyCtxt<'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
-    context: Ty<'tcx>,
     parent: Option<ty::TraitRef<'tcx>>,
-) -> Option<Leaf> {
+) -> Option<DispatchStep> {
     let parent = parent?;
     let payload = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
-    let dispatch_step = dispatch_step_payload(tcx, parent.self_ty())
+    dispatch_step_payload(tcx, parent.self_ty())
         .filter(|&(_, step_payload)| step_payload == payload)
         .filter(|_| {
             dispatch_walk_method(tcx, parent.def_id).is_some()
@@ -43,24 +40,41 @@ pub fn dispatch_payload_leaf<'tcx>(
             } else {
                 DispatchPayload::Type
             },
-        });
-    let trait_name = || tcx.item_name(leaf_ref.def_id).to_string();
-    match bound_leaf_shape(BoundLeafFacts { dispatch_step }) {
-        BoundLeafShape::PayloadWithoutTrait { variant } => Some(Leaf::PayloadWithoutTrait {
-            payload: payload.to_string(),
-            owner: enum_with_variant(tcx, context, &variant),
-            variant,
-            trait_name: trait_name(),
-            fix: PayloadFix {
-                local: is_local_payload(payload),
-            },
-        }),
-        BoundLeafShape::FieldlessVariant { variant } => Some(Leaf::FieldlessVariant {
-            owner: enum_with_variant(tcx, context, &variant),
-            variant,
-            trait_name: trait_name(),
-        }),
-        BoundLeafShape::Ordinary => None,
+        })
+}
+
+/// The [`Leaf::PayloadWithoutTrait`] for the ordinary bound `leaf_ref` on the payload of the
+/// variant `variant`, which the walk's `context` dispatches.
+pub fn payload_leaf<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    leaf_ref: ty::TraitRef<'tcx>,
+    context: Ty<'tcx>,
+    variant: String,
+) -> Leaf {
+    let payload = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
+    Leaf::PayloadWithoutTrait {
+        payload: payload.to_string(),
+        owner: enum_with_variant(tcx, context, &variant),
+        variant,
+        trait_name: tcx.item_name(leaf_ref.def_id).to_string(),
+        fix: PayloadFix {
+            local: is_local_payload(payload),
+        },
+    }
+}
+
+/// The [`Leaf::FieldlessVariant`] for the ordinary bound `leaf_ref` on the `Nil` payload of the
+/// fieldless variant `variant`, which the walk's `context` dispatches.
+pub fn fieldless_leaf<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    leaf_ref: ty::TraitRef<'tcx>,
+    context: Ty<'tcx>,
+    variant: String,
+) -> Leaf {
+    Leaf::FieldlessVariant {
+        owner: enum_with_variant(tcx, context, &variant),
+        variant,
+        trait_name: tcx.item_name(leaf_ref.def_id).to_string(),
     }
 }
 

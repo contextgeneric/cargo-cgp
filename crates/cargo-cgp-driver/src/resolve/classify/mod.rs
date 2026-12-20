@@ -7,10 +7,13 @@
 //! tell a delegation table's missing entry from such a dead-end, `field` inspects the actual struct
 //! a `HasField` bound lands on (and its `Deref` chain) so a genuinely missing field is told apart
 //! from one present but underived, and `known` says whether a provider obligation is known well
-//! enough to confirm a fix against. The fix facts a leaf's `help` names are read in `fix`. The
-//! compiler queries these share with the walk and the detectors, such as the type an owner supplies
-//! for a projected associated type, live in the [query layer](crate::resolve::query).
+//! enough to confirm a fix against. `bound_leaf` chooses the leaf an ordinary bound is, with the
+//! facts `dispatch_payload` reads about a dispatched payload. The fix facts a leaf's `help` names
+//! are read in `fix`. The compiler queries these share with the walk and the detectors, such as the
+//! type an owner supplies for a projected associated type, live in the [query
+//! layer](crate::resolve::query).
 
+mod bound_leaf;
 mod copied_field;
 mod data;
 mod dispatch_payload;
@@ -20,6 +23,7 @@ mod known;
 mod leaf;
 mod reportable;
 
+pub use bound_leaf::*;
 pub use copied_field::*;
 pub use data::*;
 pub use dispatch_payload::*;

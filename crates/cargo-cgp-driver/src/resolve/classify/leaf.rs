@@ -12,8 +12,8 @@ use crate::config::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT, HAS_FIELD_TRAIT,
 };
 use crate::resolve::classify::{
-    builder_target, classify_data_leaf, copied_field_type_mismatch, core_provider_hint,
-    dispatch_mismatch_owner, dispatch_payload_leaf, dyn_bound_hint, field_issue, field_type,
+    bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
+    core_provider_hint, dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type,
     has_named_fields, is_blanket_dead_end, is_dispatch_lookup, provided_components,
     provider_for_other_arguments, required_field_type, similar_field, similar_wired_key,
     tuple_index_tag, unset_builder_field, wrapping_adapters,
@@ -41,7 +41,7 @@ use crate::resolve::query::{
 /// `cgp_namespace!` trait), a `RedirectLookup` whose path the table does not terminate, becomes a
 /// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
 /// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; a `#[cgp_auto_dispatch]` walk's
-/// bound on a variant's payload becomes the [`dispatch_payload_leaf`]; any other bound becomes a
+/// bound on a variant's payload becomes the [`bound_shape_leaf`]; any other bound becomes a
 /// [`Leaf::Bound`] restating it as `self: Trait`, with the [`dyn_bound_hint`] of a `UseDyn`
 /// component's bound on its field's value.
 pub fn classify_leaf<'tcx>(
@@ -94,8 +94,9 @@ pub fn classify_leaf<'tcx>(
     {
         return Some(field_leaf(tcx, leaf_ref, name, parent, mismatch));
     }
-    // A `#[cgp_auto_dispatch]` walk's step names the variant whose payload lacks the trait.
-    if let Some(leaf) = dispatch_payload_leaf(tcx, leaf_ref, context, parent) {
+    // An ordinary bound whose facts give it a shape of its own, such as a `#[cgp_auto_dispatch]`
+    // walk's payload without the trait, takes that shape's leaf.
+    if let Some(leaf) = bound_shape_leaf(tcx, leaf_ref, context, parent) {
         return Some(leaf);
     }
     // A `UseDyn` component's bound on its field's value names what the field must hold.
