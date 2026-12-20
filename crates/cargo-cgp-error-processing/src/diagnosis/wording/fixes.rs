@@ -163,7 +163,7 @@ fn adapter_help(provider: &str, adapters: &[Adapter]) -> Option<(FixKind, String
 }
 
 /// The `help` for each unset field that a builder step sets: the step to run first, or before the
-/// operation that needs the field, as `set `config` first, with `build_config``.
+/// operation that needs the field, as ``set `config` first, with `build_config` ``.
 fn set_field_helps(steps: &StepsFix) -> impl Iterator<Item = String> + '_ {
     let when = match &steps.before {
         Some(operation) => format!("before `{operation}`"),

@@ -61,7 +61,7 @@ impl Causes {
         merged
     }
 
-    /// Leave out the builder step whose method is `step` from every cause's step `help`s, as
+    /// Leave out the builder step whose method is `step` from each unset field's step `help`, as
     /// [`Leaf::without_step`] does for one leaf.
     pub fn without_step(&mut self, step: &str) {
         for cause in &mut self.0 {

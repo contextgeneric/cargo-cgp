@@ -150,8 +150,8 @@ pub fn compute_leaves<'tcx>(
         return None;
     }
 
-    // A builder step whose own call fails cannot set a field before it runs, so the step helps
-    // of its causes leave it out.
+    // A builder step whose own call fails cannot set a field before it runs. The help of each
+    // unset field therefore leaves it out, while a field set twice still names it.
     let top_ref = top.skip_binder().trait_ref;
     if let Some(step) = builder_step_method(tcx, top_ref.def_id) {
         causes.without_step(&step);
