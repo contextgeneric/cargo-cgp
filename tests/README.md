@@ -163,7 +163,12 @@ declare several. The auxiliary crates and the fixtures they back:
   through the `__CGP_CRATES_DIR__` placeholder. The backend names `cgp` by Git, so every throwaway
   crate's manifest patches that Git source to the sibling `cgp` checkout. It backs
   [`ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs`](ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs),
-  which routes a `String` to the backend's raise provider.
+  which routes a `String` to the backend's raise provider, and
+  [`user_error_routed_to_raise_provider`](ui/checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs),
+  which routes a user's error type there. In
+  [`ui/hidden/unsatisfied-dependency/`](ui/hidden/unsatisfied-dependency), it also backs
+  `error_backend_path_without_namespace`, `error_backend_wired_by_key_without_context`, and
+  `user_error_raised_through_generic_source`, which wire the backend for a `#[handle_error]` call.
 
 One class compiles clean under the tool: two namespaces that inherit from each other, pinned by
 [`namespace_inheritance_cycle`](ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs).
