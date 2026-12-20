@@ -2,8 +2,8 @@
 
 use cargo_cgp_error_processing::{
     AdapterFix, BoundFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape,
-    DispatchMismatchFix, FieldFix, FieldIssue, Leaf, NearMiss, NilPayloadFix, ProvidesFix,
-    RoutingFix, delegate_leaf_shape,
+    DispatchMismatchFix, FieldFix, FieldIssue, KeySegmentFix, Leaf, NearMiss, NilPayloadFix,
+    ProvidesFix, RoutingFix, delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -14,9 +14,9 @@ use crate::config::{
 use crate::resolve::classify::{
     bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
     core_provider_hint, dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type,
-    has_named_fields, is_blanket_dead_end, is_dispatch_lookup, missing_route, provided_components,
-    provider_for_other_arguments, required_field_type, similar_field, similar_wired_key,
-    tuple_index_tag, unset_builder_field, wrapping_adapters,
+    has_named_fields, is_blanket_dead_end, is_dispatch_lookup, missing_route, near_miss_segment,
+    provided_components, provider_for_other_arguments, required_field_type, similar_field,
+    similar_wired_key, tuple_index_tag, unset_builder_field, wrapping_adapters,
 };
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
@@ -140,12 +140,20 @@ fn delegate_component_leaf<'tcx>(
         // A `PathCons` key is a redirect *path* an `open` statement or a namespace routed the
         // lookup along, so the leaf names the whole path, which resugars to `@…` when the note is
         // post-processed; its ADT item name alone would flatten it to `PathCons`.
-        DelegateLeafShape::RedirectWiring => Leaf::MissingRedirectWiring {
-            path: tcx.erase_and_anonymize_regions(key).to_string(),
-            similar: wired_near_miss(tcx, self_ty, render_path(tcx, key)),
-            context: owner,
-            nil_payload: nil_payload_fix(tcx, key),
-        },
+        DelegateLeafShape::RedirectWiring => {
+            let similar = wired_near_miss(tcx, self_ty, render_path(tcx, key));
+            let segment = similar
+                .0
+                .as_deref()
+                .and_then(|near| near_miss_segment(tcx, self_ty, key, near));
+            Leaf::MissingRedirectWiring {
+                path: tcx.erase_and_anonymize_regions(key).to_string(),
+                similar,
+                segment: KeySegmentFix(segment),
+                context: owner,
+                nil_payload: nil_payload_fix(tcx, key),
+            }
+        }
         DelegateLeafShape::Wiring => {
             // The programmer fixes it by writing the marker's own item name
             // (`BarProviderComponent`), so the leaf names it.
@@ -270,6 +278,7 @@ fn namespace_lookup_leaf<'tcx>(
         path,
         context,
         similar,
+        segment: KeySegmentFix::default(),
     }
 }
 

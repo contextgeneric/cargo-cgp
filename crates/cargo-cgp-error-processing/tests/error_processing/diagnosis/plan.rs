@@ -154,6 +154,7 @@ fn plans_a_missing_redirect_wiring_check_failure() {
         path: "@app.finance.types.QuantityTypeProviderComponent".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss::default(),
+        segment: cargo_cgp_error_processing::KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
     };
     let cause = one_path(

@@ -1,28 +1,28 @@
 error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<ComputerComponent, PathCons<Shape, PathCons<Square, _>>>>` for type `App`
-  --> src/main.rs:52:10
+  --> src/main.rs:51:10
    |
-50 |         @ComputerComponent.<Code> Code.Square: SquareArea,
+49 |         @ComputerComponent.<Code> Code.Square: SquareArea,
    |          ------------------------------------ first implementation here
-51 |         @ComputerComponent.<Code> Code.Circle: CircleArea,
-52 |         @ComputerComponent.Shape: UseDispatch,
+50 |         @ComputerComponent.<Code> Code.Circle: CircleArea,
+51 |         @ComputerComponent.Shape: UseDispatch,
    |          ^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
 
 error[E0119]: conflicting implementations of trait `IsProviderFor<PathCons<ComputerComponent, PathCons<Shape, PathCons<Square, _>>>, _, _>` for type `App`
-  --> src/main.rs:52:10
+  --> src/main.rs:51:10
    |
-50 |         @ComputerComponent.<Code> Code.Square: SquareArea,
+49 |         @ComputerComponent.<Code> Code.Square: SquareArea,
    |          ------------------------------------ first implementation here
-51 |         @ComputerComponent.<Code> Code.Circle: CircleArea,
-52 |         @ComputerComponent.Shape: UseDispatch,
+50 |         @ComputerComponent.<Code> Code.Circle: CircleArea,
+51 |         @ComputerComponent.Shape: UseDispatch,
    |          ^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
    |
    = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::PathCons<cgp::macro_prelude::ComputerComponent, cgp::macro_prelude::PathCons<Shape, cgp::macro_prelude::PathCons<Square, _>>>, _, _>` for type `SquareArea`
    = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::PathCons<cgp::macro_prelude::ComputerComponent, cgp::macro_prelude::PathCons<Shape, cgp::macro_prelude::PathCons<Square, _>>>, _, _>` for type `cgp::macro_prelude::UseDispatch`
 
 error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProviderFor<_, App, _>` is not satisfied
-  --> src/main.rs:55:27
+  --> src/main.rs:54:27
    |
-55 | check_components! { App { ComputerComponent: (Area, Shape), } }
+54 | check_components! { App { ComputerComponent: (Area, Shape), } }
    |                           ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
    = help: the trait `IsProviderFor<ComputerComponent, App, (Area, Shape)>` is not implemented for `RedirectLookup<App, PathCons<ComputerComponent, Nil>>`
@@ -38,9 +38,9 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProvider
            and 15 others
    = note: required for `App` to implement `CanUseComponent<ComputerComponent, (Area, Shape)>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:55:1
+  --> src/main.rs:54:1
    |
-55 | check_components! { App { ComputerComponent: (Area, Shape), } }
+54 | check_components! { App { ComputerComponent: (Area, Shape), } }
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

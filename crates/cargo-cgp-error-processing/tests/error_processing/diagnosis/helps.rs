@@ -131,6 +131,7 @@ fn missing_wiring_on_one_context_shares_one_help() {
             path: "@app.BarComponent".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
+            segment: cargo_cgp_error_processing::KeySegmentFix::default(),
             nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
         }),
     ];
@@ -321,6 +322,7 @@ fn a_key_holding_a_reference_gets_no_help() {
             path: "@ItemEncoderComponent.&u64".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
+            segment: cargo_cgp_error_processing::KeySegmentFix::default(),
             nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
         }),
         app_cause(Leaf::MissingDispatchEntry {
@@ -341,6 +343,7 @@ fn a_key_holding_a_reference_gets_no_help() {
             path: "PathCons<Symbol<3, Chars<'a', Chars<'_', Chars<'b', Nil>>>>, Nil>".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
+            segment: cargo_cgp_error_processing::KeySegmentFix::default(),
             nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
         }),
     ];
@@ -374,6 +377,7 @@ fn a_near_miss_is_named_before_the_fix() {
         path: "@app.GreeterComponent".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss(Some("@App.GreeterComponent".to_owned())),
+        segment: cargo_cgp_error_processing::KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
     };
     let wiring = Leaf::MissingWiring {
@@ -883,6 +887,7 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
         path: "@app.Greeter&".to_owned(),
         context: "App".to_owned(),
         similar: near(similar),
+        segment: cargo_cgp_error_processing::KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
     };
     let variant = |similar: Option<&str>| Leaf::MissingVariant {
@@ -1011,6 +1016,7 @@ fn nil_entry(variant: Option<&str>) -> Leaf {
         path: "@EncoderComponent.Nil".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss::default(),
+        segment: cargo_cgp_error_processing::KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix {
             nil_key: true,
             variant: None,
@@ -1042,6 +1048,7 @@ fn a_fieldless_variant_names_its_nil_payload() {
         path: "@EncoderComponent.Text".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss::default(),
+        segment: cargo_cgp_error_processing::KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
     };
     other.below_fieldless_variant("Empty");

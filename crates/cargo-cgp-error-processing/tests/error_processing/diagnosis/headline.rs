@@ -78,6 +78,7 @@ fn causes_of_one_kind_on_one_owner_merge() {
                 path: "@app.Baz".to_owned(),
                 context: "App".to_owned(),
                 similar: NearMiss::default(),
+                segment: cargo_cgp_error_processing::KeySegmentFix::default(),
                 nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
             },
             vec![consumer("CanUseFoo", "App")],

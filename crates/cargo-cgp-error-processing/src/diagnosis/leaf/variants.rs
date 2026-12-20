@@ -2,8 +2,8 @@
 
 use crate::diagnosis::leaf::{
     AdapterFix, BoundFix, CopiedFieldFix, CoreProviderFix, DeriveFix, DispatchMismatchFix,
-    EntryFix, ErrorKindFix, FieldFix, FieldIssue, MethodFix, NearMiss, NilPayloadFix, PayloadFix,
-    ProvidesFix, RoutingFix, StepsFix,
+    EntryFix, ErrorKindFix, FieldFix, FieldIssue, KeySegmentFix, MethodFix, NearMiss,
+    NilPayloadFix, PayloadFix, ProvidesFix, RoutingFix, StepsFix,
 };
 use crate::diagnosis::node::PartialKind;
 
@@ -182,6 +182,9 @@ pub enum Leaf {
         context: String,
         /// A key the context wires that is a likely slip of this path, for a `help`.
         similar: NearMiss,
+        /// The generic key the near miss should be written as, when it lacks a parameter's segment,
+        /// for a `help` in place of the near miss's.
+        segment: KeySegmentFix,
         /// The fieldless variant whose `Nil` payload a dispatch step looks up at the path, for a
         /// `help`. Like [`NearMiss`], it is not part of the leaf's identity.
         nil_payload: NilPayloadFix,

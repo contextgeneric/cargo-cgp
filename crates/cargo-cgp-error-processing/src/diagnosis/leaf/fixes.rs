@@ -38,6 +38,13 @@ pub struct NearMiss(pub Option<String>);
 #[derive(Debug, Clone, Default)]
 pub struct RoutingFix(pub Option<super::RoutingHint>);
 
+/// The generic key a missing path's near miss should be written as, when the near miss lacks a
+/// segment for one of its component's parameters
+/// ([`key_segment_fix`](crate::diagnosis::key_segment_fix)). Like [`NearMiss`], it is carried for a
+/// `help` and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct KeySegmentFix(pub Option<super::KeySegment>);
+
 /// The adapter types a `help` names for a
 /// [`Leaf::NotAProvider`](crate::diagnosis::Leaf::NotAProvider): each wraps the wired type, and the
 /// solver confirmed the result is a provider of the slot's trait (`WithProvider<ReadName>` for a
@@ -365,3 +372,4 @@ identity_free!(BoundFix);
 identity_free!(DispatchMismatchFix);
 identity_free!(NilPayloadFix);
 identity_free!(RoutingFix);
+identity_free!(KeySegmentFix);

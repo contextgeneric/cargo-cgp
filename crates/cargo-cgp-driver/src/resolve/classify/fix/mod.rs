@@ -9,13 +9,16 @@
 //! [`core_provider`] the `cgp` construct that serves where a misused core provider cannot.
 //! [`dyn_field`] names what a `UseDyn` component's field must hold, and [`dispatch_mismatch`] what
 //! gives a dispatched variant's associated type. [`routing`](mod@routing) names the route a
-//! context's wiring lacks for a component it wires under another route.
+//! context's wiring lacks for a component it wires under another route, and
+//! [`key_segment`](mod@key_segment) the generic key that a near miss without a parameter's segment
+//! should be written as.
 
 mod adapter;
 mod core_provider;
 mod dispatch_mismatch;
 mod dyn_field;
 mod hand_wiring;
+mod key_segment;
 mod near_miss;
 mod other_arguments;
 mod provided_components;
@@ -27,6 +30,7 @@ pub use core_provider::*;
 pub use dispatch_mismatch::*;
 pub use dyn_field::*;
 pub use hand_wiring::*;
+pub use key_segment::*;
 pub use near_miss::*;
 pub use other_arguments::*;
 pub use provided_components::*;

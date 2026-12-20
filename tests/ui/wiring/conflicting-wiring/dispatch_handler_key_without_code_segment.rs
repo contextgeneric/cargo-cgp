@@ -4,13 +4,12 @@
 //! for the input `Shape` belongs at `@ComputerComponent.<Code> Code.Shape`. `App` writes
 //! `@ComputerComponent.Shape`, which overlaps `@ComputerComponent.<Code> Code.Square` where `Code`
 //! is `Shape`. rustc reports `E0119`, which the tool keeps without a code. The check reports the
-//! missing `@ComputerComponent.Area.Shape` with a near-miss help that names the short key. Neither
-//! error says that the key lacks its `Code` segment.
+//! missing `@ComputerComponent.Area.Shape`. Its help says that the short key lacks a segment for
+//! `Code`, and names the generic key `@ComputerComponent.<Code> Code.Shape`.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E103 CGP-E113
 
 use core::marker::PhantomData;

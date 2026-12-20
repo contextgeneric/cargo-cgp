@@ -3,8 +3,8 @@
 use crate::diagnosis::leaf::{
     Adapter, AdapterFix, BoundFix, BoundHint, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
     DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute,
-    FieldIssue, Leaf, MethodFix, NearMiss, PayloadFix, ProvidedComponent, ProvidesFix, RoutingHint,
-    StepsFix, SuggestedCall, borrowed_type,
+    FieldIssue, KeySegment, Leaf, MethodFix, NearMiss, PayloadFix, ProvidedComponent, ProvidesFix,
+    RoutingHint, StepsFix, SuggestedCall, borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -62,9 +62,13 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             path,
             context,
             similar,
+            segment,
             nil_payload,
         } => {
-            fixes.extend(similar_key_fix(context, similar));
+            match (&similar.0, &segment.0) {
+                (Some(near), Some(segment)) => fixes.push(whole(key_segment_help(near, segment))),
+                _ => fixes.extend(similar_key_fix(context, similar)),
+            }
             if let Some(variant) = &nil_payload.variant {
                 fixes.push(whole(format!(
                     "the variant `{variant}` has no fields, so it dispatches its payload as `Nil`, \
@@ -363,6 +367,20 @@ fn routing_help(context: &str, component: &str, hint: &RoutingHint) -> String {
             format!("add `open {component};` to the wiring of `{context}`, before its entries")
         }
     }
+}
+
+/// The `help` for a near miss `near` that lacks a segment for one of its component's parameters:
+/// the parameter, and the generic key to write in its place.
+fn key_segment_help(near: &str, segment: &KeySegment) -> String {
+    let component = near
+        .trim_start_matches('@')
+        .split('.')
+        .next()
+        .unwrap_or_default();
+    format!(
+        "the key `{near}` lacks a segment for the parameter `{}` of `{component}`; write it as `{}`",
+        segment.param, segment.key
+    )
 }
 
 /// The near-miss `help` for a key missing from `context`'s wiring, when it wires a similar one.
