@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProviderFor<_, App, _>` is not satisfied
-   --> src/main.rs:97:9
+   --> src/main.rs:100:9
     |
- 97 |         FirstReporterComponent,
+100 |         FirstReporterComponent,
     |         ^^^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<EncoderComponent, App, Element<u32>>` is not implemented for `RedirectLookup<App, PathCons<EncoderComponent, Nil>>`
     |
     = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
@@ -15,48 +15,48 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProvider
               IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
             and 18 others
 note: required for `App` to implement `IsProviderFor<EncoderComponent, App, Element<u32>>`
-   --> src/main.rs:74:1
+   --> src/main.rs:77:1
     |
- 74 | / delegate_components! {
- 75 | |     App {
+ 77 | / delegate_components! {
+ 78 | |     App {
     | |     ^^^
- 76 | |         open EncoderComponent;
+ 79 | |         open EncoderComponent;
 ...   |
- 93 | | }
+ 96 | | }
     | |_^
 note: required for `App` to implement `Encoder<App, Element<u32>>`
-   --> src/main.rs:28:1
+   --> src/main.rs:31:1
     |
- 28 |   #[cgp_component(Encoder)]
+ 31 |   #[cgp_component(Encoder)]
     |  _^^^^^^^^^^^^^^^^^^^^^^^^^
- 29 | | pub trait CanEncode<Value> {
+ 32 | | pub trait CanEncode<Value> {
     | |__________________________^
 note: required for `App` to implement `CanEncode<Element<u32>>`
-   --> src/main.rs:28:1
+   --> src/main.rs:31:1
     |
- 28 | #[cgp_component(Encoder)]
+ 31 | #[cgp_component(Encoder)]
     | ^^^^^^^^^^^^^^^^^^^^^^^^^
- 29 | pub trait CanEncode<Value> {
+ 32 | pub trait CanEncode<Value> {
     |           ^^^^^^^^^^^^^^^^
     = note: 1 redundant requirement hidden
     = note: required for `ReportFirst` to implement `IsProviderFor<FirstReporterComponent, App>`
     = note: required for `App` to implement `CanUseComponent<FirstReporterComponent>`
 note: required by a bound in `__CheckApp`
-   --> src/main.rs:95:1
+   --> src/main.rs:98:1
     |
- 95 | / check_components! {
- 96 | |     App {
- 97 | |         FirstReporterComponent,
- 98 | |         SecondReporterComponent,
- 99 | |     }
-100 | | }
+ 98 | / check_components! {
+ 99 | |     App {
+100 | |         FirstReporterComponent,
+101 | |         SecondReporterComponent,
+102 | |     }
+103 | | }
     | |_^ required by this bound in `__CheckApp`
     = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProviderFor<_, App, _>` is not satisfied
-   --> src/main.rs:98:9
+   --> src/main.rs:101:9
     |
- 98 |         SecondReporterComponent,
+101 |         SecondReporterComponent,
     |         ^^^^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<EncoderComponent, App, Element<u64>>` is not implemented for `RedirectLookup<App, PathCons<EncoderComponent, Nil>>`
     |
     = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
@@ -70,52 +70,52 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProvider
               IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
             and 18 others
 note: required for `App` to implement `IsProviderFor<EncoderComponent, App, Element<u64>>`
-   --> src/main.rs:74:1
+   --> src/main.rs:77:1
     |
- 74 | / delegate_components! {
- 75 | |     App {
+ 77 | / delegate_components! {
+ 78 | |     App {
     | |     ^^^
- 76 | |         open EncoderComponent;
+ 79 | |         open EncoderComponent;
 ...   |
- 93 | | }
+ 96 | | }
     | |_^
 note: required for `App` to implement `Encoder<App, Element<u64>>`
-   --> src/main.rs:28:1
+   --> src/main.rs:31:1
     |
- 28 |   #[cgp_component(Encoder)]
+ 31 |   #[cgp_component(Encoder)]
     |  _^^^^^^^^^^^^^^^^^^^^^^^^^
- 29 | | pub trait CanEncode<Value> {
+ 32 | | pub trait CanEncode<Value> {
     | |__________________________^
 note: required for `App` to implement `CanEncode<Element<u64>>`
-   --> src/main.rs:28:1
+   --> src/main.rs:31:1
     |
- 28 | #[cgp_component(Encoder)]
+ 31 | #[cgp_component(Encoder)]
     | ^^^^^^^^^^^^^^^^^^^^^^^^^
- 29 | pub trait CanEncode<Value> {
+ 32 | pub trait CanEncode<Value> {
     |           ^^^^^^^^^^^^^^^^
     = note: 1 redundant requirement hidden
     = note: required for `ReportSecond` to implement `IsProviderFor<SecondReporterComponent, App>`
     = note: required for `App` to implement `CanUseComponent<SecondReporterComponent>`
 note: required by a bound in `__CheckApp`
-   --> src/main.rs:95:1
+   --> src/main.rs:98:1
     |
- 95 | / check_components! {
- 96 | |     App {
- 97 | |         FirstReporterComponent,
- 98 | |         SecondReporterComponent,
- 99 | |     }
-100 | | }
+ 98 | / check_components! {
+ 99 | |     App {
+100 | |         FirstReporterComponent,
+101 | |         SecondReporterComponent,
+102 | |     }
+103 | | }
     | |_^ required by this bound in `__CheckApp`
     = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0599]: the method `report_first` exists for struct `App`, but its trait bounds were not satisfied
-   --> src/main.rs:105:17
+   --> src/main.rs:112:24
     |
- 72 | pub struct App;
+ 75 | pub struct App;
     | -------------- method `report_first` not found for this struct because it doesn't satisfy `App: CanReportFirst`
 ...
-105 |     let _ = app.report_first();
-    |                 ^^^^^^^^^^^^ this is an associated function, not a method
+112 |     let _ = holder.app.report_first();
+    |                        ^^^^^^^^^^^^ this is an associated function, not a method
     |
    ::: $CGP/crates/core/cgp-component/src/providers/redirect_lookup.rs:7:1
     |
@@ -124,37 +124,37 @@ error[E0599]: the method `report_first` exists for struct `App`, but its trait b
     |
     = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `FirstReporter`
-   --> src/main.rs:48:5
+   --> src/main.rs:51:5
     |
- 47 | pub trait CanReportFirst {
- 48 |     fn report_first(&self) -> String;
+ 50 | pub trait CanReportFirst {
+ 51 |     fn report_first(&self) -> String;
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
- 49 | }
+ 52 | }
     |
 note: trait bound `RedirectLookup<App, PathCons<EncoderComponent, Nil>>: IsProviderFor<EncoderComponent, App, Element<u32>>` was not satisfied
-   --> src/main.rs:74:1
+   --> src/main.rs:77:1
     |
- 74 | / delegate_components! {
- 75 | |     App {
+ 77 | / delegate_components! {
+ 78 | |     App {
     | |     ---
- 76 | |         open EncoderComponent;
+ 79 | |         open EncoderComponent;
 ...   |
- 93 | | }
+ 96 | | }
     | | ^ unsatisfied trait bound introduced here
     | |_|
     |
     = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanReportFirst` defines an item `report_first`, perhaps you need to implement it
-   --> src/main.rs:47:1
+   --> src/main.rs:50:1
     |
- 47 | pub trait CanReportFirst {
+ 50 | pub trait CanReportFirst {
     | ^^^^^^^^^^^^^^^^^^^^^^^^
- 48 |     fn report_first(&self) -> String;
+ 51 |     fn report_first(&self) -> String;
     = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
     |
-105 -     let _ = app.report_first();
-105 +     let _ = App::report_first();
+112 -     let _ = holder.app.report_first();
+112 +     let _ = App::report_first();
     |
 
 Some errors have detailed explanations: E0277, E0599.

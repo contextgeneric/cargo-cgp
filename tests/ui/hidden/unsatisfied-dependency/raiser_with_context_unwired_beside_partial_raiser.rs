@@ -3,15 +3,15 @@
 //!
 //! `parse_port` has a receiver, so its impl requires `CanRaiseErrorWithContext<ParseIntError>`.
 //! `App` wires no `ErrorRaiserWithContextComponent`. `App` also opens `ErrorRaiserComponent` with
-//! an entry for `ParseIntError` alone. The tool's tree starts at `CanRaiseError<ParseIntError>`,
-//! which nothing in the program requires, and ends at the missing `@ErrorRaiserComponent.String`.
-//! The missing component with a context, which plain rustc names, appears nowhere.
+//! an entry for `ParseIntError` alone. The tool reports "missing wiring for
+//! `ErrorRaiserWithContextComponent` on `App`", the component that plain rustc names. The tree
+//! starts at the called `ParsePort` and ends at that component's missing wiring. The incomplete
+//! plain raiser does not appear, since the call does not need it.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md.
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E103 CGP-E113
+//@quality: acceptable
+//@codes: CGP-E003 CGP-E101 CGP-E104 CGP-E113
 
 use core::num::ParseIntError;
 

@@ -39,8 +39,41 @@ pub struct AnchorInput<'d> {
     pub data_call_only: bool,
 }
 
+/// Which anchor an entry of the list is, so the list's order can be stated by name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AnchorKind {
+    /// A `check_components!` entry.
+    CheckEntry,
+    /// A `#[check_providers]` entry.
+    ProviderCheck,
+    /// A hand-written impl on a context.
+    ImplSite,
+    /// A wrapper impl on a foreign type that holds the context.
+    WrapperChain,
+    /// The use-site anchor by wired component.
+    UseSite,
+    /// The use-site anchor by consumer trait.
+    UseSiteConsumer,
+    /// The call-site anchor.
+    CallSite,
+    /// A call through a `#[cgp_auto_dispatch]` trait.
+    DispatchCall,
+    /// A call to an extensible-data operation.
+    DataCall,
+    /// A provider trait's method called through the provider's path.
+    ProviderCall,
+    /// A bound of a generic function the call instantiates.
+    BoundCall,
+    /// The use-site anchor by blanket trait.
+    UseSiteBlanketTrait,
+    /// A `Key -> Table` forwarding entry.
+    ForwardingEntry,
+}
+
 /// One entry of the anchor list.
 pub struct Anchor {
+    /// Which anchor this entry is.
+    pub kind: AnchorKind,
     /// Whether the anchor may read this diagnostic.
     pub gate: fn(&AnchorInput<'_>) -> bool,
     /// The anchor itself, given the part of the input it reads.
@@ -82,6 +115,7 @@ fn accept_data_call(input: &AnchorInput<'_>, resolved: &Resolved) -> bool {
 pub static ANCHORS: [Anchor; 13] = [
     // A check entry: the obligation recovered from the check impl at the caret.
     Anchor {
+        kind: AnchorKind::CheckEntry,
         gate: unmet_obligation,
         run: |cx, input| resolve_check_failure(cx, input.primary_span),
         accept: accept_any,
@@ -89,6 +123,7 @@ pub static ANCHORS: [Anchor; 13] = [
     },
     // A `#[check_providers]` entry, anchored the same way on the provider it lists.
     Anchor {
+        kind: AnchorKind::ProviderCheck,
         gate: unmet_obligation,
         run: |cx, input| resolve_provider_check(cx, input.primary_span, input.message),
         accept: accept_any,
@@ -98,6 +133,7 @@ pub static ANCHORS: [Anchor; 13] = [
     // exact failing obligation with its concrete component parameters, more precisely than a
     // use-site re-check.
     Anchor {
+        kind: AnchorKind::ImplSite,
         gate: unmet_obligation,
         run: |cx, input| resolve_impl_site(cx, input.primary_spans),
         accept: accept_any,
@@ -107,14 +143,28 @@ pub static ANCHORS: [Anchor; 13] = [
     // (`impl … for Router<Arc<MockApp>>`), whose CGP consumer failure sits several `where`-clause
     // hops down.
     Anchor {
+        kind: AnchorKind::WrapperChain,
         gate: unmet_obligation,
         run: |cx, input| resolve_wrapper_chain(cx, input.primary_spans),
         accept: accept_any,
         at_call: false,
     },
-    // A use-site failure such as a consumer-method call, whose obligation no check impl carries:
-    // the context comes from the diagnostic's spans.
+    // The failing call expression itself: a consumer-method call whose receiver types, a
+    // consumer-method `E0277` whose spans never touch the context's definition (a `Code`-dispatched
+    // handler pipeline that matches unconditionally), and a direct call to a `#[cgp_fn]` trait
+    // method. It runs before the use-site anchors, which guess the context's failing component from
+    // the spans, while the call names the obligation the expression needs.
     Anchor {
+        kind: AnchorKind::CallSite,
+        gate: unmet_obligation,
+        run: |cx, input| resolve_call_site(cx, input.primary_spans),
+        accept: accept_any,
+        at_call: true,
+    },
+    // A use-site failure whose call the call-site anchor cannot type, such as a call on a field
+    // access: the context comes from the diagnostic's spans.
+    Anchor {
+        kind: AnchorKind::UseSite,
         gate: unmet_obligation,
         run: |cx, input| resolve_use_site(cx, &input.spans),
         accept: accept_any,
@@ -124,23 +174,16 @@ pub static ANCHORS: [Anchor; 13] = [
     // impls, so the re-check above finds nothing; the consumer trait the diagnostic names leads
     // through the namespace.
     Anchor {
+        kind: AnchorKind::UseSiteConsumer,
         gate: unmet_obligation,
         run: |cx, input| resolve_use_site_consumer(cx, &input.spans),
         accept: accept_any,
         at_call: false,
     },
-    // The failing call expression itself: a consumer-method `E0277` whose spans never touch the
-    // context's definition (a `Code`-dispatched handler pipeline that matches unconditionally), and
-    // a direct call to a `#[cgp_fn]` trait method.
-    Anchor {
-        gate: unmet_obligation,
-        run: |cx, input| resolve_call_site(cx, input.primary_spans),
-        accept: accept_any,
-        at_call: true,
-    },
     // A "no method named" call through a `#[cgp_auto_dispatch]` trait, whose blanket impl fails
     // on the enum's own bounds, such as a missing data derive, before rustc lists any.
     Anchor {
+        kind: AnchorKind::DispatchCall,
         gate: |input| input.data_call_only && input.code == Some(E0599),
         run: |cx, input| resolve_dispatch_call_site(cx, input.primary_spans),
         accept: accept_any,
@@ -150,6 +193,7 @@ pub static ANCHORS: [Anchor; 13] = [
     // operation's result (a builder chain, a remainder bound by a pattern) or named by a
     // type-relative path (`Shape::from_variant(…)`). The one entry a data-call-only shape reaches.
     Anchor {
+        kind: AnchorKind::DataCall,
         gate: |_| true,
         run: |cx, input| resolve_data_call(cx, input.primary_spans),
         accept: accept_data_call,
@@ -158,6 +202,7 @@ pub static ANCHORS: [Anchor; 13] = [
     // A provider trait's method called through the provider's own path
     // (`PipeHandlers::<…>::compute(&(), …)`), which asserts the provider trait directly.
     Anchor {
+        kind: AnchorKind::ProviderCall,
         gate: unmet_obligation,
         run: |cx, input| resolve_provider_call(cx, input.primary_spans),
         accept: accept_any,
@@ -167,6 +212,7 @@ pub static ANCHORS: [Anchor; 13] = [
     // function's own `where` clauses: an `E0277` whose trait no span names and whose context no
     // receiver carries.
     Anchor {
+        kind: AnchorKind::BoundCall,
         gate: trait_bound,
         run: |cx, input| resolve_bound_call(cx, input.primary_spans),
         accept: accept_any,
@@ -179,6 +225,7 @@ pub static ANCHORS: [Anchor; 13] = [
     // unrecoverable, rather than latch onto that transitive trait (see
     // `generic_consumer_unwritten_arg`).
     Anchor {
+        kind: AnchorKind::UseSiteBlanketTrait,
         gate: trait_bound,
         run: |cx, input| resolve_use_site_blanket_trait(cx, &input.spans),
         accept: accept_any,
@@ -187,6 +234,7 @@ pub static ANCHORS: [Anchor; 13] = [
     // A `Key -> Table` wiring entry whose table lacks the key: the compiler reports the entry's own
     // forwarding bound, and the consumer the entry wires names the cause.
     Anchor {
+        kind: AnchorKind::ForwardingEntry,
         gate: trait_bound,
         run: |cx, input| resolve_forwarding_entry(cx, input.primary_spans),
         accept: accept_any,

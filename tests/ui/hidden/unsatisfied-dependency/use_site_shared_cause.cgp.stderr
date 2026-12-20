@@ -1,8 +1,8 @@
 error[E0599]: [CGP-E001] missing field `name` on `App`
-  --> src/main.rs:72:17
+  --> src/main.rs:76:24
    |
-72 |     let _ = app.greet();
-   |                 ^^^^^
+76 |     let _ = holder.app.greet();
+   |                        ^^^^^
    |
    = note: root cause: [CGP-E110] missing field `name` on `App`
            this is required through the dependency chain:

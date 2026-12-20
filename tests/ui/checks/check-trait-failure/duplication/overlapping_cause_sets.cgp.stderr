@@ -1,13 +1,13 @@
 error[E0277]: [CGP-E001] missing wiring for `@EncoderComponent.Element<u32>` and `@EncoderComponent.Element<u64>` on `App`
-   --> src/main.rs:97:9
+   --> src/main.rs:100:9
     |
- 97 |         FirstReporterComponent,
+100 |         FirstReporterComponent,
     |         ^^^^^^^^^^^^^^^^^^^^^^
- 98 |         SecondReporterComponent,
+101 |         SecondReporterComponent,
     |         ----------------------- also required here
 ...
-105 |     let _ = app.report_first();
-    |                 ------------ also required here
+112 |     let _ = holder.app.report_first();
+    |                        ------------ also required here
     |
     = note: root causes:
               - [CGP-E113] missing wiring for `@EncoderComponent.Element<u32>` on `App`
