@@ -57,10 +57,10 @@ impl<'tcx> ExprTyper<'_, 'tcx> {
                 Ty::new_mut_ref(tcx, tcx.lifetimes.re_erased, step),
             ] {
                 for candidates in [&inherent, &traits] {
-                    if let Some(output) =
-                        applicable_output(tcx, candidates, SelfFrom::Receiver(adjusted), args)
-                    {
-                        return output;
+                    match applicable(tcx, candidates, SelfFrom::Receiver(adjusted), args) {
+                        Applicable::None => {}
+                        Applicable::One(output) => return Some(output),
+                        Applicable::Differ => return None,
                     }
                 }
             }
@@ -84,9 +84,14 @@ impl<'tcx> ExprTyper<'_, 'tcx> {
         let tcx = self.tcx();
         let inherent = inherent_fns(tcx, self_ty, name, false);
         let traits = trait_fns_in_scope(tcx, callee, name, false);
-        [inherent, traits].iter().find_map(|candidates| {
-            applicable_output(tcx, candidates, SelfFrom::Path(self_ty), args)
-        })?
+        for candidates in [&inherent, &traits] {
+            match applicable(tcx, candidates, SelfFrom::Path(self_ty), args) {
+                Applicable::None => {}
+                Applicable::One(output) => return Some(output),
+                Applicable::Differ => return None,
+            }
+        }
+        None
     }
 }
 
@@ -96,19 +101,34 @@ fn known<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<Ty<'tcx>> {
     (!ty.has_non_region_infer()).then(|| tcx.erase_and_anonymize_regions(ty))
 }
 
-/// The outputs of the `candidates` that apply, when at least one does: `Some(Some(output))` when
-/// they all give one output, `Some(None)` when they differ, and `None` when none applies.
-fn applicable_output<'tcx>(
+/// What the applicable candidates of one step of a lookup give.
+enum Applicable<'tcx> {
+    /// No candidate applies, so the lookup tries its next step.
+    None,
+    /// Every candidate that applies gives this output.
+    One(Ty<'tcx>),
+    /// Candidates that apply give different outputs, so the call is not typed.
+    Differ,
+}
+
+/// The outputs of the `candidates` that apply, compared.
+fn applicable<'tcx>(
     tcx: TyCtxt<'tcx>,
     candidates: &[Candidate],
     self_from: SelfFrom<'tcx>,
     args: &[Expr<'tcx>],
-) -> Option<Option<Ty<'tcx>>> {
+) -> Applicable<'tcx> {
     let mut outputs = candidates
         .iter()
         .filter_map(|&candidate| candidate_output(tcx, candidate, self_from, args));
-    let first = outputs.next()?;
-    Some(outputs.all(|output| output == first).then_some(first))
+    let Some(first) = outputs.next() else {
+        return Applicable::None;
+    };
+    if outputs.all(|output| output == first) {
+        Applicable::One(first)
+    } else {
+        Applicable::Differ
+    }
 }
 
 /// The output of calling `candidate` with `Self` fixed by `self_from` and `args` as written, in a
