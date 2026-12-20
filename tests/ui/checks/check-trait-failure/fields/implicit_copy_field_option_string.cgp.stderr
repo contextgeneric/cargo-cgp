@@ -1,0 +1,14 @@
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:32:27
+   |
+32 | check_components! { App { GreeterComponent, } }
+   |                           ^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetNick`
+               └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("nick")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `Copy` for `Option<String>`
+                   └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.

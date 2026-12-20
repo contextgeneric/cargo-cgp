@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] the trait bound `dyn CanGreet: DynGreeter<App>` is not satisfied
+  --> src/main.rs:30:27
+   |
+30 | check_components! { App { GreeterComponent, } }
+   |                           ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `dyn CanGreet: DynGreeter<App>` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `UseDyn<Symbol!("greeter")>`
+               └─ [CGP-E117] the trait bound `dyn CanGreet: DynGreeter<App>` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] missing wiring for `EncoderComponent` on `App`
+  --> src/main.rs:52:27
+   |
+52 | check_components! { App { EncoderComponent: FooBar, } }
+   |                           ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `EncoderComponent` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanEncode<FooBar>` for context `App`
+             └─ [CGP-E113] missing wiring for `EncoderComponent` on `App`
+   = help: wire `EncoderComponent` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0277`.

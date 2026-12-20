@@ -1,0 +1,28 @@
+error[E0599]: the method `build_database` exists for struct `__PartialApp<IsPresent, IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:49:10
+   |
+19 | pub struct Config {
+   | ----------------- doesn't satisfy `Config: Copy`
+...
+27 | pub struct App {
+   | -------------- method `build_database` not found for this struct because it doesn't satisfy `__PartialApp<IsPresent, IsNothing>: BuildDatabase`
+...
+47 |     let _: App = App::builder()
+48 |         .build_config()
+49 |         .build_database()
+   |          ^^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsPresent, IsNothing>` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `Config: Copy`
+           which is required by `__PartialApp<IsPresent, IsNothing>: BuildDatabase`
+           `&__PartialApp<IsPresent, IsNothing>: UpdateField<Symbol!("database"), IsPresent>`
+           which is required by `&__PartialApp<IsPresent, IsNothing>: BuildDatabase`
+           `&mut __PartialApp<IsPresent, IsNothing>: UpdateField<Symbol!("database"), IsPresent>`
+           which is required by `&mut __PartialApp<IsPresent, IsNothing>: BuildDatabase`
+help: consider annotating `Config` with `#[derive(Clone, Copy)]`
+   |
+19 + #[derive(Clone, Copy)]
+20 | pub struct Config {
+   |
+
+For more information about this error, try `rustc --explain E0599`.

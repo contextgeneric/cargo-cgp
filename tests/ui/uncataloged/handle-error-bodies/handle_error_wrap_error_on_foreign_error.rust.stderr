@@ -1,0 +1,22 @@
+error[E0308]: mismatched types
+  --> src/main.rs:21:23
+   |
+21 |     raw.parse::<u16>().wrap_error("parsing {raw}")
+   |                       ^----------
+   |                       |
+   |                       expected associated type, found `ParseIntError`
+   |                       arguments to this function are incorrect
+   |
+   = note: expected associated type `<__Context__ as HasErrorType>::Error`
+                       found struct `ParseIntError`
+   = help: consider constraining the associated type `<__Context__ as HasErrorType>::Error` to `ParseIntError` or calling a method that returns `<__Context__ as HasErrorType>::Error`
+   = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
+note: method defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+   |
+18 | pub trait CanWrapErrorWithContext<Detail> {
+...
+22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0308`.

@@ -1,0 +1,61 @@
+error[E0277]: the trait bound `Vec<String>: LogValue` is not satisfied
+  --> src/main.rs:20:13
+   |
+20 |     log_info!(names = names; "names");
+   |             ^ the trait `LogValue` is not implemented for `Vec<String>`
+   |
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&Vec<String>` to implement `LogValue`
+   = note: required because it appears within the type `&Vec<String>`
+   = note: required for the cast from `&&Vec<String>` to `&dyn LogValue`
+
+error[E0277]: the trait bound `Option<String>: LogValue` is not satisfied
+  --> src/main.rs:26:13
+   |
+26 |     log_info!(nick = nick; "nick");
+   |             ^ the trait `LogValue` is not implemented for `Option<String>`
+   |
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&Option<String>` to implement `LogValue`
+   = note: required because it appears within the type `&Option<String>`
+   = note: required for the cast from `&&Option<String>` to `&dyn LogValue`
+
+error[E0277]: the trait bound `PathBuf: LogValue` is not satisfied
+  --> src/main.rs:32:13
+   |
+32 |     log_info!(path = path; "path");
+   |             ^ the trait `LogValue` is not implemented for `PathBuf`
+   |
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&PathBuf` to implement `LogValue`
+   = note: required because it appears within the type `&PathBuf`
+   = note: required for the cast from `&&PathBuf` to `&dyn LogValue`
+
+For more information about this error, try `rustc --explain E0277`.

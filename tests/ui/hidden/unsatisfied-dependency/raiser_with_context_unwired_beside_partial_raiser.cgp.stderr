@@ -1,0 +1,17 @@
+error[E0599]: [CGP-E001] missing wiring for `@ErrorRaiserComponent.String` on `App`
+  --> src/main.rs:37:17
+   |
+37 |     let _ = App.parse_port("80");
+   |                 ^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@ErrorRaiserComponent.String` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRaiseError<ParseIntError>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@ErrorRaiserComponent` in `App`
+               └─ [CGP-E102] provider trait impl `ErrorRaiser<ParseIntError>` with context `App` for provider `DebugError`
+                 └─ [CGP-E101] consumer trait impl `CanRaiseError<String>` for context `App`
+                   └─ [CGP-E103] redirect lookup to `@ErrorRaiserComponent` in `App`
+                     └─ [CGP-E113] missing wiring for `@ErrorRaiserComponent.String` on `App`
+   = help: wire `@ErrorRaiserComponent.String` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0599`.

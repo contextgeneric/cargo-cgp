@@ -1,0 +1,15 @@
+error[E0277]: the trait bound `<__Context__ as HasUserType>::User: LogValue` is not satisfied
+  --> src/main.rs:25:13
+   |
+25 |     log_info!(user = user; "greeting");
+   |             ^ the trait `LogValue` is not implemented for `<__Context__ as HasUserType>::User`
+   |
+   = note: required for `&<__Context__ as HasUserType>::User` to implement `LogValue`
+   = note: required because it appears within the type `&<__Context__ as HasUserType>::User`
+   = note: required for the cast from `&&<__Context__ as HasUserType>::User` to `&dyn LogValue`
+help: consider further restricting the associated type
+   |
+24 | pub fn greet_user(&self, user: &User) where <__Context__ as HasUserType>::User: LogValue {
+   |                                       ++++++++++++++++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0277`.
