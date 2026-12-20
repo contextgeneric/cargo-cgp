@@ -9,13 +9,16 @@ use crate::diagnosis::{Cause, Leaf};
 /// failure restates the derive's error.
 ///
 /// Postcondition: `true` only when `causes` is non-empty and each cause's leaf is
-/// [`Leaf::DataTraitUnimplemented`] whose owner, without its generic arguments, is in `rejected`.
+/// [`Leaf::DataTraitUnimplemented`] whose owner's name, without its module path and its generic
+/// arguments, is in `rejected`. rustc prints the owner with its path when two types share its
+/// name, while `rejected` holds bare names.
 pub fn follows_rejected_derive(causes: &[Cause], rejected: &[String]) -> bool {
     !causes.is_empty()
         && causes.iter().all(|cause| match &cause.leaf {
             Leaf::DataTraitUnimplemented { owner, .. } => {
                 let base = owner.split('<').next().unwrap_or(owner);
-                rejected.iter().any(|name| name == base)
+                let name = base.rsplit("::").next().unwrap_or(base);
+                rejected.iter().any(|rejected| rejected == name)
             }
             _ => false,
         })

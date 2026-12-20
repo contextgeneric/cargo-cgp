@@ -1,0 +1,5 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:32:9
+   |
+32 |         Rect { width: f64, height: f64 },
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

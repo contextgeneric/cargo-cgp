@@ -2,10 +2,10 @@
 //! of a `#[derive(CgpData)]` that rejected a variant.
 //!
 //! Property: for all causes c and names r, `follows_rejected_derive(&c, &r)` holds exactly when c
-//!   is non-empty and every cause's leaf is a `DataTraitUnimplemented` whose owner, without its
-//!   generic arguments, is in r.
+//!   is non-empty and every cause's leaf is a `DataTraitUnimplemented` whose owner's name, without
+//!   its module path and its generic arguments, is in r.
 //! The cases take one input per class: the follow-on itself, an empty list, a mixed list, an owner
-//! outside r, and a generic owner.
+//! outside r, a generic owner, and an owner printed with its path.
 
 use cargo_cgp_error_processing::{Cause, Causes, DeriveFix, Leaf, follows_rejected_derive};
 
@@ -66,6 +66,15 @@ fn a_cause_of_another_kind_keeps_the_failure() {
 fn a_data_trait_missing_from_another_enum_keeps_the_failure() {
     let causes = causes(vec![missing("Tile", "HasFields")]);
     assert!(!follows_rejected_derive(&causes, &rejected()));
+}
+
+// Concern: rustc prints the owner with its module path when two types share its name, so a
+// comparison of the whole string would miss the rejected enum's own follow-on.
+// Handled: the owner matches by its last path segment.
+#[test]
+fn an_owner_printed_with_its_path_matches_by_its_name() {
+    let causes = causes(vec![missing("crate::shapes::Shape", "HasFields")]);
+    assert!(follows_rejected_derive(&causes, &rejected()));
 }
 
 #[test]
