@@ -558,9 +558,9 @@ fn copied_field(field: &str, field_ty: &str, borrow: BorrowShape, clone: bool) -
     }
 }
 
-// Property: a field read by value whose type is not `Copy` gets the `CGP-E131` lead, and one
-//   `help` that borrows it and, only when its type is `Clone`, clones it with `CloneField` and its
-//   `use` (the error-code catalog's `CGP-E131`).
+// Property: a field read by value whose type is not `Copy` gets the `CGP-E131` lead and one
+//   `help`. The `help` borrows the field, and it offers `CloneField` with its `use` only for a type
+//   that is `Clone` (the error-code catalog's `CGP-E131`).
 #[test]
 fn a_copied_field_names_the_borrow_and_the_clone_when_it_is_clone() {
     let clonable = copied_field("name", "String", BorrowShape::Str, true);
@@ -595,7 +595,7 @@ fn a_borrow_takes_the_form_of_its_field_type() {
 }
 
 // Property: one copied field reached by two routes keeps `CloneField` in its `help` only when
-//   both routes confirm `Clone`, since the reconciled fix must hold for every route.
+//   both routes confirm `Clone`. The reconciled fix must hold for every route.
 #[test]
 fn a_copied_field_keeps_the_clone_only_when_every_route_confirms_it() {
     let helps = helps_of_two_routes([

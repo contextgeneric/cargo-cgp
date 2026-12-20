@@ -86,8 +86,8 @@ pub fn missing_use_provider(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Verdic
     }
 }
 
-/// Reword the `E0277` a getter macro's `copy_value` call raises when a getter returns a field by
-/// value whose type is not `Copy`. rustc names only the type, at the attribute, with a note on
+/// Reword the `E0277` of a getter macro's `copy_value` call on a getter's owned return. The
+/// return's type is not `Copy`. rustc names only the type, at the attribute, with a note on
 /// `copy_value`'s bound. The reshape `[CGP-E071]` names the getter and keeps the caret. Gated to
 /// an unmet `Copy` bound's message, so the detector walks the crate's bodies only for one.
 /// [`detect::detect_getter_returns_non_copy`] confirms it structurally.

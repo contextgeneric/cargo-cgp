@@ -16,7 +16,7 @@ pub const COPY_FIELD_TYPE: &str = "CopyField";
 pub const CLONE_FIELD_TYPE: &str = "CloneField";
 
 /// The function (defined by [`CGP_FIELD_CRATE`]) that the getter macros call to copy an owned
-/// return, whose `T: Copy` bound fails for a return type that is not `Copy`.
+/// return. Its `T: Copy` bound fails for a return type that is not `Copy`.
 pub const COPY_VALUE_FN: &str = "copy_value";
 
 /// The item name of the field-access trait whose unmet bound is the root cause the typed

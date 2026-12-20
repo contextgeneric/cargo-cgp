@@ -47,9 +47,9 @@ impl Header<'_> {
 /// main message is not an identified CGP error class and must be kept (an ordinary bound such as
 /// `f64: Eq` the solver already descended to). A projection mismatch ([`DiagKind::TypeMismatch`])
 /// is the `[CGP-E004]` field class when the resolver traced it to a field, through a `HasField`
-/// projection or an owned read's `ValueGetter` projection, or the
-/// `[CGP-E005]` abstract-type class for any other associated type, each worded as its mismatch
-/// cause and reported as the leaf it states, so its note drops the now redundant lead. Every other
+/// projection or an owned read's `ValueGetter` projection. Any other associated type gives the
+/// `[CGP-E005]` abstract-type class. Each is worded as its mismatch cause and reported as the leaf
+/// it states, so its note drops the now redundant lead. Every other
 /// class is worded from the typed resolution, whose anchor decides it: the provider class for a
 /// `#[check_providers]` entry or a provider's own method called directly, the consumer class for a
 /// CGP consumer trait, and the plain-trait class for any other trait, whatever bound rustc's own

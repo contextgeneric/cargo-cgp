@@ -17,8 +17,8 @@ fn getter(method: &str, return_ty: &str, borrow: BorrowShape) -> OwnedGetter {
     }
 }
 
-// Property: for one getter, the header names the getter and its return type, and the one help
-//   returns a reference in the form the return type takes.
+// Property: for one getter, the header names the getter and its return type. The one help returns
+//   a reference in the return type's borrowed form.
 #[test]
 fn one_getter_names_its_return_type_and_the_borrowed_return() {
     let mistake = GetterReturnsNonCopy {

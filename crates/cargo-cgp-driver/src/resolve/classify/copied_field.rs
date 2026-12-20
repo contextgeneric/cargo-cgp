@@ -15,10 +15,11 @@ use crate::resolve::query::{
     ProjectionMismatch, decode_symbol, holds, is_cgp_item, projected_type,
 };
 
-/// The cause that the obligation `node` states itself, when it is a bare owned `#[implicit]` read
-/// of a field whose type is not `Copy`: `CopyField<UseContext>: ValueGetter<Context, Tag>` whose
-/// `Value: Copy` clause is the impl's only `failing` clause. The leaf names the field, and the
-/// struct that holds it or the struct a builder builds. `None` for any other obligation.
+/// The cause that the obligation `node` states itself for a bare owned `#[implicit]` read of a
+/// field whose type is not `Copy`. Such a node is
+/// `CopyField<UseContext>: ValueGetter<Context, Tag>`, and its `Value: Copy` clause is the impl's
+/// only `failing` clause. The leaf names the field, and the struct that holds it or the struct a
+/// builder builds. `None` for any other obligation.
 ///
 /// The node states the cause rather than the `Copy` bound below it. That bound can sit below
 /// another `Copy` impl, as `String: Copy` sits below `Option<String>: Copy`.
@@ -37,8 +38,8 @@ pub fn copied_field_leaf<'tcx>(
     failing: &[ty::PolyTraitClause<'tcx>],
 ) -> Option<Leaf> {
     let (field, context) = owned_read(tcx, node, &[COPY_FIELD_TYPE])?;
-    // The `Copy` clause alone fails: a field the getter cannot read fails its `FieldGetter` clause
-    // too, a cause that clause's own walk states.
+    // The `Copy` clause alone fails. A field that the getter cannot read also fails its
+    // `FieldGetter` clause, whose own walk states that cause.
     let copy = tcx.lang_items().copy_trait()?;
     let [clause] = failing else {
         return None;
@@ -73,8 +74,8 @@ pub fn copied_field_leaf<'tcx>(
     })
 }
 
-/// The field-type mismatch that an owned `#[implicit]` read states at its getter's `Value`, when
-/// the argument reads a field of its own name by value and the field has another type:
+/// The field-type mismatch that an owned `#[implicit]` read states at its getter's `Value`. The
+/// argument reads a field of its own name by value, and the field has another type:
 /// `<CopyField<UseContext> as ValueGetter<Context, Tag>>::Value == Expected`, or the same through
 /// `CloneField<UseContext>`. The leaf is the [`Leaf::FieldTypeMismatch`] that a `HasField`
 /// projection gives, on the struct that holds the field or the struct a builder builds. `None` for
@@ -100,8 +101,8 @@ pub fn copied_field_type_mismatch<'tcx>(
     let owner = builder_target(tcx, context).unwrap_or(context);
     let actual = field_type(tcx, owner, &name)?;
     let expected = mismatch.expected.to_string();
-    // A required type that projects through the context's wiring keeps that form, with what it
-    // reduces to beside it, as a `HasField` projection's does.
+    // A required type that projects through the context's wiring keeps that form. What it reduces
+    // to goes beside it, as for a `HasField` projection.
     let expected_normalized = projected_type(tcx, mismatch.expected)
         .map(|ty| ty.to_string())
         .filter(|normalized| *normalized != expected);
@@ -114,15 +115,15 @@ pub fn copied_field_type_mismatch<'tcx>(
     })
 }
 
-/// The field that an owned `#[implicit]` read names, and the context it reads the field on, when
-/// `trait_ref` is `ValueGetter<Context, Tag>` on one of the `getters` over `UseContext`, the getter
-/// that a bare owned argument or `#[implicit(CloneField)]` lowers to. `None` for any other trait
-/// ref.
+/// The field that an owned `#[implicit]` read names, and the context it reads the field on. A bare
+/// owned argument or `#[implicit(CloneField)]` lowers to `ValueGetter<Context, Tag>` on an owned
+/// getter over `UseContext`, and `getters` names the owned getters accepted. `None` for any other
+/// trait ref.
 ///
 /// Postcondition: `Some((field, context))` only when all of these hold:
 /// - `trait_ref`'s trait is `cgp-field`'s `ValueGetter`, and its tag decodes to `field`;
 /// - its `Self` is one of `getters`, by name in `cgp-field`, with `cgp-component`'s `UseContext`
-///   as its getter, since a getter over another getter, such as `UseField`, reads a field that the
+///   as its getter. A getter over another getter, such as `UseField`, reads a field that the
 ///   argument's name may not give;
 /// - `context` is the trait ref's `Context` argument.
 pub fn owned_read<'tcx>(

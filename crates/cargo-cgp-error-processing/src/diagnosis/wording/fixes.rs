@@ -319,9 +319,9 @@ fn assoc_mismatch_help(leaf: &Leaf) -> Option<String> {
     ))
 }
 
-/// The `help` for a field read by value whose type is not `Copy`: borrow it in the form its type
-/// takes, or clone it with `CloneField` when the solver confirms `Clone`. `CloneField` is not in
-/// the prelude, so the help names its `use`.
+/// The `help` for a field read by value whose type is not `Copy`. It borrows the field in its
+/// type's borrowed form, or clones it with `CloneField` when the solver confirms `Clone`.
+/// `CloneField` is not in the prelude, so the help names its `use`.
 fn copied_field_help(field: &str, field_ty: &str, fix: &CopiedFieldFix) -> String {
     let borrow = format!(
         "borrow the field, as `{field}: {}`",

@@ -23,8 +23,8 @@ pub enum Leaf {
         /// type, and a similar field. It is not part of the leaf's identity (see [`FieldFix`]).
         fix: FieldFix,
     },
-    /// A field that is present but carries the wrong type: the trait bound holds and only its
-    /// `Value` projection fails, `<owner as HasField<name>>::Value == expected` or the same on an
+    /// A field that is present but carries the wrong type. The trait bound holds, and only the
+    /// `Value` projection fails: `<owner as HasField<name>>::Value == expected`, or the same on an
     /// owned `#[implicit]` read's `ValueGetter`. The emitter words this as a `[CGP-E004]` main
     /// message of its own.
     FieldTypeMismatch {

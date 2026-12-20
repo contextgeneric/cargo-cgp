@@ -26,9 +26,9 @@ pub const WRAPPER_TRAIT_UNIMPLEMENTED: &str = "CGP-E003";
 
 /// `CGP-E004`: a context field the wiring reads has the wrong type. Stamped on a `type mismatch
 /// resolving <Ctx as HasField<Symbol!("f")>>::Value == T` (`E0271`) that the typed resolver traced
-/// through CGP wiring to a `HasField` projection, or to the `ValueGetter` projection of an owned
-/// `#[implicit]` read: the field is present and derived, but its type does not match the type a
-/// provider needs.
+/// through CGP wiring to a `HasField` projection. An owned `#[implicit]` read's `ValueGetter`
+/// projection counts too. The field is present and derived, but its type is not the one a provider
+/// needs.
 pub const FIELD_TYPE_MISMATCH: &str = "CGP-E004";
 
 /// `CGP-E005`: an associated type the context supplies does not match the one a provider requires.
@@ -209,7 +209,7 @@ pub const DERIVED_COMPONENT_NAME: &str = "CGP-E070";
 pub const COMPOSITE_STEP_OUT_OF_ORDER: &str = "CGP-E072";
 
 /// `CGP-E071`: a `#[cgp_auto_getter]` or `#[cgp_getter]` method returns a field by value whose type
-/// is not `Copy`, which the macro's `copy_value` call requires. The Rust code stays `E0277`.
+/// is not `Copy`. The macro's `copy_value` call requires `Copy`. The Rust code stays `E0277`.
 pub const GETTER_RETURNS_NON_COPY: &str = "CGP-E071";
 
 // The steps of a dependency chain (`CGP-E101` to `CGP-E109`).

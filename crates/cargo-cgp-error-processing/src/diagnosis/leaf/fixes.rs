@@ -153,9 +153,9 @@ impl StepsFix {
 }
 
 /// What a `help` names for a
-/// [`Leaf::CopiedFieldNotCopy`](crate::diagnosis::Leaf::CopiedFieldNotCopy): the borrow the field's
-/// type takes, and whether `CloneField` serves it. Like [`NearMiss`], it is carried for the `help`
-/// and is not part of the leaf's identity.
+/// [`Leaf::CopiedFieldNotCopy`](crate::diagnosis::Leaf::CopiedFieldNotCopy): the borrowed form of
+/// the field's type, and whether `CloneField` serves it. Like [`NearMiss`], it is carried for the
+/// `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default)]
 pub struct CopiedFieldFix {
     /// The borrowed form of the field's type.

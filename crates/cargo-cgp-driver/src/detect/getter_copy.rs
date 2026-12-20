@@ -13,8 +13,8 @@ use crate::resolve::classify::borrow_shape;
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{holds, is_cgp_item, local_body_exprs};
 
-/// Recognize the `E0277` that a getter macro's `copy_value` call raises for an owned return that is
-/// not `Copy`, and recover the getters, or `None` for any other diagnostic. The macro writes its
+/// Recognize the `E0277` of a getter macro's `copy_value` call on an owned return that is not
+/// `Copy`, and recover the getters, or `None` for any other diagnostic. The macro writes its
 /// calls with the attribute's span, so `primary_span`, the caret on the attribute, comes from the
 /// same expansion as the calls.
 ///

@@ -57,8 +57,8 @@ pub fn classify_leaf<'tcx>(
         DELEGATE_COMPONENT_TRAIT,
         CGP_COMPONENT_CRATE,
     );
-    // An owned `#[implicit]` read of a field of another type fails on its getter's `Value`, which
-    // names the field as a `HasField` projection does.
+    // An owned `#[implicit]` read of a field of another type fails on its getter's `Value`. That
+    // projection names the field, as a `HasField` projection does.
     if let Some(mismatch) = mismatch
         && let Some(leaf) = copied_field_type_mismatch(tcx, mismatch)
     {
