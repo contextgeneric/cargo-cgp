@@ -1,26 +1,15 @@
-error[E0599]: the method `next_port` exists for struct `App`, but its trait bounds were not satisfied
-  --> src/main.rs:61:31
+error[E0599]: [CGP-E003] missing field `port` on `App`
+  --> src/main.rs:60:31
    |
-25 | pub struct App {
-   | -------------- method `next_port` not found for this struct because it doesn't satisfy `App: NextPort` or `_: HasField<Symbol!("port")>`
-...
-61 |     let _ = AppFactory.make().next_port();
-   |                               ^^^^^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
+60 |     let _ = AppFactory.make().next_port();
+   |                               ^^^^^^^^^
    |
-   = note: the following trait bounds were not satisfied:
-           `App: HasField<Symbol!("port")>`
-           which is required by `App: NextPort`
-note: the trait `cgp::macro_prelude::HasField` must be implemented
-  --> $CGP/crates/core/cgp-field/src/traits/has_field.rs:10:1
-   |
-10 | pub trait HasField<Tag> {
-   | ^^^^^^^^^^^^^^^^^^^^^^^
-   = help: items from traits can only be used if the trait is implemented and in scope
-note: `NextPort` defines an item `next_port`, perhaps you need to implement it
-  --> src/main.rs:19:1
-   |
-19 | #[cgp_fn]
-   | ^^^^^^^^^
-   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: root cause: [CGP-E110] missing field `port` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `NextPort` for `App`
+             └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("port")>` for `CopyField`
+               └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("port")>` for `UseContext`
+                 └─ [CGP-E110] missing field `port` on `App`
+   = help: add the field `port` to `App`
 
 For more information about this error, try `rustc --explain E0599`.

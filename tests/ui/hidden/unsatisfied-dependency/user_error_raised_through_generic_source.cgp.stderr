@@ -1,54 +1,16 @@
-error[E0277]: [CGP-E002] the provider trait `ErrorRaiser<ConfigError>` with context `App` is not implemented for provider `RaiseBoxedStdError`
-  --> src/main.rs:46:28
+error[E0277]: [CGP-E003] the trait bound `ConfigError: ErrorImplKind` is not satisfied
+  --> src/main.rs:45:28
    |
-46 |     let _ = App.load_value(Err::<u32, _>(ConfigError { line: 3 }));
-   |                 ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserComponent, App, ConfigError>` is not implemented for `RaiseBoxedStdError`
-   |                 |
-   |                 required by a bound introduced by this call
+45 |     let _ = App.load_value(Err::<u32, _>(ConfigError { line: 3 }));
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, Params>`
-  --> $CGP_CRATES/crates/error/cgp-error-std/src/impls/raise_boxed.rs:75:1
-   |
-75 | / impl<E> ErrorRaiser<E>
-76 | | where
-77 | |     E: ErrorImplKind + IntoBoxedError<E::Kind>,
-...  |
-82 | | }
-   | |_^ `IsProviderFor<ErrorRaiserComponent, __Context__, E>`
-...
-86 | / impl<Detail> ErrorWrapper<Detail>
-87 | | where
-88 | |     Detail: DisplayImplKind + IntoBoxedContext<Detail::Kind>,
-...  |
-96 | | }
-   | |_^ `IsProviderFor<ErrorWrapperComponent, __Context__, Detail>`
-note: required for the provider `App` to implement the provider trait `ErrorRaiser` for the context `App`
-  --> src/main.rs:38:1
-   |
-38 | / delegate_components! {
-39 | |     App {
-   | |     ^^^
-40 | |         ErrorTypeProviderComponent: UseBoxedStdErrorType,
-41 | |         ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
-...  |
-44 | | }
-   | |_^
-   = note: required for `App` to implement `ErrorRaiser<App, ConfigError>`
-   = note: required for `App` to implement `CanRaiseError<ConfigError>`
-   = note: 2 redundant requirements hidden
-   = note: required for the provider `App` to implement the provider trait `ErrorRaiserWithContext` for the context `App`
-   = note: required for `App` to implement `ErrorRaiserWithContext<App, ConfigError>`
-   = note: required for `App` to implement `CanRaiseErrorWithContext<ConfigError>`
-note: required for `App` to implement `LoadValue<ConfigError>`
-  --> src/main.rs:31:1
-   |
-31 | #[cgp_fn]
-   | ^^^^^^^^^
-32 | #[handle_error]
-33 | pub fn load_value<E>(&self, result: Result<u32, E>) -> Result<u32, Error> {
-   |        ^^^^^^^^^^^^^
-34 |     result.raise_error::<E>()
-   |           - unsatisfied trait bound introduced here
-   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: root cause: [CGP-E117] the trait bound `ConfigError: ErrorImplKind` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `LoadValue<ConfigError>` for `App`
+             └─ [CGP-E101] consumer trait impl `CanRaiseErrorWithContext<ConfigError>` for context `App`
+               └─ [CGP-E102] provider trait impl `ErrorRaiserWithContext<ConfigError>` with context `App` for provider `RaiseErrorWithoutContext`
+                 └─ [CGP-E101] consumer trait impl `CanRaiseError<ConfigError>` for context `App`
+                   └─ [CGP-E102] provider trait impl `ErrorRaiser<ConfigError>` with context `App` for provider `RaiseBoxedStdError`
+                     └─ [CGP-E117] the trait bound `ConfigError: ErrorImplKind` is not satisfied
 
 For more information about this error, try `rustc --explain E0277`.

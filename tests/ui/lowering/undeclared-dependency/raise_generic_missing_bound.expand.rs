@@ -4,8 +4,8 @@
 //! `Self` lowers to the provider impl's generated `__Context__` parameter, so rustc reports
 //! `E0599`, no `raise_error` found for the type parameter `__Context__`, leaking the generated name
 //! and suggesting a bound spliced into `#[use_type(…)]`. The tool reshapes it into `[CGP-E030]`,
-//! naming `CanRaiseError`. The argument `"failed".to_owned()` does not write its type, so the help
-//! names `#[uses(CanRaiseError<SourceError>)]` and asks for the type in place of `SourceError`.
+//! naming `CanRaiseError`. The argument `"failed".to_owned()` types as `String`, through `ToOwned`
+//! from the standard prelude, so the help names `#[uses(CanRaiseError<String>)]`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 extern crate std;

@@ -1,12 +1,15 @@
 #![feature(prelude_import)]
 //! A builder step called through its trait path before the step that builds the field it reads.
 //!
-//! `BuildDatabase::build_database(App::builder())` names the step's trait, so rustc's `E0277`
-//! names the missing `HasField` for `config`. `cargo-cgp` types `App::builder()` as `App` rather
-//! than as its partial record, so its rewrite blames an `UpdateField` bound on `App` for `database`
-//! and loses the cause.
+//! `BuildDatabase::build_database(App::builder())` names the step's trait, so rustc's `E0277` names
+//! the missing `HasField` for `config`. `cargo-cgp` types `App::builder()` as its partial record
+//! and walks `connect_database`'s bounds on it. The block leads with `[CGP-E003]` and reads the
+//! unset `config` as a missing `HasField` derive on `__PartialApp<IsNothing, IsNothing>`. Its help
+//! to derive `HasField` on the partial record names no fix the program can make, since the field is
+//! only unset.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

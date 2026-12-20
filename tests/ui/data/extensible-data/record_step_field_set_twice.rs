@@ -2,16 +2,14 @@
 //!
 //! `build_storage` comes from `#[builder(.. => build_storage)]` and inserts every field of
 //! `Storage` through `CanBuildFrom`. `build_database` runs first and sets `database`, which
-//! `Storage` holds too. The record step's call then fails with rustc's `E0599`. Its note gives the
-//! unmet bound as `Struct! { database: Database, cache: Cache }: FieldsBuilder<…>` on the builder
-//! with `database` set. The tool keeps rustc's output and only resugars the field list. Nothing
-//! says that `database` is set twice.
+//! `Storage` holds too. The call-site anchor types the receiver as the builder with `database` set,
+//! through `build_database`'s trait. The block leads with
+//! ``[CGP-E003] field `database` of `App` is already set ``, through `CanBuildFrom<Storage>`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E003 CGP-E104 CGP-E118
 
 use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
 use cgp::prelude::*;

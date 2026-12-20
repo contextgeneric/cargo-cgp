@@ -1,10 +1,10 @@
 error[E0599]: the method `build_storage` exists for struct `__PartialApp<IsNothing>`, but its trait bounds were not satisfied
-  --> src/main.rs:49:33
+  --> src/main.rs:48:33
    |
-33 | pub struct App {
+32 | pub struct App {
    | -------------- method `build_storage` not found for this struct because it doesn't satisfy `__PartialApp<IsNothing>: BuildStorage`
 ...
-49 |     let _: App = App::builder().build_storage().finalize_build();
+48 |     let _: App = App::builder().build_storage().finalize_build();
    |                                 ^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsNothing>` due to unsatisfied trait bounds
    |
   ::: $CGP/crates/core/cgp-base-types/src/types/cons.rs:6:1
@@ -21,9 +21,9 @@ error[E0599]: the method `build_storage` exists for struct `__PartialApp<IsNothi
            which is required by `&mut __PartialApp<IsNothing>: BuildStorage`
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `BuildStorage` defines an item `build_storage`, perhaps you need to implement it
-  --> src/main.rs:37:1
+  --> src/main.rs:36:1
    |
-37 | #[cgp_fn]
+36 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

@@ -5,9 +5,9 @@
 //! resolved this very type to produce the diagnostic) and composes the rest by hand, declining
 //! anything beyond it rather than guessing.
 
-use rustc_hir::def::{CtorKind, DefKind, Res};
-use rustc_hir::{self as hir, Expr, ExprKind, QPath};
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
+use rustc_hir::def::{DefKind, Res};
+use rustc_hir::{self as hir, ExprKind, QPath};
+use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
 /// Lower a *written* type to its `ty::Ty`, syntactically: a path to an ADT or alias (with written
@@ -133,7 +133,7 @@ pub fn instantiate_written<'tcx>(
 /// A literal const argument of type `ty` (`3`, `'a'`, `-1`), written directly or as an anonymous
 /// constant whose body is the literal, as the compiler's own type lowering reads it. The
 /// `lit_to_const` query builds the value without evaluating anything, so it reports nothing.
-fn lower_const_lit<'tcx>(
+pub fn lower_const_lit<'tcx>(
     tcx: TyCtxt<'tcx>,
     arg: &hir::ConstArg<'tcx>,
     ty: Ty<'tcx>,
@@ -165,32 +165,6 @@ fn lower_const_lit<'tcx>(
         neg,
     })?;
     Some(ty::Const::new_value(tcx, value.valtree, value.ty))
-}
-
-/// The declared return type of a call to a non-generic fn named by path, or to a tuple-struct or
-/// enum-variant constructor (`Shape::Circle(…)`), the expression shapes whose type a
-/// (collection-cached) signature supplies without typeck. `None` for a generic callee (inference
-/// would have decided its instantiation), a type-relative path (`Vec::new`, whose resolution lives
-/// only in typeck results), or an output that still carries a late-bound region (relating it would
-/// leak an escaping bound var).
-pub fn call_output_ty<'tcx>(tcx: TyCtxt<'tcx>, callee: &Expr<'tcx>) -> Option<Ty<'tcx>> {
-    let ExprKind::Path(QPath::Resolved(None, path)) = callee.kind else {
-        return None;
-    };
-    let Res::Def(DefKind::Fn | DefKind::AssocFn | DefKind::Ctor(_, CtorKind::Fn), did) = path.res
-    else {
-        return None;
-    };
-    if !tcx.generics_of(did).is_empty() {
-        return None;
-    }
-    let output = tcx
-        .fn_sig(did)
-        .instantiate_identity()
-        .skip_norm_wip()
-        .skip_binder()
-        .output();
-    (!output.has_escaping_bound_vars()).then_some(output)
 }
 
 /// The written primitive as its `ty::Ty`.

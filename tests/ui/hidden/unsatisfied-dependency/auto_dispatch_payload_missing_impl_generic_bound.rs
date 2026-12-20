@@ -1,16 +1,16 @@
 //! A generic function bounded on a `#[cgp_auto_dispatch]` trait, called with an enum one payload of
 //! which lacks the trait.
 //!
-//! `total<T: HasArea>` takes `&[Shape]`, and `Square` does not implement `HasArea`. The tool's tree
-//! follows the trait's blanket impl for `Square` rather than the walk. It blames `Square`'s missing
-//! `HasFields` and `HasExtractorRef`, with a help to derive `HasFields` on the payload. The cause,
-//! `Square: HasArea`, is absent from the output, and the help names a wrong fix.
+//! `total<T: HasArea>` takes `&[Shape]`, and `Square` does not implement `HasArea`. The bound-call
+//! anchor types the argument `&[Shape::Circle(Circle)]` as `&[Shape; 1]`, which fills `total`'s
+//! `&[T]`, so it walks `Shape: HasArea`. rustc's headline,
+//! ``the trait bound `Square: HasArea` is not satisfied``, names the cause and stays. The tool adds
+//! the chain through the dispatch of `area` to `Square`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md.
 
-//@quality: hidden
-//@codes: CGP-E003 CGP-E104 CGP-E123
+//@quality: acceptable
+//@codes: CGP-E104 CGP-E105 CGP-E117
 
 use cgp::prelude::*;
 pub struct Circle;

@@ -1,12 +1,12 @@
 error[E0599]: the method `build_other_config` exists for struct `__PartialApp<IsPresent, IsNothing>`, but its trait bounds were not satisfied
-  --> src/main.rs:58:10
+  --> src/main.rs:59:10
    |
-26 | pub struct App {
+27 | pub struct App {
    | -------------- method `build_other_config` not found for this struct because it doesn't satisfy `<_ as UpdateField<Symbol<6, Chars<..>>, IsPresent>>::Mapper = IsNothing` or `_: BuildOtherConfig`
 ...
-56 |     let _: App = App::builder()
-57 |         .build_config()
-58 |         .build_other_config()
+57 |     let _: App = App::builder()
+58 |         .build_config()
+59 |         .build_other_config()
    |          ^^^^^^^^^^^^^^^^^^
    |
    = note: the following trait bounds were not satisfied:
@@ -18,9 +18,9 @@ error[E0599]: the method `build_other_config` exists for struct `__PartialApp<Is
            which is required by `&mut __PartialApp<IsPresent, IsNothing>: BuildOtherConfig`
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `BuildOtherConfig` defines an item `build_other_config`, perhaps you need to implement it
-  --> src/main.rs:47:1
+  --> src/main.rs:48:1
    |
-47 | #[cgp_fn]
+48 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

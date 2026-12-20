@@ -31,7 +31,6 @@ mod traits_with_method;
 mod unify_call_inputs;
 mod unknowns;
 mod written_order;
-mod written_ty;
 
 pub use argument_ty::*;
 pub use binding::*;
@@ -60,4 +59,3 @@ pub use traits_with_method::*;
 pub use unify_call_inputs::*;
 pub use unknowns::*;
 pub use written_order::*;
-pub use written_ty::*;

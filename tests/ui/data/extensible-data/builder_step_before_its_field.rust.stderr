@@ -1,20 +1,20 @@
 error[E0599]: the method `build_database` exists for struct `__PartialApp<IsNothing, IsNothing>`, but its trait bounds were not satisfied
-  --> src/main.rs:49:10
+  --> src/main.rs:52:10
    |
-26 | pub struct App {
+29 | pub struct App {
    | -------------- method `build_database` not found for this struct because it doesn't satisfy `_: HasField<Symbol<6, Chars<..>>>` or `__PartialApp<IsNothing, IsNothing>: BuildDatabase`
 ...
-48 |     let _: App = App::builder()
-49 |         .build_database()
+51 |     let _: App = App::builder()
+52 |         .build_database()
    |          ^^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsNothing, IsNothing>` due to unsatisfied trait bounds
    |
 note: trait bound `__PartialApp<IsNothing, IsNothing>: HasField<Symbol<6, cgp::macro_prelude::Chars<..>>>` was not satisfied
-  --> src/main.rs:39:1
+  --> src/main.rs:42:1
    |
-39 | #[cgp_fn]
+42 | #[cgp_fn]
    | ^^^^^^^^^
-40 | #[builder(database => build_database)]
-41 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+43 | #[builder(database => build_database)]
+44 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
    |        ^^^^^^^^^^^^^^^^
    = note: the following trait bounds were not satisfied:
            `&__PartialApp<IsNothing, IsNothing>: UpdateField<Symbol<8, cgp::macro_prelude::Chars<..>>, IsPresent>`
@@ -28,9 +28,9 @@ note: the trait `HasField` must be implemented
    | ^^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `BuildDatabase` defines an item `build_database`, perhaps you need to implement it
-  --> src/main.rs:39:1
+  --> src/main.rs:42:1
    |
-39 | #[cgp_fn]
+42 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

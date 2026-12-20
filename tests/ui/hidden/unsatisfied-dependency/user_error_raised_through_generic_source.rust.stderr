@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `RaiseBoxedStdError: IsProviderFor<ErrorRaiserComponent, App, ConfigError>` is not satisfied
-  --> src/main.rs:46:28
+  --> src/main.rs:45:28
    |
-46 |     let _ = App.load_value(Err::<u32, _>(ConfigError { line: 3 }));
+45 |     let _ = App.load_value(Err::<u32, _>(ConfigError { line: 3 }));
    |                 ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserComponent, App, ConfigError>` is not implemented for `RaiseBoxedStdError`
    |                 |
    |                 required by a bound introduced by this call
@@ -23,15 +23,15 @@ help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, P
 96 | | }
    | |_^ `IsProviderFor<ErrorWrapperComponent, __Context__, Detail>`
 note: required for `App` to implement `IsProviderFor<ErrorRaiserComponent, App, ConfigError>`
-  --> src/main.rs:38:1
+  --> src/main.rs:37:1
    |
-38 | / delegate_components! {
-39 | |     App {
+37 | / delegate_components! {
+38 | |     App {
    | |     ^^^
-40 | |         ErrorTypeProviderComponent: UseBoxedStdErrorType,
-41 | |         ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+39 | |         ErrorTypeProviderComponent: UseBoxedStdErrorType,
+40 | |         ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
 ...  |
-44 | | }
+43 | | }
    | |_^
    = note: required for `App` to implement `ErrorRaiser<App, ConfigError>`
    = note: required for `App` to implement `CanRaiseError<ConfigError>`
@@ -40,14 +40,14 @@ note: required for `App` to implement `IsProviderFor<ErrorRaiserComponent, App, 
    = note: required for `App` to implement `ErrorRaiserWithContext<App, ConfigError>`
    = note: required for `App` to implement `CanRaiseErrorWithContext<ConfigError>`
 note: required for `App` to implement `LoadValue<ConfigError>`
-  --> src/main.rs:31:1
+  --> src/main.rs:30:1
    |
-31 | #[cgp_fn]
+30 | #[cgp_fn]
    | ^^^^^^^^^
-32 | #[handle_error]
-33 | pub fn load_value<E>(&self, result: Result<u32, E>) -> Result<u32, Error> {
+31 | #[handle_error]
+32 | pub fn load_value<E>(&self, result: Result<u32, E>) -> Result<u32, Error> {
    |        ^^^^^^^^^^^^^
-34 |     result.raise_error::<E>()
+33 |     result.raise_error::<E>()
    |           - unsatisfied trait bound introduced here
    = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

@@ -1,5 +1,5 @@
 //! A higher-order provider calls its inner provider without `#[use_provider]`, passing an argument
-//! whose type the tool cannot read without type checking (`&Some(make_square()).unwrap()`).
+//! whose type the tool cannot read without type checking: `&(make_square(),).0`, a field access.
 //!
 //! The tool reports `[CGP-E031]`, and since the call does not give the component's parameter away,
 //! the help writes the provider trait with the trait's own parameter name, `AreaCalculator<Shape>`,
@@ -26,7 +26,7 @@ fn make_square() -> Square {
 #[cgp_impl(new SquareArea<Inner>)]
 impl<Inner> AreaCalculator<Square> {
     fn area(&self, _shape: &Square) -> f64 {
-        Inner::area(self, &Some(make_square()).unwrap())
+        Inner::area(self, &(make_square(),).0)
     }
 }
 

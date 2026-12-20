@@ -2,15 +2,15 @@
 //!
 //! `AddDefaultConfig` is the program's own trait, implemented for every builder with
 //! `BuildField<Symbol!("config"), Value = Config>`. `#[builder]` did not generate it, so it carries
-//! no builder-step marker. `build_config` sets `config` first, so the call fails with rustc's
-//! `E0599`. Its note names `UpdateField<Symbol!("config"), IsPresent>`'s `Mapper = IsNothing` as
-//! unmet. The tool keeps rustc's output, only resugaring the tag.
+//! no builder-step marker. `build_config` sets `config` first. The call-site anchor types the
+//! receiver as the builder with `config` set, through `build_config`'s trait. The block leads with
+//! ``[CGP-E003] field `config` of `App` is already set ``, through `AddDefaultConfig` and its
+//! `BuildField` bound. No help names a builder step.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E003 CGP-E104 CGP-E118
 
 use core::marker::PhantomData;
 

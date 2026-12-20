@@ -2,13 +2,13 @@
 //! A builder step whose source reads a non-`Copy` field through a bare owned `#[implicit]`.
 //!
 //! `connect_database` reads `#[implicit] config: Config`, which reads through `CopyField` and needs
-//! `Config: Copy`. `Config` holds a `String`. Calling `build_database` fails with rustc's `E0599`,
-//! whose list of unmet bounds includes `Config: Copy`. rustc also suggests deriving `Copy` on
-//! `Config`, which cannot compile for a struct with a `String` field. The tool keeps rustc's error
-//! with the suggestion, and writes its field tags as `Symbol!`.
+//! `Config: Copy`. `Config` holds a `String`. The call-site anchor types the receiver as the
+//! builder with `config` set, through `build_config`'s trait. The block leads with
+//! ``[CGP-E003] the trait bound `Config: Copy` is not satisfied ``, through `CopyField`'s
+//! `ValueGetter`. rustc's suggestion to derive `Copy` on `Config` is gone, and no help names a
+//! borrow or `CloneField`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

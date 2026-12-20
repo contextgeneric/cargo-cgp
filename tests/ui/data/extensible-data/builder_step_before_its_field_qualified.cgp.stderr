@@ -1,13 +1,13 @@
-error[E0277]: [CGP-E003] the trait bound `App: UpdateField<Symbol!("database"), IsPresent>` is not satisfied
-  --> src/main.rs:48:43
+error[E0277]: [CGP-E003] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing>`
+  --> src/main.rs:51:43
    |
-48 |     let _ = BuildDatabase::build_database(App::builder());
+51 |     let _ = BuildDatabase::build_database(App::builder());
    |                                           ^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E117] the trait bound `App: UpdateField<Symbol!("database"), IsPresent>` is not satisfied
+   = note: root cause: [CGP-E111] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing>`
            this is required through the dependency chain:
-             [CGP-E104] trait impl `BuildDatabase` for `App`
-             └─ [CGP-E104] trait impl `BuildField<Symbol!("database")>` for `App`
-               └─ [CGP-E117] the trait bound `App: UpdateField<Symbol!("database"), IsPresent>` is not satisfied
+             [CGP-E104] trait impl `ConnectDatabase` for the builder of `App` with no field set
+             └─ [CGP-E111] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing>`
+   = help: add `#[derive(HasField)]` to `__PartialApp<IsNothing, IsNothing>`
 
 For more information about this error, try `rustc --explain E0277`.

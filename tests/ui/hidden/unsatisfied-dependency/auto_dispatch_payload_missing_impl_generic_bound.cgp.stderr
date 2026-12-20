@@ -1,16 +1,14 @@
-error[E0277]: [CGP-E003] `Square` does not implement `HasFields` and `HasExtractorRef`
+error[E0277]: the trait bound `Square: HasArea` is not satisfied
   --> src/main.rs:36:19
    |
 36 |     let _ = total(&[Shape::Circle(Circle)]);
-   |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+   |             ----- ^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |             |
+   |             required by a bound introduced by this call
    |
-   = note: root causes:
-             - [CGP-E123] `Square` does not implement `HasFields`
-             - [CGP-E123] `Square` does not implement `HasExtractorRef`
-           this is required through the dependency chain:
-             [CGP-E104] trait impl `HasArea` for `Square`
-             ├─ [CGP-E123] `Square` does not implement `HasFields`
-             └─ [CGP-E123] `Square` does not implement `HasExtractorRef`
-   = help: add `#[derive(HasFields)]` to `Square`
+   = note: this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             └─ [CGP-E105] the dispatch of `area` to the variant `Square`
+               └─ [CGP-E117] the trait bound `Square: HasArea` is not satisfied
 
 For more information about this error, try `rustc --explain E0277`.

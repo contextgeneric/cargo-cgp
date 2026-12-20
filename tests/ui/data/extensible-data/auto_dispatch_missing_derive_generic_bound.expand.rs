@@ -3,12 +3,12 @@
 //! `#[derive(CgpData)]`.
 //!
 //! The blanket impl needs the enum's `HasFields` and extractor, which `Shape` lacks without the
-//! derive. Reached through `total<T: HasArea>`, rustc's `E0277` stays unrewritten: "the trait bound
-//! `Shape: HasArea` is not satisfied". Its help says that the trait is implemented for `Circle`. No
-//! line names the missing derive, which the method-call form's help names.
+//! derive. The bound-call anchor types the argument `&[Shape::Circle(Circle)]` as `&[Shape; 1]`,
+//! which fills `total`'s `&[T]`, so it walks `Shape: HasArea`. The block leads with
+//! ``[CGP-E003] `Shape` does not implement `HasFields` and `HasExtractorRef` ``. Its help says to
+//! derive `HasFields` and `ExtractField` on `Shape`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

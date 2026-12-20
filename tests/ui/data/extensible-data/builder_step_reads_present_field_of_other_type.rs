@@ -2,16 +2,16 @@
 //!
 //! `build_config` sets `config` as `Settings`, and `connect_database` reads
 //! `#[implicit] config: &Config`. The field is already set for `build_database`, so its marker is
-//! `IsPresent`. The call fails with rustc's `E0599`, whose note names
-//! `<__PartialApp<IsPresent, IsNothing> as HasField<Symbol!("config")>>::Value = Config` as unmet.
-//! The tool keeps rustc's output and only resugars its types. Nothing says that `config` holds a
-//! `Settings`.
+//! `IsPresent`. The call-site anchor types the receiver as the builder with `config` set, through
+//! `build_config`'s trait. The block leads with `[CGP-E003]` and the field-type mismatch
+//! `[CGP-E112]`. It writes the field's type unnormalized, as
+//! `<IsPresent as MapType>::Map<Settings>`, against the `Config` required.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
 //@quality: usability
-//@codes: none
+//@codes: CGP-E003 CGP-E104 CGP-E112
 
 use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
 use cgp::prelude::*;

@@ -1,72 +1,72 @@
 error[E0277]: the trait bound `__PartialApp<IsNothing, IsNothing>: BuildDatabase` is not satisfied
-  --> src/main.rs:48:43
+  --> src/main.rs:51:43
    |
-48 |     let _ = BuildDatabase::build_database(App::builder());
+51 |     let _ = BuildDatabase::build_database(App::builder());
    |             ----------------------------- ^^^^^^^^^^^^^^ unsatisfied trait bound
    |             |
    |             required by a bound introduced by this call
    |
 help: the trait `HasField<Symbol<6, cgp::macro_prelude::Chars<..>>>` is not implemented for `__PartialApp<IsNothing, IsNothing>`
-  --> src/main.rs:26:1
+  --> src/main.rs:29:1
    |
-26 | pub struct App {
+29 | pub struct App {
    | ^^^^^^^^^^^^^^
 help: the trait `HasField<Symbol<6, Chars<..>>>` is implemented for `__PartialApp<IsPresent, __F1__>`
-  --> src/main.rs:27:9
+  --> src/main.rs:30:9
    |
-27 |     pub config: Config,
+30 |     pub config: Config,
    |         ^^^^^^
 note: required for `__PartialApp<IsNothing, IsNothing>` to implement `ConnectDatabase`
-  --> src/main.rs:39:1
+  --> src/main.rs:42:1
    |
-39 | #[cgp_fn]
+42 | #[cgp_fn]
    | ^^^^^^^^^
-40 | #[builder(database => build_database)]
-41 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+43 | #[builder(database => build_database)]
+44 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
    |        ^^^^^^^^^^^^^^^^
 note: required for `__PartialApp<IsNothing, IsNothing>` to implement `BuildDatabase`
-  --> src/main.rs:39:1
+  --> src/main.rs:42:1
    |
-39 | #[cgp_fn]
+42 | #[cgp_fn]
    | ^^^^^^^^^
-40 | #[builder(database => build_database)]
+43 | #[builder(database => build_database)]
    |                       ^^^^^^^^^^^^^^
-41 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+44 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
    |        ---------------- unsatisfied trait bound introduced here
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__PartialApp<IsNothing, IsNothing>: HasField<Symbol<6, Chars<..>>>` is not satisfied
-  --> src/main.rs:48:13
+  --> src/main.rs:51:13
    |
-48 |     let _ = BuildDatabase::build_database(App::builder());
+51 |     let _ = BuildDatabase::build_database(App::builder());
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `HasField<Symbol<6, cgp::macro_prelude::Chars<..>>>` is not implemented for `__PartialApp<IsNothing, IsNothing>`
-  --> src/main.rs:26:1
+  --> src/main.rs:29:1
    |
-26 | pub struct App {
+29 | pub struct App {
    | ^^^^^^^^^^^^^^
 help: the trait `HasField<Symbol<6, Chars<..>>>` is implemented for `__PartialApp<IsPresent, __F1__>`
-  --> src/main.rs:27:9
+  --> src/main.rs:30:9
    |
-27 |     pub config: Config,
+30 |     pub config: Config,
    |         ^^^^^^
 note: required for `__PartialApp<IsNothing, IsNothing>` to implement `ConnectDatabase`
-  --> src/main.rs:39:1
+  --> src/main.rs:42:1
    |
-39 | #[cgp_fn]
+42 | #[cgp_fn]
    | ^^^^^^^^^
-40 | #[builder(database => build_database)]
-41 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+43 | #[builder(database => build_database)]
+44 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
    |        ^^^^^^^^^^^^^^^^
 note: required for `__PartialApp<IsNothing, IsNothing>` to implement `BuildDatabase`
-  --> src/main.rs:39:1
+  --> src/main.rs:42:1
    |
-39 | #[cgp_fn]
+42 | #[cgp_fn]
    | ^^^^^^^^^
-40 | #[builder(database => build_database)]
+43 | #[builder(database => build_database)]
    |                       ^^^^^^^^^^^^^^
-41 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+44 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
    |        ---------------- unsatisfied trait bound introduced here
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

@@ -3,10 +3,13 @@
 //!
 //! The `greeter` field holds `dyn DynGreeter<Service>`. `UseDyn` on the partial record needs a
 //! trait object over the partial record, so the step fails even once `greeter` is built. The
-//! `E0599` names the trait object's unmet `DynGreeter` bound over the partial record, and
-//! `cargo-cgp` passes it through unchanged.
+//! call-site anchor types the receiver as the builder with `greeter` set, through `build_field`.
+//! The block leads with `[CGP-E003]` and the trait object's unmet `DynGreeter` bound over the
+//! partial record, through `CanGreet` and `UseDyn<Symbol!("greeter")>` on it. No help says that a
+//! dyn provider is not supported on a partial record.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -2,11 +2,10 @@
 //! A record step whose source reads a field that no earlier step built.
 //!
 //! `open_storage` reads `#[implicit] config: &Config`, and `build_storage` runs before
-//! `build_config`. The record step's bounds include `HasField<Symbol!("config")>` on the builder
-//! with no field set, so its call fails with rustc's `E0599`. A note names that unmet `HasField`
-//! bound at `open_storage`, beside the unmet `FieldsBuilder` bounds of the step's references. The
-//! tool keeps rustc's output and only resugars its types. Nothing says that `config` is not built
-//! yet.
+//! `build_config`. The call-site anchor types `App::builder()` as the partial record and walks the
+//! step on it. The block leads with `[CGP-E003]` and reads the unbuilt `config` as a missing
+//! `HasField` derive on `__PartialApp<IsNothing, IsNothing, IsNothing>`. Its help to derive
+//! `HasField` there names no fix the program can make, since the field is only unset.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

@@ -1,10 +1,10 @@
 error[E0599]: the method `next_port` exists for struct `App`, but its trait bounds were not satisfied
-  --> src/main.rs:61:31
+  --> src/main.rs:60:31
    |
-25 | pub struct App {
+24 | pub struct App {
    | -------------- method `next_port` not found for this struct because it doesn't satisfy `App: NextPort` or `_: HasField<Symbol<4, Chars<..>>>`
 ...
-61 |     let _ = AppFactory.make().next_port();
+60 |     let _ = AppFactory.make().next_port();
    |                               ^^^^^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
    |
    = note: the following trait bounds were not satisfied:
@@ -17,9 +17,9 @@ note: the trait `cgp::macro_prelude::HasField` must be implemented
    | ^^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `NextPort` defines an item `next_port`, perhaps you need to implement it
-  --> src/main.rs:19:1
+  --> src/main.rs:18:1
    |
-19 | #[cgp_fn]
+18 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

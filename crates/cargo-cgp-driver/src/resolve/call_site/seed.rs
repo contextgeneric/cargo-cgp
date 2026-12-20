@@ -7,22 +7,19 @@ use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::call_site::data_expr_ty;
-use crate::resolve::query::{expr_written_ty, unify_call_inputs, unknowns_to_placeholders};
+use crate::resolve::query::{ExprTyper, unify_call_inputs, unknowns_to_placeholders};
 
 /// How a call passes its arguments, and how their types are read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CallForm {
     /// A method call on a consumer or blanket trait (`app.greet(…)`): the arguments follow the
-    /// `self` input, each typed as the call writes it.
+    /// `self` input.
     Method,
-    /// A method call on one of CGP's extensible-data traits (`builder.build_field(…)`): as a
-    /// method call, and an argument may also be a data value ([`data_expr_ty`]), such as the
-    /// source a `build_from` merges.
+    /// A method call on one of CGP's extensible-data traits (`builder.build_field(…)`): the
+    /// arguments follow the `self` input, as for [`CallForm::Method`].
     DataMethod,
     /// A type-relative call (`Shape::from_variant(…)` on a data operation, `Provider::compute(…)`
-    /// on a provider trait): the arguments are every input, `Self` named by the path, and typed as
-    /// for [`CallForm::DataMethod`], since a provider method's context argument is often a binding.
+    /// on a provider trait): the arguments are every input, `Self` named by the path.
     Path,
 }
 
@@ -31,7 +28,7 @@ pub enum CallForm {
 /// the trait's generics decides what each written argument type pins down (the rationale is in
 /// the implementation document's call-site section). Every parameter of the method's item starts
 /// as a fresh inference variable; `Self` is pinned to the recovered context; each argument whose
-/// type the call *writes* syntactically ([`expr_written_ty`]) is unified with its declared input;
+/// type [`ExprTyper`] reads is unified with its declared input;
 /// and each parameter left unconstrained is folded into a rigid
 /// [placeholder](Ty::new_placeholder) the walk treats as unknown
 /// ([`unknowns_to_placeholders`]). `None` when the consumer carries a const parameter, which this
@@ -64,19 +61,10 @@ pub fn seed_from_call<'tcx>(
     // A written type that does not unify leaves its parameter unknown: the seed is gated on
     // failing, and the walk reports nothing it cannot prove.
     let skip = usize::from(form != CallForm::Path);
-    unify_call_inputs(
-        &ocx,
-        method_did,
-        method_args,
-        args,
-        skip,
-        |arg| match form {
-            CallForm::Method => expr_written_ty(&infcx, arg),
-            CallForm::DataMethod | CallForm::Path => {
-                expr_written_ty(&infcx, arg).or_else(|| data_expr_ty(tcx, arg))
-            }
-        },
-    );
+    let typer = ExprTyper::new(&infcx);
+    unify_call_inputs(&ocx, method_did, method_args, args, skip, |arg| {
+        typer.ty(arg)
+    });
     // Propagate what the unifications imply before the variables are read back.
     let _ = ocx.try_evaluate_obligations();
 

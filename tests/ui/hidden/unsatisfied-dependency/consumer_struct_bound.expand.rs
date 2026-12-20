@@ -1,7 +1,10 @@
 #![feature(prelude_import)]
-//! A consumer trait required by a struct's bound, built with a context whose wiring misses the field
-//! the provider reads. The root cause is the missing `name` field on `App`, and `Holder` only passes
-//! the requirement on.
+//! A consumer trait required by a struct's bound, built with a context whose wiring misses the
+//! field the provider reads.
+//!
+//! The root cause is the missing `name` field on `App`, and `Holder` only passes the requirement
+//! on. The by-consumer anchor types both `app` and `Holder(app)` at the error's span, and tries the
+//! innermost, `app`, first. The block leads with ``[CGP-E001] missing field `name` on `App` ``.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

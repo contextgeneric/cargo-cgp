@@ -2,13 +2,12 @@
 //! A record step whose record holds a field that the target context lacks.
 //!
 //! `Storage` holds `database` and `logger`, and `App` holds only `database`. `build_storage`
-//! inserts every field of `Storage`, so the call fails with rustc's `E0599`. Its note gives the
-//! unmet bound as `Struct! { logger: Logger }: FieldsBuilder<…>`, the fields left after `database`.
-//! The tool keeps rustc's output and only resugars its types. Nothing says that `App` has no
-//! `logger` field.
+//! inserts every field of `Storage`. The call-site anchor types `App::builder()` as the partial
+//! record and walks the step on it. The block leads with
+//! ``[CGP-E003] missing field `logger` on `App` ``, through `CanBuildFrom<Storage>` and the
+//! `BuildField` for `logger`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
