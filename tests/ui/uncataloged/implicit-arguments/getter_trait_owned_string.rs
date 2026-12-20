@@ -7,8 +7,6 @@
 //! is not `Copy`. Its help says to return a reference, as `fn name(&self) -> &str`.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
 //@quality: acceptable
 //@codes: CGP-E071

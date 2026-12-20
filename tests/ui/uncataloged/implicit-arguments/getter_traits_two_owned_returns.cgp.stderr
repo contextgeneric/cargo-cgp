@@ -1,16 +1,16 @@
 error[E0277]: [CGP-E071] the getter `name` returns `String` by value, and `String` is not `Copy`
-  --> src/main.rs:18:1
+  --> src/main.rs:16:1
    |
-18 | #[cgp_auto_getter]
+16 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^
    |
    = help: return a reference, as `fn name(&self) -> &str`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: [CGP-E071] the getter `nick` returns `Option<String>` by value, and `Option<String>` is not `Copy`
-  --> src/main.rs:23:1
+  --> src/main.rs:21:1
    |
-23 | #[cgp_auto_getter]
+21 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^
    |
    = help: return a reference, as `fn nick(&self) -> Option<&str>`
