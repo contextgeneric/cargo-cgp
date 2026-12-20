@@ -8,7 +8,8 @@ impl Leaf {
     /// builder's step list is kept only when both routes name the same one, since a help naming one
     /// route's would not fix the other. A copied field's `CloneField` stays only when both routes
     /// confirm `Clone`, a payload counts as local only when both routes find it so, and a bound's
-    /// `UseDyn` hint and a dispatched type's owner stay only when both routes name the same one.
+    /// `UseDyn` hint, a dispatched type's owner, and a fieldless variant stay only when both routes
+    /// name the same one.
     pub fn reconcile_fix(&mut self, other: &Leaf) {
         fn agree(mine: &mut Option<String>, theirs: &Option<String>) {
             if mine != theirs {
@@ -47,14 +48,23 @@ impl Leaf {
                 agree(&mut fix.index_tag, &theirs.index_tag);
             }
             (
+                Leaf::MissingRedirectWiring {
+                    similar,
+                    nil_payload,
+                    ..
+                },
+                Leaf::MissingRedirectWiring {
+                    similar: theirs,
+                    nil_payload: their_nil,
+                    ..
+                },
+            ) => {
+                agree(&mut similar.0, &theirs.0);
+                agree(&mut nil_payload.variant, &their_nil.variant);
+            }
+            (
                 Leaf::MissingWiring { similar, .. },
                 Leaf::MissingWiring {
-                    similar: theirs, ..
-                },
-            )
-            | (
-                Leaf::MissingRedirectWiring { similar, .. },
-                Leaf::MissingRedirectWiring {
                     similar: theirs, ..
                 },
             )

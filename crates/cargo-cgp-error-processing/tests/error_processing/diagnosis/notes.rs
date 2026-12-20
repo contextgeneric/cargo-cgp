@@ -364,3 +364,37 @@ fn a_partly_contained_block_still_elides_its_shared_tail() {
         "and the elided branch still bottoms out at the root cause"
     );
 }
+
+// Property: below a dispatch step to a fieldless variant, a hop writes each empty list as the
+//   `Nil` payload in its trait and its subject, and a dispatch hop is left as it is.
+#[test]
+fn hops_below_a_fieldless_variant_write_empty_lists_as_nil() {
+    let mut provider = DepNode::Provider {
+        trait_ref: "Encoder<Product![]>".to_owned(),
+        context: "App".to_owned(),
+        provider: "UseContext".to_owned(),
+    };
+    provider.write_empty_lists_as_nil();
+    assert_eq!(
+        provider.render(),
+        "[CGP-E102] provider trait impl `Encoder<Nil>` with context `App` for provider `UseContext`"
+    );
+    let mut trait_hop = DepNode::Trait {
+        trait_ref: "HasArea".to_owned(),
+        self_ty: "Product![]".to_owned(),
+    };
+    trait_hop.write_empty_lists_as_nil();
+    assert_eq!(
+        trait_hop.render(),
+        "[CGP-E104] trait impl `HasArea` for `Nil`"
+    );
+    let mut dispatch = DepNode::Dispatch {
+        method: "encode".to_owned(),
+        variant: "Empty".to_owned(),
+    };
+    dispatch.write_empty_lists_as_nil();
+    assert_eq!(
+        dispatch.render(),
+        "[CGP-E105] the dispatch of `encode` to the variant `Empty`"
+    );
+}

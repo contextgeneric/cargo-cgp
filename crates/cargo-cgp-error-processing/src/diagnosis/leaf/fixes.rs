@@ -257,6 +257,18 @@ pub enum DispatchMismatchOwner {
     PayloadImpl,
 }
 
+/// What a `help` names for a missing redirect path that ends in `Nil`, a
+/// [`Leaf::MissingRedirectWiring`](crate::diagnosis::Leaf::MissingRedirectWiring): the fieldless
+/// variant whose payload a dispatch step looks up there. Like [`NearMiss`], it is carried for the
+/// `help` and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct NilPayloadFix {
+    /// Whether the path's last segment is `Nil`, read when the leaf is classified.
+    pub nil_key: bool,
+    /// The fieldless variant whose dispatch step the path is below, e.g. `Empty`.
+    pub variant: Option<String>,
+}
+
 /// Equality and hashing that treat every value alike, for the facts a leaf carries for its `help`s
 /// alone.
 macro_rules! identity_free {
@@ -288,3 +300,4 @@ identity_free!(CopiedFieldFix);
 identity_free!(PayloadFix);
 identity_free!(BoundFix);
 identity_free!(DispatchMismatchFix);
+identity_free!(NilPayloadFix);

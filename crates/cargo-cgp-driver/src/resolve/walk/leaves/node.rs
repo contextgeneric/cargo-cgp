@@ -9,7 +9,9 @@ use crate::resolve::cache::{NodeKey, ResolveCache, SubCause, SubResult, pred_fin
 use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::data::read_partial;
 use crate::resolve::label::{dispatch_hop, dispatch_step_hop, label_for};
-use crate::resolve::query::{is_consumer_trait, is_context_adt, is_provider_trait};
+use crate::resolve::query::{
+    dispatch_step_payload, is_consumer_trait, is_context_adt, is_nil, is_provider_trait,
+};
 use crate::resolve::walk::{
     NodeStep, growing_lookup, is_has_field, provider_step, select_children, terminal_result,
 };
@@ -214,9 +216,15 @@ pub fn merge_children<'tcx>(
     for child in children {
         // A dispatch walk's step has no hop of its own: it names the variant only for the child
         // that is the variant's own bound.
-        let child_hop = node_hop
-            .clone()
-            .or_else(|| dispatch_hop(tcx, erased, child));
+        let step_hop = node_hop
+            .is_none()
+            .then(|| dispatch_hop(tcx, erased, child))
+            .flatten();
+        // A fieldless variant's payload is `Nil`, which the hops below its step name as such.
+        let fieldless = step_hop
+            .as_ref()
+            .and_then(|_| fieldless_step_variant(tcx, erased));
+        let child_hop = node_hop.clone().or(step_hop);
         let sub = resolve_node(cx, child, Some(leaf_ref), context, &child_prefix, depth + 1);
         incomplete |= sub.incomplete;
         // A cycle explains a lookup that never resolves better than a depth cut does, so it wins.
@@ -229,6 +237,9 @@ pub fn merge_children<'tcx>(
         }
         reachable.extend(sub.reachable);
         for mut sc in sub.causes {
+            if let Some(variant) = &fieldless {
+                below_fieldless_variant(&mut sc, variant);
+            }
             if let Some(hop) = &child_hop {
                 // Prepend this node's hop so the stored sub-path is rooted at this node.
                 sc.path.insert(0, ChainNode::Hop(hop.clone()));
@@ -241,6 +252,29 @@ pub fn merge_children<'tcx>(
         reachable,
         incomplete,
         cut,
+    }
+}
+
+/// The fieldless variant that `step`, a dispatch walk's step, tries: a variant whose payload is
+/// `Nil`. `None` for a variant with a payload, and for any other obligation.
+fn fieldless_step_variant<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    step: ty::PolyTraitClause<'tcx>,
+) -> Option<String> {
+    let (variant, payload) = dispatch_step_payload(tcx, step.skip_binder().self_ty())?;
+    is_nil(tcx, payload).then_some(variant)
+}
+
+/// `cause`, a sub-cause below a dispatch step to the fieldless variant `variant`, with each hop's
+/// empty lists written as the `Nil` payload, and the variant named on a leaf whose path ends in
+/// `Nil`.
+fn below_fieldless_variant(cause: &mut SubCause, variant: &str) {
+    cause.leaf.below_fieldless_variant(variant);
+    for node in &mut cause.path {
+        match node {
+            ChainNode::Hop(hop) => hop.write_empty_lists_as_nil(),
+            ChainNode::Leaf(leaf) => leaf.below_fieldless_variant(variant),
+        }
     }
 }
 

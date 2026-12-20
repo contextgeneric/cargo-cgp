@@ -59,8 +59,15 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             path,
             context,
             similar,
+            nil_payload,
         } => {
             fixes.extend(similar_key_fix(context, similar));
+            if let Some(variant) = &nil_payload.variant {
+                fixes.push(whole(format!(
+                    "the variant `{variant}` has no fields, so it dispatches its payload as `Nil`, \
+                     which `use cgp::core::field::types::Nil;` imports"
+                )));
+            }
             if is_typeable_key(path) {
                 fixes.push((FixKind::Wire, context.clone(), Some(path.clone())));
             }

@@ -39,6 +39,16 @@ pub fn dispatch_walk_method(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
 /// The variant a dispatch walk's step tries, when `self_ty` is a step's
 /// `Either<Field<Tag, Value>, Rest>` and `Tag` is a `Symbol!`.
 pub fn dispatch_step_variant<'tcx>(tcx: TyCtxt<'tcx>, self_ty: Ty<'tcx>) -> Option<String> {
+    dispatch_step_payload(tcx, self_ty).map(|(variant, _)| variant)
+}
+
+/// The variant a dispatch walk's step tries and the payload it holds, when `self_ty` is a step's
+/// `Either<Field<Tag, Value>, Rest>` and `Tag` is a `Symbol!`: the tag's name and `Value`, with
+/// regions erased.
+pub fn dispatch_step_payload<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    self_ty: Ty<'tcx>,
+) -> Option<(String, Ty<'tcx>)> {
     let ty::Adt(either, args) = self_ty.kind() else {
         return None;
     };
@@ -51,7 +61,11 @@ pub fn dispatch_step_variant<'tcx>(tcx: TyCtxt<'tcx>, self_ty: Ty<'tcx>) -> Opti
     if !is_cgp_item(tcx, field.did(), FIELD_TYPE, CGP_FIELD_CRATE) {
         return None;
     }
-    decode_symbol(tcx, field_args.type_at(0))
+    let variant = decode_symbol(tcx, field_args.type_at(0))?;
+    Some((
+        variant,
+        tcx.erase_and_anonymize_regions(field_args.type_at(1)),
+    ))
 }
 
 /// Whether `def_id` is a `#[cgp_auto_dispatch]` trait: one with a blanket impl that bounds a

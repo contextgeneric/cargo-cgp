@@ -2,7 +2,8 @@
 
 use cargo_cgp_error_processing::{
     AdapterFix, BoundFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape,
-    DispatchMismatchFix, FieldFix, FieldIssue, Leaf, NearMiss, ProvidesFix, delegate_leaf_shape,
+    DispatchMismatchFix, FieldFix, FieldIssue, Leaf, NearMiss, NilPayloadFix, ProvidesFix,
+    delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -20,7 +21,8 @@ use crate::resolve::classify::{
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
     ProjectionMismatch, abstract_type_component_marker, decode_symbol, is_cgp_item,
-    is_namespace_lookup_trait, is_path_cons, owner_has_impl_of, projected_type, render_path,
+    is_namespace_lookup_trait, is_nil, is_path_cons, owner_has_impl_of, path_cons_parts,
+    projected_type, render_path,
 };
 
 /// Classify the terminal predicate a dependency chain bottoms out on, or `None` when it is a
@@ -141,6 +143,7 @@ fn delegate_component_leaf<'tcx>(
             path: tcx.erase_and_anonymize_regions(key).to_string(),
             similar: wired_near_miss(tcx, self_ty, render_path(tcx, key)),
             context: owner,
+            nil_payload: nil_payload_fix(tcx, key),
         },
         DelegateLeafShape::Wiring => {
             // The programmer fixes it by writing the marker's own item name
@@ -261,9 +264,26 @@ fn namespace_lookup_leaf<'tcx>(
         .map(|table| table.to_string())
         .unwrap_or_else(|| path.clone());
     Leaf::MissingRedirectWiring {
+        nil_payload: nil_payload_fix(tcx, leaf_ref.self_ty()),
         path,
         context,
         similar,
+    }
+}
+
+/// The fact behind a fieldless variant's `help` for a missing redirect path: whether the path's
+/// last segment is `Nil`, the payload a dispatch step looks up for a fieldless variant. The walk
+/// names the variant when the path is below such a step.
+fn nil_payload_fix<'tcx>(tcx: TyCtxt<'tcx>, path: Ty<'tcx>) -> NilPayloadFix {
+    let mut last = None;
+    let mut rest = path;
+    while let Some((head, tail)) = path_cons_parts(tcx, rest) {
+        last = Some(head);
+        rest = tail;
+    }
+    NilPayloadFix {
+        nil_key: last.is_some_and(|segment| is_nil(tcx, segment)),
+        variant: None,
     }
 }
 

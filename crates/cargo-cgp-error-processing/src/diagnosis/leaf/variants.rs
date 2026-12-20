@@ -2,7 +2,8 @@
 
 use crate::diagnosis::leaf::{
     AdapterFix, BoundFix, CopiedFieldFix, CoreProviderFix, DeriveFix, DispatchMismatchFix,
-    EntryFix, FieldFix, FieldIssue, MethodFix, NearMiss, PayloadFix, ProvidesFix, StepsFix,
+    EntryFix, FieldFix, FieldIssue, MethodFix, NearMiss, NilPayloadFix, PayloadFix, ProvidesFix,
+    StepsFix,
 };
 use crate::diagnosis::node::PartialKind;
 
@@ -178,6 +179,9 @@ pub enum Leaf {
         context: String,
         /// A key the context wires that is a likely slip of this path, for a `help`.
         similar: NearMiss,
+        /// The fieldless variant whose `Nil` payload a dispatch step looks up at the path, for a
+        /// `help`. Like [`NearMiss`], it is not part of the leaf's identity.
+        nil_payload: NilPayloadFix,
     },
     /// An associated type the wiring projects through that carries a different type from the one a
     /// provider requires. Like [`Leaf::FieldTypeMismatch`], the trait bound itself holds and only
@@ -384,6 +388,16 @@ impl Leaf {
     pub fn without_step(&mut self, step: &str) {
         if let Leaf::FieldsNotSet { steps, .. } = self {
             steps.without_step(step);
+        }
+    }
+
+    /// Name the fieldless variant `variant` as the dispatch whose `Nil` payload this leaf's path
+    /// looks up, when the path ends in `Nil`. Any other leaf is unchanged.
+    pub fn below_fieldless_variant(&mut self, variant: &str) {
+        if let Leaf::MissingRedirectWiring { nil_payload, .. } = self
+            && nil_payload.nil_key
+        {
+            nil_payload.variant = Some(variant.to_owned());
         }
     }
 

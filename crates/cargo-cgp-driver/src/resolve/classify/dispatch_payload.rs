@@ -6,9 +6,8 @@ use cargo_cgp_error_processing::{
 };
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::config::{CGP_FIELD_CRATE, EITHER_TYPE, FIELD_TYPE};
 use crate::resolve::query::{
-    decode_symbol, dispatch_walk_method, is_auto_dispatch_trait, is_cgp_item, is_nil,
+    dispatch_step_payload, dispatch_walk_method, is_auto_dispatch_trait, is_nil,
 };
 
 /// The [`Leaf::PayloadWithoutTrait`] or [`Leaf::FieldlessVariant`] that the ordinary bound
@@ -27,7 +26,7 @@ pub fn dispatch_payload_leaf<'tcx>(
 ) -> Option<Leaf> {
     let parent = parent?;
     let payload = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
-    let dispatch_step = step_payload(tcx, parent)
+    let dispatch_step = dispatch_step_payload(tcx, parent.self_ty())
         .filter(|&(_, step_payload)| step_payload == payload)
         .filter(|_| {
             dispatch_walk_method(tcx, parent.def_id).is_some()
@@ -63,28 +62,6 @@ pub fn dispatch_payload_leaf<'tcx>(
         }),
         BoundLeafShape::Ordinary => None,
     }
-}
-
-/// The variant and the payload of a dispatch walk's step, when `step`'s `Self` is
-/// `Either<Field<Tag, Value>, Rest>` with a `Symbol!` tag: the tag's name and `Value`.
-fn step_payload<'tcx>(tcx: TyCtxt<'tcx>, step: ty::TraitRef<'tcx>) -> Option<(String, Ty<'tcx>)> {
-    let ty::Adt(either, args) = step.self_ty().kind() else {
-        return None;
-    };
-    if !is_cgp_item(tcx, either.did(), EITHER_TYPE, CGP_FIELD_CRATE) {
-        return None;
-    }
-    let ty::Adt(field, field_args) = args.type_at(0).kind() else {
-        return None;
-    };
-    if !is_cgp_item(tcx, field.did(), FIELD_TYPE, CGP_FIELD_CRATE) {
-        return None;
-    }
-    let variant = decode_symbol(tcx, field_args.type_at(0))?;
-    Some((
-        variant,
-        tcx.erase_and_anonymize_regions(field_args.type_at(1)),
-    ))
 }
 
 /// The walk's context, printed, when it is an enum that declares `variant`: the enum whose

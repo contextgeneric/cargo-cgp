@@ -254,6 +254,44 @@ impl DepNode {
     }
 }
 
+impl DepNode {
+    /// Write each empty list in the hop's types as `Nil`, the payload a fieldless variant
+    /// dispatches. Every hop is rendered with a standalone `Nil` as the `Product![]` the program
+    /// writes, while the hops below a dispatch step to a fieldless variant hold its payload, which
+    /// the leaf and the `@Component.Nil` entry name `Nil`.
+    pub fn write_empty_lists_as_nil(&mut self) {
+        fn nil(text: &mut String) {
+            *text = text.replace(EMPTY_PRODUCT, "Nil");
+        }
+        match self {
+            DepNode::Consumer {
+                trait_ref, context, ..
+            }
+            | DepNode::Provider {
+                trait_ref, context, ..
+            }
+            | DepNode::ProviderRequired {
+                trait_ref, context, ..
+            } => {
+                nil(trait_ref);
+                nil(context);
+            }
+            DepNode::PartialConsumer { trait_ref, .. }
+            | DepNode::PartialProvider { trait_ref, .. }
+            | DepNode::PartialTrait { trait_ref, .. } => nil(trait_ref),
+            DepNode::Redirect { key, .. } => nil(key),
+            DepNode::Trait { trait_ref, self_ty } => {
+                nil(trait_ref);
+                nil(self_ty);
+            }
+            DepNode::Dispatch { .. } => {}
+        }
+    }
+}
+
+/// How the driver renders a standalone empty list, the `Product![]` a program writes for `Nil`.
+pub const EMPTY_PRODUCT: &str = "Product![]";
+
 /// A node of the rendered dependency graph: an interior [`DepNode`] hop or the terminal root-cause
 /// [`Leaf`]. Node identity (used by the graph to merge shared nodes) is structural equality on this
 /// enum.

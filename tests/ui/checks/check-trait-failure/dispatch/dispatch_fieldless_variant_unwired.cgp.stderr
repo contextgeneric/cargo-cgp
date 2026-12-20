@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] missing wiring for `@EncoderComponent.Nil` on `App`
-  --> src/main.rs:45:27
+  --> src/main.rs:46:27
    |
-45 | check_components! { App { EncoderComponent: Msg, } }
+46 | check_components! { App { EncoderComponent: Msg, } }
    |                           ^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E113] missing wiring for `@EncoderComponent.Nil` on `App`
@@ -10,10 +10,11 @@ error[E0277]: [CGP-E001] missing wiring for `@EncoderComponent.Nil` on `App`
              └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
                └─ [CGP-E102] provider trait impl `Encoder<Msg>` with context `App` for provider `UseDispatch`
                  └─ [CGP-E105] the dispatch of `encode` to the variant `Empty`
-                   └─ [CGP-E102] provider trait impl `Encoder<Product![]>` with context `App` for provider `UseContext`
-                     └─ [CGP-E101] consumer trait impl `CanEncode<Product![]>` for context `App`
+                   └─ [CGP-E102] provider trait impl `Encoder<Nil>` with context `App` for provider `UseContext`
+                     └─ [CGP-E101] consumer trait impl `CanEncode<Nil>` for context `App`
                        └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
                          └─ [CGP-E113] missing wiring for `@EncoderComponent.Nil` on `App`
+   = help: the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports
    = help: wire `@EncoderComponent.Nil` to a provider in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0277`.

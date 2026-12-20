@@ -129,6 +129,7 @@ fn missing_wiring_on_one_context_shares_one_help() {
             path: "@app.BarComponent".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
+            nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
         }),
     ];
     assert_eq!(
@@ -280,6 +281,7 @@ fn a_key_holding_a_reference_gets_no_help() {
             path: "@ItemEncoderComponent.&u64".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
+            nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
         }),
         app_cause(Leaf::MissingDispatchEntry {
             key: "&str".to_owned(),
@@ -299,6 +301,7 @@ fn a_key_holding_a_reference_gets_no_help() {
             path: "PathCons<Symbol<3, Chars<'a', Chars<'_', Chars<'b', Nil>>>>, Nil>".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
+            nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
         }),
     ];
     assert_eq!(
@@ -331,6 +334,7 @@ fn a_near_miss_is_named_before_the_fix() {
         path: "@app.GreeterComponent".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss(Some("@App.GreeterComponent".to_owned())),
+        nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
     };
     let wiring = Leaf::MissingWiring {
         component: "GreeterComponent".to_owned(),
@@ -721,6 +725,7 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
         path: "@app.Greeter&".to_owned(),
         context: "App".to_owned(),
         similar: near(similar),
+        nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
     };
     let variant = |similar: Option<&str>| Leaf::MissingVariant {
         name: "circle".to_owned(),
@@ -841,4 +846,49 @@ fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
             .to_owned()]
     );
     assert!(fix_help_messages(&[app_cause(dispatched_mismatch("Feed", None))]).is_empty());
+}
+
+fn nil_entry(variant: Option<&str>) -> Leaf {
+    let mut leaf = Leaf::MissingRedirectWiring {
+        path: "@EncoderComponent.Nil".to_owned(),
+        context: "App".to_owned(),
+        similar: NearMiss::default(),
+        nil_payload: cargo_cgp_error_processing::NilPayloadFix {
+            nil_key: true,
+            variant: None,
+        },
+    };
+    if let Some(variant) = variant {
+        leaf.below_fieldless_variant(variant);
+    }
+    leaf
+}
+
+// Property: a missing `Nil` entry below a dispatch step to a fieldless variant gets the `help`
+//   that names the variant and `Nil`'s import before the wiring `help`, a `Nil` entry outside such
+//   a step gets the wiring `help` alone, and a path that does not end in `Nil` takes no variant
+//   (the error-code catalog's `CGP-E113`).
+#[test]
+fn a_fieldless_variant_names_its_nil_payload() {
+    let wire = "wire `@EncoderComponent.Nil` to a provider in the wiring of `App`".to_owned();
+    assert_eq!(
+        fix_help_messages(&[app_cause(nil_entry(Some("Empty")))]),
+        vec![
+            "the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports"
+                .to_owned(),
+            wire.clone(),
+        ]
+    );
+    assert_eq!(fix_help_messages(&[app_cause(nil_entry(None))]), vec![wire]);
+    let mut other = Leaf::MissingRedirectWiring {
+        path: "@EncoderComponent.Text".to_owned(),
+        context: "App".to_owned(),
+        similar: NearMiss::default(),
+        nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+    };
+    other.below_fieldless_variant("Empty");
+    assert_eq!(
+        fix_help_messages(&[app_cause(other)]),
+        vec!["wire `@EncoderComponent.Text` to a provider in the wiring of `App`".to_owned()]
+    );
 }
