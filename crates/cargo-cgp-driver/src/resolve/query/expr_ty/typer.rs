@@ -93,15 +93,23 @@ impl<'a, 'tcx> ExprTyper<'a, 'tcx> {
     }
 
     /// The type of a value of the ADT `adt_did` that `path` names: the ADT with the arguments the
-    /// path writes, defaults filled in, or with a fresh variable for each argument it leaves out.
+    /// path writes, and a fresh variable for each one it leaves out. A value takes no parameter's
+    /// default, since typeck infers each parameter that a value's path leaves out.
     pub(super) fn adt_value_ty(
         &self,
         adt_did: rustc_span::def_id::DefId,
         path: &hir::Path<'tcx>,
     ) -> Ty<'tcx> {
         let tcx = self.tcx();
-        if let Some(ty) =
-            written_args(tcx, path).and_then(|written| instantiate_written(tcx, adt_did, written))
+        let params = tcx
+            .generics_of(adt_did)
+            .own_params
+            .iter()
+            .filter(|param| !matches!(param.kind, ty::GenericParamDefKind::Lifetime))
+            .count();
+        if let Some(written) = written_args(tcx, path)
+            && written.len() == params
+            && let Some(ty) = instantiate_written(tcx, adt_did, written)
         {
             return ty;
         }
