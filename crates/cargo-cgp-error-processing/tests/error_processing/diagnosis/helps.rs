@@ -892,3 +892,44 @@ fn a_fieldless_variant_names_its_nil_payload() {
         vec!["wire `@EncoderComponent.Text` to a provider in the wiring of `App`".to_owned()]
     );
 }
+
+fn dyn_bound(hint: cargo_cgp_error_processing::BoundHint) -> Leaf {
+    Leaf::Bound {
+        summary: "dyn CanGreet: DynGreeter<App>".to_owned(),
+        fix: cargo_cgp_error_processing::BoundFix(Some(hint)),
+    }
+}
+
+// Property: a `UseDyn` component's bound on its field's value gets the `help` that names the
+//   generated trait the field must hold, or on a partial context the `help` that dyn providers are
+//   not supported there, and an ordinary bound without the hint gets none (the error-code catalog's
+//   `CGP-E117`).
+#[test]
+fn a_use_dyn_field_bound_names_what_the_field_must_hold() {
+    use cargo_cgp_error_processing::{BoundFix, BoundHint, PartialValue};
+    assert_eq!(
+        fix_help_messages(&[app_cause(dyn_bound(BoundHint::DynField {
+            field: "greeter".to_owned(),
+            dyn_trait: "DynGreeter<App>".to_owned(),
+            consumer: "CanGreet".to_owned(),
+        }))]),
+        vec!["the field `greeter` must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet`"
+            .to_owned()]
+    );
+    let builder = PartialValue {
+        kind: PartialKind::Builder,
+        target: "Service".to_owned(),
+        marked: vec!["greeter".to_owned()],
+        optional: Vec::new(),
+    };
+    assert_eq!(
+        fix_help_messages(&[app_cause(dyn_bound(BoundHint::DynOnPartial { context: builder }))]),
+        vec!["dyn providers are not supported on a partial context, such as the builder of `Service` with `greeter` set"
+            .to_owned()]
+    );
+    let plain = Leaf::Bound {
+        summary: "f64: Eq".to_owned(),
+        fix: BoundFix::default(),
+    };
+    assert!(fix_help_messages(&[app_cause(plain)]).is_empty());
+}

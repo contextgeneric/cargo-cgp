@@ -367,9 +367,10 @@ fn assoc_type_mismatch<'tcx>(
     // that it must give the first variant's.
     let dispatched = dispatch_mismatch_owner(tcx, mismatch.trait_ref, parent);
     let owner = match dispatched {
-        Some((owner, _)) => owner,
+        Some(dispatched) => dispatched.owner,
         None => tcx.erase_and_anonymize_regions(mismatch.trait_ref.self_ty()),
     };
+    let named_trait = dispatched.map_or(trait_did, |dispatched| dispatched.trait_did);
     let actual = projected_type(tcx, mismatch.alias)
         .map(|ty| ty.to_string())
         .unwrap_or_else(|| "_".to_owned());
@@ -384,14 +385,14 @@ fn assoc_type_mismatch<'tcx>(
 
     Leaf::AssocTypeMismatch {
         assoc: tcx.item_name(mismatch.assoc_did).to_string(),
-        trait_name: tcx.item_name(trait_did).to_string(),
+        trait_name: tcx.item_name(named_trait).to_string(),
         owner: owner.to_string(),
         expected,
         expected_normalized,
         actual,
         component: abstract_type_component_marker(tcx, trait_did)
             .map(|marker| component_marker_name(tcx, marker)),
-        dispatch: DispatchMismatchFix(dispatched.map(|(_, kind)| kind)),
+        dispatch: DispatchMismatchFix(dispatched.map(|dispatched| dispatched.kind)),
     }
 }
 
