@@ -38,8 +38,8 @@ fn reached(input: &AnchorInput<'_>) -> Vec<usize> {
 
 // Property: the call-site anchor runs before the use-site anchors by component and by consumer,
 // which take the context from the diagnostic's spans and guess the obligation.
-// Concern: a by-component re-check can name an entry that fails on its own, which the call does
-// not need, ahead of the cause the call-site anchor reads from the call.
+// Concern: a by-component re-check can name an entry that fails on its own. The call does not need
+// that entry, and the call-site anchor reads the cause that the call does need.
 // Handled: the list places the call-site entry ahead of both use-site entries.
 #[test]
 fn the_call_site_anchor_runs_before_the_span_reading_use_site_anchors() {
@@ -79,8 +79,8 @@ fn every_but(shut: &[AnchorKind]) -> Vec<usize> {
         .collect()
 }
 
-// Property: a method call (`E0599`) reaches every entry but the dispatch-call anchor, which reads
-// only a method the probe did not find, and the three anchors that read a bound, which stay shut.
+// Property: a method call (`E0599`) reaches every entry but four: the dispatch-call anchor, which
+// reads only a method the probe did not find, and the three anchors that read a bound.
 #[test]
 fn the_bound_anchors_stay_shut_for_a_method_call() {
     assert_eq!(
@@ -95,9 +95,9 @@ fn the_bound_anchors_stay_shut_for_a_method_call() {
     );
 }
 
-// Property: a projection mismatch (`E0271`) reaches the bound-call anchor, whose generic
-// function's bound can fail on an associated type, and leaves the dispatch-call anchor and the two
-// anchors that read a trait used as a bound shut.
+// Property: a projection mismatch (`E0271`) reaches every entry but the dispatch-call anchor and
+// the two anchors that read a trait used as a bound. The bound-call anchor is among those it
+// reaches, since a generic function's bound can fail on an associated type.
 #[test]
 fn a_projection_mismatch_reaches_the_bound_call_anchor() {
     assert_eq!(

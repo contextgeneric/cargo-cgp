@@ -45,9 +45,10 @@ pub enum NodeStep<'tcx> {
 /// reports. That impl still states what the provider needs from the context, and a need that
 /// fails is a separate mistake that outlives the header fix, so the walk descends into it.
 ///
-/// An impl whose unmet clauses ask the obligation's `Self` for a data trait that its derive cannot
-/// give ([`needs_underivable_data_trait`]) is one `Self` can never use, unless the obligation is a
-/// data operation's. The obligation then ends as the leaf, or with no cause at the walk's root.
+/// The walk skips an impl that the obligation's `Self` can never use. Such an impl's unmet clause
+/// asks `Self` for a data trait whose derive cannot apply to it
+/// ([`needs_underivable_data_trait`]). The obligation then ends as the leaf, or with no cause at
+/// the walk's root. A data operation's obligation keeps its impl.
 pub fn select_children<'tcx>(
     tcx: TyCtxt<'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
@@ -110,10 +111,10 @@ pub fn select_children<'tcx>(
         .into_iter()
         .filter(|nested| !holds(tcx, *nested))
         .collect();
-    // An impl the obligation's `Self` can never use. At the walk's root the seed is itself the
-    // cause, which rustc's own diagnostic already names with its helps, so the walk finds nothing;
-    // below the root, the obligation is the leaf. A data operation's own impl stays, since the
-    // data traits it asks for name what the value lacks.
+    // An impl the obligation's `Self` can never use. At the walk's root, the seed is itself the
+    // cause. rustc's diagnostic already names it with its helps, so the walk finds nothing. Below
+    // the root, the obligation is the leaf. A data operation keeps its own impl, because its data
+    // traits name what the value lacks.
     if !is_data_trait(tcx, leaf_ref.def_id)
         && needs_underivable_data_trait(tcx, leaf_ref.self_ty(), &failing)
     {
@@ -137,11 +138,11 @@ pub fn select_children<'tcx>(
     }
 }
 
-/// Whether one of the matched impl's `failing` clauses asks `self_ty` for a data trait that only a
-/// derive implements and that the derive cannot give it, such as `HasExtractorRef` on a struct or
-/// `HasBuilder` on an enum. `self_ty` can then never use the impl, as a struct payload cannot use a
-/// `#[cgp_auto_dispatch]` trait's blanket impl for enums, so the caller ends the obligation rather
-/// than blaming the data traits.
+/// Whether one of the matched impl's `failing` clauses asks `self_ty` for a data trait whose derive
+/// cannot apply to `self_ty`, such as `HasExtractorRef` on a struct or `HasBuilder` on an enum.
+/// `self_ty` can then never use the impl. A struct payload, for example, can never use a
+/// `#[cgp_auto_dispatch]` trait's blanket impl for enums. The caller then ends the obligation
+/// instead of blaming the data traits.
 ///
 /// Postcondition: `true` only when some clause in `failing` has `self_ty` as its `Self`, its trait
 /// comes from a data derive, and `derive_applies` is false for that derive and `self_ty`.

@@ -2,11 +2,11 @@
 //! A generic function bounded on a `#[cgp_auto_dispatch]` trait, called with a foreign enum.
 //!
 //! `total<T: HasArea>` takes `&T`, and `Option<u64>` does not implement `HasArea`. The trait's
-//! blanket impl covers an extensible enum, and no derive can give `Option<u64>` the data traits it
-//! asks for, since the crate does not define the enum. The concern is that the walk blames those
-//! traits on `Option<u64>`. The tool keeps rustc's diagnostic, which names
-//! ``the trait bound `Option<u64>: HasArea` is not satisfied``, and its output is the same without
-//! the walk's skip of an impl the type can never use.
+//! blanket impl covers an extensible enum. No derive can give `Option<u64>` the data traits that
+//! the impl asks for, since the crate does not define the enum. The concern is that the walk blames
+//! those traits on `Option<u64>`. The tool keeps rustc's diagnostic, which names
+//! ``the trait bound `Option<u64>: HasArea` is not satisfied``. Its output is the same without the
+//! walk's skip of an impl that the type can never use.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

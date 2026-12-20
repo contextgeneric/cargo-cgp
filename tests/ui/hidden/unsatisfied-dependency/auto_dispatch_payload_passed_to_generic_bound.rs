@@ -3,8 +3,8 @@
 //!
 //! `total<T: HasArea>` takes `&T`, and `Square` does not implement `HasArea`. The bound-call anchor
 //! types the argument `&square` as `&Square` and walks `Square: HasArea`. The trait's only impl is
-//! its blanket impl for enums, which the struct `Square` can never use, so the walk finds no cause
-//! below the seed. The tool keeps rustc's diagnostic, which names the cause with
+//! its blanket impl for enums, which the struct `Square` can never use. The walk therefore finds no
+//! cause below the seed. The tool keeps rustc's diagnostic, which names the cause with
 //! ``the trait bound `Square: HasArea` is not satisfied``, and does not blame `Square`'s missing
 //! `HasFields` or `HasExtractorRef`.
 //!
