@@ -46,7 +46,7 @@ pub fn overflow_walk(
 /// The consumer obligation of the method call at `primary_span`, when the call's consumer trait is
 /// the one `requirement` (`Context: Trait<…>`) names. The call is recovered as the call-site anchor
 /// recovers a failing call: a context read off the receiver, and the consumer's parameters from the
-/// call's written argument types.
+/// argument types the expression typer reads.
 fn call_obligation<'tcx>(
     tcx: TyCtxt<'tcx>,
     primary_span: Span,

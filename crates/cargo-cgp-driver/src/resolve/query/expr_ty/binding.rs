@@ -12,8 +12,29 @@ impl<'tcx> ExprTyper<'_, 'tcx> {
     /// The type of the binding a path resolves to, references kept. A `let` gives its annotation,
     /// or its initializer's type when it has none, and a fn parameter its declared type, as
     /// written. A field of a tuple-struct or tuple-variant pattern takes the field's type
-    /// ([`pattern_field_ty`](Self::pattern_field_ty)).
+    /// ([`pattern_field_ty`](Self::pattern_field_ty)). A `ref` or `ref mut` binding takes a
+    /// reference to that type, and a `ref pin` binding is not read.
     pub(super) fn binding_ty(&self, binding: HirId) -> Option<Ty<'tcx>> {
+        let tcx = self.tcx();
+        let value_ty = self.bound_value_ty(binding)?;
+        let hir::Node::Pat(hir::Pat {
+            kind: PatKind::Binding(hir::BindingMode(by_ref, _), ..),
+            ..
+        }) = tcx.hir_node(binding)
+        else {
+            return Some(value_ty);
+        };
+        match by_ref {
+            hir::ByRef::No => Some(value_ty),
+            hir::ByRef::Yes(hir::Pinnedness::Not, mutbl) => {
+                Some(Ty::new_ref(tcx, tcx.lifetimes.re_erased, value_ty, *mutbl))
+            }
+            hir::ByRef::Yes(hir::Pinnedness::Pinned, _) => None,
+        }
+    }
+
+    /// The type of the value a binding binds, before a `ref` binding's reference.
+    fn bound_value_ty(&self, binding: HirId) -> Option<Ty<'tcx>> {
         let tcx = self.tcx();
         match tcx.parent_hir_node(binding) {
             hir::Node::LetStmt(let_stmt) => match let_stmt.ty {

@@ -1,0 +1,16 @@
+error[E0277]: [CGP-E003] `Shape` does not implement `HasFields` and `HasExtractorRef`
+  --> src/main.rs:34:21
+   |
+34 |     let _ = area_of(shape);
+   |                     ^^^^^
+   |
+   = note: root causes:
+             - [CGP-E123] `Shape` does not implement `HasFields`
+             - [CGP-E123] `Shape` does not implement `HasExtractorRef`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             ├─ [CGP-E123] `Shape` does not implement `HasFields`
+             └─ [CGP-E123] `Shape` does not implement `HasExtractorRef`
+   = help: add `#[derive(HasFields, ExtractField)]` to `Shape`
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,0 +1,25 @@
+error[E0277]: the trait bound `Shape: HasArea` is not satisfied
+  --> src/main.rs:34:21
+   |
+34 |     let _ = area_of(shape);
+   |             ------- ^^^^^ unsatisfied trait bound
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `HasArea` is not implemented for `Shape`
+  --> src/main.rs:26:1
+   |
+26 | pub enum Shape {
+   | ^^^^^^^^^^^^^^
+help: the trait `HasArea` is implemented for `Circle`
+  --> src/main.rs:17:1
+   |
+17 | impl HasArea for Circle {
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `area_of`
+  --> src/main.rs:29:15
+   |
+29 | fn area_of<T: HasArea>(item: &T) -> f64 {
+   |               ^^^^^^^ required by this bound in `area_of`
+
+For more information about this error, try `rustc --explain E0277`.

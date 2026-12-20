@@ -2,7 +2,7 @@
 
 use rustc_hir::def::{CtorKind, CtorOf, DefKind, Res};
 use rustc_hir::{self as hir, Expr, ExprKind, QPath};
-use rustc_middle::ty::{self, GenericArgs, Ty};
+use rustc_middle::ty::{self, GenericArgs, Ty, Unnormalized};
 use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
@@ -26,8 +26,8 @@ impl<'tcx> ExprTyper<'_, 'tcx> {
     }
 
     /// The declared output of a call to a function or a tuple constructor named by path, generic
-    /// or not: the callee's parameters start as fresh variables, the turbofish fills those it
-    /// writes, and each argument the typer reads is unified with its declared input.
+    /// or not, normalized: the callee's parameters start as fresh variables, the turbofish fills
+    /// those it writes, and each argument the typer reads is unified with its declared input.
     fn path_call_ty(&self, path: &hir::Path<'tcx>, args: &[Expr<'tcx>]) -> Option<Ty<'tcx>> {
         let tcx = self.tcx();
         let Res::Def(kind @ (DefKind::Fn | DefKind::AssocFn | DefKind::Ctor(_, CtorKind::Fn)), did) =
@@ -53,7 +53,15 @@ impl<'tcx> ExprTyper<'_, 'tcx> {
         };
         self.eq_written_args(&ocx, owner, item_args, segment_args);
         let sig = unify_call_inputs(&ocx, did, item_args, args, 0, |arg| self.ty(arg));
-        Some(tcx.erase_and_anonymize_regions(self.resolve(sig.output())))
+        // A projection in the output (`H::Item`) reduces once its arguments are known, as typeck
+        // gives it; one that cannot reduce yet stays a variable.
+        let output = ocx.normalize(
+            &ObligationCause::dummy(),
+            ty::ParamEnv::empty(),
+            Unnormalized::new_wip(sig.output()),
+        );
+        let _ = ocx.try_evaluate_obligations();
+        Some(tcx.erase_and_anonymize_regions(self.resolve(output)))
     }
 
     /// Unify each type argument that `segment_args` writes with the matching explicit parameter
