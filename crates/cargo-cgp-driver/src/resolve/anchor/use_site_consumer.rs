@@ -57,7 +57,7 @@ fn resolve_from_named_trait(
     // struct"), unioned with the *expression* whose type fails (a bound's `E0277` on a call
     // argument, whose context sits on no struct-definition span; see [`contexts_at_spans`]). A
     // builder step runs on the value its call passes. A struct-definition span names a struct whose
-    // definition a note or help points at, such as the builder's target, so a step tries the
+    // definition a note or help points at, such as the builder's target. A step therefore tries the
     // expressions first.
     let from_definitions = context_candidates_from_spans(tcx, spans);
     let from_expressions = contexts_at_spans(tcx, spans);
@@ -101,7 +101,7 @@ fn resolve_from_named_trait(
 ///
 /// A builder step's traits come first, in definition order like the rest. A step called through
 /// its trait path names both the step's trait and its source function's trait in its spans. The
-/// step's blanket impl requires the source's trait, so the step is the obligation the call needs.
+/// step's blanket impl requires the source's trait, so the step's obligation is the call's.
 fn local_traits_from_spans(tcx: TyCtxt<'_>, spans: &[Span], kind: TraitKind) -> Vec<DefId> {
     let mut traits = Vec::new();
     for local in tcx.hir_crate_items(()).definitions() {

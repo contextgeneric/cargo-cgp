@@ -17,7 +17,7 @@ pub enum BuilderStepMarker<'tcx> {
     Field(Ty<'tcx>),
     /// A record step's `IsRecordBuilderStep<Record>`, with the record it inserts.
     Record(Ty<'tcx>),
-    /// A composite's `IsCompositeBuilderStep`, which names no field.
+    /// A composite's `IsCompositeBuilderStep`, which does not name a field.
     Composite,
 }
 
@@ -25,7 +25,7 @@ pub enum BuilderStepMarker<'tcx> {
 /// step's trait has one of `cgp-field`'s three builder-step markers among its supertraits. The
 /// marker is found by `DefId` rather than by position. A module step lists its module trait
 /// first, and a step with `#[use_type]` lists `HasErrorType` after the marker. A program's own
-/// trait with a `BuildField` bound carries no marker, so it is no builder step.
+/// trait with a `BuildField` bound lacks a marker, so it is not a builder step.
 ///
 /// Postcondition: `Some` only when one of `def_id`'s explicit supertraits is one of `cgp-field`'s
 /// three markers, the first such supertrait deciding; a `Field` or `Record` holds that marker's

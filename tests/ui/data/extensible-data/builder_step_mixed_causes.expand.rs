@@ -1,12 +1,12 @@
 #![feature(prelude_import)]
 //! A builder step whose source fails for two causes of different kinds.
 //!
-//! `make_cache` reads `config` before any step sets it, and calls `CanAudit`, which `App` does not
-//! wire. The causes differ in kind, so the headline keeps the class sentence with their count. It
-//! names the step `BuildCache` and the builder of `App` in words, under `[CGP-E051]`. The tree
-//! reaches the missing `AuditorComponent` on `App` through the partial record's forwarding. It
-//! reads the unset `config` as a missing `HasField` derive on `__PartialApp<IsNothing, IsNothing>`,
-//! whose help names no fix the program can make.
+//! `make_cache` reads `config` before any step sets it. It also calls `CanAudit`, which `App` does
+//! not wire. The causes differ in kind, so the headline keeps the class sentence with their count.
+//! The headline names the step `BuildCache` and the builder of `App` in words, under `[CGP-E051]`.
+//! The tree reaches the missing `AuditorComponent` on `App` through the partial record's
+//! forwarding. The tree reads the unset `config` as a missing `HasField` derive on
+//! `__PartialApp<IsNothing, IsNothing>`. That leaf's help does not name a fix the program can make.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
