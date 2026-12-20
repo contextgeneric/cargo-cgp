@@ -39,7 +39,8 @@ pub struct AnchorInput<'d> {
     pub data_call_only: bool,
 }
 
-/// Which anchor an entry of the list is, so the list's order can be stated by name.
+/// Which anchor an entry of the list is, so the list's order can be stated by name. The variants
+/// follow the list's order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AnchorKind {
     /// A `check_components!` entry.
@@ -50,12 +51,12 @@ pub enum AnchorKind {
     ImplSite,
     /// A wrapper impl on a foreign type that holds the context.
     WrapperChain,
+    /// The call-site anchor.
+    CallSite,
     /// The use-site anchor by wired component.
     UseSite,
     /// The use-site anchor by consumer trait.
     UseSiteConsumer,
-    /// The call-site anchor.
-    CallSite,
     /// A call through a `#[cgp_auto_dispatch]` trait.
     DispatchCall,
     /// A call to an extensible-data operation.
