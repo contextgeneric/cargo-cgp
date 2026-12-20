@@ -44,6 +44,10 @@ pub enum NodeStep<'tcx> {
 /// the obligation would end at "not a provider", a consequence of the header `[CGP-E032]` already
 /// reports. That impl still states what the provider needs from the context, and a need that
 /// fails is a separate mistake that outlives the header fix, so the walk descends into it.
+///
+/// An impl whose unmet clauses ask the obligation's `Self` for a data trait that its derive cannot
+/// give ([`needs_underivable_data_trait`]) is one `Self` can never use, unless the obligation is a
+/// data operation's. The obligation then ends as the leaf, or with no cause at the walk's root.
 pub fn select_children<'tcx>(
     tcx: TyCtxt<'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
@@ -141,7 +145,7 @@ pub fn select_children<'tcx>(
 ///
 /// Postcondition: `true` only when some clause in `failing` has `self_ty` as its `Self`, its trait
 /// comes from a data derive, and `derive_applies` is false for that derive and `self_ty`.
-fn needs_underivable_data_trait<'tcx>(
+pub fn needs_underivable_data_trait<'tcx>(
     tcx: TyCtxt<'tcx>,
     self_ty: Ty<'tcx>,
     failing: &[ty::PolyTraitClause<'tcx>],

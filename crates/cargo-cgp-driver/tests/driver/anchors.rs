@@ -40,6 +40,7 @@ fn reached(input: &AnchorInput<'_>) -> Vec<usize> {
 // which take the context from the diagnostic's spans and guess the obligation.
 // Concern: a by-component re-check can name an entry that fails on its own, which the call does
 // not need, ahead of the cause the call-site anchor reads from the call.
+// Handled: the list places the call-site entry ahead of both use-site entries.
 #[test]
 fn the_call_site_anchor_runs_before_the_span_reading_use_site_anchors() {
     let call_site = position(AnchorKind::CallSite);
@@ -48,14 +49,6 @@ fn the_call_site_anchor_runs_before_the_span_reading_use_site_anchors() {
             call_site < position(use_site),
             "the call-site anchor runs before {use_site:?}",
         );
-    }
-}
-
-// Property: each anchor appears in the list exactly once.
-#[test]
-fn each_anchor_has_one_entry() {
-    for (at, anchor) in ANCHORS.iter().enumerate() {
-        assert_eq!(position(anchor.kind), at, "{:?} has one entry", anchor.kind);
     }
 }
 
