@@ -70,6 +70,34 @@ pub fn render_dependency_tree(tree: &DependencyTree) -> String {
         .to_owned()
 }
 
+/// Render several dependency trees as one diagram: one tree renders as
+/// [`render_dependency_tree`] does, and several render as the branches of one root branch, so the
+/// reader sees where each chain starts.
+///
+/// ```text
+/// ├─ consumer trait impl `CanRaiseError<ParseIntError>` for context `App`
+/// │ └─ missing wiring for `ErrorRaiserComponent` on `App`
+/// └─ consumer trait impl `CanRaiseError<String>` for context `App`
+///   └─ missing wiring for `ErrorRaiserComponent` on `App`
+/// ```
+///
+/// The returned string has no trailing newline, and an empty slice renders as the empty string.
+pub fn render_dependency_forest(trees: &[DependencyTree]) -> String {
+    match trees {
+        [] => String::new(),
+        [tree] => render_dependency_tree(tree),
+        _ => {
+            // The branches hang from a root without a label, whose own line is empty and dropped.
+            let root = DependencyTree::node(String::new(), trees.to_vec());
+            render_dependency_tree(&root)
+                .lines()
+                .skip(1)
+                .collect::<Vec<_>>()
+                .join("\n")
+        }
+    }
+}
+
 /// Convert the compiler-free [`DependencyTree`] into a [`termtree::Tree`] for rendering.
 fn to_termtree(node: &DependencyTree) -> Tree<String> {
     let mut rendered = Tree::new(node.label.clone());

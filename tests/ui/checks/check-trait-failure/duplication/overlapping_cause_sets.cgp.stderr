@@ -13,16 +13,16 @@ error[E0277]: [CGP-E001] missing wiring for `@EncoderComponent.Element<u32>` and
               - [CGP-E113] missing wiring for `@EncoderComponent.Element<u32>` on `App`
               - [CGP-E113] missing wiring for `@EncoderComponent.Element<u64>` on `App`
             this is required through the dependency chain:
-              [CGP-E101] consumer trait impl `CanReportFirst` for context `App`
-              └─ [CGP-E102] provider trait impl `FirstReporter` with context `App` for provider `ReportFirst`
-                └─ [CGP-E101] consumer trait impl `CanEncode<Element<u32>>` for context `App`
-                  └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
-                    └─ [CGP-E113] missing wiring for `@EncoderComponent.Element<u32>` on `App`
-              [CGP-E101] consumer trait impl `CanReportSecond` for context `App`
-              └─ [CGP-E102] provider trait impl `SecondReporter` with context `App` for provider `ReportSecond`
-                └─ [CGP-E101] consumer trait impl `CanEncode<Element<u64>>` for context `App`
-                  └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
-                    └─ [CGP-E113] missing wiring for `@EncoderComponent.Element<u64>` on `App`
+              ├─ [CGP-E101] consumer trait impl `CanReportFirst` for context `App`
+              │ └─ [CGP-E102] provider trait impl `FirstReporter` with context `App` for provider `ReportFirst`
+              │   └─ [CGP-E101] consumer trait impl `CanEncode<Element<u32>>` for context `App`
+              │     └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+              │       └─ [CGP-E113] missing wiring for `@EncoderComponent.Element<u32>` on `App`
+              └─ [CGP-E101] consumer trait impl `CanReportSecond` for context `App`
+                └─ [CGP-E102] provider trait impl `SecondReporter` with context `App` for provider `ReportSecond`
+                  └─ [CGP-E101] consumer trait impl `CanEncode<Element<u64>>` for context `App`
+                    └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+                      └─ [CGP-E113] missing wiring for `@EncoderComponent.Element<u64>` on `App`
     = help: wire `@EncoderComponent.Element<u32>` and `@EncoderComponent.Element<u64>` to providers in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0277`.

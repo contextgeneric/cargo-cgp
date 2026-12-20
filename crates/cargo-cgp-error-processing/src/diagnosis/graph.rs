@@ -10,7 +10,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::diagnosis::node::ChainNode;
-use crate::tree::{DependencyTree, render_dependency_tree};
+use crate::tree::{DependencyTree, render_dependency_forest};
 
 /// A dependency DAG built from root→leaf paths. Nodes are deduplicated by structural identity, so a
 /// hop or leaf several paths share is one node with several parents and/or children; edges and path
@@ -130,8 +130,9 @@ impl DependencyGraph {
         }
     }
 
-    /// Render the graph as one `cargo tree`-style diagram per root, joined by newlines and with no
-    /// trailing newline (so a caller can drop it into a diagnostic note).
+    /// Render the graph as one `cargo tree`-style diagram, with several roots as the branches of
+    /// one root branch, and with no trailing newline (so a caller can drop it into a diagnostic
+    /// note).
     pub fn render(&self) -> String {
         self.render_seen(&mut HashSet::new())
     }
@@ -150,12 +151,12 @@ impl DependencyGraph {
         // set this render is also filling would mark the second occurrence `(*)` and fold a linear
         // descent into a false cycle. Within a render, only `expanded`, keyed by id, elides.
         let mut drawn: Vec<ChainNode> = Vec::new();
-        let rendered = self
+        let trees = self
             .roots()
             .into_iter()
-            .map(|root| render_dependency_tree(&self.expand(root, &mut expanded, seen, &mut drawn)))
-            .collect::<Vec<_>>()
-            .join("\n");
+            .map(|root| self.expand(root, &mut expanded, seen, &mut drawn))
+            .collect::<Vec<_>>();
+        let rendered = render_dependency_forest(&trees);
         seen.extend(drawn);
         rendered
     }

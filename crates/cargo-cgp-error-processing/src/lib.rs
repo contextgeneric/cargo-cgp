@@ -73,4 +73,4 @@ pub use signals::{
     unresolved_assoc_type, unresolved_type_in_module, unresolved_type_name,
 };
 pub use syntax::{code_chars, is_ident, is_primitive_type, string_literal_end, with_arguments};
-pub use tree::{DependencyTree, render_dependency_tree};
+pub use tree::{DependencyTree, render_dependency_forest, render_dependency_tree};

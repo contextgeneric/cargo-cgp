@@ -233,12 +233,13 @@ fn merges_two_causes_sharing_a_root_into_one_note() {
 
 /// Two causes reached through *independent* consumer chains that share no node still collapse into
 /// one note (the `parallel_consumers` shape), not two: the `root causes:` heading lists each
-/// distinct leaf, and the graph renders each root chain stacked. Grouping by root cause renders
-/// them as one note; a merge that grouped by shared prefix alone would emit two notes here.
+/// distinct leaf, and the graph renders the root chains as the branches of one root branch.
+/// Grouping by root cause renders them as one note; a merge that grouped by shared prefix alone
+/// would emit two notes here.
 // Property: causes reached through independent chains render as one note listing each leaf, with
-//   each root chain stacked.
+//   the root chains as the branches of one root branch.
 #[test]
-fn independent_root_causes_render_as_one_note_with_stacked_chains() {
+fn independent_root_causes_render_as_one_note_with_branched_chains() {
     let causes = vec![
         one_path(
             field_leaf("height", "App", FieldIssue::Missing),
@@ -262,10 +263,10 @@ fn independent_root_causes_render_as_one_note_with_stacked_chains() {
          \x20 - [CGP-E110] missing field `height` on `App`\n\
          \x20 - [CGP-E110] missing field `width` on `App`\n\
          this is required through the dependency chain:\n\
-         \x20 [CGP-E101] consumer trait impl `CanCalculateArea` for context `App`\n\
-         \x20 └─ [CGP-E110] missing field `height` on `App`\n\
-         \x20 [CGP-E101] consumer trait impl `CanReportWidth` for context `App`\n\
-         \x20 └─ [CGP-E110] missing field `width` on `App`"
+         \x20 ├─ [CGP-E101] consumer trait impl `CanCalculateArea` for context `App`\n\
+         \x20 │ └─ [CGP-E110] missing field `height` on `App`\n\
+         \x20 └─ [CGP-E101] consumer trait impl `CanReportWidth` for context `App`\n\
+         \x20   └─ [CGP-E110] missing field `width` on `App`"
     );
 }
 
