@@ -5,8 +5,8 @@
 use cargo_cgp_error_processing::signals::is_rejected_variant_text;
 use cargo_cgp_error_processing::{
     explain_footer_codes, explain_list_text, explain_pointer_text, invokes_macro,
-    is_copy_bound_text, is_explain_footer_text, is_explain_list_text, is_method_bounds_text,
-    is_method_probe_advice_text, is_missing_type_parameter_help_text,
+    is_copy_bound_text, is_explain_footer_text, is_explain_list_text, is_log_value_bound_text,
+    is_method_bounds_text, is_method_probe_advice_text, is_missing_type_parameter_help_text,
     is_question_mark_cascade_text, is_recursion_limit_help_text, is_untyped_raise_bound_text,
     mentions_orphan_param_text, mentions_wiring_text, overflow_requirement_rest,
     unresolved_assoc_type, unresolved_type_in_module, unresolved_type_name,
@@ -345,5 +345,20 @@ fn untyped_raise_signal_matches_only_a_raise_bound_over_an_unknown_source() {
     ));
     assert!(!is_untyped_raise_bound_text(
         "the trait bound `App: CanWrapError<_>` is not satisfied"
+    ));
+}
+
+// Property: `is_log_value_bound_text` holds for an unmet `LogValue` bound, by reference or held by
+//   value, and not for another trait's bound (its doc).
+#[test]
+fn log_value_signal_matches_only_a_log_value_bound() {
+    assert!(is_log_value_bound_text(
+        "the trait bound `User: LogValue` is not satisfied"
+    ));
+    assert!(is_log_value_bound_text(
+        "the trait bound `User: LogValue` is not satisfied in `User`"
+    ));
+    assert!(!is_log_value_bound_text(
+        "the trait bound `User: Debug` is not satisfied"
     ));
 }

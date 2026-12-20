@@ -3,14 +3,13 @@
 //!
 //! `Version` implements `Display` and derives `Debug`, so it can be logged as `%version` or
 //! `?version`. `Token` implements neither, so no shorthand logs it. Each `log_info!` call fails
-//! with rustc's `E0277`, which lists the trait's other implementors, and the tool passes both
-//! through.
+//! with rustc's `E0277`, and the tool rewords both as `[CGP-E083]`. The help for `version` names
+//! both shorthands, and `token` gets no help.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E083
 
 use core::fmt;
 

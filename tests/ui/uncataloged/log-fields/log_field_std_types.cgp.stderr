@@ -1,61 +1,25 @@
-error[E0277]: the trait bound `Vec<String>: LogValue` is not satisfied
-  --> src/main.rs:20:13
+error[E0277]: [CGP-E083] the log field `names` has the type `Vec<String>`, which is not a `LogValue`
+  --> src/main.rs:19:13
    |
-20 |     log_info!(names = names; "names");
-   |             ^ the trait `LogValue` is not implemented for `Vec<String>`
+19 |     log_info!(names = names; "names");
+   |             ^
    |
-   = help: the following other types implement trait `LogValue`:
-             &T
-             &mut T
-             (dyn std::error::Error + 'static)
-             (dyn std::error::Error + Send + 'static)
-             (dyn std::error::Error + Send + Sync + 'static)
-             (dyn std::error::Error + Sync + 'static)
-             Arguments<'_>
-             Box<T>
-           and 33 others
-   = note: required for `&Vec<String>` to implement `LogValue`
-   = note: required because it appears within the type `&Vec<String>`
-   = note: required for the cast from `&&Vec<String>` to `&dyn LogValue`
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?names`
 
-error[E0277]: the trait bound `Option<String>: LogValue` is not satisfied
-  --> src/main.rs:26:13
+error[E0277]: [CGP-E083] the log field `nick` has the type `Option<String>`, which is not a `LogValue`
+  --> src/main.rs:25:13
    |
-26 |     log_info!(nick = nick; "nick");
-   |             ^ the trait `LogValue` is not implemented for `Option<String>`
+25 |     log_info!(nick = nick; "nick");
+   |             ^
    |
-   = help: the following other types implement trait `LogValue`:
-             &T
-             &mut T
-             (dyn std::error::Error + 'static)
-             (dyn std::error::Error + Send + 'static)
-             (dyn std::error::Error + Send + Sync + 'static)
-             (dyn std::error::Error + Sync + 'static)
-             Arguments<'_>
-             Box<T>
-           and 33 others
-   = note: required for `&Option<String>` to implement `LogValue`
-   = note: required because it appears within the type `&Option<String>`
-   = note: required for the cast from `&&Option<String>` to `&dyn LogValue`
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?nick`
 
-error[E0277]: the trait bound `PathBuf: LogValue` is not satisfied
-  --> src/main.rs:32:13
+error[E0277]: [CGP-E083] the log field `path` has the type `PathBuf`, which is not a `LogValue`
+  --> src/main.rs:31:13
    |
-32 |     log_info!(path = path; "path");
-   |             ^ the trait `LogValue` is not implemented for `PathBuf`
+31 |     log_info!(path = path; "path");
+   |             ^
    |
-   = help: the following other types implement trait `LogValue`:
-             &T
-             &mut T
-             (dyn std::error::Error + 'static)
-             (dyn std::error::Error + Send + 'static)
-             (dyn std::error::Error + Send + Sync + 'static)
-             (dyn std::error::Error + Sync + 'static)
-             Arguments<'_>
-             Box<T>
-           and 33 others
-   = note: required for `&PathBuf` to implement `LogValue`
-   = note: required because it appears within the type `&PathBuf`
-   = note: required for the cast from `&&PathBuf` to `&dyn LogValue`
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?path`
 
 For more information about this error, try `rustc --explain E0277`.

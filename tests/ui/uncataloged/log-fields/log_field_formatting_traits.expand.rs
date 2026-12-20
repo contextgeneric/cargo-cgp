@@ -4,11 +4,10 @@
 //!
 //! `Version` implements `Display` and derives `Debug`, so it can be logged as `%version` or
 //! `?version`. `Token` implements neither, so no shorthand logs it. Each `log_info!` call fails
-//! with rustc's `E0277`, which lists the trait's other implementors, and the tool passes both
-//! through.
+//! with rustc's `E0277`, and the tool rewords both as `[CGP-E083]`. The help for `version` names
+//! both shorthands, and `token` gets no help.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -53,7 +52,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                37u32,
+                36u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["version"];
             if <Self as CanFilterLog<
@@ -95,7 +94,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                43u32,
+                42u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["token"];
             if <Self as CanFilterLog<

@@ -49,6 +49,16 @@ pub fn is_untyped_raise_bound_text(text: &str) -> bool {
         && (text.contains("CanRaiseErrorWithContext<_>`") || text.contains("CanRaiseError<_>`"))
 }
 
+/// Whether a message is the `E0277` of an unmet `LogValue` bound, as "the trait bound `User:
+/// LogValue` is not satisfied", which a log field of another type gives, or "… is not satisfied in
+/// `User`" for a field held by value. The body-mistake stage then looks for the log call at the
+/// caret.
+pub fn is_log_value_bound_text(text: &str) -> bool {
+    text.starts_with("the trait bound `")
+        && (text.ends_with("LogValue` is not satisfied")
+            || text.contains("LogValue` is not satisfied in `"))
+}
+
 /// Whether a message is rustc's "item on an unbounded type parameter" `E0599` help: "items from
 /// traits can only be used if the type parameter is bounded by the trait". This is the failure a
 /// higher-order provider hits when it calls an inner provider it never imported with

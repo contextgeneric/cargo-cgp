@@ -7,19 +7,25 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
 
 use cargo_cgp_error_processing::{
-    BodyMistake, BodyMistakeFacts, BodyMistakeKind, BodySignal, body_mistake,
+    BodyMistake, BodyMistakeFacts, BodyMistakeKind, BodySignal, LogFieldForm, body_mistake,
 };
+use rustc_ast::LitKind;
 use rustc_hir::def::{DefKind, Res};
-use rustc_hir::{Expr, ExprKind, GenericArg, MatchSource, QPath};
+use rustc_hir::{self as hir, Expr, ExprKind, GenericArg, MatchSource, Node, QPath};
 use rustc_infer::infer::TyCtxtInferExt as _;
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode};
-use rustc_span::Span;
+use rustc_infer::traits::Obligation;
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};
 use rustc_span::def_id::DefId;
+use rustc_span::{Span, sym};
+use rustc_trait_selection::traits::ObligationCause;
+use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 
-use crate::config::CGP_ERROR_CRATE;
+use crate::config::{
+    CGP_ERROR_CRATE, CGP_LOG_EXTRA_CRATE, LOG_KEYS_CONST, LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT,
+};
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{
-    ExprTyper, enclosing_trait_impl, is_cgp_definition_impl, is_cgp_item, local_body_exprs,
+    ExprTyper, enclosing_trait_impl, holds, is_cgp_definition_impl, is_cgp_item, local_body_exprs,
 };
 
 /// The trait whose `Error` is the context's abstract error type.
@@ -140,6 +146,207 @@ pub fn detect_wrap_foreign_error(tcx: TyCtxt<'_>, primary_span: Span) -> Option<
     }
 }
 
+/// Recognize the `E0277` of a `#[handle_log]` macro's field whose type is not a `LogValue`, in a
+/// host's body, whose caret is the macro's call at `primary_span`, and recover the field, its type,
+/// and the form that decides the fix, or `None` for any other diagnostic.
+///
+/// Postcondition: `Some` only when all of these hold:
+/// - the macro's expansion at `primary_span` casts the binding `__cgp_log_value_N` of exactly one
+///   field to `&dyn LogValue`, `cgp-log-extra`'s trait, whose value's type, references peeled, does
+///   not implement `LogValue` in the impl's environment;
+/// - the call sits in a method of an impl that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`
+///   lowered;
+/// - the expansion's `__CGP_LOG_KEYS` const holds a key at position `N`.
+///
+/// The form is generic for a type parameter, abstract for a projection on a type parameter, whose
+/// trait the fix bounds, and concrete otherwise, with the formatting traits the solver confirms.
+pub fn detect_log_field_not_log_value(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyMistake> {
+    let callsite = primary_span.source_callsite();
+    // The macro spans the items it generates on its call's `!`, so they share the caret's call
+    // site.
+    let from_call = |span: Span| span.source_callsite() == callsite;
+    let mut failing = local_body_exprs(tcx)
+        .filter(|expr| from_call(expr.span))
+        .filter_map(|expr| log_value_cast(tcx, expr))
+        .filter_map(|(position, value, method, log_value)| {
+            let ty = field_value_ty(tcx, method, value)?.peel_refs();
+            (!implements(tcx, method, log_value, ty)).then_some((position, ty, method))
+        });
+    let (position, ty, method) = failing.next()?;
+    if failing.next().is_some() {
+        return None;
+    }
+    let impl_did = enclosing_trait_impl(tcx, method)?;
+    let field = log_key_at(tcx, &from_call, position)?;
+    let facts = BodyMistakeFacts {
+        signal: BodySignal::LogValueBound,
+        in_host_body: is_cgp_definition_impl(tcx, impl_did),
+        confirmed: true,
+    };
+    let BodyMistakeKind::LogFieldNotLogValue = body_mistake(facts)? else {
+        return None;
+    };
+    let function = tcx.item_name(method).to_string();
+    let (ty_name, form) = match ty.kind() {
+        ty::Param(param) => (param.name.to_string(), LogFieldForm::Generic { function }),
+        ty::Alias(_, alias) => {
+            let ty::AliasTyKind::Projection { def_id } = alias.kind else {
+                return None;
+            };
+            if !matches!(alias.self_ty().kind(), ty::Param(_)) {
+                return None;
+            }
+            let trait_name = tcx.item_name(tcx.parent(def_id)).to_string();
+            (
+                tcx.item_name(def_id).to_string(),
+                LogFieldForm::Abstract {
+                    function,
+                    trait_name,
+                },
+            )
+        }
+        _ => (
+            render_ty(tcx, ty),
+            LogFieldForm::Concrete {
+                debug: implements_diagnostic_trait(tcx, sym::Debug, ty),
+                display: implements_diagnostic_trait(tcx, sym::Display, ty),
+            },
+        ),
+    };
+    Some(BodyMistake::LogFieldNotLogValue {
+        field,
+        ty: ty_name,
+        form,
+    })
+}
+
+/// The position, the value, the method, and `LogValue`'s `DefId` of a `#[handle_log]` expansion's
+/// cast `__cgp_log_value_N as &dyn LogValue`, or `None` for any other expression. The value is the
+/// expression the binding takes a reference to, the field's own expression.
+fn log_value_cast<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    expr: &'tcx Expr<'tcx>,
+) -> Option<(usize, &'tcx Expr<'tcx>, DefId, DefId)> {
+    let ExprKind::Cast(binding, target) = expr.kind else {
+        return None;
+    };
+    let hir::TyKind::Ref(_, object, _) = target.kind else {
+        return None;
+    };
+    let hir::TyKind::TraitObject(bounds, _) = object.kind else {
+        return None;
+    };
+    let trait_did = bounds.first()?.trait_ref.trait_def_id()?;
+    if !is_cgp_item(tcx, trait_did, LOG_VALUE_TRAIT, CGP_LOG_EXTRA_CRATE) {
+        return None;
+    }
+    let ExprKind::Path(QPath::Resolved(None, path)) = binding.kind else {
+        return None;
+    };
+    let Res::Local(binding_id) = path.res else {
+        return None;
+    };
+    let name = tcx.hir_name(binding_id);
+    let position = name
+        .as_str()
+        .strip_prefix(LOG_VALUE_BINDING_PREFIX)?
+        .parse()
+        .ok()?;
+    let Node::LetStmt(local) = tcx.parent_hir_node(binding_id) else {
+        return None;
+    };
+    let ExprKind::AddrOf(_, _, value) = local.init?.kind else {
+        return None;
+    };
+    let method = tcx.hir_enclosing_body_owner(expr.hir_id).to_def_id();
+    Some((position, value, method, trait_did))
+}
+
+/// The type of a log field's value: a parameter of `method` takes its declared input, which keeps
+/// an abstract type that `#[use_type]` writes, and any other expression the type the typer reads.
+fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, method: DefId, value: &Expr<'tcx>) -> Option<Ty<'tcx>> {
+    if let ExprKind::Path(QPath::Resolved(None, path)) = value.kind
+        && let Res::Local(binding_id) = path.res
+        && let Some(local) = method.as_local()
+        && let Some(index) = tcx
+            .hir_body_owned_by(local)
+            .params
+            .iter()
+            .position(|param| param.pat.hir_id == binding_id)
+    {
+        let input = tcx
+            .fn_sig(method)
+            .instantiate_identity()
+            .skip_norm_wip()
+            .inputs()
+            .skip_binder()
+            .get(index)
+            .copied()?;
+        return Some(tcx.erase_and_anonymize_regions(input));
+    }
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let typer = ExprTyper::new(&infcx);
+    let ty = typer.resolve(typer.ty(value)?);
+    (!ty.has_non_region_infer()).then(|| tcx.erase_and_anonymize_regions(ty))
+}
+
+/// Whether `ty` implements the trait `trait_did` in the environment of `method`.
+fn implements<'tcx>(tcx: TyCtxt<'tcx>, method: DefId, trait_did: DefId, ty: Ty<'tcx>) -> bool {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let obligation = Obligation::new(
+        tcx,
+        ObligationCause::dummy(),
+        tcx.param_env(method),
+        ty::TraitRef::new(tcx, trait_did, [ty]),
+    );
+    infcx.predicate_must_hold_modulo_regions(&obligation)
+}
+
+/// Whether `ty` implements the standard trait that the diagnostic item `name` names, such as
+/// `Debug` or `Display`.
+fn implements_diagnostic_trait<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    name: rustc_span::Symbol,
+    ty: Ty<'tcx>,
+) -> bool {
+    tcx.get_diagnostic_item(name).is_some_and(|did| {
+        holds(
+            tcx,
+            ty::Binder::dummy(ty::TraitRef::new(tcx, did, [ty])).upcast(tcx),
+        )
+    })
+}
+
+/// The key at `position` of the `__CGP_LOG_KEYS` const in the expansion that `from_call` accepts.
+fn log_key_at(
+    tcx: TyCtxt<'_>,
+    from_call: &impl Fn(Span) -> bool,
+    position: usize,
+) -> Option<String> {
+    local_body_exprs(tcx)
+        .filter(|expr| from_call(expr.span))
+        .filter(|expr| {
+            tcx.item_name(tcx.hir_enclosing_body_owner(expr.hir_id).to_def_id())
+                .as_str()
+                == LOG_KEYS_CONST
+        })
+        .find_map(|expr| {
+            let ExprKind::AddrOf(_, _, array) = expr.kind else {
+                return None;
+            };
+            let ExprKind::Array(keys) = array.kind else {
+                return None;
+            };
+            match keys.get(position)?.kind {
+                ExprKind::Lit(lit) => match lit.node {
+                    LitKind::Str(key, _) => Some(key.to_string()),
+                    _ => None,
+                },
+                _ => None,
+            }
+        })
+}
+
 /// The innermost call overlapping `primary_span` whose callee `is_magic` accepts, with the method
 /// whose body holds it and that method's trait impl.
 fn magic_call_at<'tcx>(
@@ -223,7 +430,7 @@ fn result_error_type<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<Ty<'t
     let ty::Adt(adt, args) = ty.kind() else {
         return None;
     };
-    if !tcx.is_diagnostic_item(rustc_span::sym::Result, adt.did()) {
+    if !tcx.is_diagnostic_item(sym::Result, adt.did()) {
         return None;
     }
     let error = args.type_at(1);
@@ -242,7 +449,7 @@ fn returns_abstract_error(tcx: TyCtxt<'_>, method: DefId) -> bool {
     let ty::Adt(adt, args) = output.kind() else {
         return false;
     };
-    if !tcx.is_diagnostic_item(rustc_span::sym::Result, adt.did()) {
+    if !tcx.is_diagnostic_item(sym::Result, adt.did()) {
         return false;
     }
     is_abstract_error(tcx, args.type_at(1))

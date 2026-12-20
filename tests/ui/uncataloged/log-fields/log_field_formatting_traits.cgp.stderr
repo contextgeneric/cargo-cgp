@@ -1,51 +1,15 @@
-error[E0277]: the trait bound `Version: LogValue` is not satisfied
-  --> src/main.rs:37:13
+error[E0277]: [CGP-E083] the log field `version` has the type `Version`, which is not a `LogValue`
+  --> src/main.rs:36:13
    |
-37 |     log_info!(version = version; "version");
-   |             ^ unsatisfied trait bound
+36 |     log_info!(version = version; "version");
+   |             ^
    |
-help: the trait `LogValue` is not implemented for `Version`
-  --> src/main.rs:20:1
-   |
-20 | pub struct Version {
-   | ^^^^^^^^^^^^^^^^^^
-   = help: the following other types implement trait `LogValue`:
-             &T
-             &mut T
-             (dyn std::error::Error + 'static)
-             (dyn std::error::Error + Send + 'static)
-             (dyn std::error::Error + Send + Sync + 'static)
-             (dyn std::error::Error + Sync + 'static)
-             Arguments<'_>
-             Box<T>
-           and 33 others
-   = note: required for `&Version` to implement `LogValue`
-   = note: required because it appears within the type `&Version`
-   = note: required for the cast from `&&Version` to `&dyn LogValue`
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?version`, or through `Display`, as `%version`
 
-error[E0277]: the trait bound `Token: LogValue` is not satisfied
-  --> src/main.rs:43:13
+error[E0277]: [CGP-E083] the log field `token` has the type `Token`, which is not a `LogValue`
+  --> src/main.rs:42:13
    |
-43 |     log_info!(token = token; "token");
-   |             ^ unsatisfied trait bound
-   |
-help: the trait `LogValue` is not implemented for `Token`
-  --> src/main.rs:30:1
-   |
-30 | pub struct Token {
-   | ^^^^^^^^^^^^^^^^
-   = help: the following other types implement trait `LogValue`:
-             &T
-             &mut T
-             (dyn std::error::Error + 'static)
-             (dyn std::error::Error + Send + 'static)
-             (dyn std::error::Error + Send + Sync + 'static)
-             (dyn std::error::Error + Sync + 'static)
-             Arguments<'_>
-             Box<T>
-           and 33 others
-   = note: required for `&Token` to implement `LogValue`
-   = note: required because it appears within the type `&Token`
-   = note: required for the cast from `&&Token` to `&dyn LogValue`
+42 |     log_info!(token = token; "token");
+   |             ^
 
 For more information about this error, try `rustc --explain E0277`.

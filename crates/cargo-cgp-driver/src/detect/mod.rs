@@ -26,7 +26,8 @@ mod wiring_name;
 pub use ambiguous_names::ambiguous_type_names;
 pub use auto_dispatch_overlap::classify_auto_dispatch_overlap;
 pub use body_mistake::{
-    detect_question_mark_on_foreign_error, detect_untyped_raise, detect_wrap_foreign_error,
+    detect_log_field_not_log_value, detect_question_mark_on_foreign_error, detect_untyped_raise,
+    detect_wrap_foreign_error,
 };
 pub use cgp_impl_misuse::{DetectedCgpImplMisuse, detect_cgp_impl_misuses};
 pub use conflict::{ConflictAction, ConflictTrait, classify_wiring_conflict};

@@ -1,14 +1,13 @@
 //! Log fields of common standard-library types, one `#[handle_log]` function each.
 //!
 //! `Vec<String>`, `Option<String>`, and `PathBuf` are not `LogValue`s, while `String` is. So the
-//! first three functions each fail with rustc's `E0277`, and `log_text` compiles. The tool passes
-//! the three errors through. The fix logs each through `Debug`, as `?names`, `?nick`, and `?path`.
+//! first three functions each fail with rustc's `E0277`, and `log_text` compiles. The tool rewords
+//! each as `[CGP-E083]`, with the help to log it through `Debug`: `?names`, `?nick`, and `?path`.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E083
 
 use std::path::PathBuf;
 

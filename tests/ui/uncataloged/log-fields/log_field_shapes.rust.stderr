@@ -1,13 +1,13 @@
 error[E0277]: the trait bound `User: LogValue` is not satisfied in `User`
-  --> src/main.rs:25:13
+  --> src/main.rs:26:13
    |
-25 |     log_info!(user = user; "local");
+26 |     log_info!(user = user; "local");
    |             ^ unsatisfied trait bound
    |
 help: within `User`, the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
+  --> src/main.rs:18:1
    |
-17 | pub struct User {
+18 | pub struct User {
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -20,22 +20,22 @@ help: within `User`, the trait `LogValue` is not implemented for `User`
              Box<T>
            and 33 others
 note: required because it appears within the type `User`
-  --> src/main.rs:17:12
+  --> src/main.rs:18:12
    |
-17 | pub struct User {
+18 | pub struct User {
    |            ^^^^
    = note: required for the cast from `&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:31:13
+  --> src/main.rs:32:13
    |
-31 |     log_info!(first = first, second = second; "pair");
+32 |     log_info!(first = first, second = second; "pair");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
+  --> src/main.rs:18:1
    |
-17 | pub struct User {
+18 | pub struct User {
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T

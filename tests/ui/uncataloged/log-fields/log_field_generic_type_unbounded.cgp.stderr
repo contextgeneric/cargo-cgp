@@ -1,11 +1,9 @@
-error[E0277]: the trait bound `T: LogValue` is not satisfied
-  --> src/main.rs:19:13
+error[E0277]: [CGP-E083] the log field `value` has the generic type `T`, which `show_value` does not bound by `LogValue`
+  --> src/main.rs:18:13
    |
-19 |     log_info!(value = value; "showing");
-   |             ^ the trait `LogValue` is not implemented for `T`
+18 |     log_info!(value = value; "showing");
+   |             ^
    |
-   = note: required for `&T` to implement `LogValue`
-   = note: required because it appears within the type `&T`
-   = note: required for the cast from `&&T` to `&dyn LogValue`
+   = help: bound it, as `T: LogValue` with `use cgp::core::log::LogValue;`, or as `T: core::fmt::Debug` and log it as `?value`
 
 For more information about this error, try `rustc --explain E0277`.

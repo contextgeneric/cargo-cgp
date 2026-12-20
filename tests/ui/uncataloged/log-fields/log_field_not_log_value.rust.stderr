@@ -1,13 +1,13 @@
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:33:13
+  --> src/main.rs:32:13
    |
-33 |     log_info!(user = user; "greeting");
+32 |     log_info!(user = user; "greeting");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:19:1
+  --> src/main.rs:18:1
    |
-19 | pub struct User {
+18 | pub struct User {
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T

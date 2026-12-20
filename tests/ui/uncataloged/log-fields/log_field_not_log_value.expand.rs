@@ -3,12 +3,11 @@
 //!
 //! `log_info!(user = user; …)` requires the value's type to implement `LogValue`, and `User`
 //! derives only `Debug`. rustc reports `E0277`, "the trait bound `User: LogValue` is not
-//! satisfied", with a list of the trait's other implementors. The tool passes it through. The fix
-//! logs the value through `Debug`, as `?user`. The fixture imports the logger's key beside its
-//! provider trait, so it pins this mistake alone.
+//! satisfied", with a list of the trait's other implementors. The tool rewords it as `[CGP-E083]`,
+//! which names the field and its type, with the help to log it through `Debug`, as `?user`. The
+//! fixture imports the logger's key beside its provider trait, so it pins this mistake alone.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -57,7 +56,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                33u32,
+                32u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<
