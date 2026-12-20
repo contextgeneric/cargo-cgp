@@ -27,6 +27,10 @@ pub enum BuilderStepMarker<'tcx> {
 /// first, and a step with `#[use_type]` lists `HasErrorType` after the marker. A program's own
 /// trait with a `BuildField` bound carries no marker, so it is no builder step.
 ///
+/// Postcondition: `Some` only when one of `def_id`'s explicit supertraits is one of `cgp-field`'s
+/// three markers, the first such supertrait deciding; a `Field` or `Record` holds that marker's
+/// argument.
+///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md` for the anchors
 /// that classify a step's call, and `cgp-knowledge-base/cgp/reference/attributes/builder.md` for
 /// the markers.
