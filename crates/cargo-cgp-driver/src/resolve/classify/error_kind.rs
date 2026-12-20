@@ -1,8 +1,8 @@
 //! Reading an ordinary bound on a source error's `ErrorImplKind` that an error raiser puts on it.
 
-use cargo_cgp_error_processing::{ErrorKindFix, ErrorRoute, FormatTrait, Leaf};
+use cargo_cgp_error_processing::{ErrorKindFacts, Leaf, RaiserEntryFacts, error_kind_fix};
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
-use rustc_span::sym;
+use rustc_span::{Symbol, sym};
 
 use crate::config::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, CGP_ERROR_CRATE, DELEGATE_COMPONENT_TRAIT,
@@ -32,7 +32,8 @@ pub fn error_kind_under_raiser<'tcx>(
 }
 
 /// The [`Leaf::SourceWithoutErrorKind`] for the ordinary bound `leaf_ref` on a source error's
-/// `ErrorImplKind`, below `parent`, the raiser's `ErrorRaiser` obligation.
+/// `ErrorImplKind`, below `parent`, the raiser's `ErrorRaiser` obligation. [`error_kind_fix`]
+/// decides its fix over the facts read here.
 ///
 /// Precondition: [`error_kind_under_raiser`] holds for `leaf_ref` and `parent`.
 pub fn source_without_error_kind_leaf<'tcx>(
@@ -43,47 +44,41 @@ pub fn source_without_error_kind_leaf<'tcx>(
     let source = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
     let raiser = tcx.erase_and_anonymize_regions(parent.self_ty());
     let context = parent.args.types().nth(1)?;
+    let facts = ErrorKindFacts {
+        local: is_local_adt(source),
+        display: implements(tcx, sym::Display, source),
+        debug: implements(tcx, sym::Debug, source),
+        entry: raiser_entry(tcx, context, raiser),
+    };
     Some(Leaf::SourceWithoutErrorKind {
         source: render_ty(tcx, source),
         context: render_ty(tcx, context),
-        fix: ErrorKindFix {
-            local: is_local_adt(source),
-            format: format_trait(tcx, source),
-            route: raiser_route(tcx, context, raiser),
-        },
+        fix: error_kind_fix(facts),
     })
 }
 
-/// The formatting trait a raiser that formats `source` would use: `Display` when the solver
-/// confirms it, else `Debug`, or `None` when `source` implements neither.
-fn format_trait<'tcx>(tcx: TyCtxt<'tcx>, source: Ty<'tcx>) -> Option<FormatTrait> {
-    let implements = |name| {
-        tcx.get_diagnostic_item(name).is_some_and(|did| {
-            holds(
-                tcx,
-                ty::Binder::dummy(ty::TraitRef::new(tcx, did, [source])).upcast(tcx),
-            )
-        })
-    };
-    if implements(sym::Display) {
-        Some(FormatTrait::Display)
-    } else if implements(sym::Debug) {
-        Some(FormatTrait::Debug)
-    } else {
-        None
-    }
+/// Whether the solver confirms that `ty` implements the trait the diagnostic item `name` names.
+fn implements<'tcx>(tcx: TyCtxt<'tcx>, name: Symbol, ty: Ty<'tcx>) -> bool {
+    tcx.get_diagnostic_item(name).is_some_and(|did| {
+        holds(
+            tcx,
+            ty::Binder::dummy(ty::TraitRef::new(tcx, did, [ty])).upcast(tcx),
+        )
+    })
 }
 
-/// How `context`'s own `DelegateComponent<ErrorRaiserComponent>` entry routes its raiser: a
-/// redirect, from `open` or a `=> @path` entry, named by its path, or the bare key wired to
-/// `raiser` itself. `None` without an entry of
-/// that concrete key, as under a namespace's blanket join, and for an entry that names another
-/// provider, whose route the help cannot rewrite.
-fn raiser_route<'tcx>(
+/// The facts of `context`'s own `DelegateComponent<ErrorRaiserComponent>` entry, or `None` without
+/// an entry of that concrete key, as under a namespace's blanket join. Coherence allows at most one
+/// such entry.
+///
+/// Postcondition (assumed from how `open` and a `=> @path` entry lower, as the probe of a
+/// redirected key's applied help shows): a redirect's path, followed by the source type as its
+/// next segment, is the entry the redirect reads for that source.
+fn raiser_entry<'tcx>(
     tcx: TyCtxt<'tcx>,
     context: Ty<'tcx>,
     raiser: Ty<'tcx>,
-) -> Option<ErrorRoute> {
+) -> Option<RaiserEntryFacts> {
     let ty::Adt(context_def, _) = context.kind() else {
         return None;
     };
@@ -112,11 +107,10 @@ fn raiser_route<'tcx>(
             .skip_norm_wip();
         Some((key, tcx.erase_and_anonymize_regions(delegate)))
     })?;
-    if let Some(path) = redirect_path(tcx, delegate) {
-        return Some(ErrorRoute::Redirect { path });
-    }
-    (delegate == raiser).then(|| ErrorRoute::BareKey {
+    Some(RaiserEntryFacts {
         component: render_provider(tcx, key),
         provider: render_provider(tcx, delegate),
+        redirect_path: redirect_path(tcx, delegate),
+        names_raiser: delegate == raiser,
     })
 }
