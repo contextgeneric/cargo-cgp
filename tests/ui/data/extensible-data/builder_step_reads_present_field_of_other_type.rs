@@ -1,0 +1,59 @@
+//! A builder step that reads a field an earlier step set, with another type than the step reads.
+//!
+//! `build_config` sets `config` as `Settings`, and `connect_database` reads
+//! `#[implicit] config: &Config`. The field is set when `build_database` runs, so its marker is
+//! `IsPresent`. The call fails with rustc's `E0599`, whose note names
+//! `<__PartialApp<IsPresent, IsNothing> as HasField<Symbol!("config")>>::Value = Config` as unmet.
+//! The tool keeps rustc's output and only resugars its types. Nothing says that `config` holds a
+//! `Settings`.
+//!
+//! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
+
+//@quality: usability
+//@codes: none
+
+use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
+use cgp::prelude::*;
+
+#[derive(Clone)]
+pub struct Config {
+    pub url: String,
+}
+
+pub struct Settings {
+    pub url: String,
+}
+
+pub struct Database {
+    pub url: String,
+}
+
+#[derive(CgpData)]
+pub struct App {
+    pub config: Settings,
+    pub database: Database,
+}
+
+#[cgp_fn]
+#[builder(config => build_config)]
+pub fn default_settings(&self) -> Settings {
+    Settings {
+        url: "db://main".to_owned(),
+    }
+}
+
+#[cgp_fn]
+#[builder(database => build_database)]
+pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+    Database {
+        url: config.url.clone(),
+    }
+}
+
+fn main() {
+    let _: App = App::builder()
+        .build_config()
+        .build_database()
+        .finalize_build();
+}

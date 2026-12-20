@@ -1,0 +1,18 @@
+error[E0599]: no method named `greet` found for struct `App` in the current scope
+  --> src/main.rs:62:31
+   |
+24 | pub struct App {
+   | -------------- method `greet` not found for this struct
+...
+62 |     let _ = AppFactory.make().greet();
+   |                               ^^^^^ method not found in `App`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `Greet` defines an item `greet`, perhaps you need to implement it
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

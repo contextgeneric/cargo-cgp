@@ -1,0 +1,29 @@
+error[E0599]: the method `add_default_config` exists for struct `__PartialApp<IsPresent>`, but its trait bounds were not satisfied
+  --> src/main.rs:62:10
+   |
+25 | pub struct App {
+   | -------------- method `add_default_config` not found for this struct because it doesn't satisfy `<_ as UpdateField<Symbol!("config"), IsPresent>>::Mapper = IsNothing` or `__PartialApp<IsPresent>: AddDefaultConfig`
+...
+60 |     let _: App = App::builder()
+61 |         .build_config()
+62 |         .add_default_config()
+   |          ^^^^^^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsPresent>` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `<__PartialApp<IsPresent> as UpdateField<Symbol!("config"), IsPresent>>::Mapper = IsNothing`
+           which is required by `__PartialApp<IsPresent>: AddDefaultConfig`
+           `&__PartialApp<IsPresent>: UpdateField<Symbol!("config"), IsPresent>`
+           which is required by `&__PartialApp<IsPresent>: AddDefaultConfig`
+           `&mut __PartialApp<IsPresent>: UpdateField<Symbol!("config"), IsPresent>`
+           which is required by `&mut __PartialApp<IsPresent>: AddDefaultConfig`
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `AddDefaultConfig` defines an item `add_default_config`, perhaps you need to implement it
+  --> src/main.rs:29:1
+   |
+29 | pub trait AddDefaultConfig {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+32 |     fn add_default_config(self) -> Self::Output;
+   |
+
+For more information about this error, try `rustc --explain E0599`.

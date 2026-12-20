@@ -1,0 +1,42 @@
+error[E0599]: the method `build_storage` exists for struct `__PartialApp<IsNothing, IsNothing, IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:66:10
+   |
+39 | pub struct App {
+   | -------------- method `build_storage` not found for this struct because it doesn't satisfy `_: BuildStorage` or `_: HasField<Symbol<6, Chars<..>>>`
+...
+65 |     let _: App = App::builder()
+66 |         .build_storage()
+   |          ^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsNothing, IsNothing, IsNothing>` due to unsatisfied trait bounds
+   |
+  ::: $CGP/crates/core/cgp-base-types/src/types/cons.rs:6:1
+   |
+ 6 | pub struct Cons<Head, Tail>(pub Head, pub Tail);
+   | --------------------------- doesn't satisfy `_: FieldsBuilder<__PartialStorage<IsPresent, IsPresent>, &__PartialApp<IsNothing, IsNothing, IsNothing>>` or `_: FieldsBuilder<__PartialStorage<IsPresent, IsPresent>, &mut __PartialApp<IsNothing, IsNothing, IsNothing>>`
+   |
+note: trait bound `__PartialApp<IsNothing, IsNothing, IsNothing>: HasField<Symbol<6, cgp::macro_prelude::Chars<..>>>` was not satisfied
+  --> src/main.rs:53:1
+   |
+53 | #[cgp_fn]
+   | ^^^^^^^^^
+54 | #[builder(.. => build_storage)]
+55 | pub fn open_storage(&self, #[implicit] config: &Config) -> Storage {
+   |        ^^^^^^^^^^^^
+   = note: the following trait bounds were not satisfied:
+           `Cons<cgp::macro_prelude::Field<Symbol<8, cgp::macro_prelude::Chars<..>>, Database>, Cons<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<..>>, Cache>, Nil>>: cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialStorage<IsPresent, IsPresent>, &__PartialApp<IsNothing, IsNothing, IsNothing>>`
+           which is required by `&__PartialApp<IsNothing, IsNothing, IsNothing>: BuildStorage`
+           `Cons<cgp::macro_prelude::Field<Symbol<8, cgp::macro_prelude::Chars<..>>, Database>, Cons<cgp::macro_prelude::Field<Symbol<5, cgp::macro_prelude::Chars<..>>, Cache>, Nil>>: cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialStorage<IsPresent, IsPresent>, &mut __PartialApp<IsNothing, IsNothing, IsNothing>>`
+           which is required by `&mut __PartialApp<IsNothing, IsNothing, IsNothing>: BuildStorage`
+note: the trait `HasField` must be implemented
+  --> $CGP/crates/core/cgp-field/src/traits/has_field.rs:10:1
+   |
+10 | pub trait HasField<Tag> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildStorage` defines an item `build_storage`, perhaps you need to implement it
+  --> src/main.rs:53:1
+   |
+53 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

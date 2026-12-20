@@ -47,8 +47,8 @@ mirror the error catalog:
   state its value does not allow, or to a type without the data derive it needs.
 - [`ui/uncataloged/`](ui/uncataloged): mistakes the catalog does not cover yet, one directory per
   class: `implicit-arguments/`, `macro-defects/` (mistakes a `cgp` macro mishandles),
-  `handle-error-bodies/` (mistakes in a `#[handle_error]` body), and `log-fields/` (a log field
-  whose value is not a `LogValue`).
+  `handle-error-bodies/` (mistakes in a `#[handle_error]` body, or in a body that needs the
+  attribute), and `log-fields/` (a log field whose value is not a `LogValue`).
 
 Three more directories hold fixtures that belong to no error class:
 

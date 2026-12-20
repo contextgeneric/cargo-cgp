@@ -1,0 +1,464 @@
+#![feature(prelude_import)]
+//! A record step that inserts a field that a field step already set.
+//!
+//! `build_storage` comes from `#[builder(.. => build_storage)]` and inserts every field of
+//! `Storage` through `CanBuildFrom`. `build_database` runs first and sets `database`, which
+//! `Storage` holds too. The record step's call then fails with rustc's `E0599`. Its note gives the
+//! unmet bound as `Struct! { database: Database, cache: Cache }: FieldsBuilder<…>` on the builder
+//! with `database` set. The tool keeps rustc's output and only resugars the field list. Nothing
+//! says that `database` is set twice.
+//!
+//! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
+use cgp::prelude::*;
+pub struct Database {
+    pub url: String,
+}
+pub struct Cache {
+    pub capacity: u32,
+}
+pub struct Storage {
+    pub database: Database,
+    pub cache: Cache,
+}
+impl HasField<Symbol!("database")> for Storage {
+    type Value = Database;
+    fn get_field(
+        &self,
+        key: ::core::marker::PhantomData<Symbol!("database")>,
+    ) -> &Self::Value {
+        &self.database
+    }
+}
+impl HasFieldMut<Symbol!("database")> for Storage {
+    fn get_field_mut(
+        &mut self,
+        key: ::core::marker::PhantomData<Symbol!("database")>,
+    ) -> &mut Self::Value {
+        &mut self.database
+    }
+}
+impl HasField<Symbol!("cache")> for Storage {
+    type Value = Cache;
+    fn get_field(
+        &self,
+        key: ::core::marker::PhantomData<Symbol!("cache")>,
+    ) -> &Self::Value {
+        &self.cache
+    }
+}
+impl HasFieldMut<Symbol!("cache")> for Storage {
+    fn get_field_mut(
+        &mut self,
+        key: ::core::marker::PhantomData<Symbol!("cache")>,
+    ) -> &mut Self::Value {
+        &mut self.cache
+    }
+}
+impl HasFields for Storage {
+    type Fields = Struct! { database: Database, cache: Cache };
+}
+impl HasFieldsRef for Storage {
+    type FieldsRef<'__a> = Struct! { database: &'__a Database, cache: &'__a Cache }
+    where
+        Self: '__a;
+}
+impl FromFields for Storage {
+    fn from_fields(Cons(database, Cons(cache, Nil)): Self::Fields) -> Self {
+        Self {
+            database: database.value,
+            cache: cache.value,
+        }
+    }
+}
+impl ToFields for Storage {
+    fn to_fields(self) -> Self::Fields {
+        Cons(
+            ::core::convert::Into::into(self.database),
+            Cons(::core::convert::Into::into(self.cache), Nil),
+        )
+    }
+}
+impl ToFieldsRef for Storage {
+    fn to_fields_ref<'__a>(&'__a self) -> Self::FieldsRef<'__a>
+    where
+        Self: '__a,
+    {
+        Cons(
+            ::core::convert::Into::into(&self.database),
+            Cons(::core::convert::Into::into(&self.cache), Nil),
+        )
+    }
+}
+///The partial builder for [`Storage`].
+pub struct __PartialStorage<__F0__: MapType, __F1__: MapType> {
+    pub database: <__F0__ as MapType>::Map<Database>,
+    pub cache: <__F1__ as MapType>::Map<Cache>,
+}
+impl HasBuilder for Storage {
+    type Builder = __PartialStorage<IsNothing, IsNothing>;
+    fn builder() -> Self::Builder {
+        __PartialStorage {
+            database: (),
+            cache: (),
+        }
+    }
+}
+impl IntoBuilder for Storage {
+    type Builder = __PartialStorage<IsPresent, IsPresent>;
+    fn into_builder(self) -> Self::Builder {
+        __PartialStorage {
+            database: self.database,
+            cache: self.cache,
+        }
+    }
+}
+impl<__F0__: MapType, __F1__: MapType> PartialData for __PartialStorage<__F0__, __F1__> {
+    type Target = Storage;
+}
+impl FinalizeBuild for __PartialStorage<IsPresent, IsPresent> {
+    fn finalize_build(self) -> Self::Target {
+        Storage {
+            database: self.database,
+            cache: self.cache,
+        }
+    }
+}
+impl<
+    __M1__: MapType,
+    __M2__: MapType,
+    __F1__: MapType,
+> UpdateField<Symbol!("database"), __M2__> for __PartialStorage<__M1__, __F1__> {
+    type Value = Database;
+    type Mapper = __M1__;
+    type Output = __PartialStorage<__M2__, __F1__>;
+    fn update_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("database")>,
+        value: __M2__::Map<Self::Value>,
+    ) -> (__M1__::Map<Self::Value>, Self::Output) {
+        (
+            self.database,
+            __PartialStorage {
+                database: value,
+                cache: self.cache,
+            },
+        )
+    }
+}
+impl<
+    __F0__: MapType,
+    __M1__: MapType,
+    __M2__: MapType,
+> UpdateField<Symbol!("cache"), __M2__> for __PartialStorage<__F0__, __M1__> {
+    type Value = Cache;
+    type Mapper = __M1__;
+    type Output = __PartialStorage<__F0__, __M2__>;
+    fn update_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("cache")>,
+        value: __M2__::Map<Self::Value>,
+    ) -> (__M1__::Map<Self::Value>, Self::Output) {
+        (
+            self.cache,
+            __PartialStorage {
+                database: self.database,
+                cache: value,
+            },
+        )
+    }
+}
+impl<__F1__: MapType> HasField<Symbol!("database")>
+for __PartialStorage<IsPresent, __F1__> {
+    type Value = Database;
+    fn get_field(
+        &self,
+        tag: ::core::marker::PhantomData<Symbol!("database")>,
+    ) -> &Self::Value {
+        &self.database
+    }
+}
+impl<__F0__: MapType> HasField<Symbol!("cache")>
+for __PartialStorage<__F0__, IsPresent> {
+    type Value = Cache;
+    fn get_field(
+        &self,
+        tag: ::core::marker::PhantomData<Symbol!("cache")>,
+    ) -> &Self::Value {
+        &self.cache
+    }
+}
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialStorage<__F0__, __F1__> {
+    type Delegate = Storage;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialStorage<__F0__, __F1__>
+where
+    Storage: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+pub struct App {
+    pub database: Database,
+    pub cache: Cache,
+}
+impl HasField<Symbol!("database")> for App {
+    type Value = Database;
+    fn get_field(
+        &self,
+        key: ::core::marker::PhantomData<Symbol!("database")>,
+    ) -> &Self::Value {
+        &self.database
+    }
+}
+impl HasFieldMut<Symbol!("database")> for App {
+    fn get_field_mut(
+        &mut self,
+        key: ::core::marker::PhantomData<Symbol!("database")>,
+    ) -> &mut Self::Value {
+        &mut self.database
+    }
+}
+impl HasField<Symbol!("cache")> for App {
+    type Value = Cache;
+    fn get_field(
+        &self,
+        key: ::core::marker::PhantomData<Symbol!("cache")>,
+    ) -> &Self::Value {
+        &self.cache
+    }
+}
+impl HasFieldMut<Symbol!("cache")> for App {
+    fn get_field_mut(
+        &mut self,
+        key: ::core::marker::PhantomData<Symbol!("cache")>,
+    ) -> &mut Self::Value {
+        &mut self.cache
+    }
+}
+impl HasFields for App {
+    type Fields = Struct! { database: Database, cache: Cache };
+}
+impl HasFieldsRef for App {
+    type FieldsRef<'__a> = Struct! { database: &'__a Database, cache: &'__a Cache }
+    where
+        Self: '__a;
+}
+impl FromFields for App {
+    fn from_fields(Cons(database, Cons(cache, Nil)): Self::Fields) -> Self {
+        Self {
+            database: database.value,
+            cache: cache.value,
+        }
+    }
+}
+impl ToFields for App {
+    fn to_fields(self) -> Self::Fields {
+        Cons(
+            ::core::convert::Into::into(self.database),
+            Cons(::core::convert::Into::into(self.cache), Nil),
+        )
+    }
+}
+impl ToFieldsRef for App {
+    fn to_fields_ref<'__a>(&'__a self) -> Self::FieldsRef<'__a>
+    where
+        Self: '__a,
+    {
+        Cons(
+            ::core::convert::Into::into(&self.database),
+            Cons(::core::convert::Into::into(&self.cache), Nil),
+        )
+    }
+}
+///The partial builder for [`App`].
+pub struct __PartialApp<__F0__: MapType, __F1__: MapType> {
+    pub database: <__F0__ as MapType>::Map<Database>,
+    pub cache: <__F1__ as MapType>::Map<Cache>,
+}
+impl HasBuilder for App {
+    type Builder = __PartialApp<IsNothing, IsNothing>;
+    fn builder() -> Self::Builder {
+        __PartialApp {
+            database: (),
+            cache: (),
+        }
+    }
+}
+impl IntoBuilder for App {
+    type Builder = __PartialApp<IsPresent, IsPresent>;
+    fn into_builder(self) -> Self::Builder {
+        __PartialApp {
+            database: self.database,
+            cache: self.cache,
+        }
+    }
+}
+impl<__F0__: MapType, __F1__: MapType> PartialData for __PartialApp<__F0__, __F1__> {
+    type Target = App;
+}
+impl FinalizeBuild for __PartialApp<IsPresent, IsPresent> {
+    fn finalize_build(self) -> Self::Target {
+        App {
+            database: self.database,
+            cache: self.cache,
+        }
+    }
+}
+impl<
+    __M1__: MapType,
+    __M2__: MapType,
+    __F1__: MapType,
+> UpdateField<Symbol!("database"), __M2__> for __PartialApp<__M1__, __F1__> {
+    type Value = Database;
+    type Mapper = __M1__;
+    type Output = __PartialApp<__M2__, __F1__>;
+    fn update_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("database")>,
+        value: __M2__::Map<Self::Value>,
+    ) -> (__M1__::Map<Self::Value>, Self::Output) {
+        (
+            self.database,
+            __PartialApp {
+                database: value,
+                cache: self.cache,
+            },
+        )
+    }
+}
+impl<
+    __F0__: MapType,
+    __M1__: MapType,
+    __M2__: MapType,
+> UpdateField<Symbol!("cache"), __M2__> for __PartialApp<__F0__, __M1__> {
+    type Value = Cache;
+    type Mapper = __M1__;
+    type Output = __PartialApp<__F0__, __M2__>;
+    fn update_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("cache")>,
+        value: __M2__::Map<Self::Value>,
+    ) -> (__M1__::Map<Self::Value>, Self::Output) {
+        (
+            self.cache,
+            __PartialApp {
+                database: self.database,
+                cache: value,
+            },
+        )
+    }
+}
+impl<__F1__: MapType> HasField<Symbol!("database")> for __PartialApp<IsPresent, __F1__> {
+    type Value = Database;
+    fn get_field(
+        &self,
+        tag: ::core::marker::PhantomData<Symbol!("database")>,
+    ) -> &Self::Value {
+        &self.database
+    }
+}
+impl<__F0__: MapType> HasField<Symbol!("cache")> for __PartialApp<__F0__, IsPresent> {
+    type Value = Cache;
+    fn get_field(
+        &self,
+        tag: ::core::marker::PhantomData<Symbol!("cache")>,
+    ) -> &Self::Value {
+        &self.cache
+    }
+}
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialApp<__F0__, __F1__> {
+    type Delegate = App;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialApp<__F0__, __F1__>
+where
+    App: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+///The trait for the `connect_database` operation.
+pub trait ConnectDatabase {
+    ///The `connect_database` operation.
+    fn connect_database(&self) -> Database;
+}
+impl<__Context__> ConnectDatabase for __Context__ {
+    fn connect_database(&self) -> Database {
+        Database {
+            url: "db://main".to_owned(),
+        }
+    }
+}
+///The builder step `build_database`, which inserts the value of `connect_database`.
+pub trait BuildDatabase: IsFieldBuilderStep<Symbol!("database")> {
+    ///The partial record after this step.
+    type Output;
+    ///Runs `connect_database` and inserts its value into the record.
+    fn build_database(self) -> Self::Output;
+}
+impl<__Context__, __Output__> BuildDatabase for __Context__
+where
+    __Context__: ConnectDatabase,
+    __Context__: BuildField<Symbol!("database"), Value = Database, Output = __Output__>,
+{
+    ///The partial record after this step.
+    type Output = __Output__;
+    fn build_database(self) -> Self::Output {
+        let __context__ = self;
+        let __value__ = <__Context__ as ConnectDatabase>::connect_database(&__context__);
+        <__Context__ as BuildField<
+            Symbol!("database"),
+        >>::build_field(__context__, ::core::marker::PhantomData, __value__)
+    }
+}
+///The trait for the `open_storage` operation.
+pub trait OpenStorage {
+    ///The `open_storage` operation.
+    fn open_storage(&self) -> Storage;
+}
+impl<__Context__> OpenStorage for __Context__ {
+    fn open_storage(&self) -> Storage {
+        Storage {
+            database: Database {
+                url: "db://storage".to_owned(),
+            },
+            cache: Cache { capacity: 16 },
+        }
+    }
+}
+///The builder step `build_storage`, which inserts the value of `open_storage`.
+pub trait BuildStorage: IsRecordBuilderStep<Storage> {
+    ///The partial record after this step.
+    type Output;
+    ///Runs `open_storage` and inserts its value into the record.
+    fn build_storage(self) -> Self::Output;
+}
+impl<__Context__, __Output__> BuildStorage for __Context__
+where
+    __Context__: OpenStorage,
+    __Context__: CanBuildFrom<Storage, Output = __Output__>,
+{
+    ///The partial record after this step.
+    type Output = __Output__;
+    fn build_storage(self) -> Self::Output {
+        let __context__ = self;
+        let __value__ = <__Context__ as OpenStorage>::open_storage(&__context__);
+        <__Context__ as CanBuildFrom<Storage>>::build_from(__context__, __value__)
+    }
+}
+fn main() {
+    let _: App = App::builder().build_database().build_storage().finalize_build();
+}
