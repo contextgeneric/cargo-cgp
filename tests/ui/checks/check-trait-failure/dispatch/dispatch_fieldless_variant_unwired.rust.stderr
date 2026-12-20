@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProviderFor<_, App, Nil>` is not satisfied
-  --> src/main.rs:44:27
+  --> src/main.rs:45:27
    |
-44 | check_components! { App { EncoderComponent: Msg, } }
+45 | check_components! { App { EncoderComponent: Msg, } }
    |                           ^^^^^^^^^^^^^^^^ the trait `IsProviderFor<EncoderComponent, App, Nil>` is not implemented for `RedirectLookup<App, PathCons<EncoderComponent, Nil>>`
    |
    = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
@@ -15,46 +15,46 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProvider
              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
            and 16 others
 note: required for `App` to implement `IsProviderFor<EncoderComponent, App, Nil>`
-  --> src/main.rs:37:1
+  --> src/main.rs:38:1
    |
-37 | / delegate_components! {
-38 | |     App {
+38 | / delegate_components! {
+39 | |     App {
    | |     ^^^
-39 | |         open EncoderComponent;
-40 | |         @EncoderComponent.Text: EncodeText,
+40 | |         open EncoderComponent;
+41 | |         @EncoderComponent.Text: EncodeText,
 ...  |
-43 | | }
+44 | | }
    | |_^
 note: required for `App` to implement `Encoder<App, Nil>`
-  --> src/main.rs:16:1
+  --> src/main.rs:17:1
    |
-16 |   #[cgp_component(Encoder)]
+17 |   #[cgp_component(Encoder)]
    |  _^^^^^^^^^^^^^^^^^^^^^^^^^
-17 | | #[derive_dispatch]
-18 | | pub trait CanEncode<T> {
+18 | | #[derive_dispatch]
+19 | | pub trait CanEncode<T> {
    | |______________________^
 note: required for `App` to implement `CanEncode<Nil>`
-  --> src/main.rs:16:1
+  --> src/main.rs:17:1
    |
-16 | #[cgp_component(Encoder)]
+17 | #[cgp_component(Encoder)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
-17 | #[derive_dispatch]
-18 | pub trait CanEncode<T> {
+18 | #[derive_dispatch]
+19 | pub trait CanEncode<T> {
    |           ^^^^^^^^^^^^
    = note: 1 redundant requirement hidden
    = note: required for `UseContext` to implement `Encoder<App, Nil>`
 note: required for `Either<Field<Symbol<5, Chars<..>>, Nil>, Void>` to implement `__CgpDispatchWalk__Encoder__encode<'__a__, App, UseContext, _>`
-  --> src/main.rs:16:1
+  --> src/main.rs:17:1
    |
-16 | #[cgp_component(Encoder)]
+17 | #[cgp_component(Encoder)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: 3 redundant requirements hidden
    = note: required for `RedirectLookup<App, PathCons<EncoderComponent, Nil>>` to implement `IsProviderFor<EncoderComponent, App, Msg>`
    = note: required for `App` to implement `CanUseComponent<EncoderComponent, Msg>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:44:1
+  --> src/main.rs:45:1
    |
-44 | check_components! { App { EncoderComponent: Msg, } }
+45 | check_components! { App { EncoderComponent: Msg, } }
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

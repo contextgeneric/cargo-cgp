@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] missing wiring for `@EncoderComponent.Nil` on `App`
-  --> src/main.rs:44:27
+  --> src/main.rs:45:27
    |
-44 | check_components! { App { EncoderComponent: Msg, } }
+45 | check_components! { App { EncoderComponent: Msg, } }
    |                           ^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E113] missing wiring for `@EncoderComponent.Nil` on `App`
