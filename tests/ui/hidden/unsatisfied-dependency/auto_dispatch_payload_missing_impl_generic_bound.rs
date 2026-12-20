@@ -3,7 +3,7 @@
 //!
 //! `total<T: HasArea>` takes `&[Shape]`, and `Square` does not implement `HasArea`. The bound-call
 //! anchor types the argument `&[Shape::Circle(Circle)]` as `&[Shape; 1]`, which fills `total`'s
-//! `&[T]`, so it walks `Shape: HasArea`. rustc's headline,
+//! `&[T]`. The anchor therefore walks `Shape: HasArea`. rustc's headline,
 //! ``the trait bound `Square: HasArea` is not satisfied``, names the cause and stays. The tool adds
 //! the chain through the dispatch of `area` to `Square`.
 //!

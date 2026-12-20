@@ -11,9 +11,10 @@ use crate::resolve::query::{instantiate_written, item_ty, lower_const_lit, writt
 
 /// The expression typer that the anchors' type readers call. It reads in the inference context its
 /// caller supplies, so a part of a type that it does not read becomes a fresh variable of that
-/// context, which the caller resolves or folds into a placeholder. Each caller keeps its own policy
-/// on top: the call-site receiver peels references and takes only an ADT (`receiver_context`, in
-/// the call-site anchor), and a seed's argument takes any type, its unknown parts included.
+/// context. The caller then resolves the variable or folds it into a placeholder. Each caller
+/// keeps its own policy on top: the call-site receiver peels references and takes only an ADT
+/// (`receiver_context`, in the call-site anchor), and a seed's argument takes any type, its unknown
+/// parts included.
 pub struct ExprTyper<'a, 'tcx> {
     /// The caller's inference context.
     pub infcx: &'a InferCtxt<'tcx>,

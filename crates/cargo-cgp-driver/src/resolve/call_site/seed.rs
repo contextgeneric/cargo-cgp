@@ -25,12 +25,11 @@ pub enum CallForm {
 
 /// Build the seed obligation `Ctx: Consumer<…>` by unifying the call's arguments against the
 /// method's own declared signature, with no calling convention assumed; the signature's own use of
-/// the trait's generics decides what each written argument type pins down (the rationale is in
-/// the implementation document's call-site section). Every parameter of the method's item starts
-/// as a fresh inference variable; `Self` is pinned to the recovered context; each argument whose
-/// type [`ExprTyper`] reads is unified with its declared input;
-/// and each parameter left unconstrained is folded into a rigid
-/// [placeholder](Ty::new_placeholder) the walk treats as unknown
+/// the trait's generics decides what each argument's type pins down (the rationale is in the
+/// implementation document's call-site section). Every parameter of the method's item starts as a
+/// fresh inference variable; `Self` is pinned to the recovered context; each argument whose type
+/// [`ExprTyper`] reads is unified with its declared input; and each parameter left unconstrained
+/// is folded into a rigid [placeholder](Ty::new_placeholder) the walk treats as unknown
 /// ([`unknowns_to_placeholders`]). `None` when the consumer carries a const parameter, which this
 /// recovery cannot supply.
 pub fn seed_from_call<'tcx>(

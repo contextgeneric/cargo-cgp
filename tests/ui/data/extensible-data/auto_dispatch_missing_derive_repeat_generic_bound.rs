@@ -2,9 +2,9 @@
 //! an enum without `#[derive(CgpData)]`.
 //!
 //! The blanket impl needs the enum's `HasFields` and extractor, which `Shape` lacks without the
-//! derive, and both types are `Copy`, as a repeat expression needs. The bound-call anchor types the
-//! argument `&[Shape::Circle(Circle); 2]` as `&[Shape; 2]`, which fills `total`'s `&[T]`, so it
-//! walks `Shape: HasArea`. The block leads with
+//! derive. Both types are `Copy`, as a repeat expression needs. The bound-call anchor types the
+//! argument `&[Shape::Circle(Circle); 2]` as `&[Shape; 2]`, which fills `total`'s `&[T]`. The
+//! anchor therefore walks `Shape: HasArea`. The block leads with
 //! ``[CGP-E003] `Shape` does not implement `HasFields` and `HasExtractorRef` ``, and its help says
 //! to derive `HasFields` and `ExtractField` on `Shape`.
 //!

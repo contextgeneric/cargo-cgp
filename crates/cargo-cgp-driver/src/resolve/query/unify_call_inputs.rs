@@ -11,11 +11,11 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 /// The signature's late-bound lifetimes are instantiated as placeholders first, since relating a
 /// type with an escaping bound var panics the generalizer. The first `skip_inputs` declared inputs
 /// take no argument (a method call's `self` receiver is not among its arguments). Each argument
-/// whose type `arg_ty` reads without typeck is unified with its input on a best-effort basis, an
-/// array behind a reference taken as the slice a slice-reference input coerces it to: an
-/// argument that does not unify (a mis-guessed candidate, a coerced argument) only leaves the
-/// parameters it would fix unknown. The caller pins what it knows in `item_args` first and reads
-/// back the parameters, the bounds, or the output it needs afterward.
+/// whose type `arg_ty` reads without typeck is unified with its input on a best-effort basis. A
+/// reference to an array fills a slice-reference input as a slice, as the call's coercion makes
+/// it ([`unsize_to`]). An argument that does not unify (a mis-guessed candidate, another coerced
+/// argument) only leaves the parameters it would fix unknown. The caller pins what it knows in
+/// `item_args` first and reads back the parameters, the bounds, or the output it needs afterward.
 pub fn unify_call_inputs<'tcx>(
     ocx: &ObligationCtxt<'_, 'tcx>,
     item_did: DefId,

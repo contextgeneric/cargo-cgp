@@ -22,15 +22,15 @@ pub fn receiver_context<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<Ty
     Some(tcx.erase_and_anonymize_regions(ty))
 }
 
-/// The context types recovered from the *expressions* at the diagnostic's spans, by reading each
-/// overlapping expression's type syntactically ([`receiver_context`]). This reaches a use-site
+/// The context types recovered from the *expressions* at the diagnostic's spans, each overlapping
+/// expression's type read by the expression typer ([`receiver_context`]). This reaches a use-site
 /// failure whose context is *not* on any struct-definition span but is the **value whose type
 /// fails**: the argument of a call bounded on a trait (`greet_all(app)`), where the context
 /// comes from `app`'s binding rather than from a span on `App`'s definition (rustc puts its "not
 /// implemented for `App`" span on the `#[derive(HasField)]` attribute, outside the struct item).
-/// Every expression whose ADT `receiver_context` reads contributes; the caller filters to local
-/// ADTs and gates each on actually failing the trait, and takes the first that resolves, so the
-/// types come innermost first.
+/// Every expression whose ADT `receiver_context` reads contributes, innermost first. The caller
+/// filters them to local ADTs, gates each on actually failing the trait, and takes the first that
+/// resolves.
 pub fn contexts_at_spans<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<Ty<'tcx>> {
     let mut exprs: Vec<_> = local_body_exprs(tcx)
         .filter(|expr| spans.iter().any(|span| span.overlaps(expr.span)))

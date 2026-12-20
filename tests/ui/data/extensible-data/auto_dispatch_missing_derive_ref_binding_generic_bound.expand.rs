@@ -3,8 +3,8 @@
 //! enum without `#[derive(CgpData)]`.
 //!
 //! The blanket impl needs the enum's `HasFields` and extractor, which `Shape` lacks without the
-//! derive. `let ref shape = …` binds `shape` as `&Shape`, which fills `area_of`'s `item: &T`, so
-//! the bound-call anchor walks `Shape: HasArea`. The block leads with
+//! derive. `let ref shape = …` binds `shape` as `&Shape`, which fills `area_of`'s `item: &T`. The
+//! bound-call anchor therefore walks `Shape: HasArea`. The block leads with
 //! ``[CGP-E003] `Shape` does not implement `HasFields` and `HasExtractorRef` ``. Its help says to
 //! derive `HasFields` and `ExtractField` on `Shape`.
 //!

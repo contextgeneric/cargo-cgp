@@ -6,7 +6,7 @@
 //! names its type: the span-matching anchors cannot recover it (the bare-marker re-check uses an
 //! empty `()` slot, the by-consumer anchor needs a `Self`-only consumer), and the call-site
 //! anchor's signature unification has no argument type to consume: the expression typer does not
-//! read a field access, whose type only the typeck results the emitter can never force give. The
+//! read a field access, whose type only typeck gives, and the emitter can never force typeck. The
 //! parameter is seeded as an unknown, every root cause behind the wiring depends on it, and the
 //! resolver declines to the fallback. What this fixture pins is the fallback's cleanup: the
 //! method-probe artifacts of CGP's `self`-less provider methods (the "this is an associated
