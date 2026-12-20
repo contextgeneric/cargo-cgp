@@ -327,3 +327,7 @@ pub const DEP_PAYLOAD_WITHOUT_TRAIT: &str = "CGP-E130";
 /// whose type is not `Copy`,
 /// `the field \`f\` of \`T\` is read by value, and \`String\` is not \`Copy\``.
 pub const DEP_COPIED_FIELD_NOT_COPY: &str = "CGP-E131";
+
+/// `CGP-E132`: a source error that an error raiser dispatches on its `ErrorImplKind`, which the
+/// type lacks, `\`ConfigError\` has no error kind: it does not implement \`core::error::Error\``.
+pub const DEP_SOURCE_WITHOUT_ERROR_KIND: &str = "CGP-E132";

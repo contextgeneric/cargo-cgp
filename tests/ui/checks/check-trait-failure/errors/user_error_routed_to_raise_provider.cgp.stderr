@@ -1,13 +1,15 @@
-error[E0277]: [CGP-E001] the trait bound `ConfigError: ErrorImplKind` is not satisfied
-  --> src/main.rs:34:27
+error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement `core::error::Error`
+  --> src/main.rs:35:27
    |
-34 | check_components! { App { ErrorRaiserComponent: ConfigError, } }
+35 | check_components! { App { ErrorRaiserComponent: ConfigError, } }
    |                           ^^^^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E117] the trait bound `ConfigError: ErrorImplKind` is not satisfied
+   = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanRaiseError<ConfigError>` for context `App`
              └─ [CGP-E102] provider trait impl `ErrorRaiser<ConfigError>` with context `App` for provider `RaiseBoxedStdError`
-               └─ [CGP-E117] the trait bound `ConfigError: ErrorImplKind` is not satisfied
+               └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+   = help: implement `core::error::Error` for `ConfigError`
+   = help: or replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `ConfigError`'s routed to a raiser that formats it through `Debug`
 
 For more information about this error, try `rustc --explain E0277`.

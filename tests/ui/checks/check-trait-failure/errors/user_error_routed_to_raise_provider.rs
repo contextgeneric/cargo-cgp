@@ -3,17 +3,18 @@
 //!
 //! `ConfigError` derives only `Debug`. `RaiseBoxedStdError` raises a source with an
 //! `ErrorImplKind`, which every `core::error::Error` type has. `ConfigError` lacks one. The check
-//! reports ``[CGP-E001] the trait bound `ConfigError: ErrorImplKind` is not satisfied`` over the
-//! chain from `CanRaiseError<ConfigError>`, and so names a kind trait the user never wrote. The
-//! output names neither fix: an impl of `core::error::Error` for the type, or a route to a raiser
-//! that formats it through `Debug`. The backend comes from the `cgp-test-error-std` auxiliary
-//! crate.
+//! leads with the `[CGP-E132]` cause that `ConfigError` has no error kind, since it does not
+//! implement `core::error::Error`, over the chain from `CanRaiseError<ConfigError>`. The program
+//! owns the type, so a help implements `core::error::Error` for it. A second help replaces the bare
+//! `ErrorRaiserComponent` entry with `open` and per-type entries, with `ConfigError` routed to a
+//! raiser that formats it through `Debug`, since a bare key beside `open` conflicts. The backend
+//! comes from the `cgp-test-error-std` auxiliary crate.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
 //@aux-build: cgp-test-error-std
 //@quality: acceptable
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E117
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E132
 
 use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};
 use cgp::prelude::*;

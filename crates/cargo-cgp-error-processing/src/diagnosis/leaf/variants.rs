@@ -2,8 +2,8 @@
 
 use crate::diagnosis::leaf::{
     AdapterFix, BoundFix, CopiedFieldFix, CoreProviderFix, DeriveFix, DispatchMismatchFix,
-    EntryFix, FieldFix, FieldIssue, MethodFix, NearMiss, NilPayloadFix, PayloadFix, ProvidesFix,
-    StepsFix,
+    EntryFix, ErrorKindFix, FieldFix, FieldIssue, MethodFix, NearMiss, NilPayloadFix, PayloadFix,
+    ProvidesFix, StepsFix,
 };
 use crate::diagnosis::node::PartialKind;
 
@@ -341,6 +341,17 @@ pub enum Leaf {
         /// The borrow and the clone a `help` names. Like [`NearMiss`], it is not part of the
         /// leaf's identity.
         fix: CopiedFieldFix,
+    },
+    /// A source error that an error raiser dispatches on its `ErrorImplKind`, which the type lacks:
+    /// it implements no `core::error::Error`, and its crate declares no kind for it.
+    SourceWithoutErrorKind {
+        /// The source error's type, e.g. `ConfigError`.
+        source: String,
+        /// The context that raises it, e.g. `App`, which keeps each context's cause apart.
+        context: String,
+        /// The impl and the route a `help` names. Like [`NearMiss`], it is not part of the leaf's
+        /// identity.
+        fix: ErrorKindFix,
     },
     /// A payload of an enum's variant that lacks the trait a `#[cgp_auto_dispatch]` trait's walk
     /// dispatches to it. The macro implements the trait for the enum by calling each variant's

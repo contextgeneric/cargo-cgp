@@ -9,6 +9,7 @@
 mod cgp_base_types;
 mod cgp_component;
 mod cgp_crates;
+mod cgp_error;
 mod cgp_field;
 mod cgp_field_extra;
 mod cgp_macros;
@@ -19,6 +20,7 @@ mod rustc_flags;
 pub use cgp_base_types::*;
 pub use cgp_component::*;
 pub use cgp_crates::*;
+pub use cgp_error::*;
 pub use cgp_field::*;
 pub use cgp_field_extra::*;
 pub use cgp_macros::*;

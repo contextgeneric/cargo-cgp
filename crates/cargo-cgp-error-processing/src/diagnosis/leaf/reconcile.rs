@@ -115,6 +115,18 @@ impl Leaf {
                 Leaf::PayloadWithoutTrait { fix: theirs, .. },
             ) => fix.local &= theirs.local,
             (
+                Leaf::SourceWithoutErrorKind { fix, .. },
+                Leaf::SourceWithoutErrorKind { fix: theirs, .. },
+            ) => {
+                fix.local &= theirs.local;
+                if fix.format != theirs.format {
+                    fix.format = None;
+                }
+                if fix.route != theirs.route {
+                    fix.route = None;
+                }
+            }
+            (
                 Leaf::AssocTypeMismatch { dispatch, .. },
                 Leaf::AssocTypeMismatch {
                     dispatch: theirs, ..

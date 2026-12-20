@@ -5,9 +5,9 @@ use crate::code::{
     DEP_FIELD_ALREADY_SET, DEP_FIELD_NOT_OPTIONAL, DEP_FIELD_TYPE_MISMATCH, DEP_FIELDS_NOT_SET,
     DEP_MISSING_DELEGATE_ENTRY, DEP_MISSING_DISPATCH_ENTRY, DEP_MISSING_FIELD, DEP_MISSING_VARIANT,
     DEP_NOT_A_PROVIDER, DEP_ORDINARY_BOUND, DEP_PARTIAL_LACKS_DATA_TRAIT,
-    DEP_PAYLOAD_WITHOUT_TRAIT, DEP_PROVIDER_FOR_OTHER_ARGUMENTS, DEP_UNBOUNDED_PARAMETER,
-    DEP_UNIMPLEMENTED_ACCESSOR, DEP_VARIANT_ALREADY_EXTRACTED, DEP_VARIANT_TYPE_MISMATCH,
-    DEP_VARIANTS_NOT_EXTRACTED, DEP_WIRING_WITHOUT_PROVIDER_FOR,
+    DEP_PAYLOAD_WITHOUT_TRAIT, DEP_PROVIDER_FOR_OTHER_ARGUMENTS, DEP_SOURCE_WITHOUT_ERROR_KIND,
+    DEP_UNBOUNDED_PARAMETER, DEP_UNIMPLEMENTED_ACCESSOR, DEP_VARIANT_ALREADY_EXTRACTED,
+    DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED, DEP_WIRING_WITHOUT_PROVIDER_FOR,
 };
 use crate::diagnosis::leaf::{FieldIssue, Leaf};
 use crate::diagnosis::wording::{quoted_list, required_type};
@@ -172,6 +172,9 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
         } => format!(
             "the field `{field}` of `{owner}` is read by value, and `{field_ty}` is not `Copy`"
         ),
+        Leaf::SourceWithoutErrorKind { source, .. } => {
+            format!("`{source}` has no error kind: it does not implement `core::error::Error`")
+        }
         Leaf::PayloadWithoutTrait {
             payload,
             variant,
@@ -197,7 +200,7 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
 /// entry, a non-provider, a provider for other arguments, the two mismatch leaves (a field's value
 /// type and any other associated type), each extensible-data cause, a wiring without
 /// `IsProviderFor`, an unbounded type parameter, a dispatched payload without its trait, a copied
-/// field that is not `Copy`, and an ordinary trait bound.
+/// field that is not `Copy`, a source error without an error kind, and an ordinary trait bound.
 pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
     match leaf {
         Leaf::Field {
@@ -225,6 +228,7 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
         Leaf::FieldNotOptional { .. } => DEP_FIELD_NOT_OPTIONAL,
         Leaf::PartialLacksDataTrait { .. } => DEP_PARTIAL_LACKS_DATA_TRAIT,
         Leaf::CopiedFieldNotCopy { .. } => DEP_COPIED_FIELD_NOT_COPY,
+        Leaf::SourceWithoutErrorKind { .. } => DEP_SOURCE_WITHOUT_ERROR_KIND,
         Leaf::PayloadWithoutTrait { .. } | Leaf::FieldlessVariant { .. } => {
             DEP_PAYLOAD_WITHOUT_TRAIT
         }

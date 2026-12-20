@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `RaiseBoxedStdError: IsProviderFor<ErrorRaiserComponent, App, ConfigError>` is not satisfied
-  --> src/main.rs:33:27
+  --> src/main.rs:35:27
    |
-33 | check_components! { App { ErrorRaiserComponent: ConfigError, } }
+35 | check_components! { App { ErrorRaiserComponent: ConfigError, } }
    |                           ^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserComponent, App, ConfigError>` is not implemented for `RaiseBoxedStdError`
    |
 help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, Params>`
@@ -23,9 +23,9 @@ help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, P
    = note: required for `RedirectLookup<App, PathCons<ErrorRaiserComponent, Nil>>` to implement `IsProviderFor<ErrorRaiserComponent, App, ConfigError>`
    = note: required for `App` to implement `CanUseComponent<ErrorRaiserComponent, ConfigError>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:33:1
+  --> src/main.rs:35:1
    |
-33 | check_components! { App { ErrorRaiserComponent: ConfigError, } }
+35 | check_components! { App { ErrorRaiserComponent: ConfigError, } }
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

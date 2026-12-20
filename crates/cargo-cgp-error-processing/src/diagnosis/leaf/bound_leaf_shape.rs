@@ -26,6 +26,9 @@ pub enum DispatchPayload {
 pub struct BoundLeafFacts {
     /// The dispatch step whose own bound this is, if any.
     pub dispatch_step: Option<DispatchStep>,
+    /// Whether the bound's trait is `cgp-base-types`' `ErrorImplKind` and the hop above is an
+    /// `ErrorRaiser` obligation: a source error the raiser dispatches on a kind it lacks.
+    pub error_kind_under_raiser: bool,
 }
 
 /// Which leaf an ordinary unmet bound is.
@@ -41,6 +44,8 @@ pub enum BoundLeafShape {
         /// The fieldless variant.
         variant: String,
     },
+    /// `[CGP-E132]`: a source error that an error raiser needs an error kind of, which it lacks.
+    SourceWithoutErrorKind,
     /// `[CGP-E117]`: any other ordinary bound.
     Ordinary,
 }
@@ -48,8 +53,9 @@ pub enum BoundLeafShape {
 /// The shape of an ordinary unmet bound.
 ///
 /// Postcondition: a dispatch step decides the shape by its payload, `PayloadWithoutTrait` for a
-/// payload type and `FieldlessVariant` for `Nil`, each naming the step's variant; without one, the
-/// shape is `Ordinary`.
+/// payload type and `FieldlessVariant` for `Nil`, each naming the step's variant; without one, an
+/// error kind under a raiser gives `SourceWithoutErrorKind`, and otherwise the shape is
+/// `Ordinary`.
 pub fn bound_leaf_shape(facts: BoundLeafFacts) -> BoundLeafShape {
     match facts.dispatch_step {
         Some(DispatchStep {
@@ -60,6 +66,7 @@ pub fn bound_leaf_shape(facts: BoundLeafFacts) -> BoundLeafShape {
             variant,
             payload: DispatchPayload::Nil,
         }) => BoundLeafShape::FieldlessVariant { variant },
+        None if facts.error_kind_under_raiser => BoundLeafShape::SourceWithoutErrorKind,
         None => BoundLeafShape::Ordinary,
     }
 }

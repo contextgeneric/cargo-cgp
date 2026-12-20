@@ -3,8 +3,8 @@
 //!
 //! `ClassifyKind` implements `Classifier<E>` for every `E: ErrorImplKind`, and `App` wires it.
 //! The check of `ClassifierComponent: ConfigError` fails at that bound,
-//! ``the trait bound `ConfigError: ErrorImplKind` is not satisfied``. The bound is the program's
-//! own, not an error raiser's, so the tool names it as an ordinary bound.
+//! ``the trait bound `ConfigError: ErrorImplKind` is not satisfied``. No error raiser is above the
+//! bound, so the tool keeps it as an ordinary `[CGP-E117]` bound, without the error-kind helps.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

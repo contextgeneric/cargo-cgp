@@ -2,8 +2,9 @@
 
 use crate::diagnosis::leaf::{
     Adapter, AdapterFix, BoundFix, BoundHint, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
-    DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix, FieldIssue, Leaf, MethodFix,
-    NearMiss, PayloadFix, ProvidedComponent, ProvidesFix, StepsFix, SuggestedCall, borrowed_type,
+    DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute,
+    FieldIssue, Leaf, MethodFix, NearMiss, PayloadFix, ProvidedComponent, ProvidesFix, StepsFix,
+    SuggestedCall, borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -111,6 +112,9 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fix,
             ..
         } => fixes.push(whole(copied_field_help(field, field_ty, fix))),
+        Leaf::SourceWithoutErrorKind { source, fix, .. } => {
+            fixes.extend(error_kind_helps(source, fix).into_iter().map(whole));
+        }
         Leaf::PayloadWithoutTrait {
             payload,
             trait_name,
@@ -420,6 +424,39 @@ fn dispatch_mismatch_help(leaf: &Leaf) -> Option<String> {
 /// The `help` for a field read by value whose type is not `Copy`. It borrows the field in its
 /// type's borrowed form, or clones it with `CloneField` when the solver confirms `Clone`.
 /// `CloneField` is not in the prelude, so the help names its `use`.
+/// The `help`s for a source error without an error kind: implementing `core::error::Error` for a
+/// type the program owns, then a route to a raiser that formats the source, in the form the
+/// context's wiring takes. The route help names no provider, and it is left out when the type
+/// implements neither formatting trait, when the wiring takes another form, or when the source's
+/// entry could not be pasted.
+fn error_kind_helps(source: &str, fix: &ErrorKindFix) -> Vec<String> {
+    let mut helps = Vec::new();
+    if fix.local {
+        helps.push(format!("implement `core::error::Error` for `{source}`"));
+    }
+    let or = if fix.local { "or " } else { "" };
+    if let (Some(format), Some(route)) = (fix.format, &fix.route)
+        && is_typeable_key(source)
+    {
+        let format = format.name();
+        helps.push(match route {
+            ErrorRoute::BareKey {
+                component,
+                provider,
+            } => format!(
+                "{or}replace `{component}: {provider}` with `open {component};` and one entry for \
+                 each source type the context raises, with `{source}`'s routed to a raiser that \
+                 formats it through `{format}`"
+            ),
+            ErrorRoute::Open { component } => format!(
+                "{or}route `{source}` to a raiser that formats it through `{format}`, with its \
+                 entry `@{component}.{source}`"
+            ),
+        });
+    }
+    helps
+}
+
 fn copied_field_help(field: &str, field_ty: &str, fix: &CopiedFieldFix) -> String {
     let borrow = format!(
         "borrow the field, as `{field}: {}`",
