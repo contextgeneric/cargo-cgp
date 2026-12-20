@@ -4,9 +4,9 @@ use crate::diagnosis::leaf::Leaf;
 
 impl Leaf {
     /// Fold the `help` facts of `other`, the same cause reached another way, into this leaf: adding
-    /// a field stays confirmed only when both routes confirm it, and a type or a near miss is kept
-    /// only when both routes name the same one, since a help naming one route's would not fix the
-    /// other.
+    /// a field stays confirmed only when both routes confirm it, and a type, a near miss, or a
+    /// builder's step list is kept only when both routes name the same one, since a help naming one
+    /// route's would not fix the other.
     pub fn reconcile_fix(&mut self, other: &Leaf) {
         fn agree(mine: &mut Option<String>, theirs: &Option<String>) {
             if mine != theirs {

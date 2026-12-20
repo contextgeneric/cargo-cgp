@@ -464,7 +464,7 @@ fn set_twice(steps: StepsFix) -> Leaf {
 //   `CGP-E119`).
 #[test]
 fn an_unset_field_names_the_steps_that_set_it() {
-    let cases: [(StepsFix, &[&str]); 4] = [
+    let cases: [(StepsFix, &[&str]); 5] = [
         (
             steps(&[("config", &["build_config"])], None),
             &["set `config` first, with `build_config`"],
@@ -472,6 +472,13 @@ fn an_unset_field_names_the_steps_that_set_it() {
         (
             steps(&[("config", &["build_config", "load_config"])], None),
             &["set `config` first, with `build_config` or `load_config`"],
+        ),
+        (
+            steps(
+                &[("config", &["build_config", "load_config", "build_storage"])],
+                None,
+            ),
+            &["set `config` first, with `build_config`, `load_config`, or `build_storage`"],
         ),
         (
             steps(

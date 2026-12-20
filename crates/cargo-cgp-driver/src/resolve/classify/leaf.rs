@@ -28,11 +28,12 @@ use crate::resolve::query::{
 /// before descending. A `HasField` whose branch carried an unmet projection (`mismatch` is `Some`)
 /// becomes a [`Leaf::FieldTypeMismatch`], its actual field type queried from the struct; a plain
 /// `HasField` becomes a [`Leaf::Field`] (inspecting the struct so the emitter can tell missing from
-/// underived); a branch whose unmet projection is on any *other* associated type becomes a
-/// [`Leaf::AssocTypeMismatch`]; an unmet `DelegateComponent<Marker>`, a component the context does
-/// not wire, becomes a [`Leaf::MissingWiring`] naming that component marker (or, for a redirect
-/// path, a [`Leaf::MissingRedirectWiring`] on the context and a [`Leaf::MissingDispatchEntry`] on
-/// an aggregate provider); an unmet namespace lookup (`Path: DefaultNamespace<Table>` or a user
+/// underived), or a [`Leaf::FieldsNotSet`] on a builder that does not hold the field; a branch
+/// whose unmet projection is on any *other* associated type becomes a [`Leaf::AssocTypeMismatch`];
+/// an unmet `DelegateComponent<Marker>`, a component the context does not wire, becomes a
+/// [`Leaf::MissingWiring`] naming that component marker (or, for a redirect path, a
+/// [`Leaf::MissingRedirectWiring`] on the context and a [`Leaf::MissingDispatchEntry`] on an
+/// aggregate provider); an unmet namespace lookup (`Path: DefaultNamespace<Table>` or a user
 /// `cgp_namespace!` trait), a `RedirectLookup` whose path the table does not terminate, becomes a
 /// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
 /// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; any other bound becomes a
