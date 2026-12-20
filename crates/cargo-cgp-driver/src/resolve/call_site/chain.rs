@@ -9,15 +9,14 @@ use rustc_span::def_id::DefId;
 use rustc_span::{DUMMY_SP, Symbol};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::call_site::receiver_context;
 use crate::resolve::data::is_data_operation;
 use crate::resolve::query::{
-    expr_written_ty, lower_hir_ty, peel_hir_refs, trait_items_named, unify_call_inputs,
+    ExprTyper, expr_written_ty, lower_hir_ty, peel_hir_refs, trait_items_named, unify_call_inputs,
 };
 
 /// The type of `expr` when it is a value one of CGP's extensible-data operations produces, or a
-/// value the call-site anchor already types ([`receiver_context`]): a call to a data operation on
-/// such a value (`Person::builder().build_field(…)`), a type-relative call to one
+/// value the call-site anchor already types ([`ExprTyper`] under its receiver reading): a call to a
+/// data operation on such a value (`Person::builder().build_field(…)`), a type-relative call to one
 /// (`Person::builder()`), or a binding that a `let` or a tuple-variant pattern takes out of such a
 /// value (`Err(remainder)` from a `downcast`). Each step reads the operation's declared signature
 /// and normalizes its output in a fresh inference context, so no typeck results are needed. `None`
@@ -33,15 +32,15 @@ pub fn data_expr_ty<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<Ty<'tc
                 let self_ty = lower_hir_ty(tcx, peel_hir_refs(qself))?;
                 data_call_output(tcx, self_ty, segment.ident.name, args, false)
             }
-            _ => receiver_context(tcx, expr),
+            _ => ExprTyper::receiver(tcx).ty(expr),
         },
         ExprKind::Path(QPath::Resolved(None, path)) => match path.res {
             Res::Local(binding) => {
-                pattern_binding_ty(tcx, binding).or_else(|| receiver_context(tcx, expr))
+                pattern_binding_ty(tcx, binding).or_else(|| ExprTyper::receiver(tcx).ty(expr))
             }
-            _ => receiver_context(tcx, expr),
+            _ => ExprTyper::receiver(tcx).ty(expr),
         },
-        _ => receiver_context(tcx, expr),
+        _ => ExprTyper::receiver(tcx).ty(expr),
     }
 }
 

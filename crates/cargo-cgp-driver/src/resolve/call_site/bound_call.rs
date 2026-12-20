@@ -12,8 +12,8 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 use crate::resolve::call_site::{data_expr_ty, is_about_call};
 use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::query::{
-    WrittenArg, carries_wiring, declared_binding_ty, expr_written_ty, holds, is_blanket_trait,
-    is_consumer_trait, is_context_adt, local_binding, local_body_exprs, lower_hir_ty,
+    ExprTyper, WrittenArg, carries_wiring, declared_binding_ty, expr_written_ty, holds,
+    is_blanket_trait, is_consumer_trait, is_context_adt, local_binding, local_body_exprs,
     unify_call_inputs, unknowns_to_placeholders, written_args,
 };
 use crate::resolve::walk::resolve_leaves;
@@ -144,9 +144,9 @@ fn arg_ty<'tcx>(infcx: &InferCtxt<'tcx>, arg: &Expr<'tcx>) -> Option<Ty<'tcx>> {
         return Some(ty);
     }
     if let Some(binding) = local_binding(arg)
-        && let Some(declared) = declared_binding_ty(infcx.tcx, binding)
+        && declared_binding_ty(infcx.tcx, binding).is_some()
     {
-        return lower_hir_ty(infcx.tcx, declared);
+        return ExprTyper::written(infcx).binding_declared_ty(binding);
     }
     if let ExprKind::AddrOf(_, mutbl, inner) = arg.kind {
         return Some(Ty::new_ref(
