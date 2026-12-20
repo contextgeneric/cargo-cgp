@@ -46,7 +46,9 @@ mirror the error catalog:
 - [`ui/data/extensible-data/`](ui/data/extensible-data): a builder, extractor, or cast applied in a
   state its value does not allow, or to a type without the data derive it needs.
 - [`ui/uncataloged/`](ui/uncataloged): mistakes the catalog does not cover yet, one directory per
-  class: `implicit-arguments/` and `macro-defects/` (mistakes a `cgp` macro mishandles).
+  class: `implicit-arguments/`, `macro-defects/` (mistakes a `cgp` macro mishandles),
+  `handle-error-bodies/` (mistakes in a `#[handle_error]` body), and `log-fields/` (a log field
+  whose value is not a `LogValue`).
 
 Three more directories hold fixtures that belong to no error class:
 
