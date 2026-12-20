@@ -50,8 +50,9 @@ pub enum RoutingHint {
 /// Postcondition: entries under the registered path give `JoinNamespace` when the context joins
 /// nothing and `InheritNamespace` when its namespace does not route the component; otherwise,
 /// entries under the marker give `Open` when the context joins nothing; otherwise `None`. `Open`
-/// needs no join, since `open` on a registered component conflicts with a namespace's blanket
-/// join, and another blanket entry gives `None`, since a join beside it would overlap it.
+/// requires that the context join nothing, since `open` on a registered component conflicts with a
+/// namespace's blanket join. Another blanket entry gives `None`, since a join beside it would
+/// overlap it.
 pub fn routing_hint(facts: RoutingFacts) -> Option<RoutingHint> {
     if facts.under_registered_path {
         match facts.joined {

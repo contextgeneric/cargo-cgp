@@ -41,8 +41,10 @@ pub fn missing_route<'tcx>(
         let key = trait_ref.args.type_at(1);
         match describe_key(tcx, key, impl_did) {
             Some(WiringKey::Path(path)) => paths.push(path),
-            // A `namespace` join bounds its key by the namespace over the context alone, where a
-            // `for` loop's table, such as `DefaultImpls1<Component>`, takes arguments of its own.
+            // A `namespace` join bounds its key by the namespace over the context alone. A
+            // bare-key `for` loop over a namespace's table writes the same impl, so it reads as a
+            // join, while one over a table with arguments of its own, such as
+            // `DefaultImpls1<Component>`, does not.
             Some(WiringKey::Blanket(namespace)) => {
                 let is_join = bounding_trait_ref(tcx, impl_did, key)
                     .is_some_and(|bound| bound.args.len() == 2);
