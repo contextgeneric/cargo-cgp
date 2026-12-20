@@ -1,0 +1,18 @@
+error[E0599]: [CGP-E003] the payloads `Square` and `Square` do not implement `HasArea`
+  --> src/main.rs:35:35
+   |
+35 |     let _ = Shape::Circle(Circle).area();
+   |                                   ^^^^
+   |
+   = note: root causes:
+             - [CGP-E130] the payload `Square` of the variant `Small` does not implement `HasArea`
+             - [CGP-E130] the payload `Square` of the variant `Large` does not implement `HasArea`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             ├─ [CGP-E105] the dispatch of `area` to the variant `Small`
+             │ └─ [CGP-E130] the payload `Square` of the variant `Small` does not implement `HasArea`
+             └─ [CGP-E105] the dispatch of `area` to the variant `Large`
+               └─ [CGP-E130] the payload `Square` of the variant `Large` does not implement `HasArea`
+   = help: implement `HasArea` for `Square`: `#[cgp_auto_dispatch]` implements it for `Shape` by calling each variant's payload
+
+For more information about this error, try `rustc --explain E0599`.
