@@ -23,9 +23,8 @@ pub const MERGED_CAUSE_NAMES: usize = 3;
 /// One sentence stating every cause, when they can share one: a single cause, or several of one
 /// kind on one owner (fields missing from one struct, wiring missing from one context, entries
 /// missing from one provider's table, data traits one type lacks, dispatched payloads that lack one
-/// trait). A long list names its first
-/// [`MERGED_CAUSE_NAMES`] items and counts the rest, which the note lists in full. `None` for no
-/// causes, a mix, or causes that would name one item twice.
+/// trait). A long list names its first [`MERGED_CAUSE_NAMES`] items and counts the rest, which the
+/// note lists in full. `None` for no causes, a mix, or causes that would name one item twice.
 pub fn merged_cause(causes: &[Cause]) -> Option<String> {
     match causes {
         [] => None,
