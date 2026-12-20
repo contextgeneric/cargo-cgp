@@ -14,8 +14,8 @@ use rustc_span::{Span, Symbol};
 
 use super::uses_misuse::names_provider_trait_in_uses;
 use crate::resolve::query::{
-    CallAt, binding_let_annotation, builder_step_method, call_fixed_arguments, calls_at,
-    consumer_provider_trait, enclosing_trait_impl, is_blanket_trait, is_cgp_builder_impl,
+    CallAt, binding_let_annotation, builder_step_marker, builder_step_method, call_fixed_arguments,
+    calls_at, consumer_provider_trait, enclosing_trait_impl, is_blanket_trait, is_cgp_builder_impl,
     is_cgp_definition_impl, is_consumer_trait, is_provider_trait, local_binding,
     param_declared_input, peel_hir_refs, trait_items_named, traits_with_method,
 };
@@ -96,7 +96,8 @@ pub fn detect_undeclared_trait(
 ///
 /// Postcondition: `Some` only when all of these hold:
 /// - the call sits in an impl that `#[cgp_builder]` lowered;
-/// - a clause of the impl bounds some type `T` by a trait that declares the called method;
+/// - a clause of the impl bounds some type `T` by a builder step's trait that declares the called
+///   method;
 /// - another clause makes `T` the `Output` of a builder step with one method.
 ///
 /// The first such pair decides, in the order of `traits_with_method` and then of the impl's
@@ -127,6 +128,9 @@ pub fn detect_composite_step_out_of_order<'tcx>(
     };
     traits_with_method(tcx, call.method)
         .into_iter()
+        // A composite's own `where` clause may bound an output by a trait that is not a step. The
+        // chain does not run that trait's method.
+        .filter(|&(trait_did, _, _)| builder_step_marker(tcx, trait_did).is_some())
         .find_map(|(trait_did, _, _)| {
             // Each type the chain runs this step on, a type the impl bounds by its trait.
             clauses

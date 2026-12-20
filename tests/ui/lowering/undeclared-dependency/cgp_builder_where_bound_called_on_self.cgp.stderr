@@ -1,9 +1,12 @@
-error[E0599]: [CGP-E072] the builder step `config_name` runs on `WithConfig`, the output of `build_config` in the chain that `#[use_builder]` declares
+error[E0599]: no method named `config_name` found for type parameter `__Context__` in the current scope
   --> src/main.rs:51:18
    |
+45 | #[cgp_builder]
+   | -------------- method `config_name` not found for this type parameter
+...
 51 |     let _ = self.config_name();
-   |                  ^^^^^^^^^^^
+   |                  ^^^^^^^^^^^ method cannot be called on `__Context__` due to unsatisfied trait bounds
    |
-   = help: call `build_config` first, as the chain declares
+   = help: items from traits can only be used if the type parameter is bounded by the trait
 
 For more information about this error, try `rustc --explain E0599`.

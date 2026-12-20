@@ -3,13 +3,13 @@
 //! The composite's `where` clause bounds `WithConfig` by `ConfigName`, a `#[cgp_fn]` trait that is
 //! not a builder step. The body calls `config_name` on `self`, which the composite's generic
 //! context does not implement, and rustc reports it at the definition. `WithConfig` is the output
-//! of `build_config`, but `config_name` is not a step of the chain. `cargo-cgp` still reads the
-//! call as `[CGP-E072]` and calls `config_name` a builder step, a false reading.
+//! of `build_config`, but `config_name` is not a step of the chain. `cargo-cgp` therefore keeps
+//! rustc's error rather than reading it as `[CGP-E072]`, and drops its help into the attribute.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 
 //@quality: usability
-//@codes: CGP-E072
+//@codes: none
 
 use cgp::prelude::*;
 
