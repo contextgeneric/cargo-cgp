@@ -6,9 +6,9 @@
 //! hand-written `DelegateComponent` impl without its `IsProviderFor`, and the hints for a type
 //! wired where a provider belongs: [`adapter`] names the adapter that makes it one,
 //! [`provided_components`](mod@provided_components) the other components it provides, and
-//! [`core_provider`] what serves the slot a misused CGP core provider cannot. [`dyn_field`] names
-//! what a `UseDyn` component's field must hold, and [`dispatch_mismatch`] what gives a dispatched
-//! variant's associated type.
+//! [`core_provider`] the `cgp` construct that serves where a misused core provider cannot.
+//! [`dyn_field`] names what a `UseDyn` component's field must hold, and [`dispatch_mismatch`] what
+//! gives a dispatched variant's associated type.
 
 mod adapter;
 mod core_provider;

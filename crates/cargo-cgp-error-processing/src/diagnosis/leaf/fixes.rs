@@ -223,8 +223,8 @@ pub struct BoundFix(pub Option<BoundHint>);
 /// What a `UseDyn<Tag>` component needs where its field's value lacks the generated dyn trait.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BoundHint {
-    /// The field `Tag` names holds a value whose target is not the trait object of the trait
-    /// `#[derive_dyn]` generates for the component, such as the consumer trait's.
+    /// The field that `Tag` names holds a value that dereferences to another trait object than the
+    /// generated dyn trait's, such as the consumer trait's object.
     DynField {
         /// The field `Tag` names, e.g. `greeter`.
         field: String,

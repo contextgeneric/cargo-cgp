@@ -43,12 +43,12 @@ pub const REDIRECT_LOOKUP_TYPE: &str = "RedirectLookup";
 /// `#[derive_delegate]`, defined by [`CGP_COMPONENT_CRATE`].
 pub const USE_DELEGATE_TYPE: &str = "UseDelegate";
 
-/// The provider (defined by [`CGP_COMPONENT_CRATE`]) that `#[derive_dispatch]` implements a
-/// component's provider trait for, which sends an enum to its variant's payload.
+/// The provider (defined by [`CGP_COMPONENT_CRATE`]) for which `#[derive_dispatch]` implements a
+/// component's provider trait. It sends an enum to the provider of its variant's payload.
 pub const USE_DISPATCH_TYPE: &str = "UseDispatch";
 
-/// The provider (defined by [`CGP_COMPONENT_CRATE`]) that `#[derive_dyn]` implements a component's
-/// provider trait for, which calls the dyn value a context's field holds.
+/// The provider (defined by [`CGP_COMPONENT_CRATE`]) for which `#[derive_dyn]` implements a
+/// component's provider trait. It calls the dyn value that a context's field holds.
 pub const USE_DYN_TYPE: &str = "UseDyn";
 
 /// The value form of a provider (defined by [`CGP_COMPONENT_CRATE`]), for which `#[derive_dyn]`

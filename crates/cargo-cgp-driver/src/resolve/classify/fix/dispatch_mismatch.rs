@@ -26,9 +26,10 @@ const MAX_HOPS: usize = 8;
 /// gives the type. A mismatch on any other trait that is not a provider trait gives `None`. Under
 /// `#[derive_dispatch]`, the trait is the component's provider trait, and its `Self` is
 /// `UseDispatch`'s inner provider. That provider is `UseContext` by default, which names no
-/// implementation, so the owner becomes what gives the type through the context's wiring: the
+/// implementation. The owner is then what gives the type through the context's wiring: the
 /// provider wired for the payload, or under receiver dispatch the payload's own impl of the
-/// consumer trait. When neither is found, the result is `None`, and the leaf keeps `UseContext`.
+/// consumer trait. When the search finds neither, the result is `None`, and the leaf keeps
+/// `UseContext`.
 pub fn dispatch_mismatch_owner<'tcx>(
     tcx: TyCtxt<'tcx>,
     mismatch_trait: ty::TraitRef<'tcx>,

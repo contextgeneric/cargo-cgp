@@ -13,7 +13,7 @@ use crate::resolve::query::{consumer_of_provider, decode_symbol, is_cgp_item};
 /// The hint for the ordinary bound `leaf_ref` that the impl of `parent`, a provider-trait
 /// obligation on `UseDyn<Tag>`, puts on the value its field holds, or `None` for any other bound.
 ///
-/// The bound is one of the trait that `#[derive_dyn]` generates, recognized by its impl for
+/// The bound's trait is the one that `#[derive_dyn]` generates, recognized by its impl for
 /// `AsDyn`. The impl's other bounds, such as the field value's `Deref`, get no hint, since the
 /// field's trait object is not their trait. The context is the provider trait's first type
 /// argument after the provider. On a partial value, the hint says that dyn providers are not
