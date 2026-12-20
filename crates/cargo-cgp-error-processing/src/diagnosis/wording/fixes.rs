@@ -371,6 +371,10 @@ fn routing_help(context: &str, component: &str, hint: &RoutingHint) -> String {
 
 /// The `help` for a near miss `near` that lacks a segment for one of its component's parameters:
 /// the parameter, and the generic key to write in its place.
+///
+/// Precondition: `near`'s first segment names the component, as it does for every near miss that
+/// [`key_segment_fix`](crate::diagnosis::key_segment_fix) gives a key, since the near miss keeps
+/// the missing path's first segment.
 fn key_segment_help(near: &str, segment: &KeySegment) -> String {
     let component = near
         .trim_start_matches('@')

@@ -3,8 +3,8 @@
 use cargo_cgp_error_processing::{
     Adapter, AdapterFix, BorrowShape, Causes, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
     DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute,
-    FieldFix, FormatTrait, MethodFix, NearMiss, PartialKind, PayloadFix, ProvidedComponent,
-    ProvidesFix, RoutingFix, RoutingHint, SuggestedCall, borrowed_type,
+    FieldFix, FormatTrait, KeySegment, KeySegmentFix, MethodFix, NearMiss, PartialKind, PayloadFix,
+    ProvidedComponent, ProvidesFix, RoutingFix, RoutingHint, SuggestedCall, borrowed_type,
 };
 
 use super::*;
@@ -131,7 +131,7 @@ fn missing_wiring_on_one_context_shares_one_help() {
             path: "@app.BarComponent".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
-            segment: cargo_cgp_error_processing::KeySegmentFix::default(),
+            segment: KeySegmentFix::default(),
             nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
         }),
     ];
@@ -178,6 +178,32 @@ fn a_routing_hint_names_the_route_the_wiring_lacks() {
     assert_eq!(
         fix_help_messages(&[app_cause(wiring("ErrorRaiserComponent", RoutingHint::Open))])[0],
         "add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries"
+    );
+}
+
+// Property: a near miss that lacks a parameter's segment gets the help naming the parameter and the
+//   generic key in place of the near-miss help, before the wiring help (the error-code catalog's
+//   `CGP-E113`).
+#[test]
+fn a_near_miss_without_a_segment_names_the_generic_key() {
+    let leaf = Leaf::MissingRedirectWiring {
+        path: "@ComputerComponent.Area.Shape".to_owned(),
+        context: "App".to_owned(),
+        similar: NearMiss(Some("@ComputerComponent.Shape".to_owned())),
+        segment: KeySegmentFix(Some(KeySegment {
+            param: "Code".to_owned(),
+            key: "@ComputerComponent.<Code> Code.Shape".to_owned(),
+        })),
+        nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+    };
+    assert_eq!(
+        fix_help_messages(&[app_cause(leaf)]),
+        vec![
+            "the key `@ComputerComponent.Shape` lacks a segment for the parameter `Code` of \
+             `ComputerComponent`; write it as `@ComputerComponent.<Code> Code.Shape`"
+                .to_owned(),
+            "wire `@ComputerComponent.Area.Shape` to a provider in the wiring of `App`".to_owned(),
+        ]
     );
 }
 
@@ -322,7 +348,7 @@ fn a_key_holding_a_reference_gets_no_help() {
             path: "@ItemEncoderComponent.&u64".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
-            segment: cargo_cgp_error_processing::KeySegmentFix::default(),
+            segment: KeySegmentFix::default(),
             nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
         }),
         app_cause(Leaf::MissingDispatchEntry {
@@ -343,7 +369,7 @@ fn a_key_holding_a_reference_gets_no_help() {
             path: "PathCons<Symbol<3, Chars<'a', Chars<'_', Chars<'b', Nil>>>>, Nil>".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
-            segment: cargo_cgp_error_processing::KeySegmentFix::default(),
+            segment: KeySegmentFix::default(),
             nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
         }),
     ];
@@ -377,7 +403,7 @@ fn a_near_miss_is_named_before_the_fix() {
         path: "@app.GreeterComponent".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss(Some("@App.GreeterComponent".to_owned())),
-        segment: cargo_cgp_error_processing::KeySegmentFix::default(),
+        segment: KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
     };
     let wiring = Leaf::MissingWiring {
@@ -887,7 +913,7 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
         path: "@app.Greeter&".to_owned(),
         context: "App".to_owned(),
         similar: near(similar),
-        segment: cargo_cgp_error_processing::KeySegmentFix::default(),
+        segment: KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
     };
     let variant = |similar: Option<&str>| Leaf::MissingVariant {
@@ -1016,7 +1042,7 @@ fn nil_entry(variant: Option<&str>) -> Leaf {
         path: "@EncoderComponent.Nil".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss::default(),
-        segment: cargo_cgp_error_processing::KeySegmentFix::default(),
+        segment: KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix {
             nil_key: true,
             variant: None,
@@ -1048,7 +1074,7 @@ fn a_fieldless_variant_names_its_nil_payload() {
         path: "@EncoderComponent.Text".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss::default(),
-        segment: cargo_cgp_error_processing::KeySegmentFix::default(),
+        segment: KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
     };
     other.below_fieldless_variant("Empty");
