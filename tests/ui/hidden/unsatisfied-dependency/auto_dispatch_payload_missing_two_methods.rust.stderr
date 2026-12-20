@@ -1,0 +1,78 @@
+error[E0599]: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied
+  --> src/main.rs:36:19
+   |
+15 | pub struct Square;
+   | ----------------- doesn't satisfy `Square: HasGeometry`
+...
+30 | pub enum Shape {
+   | -------------- method `area` not found for this enum because it doesn't satisfy `Shape: HasGeometry`
+...
+36 |     let _ = shape.area() + shape.perimeter();
+   |                   ^^^^ method cannot be called on `Shape` due to unsatisfied trait bounds
+   |
+note: trait bound `Square: HasGeometry` was not satisfied
+  --> src/main.rs:25:11
+   |
+24 | #[cgp_auto_dispatch]
+   | --------------------
+25 | pub trait HasGeometry {
+   |           ^^^^^^^^^^^ unsatisfied trait bound introduced here
+note: the trait `HasGeometry` must be implemented
+  --> src/main.rs:25:1
+   |
+25 | pub trait HasGeometry {
+   | ^^^^^^^^^^^^^^^^^^^^^
+note: the method `area` exists on the type `Circle`
+  --> src/main.rs:26:5
+   |
+26 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasGeometry` defines an item `area`, perhaps you need to implement it
+  --> src/main.rs:25:1
+   |
+25 | pub trait HasGeometry {
+   | ^^^^^^^^^^^^^^^^^^^^^
+26 |     fn area(&self) -> f64;
+   |
+
+error[E0599]: the method `perimeter` exists for enum `Shape`, but its trait bounds were not satisfied
+  --> src/main.rs:36:34
+   |
+15 | pub struct Square;
+   | ----------------- doesn't satisfy `Square: HasGeometry`
+...
+30 | pub enum Shape {
+   | -------------- method `perimeter` not found for this enum because it doesn't satisfy `Shape: HasGeometry`
+...
+36 |     let _ = shape.area() + shape.perimeter();
+   |                                  ^^^^^^^^^ method cannot be called on `Shape` due to unsatisfied trait bounds
+   |
+note: trait bound `Square: HasGeometry` was not satisfied
+  --> src/main.rs:25:11
+   |
+24 | #[cgp_auto_dispatch]
+   | --------------------
+25 | pub trait HasGeometry {
+   |           ^^^^^^^^^^^ unsatisfied trait bound introduced here
+note: the trait `HasGeometry` must be implemented
+  --> src/main.rs:25:1
+   |
+25 | pub trait HasGeometry {
+   | ^^^^^^^^^^^^^^^^^^^^^
+note: the method `perimeter` exists on the type `Circle`
+  --> src/main.rs:27:5
+   |
+27 |     fn perimeter(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasGeometry` defines an item `perimeter`, perhaps you need to implement it
+  --> src/main.rs:25:1
+   |
+25 | pub trait HasGeometry {
+   | ^^^^^^^^^^^^^^^^^^^^^
+26 |     fn area(&self) -> f64;
+27 |     fn perimeter(&self) -> f64;
+   |
+
+For more information about this error, try `rustc --explain E0599`.
