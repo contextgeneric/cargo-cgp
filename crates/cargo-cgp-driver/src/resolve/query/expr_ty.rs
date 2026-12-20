@@ -12,15 +12,16 @@ use crate::resolve::query::{
     written_args,
 };
 
-/// How a caller reads an expression's type. The old readers read some shapes differently and
-/// decline different sets of them, and each reading keeps one reader's answers exactly.
+/// How a caller reads an expression's type. Each reading keeps the answers of one caller,
+/// `receiver_context` or `expr_written_ty`. The two read some shapes differently and decline
+/// different sets of them.
 #[derive(Clone, Copy)]
 pub enum Reading<'a, 'tcx> {
     /// The call-site receiver's reading, the context beneath the receiver. A binding is followed
     /// to its annotation, its initializer, or its parameter type, and a struct literal, a
     /// unit-struct value, a const, or a static takes its item's identity type. A call takes its
     /// callee's declared output. A reference or dereference expression is read through, and a
-    /// binding's annotation and a call's output lose their references.
+    /// binding's declared type and a call's output lose their references.
     Receiver,
     /// An argument's written type, in `infcx`: a unit-struct or unit-variant value and a struct
     /// literal take their written arguments, and a reference keeps its layer. A tuple keeps its
@@ -29,9 +30,9 @@ pub enum Reading<'a, 'tcx> {
     Written(&'a InferCtxt<'tcx>),
 }
 
-/// The reader of an expression's shape that the anchors' type readers call, under the [`Reading`]
-/// its caller chooses. The data-call anchor's own steps, through a data operation or a pattern,
-/// read on top of it in `call_site/chain.rs`.
+/// The expression typer that the anchors' type readers call, under the [`Reading`] its caller
+/// chooses. The data-call anchor reads a data operation's output and a pattern's binding itself,
+/// in `call_site/chain.rs`, and calls the typer for every other expression.
 pub struct ExprTyper<'a, 'tcx> {
     /// The type context the declared signatures and item types come from.
     pub tcx: TyCtxt<'tcx>,
@@ -65,8 +66,9 @@ impl<'a, 'tcx> ExprTyper<'a, 'tcx> {
     /// `expr` and its items' declarations give it, with a fresh variable for each tuple element
     /// left unread. Under [`Reading::Receiver`], a `Some(ty)` is the identity type of the item that
     /// `expr` names, the declared type beneath a binding's references, or the declared output
-    /// beneath a call's references. It is reached through any reference or dereference that
-    /// `expr` takes, and through the initializer of an untyped `let` that binds a path.
+    /// beneath a call's references. The receiver reading reaches that type through any reference
+    /// or dereference in `expr`, and through the initializer of the untyped `let` that declares a
+    /// path's binding.
     pub fn ty(&self, expr: &Expr<'tcx>) -> Option<Ty<'tcx>> {
         let receiver = matches!(self.reading, Reading::Receiver);
         match expr.kind {
@@ -138,9 +140,9 @@ impl<'a, 'tcx> ExprTyper<'a, 'tcx> {
 
     /// The type of a tuple literal under [`Reading::Written`], whose *shape* is written whether or
     /// not every element's type is. An element the call does not type becomes a fresh inference
-    /// variable (folded into a placeholder with the rest of the seed by
-    /// [`unknowns_to_placeholders`](super::unknowns_to_placeholders)), so the tuple arity and its
-    /// written elements are recovered even beside an unknown one. Providers destructure their
+    /// variable, which [`unknowns_to_placeholders`](super::unknowns_to_placeholders) later folds
+    /// into a placeholder with the rest of the seed. The tuple's arity and its written elements are
+    /// then recovered even beside an unknown one. Providers destructure their
     /// input on the tuple shape (`HandleIf`'s `(InputCond, InputBranch)`), so collapsing the whole
     /// tuple to one flat unknown would leave such a provider's impl unmatched and hide a cause
     /// inside a *known* branch. The leaves it cannot type stay unknown and are never reported.

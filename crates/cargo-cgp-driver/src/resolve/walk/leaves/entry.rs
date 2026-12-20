@@ -27,7 +27,7 @@ impl SeedClass {
 }
 
 /// The class that an anchor's walk of `top` heads its diagnostic with, decided from the seed's
-/// trait and its `Self`. One of CGP's extensible-data operations is a data operation, and a CGP
+/// trait and its `Self`. One of CGP's extensible-data operations is a data operation. A CGP
 /// consumer trait is a consumer, whose `Self` is named as a context. Any other trait, such as a
 /// `#[cgp_fn]` or `#[blanket_trait]` blanket trait, is a wrapper. The `Self` of a data operation or
 /// a wrapper reads as a context only when it carries wiring.
@@ -158,8 +158,8 @@ pub fn compute_leaves<'tcx>(
         context: context.to_string(),
         consumers: vec![consumer],
         // The class defaults to a consumer's. An anchor whose seed may name another kind of trait
-        // applies [`class_for`], and the impl-site and wrapper-chain anchors choose a class from
-        // the trait of the impl they start at.
+        // applies [`class_for`]. The impl-site and wrapper-chain anchors choose a class from the
+        // trait of the impl they start at.
         class: ResolvedClass::Consumer,
         // The subject is the checked context itself.
         subject_is_context: true,

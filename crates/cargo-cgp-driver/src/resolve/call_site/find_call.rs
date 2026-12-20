@@ -74,7 +74,7 @@ pub fn resolve_call_site_through(
                 // A `#[cgp_fn]` / `#[blanket_trait]` blanket trait is consumed like a consumer
                 // trait but is not a CGP *component*, so it heads the diagnostic as `[CGP-E003] the
                 // trait …`, the same wording the impl-site anchor gives such a trait reached
-                // through a wrapper ([`class_for`]).
+                // through a wrapper; [`class_for`] decides the class.
                 class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }
