@@ -10,11 +10,11 @@ use crate::resolve::query::{ExprTyper, local_body_exprs};
 /// consumer-method call, so this is the anchor's one source of it. The type is read syntactically,
 /// by [`ExprTyper`] under its receiver reading: a path to a binding follows the binding (a `let`
 /// typed by its annotation or its initializer, a fn parameter typed by the enclosing signature); a
-/// struct literal, unit-struct value, const, or static names its type directly; a constructor call
-/// to a non-generic fn or a tuple-struct or variant constructor such as `Shape::Circle(…)` takes
-/// the callee's declared return type; references are peeled on the way. `None` for a receiver
-/// whose type only typeck could know (a method call's result, a field access), and for a
-/// type-relative call such as `MyApp::new()`.
+/// struct literal, unit-struct value, const, or static names its type directly; a call to a
+/// non-generic fn, or to a non-generic tuple-struct or variant constructor such as
+/// `Shape::Circle(…)`, takes the callee's declared return type; references are peeled on the way.
+/// `None` for a receiver whose type only typeck could know (a method call's result, a field
+/// access), and for a type-relative call such as `MyApp::new()`.
 pub fn receiver_context<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<Ty<'tcx>> {
     ExprTyper::receiver(tcx).ty(expr)
 }

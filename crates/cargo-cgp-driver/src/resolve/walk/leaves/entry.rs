@@ -28,7 +28,7 @@ impl SeedClass {
 
 /// The class that an anchor's walk of `top` heads its diagnostic with, decided from the seed's
 /// trait and its `Self`. One of CGP's extensible-data operations is a data operation, and a CGP
-/// consumer trait is a consumer, on a `Self` that is a context. Any other trait, such as a
+/// consumer trait is a consumer, whose `Self` is named as a context. Any other trait, such as a
 /// `#[cgp_fn]` or `#[blanket_trait]` blanket trait, is a wrapper. The `Self` of a data operation or
 /// a wrapper reads as a context only when it carries wiring.
 pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> SeedClass {

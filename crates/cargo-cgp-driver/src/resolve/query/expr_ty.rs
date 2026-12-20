@@ -16,10 +16,11 @@ use crate::resolve::query::{
 /// decline different sets of them, and each reading keeps one reader's answers exactly.
 #[derive(Clone, Copy)]
 pub enum Reading<'a, 'tcx> {
-    /// The call-site receiver's reading, the context beneath the receiver: a binding is followed
+    /// The call-site receiver's reading, the context beneath the receiver. A binding is followed
     /// to its annotation, its initializer, or its parameter type, and a struct literal, a
     /// unit-struct value, a const, or a static takes its item's identity type. A call takes its
-    /// callee's declared output, and references are looked through.
+    /// callee's declared output. A reference or dereference expression is read through, and a
+    /// binding's annotation and a call's output lose their references.
     Receiver,
     /// An argument's written type, in `infcx`: a unit-struct or unit-variant value and a struct
     /// literal take their written arguments, and a reference keeps its layer. A tuple keeps its
@@ -28,8 +29,9 @@ pub enum Reading<'a, 'tcx> {
     Written(&'a InferCtxt<'tcx>),
 }
 
-/// The one reader of an expression's type that the anchors share, under the [`Reading`] its
-/// caller chooses.
+/// The reader of an expression's shape that the anchors' type readers call, under the [`Reading`]
+/// its caller chooses. The data-call anchor's own steps, through a data operation or a pattern,
+/// read on top of it in `call_site/chain.rs`.
 pub struct ExprTyper<'a, 'tcx> {
     /// The type context the declared signatures and item types come from.
     pub tcx: TyCtxt<'tcx>,
