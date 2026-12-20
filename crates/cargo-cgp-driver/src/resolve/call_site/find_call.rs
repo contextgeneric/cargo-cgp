@@ -1,7 +1,7 @@
 //! Locating the failing call and the consumer traits it could resolve through.
 
+use cargo_cgp_error_processing::Resolved;
 use cargo_cgp_error_processing::byte_range::{self as range, Operand};
-use cargo_cgp_error_processing::{Resolved, ResolvedClass};
 use rustc_hir::{Expr, ExprKind, HirId};
 use rustc_middle::ty::{TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
@@ -10,10 +10,9 @@ use rustc_span::{Span, Symbol};
 use crate::resolve::call_site::{CallForm, receiver_context, seed_from_call, unbounded_receiver};
 use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::query::{
-    CallTrait, byte_range, carries_wiring, holds, is_auto_dispatch_trait, is_context_adt,
-    local_body_exprs, traits_with_method,
+    byte_range, holds, is_auto_dispatch_trait, is_context_adt, local_body_exprs, traits_with_method,
 };
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::walk::{class_for, resolve_leaves};
 
 /// Resolve a use-site failure by re-reading the failing *call expression* through a CGP consumer
 /// trait or a blanket trait, the latter headed `[CGP-E003]` by changing [`Resolved::class`]. `None`
@@ -54,7 +53,7 @@ pub fn resolve_call_site_through(
         if !is_context_adt(tcx, context) || context.has_param() {
             continue;
         }
-        for (trait_did, method_did, kind) in traits_with_method(tcx, call.method) {
+        for (trait_did, method_did, _) in traits_with_method(tcx, call.method) {
             if !admits(tcx, trait_did) {
                 continue;
             }
@@ -75,13 +74,8 @@ pub fn resolve_call_site_through(
                 // A `#[cgp_fn]` / `#[blanket_trait]` blanket trait is consumed like a consumer
                 // trait but is not a CGP *component*, so it heads the diagnostic as `[CGP-E003] the
                 // trait …`, the same wording the impl-site anchor gives such a trait reached
-                // through a wrapper. A genuine consumer keeps the class the walk set. The trait is
-                // called on a type that is a context only when it carries wiring, so a type with
-                // none is named plainly.
-                if kind == CallTrait::Blanket {
-                    resolved.class = ResolvedClass::Wrapper;
-                    resolved.subject_is_context = carries_wiring(tcx, context);
-                }
+                // through a wrapper ([`class_for`]).
+                class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }
         }

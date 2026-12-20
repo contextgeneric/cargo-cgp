@@ -1,6 +1,6 @@
 //! The by-consumer and by-blanket-trait use-site anchors: walking a trait the diagnostic names.
 
-use cargo_cgp_error_processing::{Resolved, ResolvedClass};
+use cargo_cgp_error_processing::Resolved;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
@@ -9,10 +9,8 @@ use rustc_span::def_id::DefId;
 use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
 use crate::resolve::call_site::contexts_at_spans;
 use crate::resolve::ctx::ResolveCtx;
-use crate::resolve::query::{
-    carries_wiring, consumer_provider_trait, holds, is_blanket_trait, is_local_adt,
-};
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::query::{consumer_provider_trait, holds, is_blanket_trait, is_local_adt};
+use crate::resolve::walk::{class_for, resolve_leaves};
 
 /// Resolve a use-site failure by anchoring on the **consumer trait** the diagnostic names, which
 /// reaches a namespace-joined context. Tried after [`resolve_use_site`](super::resolve_use_site),
@@ -74,10 +72,7 @@ fn resolve_from_named_trait(
                 continue;
             }
             if let Some(mut resolved) = resolve_leaves(cx, top) {
-                if kind == TraitKind::Blanket {
-                    resolved.class = ResolvedClass::Wrapper;
-                    resolved.subject_is_context = carries_wiring(tcx, context);
-                }
+                class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }
         }

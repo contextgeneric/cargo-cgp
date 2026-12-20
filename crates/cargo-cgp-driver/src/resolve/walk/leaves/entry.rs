@@ -1,11 +1,51 @@
 //! The walk's entry points, and the fold of the root node's sub-result into a `Resolved`.
 
 use cargo_cgp_error_processing::{Causes, Resolved, ResolvedClass, WiringOverflow};
-use rustc_middle::ty::{self, Ty, TypeVisitableExt as _};
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
 use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::data::is_data_operation;
 use crate::resolve::label::{render_ty, trait_generics};
+use crate::resolve::query::{carries_wiring, is_consumer_trait};
 use crate::resolve::walk::resolve_node;
+
+/// The class of a walked seed, and whether its subject reads as a context.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeedClass {
+    /// The class the diagnostic is headed with.
+    pub class: ResolvedClass,
+    /// Whether the seed's `Self` is named as a context.
+    pub subject_is_context: bool,
+}
+
+impl SeedClass {
+    /// Set `resolved`'s class and subject wording to this one.
+    pub fn apply(self, resolved: &mut Resolved) {
+        resolved.class = self.class;
+        resolved.subject_is_context = self.subject_is_context;
+    }
+}
+
+/// The class that an anchor's walk of `top` heads its diagnostic with, decided from the seed's
+/// trait and its `Self`. One of CGP's extensible-data operations is a data operation, and a CGP
+/// consumer trait is a consumer, on a `Self` that is a context. Any other trait, such as a
+/// `#[cgp_fn]` or `#[blanket_trait]` blanket trait, is a wrapper. The `Self` of a data operation or
+/// a wrapper reads as a context only when it carries wiring.
+pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> SeedClass {
+    let trait_ref = top.skip_binder().trait_ref;
+    let carries = || carries_wiring(tcx, trait_ref.self_ty());
+    let (class, subject_is_context) = if is_data_operation(tcx, trait_ref.def_id) {
+        (ResolvedClass::DataOperation, carries())
+    } else if is_consumer_trait(tcx, trait_ref.def_id) {
+        (ResolvedClass::Consumer, true)
+    } else {
+        (ResolvedClass::Wrapper, carries())
+    };
+    SeedClass {
+        class,
+        subject_is_context,
+    }
+}
 
 /// Walk the dependency graph of `top`, the **real consumer-trait obligation** `Ctx:
 /// ConsumerTrait<Params…>` the failure stands for, not a `CanUseComponent` wrapper, and, for each
@@ -117,8 +157,9 @@ pub fn compute_leaves<'tcx>(
     Some(Resolved {
         context: context.to_string(),
         consumers: vec![consumer],
-        // Every anchor seeds the walk with a real CGP consumer obligation (the impl-site anchor
-        // overrides this when the failing trait is a plain wrapper).
+        // A consumer obligation is the default seed; an anchor whose seed's trait may be another
+        // kind sets the class from [`class_for`], and the impl-site anchor overrides it for a plain
+        // wrapper.
         class: ResolvedClass::Consumer,
         // The subject is the checked context itself.
         subject_is_context: true,

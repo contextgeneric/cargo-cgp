@@ -1,6 +1,6 @@
 //! Anchoring a failing bound of a generic function at the call that instantiates it.
 
-use cargo_cgp_error_processing::{Resolved, ResolvedClass};
+use cargo_cgp_error_processing::Resolved;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{Expr, ExprKind, QPath};
 use rustc_infer::infer::{InferCtxt, TyCtxtInferExt as _};
@@ -12,11 +12,11 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 use crate::resolve::call_site::{data_expr_ty, is_about_call};
 use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::query::{
-    ExprTyper, WrittenArg, carries_wiring, declared_binding_ty, expr_written_ty, holds,
-    is_blanket_trait, is_consumer_trait, is_context_adt, local_binding, local_body_exprs,
-    unify_call_inputs, unknowns_to_placeholders, written_args,
+    ExprTyper, WrittenArg, declared_binding_ty, expr_written_ty, holds, is_blanket_trait,
+    is_consumer_trait, is_context_adt, local_binding, local_body_exprs, unify_call_inputs,
+    unknowns_to_placeholders, written_args,
 };
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::walk::{class_for, resolve_leaves};
 
 /// Resolve a failing `where` bound of a generic function at a call that names it by path
 /// (`fail::<App>()` for `fn fail<Context: CanRaiseError<String>>()`). The function's own bounds,
@@ -30,13 +30,8 @@ pub fn resolve_bound_call(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Reso
     let tcx = cx.tcx;
     for call in generic_calls_at(tcx, spans) {
         for top in failing_context_bounds(tcx, &call) {
-            let trait_did = top.skip_binder().def_id();
-            let blanket = !is_consumer_trait(tcx, trait_did);
             if let Some(mut resolved) = resolve_leaves(cx, top) {
-                if blanket {
-                    resolved.class = ResolvedClass::Wrapper;
-                    resolved.subject_is_context = carries_wiring(tcx, top.skip_binder().self_ty());
-                }
+                class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }
         }

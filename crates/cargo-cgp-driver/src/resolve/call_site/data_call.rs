@@ -1,6 +1,6 @@
 //! Anchoring a failing call to one of CGP's extensible-data operations.
 
-use cargo_cgp_error_processing::{Resolved, ResolvedClass};
+use cargo_cgp_error_processing::Resolved;
 use rustc_hir::{Expr, ExprKind, HirId, QPath};
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::{Span, Symbol};
@@ -9,8 +9,8 @@ use crate::resolve::call_site::{
     CallForm, data_expr_ty, data_fns_named, is_about_call, seed_from_call,
 };
 use crate::resolve::ctx::ResolveCtx;
-use crate::resolve::query::{carries_wiring, holds, local_body_exprs, lower_hir_ty, peel_hir_refs};
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::query::{holds, local_body_exprs, lower_hir_ty, peel_hir_refs};
+use crate::resolve::walk::{class_for, resolve_leaves};
 
 /// Resolve a failing call to one of CGP's extensible-data operations (a builder, an extractor, a
 /// cast), a method call (`builder.build_field(…)`, `remainder.extract_field(…)`) or a type-relative
@@ -47,9 +47,8 @@ pub fn resolve_data_call(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resol
             }
             if let Some(mut resolved) = resolve_leaves(cx, top) {
                 // A data trait is not a CGP component, and the value it is called on is a context
-                // only when it carries wiring.
-                resolved.class = ResolvedClass::DataOperation;
-                resolved.subject_is_context = carries_wiring(tcx, subject);
+                // only when it carries wiring ([`class_for`]).
+                class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }
         }
