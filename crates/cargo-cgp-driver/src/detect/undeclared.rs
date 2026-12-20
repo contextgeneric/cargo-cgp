@@ -1,6 +1,6 @@
 //! Detecting a CGP trait called in a `#[cgp_fn]`/`#[cgp_impl]` body but not declared
-//! (`[CGP-E030]`), and a `#[cgp_builder]` body that calls a step before the step its chain
-//! declares first (`[CGP-E072]`).
+//! (`[CGP-E030]`), and a `#[cgp_builder]` body that calls a step before the step that produces its
+//! input (`[CGP-E072]`).
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
 

@@ -1,4 +1,5 @@
-//! The cause a bare owned `#[implicit]` read states at `CopyField`'s `ValueGetter` impl.
+//! The causes an owned `#[implicit]` read states at its getter's `ValueGetter` impl: a field that
+//! is not `Copy`, and a field of another type than the argument's.
 
 use cargo_cgp_error_processing::{BorrowShape, CopiedFieldFix, Leaf};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
@@ -16,7 +17,7 @@ use crate::resolve::query::{
 
 /// The cause that the obligation `node` states itself, when it is a bare owned `#[implicit]` read
 /// of a field whose type is not `Copy`: `CopyField<UseContext>: ValueGetter<Context, Tag>` whose
-/// `Value: Copy` clause is among the impl's `failing` clauses. The leaf names the field, and the
+/// `Value: Copy` clause is the impl's only `failing` clause. The leaf names the field, and the
 /// struct that holds it or the struct a builder builds. `None` for any other obligation.
 ///
 /// The node states the cause rather than the `Copy` bound below it. That bound can sit below
