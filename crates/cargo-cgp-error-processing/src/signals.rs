@@ -32,6 +32,13 @@ pub fn is_copy_bound_text(text: &str) -> bool {
     text.starts_with("the trait bound `") && text.ends_with(": Copy` is not satisfied")
 }
 
+/// Whether a message is the `E0277` of a `?` whose error has no `From` conversion into the
+/// function's error type, as "`?` couldn't convert the error to `<__Context__ as
+/// HasErrorType>::Error`". The body-mistake stage then looks for the `?` at the caret.
+pub fn is_question_mark_conversion_text(text: &str) -> bool {
+    text.starts_with("`?` couldn't convert the error to ")
+}
+
 /// Whether a message is rustc's "item on an unbounded type parameter" `E0599` help: "items from
 /// traits can only be used if the type parameter is bounded by the trait". This is the failure a
 /// higher-order provider hits when it calls an inner provider it never imported with

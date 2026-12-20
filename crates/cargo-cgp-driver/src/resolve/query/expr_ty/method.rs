@@ -1,16 +1,17 @@
 //! The type of a call through a name: a method call, or a type-relative call such as
 //! `App::builder()`, resolved through the inherent impls and the traits in scope.
 
-use rustc_hir::{Expr, HirId};
+use rustc_hir::{self as hir, Expr, HirId};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_infer::traits::Obligation;
+use rustc_middle::ty::fast_reject::{TreatParams, simplify_type};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Unnormalized};
 use rustc_span::def_id::DefId;
 use rustc_span::{DUMMY_SP, Symbol};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 use super::ExprTyper;
-use crate::resolve::query::unify_call_inputs;
+use crate::resolve::query::{lower_hir_ty, unify_call_inputs};
 
 /// A function a call by name could resolve to.
 #[derive(Clone, Copy)]
@@ -36,14 +37,16 @@ impl<'tcx> ExprTyper<'_, 'tcx> {
     /// through references is tried by value, then behind `&` and `&mut`. At each, the inherent
     /// impls' methods come before the methods of the traits in scope at the call. A trait's method
     /// applies when its `self` input takes the adjusted receiver and the trait holds for its
-    /// `Self`. The first applicable candidates decide. `None` when none applies, or the applicable
-    /// ones give different outputs.
+    /// `Self`. A candidate whose own type parameters a written turbofish fixes applies only with
+    /// that many of them. The first applicable candidates decide. `None` when none applies, or the
+    /// applicable ones give different outputs.
     pub(super) fn method_ty(
         &self,
         call: HirId,
         name: Symbol,
         receiver: &Expr<'tcx>,
         args: &[Expr<'tcx>],
+        turbofish: &[Ty<'tcx>],
     ) -> Option<Ty<'tcx>> {
         let tcx = self.tcx();
         let receiver_ty = known(tcx, self.resolve(self.ty(receiver)?))?;
@@ -57,7 +60,13 @@ impl<'tcx> ExprTyper<'_, 'tcx> {
                 Ty::new_mut_ref(tcx, tcx.lifetimes.re_erased, step),
             ] {
                 for candidates in [&inherent, &traits] {
-                    match applicable(tcx, candidates, SelfFrom::Receiver(adjusted), args) {
+                    match applicable(
+                        tcx,
+                        candidates,
+                        SelfFrom::Receiver(adjusted),
+                        args,
+                        turbofish,
+                    ) {
                         Applicable::None => {}
                         Applicable::One(output) => return Some(output),
                         Applicable::Differ => return None,
@@ -85,7 +94,7 @@ impl<'tcx> ExprTyper<'_, 'tcx> {
         let inherent = inherent_fns(tcx, self_ty, name, false);
         let traits = trait_fns_in_scope(tcx, callee, name, false);
         for candidates in [&inherent, &traits] {
-            match applicable(tcx, candidates, SelfFrom::Path(self_ty), args) {
+            match applicable(tcx, candidates, SelfFrom::Path(self_ty), args, &[]) {
                 Applicable::None => {}
                 Applicable::One(output) => return Some(output),
                 Applicable::Differ => return None,
@@ -117,10 +126,11 @@ fn applicable<'tcx>(
     candidates: &[Candidate],
     self_from: SelfFrom<'tcx>,
     args: &[Expr<'tcx>],
+    turbofish: &[Ty<'tcx>],
 ) -> Applicable<'tcx> {
     let mut outputs = candidates
         .iter()
-        .filter_map(|&candidate| candidate_output(tcx, candidate, self_from, args));
+        .filter_map(|&candidate| candidate_output(tcx, candidate, self_from, args, turbofish));
     let Some(first) = outputs.next() else {
         return Applicable::None;
     };
@@ -132,14 +142,17 @@ fn applicable<'tcx>(
 }
 
 /// The output of calling `candidate` with `Self` fixed by `self_from` and `args` as written, in a
-/// fresh inference context: each argument the typer reads is unified with its declared input, a
+/// fresh inference context: each argument the typer reads is unified with its declared input, each
+/// type of a written `turbofish` with the candidate's own type parameter at its position, a
 /// trait's obligation is solved, and the output is normalized. `None` when the candidate does not
-/// apply, or its output keeps an unknown or does not reduce.
+/// apply, a non-empty `turbofish` does not give each of its own type parameters one type, or its
+/// output keeps an unknown or does not reduce.
 fn candidate_output<'tcx>(
     tcx: TyCtxt<'tcx>,
     candidate: Candidate,
     self_from: SelfFrom<'tcx>,
     args: &[Expr<'tcx>],
+    turbofish: &[Ty<'tcx>],
 ) -> Option<Ty<'tcx>> {
     let param_env = ty::ParamEnv::empty();
     let cause = ObligationCause::dummy();
@@ -149,6 +162,30 @@ fn candidate_output<'tcx>(
         Candidate::Inherent(fn_did) | Candidate::Trait { fn_did, .. } => fn_did,
     };
     let fn_args = infcx.fresh_args_for_item(DUMMY_SP, fn_did);
+    if !turbofish.is_empty() {
+        let own_types: Vec<u32> = tcx
+            .generics_of(fn_did)
+            .own_params
+            .iter()
+            .filter(|param| {
+                matches!(
+                    param.kind,
+                    ty::GenericParamDefKind::Type {
+                        synthetic: false,
+                        ..
+                    }
+                )
+            })
+            .map(|param| param.index)
+            .collect();
+        if own_types.len() != turbofish.len() {
+            return None;
+        }
+        for (index, &written) in own_types.into_iter().zip(turbofish) {
+            ocx.eq(&cause, param_env, fn_args.type_at(index as usize), written)
+                .ok()?;
+        }
+    }
     // A method call's arguments follow its `self` input; a path call's arguments are every input.
     let skip = usize::from(matches!(self_from, SelfFrom::Receiver(_)));
     let sig = unify_call_inputs(&ocx, fn_did, fn_args, args, skip, |arg| {
@@ -188,18 +225,23 @@ fn candidate_output<'tcx>(
     Some(output)
 }
 
-/// The associated functions named `name` of the inherent impls of `self_ty`'s ADT, only those
-/// taking `self` when `method_call` holds.
-fn inherent_fns(
-    tcx: TyCtxt<'_>,
-    self_ty: Ty<'_>,
+/// The associated functions named `name` of the inherent impls of `self_ty`: an ADT's own, or the
+/// standard library's for a primitive such as `str`, only those taking `self` when `method_call`
+/// holds.
+fn inherent_fns<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    self_ty: Ty<'tcx>,
     name: Symbol,
     method_call: bool,
 ) -> Vec<Candidate> {
-    let ty::Adt(adt, _) = self_ty.kind() else {
-        return Vec::new();
+    let impls: &[DefId] = match self_ty.kind() {
+        ty::Adt(adt, _) => tcx.inherent_impls(adt.did()),
+        _ => match simplify_type(tcx, self_ty, TreatParams::AsRigid) {
+            Some(simplified) => tcx.incoherent_impls(simplified),
+            None => &[],
+        },
     };
-    tcx.inherent_impls(adt.did())
+    impls
         .iter()
         .flat_map(|&impl_did| fns_named(tcx, impl_did, name, method_call))
         .map(Candidate::Inherent)
@@ -238,4 +280,25 @@ fn fns_named(
             matches!(item.kind, ty::AssocKind::Fn { has_self, .. } if has_self || !method_call)
         })
         .map(|item| item.def_id)
+}
+
+/// The types a method call's turbofish writes, as in `parse::<u16>()`, each lowered; lifetimes are
+/// skipped. The empty list when the call writes none, or when one does not lower, so such a call
+/// keeps its own type parameters unknown.
+pub(super) fn method_turbofish<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    segment: &hir::PathSegment<'tcx>,
+) -> Vec<Ty<'tcx>> {
+    let Some(args) = segment.args else {
+        return Vec::new();
+    };
+    args.args
+        .iter()
+        .filter(|arg| !matches!(arg, hir::GenericArg::Lifetime(_)))
+        .map(|arg| match arg {
+            hir::GenericArg::Type(ty) => lower_hir_ty(tcx, ty.as_unambig_ty()),
+            _ => None,
+        })
+        .collect::<Option<Vec<_>>>()
+        .unwrap_or_default()
 }

@@ -3,13 +3,13 @@
 //! `parse_port` imports the context's `Error` with `#[use_type]` and applies `?` to
 //! `parse::<u16>()`, whose `ParseIntError` has no conversion into the abstract `Error`. The
 //! function declares no raise bound for the source. rustc reports `E0277` on the `?`, naming the
-//! generated `__Context__`, and the tool passes it through.
+//! generated `__Context__`. The tool rewords it as `[CGP-E080]`, with the help to raise it with
+//! the typed `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`.
 //!
 //! CGP error class: none yet; a body mistake that `#[handle_error]` and its magic methods fix.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E080
 
 use cgp::prelude::*;
 

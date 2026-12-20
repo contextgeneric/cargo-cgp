@@ -7,6 +7,7 @@
 
 mod ambiguous_names;
 mod auto_dispatch_overlap;
+mod body_mistake;
 mod cgp_impl_misuse;
 mod conflict;
 mod getter_copy;
@@ -24,6 +25,7 @@ mod wiring_name;
 
 pub use ambiguous_names::ambiguous_type_names;
 pub use auto_dispatch_overlap::classify_auto_dispatch_overlap;
+pub use body_mistake::detect_question_mark_on_foreign_error;
 pub use cgp_impl_misuse::{DetectedCgpImplMisuse, detect_cgp_impl_misuses};
 pub use conflict::{ConflictAction, ConflictTrait, classify_wiring_conflict};
 pub use getter_copy::detect_getter_returns_non_copy;

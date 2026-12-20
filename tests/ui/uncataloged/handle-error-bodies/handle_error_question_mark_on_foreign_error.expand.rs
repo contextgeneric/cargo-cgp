@@ -5,10 +5,10 @@
 //! the `Result<u16, ParseIntError>` directly. `?` converts through `From`, and the body's error is
 //! the context's abstract `Error`. rustc reports `E0277`, "`?` couldn't convert the error to
 //! `<__Context__ as HasErrorType>::Error`", which names the generated `__Context__`. The tool
-//! passes it through. The fix raises the error before `?`, as `raw.parse::<u16>().raise_error()?`.
+//! rewords it as `[CGP-E080]`, which names `ParseIntError`. The source is declared, so the help
+//! raises the error before `?` with the untyped `.raise_error()?`.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

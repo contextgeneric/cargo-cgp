@@ -3,11 +3,11 @@
 //!
 //! `parse_port` carries `#[handle_error]` without listing `ParseIntError`, and applies `?` to the
 //! `Result<u16, ParseIntError>`. An untyped `.raise_error()` would fail here too, since nothing
-//! declares the source. rustc reports `E0277` on the `?`, naming the generated `__Context__`, and
-//! the tool passes it through.
+//! declares the source. rustc reports `E0277` on the `?`, naming the generated `__Context__`. The
+//! tool rewords it as `[CGP-E080]`, with the help to raise it with the typed
+//! `.raise_error::<ParseIntError>()?`.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

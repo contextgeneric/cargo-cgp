@@ -34,7 +34,7 @@ use crate::emitter::pipeline::{BufferEdit, Reshape, Verdict, apply_reshape};
 use crate::emitter::stage::{
     CgpImplMisuseStage, MacrolessProviderStage, Resolution, ResolvedFailure, StructuralStage,
     UnimportedStage, auto_dispatch_overlap, composite_step_out_of_order, consumer_trait_as_key,
-    derived_component_without_args, getter_returns_non_copy, is_cgp_impl_sibling_entry,
+    derived_component_without_args, getter_returns_non_copy, is_cgp_impl_sibling_entry, magic_body,
     missing_use_provider, orphan_conflict, provider_trait_in_uses, question_mark_cascade,
     resolve_or_rewrite, restates_rejected_derive, undeclared_requirement, undeclared_trait,
     unresolved_wiring_overflow, wiring_conflict,
@@ -246,6 +246,7 @@ impl<E: Emitter> CgpEmitter<E> {
                     .requirement(detected, &mut lock_output(&self.output).buffer),
                 None => Verdict::Continue,
             })
+            .or_else(|| magic_body(tcx, &diag))
             .or_else(|| question_mark_cascade(&diag, &self.cgp_spans))
             .or_else(|| self.macroless_provider.consequence(&diag));
         match verdict {

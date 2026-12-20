@@ -217,6 +217,25 @@ pub const COMPOSITE_STEP_OUT_OF_ORDER: &str = "CGP-E072";
 /// is not `Copy`. The macro's `copy_value` call requires `Copy`. The Rust code stays `E0277`.
 pub const GETTER_RETURNS_NON_COPY: &str = "CGP-E071";
 
+// Bodies that `#[handle_error]` and `#[handle_log]` rewrite (`CGP-E080` to `CGP-E089`).
+
+/// `CGP-E080`: a `?` in a body that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` lowered
+/// converts a foreign error into the context's abstract `Error`, which has no such `From` impl.
+/// The Rust code stays `E0277`.
+pub const QUESTION_MARK_ON_FOREIGN_ERROR: &str = "CGP-E080";
+
+/// `CGP-E081`: an untyped `.raise_error()` in a `#[handle_error]` body raises a source error type
+/// that nothing declares. The Rust code stays `E0277`.
+pub const UNTYPED_RAISE_ERROR: &str = "CGP-E081";
+
+/// `CGP-E082`: `.wrap_error()` in a `#[handle_error]` body wraps a `Result` whose error is not the
+/// context's abstract `Error`. The Rust code stays `E0308`.
+pub const WRAP_ERROR_ON_FOREIGN_ERROR: &str = "CGP-E082";
+
+/// `CGP-E083`: a field of a `#[handle_log]` macro's call has a type that is not a `LogValue`. The
+/// Rust code stays `E0277`.
+pub const LOG_FIELD_NOT_LOG_VALUE: &str = "CGP-E083";
+
 // The steps of a dependency chain (`CGP-E101` to `CGP-E109`).
 
 /// `CGP-E101`: a step through a context's consumer trait impl,

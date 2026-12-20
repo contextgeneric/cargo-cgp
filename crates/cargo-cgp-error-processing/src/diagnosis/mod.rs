@@ -8,6 +8,7 @@
 //! unit-testable without a `TyCtxt`.
 
 mod auto_dispatch_overlap;
+mod body_mistake;
 mod cgp_impl_misuse;
 mod class_plan;
 mod coalesce;
@@ -36,6 +37,7 @@ mod wiring_name;
 mod wording;
 
 pub use auto_dispatch_overlap::*;
+pub use body_mistake::*;
 pub use cgp_impl_misuse::*;
 pub use class_plan::*;
 pub use coalesce::*;

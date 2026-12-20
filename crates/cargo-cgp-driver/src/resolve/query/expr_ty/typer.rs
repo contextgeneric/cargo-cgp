@@ -7,6 +7,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::{DUMMY_SP, sym};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
+use super::method::method_turbofish;
 use crate::resolve::query::{instantiate_written, item_ty, lower_const_lit, written_args};
 
 /// The expression typer that the anchors' type readers call. It reads in the inference context its
@@ -56,7 +57,8 @@ impl<'a, 'tcx> ExprTyper<'a, 'tcx> {
             ExprKind::Repeat(elem, len) => self.repeat_ty(elem, len),
             ExprKind::Call(callee, args) => self.call_ty(callee, args),
             ExprKind::MethodCall(segment, receiver, args, _) => {
-                self.method_ty(expr.hir_id, segment.ident.name, receiver, args)
+                let turbofish = method_turbofish(self.tcx(), segment);
+                self.method_ty(expr.hir_id, segment.ident.name, receiver, args, &turbofish)
             }
             ExprKind::Match(scrutinee, _, MatchSource::TryDesugar(_)) => self.try_ty(scrutinee),
             ExprKind::Block(block, _) => self.ty(block.expr?),
