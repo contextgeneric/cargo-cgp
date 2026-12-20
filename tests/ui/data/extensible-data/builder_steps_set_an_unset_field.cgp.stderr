@@ -1,0 +1,19 @@
+error[E0599]: [CGP-E051] field `config` of `App` is not set
+  --> src/main.rs:68:10
+   |
+68 |         .build_database()
+   |          ^^^^^^^^^^^^^^
+...
+71 |     let _ = App::builder().take_field(PhantomData::<Symbol!("config")>);
+   |                                       -------------------------------- also required here
+   |
+   = note: root cause: [CGP-E119] field `config` of `App` is not set
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildDatabase` for the builder of `App` with no field set
+             └─ [CGP-E104] trait impl `ConnectDatabase` for the builder of `App` with no field set
+               └─ [CGP-E119] field `config` of `App` is not set
+             [CGP-E104] trait impl `TakeField<Symbol!("config")>` for the builder of `App` with no field set
+             └─ [CGP-E119] field `config` of `App` is not set
+   = help: set `config` first, with `build_config` or `build_storage`
+
+For more information about this error, try `rustc --explain E0599`.
