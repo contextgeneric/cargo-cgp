@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E051] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing>`
+  --> src/main.rs:68:10
+   |
+68 |         .build_database()
+   |          ^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E111] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing>`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildDatabase` for the builder of `App` with no field set
+             └─ [CGP-E104] trait impl `ConnectDatabase` for the builder of `App` with no field set
+               └─ [CGP-E111] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing>`
+   = help: add `#[derive(HasField)]` to `__PartialApp<IsNothing, IsNothing>`
+
+For more information about this error, try `rustc --explain E0599`.
