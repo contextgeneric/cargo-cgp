@@ -3,14 +3,13 @@
 //! the trait.
 //!
 //! `total<T: HasArea>` takes `&T`, and `Square` does not implement `HasArea`. The bound-call anchor
-//! types the argument `&square` as `&Square` and walks `Square: HasArea`. The walk descends the
-//! trait's blanket impl for enums, whose clauses `Square` can never meet. The tool reports that
-//! `Square` does not implement `HasFields` and `HasExtractorRef`, with a help to derive
-//! `HasFields`. rustc's headline, ``the trait bound `Square: HasArea` is not satisfied``, names the
-//! cause and is gone.
+//! types the argument `&square` as `&Square` and walks `Square: HasArea`. The trait's only impl is
+//! its blanket impl for enums, which the struct `Square` can never use, so the walk finds no cause
+//! below the seed. The tool keeps rustc's diagnostic, which names the cause with
+//! ``the trait bound `Square: HasArea` is not satisfied``, and does not blame `Square`'s missing
+//! `HasFields` or `HasExtractorRef`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -310,7 +310,7 @@ fn tag_name<'tcx>(tcx: TyCtxt<'tcx>, tag: Ty<'tcx>) -> Option<String> {
 /// Whether `derive` can be added to `ty`: a struct or enum the crate defines, of the kind the
 /// derive accepts (`ExtractField` and `FromVariant` an enum, `BuildField` a struct, `HasFields`
 /// either).
-fn derive_applies(ty: Ty<'_>, derive: &str) -> bool {
+pub fn derive_applies(ty: Ty<'_>, derive: &str) -> bool {
     let ty::Adt(def, _) = ty.kind() else {
         return false;
     };

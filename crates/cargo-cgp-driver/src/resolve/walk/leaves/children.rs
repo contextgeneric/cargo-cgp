@@ -4,7 +4,8 @@ use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::cache::SubResult;
-use crate::resolve::classify::wiring_without_provider_for;
+use crate::resolve::classify::{derive_applies, wiring_without_provider_for};
+use crate::resolve::data::{data_derive, is_data_trait};
 use crate::resolve::query::{
     holds, impl_where_obligations, misdirected_impl_clauses, projection_mismatch, unmet_projection,
 };
@@ -105,6 +106,20 @@ pub fn select_children<'tcx>(
         .into_iter()
         .filter(|nested| !holds(tcx, *nested))
         .collect();
+    // An impl the obligation's `Self` can never use. At the walk's root the seed is itself the
+    // cause, which rustc's own diagnostic already names with its helps, so the walk finds nothing;
+    // below the root, the obligation is the leaf. A data operation's own impl stays, since the
+    // data traits it asks for name what the value lacks.
+    if !is_data_trait(tcx, leaf_ref.def_id)
+        && needs_underivable_data_trait(tcx, leaf_ref.self_ty(), &failing)
+    {
+        return match parent {
+            None => NodeStep::Complete(SubResult::empty(self_fp)),
+            Some(_) => NodeStep::Terminal(terminal_result(
+                tcx, erased, leaf_ref, parent, context, self_fp,
+            )),
+        };
+    }
     let unmet = unmet_clauses(tcx, &failing);
 
     if !descendable {
@@ -116,6 +131,27 @@ pub fn select_children<'tcx>(
     } else {
         NodeStep::Descend(unmet)
     }
+}
+
+/// Whether one of the matched impl's `failing` clauses asks `self_ty` for a data trait that only a
+/// derive implements and that the derive cannot give it, such as `HasExtractorRef` on a struct or
+/// `HasBuilder` on an enum. `self_ty` can then never use the impl, as a struct payload cannot use a
+/// `#[cgp_auto_dispatch]` trait's blanket impl for enums, so the caller ends the obligation rather
+/// than blaming the data traits.
+///
+/// Postcondition: `true` only when some clause in `failing` has `self_ty` as its `Self`, its trait
+/// comes from a data derive, and `derive_applies` is false for that derive and `self_ty`.
+fn needs_underivable_data_trait<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    self_ty: Ty<'tcx>,
+    failing: &[ty::PolyTraitClause<'tcx>],
+) -> bool {
+    failing.iter().any(|clause| {
+        let trait_ref = clause.skip_binder().trait_ref;
+        trait_ref.self_ty() == self_ty
+            && data_derive(tcx, trait_ref.def_id)
+                .is_some_and(|derive| !derive_applies(self_ty, derive))
+    })
 }
 
 /// `failing` without the check-trait scaffolding, wherever it appears as a dependency: the
