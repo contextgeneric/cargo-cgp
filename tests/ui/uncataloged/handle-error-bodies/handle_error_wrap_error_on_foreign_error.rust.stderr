@@ -1,7 +1,7 @@
 error[E0308]: mismatched types
-  --> src/main.rs:21:23
+  --> src/main.rs:20:23
    |
-21 |     raw.parse::<u16>().wrap_error("parsing {raw}")
+20 |     raw.parse::<u16>().wrap_error("parsing {raw}")
    |                       ^----------
    |                       |
    |                       expected associated type, found `ParseIntError`

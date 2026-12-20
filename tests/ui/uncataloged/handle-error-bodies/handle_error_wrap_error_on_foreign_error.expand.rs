@@ -3,11 +3,10 @@
 //!
 //! `.wrap_error` wraps an error that is already the context's abstract `Error`, but
 //! `raw.parse::<u16>()` holds a `ParseIntError`. rustc reports `E0308`, "expected associated type,
-//! found `ParseIntError`", and the tool passes it through. The fix raises and wraps the error in
-//! one call, as `.raise_and_wrap_error::<ParseIntError>("parsing {raw}")`.
+//! found `ParseIntError`". The tool rewords it as `[CGP-E082]`, which names `ParseIntError`, with
+//! the help to raise and wrap it in one call, as `.raise_and_wrap_error::<ParseIntError>(…)`.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

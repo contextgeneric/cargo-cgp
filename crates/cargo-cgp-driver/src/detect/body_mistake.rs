@@ -28,6 +28,9 @@ const HAS_ERROR_TYPE_TRAIT: &str = "HasErrorType";
 /// The raise traits whose bound declares a source type for `.raise_error()`.
 const RAISE_TRAITS: [&str; 2] = ["CanRaiseErrorWithContext", "CanRaiseError"];
 
+/// The wrap traits whose call `.wrap_error()` lowers to.
+const WRAP_TRAITS: [&str; 2] = ["CanWrapErrorWithContext", "CanWrapError"];
+
 /// Recognize the `E0277` of a `?` on a foreign error in a host's body, whose caret is the `?` at
 /// `primary_span`, and recover the error it cannot convert, or `None` for any other diagnostic.
 ///
@@ -79,25 +82,19 @@ pub fn detect_question_mark_on_foreign_error(
 /// `None` for any other diagnostic.
 ///
 /// Postcondition: `Some` only when all of these hold:
-/// - a call at `primary_span` calls an associated function of `cgp-error`'s
+/// - a call overlapping `primary_span` calls an associated function of `cgp-error`'s
 ///   `CanRaiseErrorWithContext` or `CanRaiseError` through a qualified path whose trait segment
 ///   writes its source type as `_`, the call `#[handle_error]` writes for an untyped
 ///   `.raise_error()`;
 /// - the call sits in a method of an impl that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`
 ///   lowered.
 ///
-/// The model's `source` is the error type of the `match` that the magic method lowers to, in the
-/// same body and overlapping the call, whose scrutinee is the method's receiver, when the typer
-/// reads it.
+/// The model's `source` is the error type of the `match` that the magic method lowers to, when the
+/// typer reads it.
 pub fn detect_untyped_raise(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyMistake> {
-    let mut calls: Vec<&Expr<'_>> = local_body_exprs(tcx)
-        .filter(|expr| expr.span.contains(primary_span))
-        .filter(|expr| matches!(expr.kind, ExprKind::Call(callee, _) if is_untyped_raise_path(tcx, callee)))
-        .collect();
-    calls.sort_by_key(|expr| expr.span.hi() - expr.span.lo());
-    let call = calls.into_iter().next()?;
-    let method = tcx.hir_enclosing_body_owner(call.hir_id).to_def_id();
-    let impl_did = enclosing_trait_impl(tcx, method)?;
+    let (call, method, impl_did) = magic_call_at(tcx, primary_span, |callee| {
+        is_untyped_raise_path(tcx, callee)
+    })?;
     let facts = BodyMistakeFacts {
         signal: BodySignal::UntypedRaise,
         in_host_body: is_cgp_definition_impl(tcx, impl_did),
@@ -106,21 +103,92 @@ pub fn detect_untyped_raise(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyM
     let BodyMistakeKind::UntypedRaise = body_mistake(facts)? else {
         return None;
     };
-    // The macro spans its `match` on the magic method's `.`, so the `match` overlaps the call
-    // rather than containing it.
+    Some(BodyMistake::UntypedRaise {
+        function: tcx.item_name(method).to_string(),
+        source: lowered_match_source(tcx, call, method).map(|source| render_ty(tcx, source)),
+    })
+}
+
+/// Recognize the `E0308` of `.wrap_error()` on a `Result` whose error is not the context's, in a
+/// host's body, whose caret is the magic method at `primary_span`, and recover that error type, or
+/// `None` for any other diagnostic.
+///
+/// Postcondition: `Some` only when all of these hold:
+/// - a call overlapping `primary_span` calls an associated function of `cgp-error`'s
+///   `CanWrapErrorWithContext` or `CanWrapError` through a qualified path, the call
+///   `#[handle_error]` writes for `.wrap_error()`;
+/// - the call sits in a method of an impl that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`
+///   lowered;
+/// - the typer reads the error type of the `match` the magic method lowers to, and it is not the
+///   context's abstract `Error`.
+pub fn detect_wrap_foreign_error(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyMistake> {
+    let (call, method, impl_did) =
+        magic_call_at(tcx, primary_span, |callee| is_wrap_path(tcx, callee))?;
+    let source = lowered_match_source(tcx, call, method);
+    let facts = BodyMistakeFacts {
+        signal: BodySignal::WrapErrorMismatch,
+        in_host_body: is_cgp_definition_impl(tcx, impl_did),
+        // A `Result` that already holds the abstract `Error` is what `.wrap_error()` takes, so an
+        // `E0308` at its call is another mismatch.
+        confirmed: source.is_some_and(|source| !is_abstract_error(tcx, source)),
+    };
+    match (body_mistake(facts)?, source) {
+        (BodyMistakeKind::WrapForeignError, Some(source)) => Some(BodyMistake::WrapForeignError {
+            source: render_ty(tcx, source),
+        }),
+        _ => None,
+    }
+}
+
+/// The innermost call overlapping `primary_span` whose callee `is_magic` accepts, with the method
+/// whose body holds it and that method's trait impl.
+fn magic_call_at<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    primary_span: Span,
+    is_magic: impl Fn(&Expr<'tcx>) -> bool,
+) -> Option<(&'tcx Expr<'tcx>, DefId, DefId)> {
+    let mut calls: Vec<&Expr<'tcx>> = local_body_exprs(tcx)
+        .filter(|expr| expr.span.overlaps(primary_span))
+        .filter(|expr| matches!(expr.kind, ExprKind::Call(callee, _) if is_magic(callee)))
+        .collect();
+    calls.sort_by_key(|expr| expr.span.hi() - expr.span.lo());
+    let call = calls.into_iter().next()?;
+    let method = tcx.hir_enclosing_body_owner(call.hir_id).to_def_id();
+    let impl_did = enclosing_trait_impl(tcx, method)?;
+    Some((call, method, impl_did))
+}
+
+/// The error type of the `match` that a magic method's call lowers to, whose scrutinee is the
+/// method's receiver, when the typer reads it. The macro spans its `match` on the magic method's
+/// `.`, so the `match` overlaps the call rather than containing it, in the same body.
+fn lowered_match_source<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    call: &Expr<'tcx>,
+    method: DefId,
+) -> Option<Ty<'tcx>> {
     let matched = local_body_exprs(tcx).find(|expr| {
         matches!(expr.kind, ExprKind::Match(_, _, MatchSource::Normal))
             && expr.span.overlaps(call.span)
             && tcx.hir_enclosing_body_owner(expr.hir_id).to_def_id() == method
-    });
-    let source = matched.and_then(|matched| match matched.kind {
+    })?;
+    match matched.kind {
         ExprKind::Match(scrutinee, _, _) => result_error_type(tcx, scrutinee),
         _ => None,
-    });
-    Some(BodyMistake::UntypedRaise {
-        function: tcx.item_name(method).to_string(),
-        source: source.map(|source| render_ty(tcx, source)),
-    })
+    }
+}
+
+/// Whether `callee` is a qualified path to an associated function of one of `cgp-error`'s wrap
+/// traits.
+fn is_wrap_path(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> bool {
+    let ExprKind::Path(QPath::Resolved(Some(_), path)) = callee.kind else {
+        return false;
+    };
+    let Res::Def(DefKind::AssocFn, fn_did) = path.res else {
+        return false;
+    };
+    WRAP_TRAITS
+        .iter()
+        .any(|name| is_cgp_item(tcx, tcx.parent(fn_did), name, CGP_ERROR_CRATE))
 }
 
 /// Whether `callee` is a qualified path to an associated function of one of `cgp-error`'s raise
@@ -177,7 +245,13 @@ fn returns_abstract_error(tcx: TyCtxt<'_>, method: DefId) -> bool {
     if !tcx.is_diagnostic_item(rustc_span::sym::Result, adt.did()) {
         return false;
     }
-    let ty::Alias(_, alias) = args.type_at(1).kind() else {
+    is_abstract_error(tcx, args.type_at(1))
+}
+
+/// Whether `ty` is `cgp-error`'s `HasErrorType::Error` on a type parameter, the context's abstract
+/// error inside a host's body.
+fn is_abstract_error(tcx: TyCtxt<'_>, ty: Ty<'_>) -> bool {
+    let ty::Alias(_, alias) = ty.kind() else {
         return false;
     };
     let ty::AliasTyKind::Projection { def_id } = alias.kind else {
