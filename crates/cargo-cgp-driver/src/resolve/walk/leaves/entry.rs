@@ -30,9 +30,9 @@ impl SeedClass {
 /// trait and its `Self`. One of CGP's extensible-data operations is a data operation. A trait with
 /// a builder-step marker is a builder step. Its `Self` reads in words as a builder, or plainly as
 /// the context type of an initializer. A CGP consumer trait is a consumer, whose `Self` is named as
-/// a context, on a builder too. Any other
-/// trait, such as a `#[cgp_fn]` or `#[blanket_trait]` blanket trait, is a wrapper. The `Self` of a
-/// data operation, a builder step, or a wrapper reads as a context only when it carries wiring.
+/// a context, on a builder too. Any other trait, such as a `#[cgp_fn]` or `#[blanket_trait]`
+/// blanket trait, is a wrapper. The `Self` of a data operation, a builder step, or a wrapper reads
+/// as a context only when it carries wiring.
 pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> SeedClass {
     let trait_ref = top.skip_binder().trait_ref;
     let carries = || carries_wiring(tcx, trait_ref.self_ty());

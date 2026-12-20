@@ -56,8 +56,9 @@ fn resolve_from_named_trait(
     // The failing context, from a struct-definition span (an `E0599` "method not found for this
     // struct"), unioned with the *expression* whose type fails (a bound's `E0277` on a call
     // argument, whose context sits on no struct-definition span; see [`contexts_at_spans`]). A
-    // builder step runs on the value its call passes. A struct-definition span names only the
-    // struct that rustc's helps point at, so a step tries the expressions first.
+    // builder step runs on the value its call passes. A struct-definition span names a struct whose
+    // definition a note or help points at, such as the builder's target, so a step tries the
+    // expressions first.
     let from_definitions = context_candidates_from_spans(tcx, spans);
     let from_expressions = contexts_at_spans(tcx, spans);
     for trait_did in local_traits_from_spans(tcx, spans, kind) {
