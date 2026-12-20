@@ -4,7 +4,9 @@
 //! two parameters, each near miss that drops one segment of the missing path or changes one, and
 //! each set of concretely wired positions, so the property is checked over every combination.
 
-use cargo_cgp_error_processing::{KeySegment, KeySegmentFacts, key_segment_fix};
+use cargo_cgp_error_processing::{
+    KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
+};
 
 /// The missing path's segments for `params`: the component, then one concrete value per
 /// parameter.
@@ -129,4 +131,49 @@ fn key_segment_fix_names_the_code_parameter_for_a_handler_key() {
             key: "@ComputerComponent.<Code> Code.Shape".to_owned(),
         })
     );
+}
+
+/// Every sequence of wired segments up to three long.
+fn all_wired_segments() -> Vec<Vec<WiredSegment>> {
+    let kinds = [
+        WiredSegment::Same,
+        WiredSegment::Generic,
+        WiredSegment::Other,
+    ];
+    let mut all = Vec::new();
+    let mut layer: Vec<Vec<WiredSegment>> = vec![vec![]];
+    for _ in 0..3 {
+        layer = layer
+            .into_iter()
+            .flat_map(|prefix| {
+                kinds.iter().map(move |kind| {
+                    let mut next = prefix.clone();
+                    next.push(*kind);
+                    next
+                })
+            })
+            .collect();
+        all.extend(layer.clone());
+    }
+    all
+}
+
+// Property: the postcondition of concrete_position, for every sequence of one to three segments.
+#[test]
+fn concrete_position_finds_the_only_other_segment() {
+    for wired in all_wired_segments() {
+        let others: Vec<usize> = (0..wired.len())
+            .filter(|&at| wired[at] == WiredSegment::Other)
+            .collect();
+        let expected = if others.len() == 1 {
+            Some(others[0])
+        } else {
+            None
+        };
+        assert_eq!(
+            concrete_position(&wired),
+            expected,
+            "position for {wired:?}"
+        );
+    }
 }

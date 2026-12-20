@@ -62,6 +62,35 @@ pub fn key_segment_fix(facts: KeySegmentFacts) -> Option<KeySegment> {
     })
 }
 
+/// How a segment of a key that the context wires compares with the missing path's segment at the
+/// same position.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WiredSegment {
+    /// The same type as the missing path's segment.
+    Same,
+    /// A generic segment, which matches any type.
+    Generic,
+    /// Another concrete type.
+    Other,
+}
+
+/// The position at which a wired key of the missing path's length keys the path's other segments
+/// under a concrete type of its own, for [`KeySegmentFacts::concrete_positions`].
+///
+/// Postcondition: `Some(i)` when `wired[i]` is the only `Other`, and `None` when no segment or
+/// several segments are `Other`.
+pub fn concrete_position(wired: &[WiredSegment]) -> Option<usize> {
+    let mut others = wired
+        .iter()
+        .enumerate()
+        .filter(|(_, segment)| **segment == WiredSegment::Other)
+        .map(|(at, _)| at);
+    match (others.next(), others.next()) {
+        (Some(at), None) => Some(at),
+        _ => None,
+    }
+}
+
 /// The segments of an `@`-path.
 fn segments(path: &str) -> Vec<&str> {
     path.trim_start_matches('@').split('.').collect()

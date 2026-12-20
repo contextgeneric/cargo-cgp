@@ -1,6 +1,8 @@
 //! Reading the facts of a near miss that lacks a segment for one of its component's parameters.
 
-use cargo_cgp_error_processing::{KeySegment, KeySegmentFacts, key_segment_fix};
+use cargo_cgp_error_processing::{
+    KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
+};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::config::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
@@ -25,8 +27,8 @@ pub fn near_miss_segment<'tcx>(
     })
 }
 
-/// The segment positions at which `context` wires a key that matches the `missing` segments at
-/// every other position, a generic segment matching any type, with a concrete type there.
+/// The segment positions at which `context` wires a key of the `missing` path's length that
+/// [`concrete_position`] finds keying the path's other segments under a concrete type of its own.
 fn concrete_positions<'tcx>(
     tcx: TyCtxt<'tcx>,
     context: Ty<'tcx>,
@@ -53,17 +55,22 @@ fn concrete_positions<'tcx>(
             if wired.len() != missing.len() {
                 return None;
             }
-            let differing: Vec<usize> = (0..wired.len())
-                .filter(|&at| {
-                    !matches!(wired[at].kind(), ty::Param(_))
-                        && tcx.erase_and_anonymize_regions(wired[at])
-                            != tcx.erase_and_anonymize_regions(missing[at])
+            let compared: Vec<WiredSegment> = wired
+                .iter()
+                .zip(missing)
+                .map(|(wired, missing)| {
+                    if matches!(wired.kind(), ty::Param(_)) {
+                        WiredSegment::Generic
+                    } else if tcx.erase_and_anonymize_regions(*wired)
+                        == tcx.erase_and_anonymize_regions(*missing)
+                    {
+                        WiredSegment::Same
+                    } else {
+                        WiredSegment::Other
+                    }
                 })
                 .collect();
-            match differing.as_slice() {
-                [at] => Some(*at),
-                _ => None,
-            }
+            concrete_position(&compared)
         })
         .collect();
     positions.sort_unstable();
