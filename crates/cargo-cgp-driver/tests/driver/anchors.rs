@@ -37,7 +37,7 @@ fn reached(input: &AnchorInput<'_>) -> Vec<usize> {
 }
 
 // Property: the call-site anchor runs before the use-site anchors by component and by consumer,
-// which guess the context's failing component from the diagnostic's spans.
+// which take the context from the diagnostic's spans and guess the obligation.
 // Concern: a by-component re-check can name an entry that fails on its own, which the call does
 // not need, ahead of the cause the call-site anchor reads from the call.
 #[test]

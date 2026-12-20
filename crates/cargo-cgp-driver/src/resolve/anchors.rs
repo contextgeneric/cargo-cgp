@@ -159,8 +159,8 @@ pub static ANCHORS: [Anchor; 13] = [
     // The failing call expression itself: a consumer-method call whose receiver types, a
     // consumer-method `E0277` whose spans never touch the context's definition (a `Code`-dispatched
     // handler pipeline that matches unconditionally), and a direct call to a `#[cgp_fn]` trait
-    // method. It runs before the use-site anchors, which guess the context's failing component from
-    // the spans, while the call names the obligation the expression needs.
+    // method. It runs before the use-site anchors, which take the context from the spans and guess
+    // the obligation, while the call names the obligation the expression needs.
     Anchor {
         kind: AnchorKind::CallSite,
         gate: unmet_obligation,
