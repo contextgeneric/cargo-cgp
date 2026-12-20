@@ -13,10 +13,10 @@
 //!   `requirement.rs`, and `wiring_name.rs`), which pin the text itself.
 
 use cargo_cgp_error_processing::{
-    CgpImplMisuse, CheckForm, CheckTraitName, ClassPlan, MissingUseProvider, OrphanConflict,
-    OrphanTrigger, ProviderImplWithoutMacro, ProviderTraitInUses, Requirement, StructuralMistake,
-    UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName,
-    WiringConflict, WiringKey,
+    CgpImplMisuse, CheckForm, CheckTraitName, ClassPlan, CompositeStepOutOfOrder,
+    MissingUseProvider, OrphanConflict, OrphanTrigger, ProviderImplWithoutMacro,
+    ProviderTraitInUses, Requirement, StructuralMistake, UndeclaredRequirement, UndeclaredTrait,
+    UnimportedAbstractType, UnresolvedWiringName, WiringConflict, WiringKey,
 };
 
 /// Check `plan`, the row named `case`, against the property above: its header carries `code`, and
@@ -223,6 +223,17 @@ fn lowering_rows() -> Vec<Row> {
             "CGP-E030",
             0,
             0,
+        ),
+        (
+            "a composite step called before its chain's earlier step",
+            ClassPlan::composite_step_out_of_order(&CompositeStepOutOfOrder {
+                step: "build_price".to_owned(),
+                input: "WithRate".to_owned(),
+                producer: "build_rate".to_owned(),
+            }),
+            "CGP-E072",
+            0,
+            1,
         ),
         (
             "a missing use_provider with a writable trait",

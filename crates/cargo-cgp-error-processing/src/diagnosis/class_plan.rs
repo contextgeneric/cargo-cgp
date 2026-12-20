@@ -8,10 +8,11 @@
 //! since its note is rendered at the flush rather than when the diagnostic arrives.
 
 use crate::diagnosis::{
-    CgpImplMisuse, MissingUseProvider, OrphanConflict, ProviderImplWithoutMacro,
-    ProviderTraitInUses, StructuralMistake, UndeclaredRequirement, UndeclaredTrait,
-    UnimportedAbstractType, UnresolvedWiringName, WiringConflict, cgp_impl_misuse_help,
-    missing_use_provider_help, orphan_conflict_help, plan_cgp_impl_misuse,
+    CgpImplMisuse, CompositeStepOutOfOrder, MissingUseProvider, OrphanConflict,
+    ProviderImplWithoutMacro, ProviderTraitInUses, StructuralMistake, UndeclaredRequirement,
+    UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName, WiringConflict,
+    cgp_impl_misuse_help, composite_step_out_of_order_help, missing_use_provider_help,
+    orphan_conflict_help, plan_cgp_impl_misuse, plan_composite_step_out_of_order,
     plan_missing_use_provider, plan_orphan_conflict, plan_provider_impl_without_macro,
     plan_provider_trait_in_uses, plan_structural_mistake, plan_undeclared_requirement,
     plan_undeclared_trait, plan_unimported_abstract_type, plan_unresolved_wiring_name,
@@ -70,6 +71,16 @@ impl ClassPlan {
             header: plan_undeclared_trait(undeclared),
             notes: Vec::new(),
             helps: undeclared_trait_help(undeclared).into_iter().collect(),
+        }
+    }
+
+    /// A `#[cgp_builder]` body that calls a step before the step whose output it runs on
+    /// (`[CGP-E072]`), with the help to call that step first.
+    pub fn composite_step_out_of_order(out_of_order: &CompositeStepOutOfOrder) -> Self {
+        Self {
+            header: plan_composite_step_out_of_order(out_of_order),
+            notes: Vec::new(),
+            helps: vec![composite_step_out_of_order_help(out_of_order)],
         }
     }
 

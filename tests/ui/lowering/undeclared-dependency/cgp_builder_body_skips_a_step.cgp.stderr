@@ -1,16 +1,9 @@
-error[E0599]: no method named `build_cache` found for type parameter `WithConfig` in the current scope
+error[E0599]: [CGP-E072] the builder step `build_cache` runs on `WithDatabase`, the output of `build_database` in the chain that `#[use_builder]` declares
   --> src/main.rs:50:25
    |
-48 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => WithDatabase, BuildCache => Built)]
-   |                              ---------- method `build_cache` not found for this type parameter
-49 | pub fn build_skipping(self) -> Built {
 50 |     self.build_config().build_cache().build_database()
-   |                         ^^^^^^^^^^^ method cannot be called on `WithConfig` due to unsatisfied trait bounds
+   |                         ^^^^^^^^^^^
    |
-   = help: items from traits can only be used if the type parameter is bounded by the trait
-help: the following trait defines an item `build_cache`, perhaps you need to restrict type parameter `WithConfig` with it:
-   |
-48 | #[use_builder(BuildConfig => WithConfig: BuildCache, BuildDatabase => WithDatabase, BuildCache => Built)]
-   |                                        ++++++++++++
+   = help: call `build_database` first, as the chain declares
 
 For more information about this error, try `rustc --explain E0599`.

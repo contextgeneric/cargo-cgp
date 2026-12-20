@@ -1,9 +1,9 @@
 //! A hand-written impl with a composite's shape that calls its steps out of order.
 //!
 //! The impl bounds `Self` by `BuildConfig` and its output `WithConfig` by `BuildDatabase`, as a
-//! `#[cgp_builder]` impl would. The body calls `build_database` on `self` first. No CGP macro wrote
-//! the impl, so no `#[use_builder]` chain declares the order, and the fix is an ordinary bound.
-//! The `E0599` keeps rustc's headline rather than reading as `[CGP-E072]`.
+//! `#[cgp_builder]` impl would. The body calls `build_database` on `self` first. A CGP macro did
+//! not write the impl, so a `#[use_builder]` chain does not declare the order. The fix is an
+//! ordinary bound, and the `E0599` keeps rustc's headline rather than reading as `[CGP-E072]`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 

@@ -203,6 +203,10 @@ pub const CHECK_AT_UNIT_PARAMETERS: &str = "CGP-E060";
 /// stays `E0425`, or `E0107` for a key with parameters.
 pub const DERIVED_COMPONENT_NAME: &str = "CGP-E070";
 
+/// `CGP-E072`: a `#[cgp_builder]` body calls a builder step too early, on the output of an earlier
+/// step in its `#[use_builder]` chain, before that step runs. The Rust code stays `E0599`.
+pub const COMPOSITE_STEP_OUT_OF_ORDER: &str = "CGP-E072";
+
 // The steps of a dependency chain (`CGP-E101` to `CGP-E109`).
 
 /// `CGP-E101`: a step through a context's consumer trait impl,

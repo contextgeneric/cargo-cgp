@@ -3,9 +3,9 @@
 //!
 //! The chain declares `BuildConfig`, `BuildDatabase`, then `BuildCache`, so the impl bounds
 //! `BuildCache` on `WithDatabase`, the output of `build_database`. The body calls `build_cache` on
-//! the output of `build_config`, and rustc reports it at the definition. `cargo-cgp` keeps rustc's
-//! error and its help, which writes the bound into the `#[use_builder]` chain rather than naming
-//! the declared order.
+//! the output of `build_config`, and rustc reports it at the definition. `cargo-cgp` reads it as
+//! `[CGP-E072]`: the step runs on `WithDatabase`, the output of `build_database` in the chain. Its
+//! help says to call `build_database` first, the step the body skipped.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 extern crate std;

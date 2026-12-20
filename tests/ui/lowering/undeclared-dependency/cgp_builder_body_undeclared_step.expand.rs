@@ -1,8 +1,8 @@
 #![feature(prelude_import)]
 //! A `#[cgp_builder]` body that calls a step its chain does not declare.
 //!
-//! The chain declares `BuildConfig` alone, so the impl bounds no type by `BuildDatabase`. The body
-//! calls `build_database` on the output of `build_config`, and rustc reports it at the
+//! The chain declares `BuildConfig` alone, so the impl does not bound any type by `BuildDatabase`.
+//! The body calls `build_database` on the output of `build_config`, and rustc reports it at the
 //! definition. `cargo-cgp` keeps rustc's error and its help, which writes the bound into the
 //! `#[use_builder]` chain.
 //!

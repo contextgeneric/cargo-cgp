@@ -1,9 +1,10 @@
 //! Detecting a CGP trait called in a `#[cgp_fn]`/`#[cgp_impl]` body but not declared
-//! (`[CGP-E030]`).
+//! (`[CGP-E030]`), and a `#[cgp_builder]` body that calls a step before the step its chain
+//! declares first (`[CGP-E072]`).
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
 
-use cargo_cgp_error_processing::UndeclaredTrait;
+use cargo_cgp_error_processing::{CompositeStepOutOfOrder, UndeclaredTrait};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, Expr, HirId, QPath};
 use rustc_middle::ty::print::{PrintTraitRefExt as _, with_forced_trimmed_paths};
@@ -13,10 +14,10 @@ use rustc_span::{Span, Symbol};
 
 use super::uses_misuse::names_provider_trait_in_uses;
 use crate::resolve::query::{
-    CallAt, binding_let_annotation, call_fixed_arguments, calls_at, consumer_provider_trait,
-    enclosing_trait_impl, is_blanket_trait, is_cgp_definition_impl, is_consumer_trait,
-    is_provider_trait, local_binding, param_declared_input, peel_hir_refs, trait_items_named,
-    traits_with_method,
+    CallAt, binding_let_annotation, builder_step_method, call_fixed_arguments, calls_at,
+    consumer_provider_trait, enclosing_trait_impl, is_blanket_trait, is_cgp_builder_impl,
+    is_cgp_definition_impl, is_consumer_trait, is_provider_trait, local_binding,
+    param_declared_input, peel_hir_refs, trait_items_named, traits_with_method,
 };
 
 /// What a failing call in a CGP body shows about its trait.
@@ -85,6 +86,63 @@ pub fn detect_undeclared_trait(
         }));
     }
     None
+}
+
+/// Recognize a `#[cgp_builder]` body that calls a builder step too early, or return `None` for any
+/// other failure. The call runs the step on one of the chain's intermediate outputs before the step
+/// that produces it. The `#[use_builder]` chain lowers to the impl's `where` clauses:
+/// `Self: BuildConfig<Output = WithConfig>` and `WithConfig: BuildDatabase<Output = Built>`. A call
+/// of `build_database` on `self` then fails. The clauses name the step whose output it needs.
+///
+/// Postcondition: `Some` only when all of these hold:
+/// - the call sits in an impl that `#[cgp_builder]` lowered;
+/// - a clause of the impl bounds some type `T` by a trait that declares the called method;
+/// - another clause makes `T` the `Output` of a builder step with one method.
+///
+/// The first such pair decides, in the order of `traits_with_method` and then of the impl's
+/// clauses. `Self` is not the `Output` of any step, so a step bound on `Self` never pairs.
+///
+/// See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+pub fn detect_composite_step_out_of_order<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    primary_span: Span,
+) -> Option<CompositeStepOutOfOrder> {
+    let call = failing_call_at(tcx, primary_span)?;
+    let owner = tcx.hir_enclosing_body_owner(call.hir_id);
+    let impl_did = enclosing_trait_impl(tcx, owner.to_def_id())?;
+    if !is_cgp_builder_impl(tcx, impl_did) {
+        return None;
+    }
+    let clauses = tcx.clauses_of(impl_did).clauses;
+    // The step whose `Output` the chain names as `input`.
+    let producer_of = |input: Ty<'tcx>| {
+        clauses
+            .iter()
+            .filter_map(|(clause, _)| clause.as_projection_clause())
+            .map(|projection| projection.skip_binder())
+            .filter(|projection| projection.term.as_type() == Some(input))
+            .find_map(|projection| {
+                builder_step_method(tcx, projection.projection_term.trait_ref(tcx).def_id)
+            })
+    };
+    traits_with_method(tcx, call.method)
+        .into_iter()
+        .find_map(|(trait_did, _, _)| {
+            // Each type the chain runs this step on, a type the impl bounds by its trait.
+            clauses
+                .iter()
+                .filter_map(|(clause, _)| clause.as_trait_clause())
+                .map(|bound| bound.skip_binder().trait_ref)
+                .filter(|trait_ref| trait_ref.def_id == trait_did)
+                .find_map(|trait_ref| {
+                    let input = trait_ref.self_ty();
+                    Some(CompositeStepOutOfOrder {
+                        step: call.method.to_string(),
+                        input: input.to_string(),
+                        producer: producer_of(input)?,
+                    })
+                })
+        })
 }
 
 /// The generic context a generated impl is over, and whether it is the impl's `Self`: a `#[cgp_fn]`
