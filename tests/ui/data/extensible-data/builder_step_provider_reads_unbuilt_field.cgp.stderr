@@ -1,7 +1,7 @@
 error[E0599]: [CGP-E051] field `name` of `Page` is not set
-  --> src/main.rs:50:10
+  --> src/main.rs:51:10
    |
-50 |         .build_title()
+51 |         .build_title()
    |          ^^^^^^^^^^^
    |
    = note: root cause: [CGP-E119] field `name` of `Page` is not set

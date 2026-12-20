@@ -119,8 +119,8 @@ fn update_field_leaf<'tcx>(
     }
 }
 
-/// The leaf for an unmet `FinalizeBuild` on a builder: the fields it does not hold are not set,
-/// each to be set before the finalize, whose trait is `finalize`.
+/// The leaf for an unmet `FinalizeBuild` on a builder: the fields the builder lacks are not set.
+/// Each must be set before the finalize, whose trait is `finalize`.
 fn finalize_build_leaf<'tcx>(
     tcx: TyCtxt<'tcx>,
     finalize: DefId,
@@ -141,8 +141,8 @@ fn finalize_build_leaf<'tcx>(
 }
 
 /// The leaf for a field read through `HasField` on a builder that does not hold it: the field of
-/// the target struct is not set. `None` for any other owner or field state, such as a field the
-/// builder holds, whose unmet bound is then a type mismatch.
+/// the target struct is not set. `None` for any other owner or field state. A field the builder
+/// holds fails only on its type, which the mismatch leaf words.
 pub fn unset_builder_field<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>, name: &str) -> Option<Leaf> {
     let partial = builder(tcx, owner)?;
     if partial.marker_of(name)? != Marker::Nothing {
@@ -176,7 +176,7 @@ fn field_steps<'tcx>(
     }
 }
 
-/// The struct a builder `owner` builds, or `None` when `owner` is no builder.
+/// The struct a builder `owner` builds, or `None` when `owner` is not a builder.
 pub fn builder_target<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>) -> Option<Ty<'tcx>> {
     builder(tcx, owner).map(|partial| partial.target)
 }

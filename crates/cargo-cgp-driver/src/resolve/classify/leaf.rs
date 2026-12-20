@@ -251,8 +251,8 @@ fn namespace_lookup_leaf<'tcx>(
 
 /// Classify an unmet `HasField` for the field `name`: a field present with another type when the
 /// branch carried an unmet projection, and otherwise a field missing or present but underived, with
-/// the facts its fix names. On a builder, a field it does not hold is not set, and a field it holds
-/// with another type is named on the struct it builds.
+/// the facts its fix names. On a builder, a field that the builder lacks is not set. A field that
+/// it holds with another type is named on the struct it builds.
 fn field_leaf<'tcx>(
     tcx: TyCtxt<'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,

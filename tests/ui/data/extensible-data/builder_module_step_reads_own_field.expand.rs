@@ -5,8 +5,8 @@
 //! `#[implicit] config` therefore makes the module trait need `config` present, so the `config`
 //! step cannot run on an empty partial record. The call-site anchor types `App::builder()` as the
 //! partial record and walks the step on it. The block leads with
-//! ``[CGP-E051] field `config` of `App` is not set ``. It has no step help, since the only step
-//! that sets `config` is the one whose call fails.
+//! ``[CGP-E051] field `config` of `App` is not set ``. The block lacks a step help. The only step
+//! that sets `config` is `build_default_config`, whose own call fails.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

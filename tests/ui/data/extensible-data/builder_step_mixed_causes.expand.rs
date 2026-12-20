@@ -6,7 +6,7 @@
 //! The headline names the step `BuildCache` and the builder of `App` in words, under `[CGP-E051]`.
 //! The tree reaches the missing `AuditorComponent` on `App` through the partial record's
 //! forwarding, and reads the unset `config` as ``[CGP-E119] field `config` of `App` is not set ``.
-//! No step sets `config`, so only the wiring has a help.
+//! None of the program's steps sets `config`, so only the wiring has a help.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

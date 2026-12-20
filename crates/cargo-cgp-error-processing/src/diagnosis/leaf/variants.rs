@@ -330,9 +330,8 @@ pub enum Leaf {
 }
 
 impl Leaf {
-    /// Leave out the builder step whose method is `step` from the steps an unset field's `help`
-    /// names, since a step whose own call fails cannot set a field before it runs. Any other leaf
-    /// is unchanged.
+    /// Leave out the builder step whose method is `step` from an unset field's step list. A step
+    /// whose own call fails cannot set the field before it runs. Any other leaf is unchanged.
     pub fn without_step(&mut self, step: &str) {
         if let Leaf::FieldsNotSet { steps, .. } = self {
             steps.without_step(step);

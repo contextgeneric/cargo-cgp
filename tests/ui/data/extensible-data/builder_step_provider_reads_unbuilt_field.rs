@@ -4,7 +4,8 @@
 //! provider does not serve the partial record. The call-site anchor types `Page::builder()` as the
 //! partial record and walks the step on it. The tree reaches `LabelFromName` through the partial
 //! record's forwarding to `Page`, and names the builder in words at each hop. The block leads with
-//! ``[CGP-E051] field `name` of `Page` is not set ``. No step sets `name`, so it has no step help.
+//! ``[CGP-E051] field `name` of `Page` is not set ``. None of the program's steps sets `name`, so
+//! the block lacks a step help.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 

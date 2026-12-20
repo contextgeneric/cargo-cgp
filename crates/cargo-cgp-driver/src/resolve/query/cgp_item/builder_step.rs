@@ -59,7 +59,7 @@ pub fn builder_step_marker(tcx: TyCtxt<'_>, def_id: DefId) -> Option<BuilderStep
 }
 
 /// The method of the builder step that `def_id` names, such as `build_config`, or `None` for a
-/// trait without a step's marker or whose methods are not one.
+/// trait without a step's marker or without exactly one method.
 pub fn builder_step_method(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
     builder_step_marker(tcx, def_id)?;
     let mut methods = tcx
@@ -74,15 +74,17 @@ pub fn builder_step_method(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
 }
 
 /// The methods of the local crate's builder steps that set the field `field` of the struct
-/// `target` on a builder, in definition order. A field step sets it when its marker's tag names the
-/// field and its impl's `BuildField` value is the field's type. A record step sets it when its
-/// record holds a field of that name and type. An initializer's method takes no receiver, since it
-/// starts a build, so it cannot run on a builder. A composite names no field, and a program's own
-/// trait lacks a marker, so none of the three is listed.
+/// `target` on a builder, in definition order. A field step sets the field that its marker's tag
+/// names, with the type of its impl's `BuildField` value. A record step sets each field of its
+/// record, with the field's type there. These steps are left out:
+///
+/// - **An initializer:** its method lacks a receiver, because it starts a build.
+/// - **A composite:** its marker lacks a field's tag or a record.
+/// - **A program's own trait:** it lacks a marker.
 ///
 /// Postcondition: every listed method takes `self` and belongs to a local trait with a field or
-/// record marker. A step whose value or record field holds a type parameter is listed, since its
-/// type cannot be compared.
+/// record marker. A step is also listed when its value or record field holds a type parameter, a
+/// type that cannot be compared.
 pub fn builder_steps_setting<'tcx>(
     tcx: TyCtxt<'tcx>,
     target: Ty<'tcx>,
@@ -110,8 +112,8 @@ pub fn builder_steps_setting<'tcx>(
         .collect()
 }
 
-/// Whether the builder step that `step` names has a method with a `self` receiver, which an
-/// initializer's method lacks.
+/// Whether the builder step `step` has a method that takes `self`. An initializer's method does
+/// not.
 fn step_takes_self(tcx: TyCtxt<'_>, step: DefId) -> bool {
     tcx.associated_items(step)
         .in_definition_order()

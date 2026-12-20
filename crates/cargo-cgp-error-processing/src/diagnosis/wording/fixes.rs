@@ -182,9 +182,8 @@ fn set_field_helps(steps: &StepsFix) -> impl Iterator<Item = String> + '_ {
         })
 }
 
-/// The `help` for a field set twice, naming the steps that set it, when at least two do. A field
-/// that one step and a hand-written trait both set gets none, since the help would name only one
-/// of the two.
+/// The `help` for a field set twice, naming the steps that set it, when at least two do. A
+/// hand-written trait beside one step gets none, since the help would name only that step.
 fn remove_step_help(name: &str, steps: &StepsFix) -> Option<String> {
     let field = steps.fields.iter().find(|field| field.field == name)?;
     (field.steps.len() >= 2).then(|| {

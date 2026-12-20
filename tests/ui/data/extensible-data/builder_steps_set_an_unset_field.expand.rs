@@ -5,10 +5,10 @@
 //! field that a step's source reads. Handled: a record step whose record holds the field is listed
 //! beside the field step. The `UpdateField` cause of a `take_field` lists them too.
 //! `build_database` reads `config` before any step sets it, and a `take_field` takes `config` out
-//! of an empty builder. `build_config` sets `config`, and so does `build_storage`, whose record
-//! `Storage` holds it. The two failures share their root cause, so they coalesce into one block. It
-//! leads with ``[CGP-E051] field `config` of `App` is not set ``, with a tree for each call. Both
-//! routes name the two steps, so the block keeps the help that names them.
+//! of an empty builder. `build_config` sets `config`, and so does `build_storage`. Its record
+//! `Storage` holds `config`. The two failures share their root cause, so they coalesce into one
+//! block. It leads with ``[CGP-E051] field `config` of `App` is not set ``, with a tree for each
+//! call. Both routes name the two steps, so the block keeps their help.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

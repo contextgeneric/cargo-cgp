@@ -459,9 +459,9 @@ fn set_twice(steps: StepsFix) -> Leaf {
     }
 }
 
-// Property: an unset field gets one `help` naming each step that sets it, to run first or before
-//   the operation that needs it, and a field that no step sets gets none (the error-code catalog's
-//   `CGP-E119`).
+// Property: for all unset fields, the `help` names each step that sets the field, to run first or
+//   before the operation that needs it. A field that none of the steps sets gets none (the
+//   error-code catalog's `CGP-E119`).
 #[test]
 fn an_unset_field_names_the_steps_that_set_it() {
     let cases: [(StepsFix, &[&str]); 5] = [
@@ -500,9 +500,9 @@ fn an_unset_field_names_the_steps_that_set_it() {
     }
 }
 
-// Property: a field set twice gets a `help` naming the steps that set it only when at least two
-//   do, since one step beside a hand-written trait would name only one of the two (the error-code
-//   catalog's `CGP-E118`).
+// Property: a field set twice gets a `help` naming its steps only when at least two steps set it.
+//   One step beside a hand-written trait would name only that step (the error-code catalog's
+//   `CGP-E118`).
 #[test]
 fn a_field_set_twice_names_its_steps_only_when_two_set_it() {
     let two = vec![one_path(
@@ -523,9 +523,8 @@ fn a_field_set_twice_names_its_steps_only_when_two_set_it() {
     assert!(fix_help_messages(&one).is_empty());
 }
 
-// Property: for all causes, leaving out the step `s` removes `s` from every unset field's steps
-//   and leaves a field set twice, whose own step is one of those that set it, unchanged
-//   (`Leaf::without_step`'s doc).
+// Property: for all causes, leaving out the step `s` removes `s` from every unset field's steps. It
+//   leaves the steps of a field set twice unchanged (`Leaf::without_step`'s doc).
 #[test]
 fn the_called_step_is_left_out_of_an_unset_fields_steps_only() {
     let mut causes = Causes::from_sub_chains([
@@ -557,8 +556,8 @@ fn the_called_step_is_left_out_of_an_unset_fields_steps_only() {
     );
 }
 
-// Property: one unset field reached by two routes that name different steps keeps no step
-//   `help`, since a help naming one route's steps would not fix the other (`reconcile_fix`'s doc).
+// Property: an unset field that two routes reach with different steps keeps none of the step
+//   `help`s. A `help` naming one route's steps would not fix the other (`reconcile_fix`'s doc).
 #[test]
 fn routes_that_name_different_steps_keep_no_step_help() {
     let causes = Causes::from_sub_chains([
