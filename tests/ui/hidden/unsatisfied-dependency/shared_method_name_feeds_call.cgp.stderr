@@ -1,17 +1,25 @@
-error[E0599]: no method named `greet` found for struct `App` in the current scope
-  --> src/main.rs:62:31
+error[E0599]: the method `next_port` exists for struct `App`, but its trait bounds were not satisfied
+  --> src/main.rs:61:31
    |
-24 | pub struct App {
-   | -------------- method `greet` not found for this struct
+25 | pub struct App {
+   | -------------- method `next_port` not found for this struct because it doesn't satisfy `App: NextPort` or `_: HasField<Symbol!("port")>`
 ...
-62 |     let _ = AppFactory.make().greet();
-   |                               ^^^^^ method not found in `App`
+61 |     let _ = AppFactory.make().next_port();
+   |                               ^^^^^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
    |
+   = note: the following trait bounds were not satisfied:
+           `App: HasField<Symbol!("port")>`
+           which is required by `App: NextPort`
+note: the trait `cgp::macro_prelude::HasField` must be implemented
+  --> $CGP/crates/core/cgp-field/src/traits/has_field.rs:10:1
+   |
+10 | pub trait HasField<Tag> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
-note: `Greet` defines an item `greet`, perhaps you need to implement it
-  --> src/main.rs:18:1
+note: `NextPort` defines an item `next_port`, perhaps you need to implement it
+  --> src/main.rs:19:1
    |
-18 | #[cgp_fn]
+19 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

@@ -2,22 +2,23 @@
 //! reaches a CGP call.
 //!
 //! `MakeApp::make` returns `App` and `MakeGuest::make` returns `Guest`, and both traits are in
-//! scope. `AppFactory.make().greet()` calls `greet`, whose `#[implicit] name: &str` needs a `name`
-//! field that `App` lacks. rustc reports `E0599`, "no method named `greet` found for struct `App`",
-//! and names no field. The tool keeps rustc's output, so the missing `name` is absent from it. A
-//! typer that guessed `make`'s output by its name alone could take `Guest`, which has the field.
+//! scope. `AppFactory.make().next_port()` calls `next_port`, whose `#[implicit] port: u16` needs a
+//! `port` field that `App` lacks. The call-site anchor does not type a method call's result, so the
+//! receiver stays untyped. rustc's `E0599` stays, and its note names the unmet
+//! `App: HasField<Symbol!("port")>` among the bounds. A typer that guessed `make`'s output by its
+//! name alone could take `Guest`, which has the field.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md.
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: hidden
+//@quality: usability
 //@codes: none
 
 use cgp::prelude::*;
 
 #[cgp_fn]
-pub fn greet(&self, #[implicit] name: &str) -> String {
-    format!("Hello, {name}!")
+pub fn next_port(&self, #[implicit] port: u16) -> u16 {
+    port + 1
 }
 
 #[derive(HasField)]
@@ -27,7 +28,7 @@ pub struct App {
 
 #[derive(HasField)]
 pub struct Guest {
-    pub name: String,
+    pub port: u16,
 }
 
 pub trait MakeApp {
@@ -52,13 +53,11 @@ impl MakeApp for AppFactory {
 
 impl MakeGuest for GuestFactory {
     fn make(&self) -> Guest {
-        Guest {
-            name: "Ada".to_owned(),
-        }
+        Guest { port: 8080 }
     }
 }
 
 fn main() {
-    let _ = AppFactory.make().greet();
-    let _ = GuestFactory.make().greet();
+    let _ = AppFactory.make().next_port();
+    let _ = GuestFactory.make().next_port();
 }
