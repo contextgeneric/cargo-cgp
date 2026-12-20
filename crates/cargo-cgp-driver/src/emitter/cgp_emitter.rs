@@ -5,7 +5,8 @@ use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 
 use cargo_cgp_error_processing::order::Spanless;
 use cargo_cgp_error_processing::rewrite::ComponentNameMap;
-use cargo_cgp_error_processing::{DedupLedger, Origin};
+use cargo_cgp_error_processing::signals::is_rejected_variant_text;
+use cargo_cgp_error_processing::{DedupLedger, Origin, Resolved, follows_rejected_derive};
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::DiagInner;
 use rustc_errors::emitter::{Emitter, TimingEvent};
@@ -15,6 +16,7 @@ use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
 
 use crate::component_map::build_name_map_from_tls;
+use crate::detect;
 use crate::emitter::attribute_splice::drop_attribute_splices;
 use crate::emitter::buffer::{BufEntry, PendingEntry, PendingKind, ResolvedEntry, settle_pending};
 use crate::emitter::containment::contain;
@@ -80,6 +82,10 @@ pub struct CgpEmitter<E: Emitter> {
     /// downstream `?`-operator cascade on the same expression as it arrives, and by the flush
     /// ([`settle_pending`]) to drop one that arrived before its failure.
     cgp_spans: Vec<Span>,
+    /// The primary spans of the variants `#[derive(CgpData)]` rejected this compilation, recorded
+    /// as the derive's errors arrive, so a later failure that only restates the derive's error is
+    /// dropped (see [`follows_rejected_derive`]).
+    rejected_variant_spans: Vec<Span>,
     /// The `#[cgp_impl]` misuse stage, which owns the crate's `#[cgp_impl]` header mistakes once
     /// detected; the resolver's stage reads them to drop a check re-report of one.
     cgp_impl_misuse: CgpImplMisuseStage,
@@ -115,6 +121,7 @@ impl<E: Emitter> CgpEmitter<E> {
             dedup: DedupLedger::new(),
             resolve_cache: ResolveCache::new(),
             cgp_spans: Vec::new(),
+            rejected_variant_spans: Vec::new(),
             cgp_impl_misuse: CgpImplMisuseStage::default(),
             structural: StructuralStage::default(),
             macroless_provider: MacrolessProviderStage::default(),
@@ -210,6 +217,11 @@ impl<E: Emitter> CgpEmitter<E> {
         // The injected `--verbose` lists every implementor in a failed bound's help; cut the list
         // back to rustc's own length before anything else reads the diagnostic.
         bound_candidate_lists(&mut diag);
+        // A derive's error arrives during expansion, before any failure it causes. It is recorded
+        // and then shown as rustc wrote it.
+        if diag.code.is_none() && main_message_text(&diag).is_some_and(is_rejected_variant_text) {
+            self.rejected_variant_spans.extend(diag.span.primary_span());
+        }
         let verdict = self
             .cgp_impl_misuse
             .run(tcx, &diag)
@@ -246,8 +258,30 @@ impl<E: Emitter> CgpEmitter<E> {
             tcx,
             cache: &self.resolve_cache,
         });
-        let resolution = resolve_or_rewrite(cx, &mut diag, &self.names, &self.cgp_impl_misuse);
+        let resolution = match resolve_or_rewrite(cx, &mut diag, &self.names, &self.cgp_impl_misuse)
+        {
+            Resolution::Resolved(failure)
+                if self.restates_rejected_derive(tcx, &failure.resolved) =>
+            {
+                Resolution::Drop
+            }
+            resolution => resolution,
+        };
         self.finish(diag, original, resolution);
+    }
+
+    /// Whether `resolved` only restates the error of a `#[derive(CgpData)]` that rejected a
+    /// variant: each of its causes is a data trait missing from an enum whose derive failed. The
+    /// derive's error then stands alone, as the fix it names removes this failure too.
+    fn restates_rejected_derive(&self, tcx: Option<TyCtxt<'_>>, resolved: &Resolved) -> bool {
+        let Some(tcx) = tcx else {
+            return false;
+        };
+        !self.rejected_variant_spans.is_empty()
+            && follows_rejected_derive(
+                &resolved.causes,
+                &detect::rejected_derive_enums(tcx, &self.rejected_variant_spans),
+            )
     }
 
     /// The final tail, after the resolver's stage: post-process the result, drop the suggestions a

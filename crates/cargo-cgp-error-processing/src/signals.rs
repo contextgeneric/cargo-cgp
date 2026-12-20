@@ -82,6 +82,15 @@ pub fn mentions_orphan_param_text(text: &str) -> bool {
     text.contains("must be used as an argument to some local type") && text.contains("`__")
 }
 
+/// Whether a main message is `#[derive(CgpData)]`'s rejection of a variant with named fields or
+/// several unnamed fields: "the variant `Rect` holds named fields, but a variant holds one unnamed
+/// field or none; …". It routes the derive's error to the record of rejected variants; the driver
+/// still confirms the variant's shape and the enum's missing `HasFields` before a follow-on error
+/// is dropped.
+pub fn is_rejected_variant_text(text: &str) -> bool {
+    text.contains("but a variant holds one unnamed field or none")
+}
+
 /// Whether a main message is a `?`-operator error: the `Try`/`FromResidual` shape rustc emits
 /// when `expr?` is applied to a value whose type it could not resolve because an earlier trait
 /// bound on that same expression failed. Both `Try` shapes share rustc's stable "the `?` operator

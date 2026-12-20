@@ -4,11 +4,10 @@
 //!
 //! A variant holds one unnamed field or none, so the derive rejects `Rect(f64, f64)`. Its message
 //! names the variant, its two fields, and the fix, a payload struct. The failed derive leaves
-//! `Shape` without `HasFields`, so the call gets a second error, `[CGP-E003]`. That error's help
-//! asks for the traits that the failed derive would have given.
+//! `Shape` without `HasFields`, so the call fails too. The tool drops that second error, since it
+//! only restates the derive's, and the derive's error shows alone, as rustc wrote it.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

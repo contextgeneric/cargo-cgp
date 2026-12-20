@@ -18,6 +18,7 @@ pub mod order;
 pub mod orphan;
 pub mod overflow;
 pub mod postprocess;
+pub mod rejected_derive;
 pub mod requirement;
 pub mod rewrite;
 pub mod shape;
