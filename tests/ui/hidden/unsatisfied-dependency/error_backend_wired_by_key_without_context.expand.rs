@@ -3,7 +3,7 @@
 //!
 //! `App` wires `ErrorTypeProviderComponent: UseBoxedStdErrorType` and
 //! `ErrorRaiserComponent: RaiseBoxedStdError`, and no `ErrorRaiserWithContextComponent`. That
-//! wiring still compiles, and the context first fails where a call needs the raiser with a context,
+//! wiring still compiles. The context first fails where a call needs the raiser with a context,
 //! here the `#[handle_error]` method `check_code`. Its impl requires
 //! `CanRaiseErrorWithContext<FormattedArguments<'_>>`. The tool names the missing
 //! `ErrorRaiserWithContextComponent`, with a help to wire it. The help names neither

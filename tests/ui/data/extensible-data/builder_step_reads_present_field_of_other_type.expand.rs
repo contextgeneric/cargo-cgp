@@ -2,7 +2,7 @@
 //! A builder step that reads a field an earlier step set, with another type than the step reads.
 //!
 //! `build_config` sets `config` as `Settings`, and `connect_database` reads
-//! `#[implicit] config: &Config`. The field is set when `build_database` runs, so its marker is
+//! `#[implicit] config: &Config`. The field is already set for `build_database`, so its marker is
 //! `IsPresent`. The call fails with rustc's `E0599`, whose note names
 //! `<__PartialApp<IsPresent, IsNothing> as HasField<Symbol!("config")>>::Value = Config` as unmet.
 //! The tool keeps rustc's output and only resugars its types. Nothing says that `config` holds a

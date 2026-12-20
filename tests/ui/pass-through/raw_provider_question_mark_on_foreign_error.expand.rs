@@ -1,7 +1,7 @@
 #![feature(prelude_import)]
 //! A `#[cgp_new_provider]` body that applies `?` to a foreign error.
 //!
-//! `ParsePortDirectly` is a raw provider impl, so `#[handle_error]` cannot sit on it. Its body
+//! `ParsePortDirectly` is a raw provider impl, so `#[handle_error]` cannot apply to it. Its body
 //! applies `?` to `parse::<u16>()`, whose `ParseIntError` has no conversion into the context's
 //! error. rustc reports `E0277` on the `?` with a help that bounds the abstract error by `From`.
 //! The tool keeps rustc's output unchanged.
