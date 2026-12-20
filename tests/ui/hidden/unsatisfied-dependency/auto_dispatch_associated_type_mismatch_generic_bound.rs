@@ -5,7 +5,9 @@
 //! `u32`. The call through `units<T: HasUnit>` fails with an `E0271`. The bound-call anchor reads
 //! it and leads with
 //! ``[CGP-E005] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required``.
-//! Its tree is the method-call form's, through the dispatch of `unit` to the variant `Square`.
+//! Its tree is the method-call form's, through the dispatch of `unit` to the variant `Square`. Its
+//! help says that dispatch takes `Unit` from the first variant, so `Square`'s impl must give
+//! `&str`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 

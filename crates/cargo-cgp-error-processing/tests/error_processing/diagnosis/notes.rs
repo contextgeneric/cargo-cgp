@@ -61,6 +61,7 @@ fn dependency_tree_leaf_codes_every_root_cause() {
             expected_normalized: None,
             actual: "String".to_owned(),
             component: Some("ErrorTypeProviderComponent".to_owned()),
+            dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
         }),
         "[CGP-E116] abstract type `Error` of `HasErrorType` on `App` is `String`, but `AppError` is required"
     );

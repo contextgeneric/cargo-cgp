@@ -241,6 +241,22 @@ pub enum BoundHint {
     },
 }
 
+/// What a `help` names for a [`Leaf::AssocTypeMismatch`](crate::diagnosis::Leaf::AssocTypeMismatch)
+/// below a dispatch walk's step: the implementation that gives a variant's associated type, which
+/// must give the first variant's type. Like [`NearMiss`], it is carried for the `help` and is not
+/// part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct DispatchMismatchFix(pub Option<DispatchMismatchOwner>);
+
+/// What gives the associated type of a dispatched variant.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DispatchMismatchOwner {
+    /// The provider the context wires for the variant's payload, under `#[derive_dispatch]`.
+    Provider,
+    /// The payload's own impl of the trait, under `#[cgp_auto_dispatch]`.
+    PayloadImpl,
+}
+
 /// Equality and hashing that treat every value alike, for the facts a leaf carries for its `help`s
 /// alone.
 macro_rules! identity_free {
@@ -271,3 +287,4 @@ identity_free!(StepsFix);
 identity_free!(CopiedFieldFix);
 identity_free!(PayloadFix);
 identity_free!(BoundFix);
+identity_free!(DispatchMismatchFix);

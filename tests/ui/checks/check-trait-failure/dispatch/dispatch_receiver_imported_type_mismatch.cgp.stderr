@@ -1,7 +1,7 @@
 error[E0271]: [CGP-E005] abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is required
-  --> src/main.rs:68:9
+  --> src/main.rs:69:9
    |
-68 |         ValidatorComponent,
+69 |         ValidatorComponent,
    |         ^^^^^^^^^^^^^^^^^^
    |
    = note: this is required through the dependency chain:

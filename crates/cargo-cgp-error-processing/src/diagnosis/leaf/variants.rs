@@ -1,8 +1,8 @@
 //! The causes a dependency chain bottoms out on.
 
 use crate::diagnosis::leaf::{
-    AdapterFix, BoundFix, CopiedFieldFix, CoreProviderFix, DeriveFix, EntryFix, FieldFix,
-    FieldIssue, MethodFix, NearMiss, PayloadFix, ProvidesFix, StepsFix,
+    AdapterFix, BoundFix, CopiedFieldFix, CoreProviderFix, DeriveFix, DispatchMismatchFix,
+    EntryFix, FieldFix, FieldIssue, MethodFix, NearMiss, PayloadFix, ProvidesFix, StepsFix,
 };
 use crate::diagnosis::node::PartialKind;
 
@@ -215,6 +215,10 @@ pub enum Leaf {
         /// the wiring `help`; `None` for an ordinary trait's associated type, which has no such
         /// fix.
         component: Option<String>,
+        /// What gives the type when the projection sits below a dispatch walk's step, for the
+        /// `help` that every variant takes the first variant's type. Like [`NearMiss`], it is not
+        /// part of the leaf's identity.
+        dispatch: DispatchMismatchFix,
     },
     /// A field of a record builder that an operation needs unset, which the builder already holds:
     /// a second `build_field`, or a second source of one field in a merge. The builder's partial

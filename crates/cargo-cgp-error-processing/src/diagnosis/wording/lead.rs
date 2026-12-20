@@ -113,6 +113,7 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
             expected_normalized,
             actual,
             component,
+            ..
         } => {
             let noun = assoc_type_noun(component.as_deref());
             let required = required_type(expected, expected_normalized.as_deref());

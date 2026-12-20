@@ -2,8 +2,8 @@
 
 use cargo_cgp_error_processing::{
     Adapter, AdapterFix, BorrowShape, Causes, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
-    DeriveFix, EntryFix, FieldFix, MethodFix, NearMiss, PartialKind, PayloadFix, ProvidedComponent,
-    ProvidesFix, SuggestedCall, borrowed_type,
+    DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix, FieldFix, MethodFix, NearMiss,
+    PartialKind, PayloadFix, ProvidedComponent, ProvidesFix, SuggestedCall, borrowed_type,
 };
 
 use super::*;
@@ -801,4 +801,44 @@ fn local_payloads_without_the_trait_share_one_implement_help() {
                 .to_owned()
         ]
     );
+}
+
+fn dispatched_mismatch(owner: &str, dispatch: Option<DispatchMismatchOwner>) -> Leaf {
+    Leaf::AssocTypeMismatch {
+        assoc: "Summary".to_owned(),
+        trait_name: "Summarizer".to_owned(),
+        owner: owner.to_owned(),
+        expected: "String".to_owned(),
+        expected_normalized: None,
+        actual: "u32".to_owned(),
+        component: None,
+        dispatch: DispatchMismatchFix(dispatch),
+    }
+}
+
+// Property: an associated type that a dispatched variant gives differently gets the `help` that
+//   dispatch takes the type from the first variant, naming the variant's provider or the payload's
+//   impl, and an associated type outside a dispatch gets none (the error-code catalog's
+//   `CGP-E116`).
+#[test]
+fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
+    assert_eq!(
+        fix_help_messages(&[app_cause(dispatched_mismatch(
+            "SummarizePen",
+            Some(DispatchMismatchOwner::Provider)
+        ))]),
+        vec![
+            "dispatch takes `Summary` from the first variant, so make `SummarizePen` give `String`"
+                .to_owned()
+        ]
+    );
+    assert_eq!(
+        fix_help_messages(&[app_cause(dispatched_mismatch(
+            "Square",
+            Some(DispatchMismatchOwner::PayloadImpl)
+        ))]),
+        vec!["dispatch takes `Summary` from the first variant, so make `Square`'s impl of `Summarizer` give `String`"
+            .to_owned()]
+    );
+    assert!(fix_help_messages(&[app_cause(dispatched_mismatch("Feed", None))]).is_empty());
 }

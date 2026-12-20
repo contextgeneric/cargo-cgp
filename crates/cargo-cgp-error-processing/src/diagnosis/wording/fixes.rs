@@ -2,8 +2,8 @@
 
 use crate::diagnosis::leaf::{
     Adapter, AdapterFix, BoundFix, BoundHint, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
-    DeriveFix, EntryFix, FieldIssue, Leaf, MethodFix, NearMiss, PayloadFix, ProvidedComponent,
-    ProvidesFix, StepsFix, SuggestedCall, borrowed_type,
+    DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix, FieldIssue, Leaf, MethodFix,
+    NearMiss, PayloadFix, ProvidedComponent, ProvidesFix, StepsFix, SuggestedCall, borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -93,7 +93,10 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fixes.extend(adapter_help(provider, adapters));
             fixes.extend(core.as_ref().map(|hint| core_provider_help(provider, hint)));
         }
-        Leaf::AssocTypeMismatch { .. } => fixes.extend(assoc_mismatch_help(leaf).map(whole)),
+        Leaf::AssocTypeMismatch { .. } => {
+            fixes.extend(assoc_mismatch_help(leaf).map(whole));
+            fixes.extend(dispatch_mismatch_help(leaf).map(whole));
+        }
         Leaf::FieldsNotSet { steps, .. } => fixes.extend(set_field_helps(steps).map(whole)),
         Leaf::CopiedFieldNotCopy {
             field,
@@ -379,6 +382,31 @@ fn assoc_mismatch_help(leaf: &Leaf) -> Option<String> {
     let required = expected_normalized.as_deref().unwrap_or(expected);
     Some(format!(
         "wire `{component}` to `UseType<{required}>` in the wiring for `{owner}`, or change the provider to work with `{actual}`"
+    ))
+}
+
+/// The `help` for an associated type that a dispatched variant gives differently: dispatch takes
+/// the type from the first variant, so the variant's provider or the payload's impl must give it.
+fn dispatch_mismatch_help(leaf: &Leaf) -> Option<String> {
+    let Leaf::AssocTypeMismatch {
+        assoc,
+        trait_name,
+        owner,
+        expected,
+        expected_normalized,
+        dispatch: DispatchMismatchFix(Some(kind)),
+        ..
+    } = leaf
+    else {
+        return None;
+    };
+    let required = expected_normalized.as_deref().unwrap_or(expected);
+    let giver = match kind {
+        DispatchMismatchOwner::Provider => format!("`{owner}`"),
+        DispatchMismatchOwner::PayloadImpl => format!("`{owner}`'s impl of `{trait_name}`"),
+    };
+    Some(format!(
+        "dispatch takes `{assoc}` from the first variant, so make {giver} give `{required}`"
     ))
 }
 

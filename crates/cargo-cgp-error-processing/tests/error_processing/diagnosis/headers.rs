@@ -26,6 +26,7 @@ fn keeps_a_mismatch_lead_under_a_header_that_does_not_state_it() {
             expected_normalized: None,
             actual: "String".to_owned(),
             component: Some("ErrorTypeProviderComponent".to_owned()),
+            dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
         },
     ] {
         let cause = one_path(leaf.clone(), vec![consumer("CanGreet", "App")]);

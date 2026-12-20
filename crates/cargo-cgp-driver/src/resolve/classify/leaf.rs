@@ -1,8 +1,8 @@
 //! Turning a terminal predicate into the rustc-free [`Leaf`] the emitter words.
 
 use cargo_cgp_error_processing::{
-    AdapterFix, BoundFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape, FieldFix,
-    FieldIssue, Leaf, NearMiss, ProvidesFix, delegate_leaf_shape,
+    AdapterFix, BoundFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape,
+    DispatchMismatchFix, FieldFix, FieldIssue, Leaf, NearMiss, ProvidesFix, delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -12,10 +12,10 @@ use crate::config::{
 };
 use crate::resolve::classify::{
     builder_target, classify_data_leaf, copied_field_type_mismatch, core_provider_hint,
-    dispatch_payload_leaf, dyn_bound_hint, field_issue, field_type, has_named_fields,
-    is_blanket_dead_end, is_dispatch_lookup, provided_components, provider_for_other_arguments,
-    required_field_type, similar_field, similar_wired_key, tuple_index_tag, unset_builder_field,
-    wrapping_adapters,
+    dispatch_mismatch_owner, dispatch_payload_leaf, dyn_bound_hint, field_issue, field_type,
+    has_named_fields, is_blanket_dead_end, is_dispatch_lookup, provided_components,
+    provider_for_other_arguments, required_field_type, similar_field, similar_wired_key,
+    tuple_index_tag, unset_builder_field, wrapping_adapters,
 };
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
@@ -79,7 +79,7 @@ pub fn classify_leaf<'tcx>(
         {
             return None;
         }
-        return Some(assoc_type_mismatch(tcx, mismatch));
+        return Some(assoc_type_mismatch(tcx, mismatch, parent));
     }
     if is_delegate_component {
         return delegate_component_leaf(tcx, leaf_ref, context, parent);
@@ -335,10 +335,21 @@ fn field_leaf<'tcx>(
 /// projection, the same query for a `UseType<T>` wiring and a hand-written impl alike. When the
 /// trait is a CGP abstract-type component, its wiring marker rides along so the emitter can offer
 /// the `UseType<…>` fix and call the type an *abstract* rather than a plain associated type. An
-/// actual type that does not reduce is rendered `_`, as the field query's does.
-fn assoc_type_mismatch<'tcx>(tcx: TyCtxt<'tcx>, mismatch: ProjectionMismatch<'tcx>) -> Leaf {
+/// actual type that does not reduce is rendered `_`, as the field query's does. Below a dispatch
+/// walk's step, the owner is the [`dispatch_mismatch_owner`], which gives the type.
+fn assoc_type_mismatch<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    mismatch: ProjectionMismatch<'tcx>,
+    parent: Option<ty::TraitRef<'tcx>>,
+) -> Leaf {
     let trait_did = mismatch.trait_ref.def_id;
-    let owner = tcx.erase_and_anonymize_regions(mismatch.trait_ref.self_ty());
+    // Below a dispatch walk's step, the owner is what gives the variant's type, and the help says
+    // that it must give the first variant's.
+    let dispatched = dispatch_mismatch_owner(tcx, mismatch.trait_ref, parent);
+    let owner = match dispatched {
+        Some((owner, _)) => owner,
+        None => tcx.erase_and_anonymize_regions(mismatch.trait_ref.self_ty()),
+    };
     let actual = projected_type(tcx, mismatch.alias)
         .map(|ty| ty.to_string())
         .unwrap_or_else(|| "_".to_owned());
@@ -360,6 +371,7 @@ fn assoc_type_mismatch<'tcx>(tcx: TyCtxt<'tcx>, mismatch: ProjectionMismatch<'tc
         actual,
         component: abstract_type_component_marker(tcx, trait_did)
             .map(|marker| component_marker_name(tcx, marker)),
+        dispatch: DispatchMismatchFix(dispatched.map(|(_, kind)| kind)),
     }
 }
 
