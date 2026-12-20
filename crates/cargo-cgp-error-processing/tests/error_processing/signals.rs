@@ -2,6 +2,7 @@
 //! strings. Each predicate is a *signal*, not a classification, so these pin the exact wordings it
 //! matches and, as importantly, the near-misses it must not.
 
+use cargo_cgp_error_processing::signals::is_rejected_variant_text;
 use cargo_cgp_error_processing::{
     explain_footer_codes, explain_list_text, explain_pointer_text, invokes_macro,
     is_copy_bound_text, is_explain_footer_text, is_explain_list_text, is_method_bounds_text,
@@ -309,4 +310,21 @@ fn unresolved_type_in_module_reads_the_qualified_form() {
         unresolved_type_in_module("cannot find type `GreeterComponent` in this scope"),
         None,
     );
+}
+
+// Property: `is_rejected_variant_text` holds for `#[derive(CgpData)]`'s rejection of a variant, in
+//   both of its shapes, and not for a message that only starts like one (its doc).
+// Concern: the signal pins `cgp`'s own message, so a rewording there would silently stop the drop
+//   of the derive's follow-on; these are the two messages `cgp`'s `variant_shape_message` gives.
+#[test]
+fn rejected_variant_signal_matches_the_derives_two_shapes() {
+    assert!(is_rejected_variant_text(
+        "the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`"
+    ));
+    assert!(is_rejected_variant_text(
+        "the variant `Rect` holds 2 unnamed fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`"
+    ));
+    assert!(!is_rejected_variant_text(
+        "the variant `Rect` holds named fields"
+    ));
 }

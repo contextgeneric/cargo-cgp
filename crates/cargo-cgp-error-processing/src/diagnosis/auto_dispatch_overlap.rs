@@ -13,7 +13,9 @@ pub enum OverlapTarget {
     Nil,
     /// A type of another crate, such as `String`, held as a payload.
     Foreign,
-    /// A type of the checked crate that the blanket impl covers, such as the extensible enum.
+    /// A type of the checked crate that the blanket impl covers, such as the extensible enum. An
+    /// overlap with a local type means that the type meets the blanket impl's bounds (assumed from
+    /// coherence, which reasons exactly about a local type's impls of an upstream trait).
     Extensible,
 }
 

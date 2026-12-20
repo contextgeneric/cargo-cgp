@@ -17,8 +17,8 @@ use crate::resolve::query::{dispatch_walk_method, is_cgp_item, local_trait_impls
 ///
 /// Postcondition: `Some` only when exactly two local impls sit at the carets, one of them bounded
 /// by a dispatch walk, as the blanket impl that makes its trait a `#[cgp_auto_dispatch]` trait is,
-/// and the other an impl without that bound whose `Self` is a struct, an enum, or a union. rustc's
-/// `E0119` names one trait, so both impls are of that trait.
+/// and the other an impl without that bound whose `Self` is a struct, an enum, or a union. Both
+/// impls are of one trait (assumed from rustc, whose `E0119` names one trait).
 pub fn classify_auto_dispatch_overlap(
     tcx: TyCtxt<'_>,
     spans: &[Span],
@@ -61,7 +61,8 @@ pub fn classify_auto_dispatch_overlap(
 }
 
 /// Whether `impl_did` is bounded by a dispatch walk, as the blanket impl that
-/// `#[cgp_auto_dispatch]` writes is. A program's own impl never names the walk's hidden trait.
+/// `#[cgp_auto_dispatch]` writes is. A program's own impl does not name the walk's hidden trait
+/// (assumed from the walk's reserved `__CgpDispatchWalk__` name).
 fn is_dispatch_blanket(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
     tcx.clauses_of(impl_did)
         .instantiate_identity(tcx)
