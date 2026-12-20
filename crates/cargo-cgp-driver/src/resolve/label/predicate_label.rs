@@ -32,7 +32,8 @@ use crate::resolve::query::{
 ///
 /// The steps that carry no information for a reader return `None` and are dropped: the
 /// `CanUseComponent`/`IsProviderFor` scaffolding, a provider-trait obligation *for the context
-/// itself* (delegation routing), the `DelegateComponent` table lookup, a namespace lookup, and an
+/// itself* (delegation routing) or for a provider held as a placeholder, which prints as `_`, the
+/// `DelegateComponent` table lookup, a namespace lookup, and an
 /// extensible-data trait's recursion over a type-level list, and a dispatch walk's step, whose hop
 /// [`dispatch_hop`] names per child. A trait implemented for a builder or
 /// an extractor names that partial value in words, as do a consumer hop and a provider hop whose
@@ -69,6 +70,11 @@ pub fn label_for<'tcx>(
     if is_provider_trait(tcx, did) {
         // A provider-trait obligation for the context itself is delegation routing, dropped.
         if self_ty == context {
+            return None;
+        }
+        // A provider that the walk holds as a placeholder for an unknown type prints as `_`,
+        // which names no provider, so the hop is dropped and its children stay.
+        if let ty::Placeholder(_) = self_ty.kind() {
             return None;
         }
         if let Some(node) = provider_label(tcx, trait_ref) {
