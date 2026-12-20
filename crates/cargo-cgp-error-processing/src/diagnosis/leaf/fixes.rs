@@ -32,6 +32,12 @@ pub struct FieldFix {
 #[derive(Debug, Clone, Default)]
 pub struct NearMiss(pub Option<String>);
 
+/// The route a context's wiring lacks for a component it does not wire, when it wires the
+/// component's entries under another route ([`routing_hint`](crate::diagnosis::routing_hint)). Like
+/// [`NearMiss`], it is carried for a `help` and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct RoutingFix(pub Option<super::RoutingHint>);
+
 /// The adapter types a `help` names for a
 /// [`Leaf::NotAProvider`](crate::diagnosis::Leaf::NotAProvider): each wraps the wired type, and the
 /// solver confirmed the result is a provider of the slot's trait (`WithProvider<ReadName>` for a
@@ -358,3 +364,4 @@ identity_free!(ErrorKindFix);
 identity_free!(BoundFix);
 identity_free!(DispatchMismatchFix);
 identity_free!(NilPayloadFix);
+identity_free!(RoutingFix);

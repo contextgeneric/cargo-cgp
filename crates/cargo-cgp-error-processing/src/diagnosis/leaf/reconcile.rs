@@ -6,8 +6,9 @@ impl Leaf {
     /// Fold the `help` facts of `other`, the same cause reached another way, into this leaf: adding
     /// a field stays confirmed only when both routes confirm it, and a type, a near miss, or a
     /// builder's step list is kept only when both routes name the same one, since a help naming one
-    /// route's would not fix the other. A copied field's `CloneField` stays only when both routes
-    /// confirm `Clone`, a payload counts as local only when both routes find it so, and a bound's
+    /// route's would not fix the other. A missing component's routing hint stays only when both
+    /// routes name the same one. A copied field's `CloneField` stays only when both routes confirm
+    /// `Clone`, a payload counts as local only when both routes find it so, and a bound's
     /// `UseDyn` hint, a dispatched type's owner, and a fieldless variant stay only when both routes
     /// name the same one.
     pub fn reconcile_fix(&mut self, other: &Leaf) {
@@ -63,12 +64,21 @@ impl Leaf {
                 agree(&mut nil_payload.variant, &their_nil.variant);
             }
             (
-                Leaf::MissingWiring { similar, .. },
                 Leaf::MissingWiring {
-                    similar: theirs, ..
+                    similar, routing, ..
                 },
-            )
-            | (
+                Leaf::MissingWiring {
+                    similar: theirs,
+                    routing: their_routing,
+                    ..
+                },
+            ) => {
+                agree(&mut similar.0, &theirs.0);
+                if routing.0 != their_routing.0 {
+                    routing.0 = None;
+                }
+            }
+            (
                 Leaf::MissingVariant { similar, .. },
                 Leaf::MissingVariant {
                     similar: theirs, ..

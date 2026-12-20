@@ -3,8 +3,8 @@
 use crate::diagnosis::leaf::{
     Adapter, AdapterFix, BoundFix, BoundHint, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
     DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute,
-    FieldIssue, Leaf, MethodFix, NearMiss, PayloadFix, ProvidedComponent, ProvidesFix, StepsFix,
-    SuggestedCall, borrowed_type,
+    FieldIssue, Leaf, MethodFix, NearMiss, PayloadFix, ProvidedComponent, ProvidesFix, RoutingHint,
+    StepsFix, SuggestedCall, borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -52,8 +52,10 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             component,
             owner,
             similar,
+            routing,
         } => {
             fixes.extend(similar_key_fix(owner, similar));
+            fixes.extend(routing.0.as_ref().map(|hint| whole(routing_help(owner, component, hint))));
             fixes.push((FixKind::Wire, owner.clone(), Some(component.clone())));
         }
         Leaf::MissingRedirectWiring {
@@ -344,6 +346,23 @@ fn trait_note(call: &SuggestedCall) -> String {
 /// A `help` worded whole, never merged with another.
 fn whole(help: String) -> (FixKind, String, Option<String>) {
     (FixKind::Whole, help, None)
+}
+
+/// The `help` for a component that `context` does not wire while it wires the component's entries
+/// under another route: the namespace join, the inheritance, or the `open` that the route lacks.
+fn routing_help(context: &str, component: &str, hint: &RoutingHint) -> String {
+    match hint {
+        RoutingHint::JoinNamespace => {
+            format!("add `namespace DefaultNamespace;` to the wiring of `{context}`")
+        }
+        RoutingHint::InheritNamespace { namespace } => format!(
+            "make `{namespace}` inherit `DefaultNamespace`, as \
+             `cgp_namespace! {{ new {namespace}: DefaultNamespace {{ … }} }}`"
+        ),
+        RoutingHint::Open => {
+            format!("add `open {component};` to the wiring of `{context}`, before its entries")
+        }
+    }
 }
 
 /// The near-miss `help` for a key missing from `context`'s wiring, when it wires a similar one.

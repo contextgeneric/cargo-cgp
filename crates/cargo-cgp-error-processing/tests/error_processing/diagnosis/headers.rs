@@ -113,6 +113,7 @@ fn promotes_a_mid_chain_symptom_bound_to_the_consumer_header() {
         component: "CredentialTypeProviderComponent".to_owned(),
         owner: "App".to_owned(),
         similar: NearMiss::default(),
+        routing: RoutingFix::default(),
     };
     let resolved = cgp_resolved(
         "App",

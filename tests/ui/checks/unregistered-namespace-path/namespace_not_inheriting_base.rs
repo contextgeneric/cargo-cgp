@@ -1,7 +1,8 @@
 //! A context joining a namespace that does not inherit the namespace its component is prefixed into.
 //!
 //! `[CGP-E113]` on `GreeterComponent`, with a `help` naming the `@app.GreeterComponent` entry the
-//! lookup never reaches, since only `DefaultNamespace` routes the component there.
+//! lookup never reaches, since only `DefaultNamespace` routes the component there. A second `help`
+//! says to make `AppNamespace` inherit `DefaultNamespace`, which routes the entry.
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
 

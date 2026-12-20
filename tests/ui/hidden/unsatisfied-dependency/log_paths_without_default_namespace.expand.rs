@@ -4,11 +4,11 @@
 //! `App` wires `@cgp.core.log.logger` and `@cgp.core.log.filter`, the paths that the logging
 //! components register in `DefaultNamespace`. `App` does not join that namespace, so no lookup
 //! reaches the entries. Calling `serve` fails, and the tool reports the missing
-//! `LogFilterComponent` and `LoggerWithContextComponent`. The wiring holds entries for both, and
-//! the output does not name the namespace.
+//! `LogFilterComponent` and `LoggerWithContextComponent`. The wiring holds entries under both
+//! components' registered paths, so a help says to add `namespace DefaultNamespace;` before the
+//! help to wire the components.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

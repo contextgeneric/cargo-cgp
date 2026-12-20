@@ -15,6 +15,7 @@ fn missing_wiring(component: &str, owner: &str) -> Cause {
             component: component.to_owned(),
             owner: owner.to_owned(),
             similar: NearMiss::default(),
+            routing: RoutingFix::default(),
         },
         vec![consumer("CanUseFoo", owner)],
     )

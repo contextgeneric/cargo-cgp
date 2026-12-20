@@ -5,10 +5,9 @@
 //! its registered path only through the namespace, so the entry never serves a lookup. The call to
 //! the `#[handle_error]` method `check_code` then fails. The tool reports missing wiring for
 //! `ErrorTypeProviderComponent` and `ErrorRaiserWithContextComponent`, while `App`'s table holds an
-//! entry whose path covers both. Neither the headline nor the help names
-//! `namespace DefaultNamespace;`. One entry of the tree gives the provider of
-//! `ErrorRaiserWithContext<FormattedArguments<'_>>` as `_`, which names no provider. The backend
-//! comes from the `cgp-test-error-std` auxiliary crate.
+//! entry whose path covers both. A help therefore says to add `namespace DefaultNamespace;`. One
+//! entry of the tree gives the provider of `ErrorRaiserWithContext<FormattedArguments<'_>>` as
+//! `_`, which names no provider. The backend comes from the `cgp-test-error-std` auxiliary crate.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

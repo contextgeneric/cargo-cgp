@@ -8,7 +8,8 @@
 //! [`provided_components`](mod@provided_components) the other components it provides, and
 //! [`core_provider`] the `cgp` construct that serves where a misused core provider cannot.
 //! [`dyn_field`] names what a `UseDyn` component's field must hold, and [`dispatch_mismatch`] what
-//! gives a dispatched variant's associated type.
+//! gives a dispatched variant's associated type. [`routing`](mod@routing) names the route a
+//! context's wiring lacks for a component it wires under another route.
 
 mod adapter;
 mod core_provider;
@@ -19,6 +20,7 @@ mod near_miss;
 mod other_arguments;
 mod provided_components;
 mod required_type;
+mod routing;
 
 pub use adapter::*;
 pub use core_provider::*;
@@ -29,3 +31,4 @@ pub use near_miss::*;
 pub use other_arguments::*;
 pub use provided_components::*;
 pub use required_type::*;
+pub use routing::*;

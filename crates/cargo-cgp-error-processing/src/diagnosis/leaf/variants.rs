@@ -3,7 +3,7 @@
 use crate::diagnosis::leaf::{
     AdapterFix, BoundFix, CopiedFieldFix, CoreProviderFix, DeriveFix, DispatchMismatchFix,
     EntryFix, ErrorKindFix, FieldFix, FieldIssue, MethodFix, NearMiss, NilPayloadFix, PayloadFix,
-    ProvidesFix, StepsFix,
+    ProvidesFix, RoutingFix, StepsFix,
 };
 use crate::diagnosis::node::PartialKind;
 
@@ -76,6 +76,9 @@ pub enum Leaf {
         owner: String,
         /// A key the context wires that is a likely slip of this one, for a `help`.
         similar: NearMiss,
+        /// The route the context's wiring lacks for entries it wires under another route, for a
+        /// `help`.
+        routing: RoutingFix,
     },
     /// A non-context delegation table that has no entry for a key it is asked to resolve. The owner
     /// is a *provider* that delegates: an [aggregate

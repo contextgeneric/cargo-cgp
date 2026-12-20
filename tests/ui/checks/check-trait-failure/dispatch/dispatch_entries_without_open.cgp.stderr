@@ -8,6 +8,7 @@ error[E0277]: [CGP-E001] missing wiring for `EncoderComponent` on `App`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanEncode<FooBar>` for context `App`
              └─ [CGP-E113] missing wiring for `EncoderComponent` on `App`
+   = help: add `open EncoderComponent;` to the wiring of `App`, before its entries
    = help: wire `EncoderComponent` to a provider in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0277`.

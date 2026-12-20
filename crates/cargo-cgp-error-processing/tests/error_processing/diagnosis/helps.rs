@@ -4,7 +4,7 @@ use cargo_cgp_error_processing::{
     Adapter, AdapterFix, BorrowShape, Causes, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
     DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute,
     FieldFix, FormatTrait, MethodFix, NearMiss, PartialKind, PayloadFix, ProvidedComponent,
-    ProvidesFix, SuggestedCall, borrowed_type,
+    ProvidesFix, RoutingFix, RoutingHint, SuggestedCall, borrowed_type,
 };
 
 use super::*;
@@ -123,6 +123,7 @@ fn missing_wiring_on_one_context_shares_one_help() {
         component: component.to_owned(),
         owner: "App".to_owned(),
         similar: NearMiss::default(),
+        routing: RoutingFix::default(),
     };
     let causes = [
         app_cause(wiring("FooComponent")),
@@ -139,6 +140,43 @@ fn missing_wiring_on_one_context_shares_one_help() {
             "wire `FooComponent` and `@app.BarComponent` to providers in the wiring of `App`"
                 .to_owned()
         ]
+    );
+}
+
+// Property: a missing component's routing hint gives the route the wiring lacks, before the help to
+//   wire the component, and two components that lack one namespace join share one help (the
+//   error-code catalog's `CGP-E113`).
+#[test]
+fn a_routing_hint_names_the_route_the_wiring_lacks() {
+    let wiring = |component: &str, hint: RoutingHint| Leaf::MissingWiring {
+        component: component.to_owned(),
+        owner: "App".to_owned(),
+        similar: NearMiss::default(),
+        routing: RoutingFix(Some(hint)),
+    };
+    let joined = [
+        app_cause(wiring("LogFilterComponent", RoutingHint::JoinNamespace)),
+        app_cause(wiring("LoggerComponent", RoutingHint::JoinNamespace)),
+    ];
+    assert_eq!(
+        fix_help_messages(&joined),
+        vec![
+            "add `namespace DefaultNamespace;` to the wiring of `App`".to_owned(),
+            "wire `LogFilterComponent` and `LoggerComponent` to providers in the wiring of `App`"
+                .to_owned(),
+        ]
+    );
+    let inherited = RoutingHint::InheritNamespace {
+        namespace: "AppNamespace".to_owned(),
+    };
+    assert_eq!(
+        fix_help_messages(&[app_cause(wiring("LogFilterComponent", inherited))])[0],
+        "make `AppNamespace` inherit `DefaultNamespace`, as \
+         `cgp_namespace! { new AppNamespace: DefaultNamespace { … } }`"
+    );
+    assert_eq!(
+        fix_help_messages(&[app_cause(wiring("ErrorRaiserComponent", RoutingHint::Open))])[0],
+        "add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries"
     );
 }
 
@@ -173,6 +211,7 @@ fn mixed_causes_get_one_help_per_kind_in_cause_order() {
             component: "FooComponent".to_owned(),
             owner: "App".to_owned(),
             similar: NearMiss::default(),
+            routing: RoutingFix::default(),
         }),
         app_cause(typed_missing_field("name", "App", Some("String"))),
         app_cause(field_leaf("width", "Rectangle", FieldIssue::Present)),
@@ -341,6 +380,7 @@ fn a_near_miss_is_named_before_the_fix() {
         component: "GreeterComponent".to_owned(),
         owner: "App".to_owned(),
         similar: NearMiss(Some("@app.GreeterComponent".to_owned())),
+        routing: RoutingFix::default(),
     };
     let causes = [app_cause(field), app_cause(path), app_cause(wiring)];
     assert_eq!(
@@ -837,6 +877,7 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
         component: "GreeterComponent".to_owned(),
         owner: "App".to_owned(),
         similar: near(similar),
+        routing: RoutingFix::default(),
     };
     let redirect = |similar: Option<&str>| Leaf::MissingRedirectWiring {
         path: "@app.Greeter&".to_owned(),

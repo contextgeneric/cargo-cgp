@@ -18,6 +18,7 @@ fn dependency_tree_leaf_codes_every_root_cause() {
             component: "BarProviderComponent".to_owned(),
             owner: "App".to_owned(),
             similar: NearMiss::default(),
+            routing: RoutingFix::default(),
         }),
         "[CGP-E113] missing wiring for `BarProviderComponent` on `App`"
     );

@@ -4,12 +4,12 @@
 //! `App` wires `@ErrorRaiserComponent.ParseIntError` and `@ErrorRaiserComponent.String`. The
 //! component reaches these entries only through the redirect that `open` adds, so no lookup reaches
 //! them. Calling `parse_port` fails. The tool reports "missing wiring for `ErrorRaiserComponent` on
-//! `App`" with a help to wire it, without naming the `open` statement. The tree starts at the
-//! called `ParsePort` and runs through `CanRaiseErrorWithContext<ParseIntError>` and
-//! `RaiseErrorWithoutContext` to `CanRaiseError<ParseIntError>`, the raiser the call needs.
+//! `App`", with a help to add `open ErrorRaiserComponent;` before the help to wire the component.
+//! The tree starts at the called `ParsePort` and runs through
+//! `CanRaiseErrorWithContext<ParseIntError>` and `RaiseErrorWithoutContext` to
+//! `CanRaiseError<ParseIntError>`, the raiser the call needs.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

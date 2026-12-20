@@ -11,6 +11,7 @@ error[E0599]: [CGP-E003] missing wiring for `ErrorRaiserComponent` on `App`
                └─ [CGP-E102] provider trait impl `ErrorRaiserWithContext<ParseIntError>` with context `App` for provider `RaiseErrorWithoutContext`
                  └─ [CGP-E101] consumer trait impl `CanRaiseError<ParseIntError>` for context `App`
                    └─ [CGP-E113] missing wiring for `ErrorRaiserComponent` on `App`
+   = help: add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries
    = help: wire `ErrorRaiserComponent` to a provider in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0599`.

@@ -53,6 +53,7 @@ fn plans_a_missing_wiring_check_failure() {
         component: "BarProviderComponent".to_owned(),
         owner: "App".to_owned(),
         similar: NearMiss::default(),
+        routing: RoutingFix::default(),
     };
     let cause = one_path(leaf, vec![consumer("CanUseFoo", "App")]);
     let path = cause.paths[0].clone();

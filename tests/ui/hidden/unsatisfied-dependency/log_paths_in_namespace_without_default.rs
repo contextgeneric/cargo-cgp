@@ -1,15 +1,14 @@
 //! Logging wired by path on a context whose own namespace does not inherit `DefaultNamespace`.
 //!
 //! `App` joins `AppNamespace`, which declares no parent. `App` also wires `@cgp.core.log.logger`
-//! and `@cgp.core.log.filter`, and no lookup reaches these entries. Calling `serve` fails with the
-//! output of a context that joins no namespace: the missing `LogFilterComponent` and
-//! `LoggerWithContextComponent`. A second `namespace` line would fail, since a context joins one
-//! namespace. The fix makes `AppNamespace` inherit `DefaultNamespace`.
+//! and `@cgp.core.log.filter`, and no lookup reaches these entries. Calling `serve` fails, and the
+//! tool reports the missing `LogFilterComponent` and `LoggerWithContextComponent`. A second
+//! `namespace` line would fail, since a context joins one namespace. So the help says to make
+//! `AppNamespace` inherit `DefaultNamespace`, and names the `cgp_namespace!` form.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E003 CGP-E101 CGP-E104 CGP-E113
 
 use cgp::core::log::{EnableLog, LoggerWithContext, LoggerWithContextComponent};

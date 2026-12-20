@@ -1,7 +1,7 @@
 error[E0599]: [CGP-E003] missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserWithContextComponent` on `App`
-  --> src/main.rs:40:17
+  --> src/main.rs:39:17
    |
-40 |     let _ = App.check_code(1);
+39 |     let _ = App.check_code(1);
    |                 ^^^^^^^^^^
    |
    = note: root causes:
@@ -16,6 +16,7 @@ error[E0599]: [CGP-E003] missing wiring for `ErrorTypeProviderComponent` and `Er
              │ │ └─ [CGP-E101] consumer trait impl `HasErrorType` for context `App` (*)
              │ └─ [CGP-E113] missing wiring for `ErrorRaiserWithContextComponent` on `App`
              └─ [CGP-E101] consumer trait impl `HasErrorType` for context `App` (*)
+   = help: add `namespace DefaultNamespace;` to the wiring of `App`
    = help: wire `ErrorTypeProviderComponent` and `ErrorRaiserWithContextComponent` to providers in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0599`.

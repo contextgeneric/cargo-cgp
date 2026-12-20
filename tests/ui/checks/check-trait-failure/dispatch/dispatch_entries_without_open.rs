@@ -3,12 +3,12 @@
 //! `App` wires `@EncoderComponent.Foo`, `@EncoderComponent.Bar`, and `@EncoderComponent.FooBar`.
 //! The component reaches these entries only through the redirect that `open` adds, so no lookup
 //! reaches them. `check_components!` on `EncoderComponent: FooBar` fails. The tool reports "missing
-//! wiring for `EncoderComponent` on `App`" without naming the `open` statement.
+//! wiring for `EncoderComponent` on `App`", with a help to add `open EncoderComponent;` before the
+//! help to wire the component.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E113
 
 use cgp::core::component::UseDispatch;

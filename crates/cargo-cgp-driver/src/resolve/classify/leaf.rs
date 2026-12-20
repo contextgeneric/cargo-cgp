@@ -3,7 +3,7 @@
 use cargo_cgp_error_processing::{
     AdapterFix, BoundFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape,
     DispatchMismatchFix, FieldFix, FieldIssue, Leaf, NearMiss, NilPayloadFix, ProvidesFix,
-    delegate_leaf_shape,
+    RoutingFix, delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -14,7 +14,7 @@ use crate::config::{
 use crate::resolve::classify::{
     bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
     core_provider_hint, dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type,
-    has_named_fields, is_blanket_dead_end, is_dispatch_lookup, provided_components,
+    has_named_fields, is_blanket_dead_end, is_dispatch_lookup, missing_route, provided_components,
     provider_for_other_arguments, required_field_type, similar_field, similar_wired_key,
     tuple_index_tag, unset_builder_field, wrapping_adapters,
 };
@@ -152,6 +152,7 @@ fn delegate_component_leaf<'tcx>(
             let component = component_marker_name(tcx, key);
             Leaf::MissingWiring {
                 similar: wired_near_miss(tcx, self_ty, Some(component.clone())),
+                routing: RoutingFix(missing_route(tcx, self_ty, key)),
                 component,
                 owner,
             }

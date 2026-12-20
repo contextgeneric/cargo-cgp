@@ -4,10 +4,10 @@
 //! `App` wires `@EncoderComponent.Foo`, `@EncoderComponent.Bar`, and `@EncoderComponent.FooBar`.
 //! The component reaches these entries only through the redirect that `open` adds, so no lookup
 //! reaches them. `check_components!` on `EncoderComponent: FooBar` fails. The tool reports "missing
-//! wiring for `EncoderComponent` on `App`" without naming the `open` statement.
+//! wiring for `EncoderComponent` on `App`", with a help to add `open EncoderComponent;` before the
+//! help to wire the component.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

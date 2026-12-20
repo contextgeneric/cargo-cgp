@@ -5,7 +5,8 @@
 //! bare key the parent registers, each collide with a blanket forwarding whose `Delegate` is a
 //! projection rather than a written type. Reading what that projection resolves to for the
 //! colliding key turns both from a bare overlap into a redirect collision that names the path to
-//! write instead.
+//! write instead. A missing component's routing hint asks the same of a context's join: whether the
+//! namespace it joins routes the component at all.
 
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Unnormalized};

@@ -25,6 +25,10 @@ pub const CAN_USE_COMPONENT_TRAIT: &str = "CanUseComponent";
 /// whose conflicting impls the duplicate-key conflict classifier reads.
 pub const DELEGATE_COMPONENT_TRAIT: &str = "DelegateComponent";
 
+/// The namespace (defined by [`CGP_COMPONENT_CRATE`]) where CGP's own components and most
+/// programs' components register their paths through `#[prefix]`.
+pub const DEFAULT_NAMESPACE_TRAIT: &str = "DefaultNamespace";
+
 /// The suffix a component marker's default name ends with (`GreeterComponent`). A wiring key that
 /// does not resolve and ends with it may be a consumer trait's name with the suffix appended.
 pub const COMPONENT_MARKER_SUFFIX: &str = "Component";
