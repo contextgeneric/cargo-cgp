@@ -60,9 +60,10 @@ impl<'a, 'tcx> ExprTyper<'a, 'tcx> {
     /// signatures, never from typeck results. `None` for a shape the reading does not read, or one
     /// whose type does not lower.
     ///
-    /// Postcondition: under [`Reading::Written`], a `Some(ty)` is the type that `expr`'s syntax
-    /// and its items' declarations give it, with a fresh variable for each tuple element left
-    /// unread. Under [`Reading::Receiver`], a `Some(ty)` is the identity type of the item that
+    /// Postcondition (assumed from the callers of the old readers, `receiver_context` and
+    /// `expr_written_ty`): under [`Reading::Written`], a `Some(ty)` is the type that the syntax of
+    /// `expr` and its items' declarations give it, with a fresh variable for each tuple element
+    /// left unread. Under [`Reading::Receiver`], a `Some(ty)` is the identity type of the item that
     /// `expr` names, the declared type beneath a binding's references, or the declared output
     /// beneath a call's references. It is reached through any reference or dereference that
     /// `expr` takes, and through the initializer of an untyped `let` that binds a path.
@@ -169,12 +170,6 @@ impl<'a, 'tcx> ExprTyper<'a, 'tcx> {
         declared_binding_ty(tcx, binding)
             .map(|ty| peel_hir_refs(ty))
             .and_then(|ty| lower_hir_ty(tcx, ty))
-    }
-
-    /// The type a binding is declared with, references kept: a fn parameter's input type, or a
-    /// `let`'s annotation, lowered. `None` for any other binding.
-    pub fn binding_declared_ty(&self, binding: hir::HirId) -> Option<Ty<'tcx>> {
-        lower_hir_ty(self.tcx, declared_binding_ty(self.tcx, binding)?)
     }
 }
 
