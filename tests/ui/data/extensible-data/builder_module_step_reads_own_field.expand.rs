@@ -236,7 +236,7 @@ mod config_setup {
         }
     }
     ///The builder step `build_default_config`, which inserts the value of `default_config`.
-    pub trait BuildDefaultConfig {
+    pub trait BuildDefaultConfig: IsFieldBuilderStep<Symbol!("config")> {
         ///The partial record after this step.
         type Output;
         ///Runs `default_config` and inserts its value into the record.
@@ -258,7 +258,7 @@ mod config_setup {
         }
     }
     ///The builder step `build_cache`, which inserts the value of `cache_for_config`.
-    pub trait BuildCache {
+    pub trait BuildCache: IsFieldBuilderStep<Symbol!("cache")> {
         ///The partial record after this step.
         type Output;
         ///Runs `cache_for_config` and inserts its value into the record.

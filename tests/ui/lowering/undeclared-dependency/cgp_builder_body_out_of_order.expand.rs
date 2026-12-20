@@ -208,7 +208,7 @@ impl<__Context__> DefaultConfig for __Context__ {
     }
 }
 ///The builder step `build_config`, which inserts the value of `default_config`.
-pub trait BuildConfig {
+pub trait BuildConfig: IsFieldBuilderStep<Symbol!("config")> {
     ///The partial record after this step.
     type Output;
     ///Runs `default_config` and inserts its value into the record.
@@ -240,7 +240,7 @@ impl<__Context__> OpenDatabase for __Context__ {
     }
 }
 ///The builder step `build_database`, which inserts the value of `open_database`.
-pub trait BuildDatabase {
+pub trait BuildDatabase: IsFieldBuilderStep<Symbol!("database")> {
     ///The partial record after this step.
     type Output;
     ///Runs `open_database` and inserts its value into the record.
@@ -262,7 +262,7 @@ where
     }
 }
 ///The composite builder `build_backwards`, which chains builder steps.
-pub trait BuildBackwards {
+pub trait BuildBackwards: IsCompositeBuilderStep {
     ///The record after the composite's steps.
     type Output;
     ///The `build_backwards` composite builder step.

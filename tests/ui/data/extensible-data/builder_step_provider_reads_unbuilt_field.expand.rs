@@ -306,7 +306,7 @@ where
     }
 }
 ///The builder step `build_title`, which inserts the value of `make_title`.
-pub trait BuildTitle {
+pub trait BuildTitle: IsFieldBuilderStep<Symbol!("title")> {
     ///The partial record after this step.
     type Output;
     ///Runs `make_title` and inserts its value into the record.

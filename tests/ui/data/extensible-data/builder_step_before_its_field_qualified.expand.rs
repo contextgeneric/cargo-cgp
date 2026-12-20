@@ -224,7 +224,7 @@ impl<__Context__> DefaultConfig for __Context__ {
     }
 }
 ///The builder step `build_config`, which inserts the value of `default_config`.
-pub trait BuildConfig {
+pub trait BuildConfig: IsFieldBuilderStep<Symbol!("config")> {
     ///The partial record after this step.
     type Output;
     ///Runs `default_config` and inserts its value into the record.
@@ -265,7 +265,7 @@ where
     }
 }
 ///The builder step `build_database`, which inserts the value of `connect_database`.
-pub trait BuildDatabase {
+pub trait BuildDatabase: IsFieldBuilderStep<Symbol!("database")> {
     ///The partial record after this step.
     type Output;
     ///Runs `connect_database` and inserts its value into the record.

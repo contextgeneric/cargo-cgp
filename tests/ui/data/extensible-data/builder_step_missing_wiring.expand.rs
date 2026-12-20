@@ -199,7 +199,7 @@ where
     }
 }
 ///The builder step `build_audited_cache`, which inserts the value of `make_audited_cache`.
-pub trait BuildAuditedCache {
+pub trait BuildAuditedCache: IsFieldBuilderStep<Symbol!("cache")> {
     ///The partial record after this step.
     type Output;
     ///Runs `make_audited_cache` and inserts its value into the record.

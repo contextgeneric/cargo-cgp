@@ -338,7 +338,7 @@ where
     }
 }
 ///The builder step `build_banner`, which inserts the value of `make_banner`.
-pub trait BuildBanner {
+pub trait BuildBanner: IsFieldBuilderStep<Symbol!("banner")> {
     ///The partial record after this step.
     type Output;
     ///Runs `make_banner` and inserts its value into the record.
