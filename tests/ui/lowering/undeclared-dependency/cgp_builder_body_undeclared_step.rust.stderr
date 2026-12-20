@@ -1,0 +1,16 @@
+error[E0599]: no method named `build_database` found for type parameter `Built` in the current scope
+  --> src/main.rs:40:25
+   |
+38 | #[use_builder(BuildConfig => Built)]
+   |                              ----- method `build_database` not found for this type parameter
+39 | pub fn build_partly(self) -> Built {
+40 |     self.build_config().build_database()
+   |                         ^^^^^^^^^^^^^^ method cannot be called on `Built` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `Built` with it:
+   |
+38 | #[use_builder(BuildConfig => Built: BuildDatabase)]
+   |                                   +++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.
