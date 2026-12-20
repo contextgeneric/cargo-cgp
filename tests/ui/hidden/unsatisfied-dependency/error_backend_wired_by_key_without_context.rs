@@ -2,11 +2,12 @@
 //!
 //! `App` wires `ErrorTypeProviderComponent: UseBoxedStdErrorType` and
 //! `ErrorRaiserComponent: RaiseBoxedStdError`, and no `ErrorRaiserWithContextComponent`. That
-//! wiring still compiles, so the context fails only at a call to a `#[handle_error]` method with a
-//! receiver. `check_code`'s impl requires `CanRaiseErrorWithContext<FormattedArguments<'_>>`. The
-//! tool names the missing `ErrorRaiserWithContextComponent`, with a help to wire it. The help names
-//! neither `RaiseErrorWithoutContext` nor the backend's aggregate provider. The backend comes from
-//! the `cgp-test-error-std` auxiliary crate.
+//! wiring still compiles, and the context first fails where a call needs the raiser with a context,
+//! here the `#[handle_error]` method `check_code`. Its impl requires
+//! `CanRaiseErrorWithContext<FormattedArguments<'_>>`. The tool names the missing
+//! `ErrorRaiserWithContextComponent`, with a help to wire it. The help names neither
+//! `RaiseErrorWithoutContext` nor the backend's aggregate provider. The backend comes from the
+//! `cgp-test-error-std` auxiliary crate.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 

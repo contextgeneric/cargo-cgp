@@ -1,10 +1,10 @@
 error[E0599]: the method `check_code` exists for struct `App`, but its trait bounds were not satisfied
-  --> src/main.rs:39:17
+  --> src/main.rs:40:17
    |
-31 | pub struct App;
+32 | pub struct App;
    | -------------- method `check_code` not found for this struct because it doesn't satisfy `App: CheckCode` or `_: ErrorRaiserWithContext<App, FormattedArguments<'__message>>`
 ...
-39 |     let _ = App.check_code(1);
+40 |     let _ = App.check_code(1);
    |                 ^^^^^^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
    |
    = note: the following trait bounds were not satisfied:
@@ -22,9 +22,9 @@ note: the trait `ErrorRaiserWithContext` must be implemented
    | |_^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `CheckCode` defines an item `check_code`, perhaps you need to implement it
-  --> src/main.rs:21:1
+  --> src/main.rs:22:1
    |
-21 | #[cgp_fn]
+22 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 
