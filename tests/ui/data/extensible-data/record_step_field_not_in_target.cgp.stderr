@@ -1,4 +1,4 @@
-error[E0599]: [CGP-E003] missing field `logger` on `App`
+error[E0599]: [CGP-E051] missing field `logger` on `App`
   --> src/main.rs:48:33
    |
 48 |     let _: App = App::builder().build_storage().finalize_build();

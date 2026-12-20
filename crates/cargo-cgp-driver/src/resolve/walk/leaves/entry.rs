@@ -4,9 +4,9 @@ use cargo_cgp_error_processing::{Causes, Resolved, ResolvedClass, WiringOverflow
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
 use crate::resolve::ctx::ResolveCtx;
-use crate::resolve::data::is_data_operation;
+use crate::resolve::data::{is_data_operation, read_partial};
 use crate::resolve::label::{render_ty, trait_generics};
-use crate::resolve::query::{carries_wiring, is_consumer_trait};
+use crate::resolve::query::{builder_step_marker, carries_wiring, is_consumer_trait};
 use crate::resolve::walk::resolve_node;
 
 /// The class of a walked seed, and whether its subject reads as a context.
@@ -27,15 +27,20 @@ impl SeedClass {
 }
 
 /// The class that an anchor's walk of `top` heads its diagnostic with, decided from the seed's
-/// trait and its `Self`. One of CGP's extensible-data operations is a data operation. A CGP
-/// consumer trait is a consumer, whose `Self` is named as a context. Any other trait, such as a
-/// `#[cgp_fn]` or `#[blanket_trait]` blanket trait, is a wrapper. The `Self` of a data operation or
-/// a wrapper reads as a context only when it carries wiring.
+/// trait and its `Self`. One of CGP's extensible-data operations is a data operation. A trait with
+/// a builder-step marker is a builder step. Its `Self` reads in words as a builder, or plainly as
+/// the context type of an initializer. A CGP consumer trait is a consumer, whose `Self` is named as
+/// a context, on a builder too. Any other
+/// trait, such as a `#[cgp_fn]` or `#[blanket_trait]` blanket trait, is a wrapper. The `Self` of a
+/// data operation, a builder step, or a wrapper reads as a context only when it carries wiring.
 pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> SeedClass {
     let trait_ref = top.skip_binder().trait_ref;
     let carries = || carries_wiring(tcx, trait_ref.self_ty());
     let (class, subject_is_context) = if is_data_operation(tcx, trait_ref.def_id) {
         (ResolvedClass::DataOperation, carries())
+    } else if builder_step_marker(tcx, trait_ref.def_id).is_some() {
+        let value = read_partial(tcx, trait_ref.self_ty()).map(|partial| partial.value());
+        (ResolvedClass::BuilderStep(value), carries())
     } else if is_consumer_trait(tcx, trait_ref.def_id) {
         (ResolvedClass::Consumer, true)
     } else {

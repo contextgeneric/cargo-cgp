@@ -1,8 +1,8 @@
 //! The class headline of a resolved failure.
 
 use crate::code::{
-    CONSUMER_TRAIT_UNIMPLEMENTED, DATA_OPERATION_UNIMPLEMENTED, PROVIDER_TRAIT_UNIMPLEMENTED,
-    WRAPPER_TRAIT_UNIMPLEMENTED,
+    BUILDER_STEP_UNIMPLEMENTED, CONSUMER_TRAIT_UNIMPLEMENTED, DATA_OPERATION_UNIMPLEMENTED,
+    PROVIDER_TRAIT_UNIMPLEMENTED, WRAPPER_TRAIT_UNIMPLEMENTED,
 };
 use crate::diagnosis::resolved::{Resolved, ResolvedClass};
 use crate::diagnosis::wording::quoted_list;
@@ -15,14 +15,35 @@ use crate::diagnosis::wording::quoted_list;
 /// named `` context `X` `` when it is the checked context, or plainly `` `X` `` when it is a
 /// foreign type that merely holds the context (`Router<Arc<MockApp>>`), chosen by
 /// [`Resolved::subject_is_context`]. A `#[check_providers]` entry, or a provider's own method
-/// called directly, reads as the provider trait the provider fails to implement for the context.
+/// called directly, reads as the provider trait the provider fails to implement for the context. A
+/// builder step reads as the step that cannot run on its value: a builder, named in words, or the
+/// context type of an initializer.
 pub fn class_sentence(resolved: &Resolved) -> String {
-    if let ResolvedClass::Provider(provider) = &resolved.class {
-        return format!(
-            "the provider trait {} with context `{}` is not implemented for provider `{provider}`",
-            quoted_list(&resolved.consumers),
-            resolved.context,
-        );
+    match &resolved.class {
+        ResolvedClass::Provider(provider) => {
+            return format!(
+                "the provider trait {} with context `{}` is not implemented for provider \
+                 `{provider}`",
+                quoted_list(&resolved.consumers),
+                resolved.context,
+            );
+        }
+        ResolvedClass::BuilderStep(value) => {
+            let noun = if resolved.consumers.len() == 1 {
+                "builder step"
+            } else {
+                "builder steps"
+            };
+            let subject = match value {
+                Some(value) => value.describe(),
+                None => format!("`{}`", resolved.context),
+            };
+            return format!(
+                "the {noun} {} cannot run on {subject}",
+                quoted_list(&resolved.consumers)
+            );
+        }
+        _ => {}
     }
     let (noun, verb) = if resolved.consumers.len() == 1 {
         ("trait", "is")
@@ -47,12 +68,13 @@ pub fn class_sentence(resolved: &Resolved) -> String {
 
 /// The class code of a resolved failure, chosen by the anchor that matched the caret: `CGP-E002`
 /// for a `#[check_providers]` entry or a provider's own method called directly, `CGP-E050` for a
-/// call to one of CGP's extensible-data traits,
-/// `CGP-E001` for a CGP consumer trait, and `CGP-E003` for any other trait.
+/// call to one of CGP's extensible-data traits, `CGP-E051` for a builder step, `CGP-E001` for a CGP
+/// consumer trait, and `CGP-E003` for any other trait.
 pub fn class_code(resolved: &Resolved) -> &'static str {
     match resolved.class {
         ResolvedClass::Provider(_) => PROVIDER_TRAIT_UNIMPLEMENTED,
         ResolvedClass::DataOperation => DATA_OPERATION_UNIMPLEMENTED,
+        ResolvedClass::BuilderStep(_) => BUILDER_STEP_UNIMPLEMENTED,
         ResolvedClass::Consumer => CONSUMER_TRAIT_UNIMPLEMENTED,
         ResolvedClass::Wrapper => WRAPPER_TRAIT_UNIMPLEMENTED,
     }

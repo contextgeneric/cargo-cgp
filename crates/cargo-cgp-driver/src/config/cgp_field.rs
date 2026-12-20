@@ -133,3 +133,15 @@ pub const BUILD_FIELD_DERIVE: &str = "BuildField";
 
 /// The derive that implements constructing an enum from a variant.
 pub const FROM_VARIANT_DERIVE: &str = "FromVariant";
+
+/// The marker supertrait (defined by [`CGP_FIELD_CRATE`]) of a field step that `#[builder]`
+/// generates, `IsFieldBuilderStep<Tag>`, whose argument is the field's tag.
+pub const IS_FIELD_BUILDER_STEP_TRAIT: &str = "IsFieldBuilderStep";
+
+/// The marker supertrait (defined by [`CGP_FIELD_CRATE`]) of a record step that `#[builder]`
+/// generates, `IsRecordBuilderStep<Record>`, whose argument is the record the step inserts.
+pub const IS_RECORD_BUILDER_STEP_TRAIT: &str = "IsRecordBuilderStep";
+
+/// The marker supertrait (defined by [`CGP_FIELD_CRATE`]) of a composite step that
+/// `#[cgp_builder]` generates.
+pub const IS_COMPOSITE_BUILDER_STEP_TRAIT: &str = "IsCompositeBuilderStep";

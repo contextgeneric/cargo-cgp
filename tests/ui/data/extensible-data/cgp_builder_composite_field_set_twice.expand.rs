@@ -4,7 +4,7 @@
 //! `build_all` chains `build_config` and `build_database`. The builder already holds `config`, so
 //! the composite's chain sets it a second time. The call-site anchor types the receiver as the
 //! builder with `config` set, through `build_config`'s trait. The block leads with
-//! ``[CGP-E003] field `config` of `App` is already set ``, through `BuildAll` and its
+//! ``[CGP-E051] field `config` of `App` is already set ``, through `BuildAll` and its
 //! `BuildConfig`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).

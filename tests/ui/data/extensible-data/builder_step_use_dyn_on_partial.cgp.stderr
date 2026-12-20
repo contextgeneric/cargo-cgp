@@ -1,4 +1,4 @@
-error[E0599]: [CGP-E003] the trait bound `dyn DynGreeter<Service>: DynGreeter<__PartialService<IsPresent, IsNothing>>` is not satisfied
+error[E0599]: [CGP-E051] the trait bound `dyn DynGreeter<Service>: DynGreeter<__PartialService<IsPresent, IsNothing>>` is not satisfied
   --> src/main.rs:59:10
    |
 59 |         .build_banner()
@@ -9,8 +9,7 @@ error[E0599]: [CGP-E003] the trait bound `dyn DynGreeter<Service>: DynGreeter<__
              [CGP-E104] trait impl `BuildBanner` for the builder of `Service` with `greeter` set
              └─ [CGP-E104] trait impl `MakeBanner` for the builder of `Service` with `greeter` set
                └─ [CGP-E101] consumer trait impl `CanGreet` for context `__PartialService<IsPresent, IsNothing>`
-                 └─ [CGP-E102] provider trait impl `Greeter` with context `__PartialService<IsPresent, IsNothing>` for provider `Service`
-                   └─ [CGP-E102] provider trait impl `Greeter` with context `__PartialService<IsPresent, IsNothing>` for provider `UseDyn<Symbol!("greeter")>`
-                     └─ [CGP-E117] the trait bound `dyn DynGreeter<Service>: DynGreeter<__PartialService<IsPresent, IsNothing>>` is not satisfied
+                 └─ [CGP-E102] provider trait impl `Greeter` with context `__PartialService<IsPresent, IsNothing>` for provider `UseDyn<Symbol!("greeter")>`
+                   └─ [CGP-E117] the trait bound `dyn DynGreeter<Service>: DynGreeter<__PartialService<IsPresent, IsNothing>>` is not satisfied
 
 For more information about this error, try `rustc --explain E0599`.

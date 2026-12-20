@@ -4,7 +4,7 @@
 //! `build_config` sets `config` as `Settings`, and `connect_database` reads
 //! `#[implicit] config: &Config`. The field is already set for `build_database`, so its marker is
 //! `IsPresent`. The call-site anchor types the receiver as the builder with `config` set, through
-//! `build_config`'s trait. The block leads with `[CGP-E003]` and the field-type mismatch
+//! `build_config`'s trait. The block leads with `[CGP-E051]` and the field-type mismatch
 //! `[CGP-E112]`. It writes the field's type unnormalized, as
 //! `<IsPresent as MapType>::Map<Settings>`, against the `Config` required.
 //!

@@ -7,7 +7,7 @@
 use std::ops::Deref;
 
 use crate::diagnosis::leaf::Leaf;
-use crate::diagnosis::node::{ChainNode, DepNode};
+use crate::diagnosis::node::{ChainNode, DepNode, PartialValue};
 
 /// One recovered root cause: the leaf it names for the note heading, and every root→leaf path that
 /// reaches it. A leaf reached one way has a single path, the common case; a leaf reached through a
@@ -146,6 +146,11 @@ pub enum ResolvedClass {
     /// operation such as `BuildField`, or an extractor operation (`CGP-E050`). It is worded with
     /// the plain trait sentence, since these traits are not components.
     DataOperation,
+    /// A call to a builder step, initializer, or composite from `#[builder]` or `#[cgp_builder]`,
+    /// recognized by its marker supertrait (`CGP-E051`). It holds the partial value that the step
+    /// runs on, for the class sentence to name in words. An initializer runs on the context type
+    /// itself, so it holds `None`.
+    BuilderStep(Option<PartialValue>),
     /// A CGP consumer trait, from a `check_components!` entry or a consumer-method call
     /// (`CGP-E001`).
     Consumer,

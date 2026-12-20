@@ -4,7 +4,7 @@
 //! `connect_database` reads `#[implicit] config: Config`, which reads through `CopyField` and needs
 //! `Config: Copy`. `Config` holds a `String`. The call-site anchor types the receiver as the
 //! builder with `config` set, through `build_config`'s trait. The block leads with
-//! ``[CGP-E003] the trait bound `Config: Copy` is not satisfied ``, through `CopyField`'s
+//! ``[CGP-E051] the trait bound `Config: Copy` is not satisfied ``, through `CopyField`'s
 //! `ValueGetter`. rustc's suggestion to derive `Copy` on `Config` is gone, and no help names a
 //! borrow or `CloneField`.
 //!

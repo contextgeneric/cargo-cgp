@@ -178,6 +178,11 @@ pub const PATH_TYPE_NOT_DECLARED: &str = "CGP-E044";
 /// The headline states that cause. The Rust code stays whatever rustc assigned.
 pub const DATA_OPERATION_UNIMPLEMENTED: &str = "CGP-E050";
 
+/// `CGP-E051`: a builder step, initializer, or composite from `#[builder]` or `#[cgp_builder]`
+/// cannot run on the value of its call. The headline states the cause. The Rust code stays
+/// whatever rustc assigned.
+pub const BUILDER_STEP_UNIMPLEMENTED: &str = "CGP-E051";
+
 // Structural mistakes (`CGP-E060` to `CGP-E069`): the family outgrew `CGP-E015` to
 // `CGP-E019`, and `CGP-E050` to `CGP-E059` holds extensible data.
 

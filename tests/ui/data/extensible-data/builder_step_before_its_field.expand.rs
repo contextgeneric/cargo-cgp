@@ -4,7 +4,7 @@
 //! `build_database` runs `connect_database`, which reads `config` through an `#[implicit]`
 //! argument. The partial record's `config` is not built yet. The call-site anchor types
 //! `App::builder()` as the partial record and walks `BuildDatabase` on it. The block leads with
-//! `[CGP-E003]` and reads the unset `config` as a missing `HasField` derive on
+//! `[CGP-E051]` and reads the unset `config` as a missing `HasField` derive on
 //! `__PartialApp<IsNothing, IsNothing>`. Its help to derive `HasField` on the partial record names
 //! no fix the program can make, since the field is only unset.
 //!

@@ -11,7 +11,7 @@
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
 //@quality: usability
-//@codes: CGP-E003 CGP-E101 CGP-E102 CGP-E104 CGP-E111
+//@codes: CGP-E051 CGP-E101 CGP-E102 CGP-E104 CGP-E111
 
 use cgp::core::field::traits::{BuildField, FinalizeBuild, HasBuilder};
 use cgp::prelude::*;

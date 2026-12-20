@@ -4,12 +4,12 @@
 //! `Storage` through `CanBuildFrom`. `build_database` runs first and sets `database`, which
 //! `Storage` holds too. The call-site anchor types the receiver as the builder with `database` set,
 //! through `build_database`'s trait. The block leads with
-//! ``[CGP-E003] field `database` of `App` is already set ``, through `CanBuildFrom<Storage>`.
+//! ``[CGP-E051] field `database` of `App` is already set ``, through `CanBuildFrom<Storage>`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 
 //@quality: acceptable
-//@codes: CGP-E003 CGP-E104 CGP-E118
+//@codes: CGP-E051 CGP-E104 CGP-E118
 
 use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
 use cgp::prelude::*;

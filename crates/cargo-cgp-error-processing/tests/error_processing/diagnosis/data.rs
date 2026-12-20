@@ -295,6 +295,54 @@ fn a_call_to_a_data_trait_takes_the_data_class() {
     );
 }
 
+/// A `Resolved` for a call to the builder steps `steps`, on the builder `value` or, for `None`, on
+/// the context type `App` that an initializer runs on.
+fn builder_step_resolved(steps: &[&str], value: Option<PartialValue>) -> Resolved {
+    Resolved {
+        context: "App".to_owned(),
+        consumers: steps.iter().map(|step| (*step).to_owned()).collect(),
+        class: ResolvedClass::BuilderStep(value),
+        subject_is_context: true,
+        causes: Default::default(),
+    }
+}
+
+// Property: for all builder-step classes, the class header is `CGP-E051`, and its sentence names
+//   each step and its value: the builder in words, or the initializer's context type plainly (the
+//   error-code catalog's `CGP-E051`).
+#[test]
+fn a_builder_step_names_the_value_it_cannot_run_on() {
+    let empty_builder = PartialValue {
+        kind: PartialKind::Builder,
+        target: "App".to_owned(),
+        marked: Vec::new(),
+        optional: Vec::new(),
+    };
+    let cases = [
+        (
+            builder_step_resolved(&["BuildDatabase"], Some(empty_builder.clone())),
+            "[CGP-E051] the builder step `BuildDatabase` cannot run on the builder of `App` with \
+             no field set",
+        ),
+        (
+            builder_step_resolved(&["InitConfig"], None),
+            "[CGP-E051] the builder step `InitConfig` cannot run on `App`",
+        ),
+        (
+            builder_step_resolved(&["BuildCache", "BuildDatabase"], Some(empty_builder)),
+            "[CGP-E051] the builder steps `BuildCache` and `BuildDatabase` cannot run on the \
+             builder of `App` with no field set",
+        ),
+    ];
+    for (resolved, expected) in cases {
+        assert_eq!(
+            consumer_header(&resolved),
+            expected,
+            "header for {resolved:?}"
+        );
+    }
+}
+
 // Property: a variant payload mismatch states itself as the headline under the anchor's class code,
 //   and the note carries the chain alone (the error-code catalog's `CGP-E122`).
 #[test]

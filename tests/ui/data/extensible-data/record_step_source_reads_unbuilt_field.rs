@@ -2,7 +2,7 @@
 //!
 //! `open_storage` reads `#[implicit] config: &Config`, and `build_storage` runs before
 //! `build_config`. The call-site anchor types `App::builder()` as the partial record and walks the
-//! step on it. The block leads with `[CGP-E003]` and reads the unbuilt `config` as a missing
+//! step on it. The block leads with `[CGP-E051]` and reads the unbuilt `config` as a missing
 //! `HasField` derive on `__PartialApp<IsNothing, IsNothing, IsNothing>`. Its help to derive
 //! `HasField` there names no fix the program can make, since the field is only unset.
 //!
@@ -10,7 +10,7 @@
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
 //@quality: usability
-//@codes: CGP-E003 CGP-E104 CGP-E111
+//@codes: CGP-E051 CGP-E104 CGP-E111
 
 use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
 use cgp::prelude::*;

@@ -1,4 +1,4 @@
-error[E0599]: [CGP-E003] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing>`
+error[E0599]: [CGP-E051] `HasField` not derived for field `config` of `__PartialApp<IsNothing, IsNothing>`
   --> src/main.rs:52:10
    |
 52 |         .build_database()

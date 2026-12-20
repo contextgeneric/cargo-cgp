@@ -3,12 +3,11 @@
 //!
 //! The partial record forwards every component to `App`. `App`'s table lacks `AuditorComponent`, so
 //! the step's method does not apply. The call-site anchor types `App::builder()` as the partial
-//! record and walks the step on it. The tree reaches `CanAudit` on the partial record and leads
-//! with ``[CGP-E003] `App` is not a provider of `Auditor` ``. It names `App` as the partial
-//! record's provider, not as the context whose table lacks `AuditorComponent`.
+//! record and walks the step on it. The tree reaches `CanAudit` on the partial record, whose lookup
+//! forwards to `App`. The walk then continues with `App` as its context. The block leads with
+//! ``[CGP-E051] missing wiring for `AuditorComponent` on `App` ``, with the help to wire it.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

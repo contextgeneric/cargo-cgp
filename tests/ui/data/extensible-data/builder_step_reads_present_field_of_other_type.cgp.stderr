@@ -1,4 +1,4 @@
-error[E0599]: [CGP-E003] field `config` on `__PartialApp<IsPresent, IsNothing>` has type `<IsPresent as MapType>::Map<Settings>`, but `Config` is required
+error[E0599]: [CGP-E051] field `config` on `__PartialApp<IsPresent, IsNothing>` has type `<IsPresent as MapType>::Map<Settings>`, but `Config` is required
   --> src/main.rs:57:10
    |
 57 |         .build_database()

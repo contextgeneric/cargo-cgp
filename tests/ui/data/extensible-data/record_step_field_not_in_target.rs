@@ -3,13 +3,13 @@
 //! `Storage` holds `database` and `logger`, and `App` holds only `database`. `build_storage`
 //! inserts every field of `Storage`. The call-site anchor types `App::builder()` as the partial
 //! record and walks the step on it. The block leads with
-//! ``[CGP-E003] missing field `logger` on `App` ``, through `CanBuildFrom<Storage>` and the
+//! ``[CGP-E051] missing field `logger` on `App` ``, through `CanBuildFrom<Storage>` and the
 //! `BuildField` for `logger`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 
 //@quality: acceptable
-//@codes: CGP-E003 CGP-E104 CGP-E110
+//@codes: CGP-E051 CGP-E104 CGP-E110
 
 use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
 use cgp::prelude::*;

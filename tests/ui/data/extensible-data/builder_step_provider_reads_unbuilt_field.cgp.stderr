@@ -1,4 +1,4 @@
-error[E0599]: [CGP-E003] `HasField` not derived for field `name` of `__PartialPage<IsNothing, IsNothing>`
+error[E0599]: [CGP-E051] `HasField` not derived for field `name` of `__PartialPage<IsNothing, IsNothing>`
   --> src/main.rs:52:10
    |
 52 |         .build_title()
@@ -9,9 +9,8 @@ error[E0599]: [CGP-E003] `HasField` not derived for field `name` of `__PartialPa
              [CGP-E104] trait impl `BuildTitle` for the builder of `Page` with no field set
              └─ [CGP-E104] trait impl `MakeTitle` for the builder of `Page` with no field set
                └─ [CGP-E101] consumer trait impl `CanLabel` for context `__PartialPage<IsNothing, IsNothing>`
-                 └─ [CGP-E102] provider trait impl `Labeler` with context `__PartialPage<IsNothing, IsNothing>` for provider `Page`
-                   └─ [CGP-E102] provider trait impl `Labeler` with context `__PartialPage<IsNothing, IsNothing>` for provider `LabelFromName`
-                     └─ [CGP-E111] `HasField` not derived for field `name` of `__PartialPage<IsNothing, IsNothing>`
+                 └─ [CGP-E102] provider trait impl `Labeler` with context `__PartialPage<IsNothing, IsNothing>` for provider `LabelFromName`
+                   └─ [CGP-E111] `HasField` not derived for field `name` of `__PartialPage<IsNothing, IsNothing>`
    = help: add `#[derive(HasField)]` to `__PartialPage<IsNothing, IsNothing>`
 
 For more information about this error, try `rustc --explain E0599`.

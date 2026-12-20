@@ -3,7 +3,7 @@
 //! The `greeter` field holds `dyn DynGreeter<Service>`. `UseDyn` on the partial record needs a
 //! trait object over the partial record, so the step fails even once `greeter` is built. The
 //! call-site anchor types the receiver as the builder with `greeter` set, through `build_field`.
-//! The block leads with `[CGP-E003]` and the trait object's unmet `DynGreeter` bound over the
+//! The block leads with `[CGP-E051]` and the trait object's unmet `DynGreeter` bound over the
 //! partial record, through `CanGreet` and `UseDyn<Symbol!("greeter")>` on it. No help says that a
 //! dyn provider is not supported on a partial record.
 //!
@@ -11,7 +11,7 @@
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
 //@quality: usability
-//@codes: CGP-E003 CGP-E101 CGP-E102 CGP-E104 CGP-E117
+//@codes: CGP-E051 CGP-E101 CGP-E102 CGP-E104 CGP-E117
 
 use std::sync::Arc;
 

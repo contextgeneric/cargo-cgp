@@ -1,4 +1,4 @@
-error[E0599]: [CGP-E003] field `config` of `App` is already set
+error[E0599]: [CGP-E051] field `config` of `App` is already set
   --> src/main.rs:59:10
    |
 59 |         .build_other_config()
