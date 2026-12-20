@@ -453,8 +453,8 @@ fn core_hint(hint: CoreProviderHint) -> Leaf {
 }
 
 // Property: a misused core provider gets the `help` naming what serves the slot: `UseFields` for a
-//   multi-method getter, or the `open` dispatch for `UseDelegate` (the error-code catalog's
-//   `CGP-E115`).
+//   multi-method getter, the `open` dispatch for `UseDelegate`, and the attribute that implements
+//   the provider trait for `UseDispatch` or `UseDyn` (the error-code catalog's `CGP-E115`).
 #[test]
 fn a_misused_core_provider_names_what_serves_the_slot() {
     assert_eq!(
@@ -470,6 +470,21 @@ fn a_misused_core_provider_names_what_serves_the_slot() {
         fix_help_messages(&[app_cause(core_hint(open))]),
         vec!["dispatch with `open AreaCalculatorComponent;` and one `@AreaCalculatorComponent.Shape: <provider>` entry per type, in place of `Wired`"
             .to_owned()]
+    );
+    let dispatch = CoreProviderHint::DeriveDispatch {
+        consumer: "CanEncode".to_owned(),
+    };
+    assert_eq!(
+        fix_help_messages(&[app_cause(core_hint(dispatch))]),
+        vec!["add `#[derive_dispatch]` to `CanEncode`, and mark the value each method dispatches on with `#[dispatch]`"
+            .to_owned()]
+    );
+    let dyn_hint = CoreProviderHint::DeriveDyn {
+        consumer: "CanGreet".to_owned(),
+    };
+    assert_eq!(
+        fix_help_messages(&[app_cause(core_hint(dyn_hint))]),
+        vec!["add `#[derive_dyn]` to `CanGreet`".to_owned()]
     );
 }
 

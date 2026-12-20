@@ -4,12 +4,12 @@ use cargo_cgp_error_processing::CoreProviderHint;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 
 use crate::config::{
-    CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, REDIRECT_LOOKUP_TYPE, USE_DELEGATE_TYPE, USE_FIELD_TYPE,
-    USE_FIELDS_TYPE,
+    CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, REDIRECT_LOOKUP_TYPE, USE_DELEGATE_TYPE,
+    USE_DISPATCH_TYPE, USE_DYN_TYPE, USE_FIELD_TYPE, USE_FIELDS_TYPE,
 };
 use crate::resolve::classify::known_obligation;
 use crate::resolve::label::render_ty;
-use crate::resolve::query::{holds, is_cgp_item, provider_blanket_marker};
+use crate::resolve::query::{consumer_of_provider, holds, is_cgp_item, provider_blanket_marker};
 
 /// What serves the slot of `parent`, a provider-trait obligation `Provider: Trait<Context, …>`,
 /// where the wired `Provider` is a CGP core provider used where it has no impl. The core providers
@@ -20,6 +20,10 @@ use crate::resolve::query::{holds, is_cgp_item, provider_blanket_marker};
 ///   the context: a multi-method getter, which reads each method's field by the method's name.
 /// - `UseDelegate<Table>` on a component with parameters, when the trait has a `RedirectLookup`
 ///   impl: an `open` statement dispatches on the parameters without `#[derive_delegate]`.
+/// - `UseDispatch` or `UseDyn<Tag>`: the component's consumer trait lacks `#[derive_dispatch]` or
+///   `#[derive_dyn]`, the attribute that implements the provider trait for that provider. The
+///   caller asks only for a provider with no impl of the trait, so a component that carries the
+///   attribute and fails deeper never reaches here.
 ///
 /// `None` for any other provider, and when `parent` is not fully known.
 pub fn core_provider_hint<'tcx>(
@@ -68,6 +72,20 @@ pub fn core_provider_hint<'tcx>(
         let marker = provider_blanket_marker(tcx, parent.def_id)?;
         let component = render_ty(tcx, marker);
         return Some(CoreProviderHint::OpenDispatch { component, params });
+    }
+    let consumer = || {
+        consumer_of_provider(tcx, parent.def_id, None)
+            .map(|consumer| tcx.item_name(consumer).to_string())
+    };
+    if provider_is(USE_DISPATCH_TYPE, CGP_COMPONENT_CRATE) {
+        return Some(CoreProviderHint::DeriveDispatch {
+            consumer: consumer()?,
+        });
+    }
+    if provider_is(USE_DYN_TYPE, CGP_COMPONENT_CRATE) {
+        return Some(CoreProviderHint::DeriveDyn {
+            consumer: consumer()?,
+        });
     }
     None
 }

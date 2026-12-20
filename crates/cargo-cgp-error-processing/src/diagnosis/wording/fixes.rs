@@ -260,6 +260,12 @@ fn core_provider_help(
             "dispatch with `open {component};` and one `@{component}.{}: <provider>` entry per type, in place of `{provider}`",
             params.join(".")
         )),
+        CoreProviderHint::DeriveDispatch { consumer } => whole(format!(
+            "add `#[derive_dispatch]` to `{consumer}`, and mark the value each method dispatches on with `#[dispatch]`"
+        )),
+        CoreProviderHint::DeriveDyn { consumer } => {
+            whole(format!("add `#[derive_dyn]` to `{consumer}`"))
+        }
     }
 }
 

@@ -2,8 +2,9 @@
 //!
 //! `#[derive_dyn]` implements the provider trait for `UseDyn`, and `CanGreet` lacks the attribute.
 //! `GreeterComponent: UseDyn<Symbol!("greeter")>` therefore names a provider that does not
-//! implement `Greeter`. `check_components!` fails. The tool reports "`UseDyn<Symbol!("greeter")>`
-//! is not a provider of `Greeter`" without naming the missing attribute.
+//! implement `Greeter`. `check_components!` fails. The tool reports that
+//! `UseDyn<Symbol!("greeter")>` is not a provider of `Greeter`. Its help adds `#[derive_dyn]` to
+//! `CanGreet`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 

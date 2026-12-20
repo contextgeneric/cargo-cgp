@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] `UseDispatch` is not a provider of `Encoder`
-  --> src/main.rs:51:27
+  --> src/main.rs:52:27
    |
-51 | check_components! { App { EncoderComponent: FooBar, } }
+52 | check_components! { App { EncoderComponent: FooBar, } }
    |                           ^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E115] `UseDispatch` is not a provider of `Encoder`
@@ -10,5 +10,6 @@ error[E0277]: [CGP-E001] `UseDispatch` is not a provider of `Encoder`
              └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
                └─ [CGP-E102] provider trait `Encoder<FooBar>` required of provider `UseDispatch` with context `App`
                  └─ [CGP-E115] `UseDispatch` is not a provider of `Encoder`
+   = help: add `#[derive_dispatch]` to `CanEncode`, and mark the value each method dispatches on with `#[dispatch]`
 
 For more information about this error, try `rustc --explain E0277`.

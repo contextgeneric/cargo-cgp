@@ -87,6 +87,18 @@ pub enum CoreProviderHint {
         /// The names of the component's parameters, one path segment each.
         params: Vec<String>,
     },
+    /// `UseDispatch` is wired for a component that does not declare `#[derive_dispatch]`, which
+    /// implements the provider trait for `UseDispatch`.
+    DeriveDispatch {
+        /// The component's consumer trait, which takes the attribute, e.g. `CanEncode`.
+        consumer: String,
+    },
+    /// `UseDyn<Tag>` is wired for a component that does not declare `#[derive_dyn]`, which
+    /// implements the provider trait for `UseDyn`.
+    DeriveDyn {
+        /// The component's consumer trait, which takes the attribute, e.g. `CanGreet`.
+        consumer: String,
+    },
 }
 
 /// The derive a `help` names for a

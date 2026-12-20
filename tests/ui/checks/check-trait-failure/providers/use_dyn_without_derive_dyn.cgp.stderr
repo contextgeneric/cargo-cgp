@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] `UseDyn<Symbol!("greeter")>` is not a provider of `Greeter`
-  --> src/main.rs:29:27
+  --> src/main.rs:30:27
    |
-29 | check_components! { App { GreeterComponent, } }
+30 | check_components! { App { GreeterComponent, } }
    |                           ^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E115] `UseDyn<Symbol!("greeter")>` is not a provider of `Greeter`
@@ -9,5 +9,6 @@ error[E0277]: [CGP-E001] `UseDyn<Symbol!("greeter")>` is not a provider of `Gree
              [CGP-E101] consumer trait impl `CanGreet` for context `App`
              └─ [CGP-E102] provider trait `Greeter` required of provider `UseDyn<Symbol!("greeter")>` with context `App`
                └─ [CGP-E115] `UseDyn<Symbol!("greeter")>` is not a provider of `Greeter`
+   = help: add `#[derive_dyn]` to `CanGreet`
 
 For more information about this error, try `rustc --explain E0277`.
