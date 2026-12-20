@@ -10,14 +10,16 @@
 //!   catalog says C states for m, each a non-empty sentence that is not itself a coded header.
 //! Relies on: the wording tests of each class (`wiring.rs`, `orphan.rs`, `structural.rs`,
 //!   `undeclared.rs`, `cgp_impl_misuse.rs`, `macro_less_provider.rs`, `unimported.rs`,
-//!   `requirement.rs`, and `wiring_name.rs`), which pin the text itself.
+//!   `requirement.rs`, and `wiring_name.rs`), which pin the text itself; the `[CGP-E023]`
+//!   fixtures `auto_dispatch_impl_*` in `tests/ui/wiring/conflicting-wiring/` pin that class's
+//!   text end to end.
 
 use cargo_cgp_error_processing::{
-    BorrowShape, CgpImplMisuse, CheckForm, CheckTraitName, ClassPlan, CompositeStepOutOfOrder,
-    GetterReturnsNonCopy, MissingUseProvider, OrphanConflict, OrphanTrigger, OwnedGetter,
-    ProviderImplWithoutMacro, ProviderTraitInUses, Requirement, StructuralMistake,
-    UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName,
-    WiringConflict, WiringKey,
+    AutoDispatchOverlap, BorrowShape, CgpImplMisuse, CheckForm, CheckTraitName, ClassPlan,
+    CompositeStepOutOfOrder, GetterReturnsNonCopy, MissingUseProvider, OrphanConflict,
+    OrphanTrigger, OverlapTarget, OwnedGetter, ProviderImplWithoutMacro, ProviderTraitInUses,
+    Requirement, StructuralMistake, UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType,
+    UnresolvedWiringName, WiringConflict, WiringKey,
 };
 
 /// Check `plan`, the row named `case`, against the property above: its header carries `code`, and
@@ -101,7 +103,42 @@ fn wiring_rows() -> Vec<Row> {
             0,
             1,
         ),
+        (
+            "an impl for `Nil` beside an auto-dispatch blanket impl",
+            ClassPlan::auto_dispatch_overlap(&overlap(OverlapTarget::Nil)),
+            "CGP-E023",
+            1,
+            1,
+        ),
+        (
+            "an impl for a foreign payload beside an auto-dispatch blanket impl",
+            ClassPlan::auto_dispatch_overlap(&overlap(OverlapTarget::Foreign)),
+            "CGP-E023",
+            1,
+            1,
+        ),
+        (
+            "an impl for the enum beside an auto-dispatch blanket impl",
+            ClassPlan::auto_dispatch_overlap(&overlap(OverlapTarget::Extensible)),
+            "CGP-E023",
+            1,
+            1,
+        ),
     ]
+}
+
+/// An impl of `HasArea` for `self_ty` beside its `#[cgp_auto_dispatch]` blanket impl.
+fn overlap(target: OverlapTarget) -> AutoDispatchOverlap {
+    let self_ty = match target {
+        OverlapTarget::Nil => "Nil",
+        OverlapTarget::Foreign => "String",
+        OverlapTarget::Extensible => "Shape",
+    };
+    AutoDispatchOverlap {
+        trait_name: "HasArea".to_owned(),
+        self_ty: self_ty.to_owned(),
+        target,
+    }
 }
 
 fn structural_rows() -> Vec<Row> {

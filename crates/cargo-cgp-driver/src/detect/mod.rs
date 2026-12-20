@@ -6,6 +6,7 @@
 //! resolver. See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
 
 mod ambiguous_names;
+mod auto_dispatch_overlap;
 mod cgp_impl_misuse;
 mod conflict;
 mod getter_copy;
@@ -21,6 +22,7 @@ mod uses_misuse;
 mod wiring_name;
 
 pub use ambiguous_names::ambiguous_type_names;
+pub use auto_dispatch_overlap::classify_auto_dispatch_overlap;
 pub use cgp_impl_misuse::{DetectedCgpImplMisuse, detect_cgp_impl_misuses};
 pub use conflict::{ConflictAction, ConflictTrait, classify_wiring_conflict};
 pub use getter_copy::detect_getter_returns_non_copy;

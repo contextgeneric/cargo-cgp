@@ -4,11 +4,11 @@
 //!
 //! `#[cgp_auto_dispatch]` implements `HasArea` for every type with `HasFields` and an extractor. An
 //! impl for `Nil` conflicts with that blanket impl, since an upstream crate may add those traits
-//! for `Nil`. rustc reports `E0119` with that upstream note, and the tool keeps it. Nothing says to
-//! give the variant a payload struct of its own or to dispatch the enum with `#[derive_dispatch]`.
+//! for `Nil`. The tool rewords rustc's `E0119` as `[CGP-E023]` and keeps its two carets. Its note
+//! says that `Nil` may become an extensible type. Its help gives each fieldless variant a payload
+//! struct, or dispatches the enum with `#[derive_dispatch]`.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -2,12 +2,12 @@
 //! A hand-written impl of a `#[cgp_auto_dispatch]` trait on the extensible enum itself.
 //!
 //! `#[cgp_auto_dispatch]` already implements `HasArea` for `Shape`, which derives `CgpData`. The
-//! hand-written impl therefore conflicts with the macro's blanket impl. rustc reports `E0119`
-//! without a note, and the tool keeps it. Nothing says that the macro implements the trait for the
-//! enum.
+//! hand-written impl therefore conflicts with the macro's blanket impl. The tool rewords rustc's
+//! `E0119` as `[CGP-E023]` and keeps its two carets. Its note says that the macro implements
+//! `HasArea` for `Shape` by calling each variant's payload. Its help removes the impl, or uses
+//! `#[derive_dispatch]` for an enum whose behavior differs from its payloads'.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

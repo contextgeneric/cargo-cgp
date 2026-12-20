@@ -3,11 +3,11 @@
 //!
 //! `#[cgp_auto_dispatch]` implements `HasArea` for every type with `HasFields` and an extractor. An
 //! impl for `String` conflicts with that blanket impl, since an upstream crate may add those traits
-//! for `String`. rustc reports `E0119` with that upstream note, and the tool keeps it. Nothing says
-//! to hold the string in a local payload type.
+//! for `String`. The tool rewords rustc's `E0119` as `[CGP-E023]` and keeps its two carets. Its
+//! note says that `String` may become an extensible type. Its help holds the string in a local
+//! payload struct, or dispatches the enum with `#[derive_dispatch]`.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

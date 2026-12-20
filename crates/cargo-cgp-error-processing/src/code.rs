@@ -84,7 +84,7 @@ pub const GENERIC_DEFAULT_IMPL: &str = "CGP-E018";
 /// the `E0207` each parameter produces in the impls the entry lowers to.
 pub const ENTRY_PARAMETERS_NOT_IN_KEY: &str = "CGP-E019";
 
-// Endless lookups and the orphan rule (`CGP-E020` to `CGP-E029`).
+// Endless lookups and coherence (`CGP-E020` to `CGP-E029`).
 
 /// `CGP-E020`: resolving a component's wiring leads back to itself. Stamped on an `E0275` overflow
 /// at a check entry (on a `CanUseComponent` bound) or a consumer-method call (on the consumer
@@ -100,6 +100,11 @@ pub const GROWING_LOOKUP: &str = "CGP-E021";
 /// sibling `E0117`) whose generated impl is a foreign namespace trait implemented for a foreign
 /// key.
 pub const ORPHAN_FOREIGN_NAMESPACE: &str = "CGP-E022";
+
+/// `CGP-E023`: a hand-written impl of a `#[cgp_auto_dispatch]` trait overlaps the macro's blanket
+/// impl, as an impl for `Nil`, for a foreign payload, or for the extensible enum itself does.
+/// Stamped on the `E0119` between the two impls.
+pub const AUTO_DISPATCH_OVERLAP: &str = "CGP-E023";
 
 // Macro input mistakes (`CGP-E030` to `CGP-E039`).
 

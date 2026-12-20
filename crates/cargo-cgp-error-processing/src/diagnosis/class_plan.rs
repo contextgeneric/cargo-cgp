@@ -8,11 +8,12 @@
 //! since its note is rendered at the flush rather than when the diagnostic arrives.
 
 use crate::diagnosis::{
-    CgpImplMisuse, CompositeStepOutOfOrder, GetterReturnsNonCopy, MissingUseProvider,
-    OrphanConflict, ProviderImplWithoutMacro, ProviderTraitInUses, StructuralMistake,
-    UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName,
-    WiringConflict, cgp_impl_misuse_help, composite_step_out_of_order_help,
-    getter_returns_non_copy_helps, missing_use_provider_help, orphan_conflict_help,
+    AutoDispatchOverlap, CgpImplMisuse, CompositeStepOutOfOrder, GetterReturnsNonCopy,
+    MissingUseProvider, OrphanConflict, ProviderImplWithoutMacro, ProviderTraitInUses,
+    StructuralMistake, UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType,
+    UnresolvedWiringName, WiringConflict, auto_dispatch_overlap_help, auto_dispatch_overlap_note,
+    cgp_impl_misuse_help, composite_step_out_of_order_help, getter_returns_non_copy_helps,
+    missing_use_provider_help, orphan_conflict_help, plan_auto_dispatch_overlap,
     plan_cgp_impl_misuse, plan_composite_step_out_of_order, plan_getter_returns_non_copy,
     plan_missing_use_provider, plan_orphan_conflict, plan_provider_impl_without_macro,
     plan_provider_trait_in_uses, plan_structural_mistake, plan_undeclared_requirement,
@@ -53,6 +54,16 @@ impl ClassPlan {
             header: plan_orphan_conflict(conflict),
             notes: Vec::new(),
             helps: vec![orphan_conflict_help(conflict)],
+        }
+    }
+
+    /// An impl beside a `#[cgp_auto_dispatch]` trait's blanket impl (`[CGP-E023]`), with the
+    /// reason it overlaps and the fix for its `Self` type.
+    pub fn auto_dispatch_overlap(overlap: &AutoDispatchOverlap) -> Self {
+        Self {
+            header: plan_auto_dispatch_overlap(overlap),
+            notes: vec![auto_dispatch_overlap_note(overlap)],
+            helps: vec![auto_dispatch_overlap_help(overlap)],
         }
     }
 
