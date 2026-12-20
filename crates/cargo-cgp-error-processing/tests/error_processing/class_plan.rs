@@ -13,10 +13,11 @@
 //!   `requirement.rs`, and `wiring_name.rs`), which pin the text itself.
 
 use cargo_cgp_error_processing::{
-    CgpImplMisuse, CheckForm, CheckTraitName, ClassPlan, CompositeStepOutOfOrder,
-    MissingUseProvider, OrphanConflict, OrphanTrigger, ProviderImplWithoutMacro,
-    ProviderTraitInUses, Requirement, StructuralMistake, UndeclaredRequirement, UndeclaredTrait,
-    UnimportedAbstractType, UnresolvedWiringName, WiringConflict, WiringKey,
+    BorrowShape, CgpImplMisuse, CheckForm, CheckTraitName, ClassPlan, CompositeStepOutOfOrder,
+    GetterReturnsNonCopy, MissingUseProvider, OrphanConflict, OrphanTrigger, OwnedGetter,
+    ProviderImplWithoutMacro, ProviderTraitInUses, Requirement, StructuralMistake,
+    UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName,
+    WiringConflict, WiringKey,
 };
 
 /// Check `plan`, the row named `case`, against the property above: its header carries `code`, and
@@ -232,6 +233,19 @@ fn lowering_rows() -> Vec<Row> {
                 producer: "build_rate".to_owned(),
             }),
             "CGP-E072",
+            0,
+            1,
+        ),
+        (
+            "a getter whose owned return is not Copy",
+            ClassPlan::getter_returns_non_copy(&GetterReturnsNonCopy {
+                getters: vec![OwnedGetter {
+                    method: "price".to_owned(),
+                    return_ty: "String".to_owned(),
+                    borrow: BorrowShape::Str,
+                }],
+            }),
+            "CGP-E071",
             0,
             1,
         ),

@@ -207,6 +207,10 @@ pub const DERIVED_COMPONENT_NAME: &str = "CGP-E070";
 /// step in its `#[use_builder]` chain, before that step runs. The Rust code stays `E0599`.
 pub const COMPOSITE_STEP_OUT_OF_ORDER: &str = "CGP-E072";
 
+/// `CGP-E071`: a `#[cgp_auto_getter]` or `#[cgp_getter]` method returns a field by value whose type
+/// is not `Copy`, which the macro's `copy_value` call requires. The Rust code stays `E0277`.
+pub const GETTER_RETURNS_NON_COPY: &str = "CGP-E071";
+
 // The steps of a dependency chain (`CGP-E101` to `CGP-E109`).
 
 /// `CGP-E101`: a step through a context's consumer trait impl,

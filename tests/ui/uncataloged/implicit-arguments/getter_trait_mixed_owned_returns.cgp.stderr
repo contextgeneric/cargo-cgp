@@ -1,15 +1,11 @@
-error[E0277]: the trait bound `String: Copy` is not satisfied
-  --> src/main.rs:17:1
+error[E0277]: [CGP-E071] the getters `name` and `nick` return fields by value whose types are not `Copy`
+  --> src/main.rs:18:1
    |
-17 | #[cgp_auto_getter]
-   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+18 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
    |
-   = note: required for `Option<String>` to implement `Copy`
-note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
-   |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
-   |                      ^^^^ required by this bound in `copy_value`
+   = help: return a reference, as `fn name(&self) -> &str`
+   = help: return a reference, as `fn nick(&self) -> Option<&str>`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0277`.

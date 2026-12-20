@@ -4,6 +4,8 @@
 //! `#[cgp_auto_getter]` copies each owned return through `copy_value`, which requires the return
 //! type to be `Copy`. `HasName::name` returns a `String` and `HasNick::nick` an
 //! `Option<String>`. rustc reports `String: Copy` at each trait's attribute, once for each trait.
+//! The tool reads each as `[CGP-E071]` on the getter of the trait at its caret alone: `name` at
+//! the first and `nick` at the second.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
 //!

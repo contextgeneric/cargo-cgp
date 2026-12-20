@@ -4,6 +4,8 @@
 //! `#[cgp_auto_getter]` copies an owned return through `copy_value`, which requires the trait's
 //! declared return type to be `Copy`. That failure at the declaration does not depend on the
 //! context below, whose `name: String` field the getter reads, or the `check_components!` entry.
+//! The tool reads it as `[CGP-E071]`: the getter `name` returns `String` by value, and `String`
+//! is not `Copy`. Its help says to return a reference, as `fn name(&self) -> &str`.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
 //!

@@ -8,11 +8,12 @@
 //! since its note is rendered at the flush rather than when the diagnostic arrives.
 
 use crate::diagnosis::{
-    CgpImplMisuse, CompositeStepOutOfOrder, MissingUseProvider, OrphanConflict,
-    ProviderImplWithoutMacro, ProviderTraitInUses, StructuralMistake, UndeclaredRequirement,
-    UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName, WiringConflict,
-    cgp_impl_misuse_help, composite_step_out_of_order_help, missing_use_provider_help,
-    orphan_conflict_help, plan_cgp_impl_misuse, plan_composite_step_out_of_order,
+    CgpImplMisuse, CompositeStepOutOfOrder, GetterReturnsNonCopy, MissingUseProvider,
+    OrphanConflict, ProviderImplWithoutMacro, ProviderTraitInUses, StructuralMistake,
+    UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName,
+    WiringConflict, cgp_impl_misuse_help, composite_step_out_of_order_help,
+    getter_returns_non_copy_helps, missing_use_provider_help, orphan_conflict_help,
+    plan_cgp_impl_misuse, plan_composite_step_out_of_order, plan_getter_returns_non_copy,
     plan_missing_use_provider, plan_orphan_conflict, plan_provider_impl_without_macro,
     plan_provider_trait_in_uses, plan_structural_mistake, plan_undeclared_requirement,
     plan_undeclared_trait, plan_unimported_abstract_type, plan_unresolved_wiring_name,
@@ -81,6 +82,16 @@ impl ClassPlan {
             header: plan_composite_step_out_of_order(out_of_order),
             notes: Vec::new(),
             helps: vec![composite_step_out_of_order_help(out_of_order)],
+        }
+    }
+
+    /// A getter trait whose owned returns are not `Copy` (`[CGP-E071]`), with a help for each
+    /// getter that returns a reference instead.
+    pub fn getter_returns_non_copy(mistake: &GetterReturnsNonCopy) -> Self {
+        Self {
+            header: plan_getter_returns_non_copy(mistake),
+            notes: Vec::new(),
+            helps: getter_returns_non_copy_helps(mistake),
         }
     }
 

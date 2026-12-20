@@ -86,8 +86,8 @@ pub fn copied_field_leaf<'tcx>(
     })
 }
 
-/// The borrowed form an implicit argument takes for a field of type `ty`.
-fn borrow_shape<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> BorrowShape {
+/// The borrowed form that an implicit argument or a getter's return takes for a field of type `ty`.
+pub fn borrow_shape<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> BorrowShape {
     // `String` is a lang item, and `Option` a diagnostic item.
     let is_string = |ty: Ty<'tcx>| matches!(ty.kind(), ty::Adt(adt, _) if tcx.lang_items().string() == Some(adt.did()));
     match ty.kind() {
