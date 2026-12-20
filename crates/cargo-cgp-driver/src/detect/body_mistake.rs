@@ -9,7 +9,8 @@
 use cargo_cgp_error_processing::{
     BodyMistake, BodyMistakeFacts, BodyMistakeKind, BodySignal, body_mistake,
 };
-use rustc_hir::{Expr, ExprKind, MatchSource};
+use rustc_hir::def::{DefKind, Res};
+use rustc_hir::{Expr, ExprKind, GenericArg, MatchSource, QPath};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode};
 use rustc_span::Span;
@@ -71,6 +72,78 @@ pub fn detect_question_mark_on_foreign_error(
         }
         _ => None,
     }
+}
+
+/// Recognize the `E0277` of an untyped `.raise_error()` in a host's body, whose caret is the
+/// magic method at `primary_span`, and recover the function and the receiver's error type, or
+/// `None` for any other diagnostic.
+///
+/// Postcondition: `Some` only when all of these hold:
+/// - a call at `primary_span` calls an associated function of `cgp-error`'s
+///   `CanRaiseErrorWithContext` or `CanRaiseError` through a qualified path whose trait segment
+///   writes its source type as `_`, the call `#[handle_error]` writes for an untyped
+///   `.raise_error()`;
+/// - the call sits in a method of an impl that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`
+///   lowered.
+///
+/// The model's `source` is the error type of the `match` that the magic method lowers to, in the
+/// same body and overlapping the call, whose scrutinee is the method's receiver, when the typer
+/// reads it.
+pub fn detect_untyped_raise(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyMistake> {
+    let mut calls: Vec<&Expr<'_>> = local_body_exprs(tcx)
+        .filter(|expr| expr.span.contains(primary_span))
+        .filter(|expr| matches!(expr.kind, ExprKind::Call(callee, _) if is_untyped_raise_path(tcx, callee)))
+        .collect();
+    calls.sort_by_key(|expr| expr.span.hi() - expr.span.lo());
+    let call = calls.into_iter().next()?;
+    let method = tcx.hir_enclosing_body_owner(call.hir_id).to_def_id();
+    let impl_did = enclosing_trait_impl(tcx, method)?;
+    let facts = BodyMistakeFacts {
+        signal: BodySignal::UntypedRaise,
+        in_host_body: is_cgp_definition_impl(tcx, impl_did),
+        confirmed: true,
+    };
+    let BodyMistakeKind::UntypedRaise = body_mistake(facts)? else {
+        return None;
+    };
+    // The macro spans its `match` on the magic method's `.`, so the `match` overlaps the call
+    // rather than containing it.
+    let matched = local_body_exprs(tcx).find(|expr| {
+        matches!(expr.kind, ExprKind::Match(_, _, MatchSource::Normal))
+            && expr.span.overlaps(call.span)
+            && tcx.hir_enclosing_body_owner(expr.hir_id).to_def_id() == method
+    });
+    let source = matched.and_then(|matched| match matched.kind {
+        ExprKind::Match(scrutinee, _, _) => result_error_type(tcx, scrutinee),
+        _ => None,
+    });
+    Some(BodyMistake::UntypedRaise {
+        function: tcx.item_name(method).to_string(),
+        source: source.map(|source| render_ty(tcx, source)),
+    })
+}
+
+/// Whether `callee` is a qualified path to an associated function of one of `cgp-error`'s raise
+/// traits whose trait segment writes the source type as `_`.
+fn is_untyped_raise_path(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> bool {
+    let ExprKind::Path(QPath::Resolved(Some(_), path)) = callee.kind else {
+        return false;
+    };
+    let Res::Def(DefKind::AssocFn, fn_did) = path.res else {
+        return false;
+    };
+    let trait_did = tcx.parent(fn_did);
+    let untyped = path
+        .segments
+        .iter()
+        .rev()
+        .nth(1)
+        .and_then(|segment| segment.args)
+        .is_some_and(|args| matches!(args.args, [GenericArg::Infer(_)]));
+    untyped
+        && RAISE_TRAITS
+            .iter()
+            .any(|name| is_cgp_item(tcx, trait_did, name, CGP_ERROR_CRATE))
 }
 
 /// The error type of the `Result` that `expr` has, as the typer reads it, or `None` when the typer

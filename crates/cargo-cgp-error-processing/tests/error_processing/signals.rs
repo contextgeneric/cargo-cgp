@@ -7,9 +7,9 @@ use cargo_cgp_error_processing::{
     explain_footer_codes, explain_list_text, explain_pointer_text, invokes_macro,
     is_copy_bound_text, is_explain_footer_text, is_explain_list_text, is_method_bounds_text,
     is_method_probe_advice_text, is_missing_type_parameter_help_text,
-    is_question_mark_cascade_text, is_recursion_limit_help_text, mentions_orphan_param_text,
-    mentions_wiring_text, overflow_requirement_rest, unresolved_assoc_type,
-    unresolved_type_in_module, unresolved_type_name,
+    is_question_mark_cascade_text, is_recursion_limit_help_text, is_untyped_raise_bound_text,
+    mentions_orphan_param_text, mentions_wiring_text, overflow_requirement_rest,
+    unresolved_assoc_type, unresolved_type_in_module, unresolved_type_name,
 };
 
 // Property: `mentions_wiring_text` holds for a message naming `CanUseComponent`, `IsProviderFor`,
@@ -326,5 +326,24 @@ fn rejected_variant_signal_matches_the_derives_two_shapes() {
     ));
     assert!(!is_rejected_variant_text(
         "the variant `Rect` holds named fields"
+    ));
+}
+
+// Property: `is_untyped_raise_bound_text` holds for an unmet raise bound whose source is `_`, with
+//   the trait named bare or by its path, and not for a raise bound with a source type or another
+//   trait's bound over `_` (its doc).
+#[test]
+fn untyped_raise_signal_matches_only_a_raise_bound_over_an_unknown_source() {
+    assert!(is_untyped_raise_bound_text(
+        "the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied"
+    ));
+    assert!(is_untyped_raise_bound_text(
+        "the trait bound `Context: cgp::prelude::CanRaiseError<_>` is not satisfied"
+    ));
+    assert!(!is_untyped_raise_bound_text(
+        "the trait bound `App: CanRaiseError<ParseIntError>` is not satisfied"
+    ));
+    assert!(!is_untyped_raise_bound_text(
+        "the trait bound `App: CanWrapError<_>` is not satisfied"
     ));
 }

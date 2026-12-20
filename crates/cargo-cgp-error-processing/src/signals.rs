@@ -39,6 +39,16 @@ pub fn is_question_mark_conversion_text(text: &str) -> bool {
     text.starts_with("`?` couldn't convert the error to ")
 }
 
+/// Whether a message is the `E0277` of a raise trait bound whose source type is still unknown, as
+/// "the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied", which an untyped
+/// `.raise_error()` without a declared source gives. The body-mistake stage then looks for the
+/// call at the caret.
+pub fn is_untyped_raise_bound_text(text: &str) -> bool {
+    text.starts_with("the trait bound `")
+        && text.ends_with("` is not satisfied")
+        && (text.contains("CanRaiseErrorWithContext<_>`") || text.contains("CanRaiseError<_>`"))
+}
+
 /// Whether a message is rustc's "item on an unbounded type parameter" `E0599` help: "items from
 /// traits can only be used if the type parameter is bounded by the trait". This is the failure a
 /// higher-order provider hits when it calls an inner provider it never imported with

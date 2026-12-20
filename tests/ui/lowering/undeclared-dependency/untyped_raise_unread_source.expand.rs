@@ -3,11 +3,11 @@
 //! that declares no source type.
 //!
 //! The receiver is the result of calling the local closure `parse`. rustc reports `E0277`, the
-//! trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied, and the tool passes it
-//! through. The fix is `#[handle_error(ParseIntError)]` or `.raise_error::<ParseIntError>()`.
+//! trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied. The tool rewords it as
+//! `[CGP-E081]`, and since it does not read the closure call's type, its help writes the source as
+//! `E`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -1,7 +1,9 @@
 //! The stage for a mistake in a body that `#[handle_error]` or `#[handle_log]` rewrites
 //! (`[CGP-E080]` to `[CGP-E083]`).
 
-use cargo_cgp_error_processing::{ClassPlan, is_question_mark_conversion_text};
+use cargo_cgp_error_processing::{
+    ClassPlan, is_question_mark_conversion_text, is_untyped_raise_bound_text,
+};
 use rustc_errors::DiagInner;
 use rustc_errors::codes::E0277;
 use rustc_middle::ty::TyCtxt;
@@ -11,17 +13,21 @@ use crate::emitter::edit::main_message_text;
 use crate::emitter::pipeline::{Reshape, SpanPolicy, Verdict};
 
 /// Reword the error of a body mistake that a magic method or macro fixes, keeping the caret: a `?`
-/// on a foreign error (`[CGP-E080]`). Each signal is gated by its code and message, and its
+/// on a foreign error (`[CGP-E080]`), and an untyped `.raise_error()` whose source nothing
+/// declares (`[CGP-E081]`). Each signal is gated by its code and message, and its
 /// detector confirms it structurally, so a hand-written impl keeps rustc's error. The stage runs
 /// before the `?` cascade stage, so a `?` in such a body is reworded rather than dropped.
 pub fn magic_body(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Verdict {
     let (Some(tcx), Some(primary_span)) = (tcx, diag.span.primary_span()) else {
         return Verdict::Continue;
     };
-    let mistake = if diag.code == Some(E0277)
-        && main_message_text(diag).is_some_and(is_question_mark_conversion_text)
-    {
+    let message = main_message_text(diag);
+    let mistake = if diag.code != Some(E0277) {
+        None
+    } else if message.is_some_and(is_question_mark_conversion_text) {
         detect::detect_question_mark_on_foreign_error(tcx, primary_span)
+    } else if message.is_some_and(is_untyped_raise_bound_text) {
+        detect::detect_untyped_raise(tcx, primary_span)
     } else {
         None
     };

@@ -1,23 +1,9 @@
-error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_level` does not declare
   --> src/main.rs:20:17
    |
 20 |     parse(text).raise_error()
-   |                 ^^^^^^^^^^^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
+   |                 ^^^^^^^^^^^
    |
-help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
-  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:14:1
-   |
-14 |   #[cgp_component(ErrorRaiserWithContext)]
-   |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^^^^^^^^^^^^
-   | | |
-   | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserWithContextComponent>`
-   | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserWithContextComponent, _, _>`
-15 | | #[prefix(@cgp.core.error in DefaultNamespace)]
-16 | | #[derive_delegate(UseDelegate<SourceError>)]
-17 | | #[use_type(HasErrorType.Error)]
-18 | | pub trait CanRaiseErrorWithContext<SourceError> {
-   | |_______________________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<ErrorRaiserWithContextComponent>>::Delegate: ErrorRaiserWithContext<_, _>`
-   = note: required for `__Context__` to implement `CanRaiseErrorWithContext<_>`
-   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: list the type in the attribute, as `#[handle_error(E)]`, or name it at the call, as `.raise_error::<E>()`
 
 For more information about this error, try `rustc --explain E0277`.
