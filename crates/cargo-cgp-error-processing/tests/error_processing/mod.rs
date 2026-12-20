@@ -8,6 +8,7 @@ pub mod coalesce;
 pub mod dedup;
 pub mod delegate_leaf_shape;
 pub mod diagnosis;
+pub mod dispatch_owner;
 pub mod getter_copy;
 pub mod graph;
 pub mod group;

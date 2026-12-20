@@ -259,6 +259,10 @@ impl DepNode {
     /// dispatches. Every hop is rendered with a standalone `Nil` as the `Product![]` the program
     /// writes, while the hops below a dispatch step to a fieldless variant hold its payload, which
     /// the leaf and the `@Component.Nil` entry name `Nil`.
+    ///
+    /// Precondition: the hop is below a dispatch step to a fieldless variant, where each
+    /// [`EMPTY_PRODUCT`] stands for that variant's `Nil` payload (assumed: such a hop's types hold
+    /// no other empty list); elsewhere a `Product![]` the program wrote would be rewritten.
     pub fn write_empty_lists_as_nil(&mut self) {
         fn nil(text: &mut String) {
             *text = text.replace(EMPTY_PRODUCT, "Nil");

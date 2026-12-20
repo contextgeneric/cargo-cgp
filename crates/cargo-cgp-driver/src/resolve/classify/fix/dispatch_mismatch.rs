@@ -1,6 +1,9 @@
 //! What gives the associated type of a variant that a dispatch walk's step reaches.
 
-use cargo_cgp_error_processing::DispatchMismatchOwner;
+use cargo_cgp_error_processing::{
+    DispatchMismatchFacts, DispatchMismatchOwner, DispatchMismatchShape, WiringHop, WiringHopFacts,
+    dispatch_mismatch_shape, wiring_hop,
+};
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
 
@@ -16,6 +19,8 @@ const MAX_HOPS: usize = 8;
 
 /// The owner to name and what gives the type, for a projection mismatch on `mismatch_trait` below
 /// `parent`, a dispatch walk's step, or `None` when `parent` is not one.
+/// [`dispatch_mismatch_shape`] decides the case over the facts read here, and [`wiring_hop`] each
+/// hop of the search.
 ///
 /// Under `#[cgp_auto_dispatch]`, the trait is the dispatched trait, so the payload's own impl
 /// gives the type. A mismatch on any other trait that is not a provider trait gives `None`. Under
@@ -31,27 +36,23 @@ pub fn dispatch_mismatch_owner<'tcx>(
 ) -> Option<DispatchedOwner<'tcx>> {
     dispatch_walk_method(tcx, parent?.def_id)?;
     let owner = tcx.erase_and_anonymize_regions(mismatch_trait.self_ty());
-    if !is_provider_trait(tcx, mismatch_trait.def_id) {
-        // Another trait's type, such as a payload's `HasErrorType` under receiver dispatch, comes
-        // from the enum rather than the first variant.
-        return is_auto_dispatch_trait(tcx, mismatch_trait.def_id).then_some(DispatchedOwner {
+    let facts = DispatchMismatchFacts {
+        provider_trait: is_provider_trait(tcx, mismatch_trait.def_id),
+        auto_dispatch_trait: is_auto_dispatch_trait(tcx, mismatch_trait.def_id),
+        on_use_context: matches!(
+            owner.kind(),
+            ty::Adt(def, _) if is_cgp_item(tcx, def.did(), USE_CONTEXT_TYPE, CGP_COMPONENT_CRATE)
+        ),
+    };
+    match dispatch_mismatch_shape(facts) {
+        DispatchMismatchShape::Owner(kind) => Some(DispatchedOwner {
             owner,
-            kind: DispatchMismatchOwner::PayloadImpl,
+            kind,
             trait_did: mismatch_trait.def_id,
-        });
+        }),
+        DispatchMismatchShape::SearchWiring => wired_owner(tcx, mismatch_trait),
+        DispatchMismatchShape::FromEnum => None,
     }
-    let is_use_context = matches!(
-        owner.kind(),
-        ty::Adt(def, _) if is_cgp_item(tcx, def.did(), USE_CONTEXT_TYPE, CGP_COMPONENT_CRATE)
-    );
-    if is_use_context {
-        return wired_owner(tcx, mismatch_trait);
-    }
-    Some(DispatchedOwner {
-        owner,
-        kind: DispatchMismatchOwner::Provider,
-        trait_did: mismatch_trait.def_id,
-    })
 }
 
 /// What gives a dispatched variant's associated type: the type, whether it is a provider or a
@@ -76,6 +77,10 @@ pub struct DispatchedOwner<'tcx> {
 /// passed over, so the first local type in the provider's position with an impl of the trait of its
 /// own is the provider wired for the payload. A context with an impl of the consumer trait of its
 /// own gives the type through that impl.
+///
+/// Precondition: `start`'s `Self` is `UseContext`, whose impl reaches the context's consumer.
+/// Postcondition (assumed from the shape of CGP's routing impls): a returned owner's own impl of
+/// the returned trait is the impl whose associated type the projection reads.
 fn wired_owner<'tcx>(
     tcx: TyCtxt<'tcx>,
     start: ty::TraitRef<'tcx>,
@@ -94,31 +99,21 @@ fn wired_owner<'tcx>(
                     && tcx.erase_and_anonymize_regions(*child) != erased
             })?;
         let self_ty = tcx.erase_and_anonymize_regions(next.skip_binder().self_ty());
-        let has_own_impl = |trait_did| {
-            is_local_adt(self_ty)
+        let facts = WiringHopFacts {
+            consumer_hop: Some(next.def_id()) == consumer,
+            provider_hop: next.def_id() == provider_trait,
+            on_context: self_ty == context,
+            own_impl: is_local_adt(self_ty)
                 && tcx
-                    .non_blanket_impls_for_ty(trait_did, self_ty)
+                    .non_blanket_impls_for_ty(next.def_id(), self_ty)
                     .next()
-                    .is_some()
+                    .is_some(),
         };
-        if let Some(consumer) = consumer
-            && next.def_id() == consumer
-            && self_ty == context
-            && has_own_impl(consumer)
-        {
+        if let WiringHop::Found(kind) = wiring_hop(facts) {
             return Some(DispatchedOwner {
                 owner: self_ty,
-                kind: DispatchMismatchOwner::PayloadImpl,
-                trait_did: consumer,
-            });
-        }
-        // An aggregate provider reaches the trait only through its delegation blanket, so the
-        // walk continues into its own wiring until a type with an impl of its own.
-        if next.def_id() == provider_trait && self_ty != context && has_own_impl(provider_trait) {
-            return Some(DispatchedOwner {
-                owner: self_ty,
-                kind: DispatchMismatchOwner::Provider,
-                trait_did: provider_trait,
+                kind,
+                trait_did: next.def_id(),
             });
         }
         current = next;

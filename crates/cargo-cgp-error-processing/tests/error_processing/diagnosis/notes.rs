@@ -366,7 +366,8 @@ fn a_partly_contained_block_still_elides_its_shared_tail() {
 }
 
 // Property: below a dispatch step to a fieldless variant, a hop writes each empty list as the
-//   `Nil` payload in its trait and its subject, and a dispatch hop is left as it is.
+//   `Nil` payload in its trait, its subject, and a redirect's key, and a dispatch hop is left as it
+//   is (the postcondition of `DepNode::write_empty_lists_as_nil`).
 #[test]
 fn hops_below_a_fieldless_variant_write_empty_lists_as_nil() {
     let mut provider = DepNode::Provider {
@@ -387,6 +388,31 @@ fn hops_below_a_fieldless_variant_write_empty_lists_as_nil() {
     assert_eq!(
         trait_hop.render(),
         "[CGP-E104] trait impl `HasArea` for `Nil`"
+    );
+    let mut consumer = DepNode::Consumer {
+        trait_ref: "CanEncode<Product![]>".to_owned(),
+        context: "App".to_owned(),
+        is_context: true,
+    };
+    consumer.write_empty_lists_as_nil();
+    assert_eq!(
+        consumer.render(),
+        "[CGP-E101] consumer trait impl `CanEncode<Nil>` for context `App`"
+    );
+    let mut redirect = DepNode::Redirect {
+        path: "@EncoderComponent".to_owned(),
+        table: "App".to_owned(),
+        key: "Product![]".to_owned(),
+    };
+    redirect.write_empty_lists_as_nil();
+    assert_eq!(
+        redirect,
+        DepNode::Redirect {
+            path: "@EncoderComponent".to_owned(),
+            table: "App".to_owned(),
+            key: "Nil".to_owned(),
+        },
+        "the redirect's key, part of its identity, names the payload"
     );
     let mut dispatch = DepNode::Dispatch {
         method: "encode".to_owned(),

@@ -393,6 +393,8 @@ impl Leaf {
 
     /// Name the fieldless variant `variant` as the dispatch whose `Nil` payload this leaf's path
     /// looks up, when the path ends in `Nil`. Any other leaf is unchanged.
+    ///
+    /// Precondition: the leaf is below the dispatch step to `variant`.
     pub fn below_fieldless_variant(&mut self, variant: &str) {
         if let Leaf::MissingRedirectWiring { nil_payload, .. } = self
             && nil_payload.nil_key
