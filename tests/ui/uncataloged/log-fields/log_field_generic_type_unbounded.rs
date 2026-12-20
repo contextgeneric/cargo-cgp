@@ -1,7 +1,7 @@
 //! A `#[handle_log]` function that logs a field of its generic type without a `LogValue` bound.
 //!
 //! `show_value<T>` logs `value: &T`, so its definition requires `T: LogValue`, which nothing
-//! bounds. rustc reports `E0277` at the definition, and the tool keeps it, without rustc's
+//! bounds. rustc reports `E0277` at the definition. The tool keeps the error without rustc's
 //! suggestion to write the bound after `#[cgp_fn]`. The fix bounds the parameter, as `T: LogValue`,
 //! or as `T: Debug` with `?value`.
 //!

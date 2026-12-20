@@ -3,8 +3,8 @@
 //! `#[derive(CgpData)]`.
 //!
 //! The blanket impl needs the enum's `HasFields` and extractor, which `Shape` lacks without the
-//! derive. Reached through `total<T: HasArea>`, rustc's `E0277` stays unrewritten, "the trait bound
-//! `Shape: HasArea` is not satisfied", with a help that the trait is implemented for `Circle`; no
+//! derive. Reached through `total<T: HasArea>`, rustc's `E0277` stays unrewritten: "the trait bound
+//! `Shape: HasArea` is not satisfied". Its help says that the trait is implemented for `Circle`. No
 //! line names the missing derive, which the method-call form's help names.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).

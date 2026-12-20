@@ -3,9 +3,9 @@
 //! which lacks the trait.
 //!
 //! `total<T: HasArea>` takes `&[Shape]`, and `Square` does not implement `HasArea`. The tool's tree
-//! follows the trait's blanket impl for `Square` rather than the walk, and blames `Square`'s
-//! missing `HasFields` and `HasExtractorRef`, with a help to derive `HasFields` on the payload. The
-//! cause, `Square: HasArea`, is absent from the output, and the help names a wrong fix.
+//! follows the trait's blanket impl for `Square` rather than the walk. It blames `Square`'s missing
+//! `HasFields` and `HasExtractorRef`, with a help to derive `HasFields` on the payload. The cause,
+//! `Square: HasArea`, is absent from the output, and the help names a wrong fix.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md.

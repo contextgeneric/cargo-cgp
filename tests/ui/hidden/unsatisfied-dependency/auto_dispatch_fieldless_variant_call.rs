@@ -1,10 +1,10 @@
 //! A `#[cgp_auto_dispatch]` method called on an enum's fieldless variant.
 //!
-//! `Shape::Empty` has no fields, so its payload is `Nil`, and `Nil` does not implement `HasArea`.
-//! The generated blanket impl requires every variant's payload to implement the trait, so
-//! `Shape::Empty.area()` fails with rustc's `E0599`, whose note names `Nil: HasArea` and points at
-//! `Nil` in `cgp`'s own crates. The tool keeps the output unrewritten and names neither the variant
-//! nor a fix.
+//! `Shape::Empty` has no fields, so its payload is `Nil`, which does not implement `HasArea`. The
+//! generated blanket impl requires every variant's payload to implement the trait. So
+//! `Shape::Empty.area()` fails with rustc's `E0599`, whose note names `Nil: HasArea`. The note
+//! points at `Nil` in `cgp`'s own crates. The tool keeps the output unrewritten and names neither
+//! the variant nor a fix.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

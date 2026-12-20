@@ -1,8 +1,8 @@
 //! A `#[cgp_auto_dispatch]` trait implemented for a foreign payload type, `String`.
 //!
-//! `#[cgp_auto_dispatch]` implements `HasArea` for every type with `HasFields` and an extractor,
-//! and an impl for `String` conflicts with it, since an upstream crate may add those traits for
-//! `String`. rustc reports `E0119` with that upstream note, and the tool keeps it, without saying
+//! `#[cgp_auto_dispatch]` implements `HasArea` for every type with `HasFields` and an extractor. An
+//! impl for `String` conflicts with that blanket impl, since an upstream crate may add those traits
+//! for `String`. rustc reports `E0119` with that upstream note, and the tool keeps it. Nothing says
 //! to hold the string in a local payload type.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).

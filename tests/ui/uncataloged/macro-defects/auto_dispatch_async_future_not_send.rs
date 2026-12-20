@@ -3,9 +3,9 @@
 //!
 //! The macro returns the future of each variant's payload, so the future is `Send` only when every
 //! payload's is. On the pinned nightly, rustc's `E0277` says only that `impl Future<Output = u32>`
-//! cannot be sent, with notes inside the macro, and names neither `Square` nor the `Rc`. The tool
-//! passes it through with rustc's suggestion to remove the `.fetch()` call, which would change the
-//! program.
+//! cannot be sent. Its notes point at the `#[cgp_auto_dispatch]` attribute and name neither
+//! `Square` nor the `Rc`. The tool passes the error through with rustc's suggestion to remove the
+//! `.fetch()` call, which would change the program.
 //!
 //! CGP error class: none yet; a mistake a `cgp` macro mishandles.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md.

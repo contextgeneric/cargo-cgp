@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
 //! A `UseDyn` field that holds the consumer trait instead of the trait `#[derive_dyn]` generates.
 //!
-//! `UseDyn<Symbol!("greeter")>` requires the field to dereference to a `DynGreeter<App>`, but
-//! `App`'s `greeter` field holds `Arc<dyn CanGreet>`. `check_components!` on `GreeterComponent`
-//! fails on the `UseDyn` impl's bound `dyn CanGreet: DynGreeter<App>`, which the tool names without
-//! saying what the field must hold.
+//! `UseDyn<Symbol!("greeter")>` requires the field to dereference to a `DynGreeter<App>`. `App`'s
+//! `greeter` field holds `Arc<dyn CanGreet>` instead. `check_components!` on `GreeterComponent`
+//! fails on the `UseDyn` impl's bound `dyn CanGreet: DynGreeter<App>`. The tool names the bound
+//! without saying what the field must hold.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

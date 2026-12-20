@@ -1,7 +1,7 @@
 //! Log fields of common standard-library types, one `#[handle_log]` function each.
 //!
-//! `Vec<String>`, `Option<String>`, and `PathBuf` are not `LogValue`s, while `String` is, so the
-//! first three functions each fail with rustc's `E0277` and `log_text` compiles. The tool passes
+//! `Vec<String>`, `Option<String>`, and `PathBuf` are not `LogValue`s, while `String` is. So the
+//! first three functions each fail with rustc's `E0277`, and `log_text` compiles. The tool passes
 //! the three errors through. The fix logs each through `Debug`, as `?names`, `?nick`, and `?path`.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.

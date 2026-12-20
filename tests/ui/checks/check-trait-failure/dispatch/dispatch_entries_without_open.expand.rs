@@ -1,9 +1,9 @@
 #![feature(prelude_import)]
 //! Per-type encoder entries and a `UseDispatch` entry without `open EncoderComponent;`.
 //!
-//! `App` wires `@EncoderComponent.Foo`, `@EncoderComponent.Bar`, and `@EncoderComponent.FooBar`,
-//! which the component reaches only through the redirect that `open` adds, so the entries route
-//! nothing. `check_components!` on `EncoderComponent: FooBar` fails, and the tool reports "missing
+//! `App` wires `@EncoderComponent.Foo`, `@EncoderComponent.Bar`, and `@EncoderComponent.FooBar`.
+//! The component reaches these entries only through the redirect that `open` adds, so no lookup
+//! reaches them. `check_components!` on `EncoderComponent: FooBar` fails. The tool reports "missing
 //! wiring for `EncoderComponent` on `App`" without naming the `open` statement.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).

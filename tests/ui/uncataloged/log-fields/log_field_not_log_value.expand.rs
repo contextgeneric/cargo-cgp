@@ -3,8 +3,8 @@
 //!
 //! `log_info!(user = user; …)` requires the value's type to implement `LogValue`, and `User`
 //! derives only `Debug`. rustc reports `E0277`, "the trait bound `User: LogValue` is not
-//! satisfied", with a list of the trait's other implementors, and the tool passes it through. The
-//! fix logs the value through `Debug`, as `?user`. The fixture imports the logger's key beside its
+//! satisfied", with a list of the trait's other implementors. The tool passes it through. The fix
+//! logs the value through `Debug`, as `?user`. The fixture imports the logger's key beside its
 //! provider trait, so it pins this mistake alone.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.

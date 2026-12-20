@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
 //! A `#[cgp_auto_dispatch]` enum with a fieldless variant, its method called on a tuple variant.
 //!
-//! The blanket impl requires every variant's payload to implement `HasArea`, and the payload of
-//! `Empty` is `Nil`, which does not. The tree descends through the walk's step for `Empty` and
-//! leads with ``[CGP-E003] the trait bound `Product![]: HasArea` is not satisfied``, writing `Nil`
-//! as `Product![]`, without a help.
+//! The blanket impl requires every variant's payload to implement `HasArea`. The payload of `Empty`
+//! is `Nil`, which does not. The tree descends through the walk's step for `Empty` and leads with
+//! ``[CGP-E003] the trait bound `Product![]: HasArea` is not satisfied``, without a help. The tree
+//! writes `Nil` as `Product![]`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

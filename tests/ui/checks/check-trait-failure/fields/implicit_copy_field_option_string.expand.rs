@@ -2,9 +2,9 @@
 //! A bare owned `#[implicit]` `Option<String>` argument read through `CopyField`.
 //!
 //! A bare owned implicit argument reads through `CopyField`, which requires the field's type to be
-//! `Copy`, and `Option<String>` is `Copy` only when `String` is. The provider check fails on
-//! `String: Copy`, and the tool names it without saying to read the field as `Option<&str>` or to
-//! clone it with `#[implicit(CloneField)]`.
+//! `Copy`. `Option<String>` is `Copy` only when `String` is, so the provider check fails on
+//! `String: Copy`. The tool names that bound without saying to read the field as `Option<&str>` or
+//! to clone it with `#[implicit(CloneField)]`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

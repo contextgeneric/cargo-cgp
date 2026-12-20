@@ -3,7 +3,7 @@
 //!
 //! The variant `Neg`'s payload is `Box<Expr>`, which does not implement `CanEval`. The tool leads
 //! with ``[CGP-E003] the trait bound `Box<Expr>: CanEval` is not satisfied``, through the walk's
-//! step for `Neg`, without a help; an impl for `Box<Expr>` compiles, since `Box` is a fundamental
+//! step for `Neg`, without a help. An impl for `Box<Expr>` compiles, since `Box` is a fundamental
 //! type.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).

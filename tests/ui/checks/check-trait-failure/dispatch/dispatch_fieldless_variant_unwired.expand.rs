@@ -1,11 +1,11 @@
 #![feature(prelude_import)]
 //! A `#[derive_dispatch]` enum with a fieldless variant, whose payload the context does not wire.
 //!
-//! `Msg::Empty` has no fields, so dispatch passes its payload as `Nil`, and `App` wires a provider
-//! for `Text` alone. `check_components!` on `EncoderComponent: Msg` fails through the dispatch step
-//! for `Empty`, and the tool reports the missing `@EncoderComponent.Nil`. The tree's steps below
-//! the variant write the payload as `Product![]`, and the help names the entry without saying that
-//! the variant has no fields.
+//! `Msg::Empty` has no fields, so dispatch passes its payload as `Nil`. `App` wires a provider for
+//! `Text` alone. `check_components!` on `EncoderComponent: Msg` fails through the dispatch step for
+//! `Empty`, and the tool reports the missing `@EncoderComponent.Nil`. The tree's steps below the
+//! variant write the payload as `Product![]`. The help names the entry without saying that the
+//! variant has no fields.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

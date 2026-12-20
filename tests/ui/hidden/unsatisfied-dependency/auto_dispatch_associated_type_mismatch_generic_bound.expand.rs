@@ -3,9 +3,9 @@
 //! gives differently.
 //!
 //! Dispatch takes `Unit` from the first variant, `Circle`'s `&'static str`, and `Square` gives
-//! `u32`. Reached through `units<T: HasUnit>`, the mismatch keeps rustc's `E0271`, "type mismatch
-//! resolving `<Square as HasUnit>::Unit == &str`", unrewritten, with notes that name the walk,
-//! where the method-call form gets the tool's tree.
+//! `u32`. Reached through `units<T: HasUnit>`, the mismatch keeps rustc's `E0271` unrewritten:
+//! "type mismatch resolving `<Square as HasUnit>::Unit == &str`". Its notes name the walk. The
+//! method-call form of the same mistake gets the tool's tree.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

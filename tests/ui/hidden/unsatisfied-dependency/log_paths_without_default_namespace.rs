@@ -1,10 +1,10 @@
 //! Logging wired by path on a context that does not join `DefaultNamespace`.
 //!
-//! `App` wires `@cgp.core.log.logger` and `@cgp.core.log.filter`, the paths the logging components
-//! register in `DefaultNamespace`, without `namespace DefaultNamespace;`, so the entries route
-//! nothing. Calling `serve` fails, and the tool reports the missing `LogFilterComponent` and
-//! `LoggerWithContextComponent`, beside entries the reader sees for both, without naming the
-//! namespace.
+//! `App` wires `@cgp.core.log.logger` and `@cgp.core.log.filter`, the paths that the logging
+//! components register in `DefaultNamespace`. `App` does not join that namespace, so no lookup
+//! reaches the entries. Calling `serve` fails, and the tool reports the missing
+//! `LogFilterComponent` and `LoggerWithContextComponent`. The wiring holds entries for both, and
+//! the output does not name the namespace.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

@@ -1,7 +1,7 @@
 #![feature(prelude_import)]
 //! A `#[cgp_fn]` builds a `#[cgp_module]` struct under a plain `#[use_type]` import. A plain import
-//! keeps the type opaque, an associated type of the module's trait, so the struct literal
-//! `Amount { currency, cents: 0 }` fails with `E0308`, "expected associated type, found
+//! keeps the type opaque, an associated type of the module's trait. The struct literal
+//! `Amount { currency, cents: 0 }` therefore fails with `E0308`, "expected associated type, found
 //! `__Amount<_>`". The fix is the open import, `Amounts.{open Amount}`, which pins the type to the
 //! module's struct.
 //!

@@ -1,11 +1,11 @@
 #![feature(prelude_import)]
 //! Logging wired by path on a context whose own namespace does not inherit `DefaultNamespace`.
 //!
-//! `App` joins `AppNamespace`, which declares no parent, and wires `@cgp.core.log.logger` and
-//! `@cgp.core.log.filter`, so the entries route nothing. Calling `serve` fails with the same output
-//! as for a context that joins no namespace: the missing `LogFilterComponent` and
+//! `App` joins `AppNamespace`, which declares no parent. `App` also wires `@cgp.core.log.logger`
+//! and `@cgp.core.log.filter`, and no lookup reaches these entries. Calling `serve` fails with the
+//! output of a context that joins no namespace: the missing `LogFilterComponent` and
 //! `LoggerWithContextComponent`. A second `namespace` line would fail, since a context joins one
-//! namespace; the fix makes `AppNamespace` inherit `DefaultNamespace`.
+//! namespace. The fix makes `AppNamespace` inherit `DefaultNamespace`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

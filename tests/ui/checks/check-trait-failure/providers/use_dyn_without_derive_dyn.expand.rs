@@ -1,11 +1,10 @@
 #![feature(prelude_import)]
 //! `UseDyn` wired for a component that lacks `#[derive_dyn]`.
 //!
-//! `#[derive_dyn]` implements the provider trait for `UseDyn`, and `CanGreet` has no such
-//! attribute, so `GreeterComponent: UseDyn<Symbol!("greeter")>` names a provider that does not
-//! implement `Greeter`. `check_components!` fails, and the tool reports
-//! "`UseDyn<Symbol!("greeter")>` is not a provider of `Greeter`" without naming the missing
-//! attribute.
+//! `#[derive_dyn]` implements the provider trait for `UseDyn`, and `CanGreet` lacks the attribute.
+//! `GreeterComponent: UseDyn<Symbol!("greeter")>` therefore names a provider that does not
+//! implement `Greeter`. `check_components!` fails. The tool reports "`UseDyn<Symbol!("greeter")>`
+//! is not a provider of `Greeter`" without naming the missing attribute.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

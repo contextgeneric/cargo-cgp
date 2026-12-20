@@ -2,9 +2,9 @@
 //! A logger provider that implements only `Logger`, wired where a call with a receiver needs
 //! `LoggerWithContext`.
 //!
-//! `serve` has a receiver, so `log_info!` needs `CanLogWithContext`, which `App` routes through
-//! `@cgp.core.log.logger` to `PrintLog`. `PrintLog` implements only `Logger`, so the call fails,
-//! and the tool reports "`PrintLog` is not a provider of `LoggerWithContext`" without naming
+//! `serve` has a receiver, so `log_info!` needs `CanLogWithContext`. `App` routes it through
+//! `@cgp.core.log.logger` to `PrintLog`, which implements only `Logger`, so the call fails. The
+//! tool reports "`PrintLog` is not a provider of `LoggerWithContext`". It does not name
 //! `LogWithoutContext`, which serves the logger with a context from the plain one. The fixture
 //! imports the logger's key beside its provider trait, so it pins this mistake alone.
 //!

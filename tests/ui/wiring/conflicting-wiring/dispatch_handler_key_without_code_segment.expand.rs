@@ -1,12 +1,12 @@
 #![feature(prelude_import)]
 //! An enum input of a computer wired to `UseDispatch` by a key without the `Code` segment.
 //!
-//! A key has one segment per type parameter of its component, so `CanCompute<Code, Input>`'s entry
+//! A key has one segment per type parameter of its component. So `CanCompute<Code, Input>`'s entry
 //! for the input `Shape` belongs at `@ComputerComponent.<Code> Code.Shape`. `App` writes
 //! `@ComputerComponent.Shape`, which overlaps `@ComputerComponent.<Code> Code.Square` where `Code`
-//! is `Shape`. rustc reports `E0119`, which the tool keeps without a code, and the check reports
-//! the missing `@ComputerComponent.Area.Shape` with a near-miss help that names the short key,
-//! while neither says that the key lacks its `Code` segment.
+//! is `Shape`. rustc reports `E0119`, which the tool keeps without a code. The check reports the
+//! missing `@ComputerComponent.Area.Shape` with a near-miss help that names the short key. Neither
+//! error says that the key lacks its `Code` segment.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

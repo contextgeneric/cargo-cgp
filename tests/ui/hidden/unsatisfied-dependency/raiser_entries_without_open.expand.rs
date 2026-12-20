@@ -1,12 +1,12 @@
 #![feature(prelude_import)]
 //! Per-type raiser entries without `open ErrorRaiserComponent;`.
 //!
-//! `App` wires `@ErrorRaiserComponent.ParseIntError` and `@ErrorRaiserComponent.String`, which the
-//! component reaches only through the redirect that `open` adds, so the entries route nothing.
-//! Calling `parse_port` fails, and the tool reports "missing wiring for `ErrorRaiserComponent` on
-//! `App`" with a help to wire it, without naming the `open` statement, and lists the two chains,
-//! for `CanRaiseError<ParseIntError>` and `CanRaiseError<String>`, without the branch that joins
-//! them.
+//! `App` wires `@ErrorRaiserComponent.ParseIntError` and `@ErrorRaiserComponent.String`. The
+//! component reaches these entries only through the redirect that `open` adds, so no lookup reaches
+//! them. Calling `parse_port` fails. The tool reports "missing wiring for `ErrorRaiserComponent` on
+//! `App`" with a help to wire it, without naming the `open` statement. The tree lists the two
+//! chains, for `CanRaiseError<ParseIntError>` and `CanRaiseError<String>`, without the branch that
+//! joins them.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

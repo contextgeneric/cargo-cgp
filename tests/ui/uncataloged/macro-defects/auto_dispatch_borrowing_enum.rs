@@ -1,10 +1,10 @@
 //! A `#[cgp_auto_dispatch]` call on an enum that borrows its payload's data.
 //!
-//! `Tag<'a>` holds a borrowed `&str`, and the macro's blanket impl bounds the receiver for every
+//! `Tag<'a>` holds a borrowed `&str`. The macro's blanket impl bounds the receiver for every
 //! lifetime, which implies `Tag<'static>`. `show` builds a `Tag` from its borrowed argument and
-//! calls `label`, which fails with rustc's `E0521`, "borrowed data escapes outside of function",
-//! whose note names the macro's `'static` requirement. The tool keeps it, without naming the fix: a
-//! receiver borrowed for a lifetime the trait declares.
+//! calls `label`, which fails with rustc's `E0521`, "borrowed data escapes outside of function".
+//! The error's note names the macro's `'static` requirement. The tool keeps the error without
+//! naming the fix: a receiver borrowed for a lifetime the trait declares.
 //!
 //! CGP error class: none yet; a mistake a `cgp` macro mishandles.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

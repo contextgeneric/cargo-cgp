@@ -1,11 +1,11 @@
 //! A `#[handle_error]` method on a context without the raiser with a context and with an incomplete
 //! plain raiser.
 //!
-//! `parse_port` has a receiver, so its impl requires `CanRaiseErrorWithContext<ParseIntError>`, and
+//! `parse_port` has a receiver, so its impl requires `CanRaiseErrorWithContext<ParseIntError>`.
 //! `App` wires no `ErrorRaiserWithContextComponent`. `App` also opens `ErrorRaiserComponent` with
 //! an entry for `ParseIntError` alone. The tool's tree starts at `CanRaiseError<ParseIntError>`,
-//! which nothing in the program requires, and ends at the missing `@ErrorRaiserComponent.String`;
-//! the missing component with a context, which plain rustc names, appears nowhere.
+//! which nothing in the program requires, and ends at the missing `@ErrorRaiserComponent.String`.
+//! The missing component with a context, which plain rustc names, appears nowhere.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md.

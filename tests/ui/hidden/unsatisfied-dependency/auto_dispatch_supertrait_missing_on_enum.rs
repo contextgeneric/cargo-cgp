@@ -1,9 +1,9 @@
 //! A `#[cgp_auto_dispatch]` trait with a supertrait that the enum does not implement.
 //!
-//! The macro bounds the enum by the trait's supertraits rather than dispatching them, so
+//! The macro bounds the enum by the trait's supertraits rather than dispatching them. So
 //! `CanDescribe: HasName` needs `Shape: HasName`, which nothing implements. The tool leads with
 //! ``[CGP-E003] the trait bound `Shape: HasName` is not satisfied``, through the trait's impl for
-//! `Shape`, without saying that the macro does not dispatch the supertrait.
+//! `Shape`. It does not say that the macro does not dispatch the supertrait.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 

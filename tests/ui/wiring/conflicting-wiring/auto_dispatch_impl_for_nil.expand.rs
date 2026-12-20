@@ -2,10 +2,10 @@
 //! A `#[cgp_auto_dispatch]` trait implemented for `Nil`, the payload of an enum's fieldless
 //! variant.
 //!
-//! `#[cgp_auto_dispatch]` implements `HasArea` for every type with `HasFields` and an extractor,
-//! and an impl for `Nil` conflicts with it, since an upstream crate may add those traits for `Nil`.
-//! rustc reports `E0119` with that upstream note, and the tool keeps it, without saying to give the
-//! variant a payload struct of its own or to dispatch the enum with `#[derive_dispatch]`.
+//! `#[cgp_auto_dispatch]` implements `HasArea` for every type with `HasFields` and an extractor. An
+//! impl for `Nil` conflicts with that blanket impl, since an upstream crate may add those traits
+//! for `Nil`. rustc reports `E0119` with that upstream note, and the tool keeps it. Nothing says to
+//! give the variant a payload struct of its own or to dispatch the enum with `#[derive_dispatch]`.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

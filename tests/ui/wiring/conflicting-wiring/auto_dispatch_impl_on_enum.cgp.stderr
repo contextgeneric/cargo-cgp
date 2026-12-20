@@ -1,10 +1,10 @@
 error[E0119]: conflicting implementations of trait `HasArea` for type `Shape`
-  --> src/main.rs:29:11
+  --> src/main.rs:30:11
    |
-29 | pub trait HasArea {
+30 | pub trait HasArea {
    |           ^^^^^^^ conflicting implementation for `Shape`
 ...
-38 | impl HasArea for Shape {
+39 | impl HasArea for Shape {
    | ---------------------- first implementation here
 
 For more information about this error, try `rustc --explain E0119`.

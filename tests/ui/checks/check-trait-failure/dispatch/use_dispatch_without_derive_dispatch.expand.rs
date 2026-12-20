@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
 //! `UseDispatch` wired for a component that lacks `#[derive_dispatch]`.
 //!
-//! `#[derive_dispatch]` implements the provider trait for `UseDispatch`, and `CanEncode` has no
-//! such attribute, so `@EncoderComponent.FooBar: UseDispatch` names a provider that does not
-//! implement `Encoder`. `check_components!` on `EncoderComponent: FooBar` fails, and the tool
-//! reports "`UseDispatch` is not a provider of `Encoder`" without naming the missing attribute.
+//! `#[derive_dispatch]` implements the provider trait for `UseDispatch`, and `CanEncode` lacks the
+//! attribute. `@EncoderComponent.FooBar: UseDispatch` therefore names a provider that does not
+//! implement `Encoder`. `check_components!` on `EncoderComponent: FooBar` fails. The tool reports
+//! "`UseDispatch` is not a provider of `Encoder`" without naming the missing attribute.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

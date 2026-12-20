@@ -1,8 +1,9 @@
 //! A `#[cgp_module]` function without `pub`, called from outside the module.
 //!
-//! A module's private functions become methods of a private trait, so `App { max: 3 }.limit()` from
-//! outside the module fails with rustc's `E0599`, "no method named `limit` found", whose help says
-//! the trait that defines it is implemented but not reachable. The fix makes the function `pub`.
+//! A module's private functions become methods of a private trait. So `App { max: 3 }.limit()` from
+//! outside the module fails with rustc's `E0599`, "no method named `limit` found". Its help says
+//! that the trait that defines the method is implemented but not reachable. The fix makes the
+//! function `pub`.
 //!
 //! CGP error class: none; plain Rust the tool passes through.
 

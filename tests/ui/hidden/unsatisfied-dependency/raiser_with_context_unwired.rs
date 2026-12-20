@@ -1,10 +1,10 @@
 //! A `#[handle_error]` method on a context that wires the plain raisers in full and omits the
 //! raiser with a context.
 //!
-//! `parse_port` has a receiver, so its impl requires `CanRaiseErrorWithContext<ParseIntError>`, and
+//! `parse_port` has a receiver, so its impl requires `CanRaiseErrorWithContext<ParseIntError>`.
 //! `App` wires no `ErrorRaiserWithContextComponent`, as a context written for the plain raisers
-//! alone does not. The tool names the missing component, with a help to wire it, which names
-//! neither `RaiseErrorWithoutContext`, the adapter that serves it from the plain raisers, nor a
+//! alone. The tool names the missing component, with a help to wire it. The help names neither
+//! `RaiseErrorWithoutContext`, the adapter that serves the component from the plain raisers, nor a
 //! backend's aggregate provider.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
