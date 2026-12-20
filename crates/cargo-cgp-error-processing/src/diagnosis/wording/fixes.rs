@@ -1,9 +1,9 @@
 //! Choosing the fixes a cause's leaf calls for.
 
 use crate::diagnosis::leaf::{
-    Adapter, AdapterFix, CopiedFieldFix, CoreProviderFix, CoreProviderHint, DeriveFix, EntryFix,
-    FieldIssue, Leaf, MethodFix, NearMiss, PayloadFix, ProvidedComponent, ProvidesFix, StepsFix,
-    SuggestedCall, borrowed_type,
+    Adapter, AdapterFix, BoundFix, BoundHint, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
+    DeriveFix, EntryFix, FieldIssue, Leaf, MethodFix, NearMiss, PayloadFix, ProvidedComponent,
+    ProvidesFix, StepsFix, SuggestedCall, borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -136,6 +136,10 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
              enum with `#[derive_dispatch]`; an impl for `Nil` conflicts with the macro's blanket \
              impl"
         ))),
+        Leaf::Bound {
+            fix: BoundFix(Some(hint)),
+            ..
+        } => fixes.push(whole(bound_help(hint))),
         Leaf::FieldAlreadySet { name, steps, .. } => {
             fixes.extend(remove_step_help(name, steps).map(whole));
         }
@@ -266,6 +270,24 @@ fn core_provider_help(
         CoreProviderHint::DeriveDyn { consumer } => {
             whole(format!("add `#[derive_dyn]` to `{consumer}`"))
         }
+    }
+}
+
+/// The `help` for a bound that a `UseDyn` component puts on its field's value: the trait object the
+/// field must hold, or, on a partial context, that dyn providers are not supported there.
+fn bound_help(hint: &BoundHint) -> String {
+    match hint {
+        BoundHint::DynField {
+            field,
+            dyn_trait,
+            consumer,
+        } => format!(
+            "the field `{field}` must hold `dyn {dyn_trait}`, the trait `#[derive_dyn]` generates for `{consumer}`"
+        ),
+        BoundHint::DynOnPartial { context } => format!(
+            "dyn providers are not supported on a partial context, such as {}",
+            context.describe()
+        ),
     }
 }
 

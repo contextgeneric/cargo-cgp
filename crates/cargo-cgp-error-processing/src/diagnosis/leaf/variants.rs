@@ -1,8 +1,8 @@
 //! The causes a dependency chain bottoms out on.
 
 use crate::diagnosis::leaf::{
-    AdapterFix, CopiedFieldFix, CoreProviderFix, DeriveFix, EntryFix, FieldFix, FieldIssue,
-    MethodFix, NearMiss, PayloadFix, ProvidesFix, StepsFix,
+    AdapterFix, BoundFix, CopiedFieldFix, CoreProviderFix, DeriveFix, EntryFix, FieldFix,
+    FieldIssue, MethodFix, NearMiss, PayloadFix, ProvidesFix, StepsFix,
 };
 use crate::diagnosis::node::PartialKind;
 
@@ -368,6 +368,9 @@ pub enum Leaf {
         /// The bound restated as `self: Trait`, e.g. `f64: std::cmp::Eq`, for the note lead and
         /// for de-duplicating a leaf reached by several paths.
         summary: String,
+        /// What the `help` names for a bound a `UseDyn` component puts on its field's value. Like
+        /// [`NearMiss`], it is not part of the leaf's identity.
+        fix: BoundFix,
     },
 }
 

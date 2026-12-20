@@ -1,5 +1,7 @@
 //! The facts a leaf carries for its `help`s alone, which are not part of its identity.
 
+use crate::diagnosis::node::PartialValue;
+
 /// What a missing field's `help`s can name. It rides on a
 /// [`Leaf::Field`](crate::diagnosis::Leaf::Field) but is not part of the leaf's identity: every
 /// equality and hash treats two values alike, so one missing field reached through requirements
@@ -212,6 +214,33 @@ pub struct PayloadFix {
     pub local: bool,
 }
 
+/// What a `help` names for a [`Leaf::Bound`](crate::diagnosis::Leaf::Bound) that `UseDyn<Tag>`'s
+/// impl puts on the value its field holds. Like [`NearMiss`], it is carried for the `help` and is
+/// not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct BoundFix(pub Option<BoundHint>);
+
+/// What a `UseDyn<Tag>` component needs where its field's value lacks the generated dyn trait.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BoundHint {
+    /// The field `Tag` names holds a value whose target is not the trait object of the trait
+    /// `#[derive_dyn]` generates for the component, such as the consumer trait's.
+    DynField {
+        /// The field `Tag` names, e.g. `greeter`.
+        field: String,
+        /// The generated dyn trait with its context, e.g. `DynGreeter<App>`.
+        dyn_trait: String,
+        /// The component's consumer trait, e.g. `CanGreet`.
+        consumer: String,
+    },
+    /// The context is a partial value of extensible data. A field's trait object is over the
+    /// struct, never over its builder, so dyn providers are not supported on a partial context.
+    DynOnPartial {
+        /// The partial value the component is called on.
+        context: PartialValue,
+    },
+}
+
 /// Equality and hashing that treat every value alike, for the facts a leaf carries for its `help`s
 /// alone.
 macro_rules! identity_free {
@@ -241,3 +270,4 @@ identity_free!(MethodFix);
 identity_free!(StepsFix);
 identity_free!(CopiedFieldFix);
 identity_free!(PayloadFix);
+identity_free!(BoundFix);

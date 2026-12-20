@@ -5,8 +5,9 @@
 //! call-site anchor types the receiver as the builder with `greeter` set, through `build_field`.
 //! The block leads with `[CGP-E051]` and the trait object's unmet `DynGreeter` bound over the
 //! partial record. The tree's hops through `CanGreet` and `UseDyn<Symbol!("greeter")>` name the
-//! builder in words, while the bound names the partial record's generated type. No help says that a
-//! dyn provider is not supported on a partial record.
+//! builder in words, while the bound names the partial record's generated type. The help says that
+//! dyn providers are not supported on a partial context, such as the builder of `Service` with
+//! `greeter` set.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

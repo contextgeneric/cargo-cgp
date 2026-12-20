@@ -186,7 +186,7 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
         } => format!(
             "the fieldless variant `{variant}` has no payload that implements `{trait_name}`"
         ),
-        Leaf::Bound { summary } => format!("the trait bound `{summary}` is not satisfied"),
+        Leaf::Bound { summary, .. } => format!("the trait bound `{summary}` is not satisfied"),
     }
 }
 

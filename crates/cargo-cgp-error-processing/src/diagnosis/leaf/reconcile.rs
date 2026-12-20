@@ -7,7 +7,8 @@ impl Leaf {
     /// a field stays confirmed only when both routes confirm it, and a type, a near miss, or a
     /// builder's step list is kept only when both routes name the same one, since a help naming one
     /// route's would not fix the other. A copied field's `CloneField` stays only when both routes
-    /// confirm `Clone`, and a payload counts as local only when both routes find it so.
+    /// confirm `Clone`, a payload counts as local only when both routes find it so, and a bound's
+    /// `UseDyn` hint stays only when both routes name the same one.
     pub fn reconcile_fix(&mut self, other: &Leaf) {
         fn agree(mine: &mut Option<String>, theirs: &Option<String>) {
             if mine != theirs {
@@ -103,6 +104,9 @@ impl Leaf {
                 Leaf::PayloadWithoutTrait { fix, .. },
                 Leaf::PayloadWithoutTrait { fix: theirs, .. },
             ) => fix.local &= theirs.local,
+            (Leaf::Bound { fix, .. }, Leaf::Bound { fix: theirs, .. }) if fix.0 != theirs.0 => {
+                fix.0 = None;
+            }
             _ => {}
         }
     }

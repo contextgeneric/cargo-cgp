@@ -6,10 +6,12 @@
 //! hand-written `DelegateComponent` impl without its `IsProviderFor`, and the hints for a type
 //! wired where a provider belongs: [`adapter`] names the adapter that makes it one,
 //! [`provided_components`](mod@provided_components) the other components it provides, and
-//! [`core_provider`] what serves the slot a misused CGP core provider cannot.
+//! [`core_provider`] what serves the slot a misused CGP core provider cannot. [`dyn_field`] names
+//! what a `UseDyn` component's field must hold.
 
 mod adapter;
 mod core_provider;
+mod dyn_field;
 mod hand_wiring;
 mod near_miss;
 mod other_arguments;
@@ -18,6 +20,7 @@ mod required_type;
 
 pub use adapter::*;
 pub use core_provider::*;
+pub use dyn_field::*;
 pub use hand_wiring::*;
 pub use near_miss::*;
 pub use other_arguments::*;

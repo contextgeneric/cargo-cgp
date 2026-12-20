@@ -145,6 +145,7 @@ fn data_state() -> Leaf {
 fn plain_bound() -> Leaf {
     Leaf::Bound {
         summary: "u8: Clone".to_owned(),
+        fix: cargo_cgp_error_processing::BoundFix::default(),
     }
 }
 

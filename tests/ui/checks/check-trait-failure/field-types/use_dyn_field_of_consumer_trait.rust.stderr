@@ -1,24 +1,24 @@
 error[E0277]: the trait bound `(dyn CanGreet + 'static): DynGreeter<App>` is not satisfied
-  --> src/main.rs:30:27
+  --> src/main.rs:31:27
    |
-30 | check_components! { App { GreeterComponent, } }
+31 | check_components! { App { GreeterComponent, } }
    |                           ^^^^^^^^^^^^^^^^ the trait `DynGreeter<App>` is not implemented for `(dyn CanGreet + 'static)`
    |
 help: the trait `DynGreeter<__Context__>` is implemented for `AsDyn<__Provider__>`
-  --> src/main.rs:18:1
+  --> src/main.rs:19:1
    |
-18 | #[cgp_component(Greeter)]
+19 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
 note: required for `UseDyn<Symbol<7, Chars<..>>>` to implement `IsProviderFor<GreeterComponent, App>`
-  --> src/main.rs:18:1
+  --> src/main.rs:19:1
    |
-18 | #[cgp_component(Greeter)]
+19 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:30:1
+  --> src/main.rs:31:1
    |
-30 | check_components! { App { GreeterComponent, } }
+31 | check_components! { App { GreeterComponent, } }
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

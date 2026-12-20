@@ -2,8 +2,9 @@
 //!
 //! `UseDyn<Symbol!("greeter")>` requires the field to dereference to a `DynGreeter<App>`. `App`'s
 //! `greeter` field holds `Arc<dyn CanGreet>` instead. `check_components!` on `GreeterComponent`
-//! fails on the `UseDyn` impl's bound `dyn CanGreet: DynGreeter<App>`. The tool names the bound
-//! without saying what the field must hold.
+//! fails on the `UseDyn` impl's bound `dyn CanGreet: DynGreeter<App>`. The tool names the bound.
+//! Its help says that the field must hold `dyn DynGreeter<App>`, the trait `#[derive_dyn]`
+//! generates for `CanGreet`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 

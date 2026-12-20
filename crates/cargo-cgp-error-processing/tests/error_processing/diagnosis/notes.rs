@@ -68,6 +68,7 @@ fn dependency_tree_leaf_codes_every_root_cause() {
     assert_eq!(
         dependency_tree_leaf(&Leaf::Bound {
             summary: "f64: Eq".to_owned(),
+            fix: cargo_cgp_error_processing::BoundFix::default(),
         }),
         "[CGP-E117] the trait bound `f64: Eq` is not satisfied"
     );
@@ -80,6 +81,7 @@ fn dependency_tree_leaf_codes_every_root_cause() {
     assert_eq!(
         dependency_leaf_code(&Leaf::Bound {
             summary: "f64: Eq".to_owned(),
+            fix: cargo_cgp_error_processing::BoundFix::default(),
         }),
         "CGP-E117"
     );

@@ -57,6 +57,7 @@ fn a_cause_of_another_kind_keeps_the_failure() {
         missing("Shape", "HasFields"),
         Leaf::Bound {
             summary: "Square: HasArea".to_owned(),
+            fix: cargo_cgp_error_processing::BoundFix::default(),
         },
     ]);
     assert!(!follows_rejected_derive(&causes, &rejected()));

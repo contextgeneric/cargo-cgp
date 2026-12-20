@@ -5,7 +5,8 @@
 //! an argument rather than a receiver, so the trait is not dyn compatible. rustc reports `E0038`
 //! twice, each with a suggestion to give `greet` a `&self` argument, which does not compile. The
 //! tool keeps both errors before its own error for the `UseDyn` bound
-//! `dyn Greeter<App>: DynGreeter<App>`.
+//! `dyn Greeter<App>: DynGreeter<App>`. That error's help says that the field must hold
+//! `dyn DynGreeter<App>`, the trait `#[derive_dyn]` generates for `CanGreet`.
 //!
 //! CGP error class: dyn-incompatible generated trait (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/dyn-incompatible-trait.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

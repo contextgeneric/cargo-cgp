@@ -176,6 +176,7 @@ fn mixed_causes_get_one_help_per_kind_in_cause_order() {
         app_cause(field_leaf("width", "Rectangle", FieldIssue::Present)),
         app_cause(Leaf::Bound {
             summary: "f64: Eq".to_owned(),
+            fix: cargo_cgp_error_processing::BoundFix::default(),
         }),
         app_cause(Leaf::NotAProvider {
             provider: "Request".to_owned(),

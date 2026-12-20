@@ -18,6 +18,7 @@ fn hop(name: &str) -> ChainNode {
 fn leaf(name: &str) -> ChainNode {
     ChainNode::Leaf(Leaf::Bound {
         summary: name.to_owned(),
+        fix: cargo_cgp_error_processing::BoundFix::default(),
     })
 }
 

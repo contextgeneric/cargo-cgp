@@ -51,6 +51,10 @@ pub const USE_DISPATCH_TYPE: &str = "UseDispatch";
 /// provider trait for, which calls the dyn value a context's field holds.
 pub const USE_DYN_TYPE: &str = "UseDyn";
 
+/// The value form of a provider (defined by [`CGP_COMPONENT_CRATE`]), for which `#[derive_dyn]`
+/// implements the dyn trait it generates.
+pub const AS_DYN_TYPE: &str = "AsDyn";
+
 /// The getter provider of a multi-method getter, which reads each method's field by the method's
 /// name, defined by [`CGP_COMPONENT_CRATE`].
 pub const USE_FIELDS_TYPE: &str = "UseFields";

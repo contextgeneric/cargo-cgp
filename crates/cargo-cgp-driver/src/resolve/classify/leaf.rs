@@ -1,8 +1,8 @@
 //! Turning a terminal predicate into the rustc-free [`Leaf`] the emitter words.
 
 use cargo_cgp_error_processing::{
-    AdapterFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape, FieldFix, FieldIssue, Leaf,
-    NearMiss, ProvidesFix, delegate_leaf_shape,
+    AdapterFix, BoundFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape, FieldFix,
+    FieldIssue, Leaf, NearMiss, ProvidesFix, delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -12,9 +12,10 @@ use crate::config::{
 };
 use crate::resolve::classify::{
     builder_target, classify_data_leaf, copied_field_type_mismatch, core_provider_hint,
-    dispatch_payload_leaf, field_issue, field_type, has_named_fields, is_blanket_dead_end,
-    is_dispatch_lookup, provided_components, provider_for_other_arguments, required_field_type,
-    similar_field, similar_wired_key, tuple_index_tag, unset_builder_field, wrapping_adapters,
+    dispatch_payload_leaf, dyn_bound_hint, field_issue, field_type, has_named_fields,
+    is_blanket_dead_end, is_dispatch_lookup, provided_components, provider_for_other_arguments,
+    required_field_type, similar_field, similar_wired_key, tuple_index_tag, unset_builder_field,
+    wrapping_adapters,
 };
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
@@ -39,7 +40,8 @@ use crate::resolve::query::{
 /// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
 /// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; a `#[cgp_auto_dispatch]` walk's
 /// bound on a variant's payload becomes the [`dispatch_payload_leaf`]; any other bound becomes a
-/// [`Leaf::Bound`] restating it as `self: Trait`.
+/// [`Leaf::Bound`] restating it as `self: Trait`, with the [`dyn_bound_hint`] of a `UseDyn`
+/// component's bound on its field's value.
 pub fn classify_leaf<'tcx>(
     tcx: TyCtxt<'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
@@ -94,6 +96,8 @@ pub fn classify_leaf<'tcx>(
     if let Some(leaf) = dispatch_payload_leaf(tcx, leaf_ref, context, parent) {
         return Some(leaf);
     }
+    // A `UseDyn` component's bound on its field's value names what the field must hold.
+    let fix = BoundFix(dyn_bound_hint(tcx, leaf_ref, parent));
     // An empty list in the bound reads as the `Product![]` the program wrote.
     let leaf_ref = fold_empty_lists(tcx, leaf_ref);
     Some(Leaf::Bound {
@@ -102,6 +106,7 @@ pub fn classify_leaf<'tcx>(
             leaf_ref.self_ty(),
             leaf_ref.print_only_trait_path()
         ),
+        fix,
     })
 }
 
