@@ -1,7 +1,7 @@
-error[E0599]: [CGP-E003] the payloads `Square` and `Square` do not implement `HasArea`
-  --> src/main.rs:35:35
+error[E0599]: [CGP-E003] the trait `HasArea` is not implemented for `Shape`: 2 root causes
+  --> src/main.rs:34:35
    |
-35 |     let _ = Shape::Circle(Circle).area();
+34 |     let _ = Shape::Circle(Circle).area();
    |                                   ^^^^
    |
    = note: root causes:

@@ -25,7 +25,7 @@ pub const MERGED_CAUSE_NAMES: usize = 3;
 /// missing from one provider's table, data traits one type lacks, dispatched payloads that lack one
 /// trait). A long list names its first
 /// [`MERGED_CAUSE_NAMES`] items and counts the rest, which the note lists in full. `None` for no
-/// causes or a mix.
+/// causes, a mix, or causes that would name one item twice.
 pub fn merged_cause(causes: &[Cause]) -> Option<String> {
     match causes {
         [] => None,
@@ -35,7 +35,12 @@ pub fn merged_cause(causes: &[Cause]) -> Option<String> {
             let mut items: Vec<String> = Vec::new();
             for cause in causes {
                 let (other_kind, other_owner, item) = mergeable(&cause.leaf)?;
-                if other_kind != kind || other_owner != owner {
+                // Causes that name one item twice, such as two variants holding one payload type,
+                // differ in what the item stands for, so they are not stated as one list.
+                if other_kind != kind
+                    || other_owner != owner
+                    || items.iter().any(|seen| seen == item)
+                {
                     return None;
                 }
                 items.push(item.to_owned());

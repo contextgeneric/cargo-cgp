@@ -253,3 +253,33 @@ fn dispatched_causes_merge_by_kind_and_trait() {
     ];
     assert_eq!(merged_cause(&mixed), None);
 }
+
+// Concern: two variants that hold one payload type are two causes that name one payload, so a
+//   merged headline would read "the payloads `Square` and `Square`".
+// Handled: merged_cause states no list that names an item twice, so the block keeps the class
+//   sentence with its count.
+#[test]
+fn causes_that_name_one_payload_twice_keep_the_class_sentence() {
+    let one_payload = |variant: &str| {
+        one_path(
+            Leaf::PayloadWithoutTrait {
+                payload: "Square".to_owned(),
+                variant: variant.to_owned(),
+                trait_name: "HasArea".to_owned(),
+                owner: Some("Shape".to_owned()),
+                fix: Default::default(),
+            },
+            vec![consumer("HasArea", "Shape")],
+        )
+    };
+    let causes = [one_payload("Small"), one_payload("Large")];
+    assert_eq!(merged_cause(&causes), None);
+    assert_eq!(
+        cause_headline(
+            "CGP-E003",
+            "the trait `HasArea` is not implemented for `Shape`",
+            &causes
+        ),
+        "[CGP-E003] the trait `HasArea` is not implemented for `Shape`: 2 root causes"
+    );
+}

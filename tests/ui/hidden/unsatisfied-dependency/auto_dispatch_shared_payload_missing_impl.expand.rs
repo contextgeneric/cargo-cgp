@@ -4,12 +4,11 @@
 //!
 //! The variants `Small` and `Large` both hold `Square`, which does not implement `HasArea`. The
 //! tree reaches two `[CGP-E130]` causes, one behind each variant's step, and one help implements
-//! `HasArea` for `Square`. The headline merges the two causes as
-//! ``[CGP-E003] the payloads `Square` and `Square` do not implement `HasArea` ``, which names the
-//! payload twice.
+//! `HasArea` for `Square`. The two causes name one payload, so the headline keeps the class
+//! sentence with their count,
+//! ``[CGP-E003] the trait `HasArea` is not implemented for `Shape`: 2 root causes``.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
