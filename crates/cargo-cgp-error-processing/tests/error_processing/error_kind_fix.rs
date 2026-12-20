@@ -1,6 +1,6 @@
 //! The fixes of a source error without an error kind, decided over the facts the driver reads.
 //!
-//! The specification is `error_kind_fix`'s postcondition. The domain is three booleans and four
+//! The specification is `error_kind_fix`'s postcondition. The domain is three booleans and five
 //! kinds of entry, so the property is checked over every combination.
 
 use cargo_cgp_error_processing::{
@@ -9,8 +9,9 @@ use cargo_cgp_error_processing::{
 
 const BOOLS: [bool; 2] = [false, true];
 
-/// The entries the driver can read: none, a redirect that also names the raiser's type in its
-/// `Delegate` position, a bare key naming the raiser, and a bare key naming another provider.
+/// The entries the facts can hold: none, a redirect whose facts also say it names the raiser, which
+/// checks that the redirect wins, a redirect alone, a bare key naming the raiser, and a bare key
+/// naming another provider.
 fn all_entries() -> Vec<Option<RaiserEntryFacts>> {
     let entry = |redirect_path: Option<&str>, names_raiser| RaiserEntryFacts {
         component: "ErrorRaiserComponent".to_owned(),

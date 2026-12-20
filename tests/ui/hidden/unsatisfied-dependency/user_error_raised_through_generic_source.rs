@@ -5,9 +5,9 @@
 //! generic constructor call, and `ConfigError` derives only `Debug`. The call-site anchor unifies
 //! the constructor's argument with its input, so it types the argument as
 //! `Result<u32, ConfigError>`. The block leads with the `[CGP-E132]` cause that `ConfigError` has
-//! no error kind, through `CanRaiseErrorWithContext` and
-//! `RaiseBoxedStdError`, with the helps of `user_error_routed_to_raise_provider`, which checks the
-//! same type. The backend comes from the `cgp-test-error-std` auxiliary crate.
+//! no error kind, through `CanRaiseErrorWithContext` and `RaiseBoxedStdError`. It gives the helps
+//! of `user_error_routed_to_raise_provider`, which checks the same type. The backend comes from
+//! the `cgp-test-error-std` auxiliary crate.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 

@@ -44,7 +44,7 @@ pub enum BoundLeafShape {
         /// The fieldless variant.
         variant: String,
     },
-    /// `[CGP-E132]`: a source error that an error raiser needs an error kind of, which it lacks.
+    /// `[CGP-E132]`: a source error without the error kind that an error raiser needs.
     SourceWithoutErrorKind,
     /// `[CGP-E117]`: any other ordinary bound.
     Ordinary,

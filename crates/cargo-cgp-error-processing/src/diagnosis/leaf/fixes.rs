@@ -224,8 +224,8 @@ pub struct ErrorKindFix {
     /// Whether the source type is a type of the checked crate, which may implement
     /// `core::error::Error` for it.
     pub local: bool,
-    /// The trait that a raiser which formats the source would format it through, `Display` when
-    /// the solver confirms it and else `Debug`, or `None` when the type implements neither.
+    /// The formatting trait a raiser would format the source through: `Display` when the solver
+    /// confirms it, else `Debug`, or `None` when the type implements neither.
     pub format: Option<FormatTrait>,
     /// How the context's own wiring routes `ErrorRaiserComponent`, when it routes it in a form the
     /// route help can rewrite.
@@ -279,7 +279,7 @@ pub struct BoundFix(pub Option<BoundHint>);
 /// What a `UseDyn<Tag>` component needs where its field's value lacks the generated dyn trait.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BoundHint {
-    /// The field that `Tag` names holds a value that dereferences to another trait object than the
+    /// The field that `Tag` names holds a value that dereferences to a trait object other than the
     /// generated dyn trait's, such as the consumer trait's object.
     DynField {
         /// The field `Tag` names, e.g. `greeter`.

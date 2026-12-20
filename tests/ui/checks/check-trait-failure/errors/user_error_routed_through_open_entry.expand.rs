@@ -5,10 +5,10 @@
 //! `App` opens `ErrorRaiserComponent` and wires `@ErrorRaiserComponent.ConfigError` to
 //! `RaiseBoxedStdError`, which raises a source with an `ErrorImplKind`. `ConfigError` derives only
 //! `Debug`, so it lacks one. The check leads with the `[CGP-E132]` cause that `ConfigError` has no
-//! error kind, through the redirect. A help implements
-//! `core::error::Error` for the type. A second help routes `ConfigError` to a raiser that formats
-//! it through `Debug`, in its entry `@ErrorRaiserComponent.ConfigError`. The backend comes from
-//! the `cgp-test-error-std` auxiliary crate.
+//! error kind, through the redirect. A help implements `core::error::Error` for the type. A second
+//! help routes `ConfigError` to a raiser that formats it through `Debug`, in its entry
+//! `@ErrorRaiserComponent.ConfigError`. The backend comes from the `cgp-test-error-std` auxiliary
+//! crate.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
