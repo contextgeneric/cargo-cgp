@@ -26,8 +26,9 @@ pub const WRAPPER_TRAIT_UNIMPLEMENTED: &str = "CGP-E003";
 
 /// `CGP-E004`: a context field the wiring reads has the wrong type. Stamped on a `type mismatch
 /// resolving <Ctx as HasField<Symbol!("f")>>::Value == T` (`E0271`) that the typed resolver traced
-/// through CGP wiring to a `HasField` projection: the field is present and derived, but its type
-/// does not match the type a provider needs.
+/// through CGP wiring to a `HasField` projection, or to the `ValueGetter` projection of an owned
+/// `#[implicit]` read: the field is present and derived, but its type does not match the type a
+/// provider needs.
 pub const FIELD_TYPE_MISMATCH: &str = "CGP-E004";
 
 /// `CGP-E005`: an associated type the context supplies does not match the one a provider requires.

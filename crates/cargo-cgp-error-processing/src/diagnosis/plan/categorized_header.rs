@@ -46,7 +46,8 @@ impl Header<'_> {
 /// The class headline for a resolved failure, coded `[CGP-Exxx]`, or `None` when the original
 /// main message is not an identified CGP error class and must be kept (an ordinary bound such as
 /// `f64: Eq` the solver already descended to). A projection mismatch ([`DiagKind::TypeMismatch`])
-/// is the `[CGP-E004]` field class when the resolver traced it to a `HasField` projection, or the
+/// is the `[CGP-E004]` field class when the resolver traced it to a field, through a `HasField`
+/// projection or an owned read's `ValueGetter` projection, or the
 /// `[CGP-E005]` abstract-type class for any other associated type, each worded as its mismatch
 /// cause and reported as the leaf it states, so its note drops the now redundant lead. Every other
 /// class is worded from the typed resolution, whose anchor decides it: the provider class for a
