@@ -651,8 +651,8 @@ fn bare_key() -> Option<ErrorRoute> {
 }
 
 fn open() -> Option<ErrorRoute> {
-    Some(ErrorRoute::Open {
-        component: "ErrorRaiserComponent".to_owned(),
+    Some(ErrorRoute::Redirect {
+        path: "@ErrorRaiserComponent".to_owned(),
     })
 }
 
@@ -686,6 +686,23 @@ fn a_source_without_an_error_kind_names_the_impl_and_the_route_its_wiring_takes(
                 .to_owned()
         ]
     );
+    let redirected = source_without_kind(
+        "ConfigError",
+        false,
+        Some(FormatTrait::Debug),
+        Some(ErrorRoute::Redirect {
+            path: "@app.errors".to_owned(),
+        }),
+    );
+    assert_eq!(
+        fix_help_messages(&[app_cause(redirected)]),
+        vec![
+            "route `ConfigError` to a raiser that formats it through `Debug`, with its entry \
+             `@app.errors.ConfigError`"
+                .to_owned()
+        ],
+        "a key redirected to a path of the program's own names the entry under that path"
+    );
     let unrouted = source_without_kind("ConfigError", true, Some(FormatTrait::Debug), None);
     assert_eq!(
         fix_help_messages(&[app_cause(unrouted)]),
@@ -714,6 +731,14 @@ fn a_source_without_an_error_kind_keeps_only_the_fixes_every_route_agrees_on() {
     assert_eq!(
         helps,
         vec!["implement `core::error::Error` for `ConfigError`".to_owned()]
+    );
+    let helps = helps_of_two_routes([
+        source_without_kind("ConfigError", true, None, None),
+        source_without_kind("ConfigError", false, None, None),
+    ]);
+    assert!(
+        helps.is_empty(),
+        "routes that disagree on the type's crate drop the impl help"
     );
 }
 

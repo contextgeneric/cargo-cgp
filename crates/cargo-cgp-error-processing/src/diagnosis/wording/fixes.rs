@@ -421,9 +421,6 @@ fn dispatch_mismatch_help(leaf: &Leaf) -> Option<String> {
     ))
 }
 
-/// The `help` for a field read by value whose type is not `Copy`. It borrows the field in its
-/// type's borrowed form, or clones it with `CloneField` when the solver confirms `Clone`.
-/// `CloneField` is not in the prelude, so the help names its `use`.
 /// The `help`s for a source error without an error kind: implementing `core::error::Error` for a
 /// type the program owns, then a route to a raiser that formats the source, in the form the
 /// context's wiring takes. The route help names no provider, and it is left out when the type
@@ -448,15 +445,18 @@ fn error_kind_helps(source: &str, fix: &ErrorKindFix) -> Vec<String> {
                  each source type the context raises, with `{source}`'s routed to a raiser that \
                  formats it through `{format}`"
             ),
-            ErrorRoute::Open { component } => format!(
+            ErrorRoute::Redirect { path } => format!(
                 "{or}route `{source}` to a raiser that formats it through `{format}`, with its \
-                 entry `@{component}.{source}`"
+                 entry `{path}.{source}`"
             ),
         });
     }
     helps
 }
 
+/// The `help` for a field read by value whose type is not `Copy`. It borrows the field in its
+/// type's borrowed form, or clones it with `CloneField` when the solver confirms `Clone`.
+/// `CloneField` is not in the prelude, so the help names its `use`.
 fn copied_field_help(field: &str, field_ty: &str, fix: &CopiedFieldFix) -> String {
     let borrow = format!(
         "borrow the field, as `{field}: {}`",

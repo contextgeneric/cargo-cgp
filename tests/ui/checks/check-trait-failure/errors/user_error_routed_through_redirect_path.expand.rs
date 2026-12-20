@@ -5,8 +5,8 @@
 //! `App` redirects `ErrorRaiserComponent` to `@app.errors` and wires `@app.errors.ConfigError` to
 //! `RaiseBoxedStdError`, which raises a source with an `ErrorImplKind`. `ConfigError` derives only
 //! `Debug`, so it lacks one. The check leads with the `[CGP-E132]` cause that `ConfigError` has no
-//! error kind, with the impl help. The route help names `@ErrorRaiserComponent.ConfigError`, an
-//! entry the redirect never reads. The backend comes from the `cgp-test-error-std` auxiliary
+//! error kind, with the impl help. The route help names `@app.errors.ConfigError`, the entry
+//! under the path the key redirects to. The backend comes from the `cgp-test-error-std` auxiliary
 //! crate.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).

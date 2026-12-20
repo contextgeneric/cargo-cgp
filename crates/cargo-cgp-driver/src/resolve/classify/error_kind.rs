@@ -6,10 +6,12 @@ use rustc_span::sym;
 
 use crate::config::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, CGP_ERROR_CRATE, DELEGATE_COMPONENT_TRAIT,
-    ERROR_IMPL_KIND_TRAIT, ERROR_RAISER_COMPONENT, ERROR_RAISER_TRAIT, REDIRECT_LOOKUP_TYPE,
+    ERROR_IMPL_KIND_TRAIT, ERROR_RAISER_COMPONENT, ERROR_RAISER_TRAIT,
 };
 use crate::resolve::label::render_ty;
-use crate::resolve::query::{find_cgp_trait, holds, is_cgp_item, is_local_adt, render_provider};
+use crate::resolve::query::{
+    find_cgp_trait, holds, is_cgp_item, is_local_adt, redirect_path, render_provider,
+};
 
 /// Whether the ordinary bound `leaf_ref` is a source error's `ErrorImplKind` below `parent`, an
 /// `ErrorRaiser` obligation: the fact
@@ -73,7 +75,8 @@ fn format_trait<'tcx>(tcx: TyCtxt<'tcx>, source: Ty<'tcx>) -> Option<FormatTrait
 }
 
 /// How `context`'s own `DelegateComponent<ErrorRaiserComponent>` entry routes its raiser: a
-/// redirect from `open`, or the bare key wired to `raiser` itself. `None` without an entry of
+/// redirect, from `open` or a `=> @path` entry, named by its path, or the bare key wired to
+/// `raiser` itself. `None` without an entry of
 /// that concrete key, as under a namespace's blanket join, and for an entry that names another
 /// provider, whose route the help cannot rewrite.
 fn raiser_route<'tcx>(
@@ -109,17 +112,11 @@ fn raiser_route<'tcx>(
             .skip_norm_wip();
         Some((key, tcx.erase_and_anonymize_regions(delegate)))
     })?;
-    let component = render_provider(tcx, key);
-    match delegate.kind() {
-        ty::Adt(def, _)
-            if is_cgp_item(tcx, def.did(), REDIRECT_LOOKUP_TYPE, CGP_COMPONENT_CRATE) =>
-        {
-            Some(ErrorRoute::Open { component })
-        }
-        _ if delegate == raiser => Some(ErrorRoute::BareKey {
-            component,
-            provider: render_provider(tcx, delegate),
-        }),
-        _ => None,
+    if let Some(path) = redirect_path(tcx, delegate) {
+        return Some(ErrorRoute::Redirect { path });
     }
+    (delegate == raiser).then(|| ErrorRoute::BareKey {
+        component: render_provider(tcx, key),
+        provider: render_provider(tcx, delegate),
+    })
 }

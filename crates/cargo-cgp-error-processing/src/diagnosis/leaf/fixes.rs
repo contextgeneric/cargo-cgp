@@ -262,10 +262,11 @@ pub enum ErrorRoute {
         /// The raiser the key names, e.g. `RaiseAnyhowError`.
         provider: String,
     },
-    /// An `open` statement for the component, whose per-type entries route each source.
-    Open {
-        /// The component's key, e.g. `ErrorRaiserComponent`.
-        component: String,
+    /// A redirect of the component's key, from an `open` statement or a `=> @path` entry, whose
+    /// per-type entries under the path route each source.
+    Redirect {
+        /// The path the key redirects to, e.g. `@ErrorRaiserComponent` for `open` or `@app.errors`.
+        path: String,
     },
 }
 

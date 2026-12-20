@@ -11,6 +11,6 @@ error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement 
                └─ [CGP-E102] provider trait impl `ErrorRaiser<ConfigError>` with context `App` for provider `RaiseBoxedStdError`
                  └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
    = help: implement `core::error::Error` for `ConfigError`
-   = help: or route `ConfigError` to a raiser that formats it through `Debug`, with its entry `@ErrorRaiserComponent.ConfigError`
+   = help: or route `ConfigError` to a raiser that formats it through `Debug`, with its entry `@app.errors.ConfigError`
 
 For more information about this error, try `rustc --explain E0277`.
