@@ -6,7 +6,8 @@ impl Leaf {
     /// Fold the `help` facts of `other`, the same cause reached another way, into this leaf: adding
     /// a field stays confirmed only when both routes confirm it, and a type, a near miss, or a
     /// builder's step list is kept only when both routes name the same one, since a help naming one
-    /// route's would not fix the other.
+    /// route's would not fix the other. A copied field's `CloneField` stays only when both routes
+    /// confirm `Clone`.
     pub fn reconcile_fix(&mut self, other: &Leaf) {
         fn agree(mine: &mut Option<String>, theirs: &Option<String>) {
             if mine != theirs {
@@ -94,6 +95,10 @@ impl Leaf {
             ) if steps.fields != theirs.fields || steps.before != theirs.before => {
                 *steps = Default::default();
             }
+            (
+                Leaf::CopiedFieldNotCopy { fix, .. },
+                Leaf::CopiedFieldNotCopy { fix: theirs, .. },
+            ) => fix.clone &= theirs.clone,
             _ => {}
         }
     }

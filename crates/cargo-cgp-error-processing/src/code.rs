@@ -307,3 +307,8 @@ pub const DEP_WIRING_WITHOUT_PROVIDER_FOR: &str = "CGP-E128";
 /// `CGP-E129`: a consumer-trait method called on a type parameter its generic item does not bound
 /// by the consumer trait, `the type parameter \`T\` of \`f\` is not bounded by \`Trait\``.
 pub const DEP_UNBOUNDED_PARAMETER: &str = "CGP-E129";
+
+/// `CGP-E131`: a field that a bare owned `#[implicit]` argument reads by value through `CopyField`,
+/// whose type is not `Copy`,
+/// `the field \`f\` of \`T\` is read by value, and \`String\` is not \`Copy\``.
+pub const DEP_COPIED_FIELD_NOT_COPY: &str = "CGP-E131";

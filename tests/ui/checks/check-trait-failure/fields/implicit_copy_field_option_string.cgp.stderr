@@ -1,14 +1,15 @@
-error[E0277]: the trait bound `String: Copy` is not satisfied
-  --> src/main.rs:32:27
+error[E0277]: [CGP-E001] the field `nick` of `App` is read by value, and `Option<String>` is not `Copy`
+  --> src/main.rs:33:27
    |
-32 | check_components! { App { GreeterComponent, } }
-   |                           ^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+33 | check_components! { App { GreeterComponent, } }
+   |                           ^^^^^^^^^^^^^^^^
    |
-   = note: this is required through the dependency chain:
+   = note: root cause: [CGP-E131] the field `nick` of `App` is read by value, and `Option<String>` is not `Copy`
+           this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanGreet` for context `App`
              └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetNick`
                └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("nick")>` for `CopyField`
-                 └─ [CGP-E104] trait impl `Copy` for `Option<String>`
-                   └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
+                 └─ [CGP-E131] the field `nick` of `App` is read by value, and `Option<String>` is not `Copy`
+   = help: borrow the field, as `nick: Option<&str>`, or clone it, as `#[implicit(CloneField)] nick: Option<String>` with `use cgp::core::field::impls::CloneField;`
 
 For more information about this error, try `rustc --explain E0277`.

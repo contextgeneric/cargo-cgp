@@ -1,24 +1,24 @@
 error[E0277]: the trait bound `String: Copy` is not satisfied
-  --> src/main.rs:40:9
+  --> src/main.rs:41:9
    |
-40 |         GreeterComponent,
+41 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
    |
    = note: required for `CopyField` to implement `ValueGetter<App, Symbol<4, Chars<..>>>`
 note: required for `GreetOwned` to implement `IsProviderFor<GreeterComponent, App>`
-  --> src/main.rs:20:1
+  --> src/main.rs:21:1
    |
-20 | #[cgp_impl(new GreetOwned)]
+21 | #[cgp_impl(new GreetOwned)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:38:1
+  --> src/main.rs:39:1
    |
-38 | / check_components! {
-39 | |     App {
-40 | |         GreeterComponent,
-41 | |     }
-42 | | }
+39 | / check_components! {
+40 | |     App {
+41 | |         GreeterComponent,
+42 | |     }
+43 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

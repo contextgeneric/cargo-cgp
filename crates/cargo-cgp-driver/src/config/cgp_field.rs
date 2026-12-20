@@ -3,6 +3,14 @@
 /// The getter provider that reads one named field, defined by [`CGP_FIELD_CRATE`].
 pub const USE_FIELD_TYPE: &str = "UseField";
 
+/// The owned-read trait (defined by [`CGP_FIELD_CRATE`]) that a bare owned `#[implicit]` argument
+/// reads its field through, by value.
+pub const VALUE_GETTER_TRAIT: &str = "ValueGetter";
+
+/// The getter (defined by [`CGP_FIELD_CRATE`]) that reads a field by value with a copy, whose
+/// [`VALUE_GETTER_TRAIT`] impl requires the field's type to be `Copy`.
+pub const COPY_FIELD_TYPE: &str = "CopyField";
+
 /// The item name of the field-access trait whose unmet bound is the root cause the typed
 /// resolver reports, paired with [`CGP_FIELD_CRATE`] to confirm a leaf obligation is a
 /// genuine CGP `HasField` before decoding its `Symbol!` field name.

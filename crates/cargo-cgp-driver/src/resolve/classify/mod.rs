@@ -11,6 +11,7 @@
 //! compiler queries these share with the walk and the detectors, such as the type an owner supplies
 //! for a projected associated type, live in the [query layer](crate::resolve::query).
 
+mod copied_field;
 mod data;
 mod field;
 mod fix;
@@ -18,6 +19,7 @@ mod known;
 mod leaf;
 mod reportable;
 
+pub use copied_field::*;
 pub use data::*;
 pub use field::*;
 pub use fix::*;

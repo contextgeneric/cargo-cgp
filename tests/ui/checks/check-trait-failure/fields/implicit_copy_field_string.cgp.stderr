@@ -1,13 +1,15 @@
-error[E0277]: the trait bound `String: Copy` is not satisfied
-  --> src/main.rs:40:9
+error[E0277]: [CGP-E001] the field `name` of `App` is read by value, and `String` is not `Copy`
+  --> src/main.rs:41:9
    |
-40 |         GreeterComponent,
-   |         ^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+41 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
    |
-   = note: this is required through the dependency chain:
+   = note: root cause: [CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy`
+           this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanGreet` for context `App`
              └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetOwned`
                └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("name")>` for `CopyField`
-                 └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
+                 └─ [CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy`
+   = help: borrow the field, as `name: &str`, or clone it, as `#[implicit(CloneField)] name: String` with `use cgp::core::field::impls::CloneField;`
 
 For more information about this error, try `rustc --explain E0277`.

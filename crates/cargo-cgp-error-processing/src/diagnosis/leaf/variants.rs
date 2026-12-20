@@ -1,8 +1,8 @@
 //! The causes a dependency chain bottoms out on.
 
 use crate::diagnosis::leaf::{
-    AdapterFix, CoreProviderFix, DeriveFix, EntryFix, FieldFix, FieldIssue, MethodFix, NearMiss,
-    ProvidesFix, StepsFix,
+    AdapterFix, CopiedFieldFix, CoreProviderFix, DeriveFix, EntryFix, FieldFix, FieldIssue,
+    MethodFix, NearMiss, ProvidesFix, StepsFix,
 };
 use crate::diagnosis::node::PartialKind;
 
@@ -318,6 +318,20 @@ pub enum Leaf {
         /// The method a partial value takes in place of the one called, for the `help`. Like
         /// [`NearMiss`], it is not part of the leaf's identity.
         replacement: MethodFix,
+    },
+    /// A field that a bare owned `#[implicit]` argument reads by value through `CopyField`, whose
+    /// type is not `Copy`. `CopyField`'s `ValueGetter` impl requires the field's type to be `Copy`,
+    /// so a `String` field read as `#[implicit] name: String` fails there.
+    CopiedFieldNotCopy {
+        /// The field, e.g. `name`.
+        field: String,
+        /// The struct that holds it, e.g. `App`, or the struct a builder builds.
+        owner: String,
+        /// The field's type, e.g. `String`.
+        field_ty: String,
+        /// The borrow and the clone a `help` names. Like [`NearMiss`], it is not part of the
+        /// leaf's identity.
+        fix: CopiedFieldFix,
     },
     /// Any other terminal unmet bound: an ordinary trait bound such as `f64: Eq`, or a trait
     /// bound the walk cannot descend further. The emitter keeps rustc's own header for these and

@@ -1,8 +1,9 @@
 //! The `help` lines a plan attaches: the fix each kind of cause calls for, merged per owner.
 
 use cargo_cgp_error_processing::{
-    Adapter, AdapterFix, Causes, CoreProviderFix, CoreProviderHint, DeriveFix, EntryFix, FieldFix,
-    MethodFix, NearMiss, PartialKind, ProvidedComponent, ProvidesFix, SuggestedCall,
+    Adapter, AdapterFix, BorrowShape, Causes, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
+    DeriveFix, EntryFix, FieldFix, MethodFix, NearMiss, PartialKind, ProvidedComponent,
+    ProvidesFix, SuggestedCall, borrowed_type,
 };
 
 use super::*;
@@ -545,6 +546,63 @@ fn an_unbounded_parameter_names_the_bound_to_add() {
         fix_help_messages(&[app_cause(leaf)]),
         vec!["add the bound `Context: CanGreet` to `run`".to_owned()]
     );
+}
+
+/// A field `field` of `App`, of type `field_ty`, read by value through `CopyField`.
+fn copied_field(field: &str, field_ty: &str, borrow: BorrowShape, clone: bool) -> Leaf {
+    Leaf::CopiedFieldNotCopy {
+        field: field.to_owned(),
+        owner: "App".to_owned(),
+        field_ty: field_ty.to_owned(),
+        fix: CopiedFieldFix { borrow, clone },
+    }
+}
+
+// Property: a field read by value whose type is not `Copy` gets the `CGP-E131` lead, and one
+//   `help` that borrows it and, only when its type is `Clone`, clones it with `CloneField` and its
+//   `use` (the error-code catalog's `CGP-E131`).
+#[test]
+fn a_copied_field_names_the_borrow_and_the_clone_when_it_is_clone() {
+    let clonable = copied_field("name", "String", BorrowShape::Str, true);
+    assert_eq!(
+        dependency_tree_leaf(&clonable),
+        "[CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy`"
+    );
+    assert_eq!(
+        fix_help_messages(&[app_cause(clonable)]),
+        vec![
+            "borrow the field, as `name: &str`, or clone it, as `#[implicit(CloneField)] name: \
+             String` with `use cgp::core::field::impls::CloneField;`"
+                .to_owned()
+        ]
+    );
+    let unclonable = copied_field("handle", "Handle", BorrowShape::Ref, false);
+    assert_eq!(
+        fix_help_messages(&[app_cause(unclonable)]),
+        vec!["borrow the field, as `handle: &Handle`".to_owned()]
+    );
+}
+
+// Property: the postcondition of borrowed_type, one case per shape.
+#[test]
+fn a_borrow_takes_the_form_of_its_field_type() {
+    assert_eq!(borrowed_type(BorrowShape::Str, "String"), "&str");
+    assert_eq!(
+        borrowed_type(BorrowShape::OptionStr, "Option<String>"),
+        "Option<&str>"
+    );
+    assert_eq!(borrowed_type(BorrowShape::Ref, "Config"), "&Config");
+}
+
+// Property: one copied field reached by two routes keeps `CloneField` in its `help` only when
+//   both routes confirm `Clone`, since the reconciled fix must hold for every route.
+#[test]
+fn a_copied_field_keeps_the_clone_only_when_every_route_confirms_it() {
+    let helps = helps_of_two_routes([
+        copied_field("name", "String", BorrowShape::Str, true),
+        copied_field("name", "String", BorrowShape::Str, false),
+    ]);
+    assert_eq!(helps, vec!["borrow the field, as `name: &str`".to_owned()]);
 }
 
 /// The `help`s of one cause reached by two routes, one ending at each of `leaves`.

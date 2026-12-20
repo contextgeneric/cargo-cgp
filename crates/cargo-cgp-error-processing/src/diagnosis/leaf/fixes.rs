@@ -152,6 +152,44 @@ impl StepsFix {
     }
 }
 
+/// What a `help` names for a
+/// [`Leaf::CopiedFieldNotCopy`](crate::diagnosis::Leaf::CopiedFieldNotCopy): the borrow the field's
+/// type takes, and whether `CloneField` serves it. Like [`NearMiss`], it is carried for the `help`
+/// and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct CopiedFieldFix {
+    /// The borrowed form of the field's type.
+    pub borrow: BorrowShape,
+    /// Whether the solver confirms that the field's type is `Clone`, so `CloneField` reads it.
+    pub clone: bool,
+}
+
+/// The borrowed form an implicit argument takes for a field's type, which the `#[implicit]`
+/// conversions accept: a `String` as `&str`, an `Option<String>` as `Option<&str>`, and any other
+/// `T` as `&T`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum BorrowShape {
+    /// A `String`, borrowed as `&str`.
+    Str,
+    /// An `Option<String>`, borrowed as `Option<&str>`.
+    OptionStr,
+    /// Any other type `T`, borrowed as `&T`.
+    #[default]
+    Ref,
+}
+
+/// The type an implicit argument writes to borrow a field of type `field_ty` in the form `shape`.
+///
+/// Postcondition: `"&str"` for `Str`, `"Option<&str>"` for `OptionStr`, and `&` followed by
+/// `field_ty` for `Ref`.
+pub fn borrowed_type(shape: BorrowShape, field_ty: &str) -> String {
+    match shape {
+        BorrowShape::Str => "&str".to_owned(),
+        BorrowShape::OptionStr => "Option<&str>".to_owned(),
+        BorrowShape::Ref => format!("&{field_ty}"),
+    }
+}
+
 /// Equality and hashing that treat every value alike, for the facts a leaf carries for its `help`s
 /// alone.
 macro_rules! identity_free {
@@ -179,3 +217,4 @@ identity_free!(DeriveFix);
 identity_free!(EntryFix);
 identity_free!(MethodFix);
 identity_free!(StepsFix);
+identity_free!(CopiedFieldFix);

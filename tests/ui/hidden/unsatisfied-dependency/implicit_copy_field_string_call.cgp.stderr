@@ -1,13 +1,14 @@
-error[E0599]: [CGP-E003] the trait bound `String: Copy` is not satisfied
+error[E0599]: [CGP-E003] the field `name` of `App` is read by value, and `String` is not `Copy`
   --> src/main.rs:27:38
    |
 27 |     let _ = App { name: "a".into() }.greet();
    |                                      ^^^^^
    |
-   = note: root cause: [CGP-E117] the trait bound `String: Copy` is not satisfied
+   = note: root cause: [CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy`
            this is required through the dependency chain:
              [CGP-E104] trait impl `Greet` for `App`
              └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("name")>` for `CopyField`
-               └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
+               └─ [CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy`
+   = help: borrow the field, as `name: &str`, or clone it, as `#[implicit(CloneField)] name: String` with `use cgp::core::field::impls::CloneField;`
 
 For more information about this error, try `rustc --explain E0599`.

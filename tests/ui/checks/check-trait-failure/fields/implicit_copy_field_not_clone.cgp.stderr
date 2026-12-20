@@ -1,13 +1,15 @@
-error[E0277]: the trait bound `Handle: Copy` is not satisfied
+error[E0277]: [CGP-E001] the field `handle` of `App` is read by value, and `Handle` is not `Copy`
   --> src/main.rs:44:9
    |
 44 |         OpenerComponent,
-   |         ^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Handle`
+   |         ^^^^^^^^^^^^^^^
    |
-   = note: this is required through the dependency chain:
+   = note: root cause: [CGP-E131] the field `handle` of `App` is read by value, and `Handle` is not `Copy`
+           this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanOpen` for context `App`
              └─ [CGP-E102] provider trait impl `Opener` with context `App` for provider `OpenOwned`
                └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("handle")>` for `CopyField`
-                 └─ [CGP-E117] the trait bound `Handle: Copy` is not satisfied
+                 └─ [CGP-E131] the field `handle` of `App` is read by value, and `Handle` is not `Copy`
+   = help: borrow the field, as `handle: &Handle`
 
 For more information about this error, try `rustc --explain E0277`.

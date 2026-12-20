@@ -1,8 +1,9 @@
 //! Choosing the fixes a cause's leaf calls for.
 
 use crate::diagnosis::leaf::{
-    Adapter, AdapterFix, CoreProviderFix, CoreProviderHint, DeriveFix, EntryFix, FieldIssue, Leaf,
-    MethodFix, NearMiss, ProvidedComponent, ProvidesFix, StepsFix, SuggestedCall,
+    Adapter, AdapterFix, CopiedFieldFix, CoreProviderFix, CoreProviderHint, DeriveFix, EntryFix,
+    FieldIssue, Leaf, MethodFix, NearMiss, ProvidedComponent, ProvidesFix, StepsFix, SuggestedCall,
+    borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -94,6 +95,12 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
         }
         Leaf::AssocTypeMismatch { .. } => fixes.extend(assoc_mismatch_help(leaf).map(whole)),
         Leaf::FieldsNotSet { steps, .. } => fixes.extend(set_field_helps(steps).map(whole)),
+        Leaf::CopiedFieldNotCopy {
+            field,
+            field_ty,
+            fix,
+            ..
+        } => fixes.push(whole(copied_field_help(field, field_ty, fix))),
         Leaf::FieldAlreadySet { name, steps, .. } => {
             fixes.extend(remove_step_help(name, steps).map(whole));
         }
@@ -310,4 +317,22 @@ fn assoc_mismatch_help(leaf: &Leaf) -> Option<String> {
     Some(format!(
         "wire `{component}` to `UseType<{required}>` in the wiring for `{owner}`, or change the provider to work with `{actual}`"
     ))
+}
+
+/// The `help` for a field read by value whose type is not `Copy`: borrow it in the form its type
+/// takes, or clone it with `CloneField` when the solver confirms `Clone`. `CloneField` is not in
+/// the prelude, so the help names its `use`.
+fn copied_field_help(field: &str, field_ty: &str, fix: &CopiedFieldFix) -> String {
+    let borrow = format!(
+        "borrow the field, as `{field}: {}`",
+        borrowed_type(fix.borrow, field_ty)
+    );
+    if fix.clone {
+        format!(
+            "{borrow}, or clone it, as `#[implicit(CloneField)] {field}: {field_ty}` with \
+             `use cgp::core::field::impls::CloneField;`"
+        )
+    } else {
+        borrow
+    }
 }

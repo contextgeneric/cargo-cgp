@@ -1,14 +1,15 @@
 //! A bare owned `#[implicit]` `Option<String>` argument read through `CopyField`.
 //!
 //! A bare owned implicit argument reads through `CopyField`, which requires the field's type to be
-//! `Copy`. `Option<String>` is `Copy` only when `String` is, so the provider check fails on
-//! `String: Copy`. The tool names that bound without saying to read the field as `Option<&str>` or
-//! to clone it with `#[implicit(CloneField)]`.
+//! `Copy`. `Option<String>` is `Copy` only when `String` is, so the provider check fails at
+//! `CopyField`'s impl. The tool leads with `[CGP-E131]` on the field `nick`, whose type
+//! `Option<String>` is not `Copy`. Its help says to borrow the field as `nick: Option<&str>`, or
+//! to clone it with `#[implicit(CloneField)]` and the import.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
 //@quality: acceptable
-//@codes: CGP-E101 CGP-E102 CGP-E104 CGP-E117
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E104 CGP-E131
 
 use cgp::prelude::*;
 

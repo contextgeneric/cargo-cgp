@@ -3,9 +3,9 @@
 //!
 //! A bare owned implicit argument reads through `CopyField`, whose `ValueGetter` impl requires the
 //! context's field type to be `Copy`. `App`'s `name` field is a `String`, so calling `greet` fails.
-//! The tool reports "the trait bound `String: Copy` is not satisfied" through `CopyField`'s
-//! `ValueGetter`. It does not say to borrow the argument as `&str` or to clone it with
-//! `#[implicit(CloneField)]`.
+//! The tool leads with `[CGP-E131]`: the field `name` of `App` is read by value, and `String` is
+//! not `Copy`. Its help says to borrow the field as `name: &str`, or to clone it with
+//! `#[implicit(CloneField)]` and the import.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

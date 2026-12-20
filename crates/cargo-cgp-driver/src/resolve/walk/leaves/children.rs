@@ -4,7 +4,7 @@ use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::cache::SubResult;
-use crate::resolve::classify::{derive_applies, wiring_without_provider_for};
+use crate::resolve::classify::{copied_field_leaf, derive_applies, wiring_without_provider_for};
 use crate::resolve::data::{data_derive, is_data_trait};
 use crate::resolve::query::{
     holds, impl_where_obligations, misdirected_impl_clauses, projection_mismatch, unmet_projection,
@@ -111,6 +111,10 @@ pub fn select_children<'tcx>(
         .into_iter()
         .filter(|nested| !holds(tcx, *nested))
         .collect();
+    // A bare owned `#[implicit]` read of a non-`Copy` field states its cause at `CopyField`'s impl.
+    if let Some(leaf) = copied_field_leaf(tcx, leaf_ref, &failing) {
+        return NodeStep::Complete(cause_result(tcx, erased, context, leaf, self_fp));
+    }
     // An impl the obligation's `Self` can never use. At the walk's root, the seed is itself the
     // cause. rustc's diagnostic already names it with its helps, so the walk finds nothing. Below
     // the root, the obligation is the leaf. A data operation keeps its own impl, because its data

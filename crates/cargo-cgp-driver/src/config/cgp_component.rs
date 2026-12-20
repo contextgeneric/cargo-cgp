@@ -46,3 +46,7 @@ pub const USE_DELEGATE_TYPE: &str = "UseDelegate";
 /// The getter provider of a multi-method getter, which reads each method's field by the method's
 /// name, defined by [`CGP_COMPONENT_CRATE`].
 pub const USE_FIELDS_TYPE: &str = "UseFields";
+
+/// The provider (defined by [`CGP_COMPONENT_CRATE`]) that implements a trait through the context's
+/// own consumer impl, and the default inner getter of `cgp-field`'s owned getters.
+pub const USE_CONTEXT_TYPE: &str = "UseContext";
