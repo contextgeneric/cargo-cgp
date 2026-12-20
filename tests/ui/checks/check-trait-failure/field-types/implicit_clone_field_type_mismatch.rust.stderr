@@ -1,0 +1,25 @@
+error[E0271]: type mismatch resolving `<CloneField as ValueGetter<App, Symbol<5, _>>>::Value == String`
+  --> src/main.rs:41:9
+   |
+41 |         LabelerComponent,
+   |         ^^^^^^^^^^^^^^^^ expected `String`, found `u64`
+   |
+note: required for `CloneLabel` to implement `IsProviderFor<LabelerComponent, App>`
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_impl(new CloneLabel)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `App` to implement `CanUseComponent<LabelerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:39:1
+   |
+39 | / check_components! {
+40 | |     App {
+41 | |         LabelerComponent,
+42 | |     }
+43 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

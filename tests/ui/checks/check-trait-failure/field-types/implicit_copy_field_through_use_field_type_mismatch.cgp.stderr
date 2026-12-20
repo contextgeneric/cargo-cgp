@@ -1,0 +1,12 @@
+error[E0271]: [CGP-E005] associated type `Value` of `ValueGetter` on `CopyField<UseField<Symbol!("height_cm")>>` is `i32`, but `f64` is required
+  --> src/main.rs:41:9
+   |
+41 |         HeightReaderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanReadHeight` for context `App`
+             └─ [CGP-E102] provider trait impl `HeightReader` with context `App` for provider `ReadHeightCm`
+               └─ [CGP-E116] associated type `Value` of `ValueGetter` on `CopyField<UseField<Symbol!("height_cm")>>` is `i32`, but `f64` is required
+
+For more information about this error, try `rustc --explain E0271`.

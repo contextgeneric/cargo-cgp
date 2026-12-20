@@ -1,0 +1,12 @@
+error[E0271]: [CGP-E005] associated type `Value` of `ValueGetter` on `CloneField` is `u64`, but `String` is required
+  --> src/main.rs:41:9
+   |
+41 |         LabelerComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanLabel` for context `App`
+             └─ [CGP-E102] provider trait impl `Labeler` with context `App` for provider `CloneLabel`
+               └─ [CGP-E116] associated type `Value` of `ValueGetter` on `CloneField` is `u64`, but `String` is required
+
+For more information about this error, try `rustc --explain E0271`.
