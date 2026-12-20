@@ -4,7 +4,8 @@
 //! `#[implicit(CloneField)] label: String` reads the `label` field through
 //! `CloneField<UseContext>`, whose `ValueGetter::Value` is the field's type. `App` declares
 //! `label: u64`, so the projection resolves to `u64` where `String` is required, an `E0271`. The
-//! tool names the mismatch on the `Value` of `ValueGetter` on `CloneField`, under `[CGP-E005]`.
+//! tool names the field and both types, under `[CGP-E004]`: field `label` on `App` has type `u64`,
+//! but `String` is required.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

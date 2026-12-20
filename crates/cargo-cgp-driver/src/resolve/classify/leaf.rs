@@ -11,10 +11,10 @@ use crate::config::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT, HAS_FIELD_TRAIT,
 };
 use crate::resolve::classify::{
-    builder_target, classify_data_leaf, core_provider_hint, field_issue, field_type,
-    has_named_fields, is_blanket_dead_end, is_dispatch_lookup, provided_components,
-    provider_for_other_arguments, required_field_type, similar_field, similar_wired_key,
-    tuple_index_tag, unset_builder_field, wrapping_adapters,
+    builder_target, classify_data_leaf, copied_field_type_mismatch, core_provider_hint,
+    field_issue, field_type, has_named_fields, is_blanket_dead_end, is_dispatch_lookup,
+    provided_components, provider_for_other_arguments, required_field_type, similar_field,
+    similar_wired_key, tuple_index_tag, unset_builder_field, wrapping_adapters,
 };
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
@@ -56,6 +56,13 @@ pub fn classify_leaf<'tcx>(
         DELEGATE_COMPONENT_TRAIT,
         CGP_COMPONENT_CRATE,
     );
+    // An owned `#[implicit]` read of a field of another type fails on its getter's `Value`, which
+    // names the field as a `HasField` projection does.
+    if let Some(mismatch) = mismatch
+        && let Some(leaf) = copied_field_type_mismatch(tcx, mismatch)
+    {
+        return Some(leaf);
+    }
     // A projection mismatch on a trait that is *not* `HasField`, most often a CGP abstract type the
     // context binds one way and a provider pins another. Classified before the trait-keyed branches
     // below, since the leaf is about the projected type rather than the trait bound (which holds).

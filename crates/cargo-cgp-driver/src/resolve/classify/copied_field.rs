@@ -5,11 +5,14 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
 use rustc_span::sym;
 
 use crate::config::{
-    CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, COPY_FIELD_TYPE, USE_CONTEXT_TYPE, VALUE_GETTER_TRAIT,
+    CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, CLONE_FIELD_TYPE, COPY_FIELD_TYPE, USE_CONTEXT_TYPE,
+    VALUE_GETTER_TRAIT,
 };
-use crate::resolve::classify::builder_target;
+use crate::resolve::classify::{builder_target, field_type};
 use crate::resolve::label::render_ty;
-use crate::resolve::query::{decode_symbol, holds, is_cgp_item, projected_type};
+use crate::resolve::query::{
+    ProjectionMismatch, decode_symbol, holds, is_cgp_item, projected_type,
+};
 
 /// The cause that the obligation `node` states itself, when it is a bare owned `#[implicit]` read
 /// of a field whose type is not `Copy`: `CopyField<UseContext>: ValueGetter<Context, Tag>` whose
@@ -83,6 +86,63 @@ pub fn copied_field_leaf<'tcx>(
             borrow: borrow_shape(tcx, field_ty),
             clone,
         },
+    })
+}
+
+/// The field-type mismatch that an owned `#[implicit]` read states at its getter's `Value`, when
+/// the argument reads a field of its own name by value and the field has another type:
+/// `<CopyField<UseContext> as ValueGetter<Context, Tag>>::Value == Expected`, or the same through
+/// `CloneField<UseContext>`. The leaf is the [`Leaf::FieldTypeMismatch`] that a `HasField`
+/// projection gives, on the struct that holds the field or the struct a builder builds. `None` for
+/// any other mismatch.
+///
+/// Postcondition: `Some` only when all of these hold:
+/// - the projection's trait is `cgp-field`'s `ValueGetter`, and its tag decodes to a field name;
+/// - its `Self` is `cgp-field`'s `CopyField` or `CloneField` with `cgp-component`'s `UseContext`
+///   as its getter;
+/// - the struct declares a field of that name, whose type the leaf names.
+pub fn copied_field_type_mismatch<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    mismatch: ProjectionMismatch<'tcx>,
+) -> Option<Leaf> {
+    let trait_ref = mismatch.trait_ref;
+    if !is_cgp_item(tcx, trait_ref.def_id, VALUE_GETTER_TRAIT, CGP_FIELD_CRATE) {
+        return None;
+    }
+    let ty::Adt(getter, getter_args) = trait_ref.self_ty().kind() else {
+        return None;
+    };
+    if !is_cgp_item(tcx, getter.did(), COPY_FIELD_TYPE, CGP_FIELD_CRATE)
+        && !is_cgp_item(tcx, getter.did(), CLONE_FIELD_TYPE, CGP_FIELD_CRATE)
+    {
+        return None;
+    }
+    // A getter over another getter, such as `UseField`, reads a field that the argument's name may
+    // not give.
+    let ty::Adt(inner, _) = getter_args.type_at(0).kind() else {
+        return None;
+    };
+    if !is_cgp_item(tcx, inner.did(), USE_CONTEXT_TYPE, CGP_COMPONENT_CRATE) {
+        return None;
+    }
+    let name = decode_symbol(tcx, trait_ref.args.type_at(2))?;
+    let context = tcx.erase_and_anonymize_regions(trait_ref.args.type_at(1));
+    // A builder stores the field as its marker's `Map` of the struct's own field type, so the
+    // struct names the field and its type.
+    let owner = builder_target(tcx, context).unwrap_or(context);
+    let actual = field_type(tcx, owner, &name)?;
+    let expected = mismatch.expected.to_string();
+    // A required type that projects through the context's wiring keeps that form, with what it
+    // reduces to beside it, as a `HasField` projection's does.
+    let expected_normalized = projected_type(tcx, mismatch.expected)
+        .map(|ty| ty.to_string())
+        .filter(|normalized| *normalized != expected);
+    Some(Leaf::FieldTypeMismatch {
+        actual,
+        name,
+        owner: owner.to_string(),
+        expected,
+        expected_normalized,
     })
 }
 

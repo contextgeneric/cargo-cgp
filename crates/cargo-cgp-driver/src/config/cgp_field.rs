@@ -11,6 +11,10 @@ pub const VALUE_GETTER_TRAIT: &str = "ValueGetter";
 /// [`VALUE_GETTER_TRAIT`] impl requires the field's type to be `Copy`.
 pub const COPY_FIELD_TYPE: &str = "CopyField";
 
+/// The getter (defined by [`CGP_FIELD_CRATE`]) that reads a field by value with a clone, whose
+/// [`VALUE_GETTER_TRAIT`] impl requires the field's type to be `Clone`.
+pub const CLONE_FIELD_TYPE: &str = "CloneField";
+
 /// The function (defined by [`CGP_FIELD_CRATE`]) that the getter macros call to copy an owned
 /// return, whose `T: Copy` bound fails for a return type that is not `Copy`.
 pub const COPY_VALUE_FN: &str = "copy_value";

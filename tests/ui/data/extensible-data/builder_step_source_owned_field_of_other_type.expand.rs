@@ -5,7 +5,8 @@
 //! is a `u16`. The call-site anchor types the receiver as the builder with `port` set, through
 //! `build_port`'s trait. The `Value` of `CopyField`'s `ValueGetter` on that builder resolves to
 //! `u16` where `u32` is required, so the step's call fails with an `E0599`. The tool names the
-//! mismatch on that `Value`, under `[CGP-E051]`.
+//! field on `App`, the struct the builder builds, under `[CGP-E051]`: field `port` on `App` has
+//! type `u16`, but `u32` is required.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

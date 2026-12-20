@@ -1,12 +1,12 @@
 error[E0599]: the method `build_server` exists for struct `__PartialApp<IsPresent, IsNothing>`, but its trait bounds were not satisfied
-  --> src/main.rs:42:10
+  --> src/main.rs:43:10
    |
-22 | pub struct App {
+23 | pub struct App {
    | -------------- method `build_server` not found for this struct because it doesn't satisfy `__PartialApp<IsPresent, IsNothing>: BuildServer`
 ...
-40 |     let _: App = App::builder()
-41 |         .build_port()
-42 |         .build_server()
+41 |     let _: App = App::builder()
+42 |         .build_port()
+43 |         .build_server()
    |          ^^^^^^^^^^^^
    |
   ::: $CGP/crates/core/cgp-field/src/impls/copy_field.rs:11:1
@@ -15,12 +15,12 @@ error[E0599]: the method `build_server` exists for struct `__PartialApp<IsPresen
    | ----------------------------------------- doesn't satisfy `<_ as ValueGetter<__PartialApp<IsPresent, IsNothing>, Symbol<4, Chars<..>>>>::Value = u32`
    |
 note: trait bound `<CopyField as ValueGetter<__PartialApp<IsPresent, IsNothing>, Symbol<4, cgp::macro_prelude::Chars<..>>>>::Value = u32` was not satisfied
-  --> src/main.rs:33:1
+  --> src/main.rs:34:1
    |
-33 | #[cgp_fn]
+34 | #[cgp_fn]
    | ^^^^^^^^^
-34 | #[builder(server => build_server)]
-35 | pub fn connect_server(&self, #[implicit] port: u32) -> Server {
+35 | #[builder(server => build_server)]
+36 | pub fn connect_server(&self, #[implicit] port: u32) -> Server {
    |        ^^^^^^^^^^^^^^
    = note: the following trait bounds were not satisfied:
            `&__PartialApp<IsPresent, IsNothing>: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
@@ -29,9 +29,9 @@ note: trait bound `<CopyField as ValueGetter<__PartialApp<IsPresent, IsNothing>,
            which is required by `&mut __PartialApp<IsPresent, IsNothing>: BuildServer`
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `BuildServer` defines an item `build_server`, perhaps you need to implement it
-  --> src/main.rs:33:1
+  --> src/main.rs:34:1
    |
-33 | #[cgp_fn]
+34 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

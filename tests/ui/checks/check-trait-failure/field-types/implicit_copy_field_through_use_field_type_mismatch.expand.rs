@@ -4,7 +4,9 @@
 //! `#[implicit(CopyField<UseField<Symbol!("height_cm")>>)] height: f64` copies the `height_cm`
 //! field, an `i32`, so `CopyField`'s `ValueGetter::Value` resolves to `i32` where `f64` is
 //! required, an `E0271`. The argument's name is not the field's, so the tool names the mismatch on
-//! the `Value` of `ValueGetter` on `CopyField<UseField<…>>`, under `[CGP-E005]`.
+//! the `Value` of `ValueGetter` on `CopyField<UseField<…>>`, under `[CGP-E005]`. `App` also has a
+//! `height` field, which the getter does not read. The tool leaves it out, although the argument's
+//! name gives it.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -106,6 +108,7 @@ where
 pub struct ReadHeightCm;
 pub struct App {
     pub height_cm: i32,
+    pub height: u8,
 }
 impl HasField<Symbol!("height_cm")> for App {
     type Value = i32;
@@ -122,6 +125,23 @@ impl HasFieldMut<Symbol!("height_cm")> for App {
         key: ::core::marker::PhantomData<Symbol!("height_cm")>,
     ) -> &mut Self::Value {
         &mut self.height_cm
+    }
+}
+impl HasField<Symbol!("height")> for App {
+    type Value = u8;
+    fn get_field(
+        &self,
+        key: ::core::marker::PhantomData<Symbol!("height")>,
+    ) -> &Self::Value {
+        &self.height
+    }
+}
+impl HasFieldMut<Symbol!("height")> for App {
+    fn get_field_mut(
+        &mut self,
+        key: ::core::marker::PhantomData<Symbol!("height")>,
+    ) -> &mut Self::Value {
+        &mut self.height
     }
 }
 impl DelegateComponent<HeightReaderComponent> for App {

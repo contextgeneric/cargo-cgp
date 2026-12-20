@@ -1,24 +1,24 @@
 error[E0271]: type mismatch resolving `<CopyField<UseField<_>> as ValueGetter<App, _>>::Value == f64`
-  --> src/main.rs:41:9
+  --> src/main.rs:44:9
    |
-41 |         HeightReaderComponent,
+44 |         HeightReaderComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^ expected `f64`, found `i32`
    |
 note: required for `ReadHeightCm` to implement `IsProviderFor<HeightReaderComponent, App>`
-  --> src/main.rs:21:1
+  --> src/main.rs:23:1
    |
-21 | #[cgp_impl(new ReadHeightCm)]
+23 | #[cgp_impl(new ReadHeightCm)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: associated types for the current `impl` cannot be restricted in `where` clauses
    = note: required for `App` to implement `CanUseComponent<HeightReaderComponent>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:39:1
+  --> src/main.rs:42:1
    |
-39 | / check_components! {
-40 | |     App {
-41 | |         HeightReaderComponent,
-42 | |     }
-43 | | }
+42 | / check_components! {
+43 | |     App {
+44 | |         HeightReaderComponent,
+45 | |     }
+46 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

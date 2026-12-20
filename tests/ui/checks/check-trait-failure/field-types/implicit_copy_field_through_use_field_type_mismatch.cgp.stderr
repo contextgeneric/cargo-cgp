@@ -1,7 +1,7 @@
 error[E0271]: [CGP-E005] associated type `Value` of `ValueGetter` on `CopyField<UseField<Symbol!("height_cm")>>` is `i32`, but `f64` is required
-  --> src/main.rs:41:9
+  --> src/main.rs:44:9
    |
-41 |         HeightReaderComponent,
+44 |         HeightReaderComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^
    |
    = note: this is required through the dependency chain:

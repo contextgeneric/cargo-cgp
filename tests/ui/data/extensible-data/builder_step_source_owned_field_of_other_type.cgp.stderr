@@ -1,13 +1,13 @@
-error[E0599]: [CGP-E051] associated type `Value` of `ValueGetter` on `CopyField` is `u16`, but `u32` is required
-  --> src/main.rs:42:10
+error[E0599]: [CGP-E051] field `port` on `App` has type `u16`, but `u32` is required
+  --> src/main.rs:43:10
    |
-42 |         .build_server()
+43 |         .build_server()
    |          ^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E116] associated type `Value` of `ValueGetter` on `CopyField` is `u16`, but `u32` is required
+   = note: root cause: [CGP-E112] field `port` on `App` has type `u16`, but `u32` is required
            this is required through the dependency chain:
              [CGP-E104] trait impl `BuildServer` for the builder of `App` with `port` set
              └─ [CGP-E104] trait impl `ConnectServer` for the builder of `App` with `port` set
-               └─ [CGP-E116] associated type `Value` of `ValueGetter` on `CopyField` is `u16`, but `u32` is required
+               └─ [CGP-E112] field `port` on `App` has type `u16`, but `u32` is required
 
 For more information about this error, try `rustc --explain E0599`.
