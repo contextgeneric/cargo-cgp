@@ -36,22 +36,7 @@ pub fn copied_field_leaf<'tcx>(
     node: ty::TraitRef<'tcx>,
     failing: &[ty::PolyTraitClause<'tcx>],
 ) -> Option<Leaf> {
-    if !is_cgp_item(tcx, node.def_id, VALUE_GETTER_TRAIT, CGP_FIELD_CRATE) {
-        return None;
-    }
-    let ty::Adt(getter, getter_args) = node.self_ty().kind() else {
-        return None;
-    };
-    if !is_cgp_item(tcx, getter.did(), COPY_FIELD_TYPE, CGP_FIELD_CRATE) {
-        return None;
-    }
-    // A `CopyField` over another getter reads a field that the argument's name may not give.
-    let ty::Adt(inner, _) = getter_args.type_at(0).kind() else {
-        return None;
-    };
-    if !is_cgp_item(tcx, inner.did(), USE_CONTEXT_TYPE, CGP_COMPONENT_CRATE) {
-        return None;
-    }
+    let (field, context) = owned_read(tcx, node, &[COPY_FIELD_TYPE])?;
     // The `Copy` clause alone fails: a field the getter cannot read fails its `FieldGetter` clause
     // too, a cause that clause's own walk states.
     let copy = tcx.lang_items().copy_trait()?;
@@ -70,8 +55,6 @@ pub fn copied_field_leaf<'tcx>(
     if field_ty.has_param() || field_ty.has_non_region_infer() {
         return None;
     }
-    let field = decode_symbol(tcx, node.args.type_at(2))?;
-    let context = node.args.type_at(1);
     let owner = builder_target(tcx, context).unwrap_or(context);
     let clone = tcx.lang_items().clone_trait().is_some_and(|clone| {
         holds(
@@ -106,28 +89,12 @@ pub fn copied_field_type_mismatch<'tcx>(
     tcx: TyCtxt<'tcx>,
     mismatch: ProjectionMismatch<'tcx>,
 ) -> Option<Leaf> {
-    let trait_ref = mismatch.trait_ref;
-    if !is_cgp_item(tcx, trait_ref.def_id, VALUE_GETTER_TRAIT, CGP_FIELD_CRATE) {
-        return None;
-    }
-    let ty::Adt(getter, getter_args) = trait_ref.self_ty().kind() else {
-        return None;
-    };
-    if !is_cgp_item(tcx, getter.did(), COPY_FIELD_TYPE, CGP_FIELD_CRATE)
-        && !is_cgp_item(tcx, getter.did(), CLONE_FIELD_TYPE, CGP_FIELD_CRATE)
-    {
-        return None;
-    }
-    // A getter over another getter, such as `UseField`, reads a field that the argument's name may
-    // not give.
-    let ty::Adt(inner, _) = getter_args.type_at(0).kind() else {
-        return None;
-    };
-    if !is_cgp_item(tcx, inner.did(), USE_CONTEXT_TYPE, CGP_COMPONENT_CRATE) {
-        return None;
-    }
-    let name = decode_symbol(tcx, trait_ref.args.type_at(2))?;
-    let context = tcx.erase_and_anonymize_regions(trait_ref.args.type_at(1));
+    let (name, context) = owned_read(
+        tcx,
+        mismatch.trait_ref,
+        &[COPY_FIELD_TYPE, CLONE_FIELD_TYPE],
+    )?;
+    let context = tcx.erase_and_anonymize_regions(context);
     // A builder stores the field as its marker's `Map` of the struct's own field type, so the
     // struct names the field and its type.
     let owner = builder_target(tcx, context).unwrap_or(context);
@@ -145,6 +112,44 @@ pub fn copied_field_type_mismatch<'tcx>(
         expected,
         expected_normalized,
     })
+}
+
+/// The field that an owned `#[implicit]` read names, and the context it reads the field on, when
+/// `trait_ref` is `ValueGetter<Context, Tag>` on one of the `getters` over `UseContext`, the getter
+/// that a bare owned argument or `#[implicit(CloneField)]` lowers to. `None` for any other trait
+/// ref.
+///
+/// Postcondition: `Some((field, context))` only when all of these hold:
+/// - `trait_ref`'s trait is `cgp-field`'s `ValueGetter`, and its tag decodes to `field`;
+/// - its `Self` is one of `getters`, by name in `cgp-field`, with `cgp-component`'s `UseContext`
+///   as its getter, since a getter over another getter, such as `UseField`, reads a field that the
+///   argument's name may not give;
+/// - `context` is the trait ref's `Context` argument.
+pub fn owned_read<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    trait_ref: ty::TraitRef<'tcx>,
+    getters: &[&str],
+) -> Option<(String, Ty<'tcx>)> {
+    if !is_cgp_item(tcx, trait_ref.def_id, VALUE_GETTER_TRAIT, CGP_FIELD_CRATE) {
+        return None;
+    }
+    let ty::Adt(getter, getter_args) = trait_ref.self_ty().kind() else {
+        return None;
+    };
+    if !getters
+        .iter()
+        .any(|name| is_cgp_item(tcx, getter.did(), name, CGP_FIELD_CRATE))
+    {
+        return None;
+    }
+    let ty::Adt(inner, _) = getter_args.type_at(0).kind() else {
+        return None;
+    };
+    if !is_cgp_item(tcx, inner.did(), USE_CONTEXT_TYPE, CGP_COMPONENT_CRATE) {
+        return None;
+    }
+    let field = decode_symbol(tcx, trait_ref.args.type_at(2))?;
+    Some((field, trait_ref.args.type_at(1)))
 }
 
 /// The borrowed form that an implicit argument or a getter's return takes for a field of type `ty`.
