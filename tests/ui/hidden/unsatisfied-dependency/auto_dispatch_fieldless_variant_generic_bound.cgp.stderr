@@ -1,0 +1,12 @@
+error[E0277]: the trait bound `Product![]: HasArea` is not satisfied
+  --> src/main.rs:35:19
+   |
+35 |     let _ = total(&[Shape::Circle(Circle)]);
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             └─ [CGP-E105] the dispatch of `area` to the variant `Empty`
+               └─ [CGP-E117] the trait bound `Product![]: HasArea` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.

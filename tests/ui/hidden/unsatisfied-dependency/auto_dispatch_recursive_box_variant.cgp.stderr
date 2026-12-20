@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E003] the trait bound `Box<Expr>: CanEval` is not satisfied
+  --> src/main.rs:30:52
+   |
+30 |     let _ = Expr::Neg(Box::new(Expr::Lit(Lit(1)))).eval();
+   |                                                    ^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `Box<Expr>: CanEval` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `CanEval` for `Expr`
+             └─ [CGP-E105] the dispatch of `eval` to the variant `Neg`
+               └─ [CGP-E117] the trait bound `Box<Expr>: CanEval` is not satisfied
+
+For more information about this error, try `rustc --explain E0599`.

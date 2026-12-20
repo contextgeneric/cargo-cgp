@@ -1,0 +1,38 @@
+error[E0271]: type mismatch resolving `<Square as HasUnit>::Unit == &str`
+  --> src/main.rs:44:19
+   |
+44 |     let _ = units(&[Shape::Circle(Circle)]);
+   |             ----- ^^^^^^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<Square as HasUnit>::Unit == &str`
+   |             |
+   |             required by a bound introduced by this call
+   |
+note: expected this to be `&'static str`
+  --> src/main.rs:30:17
+   |
+30 |     type Unit = u32;
+   |                 ^^^
+note: required for `Either<Field<Symbol<6, Chars<..>>, Square>, Void>` to implement `__CgpDispatchWalk__HasUnit__unit<'__a__, __PartialRefShape<'__a__, IsRef, IsVoid, _>, _>`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_auto_dispatch]
+   | ^^^^^^^^^^^^^^^^^^^^
+19 | pub trait HasUnit {
+20 |     type Unit;
+   |          ---- unsatisfied trait bound introduced here
+   = note: 1 redundant requirement hidden
+   = note: required for `Either<Field<Symbol<6, Chars<..>>, Circle>, _>` to implement `__CgpDispatchWalk__HasUnit__unit<'__a__, __PartialRefShape<'__a__, IsRef, _, _>, _>`
+note: required for `Shape` to implement `HasUnit`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_auto_dispatch]
+   | ^^^^^^^^^^^^^^^^^^^^
+19 | pub trait HasUnit {
+   |           ^^^^^^^
+note: required by a bound in `units`
+  --> src/main.rs:40:13
+   |
+40 | fn units<T: HasUnit>(items: &[T]) -> usize {
+   |             ^^^^^^^ required by this bound in `units`
+   = note: this error originates in the attribute macro `cgp_auto_dispatch` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

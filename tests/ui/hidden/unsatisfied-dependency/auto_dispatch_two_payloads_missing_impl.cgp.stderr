@@ -1,0 +1,17 @@
+error[E0599]: [CGP-E003] the trait `HasArea` is not implemented for `Shape`: 2 root causes
+  --> src/main.rs:32:35
+   |
+32 |     let _ = Shape::Circle(Circle).area();
+   |                                   ^^^^
+   |
+   = note: root causes:
+             - [CGP-E117] the trait bound `Square: HasArea` is not satisfied
+             - [CGP-E117] the trait bound `Triangle: HasArea` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             ├─ [CGP-E105] the dispatch of `area` to the variant `Square`
+             │ └─ [CGP-E117] the trait bound `Square: HasArea` is not satisfied
+             └─ [CGP-E105] the dispatch of `area` to the variant `Triangle`
+               └─ [CGP-E117] the trait bound `Triangle: HasArea` is not satisfied
+
+For more information about this error, try `rustc --explain E0599`.

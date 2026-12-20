@@ -1,0 +1,22 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:29:5
+   |
+29 |     Rect { width: f64, height: f64 },
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: [CGP-E003] `Shape` does not implement `HasFields` and `HasExtractorRef`
+  --> src/main.rs:32:35
+   |
+32 |     let _ = Shape::Circle(Circle).area();
+   |                                   ^^^^
+   |
+   = note: root causes:
+             - [CGP-E123] `Shape` does not implement `HasFields`
+             - [CGP-E123] `Shape` does not implement `HasExtractorRef`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             ├─ [CGP-E123] `Shape` does not implement `HasFields`
+             └─ [CGP-E123] `Shape` does not implement `HasExtractorRef`
+   = help: add `#[derive(HasFields, ExtractField)]` to `Shape`
+
+For more information about this error, try `rustc --explain E0599`.

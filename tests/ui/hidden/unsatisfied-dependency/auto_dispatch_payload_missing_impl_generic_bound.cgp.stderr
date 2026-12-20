@@ -1,0 +1,16 @@
+error[E0277]: [CGP-E003] `Square` does not implement `HasFields` and `HasExtractorRef`
+  --> src/main.rs:36:19
+   |
+36 |     let _ = total(&[Shape::Circle(Circle)]);
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root causes:
+             - [CGP-E123] `Square` does not implement `HasFields`
+             - [CGP-E123] `Square` does not implement `HasExtractorRef`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Square`
+             ├─ [CGP-E123] `Square` does not implement `HasFields`
+             └─ [CGP-E123] `Square` does not implement `HasExtractorRef`
+   = help: add `#[derive(HasFields)]` to `Square`
+
+For more information about this error, try `rustc --explain E0277`.

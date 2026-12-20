@@ -1,0 +1,31 @@
+error[E0599]: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied
+  --> src/main.rs:40:35
+   |
+34 | pub enum Shape {
+   | -------------- method `area` not found for this enum because it doesn't satisfy `Shape: HasArea`
+...
+40 |     let _ = Shape::Circle(Circle).area();
+   |                                   ^^^^ method cannot be called on `Shape` due to unsatisfied trait bounds
+   |
+  ::: $CGP/crates/core/cgp-base-types/src/types/nil.rs:6:1
+   |
+ 6 | pub struct Nil;
+   | -------------- doesn't satisfy `Nil: HasArea`
+   |
+note: trait bound `Nil: HasArea` was not satisfied
+  --> src/main.rs:29:11
+   |
+28 | #[cgp_auto_dispatch]
+   | --------------------
+29 | pub trait HasArea {
+   |           ^^^^^^^ unsatisfied trait bound introduced here
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasArea` defines an item `area`, perhaps you need to implement it
+  --> src/main.rs:29:1
+   |
+29 | pub trait HasArea {
+   | ^^^^^^^^^^^^^^^^^
+30 |     fn area(&self) -> f64;
+   |
+
+For more information about this error, try `rustc --explain E0599`.
