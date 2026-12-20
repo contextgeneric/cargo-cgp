@@ -25,6 +25,13 @@ pub fn is_method_bounds_text(text: &str) -> bool {
     text.contains("trait bounds were not satisfied")
 }
 
+/// Whether a message is an unmet `Copy` bound's `E0277`, as "the trait bound `String: Copy` is not
+/// satisfied". A getter macro's `copy_value` call fails with this message, so the getter stage
+/// walks the crate's bodies only for such a diagnostic.
+pub fn is_copy_bound_text(text: &str) -> bool {
+    text.starts_with("the trait bound `") && text.ends_with(": Copy` is not satisfied")
+}
+
 /// Whether a message is rustc's "item on an unbounded type parameter" `E0599` help: "items from
 /// traits can only be used if the type parameter is bounded by the trait". This is the failure a
 /// higher-order provider hits when it calls an inner provider it never imported with

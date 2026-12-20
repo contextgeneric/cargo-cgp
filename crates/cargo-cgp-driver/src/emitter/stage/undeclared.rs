@@ -3,7 +3,7 @@
 //! `#[use_provider]`, and a getter's owned return that is not `Copy`.
 
 use cargo_cgp_error_processing::{
-    ClassPlan, is_method_bounds_text, is_unbounded_type_param_item_text,
+    ClassPlan, is_copy_bound_text, is_method_bounds_text, is_unbounded_type_param_item_text,
 };
 use rustc_errors::DiagInner;
 use rustc_errors::codes::{E0277, E0599};
@@ -88,10 +88,11 @@ pub fn missing_use_provider(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Verdic
 
 /// Reword the `E0277` a getter macro's `copy_value` call raises when a getter returns a field by
 /// value whose type is not `Copy`. rustc names only the type, at the attribute, with a note on
-/// `copy_value`'s bound. The reshape `[CGP-E071]` names the getter and keeps the caret.
+/// `copy_value`'s bound. The reshape `[CGP-E071]` names the getter and keeps the caret. Gated to
+/// an unmet `Copy` bound's message, so the detector walks the crate's bodies only for one.
 /// [`detect::detect_getter_returns_non_copy`] confirms it structurally.
 pub fn getter_returns_non_copy(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Verdict {
-    if diag.code != Some(E0277) {
+    if diag.code != Some(E0277) || !main_message_text(diag).is_some_and(is_copy_bound_text) {
         return Verdict::Continue;
     }
     let (Some(tcx), Some(primary_span)) = (tcx, diag.span.primary_span()) else {

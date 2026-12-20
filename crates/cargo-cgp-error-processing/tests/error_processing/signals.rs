@@ -4,7 +4,7 @@
 
 use cargo_cgp_error_processing::{
     explain_footer_codes, explain_list_text, explain_pointer_text, invokes_macro,
-    is_explain_footer_text, is_explain_list_text, is_method_bounds_text,
+    is_copy_bound_text, is_explain_footer_text, is_explain_list_text, is_method_bounds_text,
     is_method_probe_advice_text, is_missing_type_parameter_help_text,
     is_question_mark_cascade_text, is_recursion_limit_help_text, mentions_orphan_param_text,
     mentions_wiring_text, overflow_requirement_rest, unresolved_assoc_type,
@@ -27,6 +27,21 @@ fn wiring_signal_matches_each_wiring_trait_and_nothing_else() {
         "doesn't satisfy `_: HasField<Symbol!(\"name\")>`"
     ));
     assert!(!mentions_wiring_text("mismatched types"));
+}
+
+// Property: `is_copy_bound_text` holds for an unmet `Copy` bound's message, and not for another
+//   bound's or a bound whose trait only ends in `Copy` (its doc).
+#[test]
+fn copy_bound_signal_matches_only_a_copy_bound() {
+    assert!(is_copy_bound_text(
+        "the trait bound `String: Copy` is not satisfied"
+    ));
+    assert!(!is_copy_bound_text(
+        "the trait bound `String: Clone` is not satisfied"
+    ));
+    assert!(!is_copy_bound_text(
+        "the trait bound `String: MyCopy` is not satisfied"
+    ));
 }
 
 // Property: `is_method_bounds_text` holds for the method-bounds `E0599` and not for the
