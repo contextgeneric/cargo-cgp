@@ -1,7 +1,7 @@
 //! A hand-written impl of a `#[cgp_auto_dispatch]` trait on the enum, written before the trait.
 //!
 //! Concern: the detector could take the hand-written impl for the macro's blanket impl when it
-//! meets that impl first, so the enum's impl would come first in source order here.
+//! meets that impl first. Here the enum's impl comes first in source order.
 //! Handled: the detector tells the two impls apart by the dispatch walk that bounds only the
 //! blanket impl, in either order. The tool rewords rustc's `E0119` as `[CGP-E023]`, naming the impl
 //! for `Shape`, as `auto_dispatch_impl_on_enum` does.
