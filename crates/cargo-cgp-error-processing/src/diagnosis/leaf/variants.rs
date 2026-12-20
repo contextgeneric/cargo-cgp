@@ -351,7 +351,7 @@ pub enum Leaf {
         fix: PayloadFix,
     },
     /// A fieldless variant of an enum under a `#[cgp_auto_dispatch]` trait's walk. The walk reads
-    /// its payload as `Nil`, which lacks the trait, and an impl for `Nil` would conflict with the
+    /// its payload as `Nil`, which lacks the trait. An impl for `Nil` would conflict with the
     /// macro's blanket impl.
     FieldlessVariant {
         /// The variant, e.g. `Empty`.

@@ -3,8 +3,8 @@
 //! The blanket impl requires every variant's payload to implement `HasArea`. The payload of `Empty`
 //! is `Nil`, which does not. The tree descends through the walk's step for `Empty` and leads with
 //! ``[CGP-E003] the fieldless variant `Empty` has no payload that implements `HasArea` ``. Its help
-//! gives the variant a payload struct, or dispatches the enum with `#[derive_dispatch]`. It says
-//! that an impl for `Nil` conflicts with the macro's blanket impl.
+//! gives the variant a payload struct, or dispatches the enum with `#[derive_dispatch]`. The help
+//! also says that an impl for `Nil` conflicts with the macro's blanket impl.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 
