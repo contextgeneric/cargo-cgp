@@ -45,13 +45,13 @@ pub fn dispatch_payload_leaf<'tcx>(
                 DispatchPayload::Type
             },
         });
-    let trait_name = tcx.item_name(leaf_ref.def_id).to_string();
+    let trait_name = || tcx.item_name(leaf_ref.def_id).to_string();
     match bound_leaf_shape(BoundLeafFacts { dispatch_step }) {
         BoundLeafShape::PayloadWithoutTrait { variant } => Some(Leaf::PayloadWithoutTrait {
             payload: payload.to_string(),
             owner: enum_with_variant(tcx, context, &variant),
             variant,
-            trait_name,
+            trait_name: trait_name(),
             fix: PayloadFix {
                 local: is_local_payload(payload),
             },
@@ -59,7 +59,7 @@ pub fn dispatch_payload_leaf<'tcx>(
         BoundLeafShape::FieldlessVariant { variant } => Some(Leaf::FieldlessVariant {
             owner: enum_with_variant(tcx, context, &variant),
             variant,
-            trait_name,
+            trait_name: trait_name(),
         }),
         BoundLeafShape::Ordinary => None,
     }

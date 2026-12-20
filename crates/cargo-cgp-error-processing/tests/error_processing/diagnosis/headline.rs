@@ -221,7 +221,8 @@ fn dispatched(name: &str, trait_name: &str, fieldless: bool) -> Cause {
 
 // Property: dispatched payloads, or fieldless variants, that lack one trait are stated together,
 //   while payloads that lack different traits, or a payload beside a fieldless variant, keep the
-//   class sentence with their count (the error-code catalog's `CGP-E130`).
+//   class sentence with their count (the design report's `mergeable` rule for `CGP-E130`; the
+//   merged sentences are assumed from the change's own wording, which the design leaves open).
 #[test]
 fn dispatched_causes_merge_by_kind_and_trait() {
     let payloads = [
