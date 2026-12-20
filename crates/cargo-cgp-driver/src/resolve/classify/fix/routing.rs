@@ -14,10 +14,10 @@ use crate::resolve::query::{
     redirect_path,
 };
 
-/// The route `context`'s wiring lacks for `marker`, a component it does not wire, when it wires
-/// the component's entries under another route. [`routing_hint`] decides it over the facts read
-/// here: the context's path entries, the namespace it joins, and the path the component registers
-/// in `DefaultNamespace`.
+/// The namespace join, the inheritance, or the `open` statement that `context`'s wiring lacks for
+/// `marker`, a component it does not wire, when no lookup reaches the entries the context wires for
+/// it. [`routing_hint`] decides it over the facts read here: the context's path entries, the
+/// namespace it joins, and the path the component registers in `DefaultNamespace`.
 pub fn missing_route<'tcx>(
     tcx: TyCtxt<'tcx>,
     context: Ty<'tcx>,

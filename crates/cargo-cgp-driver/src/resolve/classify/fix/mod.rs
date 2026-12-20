@@ -8,8 +8,8 @@
 //! [`provided_components`](mod@provided_components) the other components it provides, and
 //! [`core_provider`] the `cgp` construct that serves where a misused core provider cannot.
 //! [`dyn_field`] names what a `UseDyn` component's field must hold, and [`dispatch_mismatch`] what
-//! gives a dispatched variant's associated type. [`routing`](mod@routing) names the route a
-//! context's wiring lacks for a component it wires under another route, and
+//! gives a dispatched variant's associated type. [`routing`](mod@routing) names the statement a
+//! context's wiring lacks when no lookup reaches the entries it wires for a component, and
 //! [`key_segment`](mod@key_segment) the generic key that a near miss without a parameter's segment
 //! should be written as.
 

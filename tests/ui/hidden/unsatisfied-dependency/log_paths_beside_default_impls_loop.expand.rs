@@ -1,9 +1,10 @@
 #![feature(prelude_import)]
 //! Logging wired by path beside a bare-key `for` loop over `DefaultImpls1<GreeterComponent>`.
 //!
-//! `App` joins no namespace, so its `@cgp.core.log` entries route nothing. The loop writes a
+//! `App` joins no namespace, so no lookup reaches its `@cgp.core.log` entries. The loop writes a
 //! blanket `DelegateComponent` entry over every key, bounded by `DefaultImpls1`, which is no
-//! namespace join. Calling `serve` fails, and the tool reports the missing `LogFilterComponent` and
+//! namespace join. A join beside it would overlap that entry, so no help names the namespace.
+//! Calling `serve` fails, and the tool reports the missing `LogFilterComponent` and
 //! `LoggerWithContextComponent`, with a help to wire them.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
@@ -112,7 +113,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                33u32,
+                34u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["port"];
             if <Self as CanFilterLog<

@@ -1,5 +1,5 @@
-//! Which route a context's wiring lacks for a component it does not wire, decided over facts the
-//! driver reads, so the decision is tested without a compiler.
+//! The statement a context's wiring lacks when no lookup reaches the entries it wires for a
+//! component, decided over facts the driver reads, so the decision is tested without a compiler.
 
 /// What a context joins, as a missing component's routing hint reads it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,7 +31,8 @@ pub struct RoutingFacts {
     pub under_marker: bool,
 }
 
-/// The route a context's wiring lacks for a component whose entries it wires under another route.
+/// The statement a context's wiring lacks when no lookup reaches the entries it wires for a
+/// component.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RoutingHint {
     /// Join `DefaultNamespace`, through which the component reaches its registered path.
@@ -45,7 +46,8 @@ pub enum RoutingHint {
     Open,
 }
 
-/// The route a context's wiring lacks for a component it does not wire.
+/// The statement a context's wiring lacks for a component it does not wire, when no lookup reaches
+/// the entries it wires for the component.
 ///
 /// Postcondition: entries under the registered path give `JoinNamespace` when the context joins
 /// nothing and `InheritNamespace` when its namespace does not route the component; otherwise,

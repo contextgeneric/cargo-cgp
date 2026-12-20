@@ -76,8 +76,8 @@ pub enum Leaf {
         owner: String,
         /// A key the context wires that is a likely slip of this one, for a `help`.
         similar: NearMiss,
-        /// The route the context's wiring lacks for entries it wires under another route, for a
-        /// `help`.
+        /// The statement the context's wiring lacks when no lookup reaches the entries it wires for
+        /// the component, for a `help`.
         routing: RoutingFix,
     },
     /// A non-context delegation table that has no entry for a key it is asked to resolve. The owner

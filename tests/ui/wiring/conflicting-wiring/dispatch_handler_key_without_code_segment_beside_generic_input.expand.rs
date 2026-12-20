@@ -5,7 +5,7 @@
 //! `App` writes `@ComputerComponent.Shape`, which lacks the segment for `CanCompute`'s `Code`
 //! parameter, and also `@ComputerComponent.Draw.<Input> Input`. A generic key
 //! `@ComputerComponent.<Code> Code.Shape` would overlap that second entry where `Code` is `Draw`,
-//! so no help may offer it. rustc reports `E0119` for the short key, and the tool reports the
+//! so the help leaves it out. rustc reports `E0119` for the short key, and the tool reports the
 //! second entry's overlap with the per-type entries as `[CGP-E011]`. The check reports the missing
 //! `@ComputerComponent.Area.Shape`, with a near-miss help that names the short key.
 //!

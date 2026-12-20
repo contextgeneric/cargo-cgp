@@ -32,8 +32,8 @@ pub struct FieldFix {
 #[derive(Debug, Clone, Default)]
 pub struct NearMiss(pub Option<String>);
 
-/// The route a context's wiring lacks for a component it does not wire, when it wires the
-/// component's entries under another route ([`routing_hint`](crate::diagnosis::routing_hint)). Like
+/// The statement a context's wiring lacks for a component it does not wire, when no lookup reaches
+/// the entries it wires for the component ([`routing_hint`](crate::diagnosis::routing_hint)). Like
 /// [`NearMiss`], it is carried for a `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default)]
 pub struct RoutingFix(pub Option<super::RoutingHint>);

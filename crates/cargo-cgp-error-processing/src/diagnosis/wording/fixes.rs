@@ -352,8 +352,9 @@ fn whole(help: String) -> (FixKind, String, Option<String>) {
     (FixKind::Whole, help, None)
 }
 
-/// The `help` for a component that `context` does not wire while it wires the component's entries
-/// under another route: the namespace join, the inheritance, or the `open` that the route lacks.
+/// The `help` for a component that `context` does not wire, when no lookup reaches the entries it
+/// wires for the component: the namespace join, the inheritance, or the `open` statement that would
+/// route the lookup to them.
 fn routing_help(context: &str, component: &str, hint: &RoutingHint) -> String {
     match hint {
         RoutingHint::JoinNamespace => {

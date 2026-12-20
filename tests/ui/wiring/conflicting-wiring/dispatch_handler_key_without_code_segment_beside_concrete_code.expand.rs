@@ -4,8 +4,8 @@
 //!
 //! `App` writes `@ComputerComponent.Shape`, which lacks the segment for `CanCompute`'s `Code`
 //! parameter, and also `@ComputerComponent.Draw.Shape`. A generic key
-//! `@ComputerComponent.<Code> Code.Shape` would overlap that second entry, so no help may offer it.
-//! rustc reports `E0119` for the short key. The check reports the missing
+//! `@ComputerComponent.<Code> Code.Shape` would overlap that second entry, so the help leaves it
+//! out. rustc reports `E0119` for the short key. The check reports the missing
 //! `@ComputerComponent.Area.Shape`, with a near-miss help that names the short key.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).

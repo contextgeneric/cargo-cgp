@@ -5,9 +5,9 @@
 //! no compiler handles, so they outlive the inference contexts the driver reads them from
 //! and are exercised by plain unit tests. The choice of a `DelegateComponent` leaf's shape is
 //! decided here too, over facts the driver reads, and so are the shape of an ordinary bound, the
-//! owner of a dispatched variant's associated type, a source error's error-kind fixes, and the
-//! route a context's wiring lacks for a component it does not wire, and the generic key a near miss
-//! without a parameter's segment should be written as.
+//! owner of a dispatched variant's associated type, a source error's error-kind fixes, the
+//! statement a context's wiring lacks when no lookup reaches the entries it wires for a component,
+//! and the generic key that a near miss without a parameter's segment should be written as.
 
 mod bound_leaf_shape;
 mod delegate_leaf_shape;
