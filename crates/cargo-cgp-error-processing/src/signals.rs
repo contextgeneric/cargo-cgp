@@ -25,6 +25,40 @@ pub fn is_method_bounds_text(text: &str) -> bool {
     text.contains("trait bounds were not satisfied")
 }
 
+/// Whether a message is an unmet `Copy` bound's `E0277`, as "the trait bound `String: Copy` is not
+/// satisfied". A getter macro's `copy_value` call fails with this message, so the getter stage
+/// walks the crate's bodies only for such a diagnostic.
+pub fn is_copy_bound_text(text: &str) -> bool {
+    text.starts_with("the trait bound `") && text.ends_with(": Copy` is not satisfied")
+}
+
+/// Whether a message is the `E0277` of a `?` whose error has no `From` conversion into the
+/// function's error type, as "`?` couldn't convert the error to `<__Context__ as
+/// HasErrorType>::Error`". The body-mistake stage then looks for the `?` at the caret.
+pub fn is_question_mark_conversion_text(text: &str) -> bool {
+    text.starts_with("`?` couldn't convert the error to ")
+}
+
+/// Whether a message is the `E0277` of a raise trait bound whose source type is still unknown, as
+/// "the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied", which an untyped
+/// `.raise_error()` without a declared source gives. The body-mistake stage then looks for the
+/// call at the caret.
+pub fn is_untyped_raise_bound_text(text: &str) -> bool {
+    text.starts_with("the trait bound `")
+        && text.ends_with("` is not satisfied")
+        && (text.contains("CanRaiseErrorWithContext<_>`") || text.contains("CanRaiseError<_>`"))
+}
+
+/// Whether a message is the `E0277` of an unmet `LogValue` bound, as "the trait bound `User:
+/// LogValue` is not satisfied", which a log field of another type gives, or "… is not satisfied in
+/// `User`" for a field held by value. The body-mistake stage then looks for the log call at the
+/// caret.
+pub fn is_log_value_bound_text(text: &str) -> bool {
+    text.starts_with("the trait bound `")
+        && (text.ends_with("LogValue` is not satisfied")
+            || text.contains("LogValue` is not satisfied in `"))
+}
+
 /// Whether a message is rustc's "item on an unbounded type parameter" `E0599` help: "items from
 /// traits can only be used if the type parameter is bounded by the trait". This is the failure a
 /// higher-order provider hits when it calls an inner provider it never imported with
@@ -73,6 +107,15 @@ pub fn is_missing_type_parameter_help_text(text: &str) -> bool {
 /// rewritten.
 pub fn mentions_orphan_param_text(text: &str) -> bool {
     text.contains("must be used as an argument to some local type") && text.contains("`__")
+}
+
+/// Whether a main message is `#[derive(CgpData)]`'s rejection of a variant with named fields or
+/// several unnamed fields: "the variant `Rect` holds named fields, but a variant holds one unnamed
+/// field or none; …". It routes the derive's error to the record of rejected variants; the driver
+/// still confirms the variant's shape and the enum's missing `HasFields` before a follow-on error
+/// is dropped.
+pub fn is_rejected_variant_text(text: &str) -> bool {
+    text.contains("but a variant holds one unnamed field or none")
 }
 
 /// Whether a main message is a `?`-operator error: the `Try`/`FromResidual` shape rustc emits

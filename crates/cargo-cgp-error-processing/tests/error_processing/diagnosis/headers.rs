@@ -26,6 +26,7 @@ fn keeps_a_mismatch_lead_under_a_header_that_does_not_state_it() {
             expected_normalized: None,
             actual: "String".to_owned(),
             component: Some("ErrorTypeProviderComponent".to_owned()),
+            dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
         },
     ] {
         let cause = one_path(leaf.clone(), vec![consumer("CanGreet", "App")]);
@@ -43,6 +44,7 @@ fn keeps_a_mismatch_lead_under_a_header_that_does_not_state_it() {
 fn keeps_an_ordinary_bound_header_and_drops_the_repeated_lead() {
     let leaf = Leaf::Bound {
         summary: "f64: std::cmp::Eq".to_owned(),
+        fix: cargo_cgp_error_processing::BoundFix::default(),
     };
     let cause = one_path(leaf, vec![consumer("CanCalculateArea", "Rectangle")]);
     let path = cause.paths[0].clone();
@@ -74,6 +76,7 @@ fn an_ordinary_bound_header_writes_an_empty_list_as_the_leaf_does() {
     // uncoded.
     let leaf = Leaf::Bound {
         summary: "Product![]: PickFirst".to_owned(),
+        fix: cargo_cgp_error_processing::BoundFix::default(),
     };
     let cause = one_path(leaf, vec![consumer("CanGreet", "App")]);
     let path = cause.paths[0].clone();
@@ -110,6 +113,7 @@ fn promotes_a_mid_chain_symptom_bound_to_the_consumer_header() {
         component: "CredentialTypeProviderComponent".to_owned(),
         owner: "App".to_owned(),
         similar: NearMiss::default(),
+        routing: RoutingFix::default(),
     };
     let resolved = cgp_resolved(
         "App",
@@ -149,6 +153,7 @@ fn an_is_provider_for_headline_is_classed_by_its_anchor() {
         vec![one_path(
             Leaf::Bound {
                 summary: "App: DefaultNamespace".to_owned(),
+                fix: cargo_cgp_error_processing::BoundFix::default(),
             },
             vec![consumer("CanFoo", "App")],
         )],
@@ -224,6 +229,7 @@ fn redirect_lookup_provider_follows_through_to_consumer_header() {
         vec![one_path(
             Leaf::Bound {
                 summary: "App: DefaultNamespace".to_owned(),
+                fix: cargo_cgp_error_processing::BoundFix::default(),
             },
             vec![consumer("CanFoo", "App")],
         )],

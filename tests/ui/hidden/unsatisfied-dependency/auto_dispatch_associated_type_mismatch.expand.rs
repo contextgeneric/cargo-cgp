@@ -5,7 +5,8 @@
 //! and the walk requires every other payload to give the same type. `Square` gives `u32`, so
 //! calling the method on the enum fails with `E0599` at the call. The tool's tree descends through
 //! the walk's step for `Square` to ``[CGP-E116] associated type `Unit` of `HasUnit` on `Square` is
-//! `u32`, but `&str` is required``.
+//! `u32`, but `&str` is required``. Its help says that dispatch takes `Unit` from the first
+//! variant, so `Square`'s impl of `HasUnit` must give `&str`.
 //!
 //! Error class: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md, with the headline under
 //! https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/error_codes/e0599.md.

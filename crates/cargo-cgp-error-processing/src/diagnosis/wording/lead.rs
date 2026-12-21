@@ -1,13 +1,13 @@
 //! The one-sentence root-cause statement of a leaf, and the codes it carries.
 
 use crate::code::{
-    DEP_ASSOC_TYPE_MISMATCH, DEP_DATA_TRAIT_UNIMPLEMENTED, DEP_FIELD_ALREADY_SET,
-    DEP_FIELD_NOT_OPTIONAL, DEP_FIELD_TYPE_MISMATCH, DEP_FIELDS_NOT_SET,
+    DEP_ASSOC_TYPE_MISMATCH, DEP_COPIED_FIELD_NOT_COPY, DEP_DATA_TRAIT_UNIMPLEMENTED,
+    DEP_FIELD_ALREADY_SET, DEP_FIELD_NOT_OPTIONAL, DEP_FIELD_TYPE_MISMATCH, DEP_FIELDS_NOT_SET,
     DEP_MISSING_DELEGATE_ENTRY, DEP_MISSING_DISPATCH_ENTRY, DEP_MISSING_FIELD, DEP_MISSING_VARIANT,
     DEP_NOT_A_PROVIDER, DEP_ORDINARY_BOUND, DEP_PARTIAL_LACKS_DATA_TRAIT,
-    DEP_PROVIDER_FOR_OTHER_ARGUMENTS, DEP_UNBOUNDED_PARAMETER, DEP_UNIMPLEMENTED_ACCESSOR,
-    DEP_VARIANT_ALREADY_EXTRACTED, DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED,
-    DEP_WIRING_WITHOUT_PROVIDER_FOR,
+    DEP_PAYLOAD_WITHOUT_TRAIT, DEP_PROVIDER_FOR_OTHER_ARGUMENTS, DEP_SOURCE_WITHOUT_ERROR_KIND,
+    DEP_UNBOUNDED_PARAMETER, DEP_UNIMPLEMENTED_ACCESSOR, DEP_VARIANT_ALREADY_EXTRACTED,
+    DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED, DEP_WIRING_WITHOUT_PROVIDER_FOR,
 };
 use crate::diagnosis::leaf::{FieldIssue, Leaf};
 use crate::diagnosis::wording::{quoted_list, required_type};
@@ -35,7 +35,8 @@ pub fn missing_wiring(context: &str, key: &str) -> String {
 /// is missing, whose fix rides in a `help`; a projection mismatch names the type supplied and the
 /// type required, as a provider for other arguments names the arguments its impls take and the one
 /// the wiring gives; an extensible-data cause names the field or variant whose state the operation
-/// does not allow, or the data trait a type lacks; an ordinary bound keeps the compiler's wording.
+/// does not allow, or the data trait a type lacks; a dispatched payload names its variant; an
+/// ordinary bound keeps the compiler's wording.
 pub fn root_cause_lead(leaf: &Leaf) -> String {
     match leaf {
         Leaf::Field {
@@ -112,6 +113,7 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
             expected_normalized,
             actual,
             component,
+            ..
         } => {
             let noun = assoc_type_noun(component.as_deref());
             let required = required_type(expected, expected_normalized.as_deref());
@@ -119,10 +121,10 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
                 "{noun} `{assoc}` of `{trait_name}` on `{owner}` is `{actual}`, but {required} is required"
             )
         }
-        Leaf::FieldAlreadySet { name, owner } => {
+        Leaf::FieldAlreadySet { name, owner, .. } => {
             format!("field `{name}` of `{owner}` is already set")
         }
-        Leaf::FieldsNotSet { names, owner } => match names.as_slice() {
+        Leaf::FieldsNotSet { names, owner, .. } => match names.as_slice() {
             [one] => format!("field `{one}` of `{owner}` is not set"),
             _ => format!("fields {} of `{owner}` are not set", quoted_list(names)),
         },
@@ -162,16 +164,43 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
             "{} of `{target}` does not implement `{trait_name}`",
             kind.with_article()
         ),
-        Leaf::Bound { summary } => format!("the trait bound `{summary}` is not satisfied"),
+        Leaf::CopiedFieldNotCopy {
+            field,
+            owner,
+            field_ty,
+            ..
+        } => format!(
+            "the field `{field}` of `{owner}` is read by value, and `{field_ty}` is not `Copy`"
+        ),
+        Leaf::SourceWithoutErrorKind { source, .. } => {
+            format!("`{source}` has no error kind: it does not implement `core::error::Error`")
+        }
+        Leaf::PayloadWithoutTrait {
+            payload,
+            variant,
+            trait_name,
+            ..
+        } => format!(
+            "the payload `{payload}` of the variant `{variant}` does not implement `{trait_name}`"
+        ),
+        Leaf::FieldlessVariant {
+            variant,
+            trait_name,
+            ..
+        } => format!(
+            "the fieldless variant `{variant}` has no payload that implements `{trait_name}`"
+        ),
+        Leaf::Bound { summary, .. } => format!("the trait bound `{summary}` is not satisfied"),
     }
 }
 
 /// The `CGP-E1xx` code of a root-cause leaf, carried both by the tree's last entry and by the
 /// `root cause:` line that names it. Each kind of leaf has its own code: a missing field, a
 /// present-but-underived field, a missing delegate entry (plain or redirect), a missing dispatch
-/// entry, a non-provider, a provider for other arguments, the two mismatch leaves (a `HasField`
-/// value type and any other associated type), each extensible-data cause, a wiring without
-/// `IsProviderFor`, an unbounded type parameter, and an ordinary trait bound.
+/// entry, a non-provider, a provider for other arguments, the two mismatch leaves (a field's value
+/// type and any other associated type), each extensible-data cause, a wiring without
+/// `IsProviderFor`, an unbounded type parameter, a dispatched payload without its trait, a copied
+/// field that is not `Copy`, a source error without an error kind, and an ordinary trait bound.
 pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
     match leaf {
         Leaf::Field {
@@ -198,6 +227,11 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
         Leaf::VariantAlreadyExtracted { .. } => DEP_VARIANT_ALREADY_EXTRACTED,
         Leaf::FieldNotOptional { .. } => DEP_FIELD_NOT_OPTIONAL,
         Leaf::PartialLacksDataTrait { .. } => DEP_PARTIAL_LACKS_DATA_TRAIT,
+        Leaf::CopiedFieldNotCopy { .. } => DEP_COPIED_FIELD_NOT_COPY,
+        Leaf::SourceWithoutErrorKind { .. } => DEP_SOURCE_WITHOUT_ERROR_KIND,
+        Leaf::PayloadWithoutTrait { .. } | Leaf::FieldlessVariant { .. } => {
+            DEP_PAYLOAD_WITHOUT_TRAIT
+        }
         Leaf::Bound { .. } => DEP_ORDINARY_BOUND,
     }
 }

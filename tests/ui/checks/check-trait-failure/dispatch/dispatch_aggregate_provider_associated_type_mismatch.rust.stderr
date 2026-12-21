@@ -1,0 +1,41 @@
+error[E0271]: type mismatch resolving `<UseContext as Summarizer<App, Pen>>::Summary == String`
+  --> src/main.rs:74:9
+   |
+74 |         SummarizerComponent: Item,
+   |         ^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<UseContext as Summarizer<App, Pen>>::Summary == String`
+   |
+note: expected this to be `String`
+  --> src/main.rs:17:1
+   |
+17 | #[cgp_component(Summarizer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `Either<Field<Symbol<3, Chars<..>>, Pen>, Void>` to implement `__CgpDispatchWalk__Summarizer__summarize<'__a__, App, _, _, String>`
+  --> src/main.rs:17:1
+   |
+17 | #[cgp_component(Summarizer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+20 |     type Summary;
+   |          ------- unsatisfied trait bound introduced here
+   = note: 1 redundant requirement hidden
+   = note: required for `Either<Field<Symbol<4, Chars<..>>, Book>, _>` to implement `__CgpDispatchWalk__Summarizer__summarize<'__a__, App, _, _, String>`
+note: required for `UseDispatch` to implement `IsProviderFor<SummarizerComponent, App, Item>`
+  --> src/main.rs:17:1
+   |
+17 | #[cgp_component(Summarizer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<SummarizerComponent, Nil>>` to implement `IsProviderFor<SummarizerComponent, App, Item>`
+   = note: required for `App` to implement `CanUseComponent<SummarizerComponent, Item>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:72:1
+   |
+72 | / check_components! {
+73 | |     App {
+74 | |         SummarizerComponent: Item,
+75 | |     }
+76 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

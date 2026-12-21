@@ -3,8 +3,11 @@
 //!
 //! `UseDispatch` takes `Summary` from the first variant's provider, `String`, and requires every
 //! other variant's provider to give the same type. `SummarizePen` gives `u32`. The tool's tree
-//! descends through the walk's step for `Pen` to the mismatch, ``[CGP-E116] associated type
-//! `Summary` of `Summarizer` on `UseContext` is `u32`, but `String` is required``.
+//! descends through the walk's step for `Pen` to the mismatch. The mismatch names `SummarizePen`,
+//! the provider `App` wires for `Pen`, in place of `UseDispatch`'s inner `UseContext`:
+//! ``[CGP-E116] associated type `Summary` of `Summarizer` on `SummarizePen` is `u32`, but `String`
+//! is required``. Its help says that dispatch takes `Summary` from the first variant, so
+//! `SummarizePen` must give `String`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

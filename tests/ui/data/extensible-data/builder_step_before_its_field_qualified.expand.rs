@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
 //! A builder step called through its trait path before the step that builds the field it reads.
 //!
-//! `BuildDatabase::build_database(App::builder())` names the step's trait, so rustc's `E0277`
-//! names the missing `HasField` for `config`. `cargo-cgp` types `App::builder()` as `App` rather
-//! than as its partial record, so its rewrite blames an `UpdateField` bound on `App` for `database`
-//! and loses the cause.
+//! `BuildDatabase::build_database(App::builder())` names the step's trait, so rustc's `E0277` names
+//! the missing `HasField` for `config`. `cargo-cgp` types `App::builder()` as its partial record
+//! and walks `BuildDatabase` on it, as for the method call. The block leads with
+//! ``[CGP-E051] field `config` of `App` is not set ``. Its help names `build_config` to run first.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;
@@ -224,7 +224,7 @@ impl<__Context__> DefaultConfig for __Context__ {
     }
 }
 ///The builder step `build_config`, which inserts the value of `default_config`.
-pub trait BuildConfig {
+pub trait BuildConfig: IsFieldBuilderStep<Symbol!("config")> {
     ///The partial record after this step.
     type Output;
     ///Runs `default_config` and inserts its value into the record.
@@ -265,7 +265,7 @@ where
     }
 }
 ///The builder step `build_database`, which inserts the value of `connect_database`.
-pub trait BuildDatabase {
+pub trait BuildDatabase: IsFieldBuilderStep<Symbol!("database")> {
     ///The partial record after this step.
     type Output;
     ///Runs `connect_database` and inserts its value into the record.

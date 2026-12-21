@@ -3,6 +3,22 @@
 /// The getter provider that reads one named field, defined by [`CGP_FIELD_CRATE`].
 pub const USE_FIELD_TYPE: &str = "UseField";
 
+/// The owned-read trait (defined by [`CGP_FIELD_CRATE`]) that a bare owned `#[implicit]` argument
+/// reads its field through, by value.
+pub const VALUE_GETTER_TRAIT: &str = "ValueGetter";
+
+/// The getter (defined by [`CGP_FIELD_CRATE`]) that reads a field by value with a copy, whose
+/// [`VALUE_GETTER_TRAIT`] impl requires the field's type to be `Copy`.
+pub const COPY_FIELD_TYPE: &str = "CopyField";
+
+/// The getter (defined by [`CGP_FIELD_CRATE`]) that reads a field by value with a clone, whose
+/// [`VALUE_GETTER_TRAIT`] impl requires the field's type to be `Clone`.
+pub const CLONE_FIELD_TYPE: &str = "CloneField";
+
+/// The function (defined by [`CGP_FIELD_CRATE`]) that the getter macros call to copy an owned
+/// return. Its `T: Copy` bound fails for a return type that is not `Copy`.
+pub const COPY_VALUE_FN: &str = "copy_value";
+
 /// The item name of the field-access trait whose unmet bound is the root cause the typed
 /// resolver reports, paired with [`CGP_FIELD_CRATE`] to confirm a leaf obligation is a
 /// genuine CGP `HasField` before decoding its `Symbol!` field name.
@@ -133,3 +149,19 @@ pub const BUILD_FIELD_DERIVE: &str = "BuildField";
 
 /// The derive that implements constructing an enum from a variant.
 pub const FROM_VARIANT_DERIVE: &str = "FromVariant";
+
+/// The marker supertrait (defined by [`CGP_FIELD_CRATE`]) of a field step that `#[builder]`
+/// generates, `IsFieldBuilderStep<Tag>`, whose argument is the field's tag.
+pub const IS_FIELD_BUILDER_STEP_TRAIT: &str = "IsFieldBuilderStep";
+
+/// The marker supertrait (defined by [`CGP_FIELD_CRATE`]) of a record step that `#[builder]`
+/// generates, `IsRecordBuilderStep<Record>`, whose argument is the record the step inserts.
+pub const IS_RECORD_BUILDER_STEP_TRAIT: &str = "IsRecordBuilderStep";
+
+/// The marker supertrait (defined by [`CGP_FIELD_CRATE`]) of a composite step that
+/// `#[cgp_builder]` generates.
+pub const IS_COMPOSITE_BUILDER_STEP_TRAIT: &str = "IsCompositeBuilderStep";
+
+/// `cgp-field`'s `BuildField<Tag>`, which a field step's blanket impl bounds with the field's
+/// `Value`.
+pub const BUILD_FIELD_TRAIT: &str = "BuildField";

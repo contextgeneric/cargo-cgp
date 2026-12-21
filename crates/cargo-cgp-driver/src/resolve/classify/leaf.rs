@@ -1,8 +1,9 @@
 //! Turning a terminal predicate into the rustc-free [`Leaf`] the emitter words.
 
 use cargo_cgp_error_processing::{
-    AdapterFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape, FieldFix, FieldIssue, Leaf,
-    NearMiss, ProvidesFix, delegate_leaf_shape,
+    AdapterFix, BoundFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape,
+    DispatchMismatchFix, FieldFix, FieldIssue, KeySegmentFix, Leaf, NearMiss, NilPayloadFix,
+    ProvidesFix, RoutingFix, delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -11,31 +12,38 @@ use crate::config::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT, HAS_FIELD_TRAIT,
 };
 use crate::resolve::classify::{
-    classify_data_leaf, core_provider_hint, field_issue, field_type, has_named_fields,
-    is_blanket_dead_end, is_dispatch_lookup, provided_components, provider_for_other_arguments,
-    required_field_type, similar_field, similar_wired_key, tuple_index_tag, wrapping_adapters,
+    bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
+    core_provider_hint, dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type,
+    has_named_fields, is_blanket_dead_end, is_dispatch_lookup, missing_route, near_miss_segment,
+    provided_components, provider_for_other_arguments, required_field_type, similar_field,
+    similar_wired_key, tuple_index_tag, unset_builder_field, wrapping_adapters,
 };
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
     ProjectionMismatch, abstract_type_component_marker, decode_symbol, is_cgp_item,
-    is_namespace_lookup_trait, is_path_cons, owner_has_impl_of, projected_type, render_path,
+    is_namespace_lookup_trait, is_nil, is_path_cons, owner_has_impl_of, path_cons_parts,
+    projected_type, render_path,
 };
 
 /// Classify the terminal predicate a dependency chain bottoms out on, or `None` when it is a
 /// `DelegateComponent` routing dead-end rather than a root cause (`delegate_component_leaf`). The
 /// walk never hands it an unmet `CanUseComponent` or `IsProviderFor`, which it drops as plumbing
 /// before descending. A `HasField` whose branch carried an unmet projection (`mismatch` is `Some`)
-/// becomes a [`Leaf::FieldTypeMismatch`], its actual field type queried from the struct; a plain
-/// `HasField` becomes a [`Leaf::Field`] (inspecting the struct so the emitter can tell missing from
-/// underived); a branch whose unmet projection is on any *other* associated type becomes a
+/// becomes a [`Leaf::FieldTypeMismatch`], its actual field type queried from the struct, and so
+/// does an owned `#[implicit]` read's `ValueGetter` projection ([`copied_field_type_mismatch`]); a
+/// plain `HasField` becomes a [`Leaf::Field`] (inspecting the struct so the emitter can tell
+/// missing from underived), or a [`Leaf::FieldsNotSet`] on a builder that does not hold the field;
+/// a branch whose unmet projection is on any *other* associated type becomes a
 /// [`Leaf::AssocTypeMismatch`]; an unmet `DelegateComponent<Marker>`, a component the context does
 /// not wire, becomes a [`Leaf::MissingWiring`] naming that component marker (or, for a redirect
 /// path, a [`Leaf::MissingRedirectWiring`] on the context and a [`Leaf::MissingDispatchEntry`] on
 /// an aggregate provider); an unmet namespace lookup (`Path: DefaultNamespace<Table>` or a user
 /// `cgp_namespace!` trait), a `RedirectLookup` whose path the table does not terminate, becomes a
 /// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
-/// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; any other bound becomes a
-/// [`Leaf::Bound`] restating it as `self: Trait`.
+/// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; a `#[cgp_auto_dispatch]` walk's
+/// bound on a variant's payload becomes the [`bound_shape_leaf`]; any other bound becomes a
+/// [`Leaf::Bound`] restating it as `self: Trait`, with the [`dyn_bound_hint`] of a `UseDyn`
+/// component's bound on its field's value.
 pub fn classify_leaf<'tcx>(
     tcx: TyCtxt<'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
@@ -54,6 +62,13 @@ pub fn classify_leaf<'tcx>(
         DELEGATE_COMPONENT_TRAIT,
         CGP_COMPONENT_CRATE,
     );
+    // An owned `#[implicit]` read of a field of another type fails on its getter's `Value`. That
+    // projection names the field, as a `HasField` projection does.
+    if let Some(mismatch) = mismatch
+        && let Some(leaf) = copied_field_type_mismatch(tcx, mismatch)
+    {
+        return Some(leaf);
+    }
     // A projection mismatch on a trait that is *not* `HasField`, most often a CGP abstract type the
     // context binds one way and a provider pins another. Classified before the trait-keyed branches
     // below, since the leaf is about the projected type rather than the trait bound (which holds).
@@ -66,7 +81,7 @@ pub fn classify_leaf<'tcx>(
         {
             return None;
         }
-        return Some(assoc_type_mismatch(tcx, mismatch));
+        return Some(assoc_type_mismatch(tcx, mismatch, parent));
     }
     if is_delegate_component {
         return delegate_component_leaf(tcx, leaf_ref, context, parent);
@@ -79,6 +94,13 @@ pub fn classify_leaf<'tcx>(
     {
         return Some(field_leaf(tcx, leaf_ref, name, parent, mismatch));
     }
+    // An ordinary bound whose facts give it a shape of its own, such as a `#[cgp_auto_dispatch]`
+    // walk's payload without the trait, takes that shape's leaf.
+    if let Some(leaf) = bound_shape_leaf(tcx, leaf_ref, context, parent) {
+        return Some(leaf);
+    }
+    // A `UseDyn` component's bound on its field's value names what the field must hold.
+    let fix = BoundFix(dyn_bound_hint(tcx, leaf_ref, parent));
     // An empty list in the bound reads as the `Product![]` the program wrote.
     let leaf_ref = fold_empty_lists(tcx, leaf_ref);
     Some(Leaf::Bound {
@@ -87,6 +109,7 @@ pub fn classify_leaf<'tcx>(
             leaf_ref.self_ty(),
             leaf_ref.print_only_trait_path()
         ),
+        fix,
     })
 }
 
@@ -117,17 +140,27 @@ fn delegate_component_leaf<'tcx>(
         // A `PathCons` key is a redirect *path* an `open` statement or a namespace routed the
         // lookup along, so the leaf names the whole path, which resugars to `@…` when the note is
         // post-processed; its ADT item name alone would flatten it to `PathCons`.
-        DelegateLeafShape::RedirectWiring => Leaf::MissingRedirectWiring {
-            path: tcx.erase_and_anonymize_regions(key).to_string(),
-            similar: wired_near_miss(tcx, self_ty, render_path(tcx, key)),
-            context: owner,
-        },
+        DelegateLeafShape::RedirectWiring => {
+            let similar = wired_near_miss(tcx, self_ty, render_path(tcx, key));
+            let segment = similar
+                .0
+                .as_deref()
+                .and_then(|near| near_miss_segment(tcx, self_ty, key, near));
+            Leaf::MissingRedirectWiring {
+                path: tcx.erase_and_anonymize_regions(key).to_string(),
+                similar,
+                segment: KeySegmentFix(segment),
+                context: owner,
+                nil_payload: nil_payload_fix(tcx, key),
+            }
+        }
         DelegateLeafShape::Wiring => {
             // The programmer fixes it by writing the marker's own item name
             // (`BarProviderComponent`), so the leaf names it.
             let component = component_marker_name(tcx, key);
             Leaf::MissingWiring {
                 similar: wired_near_miss(tcx, self_ty, Some(component.clone())),
+                routing: RoutingFix(missing_route(tcx, self_ty, key)),
                 component,
                 owner,
             }
@@ -241,15 +274,34 @@ fn namespace_lookup_leaf<'tcx>(
         .map(|table| table.to_string())
         .unwrap_or_else(|| path.clone());
     Leaf::MissingRedirectWiring {
+        nil_payload: nil_payload_fix(tcx, leaf_ref.self_ty()),
         path,
         context,
         similar,
+        segment: KeySegmentFix::default(),
+    }
+}
+
+/// The fact behind a fieldless variant's `help` for a missing redirect path: whether the path's
+/// last segment is `Nil`, the payload a dispatch step looks up for a fieldless variant. The walk
+/// names the variant when the path is below such a step.
+fn nil_payload_fix<'tcx>(tcx: TyCtxt<'tcx>, path: Ty<'tcx>) -> NilPayloadFix {
+    let mut last = None;
+    let mut rest = path;
+    while let Some((head, tail)) = path_cons_parts(tcx, rest) {
+        last = Some(head);
+        rest = tail;
+    }
+    NilPayloadFix {
+        nil_key: last.is_some_and(|segment| is_nil(tcx, segment)),
+        variant: None,
     }
 }
 
 /// Classify an unmet `HasField` for the field `name`: a field present with another type when the
 /// branch carried an unmet projection, and otherwise a field missing or present but underived, with
-/// the facts its fix names.
+/// the facts its fix names. On a builder, a field that the builder lacks is not set. A field that
+/// it holds with another type is named on the struct it builds.
 fn field_leaf<'tcx>(
     tcx: TyCtxt<'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
@@ -258,7 +310,15 @@ fn field_leaf<'tcx>(
     mismatch: Option<ProjectionMismatch<'tcx>>,
 ) -> Leaf {
     let owner = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
+    if mismatch.is_none()
+        && let Some(leaf) = unset_builder_field(tcx, owner, &name)
+    {
+        return leaf;
+    }
     if let Some(mismatch) = mismatch {
+        // A builder stores the field as its marker's `Map` of the struct's own field type, so the
+        // struct names the field and its type.
+        let owner = builder_target(tcx, owner).unwrap_or(owner);
         let expected = mismatch.expected.to_string();
 
         // A required type read off the projection may itself project through the context's own
@@ -306,10 +366,22 @@ fn field_leaf<'tcx>(
 /// projection, the same query for a `UseType<T>` wiring and a hand-written impl alike. When the
 /// trait is a CGP abstract-type component, its wiring marker rides along so the emitter can offer
 /// the `UseType<…>` fix and call the type an *abstract* rather than a plain associated type. An
-/// actual type that does not reduce is rendered `_`, as the field query's does.
-fn assoc_type_mismatch<'tcx>(tcx: TyCtxt<'tcx>, mismatch: ProjectionMismatch<'tcx>) -> Leaf {
+/// actual type that does not reduce is rendered `_`, as the field query's does. Below a dispatch
+/// walk's step, the owner is the [`dispatch_mismatch_owner`], which gives the type.
+fn assoc_type_mismatch<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    mismatch: ProjectionMismatch<'tcx>,
+    parent: Option<ty::TraitRef<'tcx>>,
+) -> Leaf {
     let trait_did = mismatch.trait_ref.def_id;
-    let owner = tcx.erase_and_anonymize_regions(mismatch.trait_ref.self_ty());
+    // Below a dispatch walk's step, the owner is what gives the variant's type, and the help says
+    // that it must give the first variant's.
+    let dispatched = dispatch_mismatch_owner(tcx, mismatch.trait_ref, parent);
+    let owner = match dispatched {
+        Some(dispatched) => dispatched.owner,
+        None => tcx.erase_and_anonymize_regions(mismatch.trait_ref.self_ty()),
+    };
+    let named_trait = dispatched.map_or(trait_did, |dispatched| dispatched.trait_did);
     let actual = projected_type(tcx, mismatch.alias)
         .map(|ty| ty.to_string())
         .unwrap_or_else(|| "_".to_owned());
@@ -324,13 +396,14 @@ fn assoc_type_mismatch<'tcx>(tcx: TyCtxt<'tcx>, mismatch: ProjectionMismatch<'tc
 
     Leaf::AssocTypeMismatch {
         assoc: tcx.item_name(mismatch.assoc_did).to_string(),
-        trait_name: tcx.item_name(trait_did).to_string(),
+        trait_name: tcx.item_name(named_trait).to_string(),
         owner: owner.to_string(),
         expected,
         expected_normalized,
         actual,
         component: abstract_type_component_marker(tcx, trait_did)
             .map(|marker| component_marker_name(tcx, marker)),
+        dispatch: DispatchMismatchFix(dispatched.map(|dispatched| dispatched.kind)),
     }
 }
 

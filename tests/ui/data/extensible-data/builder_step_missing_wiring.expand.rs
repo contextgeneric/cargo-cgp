@@ -2,8 +2,11 @@
 //! A builder step whose source function needs a component the record does not wire.
 //!
 //! The partial record forwards every component to `App`. `App`'s table lacks `AuditorComponent`, so
-//! the step's method does not apply. The `E0599` names `App`'s unmet `IsProviderFor` for
-//! `AuditorComponent`, and `cargo-cgp` passes it through unchanged.
+//! the step's method does not apply. The call-site anchor types `App::builder()` as the partial
+//! record and walks the step on it. The tree reaches `CanAudit` on the builder of `App`, named in
+//! words, whose lookup forwards to `App`. The walk then continues with `App` as its context. The
+//! block leads with ``[CGP-E051] missing wiring for `AuditorComponent` on `App` ``, with the help
+//! to wire it.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;
@@ -199,7 +202,7 @@ where
     }
 }
 ///The builder step `build_audited_cache`, which inserts the value of `make_audited_cache`.
-pub trait BuildAuditedCache {
+pub trait BuildAuditedCache: IsFieldBuilderStep<Symbol!("cache")> {
     ///The partial record after this step.
     type Output;
     ///Runs `make_audited_cache` and inserts its value into the record.

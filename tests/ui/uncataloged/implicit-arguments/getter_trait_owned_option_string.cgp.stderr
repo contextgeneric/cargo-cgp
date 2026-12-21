@@ -1,0 +1,10 @@
+error[E0277]: [CGP-E071] the getter `nick` returns `Option<String>` by value, and `Option<String>` is not `Copy`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a reference, as `fn nick(&self) -> Option<&str>`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

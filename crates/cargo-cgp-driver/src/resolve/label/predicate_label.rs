@@ -32,10 +32,12 @@ use crate::resolve::query::{
 ///
 /// The steps that carry no information for a reader return `None` and are dropped: the
 /// `CanUseComponent`/`IsProviderFor` scaffolding, a provider-trait obligation *for the context
-/// itself* (delegation routing), the `DelegateComponent` table lookup, a namespace lookup, and an
+/// itself* (delegation routing) or for a provider held as a placeholder, which prints as `_`, the
+/// `DelegateComponent` table lookup, a namespace lookup, and an
 /// extensible-data trait's recursion over a type-level list, and a dispatch walk's step, whose hop
 /// [`dispatch_hop`] names per child. A trait implemented for a builder or
-/// an extractor names that partial value in words. The missing-delegate leaf a wiring chain bottoms
+/// an extractor names that partial value in words, as do a consumer hop and a provider hop whose
+/// context is one. The missing-delegate leaf a wiring chain bottoms
 /// out on is not rendered here: the caller
 /// ([`resolve_leaves`](crate::resolve::walk::resolve_leaves)) re-states the root cause as the
 /// terminal leaf.
@@ -70,16 +72,31 @@ pub fn label_for<'tcx>(
         if self_ty == context {
             return None;
         }
+        // A provider that the walk holds as a placeholder for an unknown type prints as `_`.
+        // The `_` names no provider.
+        // The hop is therefore dropped, and its children stay.
+        if let ty::Placeholder(_) = self_ty.kind() {
+            return None;
+        }
         if let Some(node) = provider_label(tcx, trait_ref) {
             return Some(node);
         }
     }
 
     if is_consumer_trait(tcx, did) && self_ty == context {
-        // `Ctx: ConsumerTrait<Params…>`: the consumer name and its parameters read directly.
+        // `Ctx: ConsumerTrait<Params…>`: the consumer name and its parameters read directly. A
+        // builder or an extractor is named in words, since its type is a derive's generated
+        // partial value.
         let generics = trait_generics(tcx, trait_ref, 1);
+        let trait_ref = format!("{}{generics}", tcx.item_name(did));
+        if let Some(partial) = read_partial(tcx, self_ty) {
+            return Some(DepNode::PartialConsumer {
+                trait_ref,
+                value: partial.value(),
+            });
+        }
         return Some(DepNode::Consumer {
-            trait_ref: format!("{}{generics}", tcx.item_name(did)),
+            trait_ref,
             context: render_ty(tcx, self_ty),
             is_context: carries_wiring(tcx, self_ty),
         });
@@ -133,8 +150,17 @@ fn provider_label<'tcx>(tcx: TyCtxt<'tcx>, trait_ref: ty::TraitRef<'tcx>) -> Opt
     // emits, so it falls through to the plain label.
     if let Some(provider_context) = trait_ref.args.types().nth(1) {
         let generics = trait_generics(tcx, trait_ref, 2);
+        let trait_name = format!("{}{generics}", tcx.item_name(trait_ref.def_id));
+        // A builder or an extractor as the context is named in words, as for a consumer hop.
+        if let Some(partial) = read_partial(tcx, provider_context) {
+            return Some(DepNode::PartialProvider {
+                trait_ref: trait_name,
+                value: partial.value(),
+                provider: render_ty(tcx, self_ty),
+            });
+        }
         return Some(DepNode::Provider {
-            trait_ref: format!("{}{generics}", tcx.item_name(trait_ref.def_id)),
+            trait_ref: trait_name,
             context: render_ty(tcx, provider_context),
             provider: render_ty(tcx, self_ty),
         });

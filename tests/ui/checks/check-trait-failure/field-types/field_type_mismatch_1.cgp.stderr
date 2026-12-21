@@ -1,12 +1,12 @@
-error[E0271]: [CGP-E005] associated type `Value` of `ValueGetter` on `CopyField` is `i32`, but `f64` is required
-  --> src/main.rs:48:9
+error[E0271]: [CGP-E004] field `height` on `Rectangle` has type `i32`, but `f64` is required
+  --> src/main.rs:49:9
    |
-48 |         AreaCalculatorComponent,
+49 |         AreaCalculatorComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
              └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
-               └─ [CGP-E116] associated type `Value` of `ValueGetter` on `CopyField` is `i32`, but `f64` is required
+               └─ [CGP-E112] field `height` on `Rectangle` has type `i32`, but `f64` is required
 
 For more information about this error, try `rustc --explain E0271`.

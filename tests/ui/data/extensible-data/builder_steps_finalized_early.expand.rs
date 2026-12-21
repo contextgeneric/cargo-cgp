@@ -1,9 +1,11 @@
 #![feature(prelude_import)]
 //! A chain of builder steps finalized before every field is built.
 //!
-//! The chain builds `config` and never `database`, so the partial record lacks a
-//! `finalize_build` method. `cargo-cgp` types a chain of data operations but not a builder step's
-//! result. It passes the `E0599` "no method named" through without naming `database`.
+//! The chain builds `config` and never `database`, so the partial record lacks a `finalize_build`
+//! method. The data-call anchor types `App::builder().build_config()` through the step's trait in
+//! scope, as the builder with `config` set. The block leads with
+//! ``[CGP-E050] field `database` of `App` is not set ``. Its help names `build_database` to run
+//! before `finalize_build`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;
@@ -223,7 +225,7 @@ impl<__Context__> DefaultConfig for __Context__ {
     }
 }
 ///The builder step `build_config`, which inserts the value of `default_config`.
-pub trait BuildConfig {
+pub trait BuildConfig: IsFieldBuilderStep<Symbol!("config")> {
     ///The partial record after this step.
     type Output;
     ///Runs `default_config` and inserts its value into the record.
@@ -264,7 +266,7 @@ where
     }
 }
 ///The builder step `build_database`, which inserts the value of `connect_database`.
-pub trait BuildDatabase {
+pub trait BuildDatabase: IsFieldBuilderStep<Symbol!("database")> {
     ///The partial record after this step.
     type Output;
     ///Runs `connect_database` and inserts its value into the record.

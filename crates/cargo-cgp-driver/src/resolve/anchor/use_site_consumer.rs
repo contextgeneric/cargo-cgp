@@ -1,6 +1,6 @@
 //! The by-consumer and by-blanket-trait use-site anchors: walking a trait the diagnostic names.
 
-use cargo_cgp_error_processing::{Resolved, ResolvedClass};
+use cargo_cgp_error_processing::Resolved;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
@@ -10,9 +10,9 @@ use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans}
 use crate::resolve::call_site::contexts_at_spans;
 use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::query::{
-    carries_wiring, consumer_provider_trait, holds, is_blanket_trait, is_local_adt,
+    builder_step_marker, consumer_provider_trait, holds, is_blanket_trait, is_local_adt,
 };
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::walk::{class_for, resolve_leaves};
 
 /// Resolve a use-site failure by anchoring on the **consumer trait** the diagnostic names, which
 /// reaches a namespace-joined context. Tried after [`resolve_use_site`](super::resolve_use_site),
@@ -55,15 +55,23 @@ fn resolve_from_named_trait(
     let tcx = cx.tcx;
     // The failing context, from a struct-definition span (an `E0599` "method not found for this
     // struct"), unioned with the *expression* whose type fails (a bound's `E0277` on a call
-    // argument, whose context sits on no struct-definition span; see [`contexts_at_spans`]).
-    let mut contexts = context_candidates_from_spans(tcx, spans);
-    contexts.extend(contexts_at_spans(tcx, spans));
+    // argument, whose context sits on no struct-definition span; see [`contexts_at_spans`]). A
+    // builder step runs on the value its call passes. A struct-definition span names a struct whose
+    // definition a note or help points at, such as the builder's target. A step therefore tries the
+    // expressions first.
+    let from_definitions = context_candidates_from_spans(tcx, spans);
+    let from_expressions = contexts_at_spans(tcx, spans);
     for trait_did in local_traits_from_spans(tcx, spans, kind) {
         // `count() == 1` is `Self` alone, so the obligation is simply `Ctx: Trait` (no params).
         if tcx.generics_of(trait_did).count() != 1 {
             continue;
         }
-        for &context in &contexts {
+        let (first, second) = if builder_step_marker(tcx, trait_did).is_some() {
+            (&from_expressions, &from_definitions)
+        } else {
+            (&from_definitions, &from_expressions)
+        };
+        for &context in first.iter().chain(second) {
             if !is_local_adt(context) {
                 continue;
             }
@@ -74,10 +82,7 @@ fn resolve_from_named_trait(
                 continue;
             }
             if let Some(mut resolved) = resolve_leaves(cx, top) {
-                if kind == TraitKind::Blanket {
-                    resolved.class = ResolvedClass::Wrapper;
-                    resolved.subject_is_context = carries_wiring(tcx, context);
-                }
+                class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }
         }
@@ -93,6 +98,10 @@ fn resolve_from_named_trait(
 /// non-consumer blanket-impl trait ([`TraitKind::Blanket`], the `#[cgp_fn]`/`#[blanket_trait]`
 /// shape). The generated provider and getter traits and plain non-CGP traits carry neither pairing
 /// nor a local blanket impl of the required shape and are filtered out.
+///
+/// A builder step's traits come first, in definition order like the rest. A step called through
+/// its trait path names both the step's trait and its source function's trait in its spans. The
+/// step's blanket impl requires the source's trait, so the step's obligation is the call's.
 fn local_traits_from_spans(tcx: TyCtxt<'_>, spans: &[Span], kind: TraitKind) -> Vec<DefId> {
     let mut traits = Vec::new();
     for local in tcx.hir_crate_items(()).definitions() {
@@ -113,5 +122,6 @@ fn local_traits_from_spans(tcx: TyCtxt<'_>, spans: &[Span], kind: TraitKind) -> 
             traits.push(did);
         }
     }
+    traits.sort_by_key(|&did| builder_step_marker(tcx, did).is_none());
     traits
 }

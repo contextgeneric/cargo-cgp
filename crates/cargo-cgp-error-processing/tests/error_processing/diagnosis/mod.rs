@@ -19,8 +19,8 @@ use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf, 
 use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_error_processing::{
     AdapterFix, Cause, ChainNode, CoreProviderFix, DepNode, DependencyGraph, DiagKind, FieldIssue,
-    Leaf, NearMiss, PendingNote, ProvidesFix, Resolved, ResolvedClass, cause_headline, cause_notes,
-    cause_signature, coalesced_headline, consumer_header, dependency_leaf_code,
+    Leaf, NearMiss, PendingNote, ProvidesFix, Resolved, ResolvedClass, RoutingFix, cause_headline,
+    cause_notes, cause_signature, coalesced_headline, consumer_header, dependency_leaf_code,
     dependency_tree_leaf, fix_help_messages, merged_cause, plan_resolved,
 };
 

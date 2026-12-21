@@ -1,0 +1,29 @@
+error[E0599]: the method `serve` exists for struct `App`, but its trait bounds were not satisfied
+  --> src/main.rs:40:9
+   |
+18 | #[cgp_impl(new PrintLog)]
+   |                -------- doesn't satisfy `_: IsProviderFor<LoggerWithContextComponent, App, (LevelInfo, LogEvent<'__log>)>`
+...
+31 | pub struct App;
+   | -------------- method `serve` not found for this struct because it doesn't satisfy `App: Serve`
+...
+40 |     App.serve(8080);
+   |         ^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `PrintLog: IsProviderFor<LoggerWithContextComponent, App, (LevelInfo, cgp::prelude::LogEvent<'__log>)>`
+           which is required by `App: Serve`
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `Serve` defines an item `serve`, perhaps you need to implement it
+  --> src/main.rs:25:1
+   |
+25 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

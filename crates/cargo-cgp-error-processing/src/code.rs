@@ -26,8 +26,9 @@ pub const WRAPPER_TRAIT_UNIMPLEMENTED: &str = "CGP-E003";
 
 /// `CGP-E004`: a context field the wiring reads has the wrong type. Stamped on a `type mismatch
 /// resolving <Ctx as HasField<Symbol!("f")>>::Value == T` (`E0271`) that the typed resolver traced
-/// through CGP wiring to a `HasField` projection: the field is present and derived, but its type
-/// does not match the type a provider needs.
+/// through CGP wiring to a `HasField` projection. An owned `#[implicit]` read's `ValueGetter`
+/// projection counts too. The field is present and derived, but its type is not the one a provider
+/// needs.
 pub const FIELD_TYPE_MISMATCH: &str = "CGP-E004";
 
 /// `CGP-E005`: an associated type the context supplies does not match the one a provider requires.
@@ -83,7 +84,7 @@ pub const GENERIC_DEFAULT_IMPL: &str = "CGP-E018";
 /// the `E0207` each parameter produces in the impls the entry lowers to.
 pub const ENTRY_PARAMETERS_NOT_IN_KEY: &str = "CGP-E019";
 
-// Endless lookups and the orphan rule (`CGP-E020` to `CGP-E029`).
+// Endless lookups and coherence (`CGP-E020` to `CGP-E029`).
 
 /// `CGP-E020`: resolving a component's wiring leads back to itself. Stamped on an `E0275` overflow
 /// at a check entry (on a `CanUseComponent` bound) or a consumer-method call (on the consumer
@@ -99,6 +100,11 @@ pub const GROWING_LOOKUP: &str = "CGP-E021";
 /// sibling `E0117`) whose generated impl is a foreign namespace trait implemented for a foreign
 /// key.
 pub const ORPHAN_FOREIGN_NAMESPACE: &str = "CGP-E022";
+
+/// `CGP-E023`: a hand-written impl of a `#[cgp_auto_dispatch]` trait overlaps the macro's blanket
+/// impl, as an impl for `Nil`, for a foreign payload, or for the extensible enum itself does.
+/// Stamped on the `E0119` between the two impls.
+pub const AUTO_DISPATCH_OVERLAP: &str = "CGP-E023";
 
 // Macro input mistakes (`CGP-E030` to `CGP-E039`).
 
@@ -178,6 +184,11 @@ pub const PATH_TYPE_NOT_DECLARED: &str = "CGP-E044";
 /// The headline states that cause. The Rust code stays whatever rustc assigned.
 pub const DATA_OPERATION_UNIMPLEMENTED: &str = "CGP-E050";
 
+/// `CGP-E051`: a builder step, initializer, or composite from `#[builder]` or `#[cgp_builder]`
+/// cannot run on the value of its call. The headline states the cause. The Rust code stays
+/// whatever rustc assigned.
+pub const BUILDER_STEP_UNIMPLEMENTED: &str = "CGP-E051";
+
 // Structural mistakes (`CGP-E060` to `CGP-E069`): the family outgrew `CGP-E015` to
 // `CGP-E019`, and `CGP-E050` to `CGP-E059` holds extensible data.
 
@@ -197,6 +208,33 @@ pub const CHECK_AT_UNIT_PARAMETERS: &str = "CGP-E060";
 /// another name, or the component's `name:` renames its key or gives it parameters. The Rust code
 /// stays `E0425`, or `E0107` for a key with parameters.
 pub const DERIVED_COMPONENT_NAME: &str = "CGP-E070";
+
+/// `CGP-E072`: a `#[cgp_builder]` body calls a builder step too early, on the output of an earlier
+/// step in its `#[use_builder]` chain, before that step runs. The Rust code stays `E0599`.
+pub const COMPOSITE_STEP_OUT_OF_ORDER: &str = "CGP-E072";
+
+/// `CGP-E071`: a `#[cgp_auto_getter]` or `#[cgp_getter]` method returns a field by value whose type
+/// is not `Copy`. The macro's `copy_value` call requires `Copy`. The Rust code stays `E0277`.
+pub const GETTER_RETURNS_NON_COPY: &str = "CGP-E071";
+
+// Bodies that `#[handle_error]` and `#[handle_log]` rewrite (`CGP-E080` to `CGP-E089`).
+
+/// `CGP-E080`: a `?` in a body that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` lowered
+/// converts a foreign error into the context's abstract `Error`, which has no such `From` impl.
+/// The Rust code stays `E0277`.
+pub const QUESTION_MARK_ON_FOREIGN_ERROR: &str = "CGP-E080";
+
+/// `CGP-E081`: an untyped `.raise_error()` in a `#[handle_error]` body raises a source error type
+/// that nothing declares. The Rust code stays `E0277`.
+pub const UNTYPED_RAISE_ERROR: &str = "CGP-E081";
+
+/// `CGP-E082`: `.wrap_error()` in a `#[handle_error]` body wraps a `Result` whose error is not the
+/// context's abstract `Error`. The Rust code stays `E0308`.
+pub const WRAP_ERROR_ON_FOREIGN_ERROR: &str = "CGP-E082";
+
+/// `CGP-E083`: a field of a `#[handle_log]` macro's call has a type that is not a `LogValue`. The
+/// Rust code stays `E0277`.
+pub const LOG_FIELD_NOT_LOG_VALUE: &str = "CGP-E083";
 
 // The steps of a dependency chain (`CGP-E101` to `CGP-E109`).
 
@@ -298,3 +336,17 @@ pub const DEP_WIRING_WITHOUT_PROVIDER_FOR: &str = "CGP-E128";
 /// `CGP-E129`: a consumer-trait method called on a type parameter its generic item does not bound
 /// by the consumer trait, `the type parameter \`T\` of \`f\` is not bounded by \`Trait\``.
 pub const DEP_UNBOUNDED_PARAMETER: &str = "CGP-E129";
+
+/// `CGP-E130`: a payload of an enum's variant, or a fieldless variant, without the trait a
+/// `#[cgp_auto_dispatch]` trait's walk dispatches to it,
+/// `the payload \`Square\` of the variant \`Square\` does not implement \`HasArea\``.
+pub const DEP_PAYLOAD_WITHOUT_TRAIT: &str = "CGP-E130";
+
+/// `CGP-E131`: a field that a bare owned `#[implicit]` argument reads by value through `CopyField`,
+/// whose type is not `Copy`,
+/// `the field \`f\` of \`T\` is read by value, and \`String\` is not \`Copy\``.
+pub const DEP_COPIED_FIELD_NOT_COPY: &str = "CGP-E131";
+
+/// `CGP-E132`: a source error that an error raiser dispatches on its `ErrorImplKind`, which the
+/// type lacks, `\`ConfigError\` has no error kind: it does not implement \`core::error::Error\``.
+pub const DEP_SOURCE_WITHOUT_ERROR_KIND: &str = "CGP-E132";

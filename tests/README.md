@@ -46,7 +46,9 @@ mirror the error catalog:
 - [`ui/data/extensible-data/`](ui/data/extensible-data): a builder, extractor, or cast applied in a
   state its value does not allow, or to a type without the data derive it needs.
 - [`ui/uncataloged/`](ui/uncataloged): mistakes the catalog does not cover yet, one directory per
-  class: `implicit-arguments/` and `macro-defects/` (mistakes a `cgp` macro mishandles).
+  class: `implicit-arguments/`, `macro-defects/` (mistakes a `cgp` macro mishandles),
+  `handle-error-bodies/` (mistakes in a `#[handle_error]` body, or in a body that needs the
+  attribute), and `log-fields/` (a log field whose value is not a `LogValue`).
 
 Three more directories hold fixtures that belong to no error class:
 
@@ -162,6 +164,11 @@ declare several. The auxiliary crates and the fixtures they back:
   crate's manifest patches that Git source to the sibling `cgp` checkout. It backs
   [`ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs`](ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs),
   which routes a `String` to the backend's raise provider.
+  [`user_error_routed_to_raise_provider`](ui/checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs)
+  routes a user's error type there instead. Three fixtures in
+  [`ui/hidden/unsatisfied-dependency/`](ui/hidden/unsatisfied-dependency) wire the backend for a
+  `#[handle_error]` call: `error_backend_path_without_namespace`,
+  `error_backend_wired_by_key_without_context`, and `user_error_raised_through_generic_source`.
 
 One class compiles clean under the tool: two namespaces that inherit from each other, pinned by
 [`namespace_inheritance_cycle`](ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs).

@@ -28,6 +28,13 @@ pub const CGP_FN_MACRO: &str = "cgp_fn";
 /// The attribute macro that lowers a provider written in consumer form into a provider impl.
 pub const CGP_IMPL_MACRO: &str = "cgp_impl";
 
+/// The attribute macro that lowers an inline module's functions into one blanket trait impl.
+pub const CGP_MODULE_MACRO: &str = "cgp_module";
+
+/// The attribute macro that lowers a function chaining builder steps into a composite step's
+/// blanket impl, bounded by the steps its `#[use_builder]` chains declare.
+pub const CGP_BUILDER_MACRO: &str = "cgp_builder";
+
 /// The generic parameter `cgp`'s macros end an `@`-path key or redirect target with, the open
 /// "rest of the path" a lookup's appended parameters slot into. The programmer never writes it,
 /// so a rendered path leaves it out.

@@ -1,0 +1,15 @@
+error[E0599]: [CGP-E003] `PrintLog` is not a provider of `LoggerWithContext`
+  --> src/main.rs:40:9
+   |
+40 |     App.serve(8080);
+   |         ^^^^^
+   |
+   = note: root cause: [CGP-E115] `PrintLog` is not a provider of `LoggerWithContext`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `Serve` for `App`
+             └─ [CGP-E101] consumer trait impl `CanLogWithContext<LevelInfo, LogEvent<'_>>` for context `App`
+               └─ [CGP-E103] redirect lookup to `@cgp.core.log.logger.LoggerWithContextComponent` in `App`
+                 └─ [CGP-E102] provider trait `LoggerWithContext<LevelInfo, LogEvent<'_>>` required of provider `PrintLog` with context `App`
+                   └─ [CGP-E115] `PrintLog` is not a provider of `LoggerWithContext`
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,31 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:28:5
+   |
+28 |     Rect { width: f64, height: f64 },
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: the trait bound `Shape: HasArea` is not satisfied
+  --> src/main.rs:34:19
+   |
+34 |     let _ = total(&[Shape::Circle(Circle)]);
+   |             ----- ^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `HasArea` is not implemented for `Shape`
+  --> src/main.rs:26:1
+   |
+26 | pub enum Shape {
+   | ^^^^^^^^^^^^^^
+help: the trait `HasArea` is implemented for `Circle`
+  --> src/main.rs:16:1
+   |
+16 | impl HasArea for Circle {
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `total`
+  --> src/main.rs:30:13
+   |
+30 | fn total<T: HasArea>(items: &[T]) -> f64 {
+   |             ^^^^^^^ required by this bound in `total`
+
+For more information about this error, try `rustc --explain E0277`.

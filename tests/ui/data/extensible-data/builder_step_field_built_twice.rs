@@ -1,14 +1,16 @@
 //! Two builder steps that build the same field.
 //!
 //! `build_config` and `build_other_config` both insert `config`. `BuildField` takes a field only
-//! while it is unset, so the second step's method does not apply to the partial record. The `E0599`
-//! names the unmet `Mapper = IsNothing` bound for `config`, and `cargo-cgp` passes it through
-//! unchanged.
+//! while it is unset, so the second step's method does not apply to the partial record. The
+//! call-site anchor types the receiver as the builder with `config` set, through `build_config`'s
+//! trait. The block leads with ``[CGP-E051] field `config` of `App` is already set ``, through
+//! `BuildOtherConfig` and its `BuildField`. Its help names both steps that set `config`, to remove
+//! one.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E051 CGP-E104 CGP-E118
 
 use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
 use cgp::prelude::*;

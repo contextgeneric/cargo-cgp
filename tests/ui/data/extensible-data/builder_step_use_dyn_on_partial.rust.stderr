@@ -1,23 +1,23 @@
 error[E0599]: the method `build_banner` exists for struct `__PartialService<IsPresent, IsNothing>`, but its trait bounds were not satisfied
-  --> src/main.rs:56:10
+  --> src/main.rs:61:10
    |
-21 | / pub trait CanGreet {
-22 | |     fn greet(&self) -> String;
-23 | | }
+26 | / pub trait CanGreet {
+27 | |     fn greet(&self) -> String;
+28 | | }
    | |_- doesn't satisfy `_: DynGreeter<__PartialService<IsPresent, IsNothing>>`
 ...
-33 |   pub struct Service {
+38 |   pub struct Service {
    |   ------------------ method `build_banner` not found for this struct because it doesn't satisfy `_: BuildBanner`
 ...
-54 |       let _: Service = Service::builder()
-55 |           .build_field(PhantomData::<Symbol!("greeter")>, greeter)
-56 |           .build_banner()
+59 |       let _: Service = Service::builder()
+60 |           .build_field(PhantomData::<Symbol!("greeter")>, greeter)
+61 |           .build_banner()
    |            ^^^^^^^^^^^^ method cannot be called on `__PartialService<IsPresent, IsNothing>` due to unsatisfied trait bounds
    |
 note: trait bound `(dyn DynGreeter<Service> + 'static): DynGreeter<__PartialService<IsPresent, IsNothing>>` was not satisfied
-  --> src/main.rs:19:1
+  --> src/main.rs:24:1
    |
-19 | #[cgp_component(Greeter)]
+24 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: the following trait bounds were not satisfied:
            `&__PartialService<IsPresent, IsNothing>: UpdateField<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
@@ -26,9 +26,9 @@ note: trait bound `(dyn DynGreeter<Service> + 'static): DynGreeter<__PartialServ
            which is required by `&mut __PartialService<IsPresent, IsNothing>: BuildBanner`
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `BuildBanner` defines an item `build_banner`, perhaps you need to implement it
-  --> src/main.rs:44:1
+  --> src/main.rs:49:1
    |
-44 | #[cgp_fn]
+49 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

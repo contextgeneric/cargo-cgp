@@ -1,8 +1,10 @@
 //! Choosing the fixes a cause's leaf calls for.
 
 use crate::diagnosis::leaf::{
-    Adapter, AdapterFix, CoreProviderFix, CoreProviderHint, DeriveFix, EntryFix, FieldIssue, Leaf,
-    MethodFix, NearMiss, ProvidedComponent, ProvidesFix, SuggestedCall,
+    Adapter, AdapterFix, BoundFix, BoundHint, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
+    DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute,
+    FieldIssue, KeySegment, Leaf, MethodFix, NearMiss, PayloadFix, ProvidedComponent, ProvidesFix,
+    RoutingHint, StepsFix, SuggestedCall, borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -50,16 +52,29 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             component,
             owner,
             similar,
+            routing,
         } => {
             fixes.extend(similar_key_fix(owner, similar));
+            fixes.extend(routing.0.as_ref().map(|hint| whole(routing_help(owner, component, hint))));
             fixes.push((FixKind::Wire, owner.clone(), Some(component.clone())));
         }
         Leaf::MissingRedirectWiring {
             path,
             context,
             similar,
+            segment,
+            nil_payload,
         } => {
-            fixes.extend(similar_key_fix(context, similar));
+            match (&similar.0, &segment.0) {
+                (Some(near), Some(segment)) => fixes.push(whole(key_segment_help(near, segment))),
+                _ => fixes.extend(similar_key_fix(context, similar)),
+            }
+            if let Some(variant) = &nil_payload.variant {
+                fixes.push(whole(format!(
+                    "the variant `{variant}` has no fields, so it dispatches its payload as `Nil`, \
+                     which `use cgp::core::field::types::Nil;` imports"
+                )));
+            }
             if is_typeable_key(path) {
                 fixes.push((FixKind::Wire, context.clone(), Some(path.clone())));
             }
@@ -92,7 +107,62 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fixes.extend(adapter_help(provider, adapters));
             fixes.extend(core.as_ref().map(|hint| core_provider_help(provider, hint)));
         }
-        Leaf::AssocTypeMismatch { .. } => fixes.extend(assoc_mismatch_help(leaf).map(whole)),
+        Leaf::AssocTypeMismatch { .. } => {
+            fixes.extend(assoc_mismatch_help(leaf).map(whole));
+            fixes.extend(dispatch_mismatch_help(leaf).map(whole));
+        }
+        Leaf::FieldsNotSet { steps, .. } => fixes.extend(set_field_helps(steps).map(whole)),
+        Leaf::CopiedFieldNotCopy {
+            field,
+            field_ty,
+            fix,
+            ..
+        } => fixes.push(whole(copied_field_help(field, field_ty, fix))),
+        Leaf::SourceWithoutErrorKind { source, fix, .. } => {
+            fixes.extend(error_kind_helps(source, fix).into_iter().map(whole));
+        }
+        Leaf::PayloadWithoutTrait {
+            payload,
+            trait_name,
+            owner,
+            fix: PayloadFix { local: true },
+            ..
+        } => {
+            fixes.push((
+                FixKind::ImplementForPayloads {
+                    owner_enum: owner.clone(),
+                },
+                trait_name.clone(),
+                Some(payload.clone()),
+            ));
+        }
+        Leaf::PayloadWithoutTrait {
+            payload,
+            variant,
+            trait_name,
+            ..
+        } => fixes.push(whole(format!(
+            "hold `{payload}` in a payload struct, as `{variant}({variant})` with \
+             `pub struct {variant}(pub {payload});`, and implement `{trait_name}` for `{variant}`; \
+             an impl for `{payload}` conflicts with the macro's blanket impl"
+        ))),
+        Leaf::FieldlessVariant {
+            variant,
+            trait_name,
+            ..
+        } => fixes.push(whole(format!(
+            "give the variant `{variant}` a payload, as `{variant}({variant})` with \
+             `pub struct {variant};`, and implement `{trait_name}` for `{variant}`, or dispatch the \
+             enum with `#[derive_dispatch]`; an impl for `Nil` conflicts with the macro's blanket \
+             impl"
+        ))),
+        Leaf::Bound {
+            fix: BoundFix(Some(hint)),
+            ..
+        } => fixes.push(whole(bound_help(hint))),
+        Leaf::FieldAlreadySet { name, steps, .. } => {
+            fixes.extend(remove_step_help(name, steps).map(whole));
+        }
         Leaf::MissingVariant { owner, similar, .. } => {
             if let Some(similar) = &similar.0 {
                 fixes.push(whole(format!(
@@ -158,6 +228,49 @@ fn adapter_help(provider: &str, adapters: &[Adapter]) -> Option<(FixKind, String
     )))
 }
 
+/// The `help` for each unset field that a builder step sets: the step to run first, or before the
+/// operation that needs the field, as ``set `config` first, with `build_config` ``.
+fn set_field_helps(steps: &StepsFix) -> impl Iterator<Item = String> + '_ {
+    let when = match &steps.before {
+        Some(operation) => format!("before `{operation}`"),
+        None => "first".to_owned(),
+    };
+    steps
+        .fields
+        .iter()
+        .filter(|field| !field.steps.is_empty())
+        .map(move |field| {
+            format!(
+                "set `{}` {when}, with {}",
+                field.field,
+                alternatives(&field.steps)
+            )
+        })
+}
+
+/// The `help` for a field set twice, naming the steps that set it, when at least two do. A
+/// hand-written trait beside one step gets none, since the help would name only that step.
+fn remove_step_help(name: &str, steps: &StepsFix) -> Option<String> {
+    let field = steps.fields.iter().find(|field| field.field == name)?;
+    (field.steps.len() >= 2).then(|| {
+        format!(
+            "remove one of the steps that set `{name}`: {}",
+            alternatives(&field.steps)
+        )
+    })
+}
+
+/// Quoted names joined as alternatives: `` `a` ``, `` `a` or `b` ``, or `` `a`, `b`, or `c` ``.
+fn alternatives(items: &[String]) -> String {
+    let quoted: Vec<String> = items.iter().map(|item| format!("`{item}`")).collect();
+    match quoted.as_slice() {
+        [] => String::new(),
+        [one] => one.clone(),
+        [a, b] => format!("{a} or {b}"),
+        [rest @ .., last] => format!("{}, or {last}", rest.join(", ")),
+    }
+}
+
 /// The `help` for a misused CGP core provider: what serves the slot in its place.
 fn core_provider_help(
     provider: &str,
@@ -171,6 +284,30 @@ fn core_provider_help(
             "dispatch with `open {component};` and one `@{component}.{}: <provider>` entry per type, in place of `{provider}`",
             params.join(".")
         )),
+        CoreProviderHint::DeriveDispatch { consumer } => whole(format!(
+            "add `#[derive_dispatch]` to `{consumer}`, and mark the value each method dispatches on with `#[dispatch]`"
+        )),
+        CoreProviderHint::DeriveDyn { consumer } => {
+            whole(format!("add `#[derive_dyn]` to `{consumer}`"))
+        }
+    }
+}
+
+/// The `help` for a bound that a `UseDyn` component puts on its field's value: the trait object the
+/// field must hold, or, on a partial context, that dyn providers are not supported there.
+fn bound_help(hint: &BoundHint) -> String {
+    match hint {
+        BoundHint::DynField {
+            field,
+            dyn_trait,
+            consumer,
+        } => format!(
+            "the field `{field}` must hold `dyn {dyn_trait}`, the trait `#[derive_dyn]` generates for `{consumer}`"
+        ),
+        BoundHint::DynOnPartial { context } => format!(
+            "dyn providers are not supported on a partial context, such as {}",
+            context.describe()
+        ),
     }
 }
 
@@ -213,6 +350,42 @@ fn trait_note(call: &SuggestedCall) -> String {
 /// A `help` worded whole, never merged with another.
 fn whole(help: String) -> (FixKind, String, Option<String>) {
     (FixKind::Whole, help, None)
+}
+
+/// The `help` for a component that `context` does not wire, when no lookup reaches the entries it
+/// wires for the component: the namespace join, the inheritance, or the `open` statement that would
+/// route the lookup to them.
+fn routing_help(context: &str, component: &str, hint: &RoutingHint) -> String {
+    match hint {
+        RoutingHint::JoinNamespace => {
+            format!("add `namespace DefaultNamespace;` to the wiring of `{context}`")
+        }
+        RoutingHint::InheritNamespace { namespace } => format!(
+            "make `{namespace}` inherit `DefaultNamespace`, as \
+             `cgp_namespace! {{ new {namespace}: DefaultNamespace {{ … }} }}`"
+        ),
+        RoutingHint::Open => {
+            format!("add `open {component};` to the wiring of `{context}`, before its entries")
+        }
+    }
+}
+
+/// The `help` for a near miss `near` that lacks a segment for one of its component's parameters:
+/// the parameter, and the generic key to write in its place.
+///
+/// Precondition: `near`'s first segment names the component, as it does for every near miss that
+/// [`key_segment_fix`](crate::diagnosis::key_segment_fix) gives a key, since the near miss keeps
+/// the missing path's first segment.
+fn key_segment_help(near: &str, segment: &KeySegment) -> String {
+    let component = near
+        .trim_start_matches('@')
+        .split('.')
+        .next()
+        .unwrap_or_default();
+    format!(
+        "the key `{near}` lacks a segment for the parameter `{}` of `{component}`; write it as `{}`",
+        segment.param, segment.key
+    )
 }
 
 /// The near-miss `help` for a key missing from `context`'s wiring, when it wires a similar one.
@@ -263,4 +436,80 @@ fn assoc_mismatch_help(leaf: &Leaf) -> Option<String> {
     Some(format!(
         "wire `{component}` to `UseType<{required}>` in the wiring for `{owner}`, or change the provider to work with `{actual}`"
     ))
+}
+
+/// The `help` for an associated type that a dispatched variant gives differently: dispatch takes
+/// the type from the first variant, so the variant's provider or the payload's impl must give it.
+fn dispatch_mismatch_help(leaf: &Leaf) -> Option<String> {
+    let Leaf::AssocTypeMismatch {
+        assoc,
+        trait_name,
+        owner,
+        expected,
+        expected_normalized,
+        dispatch: DispatchMismatchFix(Some(kind)),
+        ..
+    } = leaf
+    else {
+        return None;
+    };
+    let required = expected_normalized.as_deref().unwrap_or(expected);
+    let giver = match kind {
+        DispatchMismatchOwner::Provider => format!("`{owner}`"),
+        DispatchMismatchOwner::PayloadImpl => format!("`{owner}`'s impl of `{trait_name}`"),
+    };
+    Some(format!(
+        "dispatch takes `{assoc}` from the first variant, so make {giver} give `{required}`"
+    ))
+}
+
+/// The `help`s for a source error without an error kind: implementing `core::error::Error` for a
+/// type the program owns, then a route to a raiser that formats the source, in the form the
+/// context's wiring takes. The route help names no provider, and it is left out when the type
+/// implements neither formatting trait, when the wiring takes another form, or when the source's
+/// entry could not be pasted.
+fn error_kind_helps(source: &str, fix: &ErrorKindFix) -> Vec<String> {
+    let mut helps = Vec::new();
+    if fix.local {
+        helps.push(format!("implement `core::error::Error` for `{source}`"));
+    }
+    let or = if fix.local { "or " } else { "" };
+    if let (Some(format), Some(route)) = (fix.format, &fix.route)
+        && is_typeable_key(source)
+    {
+        let format = format.name();
+        helps.push(match route {
+            ErrorRoute::BareKey {
+                component,
+                provider,
+            } => format!(
+                "{or}replace `{component}: {provider}` with `open {component};` and one entry for \
+                 each source type the context raises, with `{source}`'s routed to a raiser that \
+                 formats it through `{format}`"
+            ),
+            ErrorRoute::Redirect { path } => format!(
+                "{or}route `{source}` to a raiser that formats it through `{format}`, with its \
+                 entry `{path}.{source}`"
+            ),
+        });
+    }
+    helps
+}
+
+/// The `help` for a field read by value whose type is not `Copy`. It borrows the field in its
+/// type's borrowed form, or clones it with `CloneField` when the solver confirms `Clone`.
+/// `CloneField` is not in the prelude, so the help names its `use`.
+fn copied_field_help(field: &str, field_ty: &str, fix: &CopiedFieldFix) -> String {
+    let borrow = format!(
+        "borrow the field, as `{field}: {}`",
+        borrowed_type(fix.borrow, field_ty)
+    );
+    if fix.clone {
+        format!(
+            "{borrow}, or clone it, as `#[implicit(CloneField)] {field}: {field_ty}` with \
+             `use cgp::core::field::impls::CloneField;`"
+        )
+    } else {
+        borrow
+    }
 }

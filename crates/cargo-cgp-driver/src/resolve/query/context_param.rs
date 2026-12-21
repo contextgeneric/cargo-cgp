@@ -7,7 +7,9 @@ use rustc_span::Span;
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::hygiene::{ExpnKind, MacroKind};
 
-use crate::config::{CGP_FN_MACRO, CGP_IMPL_CONTEXT_PARAM, CGP_IMPL_MACRO};
+use crate::config::{
+    CGP_BUILDER_MACRO, CGP_FN_MACRO, CGP_IMPL_CONTEXT_PARAM, CGP_IMPL_MACRO, CGP_MODULE_MACRO,
+};
 
 /// Whether the impl declares a type parameter named `__Context__`, the reserved context the CGP
 /// macros give their generated impls. Read from the HIR, so no query on the impl is forced.
@@ -28,11 +30,11 @@ pub fn context_param_span(tcx: TyCtxt<'_>, impl_did: LocalDefId) -> Option<Span>
     })
 }
 
-/// Whether `impl_did` is the impl a `#[cgp_fn]` or `#[cgp_impl]` lowered a definition into, the
-/// definitions that take `#[uses]` and `#[use_provider]`. `#[cgp_impl]` writes the impl's trait
-/// path, in its explicit-context form too, which names its context itself, and `#[cgp_fn]` the
-/// whole item; a hand-written impl, with or without `#[cgp_provider]`, keeps the spans its program
-/// wrote.
+/// Whether `impl_did` is the impl a `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` lowered a
+/// definition into, the definitions that take `#[uses]`. `#[cgp_impl]` writes the impl's trait
+/// path, in its explicit-context form too, which names its context itself, and `#[cgp_fn]` and
+/// `#[cgp_module]` the whole item; a hand-written impl, with or without `#[cgp_provider]`, keeps
+/// the spans its program wrote.
 pub fn is_cgp_definition_impl(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
     let Some(local) = impl_did.as_local() else {
         return false;
@@ -48,7 +50,23 @@ pub fn is_cgp_definition_impl(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
         })
     };
     from_macro(item.span, CGP_FN_MACRO)
+        || from_macro(item.span, CGP_MODULE_MACRO)
         || imp
             .of_trait
             .is_some_and(|header| from_macro(header.trait_ref.path.span, CGP_IMPL_MACRO))
+}
+
+/// Whether `impl_did` is the blanket impl a `#[cgp_builder]` lowered a composite into. The macro
+/// writes the whole item, as `#[cgp_fn]` does. A hand-written impl of the same shape keeps the
+/// spans of its own source.
+pub fn is_cgp_builder_impl(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
+    let Some(local) = impl_did.as_local() else {
+        return false;
+    };
+    let item = tcx.hir_expect_item(local);
+    matches!(item.kind, ItemKind::Impl(_))
+        && item.span.macro_backtrace().any(|expansion| {
+            matches!(expansion.kind, ExpnKind::Macro(MacroKind::Attr, macro_name)
+                if invokes_macro(macro_name.as_str(), CGP_BUILDER_MACRO))
+        })
 }

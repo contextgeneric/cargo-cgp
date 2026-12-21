@@ -1,17 +1,19 @@
 //! Tests for the anchor list's gates and acceptance, the decisions it makes before and after an
 //! anchor runs: a diagnostic's shape reaches only the anchors that can read it.
 
-use cargo_cgp_driver::resolve::{ANCHORS, AnchorInput};
-use cargo_cgp_error_processing::{Causes, ChainNode, Leaf, Resolved, ResolvedClass};
+use cargo_cgp_driver::resolve::{ANCHORS, AnchorInput, AnchorKind};
+use cargo_cgp_error_processing::{Causes, ChainNode, Leaf, Resolved, ResolvedClass, StepsFix};
 use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};
 use rustc_span::DUMMY_SP;
 
-/// The position of the anchor for a call through a `#[cgp_auto_dispatch]` trait, the eighth tried.
-const DISPATCH_CALL: usize = 7;
-
-/// The position of the data-call anchor in the list, the ninth tried.
-const DATA_CALL: usize = 8;
+/// The position of `kind`'s entry in the list.
+fn position(kind: AnchorKind) -> usize {
+    ANCHORS
+        .iter()
+        .position(|anchor| anchor.kind == kind)
+        .unwrap_or_else(|| panic!("the list holds an entry for {kind:?}"))
+}
 
 fn input(code: ErrCode, data_call_only: bool) -> AnchorInput<'static> {
     AnchorInput {
@@ -34,42 +36,86 @@ fn reached(input: &AnchorInput<'_>) -> Vec<usize> {
         .collect()
 }
 
+// Property: the call-site anchor runs before the use-site anchors by component and by consumer,
+// which take the context from the diagnostic's spans and guess the obligation.
+// Concern: a by-component re-check can name an entry that fails on its own. The call does not need
+// that entry, and the call-site anchor reads the cause that the call does need.
+// Handled: the list places the call-site entry ahead of both use-site entries.
+#[test]
+fn the_call_site_anchor_runs_before_the_span_reading_use_site_anchors() {
+    let call_site = position(AnchorKind::CallSite);
+    for use_site in [AnchorKind::UseSite, AnchorKind::UseSiteConsumer] {
+        assert!(
+            call_site < position(use_site),
+            "the call-site anchor runs before {use_site:?}",
+        );
+    }
+}
+
 // Property: a data-call-only `E0599` reaches the dispatch-call and data-call anchors alone, and a
 // data-call-only `E0308` the data-call anchor alone.
 #[test]
 fn a_data_call_only_shape_reaches_the_data_call_anchors_alone() {
+    let (dispatch_call, data_call) = (
+        position(AnchorKind::DispatchCall),
+        position(AnchorKind::DataCall),
+    );
     assert_eq!(
         reached(&input(E0599, true)),
-        [DISPATCH_CALL, DATA_CALL],
+        [dispatch_call, data_call],
         "a method the probe did not find reaches the two call anchors that read it",
     );
     assert_eq!(
         reached(&input(E0308, true)),
-        [DATA_CALL],
+        [data_call],
         "a mismatched argument reaches only the data-call anchor",
     );
 }
 
-// Property: an unmet obligation other than `E0277` reaches the first ten entries but the
-// dispatch-call anchor, which reads only a method the probe did not find, and the last three read
-// a trait used as a bound, so they stay shut.
+/// The positions of every entry but those of `shut`.
+fn every_but(shut: &[AnchorKind]) -> Vec<usize> {
+    (0..ANCHORS.len())
+        .filter(|&at| !shut.contains(&ANCHORS[at].kind))
+        .collect()
+}
+
+// Property: a method call (`E0599`) reaches every entry but four: the dispatch-call anchor, which
+// reads only a method the probe did not find, and the three anchors that read a bound.
 #[test]
-fn the_bound_anchors_stay_shut_for_a_projection_and_a_method_call() {
-    let unmet: Vec<usize> = (0..10).filter(|&at| at != DISPATCH_CALL).collect();
-    for code in [E0271, E0599] {
-        assert_eq!(
-            reached(&input(code, false)),
-            unmet,
-            "{code:?} leaves the anchors for a trait bound and the dispatch call shut",
-        );
-    }
+fn the_bound_anchors_stay_shut_for_a_method_call() {
+    assert_eq!(
+        reached(&input(E0599, false)),
+        every_but(&[
+            AnchorKind::DispatchCall,
+            AnchorKind::BoundCall,
+            AnchorKind::UseSiteBlanketTrait,
+            AnchorKind::ForwardingEntry,
+        ]),
+        "a method call leaves the anchors for a bound and the dispatch call shut",
+    );
+}
+
+// Property: a projection mismatch (`E0271`) reaches every entry but the dispatch-call anchor and
+// the two anchors that read a trait used as a bound. The bound-call anchor is among those it
+// reaches, since a generic function's bound can fail on an associated type.
+#[test]
+fn a_projection_mismatch_reaches_the_bound_call_anchor() {
+    assert_eq!(
+        reached(&input(E0271, false)),
+        every_but(&[
+            AnchorKind::DispatchCall,
+            AnchorKind::UseSiteBlanketTrait,
+            AnchorKind::ForwardingEntry,
+        ]),
+        "E0271 opens the bound-call anchor's gate, and not the two trait-bound gates",
+    );
 }
 
 // Property: an `E0277` reaches every entry but the dispatch-call anchor.
 #[test]
 fn a_trait_bound_failure_reaches_every_anchor_but_the_dispatch_call() {
     let every: Vec<usize> = (0..ANCHORS.len())
-        .filter(|&at| at != DISPATCH_CALL)
+        .filter(|&at| at != position(AnchorKind::DispatchCall))
         .collect();
     assert_eq!(
         reached(&input(E0277, false)),
@@ -92,12 +138,14 @@ fn data_state() -> Leaf {
     Leaf::FieldAlreadySet {
         name: "name".to_owned(),
         owner: "Person".to_owned(),
+        steps: StepsFix::default(),
     }
 }
 
 fn plain_bound() -> Leaf {
     Leaf::Bound {
         summary: "u8: Clone".to_owned(),
+        fix: cargo_cgp_error_processing::BoundFix::default(),
     }
 }
 
@@ -108,7 +156,7 @@ fn plain_bound() -> Leaf {
 // Handled: the entry's `accept` reads each cause's leaf.
 #[test]
 fn the_data_call_anchor_accepts_a_mismatch_only_for_a_data_state() {
-    let accept = ANCHORS[DATA_CALL].accept;
+    let accept = ANCHORS[position(AnchorKind::DataCall)].accept;
     assert!(
         accept(&input(E0308, true), &resolved_with(data_state())),
         "a data state explains a mismatched argument",

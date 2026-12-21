@@ -1,11 +1,58 @@
 //! The walk's entry points, and the fold of the root node's sub-result into a `Resolved`.
 
 use cargo_cgp_error_processing::{Causes, Resolved, ResolvedClass, WiringOverflow};
-use rustc_middle::ty::{self, Ty, TypeVisitableExt as _};
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
 use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::data::{is_data_operation, read_partial};
 use crate::resolve::label::{render_ty, trait_generics};
+use crate::resolve::query::{
+    builder_step_marker, builder_step_method, carries_wiring, is_consumer_trait,
+};
 use crate::resolve::walk::resolve_node;
+
+/// The class of a walked seed, and whether its subject reads as a context.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeedClass {
+    /// The class the diagnostic is headed with.
+    pub class: ResolvedClass,
+    /// Whether the seed's `Self` is named as a context.
+    pub subject_is_context: bool,
+}
+
+impl SeedClass {
+    /// Set `resolved`'s class and subject wording to this one.
+    pub fn apply(self, resolved: &mut Resolved) {
+        resolved.class = self.class;
+        resolved.subject_is_context = self.subject_is_context;
+    }
+}
+
+/// The class that an anchor's walk of `top` heads its diagnostic with, decided from the seed's
+/// trait and its `Self`. One of CGP's extensible-data operations is a data operation. A trait with
+/// a builder-step marker is a builder step. Its `Self` reads in words as a builder, or plainly as
+/// the context type of an initializer. A CGP consumer trait is a consumer, whose `Self` is named as
+/// a context, on a builder too. Any other trait, such as a `#[cgp_fn]` or `#[blanket_trait]`
+/// blanket trait, is a wrapper. The `Self` of a data operation, a builder step, or a wrapper reads
+/// as a context only when it carries wiring.
+pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> SeedClass {
+    let trait_ref = top.skip_binder().trait_ref;
+    let carries = || carries_wiring(tcx, trait_ref.self_ty());
+    let (class, subject_is_context) = if is_data_operation(tcx, trait_ref.def_id) {
+        (ResolvedClass::DataOperation, carries())
+    } else if builder_step_marker(tcx, trait_ref.def_id).is_some() {
+        let value = read_partial(tcx, trait_ref.self_ty()).map(|partial| partial.value());
+        (ResolvedClass::BuilderStep(value), carries())
+    } else if is_consumer_trait(tcx, trait_ref.def_id) {
+        (ResolvedClass::Consumer, true)
+    } else {
+        (ResolvedClass::Wrapper, carries())
+    };
+    SeedClass {
+        class,
+        subject_is_context,
+    }
+}
 
 /// Walk the dependency graph of `top`, the **real consumer-trait obligation** `Ctx:
 /// ConsumerTrait<Params…>` the failure stands for, not a `CanUseComponent` wrapper, and, for each
@@ -97,17 +144,23 @@ pub fn compute_leaves<'tcx>(
 
     // One cause per distinct leaf; a leaf reached by several paths keeps each path, so the graph
     // can render the convergence rather than dropping every path but the first.
-    let causes = Causes::from_sub_chains(sub.causes.into_iter().map(|sc| (sc.leaf, sc.path)));
+    let mut causes = Causes::from_sub_chains(sub.causes.into_iter().map(|sc| (sc.leaf, sc.path)));
 
     if causes.is_empty() {
         return None;
+    }
+
+    // A builder step whose own call fails cannot set a field before it runs. The help of each
+    // unset field therefore leaves it out, while a field set twice still names it.
+    let top_ref = top.skip_binder().trait_ref;
+    if let Some(step) = builder_step_method(tcx, top_ref.def_id) {
+        causes.without_step(&step);
     }
 
     // The consumer trait is the seed obligation's own trait, named straight off its `DefId` with
     // its parameters reattached from the obligation's arguments, with no marker, no name map, no
     // `IsProviderFor`. The `DefId` is exact, so two same-named components in different modules
     // cannot be confused.
-    let top_ref = top.skip_binder().trait_ref;
     let consumer = format!(
         "{}{}",
         tcx.item_name(top_ref.def_id),
@@ -117,8 +170,9 @@ pub fn compute_leaves<'tcx>(
     Some(Resolved {
         context: context.to_string(),
         consumers: vec![consumer],
-        // Every anchor seeds the walk with a real CGP consumer obligation (the impl-site anchor
-        // overrides this when the failing trait is a plain wrapper).
+        // The class defaults to a consumer's. An anchor whose seed may name another kind of trait
+        // applies [`class_for`]. The impl-site and wrapper-chain anchors choose a class from the
+        // trait of the impl they start at.
         class: ResolvedClass::Consumer,
         // The subject is the checked context itself.
         subject_is_context: true,

@@ -15,6 +15,7 @@ fn missing_wiring(component: &str, owner: &str) -> Cause {
             component: component.to_owned(),
             owner: owner.to_owned(),
             similar: NearMiss::default(),
+            routing: RoutingFix::default(),
         },
         vec![consumer("CanUseFoo", owner)],
     )
@@ -77,6 +78,8 @@ fn causes_of_one_kind_on_one_owner_merge() {
                 path: "@app.Baz".to_owned(),
                 context: "App".to_owned(),
                 similar: NearMiss::default(),
+                segment: cargo_cgp_error_processing::KeySegmentFix::default(),
+                nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
             },
             vec![consumer("CanUseFoo", "App")],
         ),
@@ -195,5 +198,92 @@ fn a_coalesced_block_names_each_subject_when_its_causes_are_mixed() {
         "[CGP-E001] the consumer trait `CanCompute` is not implemented for context `Inner`, the \
          consumer trait `CanRun` is not implemented for context `Outer`, and the consumer trait \
          `CanShow` is not implemented for context `Third`: 2 root causes"
+    );
+}
+
+/// A dispatched cause on `Shape`: the payload `name` without `trait_name`, or the fieldless variant
+/// `name` when `fieldless` holds.
+fn dispatched(name: &str, trait_name: &str, fieldless: bool) -> Cause {
+    let leaf = if fieldless {
+        Leaf::FieldlessVariant {
+            variant: name.to_owned(),
+            trait_name: trait_name.to_owned(),
+            owner: Some("Shape".to_owned()),
+        }
+    } else {
+        Leaf::PayloadWithoutTrait {
+            payload: name.to_owned(),
+            variant: name.to_owned(),
+            trait_name: trait_name.to_owned(),
+            owner: Some("Shape".to_owned()),
+            fix: Default::default(),
+        }
+    };
+    one_path(leaf, vec![consumer("HasArea", "Shape")])
+}
+
+// Property: dispatched payloads, or fieldless variants, that lack one trait are stated together,
+//   while payloads that lack different traits, or a payload beside a fieldless variant, keep the
+//   class sentence with their count (the design report's `mergeable` rule for `CGP-E130`; the
+//   merged sentences are assumed from the change's own wording, which the design leaves open).
+#[test]
+fn dispatched_causes_merge_by_kind_and_trait() {
+    let payloads = [
+        dispatched("Square", "HasArea", false),
+        dispatched("Triangle", "HasArea", false),
+    ];
+    assert_eq!(
+        merged_cause(&payloads).as_deref(),
+        Some("the payloads `Square` and `Triangle` do not implement `HasArea`")
+    );
+    let fieldless = [
+        dispatched("Empty", "HasArea", true),
+        dispatched("Unknown", "HasArea", true),
+    ];
+    assert_eq!(
+        merged_cause(&fieldless).as_deref(),
+        Some(
+            "the fieldless variants `Empty` and `Unknown` have no payload that implements `HasArea`"
+        )
+    );
+    let two_traits = [
+        dispatched("Square", "HasArea", false),
+        dispatched("Square", "HasName", false),
+    ];
+    assert_eq!(merged_cause(&two_traits), None);
+    let mixed = [
+        dispatched("Square", "HasArea", false),
+        dispatched("Empty", "HasArea", true),
+    ];
+    assert_eq!(merged_cause(&mixed), None);
+}
+
+// Concern: two variants that hold one payload type are two causes that name one payload, so a
+//   merged headline would read "the payloads `Square` and `Square`".
+// Handled: merged_cause states no list that names an item twice, so the block keeps the class
+//   sentence with its count.
+#[test]
+fn causes_that_name_one_payload_twice_keep_the_class_sentence() {
+    let one_payload = |variant: &str| {
+        one_path(
+            Leaf::PayloadWithoutTrait {
+                payload: "Square".to_owned(),
+                variant: variant.to_owned(),
+                trait_name: "HasArea".to_owned(),
+                owner: Some("Shape".to_owned()),
+                fix: Default::default(),
+            },
+            vec![consumer("HasArea", "Shape")],
+        )
+    };
+    let causes = [one_payload("Small"), one_payload("Large")];
+    assert_eq!(merged_cause(&causes), None);
+    assert_eq!(
+        cause_headline(
+            "CGP-E003",
+            "the trait `HasArea` is not implemented for `Shape`",
+            &causes
+        ),
+        "[CGP-E003] the trait `HasArea` is not implemented for `Shape`: 2 root causes"
     );
 }

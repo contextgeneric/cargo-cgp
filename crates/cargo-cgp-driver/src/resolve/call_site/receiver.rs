@@ -1,81 +1,45 @@
 //! Reading the context type off the call's receiver expression.
 
-use rustc_hir::def::{CtorKind, CtorOf, DefKind, Res};
-use rustc_hir::{self as hir, Expr, ExprKind, QPath};
-use rustc_middle::ty::{Ty, TyCtxt};
+use rustc_hir::Expr;
+use rustc_infer::infer::TyCtxtInferExt as _;
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode};
 use rustc_span::Span;
 
-use crate::resolve::query::{
-    call_output_ty, declared_binding_ty, item_ty, local_body_exprs, lower_hir_ty, peel_hir_refs,
-};
+use crate::resolve::query::{ExprTyper, local_body_exprs};
 
 /// The context type a call's receiver expression names: the *receiver* carries the context in a
-/// consumer-method call, so this is the anchor's one source of it. The type is read syntactically:
-/// a path to a binding follows the binding (a `let` typed by its annotation or its initializer, a
-/// fn parameter typed by the enclosing signature); a struct literal, unit-struct value, const, or
-/// static names its type directly; a plain constructor call (`MyApp::new()`, or a tuple-struct or
-/// variant constructor such as `Shape::Circle(…)`) takes the callee's declared return type;
-/// references are peeled on the way. `None` for a receiver whose type only typeck could know (a
-/// method call's result, a field access).
+/// consumer-method call, so this is the anchor's one source of it. [`ExprTyper`] reads the
+/// receiver's type, and the receiver's policy then peels its references, since a consumer is
+/// implemented on the ADT beneath them. `None` when the typer does not read the type, or reads it
+/// only in part, and for a type that is no ADT.
 pub fn receiver_context<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<Ty<'tcx>> {
-    match expr.kind {
-        ExprKind::Path(QPath::Resolved(None, path)) => match path.res {
-            Res::Local(binding) => local_binding_context(tcx, binding),
-            // A unit-struct value used directly (`MyCliApp.handle(…)`) resolves to the struct's
-            // const constructor.
-            Res::Def(DefKind::Ctor(CtorOf::Struct, CtorKind::Const), ctor_did) => {
-                item_ty(tcx, tcx.parent(ctor_did))
-            }
-            Res::Def(DefKind::Const | DefKind::Static { .. }, did) => item_ty(tcx, did),
-            _ => None,
-        },
-        ExprKind::Struct(qpath, ..) => {
-            let QPath::Resolved(None, path) = qpath else {
-                return None;
-            };
-            let Res::Def(DefKind::Struct, did) = path.res else {
-                return None;
-            };
-            item_ty(tcx, did)
-        }
-        // A plain constructor call: the callee's declared return type is the receiver's type,
-        // read from its (collection-cached) signature, still no typeck results.
-        ExprKind::Call(callee, _) => Some(call_output_ty(tcx, callee)?.peel_refs()),
-        ExprKind::AddrOf(_, _, inner) | ExprKind::Unary(hir::UnOp::Deref, inner) => {
-            receiver_context(tcx, inner)
-        }
-        _ => None,
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let typer = ExprTyper::new(&infcx);
+    let ty = typer.resolve(typer.ty(expr)?).peel_refs();
+    if ty.has_non_region_infer() || !matches!(ty.kind(), ty::Adt(..)) {
+        return None;
     }
+    Some(tcx.erase_and_anonymize_regions(ty))
 }
 
-/// The context types recovered from the *expressions* at the diagnostic's spans, by reading each
-/// overlapping expression's type syntactically ([`receiver_context`]). This reaches a use-site
+/// The context types recovered from the *expressions* at the diagnostic's spans, each overlapping
+/// expression's type read by the expression typer ([`receiver_context`]). This reaches a use-site
 /// failure whose context is *not* on any struct-definition span but is the **value whose type
 /// fails**: the argument of a call bounded on a trait (`greet_all(app)`), where the context
 /// comes from `app`'s binding rather than from a span on `App`'s definition (rustc puts its "not
 /// implemented for `App`" span on the `#[derive(HasField)]` attribute, outside the struct item).
-/// Every kind of expression `receiver_context` understands contributes; the caller filters to local
-/// ADTs and gates each on actually failing the trait, so an unrelated overlapping expression
-/// (the enclosing call, whose "context" would be its return type) contributes nothing.
+/// Every expression whose ADT `receiver_context` reads contributes, innermost first. The caller
+/// filters them to local ADTs, gates each on actually failing the trait, and takes the first that
+/// resolves.
 pub fn contexts_at_spans<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<Ty<'tcx>> {
-    local_body_exprs(tcx)
+    let mut exprs: Vec<_> = local_body_exprs(tcx)
         .filter(|expr| spans.iter().any(|span| span.overlaps(expr.span)))
+        .collect();
+    // The innermost expression comes first: it is the value whose type fails, and an expression
+    // around it, such as `Holder(app)` for a `Holder<T: CanGreet>`, only passes the requirement on.
+    exprs.sort_by_key(|expr| expr.span.hi() - expr.span.lo());
+    exprs
+        .into_iter()
         .filter_map(|expr| receiver_context(tcx, expr))
         .collect()
-}
-
-/// The type of the binding a receiver path resolves to, its references peeled, since a receiver's
-/// context is the ADT beneath them. A `let` with a type annotation supplies it directly; a `let`
-/// without one is typed by its initializer expression (a struct literal, usually); a fn parameter
-/// is typed by the matching input of the enclosing signature. All three are syntactic, and no
-/// typeck results are consulted.
-fn local_binding_context<'tcx>(tcx: TyCtxt<'tcx>, binding: hir::HirId) -> Option<Ty<'tcx>> {
-    if let hir::Node::LetStmt(let_stmt) = tcx.parent_hir_node(binding)
-        && let_stmt.ty.is_none()
-    {
-        return receiver_context(tcx, let_stmt.init?);
-    }
-    declared_binding_ty(tcx, binding)
-        .map(|ty| peel_hir_refs(ty))
-        .and_then(|ty| lower_hir_ty(tcx, ty))
 }

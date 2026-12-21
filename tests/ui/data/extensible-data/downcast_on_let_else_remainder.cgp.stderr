@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E050] an extractor of `FooBarBaz` does not implement `HasExtractor`
+  --> src/main.rs:40:23
+   |
+40 |     let _ = remainder.downcast(PhantomData::<Baz>);
+   |                       ^^^^^^^^
+   |
+   = note: root cause: [CGP-E126] an extractor of `FooBarBaz` does not implement `HasExtractor`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `CanDowncast<Baz>` for the extractor of `FooBarBaz` with `Foo` and `Bar` ruled out
+             └─ [CGP-E126] an extractor of `FooBarBaz` does not implement `HasExtractor`
+   = help: call `downcast_fields` in place of `downcast` on an extractor, with `use cgp::core::field::impls::CanDowncastFields;` in scope
+
+For more information about this error, try `rustc --explain E0599`.

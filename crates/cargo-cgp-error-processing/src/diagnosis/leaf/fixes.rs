@@ -1,5 +1,7 @@
 //! The facts a leaf carries for its `help`s alone, which are not part of its identity.
 
+use crate::diagnosis::node::PartialValue;
+
 /// What a missing field's `help`s can name. It rides on a
 /// [`Leaf::Field`](crate::diagnosis::Leaf::Field) but is not part of the leaf's identity: every
 /// equality and hash treats two values alike, so one missing field reached through requirements
@@ -29,6 +31,19 @@ pub struct FieldFix {
 /// leaf's identity.
 #[derive(Debug, Clone, Default)]
 pub struct NearMiss(pub Option<String>);
+
+/// The statement a context's wiring lacks for a component it does not wire, when no lookup reaches
+/// the entries it wires for the component ([`routing_hint`](crate::diagnosis::routing_hint)). Like
+/// [`NearMiss`], it is carried for a `help` and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct RoutingFix(pub Option<super::RoutingHint>);
+
+/// The generic key a missing path's near miss should be written as, when the near miss lacks a
+/// segment for one of its component's parameters
+/// ([`key_segment_fix`](crate::diagnosis::key_segment_fix)). Like [`NearMiss`], it is carried for a
+/// `help` and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct KeySegmentFix(pub Option<super::KeySegment>);
 
 /// The adapter types a `help` names for a
 /// [`Leaf::NotAProvider`](crate::diagnosis::Leaf::NotAProvider): each wraps the wired type, and the
@@ -87,6 +102,18 @@ pub enum CoreProviderHint {
         /// The names of the component's parameters, one path segment each.
         params: Vec<String>,
     },
+    /// `UseDispatch` is wired for a component that does not declare `#[derive_dispatch]`, which
+    /// implements the provider trait for `UseDispatch`.
+    DeriveDispatch {
+        /// The component's consumer trait, which takes the attribute, e.g. `CanEncode`.
+        consumer: String,
+    },
+    /// `UseDyn<Tag>` is wired for a component that does not declare `#[derive_dyn]`, which
+    /// implements the provider trait for `UseDyn`.
+    DeriveDyn {
+        /// The component's consumer trait, which takes the attribute, e.g. `CanGreet`.
+        consumer: String,
+    },
 }
 
 /// The derive a `help` names for a
@@ -121,6 +148,196 @@ pub struct SuggestedCall {
     pub trait_path: Option<String>,
 }
 
+/// The builder steps a `help` names for a field a builder lacks or holds twice: a
+/// [`Leaf::FieldsNotSet`](crate::diagnosis::Leaf::FieldsNotSet) or a
+/// [`Leaf::FieldAlreadySet`](crate::diagnosis::Leaf::FieldAlreadySet). Like [`NearMiss`], it is
+/// carried for the `help` and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct StepsFix {
+    /// The steps that set each field the leaf names, in the leaf's order.
+    pub fields: Vec<FieldSteps>,
+    /// The operation the fields must be set before, such as `finalize_build`, or `None` when a
+    /// builder step's own call needs them.
+    pub before: Option<String>,
+}
+
+/// The builder steps that set one field.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FieldSteps {
+    /// The field, e.g. `config`.
+    pub field: String,
+    /// Each step's method that sets the field, in definition order, e.g. `["build_config"]`.
+    pub steps: Vec<String>,
+}
+
+impl StepsFix {
+    /// Leave out the step whose method is `step` from every field's list.
+    pub fn without_step(&mut self, step: &str) {
+        for field in &mut self.fields {
+            field.steps.retain(|listed| listed != step);
+        }
+    }
+}
+
+/// What a `help` names for a
+/// [`Leaf::CopiedFieldNotCopy`](crate::diagnosis::Leaf::CopiedFieldNotCopy): the borrowed form of
+/// the field's type, and whether `CloneField` serves it. Like [`NearMiss`], it is carried for the
+/// `help` and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct CopiedFieldFix {
+    /// The borrowed form of the field's type.
+    pub borrow: BorrowShape,
+    /// Whether the solver confirms that the field's type is `Clone`, so `CloneField` reads it.
+    pub clone: bool,
+}
+
+/// The borrowed form an implicit argument takes for a field's type, which the `#[implicit]`
+/// conversions accept: a `String` as `&str`, an `Option<String>` as `Option<&str>`, and any other
+/// `T` as `&T`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum BorrowShape {
+    /// A `String`, borrowed as `&str`.
+    Str,
+    /// An `Option<String>`, borrowed as `Option<&str>`.
+    OptionStr,
+    /// Any other type `T`, borrowed as `&T`.
+    #[default]
+    Ref,
+}
+
+/// The type an implicit argument writes to borrow a field of type `field_ty` in the form `shape`.
+///
+/// Postcondition: `"&str"` for `Str`, `"Option<&str>"` for `OptionStr`, and `&` followed by
+/// `field_ty` for `Ref`.
+pub fn borrowed_type(shape: BorrowShape, field_ty: &str) -> String {
+    match shape {
+        BorrowShape::Str => "&str".to_owned(),
+        BorrowShape::OptionStr => "Option<&str>".to_owned(),
+        BorrowShape::Ref => format!("&{field_ty}"),
+    }
+}
+
+/// What a `help` names for a
+/// [`Leaf::PayloadWithoutTrait`](crate::diagnosis::Leaf::PayloadWithoutTrait). Like [`NearMiss`],
+/// it is carried for the `help` and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct PayloadFix {
+    /// Whether the payload is a type of the checked crate, through `#[fundamental]` wrappers such
+    /// as `Box`, so an impl of the trait for it does not conflict with the macro's blanket impl.
+    pub local: bool,
+}
+
+/// What a `help` names for a
+/// [`Leaf::SourceWithoutErrorKind`](crate::diagnosis::Leaf::SourceWithoutErrorKind): whether the
+/// program owns the source type, the formatting trait it implements, and how the context's wiring
+/// routes its raiser. Like [`NearMiss`], it is carried for the `help` and is not part of the leaf's
+/// identity.
+#[derive(Debug, Clone, Default)]
+pub struct ErrorKindFix {
+    /// Whether the source type is a type of the checked crate, which may implement
+    /// `core::error::Error` for it.
+    pub local: bool,
+    /// The formatting trait a raiser would format the source through: `Display` when the solver
+    /// confirms it, else `Debug`, or `None` when the type implements neither.
+    pub format: Option<FormatTrait>,
+    /// How the context's own wiring routes `ErrorRaiserComponent`, when it routes it in a form the
+    /// route help can rewrite.
+    pub route: Option<ErrorRoute>,
+}
+
+/// A formatting trait a source error's raiser can format it through.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FormatTrait {
+    /// `core::fmt::Display`.
+    Display,
+    /// `core::fmt::Debug`.
+    Debug,
+}
+
+impl FormatTrait {
+    /// The trait's name as a `help` writes it.
+    pub fn name(self) -> &'static str {
+        match self {
+            FormatTrait::Display => "Display",
+            FormatTrait::Debug => "Debug",
+        }
+    }
+}
+
+/// How a context's own `DelegateComponent` entry routes its error raiser's component.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ErrorRoute {
+    /// The component's bare key, wired to the raiser that lacks the source's kind, as
+    /// `ErrorRaiserComponent: RaiseAnyhowError`.
+    BareKey {
+        /// The component's key, e.g. `ErrorRaiserComponent`.
+        component: String,
+        /// The raiser the key names, e.g. `RaiseAnyhowError`.
+        provider: String,
+    },
+    /// A redirect of the component's key, from an `open` statement or a `=> @path` entry, whose
+    /// per-type entries under the path route each source.
+    Redirect {
+        /// The path the key redirects to, e.g. `@ErrorRaiserComponent` for `open` or `@app.errors`.
+        path: String,
+    },
+}
+
+/// What a `help` names for a [`Leaf::Bound`](crate::diagnosis::Leaf::Bound) that `UseDyn<Tag>`'s
+/// impl puts on the value its field holds. Like [`NearMiss`], it is carried for the `help` and is
+/// not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct BoundFix(pub Option<BoundHint>);
+
+/// What a `UseDyn<Tag>` component needs where its field's value lacks the generated dyn trait.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BoundHint {
+    /// The field that `Tag` names holds a value that dereferences to a trait object other than the
+    /// generated dyn trait's, such as the consumer trait's object.
+    DynField {
+        /// The field `Tag` names, e.g. `greeter`.
+        field: String,
+        /// The generated dyn trait with its context, e.g. `DynGreeter<App>`.
+        dyn_trait: String,
+        /// The component's consumer trait, e.g. `CanGreet`.
+        consumer: String,
+    },
+    /// The context is a partial value of extensible data. A field's trait object is over the
+    /// struct, never over its builder, so dyn providers are not supported on a partial context.
+    DynOnPartial {
+        /// The partial value the component is called on.
+        context: PartialValue,
+    },
+}
+
+/// What a `help` names for a [`Leaf::AssocTypeMismatch`](crate::diagnosis::Leaf::AssocTypeMismatch)
+/// below a dispatch walk's step: the implementation that gives a variant's associated type, which
+/// must give the first variant's type. Like [`NearMiss`], it is carried for the `help` and is not
+/// part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct DispatchMismatchFix(pub Option<DispatchMismatchOwner>);
+
+/// What gives the associated type of a dispatched variant.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DispatchMismatchOwner {
+    /// The provider the context wires for the variant's payload, under `#[derive_dispatch]`.
+    Provider,
+    /// The payload's own impl of the trait, under `#[cgp_auto_dispatch]`.
+    PayloadImpl,
+}
+
+/// What a `help` names for a missing redirect path that ends in `Nil`, a
+/// [`Leaf::MissingRedirectWiring`](crate::diagnosis::Leaf::MissingRedirectWiring): the fieldless
+/// variant whose payload a dispatch step looks up there. Like [`NearMiss`], it is carried for the
+/// `help` and is not part of the leaf's identity.
+#[derive(Debug, Clone, Default)]
+pub struct NilPayloadFix {
+    /// Whether the path's last segment is `Nil`, read when the leaf is classified.
+    pub nil_key: bool,
+    /// The fieldless variant whose dispatch step the path is below, e.g. `Empty`.
+    pub variant: Option<String>,
+}
+
 /// Equality and hashing that treat every value alike, for the facts a leaf carries for its `help`s
 /// alone.
 macro_rules! identity_free {
@@ -147,3 +364,12 @@ identity_free!(NearMiss);
 identity_free!(DeriveFix);
 identity_free!(EntryFix);
 identity_free!(MethodFix);
+identity_free!(StepsFix);
+identity_free!(CopiedFieldFix);
+identity_free!(PayloadFix);
+identity_free!(ErrorKindFix);
+identity_free!(BoundFix);
+identity_free!(DispatchMismatchFix);
+identity_free!(NilPayloadFix);
+identity_free!(RoutingFix);
+identity_free!(KeySegmentFix);

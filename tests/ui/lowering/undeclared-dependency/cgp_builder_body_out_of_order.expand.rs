@@ -2,10 +2,11 @@
 //! A `#[cgp_builder]` body that calls its declared steps out of order.
 //!
 //! The chain declares `BuildConfig` then `BuildDatabase`, so the impl bounds `Self` by
-//! `BuildConfig` alone. The body calls `build_database` on `self` first, which the composite's
-//! generic context does not implement. rustc reports it at the definition. Its help suggests a
-//! bound on the context rather than the declared order, and `cargo-cgp` drops that help, which
-//! points into the attribute.
+//! `BuildConfig` and its output `WithConfig` by `BuildDatabase`. The body calls `build_database`
+//! on `self` first, which the composite's generic context does not implement. rustc reports it at
+//! the definition and names only the type parameter. `cargo-cgp` reads it as `[CGP-E072]`: the
+//! step runs on `WithConfig`, the output of `build_config` in the chain. Its help says to call
+//! `build_config` first.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 extern crate std;
@@ -208,7 +209,7 @@ impl<__Context__> DefaultConfig for __Context__ {
     }
 }
 ///The builder step `build_config`, which inserts the value of `default_config`.
-pub trait BuildConfig {
+pub trait BuildConfig: IsFieldBuilderStep<Symbol!("config")> {
     ///The partial record after this step.
     type Output;
     ///Runs `default_config` and inserts its value into the record.
@@ -240,7 +241,7 @@ impl<__Context__> OpenDatabase for __Context__ {
     }
 }
 ///The builder step `build_database`, which inserts the value of `open_database`.
-pub trait BuildDatabase {
+pub trait BuildDatabase: IsFieldBuilderStep<Symbol!("database")> {
     ///The partial record after this step.
     type Output;
     ///Runs `open_database` and inserts its value into the record.
@@ -262,7 +263,7 @@ where
     }
 }
 ///The composite builder `build_backwards`, which chains builder steps.
-pub trait BuildBackwards {
+pub trait BuildBackwards: IsCompositeBuilderStep {
     ///The record after the composite's steps.
     type Output;
     ///The `build_backwards` composite builder step.

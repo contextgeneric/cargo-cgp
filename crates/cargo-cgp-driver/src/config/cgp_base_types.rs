@@ -11,6 +11,11 @@ pub const CGP_BASE_TYPES_CRATE: &str = "cgp_base_types";
 /// whole path rather than reading only its ADT item name (`PathCons`).
 pub const PATH_CONS_TYPE: &str = "PathCons";
 
+/// The trait (defined by [`CGP_BASE_TYPES_CRATE`]) that gives a source error its kind: every
+/// `core::error::Error` type has one, and a type's crate may declare one. The error backends'
+/// raisers dispatch on it, so a source without a kind fails at this bound.
+pub const ERROR_IMPL_KIND_TRAIT: &str = "ErrorImplKind";
+
 /// The type-level string `Symbol!` expands to, in `cgp-base-types`, whose `Chars` spine ends in
 /// `Nil` as a string terminator rather than an empty list.
 pub const SYMBOL_TYPE: &str = "Symbol";

@@ -1,0 +1,15 @@
+error[E0599]: [CGP-E051] field `database` of `App` is already set
+  --> src/main.rs:60:10
+   |
+60 |         .build_storage()
+   |          ^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E118] field `database` of `App` is already set
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildStorage` for the builder of `App` with `database` set
+             └─ [CGP-E104] trait impl `CanBuildFrom<Storage>` for the builder of `App` with `database` set
+               └─ [CGP-E104] trait impl `BuildField<Symbol!("database")>` for the builder of `App` with `database` set
+                 └─ [CGP-E118] field `database` of `App` is already set
+   = help: remove one of the steps that set `database`: `build_database` or `build_storage`
+
+For more information about this error, try `rustc --explain E0599`.

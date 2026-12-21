@@ -1,0 +1,12 @@
+error[E0599]: [CGP-E003] the trait bound `Shape: HasName` is not satisfied
+  --> src/main.rs:37:35
+   |
+37 |     let _ = Shape::Circle(Circle).describe();
+   |                                   ^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `Shape: HasName` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `CanDescribe` for `Shape`
+             └─ [CGP-E117] the trait bound `Shape: HasName` is not satisfied
+
+For more information about this error, try `rustc --explain E0599`.

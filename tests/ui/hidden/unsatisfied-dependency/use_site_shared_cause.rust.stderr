@@ -1,11 +1,11 @@
 error[E0599]: the method `greet` exists for struct `App`, but its trait bounds were not satisfied
-  --> src/main.rs:72:17
+  --> src/main.rs:76:24
    |
 57 | pub struct App {
    | -------------- method `greet` not found for this struct because it doesn't satisfy `App: CanGreet` or `_: HasField<Symbol<4, Chars<..>>>`
 ...
-72 |     let _ = app.greet();
-   |                 ^^^^^ this is an associated function, not a method
+76 |     let _ = holder.app.greet();
+   |                        ^^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Greeter`
@@ -38,8 +38,8 @@ note: `CanGreet` defines an item `greet`, perhaps you need to implement it
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
    |
-72 -     let _ = app.greet();
-72 +     let _ = App::greet();
+76 -     let _ = holder.app.greet();
+76 +     let _ = App::greet();
    |
 
 For more information about this error, try `rustc --explain E0599`.

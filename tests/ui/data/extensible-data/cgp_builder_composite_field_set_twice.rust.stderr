@@ -1,0 +1,25 @@
+error[E0599]: the method `build_all` exists for struct `__PartialApp<IsPresent, IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:46:43
+   |
+22 | pub struct App {
+   | -------------- method `build_all` not found for this struct because it doesn't satisfy `<_ as UpdateField<Symbol<6, Chars<..>>, IsPresent>>::Mapper = IsNothing` or `__PartialApp<IsPresent, IsNothing>: BuildAll`
+...
+46 |     let _ = App::builder().build_config().build_all();
+   |                                           ^^^^^^^^^
+   |
+   = note: the following trait bounds were not satisfied:
+           `<__PartialApp<IsPresent, IsNothing> as UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>>::Mapper = IsNothing`
+           which is required by `__PartialApp<IsPresent, IsNothing>: BuildAll`
+           `&__PartialApp<IsPresent, IsNothing>: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&__PartialApp<IsPresent, IsNothing>: BuildAll`
+           `&mut __PartialApp<IsPresent, IsNothing>: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&mut __PartialApp<IsPresent, IsNothing>: BuildAll`
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildAll` defines an item `build_all`, perhaps you need to implement it
+  --> src/main.rs:39:1
+   |
+39 | #[cgp_builder]
+   | ^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_builder` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

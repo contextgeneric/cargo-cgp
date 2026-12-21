@@ -1,13 +1,14 @@
-error[E0277]: [CGP-E003] the trait bound `App: UpdateField<Symbol!("database"), IsPresent>` is not satisfied
+error[E0277]: [CGP-E051] field `config` of `App` is not set
   --> src/main.rs:48:43
    |
 48 |     let _ = BuildDatabase::build_database(App::builder());
    |                                           ^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E117] the trait bound `App: UpdateField<Symbol!("database"), IsPresent>` is not satisfied
+   = note: root cause: [CGP-E119] field `config` of `App` is not set
            this is required through the dependency chain:
-             [CGP-E104] trait impl `BuildDatabase` for `App`
-             └─ [CGP-E104] trait impl `BuildField<Symbol!("database")>` for `App`
-               └─ [CGP-E117] the trait bound `App: UpdateField<Symbol!("database"), IsPresent>` is not satisfied
+             [CGP-E104] trait impl `BuildDatabase` for the builder of `App` with no field set
+             └─ [CGP-E104] trait impl `ConnectDatabase` for the builder of `App` with no field set
+               └─ [CGP-E119] field `config` of `App` is not set
+   = help: set `config` first, with `build_config`
 
 For more information about this error, try `rustc --explain E0277`.

@@ -7,9 +7,12 @@
 //! `DiagInner`. Keeping every piece here rustc-free makes the diagnosis-to-text layer
 //! unit-testable without a `TyCtxt`.
 
+mod auto_dispatch_overlap;
+mod body_mistake;
 mod cgp_impl_misuse;
 mod class_plan;
 mod coalesce;
+mod getter_copy;
 mod graph;
 mod group;
 mod internal_error;
@@ -21,6 +24,7 @@ mod orphan;
 mod overflow;
 mod plan;
 mod provider_trait_in_uses;
+mod rejected_derive;
 mod requirement;
 mod resolved;
 mod similar;
@@ -32,9 +36,12 @@ mod wiring;
 mod wiring_name;
 mod wording;
 
+pub use auto_dispatch_overlap::*;
+pub use body_mistake::*;
 pub use cgp_impl_misuse::*;
 pub use class_plan::*;
 pub use coalesce::*;
+pub use getter_copy::*;
 pub use graph::*;
 pub use group::*;
 pub use internal_error::*;
@@ -46,6 +53,7 @@ pub use orphan::*;
 pub use overflow::*;
 pub use plan::*;
 pub use provider_trait_in_uses::*;
+pub use rejected_derive::*;
 pub use requirement::*;
 pub use resolved::*;
 pub use similar::*;

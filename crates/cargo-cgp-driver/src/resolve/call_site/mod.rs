@@ -5,7 +5,6 @@
 //! shape, each recovery step, and the anchors this module holds.
 
 mod bound_call;
-mod chain;
 mod data_call;
 mod find_call;
 mod provider_call;
@@ -14,7 +13,6 @@ mod seed;
 mod unbounded;
 
 pub use bound_call::*;
-pub use chain::*;
 pub use data_call::*;
 pub use find_call::*;
 pub use provider_call::*;

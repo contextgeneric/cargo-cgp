@@ -1,14 +1,15 @@
 //! A builder step called before the step that builds the field it reads.
 //!
 //! `build_database` runs `connect_database`, which reads `config` through an `#[implicit]`
-//! argument. The partial record's `config` is not built yet. The method call is an `E0599` whose
-//! note names the unmet `HasField` for `config` among the step's other bounds. `cargo-cgp` passes
-//! it through unchanged.
+//! argument. The partial record's `config` is not built yet. The call-site anchor types
+//! `App::builder()` as the partial record and walks `BuildDatabase` on it. The block leads with
+//! ``[CGP-E051] field `config` of `App` is not set ``. Its help names the step that sets `config`,
+//! `build_config`, to run first.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E051 CGP-E104 CGP-E119
 
 use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
 use cgp::prelude::*;

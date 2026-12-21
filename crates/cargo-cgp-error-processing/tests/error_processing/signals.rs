@@ -2,13 +2,14 @@
 //! strings. Each predicate is a *signal*, not a classification, so these pin the exact wordings it
 //! matches and, as importantly, the near-misses it must not.
 
+use cargo_cgp_error_processing::signals::is_rejected_variant_text;
 use cargo_cgp_error_processing::{
     explain_footer_codes, explain_list_text, explain_pointer_text, invokes_macro,
-    is_explain_footer_text, is_explain_list_text, is_method_bounds_text,
-    is_method_probe_advice_text, is_missing_type_parameter_help_text,
-    is_question_mark_cascade_text, is_recursion_limit_help_text, mentions_orphan_param_text,
-    mentions_wiring_text, overflow_requirement_rest, unresolved_assoc_type,
-    unresolved_type_in_module, unresolved_type_name,
+    is_copy_bound_text, is_explain_footer_text, is_explain_list_text, is_log_value_bound_text,
+    is_method_bounds_text, is_method_probe_advice_text, is_missing_type_parameter_help_text,
+    is_question_mark_cascade_text, is_recursion_limit_help_text, is_untyped_raise_bound_text,
+    mentions_orphan_param_text, mentions_wiring_text, overflow_requirement_rest,
+    unresolved_assoc_type, unresolved_type_in_module, unresolved_type_name,
 };
 
 // Property: `mentions_wiring_text` holds for a message naming `CanUseComponent`, `IsProviderFor`,
@@ -27,6 +28,21 @@ fn wiring_signal_matches_each_wiring_trait_and_nothing_else() {
         "doesn't satisfy `_: HasField<Symbol!(\"name\")>`"
     ));
     assert!(!mentions_wiring_text("mismatched types"));
+}
+
+// Property: `is_copy_bound_text` holds for an unmet `Copy` bound's message, and not for another
+//   bound's or a bound whose trait only ends in `Copy` (its doc).
+#[test]
+fn copy_bound_signal_matches_only_a_copy_bound() {
+    assert!(is_copy_bound_text(
+        "the trait bound `String: Copy` is not satisfied"
+    ));
+    assert!(!is_copy_bound_text(
+        "the trait bound `String: Clone` is not satisfied"
+    ));
+    assert!(!is_copy_bound_text(
+        "the trait bound `String: MyCopy` is not satisfied"
+    ));
 }
 
 // Property: `is_method_bounds_text` holds for the method-bounds `E0599` and not for the
@@ -294,4 +310,55 @@ fn unresolved_type_in_module_reads_the_qualified_form() {
         unresolved_type_in_module("cannot find type `GreeterComponent` in this scope"),
         None,
     );
+}
+
+// Property: `is_rejected_variant_text` holds for `#[derive(CgpData)]`'s rejection of a variant, in
+//   both of its shapes, and not for a message that only starts like one (its doc).
+// Concern: the signal pins `cgp`'s own message, so a rewording there would silently stop the drop
+//   of the derive's follow-on; these are the two messages `cgp`'s `variant_shape_message` gives.
+#[test]
+fn rejected_variant_signal_matches_the_derives_two_shapes() {
+    assert!(is_rejected_variant_text(
+        "the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`"
+    ));
+    assert!(is_rejected_variant_text(
+        "the variant `Rect` holds 2 unnamed fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`"
+    ));
+    assert!(!is_rejected_variant_text(
+        "the variant `Rect` holds named fields"
+    ));
+}
+
+// Property: `is_untyped_raise_bound_text` holds for an unmet raise bound whose source is `_`, with
+//   the trait named bare or by its path, and not for a raise bound with a source type or another
+//   trait's bound over `_` (its doc).
+#[test]
+fn untyped_raise_signal_matches_only_a_raise_bound_over_an_unknown_source() {
+    assert!(is_untyped_raise_bound_text(
+        "the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied"
+    ));
+    assert!(is_untyped_raise_bound_text(
+        "the trait bound `Context: cgp::prelude::CanRaiseError<_>` is not satisfied"
+    ));
+    assert!(!is_untyped_raise_bound_text(
+        "the trait bound `App: CanRaiseError<ParseIntError>` is not satisfied"
+    ));
+    assert!(!is_untyped_raise_bound_text(
+        "the trait bound `App: CanWrapError<_>` is not satisfied"
+    ));
+}
+
+// Property: `is_log_value_bound_text` holds for an unmet `LogValue` bound, by reference or held by
+//   value, and not for another trait's bound (its doc).
+#[test]
+fn log_value_signal_matches_only_a_log_value_bound() {
+    assert!(is_log_value_bound_text(
+        "the trait bound `User: LogValue` is not satisfied"
+    ));
+    assert!(is_log_value_bound_text(
+        "the trait bound `User: LogValue` is not satisfied in `User`"
+    ));
+    assert!(!is_log_value_bound_text(
+        "the trait bound `User: Debug` is not satisfied"
+    ));
 }

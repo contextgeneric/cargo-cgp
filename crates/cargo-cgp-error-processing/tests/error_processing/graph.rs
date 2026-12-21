@@ -18,6 +18,7 @@ fn hop(name: &str) -> ChainNode {
 fn leaf(name: &str) -> ChainNode {
     ChainNode::Leaf(Leaf::Bound {
         summary: name.to_owned(),
+        fix: cargo_cgp_error_processing::BoundFix::default(),
     })
 }
 
@@ -78,18 +79,18 @@ fn a_subsuming_chain_drops_the_contained_root() {
     ");
 }
 
-// Shows: roots that meet only at a leaf both render, and the leaf is drawn in full under each,
-//   since a leaf hides no subtree (`expand`'s doc).
+// Shows: roots that meet only at a leaf both render, as the branches of one root branch, and the
+//   leaf is drawn in full under each, since a leaf hides no subtree (`expand`'s doc).
 #[test]
 fn independent_roots_converging_on_one_leaf_both_render() {
     // Two unrelated chains reach the same leaf `D`. Neither subsumes the other, so both are roots;
     // the shared leaf hides no subtree, so it is drawn in full under each (no `(*)`).
     let out = render(&[vec![hop("A"), leaf("D")], vec![hop("B"), leaf("D")]]);
     insta::assert_snapshot!(out, @"
-    [CGP-E104] trait impl `A` for `Ctx`
-    └─ [CGP-E117] the trait bound `D` is not satisfied
-    [CGP-E104] trait impl `B` for `Ctx`
-    └─ [CGP-E117] the trait bound `D` is not satisfied
+    ├─ [CGP-E104] trait impl `A` for `Ctx`
+    │ └─ [CGP-E117] the trait bound `D` is not satisfied
+    └─ [CGP-E104] trait impl `B` for `Ctx`
+      └─ [CGP-E117] the trait bound `D` is not satisfied
     ");
 }
 
@@ -105,11 +106,11 @@ fn a_diamond_shows_the_shared_subtree_once() {
         vec![hop("B"), hop("C"), leaf("D")],
     ]);
     insta::assert_snapshot!(out, @"
-    [CGP-E104] trait impl `A` for `Ctx`
-    └─ [CGP-E104] trait impl `C` for `Ctx`
-      └─ [CGP-E117] the trait bound `D` is not satisfied
-    [CGP-E104] trait impl `B` for `Ctx`
-    └─ [CGP-E104] trait impl `C` for `Ctx` (*)
+    ├─ [CGP-E104] trait impl `A` for `Ctx`
+    │ └─ [CGP-E104] trait impl `C` for `Ctx`
+    │   └─ [CGP-E117] the trait bound `D` is not satisfied
+    └─ [CGP-E104] trait impl `B` for `Ctx`
+      └─ [CGP-E104] trait impl `C` for `Ctx` (*)
     ");
 }
 
@@ -226,12 +227,12 @@ fn cross_path_redirects_differing_only_by_key_stay_distinct() {
         "distinct-key redirects are not a shared node"
     );
     insta::assert_snapshot!(out, @"
-    [CGP-E104] trait impl `Outer` for `Ctx`
-    └─ [CGP-E103] redirect lookup to `@VBC` in `App`
-      └─ [CGP-E117] the trait bound `outer-missing` is not satisfied
-    [CGP-E104] trait impl `Inner` for `Ctx`
-    └─ [CGP-E103] redirect lookup to `@VBC` in `App`
-      └─ [CGP-E117] the trait bound `inner-missing` is not satisfied
+    ├─ [CGP-E104] trait impl `Outer` for `Ctx`
+    │ └─ [CGP-E103] redirect lookup to `@VBC` in `App`
+    │   └─ [CGP-E117] the trait bound `outer-missing` is not satisfied
+    └─ [CGP-E104] trait impl `Inner` for `Ctx`
+      └─ [CGP-E103] redirect lookup to `@VBC` in `App`
+        └─ [CGP-E117] the trait bound `inner-missing` is not satisfied
     ");
 }
 
@@ -246,11 +247,11 @@ fn cross_path_redirects_with_the_same_key_merge() {
         vec![hop("B"), redirect("@VBC", "Key"), leaf("missing")],
     ]);
     insta::assert_snapshot!(out, @"
-    [CGP-E104] trait impl `A` for `Ctx`
-    └─ [CGP-E103] redirect lookup to `@VBC` in `App`
-      └─ [CGP-E117] the trait bound `missing` is not satisfied
-    [CGP-E104] trait impl `B` for `Ctx`
-    └─ [CGP-E103] redirect lookup to `@VBC` in `App` (*)
+    ├─ [CGP-E104] trait impl `A` for `Ctx`
+    │ └─ [CGP-E103] redirect lookup to `@VBC` in `App`
+    │   └─ [CGP-E117] the trait bound `missing` is not satisfied
+    └─ [CGP-E104] trait impl `B` for `Ctx`
+      └─ [CGP-E103] redirect lookup to `@VBC` in `App` (*)
     ");
 }
 

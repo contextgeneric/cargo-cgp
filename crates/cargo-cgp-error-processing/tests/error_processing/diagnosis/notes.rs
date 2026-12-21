@@ -18,6 +18,7 @@ fn dependency_tree_leaf_codes_every_root_cause() {
             component: "BarProviderComponent".to_owned(),
             owner: "App".to_owned(),
             similar: NearMiss::default(),
+            routing: RoutingFix::default(),
         }),
         "[CGP-E113] missing wiring for `BarProviderComponent` on `App`"
     );
@@ -61,6 +62,7 @@ fn dependency_tree_leaf_codes_every_root_cause() {
             expected_normalized: None,
             actual: "String".to_owned(),
             component: Some("ErrorTypeProviderComponent".to_owned()),
+            dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
         }),
         "[CGP-E116] abstract type `Error` of `HasErrorType` on `App` is `String`, but `AppError` is required"
     );
@@ -68,6 +70,7 @@ fn dependency_tree_leaf_codes_every_root_cause() {
     assert_eq!(
         dependency_tree_leaf(&Leaf::Bound {
             summary: "f64: Eq".to_owned(),
+            fix: cargo_cgp_error_processing::BoundFix::default(),
         }),
         "[CGP-E117] the trait bound `f64: Eq` is not satisfied"
     );
@@ -80,6 +83,7 @@ fn dependency_tree_leaf_codes_every_root_cause() {
     assert_eq!(
         dependency_leaf_code(&Leaf::Bound {
             summary: "f64: Eq".to_owned(),
+            fix: cargo_cgp_error_processing::BoundFix::default(),
         }),
         "CGP-E117"
     );
@@ -229,12 +233,13 @@ fn merges_two_causes_sharing_a_root_into_one_note() {
 
 /// Two causes reached through *independent* consumer chains that share no node still collapse into
 /// one note (the `parallel_consumers` shape), not two: the `root causes:` heading lists each
-/// distinct leaf, and the graph renders each root chain stacked. Grouping by root cause renders
-/// them as one note; a merge that grouped by shared prefix alone would emit two notes here.
+/// distinct leaf, and the graph renders the root chains as the branches of one root branch.
+/// Grouping by root cause renders them as one note; a merge that grouped by shared prefix alone
+/// would emit two notes here.
 // Property: causes reached through independent chains render as one note listing each leaf, with
-//   each root chain stacked.
+//   the root chains as the branches of one root branch.
 #[test]
-fn independent_root_causes_render_as_one_note_with_stacked_chains() {
+fn independent_root_causes_render_as_one_note_with_branched_chains() {
     let causes = vec![
         one_path(
             field_leaf("height", "App", FieldIssue::Missing),
@@ -258,10 +263,10 @@ fn independent_root_causes_render_as_one_note_with_stacked_chains() {
          \x20 - [CGP-E110] missing field `height` on `App`\n\
          \x20 - [CGP-E110] missing field `width` on `App`\n\
          this is required through the dependency chain:\n\
-         \x20 [CGP-E101] consumer trait impl `CanCalculateArea` for context `App`\n\
-         \x20 └─ [CGP-E110] missing field `height` on `App`\n\
-         \x20 [CGP-E101] consumer trait impl `CanReportWidth` for context `App`\n\
-         \x20 └─ [CGP-E110] missing field `width` on `App`"
+         \x20 ├─ [CGP-E101] consumer trait impl `CanCalculateArea` for context `App`\n\
+         \x20 │ └─ [CGP-E110] missing field `height` on `App`\n\
+         \x20 └─ [CGP-E101] consumer trait impl `CanReportWidth` for context `App`\n\
+         \x20   └─ [CGP-E110] missing field `width` on `App`"
     );
 }
 
@@ -359,5 +364,65 @@ fn a_partly_contained_block_still_elides_its_shared_tail() {
     assert!(
         second[0].contains("missing field `height` on `Rectangle`"),
         "and the elided branch still bottoms out at the root cause"
+    );
+}
+
+// Property: below a dispatch step to a fieldless variant, a hop writes each empty list as the
+//   `Nil` payload in its trait, its subject, and a redirect's key, and a dispatch hop is left as it
+//   is (the postcondition of `DepNode::write_empty_lists_as_nil`).
+#[test]
+fn hops_below_a_fieldless_variant_write_empty_lists_as_nil() {
+    let mut provider = DepNode::Provider {
+        trait_ref: "Encoder<Product![]>".to_owned(),
+        context: "App".to_owned(),
+        provider: "UseContext".to_owned(),
+    };
+    provider.write_empty_lists_as_nil();
+    assert_eq!(
+        provider.render(),
+        "[CGP-E102] provider trait impl `Encoder<Nil>` with context `App` for provider `UseContext`"
+    );
+    let mut trait_hop = DepNode::Trait {
+        trait_ref: "HasArea".to_owned(),
+        self_ty: "Product![]".to_owned(),
+    };
+    trait_hop.write_empty_lists_as_nil();
+    assert_eq!(
+        trait_hop.render(),
+        "[CGP-E104] trait impl `HasArea` for `Nil`"
+    );
+    let mut consumer = DepNode::Consumer {
+        trait_ref: "CanEncode<Product![]>".to_owned(),
+        context: "App".to_owned(),
+        is_context: true,
+    };
+    consumer.write_empty_lists_as_nil();
+    assert_eq!(
+        consumer.render(),
+        "[CGP-E101] consumer trait impl `CanEncode<Nil>` for context `App`"
+    );
+    let mut redirect = DepNode::Redirect {
+        path: "@EncoderComponent".to_owned(),
+        table: "App".to_owned(),
+        key: "Product![]".to_owned(),
+    };
+    redirect.write_empty_lists_as_nil();
+    assert_eq!(
+        redirect,
+        DepNode::Redirect {
+            path: "@EncoderComponent".to_owned(),
+            table: "App".to_owned(),
+            key: "Nil".to_owned(),
+        },
+        "the redirect's key, part of its identity, names the payload"
+    );
+    let mut dispatch = DepNode::Dispatch {
+        method: "encode".to_owned(),
+        variant: "Empty".to_owned(),
+    };
+    dispatch.write_empty_lists_as_nil();
+    assert_eq!(
+        dispatch.render(),
+        "[CGP-E105] the dispatch of `encode` to the variant `Empty`"
     );
 }

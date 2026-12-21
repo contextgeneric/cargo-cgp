@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 
 use cargo_cgp_error_processing::order::Spanless;
 use cargo_cgp_error_processing::rewrite::ComponentNameMap;
+use cargo_cgp_error_processing::signals::is_rejected_variant_text;
 use cargo_cgp_error_processing::{DedupLedger, Origin};
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::DiagInner;
@@ -32,9 +33,10 @@ use crate::emitter::output::{Output, lock_output, register_output};
 use crate::emitter::pipeline::{BufferEdit, Reshape, Verdict, apply_reshape};
 use crate::emitter::stage::{
     CgpImplMisuseStage, MacrolessProviderStage, Resolution, ResolvedFailure, StructuralStage,
-    UnimportedStage, consumer_trait_as_key, derived_component_without_args,
-    is_cgp_impl_sibling_entry, missing_use_provider, orphan_conflict, provider_trait_in_uses,
-    question_mark_cascade, resolve_or_rewrite, undeclared_requirement, undeclared_trait,
+    UnimportedStage, auto_dispatch_overlap, composite_step_out_of_order, consumer_trait_as_key,
+    derived_component_without_args, getter_returns_non_copy, is_cgp_impl_sibling_entry, magic_body,
+    missing_use_provider, orphan_conflict, provider_trait_in_uses, question_mark_cascade,
+    resolve_or_rewrite, restates_rejected_derive, undeclared_requirement, undeclared_trait,
     unresolved_wiring_overflow, wiring_conflict,
 };
 use crate::resolve::ResolveCtx;
@@ -79,6 +81,10 @@ pub struct CgpEmitter<E: Emitter> {
     /// downstream `?`-operator cascade on the same expression as it arrives, and by the flush
     /// ([`settle_pending`]) to drop one that arrived before its failure.
     cgp_spans: Vec<Span>,
+    /// The primary spans of the variants `#[derive(CgpData)]` rejected this compilation, recorded
+    /// as the derive's errors arrive, so a later failure that only restates the derive's error is
+    /// dropped (see [`restates_rejected_derive`]).
+    rejected_variant_spans: Vec<Span>,
     /// The `#[cgp_impl]` misuse stage, which owns the crate's `#[cgp_impl]` header mistakes once
     /// detected; the resolver's stage reads them to drop a check re-report of one.
     cgp_impl_misuse: CgpImplMisuseStage,
@@ -114,6 +120,7 @@ impl<E: Emitter> CgpEmitter<E> {
             dedup: DedupLedger::new(),
             resolve_cache: ResolveCache::new(),
             cgp_spans: Vec::new(),
+            rejected_variant_spans: Vec::new(),
             cgp_impl_misuse: CgpImplMisuseStage::default(),
             structural: StructuralStage::default(),
             macroless_provider: MacrolessProviderStage::default(),
@@ -209,6 +216,11 @@ impl<E: Emitter> CgpEmitter<E> {
         // The injected `--verbose` lists every implementor in a failed bound's help; cut the list
         // back to rustc's own length before anything else reads the diagnostic.
         bound_candidate_lists(&mut diag);
+        // A derive's error arrives during expansion, before any failure it causes. It is recorded
+        // and then shown as rustc wrote it.
+        if diag.code.is_none() && main_message_text(&diag).is_some_and(is_rejected_variant_text) {
+            self.rejected_variant_spans.extend(diag.span.primary_span());
+        }
         let verdict = self
             .cgp_impl_misuse
             .run(tcx, &diag)
@@ -218,9 +230,12 @@ impl<E: Emitter> CgpEmitter<E> {
             .or_else(|| consumer_trait_as_key(tcx, &diag))
             .or_else(|| wiring_conflict(tcx, &diag))
             .or_else(|| orphan_conflict(tcx, &diag))
+            .or_else(|| auto_dispatch_overlap(tcx, &diag))
             .or_else(|| self.structural.run(tcx, &diag))
             .or_else(|| undeclared_trait(tcx, &diag))
+            .or_else(|| composite_step_out_of_order(tcx, &diag))
             .or_else(|| missing_use_provider(tcx, &diag))
+            .or_else(|| getter_returns_non_copy(tcx, &diag))
             .or_else(|| self.macroless_provider.run(tcx, &diag))
             .or_else(|| self.unimported.unimported_abstract_type(tcx, &diag))
             .or_else(|| match undeclared_requirement(tcx, &diag) {
@@ -231,6 +246,7 @@ impl<E: Emitter> CgpEmitter<E> {
                     .requirement(detected, &mut lock_output(&self.output).buffer),
                 None => Verdict::Continue,
             })
+            .or_else(|| magic_body(tcx, &diag))
             .or_else(|| question_mark_cascade(&diag, &self.cgp_spans))
             .or_else(|| self.macroless_provider.consequence(&diag));
         match verdict {
@@ -242,7 +258,19 @@ impl<E: Emitter> CgpEmitter<E> {
             tcx,
             cache: &self.resolve_cache,
         });
-        let resolution = resolve_or_rewrite(cx, &mut diag, &self.names, &self.cgp_impl_misuse);
+        let resolution = match resolve_or_rewrite(cx, &mut diag, &self.names, &self.cgp_impl_misuse)
+        {
+            Resolution::Resolved(failure)
+                if restates_rejected_derive(
+                    tcx,
+                    &self.rejected_variant_spans,
+                    &failure.resolved,
+                ) =>
+            {
+                Resolution::Drop
+            }
+            resolution => resolution,
+        };
         self.finish(diag, original, resolution);
     }
 

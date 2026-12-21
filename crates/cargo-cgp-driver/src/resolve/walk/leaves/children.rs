@@ -4,7 +4,8 @@ use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::cache::SubResult;
-use crate::resolve::classify::wiring_without_provider_for;
+use crate::resolve::classify::{copied_field_leaf, derive_applies, wiring_without_provider_for};
+use crate::resolve::data::{data_derive, is_data_trait};
 use crate::resolve::query::{
     holds, impl_where_obligations, misdirected_impl_clauses, projection_mismatch, unmet_projection,
 };
@@ -43,6 +44,11 @@ pub enum NodeStep<'tcx> {
 /// the obligation would end at "not a provider", a consequence of the header `[CGP-E032]` already
 /// reports. That impl still states what the provider needs from the context, and a need that
 /// fails is a separate mistake that outlives the header fix, so the walk descends into it.
+///
+/// The walk skips an impl that the obligation's `Self` can never use. Such an impl's unmet clause
+/// asks `Self` for a data trait whose derive cannot apply to it
+/// ([`needs_underivable_data_trait`]). The obligation then ends as the leaf, or with no cause at
+/// the walk's root. A data operation's obligation keeps its impl.
 pub fn select_children<'tcx>(
     tcx: TyCtxt<'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
@@ -105,6 +111,24 @@ pub fn select_children<'tcx>(
         .into_iter()
         .filter(|nested| !holds(tcx, *nested))
         .collect();
+    // A bare owned `#[implicit]` read of a non-`Copy` field states its cause at `CopyField`'s impl.
+    if let Some(leaf) = copied_field_leaf(tcx, leaf_ref, &failing) {
+        return NodeStep::Complete(cause_result(tcx, erased, context, leaf, self_fp));
+    }
+    // An impl the obligation's `Self` can never use. At the walk's root, the seed is itself the
+    // cause. rustc's diagnostic already names it with its helps, so the walk finds nothing. Below
+    // the root, the obligation is the leaf. A data operation keeps its own impl, because its data
+    // traits name what the value lacks.
+    if !is_data_trait(tcx, leaf_ref.def_id)
+        && needs_underivable_data_trait(tcx, leaf_ref.self_ty(), &failing)
+    {
+        return match parent {
+            None => NodeStep::Complete(SubResult::empty(self_fp)),
+            Some(_) => NodeStep::Terminal(terminal_result(
+                tcx, erased, leaf_ref, parent, context, self_fp,
+            )),
+        };
+    }
     let unmet = unmet_clauses(tcx, &failing);
 
     if !descendable {
@@ -116,6 +140,27 @@ pub fn select_children<'tcx>(
     } else {
         NodeStep::Descend(unmet)
     }
+}
+
+/// Whether one of the matched impl's `failing` clauses asks `self_ty` for a data trait whose derive
+/// cannot apply to `self_ty`, such as `HasExtractorRef` on a struct or `HasBuilder` on an enum.
+/// `self_ty` can then never use the impl. A struct payload, for example, can never use a
+/// `#[cgp_auto_dispatch]` trait's blanket impl for enums. The caller then ends the obligation
+/// instead of blaming the data traits.
+///
+/// Postcondition: `true` only when some clause in `failing` has `self_ty` as its `Self`, its trait
+/// comes from a data derive, and `derive_applies` is false for that derive and `self_ty`.
+pub fn needs_underivable_data_trait<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    self_ty: Ty<'tcx>,
+    failing: &[ty::PolyTraitClause<'tcx>],
+) -> bool {
+    failing.iter().any(|clause| {
+        let trait_ref = clause.skip_binder().trait_ref;
+        trait_ref.self_ty() == self_ty
+            && data_derive(tcx, trait_ref.def_id)
+                .is_some_and(|derive| !derive_applies(self_ty, derive))
+    })
 }
 
 /// `failing` without the check-trait scaffolding, wherever it appears as a dependency: the

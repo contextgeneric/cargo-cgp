@@ -1,0 +1,13 @@
+error[E0119]: conflicting implementations of trait `HasArea` for type `Nil`
+  --> src/main.rs:32:11
+   |
+32 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `Nil`
+...
+36 | impl HasArea for Nil {
+   | -------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `cgp::macro_prelude::Nil` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `cgp::macro_prelude::Nil` in future versions
+
+For more information about this error, try `rustc --explain E0119`.

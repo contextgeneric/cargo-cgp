@@ -1,25 +1,27 @@
 //! Anchoring a failing call to one of CGP's extensible-data operations.
 
-use cargo_cgp_error_processing::{Resolved, ResolvedClass};
+use cargo_cgp_error_processing::Resolved;
 use rustc_hir::{Expr, ExprKind, HirId, QPath};
-use rustc_middle::ty::{Ty, TyCtxt};
+use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
 
-use crate::resolve::call_site::{
-    CallForm, data_expr_ty, data_fns_named, is_about_call, seed_from_call,
-};
+use crate::resolve::call_site::{CallForm, is_about_call, receiver_context, seed_from_call};
 use crate::resolve::ctx::ResolveCtx;
-use crate::resolve::query::{carries_wiring, holds, local_body_exprs, lower_hir_ty, peel_hir_refs};
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::data::is_data_operation;
+use crate::resolve::query::{
+    holds, local_body_exprs, lower_hir_ty, peel_hir_refs, trait_items_named,
+};
+use crate::resolve::walk::{class_for, resolve_leaves};
 
 /// Resolve a failing call to one of CGP's extensible-data operations (a builder, an extractor, a
 /// cast), a method call (`builder.build_field(…)`, `remainder.extract_field(…)`) or a type-relative
-/// one (`Shape::from_variant(…)`). The value the operation is called on is typed through the chain
-/// of data operations that produced it (`data_expr_ty`), so a builder chain or a remainder bound
-/// by a pattern is read without typeck; the call is then seeded and walked like any call-site
-/// failure. Only a data trait in scope at the call is a candidate, as the compiler's own lookup
-/// considers only those, so a method of another library that shares a name (`builder`, `set`) is
-/// never read as a data operation. The result heads the diagnostic as `[CGP-E050]`. `None` when no
+/// one (`Shape::from_variant(…)`). The expression typer reads the value the operation is called on
+/// through the calls that produced it ([`receiver_context`]), so a builder chain or a remainder
+/// bound by a pattern is read without typeck. The call is then seeded and walked like any call-site
+/// failure. Only a data trait in scope at the call is a candidate, as in the compiler's own lookup,
+/// so a method of another library that shares a name (`builder`, `set`) is never read as a data
+/// operation. The result heads the diagnostic as `[CGP-E050]`. `None` when no
 /// data call sits at the diagnostic's primary spans, its subject cannot be typed, or no root cause
 /// is found.
 pub fn resolve_data_call(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
@@ -47,9 +49,8 @@ pub fn resolve_data_call(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resol
             }
             if let Some(mut resolved) = resolve_leaves(cx, top) {
                 // A data trait is not a CGP component, and the value it is called on is a context
-                // only when it carries wiring.
-                resolved.class = ResolvedClass::DataOperation;
-                resolved.subject_is_context = carries_wiring(tcx, subject);
+                // only when it carries wiring ([`class_for`]).
+                class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }
         }
@@ -80,7 +81,7 @@ fn data_calls_at<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<DataCall<'tcx>>
             {
                 Some(DataCall {
                     name: segment.ident.name,
-                    subject: data_expr_ty(tcx, receiver),
+                    subject: receiver_context(tcx, receiver),
                     args,
                     form: CallForm::DataMethod,
                     scope: expr.hir_id,
@@ -114,4 +115,16 @@ fn is_about<'a, 'tcx: 'a>(
     spans
         .iter()
         .any(|&span| is_about_call(span, expr.span, operands.clone()))
+}
+
+/// The traits among CGP's extensible-data operations ([`is_data_operation`]) that declare an
+/// associated fn named `name`, each with that fn's `DefId`. A method call (`receiver.name(…)`)
+/// looks only at fns taking `self`.
+fn data_fns_named(tcx: TyCtxt<'_>, name: Symbol, method_call: bool) -> Vec<(DefId, DefId)> {
+    trait_items_named(tcx, name, |item| match item.kind {
+        ty::AssocKind::Fn { has_self, .. } => has_self || !method_call,
+        _ => false,
+    })
+    .filter(|&(trait_did, _)| is_data_operation(tcx, trait_did))
+    .collect()
 }

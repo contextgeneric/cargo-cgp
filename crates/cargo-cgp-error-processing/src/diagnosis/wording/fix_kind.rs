@@ -13,6 +13,12 @@ pub enum FixKind {
     AddEntries,
     /// Add data derives (`HasFields`, `ExtractField`, …) to a struct or enum.
     DeriveData,
+    /// Implement a `#[cgp_auto_dispatch]` trait, the owner, for the payloads of an enum's variants,
+    /// the enum named when it is known.
+    ImplementForPayloads {
+        /// The enum whose variants hold the payloads, e.g. `Shape`.
+        owner_enum: Option<String>,
+    },
     /// A `help` worded whole, such as a near miss or an abstract type to reconcile (its owner is
     /// the text itself).
     Whole,

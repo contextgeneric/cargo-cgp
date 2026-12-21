@@ -1,0 +1,13 @@
+error[E0119]: conflicting implementations of trait `HasArea` for type `String`
+  --> src/main.rs:30:11
+   |
+30 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `String`
+...
+34 | impl HasArea for String {
+   | ----------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::string::String` in future versions
+
+For more information about this error, try `rustc --explain E0119`.

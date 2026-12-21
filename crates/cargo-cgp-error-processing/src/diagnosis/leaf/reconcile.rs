@@ -4,9 +4,12 @@ use crate::diagnosis::leaf::Leaf;
 
 impl Leaf {
     /// Fold the `help` facts of `other`, the same cause reached another way, into this leaf: adding
-    /// a field stays confirmed only when both routes confirm it, and a type or a near miss is kept
-    /// only when both routes name the same one, since a help naming one route's would not fix the
-    /// other.
+    /// a field stays confirmed only when both routes confirm it, and a type, a near miss, or a
+    /// builder's step list is kept only when both routes name the same one, since a help naming one
+    /// route's would not fix the other. A copied field's `CloneField` stays only when both routes
+    /// confirm `Clone`, and a payload counts as local only when both routes find it so. A bound's
+    /// `UseDyn` hint, a dispatched type's owner, a fieldless variant, a missing component's routing
+    /// hint, and a near miss's generic key stay only when both routes name the same one.
     pub fn reconcile_fix(&mut self, other: &Leaf) {
         fn agree(mine: &mut Option<String>, theirs: &Option<String>) {
             if mine != theirs {
@@ -45,18 +48,41 @@ impl Leaf {
                 agree(&mut fix.index_tag, &theirs.index_tag);
             }
             (
-                Leaf::MissingWiring { similar, .. },
-                Leaf::MissingWiring {
-                    similar: theirs, ..
-                },
-            )
-            | (
-                Leaf::MissingRedirectWiring { similar, .. },
                 Leaf::MissingRedirectWiring {
-                    similar: theirs, ..
+                    similar,
+                    segment,
+                    nil_payload,
+                    ..
                 },
-            )
-            | (
+                Leaf::MissingRedirectWiring {
+                    similar: theirs,
+                    segment: their_segment,
+                    nil_payload: their_nil,
+                    ..
+                },
+            ) => {
+                agree(&mut similar.0, &theirs.0);
+                if segment.0 != their_segment.0 {
+                    segment.0 = None;
+                }
+                agree(&mut nil_payload.variant, &their_nil.variant);
+            }
+            (
+                Leaf::MissingWiring {
+                    similar, routing, ..
+                },
+                Leaf::MissingWiring {
+                    similar: theirs,
+                    routing: their_routing,
+                    ..
+                },
+            ) => {
+                agree(&mut similar.0, &theirs.0);
+                if routing.0 != their_routing.0 {
+                    routing.0 = None;
+                }
+            }
+            (
                 Leaf::MissingVariant { similar, .. },
                 Leaf::MissingVariant {
                     similar: theirs, ..
@@ -87,6 +113,42 @@ impl Leaf {
                     ..
                 },
             ) if fix.0 != theirs.0 => fix.0 = None,
+            (
+                Leaf::FieldsNotSet { steps, .. } | Leaf::FieldAlreadySet { steps, .. },
+                Leaf::FieldsNotSet { steps: theirs, .. }
+                | Leaf::FieldAlreadySet { steps: theirs, .. },
+            ) if steps.fields != theirs.fields || steps.before != theirs.before => {
+                *steps = Default::default();
+            }
+            (
+                Leaf::CopiedFieldNotCopy { fix, .. },
+                Leaf::CopiedFieldNotCopy { fix: theirs, .. },
+            ) => fix.clone &= theirs.clone,
+            (
+                Leaf::PayloadWithoutTrait { fix, .. },
+                Leaf::PayloadWithoutTrait { fix: theirs, .. },
+            ) => fix.local &= theirs.local,
+            (
+                Leaf::SourceWithoutErrorKind { fix, .. },
+                Leaf::SourceWithoutErrorKind { fix: theirs, .. },
+            ) => {
+                fix.local &= theirs.local;
+                if fix.format != theirs.format {
+                    fix.format = None;
+                }
+                if fix.route != theirs.route {
+                    fix.route = None;
+                }
+            }
+            (
+                Leaf::AssocTypeMismatch { dispatch, .. },
+                Leaf::AssocTypeMismatch {
+                    dispatch: theirs, ..
+                },
+            ) if dispatch.0 != theirs.0 => dispatch.0 = None,
+            (Leaf::Bound { fix, .. }, Leaf::Bound { fix: theirs, .. }) if fix.0 != theirs.0 => {
+                fix.0 = None;
+            }
             _ => {}
         }
     }

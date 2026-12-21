@@ -1,0 +1,30 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:29:5
+   |
+29 |     Rect { width: f64, height: f64 },
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `area` found for enum `Tile` in the current scope
+  --> src/main.rs:35:34
+   |
+31 | pub enum Tile {
+   | ------------- method `area` not found for this enum
+...
+35 |     let _ = Tile::Circle(Circle).area();
+   |                                  ^^^^ method not found in `Tile`
+   |
+note: the method `area` exists on the type `Circle`
+  --> src/main.rs:24:5
+   |
+24 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasArea` defines an item `area`, perhaps you need to implement it
+  --> src/main.rs:23:1
+   |
+23 | pub trait HasArea {
+   | ^^^^^^^^^^^^^^^^^
+24 |     fn area(&self) -> f64;
+   |
+
+For more information about this error, try `rustc --explain E0599`.

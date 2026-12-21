@@ -1,8 +1,9 @@
 //! The causes a dependency chain bottoms out on.
 
 use crate::diagnosis::leaf::{
-    AdapterFix, CoreProviderFix, DeriveFix, EntryFix, FieldFix, FieldIssue, MethodFix, NearMiss,
-    ProvidesFix,
+    AdapterFix, BoundFix, CopiedFieldFix, CoreProviderFix, DeriveFix, DispatchMismatchFix,
+    EntryFix, ErrorKindFix, FieldFix, FieldIssue, KeySegmentFix, MethodFix, NearMiss,
+    NilPayloadFix, PayloadFix, ProvidesFix, RoutingFix, StepsFix,
 };
 use crate::diagnosis::node::PartialKind;
 
@@ -23,9 +24,10 @@ pub enum Leaf {
         /// type, and a similar field. It is not part of the leaf's identity (see [`FieldFix`]).
         fix: FieldFix,
     },
-    /// A `HasField` bound whose field is present but carries the wrong type: the trait bound holds
-    /// and only the `<owner as HasField<name>>::Value == expected` projection fails. The emitter
-    /// words this as a `[CGP-E004]` main message of its own.
+    /// A field that is present but carries the wrong type. The trait bound holds, and only the
+    /// `Value` projection fails: `<owner as HasField<name>>::Value == expected`, or the same on an
+    /// owned `#[implicit]` read's `ValueGetter`. The emitter words this as a `[CGP-E004]` main
+    /// message of its own.
     FieldTypeMismatch {
         /// The field name, decoded from its `Symbol!`, e.g. `height`.
         name: String,
@@ -74,6 +76,9 @@ pub enum Leaf {
         owner: String,
         /// A key the context wires that is a likely slip of this one, for a `help`.
         similar: NearMiss,
+        /// The statement the context's wiring lacks when no lookup reaches the entries it wires for
+        /// the component, for a `help`.
+        routing: RoutingFix,
     },
     /// A non-context delegation table that has no entry for a key it is asked to resolve. The owner
     /// is a *provider* that delegates: an [aggregate
@@ -177,6 +182,12 @@ pub enum Leaf {
         context: String,
         /// A key the context wires that is a likely slip of this path, for a `help`.
         similar: NearMiss,
+        /// The generic key the near miss should be written as, when it lacks a parameter's segment,
+        /// for a `help` in place of the near miss's.
+        segment: KeySegmentFix,
+        /// The fieldless variant whose `Nil` payload a dispatch step looks up at the path, for a
+        /// `help`. Like [`NearMiss`], it is not part of the leaf's identity.
+        nil_payload: NilPayloadFix,
     },
     /// An associated type the wiring projects through that carries a different type from the one a
     /// provider requires. Like [`Leaf::FieldTypeMismatch`], the trait bound itself holds and only
@@ -214,6 +225,10 @@ pub enum Leaf {
         /// the wiring `help`; `None` for an ordinary trait's associated type, which has no such
         /// fix.
         component: Option<String>,
+        /// What gives the type when the projection sits below a dispatch walk's step, for the
+        /// `help` that every variant takes the first variant's type. Like [`NearMiss`], it is not
+        /// part of the leaf's identity.
+        dispatch: DispatchMismatchFix,
     },
     /// A field of a record builder that an operation needs unset, which the builder already holds:
     /// a second `build_field`, or a second source of one field in a merge. The builder's partial
@@ -224,6 +239,9 @@ pub enum Leaf {
         name: String,
         /// The struct the builder builds, e.g. `Person`.
         owner: String,
+        /// The builder steps that set the field, for the `help`. Like [`NearMiss`], it is not part
+        /// of the leaf's identity.
+        steps: StepsFix,
     },
     /// Fields of a record builder that an operation needs set, which the builder lacks: a
     /// `finalize_build` before every field is built, or a `take_field` of a field never built.
@@ -232,6 +250,9 @@ pub enum Leaf {
         names: Vec<String>,
         /// The struct the builder builds, e.g. `Config`.
         owner: String,
+        /// The builder steps that set each field, for the `help`s. Like [`NearMiss`], it is not
+        /// part of the leaf's identity.
+        steps: StepsFix,
     },
     /// A variant an extensible-data operation names that the enum does not declare: a cast whose
     /// other enum lacks one of the variants it moves, or a construction by a tag the enum lacks.
@@ -313,6 +334,58 @@ pub enum Leaf {
         /// [`NearMiss`], it is not part of the leaf's identity.
         replacement: MethodFix,
     },
+    /// A field that a bare owned `#[implicit]` argument reads by value through `CopyField`, whose
+    /// type is not `Copy`. `CopyField`'s `ValueGetter` impl requires the field's type to be `Copy`,
+    /// so a `String` field read as `#[implicit] name: String` fails there.
+    CopiedFieldNotCopy {
+        /// The field, e.g. `name`.
+        field: String,
+        /// The struct that holds it, e.g. `App`, or the struct a builder builds.
+        owner: String,
+        /// The field's type, e.g. `String`.
+        field_ty: String,
+        /// The borrow and the clone a `help` names. Like [`NearMiss`], it is not part of the
+        /// leaf's identity.
+        fix: CopiedFieldFix,
+    },
+    /// A source error that an error raiser dispatches on its `ErrorImplKind`, which the type lacks:
+    /// it implements no `core::error::Error`, and its crate declares no kind for it.
+    SourceWithoutErrorKind {
+        /// The source error's type, e.g. `ConfigError`.
+        source: String,
+        /// The context that raises it, e.g. `App`, which keeps each context's cause apart.
+        context: String,
+        /// The impl and the route a `help` names. Like [`NearMiss`], it is not part of the leaf's
+        /// identity.
+        fix: ErrorKindFix,
+    },
+    /// A payload of an enum's variant that lacks the trait a `#[cgp_auto_dispatch]` trait's walk
+    /// dispatches to it. The macro implements the trait for the enum by calling each variant's
+    /// payload, so its blanket impl requires every payload to implement the trait.
+    PayloadWithoutTrait {
+        /// The payload's type, e.g. `Square`.
+        payload: String,
+        /// The variant that holds it, e.g. `Square`.
+        variant: String,
+        /// The dispatched trait, e.g. `HasArea`.
+        trait_name: String,
+        /// The enum, when the walk's context is the enum that declares the variant, e.g. `Shape`.
+        owner: Option<String>,
+        /// Whether the crate may implement the trait for the payload. Like [`NearMiss`], it is not
+        /// part of the leaf's identity.
+        fix: PayloadFix,
+    },
+    /// A fieldless variant of an enum under a `#[cgp_auto_dispatch]` trait's walk. The walk reads
+    /// its payload as `Nil`, which lacks the trait. An impl for `Nil` would conflict with the
+    /// macro's blanket impl.
+    FieldlessVariant {
+        /// The variant, e.g. `Empty`.
+        variant: String,
+        /// The dispatched trait, e.g. `HasArea`.
+        trait_name: String,
+        /// The enum, when the walk's context is the enum that declares the variant, e.g. `Shape`.
+        owner: Option<String>,
+    },
     /// Any other terminal unmet bound: an ordinary trait bound such as `f64: Eq`, or a trait
     /// bound the walk cannot descend further. The emitter keeps rustc's own header for these and
     /// only replaces the sub-notes with the dependency tree.
@@ -320,10 +393,33 @@ pub enum Leaf {
         /// The bound restated as `self: Trait`, e.g. `f64: std::cmp::Eq`, for the note lead and
         /// for de-duplicating a leaf reached by several paths.
         summary: String,
+        /// What the `help` names for a bound a `UseDyn` component puts on its field's value. Like
+        /// [`NearMiss`], it is not part of the leaf's identity.
+        fix: BoundFix,
     },
 }
 
 impl Leaf {
+    /// Leave out the builder step whose method is `step` from an unset field's step list. A step
+    /// whose own call fails cannot set the field before it runs. Any other leaf is unchanged.
+    pub fn without_step(&mut self, step: &str) {
+        if let Leaf::FieldsNotSet { steps, .. } = self {
+            steps.without_step(step);
+        }
+    }
+
+    /// Name `variant` as the fieldless variant whose `Nil` payload this leaf's path looks up, when
+    /// the path ends in `Nil`. Any other leaf is unchanged.
+    ///
+    /// Precondition: the leaf is below the dispatch step to `variant`.
+    pub fn below_fieldless_variant(&mut self, variant: &str) {
+        if let Leaf::MissingRedirectWiring { nil_payload, .. } = self
+            && nil_payload.nil_key
+        {
+            nil_payload.variant = Some(variant.to_owned());
+        }
+    }
+
     /// Whether this cause is the state of a field or variant that an extensible-data operation does
     /// not allow (set twice, not set, extracted twice, not extracted, not optional), a variant the
     /// operation names that the enum lacks, or a partial value given where its struct or enum

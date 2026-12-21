@@ -5,7 +5,8 @@
 //! requires each payload's `HasErrorType` to give the enum's own error type. `Mixed` uses `String`
 //! and `Loud` uses `u8`. The tool's tree descends through the walk's step for `Loud` to
 //! ``[CGP-E116] abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is
-//! required``, with a help to wire `Loud`'s error type.
+//! required``, with a help to wire `Loud`'s error type. It gets no help about the first variant,
+//! since the enum, not the first variant, gives the `Error` each payload must give.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

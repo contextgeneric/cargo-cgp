@@ -53,6 +53,7 @@ fn plans_a_missing_wiring_check_failure() {
         component: "BarProviderComponent".to_owned(),
         owner: "App".to_owned(),
         similar: NearMiss::default(),
+        routing: RoutingFix::default(),
     };
     let cause = one_path(leaf, vec![consumer("CanUseFoo", "App")]);
     let path = cause.paths[0].clone();
@@ -153,6 +154,8 @@ fn plans_a_missing_redirect_wiring_check_failure() {
         path: "@app.finance.types.QuantityTypeProviderComponent".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss::default(),
+        segment: cargo_cgp_error_processing::KeySegmentFix::default(),
+        nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
     };
     let cause = one_path(
         leaf,
@@ -241,6 +244,7 @@ fn plans_an_abstract_type_mismatch() {
         expected_normalized: None,
         actual: "String".to_owned(),
         component: Some("ErrorTypeProviderComponent".to_owned()),
+        dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
     };
     let cause = one_path(leaf.clone(), vec![consumer("CanRaiseHttpError", "App")]);
     let path = cause.paths[0].clone();
@@ -290,6 +294,7 @@ fn plans_a_plain_associated_type_mismatch() {
         expected_normalized: None,
         actual: "u16".to_owned(),
         component: None,
+        dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
     };
     let resolved = cgp_resolved(
         "App",

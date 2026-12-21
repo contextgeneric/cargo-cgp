@@ -7,8 +7,11 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt};
 
 use crate::resolve::cache::{NodeKey, ResolveCache, SubCause, SubResult, pred_fingerprint};
 use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::data::read_partial;
 use crate::resolve::label::{dispatch_hop, dispatch_step_hop, label_for};
-use crate::resolve::query::{is_consumer_trait, is_context_adt};
+use crate::resolve::query::{
+    dispatch_step_payload, is_consumer_trait, is_context_adt, is_nil, is_provider_trait,
+};
 use crate::resolve::walk::{
     NodeStep, growing_lookup, is_has_field, provider_step, select_children, terminal_result,
 };
@@ -123,19 +126,47 @@ pub fn guard_cut<'tcx>(
 /// a missing field rather than an opaque bound. Re-rooting also keys this node identically to that
 /// context's own walk, so the two share the cache. This only fires cross-context; in single-context
 /// wiring every consumer obligation is already on the root context.
+///
+/// Partial value's target: a partial value forwards every component to its target, the struct or
+/// enum it builds or matches. A consumer call on a builder therefore looks its provider up in the
+/// target's wiring. The lookup yields a provider-trait obligation on the target, with the partial
+/// value as its context ([`is_forwarded_to_target`]). Re-rooting that obligation at the target
+/// makes the target's missing entry read as missing wiring on the target. Without it, the target
+/// reads as "not a provider".
 pub fn rooted_context<'tcx>(
     tcx: TyCtxt<'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
 ) -> Ty<'tcx> {
-    if erased.skip_binder().self_ty() != context
-        && is_context_adt(tcx, erased.skip_binder().self_ty())
-        && is_consumer_trait(tcx, erased.skip_binder().trait_ref.def_id)
+    let self_ty = erased.skip_binder().self_ty();
+    if self_ty != context
+        && ((is_context_adt(tcx, self_ty)
+            && is_consumer_trait(tcx, erased.skip_binder().trait_ref.def_id))
+            || is_forwarded_to_target(tcx, erased, context))
     {
-        erased.skip_binder().self_ty()
+        self_ty
     } else {
         context
     }
+}
+
+/// Whether `erased` is the provider-trait obligation that a partial value's forwarding yields. Its
+/// trait is then a provider trait, with `context` as its context and the target of `context`, a
+/// partial value, as its `Self`.
+///
+/// Postcondition: `true` only when `read_partial(context)` reads a partial value whose target is
+/// `erased`'s `Self`, and `erased`'s first type argument after `Self` is `context`.
+pub fn is_forwarded_to_target<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    erased: ty::PolyTraitClause<'tcx>,
+    context: Ty<'tcx>,
+) -> bool {
+    let trait_ref = erased.skip_binder().trait_ref;
+    is_provider_trait(tcx, trait_ref.def_id)
+        && trait_ref.args.types().nth(1) == Some(context)
+        && read_partial(tcx, context).is_some_and(|partial| {
+            tcx.erase_and_anonymize_regions(partial.target) == trait_ref.self_ty()
+        })
 }
 
 /// The cached result for `key`, when it may be reused under these ancestors.
@@ -185,9 +216,15 @@ pub fn merge_children<'tcx>(
     for child in children {
         // A dispatch walk's step has no hop of its own: it names the variant only for the child
         // that is the variant's own bound.
-        let child_hop = node_hop
-            .clone()
-            .or_else(|| dispatch_hop(tcx, erased, child));
+        let step_hop = node_hop
+            .is_none()
+            .then(|| dispatch_hop(tcx, erased, child))
+            .flatten();
+        // A fieldless variant's payload is `Nil`, which the hops below its step name as such.
+        let fieldless = step_hop
+            .as_ref()
+            .and_then(|_| fieldless_step_variant(tcx, erased));
+        let child_hop = node_hop.clone().or(step_hop);
         let sub = resolve_node(cx, child, Some(leaf_ref), context, &child_prefix, depth + 1);
         incomplete |= sub.incomplete;
         // A cycle explains a lookup that never resolves better than a depth cut does, so it wins.
@@ -200,6 +237,9 @@ pub fn merge_children<'tcx>(
         }
         reachable.extend(sub.reachable);
         for mut sc in sub.causes {
+            if let Some(variant) = &fieldless {
+                below_fieldless_variant(&mut sc, variant);
+            }
             if let Some(hop) = &child_hop {
                 // Prepend this node's hop so the stored sub-path is rooted at this node.
                 sc.path.insert(0, ChainNode::Hop(hop.clone()));
@@ -212,6 +252,29 @@ pub fn merge_children<'tcx>(
         reachable,
         incomplete,
         cut,
+    }
+}
+
+/// The fieldless variant that `step`, a dispatch walk's step, tries: a variant whose payload is
+/// `Nil`. `None` for a variant with a payload, and for any other obligation.
+fn fieldless_step_variant<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    step: ty::PolyTraitClause<'tcx>,
+) -> Option<String> {
+    let (variant, payload) = dispatch_step_payload(tcx, step.skip_binder().self_ty())?;
+    is_nil(tcx, payload).then_some(variant)
+}
+
+/// `cause`, a sub-cause below a dispatch step to the fieldless variant `variant`, with each hop's
+/// empty lists written as the `Nil` payload, and the variant named on a leaf whose path ends in
+/// `Nil`.
+fn below_fieldless_variant(cause: &mut SubCause, variant: &str) {
+    cause.leaf.below_fieldless_variant(variant);
+    for node in &mut cause.path {
+        match node {
+            ChainNode::Hop(hop) => hop.write_empty_lists_as_nil(),
+            ChainNode::Leaf(leaf) => leaf.below_fieldless_variant(variant),
+        }
     }
 }
 

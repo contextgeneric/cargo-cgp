@@ -25,6 +25,10 @@ pub const CAN_USE_COMPONENT_TRAIT: &str = "CanUseComponent";
 /// whose conflicting impls the duplicate-key conflict classifier reads.
 pub const DELEGATE_COMPONENT_TRAIT: &str = "DelegateComponent";
 
+/// The namespace (defined by [`CGP_COMPONENT_CRATE`]) where CGP's own components and most
+/// programs' components register their paths through `#[prefix]`.
+pub const DEFAULT_NAMESPACE_TRAIT: &str = "DefaultNamespace";
+
 /// The suffix a component marker's default name ends with (`GreeterComponent`). A wiring key that
 /// does not resolve and ends with it may be a consumer trait's name with the suffix appended.
 pub const COMPONENT_MARKER_SUFFIX: &str = "Component";
@@ -43,6 +47,22 @@ pub const REDIRECT_LOOKUP_TYPE: &str = "RedirectLookup";
 /// `#[derive_delegate]`, defined by [`CGP_COMPONENT_CRATE`].
 pub const USE_DELEGATE_TYPE: &str = "UseDelegate";
 
+/// The provider (defined by [`CGP_COMPONENT_CRATE`]) for which `#[derive_dispatch]` implements a
+/// component's provider trait. It sends an enum to the provider of its variant's payload.
+pub const USE_DISPATCH_TYPE: &str = "UseDispatch";
+
+/// The provider (defined by [`CGP_COMPONENT_CRATE`]) for which `#[derive_dyn]` implements a
+/// component's provider trait. It calls the dyn value that a context's field holds.
+pub const USE_DYN_TYPE: &str = "UseDyn";
+
+/// The value form of a provider (defined by [`CGP_COMPONENT_CRATE`]), for which `#[derive_dyn]`
+/// implements the dyn trait it generates.
+pub const AS_DYN_TYPE: &str = "AsDyn";
+
 /// The getter provider of a multi-method getter, which reads each method's field by the method's
 /// name, defined by [`CGP_COMPONENT_CRATE`].
 pub const USE_FIELDS_TYPE: &str = "UseFields";
+
+/// The provider (defined by [`CGP_COMPONENT_CRATE`]) that implements a trait through the context's
+/// own consumer impl, and the default inner getter of `cgp-field`'s owned getters.
+pub const USE_CONTEXT_TYPE: &str = "UseContext";

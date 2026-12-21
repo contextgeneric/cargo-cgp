@@ -8,17 +8,20 @@
 //! since its note is rendered at the flush rather than when the diagnostic arrives.
 
 use crate::diagnosis::{
-    CgpImplMisuse, MissingUseProvider, OrphanConflict, ProviderImplWithoutMacro,
-    ProviderTraitInUses, StructuralMistake, UndeclaredRequirement, UndeclaredTrait,
-    UnimportedAbstractType, UnresolvedWiringName, WiringConflict, cgp_impl_misuse_help,
-    missing_use_provider_help, orphan_conflict_help, plan_cgp_impl_misuse,
-    plan_missing_use_provider, plan_orphan_conflict, plan_provider_impl_without_macro,
-    plan_provider_trait_in_uses, plan_structural_mistake, plan_undeclared_requirement,
-    plan_undeclared_trait, plan_unimported_abstract_type, plan_unresolved_wiring_name,
-    plan_wiring_conflict, provider_impl_without_macro_help, provider_trait_in_uses_help,
-    structural_mistake_help, undeclared_requirement_helps, undeclared_trait_help,
-    unimported_abstract_type_help, unresolved_wiring_name_help, unresolved_wiring_name_note,
-    wiring_conflict_help,
+    AutoDispatchOverlap, BodyMistake, CgpImplMisuse, CompositeStepOutOfOrder, GetterReturnsNonCopy,
+    MissingUseProvider, OrphanConflict, ProviderImplWithoutMacro, ProviderTraitInUses,
+    StructuralMistake, UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType,
+    UnresolvedWiringName, WiringConflict, auto_dispatch_overlap_help, auto_dispatch_overlap_note,
+    body_mistake_helps, cgp_impl_misuse_help, composite_step_out_of_order_help,
+    getter_returns_non_copy_helps, missing_use_provider_help, orphan_conflict_help,
+    plan_auto_dispatch_overlap, plan_body_mistake, plan_cgp_impl_misuse,
+    plan_composite_step_out_of_order, plan_getter_returns_non_copy, plan_missing_use_provider,
+    plan_orphan_conflict, plan_provider_impl_without_macro, plan_provider_trait_in_uses,
+    plan_structural_mistake, plan_undeclared_requirement, plan_undeclared_trait,
+    plan_unimported_abstract_type, plan_unresolved_wiring_name, plan_wiring_conflict,
+    provider_impl_without_macro_help, provider_trait_in_uses_help, structural_mistake_help,
+    undeclared_requirement_helps, undeclared_trait_help, unimported_abstract_type_help,
+    unresolved_wiring_name_help, unresolved_wiring_name_note, wiring_conflict_help,
 };
 
 /// The wording of one reshaped diagnostic: the coded header that replaces rustc's message, the
@@ -54,6 +57,16 @@ impl ClassPlan {
         }
     }
 
+    /// An impl beside a `#[cgp_auto_dispatch]` trait's blanket impl (`[CGP-E023]`), with the
+    /// reason it overlaps and the fix for its `Self` type.
+    pub fn auto_dispatch_overlap(overlap: &AutoDispatchOverlap) -> Self {
+        Self {
+            header: plan_auto_dispatch_overlap(overlap),
+            notes: vec![auto_dispatch_overlap_note(overlap)],
+            helps: vec![auto_dispatch_overlap_help(overlap)],
+        }
+    }
+
     /// A structural mistake in a wiring or its checks, with its fix.
     pub fn structural_mistake(mistake: &StructuralMistake) -> Self {
         Self {
@@ -70,6 +83,36 @@ impl ClassPlan {
             header: plan_undeclared_trait(undeclared),
             notes: Vec::new(),
             helps: undeclared_trait_help(undeclared).into_iter().collect(),
+        }
+    }
+
+    /// A `#[cgp_builder]` body that calls a step before the step whose output it runs on
+    /// (`[CGP-E072]`), with the help to call that step first.
+    pub fn composite_step_out_of_order(out_of_order: &CompositeStepOutOfOrder) -> Self {
+        Self {
+            header: plan_composite_step_out_of_order(out_of_order),
+            notes: Vec::new(),
+            helps: vec![composite_step_out_of_order_help(out_of_order)],
+        }
+    }
+
+    /// A mistake in a body that `#[handle_error]` or `#[handle_log]` rewrites (`[CGP-E080]` to
+    /// `[CGP-E083]`), with the help that names its fix, when the tool can state one.
+    pub fn body_mistake(mistake: &BodyMistake) -> Self {
+        Self {
+            header: plan_body_mistake(mistake),
+            notes: Vec::new(),
+            helps: body_mistake_helps(mistake),
+        }
+    }
+
+    /// A getter trait whose owned returns are not `Copy` (`[CGP-E071]`), with a help for each
+    /// getter that returns a reference instead.
+    pub fn getter_returns_non_copy(mistake: &GetterReturnsNonCopy) -> Self {
+        Self {
+            header: plan_getter_returns_non_copy(mistake),
+            notes: Vec::new(),
+            helps: getter_returns_non_copy_helps(mistake),
         }
     }
 

@@ -2,9 +2,10 @@
 //! A builder step called before the step that builds the field it reads.
 //!
 //! `build_database` runs `connect_database`, which reads `config` through an `#[implicit]`
-//! argument. The partial record's `config` is not built yet. The method call is an `E0599` whose
-//! note names the unmet `HasField` for `config` among the step's other bounds. `cargo-cgp` passes
-//! it through unchanged.
+//! argument. The partial record's `config` is not built yet. The call-site anchor types
+//! `App::builder()` as the partial record and walks `BuildDatabase` on it. The block leads with
+//! ``[CGP-E051] field `config` of `App` is not set ``. Its help names the step that sets `config`,
+//! `build_config`, to run first.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;
@@ -224,7 +225,7 @@ impl<__Context__> DefaultConfig for __Context__ {
     }
 }
 ///The builder step `build_config`, which inserts the value of `default_config`.
-pub trait BuildConfig {
+pub trait BuildConfig: IsFieldBuilderStep<Symbol!("config")> {
     ///The partial record after this step.
     type Output;
     ///Runs `default_config` and inserts its value into the record.
@@ -265,7 +266,7 @@ where
     }
 }
 ///The builder step `build_database`, which inserts the value of `connect_database`.
-pub trait BuildDatabase {
+pub trait BuildDatabase: IsFieldBuilderStep<Symbol!("database")> {
     ///The partial record after this step.
     type Output;
     ///Runs `connect_database` and inserts its value into the record.

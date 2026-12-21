@@ -1,37 +1,14 @@
-error[E0599]: the method `build_database` exists for struct `__PartialApp<IsNothing, IsNothing>`, but its trait bounds were not satisfied
-  --> src/main.rs:49:10
+error[E0599]: [CGP-E051] field `config` of `App` is not set
+  --> src/main.rs:50:10
    |
-26 | pub struct App {
-   | -------------- method `build_database` not found for this struct because it doesn't satisfy `_: HasField<Symbol!("config")>` or `__PartialApp<IsNothing, IsNothing>: BuildDatabase`
-...
-48 |     let _: App = App::builder()
-49 |         .build_database()
-   |          ^^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsNothing, IsNothing>` due to unsatisfied trait bounds
+50 |         .build_database()
+   |          ^^^^^^^^^^^^^^
    |
-note: trait bound `__PartialApp<IsNothing, IsNothing>: HasField<Symbol!("config")>` was not satisfied
-  --> src/main.rs:39:1
-   |
-39 | #[cgp_fn]
-   | ^^^^^^^^^
-40 | #[builder(database => build_database)]
-41 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
-   |        ^^^^^^^^^^^^^^^^
-   = note: the following trait bounds were not satisfied:
-           `&__PartialApp<IsNothing, IsNothing>: UpdateField<Symbol!("database"), IsPresent>`
-           which is required by `&__PartialApp<IsNothing, IsNothing>: BuildDatabase`
-           `&mut __PartialApp<IsNothing, IsNothing>: UpdateField<Symbol!("database"), IsPresent>`
-           which is required by `&mut __PartialApp<IsNothing, IsNothing>: BuildDatabase`
-note: the trait `HasField` must be implemented
-  --> $CGP/crates/core/cgp-field/src/traits/has_field.rs:10:1
-   |
-10 | pub trait HasField<Tag> {
-   | ^^^^^^^^^^^^^^^^^^^^^^^
-   = help: items from traits can only be used if the trait is implemented and in scope
-note: `BuildDatabase` defines an item `build_database`, perhaps you need to implement it
-  --> src/main.rs:39:1
-   |
-39 | #[cgp_fn]
-   | ^^^^^^^^^
-   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: root cause: [CGP-E119] field `config` of `App` is not set
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildDatabase` for the builder of `App` with no field set
+             └─ [CGP-E104] trait impl `ConnectDatabase` for the builder of `App` with no field set
+               └─ [CGP-E119] field `config` of `App` is not set
+   = help: set `config` first, with `build_config`
 
 For more information about this error, try `rustc --explain E0599`.

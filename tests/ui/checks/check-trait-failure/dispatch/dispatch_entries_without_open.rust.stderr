@@ -1,0 +1,19 @@
+error[E0277]: the trait bound `App: CanUseComponent<EncoderComponent, FooBar>` is not satisfied
+  --> src/main.rs:52:27
+   |
+52 | check_components! { App { EncoderComponent: FooBar, } }
+   |                           ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<EncoderComponent, FooBar>` is not implemented for `App`
+  --> src/main.rs:44:1
+   |
+44 | pub struct App;
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:52:1
+   |
+52 | check_components! { App { EncoderComponent: FooBar, } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

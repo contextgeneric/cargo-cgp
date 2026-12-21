@@ -8,7 +8,6 @@ mod classify;
 mod delegate_impls;
 mod namespace;
 mod overlap;
-mod redirect;
 mod target;
 
 pub use build::*;
@@ -16,5 +15,4 @@ pub use classify::*;
 pub use delegate_impls::*;
 pub use namespace::*;
 pub use overlap::*;
-pub use redirect::*;
 pub use target::*;

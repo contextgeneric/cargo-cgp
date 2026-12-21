@@ -2,9 +2,11 @@
 //! Two builder steps that build the same field.
 //!
 //! `build_config` and `build_other_config` both insert `config`. `BuildField` takes a field only
-//! while it is unset, so the second step's method does not apply to the partial record. The `E0599`
-//! names the unmet `Mapper = IsNothing` bound for `config`, and `cargo-cgp` passes it through
-//! unchanged.
+//! while it is unset, so the second step's method does not apply to the partial record. The
+//! call-site anchor types the receiver as the builder with `config` set, through `build_config`'s
+//! trait. The block leads with ``[CGP-E051] field `config` of `App` is already set ``, through
+//! `BuildOtherConfig` and its `BuildField`. Its help names both steps that set `config`, to remove
+//! one.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;
@@ -224,7 +226,7 @@ impl<__Context__> DefaultConfig for __Context__ {
     }
 }
 ///The builder step `build_config`, which inserts the value of `default_config`.
-pub trait BuildConfig {
+pub trait BuildConfig: IsFieldBuilderStep<Symbol!("config")> {
     ///The partial record after this step.
     type Output;
     ///Runs `default_config` and inserts its value into the record.
@@ -265,7 +267,7 @@ where
     }
 }
 ///The builder step `build_database`, which inserts the value of `connect_database`.
-pub trait BuildDatabase {
+pub trait BuildDatabase: IsFieldBuilderStep<Symbol!("database")> {
     ///The partial record after this step.
     type Output;
     ///Runs `connect_database` and inserts its value into the record.
@@ -299,7 +301,7 @@ impl<__Context__> OtherConfig for __Context__ {
     }
 }
 ///The builder step `build_other_config`, which inserts the value of `other_config`.
-pub trait BuildOtherConfig {
+pub trait BuildOtherConfig: IsFieldBuilderStep<Symbol!("config")> {
     ///The partial record after this step.
     type Output;
     ///Runs `other_config` and inserts its value into the record.

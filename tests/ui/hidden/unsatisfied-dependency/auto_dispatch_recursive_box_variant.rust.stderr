@@ -1,0 +1,39 @@
+error[E0599]: the method `eval` exists for enum `Expr`, but its trait bounds were not satisfied
+   --> src/main.rs:30:52
+    |
+ 25 |   pub enum Expr {
+    |   ------------- method `eval` not found for this enum because it doesn't satisfy `Expr: CanEval`
+...
+ 30 |       let _ = Expr::Neg(Box::new(Expr::Lit(Lit(1)))).eval();
+    |                                                      ^^^^ method cannot be called on `Expr` due to unsatisfied trait bounds
+    |
+   ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/boxed.rs:307:1
+    |
+307 | / pub struct Box<
+308 | |     #[rustc_assert_variance(covariant)] T: ?Sized,
+309 | |     #[stable(feature = "allocator_api", since = "1.100.0")] A: Allocator = Global,
+310 | | >(BoxRaw<T>, A);
+    | |_- doesn't satisfy `Box<Expr>: CanEval`
+    |
+note: trait bound `Box<Expr>: CanEval` was not satisfied
+   --> src/main.rs:21:11
+    |
+ 20 | #[cgp_auto_dispatch]
+    | --------------------
+ 21 | pub trait CanEval {
+    |           ^^^^^^^ unsatisfied trait bound introduced here
+note: the method `eval` exists on the type `Lit`
+   --> src/main.rs:22:5
+    |
+ 22 |     fn eval(&self) -> i64;
+    |     ^^^^^^^^^^^^^^^^^^^^^^
+    = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanEval` defines an item `eval`, perhaps you need to implement it
+   --> src/main.rs:21:1
+    |
+ 21 | pub trait CanEval {
+    | ^^^^^^^^^^^^^^^^^
+ 22 |     fn eval(&self) -> i64;
+    |
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,31 @@
+error[E0599]: the method `parse_port` exists for struct `App`, but its trait bounds were not satisfied
+  --> src/main.rs:37:17
+   |
+27 | pub struct App;
+   | -------------- method `parse_port` not found for this struct because it doesn't satisfy `App: ErrorRaiserWithContext<App, ParseIntError>` or `App: ParsePort`
+...
+37 |     let _ = App.parse_port("80");
+   |                 ^^^^^^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `App: ErrorRaiserWithContext<App, ParseIntError>`
+           which is required by `App: ParsePort`
+note: the trait `ErrorRaiserWithContext` must be implemented
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:18:1
+   |
+18 | / pub trait CanRaiseErrorWithContext<SourceError> {
+19 | |     /// `#[track_caller]` here applies to every provider impl and to the generated forwarding
+20 | |     /// impls, so an error library that records `Location::caller()` sees the caller's line.
+21 | |     #[track_caller]
+22 | |     fn raise_error_with_context(&self, error: SourceError) -> Error;
+23 | | }
+   | |_^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `ParsePort` defines an item `parse_port`, perhaps you need to implement it
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

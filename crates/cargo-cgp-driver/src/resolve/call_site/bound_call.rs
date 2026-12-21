@@ -1,22 +1,21 @@
 //! Anchoring a failing bound of a generic function at the call that instantiates it.
 
-use cargo_cgp_error_processing::{Resolved, ResolvedClass};
+use cargo_cgp_error_processing::Resolved;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{Expr, ExprKind, QPath};
-use rustc_infer::infer::{InferCtxt, TyCtxtInferExt as _};
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode};
+use rustc_infer::infer::TyCtxtInferExt as _;
+use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _, TypingMode};
 use rustc_span::def_id::DefId;
 use rustc_span::{DUMMY_SP, Span};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::call_site::{data_expr_ty, is_about_call};
+use crate::resolve::call_site::is_about_call;
 use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::query::{
-    WrittenArg, carries_wiring, declared_binding_ty, expr_written_ty, holds, is_blanket_trait,
-    is_consumer_trait, is_context_adt, local_binding, local_body_exprs, lower_hir_ty,
-    unify_call_inputs, unknowns_to_placeholders, written_args,
+    ExprTyper, WrittenArg, holds, is_blanket_trait, is_consumer_trait, is_context_adt,
+    local_body_exprs, unify_call_inputs, unknowns_to_placeholders, written_args,
 };
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::walk::{class_for, resolve_leaves};
 
 /// Resolve a failing `where` bound of a generic function at a call that names it by path
 /// (`fail::<App>()` for `fn fail<Context: CanRaiseError<String>>()`). The function's own bounds,
@@ -30,13 +29,8 @@ pub fn resolve_bound_call(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Reso
     let tcx = cx.tcx;
     for call in generic_calls_at(tcx, spans) {
         for top in failing_context_bounds(tcx, &call) {
-            let trait_did = top.skip_binder().def_id();
-            let blanket = !is_consumer_trait(tcx, trait_did);
             if let Some(mut resolved) = resolve_leaves(cx, top) {
-                if blanket {
-                    resolved.class = ResolvedClass::Wrapper;
-                    resolved.subject_is_context = carries_wiring(tcx, top.skip_binder().self_ty());
-                }
+                class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }
         }
@@ -79,8 +73,8 @@ fn generic_calls_at<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<GenericCall<
 
 /// The bounds of `call`'s function on a CGP consumer or blanket trait whose `Self` is a context,
 /// instantiated for the call, that do not hold. The function's parameters start as fresh variables;
-/// its turbofish's written types and its arguments' types are unified in, and whatever stays
-/// unknown becomes a rigid placeholder the walk never reports on.
+/// its turbofish's written types and its arguments' types, as [`ExprTyper`] reads them, are unified
+/// in, and whatever stays unknown becomes a rigid placeholder the walk never reports on.
 fn failing_context_bounds<'tcx>(
     tcx: TyCtxt<'tcx>,
     call: &GenericCall<'tcx>,
@@ -110,8 +104,9 @@ fn failing_context_bounds<'tcx>(
             }
         }
     }
+    let typer = ExprTyper::new(&infcx);
     unify_call_inputs(&ocx, call.fn_did, fn_args, call.args, 0, |arg| {
-        arg_ty(&infcx, arg)
+        typer.ty(arg)
     });
     let _ = ocx.try_evaluate_obligations();
 
@@ -133,28 +128,4 @@ fn failing_context_bounds<'tcx>(
         })
         .filter(|bound| !holds(tcx, *bound))
         .collect()
-}
-
-/// The type an argument expression has, as far as it can be read without typeck: written by its own
-/// syntax ([`expr_written_ty`]), a binding's declared type with its references
-/// ([`declared_binding_ty`]), a reference to such a value, or a value a binding or a data operation
-/// produced ([`data_expr_ty`]).
-fn arg_ty<'tcx>(infcx: &InferCtxt<'tcx>, arg: &Expr<'tcx>) -> Option<Ty<'tcx>> {
-    if let Some(ty) = expr_written_ty(infcx, arg) {
-        return Some(ty);
-    }
-    if let Some(binding) = local_binding(arg)
-        && let Some(declared) = declared_binding_ty(infcx.tcx, binding)
-    {
-        return lower_hir_ty(infcx.tcx, declared);
-    }
-    if let ExprKind::AddrOf(_, mutbl, inner) = arg.kind {
-        return Some(Ty::new_ref(
-            infcx.tcx,
-            infcx.tcx.lifetimes.re_erased,
-            arg_ty(infcx, inner)?,
-            mutbl,
-        ));
-    }
-    data_expr_ty(infcx.tcx, arg)
 }

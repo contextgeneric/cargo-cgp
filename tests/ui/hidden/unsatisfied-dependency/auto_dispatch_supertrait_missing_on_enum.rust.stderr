@@ -1,0 +1,36 @@
+error[E0599]: the method `describe` exists for enum `Shape`, but its trait bounds were not satisfied
+  --> src/main.rs:37:35
+   |
+33 | pub enum Shape {
+   | -------------- method `describe` not found for this enum because it doesn't satisfy `Shape: CanDescribe` or `Shape: HasName`
+...
+37 |     let _ = Shape::Circle(Circle).describe();
+   |                                   ^^^^^^^^ method cannot be called on `Shape` due to unsatisfied trait bounds
+   |
+note: trait bound `Shape: HasName` was not satisfied
+  --> src/main.rs:24:24
+   |
+23 | #[cgp_auto_dispatch]
+   | --------------------
+24 | pub trait CanDescribe: HasName {
+   |           -----------  ^^^^^^^ unsatisfied trait bound introduced here
+note: the trait `HasName` must be implemented
+  --> src/main.rs:14:1
+   |
+14 | pub trait HasName {
+   | ^^^^^^^^^^^^^^^^^
+note: the method `describe` exists on the type `Circle`
+  --> src/main.rs:25:5
+   |
+25 |     fn describe(&self) -> String;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanDescribe` defines an item `describe`, perhaps you need to implement it
+  --> src/main.rs:24:1
+   |
+24 | pub trait CanDescribe: HasName {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     fn describe(&self) -> String;
+   |
+
+For more information about this error, try `rustc --explain E0599`.

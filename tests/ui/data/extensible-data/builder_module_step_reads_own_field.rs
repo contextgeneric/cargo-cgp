@@ -2,13 +2,15 @@
 //!
 //! The module's one blanket impl needs every function's requirements. `cache_for_config`'s
 //! `#[implicit] config` therefore makes the module trait need `config` present, so the `config`
-//! step cannot run on an empty partial record. The `E0599` names the module's unmet `HasField` for
-//! `config`, and `cargo-cgp` passes it through unchanged.
+//! step cannot run on an empty partial record. The call-site anchor types `App::builder()` as the
+//! partial record and walks the step on it. The block leads with
+//! ``[CGP-E051] field `config` of `App` is not set ``. The block lacks a step help. The only step
+//! that sets `config` is `build_default_config`, whose own call fails.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E051 CGP-E104 CGP-E119
 
 use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
 use cgp::prelude::*;

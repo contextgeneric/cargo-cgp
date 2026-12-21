@@ -30,12 +30,30 @@ pub enum DepNode {
         /// Whether that type carries wiring of its own.
         is_context: bool,
     },
+    /// `CGP-E101`: a hop through a consumer-trait impl for a partial value of extensible data, a
+    /// builder or an extractor, named in words since its type is generated.
+    PartialConsumer {
+        /// The consumer trait, with its arguments.
+        trait_ref: String,
+        /// The partial value the trait is implemented for.
+        value: PartialValue,
+    },
     /// `CGP-E102`: a hop through a provider's provider-trait impl.
     Provider {
         /// The provider trait, with its arguments after the context.
         trait_ref: String,
         /// The context the provider trait is implemented for.
         context: String,
+        /// The provider.
+        provider: String,
+    },
+    /// `CGP-E102`: a hop through a provider's provider-trait impl whose context is a partial value
+    /// of extensible data, named in words since its type is generated.
+    PartialProvider {
+        /// The provider trait, with its arguments after the context.
+        trait_ref: String,
+        /// The partial value the provider trait is implemented with as its context.
+        value: PartialValue,
         /// The provider.
         provider: String,
     },
@@ -196,6 +214,18 @@ impl DepNode {
             } => format!(
                 "[{DEP_PROVIDER_TRAIT_IMPL}] provider trait impl `{trait_ref}` with context `{context}` for provider `{provider}`"
             ),
+            DepNode::PartialConsumer { trait_ref, value } => format!(
+                "[{DEP_CONSUMER_TRAIT_IMPL}] consumer trait impl `{trait_ref}` for {}",
+                value.describe()
+            ),
+            DepNode::PartialProvider {
+                trait_ref,
+                value,
+                provider,
+            } => format!(
+                "[{DEP_PROVIDER_TRAIT_IMPL}] provider trait impl `{trait_ref}` for provider `{provider}` on {}",
+                value.describe()
+            ),
             DepNode::ProviderRequired {
                 trait_ref,
                 context,
@@ -223,6 +253,48 @@ impl DepNode {
         }
     }
 }
+
+impl DepNode {
+    /// Write each empty list in the hop's types as `Nil`, the payload a fieldless variant
+    /// dispatches. Every hop renders a standalone `Nil` as the `Product![]` a program writes. The
+    /// hops below a dispatch step to a fieldless variant hold that variant's payload, which the
+    /// leaf and the `@Component.Nil` entry name `Nil`.
+    ///
+    /// Precondition: the hop is below a dispatch step to a fieldless variant, where each
+    /// [`EMPTY_PRODUCT`] stands for that variant's `Nil` payload (assumed: such a hop's types hold
+    /// no other empty list); elsewhere a `Product![]` the program wrote would be rewritten.
+    pub fn write_empty_lists_as_nil(&mut self) {
+        fn nil(text: &mut String) {
+            *text = text.replace(EMPTY_PRODUCT, "Nil");
+        }
+        match self {
+            DepNode::Consumer {
+                trait_ref, context, ..
+            }
+            | DepNode::Provider {
+                trait_ref, context, ..
+            }
+            | DepNode::ProviderRequired {
+                trait_ref, context, ..
+            } => {
+                nil(trait_ref);
+                nil(context);
+            }
+            DepNode::PartialConsumer { trait_ref, .. }
+            | DepNode::PartialProvider { trait_ref, .. }
+            | DepNode::PartialTrait { trait_ref, .. } => nil(trait_ref),
+            DepNode::Redirect { key, .. } => nil(key),
+            DepNode::Trait { trait_ref, self_ty } => {
+                nil(trait_ref);
+                nil(self_ty);
+            }
+            DepNode::Dispatch { .. } => {}
+        }
+    }
+}
+
+/// How the driver renders a standalone empty list, the `Product![]` a program writes for `Nil`.
+pub const EMPTY_PRODUCT: &str = "Product![]";
 
 /// A node of the rendered dependency graph: an interior [`DepNode`] hop or the terminal root-cause
 /// [`Leaf`]. Node identity (used by the graph to merge shared nodes) is structural equality on this
