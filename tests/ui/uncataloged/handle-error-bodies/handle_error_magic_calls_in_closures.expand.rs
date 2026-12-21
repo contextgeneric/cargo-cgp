@@ -9,6 +9,7 @@
 //! closure, and the tool keeps rustc's `E0308`, since it does not read that receiver's type either.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
