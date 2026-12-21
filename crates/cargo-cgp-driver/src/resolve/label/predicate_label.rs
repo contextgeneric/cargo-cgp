@@ -72,8 +72,9 @@ pub fn label_for<'tcx>(
         if self_ty == context {
             return None;
         }
-        // A provider that the walk holds as a placeholder for an unknown type prints as `_`,
-        // which names no provider, so the hop is dropped and its children stay.
+        // A provider that the walk holds as a placeholder for an unknown type prints as `_`.
+        // The `_` names no provider.
+        // The hop is therefore dropped, and its children stay.
         if let ty::Placeholder(_) = self_ty.kind() {
             return None;
         }

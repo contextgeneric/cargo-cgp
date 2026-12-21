@@ -16,7 +16,7 @@ use crate::emitter::pipeline::{Reshape, SpanPolicy, Verdict};
 /// Reword the error of a body mistake that a magic method or macro fixes, keeping the caret: a `?`
 /// on a foreign error (`[CGP-E080]`), an untyped `.raise_error()` whose source nothing declares
 /// (`[CGP-E081]`), `.wrap_error()` on a foreign error (`[CGP-E082]`), and a log field that is not a
-/// `LogValue` (`[CGP-E083]`). Each signal is gated by its code and message, and its detector
+/// `LogValue` (`[CGP-E083]`). Each signal is gated by its code and message. Its detector then
 /// confirms it structurally, so a hand-written impl keeps rustc's error. The stage runs before the
 /// `?` cascade stage, so a `?` in such a body is reworded rather than dropped.
 pub fn magic_body(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Verdict {

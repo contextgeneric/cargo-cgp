@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied
-  --> src/main.rs:20:17
+  --> src/main.rs:19:17
    |
-20 |     parse(text).raise_error()
+19 |     parse(text).raise_error()
    |                 ^^^^^^^^^^^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
    |
 help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`

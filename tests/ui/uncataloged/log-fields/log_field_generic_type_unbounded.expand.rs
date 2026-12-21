@@ -1,8 +1,8 @@
 #![feature(prelude_import)]
 //! A `#[handle_log]` function that logs a field of its generic type without a `LogValue` bound.
 //!
-//! `show_value<T>` logs `value: &T`, so its definition requires `T: LogValue`, which nothing
-//! bounds. rustc reports `E0277` at the definition. The tool rewords it as `[CGP-E083]`, which
+//! `show_value<T>` logs `value: &T`, so its definition requires `T: LogValue`. Nothing bounds the
+//! parameter. rustc reports `E0277` at the definition. The tool rewords it as `[CGP-E083]`, which
 //! names `show_value`, with the help to bound the parameter, as `T: LogValue`, or by `Debug` with
 //! `?value`.
 //!

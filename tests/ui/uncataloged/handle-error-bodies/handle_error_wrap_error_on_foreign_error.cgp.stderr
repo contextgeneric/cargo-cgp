@@ -1,7 +1,7 @@
 error[E0308]: [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `ParseIntError`
-  --> src/main.rs:20:23
+  --> src/main.rs:21:23
    |
-20 |     raw.parse::<u16>().wrap_error("parsing {raw}")
+21 |     raw.parse::<u16>().wrap_error("parsing {raw}")
    |                       ^
    |
    = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error::<ParseIntError>(…)`

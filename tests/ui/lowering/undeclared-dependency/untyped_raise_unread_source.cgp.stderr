@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_level` does not declare
-  --> src/main.rs:20:17
+  --> src/main.rs:19:17
    |
-20 |     parse(text).raise_error()
+19 |     parse(text).raise_error()
    |                 ^^^^^^^^^^^
    |
    = help: list the type in the attribute, as `#[handle_error(E)]`, or name it at the call, as `.raise_error::<E>()`

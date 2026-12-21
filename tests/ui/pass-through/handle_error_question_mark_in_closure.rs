@@ -3,7 +3,7 @@
 //! The closure in `parse_all` returns `Result<u16, Error>` and applies `?` to a
 //! `Result<u16, ParseIntError>`. rustc reports `E0277`, "`?` couldn't convert the error to
 //! `<__Context__ as HasErrorType>::Error`". The `?` returns from the closure, whose signature the
-//! tool does not read, so the tool keeps rustc's error.
+//! tool does not read. The tool therefore keeps rustc's error.
 
 use core::num::ParseIntError;
 

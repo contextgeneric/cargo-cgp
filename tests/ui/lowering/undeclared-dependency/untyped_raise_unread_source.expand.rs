@@ -4,8 +4,7 @@
 //!
 //! The receiver is the result of calling the local closure `parse`. rustc reports `E0277`, the
 //! trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied. The tool rewords it as
-//! `[CGP-E081]`, and since it does not read the closure call's type, its help writes the source as
-//! `E`.
+//! `[CGP-E081]`. It does not read the closure call's type, so its help writes the source as `E`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 extern crate std;

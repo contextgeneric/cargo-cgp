@@ -1,9 +1,10 @@
 //! `.wrap_error()` on a `Result` whose error is a foreign type, in a `#[handle_error]` body.
 //!
-//! `.wrap_error` wraps an error that is already the context's abstract `Error`, but
-//! `raw.parse::<u16>()` holds a `ParseIntError`. rustc reports `E0308`, "expected associated type,
-//! found `ParseIntError`". The tool rewords it as `[CGP-E082]`, which names `ParseIntError`, with
-//! the help to raise and wrap it in one call, as `.raise_and_wrap_error::<ParseIntError>(…)`.
+//! `.wrap_error` wraps an error that is already the context's abstract `Error`.
+//! `raw.parse::<u16>()` holds a `ParseIntError` instead. rustc reports `E0308`, "expected
+//! associated type, found `ParseIntError`". The tool rewords it as `[CGP-E082]`, which names
+//! `ParseIntError`, with the help to raise and wrap it in one call, as
+//! `.raise_and_wrap_error::<ParseIntError>(…)`.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
 

@@ -1,9 +1,9 @@
 #![feature(prelude_import)]
 //! A `#[handle_error]` body that wraps the context's own error, then returns the wrong `Ok` type.
 //!
-//! `port` already holds the abstract `Error`, so `.wrap_error()` applies, but the function returns
-//! `Result<u32, Error>` while the wrapped `Result` holds a `u16`. rustc reports `E0308` on the
-//! expression, which is a plain type mismatch, so the tool keeps rustc's output unchanged.
+//! `port` already holds the abstract `Error`, so `.wrap_error()` applies. The function returns
+//! `Result<u32, Error>`, while the wrapped `Result` holds a `u16`. rustc reports `E0308` on the
+//! expression, a plain type mismatch, so the tool keeps rustc's output unchanged.
 //!
 //! CGP error class: none; plain Rust the tool passes through.
 extern crate std;

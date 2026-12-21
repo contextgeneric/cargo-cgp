@@ -37,8 +37,9 @@ const RAISE_TRAITS: [&str; 2] = ["CanRaiseErrorWithContext", "CanRaiseError"];
 /// The wrap traits whose call `.wrap_error()` lowers to.
 const WRAP_TRAITS: [&str; 2] = ["CanWrapErrorWithContext", "CanWrapError"];
 
-/// Recognize the `E0277` of a `?` on a foreign error in a host's body, whose caret is the `?` at
-/// `primary_span`, and recover the error it cannot convert, or `None` for any other diagnostic.
+/// Recognize the `E0277` of a `?` on a foreign error in a host's body, with its caret on the `?` at
+/// `primary_span`, and recover the error that the `?` cannot convert. `None` for any other
+/// diagnostic.
 ///
 /// Postcondition: `Some` only when all of these hold:
 /// - a `?` desugaring ends at `primary_span`, in a method of an impl that `#[cgp_fn]`,
@@ -70,8 +71,8 @@ pub fn detect_question_mark_on_foreign_error(
     let facts = BodyMistakeFacts {
         signal: BodySignal::QuestionMarkConversion,
         in_host_body: is_cgp_definition_impl(tcx, impl_did),
-        // A `?` in a closure returns from the closure, whose signature only typeck gives, so the
-        // tool cannot confirm its error type there.
+        // A `?` in a closure returns from the closure. Only typeck gives a closure's signature, so
+        // the tool cannot confirm its error type there.
         confirmed: !tcx.is_closure_like(owner)
             && returns_abstract_error(tcx, owner)
             && source.is_some(),
@@ -87,9 +88,9 @@ pub fn detect_question_mark_on_foreign_error(
     }
 }
 
-/// Recognize the `E0277` of an untyped `.raise_error()` in a host's body, whose caret is the
-/// magic method at `primary_span`, and recover the function and the receiver's error type, or
-/// `None` for any other diagnostic.
+/// Recognize the `E0277` of an untyped `.raise_error()` in a host's body, with its caret on the
+/// magic method at `primary_span`, and recover the function and the receiver's error type. `None`
+/// for any other diagnostic.
 ///
 /// Postcondition: `Some` only when all of these hold:
 /// - a call overlapping `primary_span` calls an associated function of `cgp-error`'s
@@ -100,8 +101,8 @@ pub fn detect_question_mark_on_foreign_error(
 ///   lowered.
 ///
 /// The model's `function` is the function that holds the call, through any closure, since its
-/// attribute lists the sources, and its `source` is the error type of the `match` that the magic
-/// method lowers to, when the typer reads it.
+/// attribute lists the sources. Its `source` is the error type of the magic method's lowered
+/// `match`, when the typer reads it.
 pub fn detect_untyped_raise(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyMistake> {
     let (call, method, impl_did) = magic_call_at(tcx, primary_span, |callee| {
         is_untyped_raise_path(tcx, callee)
@@ -121,7 +122,7 @@ pub fn detect_untyped_raise(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyM
 }
 
 /// Recognize the `E0308` of `.wrap_error()` on a `Result` whose error is not the context's, in a
-/// host's body, whose caret is the magic method at `primary_span`, and recover that error type, or
+/// host's body, with its caret on the magic method at `primary_span`, and recover that error type.
 /// `None` for any other diagnostic.
 ///
 /// Postcondition: `Some` only when all of these hold:
@@ -139,8 +140,8 @@ pub fn detect_wrap_foreign_error(tcx: TyCtxt<'_>, primary_span: Span) -> Option<
     let facts = BodyMistakeFacts {
         signal: BodySignal::WrapErrorMismatch,
         in_host_body: is_cgp_definition_impl(tcx, impl_did),
-        // A `Result` that already holds the abstract `Error` is what `.wrap_error()` takes, so an
-        // `E0308` at its call is another mismatch.
+        // `.wrap_error()` takes a `Result` already holding the abstract `Error`, so an `E0308` at
+        // its call is another mismatch.
         confirmed: source.is_some_and(|source| !is_abstract_error(tcx, source)),
     };
     match (body_mistake(facts)?, source) {
@@ -152,8 +153,8 @@ pub fn detect_wrap_foreign_error(tcx: TyCtxt<'_>, primary_span: Span) -> Option<
 }
 
 /// Recognize the `E0277` of a `#[handle_log]` macro's field whose type is not a `LogValue`, in a
-/// host's body, whose caret is the macro's call at `primary_span`, and recover the field, its type,
-/// and the form that decides the fix, or `None` for any other diagnostic.
+/// host's body, with its caret on the macro's call at `primary_span`, and recover the field, its
+/// type, and the form that decides the fix. `None` for any other diagnostic.
 ///
 /// Postcondition: `Some` only when all of these hold:
 /// - the macro's expansion at `primary_span` casts the binding `__cgp_log_value_N` of exactly one
@@ -269,9 +270,9 @@ fn log_value_cast<'tcx>(
     Some((position, value, method, trait_did))
 }
 
-/// The type of a log field's value: a parameter of the function `method` takes its declared input,
-/// which keeps an abstract type that `#[use_type]` writes, and any other expression, a closure's
-/// parameter included, the type the typer reads.
+/// The type of a log field's value. A parameter of the function `method` takes its declared input,
+/// which keeps an abstract type that `#[use_type]` writes. Any other expression, a closure's
+/// parameter included, takes the type the typer reads.
 fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, method: DefId, value: &Expr<'tcx>) -> Option<Ty<'tcx>> {
     if let ExprKind::Path(QPath::Resolved(None, path)) = value.kind
         && let Res::Local(binding_id) = path.res
@@ -374,9 +375,9 @@ fn magic_call_at<'tcx>(
     Some((call, method, impl_did))
 }
 
-/// The error type of the `match` that a magic method's call lowers to, whose scrutinee is the
-/// method's receiver, when the typer reads it. The macro spans its `match` on the magic method's
-/// `.`, so the `match` overlaps the call rather than containing it, in the same body.
+/// The error type of the `match` that a magic method's call lowers to, when the typer reads it.
+/// The `match`'s scrutinee is the method's receiver. The macro spans its `match` on the magic
+/// method's `.`, so the `match` overlaps the call, in the same body, rather than containing it.
 fn lowered_match_source<'tcx>(
     tcx: TyCtxt<'tcx>,
     call: &Expr<'tcx>,
@@ -430,8 +431,8 @@ fn is_untyped_raise_path(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> bool {
             .any(|name| is_cgp_item(tcx, trait_did, name, CGP_ERROR_CRATE))
 }
 
-/// The error type of the `Result` that `expr` has, as the typer reads it, or `None` when the typer
-/// does not read `expr` as a `Result` or leaves part of its error type unknown.
+/// The error type of `expr`'s `Result`, as the typer reads it. `None` when the typer does not read
+/// `expr` as a `Result`, or leaves part of its error type unknown.
 fn result_error_type<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<Ty<'tcx>> {
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
     let typer = ExprTyper::new(&infcx);
