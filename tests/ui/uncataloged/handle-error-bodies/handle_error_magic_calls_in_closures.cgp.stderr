@@ -1,0 +1,31 @@
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_all` does not declare
+  --> src/main.rs:21:63
+   |
+21 |         .map(|raw| -> Result<u16, Error> { raw.parse::<u16>().raise_error() })
+   |                                                               ^^^^^^^^^^^
+   |
+   = help: list the type in the attribute, as `#[handle_error(E)]`, or name it at the call, as `.raise_error::<E>()`
+
+error[E0308]: mismatched types
+  --> src/main.rs:29:62
+   |
+29 |         .map(|raw| -> Result<u16, Error> { raw.parse::<u16>().wrap_error("port") })
+   |                                                              ^----------
+   |                                                              |
+   |                                                              expected associated type, found `ParseIntError`
+   |                                                              arguments to this function are incorrect
+   |
+   = note: expected associated type `<__Context__ as HasErrorType>::Error`
+                       found struct `ParseIntError`
+   = help: consider constraining the associated type `<__Context__ as HasErrorType>::Error` to `ParseIntError`
+   = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
+note: method defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+   |
+18 | pub trait CanWrapErrorWithContext<Detail> {
+...
+22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

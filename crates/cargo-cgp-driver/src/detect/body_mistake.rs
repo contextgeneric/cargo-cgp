@@ -42,7 +42,7 @@ const WRAP_TRAITS: [&str; 2] = ["CanWrapErrorWithContext", "CanWrapError"];
 ///
 /// Postcondition: `Some` only when all of these hold:
 /// - a `?` desugaring ends at `primary_span`, in a method of an impl that `#[cgp_fn]`,
-///   `#[cgp_impl]`, or `#[cgp_module]` lowered;
+///   `#[cgp_impl]`, or `#[cgp_module]` lowered, outside a closure;
 /// - the method returns a `Result` whose error is the projection `HasErrorType::Error` of
 ///   `cgp-error` on a type parameter, the impl's context;
 /// - the typer reads the `?`'s operand as a `Result` whose error type holds no inference variable.
@@ -64,13 +64,17 @@ pub fn detect_question_mark_on_foreign_error(
         }
         _ => None,
     })?;
-    let method = tcx.hir_enclosing_body_owner(try_expr.hir_id).to_def_id();
-    let impl_did = enclosing_trait_impl(tcx, method)?;
+    let owner = tcx.hir_enclosing_body_owner(try_expr.hir_id).to_def_id();
+    let impl_did = enclosing_trait_impl(tcx, owner)?;
     let source = result_error_type(tcx, operand);
     let facts = BodyMistakeFacts {
         signal: BodySignal::QuestionMarkConversion,
         in_host_body: is_cgp_definition_impl(tcx, impl_did),
-        confirmed: returns_abstract_error(tcx, method) && source.is_some(),
+        // A `?` in a closure returns from the closure, whose signature only typeck gives, so the
+        // tool cannot confirm its error type there.
+        confirmed: !tcx.is_closure_like(owner)
+            && returns_abstract_error(tcx, owner)
+            && source.is_some(),
     };
     match (body_mistake(facts)?, source) {
         (BodyMistakeKind::QuestionMarkOnForeignError, Some(source)) => {
@@ -95,8 +99,9 @@ pub fn detect_question_mark_on_foreign_error(
 /// - the call sits in a method of an impl that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`
 ///   lowered.
 ///
-/// The model's `source` is the error type of the `match` that the magic method lowers to, when the
-/// typer reads it.
+/// The model's `function` is the function that holds the call, through any closure, since its
+/// attribute lists the sources, and its `source` is the error type of the `match` that the magic
+/// method lowers to, when the typer reads it.
 pub fn detect_untyped_raise(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyMistake> {
     let (call, method, impl_did) = magic_call_at(tcx, primary_span, |callee| {
         is_untyped_raise_path(tcx, callee)
@@ -110,7 +115,7 @@ pub fn detect_untyped_raise(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyM
         return None;
     };
     Some(BodyMistake::UntypedRaise {
-        function: tcx.item_name(method).to_string(),
+        function: tcx.item_name(tcx.typeck_root_def_id(method)).to_string(),
         source: lowered_match_source(tcx, call, method).map(|source| render_ty(tcx, source)),
     })
 }
@@ -160,6 +165,7 @@ pub fn detect_wrap_foreign_error(tcx: TyCtxt<'_>, primary_span: Span) -> Option<
 ///
 /// The form is generic for a type parameter, abstract for a projection on a type parameter, whose
 /// trait the fix bounds, and concrete otherwise, with the formatting traits the solver confirms.
+/// A call inside a closure takes its name from the function that holds the closure.
 pub fn detect_log_field_not_log_value(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyMistake> {
     let callsite = primary_span.source_callsite();
     // The macro spans the items it generates on its call's `!`, so they share the caret's call
@@ -178,6 +184,7 @@ pub fn detect_log_field_not_log_value(tcx: TyCtxt<'_>, primary_span: Span) -> Op
     }
     let impl_did = enclosing_trait_impl(tcx, method)?;
     let field = log_key_at(tcx, &from_call, position)?;
+    let function = tcx.typeck_root_def_id(method);
     let facts = BodyMistakeFacts {
         signal: BodySignal::LogValueBound,
         in_host_body: is_cgp_definition_impl(tcx, impl_did),
@@ -186,7 +193,7 @@ pub fn detect_log_field_not_log_value(tcx: TyCtxt<'_>, primary_span: Span) -> Op
     let BodyMistakeKind::LogFieldNotLogValue = body_mistake(facts)? else {
         return None;
     };
-    let function = tcx.item_name(method).to_string();
+    let function = tcx.item_name(function).to_string();
     let (ty_name, form) = match ty.kind() {
         ty::Param(param) => (param.name.to_string(), LogFieldForm::Generic { function }),
         ty::Alias(_, alias) => {
@@ -262,11 +269,13 @@ fn log_value_cast<'tcx>(
     Some((position, value, method, trait_did))
 }
 
-/// The type of a log field's value: a parameter of `method` takes its declared input, which keeps
-/// an abstract type that `#[use_type]` writes, and any other expression the type the typer reads.
+/// The type of a log field's value: a parameter of the function `method` takes its declared input,
+/// which keeps an abstract type that `#[use_type]` writes, and any other expression, a closure's
+/// parameter included, the type the typer reads.
 fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, method: DefId, value: &Expr<'tcx>) -> Option<Ty<'tcx>> {
     if let ExprKind::Path(QPath::Resolved(None, path)) = value.kind
         && let Res::Local(binding_id) = path.res
+        && !tcx.is_closure_like(method)
         && let Some(local) = method.as_local()
         && let Some(index) = tcx
             .hir_body_owned_by(local)
@@ -326,9 +335,9 @@ fn log_key_at(
     local_body_exprs(tcx)
         .filter(|expr| from_call(expr.span))
         .filter(|expr| {
-            tcx.item_name(tcx.hir_enclosing_body_owner(expr.hir_id).to_def_id())
-                .as_str()
-                == LOG_KEYS_CONST
+            // A closure has no name, so `opt_item_name` reads every body owner.
+            tcx.opt_item_name(tcx.hir_enclosing_body_owner(expr.hir_id).to_def_id())
+                .is_some_and(|name| name.as_str() == LOG_KEYS_CONST)
         })
         .find_map(|expr| {
             let ExprKind::AddrOf(_, _, array) = expr.kind else {
