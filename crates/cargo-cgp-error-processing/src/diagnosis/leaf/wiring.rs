@@ -1,0 +1,70 @@
+//! Causes in a context's wiring or in a provider's table: an entry that is missing.
+
+use crate::diagnosis::leaf::{KeySegmentFix, NearMiss, NilPayloadFix, RoutingFix};
+
+/// A component the wiring needs but the context does not delegate at all: the
+/// `DelegateComponent<Marker>` bound has no impl, so no provider is chosen for it. Parallel
+/// to a genuinely missing field, but the fix is to wire the component rather than add a
+/// field. The emitter renders this as a tree-first diagnostic of its own, with a lead naming
+/// the component to wire.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct MissingWiring {
+    /// The component marker the context does not wire, e.g. `BarProviderComponent`: the name
+    /// the programmer writes on the left of a `delegate_components!` entry to fix it.
+    pub component: String,
+    /// The context that must wire the component, e.g. `App`.
+    pub owner: String,
+    /// A key the context wires that is a likely slip of this one, for a `help`.
+    pub similar: NearMiss,
+    /// The statement the context's wiring lacks when no lookup reaches the entries it wires for
+    /// the component, for a `help`.
+    pub routing: RoutingFix,
+}
+
+/// A non-context delegation table that has no entry for a key it is asked to resolve. The owner is
+/// a *provider* that delegates: an [aggregate
+/// provider](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/concepts/aggregate-providers.md)
+/// missing a component wiring, or a
+/// [`UseDelegate`](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/reference/providers/use_delegate.md)
+/// / `UseInputDelegate` dispatch table missing a branch for the type it dispatches on (a `Code`
+/// fragment or an `Input` value's type). Parallel to [`MissingWiring`], but the owner is a provider
+/// table rather than the context: the fix is to add the entry to *that provider's* table (or feed
+/// the stage a type the table already covers), not to wire a component on the context.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct MissingDispatchEntry {
+    /// The key with no entry: a component marker (`BarProviderComponent`) for an aggregate
+    /// provider, a redirect path (`@HandlerComponent.Code.Input`) for an aggregate provider
+    /// that opens its own components, or a dispatched-on type (`GenericArray<u8, U32>`) for a
+    /// `UseDelegate` / `UseInputDelegate` table.
+    pub key: String,
+    /// The provider table that lacks the entry, e.g. `CommonProvider` or
+    /// `ToTokioAsyncReadHandlers`.
+    pub table: String,
+}
+
+/// A namespace redirect whose target path has no delegate entry in the context. A
+/// `RedirectLookup<Ctx, Path>` provider resolves a component by forwarding the lookup to `Path`
+/// inside `Ctx`'s wiring (through the namespace lookup trait every joined namespace supplies),
+/// but nothing (no direct entry, no namespace default, no `#[default_impl]`) terminates that
+/// path with a provider, so the redirect resolves to nothing. Parallel to
+/// [`MissingWiring`], but keyed by a redirect *path* rather than a bare component marker:
+/// the fix is to add a wiring entry for the path (on the context, or in the namespace it
+/// joins).
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct MissingRedirectWiring {
+    /// The redirect path with no terminating entry, e.g.
+    /// `Path!(@app.finance.types.QuantityTypeProviderComponent)` (resugared from its `PathCons`
+    /// spine when the emitter post-processes the note).
+    pub path: String,
+    /// The context the lookup is forwarded inside, e.g. `MockApp`: the table that carries no
+    /// delegate entry for the path.
+    pub context: String,
+    /// A key the context wires that is a likely slip of this path, for a `help`.
+    pub similar: NearMiss,
+    /// The generic key the near miss should be written as, when it lacks a parameter's segment,
+    /// for a `help` in place of the near miss's.
+    pub segment: KeySegmentFix,
+    /// The fieldless variant whose `Nil` payload a dispatch step looks up at the path, for a
+    /// `help`. Like [`NearMiss`], it is not part of the leaf's identity.
+    pub nil_payload: NilPayloadFix,
+}

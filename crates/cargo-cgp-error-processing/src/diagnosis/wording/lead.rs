@@ -10,7 +10,8 @@ use crate::code::{
     DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED, DEP_WIRING_WITHOUT_PROVIDER_FOR,
 };
 use crate::diagnosis::leaf::{
-    CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, Leaf, UnderivedFields,
+    CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, Leaf, MissingDispatchEntry,
+    MissingRedirectWiring, MissingWiring, UnderivedFields,
 };
 use crate::diagnosis::wording::{quoted_list, required_type};
 
@@ -47,10 +48,10 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
             issue: FieldIssue::Missing,
             ..
         }) => format!("missing field `{name}` on `{owner}`"),
-        Leaf::MissingWiring {
+        Leaf::MissingWiring(MissingWiring {
             component, owner, ..
-        } => missing_wiring(owner, component),
-        Leaf::MissingDispatchEntry { key, table } => {
+        }) => missing_wiring(owner, component),
+        Leaf::MissingDispatchEntry(MissingDispatchEntry { key, table }) => {
             format!("missing entry for `{key}` in provider `{table}`")
         }
         Leaf::NotAProvider {
@@ -79,7 +80,9 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
                 argument(required)
             )
         }
-        Leaf::MissingRedirectWiring { path, context, .. } => missing_wiring(context, path),
+        Leaf::MissingRedirectWiring(MissingRedirectWiring { path, context, .. }) => {
+            missing_wiring(context, path)
+        }
         Leaf::WiringWithoutProviderFor {
             component, owner, ..
         } => format!("the wiring of `{component}` on `{owner}` has no `IsProviderFor` impl"),
@@ -210,10 +213,8 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
             ..
         }) => DEP_MISSING_FIELD,
         Leaf::Field(_) | Leaf::UnderivedFields(_) => DEP_UNIMPLEMENTED_ACCESSOR,
-        Leaf::MissingWiring { .. } | Leaf::MissingRedirectWiring { .. } => {
-            DEP_MISSING_DELEGATE_ENTRY
-        }
-        Leaf::MissingDispatchEntry { .. } => DEP_MISSING_DISPATCH_ENTRY,
+        Leaf::MissingWiring(_) | Leaf::MissingRedirectWiring(_) => DEP_MISSING_DELEGATE_ENTRY,
+        Leaf::MissingDispatchEntry(_) => DEP_MISSING_DISPATCH_ENTRY,
         Leaf::NotAProvider { .. } => DEP_NOT_A_PROVIDER,
         Leaf::ProviderForOtherArguments { .. } => DEP_PROVIDER_FOR_OTHER_ARGUMENTS,
         Leaf::WiringWithoutProviderFor { .. } => DEP_WIRING_WITHOUT_PROVIDER_FOR,

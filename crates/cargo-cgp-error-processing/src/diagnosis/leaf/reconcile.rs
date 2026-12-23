@@ -1,6 +1,8 @@
 //! Folding the `help` facts of one cause reached by several routes.
 
-use crate::diagnosis::leaf::{CopiedFieldNotCopy, Field, Leaf};
+use crate::diagnosis::leaf::{
+    CopiedFieldNotCopy, Field, Leaf, MissingRedirectWiring, MissingWiring,
+};
 
 impl Leaf {
     /// Fold the `help` facts of `other`, the same cause reached another way, into this leaf: adding
@@ -48,18 +50,18 @@ impl Leaf {
                 agree(&mut fix.index_tag, &theirs.index_tag);
             }
             (
-                Leaf::MissingRedirectWiring {
+                Leaf::MissingRedirectWiring(MissingRedirectWiring {
                     similar,
                     segment,
                     nil_payload,
                     ..
-                },
-                Leaf::MissingRedirectWiring {
+                }),
+                Leaf::MissingRedirectWiring(MissingRedirectWiring {
                     similar: theirs,
                     segment: their_segment,
                     nil_payload: their_nil,
                     ..
-                },
+                }),
             ) => {
                 agree(&mut similar.0, &theirs.0);
                 if segment.0 != their_segment.0 {
@@ -68,14 +70,14 @@ impl Leaf {
                 agree(&mut nil_payload.variant, &their_nil.variant);
             }
             (
-                Leaf::MissingWiring {
+                Leaf::MissingWiring(MissingWiring {
                     similar, routing, ..
-                },
-                Leaf::MissingWiring {
+                }),
+                Leaf::MissingWiring(MissingWiring {
                     similar: theirs,
                     routing: their_routing,
                     ..
-                },
+                }),
             ) => {
                 agree(&mut similar.0, &theirs.0);
                 if routing.0 != their_routing.0 {

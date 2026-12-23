@@ -20,6 +20,7 @@ mod key_segment_fix;
 mod reconcile;
 mod routing_hint;
 mod variants;
+mod wiring;
 
 pub use bound_leaf_shape::*;
 pub use delegate_leaf_shape::*;
@@ -31,3 +32,4 @@ pub use fixes::*;
 pub use key_segment_fix::*;
 pub use routing_hint::*;
 pub use variants::*;
+pub use wiring::*;

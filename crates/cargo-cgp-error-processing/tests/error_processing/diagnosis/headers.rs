@@ -109,12 +109,12 @@ fn promotes_a_mid_chain_symptom_bound_to_the_consumer_header() {
     // rustc opened the diagnostic on a getter bound (`LoginRequest: HasCredential<App>`) that is a
     // symptom, not the recovered root cause (a missing wiring). It is not a recovered leaf, so the
     // header should be replaced with the `CGP-E001` consumer form rather than kept as the symptom.
-    let leaf = Leaf::MissingWiring {
+    let leaf = Leaf::MissingWiring(MissingWiring {
         component: "CredentialTypeProviderComponent".to_owned(),
         owner: "App".to_owned(),
         similar: NearMiss::default(),
         routing: RoutingFix::default(),
-    };
+    });
     let resolved = cgp_resolved(
         "App",
         &["CanAuthenticate<LoginRequest>"],

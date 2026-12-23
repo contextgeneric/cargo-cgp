@@ -3,7 +3,8 @@
 use cargo_cgp_error_processing::{
     AdapterFix, BoundFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape,
     DispatchMismatchFix, Field, FieldFix, FieldIssue, FieldTypeMismatch, KeySegmentFix, Leaf,
-    NearMiss, NilPayloadFix, ProvidesFix, RoutingFix, delegate_leaf_shape,
+    MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NearMiss, NilPayloadFix,
+    ProvidesFix, RoutingFix, delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -146,31 +147,31 @@ fn delegate_component_leaf<'tcx>(
                 .0
                 .as_deref()
                 .and_then(|near| near_miss_segment(tcx, self_ty, key, near));
-            Leaf::MissingRedirectWiring {
+            Leaf::MissingRedirectWiring(MissingRedirectWiring {
                 path: tcx.erase_and_anonymize_regions(key).to_string(),
                 similar,
                 segment: KeySegmentFix(segment),
                 context: owner,
                 nil_payload: nil_payload_fix(tcx, key),
-            }
+            })
         }
         DelegateLeafShape::Wiring => {
             // The programmer fixes it by writing the marker's own item name
             // (`BarProviderComponent`), so the leaf names it.
             let component = component_marker_name(tcx, key);
-            Leaf::MissingWiring {
+            Leaf::MissingWiring(MissingWiring {
                 similar: wired_near_miss(tcx, self_ty, Some(component.clone())),
                 routing: RoutingFix(missing_route(tcx, self_ty, key)),
                 component,
                 owner,
-            }
+            })
         }
         DelegateLeafShape::OtherArguments(leaf) => leaf,
         // The key is named in full, since it may be a path or a dispatched-on type.
-        DelegateLeafShape::DispatchEntry => Leaf::MissingDispatchEntry {
+        DelegateLeafShape::DispatchEntry => Leaf::MissingDispatchEntry(MissingDispatchEntry {
             key: tcx.erase_and_anonymize_regions(key).to_string(),
             table: owner,
-        },
+        }),
         DelegateLeafShape::NotAProvider => {
             // The shape is decided only under a parent obligation `owner: ProviderTrait<Ctx>`,
             // whose blanket produced this leaf, so `parent` is present; it names the provider
@@ -260,10 +261,10 @@ fn namespace_lookup_leaf<'tcx>(
     if let Some(table) = table
         && table != context
     {
-        return Leaf::MissingDispatchEntry {
+        return Leaf::MissingDispatchEntry(MissingDispatchEntry {
             key: path,
             table: table.to_string(),
-        };
+        });
     }
     let similar = wired_near_miss(
         tcx,
@@ -273,13 +274,13 @@ fn namespace_lookup_leaf<'tcx>(
     let context = table
         .map(|table| table.to_string())
         .unwrap_or_else(|| path.clone());
-    Leaf::MissingRedirectWiring {
+    Leaf::MissingRedirectWiring(MissingRedirectWiring {
         nil_payload: nil_payload_fix(tcx, leaf_ref.self_ty()),
         path,
         context,
         similar,
         segment: KeySegmentFix::default(),
-    }
+    })
 }
 
 /// The fact behind a fieldless variant's `help` for a missing redirect path: whether the path's

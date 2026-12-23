@@ -14,12 +14,12 @@ fn dependency_tree_leaf_codes_every_root_cause() {
         "[CGP-E110] missing field `name` on `App`"
     );
     assert_eq!(
-        dependency_tree_leaf(&Leaf::MissingWiring {
+        dependency_tree_leaf(&Leaf::MissingWiring(MissingWiring {
             component: "BarProviderComponent".to_owned(),
             owner: "App".to_owned(),
             similar: NearMiss::default(),
             routing: RoutingFix::default(),
-        }),
+        })),
         "[CGP-E113] missing wiring for `BarProviderComponent` on `App`"
     );
     assert_eq!(
@@ -37,10 +37,10 @@ fn dependency_tree_leaf_codes_every_root_cause() {
         "[CGP-E112] field `height` on `Rectangle` has type `i32`, but `f64` is required"
     );
     assert_eq!(
-        dependency_tree_leaf(&Leaf::MissingDispatchEntry {
+        dependency_tree_leaf(&Leaf::MissingDispatchEntry(MissingDispatchEntry {
             key: "Tagged<Bytes>".to_owned(),
             table: "SinkHandlers".to_owned(),
-        }),
+        })),
         "[CGP-E114] missing entry for `Tagged<Bytes>` in provider `SinkHandlers`"
     );
     assert_eq!(

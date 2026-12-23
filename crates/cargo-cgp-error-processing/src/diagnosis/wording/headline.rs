@@ -1,6 +1,8 @@
 //! The displayed headline of a resolved failure: its cause, after the class code.
 
-use crate::diagnosis::leaf::{Field, FieldIssue, Leaf};
+use crate::diagnosis::leaf::{
+    Field, FieldIssue, Leaf, MissingDispatchEntry, MissingRedirectWiring, MissingWiring,
+};
 use crate::diagnosis::resolved::{Cause, Resolved};
 use crate::diagnosis::wording::lead::root_cause_lead;
 use crate::diagnosis::wording::{class_code, class_sentence, quoted_list};
@@ -152,13 +154,15 @@ fn mergeable(leaf: &Leaf) -> Option<(MergeKind, &str, &str)> {
             issue: FieldIssue::Missing,
             ..
         }) => Some((MergeKind::Field, owner, name)),
-        Leaf::MissingWiring {
+        Leaf::MissingWiring(MissingWiring {
             component, owner, ..
-        } => Some((MergeKind::Wiring, owner, component)),
-        Leaf::MissingRedirectWiring { path, context, .. } => {
+        }) => Some((MergeKind::Wiring, owner, component)),
+        Leaf::MissingRedirectWiring(MissingRedirectWiring { path, context, .. }) => {
             Some((MergeKind::Wiring, context, path))
         }
-        Leaf::MissingDispatchEntry { key, table } => Some((MergeKind::Entry, table, key)),
+        Leaf::MissingDispatchEntry(MissingDispatchEntry { key, table }) => {
+            Some((MergeKind::Entry, table, key))
+        }
         Leaf::DataTraitUnimplemented {
             owner, trait_name, ..
         } => Some((MergeKind::DataTrait, owner, trait_name)),

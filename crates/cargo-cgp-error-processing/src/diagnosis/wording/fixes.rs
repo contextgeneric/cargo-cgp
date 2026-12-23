@@ -3,9 +3,9 @@
 use crate::diagnosis::leaf::{
     Adapter, AdapterFix, BoundFix, BoundHint, CopiedFieldFix, CopiedFieldNotCopy, CoreProviderFix,
     CoreProviderHint, DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix,
-    ErrorKindFix, ErrorRoute, Field, FieldIssue, KeySegment, Leaf, MethodFix, NearMiss, PayloadFix,
-    ProvidedComponent, ProvidesFix, RoutingHint, StepsFix, SuggestedCall, UnderivedFields,
-    borrowed_type,
+    ErrorKindFix, ErrorRoute, Field, FieldIssue, KeySegment, Leaf, MethodFix, MissingDispatchEntry,
+    MissingRedirectWiring, MissingWiring, NearMiss, PayloadFix, ProvidedComponent, ProvidesFix,
+    RoutingHint, StepsFix, SuggestedCall, UnderivedFields, borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -51,23 +51,23 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             issue: FieldIssue::PresentViaDeref { target },
             ..
         }) => fixes.push((FixKind::Derive, target.clone(), None)),
-        Leaf::MissingWiring {
+        Leaf::MissingWiring(MissingWiring {
             component,
             owner,
             similar,
             routing,
-        } => {
+        }) => {
             fixes.extend(similar_key_fix(owner, similar));
             fixes.extend(routing.0.as_ref().map(|hint| whole(routing_help(owner, component, hint))));
             fixes.push((FixKind::Wire, owner.clone(), Some(component.clone())));
         }
-        Leaf::MissingRedirectWiring {
+        Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path,
             context,
             similar,
             segment,
             nil_payload,
-        } => {
+        }) => {
             match (&similar.0, &segment.0) {
                 (Some(near), Some(segment)) => fixes.push(whole(key_segment_help(near, segment))),
                 _ => fixes.extend(similar_key_fix(context, similar)),
@@ -82,7 +82,7 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
                 fixes.push((FixKind::Wire, context.clone(), Some(path.clone())));
             }
         }
-        Leaf::MissingDispatchEntry { key, table } if is_typeable_key(key) => {
+        Leaf::MissingDispatchEntry(MissingDispatchEntry { key, table }) if is_typeable_key(key) => {
             fixes.push((FixKind::AddEntries, table.clone(), Some(key.clone())));
         }
         Leaf::WiringWithoutProviderFor {

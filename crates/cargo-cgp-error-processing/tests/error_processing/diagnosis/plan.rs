@@ -49,12 +49,12 @@ fn plans_a_missing_field_check_failure() {
 //   `help` (the error-code catalog's `CGP-E113`).
 #[test]
 fn plans_a_missing_wiring_check_failure() {
-    let leaf = Leaf::MissingWiring {
+    let leaf = Leaf::MissingWiring(MissingWiring {
         component: "BarProviderComponent".to_owned(),
         owner: "App".to_owned(),
         similar: NearMiss::default(),
         routing: RoutingFix::default(),
-    };
+    });
     let cause = one_path(leaf, vec![consumer("CanUseFoo", "App")]);
     let path = cause.paths[0].clone();
     let resolved = cgp_resolved("App", &["CanUseFoo"], vec![cause]);
@@ -87,10 +87,10 @@ fn plans_a_missing_wiring_check_failure() {
 //   entry `help` (the error-code catalog's `CGP-E114`).
 #[test]
 fn plans_a_missing_dispatch_entry_check_failure() {
-    let leaf = Leaf::MissingDispatchEntry {
+    let leaf = Leaf::MissingDispatchEntry(MissingDispatchEntry {
         key: "Tagged<Bytes>".to_owned(),
         table: "SinkHandlers".to_owned(),
-    };
+    });
     let cause = one_path(leaf, vec![consumer("CanHandle<Prog, _>", "App")]);
     let path = cause.paths[0].clone();
     let resolved = cgp_resolved("App", &["CanHandle<Prog, _>"], vec![cause]);
@@ -150,13 +150,13 @@ fn plans_a_not_a_provider_check_failure() {
 //   writes the path as a key (the error-code catalog's `CGP-E113`).
 #[test]
 fn plans_a_missing_redirect_wiring_check_failure() {
-    let leaf = Leaf::MissingRedirectWiring {
+    let leaf = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@app.finance.types.QuantityTypeProviderComponent".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss::default(),
         segment: cargo_cgp_error_processing::KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
-    };
+    });
     let cause = one_path(
         leaf,
         vec![

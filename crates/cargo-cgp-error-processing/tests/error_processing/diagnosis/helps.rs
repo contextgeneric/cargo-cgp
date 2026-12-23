@@ -119,21 +119,23 @@ fn missing_fields_on_one_struct_share_one_help_in_written_order() {
 //   doc).
 #[test]
 fn missing_wiring_on_one_context_shares_one_help() {
-    let wiring = |component: &str| Leaf::MissingWiring {
-        component: component.to_owned(),
-        owner: "App".to_owned(),
-        similar: NearMiss::default(),
-        routing: RoutingFix::default(),
+    let wiring = |component: &str| {
+        Leaf::MissingWiring(MissingWiring {
+            component: component.to_owned(),
+            owner: "App".to_owned(),
+            similar: NearMiss::default(),
+            routing: RoutingFix::default(),
+        })
     };
     let causes = [
         app_cause(wiring("FooComponent")),
-        app_cause(Leaf::MissingRedirectWiring {
+        app_cause(Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@app.BarComponent".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
             segment: KeySegmentFix::default(),
             nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
-        }),
+        })),
     ];
     assert_eq!(
         fix_help_messages(&causes),
@@ -149,11 +151,13 @@ fn missing_wiring_on_one_context_shares_one_help() {
 //   error-code catalog's `CGP-E113`).
 #[test]
 fn a_routing_hint_names_the_route_the_wiring_lacks() {
-    let wiring = |component: &str, hint: RoutingHint| Leaf::MissingWiring {
-        component: component.to_owned(),
-        owner: "App".to_owned(),
-        similar: NearMiss::default(),
-        routing: RoutingFix(Some(hint)),
+    let wiring = |component: &str, hint: RoutingHint| {
+        Leaf::MissingWiring(MissingWiring {
+            component: component.to_owned(),
+            owner: "App".to_owned(),
+            similar: NearMiss::default(),
+            routing: RoutingFix(Some(hint)),
+        })
     };
     let joined = [
         app_cause(wiring("LogFilterComponent", RoutingHint::JoinNamespace)),
@@ -186,7 +190,7 @@ fn a_routing_hint_names_the_route_the_wiring_lacks() {
 //   `CGP-E113`).
 #[test]
 fn a_near_miss_without_a_segment_names_the_generic_key() {
-    let leaf = Leaf::MissingRedirectWiring {
+    let leaf = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@ComputerComponent.Area.Shape".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss(Some("@ComputerComponent.Shape".to_owned())),
@@ -195,7 +199,7 @@ fn a_near_miss_without_a_segment_names_the_generic_key() {
             key: "@ComputerComponent.<Code> Code.Shape".to_owned(),
         })),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
-    };
+    });
     assert_eq!(
         fix_help_messages(&[app_cause(leaf)]),
         vec![
@@ -210,9 +214,11 @@ fn a_near_miss_without_a_segment_names_the_generic_key() {
 // Property: missing entries share one `help` per table (`fix_help_messages`'s doc).
 #[test]
 fn missing_entries_share_one_help_per_table() {
-    let entry = |key: &str, table: &str| Leaf::MissingDispatchEntry {
-        key: key.to_owned(),
-        table: table.to_owned(),
+    let entry = |key: &str, table: &str| {
+        Leaf::MissingDispatchEntry(MissingDispatchEntry {
+            key: key.to_owned(),
+            table: table.to_owned(),
+        })
     };
     let causes = [
         app_cause(entry("u64", "Handlers")),
@@ -234,12 +240,12 @@ fn missing_entries_share_one_help_per_table() {
 #[test]
 fn mixed_causes_get_one_help_per_kind_in_cause_order() {
     let causes = [
-        app_cause(Leaf::MissingWiring {
+        app_cause(Leaf::MissingWiring(MissingWiring {
             component: "FooComponent".to_owned(),
             owner: "App".to_owned(),
             similar: NearMiss::default(),
             routing: RoutingFix::default(),
-        }),
+        })),
         app_cause(typed_missing_field("name", "App", Some("String"))),
         app_cause(field_leaf("width", "Rectangle", FieldIssue::Present)),
         app_cause(Leaf::Bound {
@@ -344,34 +350,34 @@ fn a_missing_field_whose_fix_is_unconfirmed_gets_no_help() {
 fn a_key_holding_a_reference_gets_no_help() {
     // The lifetime is erased, so the key cannot be pasted as written.
     let causes = [
-        app_cause(Leaf::MissingRedirectWiring {
+        app_cause(Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@ItemEncoderComponent.&u64".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
             segment: KeySegmentFix::default(),
             nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
-        }),
-        app_cause(Leaf::MissingDispatchEntry {
+        })),
+        app_cause(Leaf::MissingDispatchEntry(MissingDispatchEntry {
             key: "&str".to_owned(),
             table: "Handlers".to_owned(),
-        }),
+        })),
     ];
     assert!(fix_help_messages(&causes).is_empty());
 
     // An erased lifetime argument cannot be pasted either, while a `'_'` spelled out in a
     // `Symbol!` is a character of the key, which reads as written once resugared.
     let causes = [
-        app_cause(Leaf::MissingDispatchEntry {
+        app_cause(Leaf::MissingDispatchEntry(MissingDispatchEntry {
             key: "Wrap<'_>".to_owned(),
             table: "Handlers".to_owned(),
-        }),
-        app_cause(Leaf::MissingRedirectWiring {
+        })),
+        app_cause(Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "PathCons<Symbol<3, Chars<'a', Chars<'_', Chars<'b', Nil>>>>, Nil>".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss::default(),
             segment: KeySegmentFix::default(),
             nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
-        }),
+        })),
     ];
     assert_eq!(
         fix_help_messages(&causes),
@@ -399,19 +405,19 @@ fn a_near_miss_is_named_before_the_fix() {
             index_tag: None,
         },
     });
-    let path = Leaf::MissingRedirectWiring {
+    let path = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@app.GreeterComponent".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss(Some("@App.GreeterComponent".to_owned())),
         segment: KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
-    };
-    let wiring = Leaf::MissingWiring {
+    });
+    let wiring = Leaf::MissingWiring(MissingWiring {
         component: "GreeterComponent".to_owned(),
         owner: "App".to_owned(),
         similar: NearMiss(Some("@app.GreeterComponent".to_owned())),
         routing: RoutingFix::default(),
-    };
+    });
     let causes = [app_cause(field), app_cause(path), app_cause(wiring)];
     assert_eq!(
         fix_help_messages(&causes),
@@ -951,18 +957,22 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
         })
     };
     let near = |name: Option<&str>| NearMiss(name.map(str::to_owned));
-    let wiring = |similar: Option<&str>| Leaf::MissingWiring {
-        component: "GreeterComponent".to_owned(),
-        owner: "App".to_owned(),
-        similar: near(similar),
-        routing: RoutingFix::default(),
+    let wiring = |similar: Option<&str>| {
+        Leaf::MissingWiring(MissingWiring {
+            component: "GreeterComponent".to_owned(),
+            owner: "App".to_owned(),
+            similar: near(similar),
+            routing: RoutingFix::default(),
+        })
     };
-    let redirect = |similar: Option<&str>| Leaf::MissingRedirectWiring {
-        path: "@app.Greeter&".to_owned(),
-        context: "App".to_owned(),
-        similar: near(similar),
-        segment: KeySegmentFix::default(),
-        nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+    let redirect = |similar: Option<&str>| {
+        Leaf::MissingRedirectWiring(MissingRedirectWiring {
+            path: "@app.Greeter&".to_owned(),
+            context: "App".to_owned(),
+            similar: near(similar),
+            segment: KeySegmentFix::default(),
+            nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+        })
     };
     let variant = |similar: Option<&str>| Leaf::MissingVariant {
         name: "circle".to_owned(),
@@ -1107,15 +1117,17 @@ fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
 #[test]
 fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
     use cargo_cgp_error_processing::{BoundFix, BoundHint, NilPayloadFix};
-    let wiring = |hint: Option<RoutingHint>| Leaf::MissingWiring {
-        component: "GreeterComponent".to_owned(),
-        owner: "App".to_owned(),
-        similar: NearMiss::default(),
-        routing: RoutingFix(hint),
+    let wiring = |hint: Option<RoutingHint>| {
+        Leaf::MissingWiring(MissingWiring {
+            component: "GreeterComponent".to_owned(),
+            owner: "App".to_owned(),
+            similar: NearMiss::default(),
+            routing: RoutingFix(hint),
+        })
     };
     // The path holds a reference, so it gets no wiring `help` of its own.
-    let redirect =
-        |segment: Option<KeySegment>, variant: Option<&str>| Leaf::MissingRedirectWiring {
+    let redirect = |segment: Option<KeySegment>, variant: Option<&str>| {
+        Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@ComputerComponent.&Area.Shape".to_owned(),
             context: "App".to_owned(),
             similar: NearMiss(Some("@ComputerComponent.Shape".to_owned())),
@@ -1124,7 +1136,8 @@ fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
                 nil_key: true,
                 variant: variant.map(str::to_owned),
             },
-        };
+        })
+    };
     let segment = KeySegment {
         param: "Code".to_owned(),
         key: "@ComputerComponent.<Code> Code.Shape".to_owned(),
@@ -1186,7 +1199,7 @@ fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
 }
 
 fn nil_entry(variant: Option<&str>) -> Leaf {
-    let mut leaf = Leaf::MissingRedirectWiring {
+    let mut leaf = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@EncoderComponent.Nil".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss::default(),
@@ -1195,7 +1208,7 @@ fn nil_entry(variant: Option<&str>) -> Leaf {
             nil_key: true,
             variant: None,
         },
-    };
+    });
     if let Some(variant) = variant {
         leaf.below_fieldless_variant(variant);
     }
@@ -1218,13 +1231,13 @@ fn a_fieldless_variant_names_its_nil_payload() {
         ]
     );
     assert_eq!(fix_help_messages(&[app_cause(nil_entry(None))]), vec![wire]);
-    let mut other = Leaf::MissingRedirectWiring {
+    let mut other = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@EncoderComponent.Text".to_owned(),
         context: "App".to_owned(),
         similar: NearMiss::default(),
         segment: KeySegmentFix::default(),
         nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
-    };
+    });
     other.below_fieldless_variant("Empty");
     assert_eq!(
         fix_help_messages(&[app_cause(other)]),

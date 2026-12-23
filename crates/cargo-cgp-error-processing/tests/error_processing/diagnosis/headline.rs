@@ -11,12 +11,12 @@ fn missing_field(name: &str, owner: &str, context: &str) -> Cause {
 
 fn missing_wiring(component: &str, owner: &str) -> Cause {
     one_path(
-        Leaf::MissingWiring {
+        Leaf::MissingWiring(MissingWiring {
             component: component.to_owned(),
             owner: owner.to_owned(),
             similar: NearMiss::default(),
             routing: RoutingFix::default(),
-        },
+        }),
         vec![consumer("CanUseFoo", owner)],
     )
 }
@@ -74,13 +74,13 @@ fn causes_of_one_kind_on_one_owner_merge() {
     let wiring = vec![
         missing_wiring("BarProviderComponent", "App"),
         one_path(
-            Leaf::MissingRedirectWiring {
+            Leaf::MissingRedirectWiring(MissingRedirectWiring {
                 path: "@app.Baz".to_owned(),
                 context: "App".to_owned(),
                 similar: NearMiss::default(),
                 segment: cargo_cgp_error_processing::KeySegmentFix::default(),
                 nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
-            },
+            }),
             vec![consumer("CanUseFoo", "App")],
         ),
     ];
@@ -93,10 +93,10 @@ fn causes_of_one_kind_on_one_owner_merge() {
         .into_iter()
         .map(|key| {
             one_path(
-                Leaf::MissingDispatchEntry {
+                Leaf::MissingDispatchEntry(MissingDispatchEntry {
                     key: key.to_owned(),
                     table: "Sink".to_owned(),
-                },
+                }),
                 vec![consumer("CanHandle", "App")],
             )
         })
