@@ -6,6 +6,7 @@ use cargo_cgp_error_processing::{
     RoutingHint, SuggestedCall, borrowed_type,
 };
 
+use super::super::support::below_fieldless_variant;
 use super::*;
 
 /// A missing field `name` on `owner`, confirmed to be fixed by adding it, whose requirement states
@@ -1265,7 +1266,7 @@ fn nil_entry(variant: Option<&str>) -> Leaf {
         },
     });
     if let Some(variant) = variant {
-        leaf.below_fieldless_variant(variant);
+        below_fieldless_variant(&mut leaf, variant);
     }
     leaf
 }
@@ -1291,7 +1292,7 @@ fn a_fieldless_variant_names_its_nil_payload() {
         context: "App".to_owned(),
         fix: MissingRedirectWiringFix::default(),
     });
-    other.below_fieldless_variant("Empty");
+    below_fieldless_variant(&mut other, "Empty");
     assert_eq!(
         fix_help_messages(&[app_cause(other)]),
         vec!["wire `@EncoderComponent.Text` to a provider in the wiring of `App`".to_owned()]

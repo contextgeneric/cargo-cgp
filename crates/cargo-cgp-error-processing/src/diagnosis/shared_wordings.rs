@@ -3,11 +3,11 @@
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::diagnosis::answer::{OmitUnsetFieldStep, RecognizeNotAProvider};
+use crate::diagnosis::answer::{NameNilPayloadVariant, OmitUnsetFieldStep, RecognizeNotAProvider};
 use crate::diagnosis::cause::{
     AnswerNo, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
-    FixClearerComponent, KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
-    UnimplementedProviderRecognizerComponent,
+    FieldlessVariantNamerComponent, FixClearerComponent, KeepAgreedField, LeaveUnchanged, NoHelp,
+    ResetField, StepOmitterComponent, UnimplementedProviderRecognizerComponent,
 };
 use crate::diagnosis::describe::{
     DescribeAssocTypeMismatch, DescribeBound, DescribeCopiedFieldNotCopy,
@@ -56,6 +56,7 @@ delegate_components! {
             CauseReconcilerComponent,
             StepOmitterComponent,
             UnimplementedProviderRecognizerComponent,
+            FieldlessVariantNamerComponent,
         };
 
         @CauseDescriberComponent.Field: DescribeField,
@@ -238,5 +239,34 @@ delegate_components! {
             SourceWithoutErrorKind,
         ]: AnswerNo,
         @UnimplementedProviderRecognizerComponent.Leaf: UseDispatch,
+
+        @FieldlessVariantNamerComponent.MissingRedirectWiring: NameNilPayloadVariant,
+        @FieldlessVariantNamerComponent.[
+            Field,
+            FieldTypeMismatch,
+            UnderivedFields,
+            CopiedFieldNotCopy,
+            MissingWiring,
+            MissingDispatchEntry,
+            NotAProvider,
+            ProviderForOtherArguments,
+            WiringWithoutProviderFor,
+            UnboundedParameter,
+            AssocTypeMismatch,
+            Bound,
+            FieldAlreadySet,
+            FieldsNotSet,
+            MissingVariant,
+            VariantAlreadyExtracted,
+            VariantsNotExtracted,
+            VariantTypeMismatch,
+            DataTraitUnimplemented,
+            FieldNotOptional,
+            PartialLacksDataTrait,
+            PayloadWithoutTrait,
+            FieldlessVariant,
+            SourceWithoutErrorKind,
+        ]: LeaveUnchanged,
+        @FieldlessVariantNamerComponent.Leaf: UseDispatch,
     }
 }

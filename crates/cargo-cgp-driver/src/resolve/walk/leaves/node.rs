@@ -1,6 +1,8 @@
 //! Resolving one node of the dependency graph, memoized at every node.
 
-use cargo_cgp_error_processing::{ChainNode, RealLeaf, WiringOverflow};
+use cargo_cgp_error_processing::{
+    CanNameFieldlessVariant as _, ChainNode, RealLeaf, WiringOverflow,
+};
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_data_structures::fx::FxHashSet;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt};
@@ -238,7 +240,7 @@ pub fn merge_children<'tcx>(
         reachable.extend(sub.reachable);
         for mut sc in sub.causes {
             if let Some(variant) = &fieldless {
-                below_fieldless_variant(&mut sc, variant);
+                below_fieldless_variant(cx, &mut sc, variant);
             }
             if let Some(hop) = &child_hop {
                 // Prepend this node's hop so the stored sub-path is rooted at this node.
@@ -269,8 +271,8 @@ fn fieldless_step_variant<'tcx>(
 /// empty lists written as the `Nil` payload, and the variant named on a leaf whose path ends in
 /// `Nil`. The variant is a fact for a `help`, so the leaf that ends the sub-cause's path goes
 /// without it: the merge of causes clears that leaf of such facts.
-fn below_fieldless_variant(cause: &mut SubCause, variant: &str) {
-    cause.leaf.below_fieldless_variant(variant);
+fn below_fieldless_variant(cx: ResolveCtx<'_, '_>, cause: &mut SubCause, variant: &str) {
+    cx.name_fieldless_variant(&mut cause.leaf, variant);
     for node in &mut cause.path {
         if let ChainNode::<RealLeaf>::Hop(hop) = node {
             hop.write_empty_lists_as_nil();

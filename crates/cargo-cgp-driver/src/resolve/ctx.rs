@@ -6,8 +6,9 @@
 //! cache rather than owning it.
 
 use cargo_cgp_error_processing::{
-    CauseReconcilerComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent, SharedWordings,
-    StepOmitterComponent, UnimplementedProviderRecognizerComponent,
+    CauseReconcilerComponent, FieldlessVariantNamerComponent, FixClearerComponent, Leaf,
+    LeafTypeProviderComponent, SharedWordings, StepOmitterComponent,
+    UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -30,6 +31,7 @@ delegate_components! {
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
+            FieldlessVariantNamerComponent,
             FixClearerComponent,
             StepOmitterComponent,
             UnimplementedProviderRecognizerComponent,
@@ -41,6 +43,7 @@ check_components! {
     <'a, 'tcx> ResolveCtx<'a, 'tcx> {
         [
             CauseReconcilerComponent,
+            FieldlessVariantNamerComponent,
             FixClearerComponent,
             StepOmitterComponent,
             UnimplementedProviderRecognizerComponent,

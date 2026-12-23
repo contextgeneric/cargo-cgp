@@ -6,8 +6,9 @@ use std::collections::HashSet;
 
 use cargo_cgp_error_processing::{
     self as ep, CanDescribeCause as _, CanHelpCause as _, CanMergeCauses as _,
-    CauseDescriberComponent, CauseHelperComponent, CauseIdentity as _, CauseNotes as _,
-    CauseReconcilerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue,
+    CanNameFieldlessVariant as _, CauseDescriberComponent, CauseHelperComponent,
+    CauseIdentity as _, CauseNotes as _, CauseReconcilerComponent, DepNode,
+    DependencyTreeLeaf as _, Field, FieldFix, FieldIssue, FieldlessVariantNamerComponent,
     FixClearerComponent, GroupBySharedCause as _, Grouped, Help, Leaf, LeafTypeProviderComponent,
     RealLeaf, Resolved, SharedWordings, StepOmitterComponent, Subject,
     UnimplementedProviderRecognizerComponent,
@@ -24,6 +25,7 @@ delegate_components! {
             CauseDescriberComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
+            FieldlessVariantNamerComponent,
             FixClearerComponent,
             StepOmitterComponent,
             UnimplementedProviderRecognizerComponent,
@@ -101,7 +103,7 @@ pub fn is_data_state(leaf: &Leaf) -> bool {
 
 /// Name `variant` as the fieldless variant that `leaf` is below.
 pub fn below_fieldless_variant(leaf: &mut Leaf, variant: &str) {
-    leaf.below_fieldless_variant(variant);
+    LeafCx.name_fieldless_variant(leaf, variant);
 }
 
 /// The note of `causes`, rendered alone.

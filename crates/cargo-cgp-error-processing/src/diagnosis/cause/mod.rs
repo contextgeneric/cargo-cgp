@@ -4,6 +4,7 @@
 mod answer_no;
 mod clear_fix;
 mod describe;
+mod fieldless_variant;
 mod help;
 mod holds_cause;
 mod leaf_type;
@@ -15,6 +16,7 @@ mod unimplemented_provider;
 pub use answer_no::*;
 pub use clear_fix::*;
 pub use describe::*;
+pub use fieldless_variant::*;
 pub use help::*;
 pub use holds_cause::*;
 pub use leaf_type::*;

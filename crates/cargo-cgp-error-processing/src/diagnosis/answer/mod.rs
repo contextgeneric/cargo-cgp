@@ -4,6 +4,8 @@
 
 mod data;
 mod providers;
+mod wiring;
 
 pub use data::*;
 pub use providers::*;
+pub use wiring::*;

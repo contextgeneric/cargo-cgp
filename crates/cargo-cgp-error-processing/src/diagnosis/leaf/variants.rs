@@ -67,18 +67,6 @@ pub enum Leaf {
 }
 
 impl Leaf {
-    /// Name `variant` as the fieldless variant whose `Nil` payload this leaf's path looks up, when
-    /// the path ends in `Nil`. Any other leaf is unchanged.
-    ///
-    /// Precondition: the leaf is below the dispatch step to `variant`.
-    pub fn below_fieldless_variant(&mut self, variant: &str) {
-        if let Leaf::MissingRedirectWiring(MissingRedirectWiring { fix, .. }) = self
-            && fix.nil_payload.nil_key
-        {
-            fix.nil_payload.variant = Some(variant.to_owned());
-        }
-    }
-
     /// Whether this cause is the state of a field or variant that an extensible-data operation does
     /// not allow (set twice, not set, extracted twice, not extracted, not optional), a variant the
     /// operation names that the enum lacks, or a partial value given where its struct or enum

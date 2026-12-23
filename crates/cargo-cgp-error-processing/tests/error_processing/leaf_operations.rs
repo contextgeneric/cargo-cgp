@@ -353,7 +353,7 @@ fn leaving_out_a_step_changes_only_an_unset_field() {
 }
 
 // Property: naming the fieldless variant above a cause changes only a redirect path that ends in
-//   `Nil`.
+//   `Nil` (`CanNameFieldlessVariant`'s doc).
 #[test]
 fn a_fieldless_variant_is_named_only_on_a_path_that_ends_in_nil() {
     assert_eq!(

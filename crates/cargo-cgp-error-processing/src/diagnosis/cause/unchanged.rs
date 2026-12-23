@@ -3,8 +3,9 @@
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::{
-    CauseReconciler, CauseReconcilerComponent, FixClearer, FixClearerComponent, HasLeafType,
-    StepOmitter, StepOmitterComponent,
+    CauseReconciler, CauseReconcilerComponent, FieldlessVariantNamer,
+    FieldlessVariantNamerComponent, FixClearer, FixClearerComponent, HasLeafType, StepOmitter,
+    StepOmitterComponent,
 };
 
 /// For a cause without the facts that an operation changes: leaves it as it is.
@@ -24,4 +25,9 @@ impl<Cause> CauseReconciler<Cause> {
 #[cgp_impl(LeaveUnchanged)]
 impl<Cause> StepOmitter<Cause> {
     fn omit_step(&self, _cause: &mut Cause, _step: &str) {}
+}
+
+#[cgp_impl(LeaveUnchanged)]
+impl<Cause> FieldlessVariantNamer<Cause> {
+    fn name_fieldless_variant(&self, _cause: &mut Cause, _variant: &str) {}
 }
