@@ -2,7 +2,7 @@
 
 use cargo_cgp_error_processing::{
     AdapterFix, Cause, Causes, ChainNode, CoreProviderFix, DepNode, FieldIssue, Leaf, NotAProvider,
-    ProvidesFix, coalesce_underived_fields, root_cause_lead,
+    PartialKind, PartialValue, ProvidesFix, coalesce_underived_fields, root_cause_lead,
 };
 
 use super::support::field_leaf;
@@ -284,4 +284,27 @@ fn a_hop_for_another_provider_above_a_not_a_provider_leaf_keeps_its_impl_form() 
         causes[0].paths[0][0].render(),
         "[CGP-E102] provider trait impl `Greeter` with context `App` for provider `WrapGreeter<NotAGreeter>`"
     );
+}
+
+// Property: a provider hop whose context is a partial value keeps the impl template of `CGP-E102`
+//   above a not-a-provider leaf for the same provider (assumed from the code).
+#[test]
+fn a_hop_on_a_partial_context_above_a_not_a_provider_leaf_keeps_its_impl_form() {
+    let leaf = not_a_provider("NotAGreeter");
+    let hop = DepNode::PartialProvider {
+        trait_ref: "Greeter".to_owned(),
+        value: PartialValue {
+            kind: PartialKind::Builder,
+            target: "Page".to_owned(),
+            marked: Vec::new(),
+            optional: Vec::new(),
+        },
+        provider: "NotAGreeter".to_owned(),
+    };
+    let causes = Causes::from_sub_chains([(
+        leaf.clone(),
+        vec![ChainNode::Hop(hop.clone()), ChainNode::Leaf(leaf)],
+    )]);
+
+    assert_eq!(causes[0].paths[0][0], ChainNode::Hop(hop));
 }

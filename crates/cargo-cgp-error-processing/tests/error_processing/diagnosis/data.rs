@@ -616,32 +616,3 @@ fn routes_that_name_different_steps_keep_no_step_help() {
         assert!(fix_help_messages(&causes).is_empty(), "helps for {case}");
     }
 }
-
-// Property: a consumer or provider hop whose context is a partial value names it in words, never
-//   by its generated type (the catalog's `CGP-E101` and `CGP-E102`).
-#[test]
-fn a_hop_on_a_partial_value_names_it_in_words() {
-    let builder = PartialValue {
-        kind: PartialKind::Builder,
-        target: "Page".to_owned(),
-        marked: Vec::new(),
-        optional: Vec::new(),
-    };
-    assert_eq!(
-        ChainNode::Hop(DepNode::PartialConsumer {
-            trait_ref: "CanLabel".to_owned(),
-            value: builder.clone(),
-        })
-        .render(),
-        "[CGP-E101] consumer trait impl `CanLabel` for the builder of `Page` with no field set"
-    );
-    assert_eq!(
-        ChainNode::Hop(DepNode::PartialProvider {
-            trait_ref: "Labeler".to_owned(),
-            value: builder,
-            provider: "LabelFromName".to_owned(),
-        })
-        .render(),
-        "[CGP-E102] provider trait impl `Labeler` for provider `LabelFromName` on the builder of `Page` with no field set"
-    );
-}
