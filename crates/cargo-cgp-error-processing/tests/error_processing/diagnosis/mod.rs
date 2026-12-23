@@ -19,10 +19,12 @@ use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf, 
 use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_error_processing::{
     AdapterFix, AssocTypeMismatch, Bound, Cause, ChainNode, CopiedFieldNotCopy, CoreProviderFix,
-    DepNode, DependencyGraph, DiagKind, Field, FieldIssue, FieldTypeMismatch, Leaf,
-    MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NearMiss, NotAProvider,
-    PendingNote, ProviderForOtherArguments, ProvidesFix, Resolved, ResolvedClass, RoutingFix,
-    UnboundedParameter, WiringWithoutProviderFor, cause_headline, cause_notes, cause_signature,
+    DataTraitUnimplemented, DepNode, DependencyGraph, DiagKind, Field, FieldAlreadySet, FieldIssue,
+    FieldNotOptional, FieldTypeMismatch, FieldsNotSet, Leaf, MissingDispatchEntry,
+    MissingRedirectWiring, MissingVariant, MissingWiring, NearMiss, NotAProvider,
+    PartialLacksDataTrait, PendingNote, ProviderForOtherArguments, ProvidesFix, Resolved,
+    ResolvedClass, RoutingFix, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,
+    VariantsNotExtracted, WiringWithoutProviderFor, cause_headline, cause_notes, cause_signature,
     coalesced_headline, consumer_header, dependency_leaf_code, dependency_tree_leaf,
     fix_help_messages, merged_cause, plan_resolved,
 };

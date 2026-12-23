@@ -11,6 +11,7 @@
 
 mod bound_leaf_shape;
 mod bounds;
+mod data;
 mod delegate_leaf_shape;
 mod dispatch_owner;
 mod error_kind_fix;
@@ -26,6 +27,7 @@ mod wiring;
 
 pub use bound_leaf_shape::*;
 pub use bounds::*;
+pub use data::*;
 pub use delegate_leaf_shape::*;
 pub use dispatch_owner::*;
 pub use error_kind_fix::*;

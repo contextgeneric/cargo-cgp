@@ -9,17 +9,17 @@ use super::*;
 
 /// A data-trait leaf `owner` lacks, with the derive a `help` names when one applies.
 fn unimplemented(owner: &str, trait_name: &str, derive: Option<&str>) -> Leaf {
-    Leaf::DataTraitUnimplemented {
+    Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
         owner: owner.to_owned(),
         trait_name: trait_name.to_owned(),
         derive: DeriveFix(derive.map(str::to_owned)),
-    }
+    })
 }
 
 /// An extractor of `FooBarBaz` given where the enum itself belongs, with the method a `help` names
 /// in place of `downcast`.
 fn partial_lacks(kind: PartialKind, replacement: Option<&str>) -> Leaf {
-    Leaf::PartialLacksDataTrait {
+    Leaf::PartialLacksDataTrait(PartialLacksDataTrait {
         kind,
         target: "FooBarBaz".to_owned(),
         trait_name: "HasExtractor".to_owned(),
@@ -28,7 +28,7 @@ fn partial_lacks(kind: PartialKind, replacement: Option<&str>) -> Leaf {
             replaces: Some("downcast".to_owned()),
             trait_path: Some("cgp::core::field::impls::CanDowncastFields".to_owned()),
         })),
-    }
+    })
 }
 
 /// A `Resolved` for a call to one of CGP's data traits on `owner`, a type with no wiring.
@@ -48,58 +48,58 @@ fn data_resolved(owner: &str, trait_ref: &str, causes: Vec<Cause>) -> Resolved {
 fn data_leaves_have_their_sentences_and_codes() {
     let cases = [
         (
-            Leaf::FieldAlreadySet {
+            Leaf::FieldAlreadySet(FieldAlreadySet {
                 name: "first_name".to_owned(),
                 owner: "Person".to_owned(),
                 steps: StepsFix::default(),
-            },
+            }),
             "[CGP-E118] field `first_name` of `Person` is already set",
         ),
         (
-            Leaf::FieldsNotSet {
+            Leaf::FieldsNotSet(FieldsNotSet {
                 names: vec!["port".to_owned()],
                 owner: "Config".to_owned(),
                 steps: StepsFix::default(),
-            },
+            }),
             "[CGP-E119] field `port` of `Config` is not set",
         ),
         (
-            Leaf::FieldsNotSet {
+            Leaf::FieldsNotSet(FieldsNotSet {
                 names: vec!["host".to_owned(), "port".to_owned()],
                 owner: "Config".to_owned(),
                 steps: StepsFix::default(),
-            },
+            }),
             "[CGP-E119] fields `host` and `port` of `Config` are not set",
         ),
         (
-            Leaf::MissingVariant {
+            Leaf::MissingVariant(MissingVariant {
                 name: "Bar".to_owned(),
                 owner: "Big".to_owned(),
                 similar: NearMiss::default(),
-            },
+            }),
             "[CGP-E120] missing variant `Bar` on `Big`",
         ),
         (
-            Leaf::VariantsNotExtracted {
+            Leaf::VariantsNotExtracted(VariantsNotExtracted {
                 names: vec!["Rectangle".to_owned()],
                 owner: "Shape".to_owned(),
-            },
+            }),
             "[CGP-E121] variant `Rectangle` of `Shape` is not extracted",
         ),
         (
-            Leaf::VariantsNotExtracted {
+            Leaf::VariantsNotExtracted(VariantsNotExtracted {
                 names: vec!["Circle".to_owned(), "Rectangle".to_owned()],
                 owner: "Shape".to_owned(),
-            },
+            }),
             "[CGP-E121] variants `Circle` and `Rectangle` of `Shape` are not extracted",
         ),
         (
-            Leaf::VariantTypeMismatch {
+            Leaf::VariantTypeMismatch(VariantTypeMismatch {
                 name: "Foo".to_owned(),
                 owner: "FooBarBaz".to_owned(),
                 expected: "u64".to_owned(),
                 actual: "u32".to_owned(),
-            },
+            }),
             "[CGP-E122] variant `Foo` on `FooBarBaz` has type `u32`, but `u64` is required",
         ),
         (
@@ -107,18 +107,18 @@ fn data_leaves_have_their_sentences_and_codes() {
             "[CGP-E123] `Shape` does not implement `HasFields`",
         ),
         (
-            Leaf::VariantAlreadyExtracted {
+            Leaf::VariantAlreadyExtracted(VariantAlreadyExtracted {
                 name: "Circle".to_owned(),
                 owner: "Shape".to_owned(),
-            },
+            }),
             "[CGP-E124] variant `Circle` of `Shape` is already extracted",
         ),
         (
-            Leaf::FieldNotOptional {
+            Leaf::FieldNotOptional(FieldNotOptional {
                 name: "foo".to_owned(),
                 owner: "Context".to_owned(),
                 convert: MethodFix::default(),
-            },
+            }),
             "[CGP-E125] field `foo` of `Context` is not optional",
         ),
         (
@@ -187,11 +187,11 @@ fn a_derive_that_cannot_be_added_gets_no_help() {
 #[test]
 fn a_missing_variant_names_a_similar_one() {
     let causes = vec![one_path(
-        Leaf::MissingVariant {
+        Leaf::MissingVariant(MissingVariant {
             name: "circle".to_owned(),
             owner: "Shape".to_owned(),
             similar: NearMiss(Some("Circle".to_owned())),
-        },
+        }),
         vec![],
     )];
     assert_eq!(
@@ -220,7 +220,7 @@ fn a_method_help_names_the_call_and_its_import() {
     );
     // A core builder converts to an optional one first.
     let causes = vec![one_path(
-        Leaf::FieldNotOptional {
+        Leaf::FieldNotOptional(FieldNotOptional {
             name: "foo".to_owned(),
             owner: "Context".to_owned(),
             convert: MethodFix(Some(SuggestedCall {
@@ -228,7 +228,7 @@ fn a_method_help_names_the_call_and_its_import() {
                 replaces: None,
                 trait_path: Some("cgp::extra::field::impls::ToOptional".to_owned()),
             })),
-        },
+        }),
         vec![],
     )];
     assert_eq!(
@@ -254,24 +254,24 @@ fn the_data_states_are_told_apart_from_other_causes() {
     let states = [
         set_twice(StepsFix::default()),
         not_set(&["port"], StepsFix::default()),
-        Leaf::FieldNotOptional {
+        Leaf::FieldNotOptional(FieldNotOptional {
             name: "port".to_owned(),
             owner: "Config".to_owned(),
             convert: MethodFix::default(),
-        },
-        Leaf::MissingVariant {
+        }),
+        Leaf::MissingVariant(MissingVariant {
             name: "Bar".to_owned(),
             owner: "Big".to_owned(),
             similar: NearMiss::default(),
-        },
-        Leaf::VariantAlreadyExtracted {
+        }),
+        Leaf::VariantAlreadyExtracted(VariantAlreadyExtracted {
             name: "Circle".to_owned(),
             owner: "Shape".to_owned(),
-        },
-        Leaf::VariantsNotExtracted {
+        }),
+        Leaf::VariantsNotExtracted(VariantsNotExtracted {
             names: vec!["Circle".to_owned()],
             owner: "Shape".to_owned(),
-        },
+        }),
         partial_lacks(PartialKind::Extractor, None),
     ];
     for state in states {
@@ -293,11 +293,11 @@ fn the_data_states_are_told_apart_from_other_causes() {
 fn a_call_to_a_data_trait_takes_the_data_class() {
     // A call to `upcast` resolved to a variant the target lacks: the block is `[CGP-E050]`, its
     // headline states the cause, and its class sentence names the trait plainly.
-    let leaf = Leaf::MissingVariant {
+    let leaf = Leaf::MissingVariant(MissingVariant {
         name: "Bar".to_owned(),
         owner: "Big".to_owned(),
         similar: NearMiss::default(),
-    };
+    });
     let resolved = data_resolved(
         "Small",
         "CanUpcast<Big>",
@@ -373,12 +373,12 @@ fn a_builder_step_names_the_value_it_cannot_run_on() {
 fn a_variant_payload_mismatch_is_its_blocks_headline() {
     // An `E0271` traced to a variant's payload states the mismatch as its headline, under the
     // anchor's class code, and the note carries the chain alone.
-    let leaf = Leaf::VariantTypeMismatch {
+    let leaf = Leaf::VariantTypeMismatch(VariantTypeMismatch {
         name: "Foo".to_owned(),
         owner: "FooBarBaz".to_owned(),
         expected: "u64".to_owned(),
         actual: "u32".to_owned(),
-    };
+    });
     let resolved = data_resolved(
         "FooBar",
         "CanUpcast<FooBarBaz>",
@@ -462,20 +462,20 @@ fn steps(fields: &[(&str, &[&str])], before: Option<&str>) -> StepsFix {
 
 /// The fields of `App` in `names` not set, with the steps that set them.
 fn not_set(names: &[&str], steps: StepsFix) -> Leaf {
-    Leaf::FieldsNotSet {
+    Leaf::FieldsNotSet(FieldsNotSet {
         names: names.iter().map(|name| (*name).to_owned()).collect(),
         owner: "App".to_owned(),
         steps,
-    }
+    })
 }
 
 /// The field `config` of `App` set twice, with the steps that set it.
 fn set_twice(steps: StepsFix) -> Leaf {
-    Leaf::FieldAlreadySet {
+    Leaf::FieldAlreadySet(FieldAlreadySet {
         name: "config".to_owned(),
         owner: "App".to_owned(),
         steps,
-    }
+    })
 }
 
 // Property: for all unset fields, the `help` names each step that sets the field, to run first or

@@ -7,15 +7,17 @@
 //! The cases take one input per class: the follow-on itself, an empty list, a mixed list, an owner
 //! outside r, a generic owner, and an owner printed with its path.
 
-use cargo_cgp_error_processing::{Bound, Cause, Causes, DeriveFix, Leaf, follows_rejected_derive};
+use cargo_cgp_error_processing::{
+    Bound, Cause, Causes, DataTraitUnimplemented, DeriveFix, Leaf, follows_rejected_derive,
+};
 
 /// A missing `trait_name` on `owner`, the leaf a failed derive leaves behind.
 fn missing(owner: &str, trait_name: &str) -> Leaf {
-    Leaf::DataTraitUnimplemented {
+    Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
         owner: owner.to_owned(),
         trait_name: trait_name.to_owned(),
         derive: DeriveFix(None),
-    }
+    })
 }
 
 /// The causes of `leaves`, each reached by an empty path.

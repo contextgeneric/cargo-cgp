@@ -1,8 +1,9 @@
 //! Folding the `help` facts of one cause reached by several routes.
 
 use crate::diagnosis::leaf::{
-    AssocTypeMismatch, Bound, CopiedFieldNotCopy, Field, Leaf, MissingRedirectWiring,
-    MissingWiring, NotAProvider, WiringWithoutProviderFor,
+    AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet,
+    FieldNotOptional, FieldsNotSet, Leaf, MissingRedirectWiring, MissingVariant, MissingWiring,
+    NotAProvider, PartialLacksDataTrait, WiringWithoutProviderFor,
 };
 
 impl Leaf {
@@ -86,14 +87,14 @@ impl Leaf {
                 }
             }
             (
-                Leaf::MissingVariant { similar, .. },
-                Leaf::MissingVariant {
+                Leaf::MissingVariant(MissingVariant { similar, .. }),
+                Leaf::MissingVariant(MissingVariant {
                     similar: theirs, ..
-                },
+                }),
             ) => agree(&mut similar.0, &theirs.0),
             (
-                Leaf::DataTraitUnimplemented { derive, .. },
-                Leaf::DataTraitUnimplemented { derive: theirs, .. },
+                Leaf::DataTraitUnimplemented(DataTraitUnimplemented { derive, .. }),
+                Leaf::DataTraitUnimplemented(DataTraitUnimplemented { derive: theirs, .. }),
             ) => agree(&mut derive.0, &theirs.0),
             (
                 Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor { delegate, .. }),
@@ -102,24 +103,25 @@ impl Leaf {
                 }),
             ) => agree(&mut delegate.0, &theirs.0),
             (
-                Leaf::FieldNotOptional { convert: fix, .. },
-                Leaf::FieldNotOptional {
+                Leaf::FieldNotOptional(FieldNotOptional { convert: fix, .. }),
+                Leaf::FieldNotOptional(FieldNotOptional {
                     convert: theirs, ..
-                },
+                }),
             )
             | (
-                Leaf::PartialLacksDataTrait {
+                Leaf::PartialLacksDataTrait(PartialLacksDataTrait {
                     replacement: fix, ..
-                },
-                Leaf::PartialLacksDataTrait {
+                }),
+                Leaf::PartialLacksDataTrait(PartialLacksDataTrait {
                     replacement: theirs,
                     ..
-                },
+                }),
             ) if fix.0 != theirs.0 => fix.0 = None,
             (
-                Leaf::FieldsNotSet { steps, .. } | Leaf::FieldAlreadySet { steps, .. },
-                Leaf::FieldsNotSet { steps: theirs, .. }
-                | Leaf::FieldAlreadySet { steps: theirs, .. },
+                Leaf::FieldsNotSet(FieldsNotSet { steps, .. })
+                | Leaf::FieldAlreadySet(FieldAlreadySet { steps, .. }),
+                Leaf::FieldsNotSet(FieldsNotSet { steps: theirs, .. })
+                | Leaf::FieldAlreadySet(FieldAlreadySet { steps: theirs, .. }),
             ) if steps.fields != theirs.fields || steps.before != theirs.before => {
                 *steps = Default::default();
             }

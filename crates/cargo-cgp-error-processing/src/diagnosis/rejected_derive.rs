@@ -2,7 +2,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/rejected-derives.md`.
 
-use crate::diagnosis::{Cause, Leaf};
+use crate::diagnosis::{Cause, DataTraitUnimplemented, Leaf};
 
 /// Whether every cause of a failure is an extensible-data trait that one of `rejected` lacks.
 /// `rejected` names the enums whose own `#[derive(CgpData)]` failed on a variant, so such a
@@ -15,7 +15,7 @@ use crate::diagnosis::{Cause, Leaf};
 pub fn follows_rejected_derive(causes: &[Cause], rejected: &[String]) -> bool {
     !causes.is_empty()
         && causes.iter().all(|cause| match &cause.leaf {
-            Leaf::DataTraitUnimplemented { owner, .. } => {
+            Leaf::DataTraitUnimplemented(DataTraitUnimplemented { owner, .. }) => {
                 let base = owner.split('<').next().unwrap_or(owner);
                 let name = base.rsplit("::").next().unwrap_or(base);
                 rejected.iter().any(|rejected| rejected == name)

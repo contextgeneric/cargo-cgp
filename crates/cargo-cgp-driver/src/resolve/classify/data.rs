@@ -1,8 +1,10 @@
 //! Classifying an unmet extensible-data obligation by the presence markers it reads.
 
 use cargo_cgp_error_processing::{
-    DeriveFix, Field, FieldFix, FieldIssue, FieldSteps, Leaf, MethodFix, NearMiss, PartialKind,
-    StepsFix, SuggestedCall,
+    DataTraitUnimplemented, DeriveFix, Field, FieldAlreadySet, FieldFix, FieldIssue,
+    FieldNotOptional, FieldSteps, FieldsNotSet, Leaf, MethodFix, MissingVariant, NearMiss,
+    PartialKind, PartialLacksDataTrait, StepsFix, SuggestedCall, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted,
 };
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -98,21 +100,23 @@ fn update_field_leaf<'tcx>(
             issue: FieldIssue::Missing,
         })),
         (_, Some(mapper)) => match (marker(tcx, mapper.expected), partial.marker_of(&name)?) {
-            (Marker::Nothing, Marker::Present) => Some(Leaf::FieldAlreadySet {
+            (Marker::Nothing, Marker::Present) => Some(Leaf::FieldAlreadySet(FieldAlreadySet {
                 steps: field_steps(tcx, partial.target, std::slice::from_ref(&name), None),
                 name,
                 owner,
-            }),
-            (Marker::Present, Marker::Nothing) => Some(Leaf::FieldsNotSet {
+            })),
+            (Marker::Present, Marker::Nothing) => Some(Leaf::FieldsNotSet(FieldsNotSet {
                 steps: field_steps(tcx, partial.target, std::slice::from_ref(&name), None),
                 names: vec![name],
                 owner,
-            }),
-            (Marker::Optional, Marker::Nothing | Marker::Present) => Some(Leaf::FieldNotOptional {
-                name,
-                owner,
-                convert: MethodFix(to_optional(tcx, self_ty)),
-            }),
+            })),
+            (Marker::Optional, Marker::Nothing | Marker::Present) => {
+                Some(Leaf::FieldNotOptional(FieldNotOptional {
+                    name,
+                    owner,
+                    convert: MethodFix(to_optional(tcx, self_ty)),
+                }))
+            }
             _ => None,
         },
         _ => None,
@@ -133,10 +137,12 @@ fn finalize_build_leaf<'tcx>(
         .filter(|(_, marker)| *marker != Marker::Present)
         .map(|(name, _)| name.clone())
         .collect();
-    (!names.is_empty()).then(|| Leaf::FieldsNotSet {
-        steps: field_steps(tcx, partial.target, &names, only_method(tcx, finalize)),
-        owner: partial.target.to_string(),
-        names,
+    (!names.is_empty()).then(|| {
+        Leaf::FieldsNotSet(FieldsNotSet {
+            steps: field_steps(tcx, partial.target, &names, only_method(tcx, finalize)),
+            owner: partial.target.to_string(),
+            names,
+        })
     })
 }
 
@@ -149,11 +155,11 @@ pub fn unset_builder_field<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>, name: &str)
         return None;
     }
     let names = vec![name.to_owned()];
-    Some(Leaf::FieldsNotSet {
+    Some(Leaf::FieldsNotSet(FieldsNotSet {
         steps: field_steps(tcx, partial.target, &names, None),
         owner: partial.target.to_string(),
         names,
-    })
+    }))
 }
 
 /// The builder steps that set each of `names` on the struct `target`, for a `help`, with the
@@ -192,12 +198,15 @@ fn extract_field_leaf<'tcx>(
     let name = tag_name(tcx, leaf_ref.args.type_at(1))?;
     let owner = partial.target.to_string();
     match partial.marker_of(&name) {
-        None => Some(Leaf::MissingVariant {
+        None => Some(Leaf::MissingVariant(MissingVariant {
             similar: NearMiss(similar_variant(partial.target, &name)),
             name,
             owner,
-        }),
-        Some(Marker::Void) => Some(Leaf::VariantAlreadyExtracted { name, owner }),
+        })),
+        Some(Marker::Void) => Some(Leaf::VariantAlreadyExtracted(VariantAlreadyExtracted {
+            name,
+            owner,
+        })),
         Some(_) => None,
     }
 }
@@ -207,9 +216,11 @@ fn extract_field_leaf<'tcx>(
 fn finalize_extract_leaf<'tcx>(tcx: TyCtxt<'tcx>, self_ty: Ty<'tcx>) -> Option<Leaf> {
     let partial = extractor(tcx, self_ty)?;
     let names = partial.with_marker(Marker::Present);
-    (!names.is_empty()).then(|| Leaf::VariantsNotExtracted {
-        names,
-        owner: partial.target.to_string(),
+    (!names.is_empty()).then(|| {
+        Leaf::VariantsNotExtracted(VariantsNotExtracted {
+            names,
+            owner: partial.target.to_string(),
+        })
     })
 }
 
@@ -227,14 +238,14 @@ fn from_variant_leaf<'tcx>(
     let name = tag_name(tcx, leaf_ref.args.type_at(1))?;
     let owner = self_ty.to_string();
     if let Some(value) = mismatched(tcx, mismatch, VALUE_ASSOC) {
-        return Some(Leaf::VariantTypeMismatch {
+        return Some(Leaf::VariantTypeMismatch(VariantTypeMismatch {
             name,
             owner,
             expected: value.expected.to_string(),
             actual: projected_type(tcx, value.alias)
                 .map(|ty| ty.to_string())
                 .unwrap_or_else(|| "_".to_owned()),
-        });
+        }));
     }
     if mismatch.is_some() {
         return None;
@@ -242,11 +253,11 @@ fn from_variant_leaf<'tcx>(
     // An enum that derives `FromVariant` implements it for each of its variants, so a missing
     // impl for this tag is a variant the enum lacks; one with no impl at all lacks the derive.
     if owner_has_impl_of(tcx, did, self_ty) {
-        return Some(Leaf::MissingVariant {
+        return Some(Leaf::MissingVariant(MissingVariant {
             similar: NearMiss(similar_variant(self_ty, &name)),
             name,
             owner,
-        });
+        }));
     }
     derive_leaf(tcx, did, self_ty, parent, mismatch)
 }
@@ -267,7 +278,7 @@ fn derive_leaf<'tcx>(
         return None;
     }
     if let Some(partial) = read_partial(tcx, self_ty) {
-        return Some(Leaf::PartialLacksDataTrait {
+        return Some(Leaf::PartialLacksDataTrait(PartialLacksDataTrait {
             kind: partial.kind,
             target: partial.target.to_string(),
             trait_name: tcx.item_name(did).to_string(),
@@ -278,13 +289,13 @@ fn derive_leaf<'tcx>(
                     .filter(|parent| tcx.erase_and_anonymize_regions(parent.self_ty()) == self_ty)
                     .and_then(|parent| partial_operation(tcx, parent)),
             ),
-        });
+        }));
     }
-    Some(Leaf::DataTraitUnimplemented {
+    Some(Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
         owner: self_ty.to_string(),
         trait_name: tcx.item_name(did).to_string(),
         derive: DeriveFix(derive_applies(self_ty, derive).then(|| derive.to_owned())),
-    })
+    }))
 }
 
 /// The `mismatch` when it is on the associated type named `assoc`.

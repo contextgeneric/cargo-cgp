@@ -30,5 +30,5 @@ pub fn variant_mismatch_leaf(resolved: &Resolved) -> Option<&Leaf> {
         .causes
         .iter()
         .map(|cause| &cause.leaf)
-        .find(|leaf| matches!(leaf, Leaf::VariantTypeMismatch { .. }))
+        .find(|leaf| matches!(leaf, Leaf::VariantTypeMismatch(_)))
 }

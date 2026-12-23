@@ -893,10 +893,12 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
             core: CoreProviderFix::default(),
         })
     };
-    let derive = |derive: &str| Leaf::DataTraitUnimplemented {
-        owner: "Shape".to_owned(),
-        trait_name: "HasFields".to_owned(),
-        derive: DeriveFix(Some(derive.to_owned())),
+    let derive = |derive: &str| {
+        Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
+            owner: "Shape".to_owned(),
+            trait_name: "HasFields".to_owned(),
+            derive: DeriveFix(Some(derive.to_owned())),
+        })
     };
     let delegate = |provider: &str| {
         Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
@@ -912,16 +914,20 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
             trait_path: None,
         }))
     };
-    let not_optional = |method: &str| Leaf::FieldNotOptional {
-        name: "port".to_owned(),
-        owner: "Config".to_owned(),
-        convert: call(method, None),
+    let not_optional = |method: &str| {
+        Leaf::FieldNotOptional(FieldNotOptional {
+            name: "port".to_owned(),
+            owner: "Config".to_owned(),
+            convert: call(method, None),
+        })
     };
-    let partial = |method: &str| Leaf::PartialLacksDataTrait {
-        kind: PartialKind::Extractor,
-        target: "Shape".to_owned(),
-        trait_name: "HasExtractor".to_owned(),
-        replacement: call(method, Some("downcast")),
+    let partial = |method: &str| {
+        Leaf::PartialLacksDataTrait(PartialLacksDataTrait {
+            kind: PartialKind::Extractor,
+            target: "Shape".to_owned(),
+            trait_name: "HasExtractor".to_owned(),
+            replacement: call(method, Some("downcast")),
+        })
     };
     let open = CoreProviderHint::OpenDispatch {
         component: "AreaCalculatorComponent".to_owned(),
@@ -980,10 +986,12 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
             nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
         })
     };
-    let variant = |similar: Option<&str>| Leaf::MissingVariant {
-        name: "circle".to_owned(),
-        owner: "Shape".to_owned(),
-        similar: near(similar),
+    let variant = |similar: Option<&str>| {
+        Leaf::MissingVariant(MissingVariant {
+            name: "circle".to_owned(),
+            owner: "Shape".to_owned(),
+            similar: near(similar),
+        })
     };
     let disagreeing_near_misses = [
         [field(Some("first"), None), field(Some("frisk"), None)],

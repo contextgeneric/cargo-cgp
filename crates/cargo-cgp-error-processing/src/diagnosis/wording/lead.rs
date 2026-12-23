@@ -10,9 +10,11 @@ use crate::code::{
     DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED, DEP_WIRING_WITHOUT_PROVIDER_FOR,
 };
 use crate::diagnosis::leaf::{
-    AssocTypeMismatch, Bound, CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, Leaf,
-    MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NotAProvider,
-    ProviderForOtherArguments, UnboundedParameter, UnderivedFields, WiringWithoutProviderFor,
+    AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet,
+    FieldIssue, FieldNotOptional, FieldTypeMismatch, FieldsNotSet, Leaf, MissingDispatchEntry,
+    MissingRedirectWiring, MissingVariant, MissingWiring, NotAProvider, PartialLacksDataTrait,
+    ProviderForOtherArguments, UnboundedParameter, UnderivedFields, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted, WiringWithoutProviderFor,
 };
 use crate::diagnosis::wording::{quoted_list, required_type};
 
@@ -127,46 +129,47 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
                 "{noun} `{assoc}` of `{trait_name}` on `{owner}` is `{actual}`, but {required} is required"
             )
         }
-        Leaf::FieldAlreadySet { name, owner, .. } => {
+        Leaf::FieldAlreadySet(FieldAlreadySet { name, owner, .. }) => {
             format!("field `{name}` of `{owner}` is already set")
         }
-        Leaf::FieldsNotSet { names, owner, .. } => match names.as_slice() {
+        Leaf::FieldsNotSet(FieldsNotSet { names, owner, .. }) => match names.as_slice() {
             [one] => format!("field `{one}` of `{owner}` is not set"),
             _ => format!("fields {} of `{owner}` are not set", quoted_list(names)),
         },
-        Leaf::MissingVariant { name, owner, .. } => {
+        Leaf::MissingVariant(MissingVariant { name, owner, .. }) => {
             format!("missing variant `{name}` on `{owner}`")
         }
-        Leaf::VariantsNotExtracted { names, owner } => match names.as_slice() {
+        Leaf::VariantsNotExtracted(VariantsNotExtracted { names, owner }) => match names.as_slice()
+        {
             [one] => format!("variant `{one}` of `{owner}` is not extracted"),
             _ => format!(
                 "variants {} of `{owner}` are not extracted",
                 quoted_list(names)
             ),
         },
-        Leaf::VariantTypeMismatch {
+        Leaf::VariantTypeMismatch(VariantTypeMismatch {
             name,
             owner,
             expected,
             actual,
-        } => format!(
+        }) => format!(
             "variant `{name}` on `{owner}` has type `{actual}`, but `{expected}` is required"
         ),
-        Leaf::DataTraitUnimplemented {
+        Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
             owner, trait_name, ..
-        } => format!("`{owner}` does not implement `{trait_name}`"),
-        Leaf::VariantAlreadyExtracted { name, owner } => {
+        }) => format!("`{owner}` does not implement `{trait_name}`"),
+        Leaf::VariantAlreadyExtracted(VariantAlreadyExtracted { name, owner }) => {
             format!("variant `{name}` of `{owner}` is already extracted")
         }
-        Leaf::FieldNotOptional { name, owner, .. } => {
+        Leaf::FieldNotOptional(FieldNotOptional { name, owner, .. }) => {
             format!("field `{name}` of `{owner}` is not optional")
         }
-        Leaf::PartialLacksDataTrait {
+        Leaf::PartialLacksDataTrait(PartialLacksDataTrait {
             kind,
             target,
             trait_name,
             ..
-        } => format!(
+        }) => format!(
             "{} of `{target}` does not implement `{trait_name}`",
             kind.with_article()
         ),
@@ -224,15 +227,15 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
         Leaf::UnboundedParameter(_) => DEP_UNBOUNDED_PARAMETER,
         Leaf::FieldTypeMismatch(_) => DEP_FIELD_TYPE_MISMATCH,
         Leaf::AssocTypeMismatch(_) => DEP_ASSOC_TYPE_MISMATCH,
-        Leaf::FieldAlreadySet { .. } => DEP_FIELD_ALREADY_SET,
-        Leaf::FieldsNotSet { .. } => DEP_FIELDS_NOT_SET,
-        Leaf::MissingVariant { .. } => DEP_MISSING_VARIANT,
-        Leaf::VariantsNotExtracted { .. } => DEP_VARIANTS_NOT_EXTRACTED,
-        Leaf::VariantTypeMismatch { .. } => DEP_VARIANT_TYPE_MISMATCH,
-        Leaf::DataTraitUnimplemented { .. } => DEP_DATA_TRAIT_UNIMPLEMENTED,
-        Leaf::VariantAlreadyExtracted { .. } => DEP_VARIANT_ALREADY_EXTRACTED,
-        Leaf::FieldNotOptional { .. } => DEP_FIELD_NOT_OPTIONAL,
-        Leaf::PartialLacksDataTrait { .. } => DEP_PARTIAL_LACKS_DATA_TRAIT,
+        Leaf::FieldAlreadySet(_) => DEP_FIELD_ALREADY_SET,
+        Leaf::FieldsNotSet(_) => DEP_FIELDS_NOT_SET,
+        Leaf::MissingVariant(_) => DEP_MISSING_VARIANT,
+        Leaf::VariantsNotExtracted(_) => DEP_VARIANTS_NOT_EXTRACTED,
+        Leaf::VariantTypeMismatch(_) => DEP_VARIANT_TYPE_MISMATCH,
+        Leaf::DataTraitUnimplemented(_) => DEP_DATA_TRAIT_UNIMPLEMENTED,
+        Leaf::VariantAlreadyExtracted(_) => DEP_VARIANT_ALREADY_EXTRACTED,
+        Leaf::FieldNotOptional(_) => DEP_FIELD_NOT_OPTIONAL,
+        Leaf::PartialLacksDataTrait(_) => DEP_PARTIAL_LACKS_DATA_TRAIT,
         Leaf::CopiedFieldNotCopy(_) => DEP_COPIED_FIELD_NOT_COPY,
         Leaf::SourceWithoutErrorKind { .. } => DEP_SOURCE_WITHOUT_ERROR_KIND,
         Leaf::PayloadWithoutTrait { .. } | Leaf::FieldlessVariant { .. } => {

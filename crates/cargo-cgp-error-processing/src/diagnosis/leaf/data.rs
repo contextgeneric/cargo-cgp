@@ -1,0 +1,126 @@
+//! Causes in extensible data: a builder's or an extractor's state, or a missing data derive.
+
+use crate::diagnosis::leaf::{DeriveFix, MethodFix, NearMiss, StepsFix};
+use crate::diagnosis::node::PartialKind;
+
+/// A field of a record builder that an operation needs unset, which the builder already holds:
+/// a second `build_field`, or a second source of one field in a merge. The builder's partial
+/// type tracks each field's state in a marker, so the operation's `UpdateField` bound finds the
+/// field present where it requires it absent.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct FieldAlreadySet {
+    /// The field set twice, e.g. `first_name`.
+    pub name: String,
+    /// The struct the builder builds, e.g. `Person`.
+    pub owner: String,
+    /// The builder steps that set the field, for the `help`. Like [`NearMiss`], it is not part
+    /// of the leaf's identity.
+    pub steps: StepsFix,
+}
+
+/// Fields of a record builder that an operation needs set, which the builder lacks: a
+/// `finalize_build` before every field is built, or a `take_field` of a field never built.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct FieldsNotSet {
+    /// The unset fields, in declaration order, e.g. `["port"]`.
+    pub names: Vec<String>,
+    /// The struct the builder builds, e.g. `Config`.
+    pub owner: String,
+    /// The builder steps that set each field, for the `help`s. Like [`NearMiss`], it is not
+    /// part of the leaf's identity.
+    pub steps: StepsFix,
+}
+
+/// A variant an extensible-data operation names that the enum does not declare: a cast whose
+/// other enum lacks one of the variants it moves, or a construction by a tag the enum lacks.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct MissingVariant {
+    /// The variant the operation names, e.g. `Bar`.
+    pub name: String,
+    /// The enum that lacks it, e.g. `Big`.
+    pub owner: String,
+    /// A variant the enum declares whose name is a likely slip of this one, for a `help`.
+    pub similar: NearMiss,
+}
+
+/// A variant an extractor has already ruled out, extracted again: the remainder of an
+/// extraction that did not yield the variant, asked for it a second time.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct VariantAlreadyExtracted {
+    /// The variant extracted again, e.g. `Circle`.
+    pub name: String,
+    /// The enum the extractor matches, e.g. `Shape`.
+    pub owner: String,
+}
+
+/// Variants an extractor still holds when it is finalized. A match extracts variants one at a
+/// time, and the remainder finalizes only once every variant is ruled out, so these variants
+/// are the ones the match never handles.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct VariantsNotExtracted {
+    /// The variants not yet extracted, in declaration order, e.g. `["Rectangle"]`.
+    pub names: Vec<String>,
+    /// The enum the extractor matches, e.g. `Shape`.
+    pub owner: String,
+}
+
+/// A variant whose payload is not the type an extensible-data operation requires: a cast
+/// between two enums whose variants of one name carry different payloads. The variant
+/// counterpart of [`FieldTypeMismatch`](super::FieldTypeMismatch).
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct VariantTypeMismatch {
+    /// The variant, e.g. `Foo`.
+    pub name: String,
+    /// The enum whose variant carries the payload, e.g. `FooBarBaz`.
+    pub owner: String,
+    /// The payload type the operation requires, e.g. `u64`.
+    pub expected: String,
+    /// The payload type the variant declares, e.g. `u32`.
+    pub actual: String,
+}
+
+/// A type that does not implement a trait an extensible-data operation needs and a data derive
+/// supplies: `HasFields` (from `#[derive(HasFields)]`), `HasExtractor` (from
+/// `#[derive(ExtractField)]`), `HasBuilder` (from `#[derive(BuildField)]`), and the rest.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct DataTraitUnimplemented {
+    /// The type, e.g. `Shape`.
+    pub owner: String,
+    /// The trait it does not implement, e.g. `HasFields`.
+    pub trait_name: String,
+    /// The derive that implements the trait, named for the `help` when `owner` is a struct or
+    /// enum the crate defines (so a derive can be added to it), e.g. `HasFields`. `None` when
+    /// the derive cannot be added there. Like [`NearMiss`], it is not part of the leaf's
+    /// identity.
+    pub derive: DeriveFix,
+}
+
+/// A field an operation on an optional builder needs held as optional (`set`, `set_optional`),
+/// which the builder holds plainly: the builder is a record's core builder, whose fields are
+/// set or unset, not an optional one.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct FieldNotOptional {
+    /// The field, e.g. `foo`.
+    pub name: String,
+    /// The struct the builder builds, e.g. `Context`.
+    pub owner: String,
+    /// The conversion to an optional builder (`to_optional`), when the builder takes it, for
+    /// the `help`. Like [`NearMiss`], it is not part of the leaf's identity.
+    pub convert: MethodFix,
+}
+
+/// A partial value (a record builder or an enum extractor) given to an operation that needs a
+/// trait the struct or enum itself implements, which no partial value does: `downcast` called
+/// on the remainder of an earlier downcast, where an extractor takes `downcast_fields`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct PartialLacksDataTrait {
+    /// What the partial value is.
+    pub kind: PartialKind,
+    /// The struct or enum it builds or matches, e.g. `FooBarBaz`.
+    pub target: String,
+    /// The trait it does not implement, e.g. `HasExtractor`.
+    pub trait_name: String,
+    /// The method a partial value takes in place of the one called, for the `help`. Like
+    /// [`NearMiss`], it is not part of the leaf's identity.
+    pub replacement: MethodFix,
+}

@@ -2,11 +2,13 @@
 
 use crate::diagnosis::leaf::{
     Adapter, AdapterFix, AssocTypeMismatch, Bound, BoundFix, BoundHint, CopiedFieldFix,
-    CopiedFieldNotCopy, CoreProviderFix, CoreProviderHint, DeriveFix, DispatchMismatchFix,
-    DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute, Field, FieldIssue, KeySegment, Leaf,
-    MethodFix, MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NearMiss, NotAProvider,
-    PayloadFix, ProvidedComponent, ProvidesFix, RoutingHint, StepsFix, SuggestedCall,
-    UnboundedParameter, UnderivedFields, WiringWithoutProviderFor, borrowed_type,
+    CopiedFieldNotCopy, CoreProviderFix, CoreProviderHint, DataTraitUnimplemented, DeriveFix,
+    DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute, Field,
+    FieldAlreadySet, FieldIssue, FieldNotOptional, FieldsNotSet, KeySegment, Leaf, MethodFix,
+    MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring, NearMiss,
+    NotAProvider, PartialLacksDataTrait, PayloadFix, ProvidedComponent, ProvidesFix, RoutingHint,
+    StepsFix, SuggestedCall, UnboundedParameter, UnderivedFields, WiringWithoutProviderFor,
+    borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -115,7 +117,9 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fixes.extend(assoc_mismatch_help(leaf).map(whole));
             fixes.extend(dispatch_mismatch_help(leaf).map(whole));
         }
-        Leaf::FieldsNotSet { steps, .. } => fixes.extend(set_field_helps(steps).map(whole)),
+        Leaf::FieldsNotSet(FieldsNotSet { steps, .. }) => {
+            fixes.extend(set_field_helps(steps).map(whole));
+        }
         Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
             field,
             field_ty,
@@ -164,34 +168,34 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fix: BoundFix(Some(hint)),
             ..
         }) => fixes.push(whole(bound_help(hint))),
-        Leaf::FieldAlreadySet { name, steps, .. } => {
+        Leaf::FieldAlreadySet(FieldAlreadySet { name, steps, .. }) => {
             fixes.extend(remove_step_help(name, steps).map(whole));
         }
-        Leaf::MissingVariant { owner, similar, .. } => {
+        Leaf::MissingVariant(MissingVariant { owner, similar, .. }) => {
             if let Some(similar) = &similar.0 {
                 fixes.push(whole(format!(
                     "a similar variant exists on `{owner}`: `{similar}`"
                 )));
             }
         }
-        Leaf::DataTraitUnimplemented {
+        Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
             owner,
             derive: DeriveFix(Some(derive)),
             ..
-        } => fixes.push((FixKind::DeriveData, owner.clone(), Some(derive.clone()))),
-        Leaf::FieldNotOptional {
+        }) => fixes.push((FixKind::DeriveData, owner.clone(), Some(derive.clone()))),
+        Leaf::FieldNotOptional(FieldNotOptional {
             convert: MethodFix(Some(call)),
             ..
-        } => fixes.push(whole(format!(
+        }) => fixes.push(whole(format!(
             "call `{}` on the builder first to hold each field as optional{}",
             call.method,
             trait_note(call)
         ))),
-        Leaf::PartialLacksDataTrait {
+        Leaf::PartialLacksDataTrait(PartialLacksDataTrait {
             kind,
             replacement: MethodFix(Some(call)),
             ..
-        } => {
+        }) => {
             if let Some(replaces) = &call.replaces {
                 fixes.push(whole(format!(
                     "call `{}` in place of `{replaces}` on {}{}",
