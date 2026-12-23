@@ -1,6 +1,6 @@
 //! Matching an `E0119` caret to the conflicting wiring impls and routing the pair.
 
-use cargo_cgp_error_processing::WiringConflict;
+use cargo_cgp_error_processing::{Claim, WiringConflict};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
@@ -26,18 +26,10 @@ pub enum ConflictTrait {
     Other,
 }
 
-/// What to do with an `E0119` recognized as a duplicate-key wiring conflict.
-pub enum ConflictAction {
-    /// Drop this diagnostic entirely: it is the redundant `IsProviderFor` half of the pair.
-    Suppress,
-    /// Rewrite this diagnostic's header from the recovered conflict.
-    Rewrite(WiringConflict),
-}
-
 /// Classify an `E0119` at `primary_span` as a duplicate-key wiring conflict, or return `None` if
 /// no CGP wiring conflict sits at that caret (so the caller leaves the diagnostic to the ordinary
 /// fallback). `variant` routes the recognized shapes: the `IsProviderFor` half of a generated
-/// pair is dropped (when its companion conflict is confirmed to be reported alongside), a
+/// pair is a `Claim::Drop` (when its companion conflict is confirmed to be reported alongside), a
 /// `DelegateComponent` half is rewritten from the conflicting entries, and any other trait is
 /// tried as a `cgp_namespace!` conflict on the user's own namespace trait. `label_spans` are the
 /// diagnostic's labelled spans, searched (minus the primary) for the "first implementation here"
@@ -47,21 +39,19 @@ pub fn classify_wiring_conflict(
     variant: ConflictTrait,
     primary_span: Span,
     label_spans: &[Span],
-) -> Option<ConflictAction> {
+) -> Option<Claim<WiringConflict>> {
     // An `IsProviderFor` conflict is always the redundant half of a generated pair: the macro
     // emits the `IsProviderFor` impl alongside a `DelegateComponent` entry impl or a provider
     // trait impl, and the paired impls conflict exactly when the `IsProviderFor` copies do, so it
     // is dropped whenever the companion pair is confirmed, whichever trait it is on.
     if variant == ConflictTrait::IsProviderFor {
-        return suppressible_is_provider_for(tcx, primary_span, label_spans)
-            .then_some(ConflictAction::Suppress);
+        return suppressible_is_provider_for(tcx, primary_span, label_spans).then_some(Claim::Drop);
     }
 
     if variant == ConflictTrait::Other {
         // A duplicate `cgp_namespace!` entry conflicts on the user's own namespace trait, which
         // the message names instead of `DelegateComponent`.
-        return classify_namespace_conflict(tcx, primary_span, label_spans)
-            .map(ConflictAction::Rewrite);
+        return classify_namespace_conflict(tcx, primary_span, label_spans).map(Claim::Take);
     }
 
     let delegate_did = find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)?;
@@ -82,11 +72,7 @@ pub fn classify_wiring_conflict(
         .filter(|&&sp| !same_range(sp, primary_span))
         .find_map(|&sp| impls.iter().find(|i| same_range(i.def_span, sp)));
 
-    Some(ConflictAction::Rewrite(build_conflict(
-        tcx,
-        conflicting,
-        first,
-    )?))
+    build_conflict(tcx, conflicting, first).map(Claim::Take)
 }
 
 /// Whether an `E0119` on `IsProviderFor` impls is safe to drop as the redundant half of a

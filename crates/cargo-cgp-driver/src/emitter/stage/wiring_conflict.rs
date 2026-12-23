@@ -7,7 +7,7 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::config::{DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
-use crate::detect::{self, ConflictAction, ConflictTrait};
+use crate::detect::{self, ConflictTrait};
 use crate::emitter::edit::main_message_text;
 use crate::emitter::pipeline::{Reshape, SpanPolicy};
 
@@ -38,12 +38,8 @@ pub fn wiring_conflict(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Option<Clai
         .into_iter()
         .map(|label| label.span)
         .collect();
-    let claim = match detect::classify_wiring_conflict(tcx, variant, primary_span, &label_spans)? {
-        ConflictAction::Suppress => Claim::Drop,
-        ConflictAction::Rewrite(conflict) => Claim::Take(Reshape::new(
-            ClassPlan::wiring_conflict(&conflict),
-            SpanPolicy::Keep,
-        )),
-    };
-    Some(claim)
+    let claim = detect::classify_wiring_conflict(tcx, variant, primary_span, &label_spans)?;
+    Some(
+        claim.map(|conflict| Reshape::new(ClassPlan::wiring_conflict(&conflict), SpanPolicy::Keep)),
+    )
 }
