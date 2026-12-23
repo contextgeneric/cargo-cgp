@@ -5,8 +5,8 @@ use rustc_interface::interface::{Compiler, Config};
 use rustc_middle::ty::TyCtxt;
 
 use crate::config::BUG_REPORT_URL;
-use crate::emitter;
 use crate::expand::{ExpandRequest, print_expansion};
+use crate::{emitter, emitter_context};
 
 /// The driver's [`rustc_driver::Callbacks`] implementation: `config` installs the [`emitter`] and
 /// wraps the `required_analysis` query ([`emitter::override_required_analysis`]),
@@ -26,7 +26,7 @@ impl rustc_driver::Callbacks for CgpCallbacks {
         // `std::option::Option<std::string::String>`), as rustc's own driver does; a compiler
         // embedded through `rustc_driver` otherwise prints full paths.
         config.opts.trimmed_def_paths = true;
-        emitter::install(config, BUG_REPORT_URL);
+        emitter_context::install(config, BUG_REPORT_URL);
         if self.expand.is_none() {
             // Queue the diagnostics of rustc's analysis, to transform them once it ends, with no
             // lock held.

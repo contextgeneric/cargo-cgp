@@ -8,23 +8,22 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::emitter::{
-    ArgumentReaderComponent, AutoDispatchOverlapStage, BufferEditorComponent, CgpEmitter,
-    CgpImplMisuseStage, CheckAtUnitParametersStage, CheckEntryPreferrerComponent,
-    CompositeStepOutOfOrderStage, ConsumerTraitAsKeyStage, CrateFactReaderComponent,
-    DerivedComponentWithoutArgsStage, DiagnosticReaderComponent, DiagnosticResolverComponent,
-    DiagnosticTypeProviderComponent, DropMacrolessConsequence, DuplicateCheckStage,
-    DuplicateCheckTraitStage, EditBufferInCore, EntryParametersStage, FirstTake,
-    GenericDefaultImplStage, GetterReturnsNonCopyStage, InnerEmitterTypeProviderComponent,
-    LogFieldNotLogValueStage, LoopKeyStage, MessageSearcherComponent, MissingUseProviderStage,
-    OrphanConflictStage, ProviderTraitInUsesStage, QuestionMarkCascade,
-    QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,
-    RecordRejectedVariant, ReportMacrolessProvider, SpanReaderComponent, SpanTypeProviderComponent,
-    StageComponent, UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
-    UnprovableRequirementReaderComponent, UnresolvedWiringOverflowStage, UntypedRaiseStage,
-    WiringConflictStage, WrapForeignErrorStage,
+    ArgumentReaderComponent, AutoDispatchOverlapStage, BufferEditorComponent, CgpImplMisuseStage,
+    CheckAtUnitParametersStage, CheckEntryPreferrerComponent, CompositeStepOutOfOrderStage,
+    ConsumerTraitAsKeyStage, CrateFactReaderComponent, DerivedComponentWithoutArgsStage,
+    DiagnosticReaderComponent, DiagnosticResolverComponent, DiagnosticTypeProviderComponent,
+    DropMacrolessConsequence, DuplicateCheckStage, DuplicateCheckTraitStage, EditBufferInCore,
+    EntryParametersStage, FirstTake, GenericDefaultImplStage, GetterReturnsNonCopyStage,
+    InnerEmitterTypeProviderComponent, LogFieldNotLogValueStage, LoopKeyStage,
+    MessageSearcherComponent, MissingUseProviderStage, OrphanConflictStage,
+    ProviderTraitInUsesStage, QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner,
+    ReadRequirementsFromCore, RecordRejectedVariant, ReportMacrolessProvider, SpanReaderComponent,
+    SpanTypeProviderComponent, StageComponent, UndeclaredRequirementStage, UndeclaredTraitStage,
+    UnimportedAbstractTypeStage, UnprovableRequirementReaderComponent,
+    UnresolvedWiringOverflowStage, UntypedRaiseStage, WiringConflictStage, WrapForeignErrorStage,
 };
 use crate::emitter_context::{
-    PreferEntryWithObligation, ReadCrateFactsFromTls, ResolveThroughAnchors,
+    CgpEmitter, PreferEntryWithObligation, ReadCrateFactsFromTls, ResolveThroughAnchors,
 };
 
 delegate_components! {
