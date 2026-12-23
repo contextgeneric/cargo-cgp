@@ -4,13 +4,13 @@
 use cargo_cgp_error_processing::{
     BorrowShape, CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch, Leaf,
 };
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
-use rustc_span::sym;
-
-use crate::config::{
+use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, CLONE_FIELD_TYPE, COPY_FIELD_TYPE, USE_CONTEXT_TYPE,
     VALUE_GETTER_TRAIT,
 };
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
+use rustc_span::sym;
+
 use crate::resolve::classify::{builder_target, field_type};
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{

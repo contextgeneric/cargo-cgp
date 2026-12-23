@@ -1,10 +1,12 @@
 //! Recognizing the variant walk that `#[derive_dispatch]` and `#[cgp_auto_dispatch]` generate.
 
+use cargo_cgp_item_names::{
+    CGP_FIELD_CRATE, DISPATCH_WALK_PREFIX, EITHER_TYPE, FIELD_TYPE, VOID_TYPE,
+};
 use cargo_cgp_macro_names::dispatch_walk_name;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::config::{CGP_FIELD_CRATE, DISPATCH_WALK_PREFIX, EITHER_TYPE, FIELD_TYPE, VOID_TYPE};
 use crate::resolve::query::{decode_symbol, is_cgp_item};
 
 /// The method a dispatch walk dispatches, when `def_id` is one: a trait named

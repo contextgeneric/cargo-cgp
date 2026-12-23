@@ -1,11 +1,11 @@
 //! The stage for a duplicate-key wiring conflict.
 
 use cargo_cgp_error_processing::{CanPlanClass, Claim, WiringConflict};
+use cargo_cgp_item_names::{DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
-use crate::config::{DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use crate::detect::{self, ConflictTrait};
 use crate::emitter::pipeline::{
     CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf,

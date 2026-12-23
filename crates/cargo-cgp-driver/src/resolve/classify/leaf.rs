@@ -6,12 +6,12 @@ use cargo_cgp_error_processing::{
     MissingWiring, MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix,
     delegate_leaf_shape,
 };
+use cargo_cgp_item_names::{
+    CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT, HAS_FIELD_TRAIT,
+};
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::config::{
-    CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT, HAS_FIELD_TRAIT,
-};
 use crate::resolve::classify::{
     bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
     core_provider_hint, dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type,

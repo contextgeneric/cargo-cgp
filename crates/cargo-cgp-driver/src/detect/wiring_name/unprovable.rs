@@ -1,9 +1,9 @@
 //! The requirements a wiring entry whose value does not resolve leaves unprovable.
 
+use cargo_cgp_item_names::CAN_USE_COMPONENT_TRAIT;
 use rustc_hir::{QPath, TyKind};
 use rustc_middle::ty::TyCtxt;
 
-use crate::config::CAN_USE_COMPONENT_TRAIT;
 use crate::resolve::query::marker_to_consumer;
 
 /// The requirements a wiring entry with an unresolved value leaves unprovable, as the compiler

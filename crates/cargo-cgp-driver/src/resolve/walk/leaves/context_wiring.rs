@@ -1,8 +1,8 @@
 //! The unmet `DelegateComponent` lookups on the context, and the tables its entries forward to.
 
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 
-use crate::config::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use crate::resolve::query::{
     holds, impl_where_obligations, is_cgp_item, may_hold_for_some_unknown, trim_unknown_path_tail,
 };

@@ -2,11 +2,11 @@
 //! names.
 
 use cargo_cgp_error_processing::{ComponentNotImported, KeyNamesNoComponent, UnresolvedWiringName};
+use cargo_cgp_item_names::COMPONENT_MARKER_SUFFIX;
 use rustc_hir::{QPath, TyKind};
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::config::COMPONENT_MARKER_SUFFIX;
 use crate::detect::wiring_name::component::{
     consumer_component, consumer_trait_named, is_type_declared,
 };

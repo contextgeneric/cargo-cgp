@@ -1,11 +1,11 @@
 //! Which obligations the descent walks into, and which it drops as scaffolding.
 
-use rustc_middle::ty::{self, Ty, TyCtxt};
-
-use crate::config::{
+use cargo_cgp_item_names::{
     CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT,
     HAS_FIELD_TRAIT, IS_PROVIDER_FOR_TRAIT,
 };
+use rustc_middle::ty::{self, Ty, TyCtxt};
+
 use crate::resolve::data::is_data_trait;
 use crate::resolve::query::{dispatch_walk_method, is_cgp_item, is_provider_trait};
 

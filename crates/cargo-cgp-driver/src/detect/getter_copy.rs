@@ -3,12 +3,12 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/getters.md`.
 
 use cargo_cgp_error_processing::{GetterReturnsNonCopy, OwnedGetter};
+use cargo_cgp_item_names::{CGP_FIELD_CRATE, COPY_VALUE_FN};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{ExprKind, QPath};
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt, Upcast as _};
 use rustc_span::Span;
 
-use crate::config::{CGP_FIELD_CRATE, COPY_VALUE_FN};
 use crate::resolve::classify::borrow_shape;
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{holds, is_cgp_item, local_body_exprs};

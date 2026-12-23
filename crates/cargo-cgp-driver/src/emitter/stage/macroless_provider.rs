@@ -2,11 +2,11 @@
 //! leaves behind.
 
 use cargo_cgp_error_processing::{CanPlanClass, Claim, ProviderImplWithoutMacro};
+use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
-use crate::config::IS_PROVIDER_FOR_TRAIT;
 use crate::detect;
 use crate::emitter::pipeline::{
     CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,

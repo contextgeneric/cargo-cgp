@@ -1,11 +1,11 @@
 //! Rendering a type to its dependency-tree form, resugaring CGP's type-level spines.
 
+use cargo_cgp_item_names::{
+    CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CONS_TYPE, EITHER_TYPE, FIELD_TYPE, NIL_TYPE, VOID_TYPE,
+};
 use cargo_cgp_shape::{ShapeTag, render_enum_shape, render_struct_shape};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::config::{
-    CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CONS_TYPE, EITHER_TYPE, FIELD_TYPE, NIL_TYPE, VOID_TYPE,
-};
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{decode_index, decode_symbol, is_cgp_item, is_nil};
 

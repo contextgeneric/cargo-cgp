@@ -1,11 +1,11 @@
 //! The `#[check_providers]` anchor: matching the failing provider entry by span.
 
 use cargo_cgp_error_processing::Resolved;
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::config::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use crate::resolve::anchor::provider_obligation;
 use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::query::{check_impls_at, is_cgp_item, marker_to_consumer};

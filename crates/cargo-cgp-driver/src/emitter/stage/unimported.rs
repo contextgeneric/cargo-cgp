@@ -4,13 +4,13 @@
 use cargo_cgp_error_processing::{
     CanPlanClass, Claim, UndeclaredRequirement, UnimportedAbstractType,
 };
+use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_signals::unresolved_type_name;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::detect::{self, DetectedUndeclaredRequirement, DetectedUnimportedAbstractType};
 use crate::emitter::pipeline::{
     CanEditBuffer, CanReadArgument, CanReadDiagnostic, HasDiagnosticType, HasReshapeType,

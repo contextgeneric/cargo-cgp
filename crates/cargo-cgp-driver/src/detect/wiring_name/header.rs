@@ -11,13 +11,13 @@ use cargo_cgp_error_processing::{
     ComponentNotImported, ComponentNotInModule, DerivedComponentName, UnresolvedWiringName,
     derived_component_name_fix_message,
 };
+use cargo_cgp_item_names::COMPONENT_MARKER_SUFFIX;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{GenericArg, ItemKind, Path, UseKind, UseTree};
 use rustc_middle::ty::{self, GenericParamDefKind, TyCtxt};
 use rustc_span::def_id::{DefId, LocalDefId, LocalModId};
 use rustc_span::{BytePos, Span};
 
-use crate::config::COMPONENT_MARKER_SUFFIX;
 use crate::detect::wiring_name::{FixCx, import_edit, name_fix};
 use crate::emitter::Suggestion;
 use crate::resolve::query::{

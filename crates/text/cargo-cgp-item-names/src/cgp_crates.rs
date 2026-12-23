@@ -1,6 +1,9 @@
 //! CGP's umbrella crate and the crates whose items count as evidence of CGP.
 
-use crate::config::{CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, CGP_TYPE_CRATE};
+use crate::cgp_base_types::CGP_BASE_TYPES_CRATE;
+use crate::cgp_component::CGP_COMPONENT_CRATE;
+use crate::cgp_field::CGP_FIELD_CRATE;
+use crate::cgp_type::CGP_TYPE_CRATE;
 
 /// The umbrella crate a CGP program depends on and names (`use cgp::prelude::*`). Together with
 /// [`CGP_CRATES`], its presence among the crates a compilation uses is the evidence that the

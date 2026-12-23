@@ -1,9 +1,8 @@
 //! Whether the crate being compiled uses CGP, and whether an item comes from one of CGP's crates.
 
+use cargo_cgp_item_names::{CGP_CRATES, CGP_UMBRELLA_CRATE};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::def_id::DefId;
-
-use crate::config::{CGP_CRATES, CGP_UMBRELLA_CRATE};
 
 /// Whether the crate being compiled uses `cgp` or one of its own crates ([`CGP_CRATES`]): the
 /// compiler-side evidence that a diagnostic it emits can carry a CGP encoding at all. A crate that

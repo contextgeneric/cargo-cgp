@@ -1,10 +1,10 @@
 //! The forwarding-entry anchor: a `Key -> Table` wiring entry whose table lacks the key.
 
 use cargo_cgp_error_processing::Resolved;
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use rustc_middle::ty::TypeVisitableExt as _;
 use rustc_span::Span;
 
-use crate::config::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use crate::resolve::anchor::consumer_obligation;
 use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::query::{

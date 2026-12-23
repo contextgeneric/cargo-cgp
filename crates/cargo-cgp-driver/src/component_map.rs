@@ -7,10 +7,9 @@
 use std::collections::HashMap;
 
 use cargo_cgp_error_processing::rewrite::ComponentTraitNames;
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
-
-use crate::config::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 
 /// Build the component-name map from the `TyCtxt` currently in thread-local scope, returning
 /// an empty map if none is present.

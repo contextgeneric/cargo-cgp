@@ -1,10 +1,10 @@
 //! The adapter types that make a wired type a provider of the trait its slot needs.
 
 use cargo_cgp_error_processing::Adapter;
+use cargo_cgp_item_names::CGP_PRELUDE_PATH;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
 
-use crate::config::CGP_PRELUDE_PATH;
 use crate::resolve::classify::known_obligation;
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{holds, import_path, is_provider_trait};

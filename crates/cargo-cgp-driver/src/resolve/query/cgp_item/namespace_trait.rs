@@ -1,9 +1,9 @@
 //! Recognizing a namespace lookup trait by its shape and its evidence of CGP.
 
+use cargo_cgp_item_names::DELEGATE_ASSOC;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::config::DELEGATE_ASSOC;
 use crate::resolve::query::{is_cgp_crate_trait, is_component_marker, is_path_cons};
 
 /// Whether `def_id` is a **namespace lookup trait**: the fingerprint every `cgp_namespace!`
@@ -39,10 +39,10 @@ pub fn has_namespace_shape(tcx: TyCtxt<'_>, def_id: DefId) -> bool {
 pub const MAX_NAMESPACE_DEPTH: u32 = 8;
 
 /// Whether a namespace-shaped trait shows that CGP generated it: it is one of CGP's own
-/// ([`CGP_CRATES`](crate::config::CGP_CRATES), such as `DefaultNamespace`), an impl of it is keyed
-/// by a component marker or a `PathCons` path (the entries `cgp_namespace!` writes), or an impl's
-/// `where` clause names a parent namespace that shows the same evidence (the inheritance blanket
-/// every child namespace gets).
+/// ([`CGP_CRATES`](cargo_cgp_item_names::CGP_CRATES), such as `DefaultNamespace`), an impl of it is
+/// keyed by a component marker or a `PathCons` path (the entries `cgp_namespace!` writes), or an
+/// impl's `where` clause names a parent namespace that shows the same evidence (the inheritance
+/// blanket every child namespace gets).
 pub fn namespace_has_cgp_evidence(tcx: TyCtxt<'_>, def_id: DefId, depth: u32) -> bool {
     if is_cgp_crate_trait(tcx, def_id) {
         return true;

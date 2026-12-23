@@ -34,6 +34,7 @@ cargo-cgp-candidate-list = { workspace = true }
 cargo-cgp-caret = { workspace = true }
 cargo-cgp-dedup = { workspace = true }
 cargo-cgp-explain-footer = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
 cargo-cgp-macro-names = { workspace = true }
 cargo-cgp-order = { workspace = true }
 cargo-cgp-shape = { workspace = true }

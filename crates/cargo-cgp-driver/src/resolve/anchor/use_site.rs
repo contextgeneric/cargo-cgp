@@ -3,10 +3,10 @@
 use cargo_cgp_error_processing::{
     CanMergeCauses as _, Causes, ConsumerFailure, RealLeaf, Resolved, ResolvedClass,
 };
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
 
-use crate::config::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
 use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::query::{

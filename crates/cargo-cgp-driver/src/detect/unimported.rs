@@ -5,12 +5,12 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
 use cargo_cgp_error_processing::UnimportedAbstractType;
+use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
 
-use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::resolve::query::{
     abstract_type_component_marker, has_context_param, is_consumer_trait, is_provider_trait,
     trait_items_named,

@@ -3,13 +3,13 @@
 use cargo_cgp_error_processing::{
     ErrorKindFacts, Leaf, RaiserEntryFacts, SourceWithoutErrorKind, error_kind_fix,
 };
-use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
-use rustc_span::{Symbol, sym};
-
-use crate::config::{
+use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, CGP_ERROR_CRATE, DELEGATE_COMPONENT_TRAIT,
     ERROR_IMPL_KIND_TRAIT, ERROR_RAISER_COMPONENT, ERROR_RAISER_TRAIT,
 };
+use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
+use rustc_span::{Symbol, sym};
+
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{
     find_cgp_trait, holds, is_cgp_item, is_local_adt, redirect_path, render_provider,

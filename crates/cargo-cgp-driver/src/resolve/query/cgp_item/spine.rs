@@ -1,11 +1,11 @@
 //! Reading CGP's type-level spines: paths, the `Nil` terminator, symbols, and indices.
 
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
-
-use crate::config::{
+use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CHARS_TYPE, INDEX_TYPE, NIL_TYPE, PATH_CONS_TYPE,
     SYMBOL_TYPE,
 };
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
+
 use crate::resolve::query::is_cgp_item;
 
 /// Whether `ty` is CGP's type-level path spine `PathCons<…>`: an `open`/namespace redirect key,

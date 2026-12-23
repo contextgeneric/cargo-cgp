@@ -1,12 +1,12 @@
 //! Which traits are CGP's extensible-data traits, and which of their obligations are plumbing.
 
-use rustc_middle::ty::{self, TyCtxt};
-use rustc_span::def_id::DefId;
-
-use crate::config::{
+use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CGP_FIELD_EXTRA_CRATE, CONS_TYPE, DATA_DERIVES,
     EITHER_TYPE, FIELD_ACCESS_TRAITS, NIL_TYPE, VOID_TYPE,
 };
+use rustc_middle::ty::{self, TyCtxt};
+use rustc_span::def_id::DefId;
+
 use crate::resolve::query::is_cgp_item;
 
 /// Whether `did` is one of CGP's extensible-data traits: a trait the `cgp-field` or

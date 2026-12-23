@@ -1,11 +1,11 @@
 //! Surfacing an associated-type mismatch the trait-clause walk cannot see.
 
+use cargo_cgp_item_names::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode};
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCtxt;
 
-use crate::config::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
 use crate::resolve::query::{holds_projection, impls_concrete_first, is_cgp_item, match_impl};
 
 /// An unmet associated-type projection carried by the impl that would satisfy an obligation:

@@ -1,14 +1,13 @@
 //! Two check tables in one module whose check traits share a name.
 
 use cargo_cgp_error_processing::{CheckForm, CheckTraitName, DuplicateCheckTrait};
-use cargo_cgp_macro_names::invokes_macro;
-use rustc_span::Span;
-use rustc_span::hygiene::{ExpnKind, MacroKind};
-
-use crate::config::{
+use cargo_cgp_item_names::{
     CHECK_COMPONENTS_MACRO, CHECK_COMPONENTS_TRAIT_PREFIX, DELEGATE_AND_CHECK_COMPONENTS_MACRO,
     DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX,
 };
+use cargo_cgp_macro_names::invokes_macro;
+use rustc_span::Span;
+use rustc_span::hygiene::{ExpnKind, MacroKind};
 
 /// The duplicate check trait an `E0428` ("the name `name` is defined multiple times") is about,
 /// when both definitions, `first` (rustc's earlier definition) and `second` (the caret), come from

@@ -1,14 +1,14 @@
 //! Recognizing the builder steps that `#[builder]` and `#[cgp_builder]` generate, by their marker
 //! supertraits.
 
+use cargo_cgp_item_names::{
+    BUILD_FIELD_TRAIT, CGP_FIELD_CRATE, IS_COMPOSITE_BUILDER_STEP_TRAIT,
+    IS_FIELD_BUILDER_STEP_TRAIT, IS_RECORD_BUILDER_STEP_TRAIT, VALUE_ASSOC,
+};
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
 
-use crate::config::{
-    BUILD_FIELD_TRAIT, CGP_FIELD_CRATE, IS_COMPOSITE_BUILDER_STEP_TRAIT,
-    IS_FIELD_BUILDER_STEP_TRAIT, IS_RECORD_BUILDER_STEP_TRAIT, VALUE_ASSOC,
-};
 use crate::resolve::query::{decode_symbol, is_cgp_item};
 
 /// The marker a builder step's trait carries, with what the step builds.

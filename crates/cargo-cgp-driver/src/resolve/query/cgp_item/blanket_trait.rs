@@ -1,9 +1,9 @@
 //! Recognizing a `#[cgp_fn]` or `#[blanket_trait]` blanket trait by its blanket's evidence of CGP.
 
+use cargo_cgp_item_names::CGP_CRATES;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::def_id::DefId;
 
-use crate::config::CGP_CRATES;
 use crate::resolve::query::{is_cgp_crate_trait, is_consumer_trait};
 
 /// Whether `def_id` is a **blanket trait**: one carrying a blanket impl over a bare context

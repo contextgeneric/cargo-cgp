@@ -4,10 +4,10 @@ use cargo_cgp_error_processing::{
     DispatchMismatchFacts, DispatchMismatchOwner, DispatchMismatchShape, WiringHop, WiringHopFacts,
     dispatch_mismatch_shape, wiring_hop,
 };
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, USE_CONTEXT_TYPE};
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
 
-use crate::config::{CGP_COMPONENT_CRATE, USE_CONTEXT_TYPE};
 use crate::resolve::query::{
     consumer_of_provider, dispatch_walk_method, impl_where_obligations, is_auto_dispatch_trait,
     is_cgp_item, is_local_adt, is_provider_trait,

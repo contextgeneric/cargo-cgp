@@ -10,6 +10,9 @@ use cargo_cgp_error_processing::{
     BodyMistakeFacts, BodyMistakeKind, BodySignal, LogFieldForm, LogFieldNotLogValue,
     QuestionMarkOnForeignError, UntypedRaise, WrapForeignError, body_mistake,
 };
+use cargo_cgp_item_names::{
+    CGP_ERROR_CRATE, CGP_LOG_EXTRA_CRATE, LOG_KEYS_CONST, LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT,
+};
 use rustc_ast::LitKind;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, Expr, ExprKind, GenericArg, MatchSource, Node, QPath};
@@ -21,9 +24,6 @@ use rustc_span::{Span, sym};
 use rustc_trait_selection::traits::ObligationCause;
 use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 
-use crate::config::{
-    CGP_ERROR_CRATE, CGP_LOG_EXTRA_CRATE, LOG_KEYS_CONST, LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT,
-};
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{
     ExprTyper, enclosing_trait_impl, holds, is_cgp_definition_impl, is_cgp_item, local_body_exprs,

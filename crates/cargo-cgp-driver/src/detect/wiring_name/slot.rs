@@ -6,15 +6,15 @@
 //! not resolve carries no trace of the macro in its own span, so the position is read back from the
 //! HIR.
 
+use cargo_cgp_item_names::{
+    CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, PATH_CONS_TYPE,
+};
 use rustc_hir::def::Res;
 use rustc_hir::def_id::LocalDefId;
 use rustc_hir::{GenericArg, ImplItemKind, ItemKind, QPath, TyKind};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
-use crate::config::{
-    CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, PATH_CONS_TYPE,
-};
 use crate::resolve::query::{has_context_param, is_cgp_item, local_trait_impls, same_range};
 
 /// Where a name at a span sits.

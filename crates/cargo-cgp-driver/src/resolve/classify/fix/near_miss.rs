@@ -1,11 +1,11 @@
 //! Finding a near miss for a missing field or wiring key: a similar name the program wrote.
 
 use cargo_cgp_error_processing::WiringKey;
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, INDEX_TYPE};
 use cargo_cgp_similar::{similar_key, similar_name};
 use rustc_hir::def::CtorKind;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::config::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, INDEX_TYPE};
 use crate::resolve::classify::has_named_fields;
 use crate::resolve::query::{describe_key, find_cgp_trait};
 

@@ -1,11 +1,11 @@
 //! A `#[default_impl]` on a provider impl that is generic over a parameter.
 
 use cargo_cgp_error_processing::{GenericDefaultImpl, WiringKey};
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
 
-use crate::config::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use crate::detect::conflict::impl_delegate_type;
 use crate::resolve::query::{
     describe_key, impls_declaring_param_at, is_cgp_item, is_namespace_lookup_trait,

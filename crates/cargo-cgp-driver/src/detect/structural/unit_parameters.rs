@@ -8,6 +8,7 @@
 //! `Provider: IsProviderFor<Marker, Context>` that reads like a broken provider.
 
 use cargo_cgp_error_processing::{CheckAtUnitParameters, CheckForm};
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_infer::traits::Obligation;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
@@ -18,7 +19,6 @@ use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 use super::check_macro_at;
-use crate::config::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use crate::resolve::query::{
     can_use_component_supertrait, check_impls_at, find_cgp_trait, fresh_impl_ref,
     marker_to_consumer,

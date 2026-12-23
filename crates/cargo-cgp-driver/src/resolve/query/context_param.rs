@@ -1,15 +1,14 @@
 //! Reading the reserved `__Context__` parameter the CGP macros give their generated impls.
 
+use cargo_cgp_item_names::{
+    CGP_BUILDER_MACRO, CGP_FN_MACRO, CGP_IMPL_CONTEXT_PARAM, CGP_IMPL_MACRO, CGP_MODULE_MACRO,
+};
 use cargo_cgp_macro_names::invokes_macro;
 use rustc_hir::{GenericParamKind, ItemKind, ParamName};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::hygiene::{ExpnKind, MacroKind};
-
-use crate::config::{
-    CGP_BUILDER_MACRO, CGP_FN_MACRO, CGP_IMPL_CONTEXT_PARAM, CGP_IMPL_MACRO, CGP_MODULE_MACRO,
-};
 
 /// Whether the impl declares a type parameter named `__Context__`, the reserved context the CGP
 /// macros give their generated impls. Read from the HIR, so no query on the impl is forced.

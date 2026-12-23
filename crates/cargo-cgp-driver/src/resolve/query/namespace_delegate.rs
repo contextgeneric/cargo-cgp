@@ -8,12 +8,12 @@
 //! write instead. A missing component's routing hint asks the same of a context's join: whether the
 //! namespace it joins routes the component at all.
 
+use cargo_cgp_item_names::DELEGATE_ASSOC;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Unnormalized};
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::config::DELEGATE_ASSOC;
 use crate::resolve::query::bounding_trait_ref;
 
 /// What a blanket forwarding maps `concrete_key` to: its `Delegate` for that key, which a redirect

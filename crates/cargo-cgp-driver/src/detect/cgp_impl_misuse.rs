@@ -7,6 +7,7 @@
 use cargo_cgp_error_processing::{
     CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,
 };
+use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{
     GenericArg, GenericBound, ItemKind, PathSegment, QPath, Ty, TyKind, WherePredicate,
@@ -16,7 +17,6 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::def_id::LocalDefId;
 use rustc_span::{Span, Symbol};
 
-use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::resolve::query::{
     consumer_provider_trait, context_param_span, is_provider_trait, local_trait_impls,
 };

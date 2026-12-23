@@ -1,8 +1,8 @@
 //! Telling a context from a provider struct and from an ordinary type.
 
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::config::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use crate::resolve::query::{find_cgp_trait, is_provider_trait, owner_has_impl_of};
 
 /// Whether `ty` is a struct or enum defined in the crate being compiled. A context may also come

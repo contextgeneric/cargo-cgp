@@ -1,11 +1,11 @@
 //! What a `UseDyn` component needs where its field's value lacks the generated dyn trait.
 
 use cargo_cgp_error_processing::BoundHint;
+use cargo_cgp_item_names::{AS_DYN_TYPE, CGP_COMPONENT_CRATE, USE_DYN_TYPE};
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::config::{AS_DYN_TYPE, CGP_COMPONENT_CRATE, USE_DYN_TYPE};
 use crate::resolve::data::read_partial;
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{consumer_of_provider, decode_symbol, is_cgp_item};

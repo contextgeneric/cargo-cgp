@@ -3,12 +3,12 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/dispatch-overlaps.md`.
 
 use cargo_cgp_error_processing::{AutoDispatchOverlap, OverlapTarget};
+use cargo_cgp_item_names::{CGP_BASE_TYPES_CRATE, NIL_TYPE};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::config::{CGP_BASE_TYPES_CRATE, NIL_TYPE};
 use crate::resolve::query::{dispatch_walk_method, is_cgp_item, local_trait_impls, same_range};
 
 /// Classify an `E0119` whose carets are `spans` as a hand-written impl beside a

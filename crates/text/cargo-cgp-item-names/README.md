@@ -1,0 +1,33 @@
+[![Crates.io](https://img.shields.io/crates/v/cargo-cgp-item-names.svg)](https://crates.io/crates/cargo-cgp-item-names)
+[![Docs.rs](https://docs.rs/cargo-cgp-item-names/badge.svg)](https://docs.rs/cargo-cgp-item-names)
+
+# cargo-cgp-item-names
+
+**The names of CGP's crates, items, and macros, as
+[`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain, looks for them.**
+
+Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
+explains the compiler errors that a mistake in wiring them gives. To do so, it must find CGP's own
+items in the program that it checks. Where it can ask the compiler about an item, it compares the
+item's name and the crate that defines it, so that a type of yours with the same name is not taken
+for CGP's. This crate holds those names:
+
+```rust
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DATA_DERIVES, IS_PROVIDER_FOR_TRAIT};
+
+// The trait that every provider trait builds on, and the crate that defines it.
+assert_eq!(IS_PROVIDER_FOR_TRAIT, "IsProviderFor");
+assert_eq!(CGP_COMPONENT_CRATE, "cgp_component");
+
+// The derive that a type lacks when it does not implement an extensible-data trait.
+let derive = DATA_DERIVES.iter().find(|(name, _)| *name == "HasBuilder");
+assert_eq!(derive, Some(&("HasBuilder", "BuildField")));
+```
+
+The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
+that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
+in any release. To read CGP's errors this way, install `cargo-cgp` instead.
+
+The [CGP website](https://contextgeneric.dev/) explains how to
+[read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output), and
+teaches CGP itself.

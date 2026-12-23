@@ -10,12 +10,12 @@
 //! `Self` and component exists.
 
 use cargo_cgp_error_processing::ProviderImplWithoutMacro;
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use rustc_hir::def::DefKind;
 use rustc_hir::{ItemKind, QPath, TyKind};
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 
-use crate::config::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use crate::resolve::query::{
     find_cgp_trait, local_trait_impls, provider_blanket_marker, same_range,
 };

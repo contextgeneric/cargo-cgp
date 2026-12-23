@@ -3,6 +3,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md`.
 
 use cargo_cgp_error_processing::ProviderTraitInUses;
+use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use rustc_hir::def_id::DefId;
 use rustc_hir::{
     GenericArg, GenericBound, Generics, ItemKind, Path, PathSegment, QPath, TyKind,
@@ -12,7 +13,6 @@ use rustc_middle::ty::{GenericParamDefKind, TyCtxt};
 use rustc_span::Span;
 
 use super::cgp_impl_misuse::written_arguments;
-use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::resolve::query::{
     consumer_of_provider, has_context_param, is_provider_trait, local_trait_impls,
 };

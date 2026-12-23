@@ -1,13 +1,13 @@
 //! A wiring entry whose generic parameters its key does not use.
 
 use cargo_cgp_error_processing::{EntryParametersNotInKey, EntryTable, ParameterUse, WiringKey};
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, REDIRECT_LOOKUP_TYPE};
 use rustc_data_structures::fx::FxHashSet;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, GenericArg, GenericArgKind, GenericParamDefKind, Ty, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::config::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, REDIRECT_LOOKUP_TYPE};
 use crate::detect::conflict::impl_delegate_type;
 use crate::resolve::query::{
     describe_key, impls_declaring_param_at, is_cgp_item, is_namespace_lookup_trait,

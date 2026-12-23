@@ -1,9 +1,9 @@
 //! Reading the requirements of a provider impl whose `#[cgp_impl]` header names the consumer trait.
 
+use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::resolve::query::{
     consumer_provider_trait, is_provider_trait, local_trait_impls, owner_has_impl_of,
     written_order_clauses,

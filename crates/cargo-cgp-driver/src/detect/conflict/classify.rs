@@ -1,11 +1,11 @@
 //! Matching an `E0119` caret to the conflicting wiring impls and routing the pair.
 
 use cargo_cgp_error_processing::{Claim, WiringConflict};
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::config::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use crate::detect::conflict::{build_conflict, classify_namespace_conflict, local_delegate_impls};
 use crate::resolve::query::{find_cgp_trait, is_cgp_item, local_trait_impls, same_range};
 

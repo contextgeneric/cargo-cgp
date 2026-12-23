@@ -1,12 +1,12 @@
 //! The human-readable label each dependency-path predicate renders as.
 
 use cargo_cgp_error_processing::{DepNode, Subject};
-use rustc_middle::ty::{self, Ty, TyCtxt};
-
-use crate::config::{
+use cargo_cgp_item_names::{
     CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
     REDIRECT_LOOKUP_TYPE,
 };
+use rustc_middle::ty::{self, Ty, TyCtxt};
+
 use crate::resolve::data::{is_data_list_recursion, read_partial};
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{

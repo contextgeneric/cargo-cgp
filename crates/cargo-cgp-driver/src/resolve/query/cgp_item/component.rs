@@ -1,13 +1,13 @@
 //! Recognizing a component's traits and marker by the blanket impls `#[cgp_component]` generates,
 //! and the wiring traits an entry implements on its context, by name.
 
-use rustc_middle::ty::{self, Ty, TyCtxt};
-use rustc_span::def_id::DefId;
-
-use crate::config::{
+use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_TYPE_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
     USE_TYPE_TYPE,
 };
+use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_span::def_id::DefId;
+
 use crate::resolve::query::is_cgp_item;
 
 /// Whether `def_id` is a CGP *provider* trait, recognized **structurally**: by the provider

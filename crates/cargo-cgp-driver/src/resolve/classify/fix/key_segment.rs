@@ -3,9 +3,9 @@
 use cargo_cgp_error_processing::{
     KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
 };
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::config::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use crate::resolve::query::{component_params, find_cgp_trait, path_cons_parts, render_path};
 
 /// The generic key that `similar`, the near miss of the redirect path `missing` that `context`

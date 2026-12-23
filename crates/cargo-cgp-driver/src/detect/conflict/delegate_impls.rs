@@ -1,10 +1,9 @@
 //! Reading the local `DelegateComponent` impls a conflict can land on.
 
+use cargo_cgp_item_names::DELEGATE_ASSOC;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
-
-use crate::config::DELEGATE_ASSOC;
 
 /// The value of an impl's `Delegate` associated type, or `None` when the impl declares no
 /// `Delegate`. A wiring entry maps its key to that value, the entry being a `DelegateComponent`
