@@ -33,7 +33,6 @@ pub mod signals;
 pub mod small_leaf;
 pub mod support;
 pub mod syntax;
-pub mod tree;
 pub mod undeclared;
 pub mod unimported;
 pub mod use_type_misspelling;

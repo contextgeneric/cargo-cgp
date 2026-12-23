@@ -17,6 +17,7 @@ members  = [
     "crates/text/cargo-cgp-signals",
     "crates/text/cargo-cgp-explain-footer",
     "crates/text/cargo-cgp-candidate-list",
+    "crates/text/cargo-cgp-tree",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -94,6 +95,8 @@ cargo-cgp-signals = { version = "0.1.0", path = "crates/text/cargo-cgp-signals" 
 cargo-cgp-explain-footer = { version = "0.1.0", path = "crates/text/cargo-cgp-explain-footer" }
 # The list of a trait's implementors, cut back to the length that rustc prints without `--verbose`.
 cargo-cgp-candidate-list = { version = "0.1.0", path = "crates/text/cargo-cgp-candidate-list" }
+# Drawing a dependency chain as a `cargo tree`-style tree.
+cargo-cgp-tree = { version = "0.1.0", path = "crates/text/cargo-cgp-tree" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any
@@ -108,7 +111,7 @@ proc-macro2 = { version = "1.0.107" }
 prettyplease = { version = "0.2.37" }
 # Renders the transitive dependency chain of a resolved check failure as a `cargo tree`-style
 # tree in the replacement diagnostic. Tiny and dependency-free, so it does not weigh down the
-# rustc-free error-processing crate that hosts the pure renderer.
+# rustc-free crate that hosts the pure renderer.
 termtree = { version = "1" }
 # Inline-snapshot testing for the pure dependency-graph rendering unit tests, so a rendered tree
 # is pinned as a literal in the test source (matching the `cgp` workspace's use of insta).

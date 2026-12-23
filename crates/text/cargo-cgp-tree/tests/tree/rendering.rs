@@ -1,7 +1,7 @@
-//! Tests for the dependency-tree renderer. (Building and merging trees from paths is the
-//! [graph](graph)'s job, tested in `graph.rs`; here only the `termtree`-backed rendering.)
+//! Tests for the dependency-tree renderer. Building and merging trees from paths is the job of the
+//! dependency graph, which has tests of its own.
 
-use cargo_cgp_error_processing::tree::{DependencyTree, render_dependency_tree};
+use cargo_cgp_tree::{DependencyTree, render_dependency_tree};
 
 /// A single spine, the common cascade shape, renders as a `cargo tree`-style chain with no
 /// trailing newline.

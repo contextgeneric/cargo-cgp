@@ -10,7 +10,6 @@ pub mod order;
 pub mod postprocess;
 pub mod rewrite;
 pub mod signals;
-pub mod tree;
 
 pub use claim::Claim;
 pub use dedup::DedupLedger;
@@ -129,4 +128,3 @@ pub use signals::{
     is_question_mark_conversion_text, is_recursion_limit_help_text, is_untyped_raise_bound_text,
     mentions_orphan_param_text, unresolved_assoc_type, unresolved_type_in_module,
 };
-pub use tree::{DependencyTree, render_dependency_forest, render_dependency_tree};

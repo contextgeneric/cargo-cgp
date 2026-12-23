@@ -18,9 +18,10 @@ pub mod draw_graph {
     use std::collections::{HashMap, HashSet};
     use std::hash::Hash;
 
+    use cargo_cgp_tree::{DependencyTree, render_dependency_forest};
+
     use crate::diagnosis::cause::HasLeafType;
     use crate::diagnosis::node::{ChainNode, HasChainTypes, RenderNode};
-    use crate::tree::{DependencyTree, render_dependency_forest};
 
     /// A dependency DAG built from root→leaf paths. Nodes are deduplicated by structural identity,
     /// so a hop or leaf several paths share is one node with several parents and/or children; edges
