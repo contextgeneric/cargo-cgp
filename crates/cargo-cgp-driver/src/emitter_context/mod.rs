@@ -1,16 +1,22 @@
-//! The emitter's context, [`CgpEmitter`], which the driver installs: its fields, and the wiring
-//! that names every provider of its components, with the stages in the order they run. This module
-//! imports the emitter, never the reverse.
+//! The emitter's contexts, of which the driver installs the one for the active output format:
+//! [`JsonCgpEmitter`] and [`HumanCgpEmitter`]. Each holds the emitter's core and an
+//! [`EmitterMemory`], and takes its providers from [`SharedEmitterComponents`], which lists the
+//! stages in the order they run. This module imports the emitter, never the reverse.
 
-mod cgp_emitter;
 mod check_entry;
 mod crate_facts;
+mod human_emitter;
 mod install;
+mod json_emitter;
+mod memory;
 mod resolver;
 mod wiring;
 
-pub use cgp_emitter::*;
 pub use check_entry::*;
 pub use crate_facts::*;
+pub use human_emitter::*;
 pub use install::install;
+pub use json_emitter::*;
+pub use memory::*;
 pub use resolver::*;
+pub use wiring::*;

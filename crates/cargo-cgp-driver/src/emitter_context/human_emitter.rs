@@ -1,0 +1,97 @@
+//! The context for human-readable output.
+
+use std::ops::{Deref, DerefMut};
+use std::sync::Arc;
+
+use cgp::prelude::*;
+use rustc_errors::annotate_snippet_emitter_writer::AnnotateSnippetEmitter;
+use rustc_middle::ty::TyCtxt;
+use rustc_span::source_map::SourceMap;
+
+use crate::emitter::{
+    ArgumentReaderComponent, BufferEditorComponent, CanFlush, CheckEntryPreferrerComponent,
+    CrateFactReaderComponent, DiagnosticReaderComponent, DiagnosticResolverComponent,
+    DiagnosticTypeProviderComponent, EmitterCore, InnerEmitterTypeProviderComponent,
+    MessageSearcherComponent, SpanReaderComponent, SpanTypeProviderComponent, StageComponent,
+    UnprovableRequirementReaderComponent,
+};
+use crate::emitter_context::{EmitterMemory, SharedEmitterComponents};
+
+/// Transforms CGP diagnostics before handing them to the compiler's emitter for human-readable
+/// output. The session holds it through [`DeferringEmitter`](crate::emitter::DeferringEmitter),
+/// which decides when a diagnostic is transformed.
+#[derive(HasField)]
+pub struct HumanCgpEmitter {
+    /// What the tails and the flush own.
+    emitter_core: EmitterCore<Self>,
+    /// What the resolver and the stages remember, whose fields count as this context's own.
+    memory: EmitterMemory,
+}
+
+impl HumanCgpEmitter {
+    /// Wrap `inner`, which renders against `source_map`. A note on a panic in the emitter names
+    /// `bug_report_url`.
+    pub fn new(
+        inner: AnnotateSnippetEmitter,
+        source_map: Option<Arc<SourceMap>>,
+        bug_report_url: &'static str,
+    ) -> Self {
+        Self {
+            emitter_core: EmitterCore::<Self>::new(inner, source_map, bug_report_url),
+            memory: EmitterMemory::default(),
+        }
+    }
+}
+
+impl Deref for HumanCgpEmitter {
+    type Target = EmitterMemory;
+
+    fn deref(&self) -> &EmitterMemory {
+        &self.memory
+    }
+}
+
+impl DerefMut for HumanCgpEmitter {
+    fn deref_mut(&mut self) -> &mut EmitterMemory {
+        &mut self.memory
+    }
+}
+
+impl Drop for HumanCgpEmitter {
+    /// Flush the buffered diagnostics when the compiler drops the emitter, the one place with every
+    /// diagnostic in hand.
+    fn drop(&mut self) {
+        self.flush_diagnostics();
+    }
+}
+
+delegate_components! {
+    HumanCgpEmitter {
+        InnerEmitterTypeProviderComponent: UseType<AnnotateSnippetEmitter>,
+        [
+            DiagnosticTypeProviderComponent,
+            SpanTypeProviderComponent,
+            DiagnosticReaderComponent,
+            MessageSearcherComponent,
+            SpanReaderComponent,
+            ArgumentReaderComponent,
+            BufferEditorComponent,
+            UnprovableRequirementReaderComponent,
+            CrateFactReaderComponent,
+            CheckEntryPreferrerComponent,
+            DiagnosticResolverComponent,
+            StageComponent,
+        ]: SharedEmitterComponents,
+    }
+}
+
+check_components! {
+    <'tcx> HumanCgpEmitter {
+        [
+            BufferEditorComponent,
+            UnprovableRequirementReaderComponent,
+            CrateFactReaderComponent,
+        ],
+        [CheckEntryPreferrerComponent, DiagnosticResolverComponent, StageComponent]: TyCtxt<'tcx>,
+    }
+}

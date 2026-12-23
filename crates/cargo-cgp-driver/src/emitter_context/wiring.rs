@@ -1,10 +1,8 @@
-//! The emitter's wiring: the types of its diagnostics, the providers of what it asks, and its
-//! stages in the order they run.
+//! The wiring that the contexts share: the types of their diagnostics, the providers of what the
+//! emitter asks, and the stages in the order they run.
 
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
-use rustc_errors::emitter::Emitter;
-use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::emitter::{
@@ -14,21 +12,24 @@ use crate::emitter::{
     DiagnosticReaderComponent, DiagnosticResolverComponent, DiagnosticTypeProviderComponent,
     DropMacrolessConsequence, DuplicateCheckStage, DuplicateCheckTraitStage, EditBufferInCore,
     EntryParametersStage, FirstTake, GenericDefaultImplStage, GetterReturnsNonCopyStage,
-    InnerEmitterTypeProviderComponent, LogFieldNotLogValueStage, LoopKeyStage,
-    MessageSearcherComponent, MissingUseProviderStage, OrphanConflictStage,
-    ProviderTraitInUsesStage, QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner,
-    ReadRequirementsFromCore, RecordRejectedVariant, ReportMacrolessProvider, SpanReaderComponent,
-    SpanTypeProviderComponent, StageComponent, UndeclaredRequirementStage, UndeclaredTraitStage,
-    UnimportedAbstractTypeStage, UnprovableRequirementReaderComponent,
-    UnresolvedWiringOverflowStage, UntypedRaiseStage, WiringConflictStage, WrapForeignErrorStage,
+    LogFieldNotLogValueStage, LoopKeyStage, MessageSearcherComponent, MissingUseProviderStage,
+    OrphanConflictStage, ProviderTraitInUsesStage, QuestionMarkCascade,
+    QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,
+    RecordRejectedVariant, ReportMacrolessProvider, SpanReaderComponent, SpanTypeProviderComponent,
+    StageComponent, UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
+    UnprovableRequirementReaderComponent, UnresolvedWiringOverflowStage, UntypedRaiseStage,
+    WiringConflictStage, WrapForeignErrorStage,
 };
 use crate::emitter_context::{
-    CgpEmitter, PreferEntryWithObligation, ReadCrateFactsFromTls, ResolveThroughAnchors,
+    PreferEntryWithObligation, ReadCrateFactsFromTls, ResolveThroughAnchors,
 };
 
+/// What every context wires alike. A context delegates each component here, and fixes the type of
+/// its inner emitter itself.
+pub struct SharedEmitterComponents;
+
 delegate_components! {
-    <E: Emitter> CgpEmitter<E> {
-        InnerEmitterTypeProviderComponent: UseType<E>,
+    SharedEmitterComponents {
         DiagnosticTypeProviderComponent: UseType<DiagInner>,
         SpanTypeProviderComponent: UseType<Span>,
         [
@@ -73,16 +74,5 @@ delegate_components! {
             QuestionMarkCascade,
             DropMacrolessConsequence,
         ]>,
-    }
-}
-
-check_components! {
-    <'tcx, E: Emitter> CgpEmitter<E> {
-        [
-            BufferEditorComponent,
-            UnprovableRequirementReaderComponent,
-            CrateFactReaderComponent,
-        ],
-        [CheckEntryPreferrerComponent, DiagnosticResolverComponent, StageComponent]: TyCtxt<'tcx>,
     }
 }

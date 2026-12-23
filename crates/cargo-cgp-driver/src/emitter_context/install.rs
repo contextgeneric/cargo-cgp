@@ -4,8 +4,9 @@
 //! [`set_emitter`](rustc_errors::DiagCtxtHandle::set_emitter) only replaces it, with no way to
 //! recover the original, so [`install`] rebuilds the same inner emitter the compiler's
 //! `default_emitter` would build for the active error format (a [`JsonEmitter`] or an
-//! [`AnnotateSnippetEmitter`]) and wraps *that* in [`DeferringEmitter`], so `cargo-cgp-driver`
-//! renders like vanilla `rustc` in either format, only with the CGP transforms applied.
+//! [`AnnotateSnippetEmitter`]) and wraps *that* in the format's context and [`DeferringEmitter`],
+//! so `cargo-cgp-driver` renders like vanilla `rustc` in either format, only with the CGP
+//! transforms applied.
 
 use std::io;
 
@@ -17,17 +18,17 @@ use rustc_interface::interface::Config;
 use rustc_session::output::ErrorOutputType;
 
 use crate::emitter::DeferringEmitter;
-use crate::emitter_context::CgpEmitter;
+use crate::emitter_context::{HumanCgpEmitter, JsonCgpEmitter};
 
 /// Install the transforming emitter on the compiler session, replicating how rustc builds its
 /// default emitter so cargo's output matches vanilla `rustc`'s apart from the CGP transforms.
 ///
 /// It handles both the JSON error format (the one the front-end drives cargo with) and the
 /// human-readable one a direct `cargo-cgp-driver` (or `cargo cgp check`) invocation renders,
-/// rebuilding whichever emitter the compiler's `default_emitter` would for that format and
-/// wrapping it in [`DeferringEmitter`]. The session options the emitter construction needs are
-/// not reachable from `psess_created`'s `&mut ParseSess`, so they are read here from
-/// [`Config::opts`] and moved into the callback. The note on a panic in the emitter names
+/// rebuilding whichever emitter the compiler's `default_emitter` would for that format and wrapping
+/// it in the format's context and a [`DeferringEmitter`]. The session options the emitter
+/// construction needs are not reachable from `psess_created`'s `&mut ParseSess`, so they are read
+/// here from [`Config::opts`] and moved into the callback. The note on a panic in the emitter names
 /// `bug_report_url`.
 pub fn install(config: &mut Config, bug_report_url: &'static str) {
     let sopts = &config.opts;
@@ -72,7 +73,7 @@ pub fn install(config: &mut Config, bug_report_url: &'static str) {
 
                 psess
                     .dcx()
-                    .set_emitter(Box::new(DeferringEmitter::new(CgpEmitter::new(
+                    .set_emitter(Box::new(DeferringEmitter::new(JsonCgpEmitter::new(
                         inner,
                         source_map,
                         bug_report_url,
@@ -108,7 +109,7 @@ pub fn install(config: &mut Config, bug_report_url: &'static str) {
 
                 psess
                     .dcx()
-                    .set_emitter(Box::new(DeferringEmitter::new(CgpEmitter::new(
+                    .set_emitter(Box::new(DeferringEmitter::new(HumanCgpEmitter::new(
                         inner,
                         source_map,
                         bug_report_url,
