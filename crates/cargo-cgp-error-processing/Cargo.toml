@@ -31,6 +31,7 @@ cgp = { workspace = true }
 termtree = { workspace = true }
 # The text crates that were parts of this one, each of a single subject.
 cargo-cgp-phrase = { workspace = true }
+cargo-cgp-syntax = { workspace = true }
 
 [lints]
 workspace = true

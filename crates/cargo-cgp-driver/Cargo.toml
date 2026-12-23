@@ -28,6 +28,8 @@ cgp = { workspace = true }
 # the `ComponentNameMap` the driver fills in from the compiler. Keeping that logic there lets it be
 # unit-tested without the driver's nightly `rustc_private` linkage.
 cargo-cgp-error-processing = { workspace = true }
+# The text crates that the driver calls itself, each of a single subject.
+cargo-cgp-syntax = { workspace = true }
 # The rustc-free resugaring the expand mode drives: the driver prints the expanded crate with the
 # compiler's own printer and hands the text here to have its CGP constructs folded back to the
 # surface macros. Kept out of this crate for the same reason as the error processing, so it builds

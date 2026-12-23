@@ -48,6 +48,7 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-error-processing",
  "cargo-cgp-expand",
+ "cargo-cgp-syntax",
  "cgp",
 ]
 
@@ -56,6 +57,7 @@ name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-phrase",
+ "cargo-cgp-syntax",
  "cgp",
  "insta",
  "termtree",
@@ -66,6 +68,7 @@ name = "cargo-cgp-expand"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-error-processing",
+ "cargo-cgp-syntax",
  "prettyplease",
  "proc-macro2",
  "quote",
@@ -74,6 +77,10 @@ dependencies = [
 
 [[package]]
 name = "cargo-cgp-phrase"
+version = "0.1.0"
+
+[[package]]
+name = "cargo-cgp-syntax"
 version = "0.1.0"
 
 [[package]]

@@ -33,7 +33,10 @@ proc-macro2 = { workspace = true }
 # formatting a user sees matches what they are used to from that tool.
 prettyplease = { workspace = true }
 # The spelling rules the text resugaring also follows, so a name is spelled the same in an expansion
-# and in a diagnostic. The agreement test also compares the two resugarings' results.
+# and in a diagnostic.
+cargo-cgp-syntax = { workspace = true }
+# The names that a `Struct!` or `Enum!` body can write. The agreement test also compares the two
+# resugarings' results.
 cargo-cgp-error-processing = { workspace = true }
 
 [lints]

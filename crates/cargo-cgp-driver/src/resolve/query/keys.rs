@@ -1,6 +1,7 @@
 //! Rendering a conflicting entry's key, provider, and redirect path to their surface forms.
 
-use cargo_cgp_error_processing::{WiringKey, is_ident, is_primitive_type};
+use cargo_cgp_error_processing::WiringKey;
+use cargo_cgp_syntax::{is_ident, is_primitive_type};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
 

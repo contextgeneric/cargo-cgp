@@ -1,7 +1,7 @@
 //! Resugaring `Path!`, the type-level path a namespace or an `open` statement dispatches on; see
 //! `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
-use cargo_cgp_error_processing::{is_ident, is_primitive_type};
+use cargo_cgp_syntax::{is_ident, is_primitive_type};
 use proc_macro2::{Punct, Spacing, TokenStream, TokenTree};
 use quote::ToTokens;
 use syn::visit_mut::{self, VisitMut};

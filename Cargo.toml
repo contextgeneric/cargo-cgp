@@ -7,6 +7,7 @@ members  = [
     "crates/cargo-cgp-expand",
     "crates/cargo-cgp-ui-tests",
     "crates/text/cargo-cgp-phrase",
+    "crates/text/cargo-cgp-syntax",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -60,6 +61,10 @@ cargo-cgp-error-processing = { version = "0.1.0", path = "crates/cargo-cgp-error
 # The phrases that several messages share: a quoted list, a required type, and a name with its
 # arguments.
 cargo-cgp-phrase = { version = "0.1.0", path = "crates/text/cargo-cgp-phrase" }
+# Reading rendered Rust text by its syntax, without a parser: where a string literal ends, and how a
+# name is spelled. The text passes and the expand crate share it, so a name is spelled the same in a
+# diagnostic and in an expansion.
+cargo-cgp-syntax = { version = "0.1.0", path = "crates/text/cargo-cgp-syntax" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

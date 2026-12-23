@@ -1,6 +1,6 @@
 //! Finding a near miss: a field or wiring key the program wrote that is close to the one missing.
 
-use crate::syntax::is_primitive_type;
+use cargo_cgp_syntax::is_primitive_type;
 
 /// The candidate closest to `target` when it is close enough to be a likely slip: a candidate equal
 /// to `target` ignoring ASCII case, or one within an edit distance of a third of `target`'s length,

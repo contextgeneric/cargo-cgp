@@ -4,8 +4,9 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/path-strips.md` for which runs it rewrites and
 //! which it leaves.
 
+use cargo_cgp_syntax::string_literal_end;
+
 use crate::postprocess::ambiguous::AmbiguousNames;
-use crate::syntax::string_literal_end;
 
 /// Strip module qualifiers from `text`, collapsing each `a::b::C` identifier run to its tail from
 /// its first uppercase segment, or to its last segment when none is uppercase. Returns the

@@ -4,8 +4,9 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md` for how each segment renders, which
 //! ones decline, and the open-ended tail.
 
+use cargo_cgp_syntax::{is_ident, is_primitive_type};
+
 use crate::postprocess::scan_head_tail;
-use crate::syntax::{is_ident, is_primitive_type};
 
 /// Rewrite every well-formed `PathCons<…>` spine in `text` to its surface path form, returning
 /// the rewritten text when any was rewritten (and `None` otherwise). A `PathCons<` that does not

@@ -1,5 +1,6 @@
+use cargo_cgp_syntax::code_chars;
+
 use crate::shape::{ShapeTag, shape_name};
-use crate::syntax::code_chars;
 
 /// Render a sum of `Field` cells as `Enum!`, or `None` when the sum has no exact `Enum!` spelling.
 ///
