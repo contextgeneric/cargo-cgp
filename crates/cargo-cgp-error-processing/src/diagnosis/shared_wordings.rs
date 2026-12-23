@@ -4,8 +4,8 @@ use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::{
-    CauseDescriberComponent, CauseHelperComponent, FixClearerComponent, LeaveUnchanged, NoHelp,
-    ResetField,
+    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
+    KeepAgreedField, LeaveUnchanged, NoHelp, ResetField,
 };
 use crate::diagnosis::describe::{
     DescribeAssocTypeMismatch, DescribeBound, DescribeCopiedFieldNotCopy,
@@ -34,6 +34,11 @@ use crate::diagnosis::leaf::{
     UnboundedParameter, UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch,
     VariantsNotExtracted, WiringWithoutProviderFor,
 };
+use crate::diagnosis::reconcile::{
+    ReconcileCopiedFieldNotCopy, ReconcileField, ReconcileMissingRedirectWiring,
+    ReconcileMissingWiring, ReconcileNotAProvider, ReconcilePayloadWithoutTrait,
+    ReconcileSourceWithoutErrorKind,
+};
 
 /// Answers each question about a cause through a provider for the cause's struct, and for a
 /// [`Leaf`] through the one for the struct it holds. A context delegates each of these components
@@ -42,7 +47,12 @@ pub struct SharedWordings;
 
 delegate_components! {
     SharedWordings {
-        open { CauseDescriberComponent, CauseHelperComponent, FixClearerComponent };
+        open {
+            CauseDescriberComponent,
+            CauseHelperComponent,
+            FixClearerComponent,
+            CauseReconcilerComponent,
+        };
 
         @CauseDescriberComponent.Field: DescribeField,
         @CauseDescriberComponent.FieldTypeMismatch: DescribeFieldTypeMismatch,
@@ -129,5 +139,42 @@ delegate_components! {
             FieldlessVariant,
         ]: LeaveUnchanged,
         @FixClearerComponent.Leaf: UseDispatch,
+
+        @CauseReconcilerComponent.Field: ReconcileField,
+        @CauseReconcilerComponent.CopiedFieldNotCopy: ReconcileCopiedFieldNotCopy,
+        @CauseReconcilerComponent.MissingWiring: ReconcileMissingWiring,
+        @CauseReconcilerComponent.MissingRedirectWiring: ReconcileMissingRedirectWiring,
+        @CauseReconcilerComponent.NotAProvider: ReconcileNotAProvider,
+        @CauseReconcilerComponent.PayloadWithoutTrait: ReconcilePayloadWithoutTrait,
+        @CauseReconcilerComponent.SourceWithoutErrorKind: ReconcileSourceWithoutErrorKind,
+        @CauseReconcilerComponent.WiringWithoutProviderFor:
+            KeepAgreedField<Symbol!("WiringWithoutProviderFor"), Symbol!("delegate")>,
+        @CauseReconcilerComponent.AssocTypeMismatch:
+            KeepAgreedField<Symbol!("AssocTypeMismatch"), Symbol!("dispatch")>,
+        @CauseReconcilerComponent.Bound: KeepAgreedField<Symbol!("Bound"), Symbol!("fix")>,
+        @CauseReconcilerComponent.FieldAlreadySet:
+            KeepAgreedField<Symbol!("FieldAlreadySet"), Symbol!("steps")>,
+        @CauseReconcilerComponent.FieldsNotSet:
+            KeepAgreedField<Symbol!("FieldsNotSet"), Symbol!("steps")>,
+        @CauseReconcilerComponent.MissingVariant:
+            KeepAgreedField<Symbol!("MissingVariant"), Symbol!("similar")>,
+        @CauseReconcilerComponent.DataTraitUnimplemented:
+            KeepAgreedField<Symbol!("DataTraitUnimplemented"), Symbol!("derive")>,
+        @CauseReconcilerComponent.FieldNotOptional:
+            KeepAgreedField<Symbol!("FieldNotOptional"), Symbol!("convert")>,
+        @CauseReconcilerComponent.PartialLacksDataTrait:
+            KeepAgreedField<Symbol!("PartialLacksDataTrait"), Symbol!("replacement")>,
+        @CauseReconcilerComponent.[
+            FieldTypeMismatch,
+            UnderivedFields,
+            MissingDispatchEntry,
+            ProviderForOtherArguments,
+            UnboundedParameter,
+            VariantAlreadyExtracted,
+            VariantsNotExtracted,
+            VariantTypeMismatch,
+            FieldlessVariant,
+        ]: LeaveUnchanged,
+        @CauseReconcilerComponent.Leaf: UseDispatch,
     }
 }

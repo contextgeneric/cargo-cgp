@@ -49,11 +49,13 @@ delegate_components! {
         CheckEntryPreferrerComponent: PreferEntryWithObligation,
         DiagnosticResolverComponent: ResolveThroughAnchors,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [CauseDescriberComponent, CauseHelperComponent, FixClearerComponent]: SharedWordings,
         [
+            CauseDescriberComponent,
+            CauseHelperComponent,
             CauseReconcilerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: MatchWholeLeaf,
+            FixClearerComponent,
+        ]: SharedWordings,
+        UnimplementedProviderRecognizerComponent: MatchWholeLeaf,
         // The first stage that claims a diagnostic decides it, so the order is behavior.
         StageComponent: FirstTake<Product![
             RecordRejectedVariant,

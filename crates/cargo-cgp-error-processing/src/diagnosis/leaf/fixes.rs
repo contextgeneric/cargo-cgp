@@ -7,7 +7,7 @@ use crate::diagnosis::node::PartialValue;
 /// [`Leaf::Field`](crate::diagnosis::Leaf::Field) but is not part of the leaf's identity, which
 /// [`CauseIdentity`](crate::diagnosis::CauseIdentity) gives without it. So one missing field
 /// reached through requirements that state its type differently stays one cause, and
-/// [`Leaf::reconcile_fix`](crate::diagnosis::Leaf::reconcile_fix) keeps only what every route
+/// [`CanReconcileCause`](crate::diagnosis::CanReconcileCause) keeps only what every route
 /// agrees on.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct FieldFix {

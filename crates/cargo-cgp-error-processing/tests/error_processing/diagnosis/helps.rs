@@ -1160,7 +1160,8 @@ fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
 }
 
 // Property: for all causes reached by two routes that name different fixes, the fixes that only one
-//   route names are dropped, and the `help` that needs none of them stays (`reconcile_fix`'s doc).
+//   route names are dropped, and the `help` that needs none of them stays (`CanReconcileCause`'s
+//   doc).
 #[test]
 fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
     use cargo_cgp_error_processing::{BoundHint, NilPayloadFix};

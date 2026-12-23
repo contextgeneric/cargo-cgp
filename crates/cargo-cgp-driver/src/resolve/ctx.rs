@@ -28,12 +28,8 @@ pub struct ResolveCtx<'a, 'tcx> {
 delegate_components! {
     <'a, 'tcx> ResolveCtx<'a, 'tcx> {
         LeafTypeProviderComponent: UseType<Leaf>,
-        FixClearerComponent: SharedWordings,
-        [
-            CauseReconcilerComponent,
-            StepOmitterComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: MatchWholeLeaf,
+        [CauseReconcilerComponent, FixClearerComponent]: SharedWordings,
+        [StepOmitterComponent, UnimplementedProviderRecognizerComponent]: MatchWholeLeaf,
     }
 }
 

@@ -583,7 +583,7 @@ fn the_called_step_is_left_out_of_an_unset_fields_steps_only() {
 
 // Property: an unset field that two routes reach with different steps, or with one step needed
 //   before different operations, keeps none of the step `help`s. A `help` naming one route's steps
-//   would not fix the other (`reconcile_fix`'s doc).
+//   would not fix the other (`CanReconcileCause`'s doc).
 #[test]
 fn routes_that_name_different_steps_keep_no_step_help() {
     let build = |before| steps(&[("config", &["build_config"])], before);

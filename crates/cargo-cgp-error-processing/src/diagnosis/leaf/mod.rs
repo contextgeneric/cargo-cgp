@@ -27,7 +27,6 @@ mod fixes;
 mod key_segment_fix;
 mod providers;
 mod real_leaf;
-mod reconcile;
 mod routing_hint;
 mod variants;
 mod wiring;

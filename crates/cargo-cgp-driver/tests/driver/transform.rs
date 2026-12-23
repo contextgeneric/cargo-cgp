@@ -172,11 +172,13 @@ delegate_components! {
         DiagnosticResolverComponent: DeclineEvery,
         StageComponent: DecideByMessage,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [CauseDescriberComponent, CauseHelperComponent, FixClearerComponent]: SharedWordings,
         [
+            CauseDescriberComponent,
+            CauseHelperComponent,
             CauseReconcilerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: MatchWholeLeaf,
+            FixClearerComponent,
+        ]: SharedWordings,
+        UnimplementedProviderRecognizerComponent: MatchWholeLeaf,
     }
 }
 
