@@ -40,9 +40,13 @@ Read how the tool works and what CGP's errors are before changing either:
 
 - Invoke the `/cgp` skill when a task touches CGP constructs or their diagnostics.
 - Read the [error catalog](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/README.md)
-  for CGP's error classes, and
-  [usage](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/usage.md)
-  for what the tool does.
+  for CGP's error classes, and the tool's
+  [error codes](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/error-code.md)
+  for the codes that it adds to them.
+- Read [usage](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/usage.md)
+  for what the tool does, and
+  [troubleshooting](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/troubleshooting.md)
+  when a run of it fails.
 - Read the [architecture](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/architecture.md),
   then the documents that
   [the table of tasks](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/README.md#which-documents-a-task-needs)
