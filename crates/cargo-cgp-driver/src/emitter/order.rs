@@ -1,11 +1,11 @@
 //! Reading a diagnostic's place in the canonical order, and sorting by it.
 //!
-//! The order itself is rustc-free ([`cargo_cgp_error_processing::order`]); this module reads its
+//! The order itself is rustc-free ([`cargo_cgp_order`]); this module reads its
 //! key off a `DiagInner`: the primary span's file and offsets within that file, the code, the main
 //! message, and the rest of the diagnostic's content as the detail that breaks the last tie.
 
 use cargo_cgp_byte_range::ByteRange;
-use cargo_cgp_error_processing::order::{OrderKey, SpanPlace, Spanless, sort_by_order_key};
+use cargo_cgp_order::{OrderKey, SpanPlace, Spanless, sort_by_order_key};
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Suggestions};
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;

@@ -19,6 +19,7 @@ members  = [
     "crates/text/cargo-cgp-candidate-list",
     "crates/text/cargo-cgp-tree",
     "crates/text/cargo-cgp-dedup",
+    "crates/text/cargo-cgp-order",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -100,6 +101,8 @@ cargo-cgp-candidate-list = { version = "0.1.0", path = "crates/text/cargo-cgp-ca
 cargo-cgp-tree = { version = "0.1.0", path = "crates/text/cargo-cgp-tree" }
 # The ledger that recognizes a report of a failure that was reported before.
 cargo-cgp-dedup = { version = "0.1.0", path = "crates/text/cargo-cgp-dedup" }
+# The canonical order of diagnostics, which does not depend on the compiler's threads.
+cargo-cgp-order = { version = "0.1.0", path = "crates/text/cargo-cgp-order" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

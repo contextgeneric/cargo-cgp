@@ -1,7 +1,7 @@
 //! The flush of what the emitter's core holds.
 
 use cargo_cgp_error_processing::Origin;
-use cargo_cgp_error_processing::order::Spanless;
+use cargo_cgp_order::Spanless;
 use cgp::prelude::*;
 use rustc_errors::emitter::Emitter;
 

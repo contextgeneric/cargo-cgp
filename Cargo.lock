@@ -77,6 +77,7 @@ dependencies = [
  "cargo-cgp-expand",
  "cargo-cgp-explain-footer",
  "cargo-cgp-macro-names",
+ "cargo-cgp-order",
  "cargo-cgp-shape",
  "cargo-cgp-signals",
  "cargo-cgp-similar",
@@ -88,7 +89,6 @@ dependencies = [
 name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
- "cargo-cgp-byte-range",
  "cargo-cgp-coded-header",
  "cargo-cgp-macro-names",
  "cargo-cgp-phrase",
@@ -120,6 +120,13 @@ version = "0.1.0"
 [[package]]
 name = "cargo-cgp-macro-names"
 version = "0.1.0"
+
+[[package]]
+name = "cargo-cgp-order"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-byte-range",
+]
 
 [[package]]
 name = "cargo-cgp-phrase"

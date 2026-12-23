@@ -5,7 +5,6 @@
 pub mod claim;
 pub mod code;
 pub mod diagnosis;
-pub mod order;
 pub mod postprocess;
 pub mod rewrite;
 pub mod signals;

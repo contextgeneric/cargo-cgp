@@ -3,7 +3,7 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_driver::emitter::{order_key, sort_canonically};
-use cargo_cgp_error_processing::order::Spanless;
+use cargo_cgp_order::Spanless;
 use rustc_errors::codes::E0277;
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag,

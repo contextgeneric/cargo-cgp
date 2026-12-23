@@ -1,13 +1,10 @@
-//! Tests for the canonical order of diagnostics ([`cargo_cgp_error_processing::order`]). The
-//! reference model of a span is its pair of offsets, compared inline rather than through
-//! `ByteRange`'s own methods.
+//! Tests for the canonical order of diagnostics. The reference model of a span is its pair of
+//! offsets, compared inline rather than through `ByteRange`'s own methods.
 
 use std::cmp::Ordering;
 
 use cargo_cgp_byte_range::ByteRange;
-use cargo_cgp_error_processing::order::{
-    OrderKey, SpanPlace, Spanless, preferred_first, sort_by_order_key,
-};
+use cargo_cgp_order::{OrderKey, SpanPlace, Spanless, preferred_first, sort_by_order_key};
 
 fn key(file: &str, lo: u32, hi: u32, code: Option<&str>, message: &str) -> OrderKey {
     OrderKey {

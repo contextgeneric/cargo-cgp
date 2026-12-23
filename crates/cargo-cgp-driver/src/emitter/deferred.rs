@@ -19,7 +19,7 @@ use std::panic::{self, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use cargo_cgp_error_processing::order::{Spanless, preferred_first};
+use cargo_cgp_order::{Spanless, preferred_first};
 use rustc_data_structures::FatalErrorMarker;
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::DiagInner;
