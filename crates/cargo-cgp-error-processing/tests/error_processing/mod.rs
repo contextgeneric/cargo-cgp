@@ -12,6 +12,7 @@ pub mod dedup;
 pub mod delegate_leaf_shape;
 pub mod diagnosis;
 pub mod dispatch_owner;
+pub mod domain_leaves;
 pub mod entry_generics;
 pub mod error_kind_fix;
 pub mod getter_copy;

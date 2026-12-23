@@ -1,6 +1,20 @@
 //! Causes in a context's wiring or in a provider's table: an entry that is missing.
 
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::{MissingRedirectWiringFix, MissingWiringFix};
+
+/// A cause in a context's wiring or in a provider's table. Each variant has the name it has in
+/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
+pub enum WiringLeaf {
+    /// A component that the context does not wire.
+    MissingWiring(MissingWiring),
+    /// A redirect path that no entry terminates.
+    MissingRedirectWiring(MissingRedirectWiring),
+    /// An entry that a provider's table lacks.
+    MissingDispatchEntry(MissingDispatchEntry),
+}
 
 /// A component the wiring needs but the context does not delegate at all: the
 /// `DelegateComponent<Marker>` bound has no impl, so no provider is chosen for it. Parallel

@@ -1,6 +1,18 @@
 //! Causes in the payload of a dispatched variant.
 
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::PayloadFix;
+
+/// A cause in the payload of a dispatched variant. Each variant has the name it has in
+/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
+pub enum DispatchLeaf {
+    /// A variant's payload without the dispatched trait.
+    PayloadWithoutTrait(PayloadWithoutTrait),
+    /// A fieldless variant under a dispatch walk.
+    FieldlessVariant(FieldlessVariant),
+}
 
 /// A payload of an enum's variant that lacks the trait a `#[cgp_auto_dispatch]` trait's walk
 /// dispatches to it. The macro implements the trait for the enum by calling each variant's

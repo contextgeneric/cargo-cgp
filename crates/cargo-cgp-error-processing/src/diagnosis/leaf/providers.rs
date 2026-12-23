@@ -1,7 +1,21 @@
 //! Causes in what a component is wired to: a type that is no provider, a provider for other
 //! arguments, or a hand-written entry without an `IsProviderFor` impl.
 
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::{EntryFix, NotAProviderFix};
+
+/// A cause in what a component is wired to. Each variant has the name it has in
+/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
+pub enum ProviderLeaf {
+    /// A type wired where a provider was expected.
+    NotAProvider(NotAProvider),
+    /// A provider that implements its trait for other arguments.
+    ProviderForOtherArguments(ProviderForOtherArguments),
+    /// A hand-written entry without an `IsProviderFor` impl.
+    WiringWithoutProviderFor(WiringWithoutProviderFor),
+}
 
 /// A type wired where a *provider* was expected that does not implement the provider trait at all.
 /// A higher-order provider's inner slot (or any wiring position that expects a provider) is filled

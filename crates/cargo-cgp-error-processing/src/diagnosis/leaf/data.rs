@@ -1,8 +1,34 @@
 //! Causes in extensible data: a builder's or an extractor's state, an enum's variants, or a missing
 //! data trait.
 
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::{DeriveFix, MethodFix, NearMiss, StepsFix};
 use crate::diagnosis::node::PartialKind;
+
+/// A cause in extensible data. Each variant has the name it has in
+/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
+pub enum DataLeaf {
+    /// A builder's field that is set twice.
+    FieldAlreadySet(FieldAlreadySet),
+    /// Fields that a builder does not hold yet.
+    FieldsNotSet(FieldsNotSet),
+    /// A variant that the enum does not declare.
+    MissingVariant(MissingVariant),
+    /// A variant that is extracted twice.
+    VariantAlreadyExtracted(VariantAlreadyExtracted),
+    /// Variants that an extractor still holds.
+    VariantsNotExtracted(VariantsNotExtracted),
+    /// A variant whose payload is another type than the required one.
+    VariantTypeMismatch(VariantTypeMismatch),
+    /// A type without a trait that a data derive supplies.
+    DataTraitUnimplemented(DataTraitUnimplemented),
+    /// A builder's field that is not held as optional.
+    FieldNotOptional(FieldNotOptional),
+    /// A partial value given where its struct or enum belongs.
+    PartialLacksDataTrait(PartialLacksDataTrait),
+}
 
 /// A field of a record builder that an operation needs unset, which the builder already holds:
 /// a second `build_field`, or a second source of one field in a merge. The builder's partial

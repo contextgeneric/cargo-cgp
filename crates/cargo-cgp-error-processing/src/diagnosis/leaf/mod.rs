@@ -5,7 +5,7 @@
 //! no compiler handles, so they outlive the inference contexts the driver reads them from
 //! and are exercised by plain unit tests. Each variant of [`Leaf`] holds a struct of the same name,
 //! in the module of its domain: `fields`, `wiring`, `providers`, `bounds`, `data`, `dispatch`, and
-//! `errors`.
+//! `errors`. Each domain has an enum of its own causes, which widens into [`Leaf`].
 //!
 //! The choice of a `DelegateComponent` leaf's shape is decided here too, over facts the driver
 //! reads, and so are the shape of an ordinary bound, the owner of a dispatched variant's associated

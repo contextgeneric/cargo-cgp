@@ -1,7 +1,21 @@
 //! Causes in a bound: an ordinary one that fails, one that a type parameter lacks, or an associated
 //! type that is another type than the required one.
 
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::{BoundFix, DispatchMismatchFix};
+
+/// A cause in a bound. Each variant has the name it has in
+/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
+pub enum BoundLeaf {
+    /// A type parameter without the bound that a call needs.
+    UnboundedParameter(UnboundedParameter),
+    /// An associated type that is another type than the required one.
+    AssocTypeMismatch(AssocTypeMismatch),
+    /// Any other terminal unmet bound.
+    Bound(Bound),
+}
 
 /// A consumer-trait method called on a value of a generic item's type parameter that the item
 /// does not bound by the consumer trait: the method exists only where the parameter has the

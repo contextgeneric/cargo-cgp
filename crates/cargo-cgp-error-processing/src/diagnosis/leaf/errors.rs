@@ -1,6 +1,16 @@
 //! Causes in a source error that an error raiser takes.
 
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::ErrorKindFix;
+
+/// A cause in a source error. Each variant has the name it has in
+/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
+pub enum ErrorLeaf {
+    /// A source error without an error kind.
+    SourceWithoutErrorKind(SourceWithoutErrorKind),
+}
 
 /// A source error that an error raiser dispatches on its `ErrorImplKind`, which the type lacks:
 /// it implements no `core::error::Error`, and its crate declares no kind for it.

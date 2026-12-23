@@ -1,6 +1,22 @@
 //! Causes in a struct's field: one that is absent, underived, of another type, or not `Copy`.
 
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::{CopiedFieldFix, FieldFix, FieldIssue};
+
+/// A cause in a struct's field. Each variant has the name it has in
+/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
+pub enum FieldLeaf {
+    /// A field that is missing, or that its struct does not derive.
+    Field(Field),
+    /// A field of another type than the required one.
+    FieldTypeMismatch(FieldTypeMismatch),
+    /// Several fields that one struct does not derive.
+    UnderivedFields(UnderivedFields),
+    /// A field read by value whose type is not `Copy`.
+    CopiedFieldNotCopy(CopiedFieldNotCopy),
+}
 
 /// A `HasField` bound the wiring needs. The emitter renders this as a clean, tree-first
 /// diagnostic of its own, with a lead worded by the [`FieldIssue`] and a derive `help`.
