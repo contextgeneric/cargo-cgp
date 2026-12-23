@@ -100,8 +100,8 @@ impl CgpImplMisuseStage {
                 Leaf::NotAProvider { provider, provider_trait, .. }
                     if misuses.iter().any(|misuse| matches!(
                         &misuse.misuse,
-                        CgpImplMisuse::ConsumerTrait { provider: expected, .. }
-                            if provider == &misuse.self_ty && provider_trait == expected
+                        CgpImplMisuse::ConsumerTraitInProviderImpl(header)
+                            if provider == &misuse.self_ty && provider_trait == &header.provider
                     ))
             )
         })

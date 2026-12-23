@@ -12,16 +12,18 @@ use crate::diagnosis::{
     EntryMistake, GetterReturnsNonCopy, MissingUseProvider, OrphanConflict,
     ProviderImplWithoutMacro, ProviderTraitInUses, UndeclaredRequirement, UndeclaredTrait,
     UnimportedAbstractType, UnresolvedWiringName, WiringConflict, auto_dispatch_overlap_help,
-    auto_dispatch_overlap_note, cgp_impl_misuse_help, check_at_unit_parameters_help,
-    composite_step_out_of_order_help, duplicate_check_help, duplicate_check_trait_help,
-    entry_parameters_not_in_key_help, generic_default_impl_help, getter_returns_non_copy_helps,
-    log_field_not_log_value_helps, loop_key_without_variable_help, missing_use_provider_help,
-    orphan_conflict_help, plan_auto_dispatch_overlap, plan_cgp_impl_misuse,
-    plan_check_at_unit_parameters, plan_composite_step_out_of_order, plan_duplicate_check,
-    plan_duplicate_check_trait, plan_duplicate_redirect, plan_duplicate_wiring,
-    plan_entry_parameters_not_in_key, plan_generic_default_impl, plan_getter_returns_non_copy,
-    plan_log_field_not_log_value, plan_loop_key_without_variable, plan_missing_use_provider,
-    plan_multiple_namespaces, plan_orphan_conflict, plan_overlapping_wiring,
+    auto_dispatch_overlap_note, check_at_unit_parameters_help, composite_step_out_of_order_help,
+    consumer_trait_in_provider_bound_help, consumer_trait_in_provider_impl_help,
+    duplicate_check_help, duplicate_check_trait_help, entry_parameters_not_in_key_help,
+    generic_default_impl_help, getter_returns_non_copy_helps, log_field_not_log_value_helps,
+    loop_key_without_variable_help, missing_use_provider_help, non_cgp_trait_in_cgp_impl_help,
+    orphan_conflict_help, plan_auto_dispatch_overlap, plan_check_at_unit_parameters,
+    plan_composite_step_out_of_order, plan_consumer_trait_in_provider_bound,
+    plan_consumer_trait_in_provider_impl, plan_duplicate_check, plan_duplicate_check_trait,
+    plan_duplicate_redirect, plan_duplicate_wiring, plan_entry_parameters_not_in_key,
+    plan_generic_default_impl, plan_getter_returns_non_copy, plan_log_field_not_log_value,
+    plan_loop_key_without_variable, plan_missing_use_provider, plan_multiple_namespaces,
+    plan_non_cgp_trait_in_cgp_impl, plan_orphan_conflict, plan_overlapping_wiring,
     plan_provider_impl_without_macro, plan_provider_trait_in_uses,
     plan_question_mark_on_foreign_error, plan_redirect_collision, plan_undeclared_requirement,
     plan_undeclared_trait, plan_unimported_abstract_type, plan_unresolved_wiring_name,
@@ -205,10 +207,24 @@ impl ClassPlan {
 
     /// A `#[cgp_impl]` that names the wrong half of a component (`[CGP-E032]` to `[CGP-E034]`).
     pub fn cgp_impl_misuse(misuse: &CgpImplMisuse) -> Self {
+        let (header, help) = match misuse {
+            CgpImplMisuse::ConsumerTraitInProviderImpl(misuse) => (
+                plan_consumer_trait_in_provider_impl(misuse),
+                consumer_trait_in_provider_impl_help(misuse),
+            ),
+            CgpImplMisuse::NonCgpTraitInCgpImpl(misuse) => (
+                plan_non_cgp_trait_in_cgp_impl(misuse),
+                non_cgp_trait_in_cgp_impl_help(misuse),
+            ),
+            CgpImplMisuse::ConsumerTraitInProviderBound(misuse) => (
+                plan_consumer_trait_in_provider_bound(misuse),
+                consumer_trait_in_provider_bound_help(misuse),
+            ),
+        };
         Self {
-            header: plan_cgp_impl_misuse(misuse),
+            header,
             notes: Vec::new(),
-            helps: vec![cgp_impl_misuse_help(misuse)],
+            helps: vec![help],
         }
     }
 

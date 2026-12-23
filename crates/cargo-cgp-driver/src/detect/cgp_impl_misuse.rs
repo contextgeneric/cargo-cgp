@@ -4,7 +4,9 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md` for the three
 //! conditions that select the user's impl and why the lower-level provider macros are not covered.
 
-use cargo_cgp_error_processing::CgpImplMisuse;
+use cargo_cgp_error_processing::{
+    CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,
+};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{
     GenericArg, GenericBound, ItemKind, PathSegment, QPath, Ty, TyKind, WherePredicate,
@@ -96,17 +98,19 @@ fn impl_misuses(tcx: TyCtxt<'_>, local: LocalDefId) -> Vec<DetectedCgpImplMisuse
     // to suggest (`CGP-E032`); a non-component is `CGP-E033`; the provider trait is the *correct*
     // header, leaving only a possible inner-bound mistake below.
     let header_misuse = if let Some(provider_did) = consumer_provider_trait(tcx, header_did) {
-        Some(CgpImplMisuse::ConsumerTrait {
-            consumer: tcx.item_name(header_did).to_string(),
-            provider: tcx.item_name(provider_did).to_string(),
-            arguments: written_arguments(tcx, header_segment),
-        })
+        Some(CgpImplMisuse::ConsumerTraitInProviderImpl(
+            ConsumerTraitInProviderImpl {
+                consumer: tcx.item_name(header_did).to_string(),
+                provider: tcx.item_name(provider_did).to_string(),
+                arguments: written_arguments(tcx, header_segment),
+            },
+        ))
     } else if is_provider_trait(tcx, header_did) {
         None
     } else {
-        Some(CgpImplMisuse::NonCgpTrait {
+        Some(CgpImplMisuse::NonCgpTraitInCgpImpl(NonCgpTraitInCgpImpl {
             trait_name: tcx.item_name(header_did).to_string(),
-        })
+        }))
     };
     if let Some(misuse) = header_misuse {
         found.push(DetectedCgpImplMisuse {
@@ -163,11 +167,11 @@ fn inner_bound_misuses(
                 continue;
             }
             found.push(DetectedCgpImplMisuse {
-                misuse: CgpImplMisuse::ConsumerProviderBound {
+                misuse: CgpImplMisuse::ConsumerTraitInProviderBound(ConsumerTraitInProviderBound {
                     consumer: tcx.item_name(bound_did).to_string(),
                     provider: tcx.item_name(provider_did).to_string(),
                     arguments: written_arguments(tcx, segment),
-                },
+                }),
                 self_ty: self_ty.to_owned(),
                 trait_ref_span: segment.ident.span,
                 impl_span,

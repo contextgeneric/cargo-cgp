@@ -16,9 +16,10 @@
 
 use cargo_cgp_error_processing::{
     AutoDispatchOverlap, BorrowShape, CgpImplMisuse, CheckForm, CheckMistake, CheckTraitName,
-    ClassPlan, CompositeStepOutOfOrder, DuplicateCheck, DuplicateCheckTrait, DuplicateWiring,
-    GetterReturnsNonCopy, MissingUseProvider, OrphanConflict, OrphanTrigger, OverlapTarget,
-    OwnedGetter, ProviderImplWithoutMacro, ProviderTraitInUses, RedirectCollision, Requirement,
+    ClassPlan, CompositeStepOutOfOrder, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl,
+    DuplicateCheck, DuplicateCheckTrait, DuplicateWiring, GetterReturnsNonCopy, MissingUseProvider,
+    NonCgpTraitInCgpImpl, OrphanConflict, OrphanTrigger, OverlapTarget, OwnedGetter,
+    ProviderImplWithoutMacro, ProviderTraitInUses, RedirectCollision, Requirement,
     UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName,
     WiringConflict, WiringKey,
 };
@@ -205,19 +206,19 @@ fn lowering_rows() -> Vec<Row> {
         provider_trait: provider_trait.map(str::to_owned),
         unresolved: Vec::new(),
     };
-    let consumer = CgpImplMisuse::ConsumerTrait {
+    let consumer = CgpImplMisuse::ConsumerTraitInProviderImpl(ConsumerTraitInProviderImpl {
         consumer: "CanPrice".to_owned(),
         provider: "Pricer".to_owned(),
         arguments: Vec::new(),
-    };
-    let non_cgp = CgpImplMisuse::NonCgpTrait {
+    });
+    let non_cgp = CgpImplMisuse::NonCgpTraitInCgpImpl(NonCgpTraitInCgpImpl {
         trait_name: "Display".to_owned(),
-    };
-    let bound = CgpImplMisuse::ConsumerProviderBound {
+    });
+    let bound = CgpImplMisuse::ConsumerTraitInProviderBound(ConsumerTraitInProviderBound {
         consumer: "CanPrice".to_owned(),
         provider: "Pricer".to_owned(),
         arguments: Vec::new(),
-    };
+    });
     let in_uses = ProviderTraitInUses {
         provider: "Pricer".to_owned(),
         consumer: "CanPrice".to_owned(),
