@@ -1,0 +1,9 @@
+error[E0207]: [CGP-E018] `#[default_impl]` cannot register `GreetHello` for `GreeterComponent`, because the provider's impl is generic over `T`
+  --> src/main.rs:30:10
+   |
+30 |         <T> GreeterComponent: GreetHello,
+   |          ^
+   |
+   = help: write `GreetHello`'s impl for `GreeterComponent` alone, in the concise `#[cgp_impl]` form without `T`
+
+For more information about this error, try `rustc --explain E0207`.

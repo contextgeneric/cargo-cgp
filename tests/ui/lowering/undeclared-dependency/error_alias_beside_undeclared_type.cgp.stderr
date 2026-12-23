@@ -1,0 +1,15 @@
+error[E0425]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:23:38
+   |
+23 |     fn load(&self) -> Result<String, Error> {
+   |                                      ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0425]: cannot find type `Settings` in this scope
+  --> src/main.rs:24:30
+   |
+24 |         let settings: Option<Settings> = None;
+   |                              ^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.

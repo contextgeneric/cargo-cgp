@@ -1,0 +1,125 @@
+//! Tests for what the `#[cgp_impl]` misuse stage claims once it has detected a mistake.
+//!
+//! The stage reshapes the `E0107` on the misused trait name and drops the errors that follow from
+//! the mistake. The fixtures under `tests/ui/lowering/wrong-component-half/` pin the errors rustc
+//! reports for it. These tests cover the inputs that no fixture reaches, over a mistake built by
+//! hand (`cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md`).
+
+use cargo_cgp_driver::detect::DetectedCgpImplMisuse;
+use cargo_cgp_driver::emitter::CgpImplMisuseStage;
+use cargo_cgp_error_processing::{
+    AdapterFix, Causes, CgpImplMisuse, ChainNode, Claim, ConsumerTraitInProviderImpl,
+    CoreProviderFix, Leaf, ProvidesFix, Resolved, ResolvedClass,
+};
+use rustc_errors::codes::{E0277, E0308};
+use rustc_errors::{DiagInner, ErrCode, Level, MultiSpan};
+use rustc_span::Span;
+
+use crate::driver::source::with_source;
+
+/// The source the spans point into: the attribute, the impl, its header's trait name, and the `x`
+/// of its body.
+const SOURCE: &str = "#[cgp_impl(Unit)] impl CanGreet for Unit { x }";
+const ATTRIBUTE: (u32, u32) = (0, 17);
+const IMPL: (u32, u32) = (18, 46);
+const TRAIT_NAME: (u32, u32) = (23, 31);
+const BODY: (u32, u32) = (43, 44);
+
+/// The stage after it detected that `Unit`'s header names `CanGreet` in place of `Greeter`.
+fn stage(span: &dyn Fn((u32, u32)) -> Span) -> CgpImplMisuseStage {
+    CgpImplMisuseStage {
+        misuses: Some(vec![DetectedCgpImplMisuse {
+            misuse: CgpImplMisuse::ConsumerTraitInProviderImpl(ConsumerTraitInProviderImpl {
+                consumer: "CanGreet".to_owned(),
+                provider: "Greeter".to_owned(),
+                arguments: Vec::new(),
+            }),
+            self_ty: "Unit".to_owned(),
+            trait_ref_span: span(TRAIT_NAME),
+            impl_span: span(IMPL),
+            macro_span: span(ATTRIBUTE),
+        }]),
+    }
+}
+
+/// An error with `code` and `message` at `caret`.
+fn error(code: ErrCode, message: &str, caret: Span) -> DiagInner {
+    let mut diag = DiagInner::new(Level::Error, message.to_owned());
+    diag.code = Some(code);
+    diag.span = MultiSpan::from_span(caret);
+    diag
+}
+
+// Property: only an `E0107` at the misused trait name is reshaped. An error of a code that does not
+//   follow from the mistake, at the same caret, is left to the later stages.
+#[test]
+fn another_code_at_the_trait_name_is_left() {
+    with_source(SOURCE, |_, span| {
+        let diag = error(E0277, "the trait bound is not satisfied", span(TRAIT_NAME));
+        assert_eq!(
+            stage(span).run(None, &diag),
+            None,
+            "an `E0277` is no sibling"
+        );
+        let diag = error(E0308, "mismatched types", span(TRAIT_NAME));
+        assert_eq!(stage(span).run(None, &diag), None, "nor is a plain `E0308`");
+    });
+}
+
+// Property: an `E0308` in the misused impl is dropped when its main message names `__Context__`, as
+//   when one of its notes does.
+#[test]
+fn a_mismatch_whose_message_names_the_context_is_dropped() {
+    with_source(SOURCE, |_, span| {
+        let diag = error(E0308, "expected `__Context__`, found `u32`", span(BODY));
+        assert_eq!(stage(span).run(None, &diag), Some(Claim::Drop));
+    });
+}
+
+/// The leaf for a `provider` that does not implement `provider_trait`.
+fn not_a_provider(provider: &str, provider_trait: &str) -> Leaf {
+    Leaf::NotAProvider {
+        provider: provider.to_owned(),
+        provider_trait: provider_trait.to_owned(),
+        adapter: AdapterFix::default(),
+        provides: ProvidesFix::default(),
+        core: CoreProviderFix::default(),
+    }
+}
+
+/// A failure of `CanGreet` on `App` with `leaves` as its causes.
+fn failure(leaves: Vec<Leaf>) -> Resolved {
+    Resolved {
+        context: "App".to_owned(),
+        consumers: vec!["CanGreet".to_owned()],
+        class: ResolvedClass::Consumer,
+        subject_is_context: true,
+        causes: Causes::from_sub_chains(
+            leaves
+                .into_iter()
+                .map(|leaf| (leaf.clone(), vec![ChainNode::Leaf(leaf)])),
+        ),
+    }
+}
+
+// Property: a failure restates the mistake exactly when it has a cause and each of its causes is
+//   the misused provider not providing the trait that its header should name.
+#[test]
+fn a_failure_restates_the_mistake_only_through_its_own_provider() {
+    with_source(SOURCE, |_, span| {
+        let stage = stage(span);
+        let restated = || not_a_provider("Unit", "Greeter");
+        assert!(stage.is_check_report(&failure(vec![restated()])));
+        for (leaves, why) in [
+            (vec![], "no cause"),
+            (vec![not_a_provider("Other", "Greeter")], "another provider"),
+            (vec![not_a_provider("Unit", "Runner")], "another trait"),
+            (
+                vec![restated(), not_a_provider("Other", "Runner")],
+                "a cause of its own beside the restated one",
+            ),
+        ] {
+            assert!(!stage.is_check_report(&failure(leaves)), "{why}");
+        }
+    });
+}

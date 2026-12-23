@@ -1,0 +1,17 @@
+error[E0277]: [CGP-E039] the impl of `Shower` for `ShowUnit` is written without `#[cgp_provider]`
+  --> src/main.rs:29:39
+   |
+29 | impl<Context> Shower<Context, ()> for ShowUnit {
+   |                                       ^^^^^^^^
+   |
+   = help: add `#[cgp_provider]` to the impl of `Shower`, or write the provider with `#[cgp_impl]`
+
+error[E0277]: [CGP-E060] the check of `ShowerComponent` on `App` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:48:9
+   |
+48 |         ShowerComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = help: check it at the parameters its provider implements: `ShowerComponent: u32`
+
+For more information about this error, try `rustc --explain E0277`.
