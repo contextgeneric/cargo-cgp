@@ -104,3 +104,19 @@ fn a_reworded_question_mark_error_does_not_drop_itself() {
         assert_eq!(messages, [CASCADE]);
     });
 }
+
+// Property: a declined failure is dropped when a resolved one of its class came first, although the
+//   resolved one shows its cause in place of the class's headline.
+#[test]
+fn a_resolved_failure_drops_a_declined_one_of_its_class() {
+    source::with_source(SOURCE, |_, span| {
+        let class_header = "[CGP-E001] `App` cannot implement `CanGreet`";
+        let messages = printed(|core| {
+            let resolved = error("[CGP-E101] missing field `name`", span(CALL));
+            let headers = [class_header.to_owned()];
+            assert!(!core.is_repeat_report(&resolved, Some("the cause"), &headers));
+            finish(core, class_header, span(OTHER_CALL), true);
+        });
+        assert!(messages.is_empty(), "{messages:?}");
+    });
+}
