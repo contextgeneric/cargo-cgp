@@ -113,9 +113,9 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fixes.extend(adapter_help(provider, adapters));
             fixes.extend(core.as_ref().map(|hint| core_provider_help(provider, hint)));
         }
-        Leaf::AssocTypeMismatch(_) => {
-            fixes.extend(assoc_mismatch_help(leaf).map(whole));
-            fixes.extend(dispatch_mismatch_help(leaf).map(whole));
+        Leaf::AssocTypeMismatch(mismatch) => {
+            fixes.extend(assoc_mismatch_help(mismatch).map(whole));
+            fixes.extend(dispatch_mismatch_help(mismatch).map(whole));
         }
         Leaf::FieldsNotSet(FieldsNotSet { steps, .. }) => {
             fixes.extend(set_field_helps(steps).map(whole));
@@ -423,15 +423,15 @@ fn is_typeable_key(key: &str) -> bool {
 /// [`#[cgp_type]`](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/reference/macros/cgp_type.md)
 /// generates for exactly this). An ordinary trait's associated type is fixed by whatever impl
 /// supplies it, with no wiring entry to name, so it gets none.
-fn assoc_mismatch_help(leaf: &Leaf) -> Option<String> {
-    let Leaf::AssocTypeMismatch(AssocTypeMismatch {
+fn assoc_mismatch_help(mismatch: &AssocTypeMismatch) -> Option<String> {
+    let AssocTypeMismatch {
         owner,
         expected,
         expected_normalized,
         actual,
         component: Some(component),
         ..
-    }) = leaf
+    } = mismatch
     else {
         return None;
     };
@@ -448,8 +448,8 @@ fn assoc_mismatch_help(leaf: &Leaf) -> Option<String> {
 
 /// The `help` for an associated type that a dispatched variant gives differently: dispatch takes
 /// the type from the first variant, so the variant's provider or the payload's impl must give it.
-fn dispatch_mismatch_help(leaf: &Leaf) -> Option<String> {
-    let Leaf::AssocTypeMismatch(AssocTypeMismatch {
+fn dispatch_mismatch_help(mismatch: &AssocTypeMismatch) -> Option<String> {
+    let AssocTypeMismatch {
         assoc,
         trait_name,
         owner,
@@ -457,7 +457,7 @@ fn dispatch_mismatch_help(leaf: &Leaf) -> Option<String> {
         expected_normalized,
         dispatch: DispatchMismatchFix(Some(kind)),
         ..
-    }) = leaf
+    } = mismatch
     else {
         return None;
     };

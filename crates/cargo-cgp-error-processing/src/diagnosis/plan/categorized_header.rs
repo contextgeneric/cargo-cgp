@@ -183,7 +183,9 @@ pub fn bound_text_header<'a>(
 /// the leaf back in rustc's form.
 pub fn bound_leaf<'a>(resolved: &'a Resolved, bound: &str) -> Option<&'a Leaf> {
     resolved.causes.iter().map(|cause| &cause.leaf).find(
-        |leaf| matches!(leaf, Leaf::Bound(Bound { summary, .. }) if as_rustc_prints(summary) == bound),
+        |leaf| {
+            matches!(leaf, Leaf::Bound(Bound { summary, .. }) if as_rustc_prints(summary) == bound)
+        },
     )
 }
 
