@@ -1,0 +1,64 @@
+[
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "import the component and name it in the attribute",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 1,
+            "end_column": 1,
+            "end_line": 16,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 16,
+            "primary": true,
+            "replacement": "use cgp_test_crate_a::GreeterComponent;\n"
+          },
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 26,
+            "end_column": 26,
+            "end_line": 20,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 20,
+            "primary": true,
+            "replacement": ": GreeterComponent"
+          },
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 6,
+            "end_column": 7,
+            "end_line": 21,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 21,
+            "primary": true,
+            "replacement": "G"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "[CGP-E070] the header derives the component `GComponent` from the trait name `G`, but the component of `Greeter` is `GreeterComponent`",
+    "spans": [
+      {
+        "column": 6,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 21,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [],
+    "code": null,
+    "level": "failure-note",
+    "message": "For more information about this error, try `rustc --explain E0425`.",
+    "spans": []
+  }
+]

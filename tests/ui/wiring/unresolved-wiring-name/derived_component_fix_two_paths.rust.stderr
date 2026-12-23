@@ -1,0 +1,7 @@
+error[E0425]: cannot find type `GComponent` in this scope
+  --> src/main.rs:21:6
+   |
+21 | impl G {
+   |      ^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.

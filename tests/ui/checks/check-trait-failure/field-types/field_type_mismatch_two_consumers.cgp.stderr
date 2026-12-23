@@ -1,0 +1,23 @@
+error[E0271]: [CGP-E004] field `height` on `Parcel` has type `i32`, but `f64` is required
+  --> src/main.rs:55:9
+   |
+55 |         AreaCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanCalculateArea` for context `Parcel`
+             └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Parcel` for provider `RectangleArea`
+               └─ [CGP-E112] field `height` on `Parcel` has type `i32`, but `f64` is required
+
+error[E0271]: [CGP-E004] field `height` on `Parcel` has type `i32`, but `f64` is required
+  --> src/main.rs:56:9
+   |
+56 |         VolumeCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanCalculateVolume` for context `Parcel`
+             └─ [CGP-E102] provider trait impl `VolumeCalculator` with context `Parcel` for provider `BoxVolume`
+               └─ [CGP-E112] field `height` on `Parcel` has type `i32`, but `f64` is required
+
+For more information about this error, try `rustc --explain E0271`.
