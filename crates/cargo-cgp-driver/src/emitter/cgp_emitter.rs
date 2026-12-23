@@ -35,6 +35,7 @@ use crate::emitter::output::{Output, lock_output, register_output};
 use crate::emitter::pipeline::{
     CanEditBuffer, CanReadUnprovableRequirements, CanRunStage, Reshape, apply_reshape,
 };
+use crate::emitter::placement::{Placement, placement};
 use crate::emitter::stage::{
     Resolution, ResolvedFailure, RestatesCgpImplMisuse, UnimportedMemory, resolve_or_rewrite,
     restates_rejected_derive,
@@ -267,41 +268,34 @@ impl<E: Emitter> CgpEmitter<E> {
         // is additionally grouped there with every failure sharing one of its root causes.
         // Everything else is emitted verbatim at its place in the flush's order. The flush happens
         // in `Drop`, the only point after every diagnostic has arrived.
-        match resolution {
-            Some((resolved, note, coalescing)) => {
-                self.push(BufEntry::Resolved(Box::new(ResolvedEntry {
-                    coalescible: coalescing,
+        // A declined failure the text rewrite reworded restates a resolved failure that records its
+        // coded headline; one that arrives later records it after this check, so the flush decides.
+        let declined_headers = main_message_text(&diag)
+            .filter(|header| rewritten && cause_sig.is_none() && header.starts_with("[CGP-E0"))
+            .map(str::to_owned)
+            .into_iter()
+            .collect();
+        let entry = match placement(resolution, cascade, declined_headers) {
+            Placement::Resolved((resolved, note, coalescible)) => {
+                BufEntry::Resolved(Box::new(ResolvedEntry {
+                    coalescible,
                     resolved,
                     note,
                     diag,
                     original: original.clone(),
-                })));
+                }))
             }
-            None if cascade => self.push(BufEntry::Pending(Box::new(PendingEntry {
+            Placement::PendingCascade => BufEntry::Pending(Box::new(PendingEntry {
                 diag,
                 kind: PendingKind::Cascade,
-            }))),
-            None => {
-                // A declined failure the text rewrite reworded restates a resolved failure that
-                // records its coded headline; one that arrives later records it after this check,
-                // so the flush decides.
-                let headers: Vec<String> = main_message_text(&diag)
-                    .filter(|header| {
-                        rewritten && cause_sig.is_none() && header.starts_with("[CGP-E0")
-                    })
-                    .map(str::to_owned)
-                    .into_iter()
-                    .collect();
-                if headers.is_empty() {
-                    self.push(BufEntry::Plain(Box::new(diag)));
-                } else {
-                    self.push(BufEntry::Pending(Box::new(PendingEntry {
-                        diag,
-                        kind: PendingKind::Declined { headers },
-                    })));
-                }
-            }
-        }
+            })),
+            Placement::PendingDeclined { headers } => BufEntry::Pending(Box::new(PendingEntry {
+                diag,
+                kind: PendingKind::Declined { headers },
+            })),
+            Placement::Plain => BufEntry::Plain(Box::new(diag)),
+        };
+        self.push(entry);
     }
 
     /// Cross-diagnostic de-duplication: a transformed diagnostic whose signature the

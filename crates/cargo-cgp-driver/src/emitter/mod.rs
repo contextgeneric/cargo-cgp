@@ -22,6 +22,7 @@ mod name_resolution;
 mod order;
 mod output;
 mod pipeline;
+mod placement;
 mod registry;
 mod repeats;
 mod stage;
@@ -46,6 +47,7 @@ pub use name_resolution::{is_unresolved_wiring_overflow, reshape_name_resolution
 pub use order::{order_key, sort_canonically};
 pub use output::*;
 pub use pipeline::*;
+pub use placement::*;
 pub use registry::{LocalSlot, Registry};
 pub use repeats::merge_repeats;
 pub use stage::*;
