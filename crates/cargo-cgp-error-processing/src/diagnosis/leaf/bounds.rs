@@ -1,4 +1,5 @@
-//! Causes in a bound that is not CGP's own: a trait bound, or an associated type of another type.
+//! Causes in a bound: an ordinary one that fails, one that a type parameter lacks, or an associated
+//! type that is another type than the required one.
 
 use crate::diagnosis::leaf::{BoundFix, DispatchMismatchFix};
 

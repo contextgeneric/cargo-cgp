@@ -1,4 +1,5 @@
-//! Causes in a wired type that does not provide the component as it is used.
+//! Causes in what a component is wired to: a type that is no provider, a provider for other
+//! arguments, or a hand-written entry without an `IsProviderFor` impl.
 
 use crate::diagnosis::leaf::{AdapterFix, CoreProviderFix, EntryFix, ProvidesFix};
 

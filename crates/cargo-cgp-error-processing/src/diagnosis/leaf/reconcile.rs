@@ -8,13 +8,16 @@ use crate::diagnosis::leaf::{
 };
 
 impl Leaf {
-    /// Fold the `help` facts of `other`, the same cause reached another way, into this leaf: adding
-    /// a field stays confirmed only when both routes confirm it, and a type, a near miss, or a
-    /// builder's step list is kept only when both routes name the same one, since a help naming one
-    /// route's would not fix the other. A copied field's `CloneField` stays only when both routes
-    /// confirm `Clone`, and a payload counts as local only when both routes find it so. A bound's
-    /// `UseDyn` hint, a dispatched type's owner, a fieldless variant, a missing component's routing
-    /// hint, and a near miss's generic key stay only when both routes name the same one.
+    /// Fold the `help` facts of `other`, the same cause reached another way, into this leaf. A
+    /// `help` that rests on one route's fact would not fix the other route.
+    ///
+    /// Precondition: `*self == *other`, which compares every field but the `help` facts.
+    /// [`Causes`](crate::diagnosis::Causes) finds the leaf by that equality before it folds.
+    /// Postcondition: a fact that names something, such as a near miss, a type, a builder's step
+    /// list, or an error's formatting trait, stays only when both routes name the same one, and is
+    /// empty otherwise. A fact that confirms something, such as that adding the field fixes the
+    /// cause, that a field's type is `Clone`, or that a payload is local, holds only when both
+    /// routes confirm it.
     pub fn reconcile_fix(&mut self, other: &Leaf) {
         fn agree(mine: &mut Option<String>, theirs: &Option<String>) {
             if mine != theirs {

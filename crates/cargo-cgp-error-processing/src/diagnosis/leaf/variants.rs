@@ -104,8 +104,9 @@ impl Leaf {
 }
 
 // A leaf carries no separate identity key: two causes are the same cause exactly when their leaves
-// are equal in every field but the facts carried for a `help`, the equality the derived
-// `PartialEq` above gives. A key naming only the *thing to fix* (a field or associated-type name)
-// would merge two leaves naming the same thing on different owners into one cause whose heading
-// could name only the first of them. Whole-leaf equality keeps the useful merge (one leaf reached
-// by several paths, which is how a diamond survives to the renderer) and separates the rest.
+// are equal in every field but the facts carried for a `help`, the equality that the derived
+// `PartialEq` of `Leaf` and of each struct gives. A key naming only the *thing to fix* (a field or
+// associated-type name) would merge two leaves naming the same thing on different owners into one
+// cause whose heading could name only the first of them. Whole-leaf equality keeps the useful merge
+// (one leaf reached by several paths, which is how a diamond survives to the renderer) and
+// separates the rest.

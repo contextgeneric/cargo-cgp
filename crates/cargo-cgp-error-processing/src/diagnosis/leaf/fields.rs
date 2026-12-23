@@ -1,4 +1,4 @@
-//! Causes in a field that a getter reads: absent, underived, of another type, or not `Copy`.
+//! Causes in a struct's field: one that is absent, underived, of another type, or not `Copy`.
 
 use crate::diagnosis::leaf::{CopiedFieldFix, FieldFix, FieldIssue};
 

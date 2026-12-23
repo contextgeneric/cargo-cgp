@@ -3,11 +3,15 @@
 //! These are the rustc-free leaf types the driver's typed resolver produces and the
 //! [wording](super::wording) turns into diagnostic text. They carry only owned `String`s,
 //! no compiler handles, so they outlive the inference contexts the driver reads them from
-//! and are exercised by plain unit tests. The choice of a `DelegateComponent` leaf's shape is
-//! decided here too, over facts the driver reads, and so are the shape of an ordinary bound, the
-//! owner of a dispatched variant's associated type, a source error's error-kind fixes, the
-//! statement a context's wiring lacks when no lookup reaches the entries it wires for a component,
-//! and the generic key that a near miss without a parameter's segment should be written as.
+//! and are exercised by plain unit tests. Each variant of [`Leaf`] holds a struct of the same name,
+//! in the module of its domain: `fields`, `wiring`, `providers`, `bounds`, `data`, `dispatch`, and
+//! `errors`.
+//!
+//! The choice of a `DelegateComponent` leaf's shape is decided here too, over facts the driver
+//! reads, and so are the shape of an ordinary bound, the owner of a dispatched variant's associated
+//! type, a source error's error-kind fixes, the statement a context's wiring lacks when no lookup
+//! reaches the entries it wires for a component, and the generic key that a near miss without a
+//! parameter's segment should be written as.
 
 mod bound_leaf_shape;
 mod bounds;

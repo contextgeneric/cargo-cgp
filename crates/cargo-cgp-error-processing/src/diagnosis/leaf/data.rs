@@ -1,4 +1,5 @@
-//! Causes in extensible data: a builder's or an extractor's state, or a missing data derive.
+//! Causes in extensible data: a builder's or an extractor's state, an enum's variants, or a missing
+//! data trait.
 
 use crate::diagnosis::leaf::{DeriveFix, MethodFix, NearMiss, StepsFix};
 use crate::diagnosis::node::PartialKind;

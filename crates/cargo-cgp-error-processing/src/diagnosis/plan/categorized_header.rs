@@ -182,11 +182,9 @@ pub fn bound_text_header<'a>(
 /// prints `Nil` or `Void`, the one difference between the two printings, so the comparison reads
 /// the leaf back in rustc's form.
 pub fn bound_leaf<'a>(resolved: &'a Resolved, bound: &str) -> Option<&'a Leaf> {
-    resolved.causes.iter().map(|cause| &cause.leaf).find(
-        |leaf| {
-            matches!(leaf, Leaf::Bound(Bound { summary, .. }) if as_rustc_prints(summary) == bound)
-        },
-    )
+    resolved.causes.iter().map(|cause| &cause.leaf).find(|leaf| {
+        matches!(leaf, Leaf::Bound(Bound { summary, .. }) if as_rustc_prints(summary) == bound)
+    })
 }
 
 /// A bound as rustc prints it: the leaf's `Product![]` and `Sum![]` back to `Nil` and `Void`.
