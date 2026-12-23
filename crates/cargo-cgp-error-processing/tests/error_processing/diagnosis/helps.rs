@@ -493,6 +493,22 @@ fn several_adapters_are_named_alternatives_and_a_prelude_adapter_needs_no_import
         fix_help_messages(&[app_cause(leaf)]),
         vec!["wire `WithProvider<Double>` or `Promote<Double>` in place of `Double`".to_owned()]
     );
+    // Each adapter that the prelude lacks has its own `use`.
+    let imported = not_a_provider(vec![
+        ("Promote<Double>", Some("cgp::extra::handler::Promote")),
+        (
+            "TryPromote<Double>",
+            Some("cgp::extra::handler::TryPromote"),
+        ),
+    ]);
+    assert_eq!(
+        fix_help_messages(&[app_cause(imported)]),
+        vec![
+            "wire `Promote<Double>` or `TryPromote<Double>` in place of `Double`, with `use \
+             cgp::extra::handler::Promote;` and `use cgp::extra::handler::TryPromote;` in scope"
+                .to_owned()
+        ]
+    );
 }
 
 // Property: a non-provider that provides another component for the same context gets a `help`
@@ -513,6 +529,26 @@ fn a_non_provider_that_provides_another_component_names_its_key() {
         fix_help_messages(&[app_cause(leaf)]),
         vec![
             "`SayBye` provides `Farewell`: wire it under `FarewellComponent`, or wire a provider of `Greeter` here"
+                .to_owned()
+        ]
+    );
+    // Several components are named with a key for each.
+    let provided = |provider_trait: &str| ProvidedComponent {
+        provider_trait: provider_trait.to_owned(),
+        component: format!("{provider_trait}Component"),
+    };
+    let several = Leaf::NotAProvider {
+        provider: "SayBye".to_owned(),
+        provider_trait: "Greeter".to_owned(),
+        adapter: AdapterFix::default(),
+        provides: ProvidesFix(vec![provided("Farewell"), provided("Closer")]),
+        core: CoreProviderFix::default(),
+    };
+    assert_eq!(
+        fix_help_messages(&[app_cause(several)]),
+        vec![
+            "`SayBye` provides `Farewell` and `Closer`: wire it under `FarewellComponent` or \
+             `CloserComponent`, or wire a provider of `Greeter` here"
                 .to_owned()
         ]
     );
@@ -545,6 +581,16 @@ fn a_misused_core_provider_names_what_serves_the_slot() {
     assert_eq!(
         fix_help_messages(&[app_cause(core_hint(open))]),
         vec!["dispatch with `open AreaCalculatorComponent;` and one `@AreaCalculatorComponent.Shape: <provider>` entry per type, in place of `Wired`"
+            .to_owned()]
+    );
+    // Each parameter of the component is a segment of the entry's path.
+    let open_two = CoreProviderHint::OpenDispatch {
+        component: "ComputerComponent".to_owned(),
+        params: vec!["Code".to_owned(), "Input".to_owned()],
+    };
+    assert_eq!(
+        fix_help_messages(&[app_cause(core_hint(open_two))]),
+        vec!["dispatch with `open ComputerComponent;` and one `@ComputerComponent.Code.Input: <provider>` entry per type, in place of `Wired`"
             .to_owned()]
     );
     let dispatch = CoreProviderHint::DeriveDispatch {
@@ -1035,6 +1081,106 @@ fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
             .to_owned()]
     );
     assert!(fix_help_messages(&[app_cause(dispatched_mismatch("Feed", None))]).is_empty());
+    // A requirement that projects through the wiring is named by the type it reduces to, since the
+    // `help` prescribes an edit.
+    let projected = Leaf::AssocTypeMismatch {
+        assoc: "Summary".to_owned(),
+        trait_name: "Summarizer".to_owned(),
+        owner: "SummarizePen".to_owned(),
+        expected: "Tx<<App as HasDbType>::Db>".to_owned(),
+        expected_normalized: Some("Tx<Postgres>".to_owned()),
+        actual: "u32".to_owned(),
+        component: None,
+        dispatch: DispatchMismatchFix(Some(DispatchMismatchOwner::Provider)),
+    };
+    assert_eq!(
+        fix_help_messages(&[app_cause(projected)]),
+        vec!["dispatch takes `Summary` from the first variant, so make `SummarizePen` give `Tx<Postgres>`"
+            .to_owned()]
+    );
+}
+
+// Property: for all causes reached by two routes that name different fixes, the fixes that only one
+//   route names are dropped, and the `help` that needs none of them stays (`reconcile_fix`'s doc).
+#[test]
+fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
+    use cargo_cgp_error_processing::{BoundFix, BoundHint, NilPayloadFix};
+    let wiring = |hint: Option<RoutingHint>| Leaf::MissingWiring {
+        component: "GreeterComponent".to_owned(),
+        owner: "App".to_owned(),
+        similar: NearMiss::default(),
+        routing: RoutingFix(hint),
+    };
+    // The path holds a reference, so it gets no wiring `help` of its own.
+    let redirect =
+        |segment: Option<KeySegment>, variant: Option<&str>| Leaf::MissingRedirectWiring {
+            path: "@ComputerComponent.&Area.Shape".to_owned(),
+            context: "App".to_owned(),
+            similar: NearMiss(Some("@ComputerComponent.Shape".to_owned())),
+            segment: KeySegmentFix(segment),
+            nil_payload: NilPayloadFix {
+                nil_key: true,
+                variant: variant.map(str::to_owned),
+            },
+        };
+    let segment = KeySegment {
+        param: "Code".to_owned(),
+        key: "@ComputerComponent.<Code> Code.Shape".to_owned(),
+    };
+    let similar = "a similar key exists in the wiring of `App`: `@ComputerComponent.Shape`";
+    let bound = |hint: Option<BoundHint>| Leaf::Bound {
+        summary: "dyn CanGreet: DynGreeter<App>".to_owned(),
+        fix: BoundFix(hint),
+    };
+    let dyn_field = BoundHint::DynField {
+        field: "greeter".to_owned(),
+        dyn_trait: "DynGreeter<App>".to_owned(),
+        consumer: "CanGreet".to_owned(),
+    };
+    let cases: [([Leaf; 2], &[&str]); 7] = [
+        (
+            [wiring(Some(RoutingHint::JoinNamespace)), wiring(None)],
+            &["wire `GreeterComponent` to a provider in the wiring of `App`"],
+        ),
+        (
+            [redirect(Some(segment), None), redirect(None, None)],
+            &[similar],
+        ),
+        (
+            [redirect(None, Some("Empty")), redirect(None, Some("Unit"))],
+            &[similar],
+        ),
+        (
+            [
+                payload_without_trait("Square", "Sq", None, true),
+                payload_without_trait("Square", "Sq", None, false),
+            ],
+            &[
+                "hold `Square` in a payload struct, as `Sq(Sq)` with `pub struct Sq(pub Square);`, \
+               and implement `HasArea` for `Sq`; an impl for `Square` conflicts with the macro's \
+               blanket impl",
+            ],
+        ),
+        (
+            [
+                source_without_kind("ConfigError", true, Some(FormatTrait::Debug), open()),
+                source_without_kind("ConfigError", true, Some(FormatTrait::Display), open()),
+            ],
+            &["implement `core::error::Error` for `ConfigError`"],
+        ),
+        (
+            [
+                dispatched_mismatch("Pen", Some(DispatchMismatchOwner::Provider)),
+                dispatched_mismatch("Pen", Some(DispatchMismatchOwner::PayloadImpl)),
+            ],
+            &[],
+        ),
+        ([bound(Some(dyn_field)), bound(None)], &[]),
+    ];
+    for (leaves, helps) in cases {
+        let case = format!("{leaves:?}");
+        assert_eq!(helps_of_two_routes(leaves), helps, "helps for {case}");
+    }
 }
 
 fn nil_entry(variant: Option<&str>) -> Leaf {

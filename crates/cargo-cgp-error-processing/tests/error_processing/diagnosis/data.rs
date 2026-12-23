@@ -251,14 +251,32 @@ fn a_method_help_names_the_call_and_its_import() {
 //   derive or an ordinary bound (its doc).
 #[test]
 fn the_data_states_are_told_apart_from_other_causes() {
-    assert!(
+    let states = [
+        set_twice(StepsFix::default()),
+        not_set(&["port"], StepsFix::default()),
+        Leaf::FieldNotOptional {
+            name: "port".to_owned(),
+            owner: "Config".to_owned(),
+            convert: MethodFix::default(),
+        },
+        Leaf::MissingVariant {
+            name: "Bar".to_owned(),
+            owner: "Big".to_owned(),
+            similar: NearMiss::default(),
+        },
         Leaf::VariantAlreadyExtracted {
             name: "Circle".to_owned(),
             owner: "Shape".to_owned(),
-        }
-        .is_data_state()
-    );
-    assert!(partial_lacks(PartialKind::Extractor, None).is_data_state());
+        },
+        Leaf::VariantsNotExtracted {
+            names: vec!["Circle".to_owned()],
+            owner: "Shape".to_owned(),
+        },
+        partial_lacks(PartialKind::Extractor, None),
+    ];
+    for state in states {
+        assert!(state.is_data_state(), "{state:?} is a data state");
+    }
     assert!(!unimplemented("Shape", "HasFields", Some("HasFields")).is_data_state());
     assert!(
         !Leaf::Bound {
@@ -517,6 +535,21 @@ fn a_field_set_twice_names_its_steps_only_when_two_set_it() {
         fix_help_messages(&two),
         ["remove one of the steps that set `config`: `build_config` or `build_other_config`"]
     );
+    // The steps of another field, listed first, are not the steps of this one.
+    let beside_another = vec![one_path(
+        set_twice(steps(
+            &[
+                ("port", &["build_port", "load_port"]),
+                ("config", &["build_config", "load_config"]),
+            ],
+            None,
+        )),
+        vec![],
+    )];
+    assert_eq!(
+        fix_help_messages(&beside_another),
+        ["remove one of the steps that set `config`: `build_config` or `load_config`"]
+    );
     let one = vec![one_path(
         set_twice(steps(&[("config", &["build_config"])], None)),
         vec![],
@@ -557,22 +590,31 @@ fn the_called_step_is_left_out_of_an_unset_fields_steps_only() {
     );
 }
 
-// Property: an unset field that two routes reach with different steps keeps none of the step
-//   `help`s. A `help` naming one route's steps would not fix the other (`reconcile_fix`'s doc).
+// Property: an unset field that two routes reach with different steps, or with one step needed
+//   before different operations, keeps none of the step `help`s. A `help` naming one route's steps
+//   would not fix the other (`reconcile_fix`'s doc).
 #[test]
 fn routes_that_name_different_steps_keep_no_step_help() {
-    let causes = Causes::from_sub_chains([
-        (
-            not_set(&["config"], steps(&[("config", &["build_config"])], None)),
-            vec![trait_hop("BuildDatabase", "App")],
-        ),
-        (
-            not_set(&["config"], steps(&[("config", &["load_config"])], None)),
-            vec![trait_hop("BuildCache", "App")],
-        ),
-    ]);
-    assert_eq!(causes.len(), 1, "one cause reached by two routes");
-    assert!(fix_help_messages(&causes).is_empty());
+    let build = |before| steps(&[("config", &["build_config"])], before);
+    let disagreeing = [
+        (build(None), steps(&[("config", &["load_config"])], None)),
+        (build(None), build(Some("finalize_build"))),
+    ];
+    for (first, second) in disagreeing {
+        let case = format!("{first:?} and {second:?}");
+        let causes = Causes::from_sub_chains([
+            (
+                not_set(&["config"], first),
+                vec![trait_hop("BuildDatabase", "App")],
+            ),
+            (
+                not_set(&["config"], second),
+                vec![trait_hop("BuildCache", "App")],
+            ),
+        ]);
+        assert_eq!(causes.len(), 1, "one cause reached by two routes");
+        assert!(fix_help_messages(&causes).is_empty(), "helps for {case}");
+    }
 }
 
 // Property: a consumer or provider hop whose context is a partial value names it in words, never

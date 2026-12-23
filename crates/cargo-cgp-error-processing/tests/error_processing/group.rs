@@ -1,7 +1,8 @@
 //! Grouping coalescible failures by the root causes they share, over hand-built `Resolved` values.
 
 use cargo_cgp_error_processing::{
-    Cause, Causes, ChainNode, DepNode, FieldIssue, Resolved, ResolvedClass, group_by_shared_cause,
+    BoundFix, Cause, Causes, ChainNode, DepNode, FieldIssue, Leaf, Resolved, ResolvedClass,
+    group_by_shared_cause,
 };
 
 use super::support::field_leaf;
@@ -105,6 +106,33 @@ fn the_same_field_on_two_contexts_never_groups() {
     let resolveds = [&inner, &outer];
 
     assert_eq!(group_by_shared_cause(&resolveds), vec![vec![0], vec![1]]);
+}
+
+/// A failure of `consumer` on `context` bottoming out on the ordinary bound `summary`, whose leaf
+/// names no context.
+fn bound_failure(context: &str, consumer: &str, summary: &str) -> Resolved {
+    let leaf = Leaf::Bound {
+        summary: summary.to_owned(),
+        fix: BoundFix::default(),
+    };
+    Resolved {
+        causes: Causes::from_sub_chains([(leaf.clone(), vec![ChainNode::Leaf(leaf)])]),
+        ..failure(context, consumer, &[])
+    }
+}
+
+// Property: an ordinary bound is keyed together with the context it was reached from, so one bound
+//   groups two failures on one context and never two on different contexts
+//   (`group_by_shared_cause`'s postcondition).
+#[test]
+fn an_ordinary_bound_groups_failures_on_one_context_alone() {
+    let first = bound_failure("App", "CanFoo", "f64: Eq");
+    let elsewhere = bound_failure("Other", "CanFoo", "f64: Eq");
+    let second = bound_failure("App", "CanBar", "f64: Eq");
+
+    let resolveds = [&first, &elsewhere, &second];
+
+    assert_eq!(group_by_shared_cause(&resolveds), vec![vec![0, 2], vec![1]]);
 }
 
 /// A failure with no recovered cause shares nothing, so it forms its own group rather than being
