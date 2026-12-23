@@ -50,6 +50,14 @@ impl CanEditBuffer for TestEmitter {
     fn drop_where(&mut self, _is_sibling: &dyn Fn(&DiagInner) -> bool) {
         unreachable!("no test here reshapes the misused header's own error");
     }
+
+    fn reshape_first(
+        &mut self,
+        _is_use: &dyn Fn(&DiagInner) -> bool,
+        _reshape: Reshape,
+    ) -> Option<Span> {
+        unreachable!("the misuse stage reshapes no buffered diagnostic");
+    }
 }
 
 impl TestEmitter {

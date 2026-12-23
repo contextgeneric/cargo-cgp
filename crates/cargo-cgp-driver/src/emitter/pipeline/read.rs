@@ -41,6 +41,9 @@ pub trait CanReadSpans {
     /// lists a primary span that has no label too.
     fn labelled_spans(diag: &Diagnostic) -> Vec<Span>;
 
+    /// The primary spans of the diagnostic itself.
+    fn primary_spans(diag: &Diagnostic) -> Vec<Span>;
+
     /// The first labelled span that is not primary, such as an earlier definition.
     fn secondary_span(diag: &Diagnostic) -> Option<Span>;
 
@@ -105,6 +108,10 @@ impl SpanReader {
             .into_iter()
             .map(|label| label.span)
             .collect()
+    }
+
+    fn primary_spans(diag: &Diagnostic) -> Vec<Span> {
+        diag.span.primary_spans().to_vec()
     }
 
     fn secondary_span(diag: &Diagnostic) -> Option<Span> {

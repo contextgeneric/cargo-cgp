@@ -35,9 +35,8 @@ use crate::emitter::pipeline::{
     CanEditBuffer, CanReadUnprovableRequirements, CanRunStage, Reshape, apply_reshape,
 };
 use crate::emitter::stage::{
-    MacrolessProviderStage, Resolution, ResolvedFailure, RestatesCgpImplMisuse, UnimportedStage,
-    magic_body, question_mark_cascade, resolve_or_rewrite, restates_rejected_derive,
-    undeclared_requirement,
+    Resolution, ResolvedFailure, RestatesCgpImplMisuse, UnimportedMemory, resolve_or_rewrite,
+    restates_rejected_derive,
 };
 use crate::resolve::ResolveCtx;
 use crate::resolve::cache::ResolveCache;
@@ -78,8 +77,9 @@ pub struct CgpEmitter<E: Emitter> {
     /// [`names`](Self::names) and [`dedup`](Self::dedup).
     resolve_cache: ResolveCache,
     /// The primary spans of every CGP wiring failure this emitter has recognized this compilation,
-    /// written by the tails and read by the `?`-cascade stage ([`question_mark_cascade`]) to drop a
-    /// downstream `?`-operator cascade on the same expression as it arrives, and by the flush
+    /// written by the tails and read by the `?`-cascade stage
+    /// ([`QuestionMarkCascade`](crate::emitter::stage::QuestionMarkCascade)) to drop a downstream
+    /// `?`-operator cascade on the same expression as it arrives, and by the flush
     /// ([`settle_pending`]) to drop one that arrived before its failure.
     cgp_spans: Vec<Span>,
     /// The memory behind
@@ -94,12 +94,10 @@ pub struct CgpEmitter<E: Emitter> {
     /// The memory behind
     /// [`HasReportedEntryMistakes`](crate::emitter::stage::HasReportedEntryMistakes).
     reported_entry_mistakes: Vec<EntryMistake>,
-    /// The macro-less provider's stages, which own the providers reported as written without
-    /// `#[cgp_provider]`.
-    macroless_provider: MacrolessProviderStage,
-    /// The unimported abstract type's and the undeclared requirement's stages, which own the
-    /// abstract types and the provider impls already reported.
-    unimported: UnimportedStage,
+    /// The memory behind [`HasMacrolessProviders`](crate::emitter::stage::HasMacrolessProviders).
+    macroless_providers: Vec<String>,
+    /// The memory behind [`HasUnimportedMemory`](crate::emitter::stage::HasUnimportedMemory).
+    unimported_memory: UnimportedMemory,
     /// The crate facts the post-processing reads, decided once the compiler can answer.
     facts: CrateFacts,
 }
@@ -128,8 +126,8 @@ impl<E: Emitter> CgpEmitter<E> {
             cgp_impl_misuses: None,
             reported_check_mistakes: Vec::new(),
             reported_entry_mistakes: Vec::new(),
-            macroless_provider: MacrolessProviderStage::default(),
-            unimported: UnimportedStage::default(),
+            macroless_providers: Vec::new(),
+            unimported_memory: UnimportedMemory::default(),
             facts: CrateFacts::default(),
         }
     }
@@ -199,23 +197,7 @@ impl<E: Emitter> CgpEmitter<E> {
         // The injected `--verbose` lists every implementor in a failed bound's help; cut the list
         // back to rustc's own length before anything else reads the diagnostic.
         bound_candidate_lists(&mut diag);
-        let claim = self
-            .run_stage(tcx, &diag)
-            .or_else(|| self.macroless_provider.run(tcx, &diag))
-            .or_else(|| self.unimported.unimported_abstract_type(tcx, &diag))
-            .or_else(|| {
-                // The requirement's query runs first; only then is the buffer locked, to convert
-                // the name-resolution errors of the abstract types it names.
-                let detected = undeclared_requirement(tcx, &diag)?;
-                Some(
-                    self.unimported
-                        .requirement(detected, &mut lock_output(&self.output).buffer),
-                )
-            })
-            .or_else(|| magic_body(tcx, &diag))
-            .or_else(|| question_mark_cascade(&diag, &self.cgp_spans))
-            .or_else(|| self.macroless_provider.consequence(&diag));
-        match claim {
+        match self.run_stage(tcx, &diag) {
             None => {}
             Some(Claim::Drop) => return,
             Some(Claim::Take(reshape)) => return self.reshape(diag, reshape),
@@ -376,6 +358,30 @@ impl<E: Emitter> CanEditBuffer for CgpEmitter<E> {
             BufEntry::Resolved(_) => true,
         });
     }
+
+    fn reshape_first(
+        &mut self,
+        is_use: &dyn Fn(&DiagInner) -> bool,
+        reshape: Reshape,
+    ) -> Option<Span> {
+        let mut reshape = Some(reshape);
+        let mut reshaped = None;
+        self.output().buffer.retain_mut(|entry| {
+            let BufEntry::Plain(diag) = entry else {
+                return true;
+            };
+            if !is_use(diag) {
+                return true;
+            }
+            let Some(Reshape { plan, span, .. }) = reshape.take() else {
+                return false;
+            };
+            reshaped = diag.span.primary_span();
+            apply_reshape(diag, plan, span);
+            true
+        });
+        reshaped
+    }
 }
 
 impl<E: Emitter> CanReadUnprovableRequirements for CgpEmitter<E> {
@@ -385,15 +391,13 @@ impl<E: Emitter> CanReadUnprovableRequirements for CgpEmitter<E> {
 }
 
 impl<E: Emitter> DeferredTarget for CgpEmitter<E> {
-    /// Collect the providers written without `#[cgp_provider]` and the abstract types used without
-    /// their import, contained like a transform, so a check that restates such a provider, and a
-    /// requirement such an import satisfies, are dropped even when they come first.
+    /// Let each stage collect from the batch, contained like a transform, so a consequence is
+    /// dropped even when it comes before the mistake it restates.
     fn prepare(&mut self, batch: &[DiagInner]) {
         let _ = contain(|| {
             rustc_middle::ty::tls::with_opt(|tcx| {
                 for diag in batch {
-                    self.macroless_provider.collect(tcx, diag);
-                    self.unimported.collect(tcx, diag);
+                    self.collect_stage(tcx, diag);
                 }
             })
         });

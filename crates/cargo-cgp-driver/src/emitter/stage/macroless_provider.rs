@@ -2,76 +2,96 @@
 //! leaves behind.
 
 use cargo_cgp_error_processing::{Claim, ClassPlan, ProviderImplWithoutMacro, SpanPolicy};
-use rustc_errors::DiagInner;
-use rustc_errors::codes::E0277;
+use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
+use rustc_span::Span;
 
 use crate::config::IS_PROVIDER_FOR_TRAIT;
 use crate::detect;
-use crate::emitter::edit::main_message_text;
-use crate::emitter::pipeline::Reshape;
+use crate::emitter::pipeline::{
+    CanReadDiagnostic, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+};
 
-/// The macro-less provider's stages, with their memory: the provider structs reported as written
-/// without `#[cgp_provider]`, so a later failure on one is that report's consequence.
-#[derive(Default)]
-pub struct MacrolessProviderStage {
-    /// The provider structs reported, by name.
-    pub providers: Vec<String>,
+/// The provider structs reported as written without `#[cgp_provider]`, so a later failure on one is
+/// that report's consequence.
+#[cgp_auto_getter]
+pub trait HasMacrolessProviders {
+    /// The provider structs, by name, each once.
+    fn macroless_providers(&mut self) -> &mut Vec<String>;
 }
 
-impl MacrolessProviderStage {
-    /// Reword the `E0277` a provider-trait impl without `#[cgp_provider]` produces. rustc rejects
-    /// it on the provider trait's `IsProviderFor` supertrait and lists every unrelated implementor
-    /// beside it; the reshape names the provider, carries the macro in a help, and keeps the caret
-    /// on the impl. Gated to an `E0277` whose message names `IsProviderFor`, confirmed structurally
-    /// by [`detect::detect_provider_impl_without_macro`].
-    pub fn run(&mut self, tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Option<Claim<Reshape>> {
-        let mistake = detect_mistake(tcx, diag)?;
-        self.remember(&mistake.provider);
-        Some(Claim::Take(Reshape::new(
+/// Rewords the `E0277` a provider-trait impl without `#[cgp_provider]` produces. rustc rejects it
+/// on the provider trait's `IsProviderFor` supertrait and lists every unrelated implementor beside
+/// it; the reshape names the provider, carries the macro in a help, and keeps the caret on the
+/// impl.
+///
+/// The stage collects the provider before any diagnostic is transformed, so
+/// [`DropMacrolessConsequence`] drops a check that restates the mistake even when the check arrived
+/// first.
+#[cgp_impl(new ReportMacrolessProvider)]
+#[uses(HasMacrolessProviders, DetectMacrolessProvider)]
+#[use_type(HasDiagnosticType.Diagnostic)]
+impl<'tcx> Stage<TyCtxt<'tcx>> {
+    fn collect_stage(&mut self, tcx: Option<TyCtxt<'tcx>>, diag: &Diagnostic) {
+        if let Some(mistake) = Self::detect_macroless_provider(tcx, diag) {
+            remember(self.macroless_providers(), mistake.provider);
+        }
+    }
+
+    fn run_stage(
+        &mut self,
+        tcx: Option<TyCtxt<'tcx>>,
+        diag: &Diagnostic,
+    ) -> Option<Claim<Reshape>> {
+        let mistake = Self::detect_macroless_provider(tcx, diag)?;
+        let reshape = Reshape::new(
             ClassPlan::provider_impl_without_macro(&mistake),
             SpanPolicy::Primary,
-        )))
+        );
+        remember(self.macroless_providers(), mistake.provider);
+        Some(Claim::Take(reshape))
     }
+}
 
-    /// Remember the provider of `diag` when it is a provider-trait impl written without
-    /// `#[cgp_provider]`, before any diagnostic is transformed: the collect pass over the queue of
-    /// `analysis`, so [`consequence`](Self::consequence) drops a check that restates the provider's
-    /// mistake even when the check arrived first.
-    pub fn collect(&mut self, tcx: Option<TyCtxt<'_>>, diag: &DiagInner) {
-        if let Some(mistake) = detect_mistake(tcx, diag) {
-            self.remember(&mistake.provider);
+/// Drops a check or call that fails on the `IsProviderFor` bound of a provider reported or
+/// collected, since it restates that one mistake.
+#[cgp_impl(new DropMacrolessConsequence)]
+#[uses(HasMacrolessProviders, CanReadDiagnostic)]
+#[use_type(HasDiagnosticType.Diagnostic)]
+impl<Handle> Stage<Handle> {
+    fn run_stage(&mut self, _handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
+        if Self::code(diag) != Some(277) {
+            return None;
         }
-    }
-
-    /// Record `provider` as reported, once.
-    fn remember(&mut self, provider: &str) {
-        if !self.providers.iter().any(|known| known == provider) {
-            self.providers.push(provider.to_owned());
-        }
-    }
-
-    /// Drop a check or call that fails on the `IsProviderFor` bound of a provider reported or
-    /// collected, since it restates that one mistake.
-    pub fn consequence(&self, diag: &DiagInner) -> Option<Claim<Reshape>> {
-        let restates = diag.code == Some(E0277)
-            && main_message_text(diag).is_some_and(|text| {
-                self.providers.iter().any(|provider| {
-                    text.contains(&format!("`{provider}: {IS_PROVIDER_FOR_TRAIT}<"))
-                })
-            });
-        restates.then_some(Claim::Drop)
+        let text = Self::main_message(diag)?;
+        self.macroless_providers()
+            .iter()
+            .any(|provider| text.contains(&format!("`{provider}: {IS_PROVIDER_FOR_TRAIT}<")))
+            .then_some(Claim::Drop)
     }
 }
 
 /// The provider-trait impl written without `#[cgp_provider]` that `diag` reports: an `E0277` whose
 /// message names `IsProviderFor`, confirmed structurally by
 /// [`detect::detect_provider_impl_without_macro`].
-fn detect_mistake(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Option<ProviderImplWithoutMacro> {
-    if diag.code != Some(E0277)
-        || !main_message_text(diag).is_some_and(|text| text.contains(IS_PROVIDER_FOR_TRAIT))
+#[cgp_fn]
+#[uses(CanReadDiagnostic)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+pub fn detect_macroless_provider(
+    tcx: Option<TyCtxt<'_>>,
+    diag: &Diagnostic,
+) -> Option<ProviderImplWithoutMacro> {
+    if Self::code(diag) != Some(277)
+        || !Self::main_message(diag).is_some_and(|text| text.contains(IS_PROVIDER_FOR_TRAIT))
     {
         return None;
     }
-    detect::detect_provider_impl_without_macro(tcx?, diag.span.primary_span()?)
+    detect::detect_provider_impl_without_macro(tcx?, Self::primary_span(diag)?)
+}
+
+/// Record `provider` as reported, once.
+fn remember(providers: &mut Vec<String>, provider: String) {
+    if !providers.contains(&provider) {
+        providers.push(provider);
+    }
 }

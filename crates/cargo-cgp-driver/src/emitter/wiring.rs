@@ -15,10 +15,12 @@ use crate::emitter::pipeline::{
 use crate::emitter::stage::{
     AutoDispatchOverlapStage, CgpImplMisuseStage, CheckAtUnitParametersStage,
     CompositeStepOutOfOrderStage, ConsumerTraitAsKeyStage, DerivedComponentWithoutArgsStage,
-    DuplicateCheckStage, DuplicateCheckTraitStage, EntryParametersStage, GenericDefaultImplStage,
-    GetterReturnsNonCopyStage, LoopKeyStage, MissingUseProviderStage, OrphanConflictStage,
-    ProviderTraitInUsesStage, RecordRejectedVariant, UndeclaredTraitStage,
-    UnresolvedWiringOverflowStage, WiringConflictStage,
+    DropMacrolessConsequence, DuplicateCheckStage, DuplicateCheckTraitStage, EntryParametersStage,
+    GenericDefaultImplStage, GetterReturnsNonCopyStage, LogFieldNotLogValueStage, LoopKeyStage,
+    MissingUseProviderStage, OrphanConflictStage, ProviderTraitInUsesStage, QuestionMarkCascade,
+    QuestionMarkOnForeignErrorStage, RecordRejectedVariant, ReportMacrolessProvider,
+    UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
+    UnresolvedWiringOverflowStage, UntypedRaiseStage, WiringConflictStage, WrapForeignErrorStage,
 };
 
 delegate_components! {
@@ -52,6 +54,15 @@ delegate_components! {
             CompositeStepOutOfOrderStage,
             MissingUseProviderStage,
             GetterReturnsNonCopyStage,
+            ReportMacrolessProvider,
+            UnimportedAbstractTypeStage,
+            UndeclaredRequirementStage,
+            WrapForeignErrorStage,
+            QuestionMarkOnForeignErrorStage,
+            UntypedRaiseStage,
+            LogFieldNotLogValueStage,
+            QuestionMarkCascade,
+            DropMacrolessConsequence,
         ]>,
     }
 }
