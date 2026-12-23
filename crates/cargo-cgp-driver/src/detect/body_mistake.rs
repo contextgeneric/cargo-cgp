@@ -7,7 +7,8 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
 use cargo_cgp_error_processing::{
-    BodyMistake, BodyMistakeFacts, BodyMistakeKind, BodySignal, LogFieldForm, body_mistake,
+    BodyMistakeFacts, BodyMistakeKind, BodySignal, LogFieldForm, LogFieldNotLogValue,
+    QuestionMarkOnForeignError, UntypedRaise, WrapForeignError, body_mistake,
 };
 use rustc_ast::LitKind;
 use rustc_hir::def::{DefKind, Res};
@@ -53,7 +54,7 @@ const WRAP_TRAITS: [&str; 2] = ["CanWrapErrorWithContext", "CanWrapError"];
 pub fn detect_question_mark_on_foreign_error(
     tcx: TyCtxt<'_>,
     primary_span: Span,
-) -> Option<BodyMistake> {
+) -> Option<QuestionMarkOnForeignError> {
     let (try_expr, operand) = local_body_exprs(tcx).find_map(|expr| match expr.kind {
         ExprKind::Match(scrutinee, _, MatchSource::TryDesugar(_))
             if expr.span.hi() == primary_span.hi() && expr.span.contains(primary_span) =>
@@ -79,7 +80,7 @@ pub fn detect_question_mark_on_foreign_error(
     };
     match (body_mistake(facts)?, source) {
         (BodyMistakeKind::QuestionMarkOnForeignError, Some(source)) => {
-            Some(BodyMistake::QuestionMarkOnForeignError {
+            Some(QuestionMarkOnForeignError {
                 source: render_ty(tcx, source),
                 declared: declares_raise_of(tcx, impl_did, source),
             })
@@ -103,7 +104,7 @@ pub fn detect_question_mark_on_foreign_error(
 /// The model's `function` is the function that holds the call, through any closure, since its
 /// attribute lists the sources. Its `source` is the error type of the magic method's lowered
 /// `match`, when the typer reads it.
-pub fn detect_untyped_raise(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyMistake> {
+pub fn detect_untyped_raise(tcx: TyCtxt<'_>, primary_span: Span) -> Option<UntypedRaise> {
     let (call, method, impl_did) = magic_call_at(tcx, primary_span, |callee| {
         is_untyped_raise_path(tcx, callee)
     })?;
@@ -115,7 +116,7 @@ pub fn detect_untyped_raise(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyM
     let BodyMistakeKind::UntypedRaise = body_mistake(facts)? else {
         return None;
     };
-    Some(BodyMistake::UntypedRaise {
+    Some(UntypedRaise {
         function: tcx.item_name(tcx.typeck_root_def_id(method)).to_string(),
         source: lowered_match_source(tcx, call, method).map(|source| render_ty(tcx, source)),
     })
@@ -133,7 +134,7 @@ pub fn detect_untyped_raise(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyM
 ///   lowered;
 /// - the typer reads the error type of the `match` the magic method lowers to, and it is not the
 ///   context's abstract `Error`.
-pub fn detect_wrap_foreign_error(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyMistake> {
+pub fn detect_wrap_foreign_error(tcx: TyCtxt<'_>, primary_span: Span) -> Option<WrapForeignError> {
     let (call, method, impl_did) =
         magic_call_at(tcx, primary_span, |callee| is_wrap_path(tcx, callee))?;
     let source = lowered_match_source(tcx, call, method);
@@ -145,7 +146,7 @@ pub fn detect_wrap_foreign_error(tcx: TyCtxt<'_>, primary_span: Span) -> Option<
         confirmed: source.is_some_and(|source| !is_abstract_error(tcx, source)),
     };
     match (body_mistake(facts)?, source) {
-        (BodyMistakeKind::WrapForeignError, Some(source)) => Some(BodyMistake::WrapForeignError {
+        (BodyMistakeKind::WrapForeignError, Some(source)) => Some(WrapForeignError {
             source: render_ty(tcx, source),
         }),
         _ => None,
@@ -167,7 +168,10 @@ pub fn detect_wrap_foreign_error(tcx: TyCtxt<'_>, primary_span: Span) -> Option<
 /// The form is generic for a type parameter, abstract for a projection on a type parameter, whose
 /// trait the fix bounds, and concrete otherwise, with the formatting traits the solver confirms.
 /// A call inside a closure takes its name from the function that holds the closure.
-pub fn detect_log_field_not_log_value(tcx: TyCtxt<'_>, primary_span: Span) -> Option<BodyMistake> {
+pub fn detect_log_field_not_log_value(
+    tcx: TyCtxt<'_>,
+    primary_span: Span,
+) -> Option<LogFieldNotLogValue> {
     let callsite = primary_span.source_callsite();
     // The macro spans the items it generates on its call's `!`, so they share the caret's call
     // site.
@@ -221,7 +225,7 @@ pub fn detect_log_field_not_log_value(tcx: TyCtxt<'_>, primary_span: Span) -> Op
             },
         ),
     };
-    Some(BodyMistake::LogFieldNotLogValue {
+    Some(LogFieldNotLogValue {
         field,
         ty: ty_name,
         form,

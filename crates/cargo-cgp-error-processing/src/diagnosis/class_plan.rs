@@ -12,20 +12,22 @@ use crate::diagnosis::{
     EntryMistake, GetterReturnsNonCopy, MissingUseProvider, OrphanConflict,
     ProviderImplWithoutMacro, ProviderTraitInUses, UndeclaredRequirement, UndeclaredTrait,
     UnimportedAbstractType, UnresolvedWiringName, WiringConflict, auto_dispatch_overlap_help,
-    auto_dispatch_overlap_note, body_mistake_helps, cgp_impl_misuse_help,
-    check_at_unit_parameters_help, composite_step_out_of_order_help, duplicate_check_help,
-    duplicate_check_trait_help, entry_parameters_not_in_key_help, generic_default_impl_help,
-    getter_returns_non_copy_helps, loop_key_without_variable_help, missing_use_provider_help,
-    orphan_conflict_help, plan_auto_dispatch_overlap, plan_body_mistake, plan_cgp_impl_misuse,
+    auto_dispatch_overlap_note, cgp_impl_misuse_help, check_at_unit_parameters_help,
+    composite_step_out_of_order_help, duplicate_check_help, duplicate_check_trait_help,
+    entry_parameters_not_in_key_help, generic_default_impl_help, getter_returns_non_copy_helps,
+    log_field_not_log_value_helps, loop_key_without_variable_help, missing_use_provider_help,
+    orphan_conflict_help, plan_auto_dispatch_overlap, plan_cgp_impl_misuse,
     plan_check_at_unit_parameters, plan_composite_step_out_of_order, plan_duplicate_check,
     plan_duplicate_check_trait, plan_entry_parameters_not_in_key, plan_generic_default_impl,
-    plan_getter_returns_non_copy, plan_loop_key_without_variable, plan_missing_use_provider,
-    plan_orphan_conflict, plan_provider_impl_without_macro, plan_provider_trait_in_uses,
-    plan_undeclared_requirement, plan_undeclared_trait, plan_unimported_abstract_type,
-    plan_unresolved_wiring_name, plan_wiring_conflict, provider_impl_without_macro_help,
-    provider_trait_in_uses_help, undeclared_requirement_helps, undeclared_trait_help,
+    plan_getter_returns_non_copy, plan_log_field_not_log_value, plan_loop_key_without_variable,
+    plan_missing_use_provider, plan_orphan_conflict, plan_provider_impl_without_macro,
+    plan_provider_trait_in_uses, plan_question_mark_on_foreign_error, plan_undeclared_requirement,
+    plan_undeclared_trait, plan_unimported_abstract_type, plan_unresolved_wiring_name,
+    plan_untyped_raise, plan_wiring_conflict, plan_wrap_foreign_error,
+    provider_impl_without_macro_help, provider_trait_in_uses_help,
+    question_mark_on_foreign_error_helps, undeclared_requirement_helps, undeclared_trait_help,
     unimported_abstract_type_help, unresolved_wiring_name_help, unresolved_wiring_name_note,
-    wiring_conflict_help,
+    untyped_raise_helps, wiring_conflict_help, wrap_foreign_error_helps,
 };
 
 /// The wording of one reshaped diagnostic: the coded header that replaces rustc's message, the
@@ -139,10 +141,27 @@ impl ClassPlan {
     /// A mistake in a body that `#[handle_error]` or `#[handle_log]` rewrites (`[CGP-E080]` to
     /// `[CGP-E083]`), with the help that names its fix, when the tool can state one.
     pub fn body_mistake(mistake: &BodyMistake) -> Self {
+        let (header, helps) = match mistake {
+            BodyMistake::QuestionMarkOnForeignError(mistake) => (
+                plan_question_mark_on_foreign_error(mistake),
+                question_mark_on_foreign_error_helps(mistake),
+            ),
+            BodyMistake::UntypedRaise(mistake) => {
+                (plan_untyped_raise(mistake), untyped_raise_helps(mistake))
+            }
+            BodyMistake::WrapForeignError(mistake) => (
+                plan_wrap_foreign_error(mistake),
+                wrap_foreign_error_helps(mistake),
+            ),
+            BodyMistake::LogFieldNotLogValue(mistake) => (
+                plan_log_field_not_log_value(mistake),
+                log_field_not_log_value_helps(mistake),
+            ),
+        };
         Self {
-            header: plan_body_mistake(mistake),
+            header,
             notes: Vec::new(),
-            helps: body_mistake_helps(mistake),
+            helps,
         }
     }
 

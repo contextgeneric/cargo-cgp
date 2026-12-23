@@ -1,14 +1,16 @@
 //! Tests for the mistakes in a body that `#[handle_error]` or `#[handle_log]` rewrites
 //! (`[CGP-E080]` to `[CGP-E083]`).
 //!
-//! `body_mistake` decides the kind from plain facts, and `plan_body_mistake` and
-//! `body_mistake_helps` word the rustc-free [`BodyMistake`] model, so each is driven over
-//! hand-built values. The driver reads the facts and fills the model in from the diagnostic and
-//! the body.
+//! `body_mistake` decides the kind from plain facts, and each mistake's header and helps are pure
+//! functions over its rustc-free model, so each is driven over hand-built values. The driver reads
+//! the facts and fills the models in from the diagnostic and the body.
 
 use cargo_cgp_error_processing::{
-    BodyMistake, BodyMistakeFacts, BodyMistakeKind, BodySignal, LogFieldForm, body_mistake,
-    body_mistake_helps, plan_body_mistake,
+    BodyMistakeFacts, BodyMistakeKind, BodySignal, LogFieldForm, LogFieldNotLogValue,
+    QuestionMarkOnForeignError, UntypedRaise, WrapForeignError, body_mistake,
+    log_field_not_log_value_helps, plan_log_field_not_log_value,
+    plan_question_mark_on_foreign_error, plan_untyped_raise, plan_wrap_foreign_error,
+    question_mark_on_foreign_error_helps, untyped_raise_helps, wrap_foreign_error_helps,
 };
 
 const SIGNALS: [BodySignal; 4] = [
@@ -58,24 +60,24 @@ fn body_mistake_follows_its_signal_only_when_confirmed_in_a_host() {
 //   would fail next.
 #[test]
 fn question_mark_on_foreign_error_raises_the_error_typed_when_undeclared() {
-    let declared = BodyMistake::QuestionMarkOnForeignError {
+    let declared = QuestionMarkOnForeignError {
         source: "ParseIntError".to_owned(),
         declared: true,
     };
     assert_eq!(
-        plan_body_mistake(&declared),
+        plan_question_mark_on_foreign_error(&declared),
         "[CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`",
     );
     assert_eq!(
-        body_mistake_helps(&declared),
+        question_mark_on_foreign_error_helps(&declared),
         ["raise it with `.raise_error()?`, a magic method of `#[handle_error]`"],
     );
-    let undeclared = BodyMistake::QuestionMarkOnForeignError {
+    let undeclared = QuestionMarkOnForeignError {
         source: "ParseIntError".to_owned(),
         declared: false,
     };
     assert_eq!(
-        body_mistake_helps(&undeclared),
+        question_mark_on_foreign_error_helps(&undeclared),
         ["raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`"],
     );
 }
@@ -84,27 +86,27 @@ fn question_mark_on_foreign_error_raises_the_error_typed_when_undeclared() {
 //   receiver's error type, or `E` when the tool does not read it.
 #[test]
 fn untyped_raise_names_the_source_or_a_placeholder() {
-    let read = BodyMistake::UntypedRaise {
+    let read = UntypedRaise {
         function: "parse_level".to_owned(),
         source: Some("ParseIntError".to_owned()),
     };
     assert_eq!(
-        plan_body_mistake(&read),
+        plan_untyped_raise(&read),
         "[CGP-E081] `.raise_error()` raises a source error type that `parse_level` does not declare",
     );
     assert_eq!(
-        body_mistake_helps(&read),
+        untyped_raise_helps(&read),
         [
             "list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at \
              the call, as `.raise_error::<ParseIntError>()`"
         ],
     );
-    let unread = BodyMistake::UntypedRaise {
+    let unread = UntypedRaise {
         function: "parse_level".to_owned(),
         source: None,
     };
     assert_eq!(
-        body_mistake_helps(&unread),
+        untyped_raise_helps(&unread),
         [
             "list the type in the attribute, as `#[handle_error(E)]`, or name it at the call, as \
              `.raise_error::<E>()`"
@@ -116,16 +118,16 @@ fn untyped_raise_names_the_source_or_a_placeholder() {
 //   in one call.
 #[test]
 fn wrap_error_on_foreign_error_raises_and_wraps_it() {
-    let mistake = BodyMistake::WrapForeignError {
+    let mistake = WrapForeignError {
         source: "ParseIntError".to_owned(),
     };
     assert_eq!(
-        plan_body_mistake(&mistake),
+        plan_wrap_foreign_error(&mistake),
         "[CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a \
          `ParseIntError`",
     );
     assert_eq!(
-        body_mistake_helps(&mistake),
+        wrap_foreign_error_helps(&mistake),
         [
             "raise and wrap it in one call: replace `.wrap_error(…)` with \
              `.raise_and_wrap_error::<ParseIntError>(…)`"
@@ -133,8 +135,8 @@ fn wrap_error_on_foreign_error_raises_and_wraps_it() {
     );
 }
 
-fn log_field(form: LogFieldForm) -> BodyMistake {
-    BodyMistake::LogFieldNotLogValue {
+fn log_field(form: LogFieldForm) -> LogFieldNotLogValue {
+    LogFieldNotLogValue {
         field: "user".to_owned(),
         ty: "User".to_owned(),
         form,
@@ -145,10 +147,11 @@ fn log_field(form: LogFieldForm) -> BodyMistake {
 //   implements, `Debug` before `Display`, and is left out when it implements neither.
 #[test]
 fn concrete_log_field_names_each_shorthand_its_type_allows() {
-    let helps =
-        |debug, display| body_mistake_helps(&log_field(LogFieldForm::Concrete { debug, display }));
+    let helps = |debug, display| {
+        log_field_not_log_value_helps(&log_field(LogFieldForm::Concrete { debug, display }))
+    };
     assert_eq!(
-        plan_body_mistake(&log_field(LogFieldForm::Concrete {
+        plan_log_field_not_log_value(&log_field(LogFieldForm::Concrete {
             debug: true,
             display: false,
         })),
@@ -184,18 +187,18 @@ fn abstract_and_generic_log_fields_bound_their_type() {
         trait_name: "HasUserType".to_owned(),
     });
     assert_eq!(
-        plan_body_mistake(&abstract_field),
+        plan_log_field_not_log_value(&abstract_field),
         "[CGP-E083] the log field `user` has the abstract type `User`, which `greet_user` does not \
          bound by `LogValue`",
     );
     assert_eq!(
-        body_mistake_helps(&abstract_field),
+        log_field_not_log_value_helps(&abstract_field),
         [
             "bound it, as `#[uses(HasUserType<User: LogValue>)]` with `use cgp::core::log::LogValue;`, \
              or as `#[uses(HasUserType<User: core::fmt::Debug>)]` and log it as `?user`"
         ],
     );
-    let generic_field = BodyMistake::LogFieldNotLogValue {
+    let generic_field = LogFieldNotLogValue {
         field: "value".to_owned(),
         ty: "T".to_owned(),
         form: LogFieldForm::Generic {
@@ -203,12 +206,12 @@ fn abstract_and_generic_log_fields_bound_their_type() {
         },
     };
     assert_eq!(
-        plan_body_mistake(&generic_field),
+        plan_log_field_not_log_value(&generic_field),
         "[CGP-E083] the log field `value` has the generic type `T`, which `show_value` does not \
          bound by `LogValue`",
     );
     assert_eq!(
-        body_mistake_helps(&generic_field),
+        log_field_not_log_value_helps(&generic_field),
         [
             "bound it, as `T: LogValue` with `use cgp::core::log::LogValue;`, or as \
              `T: core::fmt::Debug` and log it as `?value`"

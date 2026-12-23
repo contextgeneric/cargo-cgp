@@ -68,35 +68,51 @@ pub fn body_mistake(facts: BodyMistakeFacts) -> Option<BodyMistakeKind> {
 /// A recognized body mistake, with the names its wording needs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BodyMistake {
-    /// `[CGP-E080]`: `?` on a `Result` whose error is the foreign `source`.
-    QuestionMarkOnForeignError {
-        /// The error type the `?` cannot convert, e.g. `ParseIntError`.
-        source: String,
-        /// Whether the impl declares a raise bound for `source`, so an untyped `.raise_error()`
-        /// resolves.
-        declared: bool,
-    },
-    /// `[CGP-E081]`: an untyped `.raise_error()` whose source type nothing declares.
-    UntypedRaise {
-        /// The function or method whose body holds the call, e.g. `parse_level`.
-        function: String,
-        /// The receiver's error type, when the tool reads it.
-        source: Option<String>,
-    },
-    /// `[CGP-E082]`: `.wrap_error()` on a `Result` whose error is the foreign `source`.
-    WrapForeignError {
-        /// The error type the `Result` holds, e.g. `ParseIntError`.
-        source: String,
-    },
-    /// `[CGP-E083]`: a log field whose type is not a `LogValue`.
-    LogFieldNotLogValue {
-        /// The field's key, e.g. `user`.
-        field: String,
-        /// The field's type as the body writes it, e.g. `User`.
-        ty: String,
-        /// The form of the type, which decides the fix.
-        form: LogFieldForm,
-    },
+    /// `[CGP-E080]`: `?` on a foreign error.
+    QuestionMarkOnForeignError(QuestionMarkOnForeignError),
+    /// `[CGP-E081]`: an untyped `.raise_error()` whose source nothing declares.
+    UntypedRaise(UntypedRaise),
+    /// `[CGP-E082]`: `.wrap_error()` on a foreign error.
+    WrapForeignError(WrapForeignError),
+    /// `[CGP-E083]`: a log field that is not a `LogValue`.
+    LogFieldNotLogValue(LogFieldNotLogValue),
+}
+
+/// `[CGP-E080]`: `?` on a `Result` whose error is the foreign `source`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QuestionMarkOnForeignError {
+    /// The error type the `?` cannot convert, e.g. `ParseIntError`.
+    pub source: String,
+    /// Whether the impl declares a raise bound for `source`, so an untyped `.raise_error()`
+    /// resolves.
+    pub declared: bool,
+}
+
+/// `[CGP-E081]`: an untyped `.raise_error()` whose source type nothing declares.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UntypedRaise {
+    /// The function or method whose body holds the call, e.g. `parse_level`.
+    pub function: String,
+    /// The receiver's error type, when the tool reads it.
+    pub source: Option<String>,
+}
+
+/// `[CGP-E082]`: `.wrap_error()` on a `Result` whose error is the foreign `source`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WrapForeignError {
+    /// The error type the `Result` holds, e.g. `ParseIntError`.
+    pub source: String,
+}
+
+/// `[CGP-E083]`: a log field whose type is not a `LogValue`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LogFieldNotLogValue {
+    /// The field's key, e.g. `user`.
+    pub field: String,
+    /// The field's type as the body writes it, e.g. `User`.
+    pub ty: String,
+    /// The form of the type, which decides the fix.
+    pub form: LogFieldForm,
 }
 
 /// The form of a log field's type, which decides the fix.
@@ -123,70 +139,90 @@ pub enum LogFieldForm {
     },
 }
 
-/// Word a [`BodyMistake`] into the coded header that replaces rustc's message.
-pub fn plan_body_mistake(mistake: &BodyMistake) -> String {
-    match mistake {
-        BodyMistake::QuestionMarkOnForeignError { source, .. } => format!(
-            "[{QUESTION_MARK_ON_FOREIGN_ERROR}] `?` cannot convert a `{source}` into the context's \
-             abstract `Error`"
+/// The coded header that replaces rustc's message for a `?` on a foreign error.
+pub fn plan_question_mark_on_foreign_error(mistake: &QuestionMarkOnForeignError) -> String {
+    format!(
+        "[{QUESTION_MARK_ON_FOREIGN_ERROR}] `?` cannot convert a `{}` into the context's abstract \
+         `Error`",
+        mistake.source
+    )
+}
+
+/// The `help` that names the fix for a `?` on a foreign error. It names the attribute whose magic
+/// method it uses, so it holds whether or not the body already carries the attribute, as each of a
+/// body mistake's helps does.
+pub fn question_mark_on_foreign_error_helps(mistake: &QuestionMarkOnForeignError) -> Vec<String> {
+    let QuestionMarkOnForeignError { source, declared } = mistake;
+    // An untyped `.raise_error()` would fail next without a declared source.
+    let call = if *declared {
+        ".raise_error()?".to_owned()
+    } else {
+        format!(".raise_error::<{source}>()?")
+    };
+    vec![format!(
+        "raise it with `{call}`, a magic method of `#[handle_error]`"
+    )]
+}
+
+/// The coded header that replaces rustc's message for an untyped `.raise_error()`.
+pub fn plan_untyped_raise(mistake: &UntypedRaise) -> String {
+    format!(
+        "[{UNTYPED_RAISE_ERROR}] `.raise_error()` raises a source error type that `{}` does not \
+         declare",
+        mistake.function
+    )
+}
+
+/// The `help` that names the fixes for an untyped `.raise_error()`.
+pub fn untyped_raise_helps(mistake: &UntypedRaise) -> Vec<String> {
+    let source = mistake.source.as_deref().unwrap_or("E");
+    vec![format!(
+        "list the type in the attribute, as `#[handle_error({source})]`, or name it at the call, \
+         as `.raise_error::<{source}>()`"
+    )]
+}
+
+/// The coded header that replaces rustc's message for `.wrap_error()` on a foreign error.
+pub fn plan_wrap_foreign_error(mistake: &WrapForeignError) -> String {
+    format!(
+        "[{WRAP_ERROR_ON_FOREIGN_ERROR}] `.wrap_error()` wraps the context's abstract `Error`, but \
+         this `Result` holds a `{}`",
+        mistake.source
+    )
+}
+
+/// The `help` that names the fix for `.wrap_error()` on a foreign error.
+pub fn wrap_foreign_error_helps(mistake: &WrapForeignError) -> Vec<String> {
+    vec![format!(
+        "raise and wrap it in one call: replace `.wrap_error(…)` with \
+         `.raise_and_wrap_error::<{}>(…)`",
+        mistake.source
+    )]
+}
+
+/// The coded header that replaces rustc's message for a log field that is not a `LogValue`.
+pub fn plan_log_field_not_log_value(mistake: &LogFieldNotLogValue) -> String {
+    let LogFieldNotLogValue { field, ty, form } = mistake;
+    match form {
+        LogFieldForm::Concrete { .. } => format!(
+            "[{LOG_FIELD_NOT_LOG_VALUE}] the log field `{field}` has the type `{ty}`, which is \
+             not a `LogValue`"
         ),
-        BodyMistake::UntypedRaise { function, .. } => format!(
-            "[{UNTYPED_RAISE_ERROR}] `.raise_error()` raises a source error type that `{function}` \
-             does not declare"
+        LogFieldForm::Abstract { function, .. } => format!(
+            "[{LOG_FIELD_NOT_LOG_VALUE}] the log field `{field}` has the abstract type `{ty}`, \
+             which `{function}` does not bound by `LogValue`"
         ),
-        BodyMistake::WrapForeignError { source } => format!(
-            "[{WRAP_ERROR_ON_FOREIGN_ERROR}] `.wrap_error()` wraps the context's abstract `Error`, \
-             but this `Result` holds a `{source}`"
+        LogFieldForm::Generic { function } => format!(
+            "[{LOG_FIELD_NOT_LOG_VALUE}] the log field `{field}` has the generic type `{ty}`, \
+             which `{function}` does not bound by `LogValue`"
         ),
-        BodyMistake::LogFieldNotLogValue { field, ty, form } => match form {
-            LogFieldForm::Concrete { .. } => format!(
-                "[{LOG_FIELD_NOT_LOG_VALUE}] the log field `{field}` has the type `{ty}`, which is \
-                 not a `LogValue`"
-            ),
-            LogFieldForm::Abstract { function, .. } => format!(
-                "[{LOG_FIELD_NOT_LOG_VALUE}] the log field `{field}` has the abstract type `{ty}`, \
-                 which `{function}` does not bound by `LogValue`"
-            ),
-            LogFieldForm::Generic { function } => format!(
-                "[{LOG_FIELD_NOT_LOG_VALUE}] the log field `{field}` has the generic type `{ty}`, \
-                 which `{function}` does not bound by `LogValue`"
-            ),
-        },
     }
 }
 
-/// The `help`s that name a [`BodyMistake`]'s fix. Each names the attribute whose magic method or
-/// macro it uses, so it holds whether or not the body already carries the attribute.
-pub fn body_mistake_helps(mistake: &BodyMistake) -> Vec<String> {
-    match mistake {
-        BodyMistake::QuestionMarkOnForeignError { source, declared } => {
-            // An untyped `.raise_error()` would fail next without a declared source.
-            let call = if *declared {
-                ".raise_error()?".to_owned()
-            } else {
-                format!(".raise_error::<{source}>()?")
-            };
-            vec![format!(
-                "raise it with `{call}`, a magic method of `#[handle_error]`"
-            )]
-        }
-        BodyMistake::UntypedRaise { source, .. } => {
-            let source = source.as_deref().unwrap_or("E");
-            vec![format!(
-                "list the type in the attribute, as `#[handle_error({source})]`, or name it at the \
-                 call, as `.raise_error::<{source}>()`"
-            )]
-        }
-        BodyMistake::WrapForeignError { source } => vec![format!(
-            "raise and wrap it in one call: replace `.wrap_error(…)` with \
-             `.raise_and_wrap_error::<{source}>(…)`"
-        )],
-        BodyMistake::LogFieldNotLogValue { field, ty, form } => log_field_helps(field, ty, form),
-    }
-}
-
-/// The `help`s for a log field that is not a `LogValue`, by the form of its type.
-fn log_field_helps(field: &str, ty: &str, form: &LogFieldForm) -> Vec<String> {
+/// The `help` that names the fix for a log field that is not a `LogValue`, by the form of its type.
+/// It is left out for a concrete type that no formatting shorthand logs.
+pub fn log_field_not_log_value_helps(mistake: &LogFieldNotLogValue) -> Vec<String> {
+    let LogFieldNotLogValue { field, ty, form } = mistake;
     match form {
         LogFieldForm::Concrete { debug, display } => {
             let shorthands: Vec<String> = [(*debug, "Debug", '?'), (*display, "Display", '%')]

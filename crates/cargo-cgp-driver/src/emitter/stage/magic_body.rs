@@ -2,8 +2,8 @@
 //! (`[CGP-E080]` to `[CGP-E083]`).
 
 use cargo_cgp_error_processing::{
-    Claim, ClassPlan, SpanPolicy, is_log_value_bound_text, is_question_mark_conversion_text,
-    is_untyped_raise_bound_text,
+    BodyMistake, Claim, ClassPlan, SpanPolicy, is_log_value_bound_text,
+    is_question_mark_conversion_text, is_untyped_raise_bound_text,
 };
 use rustc_errors::DiagInner;
 use rustc_errors::codes::{E0277, E0308};
@@ -23,15 +23,17 @@ pub fn magic_body(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Option<Claim<Res
     let (tcx, primary_span) = (tcx?, diag.span.primary_span()?);
     let message = main_message_text(diag);
     let mistake = if diag.code == Some(E0308) {
-        detect::detect_wrap_foreign_error(tcx, primary_span)
+        detect::detect_wrap_foreign_error(tcx, primary_span).map(BodyMistake::WrapForeignError)
     } else if diag.code != Some(E0277) {
         None
     } else if message.is_some_and(is_question_mark_conversion_text) {
         detect::detect_question_mark_on_foreign_error(tcx, primary_span)
+            .map(BodyMistake::QuestionMarkOnForeignError)
     } else if message.is_some_and(is_untyped_raise_bound_text) {
-        detect::detect_untyped_raise(tcx, primary_span)
+        detect::detect_untyped_raise(tcx, primary_span).map(BodyMistake::UntypedRaise)
     } else if message.is_some_and(is_log_value_bound_text) {
         detect::detect_log_field_not_log_value(tcx, primary_span)
+            .map(BodyMistake::LogFieldNotLogValue)
     } else {
         None
     }?;
