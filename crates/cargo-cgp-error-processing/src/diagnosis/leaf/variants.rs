@@ -1,5 +1,7 @@
 //! The causes a dependency chain bottoms out on.
 
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::{
     AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet,
     FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, MissingDispatchEntry,
@@ -10,7 +12,7 @@ use crate::diagnosis::leaf::{
 };
 
 /// What a resolved dependency chain bottoms out on: the actual root cause the tree leads to.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
 pub enum Leaf {
     /// A field that is missing, or that its struct does not derive.
     Field(Field),

@@ -74,11 +74,11 @@ fn dependency_tree_leaf_codes_every_root_cause() {
 
     // The `root cause:` lead carries the same code as the leaf it names.
     assert_eq!(
-        dependency_leaf_code(&field_leaf("name", "App", FieldIssue::Missing)),
+        cause_code(&field_leaf("name", "App", FieldIssue::Missing)),
         "CGP-E110"
     );
     assert_eq!(
-        dependency_leaf_code(&Leaf::Bound(Bound {
+        cause_code(&Leaf::Bound(Bound {
             summary: "f64: Eq".to_owned(),
             fix: cargo_cgp_error_processing::BoundFix::default(),
         })),

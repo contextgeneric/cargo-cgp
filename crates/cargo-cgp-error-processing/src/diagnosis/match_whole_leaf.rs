@@ -1,28 +1,17 @@
-//! The operations on a cause for the whole [`Leaf`], each through the one function that matches it.
+//! The operations on the `help` facts of a cause, and one question about it, for the whole
+//! [`Leaf`], each through the one function that matches it.
 
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::{
-    CauseDescriber, CauseDescriberComponent, CauseReconciler, CauseReconcilerComponent, FixClearer,
-    FixClearerComponent, HasLeafType, StepOmitter, StepOmitterComponent,
-    UnimplementedProviderRecognizer, UnimplementedProviderRecognizerComponent,
+    CauseReconciler, CauseReconcilerComponent, FixClearer, FixClearerComponent, HasLeafType,
+    StepOmitter, StepOmitterComponent, UnimplementedProviderRecognizer,
+    UnimplementedProviderRecognizerComponent,
 };
 use crate::diagnosis::leaf::{Leaf, NotAProvider};
-use crate::diagnosis::wording::{dependency_leaf_code, root_cause_lead};
 
-/// Answers every question about a [`Leaf`] by matching its variants.
+/// Answers each question about a [`Leaf`] but its wording by matching its variants.
 pub struct MatchWholeLeaf;
-
-#[cgp_impl(MatchWholeLeaf)]
-impl CauseDescriber<Leaf> {
-    fn describe_cause(&self, cause: &Leaf) -> String {
-        root_cause_lead(cause)
-    }
-
-    fn cause_code(&self, cause: &Leaf) -> &'static str {
-        dependency_leaf_code(cause)
-    }
-}
 
 #[cgp_impl(MatchWholeLeaf)]
 impl FixClearer<Leaf> {

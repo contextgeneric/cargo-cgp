@@ -4,14 +4,16 @@ use cgp::prelude::*;
 
 use crate::diagnosis::cause::HasLeafType;
 
-/// Wording a cause in one sentence.
+/// Wording a cause in one sentence. The component dispatches on the cause, so an enum of causes is
+/// worded by the provider that the context wires for the variant's payload.
 #[cgp_component(CauseDescriber)]
+#[derive_dispatch]
 pub trait CanDescribeCause<Cause> {
     /// The one sentence that states `cause`, without its code.
-    fn describe_cause(&self, cause: &Cause) -> String;
+    fn describe_cause(&self, #[dispatch] cause: &Cause) -> String;
 
     /// The `CGP-E1xx` code of `cause`.
-    fn cause_code(&self, cause: &Cause) -> &'static str;
+    fn cause_code(&self, #[dispatch] cause: &Cause) -> &'static str;
 }
 
 /// The terminal root-cause leaf as it appears in the dependency tree: its sentence with its code

@@ -20,8 +20,8 @@ use cargo_cgp_driver::emitter::{
 };
 use cargo_cgp_error_processing::{
     AmbiguousNames, CauseDescriberComponent, CauseReconcilerComponent, Claim, ClassPlan,
-    FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, SpanPolicy,
-    UnimplementedProviderRecognizerComponent,
+    FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, SharedWordings,
+    SpanPolicy, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_data_structures::sync::set_dyn_thread_safe_mode;
@@ -172,8 +172,8 @@ delegate_components! {
         DiagnosticResolverComponent: DeclineEvery,
         StageComponent: DecideByMessage,
         LeafTypeProviderComponent: UseType<Leaf>,
+        CauseDescriberComponent: SharedWordings,
         [
-            CauseDescriberComponent,
             CauseReconcilerComponent,
             FixClearerComponent,
             UnimplementedProviderRecognizerComponent,

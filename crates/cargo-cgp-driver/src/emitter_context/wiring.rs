@@ -3,7 +3,8 @@
 
 use cargo_cgp_error_processing::{
     CauseDescriberComponent, CauseReconcilerComponent, FixClearerComponent, Leaf,
-    LeafTypeProviderComponent, MatchWholeLeaf, UnimplementedProviderRecognizerComponent,
+    LeafTypeProviderComponent, MatchWholeLeaf, SharedWordings,
+    UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
@@ -48,8 +49,8 @@ delegate_components! {
         CheckEntryPreferrerComponent: PreferEntryWithObligation,
         DiagnosticResolverComponent: ResolveThroughAnchors,
         LeafTypeProviderComponent: UseType<Leaf>,
+        CauseDescriberComponent: SharedWordings,
         [
-            CauseDescriberComponent,
             CauseReconcilerComponent,
             FixClearerComponent,
             UnimplementedProviderRecognizerComponent,

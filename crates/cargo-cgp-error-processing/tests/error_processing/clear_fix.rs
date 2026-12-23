@@ -9,8 +9,9 @@ use cargo_cgp_error_processing::{
     MissingWiringFix, NearMiss, NilPayloadFix, NotAProvider, NotAProviderFix, PartialKind,
     PartialLacksDataTrait, PayloadFix, PayloadWithoutTrait, ProvidedComponent, RoutingHint,
     SourceWithoutErrorKind, StepsFix, SuggestedCall, WiringWithoutProviderFor,
-    dependency_leaf_code, root_cause_lead,
 };
+
+use super::support::{cause_code, describe_cause};
 
 /// The leaf that `leaf` builds with the facts `fix`, and the one it builds with none.
 fn with_and_without<Fix: Default>(leaf: impl Fn(Fix) -> Leaf, fix: Fix) -> (Leaf, Leaf) {
@@ -277,8 +278,8 @@ fn an_identity_drops_every_help_fact_and_nothing_else() {
 fn clearing_a_leaf_keeps_its_sentence_and_its_code() {
     for (leaf, _) in leaves_with_facts() {
         let identity = leaf.identity();
-        assert_eq!(root_cause_lead(&identity), root_cause_lead(&leaf));
-        assert_eq!(dependency_leaf_code(&identity), dependency_leaf_code(&leaf));
+        assert_eq!(describe_cause(&identity), describe_cause(&leaf));
+        assert_eq!(cause_code(&identity), cause_code(&leaf));
         assert_eq!(identity.identity(), identity);
     }
 }

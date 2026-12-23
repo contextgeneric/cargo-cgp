@@ -2,8 +2,8 @@
 //!
 //! These are the pure `Resolved`-to-`String` builders the emitter's plan is composed from:
 //! [`header`] words the class headline, [`headline`] the displayed headline that states the cause,
-//! [`lead`] the one-sentence root-cause statements and their codes, [`note`] the `root cause:` note
-//! bodies over their dependency chains, [`help`] the fixes each cause calls for, chosen in
+//! [`lead`] the phrases that the sentences of the causes are built from, [`note`] the `root cause:`
+//! note bodies over their dependency chains, [`help`] the fixes each cause calls for, chosen in
 //! [`fixes`] and merged by their group, and [`signature`] the span-independent key that identifies
 //! one wiring failure across its many re-reports. [`grouped`] holds what the causes of one group
 //! share, [`help_groups`] the groups of helps, and [`headline_groups`] those of headlines. A

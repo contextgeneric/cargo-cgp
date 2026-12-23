@@ -2,7 +2,7 @@
 
 use cargo_cgp_error_processing::{
     CanMergeCauses as _, Cause, CauseDescriberComponent, CauseReconcilerComponent, Causes,
-    FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf,
+    FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf, SharedWordings,
     UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
@@ -13,8 +13,8 @@ pub struct LeafCx;
 delegate_components! {
     LeafCx {
         LeafTypeProviderComponent: UseType<Leaf>,
+        CauseDescriberComponent: SharedWordings,
         [
-            CauseDescriberComponent,
             CauseReconcilerComponent,
             FixClearerComponent,
             UnimplementedProviderRecognizerComponent,

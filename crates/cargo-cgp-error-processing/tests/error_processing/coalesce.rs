@@ -2,10 +2,9 @@
 
 use cargo_cgp_error_processing::{
     Field, FieldIssue, Leaf, UnderivedFields, coalesce_underived_fields, fix_help_messages,
-    root_cause_lead,
 };
 
-use super::support::{Cause, ChainNode, field_leaf, trait_hop};
+use super::support::{Cause, ChainNode, describe_cause, field_leaf, trait_hop};
 
 /// A cause whose single path is `HasFields` hop → the field leaf, with the given issue.
 fn field_cause(name: &str, owner: &str, issue: FieldIssue) -> Cause {
@@ -45,7 +44,7 @@ fn two_underived_fields_on_one_struct_become_one_cause() {
     assert_eq!(coalesced[0].paths.len(), 2);
     // One lead, listing both fields; one derive help, naming the one fix.
     assert_eq!(
-        root_cause_lead(&coalesced[0].leaf),
+        describe_cause(&coalesced[0].leaf),
         "`HasField` not derived for fields `height` and `width` of `Rectangle`"
     );
     assert_eq!(

@@ -5,10 +5,10 @@
 use std::collections::HashSet;
 
 use cargo_cgp_error_processing::{
-    self as ep, CanMergeCauses as _, CauseDescriberComponent, CauseNotes as _,
-    CauseReconcilerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue,
-    FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf,
-    StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
+    self as ep, CanDescribeCause as _, CanMergeCauses as _, CauseDescriberComponent,
+    CauseNotes as _, CauseReconcilerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix,
+    FieldIssue, FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf,
+    SharedWordings, StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 
@@ -18,8 +18,8 @@ pub struct LeafCx;
 delegate_components! {
     LeafCx {
         LeafTypeProviderComponent: UseType<Leaf>,
+        CauseDescriberComponent: SharedWordings,
         [
-            CauseDescriberComponent,
             CauseReconcilerComponent,
             FixClearerComponent,
             StepOmitterComponent,
@@ -44,6 +44,16 @@ pub fn causes_of(causes: impl IntoIterator<Item = Cause>) -> Causes {
         LeafCx.add_cause(&mut merged, cause);
     }
     merged
+}
+
+/// The sentence that states `leaf`.
+pub fn describe_cause(leaf: &Leaf) -> String {
+    LeafCx.describe_cause(leaf)
+}
+
+/// The code of `leaf`.
+pub fn cause_code(leaf: &Leaf) -> &'static str {
+    LeafCx.cause_code(leaf)
 }
 
 /// The entry of `leaf` in the dependency tree.

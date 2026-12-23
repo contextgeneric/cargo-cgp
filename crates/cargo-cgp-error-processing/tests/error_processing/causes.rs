@@ -3,10 +3,9 @@
 use cargo_cgp_error_processing::{
     CanMergeCauses as _, DepNode, Field, FieldFix, FieldIssue, Leaf, NotAProvider, NotAProviderFix,
     PartialKind, PartialValue, RenderNode as _, Subject, coalesce_underived_fields,
-    root_cause_lead,
 };
 
-use super::support::{Cause, ChainNode, LeafCx, causes_of, field_leaf};
+use super::support::{Cause, ChainNode, LeafCx, causes_of, describe_cause, field_leaf};
 
 /// A cause reaching `owner`'s `name` field through the named consumer: the shape one member of a
 /// coalesced block contributes, each member reaching the shared cause down its own chain.
@@ -63,7 +62,7 @@ fn one_underived_field_never_reads_as_three() {
 
     let coalesced = coalesce_underived_fields(&causes);
     assert_eq!(
-        root_cause_lead(&coalesced[0].leaf),
+        describe_cause(&coalesced[0].leaf),
         "`HasField` not derived for field `name` of `App`"
     );
 }
