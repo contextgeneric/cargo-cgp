@@ -18,7 +18,7 @@ pub struct KeySegmentFacts {
 }
 
 /// The generic key that a near miss without a parameter's segment should be written as.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct KeySegment {
     /// The parameter whose segment the near miss lacks, e.g. `Code`.
     pub param: String,

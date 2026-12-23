@@ -1,8 +1,9 @@
 //! The `Causes` set and the *one cause per distinct leaf* invariant it enforces by construction.
 
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, DepNode, FieldIssue, Leaf, NotAProvider, NotAProviderFix, PartialKind,
-    PartialValue, RenderNode as _, Subject, coalesce_underived_fields, root_cause_lead,
+    CanMergeCauses as _, DepNode, Field, FieldFix, FieldIssue, Leaf, NotAProvider, NotAProviderFix,
+    PartialKind, PartialValue, RenderNode as _, Subject, coalesce_underived_fields,
+    root_cause_lead,
 };
 
 use super::support::{Cause, ChainNode, LeafCx, causes_of, field_leaf};
@@ -104,6 +105,39 @@ fn sub_chains_group_by_leaf() {
 
     assert_eq!(causes.len(), 1);
     assert_eq!(causes[0].paths.len(), 2);
+}
+
+// Property: for all sub-chains that reach one leaf through equal hops, whatever facts for a `help`
+//   each one carries, the cause has one path. Its end is the leaf's identity, and the cause's own
+//   leaf keeps the facts on which the routes agree (`add_cause`'s doc).
+#[test]
+fn routes_that_differ_in_help_facts_alone_are_one_path() {
+    let requiring = |ty: &str| {
+        Leaf::Field(Field {
+            name: "height".to_owned(),
+            owner: "App".to_owned(),
+            issue: FieldIssue::Missing,
+            fix: FieldFix {
+                confirmed: true,
+                ty: Some(ty.to_owned()),
+                ..FieldFix::default()
+            },
+        })
+    };
+    let sub_chain = |leaf: Leaf| {
+        let end = ChainNode::Leaf(leaf.clone());
+        (leaf, vec![ChainNode::Hop(wrapper_hop()), end])
+    };
+
+    let causes = LeafCx.from_sub_chains([sub_chain(requiring("f64")), sub_chain(requiring("u32"))]);
+
+    let agreed = field_leaf("height", "App", FieldIssue::Missing);
+    let end = ChainNode::Leaf(agreed.identity());
+    let expected = Cause {
+        leaf: agreed,
+        paths: vec![vec![ChainNode::Hop(wrapper_hop()), end]],
+    };
+    assert_eq!(causes.to_vec(), [expected]);
 }
 
 /// The emitter's coalesced block and the by-component use-site anchor need union to be total and

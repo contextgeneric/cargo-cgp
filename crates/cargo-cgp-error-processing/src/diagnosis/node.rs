@@ -299,7 +299,8 @@ pub mod chain_types {
     pub enum ChainNode {
         /// An interior hop of the chain.
         Hop(DepNode),
-        /// The root cause the chain ends at.
+        /// The root cause the chain ends at. The merge of causes clears it of the facts for a
+        /// `help`, so nodes of one cause are equal.
         Leaf(Leaf),
     }
 }

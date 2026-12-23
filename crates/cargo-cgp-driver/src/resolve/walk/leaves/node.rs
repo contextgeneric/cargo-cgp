@@ -267,13 +267,13 @@ fn fieldless_step_variant<'tcx>(
 
 /// `cause`, a sub-cause below a dispatch step to the fieldless variant `variant`, with each hop's
 /// empty lists written as the `Nil` payload, and the variant named on a leaf whose path ends in
-/// `Nil`.
+/// `Nil`. The variant is a fact for a `help`, so the leaf that ends the sub-cause's path goes
+/// without it: the merge of causes clears that leaf of such facts.
 fn below_fieldless_variant(cause: &mut SubCause, variant: &str) {
     cause.leaf.below_fieldless_variant(variant);
     for node in &mut cause.path {
-        match node {
-            ChainNode::<RealLeaf>::Hop(hop) => hop.write_empty_lists_as_nil(),
-            ChainNode::<RealLeaf>::Leaf(leaf) => leaf.below_fieldless_variant(variant),
+        if let ChainNode::<RealLeaf>::Hop(hop) = node {
+            hop.write_empty_lists_as_nil();
         }
     }
 }

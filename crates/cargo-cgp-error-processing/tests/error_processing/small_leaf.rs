@@ -12,16 +12,10 @@ use cargo_cgp_error_processing::{
 use cgp::prelude::*;
 
 /// A root cause with one `help` fact, which is not part of its identity.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 struct SmallLeaf {
     name: &'static str,
     hint: Option<&'static str>,
-}
-
-impl PartialEq for SmallLeaf {
-    fn eq(&self, other: &Self) -> bool {
-        self.name == other.name
-    }
 }
 
 /// Clears the hint.

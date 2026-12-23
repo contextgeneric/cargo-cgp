@@ -33,7 +33,7 @@ pub struct RoutingFacts {
 
 /// The statement a context's wiring lacks when no lookup reaches the entries it wires for a
 /// component.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum RoutingHint {
     /// Join `DefaultNamespace`, through which the component reaches its registered path.
     JoinNamespace,

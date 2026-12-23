@@ -51,9 +51,10 @@ pub mod merge_causes {
 
     /// The root causes of one failure.
     ///
-    /// Invariant: one [`Cause`] per distinct leaf, each holding every path that reaches it. Every
-    /// function that adds a cause goes through `add_cause`, and the field is hidden outside this
-    /// file. Reads go through [`Deref`](std::ops::Deref) to `[Cause]`.
+    /// Invariant: one [`Cause`] per distinct leaf, each holding every path that reaches it, and no
+    /// path's last leaf carries a fact for a `help`. Two leaves are distinct when they differ in
+    /// more than these facts. Every function that adds a cause goes through `add_cause`, and the
+    /// field is hidden outside this file. Reads go through [`Deref`](std::ops::Deref) to `[Cause]`.
     ///
     /// See `cgp-knowledge-base/cargo-cgp/implementation/dependency-graph-rendering.md`.
     #[derive(Debug, Clone, PartialEq, Eq)]

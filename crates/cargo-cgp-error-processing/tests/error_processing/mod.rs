@@ -6,6 +6,7 @@ pub mod causes;
 pub mod cgp_impl_misuse;
 pub mod check_tables;
 pub mod class_plan;
+mod clear_fix;
 pub mod coalesce;
 pub mod dedup;
 pub mod delegate_leaf_shape;
