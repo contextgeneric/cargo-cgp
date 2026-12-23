@@ -3,5 +3,7 @@
 #![warn(missing_docs)]
 
 mod missing_field;
+mod pass;
 
 pub use missing_field::{context_has_hasfield_impls, rewrite_missing_fields};
+pub use pass::RewordMissingField;

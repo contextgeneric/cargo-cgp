@@ -23,7 +23,8 @@ assert_eq!(rewritten.as_deref(), Some("missing field `height` on `Rectangle`"));
 ```
 
 Where the text shows no other field, the context may lack the derive instead, so the message keeps
-the compiler's words.
+the compiler's words. The provider `RewordMissingField` runs the rewrite as one step of a
+[`cargo-cgp-text-pass`](https://crates.io/crates/cargo-cgp-text-pass) list.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

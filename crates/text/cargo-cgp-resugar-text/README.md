@@ -28,7 +28,9 @@ assert_eq!(resugar_path(path, true).as_deref(), Some("Path!(@GreeterComponent.St
 assert_eq!(resugar_lists("Cons<u64, RestOfList>"), None);
 ```
 
-The crate reads only the text, so it goes by the names of the types and by their structure.
+The crate reads only the text, so it goes by the names of the types and by their structure. Each
+function also has a provider, such as `ResugarSymbol`, that a CGP context can run as one step of a
+[`cargo-cgp-text-pass`](https://crates.io/crates/cargo-cgp-text-pass) list.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

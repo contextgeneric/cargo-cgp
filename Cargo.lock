@@ -140,6 +140,8 @@ dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-macro-names",
  "cargo-cgp-strip-paths",
+ "cargo-cgp-text-pass",
+ "cgp",
 ]
 
 [[package]]
@@ -170,6 +172,8 @@ dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-shape",
  "cargo-cgp-syntax",
+ "cargo-cgp-text-pass",
+ "cgp",
 ]
 
 [[package]]
