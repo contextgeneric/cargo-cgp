@@ -12,8 +12,8 @@ use crate::code::{
     DEP_CONSUMER_TRAIT_IMPL, DEP_DISPATCH_STEP, DEP_PROVIDER_TRAIT_IMPL, DEP_REDIRECT_LOOKUP,
     DEP_TRAIT_IMPL,
 };
-use crate::diagnosis::cause::HasLeafType;
-use crate::diagnosis::wording::{DependencyTreeLeaf, quoted_list};
+use crate::diagnosis::cause::{DependencyTreeLeaf, HasLeafType};
+use crate::diagnosis::wording::quoted_list;
 
 /// One interior hop of a dependency chain (a wiring step the walk descended), tagged by the
 /// `CGP-E1xx` rendering template it takes. The trait-bearing variants keep the trait reference

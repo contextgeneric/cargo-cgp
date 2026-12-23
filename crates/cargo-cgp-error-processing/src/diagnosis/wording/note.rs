@@ -4,12 +4,11 @@ use std::collections::HashSet;
 
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::HasLeafType;
+use crate::diagnosis::cause::{DependencyTreeLeaf, HasLeafType};
 use crate::diagnosis::graph::CanDrawGraph;
 use crate::diagnosis::leaf::{Leaf, RealLeaf};
 use crate::diagnosis::node::{ChainNode, HasChainTypes};
 use crate::diagnosis::resolved::Cause;
-use crate::diagnosis::wording::lead::DependencyTreeLeaf;
 
 /// The `root cause:` note(s) for a resolved failure. Every path of every cause is folded into one
 /// [dependency graph](crate::DependencyGraph), which merges the nodes they share and renders the

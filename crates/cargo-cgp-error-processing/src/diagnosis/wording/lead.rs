@@ -1,7 +1,5 @@
 //! The one-sentence root-cause statement of a leaf, and the codes it carries.
 
-use cgp::prelude::*;
-
 use crate::code::{
     DEP_ASSOC_TYPE_MISMATCH, DEP_COPIED_FIELD_NOT_COPY, DEP_DATA_TRAIT_UNIMPLEMENTED,
     DEP_FIELD_ALREADY_SET, DEP_FIELD_NOT_OPTIONAL, DEP_FIELD_TYPE_MISMATCH, DEP_FIELDS_NOT_SET,
@@ -11,7 +9,6 @@ use crate::code::{
     DEP_UNBOUNDED_PARAMETER, DEP_UNIMPLEMENTED_ACCESSOR, DEP_VARIANT_ALREADY_EXTRACTED,
     DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED, DEP_WIRING_WITHOUT_PROVIDER_FOR,
 };
-use crate::diagnosis::cause::{CanDescribeCause, HasLeafType};
 use crate::diagnosis::leaf::{
     AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet,
     FieldIssue, FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
@@ -245,13 +242,4 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
         Leaf::PayloadWithoutTrait(_) | Leaf::FieldlessVariant(_) => DEP_PAYLOAD_WITHOUT_TRAIT,
         Leaf::Bound(_) => DEP_ORDINARY_BOUND,
     }
-}
-
-/// The terminal root-cause leaf as it appears in the dependency tree: its sentence with its code
-/// prefixed. The `root cause:` note lead repeats the same text and code.
-#[cgp_fn]
-#[uses(CanDescribeCause<Leaf>)]
-#[use_type(HasLeafType.Leaf)]
-pub fn dependency_tree_leaf(&self, leaf: &Leaf) -> String {
-    format!("[{}] {}", self.cause_code(leaf), self.describe_cause(leaf))
 }
