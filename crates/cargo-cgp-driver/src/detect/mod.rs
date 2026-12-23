@@ -38,8 +38,8 @@ pub use orphan::classify_orphan_conflict;
 pub use rejected_derive::rejected_derive_enums;
 pub use requirement::{DetectedUndeclaredRequirement, detect_undeclared_requirement};
 pub use structural::{
-    DuplicateCheck, detect_check_at_unit_parameters, detect_duplicate_check,
-    detect_duplicate_check_trait, detect_entry_parameters_not_in_key, detect_generic_default_impl,
+    detect_check_at_unit_parameters, detect_duplicate_check, detect_duplicate_check_trait,
+    detect_entry_parameters_not_in_key, detect_generic_default_impl,
     detect_loop_key_without_variable,
 };
 pub use undeclared::{UndeclaredCall, detect_composite_step_out_of_order, detect_undeclared_trait};
