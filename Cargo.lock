@@ -108,6 +108,7 @@ dependencies = [
 name = "cargo-cgp-expand"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-item-names",
  "cargo-cgp-postprocess",
  "cargo-cgp-shape",
  "cargo-cgp-strip-paths",

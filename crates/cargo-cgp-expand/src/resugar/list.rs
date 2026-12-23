@@ -1,6 +1,7 @@
 //! Resugaring `Product!` and `Sum!`, and the `Struct!` and `Enum!` shapes a list of `Field` cells
 //! folds to; see `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
+use cargo_cgp_item_names::{CONS_TYPE, EITHER_TYPE, FIELD_TYPE, INDEX_TYPE, NIL_TYPE, VOID_TYPE};
 use cargo_cgp_shape::shape_name;
 use proc_macro2::{Ident, TokenStream};
 use quote::quote;
@@ -34,12 +35,12 @@ impl Lists {
     /// Fold `ty` if it is a product or sum spine, resugaring inside each element first so a nested
     /// list, or a field's list-typed value, folds in turn.
     fn fold_spine(&mut self, ty: &Type) -> Option<Type> {
-        if let Some(elements) = self.spine(ty, "Cons", "Nil") {
+        if let Some(elements) = self.spine(ty, CONS_TYPE, NIL_TYPE) {
             return Some(
                 struct_shape(&elements).unwrap_or_else(|| list_macro("Product", &elements)),
             );
         }
-        if let Some(elements) = self.spine(ty, "Either", "Void") {
+        if let Some(elements) = self.spine(ty, EITHER_TYPE, VOID_TYPE) {
             return Some(enum_shape(&elements).unwrap_or_else(|| list_macro("Sum", &elements)));
         }
         None
@@ -125,7 +126,7 @@ fn enum_shape(elements: &[Type]) -> Option<Type> {
 
 /// One `Enum!` variant, spelled from its payload.
 fn variant(name: &Ident, payload: &Type) -> TokenStream {
-    if is_terminator(payload, "Nil") {
+    if is_terminator(payload, NIL_TYPE) {
         return quote!(#name);
     }
 
@@ -149,7 +150,7 @@ fn field_cells(elements: &[Type]) -> Option<Vec<(Tag, Type)>> {
     elements
         .iter()
         .map(|element| {
-            let args = type_args(element, "Field")?;
+            let args = type_args(element, FIELD_TYPE)?;
             let [GenericArgument::Type(tag), GenericArgument::Type(value)] = args.as_slice() else {
                 return None;
             };
@@ -165,7 +166,7 @@ fn field_cells(elements: &[Type]) -> Option<Vec<(Tag, Type)>> {
 
 /// The `N` of an `Index<N>` tag written as a plain decimal literal.
 fn index_tag(tag: &Type) -> Option<usize> {
-    let args = type_args(tag, "Index")?;
+    let args = type_args(tag, INDEX_TYPE)?;
     let [
         GenericArgument::Const(Expr::Lit(ExprLit {
             lit: Lit::Int(index),

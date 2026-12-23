@@ -1,6 +1,7 @@
 //! Resugaring `Symbol!`, the type-level string every CGP field name travels as, on an exact match
 //! only; see `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
+use cargo_cgp_item_names::{CHARS_TYPE, NIL_TYPE, SYMBOL_TYPE};
 use quote::ToTokens;
 use syn::visit_mut::{self, VisitMut};
 use syn::{GenericArgument, LitStr, Type};
@@ -46,7 +47,7 @@ pub fn symbol_macro_name(ty: &Type) -> Option<String> {
 /// mismatch. The length is compared against the decoded string's **byte** length, because `Symbol!`
 /// bakes in that length (`str::len()`, not the character count).
 fn symbol_spine_name(ty: &Type) -> Option<String> {
-    let args = type_args(ty, "Symbol")?;
+    let args = type_args(ty, SYMBOL_TYPE)?;
     let [length, spine] = args.as_slice() else {
         return None;
     };
@@ -72,11 +73,11 @@ fn symbol_spine_name(ty: &Type) -> Option<String> {
 
 /// Decode a `Chars<'c', tail>` chain terminated by `Nil` into the string it spells.
 fn chars_spine(ty: &Type) -> Option<String> {
-    if is_terminator(ty, "Nil") {
+    if is_terminator(ty, NIL_TYPE) {
         return Some(String::new());
     }
 
-    let args = type_args(ty, "Chars")?;
+    let args = type_args(ty, CHARS_TYPE)?;
     let [head, tail] = args.as_slice() else {
         return None;
     };
