@@ -31,8 +31,11 @@ pub enum Resolution {
     Drop,
     /// A resolved failure: the diagnostic now carries the plan's header and helps.
     Resolved(Box<ResolvedFailure>),
-    /// The resolver declined; `rewritten` says whether the text fallback changed the diagnostic.
-    Declined { rewritten: bool },
+    /// The resolver declined.
+    Declined {
+        /// Whether the text fallback changed the diagnostic.
+        rewritten: bool,
+    },
 }
 
 /// A failure the resolver traced, with what the emitter's final tail needs from it.

@@ -6,20 +6,16 @@ use rustc_errors::emitter::Emitter;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
-use crate::emitter::cgp_emitter::CgpEmitter;
-use crate::emitter::pipeline::{
-    ArgumentReaderComponent, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FirstTake,
-    MessageSearcherComponent, ReadDiagInner, SpanReaderComponent, SpanTypeProviderComponent,
-    StageComponent,
-};
-use crate::emitter::stage::{
-    AutoDispatchOverlapStage, CgpImplMisuseStage, CheckAtUnitParametersStage,
-    CompositeStepOutOfOrderStage, ConsumerTraitAsKeyStage, DerivedComponentWithoutArgsStage,
+use crate::emitter::{
+    ArgumentReaderComponent, AutoDispatchOverlapStage, CgpEmitter, CgpImplMisuseStage,
+    CheckAtUnitParametersStage, CompositeStepOutOfOrderStage, ConsumerTraitAsKeyStage,
+    DerivedComponentWithoutArgsStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
     DropMacrolessConsequence, DuplicateCheckStage, DuplicateCheckTraitStage, EntryParametersStage,
-    GenericDefaultImplStage, GetterReturnsNonCopyStage, LogFieldNotLogValueStage, LoopKeyStage,
-    MissingUseProviderStage, OrphanConflictStage, ProviderTraitInUsesStage, QuestionMarkCascade,
-    QuestionMarkOnForeignErrorStage, RecordRejectedVariant, ReportMacrolessProvider,
-    UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
+    FirstTake, GenericDefaultImplStage, GetterReturnsNonCopyStage, LogFieldNotLogValueStage,
+    LoopKeyStage, MessageSearcherComponent, MissingUseProviderStage, OrphanConflictStage,
+    ProviderTraitInUsesStage, QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner,
+    RecordRejectedVariant, ReportMacrolessProvider, SpanReaderComponent, SpanTypeProviderComponent,
+    StageComponent, UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
     UnresolvedWiringOverflowStage, UntypedRaiseStage, WiringConflictStage, WrapForeignErrorStage,
 };
 
