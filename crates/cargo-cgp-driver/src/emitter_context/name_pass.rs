@@ -1,5 +1,8 @@
-//! The context of the pass over the name-resolution errors, which runs before any emitter's context
-//! transforms a diagnostic.
+//! The context of the pass over the name-resolution errors.
+//!
+//! The session owns the emitter's context, and the pass reaches only the diagnostics that its
+//! output buffered ([`with_registered_buffer`](crate::emitter::with_registered_buffer)). So the
+//! pass words them through a context of its own, with the same planners as the emitter's contexts.
 
 use cargo_cgp_error_processing::{ClassPlannerComponent, SharedWordings, UnresolvedWiringName};
 use cgp::prelude::*;

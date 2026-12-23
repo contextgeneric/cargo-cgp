@@ -69,8 +69,6 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
                 .iter()
                 .find(|misuse| misuse.trait_ref_span.overlaps(primary))
         {
-            // Keep rustc's caret, already on the misused trait name, without its "expected N
-            // generic arguments" label, which no longer fits the reshaped message.
             let (impl_span, macro_span) = (misuse.impl_span, misuse.macro_span);
             // A copy, since the context that plans the reshape holds the mistakes.
             let misuse = misuse.misuse.clone();

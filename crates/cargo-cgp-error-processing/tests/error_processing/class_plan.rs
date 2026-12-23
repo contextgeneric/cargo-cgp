@@ -2,9 +2,9 @@
 //! beside a fix.
 //!
 //! Each class's planner composes the class's wording functions, whose text the class's own test
-//! module pins. A planner decides something only where such a function may give nothing: whether
-//! the plan then holds an entry. The fixtures under `tests/ui/` show the whole report of every
-//! class, with the spans that stay.
+//! module pins. Most classes always have the same number of notes and helps. The classes here have
+//! a function that may give nothing, so their planners also decide whether the plan holds an entry.
+//! The fixtures under `tests/ui/` show the whole report of every class, with the spans that stay.
 //!
 //! Property: for all models m of a class C here, the header of `plan_class(&m)` starts with C's
 //!   code, and `notes` and `helps` hold one entry for each note and fix that the error-code catalog

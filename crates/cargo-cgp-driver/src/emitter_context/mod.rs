@@ -1,7 +1,8 @@
 //! The emitter's contexts, of which the driver installs the one for the active output format:
 //! [`JsonCgpEmitter`] and [`HumanCgpEmitter`]. Each holds the emitter's core and an
 //! [`EmitterMemory`], and takes its providers from [`SharedEmitterComponents`], which lists the
-//! stages in the order they run. This module imports the emitter, never the reverse.
+//! stages in the order they run. [`NamePassCx`] serves the pass over the name-resolution errors,
+//! which reaches no emitter's context. This module imports the emitter, never the reverse.
 
 mod check_entry;
 mod crate_facts;

@@ -146,6 +146,8 @@ impl ClassPlanner<ConsumerTraitInProviderImpl> {
     }
 
     fn span_policy(&self, _class: &ConsumerTraitInProviderImpl) -> SpanPolicy {
+        // rustc's caret is already on the misused trait's name, and its "expected N generic
+        // arguments" label does not fit the header.
         SpanPolicy::Primary
     }
 }
@@ -162,6 +164,8 @@ impl ClassPlanner<NonCgpTraitInCgpImpl> {
     }
 
     fn span_policy(&self, _class: &NonCgpTraitInCgpImpl) -> SpanPolicy {
+        // rustc's caret is already on the misused trait's name, and its "expected N generic
+        // arguments" label does not fit the header.
         SpanPolicy::Primary
     }
 }
@@ -178,6 +182,8 @@ impl ClassPlanner<ConsumerTraitInProviderBound> {
     }
 
     fn span_policy(&self, _class: &ConsumerTraitInProviderBound) -> SpanPolicy {
+        // rustc's caret is already on the misused trait's name, and its "expected N generic
+        // arguments" label does not fit the header.
         SpanPolicy::Primary
     }
 }
