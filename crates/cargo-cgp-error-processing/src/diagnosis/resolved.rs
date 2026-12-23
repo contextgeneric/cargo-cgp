@@ -223,8 +223,8 @@ pub struct BuilderStepFailure {
     pub value: Option<PartialValue>,
 }
 
-/// A CGP consumer trait that a context fails to implement, from a `check_components!` entry or a
-/// consumer-method call (`CGP-E001`).
+/// A CGP consumer trait that is not implemented for its subject (`CGP-E001`), from a
+/// `check_components!` entry, a consumer-method call, or an `impl` block of the trait itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConsumerFailure;
 

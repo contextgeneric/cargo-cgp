@@ -217,6 +217,24 @@ fn a_coalesced_block_names_each_subject_when_its_causes_are_mixed() {
     );
 }
 
+// Property: the members of a coalesced block that fail on one subject share one clause of the class
+//   sentence, which names each trait once, in the order the members arrive (`coalesced_headline`'s
+//   and `distinct_subjects`' docs).
+#[test]
+fn members_with_one_subject_share_a_clause_that_names_each_trait_once() {
+    let causes = vec![
+        missing_field("name", "App", "App"),
+        missing_wiring("BarProviderComponent", "App"),
+    ];
+    let first = cgp_resolved("App", &["CanFoo"], causes.clone());
+    let second = cgp_resolved("App", &["CanFoo", "CanBar"], causes.clone());
+    assert_eq!(
+        coalesced_headline(&[&first, &second], &causes),
+        "[CGP-E001] the consumer traits `CanFoo` and `CanBar` are not implemented for context \
+         `App`: 2 root causes"
+    );
+}
+
 /// A dispatched cause on `Shape`: the payload `name` without `trait_name`, or the fieldless variant
 /// `name` when `fieldless` holds.
 fn dispatched(name: &str, trait_name: &str, fieldless: bool) -> Cause {

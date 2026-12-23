@@ -40,7 +40,7 @@ impl<'a> From<&'a Resolved> for FailedSubject<'a> {
 #[cgp_component(FailureClassWorder)]
 #[derive_dispatch]
 pub trait CanWordFailureClass<Class> {
-    /// The class sentence: what `class` says is not implemented for `subject`.
+    /// The class sentence: which traits fail for `subject`, as `class` words the failure.
     fn class_sentence(&self, #[dispatch] class: &Class, subject: &FailedSubject<'_>) -> String;
 
     /// The class code.
