@@ -70,6 +70,25 @@ fn postprocess_message_resugars_an_open_tailed_path() {
     );
 }
 
+// Property (assumed from `resugaring.md`, by which a compound type stays in a segment as written):
+// a list inside a path's segment is folded after the path, which would decline the folded list
+// where an element keeps its qualifier.
+#[test]
+fn postprocess_message_resugars_a_path_before_the_list_in_its_segment() {
+    // No name is glob-imported here, so a qualified name is ambiguous and keeps its qualifier.
+    let ambiguous = AmbiguousNames::new([], []);
+    assert_eq!(
+        postprocess_message(
+            "PathCons<GreeterComponent, PathCons<Cons<a::Item, Nil>, Nil>>",
+            false,
+            Origin::Untransformed,
+            &ambiguous
+        )
+        .as_deref(),
+        Some("Path!(@GreeterComponent.Product![a::Item])"),
+    );
+}
+
 // Property: a clause with no landmark gets its strip and resugaring but keeps rustc's wording.
 #[test]
 fn postprocess_message_chains_the_transforms() {

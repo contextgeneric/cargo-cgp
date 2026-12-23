@@ -210,3 +210,24 @@ fn only_a_rewritten_diagnostic_reads_the_glob_items() {
         [false, true].map(|read_glob_items| Asked::AmbiguousNames { read_glob_items })
     );
 }
+
+// Property: the post-processing asks for the names that the diagnostic's origin allows. One that
+//   the tool left alone can arrive before the HIR exists, so it never has the globs' items read.
+#[test]
+fn the_postprocessing_asks_for_the_names_of_its_origin() {
+    for (origin, read_glob_items) in [(Origin::Untransformed, false), (Origin::Rewritten, true)] {
+        let emitter = TestEmitter::new(Some(true), None);
+        let mut diag = DiagInner::new(Level::Error, "a message");
+        emitter.postprocess(&mut diag, origin);
+        let asked = emitter.asked.borrow();
+        let names: Vec<_> = asked
+            .iter()
+            .filter(|&&asked| asked != Asked::UsesCgp)
+            .collect();
+        assert_eq!(
+            names,
+            [&Asked::AmbiguousNames { read_glob_items }],
+            "{origin:?}"
+        );
+    }
+}

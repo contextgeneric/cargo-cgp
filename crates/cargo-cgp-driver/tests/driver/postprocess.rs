@@ -1,13 +1,14 @@
-//! Tests for the context over which the driver post-processes a diagnostic, and for the pass over a
-//! diagnostic's span labels in place.
+//! Tests for the context over which the driver post-processes a diagnostic, and for the edits of a
+//! whole diagnostic and of its span labels in place.
 
-use cargo_cgp_driver::emitter::PostprocessMultispan as _;
+use cargo_cgp_driver::emitter::{PostprocessDiag as _, PostprocessMultispan as _};
 use cargo_cgp_driver::emitter_context::MessageCx;
 use cargo_cgp_postprocess::PostprocessText as _;
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cargo_cgp_text_pass::Origin;
-use rustc_errors::{DiagMessage, MultiSpan};
+use rustc_errors::{DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag, Sublevel};
 
+use crate::driver::leaf_cx::LeafCx;
 use crate::driver::source::with_source;
 
 /// The source the spans point into: the label sits on `width`, bytes 29 to 34, and the unlabelled
@@ -15,14 +16,15 @@ use crate::driver::source::with_source;
 const SOURCE: &str = "fn area(shape: &Shape) {\n    width\n}\n";
 
 // Property: the driver's context runs every pass, each on the form that an earlier one leaves: the
-// symbols before the path, the list, and the missing field that hold one.
-// Relies on: the passes in this order, by the tests of `cargo-cgp-postprocess`.
+// symbols before the path, the list, and the missing field that hold one, and the path before the
+// list in its segment.
+// Relies on: the property of `EachPass`, and what each pass makes of a text, by its crate's tests.
 #[test]
 fn the_drivers_context_lists_every_pass_in_order() {
     let cx = MessageCx {
         origin: Origin::Untransformed,
         has_field_impls: true,
-        ambiguous: &AmbiguousNames::default(),
+        ambiguous: &AmbiguousNames::new([], []),
     };
     let symbol = "Symbol<1, Chars<'x', Nil>>";
     for (raw, readable) in [
@@ -39,6 +41,10 @@ fn the_drivers_context_lists_every_pass_in_order() {
             format!("the trait `HasField<{symbol}>` is not implemented for `App`"),
             "missing field `x` on `App`",
         ),
+        (
+            "PathCons<GreeterComponent, PathCons<Cons<a::Item, Nil>, Nil>>".to_owned(),
+            "Path!(@GreeterComponent.Product![a::Item])",
+        ),
     ] {
         assert_eq!(
             cx.postprocess_text(&raw).as_deref(),
@@ -48,6 +54,43 @@ fn the_drivers_context_lists_every_pass_in_order() {
     }
 }
 
+// Property: an unmet field bound is reworded when any message of the diagnostic shows the context
+// implementing `HasField` for another field, in either of rustc's phrasings, also qualified or
+// split into styled fragments, and keeps rustc's wording otherwise.
+#[test]
+fn a_landmark_in_another_message_rewords_the_clause() {
+    let kept = r#"the trait `HasField<Symbol!("x")>` is not implemented for `App`"#;
+    let reworded = "missing field `x` on `App`";
+    for (landmark, expected) in [
+        (
+            &["`App` implements trait `cgp::prelude::HasField<Tag>`"][..],
+            reworded,
+        ),
+        (
+            &["but trait `HasField<_>` ", "is", " implemented for it"],
+            reworded,
+        ),
+        (&["required by a bound in `area`"], kept),
+    ] {
+        let clause =
+            "the trait `HasField<Symbol<1, Chars<'x', Nil>>>` is not implemented for `App`";
+        let mut diag = DiagInner::new(Level::Error, clause);
+        let fragments = landmark.iter().copied();
+        diag.children = vec![Subdiag {
+            level: Sublevel::Note,
+            messages: fragments
+                .map(|text| (DiagMessage::from(text), Style::NoStyle))
+                .collect(),
+            span: MultiSpan::new(),
+        }];
+
+        LeafCx.postprocess_diag(&mut diag, Origin::Untransformed);
+
+        assert_eq!(diag.messages[0].0.as_str(), Some(expected), "{landmark:?}");
+    }
+}
+
+// Property: a rewritten label changes the text alone: the primary span and the context lines stay.
 #[test]
 fn a_rewritten_label_keeps_the_span_context() {
     with_source(SOURCE, |_, span| {
