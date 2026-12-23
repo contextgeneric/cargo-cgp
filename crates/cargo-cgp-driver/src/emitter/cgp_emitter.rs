@@ -223,7 +223,7 @@ impl<E: Emitter> CgpEmitter<E> {
         self.finish(diag, original, resolution);
     }
 
-    /// The final tail, after the resolver's stage: post-process the result, drop the suggestions a
+    /// The final tail, after the resolver's step: post-process the result, drop the suggestions a
     /// macro made wrong, record a rewritten diagnostic's spans, de-duplicate it, and buffer it.
     fn finish(&mut self, mut diag: DiagInner, original: &DiagInner, resolution: Resolution) {
         let (rewritten, cause_sig, resolution, class_headers) = match resolution {

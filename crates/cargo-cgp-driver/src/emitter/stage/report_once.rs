@@ -1,5 +1,6 @@
 //! The claim on a mistake that rustc reports as several errors: a loop's key and value variables,
-//! or each parameter of an entry, are unconstrained in the entry and in its `IsProviderFor` twin.
+//! or each parameter of an entry, are unconstrained in the entry and in its `IsProviderFor` twin,
+//! and a check entry listed three times conflicts twice.
 
 use cargo_cgp_error_processing::Claim;
 

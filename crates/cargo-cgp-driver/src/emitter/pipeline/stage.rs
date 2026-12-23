@@ -32,7 +32,8 @@ pub trait CanRunStage<Handle> {
     /// Decide `diag`: `None` leaves it to the next stage, `Claim::Drop` drops it as a consequence
     /// of a failure already reported, and `Claim::Take` reshapes it.
     ///
-    /// A stage queries the compiler only after its gate on the code and the message admits the
-    /// diagnostic, since a query under an early-phase diagnostic re-enters the diagnostic lock.
+    /// A stage queries the compiler only after its gate admits the diagnostic, by its code and,
+    /// where the code alone admits too much, by its message, since a query under an early-phase
+    /// diagnostic re-enters the diagnostic lock.
     fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>>;
 }

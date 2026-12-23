@@ -1,6 +1,6 @@
-//! The last stage: the typed root-cause resolver, and the text rewrite when it declines.
+//! The step after the stages: the typed root-cause resolver, and the text rewrite when it declines.
 //!
-//! A diagnostic no earlier stage took is offered to the typed resolver. A resolution replaces the
+//! A diagnostic that no stage claimed is offered to the typed resolver. A resolution replaces the
 //! diagnostic's header and helps and leaves its `root cause:` note for the flush; when the resolver
 //! declines, the wiring-message rename and the overflow rewrite run as the fallback. Either way the
 //! emitter's final tail post-processes, de-duplicates, and buffers the result.
@@ -24,7 +24,7 @@ use crate::emitter::edit::{
 };
 use crate::resolve::{self, AnchorInput, ResolveCtx};
 
-/// What the resolver's stage made of a diagnostic no earlier stage took.
+/// What the resolver's step made of a diagnostic that no stage claimed.
 pub enum Resolution {
     /// The downstream check re-report of a `#[cgp_impl]` consumer-trait mistake, a pure consequence
     /// of the `[CGP-E032]` already shown.
@@ -155,9 +155,10 @@ pub fn try_resolve(
     if !matches!(diag.code, Some(E0271) | Some(E0277)) && !e0599_method_bounds && !data_call_only {
         return None;
     }
-    // A `?`-operator error is about `Try` on the call's result, not about the call's bounds; the
-    // cascade gate in `emit_diagnostic` drops one that follows a CGP failure, and any other is
-    // left as rustc wrote it rather than re-anchored onto the call it overlaps.
+    // A `?`-operator error is about `Try` on the call's result, not about the call's bounds. The
+    // `QuestionMarkCascade` stage drops one that follows a recorded CGP failure, and the flush one
+    // that came before its failure. Any other is left as rustc wrote it rather than re-anchored
+    // onto the call it overlaps.
     if is_question_mark_cascade(diag) {
         return None;
     }

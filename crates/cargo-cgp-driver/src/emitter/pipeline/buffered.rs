@@ -14,7 +14,8 @@ pub trait CanEditBuffer {
 
     /// Write `reshape`'s wording and span into the first diagnostic buffered as it stands that
     /// `is_use` accepts, and drop the later ones it accepts. Returns the caret of the reshaped one,
-    /// as it was. A pending diagnostic and a resolved failure are left alone.
+    /// as it was. A pending diagnostic and a resolved failure are left alone, and a fix that
+    /// `reshape` carries is not written.
     fn reshape_first(
         &mut self,
         is_use: &dyn Fn(&Diagnostic) -> bool,
