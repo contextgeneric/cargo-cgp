@@ -5,13 +5,12 @@ use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 
 use cargo_cgp_error_processing::order::Spanless;
 use cargo_cgp_error_processing::rewrite::ComponentNameMap;
-use cargo_cgp_error_processing::{CheckMistake, Claim, EntryMistake, Origin};
+use cargo_cgp_error_processing::{CheckMistake, EntryMistake, Origin};
 use cgp::prelude::*;
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::DiagInner;
 use rustc_errors::emitter::{Emitter, TimingEvent};
 use rustc_errors::timings::TimingRecord;
-use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
 
@@ -25,7 +24,7 @@ use crate::emitter::crate_facts::{
 use crate::emitter::deferred::{DeferredTarget, defer, is_deferring, register_target, take_queued};
 use crate::emitter::diagnostic_resolver::CanResolveDiagnostic;
 use crate::emitter::edit::{bound_candidate_lists, push_suggestion};
-use crate::emitter::emitter_core::{EmitterCore, HasEmitterCoreType};
+use crate::emitter::emitter_core::{EmitterCore, HasEmitterCore, HasEmitterCoreType};
 use crate::emitter::fallback::{render_or_untransformed, transform_or_original};
 use crate::emitter::flush::render;
 use crate::emitter::order::sort_canonically;
@@ -102,37 +101,65 @@ impl<E: Emitter> CgpEmitter<E> {
             unimported_memory: UnimportedMemory::default(),
         }
     }
+}
+
+/// Transforming one diagnostic: the stages, then the resolver's step, then the tail that buffers
+/// the result, over any context that holds the core.
+#[cgp_module(CanTransform)]
+#[uses(
+    HasEmitterCore,
+    CanPostprocess,
+    CanDropMacroSuggestions,
+    for<'tcx> CanRunStage<TyCtxt<'tcx>>,
+    for<'tcx> CanResolveDiagnostic<TyCtxt<'tcx>>,
+)]
+#[use_type(
+    HasEmitterCoreType.{open EmitterCore},
+    HasDiagnosticType.{Diagnostic = DiagInner},
+    HasSpanType.{Span = Span},
+    HasReshapeType.{open Reshape},
+)]
+pub mod diagnostic_transform {
+    use cargo_cgp_error_processing::{Claim, Origin};
+    use rustc_errors::DiagInner;
+    use rustc_middle::ty::TyCtxt;
+    use rustc_span::Span;
+
+    use super::{
+        BufEntry, CanDropMacroSuggestions, CanPostprocess, CanResolveDiagnostic, CanRunStage,
+        EmitterCore, HasDiagnosticType, HasEmitterCore, HasEmitterCoreType, HasReshapeType,
+        HasSpanType, Reshape, Resolution, apply_reshape, bound_candidate_lists, push_suggestion,
+        transform_or_original,
+    };
 
     /// Write `reshape` into `diag` and buffer the result: the tail every reshaping stage shares.
     /// The wording and the span go first, then the post-processing of a rewritten diagnostic. The
     /// core then records its spans and buffers it.
-    fn reshape(&mut self, mut diag: DiagInner, reshape: Reshape<Self>) {
-        let Reshape::<Self> { plan, span, fix } = reshape;
+    fn reshape(&mut self, mut diag: Diagnostic, reshape: Reshape) {
+        let Reshape { plan, span, fix } = reshape;
         apply_reshape(&mut diag, plan, span);
         if let Some(fix) = fix {
             push_suggestion(&mut diag, fix.message, fix.parts, fix.machine_applicable);
         }
         self.postprocess(&mut diag, Origin::Rewritten);
-        self.emitter_core.finish_reshaped(diag);
+        self.emitter_core().finish_reshaped(diag);
     }
-}
 
-impl<E: Emitter> CgpEmitter<E> {
-    /// Transform one diagnostic and buffer the result: the body of
-    /// [`emit_now`](CgpEmitter::emit_now), which runs it contained. `original` is the
-    /// diagnostic as rustc built it, kept for the flush to fall back on.
-    fn transform(&mut self, diag: DiagInner, original: &DiagInner) {
+    /// Transform one diagnostic and buffer the result: the body of `emit_now`, which runs it
+    /// contained. `original` is the diagnostic as rustc built it, kept for the flush to fall back
+    /// on.
+    fn transform(&mut self, diag: Diagnostic, original: &Diagnostic) {
         // The compiler handle is read once for the whole stage list. Reading it runs no query, so a
         // stage that must not query on an early-phase diagnostic still decides that itself.
         rustc_middle::ty::tls::with_opt(|tcx| self.transform_with(tcx, diag, original));
     }
 
-    /// [`transform`](Self::transform) with the compiler handle, when one is in scope.
+    /// `transform` with the compiler handle, when one is in scope.
     fn transform_with(
         &mut self,
         tcx: Option<TyCtxt<'_>>,
-        mut diag: DiagInner,
-        original: &DiagInner,
+        mut diag: Diagnostic,
+        original: &Diagnostic,
     ) {
         // The injected `--verbose` lists every implementor in a failed bound's help; cut the list
         // back to rustc's own length before anything else reads the diagnostic.
@@ -148,7 +175,7 @@ impl<E: Emitter> CgpEmitter<E> {
 
     /// The final tail, after the resolver's step: post-process the result, drop the suggestions a
     /// macro made wrong, and hand it to the core, which records, de-duplicates, and buffers it.
-    fn finish(&mut self, mut diag: DiagInner, original: &DiagInner, resolution: Resolution) {
+    fn finish(&mut self, mut diag: Diagnostic, original: &Diagnostic, resolution: Resolution) {
         // Post-process the result either way, so no raw CGP construct leaks. A typed resolution
         // or a text rewrite constructs the message, so its paths render bare (`@…`); a diagnostic
         // the tool left untouched keeps the `Path!(@…)` resugaring form.
@@ -159,21 +186,23 @@ impl<E: Emitter> CgpEmitter<E> {
         };
         self.postprocess(&mut diag, origin);
         self.drop_macro_suggestions(&mut diag);
-        self.emitter_core.finish(diag, original, resolution);
+        self.emitter_core().finish(diag, original, resolution);
     }
-}
 
-impl<E: Emitter> CgpEmitter<E> {
     /// Transform and buffer `diag`, containing a panic in the transform: the diagnostic is then
     /// buffered as rustc built it, with a note saying why, and the compilation goes on.
-    pub fn emit_now(&mut self, diag: DiagInner) {
-        if let Some(original) =
-            transform_or_original(diag, self.emitter_core.bug_report_url, |diag, original| {
-                self.transform(diag, original);
-            })
-        {
-            self.emitter_core.push(BufEntry::Plain(Box::new(original)));
+    pub fn emit_now(&mut self, diag: Diagnostic) {
+        let bug_report_url = self.emitter_core().bug_report_url;
+        if let Some(original) = transform_or_original(diag, bug_report_url, |diag, original| {
+            self.transform(diag, original);
+        }) {
+            self.buffer_untransformed(original);
         }
+    }
+
+    /// Buffer `diag` as rustc built it.
+    pub fn buffer_untransformed(&self, #[implicit] emitter_core: &EmitterCore, diag: Diagnostic) {
+        emitter_core.push(BufEntry::Plain(Box::new(diag)));
     }
 }
 
@@ -251,7 +280,7 @@ impl<E: Emitter> DeferredTarget for CgpEmitter<E> {
     }
 
     fn keep_untransformed(&mut self, diag: DiagInner) {
-        self.emitter_core.push(BufEntry::Plain(Box::new(diag)));
+        self.buffer_untransformed(diag);
     }
 
     fn check_entry_lookup(&self) -> CheckEntryLookup {

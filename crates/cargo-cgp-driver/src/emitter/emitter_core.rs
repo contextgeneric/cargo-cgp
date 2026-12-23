@@ -68,6 +68,15 @@ pub mod emitter_core_types {
     }
 }
 
+/// A context that holds the emitter's core. It borrows the whole context, so a function that only
+/// reads the core takes it as an implicit argument instead.
+#[cgp_auto_getter]
+#[use_type(HasEmitterCoreType.EmitterCore)]
+pub trait HasEmitterCore {
+    /// The core.
+    fn emitter_core(&mut self) -> &mut EmitterCore;
+}
+
 // The methods of `EmitterCore`, on the item the module generates for it, since a module takes no
 // impl block.
 impl<InnerEmitter> __EmitterCore<InnerEmitter> {
