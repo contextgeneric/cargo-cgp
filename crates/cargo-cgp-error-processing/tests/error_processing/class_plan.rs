@@ -15,11 +15,11 @@
 //!   text end to end.
 
 use cargo_cgp_error_processing::{
-    AutoDispatchOverlap, BorrowShape, CgpImplMisuse, CheckForm, CheckTraitName, ClassPlan,
-    CompositeStepOutOfOrder, GetterReturnsNonCopy, MissingUseProvider, OrphanConflict,
-    OrphanTrigger, OverlapTarget, OwnedGetter, ProviderImplWithoutMacro, ProviderTraitInUses,
-    Requirement, StructuralMistake, UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType,
-    UnresolvedWiringName, WiringConflict, WiringKey,
+    AutoDispatchOverlap, BorrowShape, CgpImplMisuse, CheckForm, CheckMistake, CheckTraitName,
+    ClassPlan, CompositeStepOutOfOrder, DuplicateCheck, DuplicateCheckTrait, GetterReturnsNonCopy,
+    MissingUseProvider, OrphanConflict, OrphanTrigger, OverlapTarget, OwnedGetter,
+    ProviderImplWithoutMacro, ProviderTraitInUses, Requirement, UndeclaredRequirement,
+    UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName, WiringConflict, WiringKey,
 };
 
 /// Check `plan`, the row named `case`, against the property above: its header carries `code`, and
@@ -142,50 +142,48 @@ fn overlap(target: OverlapTarget) -> AutoDispatchOverlap {
 }
 
 fn structural_rows() -> Vec<Row> {
-    let check_trait =
-        |name: CheckTraitName, first: CheckForm| StructuralMistake::DuplicateCheckTrait {
+    let check_trait = |name: CheckTraitName, first: CheckForm| {
+        CheckMistake::DuplicateCheckTrait(DuplicateCheckTrait {
             name,
             first,
             second: CheckForm::CheckComponents,
-        };
+        })
+    };
     let derived = CheckTraitName::Derived {
         context: "Shop".to_owned(),
     };
     let given = || CheckTraitName::Given {
         check_trait: "CheckShop".to_owned(),
     };
-    let duplicate = StructuralMistake::DuplicateCheck {
+    let duplicate = CheckMistake::DuplicateCheck(DuplicateCheck {
         context: "Shop".to_owned(),
         entry: "PricerComponent".to_owned(),
-    };
+    });
     vec![
         (
             "a duplicate check",
-            ClassPlan::structural_mistake(&duplicate),
+            ClassPlan::check_mistake(&duplicate),
             "CGP-E015",
             0,
             1,
         ),
         (
             "two tables deriving one check trait",
-            ClassPlan::structural_mistake(&check_trait(derived, CheckForm::CheckComponents)),
+            ClassPlan::check_mistake(&check_trait(derived, CheckForm::CheckComponents)),
             "CGP-E016",
             0,
             1,
         ),
         (
             "two tables of one macro given one check-trait name",
-            ClassPlan::structural_mistake(&check_trait(given(), CheckForm::CheckComponents)),
+            ClassPlan::check_mistake(&check_trait(given(), CheckForm::CheckComponents)),
             "CGP-E016",
             0,
             1,
         ),
         (
             "tables of two macros given one check-trait name",
-            ClassPlan::structural_mistake(&check_trait(
-                given(),
-                CheckForm::DelegateAndCheckComponents,
-            )),
+            ClassPlan::check_mistake(&check_trait(given(), CheckForm::DelegateAndCheckComponents)),
             "CGP-E016",
             0,
             1,

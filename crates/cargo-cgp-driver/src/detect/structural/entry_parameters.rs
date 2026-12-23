@@ -1,6 +1,6 @@
 //! A wiring entry whose generic parameters its key does not use.
 
-use cargo_cgp_error_processing::{EntryTable, ParameterUse, StructuralMistake, WiringKey};
+use cargo_cgp_error_processing::{EntryParametersNotInKey, EntryTable, ParameterUse, WiringKey};
 use rustc_data_structures::fx::FxHashSet;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, GenericArg, GenericArgKind, GenericParamDefKind, Ty, TyCtxt};
@@ -26,7 +26,7 @@ use crate::resolve::query::{
 pub fn detect_entry_parameters_not_in_key(
     tcx: TyCtxt<'_>,
     primary_span: Span,
-) -> Option<StructuralMistake> {
+) -> Option<EntryParametersNotInKey> {
     for (impl_did, _, trait_ref) in impls_declaring_param_at(tcx, primary_span) {
         // `DelegateComponent` has a namespace trait's shape too, so it is told apart first.
         let in_context = is_cgp_item(
@@ -70,7 +70,7 @@ pub fn detect_entry_parameters_not_in_key(
             } else {
                 EntryTable::Namespace(render_lookup_trait(tcx, impl_did))
             };
-            Some(StructuralMistake::EntryParametersNotInKey {
+            Some(EntryParametersNotInKey {
                 table,
                 key,
                 parameters: unconstrained

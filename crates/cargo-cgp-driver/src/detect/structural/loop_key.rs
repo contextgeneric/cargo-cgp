@@ -1,6 +1,6 @@
 //! A `for` loop in a wiring table whose key does not use the loop's key variable.
 
-use cargo_cgp_error_processing::{StructuralMistake, WiringKey};
+use cargo_cgp_error_processing::{LoopKeyWithoutVariable, WiringKey};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
@@ -18,7 +18,7 @@ use crate::resolve::query::{
 pub fn detect_loop_key_without_variable(
     tcx: TyCtxt<'_>,
     primary_span: Span,
-) -> Option<StructuralMistake> {
+) -> Option<LoopKeyWithoutVariable> {
     for (impl_did, _, trait_ref) in impls_declaring_param_at(tcx, primary_span) {
         if !is_wiring_entry_trait(tcx, trait_ref.def_id) {
             continue;
@@ -47,7 +47,7 @@ pub fn detect_loop_key_without_variable(
                 WiringKey::Path(text) | WiringKey::Component(text) | WiringKey::Type(text) => text,
                 WiringKey::Blanket(_) => return None,
             };
-            Some(StructuralMistake::LoopKeyWithoutVariable {
+            Some(LoopKeyWithoutVariable {
                 context: trait_ref.self_ty().to_string(),
                 variable: variable.to_string(),
                 key,

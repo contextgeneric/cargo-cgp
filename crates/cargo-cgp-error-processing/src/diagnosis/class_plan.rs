@@ -8,20 +8,24 @@
 //! since its note is rendered at the flush rather than when the diagnostic arrives.
 
 use crate::diagnosis::{
-    AutoDispatchOverlap, BodyMistake, CgpImplMisuse, CompositeStepOutOfOrder, GetterReturnsNonCopy,
-    MissingUseProvider, OrphanConflict, ProviderImplWithoutMacro, ProviderTraitInUses,
-    StructuralMistake, UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType,
-    UnresolvedWiringName, WiringConflict, auto_dispatch_overlap_help, auto_dispatch_overlap_note,
-    body_mistake_helps, cgp_impl_misuse_help, composite_step_out_of_order_help,
-    getter_returns_non_copy_helps, missing_use_provider_help, orphan_conflict_help,
-    plan_auto_dispatch_overlap, plan_body_mistake, plan_cgp_impl_misuse,
-    plan_composite_step_out_of_order, plan_getter_returns_non_copy, plan_missing_use_provider,
+    AutoDispatchOverlap, BodyMistake, CgpImplMisuse, CheckMistake, CompositeStepOutOfOrder,
+    EntryMistake, GetterReturnsNonCopy, MissingUseProvider, OrphanConflict,
+    ProviderImplWithoutMacro, ProviderTraitInUses, UndeclaredRequirement, UndeclaredTrait,
+    UnimportedAbstractType, UnresolvedWiringName, WiringConflict, auto_dispatch_overlap_help,
+    auto_dispatch_overlap_note, body_mistake_helps, cgp_impl_misuse_help,
+    check_at_unit_parameters_help, composite_step_out_of_order_help, duplicate_check_help,
+    duplicate_check_trait_help, entry_parameters_not_in_key_help, generic_default_impl_help,
+    getter_returns_non_copy_helps, loop_key_without_variable_help, missing_use_provider_help,
+    orphan_conflict_help, plan_auto_dispatch_overlap, plan_body_mistake, plan_cgp_impl_misuse,
+    plan_check_at_unit_parameters, plan_composite_step_out_of_order, plan_duplicate_check,
+    plan_duplicate_check_trait, plan_entry_parameters_not_in_key, plan_generic_default_impl,
+    plan_getter_returns_non_copy, plan_loop_key_without_variable, plan_missing_use_provider,
     plan_orphan_conflict, plan_provider_impl_without_macro, plan_provider_trait_in_uses,
-    plan_structural_mistake, plan_undeclared_requirement, plan_undeclared_trait,
-    plan_unimported_abstract_type, plan_unresolved_wiring_name, plan_wiring_conflict,
-    provider_impl_without_macro_help, provider_trait_in_uses_help, structural_mistake_help,
-    undeclared_requirement_helps, undeclared_trait_help, unimported_abstract_type_help,
-    unresolved_wiring_name_help, unresolved_wiring_name_note, wiring_conflict_help,
+    plan_undeclared_requirement, plan_undeclared_trait, plan_unimported_abstract_type,
+    plan_unresolved_wiring_name, plan_wiring_conflict, provider_impl_without_macro_help,
+    provider_trait_in_uses_help, undeclared_requirement_helps, undeclared_trait_help,
+    unimported_abstract_type_help, unresolved_wiring_name_help, unresolved_wiring_name_note,
+    wiring_conflict_help,
 };
 
 /// The wording of one reshaped diagnostic: the coded header that replaces rustc's message, the
@@ -67,12 +71,48 @@ impl ClassPlan {
         }
     }
 
-    /// A structural mistake in a wiring or its checks, with its fix.
-    pub fn structural_mistake(mistake: &StructuralMistake) -> Self {
+    /// A mistake in a check table (`[CGP-E015]`, `[CGP-E016]`, `[CGP-E060]`), with its fix.
+    pub fn check_mistake(mistake: &CheckMistake) -> Self {
+        let (header, help) = match mistake {
+            CheckMistake::DuplicateCheck(mistake) => {
+                (plan_duplicate_check(mistake), duplicate_check_help(mistake))
+            }
+            CheckMistake::DuplicateCheckTrait(mistake) => (
+                plan_duplicate_check_trait(mistake),
+                duplicate_check_trait_help(mistake),
+            ),
+            CheckMistake::CheckAtUnitParameters(mistake) => (
+                plan_check_at_unit_parameters(mistake),
+                check_at_unit_parameters_help(mistake),
+            ),
+        };
         Self {
-            header: plan_structural_mistake(mistake),
+            header,
             notes: Vec::new(),
-            helps: vec![structural_mistake_help(mistake)],
+            helps: vec![help],
+        }
+    }
+
+    /// A mistake in an entry's generic parameters (`[CGP-E017]` to `[CGP-E019]`), with its fix.
+    pub fn entry_mistake(mistake: &EntryMistake) -> Self {
+        let (header, help) = match mistake {
+            EntryMistake::LoopKeyWithoutVariable(mistake) => (
+                plan_loop_key_without_variable(mistake),
+                loop_key_without_variable_help(mistake),
+            ),
+            EntryMistake::GenericDefaultImpl(mistake) => (
+                plan_generic_default_impl(mistake),
+                generic_default_impl_help(mistake),
+            ),
+            EntryMistake::EntryParametersNotInKey(mistake) => (
+                plan_entry_parameters_not_in_key(mistake),
+                entry_parameters_not_in_key_help(mistake),
+            ),
+        };
+        Self {
+            header,
+            notes: Vec::new(),
+            helps: vec![help],
         }
     }
 

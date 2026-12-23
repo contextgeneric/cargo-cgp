@@ -7,7 +7,7 @@
 //! provider written for particular parameters does not serve, so the check fails with an `E0277` on
 //! `Provider: IsProviderFor<Marker, Context>` that reads like a broken provider.
 
-use cargo_cgp_error_processing::{CheckForm, StructuralMistake};
+use cargo_cgp_error_processing::{CheckAtUnitParameters, CheckForm};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_infer::traits::Obligation;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
@@ -32,7 +32,7 @@ use crate::resolve::query::{
 pub fn detect_check_at_unit_parameters(
     tcx: TyCtxt<'_>,
     primary_span: Span,
-) -> Option<StructuralMistake> {
+) -> Option<CheckAtUnitParameters> {
     let check = check_impls_at(tcx, primary_span, can_use_component_supertrait).next()?;
     let can_use = check.asserted.as_trait_clause()?.skip_binder().trait_ref;
     // `CanUseComponent<Marker, Params>`, with args `[Context, Marker, Params]`.
@@ -49,7 +49,7 @@ pub fn detect_check_at_unit_parameters(
     if parameters.is_empty() {
         return None;
     }
-    Some(StructuralMistake::CheckAtUnitParameters {
+    Some(CheckAtUnitParameters {
         context: with_forced_trimmed_paths!(context.to_string()),
         entry: tcx.sess.source_map().span_to_snippet(primary_span).ok()?,
         parameters,

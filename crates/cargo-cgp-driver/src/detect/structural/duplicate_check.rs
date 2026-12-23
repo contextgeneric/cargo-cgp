@@ -1,6 +1,6 @@
 //! A check table that checks one entry twice.
 
-use cargo_cgp_error_processing::{CheckForm, Claim, StructuralMistake};
+use cargo_cgp_error_processing::{CheckForm, Claim, DuplicateCheck};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
@@ -17,7 +17,7 @@ use crate::resolve::query::{can_use_component_supertrait, local_trait_impls, sam
 pub fn detect_duplicate_check(
     tcx: TyCtxt<'_>,
     primary_span: Span,
-) -> Option<Claim<StructuralMistake>> {
+) -> Option<Claim<DuplicateCheck>> {
     for local in local_trait_impls(tcx) {
         let impl_did = local.to_def_id();
         if !same_range(tcx.def_span(impl_did), primary_span) {
@@ -42,7 +42,7 @@ pub fn detect_duplicate_check(
         } else {
             format!("{marker}: {params}")
         };
-        return Some(Claim::Take(StructuralMistake::DuplicateCheck {
+        return Some(Claim::Take(DuplicateCheck {
             context: trait_ref.self_ty().to_string(),
             entry,
         }));

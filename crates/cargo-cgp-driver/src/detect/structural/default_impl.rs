@@ -1,6 +1,6 @@
 //! A `#[default_impl]` on a provider impl that is generic over a parameter.
 
-use cargo_cgp_error_processing::{StructuralMistake, WiringKey};
+use cargo_cgp_error_processing::{GenericDefaultImpl, WiringKey};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
@@ -22,7 +22,7 @@ use crate::resolve::query::{
 pub fn detect_generic_default_impl(
     tcx: TyCtxt<'_>,
     primary_span: Span,
-) -> Option<StructuralMistake> {
+) -> Option<GenericDefaultImpl> {
     for (impl_did, param, trait_ref) in impls_declaring_param_at(tcx, primary_span) {
         // `DelegateComponent` has a namespace trait's shape too, but a per-entry generic in a
         // wiring table is a different mistake.
@@ -80,7 +80,7 @@ pub fn detect_generic_default_impl(
                 }
                 _ => return None,
             };
-            Some(StructuralMistake::GenericDefaultImpl {
+            Some(GenericDefaultImpl {
                 provider: provider.to_string(),
                 key,
                 parameter: param.name.to_string(),

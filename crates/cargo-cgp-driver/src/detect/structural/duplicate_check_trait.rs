@@ -1,6 +1,6 @@
 //! Two check tables in one module whose check traits share a name.
 
-use cargo_cgp_error_processing::{CheckForm, CheckTraitName, StructuralMistake, invokes_macro};
+use cargo_cgp_error_processing::{CheckForm, CheckTraitName, DuplicateCheckTrait, invokes_macro};
 use rustc_span::Span;
 use rustc_span::hygiene::{ExpnKind, MacroKind};
 
@@ -21,7 +21,7 @@ pub fn detect_duplicate_check_trait(
     name: &str,
     first: Span,
     second: Span,
-) -> Option<StructuralMistake> {
+) -> Option<DuplicateCheckTrait> {
     let first = check_macro_at(first)?;
     let second = check_macro_at(second)?;
     let prefix = match second {
@@ -36,7 +36,7 @@ pub fn detect_duplicate_check_trait(
             check_trait: name.to_owned(),
         },
     };
-    Some(StructuralMistake::DuplicateCheckTrait {
+    Some(DuplicateCheckTrait {
         name,
         first,
         second,

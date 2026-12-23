@@ -5,8 +5,10 @@
 //! it generates, two tables whose check traits share a name collide on that name, and a generic
 //! parameter a `for` loop, a `#[default_impl]`, or a wiring entry binds without its key leaves the
 //! generated impl unable to bind it; either way the compiler names only the generated items. Each
-//! detector here confirms the mistake from the items at the error's caret and fills the rustc-free
-//! [`StructuralMistake`](cargo_cgp_error_processing::StructuralMistake) the emitter words.
+//! detector here confirms one mistake from the items at the error's caret and fills its rustc-free
+//! model, which the emitter words as a
+//! [`CheckMistake`](cargo_cgp_error_processing::CheckMistake) or an
+//! [`EntryMistake`](cargo_cgp_error_processing::EntryMistake).
 
 mod default_impl;
 mod duplicate_check;
