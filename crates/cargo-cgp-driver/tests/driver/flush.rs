@@ -274,6 +274,50 @@ fn a_merged_block_states_the_cause_once_and_names_every_consumer() {
     });
 }
 
+// Property: a merged block states the underived fields of one struct as the one fix they are, with
+// one `help`, also when its members reach different fields (`coalesce_underived_fields`'s doc).
+#[test]
+fn a_merged_block_states_underived_fields_as_one_fix() {
+    source::with_source(SOURCE, |_, span| {
+        let underived = |consumer: &str, fields: &[&str]| {
+            let mut resolved = failure(consumer, fields, ResolvedClass::Consumer);
+            let causes = resolved.causes.iter().cloned().map(|mut cause| {
+                if let Leaf::Field(field) = &mut cause.leaf {
+                    field.issue = FieldIssue::Present;
+                }
+                cause
+            });
+            resolved.causes = causes_of(causes);
+            resolved
+        };
+
+        let merged = LeafCx.merged_diag(
+            &[
+                &underived("CanFoo", &["name"]),
+                &underived("CanBar", &["name", "age"]),
+            ],
+            &[
+                &error("CanFoo", span(FIRST)),
+                &error("CanBar", span(SECOND)),
+            ],
+            &mut ChainNodeSet::new(),
+            &AmbiguousNames::default(),
+        );
+
+        assert_eq!(
+            text(&merged.messages),
+            "[CGP-E001] `HasField` not derived for fields `name` and `age` of `App`"
+        );
+        let helps: Vec<String> = merged
+            .children
+            .iter()
+            .filter(|child| child.level == Sublevel::Help)
+            .map(|child| text(&child.messages))
+            .collect();
+        assert_eq!(helps, ["add `#[derive(HasField)]` to `App`"]);
+    });
+}
+
 /// A buffered resolution that never coalesces, failing `consumer` through `shared` on a missing
 /// field.
 fn through_shared(consumer: &str, shared: &str, caret: Span) -> BufEntry {
