@@ -117,12 +117,29 @@ fn mixed_causes_keep_the_class_sentence_with_a_count() {
         missing_field("name", "Outer", "Outer"),
     ];
     assert_eq!(merged_cause(&two_owners), None);
+    let two_fields_of_two_owners = vec![
+        missing_field("name", "Inner", "Outer"),
+        missing_field("title", "Outer", "Outer"),
+    ];
+    assert_eq!(merged_cause(&two_fields_of_two_owners), None);
     // Two kinds on one owner.
     let two_kinds = vec![
         missing_field("name", "App", "App"),
         missing_wiring("BarProviderComponent", "App"),
     ];
     assert_eq!(merged_cause(&two_kinds), None);
+    // A cause that is never stated together with another.
+    let with_a_bound = vec![
+        missing_field("name", "App", "App"),
+        one_path(
+            Leaf::Bound(Bound {
+                summary: "f64: Eq".to_owned(),
+                fix: cargo_cgp_error_processing::BoundFix::default(),
+            }),
+            vec![consumer("CanUseFoo", "App")],
+        ),
+    ];
+    assert_eq!(merged_cause(&with_a_bound), None);
 
     let resolved = cgp_resolved("App", &["CanGreet"], two_kinds);
     let plan = plan_resolved(

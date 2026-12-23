@@ -1069,6 +1069,38 @@ fn local_payloads_without_the_trait_share_one_implement_help() {
     );
 }
 
+// Property: local payloads of two enums that lack one dispatched trait get one `help` for each
+//   enum, which the help names (the error-code catalog's `CGP-E130`).
+#[test]
+fn local_payloads_of_two_enums_get_a_help_each() {
+    let causes = [
+        app_cause(payload_without_trait(
+            "Square",
+            "Square",
+            Some("Shape"),
+            true,
+        )),
+        app_cause(payload_without_trait("Red", "Red", Some("Color"), true)),
+        app_cause(payload_without_trait(
+            "Triangle",
+            "Triangle",
+            Some("Shape"),
+            true,
+        )),
+    ];
+    assert_eq!(
+        fix_help_messages(&causes),
+        vec![
+            "implement `HasArea` for `Square` and `Triangle`: `#[cgp_auto_dispatch]` implements \
+             it for `Shape` by calling each variant's payload"
+                .to_owned(),
+            "implement `HasArea` for `Red`: `#[cgp_auto_dispatch]` implements it for `Color` by \
+             calling each variant's payload"
+                .to_owned(),
+        ]
+    );
+}
+
 fn dispatched_mismatch(owner: &str, dispatch: Option<DispatchMismatchOwner>) -> Leaf {
     Leaf::AssocTypeMismatch(AssocTypeMismatch {
         assoc: "Summary".to_owned(),
