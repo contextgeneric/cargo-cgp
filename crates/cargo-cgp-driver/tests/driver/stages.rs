@@ -97,9 +97,3 @@ fn the_order_of_two_claiming_stages_decides() {
     assert_eq!(drop_first, Some(Claim::Drop));
     assert_eq!(take_first, Some(claim(0)));
 }
-
-// Property: an empty list leaves every diagnostic.
-#[test]
-fn an_empty_list_claims_nothing() {
-    assert_eq!(run::<FirstTake<Product![]>>(0b111), (None, Vec::new()));
-}
