@@ -1,8 +1,11 @@
 //! Rewriting CGP wiring messages to name the traits behind a component marker.
 //!
-//! [`rewrite_message`] is the entry point; it dispatches to the note-form rewrite
-//! ([`rewrite_required_for`]) and the header rewrite ([`rewrite_trait_bound`]). See
+//! [`RewriteMessage::rewrite_message`] is the entry point; it dispatches to the note-form rewrite
+//! ([`RewriteRequiredFor`]) and the header rewrite ([`RewriteTraitBound`]), which look the names up
+//! in the map that the context holds in its field `names`. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/text-rewrite.md`.
+
+use cgp::prelude::*;
 
 use crate::code::PROVIDER_TRAIT_UNIMPLEMENTED;
 use crate::naming::is_reserved_name;
@@ -12,13 +15,16 @@ use crate::rewrite::text::{last_segment, split_generics, split_top_level};
 
 /// Rewrite one diagnostic message into its trait-named form, or return `None` to leave it
 /// unchanged. This is the entry point the emitter drives over every message; it tries each
-/// recognized CGP wiring form: the obligation-chain notes ([`rewrite_required_for`]) and the
-/// primary `the trait bound … is not satisfied` header ([`rewrite_trait_bound`]). The
+/// recognized CGP wiring form: the obligation-chain notes ([`RewriteRequiredFor`]) and the
+/// primary `the trait bound … is not satisfied` header ([`RewriteTraitBound`]). The
 /// `overflow evaluating the requirement …` header has its own entry point,
-/// [`rewrite_wiring_overflow`](crate::rewrite_wiring_overflow), since its wording depends on why
+/// [`RewriteWiringOverflow`](crate::RewriteWiringOverflow), since its wording depends on why
 /// the lookup never resolves.
-pub fn rewrite_message(message: &str, names: &ComponentNameMap) -> Option<String> {
-    rewrite_required_for(message, names).or_else(|| rewrite_trait_bound(message, names))
+#[cgp_fn]
+#[uses(RewriteRequiredFor, RewriteTraitBound)]
+pub fn rewrite_message(&self, message: &str) -> Option<String> {
+    self.rewrite_required_for(message)
+        .or_else(|| self.rewrite_trait_bound(message))
 }
 
 /// Rewrite one `required for … to implement …` obligation-chain note into its trait-named
@@ -29,7 +35,12 @@ pub fn rewrite_message(message: &str, names: &ComponentNameMap) -> Option<String
 /// rewritten when the replacement names are known. A type is called a context only when it is
 /// one: a generated parameter such as `__Context__` stands for every context a provider is generic
 /// over, so the provider form leaves its context out and the consumer form names it plainly.
-pub fn rewrite_required_for(message: &str, names: &ComponentNameMap) -> Option<String> {
+#[cgp_fn]
+pub fn rewrite_required_for(
+    &self,
+    #[implicit] names: &ComponentNameMap,
+    message: &str,
+) -> Option<String> {
     let rest = message.strip_prefix("required for `")?;
     let (subject, rest) = rest.split_once("` to implement `")?;
     let trait_ref = rest.strip_suffix('`')?;
@@ -84,8 +95,13 @@ pub fn rewrite_required_for(message: &str, names: &ComponentNameMap) -> Option<S
 /// there is more than one; those parameters are reattached to the named trait so the rewritten
 /// message stays accurate: `IsProviderFor<C, Ctx, f64>` names `ProviderTrait<f64>`, and
 /// `IsProviderFor<C, Ctx, (u32, u64)>` names `ProviderTrait<u32, u64>`. As with
-/// [`rewrite_required_for`], a marker absent from `names` is left unchanged.
-pub fn rewrite_trait_bound(message: &str, names: &ComponentNameMap) -> Option<String> {
+/// [`RewriteRequiredFor`], a marker absent from `names` is left unchanged.
+#[cgp_fn]
+pub fn rewrite_trait_bound(
+    &self,
+    #[implicit] names: &ComponentNameMap,
+    message: &str,
+) -> Option<String> {
     let parsed = parse_trait_bound(message)?;
     let subject = parsed.subject;
     let tail = parsed.tail;

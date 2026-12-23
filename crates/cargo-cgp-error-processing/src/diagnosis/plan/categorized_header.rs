@@ -10,7 +10,7 @@ use crate::diagnosis::resolved::Resolved;
 use crate::diagnosis::wording::{
     assoc_mismatch_leaf, class_code, consumer_header, mismatch_leaf, variant_mismatch_leaf,
 };
-use crate::rewrite::{ComponentNameMap, ParsedTraitBound, parse_trait_bound, rewrite_trait_bound};
+use crate::rewrite::{ParsedTraitBound, RewriteTraitBound, parse_trait_bound};
 
 /// What [`CategorizedHeader::categorized_header`] decided: the main message to show, and the leaf
 /// it states.
@@ -64,7 +64,6 @@ pub fn categorized_header(
     kind: DiagKind,
     main_message: Option<&str>,
     resolved: &Resolved,
-    names: &ComponentNameMap,
 ) -> Header {
     if kind == DiagKind::TypeMismatch
         && let Some(header) = self.type_mismatch_header(resolved)
@@ -85,7 +84,7 @@ pub fn categorized_header(
     if let Some(text) = main_message
         && let Some(parsed) = parse_trait_bound(text)
     {
-        return self.bound_text_header(resolved, text, &parsed, names);
+        return self.bound_text_header(resolved, text, &parsed);
     }
     // A failure recovered at the use site reports the consumer trait the *call* needs.
     if kind == DiagKind::MethodNotFound {
@@ -142,13 +141,12 @@ pub fn type_mismatch_header(&self, resolved: &Resolved) -> Option<Header> {
 
 /// The headline of a failure whose main message `text` is the trait bound `parsed`.
 #[cgp_fn]
-#[uses(CanDescribeCause<Leaf>)]
+#[uses(CanDescribeCause<Leaf>, RewriteTraitBound)]
 pub fn bound_text_header(
     &self,
     resolved: &Resolved,
     text: &str,
     parsed: &ParsedTraitBound<'_>,
-    names: &ComponentNameMap,
 ) -> Header {
     if parsed.trait_name == "CanUseComponent" {
         return Header::rewritten(consumer_header(resolved));
@@ -161,7 +159,7 @@ pub fn bound_text_header(
     // key, since a declined re-report of the same failure is worded with it.
     if parsed.trait_name == "IsProviderFor" {
         return Header {
-            declined: rewrite_trait_bound(text, names),
+            declined: self.rewrite_trait_bound(text),
             ..Header::rewritten(consumer_header(resolved))
         };
     }

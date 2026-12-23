@@ -5,13 +5,11 @@
 //! declines, the wiring-message rename and the overflow rewrite run as the fallback. Either way the
 //! emitter's final tail post-processes, de-duplicates, and buffers the result.
 
-use cargo_cgp_error_processing::rewrite::{
-    ComponentNameMap, rewrite_message, rewrite_required_for,
-};
+use cargo_cgp_error_processing::rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_error_processing::{
-    CauseSignature, Claim, DiagKind, PendingNote, PlanResolved, Resolved, WiringOverflow,
-    is_method_bounds_text, is_recursion_limit_help_text, overflow_requirement_rest,
-    rewrite_wiring_overflow, wiring_overflow_help,
+    CauseSignature, Claim, DiagKind, PendingNote, PlanResolved, Resolved, RewriteWiringOverflow,
+    WiringOverflow, is_method_bounds_text, is_recursion_limit_help_text, overflow_requirement_rest,
+    wiring_overflow_help,
 };
 use cgp::prelude::*;
 use rustc_errors::codes::{E0271, E0275, E0277, E0308, E0599};
@@ -67,12 +65,17 @@ pub struct TransformedResolution {
 /// when no compiler handle is in scope, which the text fallback does not need. A failing check's
 /// re-report of a `#[cgp_impl]` mistake already shown is dropped.
 #[cgp_fn]
-#[uses(CauseSignature, RestatesCgpImplMisuse, TransformResolved)]
+#[uses(
+    CauseSignature,
+    RestatesCgpImplMisuse,
+    RewriteDiagnostic,
+    RewriteWiringOverflow,
+    TransformResolved
+)]
 pub fn resolve_or_rewrite(
     &self,
     cx: Option<ResolveCtx<'_, '_>>,
     diag: &mut DiagInner,
-    names: &ComponentNameMap,
 ) -> Resolution {
     if let Some((resolved, span, at_call)) = try_resolve(cx, diag) {
         // The downstream check re-report of a `#[cgp_impl]` consumer-trait mistake (its provider
@@ -82,7 +85,7 @@ pub fn resolve_or_rewrite(
             return Resolution::Drop;
         }
         let cause_signature = self.cause_signature(&resolved);
-        let transformed = self.transform_resolved(diag, &resolved, span, at_call, names);
+        let transformed = self.transform_resolved(diag, &resolved, span, at_call);
         return Resolution::Resolved(Box::new(ResolvedFailure {
             resolved,
             cause_signature,
@@ -102,10 +105,11 @@ pub fn resolve_or_rewrite(
     // A wiring overflow is worded by why its lookup never resolves; one the walk does not explain
     // (it follows from an unresolved type, say) keeps rustc's wording.
     let overflow = wiring_overflow(cx, diag);
-    let mut rewritten = (diag.code != Some(E0275) || overflow.is_some()) && rewrite(diag, names);
+    let mut rewritten =
+        (diag.code != Some(E0275) || overflow.is_some()) && self.rewrite_diagnostic(diag);
     if let Some(overflow) = &overflow
         && let Some(header) =
-            main_message_text(diag).and_then(|text| rewrite_wiring_overflow(text, names, overflow))
+            main_message_text(diag).and_then(|text| self.rewrite_wiring_overflow(text, overflow))
     {
         diag.messages = vec![(DiagMessage::Str(header.into()), Style::NoStyle)];
         rewritten = true;
@@ -197,13 +201,12 @@ pub fn transform_resolved(
     resolved: &Resolved,
     span: Span,
     at_call: bool,
-    names: &ComponentNameMap,
 ) -> TransformedResolution {
     let kind = match diag_kind(diag) {
         kind if at_call && kind != DiagKind::TypeMismatch => DiagKind::MethodNotFound,
         kind => kind,
     };
-    let plan = self.plan_resolved(kind, main_message_text(diag), resolved, names);
+    let plan = self.plan_resolved(kind, main_message_text(diag), resolved);
     let coalesces = plan.coalesces();
 
     if let Some(header) = plan.header {
@@ -261,10 +264,12 @@ pub fn wiring_overflow(cx: Option<ResolveCtx<'_, '_>>, diag: &DiagInner) -> Opti
 /// since a CGP error code belongs on a main message and never on a sub-message. A message that is
 /// not a wiring form is left untouched, and the name map is forced only when some message is
 /// actually rewritten.
-pub fn rewrite(diag: &mut DiagInner, names: &ComponentNameMap) -> bool {
-    let mut changed = rewrite_messages(&mut diag.messages, names, rewrite_message);
+#[cgp_fn]
+#[uses(RewriteMessage, RewriteRequiredFor)]
+pub fn rewrite_diagnostic(&self, diag: &mut DiagInner) -> bool {
+    let mut changed = rewrite_messages(&mut diag.messages, |text| self.rewrite_message(text));
     for child in &mut diag.children {
-        changed |= rewrite_messages(&mut child.messages, names, rewrite_required_for);
+        changed |= rewrite_messages(&mut child.messages, |text| self.rewrite_required_for(text));
     }
     changed
 }

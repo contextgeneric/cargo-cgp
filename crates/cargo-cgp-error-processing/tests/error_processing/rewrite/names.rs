@@ -2,9 +2,9 @@
 
 use std::collections::HashMap;
 
-use cargo_cgp_error_processing::rewrite::{
-    ComponentNameMap, ComponentTraitNames, rewrite_message, rewrite_required_for,
-};
+use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
+
+use super::support::{rewrite_message, rewrite_required_for};
 
 /// A map keyed by a marker's *full path*, the shape the driver builds from `def_path_str`.
 fn full_path_names() -> HashMap<String, ComponentTraitNames> {

@@ -32,8 +32,8 @@ use cargo_cgp_error_processing::{
 };
 
 use super::support::{
-    self, Cause, ChainNode, LeafCx, cause_code, cause_notes, causes_of, dependency_tree_leaf,
-    field_leaf, fix_help_messages, trait_hop,
+    self, Cause, ChainNode, LeafCx, NamesCx, cause_code, cause_notes, causes_of,
+    dependency_tree_leaf, field_leaf, fix_help_messages, trait_hop,
 };
 
 /// The plan's `root cause:` note as text. The plan carries the note unrendered so the emitter can
@@ -49,7 +49,7 @@ fn plan_resolved(
     resolved: &Resolved,
     names: &ComponentNameMap,
 ) -> DiagnosisPlan {
-    LeafCx.plan_resolved(kind, main_message, resolved, names)
+    NamesCx { names }.plan_resolved(kind, main_message, resolved)
 }
 
 /// The signature of a resolved failure, on the shipped wordings.

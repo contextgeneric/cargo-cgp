@@ -1,10 +1,8 @@
 //! Tests for the wording of a wiring lookup that never resolves.
 
-use cargo_cgp_error_processing::{
-    OverflowStep, WiringOverflow, rewrite_wiring_overflow, wiring_overflow_help,
-};
+use cargo_cgp_error_processing::{OverflowStep, WiringOverflow, wiring_overflow_help};
 
-use super::rewrite::support::name_map;
+use super::rewrite::support::{name_map, rewrite_wiring_overflow};
 
 /// A cycle the walk closed at `UseContext`'s `Greeter` step.
 fn use_context_cycle() -> WiringOverflow {

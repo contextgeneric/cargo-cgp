@@ -8,12 +8,13 @@ use cargo_cgp_error_processing::{
     self as ep, CanDescribeCause as _, CanHelpCause as _, CanMergeCauses as _,
     CanNameFieldlessVariant as _, CanPlanClass, CanRecognizeDataState as _,
     CauseDescriberComponent, CauseHelperComponent, CauseIdentity as _, CauseNotes as _,
-    CauseReconcilerComponent, ClassPlan, ClassPlannerComponent, DataStateRecognizerComponent,
-    DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue, FieldlessVariantNamerComponent,
-    FixClearerComponent, GroupBySharedCause as _, Grouped, Help, Leaf, LeafTypeProviderComponent,
-    RealLeaf, Resolved, SharedWordings, StepOmitterComponent, Subject,
-    UnimplementedProviderRecognizerComponent,
+    CauseReconcilerComponent, ClassPlan, ClassPlannerComponent, ComponentNameMap,
+    DataStateRecognizerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue,
+    FieldlessVariantNamerComponent, FixClearerComponent, GroupBySharedCause as _, Grouped, Help,
+    Leaf, LeafTypeProviderComponent, RealLeaf, Resolved, SharedWordings, StepOmitterComponent,
+    Subject, UnimplementedProviderRecognizerComponent,
 };
+use cgp::core::field::traits::HasField;
 use cgp::prelude::*;
 
 /// A context over the shipped leaf, wired as the driver's contexts are.
@@ -33,6 +34,29 @@ delegate_components! {
             StepOmitterComponent,
             UnimplementedProviderRecognizerComponent,
         ]: SharedWordings,
+    }
+}
+
+/// A context over the shipped leaf that also holds a name map, as the driver's contexts do. It
+/// borrows the map, so a test can use one map for several calls.
+pub struct NamesCx<'a> {
+    /// The traits behind each component marker.
+    pub names: &'a ComponentNameMap,
+}
+
+// The derive would give the borrow itself as the field's type, where the rewrite asks for the map.
+impl HasField<Symbol!("names")> for NamesCx<'_> {
+    type Value = ComponentNameMap;
+
+    fn get_field(&self, _tag: PhantomData<Symbol!("names")>) -> &ComponentNameMap {
+        self.names
+    }
+}
+
+delegate_components! {
+    <'a> NamesCx<'a> {
+        LeafTypeProviderComponent: UseType<Leaf>,
+        [CauseDescriberComponent, CauseHelperComponent]: SharedWordings,
     }
 }
 

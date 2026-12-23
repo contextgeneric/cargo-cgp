@@ -5,8 +5,10 @@
 //! back to an obligation it already met (a cycle, such as a component wired to `UseContext`), or
 //! each step requires the consumer trait again for a larger type (a growing lookup, such as a
 //! provider of `CanShow<T>` that requires `CanShow<Vec<T>>`). [`WiringOverflow`] records which, and
-//! the provider step that causes it when the walk can name one; [`rewrite_wiring_overflow`] and
+//! the provider step that causes it when the walk can name one; [`RewriteWiringOverflow`] and
 //! [`wiring_overflow_reason`] word the headline, and [`wiring_overflow_help`] the fix.
+
+use cgp::prelude::*;
 
 use crate::code::{GROWING_LOOKUP, WIRING_CYCLE};
 use crate::rewrite::{
@@ -105,9 +107,11 @@ pub fn wiring_overflow_help(overflow: &WiringOverflow) -> String {
 /// never resolves, as the driver's walk found it: a cycle ([`WIRING_CYCLE`]) or a growing lookup
 /// ([`GROWING_LOOKUP`]). The fix rides in [`wiring_overflow_help`], kept out of the header so the
 /// headline stays one sentence.
+#[cgp_fn]
 pub fn rewrite_wiring_overflow(
+    &self,
+    #[implicit] names: &ComponentNameMap,
     message: &str,
-    names: &ComponentNameMap,
     overflow: &WiringOverflow,
 ) -> Option<String> {
     let rest = overflow_requirement_rest(message)?;

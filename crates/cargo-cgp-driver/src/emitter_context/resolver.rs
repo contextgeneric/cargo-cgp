@@ -1,6 +1,5 @@
 //! The provider that resolves a diagnostic through the typed resolver.
 
-use cargo_cgp_error_processing::rewrite::ComponentNameMap;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_middle::ty::TyCtxt;
@@ -21,7 +20,6 @@ use crate::resolve::cache::ResolveCache;
 impl<'tcx> DiagnosticResolver<TyCtxt<'tcx>> {
     fn resolve_diagnostic(
         &self,
-        #[implicit] names: &ComponentNameMap,
         #[implicit] resolve_cache: &ResolveCache,
         #[implicit] rejected_variant_spans: &Vec<Span>,
         tcx: Option<TyCtxt<'tcx>>,
@@ -31,7 +29,7 @@ impl<'tcx> DiagnosticResolver<TyCtxt<'tcx>> {
             tcx,
             cache: resolve_cache,
         });
-        match self.resolve_or_rewrite(cx, diag, names) {
+        match self.resolve_or_rewrite(cx, diag) {
             Resolution::Resolved(failure)
                 if restates_rejected_derive(tcx, rejected_variant_spans, &failure.resolved) =>
             {

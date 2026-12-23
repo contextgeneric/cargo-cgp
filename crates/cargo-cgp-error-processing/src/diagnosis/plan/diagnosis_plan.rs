@@ -11,7 +11,7 @@ use crate::diagnosis::plan::categorized_header::{
 use crate::diagnosis::plan::{DiagKind, PendingNote};
 use crate::diagnosis::resolved::Resolved;
 use crate::diagnosis::wording::{CauseHeadline, merge_helps};
-use crate::rewrite::{ComponentNameMap, parse_trait_bound};
+use crate::rewrite::parse_trait_bound;
 
 /// The plan for transforming a resolved wiring failure's diagnostic: the replacement main
 /// message (or `None` to keep rustc's own), the `help` sub-messages, and the `note` sub-messages.
@@ -62,13 +62,12 @@ pub fn plan_resolved(
     kind: DiagKind,
     main_message: Option<&str>,
     resolved: &Resolved,
-    names: &ComponentNameMap,
 ) -> DiagnosisPlan {
     let Header {
         text,
         states_leaf,
         declined,
-    } = self.categorized_header(kind, main_message, resolved, names);
+    } = self.categorized_header(kind, main_message, resolved);
     let causes = coalesce_underived_fields(&resolved.causes);
     let helps = merge_helps(causes.iter().map(|cause| self.cause_helps(&cause.leaf)));
     // A mismatch headline already is its cause; every other class headline gives way to the cause.

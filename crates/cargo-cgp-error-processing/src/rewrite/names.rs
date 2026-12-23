@@ -1,4 +1,4 @@
-//! The component-marker → trait-names map the rewrite and the typed resolver look names up in.
+//! The component-marker → trait-names map the rewrite looks names up in.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;

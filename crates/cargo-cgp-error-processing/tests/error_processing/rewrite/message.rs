@@ -6,12 +6,9 @@
 
 use std::collections::HashMap;
 
-use cargo_cgp_error_processing::rewrite::{
-    ComponentNameMap, ComponentTraitNames, rewrite_message, rewrite_required_for,
-    rewrite_trait_bound,
-};
+use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
 
-use super::support::name_map;
+use super::support::{name_map, rewrite_message, rewrite_required_for, rewrite_trait_bound};
 
 // Property: for all `IsProviderFor` notes whose marker the map knows, the note names the provider
 // trait and context.

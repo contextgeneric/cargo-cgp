@@ -2,7 +2,6 @@
 
 use std::borrow::Cow;
 
-use cargo_cgp_error_processing::rewrite::ComponentNameMap;
 use cargo_cgp_error_processing::{
     AmbiguousNames, Origin, postprocess_fragments, postprocess_message,
 };
@@ -12,17 +11,15 @@ use rustc_span::Span;
 use crate::emitter::edit::{mentions_hasfield_impls, rebuilt_multispan};
 
 /// Rewrite each plain-string message in place through `rewrite`, leaving its style and any
-/// Fluent message untouched. The rewrite function consults the name map only for a message that
-/// parses as a CGP wiring form.
+/// Fluent message untouched. Returns whether any message changed.
 pub fn rewrite_messages<S>(
     messages: &mut [(DiagMessage, S)],
-    names: &ComponentNameMap,
-    rewrite: fn(&str, &ComponentNameMap) -> Option<String>,
+    rewrite: impl Fn(&str) -> Option<String>,
 ) -> bool {
     let mut changed = false;
     for (message, _) in messages.iter_mut() {
         if let DiagMessage::Str(text) = message
-            && let Some(rewritten) = rewrite(text, names)
+            && let Some(rewritten) = rewrite(text)
         {
             *message = DiagMessage::Str(Cow::Owned(rewritten));
             changed = true;
