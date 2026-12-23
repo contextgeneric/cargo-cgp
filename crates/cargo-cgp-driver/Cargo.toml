@@ -31,6 +31,7 @@ cargo-cgp-error-processing = { workspace = true }
 # The text crates that the driver calls itself, each of a single subject.
 cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-caret = { workspace = true }
+cargo-cgp-explain-footer = { workspace = true }
 cargo-cgp-macro-names = { workspace = true }
 cargo-cgp-shape = { workspace = true }
 cargo-cgp-signals = { workspace = true }

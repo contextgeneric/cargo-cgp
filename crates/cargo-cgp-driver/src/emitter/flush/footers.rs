@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_explain_footer::{
     explain_footer_codes, explain_list_text, explain_pointer_text, is_explain_footer_text,
     is_explain_list_text,
 };
