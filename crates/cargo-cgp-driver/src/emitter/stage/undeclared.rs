@@ -30,14 +30,13 @@ pub fn undeclared_trait(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Option<Cla
     }
     let (tcx, primary_span) = (tcx?, diag.span.primary_span()?);
     let spans = diagnostic_spans(diag);
-    let claim = match detect::detect_undeclared_trait(tcx, primary_span, &spans)? {
-        detect::UndeclaredCall::Trait(undeclared) => Claim::Take(Reshape::new(
+    let claim = detect::detect_undeclared_trait(tcx, primary_span, &spans)?;
+    Some(claim.map(|undeclared| {
+        Reshape::new(
             ClassPlan::undeclared_trait(&undeclared),
             SpanPolicy::Primary,
-        )),
-        detect::UndeclaredCall::DeclaredAsProvider => Claim::Drop,
-    };
-    Some(claim)
+        )
+    }))
 }
 
 /// Reword the `E0599` of a `#[cgp_builder]` body that calls a builder step too early. The body runs

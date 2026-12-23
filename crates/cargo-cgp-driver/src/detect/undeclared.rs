@@ -5,7 +5,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md` and
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
 
-use cargo_cgp_error_processing::{CompositeStepOutOfOrder, UndeclaredTrait};
+use cargo_cgp_error_processing::{Claim, CompositeStepOutOfOrder, UndeclaredTrait};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, Expr, HirId, QPath};
 use rustc_middle::ty::print::{PrintTraitRefExt as _, with_forced_trimmed_paths};
@@ -21,18 +21,11 @@ use crate::resolve::query::{
     param_declared_input, peel_hir_refs, trait_items_named, traits_with_method,
 };
 
-/// What a failing call in a CGP body shows about its trait.
-pub enum UndeclaredCall {
-    /// The trait is not declared, and this is the trait to declare.
-    Trait(UndeclaredTrait),
-    /// The trait is declared under its provider trait in `#[uses]`, a mistake `[CGP-E037]` reports
-    /// on the bound, so the call's failure restates it.
-    DeclaredAsProvider,
-}
-
 /// Recognize an undeclared-trait failure and recover the trait to declare, or `None` when the
-/// diagnostic is not one. Everything is keyed on `primary_span`, the failing method call, never on
-/// the diagnostic's note spans, which point at other generated impls.
+/// diagnostic is not one. A trait declared under its provider trait in `#[uses]` is a
+/// `Claim::Drop`, since `[CGP-E037]` reports that mistake on the bound and the call's failure
+/// restates it. Everything is keyed on `primary_span`, the failing method call, never on the
+/// diagnostic's note spans, which point at other generated impls.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md` for the
 /// conditions it checks.
@@ -40,7 +33,7 @@ pub fn detect_undeclared_trait(
     tcx: TyCtxt<'_>,
     primary_span: Span,
     spans: &[Span],
-) -> Option<UndeclaredCall> {
+) -> Option<Claim<UndeclaredTrait>> {
     let call = failing_call_at(tcx, primary_span)?;
 
     // The impl enclosing the failing call. Walk up the def-parent chain from the call's innermost
@@ -71,7 +64,7 @@ pub fn detect_undeclared_trait(
         if consumer_provider_trait(tcx, trait_did)
             .is_some_and(|provider| names_provider_trait_in_uses(tcx, impl_did, provider))
         {
-            return Some(UndeclaredCall::DeclaredAsProvider);
+            return Some(Claim::Drop);
         }
         // Already a `where` bound of the impl → declared; the failure is something else.
         if impl_bounds_by(tcx, impl_did, trait_did) {
@@ -80,7 +73,7 @@ pub fn detect_undeclared_trait(
         let has_self = tcx.associated_item(method_did).is_method();
         let (bound, unresolved) =
             written_bound(tcx, trait_did, method_did, context, call.args, has_self);
-        return Some(UndeclaredCall::Trait(UndeclaredTrait {
+        return Some(Claim::Take(UndeclaredTrait {
             trait_name: tcx.item_name(trait_did).to_string(),
             bound,
             unresolved,
