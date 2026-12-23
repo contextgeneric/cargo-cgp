@@ -56,7 +56,7 @@ pub use diagnosis::{
     duplicate_check_trait_help, entry_parameters_not_in_key_help, error_kind_fix,
     fix_help_messages, follows_rejected_derive, generic_default_impl_help,
     getter_returns_non_copy_helps, group_by_shared_cause, internal_error_note, is_under_path,
-    key_names_no_component_help, key_segment_fix, log_field_not_log_value_helps,
+    key_names_no_component_help, key_segment_fix, log_field_not_log_value_help,
     loop_key_without_variable_help, merged_cause, missing_use_provider_help, missing_wiring,
     non_cgp_trait_in_cgp_impl_help, orphan_conflict_help, path_type_not_declared_help,
     plan_auto_dispatch_overlap, plan_cgp_impl_provider_not_declared, plan_check_at_unit_parameters,
@@ -72,11 +72,11 @@ pub use diagnosis::{
     plan_question_mark_on_foreign_error, plan_redirect_collision, plan_resolved,
     plan_undeclared_requirement, plan_undeclared_trait, plan_unimported_abstract_type,
     plan_untyped_raise, plan_wrap_foreign_error, provider_impl_without_macro_help,
-    provider_not_declared_help, provider_trait_in_uses_help, question_mark_on_foreign_error_helps,
+    provider_not_declared_help, provider_trait_in_uses_help, question_mark_on_foreign_error_help,
     redirect_collision_help, rewrite_wiring_overflow, root_cause_lead, routing_hint, similar_key,
     similar_name, undeclared_requirement_helps, undeclared_trait_help,
-    unimported_abstract_type_help, untyped_raise_helps, use_type_misspelling_help, wiring_hop,
-    wiring_overflow_help, wiring_overflow_reason, wrap_foreign_error_helps,
+    unimported_abstract_type_help, untyped_raise_help, use_type_misspelling_help, wiring_hop,
+    wiring_overflow_help, wiring_overflow_reason, wrap_foreign_error_help,
 };
 pub use naming::{
     ELIDED_LIFETIME_HELP, dispatch_walk_name, elide_generated_lifetimes, is_reserved_name,

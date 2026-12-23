@@ -18,7 +18,7 @@ use crate::diagnosis::{
     consumer_trait_in_provider_bound_help, consumer_trait_in_provider_impl_help,
     derived_component_name_help, derived_component_name_note, duplicate_check_help,
     duplicate_check_trait_help, entry_parameters_not_in_key_help, generic_default_impl_help,
-    getter_returns_non_copy_helps, key_names_no_component_help, log_field_not_log_value_helps,
+    getter_returns_non_copy_helps, key_names_no_component_help, log_field_not_log_value_help,
     loop_key_without_variable_help, missing_use_provider_help, non_cgp_trait_in_cgp_impl_help,
     orphan_conflict_help, path_type_not_declared_help, plan_auto_dispatch_overlap,
     plan_cgp_impl_provider_not_declared, plan_check_at_unit_parameters,
@@ -34,9 +34,9 @@ use crate::diagnosis::{
     plan_question_mark_on_foreign_error, plan_redirect_collision, plan_undeclared_requirement,
     plan_undeclared_trait, plan_unimported_abstract_type, plan_untyped_raise,
     plan_wrap_foreign_error, provider_impl_without_macro_help, provider_not_declared_help,
-    provider_trait_in_uses_help, question_mark_on_foreign_error_helps, redirect_collision_help,
+    provider_trait_in_uses_help, question_mark_on_foreign_error_help, redirect_collision_help,
     undeclared_requirement_helps, undeclared_trait_help, unimported_abstract_type_help,
-    untyped_raise_helps, wrap_foreign_error_helps,
+    untyped_raise_help, wrap_foreign_error_help,
 };
 
 /// The wording of one reshaped diagnostic: the coded header that replaces rustc's message, the
@@ -166,27 +166,28 @@ impl ClassPlan {
     /// A mistake in a body that `#[handle_error]` or `#[handle_log]` rewrites (`[CGP-E080]` to
     /// `[CGP-E083]`), with the help that names its fix, when the tool can state one.
     pub fn body_mistake(mistake: &BodyMistake) -> Self {
-        let (header, helps) = match mistake {
+        let (header, help) = match mistake {
             BodyMistake::QuestionMarkOnForeignError(mistake) => (
                 plan_question_mark_on_foreign_error(mistake),
-                question_mark_on_foreign_error_helps(mistake),
+                Some(question_mark_on_foreign_error_help(mistake)),
             ),
-            BodyMistake::UntypedRaise(mistake) => {
-                (plan_untyped_raise(mistake), untyped_raise_helps(mistake))
-            }
+            BodyMistake::UntypedRaise(mistake) => (
+                plan_untyped_raise(mistake),
+                Some(untyped_raise_help(mistake)),
+            ),
             BodyMistake::WrapForeignError(mistake) => (
                 plan_wrap_foreign_error(mistake),
-                wrap_foreign_error_helps(mistake),
+                Some(wrap_foreign_error_help(mistake)),
             ),
             BodyMistake::LogFieldNotLogValue(mistake) => (
                 plan_log_field_not_log_value(mistake),
-                log_field_not_log_value_helps(mistake),
+                log_field_not_log_value_help(mistake),
             ),
         };
         Self {
             header,
             notes: Vec::new(),
-            helps,
+            helps: help.into_iter().collect(),
         }
     }
 

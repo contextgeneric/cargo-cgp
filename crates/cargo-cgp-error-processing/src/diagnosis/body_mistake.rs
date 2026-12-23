@@ -151,7 +151,7 @@ pub fn plan_question_mark_on_foreign_error(mistake: &QuestionMarkOnForeignError)
 /// The `help` that names the fix for a `?` on a foreign error. It names the attribute whose magic
 /// method it uses, so it holds whether or not the body already carries the attribute, as each of a
 /// body mistake's helps does.
-pub fn question_mark_on_foreign_error_helps(mistake: &QuestionMarkOnForeignError) -> Vec<String> {
+pub fn question_mark_on_foreign_error_help(mistake: &QuestionMarkOnForeignError) -> String {
     let QuestionMarkOnForeignError { source, declared } = mistake;
     // An untyped `.raise_error()` would fail next without a declared source.
     let call = if *declared {
@@ -159,9 +159,7 @@ pub fn question_mark_on_foreign_error_helps(mistake: &QuestionMarkOnForeignError
     } else {
         format!(".raise_error::<{source}>()?")
     };
-    vec![format!(
-        "raise it with `{call}`, a magic method of `#[handle_error]`"
-    )]
+    format!("raise it with `{call}`, a magic method of `#[handle_error]`")
 }
 
 /// The coded header that replaces rustc's message for an untyped `.raise_error()`.
@@ -174,12 +172,12 @@ pub fn plan_untyped_raise(mistake: &UntypedRaise) -> String {
 }
 
 /// The `help` that names the fixes for an untyped `.raise_error()`.
-pub fn untyped_raise_helps(mistake: &UntypedRaise) -> Vec<String> {
+pub fn untyped_raise_help(mistake: &UntypedRaise) -> String {
     let source = mistake.source.as_deref().unwrap_or("E");
-    vec![format!(
+    format!(
         "list the type in the attribute, as `#[handle_error({source})]`, or name it at the call, \
          as `.raise_error::<{source}>()`"
-    )]
+    )
 }
 
 /// The coded header that replaces rustc's message for `.wrap_error()` on a foreign error.
@@ -192,12 +190,12 @@ pub fn plan_wrap_foreign_error(mistake: &WrapForeignError) -> String {
 }
 
 /// The `help` that names the fix for `.wrap_error()` on a foreign error.
-pub fn wrap_foreign_error_helps(mistake: &WrapForeignError) -> Vec<String> {
-    vec![format!(
+pub fn wrap_foreign_error_help(mistake: &WrapForeignError) -> String {
+    format!(
         "raise and wrap it in one call: replace `.wrap_error(…)` with \
          `.raise_and_wrap_error::<{}>(…)`",
         mistake.source
-    )]
+    )
 }
 
 /// The coded header that replaces rustc's message for a log field that is not a `LogValue`.
@@ -220,8 +218,8 @@ pub fn plan_log_field_not_log_value(mistake: &LogFieldNotLogValue) -> String {
 }
 
 /// The `help` that names the fix for a log field that is not a `LogValue`, by the form of its type.
-/// It is left out for a concrete type that no formatting shorthand logs.
-pub fn log_field_not_log_value_helps(mistake: &LogFieldNotLogValue) -> Vec<String> {
+/// `None` for a concrete type that no formatting shorthand logs.
+pub fn log_field_not_log_value_help(mistake: &LogFieldNotLogValue) -> Option<String> {
     let LogFieldNotLogValue { field, ty, form } = mistake;
     match form {
         LogFieldForm::Concrete { debug, display } => {
@@ -230,22 +228,21 @@ pub fn log_field_not_log_value_helps(mistake: &LogFieldNotLogValue) -> Vec<Strin
                 .filter(|(holds, _, _)| *holds)
                 .map(|(_, name, sigil)| format!("through `{name}`, as `{sigil}{field}`"))
                 .collect();
-            if shorthands.is_empty() {
-                return Vec::new();
-            }
-            vec![format!(
-                "with `#[handle_log]`'s macros, log it {}",
-                shorthands.join(", or ")
-            )]
+            (!shorthands.is_empty()).then(|| {
+                format!(
+                    "with `#[handle_log]`'s macros, log it {}",
+                    shorthands.join(", or ")
+                )
+            })
         }
-        LogFieldForm::Abstract { trait_name, .. } => vec![format!(
+        LogFieldForm::Abstract { trait_name, .. } => Some(format!(
             "bound it, as `#[uses({trait_name}<{ty}: LogValue>)]` with \
              `use cgp::core::log::LogValue;`, or as \
              `#[uses({trait_name}<{ty}: core::fmt::Debug>)]` and log it as `?{field}`"
-        )],
-        LogFieldForm::Generic { .. } => vec![format!(
+        )),
+        LogFieldForm::Generic { .. } => Some(format!(
             "bound it, as `{ty}: LogValue` with `use cgp::core::log::LogValue;`, or as \
              `{ty}: core::fmt::Debug` and log it as `?{field}`"
-        )],
+        )),
     }
 }
