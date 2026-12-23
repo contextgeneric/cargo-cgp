@@ -88,11 +88,18 @@ pub fn run_passes(
     if let Some(baseline) = &baseline
         && name.starts_with("pass-through/")
     {
+        // The tool's output is normalized as the baseline is, so only the diagnostics can differ.
+        let tool_output = normalize::normalize_baseline(
+            &cgp.stderr,
+            paths.harness_crate,
+            paths.cgp_root,
+            paths.sysroot,
+        );
         outcomes.push((
             "pass-through",
             pass_through_check(
                 &baseline.stderr,
-                &Baseline::from_run(&cgp, paths).stderr,
+                &tool_output,
                 directives.rewrites_falsely.as_deref(),
             ),
         ));

@@ -18,7 +18,8 @@ pub struct Options {
     pub list: bool,
     /// Take plain `cargo check`'s side of the checks from the committed `.rust.stderr` instead of
     /// running it, from `--committed-baseline`. A change to the tool cannot alter that output, so
-    /// a run that looks only for the effect of such a change need not compile it again.
+    /// a run that looks only for the effect of such a change need not compile it again. `--print`
+    /// still runs it.
     pub committed_baseline: bool,
     /// How many fixtures to check concurrently, from `--jobs`/`-j`. `None` lets the
     /// harness pick a default from the machine's parallelism (see [`crate::runner`]).
