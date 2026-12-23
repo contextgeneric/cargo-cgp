@@ -47,6 +47,10 @@ name = "cargo-cgp-byte-range"
 version = "0.1.0"
 
 [[package]]
+name = "cargo-cgp-candidate-list"
+version = "0.1.0"
+
+[[package]]
 name = "cargo-cgp-caret"
 version = "0.1.0"
 dependencies = [
@@ -62,6 +66,7 @@ name = "cargo-cgp-driver"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-byte-range",
+ "cargo-cgp-candidate-list",
  "cargo-cgp-caret",
  "cargo-cgp-error-processing",
  "cargo-cgp-expand",

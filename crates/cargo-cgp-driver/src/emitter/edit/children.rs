@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use cargo_cgp_error_processing::bound_candidate_list;
+use cargo_cgp_candidate_list::bound_candidate_list;
 use cargo_cgp_signals::is_method_probe_advice_text;
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, MultiSpan, Style, Subdiag, Sublevel,

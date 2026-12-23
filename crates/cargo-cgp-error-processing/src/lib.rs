@@ -2,7 +2,6 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
-pub mod candidates;
 pub mod claim;
 pub mod code;
 pub mod dedup;
@@ -13,7 +12,6 @@ pub mod rewrite;
 pub mod signals;
 pub mod tree;
 
-pub use candidates::{RUSTC_CANDIDATE_LIMIT, bound_candidate_list};
 pub use claim::Claim;
 pub use dedup::DedupLedger;
 pub use diagnosis::{

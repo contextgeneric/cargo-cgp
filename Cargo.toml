@@ -16,6 +16,7 @@ members  = [
     "crates/text/cargo-cgp-coded-header",
     "crates/text/cargo-cgp-signals",
     "crates/text/cargo-cgp-explain-footer",
+    "crates/text/cargo-cgp-candidate-list",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -91,6 +92,8 @@ cargo-cgp-coded-header = { version = "0.1.0", path = "crates/text/cargo-cgp-code
 cargo-cgp-signals = { version = "0.1.0", path = "crates/text/cargo-cgp-signals" }
 # The footer lines that list the explainable codes and point at `rustc --explain`, read and written.
 cargo-cgp-explain-footer = { version = "0.1.0", path = "crates/text/cargo-cgp-explain-footer" }
+# The list of a trait's implementors, cut back to the length that rustc prints without `--verbose`.
+cargo-cgp-candidate-list = { version = "0.1.0", path = "crates/text/cargo-cgp-candidate-list" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

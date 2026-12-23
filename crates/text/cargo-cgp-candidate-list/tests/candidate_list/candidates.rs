@@ -1,6 +1,6 @@
 //! Tests for bounding the implementor list the driver's `--verbose` flag un-elides.
 
-use cargo_cgp_error_processing::bound_candidate_list;
+use cargo_cgp_candidate_list::bound_candidate_list;
 
 /// rustc's candidate-list help with `count` implementors, as a verbose session prints it.
 fn candidate_list(heading: &str, count: usize) -> String {
