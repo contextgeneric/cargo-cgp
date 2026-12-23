@@ -1,10 +1,10 @@
 //! The causes a dependency chain bottoms out on.
 
 use crate::diagnosis::leaf::{
-    AdapterFix, BoundFix, CopiedFieldNotCopy, CoreProviderFix, DeriveFix, DispatchMismatchFix,
-    EntryFix, ErrorKindFix, Field, FieldTypeMismatch, MethodFix, MissingDispatchEntry,
-    MissingRedirectWiring, MissingWiring, NearMiss, PayloadFix, ProvidesFix, StepsFix,
-    UnderivedFields,
+    BoundFix, CopiedFieldNotCopy, DeriveFix, DispatchMismatchFix, ErrorKindFix, Field,
+    FieldTypeMismatch, MethodFix, MissingDispatchEntry, MissingRedirectWiring, MissingWiring,
+    NearMiss, NotAProvider, PayloadFix, ProviderForOtherArguments, StepsFix, UnderivedFields,
+    WiringWithoutProviderFor,
 };
 use crate::diagnosis::node::PartialKind;
 
@@ -21,59 +21,12 @@ pub enum Leaf {
     MissingWiring(MissingWiring),
     /// An entry that a provider's table lacks.
     MissingDispatchEntry(MissingDispatchEntry),
-    /// A type wired where a *provider* was expected that does not implement the provider trait at
-    /// all. A higher-order provider's inner slot (or any wiring position that expects a provider)
-    /// is filled with a type that has no impl of the provider trait, such as a request type wired
-    /// where a handler provider belongs. Distinct from [`Leaf::MissingDispatchEntry`]: the owner is
-    /// not a delegation table missing one key, it is simply not a provider, so the fix is to use an
-    /// actual provider (e.g. wrap it in the endpoint handler), not to add a wiring entry.
-    NotAProvider {
-        /// The type wired where a provider was expected, e.g. `QueryBalanceRequest`.
-        provider: String,
-        /// The provider trait it fails to implement, e.g. `ApiHandler`.
-        provider_trait: String,
-        /// The adapter types that make it a provider of the trait, for the `help`. Not part of the
-        /// leaf's identity.
-        adapter: AdapterFix,
-        /// The other components the wired type is a provider of, for the `help`. Not part of the
-        /// leaf's identity.
-        provides: ProvidesFix,
-        /// The CGP core provider that serves the slot where the wired one cannot, for the `help`.
-        /// Not part of the leaf's identity.
-        core: CoreProviderFix,
-    },
-    /// A provider that implements the provider trait, but not for the context or the component
-    /// arguments the wiring uses it with: a provider written for one context and wired on another,
-    /// or a pipeline stage whose input type is not the type the stage before it produces. Distinct
-    /// from [`Leaf::NotAProvider`]: the provider does implement the trait, for other arguments, so
-    /// the fix is a provider for these arguments, or other arguments for this provider.
-    ProviderForOtherArguments {
-        /// The provider, e.g. `GreetPerson`.
-        provider: String,
-        /// The provider trait it implements for other arguments, e.g. `Greeter`.
-        provider_trait: String,
-        /// The parameter whose argument no impl of the provider accepts: `None` for the context,
-        /// or the provider trait's name for a component parameter, e.g. `Input`.
-        param: Option<String>,
-        /// The arguments the provider's impls take for that parameter, as the impls write them and
-        /// in their order, e.g. `["Person"]`.
-        provided: Vec<String>,
-        /// The argument the wiring gives that parameter, e.g. `Robot`.
-        required: String,
-    },
-    /// A component the context wires through a hand-written `DelegateComponent` impl, with no
-    /// `IsProviderFor` impl beside it. `delegate_components!` writes both, and a consumer call
-    /// needs the context's `IsProviderFor` as well as its delegate, so a check of the component
-    /// passes while every call fails.
-    WiringWithoutProviderFor {
-        /// The component the context wires, e.g. `GreeterComponent`.
-        component: String,
-        /// The context, e.g. `App`.
-        owner: String,
-        /// The provider the hand-written impl delegates to, for the `help`, when the impl is one
-        /// the program wrote. Like [`NearMiss`], it is not part of the leaf's identity.
-        delegate: EntryFix,
-    },
+    /// A type wired where a provider was expected.
+    NotAProvider(NotAProvider),
+    /// A provider that implements its trait for other arguments.
+    ProviderForOtherArguments(ProviderForOtherArguments),
+    /// A hand-written entry without an `IsProviderFor` impl.
+    WiringWithoutProviderFor(WiringWithoutProviderFor),
     /// A consumer-trait method called on a value of a generic item's type parameter that the item
     /// does not bound by the consumer trait: the method exists only where the parameter has the
     /// bound, so the call needs it, and the fix is the bound, not wiring.

@@ -13,7 +13,7 @@ use cargo_cgp_driver::emitter::{
 };
 use cargo_cgp_error_processing::{
     AdapterFix, Causes, CgpImplMisuse, ChainNode, Claim, ConsumerTraitInProviderImpl,
-    CoreProviderFix, Leaf, ProvidesFix, Resolved, ResolvedClass,
+    CoreProviderFix, Leaf, NotAProvider, ProvidesFix, Resolved, ResolvedClass,
 };
 use cgp::prelude::*;
 use rustc_errors::codes::{E0277, E0308};
@@ -118,13 +118,13 @@ fn a_mismatch_whose_message_names_the_context_is_dropped() {
 
 /// The leaf for a `provider` that does not implement `provider_trait`.
 fn not_a_provider(provider: &str, provider_trait: &str) -> Leaf {
-    Leaf::NotAProvider {
+    Leaf::NotAProvider(NotAProvider {
         provider: provider.to_owned(),
         provider_trait: provider_trait.to_owned(),
         adapter: AdapterFix::default(),
         provides: ProvidesFix::default(),
         core: CoreProviderFix::default(),
-    }
+    })
 }
 
 /// A failure of `CanGreet` on `App` with `leaves` as its causes.

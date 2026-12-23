@@ -1,6 +1,6 @@
 //! A component wired by a hand-written `DelegateComponent` impl, with no `IsProviderFor` beside it.
 
-use cargo_cgp_error_processing::{EntryFix, Leaf};
+use cargo_cgp_error_processing::{EntryFix, Leaf, WiringWithoutProviderFor};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
@@ -40,11 +40,11 @@ pub fn wiring_without_provider_for<'tcx>(
     let delegate = find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)
         .and_then(|delegate_did| keyed_impl(tcx, delegate_did, context, component))
         .and_then(|impl_did| written_delegate(tcx, impl_did));
-    Some(Leaf::WiringWithoutProviderFor {
+    Some(Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
         component: render_ty(tcx, component),
         owner: render_ty(tcx, context),
         delegate: EntryFix(delegate),
-    })
+    }))
 }
 
 /// An impl of `trait_did` (`DelegateComponent` or `IsProviderFor`, both keyed by their first trait

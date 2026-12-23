@@ -120,13 +120,13 @@ fn plans_a_missing_dispatch_entry_check_failure() {
 //   catalog's `CGP-E115`).
 #[test]
 fn plans_a_not_a_provider_check_failure() {
-    let leaf = Leaf::NotAProvider {
+    let leaf = Leaf::NotAProvider(NotAProvider {
         provider: "QueryBalanceRequest".to_owned(),
         adapter: AdapterFix::default(),
         provides: ProvidesFix::default(),
         core: CoreProviderFix::default(),
         provider_trait: "ApiHandler".to_owned(),
-    };
+    });
     let cause = one_path(
         leaf,
         vec![consumer("CanHandleApi<QueryBalanceApi>", "MockApp")],

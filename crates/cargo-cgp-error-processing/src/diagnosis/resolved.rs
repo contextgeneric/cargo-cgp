@@ -6,7 +6,7 @@
 
 use std::ops::Deref;
 
-use crate::diagnosis::leaf::Leaf;
+use crate::diagnosis::leaf::{Leaf, NotAProvider};
 use crate::diagnosis::node::{ChainNode, DepNode, PartialValue};
 
 /// One recovered root cause: the leaf it names for the note heading, and every root→leaf path that
@@ -200,10 +200,10 @@ fn reword_unimplemented_provider_hop(path: &mut [ChainNode]) {
     let [
         ..,
         ChainNode::Hop(hop),
-        ChainNode::Leaf(Leaf::NotAProvider {
+        ChainNode::Leaf(Leaf::NotAProvider(NotAProvider {
             provider: leaf_provider,
             ..
-        }),
+        })),
     ] = path
     else {
         return;

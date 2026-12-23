@@ -4,7 +4,7 @@ use cargo_cgp_error_processing::{
     AdapterFix, BoundFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape,
     DispatchMismatchFix, Field, FieldFix, FieldIssue, FieldTypeMismatch, KeySegmentFix, Leaf,
     MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NearMiss, NilPayloadFix,
-    ProvidesFix, RoutingFix, delegate_leaf_shape,
+    NotAProvider, ProvidesFix, RoutingFix, delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -177,13 +177,13 @@ fn delegate_component_leaf<'tcx>(
             // whose blanket produced this leaf, so `parent` is present; it names the provider
             // trait.
             let parent = parent?;
-            Leaf::NotAProvider {
+            Leaf::NotAProvider(NotAProvider {
                 provider: owner,
                 provider_trait: tcx.item_name(parent.def_id).to_string(),
                 adapter: AdapterFix(wrapping_adapters(tcx, parent)),
                 provides: ProvidesFix(provided_components(tcx, parent)),
                 core: CoreProviderFix(core_provider_hint(tcx, parent)),
-            }
+            })
         }
     })
 }

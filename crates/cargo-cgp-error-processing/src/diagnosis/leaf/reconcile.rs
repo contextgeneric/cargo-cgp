@@ -1,7 +1,8 @@
 //! Folding the `help` facts of one cause reached by several routes.
 
 use crate::diagnosis::leaf::{
-    CopiedFieldNotCopy, Field, Leaf, MissingRedirectWiring, MissingWiring,
+    CopiedFieldNotCopy, Field, Leaf, MissingRedirectWiring, MissingWiring, NotAProvider,
+    WiringWithoutProviderFor,
 };
 
 impl Leaf {
@@ -20,18 +21,18 @@ impl Leaf {
         }
         match (self, other) {
             (
-                Leaf::NotAProvider {
+                Leaf::NotAProvider(NotAProvider {
                     adapter,
                     provides,
                     core,
                     ..
-                },
-                Leaf::NotAProvider {
+                }),
+                Leaf::NotAProvider(NotAProvider {
                     adapter: their_adapter,
                     provides: their_provides,
                     core: their_core,
                     ..
-                },
+                }),
             ) => {
                 if adapter.0 != their_adapter.0 {
                     adapter.0.clear();
@@ -95,10 +96,10 @@ impl Leaf {
                 Leaf::DataTraitUnimplemented { derive: theirs, .. },
             ) => agree(&mut derive.0, &theirs.0),
             (
-                Leaf::WiringWithoutProviderFor { delegate, .. },
-                Leaf::WiringWithoutProviderFor {
+                Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor { delegate, .. }),
+                Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
                     delegate: theirs, ..
-                },
+                }),
             ) => agree(&mut delegate.0, &theirs.0),
             (
                 Leaf::FieldNotOptional { convert: fix, .. },

@@ -4,8 +4,9 @@ use crate::diagnosis::leaf::{
     Adapter, AdapterFix, BoundFix, BoundHint, CopiedFieldFix, CopiedFieldNotCopy, CoreProviderFix,
     CoreProviderHint, DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix,
     ErrorKindFix, ErrorRoute, Field, FieldIssue, KeySegment, Leaf, MethodFix, MissingDispatchEntry,
-    MissingRedirectWiring, MissingWiring, NearMiss, PayloadFix, ProvidedComponent, ProvidesFix,
-    RoutingHint, StepsFix, SuggestedCall, UnderivedFields, borrowed_type,
+    MissingRedirectWiring, MissingWiring, NearMiss, NotAProvider, PayloadFix, ProvidedComponent,
+    ProvidesFix, RoutingHint, StepsFix, SuggestedCall, UnderivedFields, WiringWithoutProviderFor,
+    borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -85,11 +86,11 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
         Leaf::MissingDispatchEntry(MissingDispatchEntry { key, table }) if is_typeable_key(key) => {
             fixes.push((FixKind::AddEntries, table.clone(), Some(key.clone())));
         }
-        Leaf::WiringWithoutProviderFor {
+        Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
             component,
             owner,
             delegate: EntryFix(Some(delegate)),
-        } => fixes.push(whole(format!(
+        }) => fixes.push(whole(format!(
             "replace the hand-written `DelegateComponent` impl with `delegate_components! {{ {owner} {{ {component}: {delegate} }} }}`"
         ))),
         Leaf::UnboundedParameter {
@@ -99,13 +100,13 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
         } => fixes.push(whole(format!(
             "add the bound `{param}: {trait_name}` to `{item}`"
         ))),
-        Leaf::NotAProvider {
+        Leaf::NotAProvider(NotAProvider {
             provider,
             provider_trait,
             adapter: AdapterFix(adapters),
             provides: ProvidesFix(provides),
             core: CoreProviderFix(core),
-        } => {
+        }) => {
             fixes.extend(other_component_help(provider, provider_trait, provides));
             fixes.extend(adapter_help(provider, adapters));
             fixes.extend(core.as_ref().map(|hint| core_provider_help(provider, hint)));

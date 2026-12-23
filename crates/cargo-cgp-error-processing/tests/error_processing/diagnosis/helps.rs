@@ -252,20 +252,20 @@ fn mixed_causes_get_one_help_per_kind_in_cause_order() {
             summary: "f64: Eq".to_owned(),
             fix: cargo_cgp_error_processing::BoundFix::default(),
         }),
-        app_cause(Leaf::NotAProvider {
+        app_cause(Leaf::NotAProvider(NotAProvider {
             provider: "Request".to_owned(),
             adapter: AdapterFix::default(),
             provides: ProvidesFix::default(),
             core: CoreProviderFix::default(),
             provider_trait: "Handler".to_owned(),
-        }),
-        app_cause(Leaf::ProviderForOtherArguments {
+        })),
+        app_cause(Leaf::ProviderForOtherArguments(ProviderForOtherArguments {
             provider: "Double".to_owned(),
             provider_trait: "Computer".to_owned(),
             param: Some("Input".to_owned()),
             provided: vec!["u64".to_owned()],
             required: "String".to_owned(),
-        }),
+        })),
     ];
     // An ordinary bound, a non-provider, and a provider for other arguments carry no help of their
     // own.
@@ -455,7 +455,7 @@ fn a_near_miss_needs_no_confirmed_fix() {
 }
 
 fn not_a_provider(adapters: Vec<(&str, Option<&str>)>) -> Leaf {
-    Leaf::NotAProvider {
+    Leaf::NotAProvider(NotAProvider {
         provider: "Double".to_owned(),
         provider_trait: "TryComputer".to_owned(),
         provides: ProvidesFix::default(),
@@ -469,7 +469,7 @@ fn not_a_provider(adapters: Vec<(&str, Option<&str>)>) -> Leaf {
                 })
                 .collect(),
         ),
-    }
+    })
 }
 
 // Property: a non-provider gets a `help` naming the adapter the solver confirms, with its `use`
@@ -521,7 +521,7 @@ fn several_adapters_are_named_alternatives_and_a_prelude_adapter_needs_no_import
 //   naming that component's key (the error-code catalog's `CGP-E115`).
 #[test]
 fn a_non_provider_that_provides_another_component_names_its_key() {
-    let leaf = Leaf::NotAProvider {
+    let leaf = Leaf::NotAProvider(NotAProvider {
         provider: "SayBye".to_owned(),
         provider_trait: "Greeter".to_owned(),
         adapter: AdapterFix::default(),
@@ -530,7 +530,7 @@ fn a_non_provider_that_provides_another_component_names_its_key() {
             component: "FarewellComponent".to_owned(),
         }]),
         core: CoreProviderFix::default(),
-    };
+    });
     assert_eq!(
         fix_help_messages(&[app_cause(leaf)]),
         vec![
@@ -543,13 +543,13 @@ fn a_non_provider_that_provides_another_component_names_its_key() {
         provider_trait: provider_trait.to_owned(),
         component: format!("{provider_trait}Component"),
     };
-    let several = Leaf::NotAProvider {
+    let several = Leaf::NotAProvider(NotAProvider {
         provider: "SayBye".to_owned(),
         provider_trait: "Greeter".to_owned(),
         adapter: AdapterFix::default(),
         provides: ProvidesFix(vec![provided("Farewell"), provided("Closer")]),
         core: CoreProviderFix::default(),
-    };
+    });
     assert_eq!(
         fix_help_messages(&[app_cause(several)]),
         vec![
@@ -561,13 +561,13 @@ fn a_non_provider_that_provides_another_component_names_its_key() {
 }
 
 fn core_hint(hint: CoreProviderHint) -> Leaf {
-    Leaf::NotAProvider {
+    Leaf::NotAProvider(NotAProvider {
         provider: "Wired".to_owned(),
         provider_trait: "Slot".to_owned(),
         adapter: AdapterFix::default(),
         provides: ProvidesFix::default(),
         core: CoreProviderFix(Some(hint)),
-    }
+    })
 }
 
 // Property: a misused core provider gets the `help` naming what serves the slot: `UseFields` for a
@@ -651,10 +651,12 @@ fn a_tuple_field_tagged_by_a_string_names_its_index_tag() {
 //   `CGP-E128`).
 #[test]
 fn a_hand_written_wiring_names_the_entry_to_write_when_its_delegate_is_known() {
-    let leaf = |delegate: Option<&str>| Leaf::WiringWithoutProviderFor {
-        component: "GreeterComponent".to_owned(),
-        owner: "App".to_owned(),
-        delegate: EntryFix(delegate.map(str::to_owned)),
+    let leaf = |delegate: Option<&str>| {
+        Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
+            component: "GreeterComponent".to_owned(),
+            owner: "App".to_owned(),
+            delegate: EntryFix(delegate.map(str::to_owned)),
+        })
     };
     assert_eq!(
         dependency_tree_leaf(&leaf(Some("GreetHello"))),
@@ -879,25 +881,29 @@ fn helps_of_two_routes(leaves: [Leaf; 2]) -> Vec<String> {
 //   or names differently, is dropped, since it would not fix every route's requirement.
 #[test]
 fn routes_that_disagree_on_a_fix_drop_its_help() {
-    let provides = |component: &str| Leaf::NotAProvider {
-        provider: "SayBye".to_owned(),
-        provider_trait: "Greeter".to_owned(),
-        adapter: AdapterFix::default(),
-        provides: ProvidesFix(vec![ProvidedComponent {
-            provider_trait: "Farewell".to_owned(),
-            component: component.to_owned(),
-        }]),
-        core: CoreProviderFix::default(),
+    let provides = |component: &str| {
+        Leaf::NotAProvider(NotAProvider {
+            provider: "SayBye".to_owned(),
+            provider_trait: "Greeter".to_owned(),
+            adapter: AdapterFix::default(),
+            provides: ProvidesFix(vec![ProvidedComponent {
+                provider_trait: "Farewell".to_owned(),
+                component: component.to_owned(),
+            }]),
+            core: CoreProviderFix::default(),
+        })
     };
     let derive = |derive: &str| Leaf::DataTraitUnimplemented {
         owner: "Shape".to_owned(),
         trait_name: "HasFields".to_owned(),
         derive: DeriveFix(Some(derive.to_owned())),
     };
-    let delegate = |provider: &str| Leaf::WiringWithoutProviderFor {
-        component: "GreeterComponent".to_owned(),
-        owner: "App".to_owned(),
-        delegate: EntryFix(Some(provider.to_owned())),
+    let delegate = |provider: &str| {
+        Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
+            component: "GreeterComponent".to_owned(),
+            owner: "App".to_owned(),
+            delegate: EntryFix(Some(provider.to_owned())),
+        })
     };
     let call = |method: &str, replaces: Option<&str>| {
         MethodFix(Some(SuggestedCall {

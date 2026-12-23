@@ -1,6 +1,6 @@
 //! A provider that implements its provider trait, but for other arguments than the wiring gives it.
 
-use cargo_cgp_error_processing::Leaf;
+use cargo_cgp_error_processing::{Leaf, ProviderForOtherArguments};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode};
 use rustc_span::def_id::DefId;
@@ -85,13 +85,13 @@ pub fn provider_for_other_arguments<'tcx>(
             provided.push(written);
         }
     }
-    Some(Leaf::ProviderForOtherArguments {
+    Some(Leaf::ProviderForOtherArguments(ProviderForOtherArguments {
         provider: render_ty(tcx, provider),
         provider_trait: tcx.item_name(parent.def_id).to_string(),
         param,
         provided,
         required: render_ty(tcx, required),
-    })
+    }))
 }
 
 /// Whether the impl `impl_did` takes `required` as the type argument at `index` of its trait

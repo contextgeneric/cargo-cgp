@@ -11,7 +11,8 @@ use crate::code::{
 };
 use crate::diagnosis::leaf::{
     CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, Leaf, MissingDispatchEntry,
-    MissingRedirectWiring, MissingWiring, UnderivedFields,
+    MissingRedirectWiring, MissingWiring, NotAProvider, ProviderForOtherArguments, UnderivedFields,
+    WiringWithoutProviderFor,
 };
 use crate::diagnosis::wording::{quoted_list, required_type};
 
@@ -54,18 +55,18 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
         Leaf::MissingDispatchEntry(MissingDispatchEntry { key, table }) => {
             format!("missing entry for `{key}` in provider `{table}`")
         }
-        Leaf::NotAProvider {
+        Leaf::NotAProvider(NotAProvider {
             provider,
             provider_trait,
             ..
-        } => format!("`{provider}` is not a provider of `{provider_trait}`"),
-        Leaf::ProviderForOtherArguments {
+        }) => format!("`{provider}` is not a provider of `{provider_trait}`"),
+        Leaf::ProviderForOtherArguments(ProviderForOtherArguments {
             provider,
             provider_trait,
             param,
             provided,
             required,
-        } => {
+        }) => {
             // The context reads as the `for` of the `#[cgp_impl]` header that names it; a component
             // argument reads as the parameter it binds.
             let argument = |ty: &str| match param {
@@ -83,9 +84,9 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
         Leaf::MissingRedirectWiring(MissingRedirectWiring { path, context, .. }) => {
             missing_wiring(context, path)
         }
-        Leaf::WiringWithoutProviderFor {
+        Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
             component, owner, ..
-        } => format!("the wiring of `{component}` on `{owner}` has no `IsProviderFor` impl"),
+        }) => format!("the wiring of `{component}` on `{owner}` has no `IsProviderFor` impl"),
         Leaf::UnboundedParameter {
             param,
             trait_name,
@@ -215,9 +216,9 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
         Leaf::Field(_) | Leaf::UnderivedFields(_) => DEP_UNIMPLEMENTED_ACCESSOR,
         Leaf::MissingWiring(_) | Leaf::MissingRedirectWiring(_) => DEP_MISSING_DELEGATE_ENTRY,
         Leaf::MissingDispatchEntry(_) => DEP_MISSING_DISPATCH_ENTRY,
-        Leaf::NotAProvider { .. } => DEP_NOT_A_PROVIDER,
-        Leaf::ProviderForOtherArguments { .. } => DEP_PROVIDER_FOR_OTHER_ARGUMENTS,
-        Leaf::WiringWithoutProviderFor { .. } => DEP_WIRING_WITHOUT_PROVIDER_FOR,
+        Leaf::NotAProvider(_) => DEP_NOT_A_PROVIDER,
+        Leaf::ProviderForOtherArguments(_) => DEP_PROVIDER_FOR_OTHER_ARGUMENTS,
+        Leaf::WiringWithoutProviderFor(_) => DEP_WIRING_WITHOUT_PROVIDER_FOR,
         Leaf::UnboundedParameter { .. } => DEP_UNBOUNDED_PARAMETER,
         Leaf::FieldTypeMismatch(_) => DEP_FIELD_TYPE_MISMATCH,
         Leaf::AssocTypeMismatch { .. } => DEP_ASSOC_TYPE_MISMATCH,

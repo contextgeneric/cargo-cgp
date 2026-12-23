@@ -7,7 +7,9 @@
 //! the compiler and reshapes the `E0107` whose caret is on the misused trait name, dropping the
 //! rest of the burst.
 
-use cargo_cgp_error_processing::{CgpImplMisuse, Claim, ClassPlan, Leaf, Resolved, SpanPolicy};
+use cargo_cgp_error_processing::{
+    CgpImplMisuse, Claim, ClassPlan, Leaf, NotAProvider, Resolved, SpanPolicy,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
@@ -99,7 +101,7 @@ pub fn restates_cgp_impl_misuse(
     resolved.causes.iter().all(|cause| {
         matches!(
             &cause.leaf,
-            Leaf::NotAProvider { provider, provider_trait, .. }
+            Leaf::NotAProvider(NotAProvider { provider, provider_trait, .. })
                 if misuses.iter().any(|misuse| matches!(
                     &misuse.misuse,
                     CgpImplMisuse::ConsumerTraitInProviderImpl(header)

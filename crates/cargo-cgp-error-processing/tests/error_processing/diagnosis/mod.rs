@@ -20,8 +20,9 @@ use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames}
 use cargo_cgp_error_processing::{
     AdapterFix, Cause, ChainNode, CopiedFieldNotCopy, CoreProviderFix, DepNode, DependencyGraph,
     DiagKind, Field, FieldIssue, FieldTypeMismatch, Leaf, MissingDispatchEntry,
-    MissingRedirectWiring, MissingWiring, NearMiss, PendingNote, ProvidesFix, Resolved,
-    ResolvedClass, RoutingFix, cause_headline, cause_notes, cause_signature, coalesced_headline,
+    MissingRedirectWiring, MissingWiring, NearMiss, NotAProvider, PendingNote,
+    ProviderForOtherArguments, ProvidesFix, Resolved, ResolvedClass, RoutingFix,
+    WiringWithoutProviderFor, cause_headline, cause_notes, cause_signature, coalesced_headline,
     consumer_header, dependency_leaf_code, dependency_tree_leaf, fix_help_messages, merged_cause,
     plan_resolved,
 };
