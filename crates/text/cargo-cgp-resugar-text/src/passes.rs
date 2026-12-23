@@ -19,6 +19,8 @@ impl TextPass {
 
 /// Writes a path ([`resugar_path`]): bare in a message the tool built, whose sentences name a path
 /// that way, and as `Path!(@…)` in one it left alone, where the reader meets the path as a type.
+/// It runs before [`ResugarLists`], since a path declines a segment that is a folded list of
+/// qualified names.
 #[cgp_impl(new ResugarPath)]
 impl TextPass {
     fn recover_text(&self, #[implicit] origin: Origin, text: &str) -> Option<String> {

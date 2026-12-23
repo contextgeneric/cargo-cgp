@@ -1,4 +1,4 @@
-//! The context of one message, and how the tool's own context builds it.
+//! What the context of a message has, and how the tool's own context builds one for a diagnostic.
 
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cargo_cgp_text_pass::Origin;
@@ -15,7 +15,7 @@ pub trait HasAmbiguousNames {
 /// Building the context over which the messages of one diagnostic are post-processed.
 #[cgp_component(MessageCxBuilder)]
 pub trait HasMessageCx<'a> {
-    /// The context of a message.
+    /// The context, which every message of the diagnostic shares.
     type MessageCx;
 
     /// The context for a diagnostic of `origin`. `has_field_impls` says whether the diagnostic
