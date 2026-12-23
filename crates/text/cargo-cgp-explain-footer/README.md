@@ -8,8 +8,9 @@
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 rewrites the compiler errors that a mistake in wiring them gives. The compiler ends its output with
-the codes that `rustc --explain` knows. Since the tool merges errors and drops their repeats, it
-writes that footer again for the errors that are left. This crate reads and writes its lines:
+the codes of its errors that `rustc --explain` knows. Since the tool merges errors and drops their
+repeats, it writes that footer again for the errors that are left. This crate reads and writes its
+lines:
 
 ```rust
 use cargo_cgp_explain_footer::{explain_footer_codes, explain_list_text, explain_pointer_text};

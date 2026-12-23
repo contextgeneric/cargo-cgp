@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-signals"
-description  = "The rustc phrasings that several parts of cargo-cgp recognize."
+description  = "The rustc phrasings that cargo-cgp's shared code recognizes."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }

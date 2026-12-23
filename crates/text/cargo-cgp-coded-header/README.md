@@ -3,8 +3,7 @@
 
 # cargo-cgp-coded-header
 
-**The headlines with an error code of [`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error
-toolchain.**
+**The coded headlines of [`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 rewrites the compiler errors that a mistake in wiring them gives. A headline that it writes starts

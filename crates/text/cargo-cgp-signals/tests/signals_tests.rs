@@ -1,4 +1,4 @@
-//! The unit tests of the rustc phrasings that several parts of the tool recognize.
+//! The unit tests of the rustc phrasings that the tool's shared code recognizes.
 //!
 //! One test target per crate, with a module per subject, keeps the crate to a single test binary.
 

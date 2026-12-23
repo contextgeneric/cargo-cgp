@@ -12,7 +12,9 @@ a name, or suggest that you write it, although your source never declares it. Th
 those names:
 
 ```rust
-use cargo_cgp_macro_names::{dispatch_walk_name, elide_generated_lifetimes, invokes_macro, reserved_names};
+use cargo_cgp_macro_names::{
+    dispatch_walk_name, elide_generated_lifetimes, invokes_macro, reserved_names,
+};
 
 assert_eq!(reserved_names("`__Context__` and `Person`"), ["__Context__"]);
 

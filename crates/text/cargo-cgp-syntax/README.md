@@ -8,9 +8,8 @@ that a compiler message holds.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 rewrites the compiler errors that a mistake in wiring them gives. By the time a message reaches the
-tool, its types are plain text, such as `HasField<Symbol!("first::name")>`. This crate tells the
-code in such a text from its string literals, so a `::` inside a field's name is never taken for a
-path:
+tool, its types are plain text, such as `HasField<Symbol!("name")>`. This crate tells the code in
+such a text from its string literals, so a `::` inside a string is never taken for a path:
 
 ```rust
 use cargo_cgp_syntax::{code_chars, is_ident, is_primitive_type, string_literal_end};

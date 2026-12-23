@@ -7,8 +7,8 @@
 [`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and a provider
-often fails because a field or a wiring key is misspelled. When a similar one exists, `cargo-cgp`
-names it in its help. This crate finds that near miss:
+can fail because a field or a wiring key is misspelled. When a similar one exists, `cargo-cgp` names
+it in its help. This crate finds that near miss:
 
 ```rust
 use cargo_cgp_similar::{similar_key, similar_name};

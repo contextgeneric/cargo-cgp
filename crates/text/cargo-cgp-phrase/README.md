@@ -7,9 +7,9 @@
 toolchain, share.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
-rewrites the compiler errors that a mistake in wiring them gives. Many of its messages list names,
-state the type that a provider requires, or write a trait with its arguments. This crate words each
-of those once, so every message words them alike:
+rewrites the compiler errors that a mistake in wiring them gives. Several of its messages list
+names, state the type that a provider requires, or write a trait with its arguments. This crate
+words each of those once, so every message words them alike:
 
 ```rust
 use cargo_cgp_phrase::{quoted_list, required_type, with_arguments};
@@ -26,8 +26,8 @@ assert_eq!(with_arguments("AreaCalculator", &arguments), "AreaCalculator<Rectang
 ```
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
-that the tool's other crates can depend on it. Its API serves those crates alone, so it may change in
-any release. To read CGP's errors this way, install `cargo-cgp` instead.
+that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
+in any release. To read CGP's errors this way, install `cargo-cgp` instead.
 
 The [CGP website](https://contextgeneric.dev/) explains how to
 [read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output), and

@@ -8,8 +8,8 @@ error toolchain, recognizes.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 rewrites the compiler errors that a mistake in wiring them gives. The tool first looks at an error's
-text, to find out whether CGP may be involved at all. This crate holds the phrasings that several
-parts of the tool look for, and reads the name that a message is about:
+text, to find out whether CGP may be involved at all. This crate holds the phrasings that the tool's
+shared code looks for, and reads what a message is about:
 
 ```rust
 use cargo_cgp_signals::{mentions_wiring_text, unresolved_type_name};
@@ -22,8 +22,8 @@ let message = "cannot find type `GreeterComponent` in this scope";
 assert_eq!(unresolved_type_name(message), Some("GreeterComponent"));
 ```
 
-A match only makes an error a candidate. The tool still asks the compiler for the real cause before
-it rewrites anything.
+A match only makes an error a candidate. The tool still checks the real condition before it rewrites
+or drops anything.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

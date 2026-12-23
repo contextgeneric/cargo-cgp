@@ -90,8 +90,8 @@ cargo-cgp-caret = { version = "0.1.0", path = "crates/text/cargo-cgp-caret" }
 cargo-cgp-similar = { version = "0.1.0", path = "crates/text/cargo-cgp-similar" }
 # The form of a headline that carries a `[CGP-Exxx]` code.
 cargo-cgp-coded-header = { version = "0.1.0", path = "crates/text/cargo-cgp-coded-header" }
-# The rustc phrasings that several of the tool's parts recognize a message by, or read a name out
-# of.
+# The rustc phrasings that the edits of a diagnostic, or more than one stage, recognize a message by
+# or read its subject out of.
 cargo-cgp-signals = { version = "0.1.0", path = "crates/text/cargo-cgp-signals" }
 # The footer lines that list the explainable codes and point at `rustc --explain`, read and written.
 cargo-cgp-explain-footer = { version = "0.1.0", path = "crates/text/cargo-cgp-explain-footer" }

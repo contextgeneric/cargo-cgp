@@ -8,8 +8,8 @@ toolchain, prints.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 rewrites the compiler errors that a mistake in wiring them gives. The compiler checks code on
-several threads, so its errors arrive in an order that changes from run to run. This crate sorts
-them by their place in the source, so that the output does not depend on that order:
+several threads, so its errors can arrive in another order on each run. This crate sorts them by
+their place in the source, so that the output does not depend on that order:
 
 ```rust
 use cargo_cgp_byte_range::ByteRange;

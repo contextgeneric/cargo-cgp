@@ -2,11 +2,11 @@
 //!
 //! The emitter must decide, from a diagnostic's rendered messages alone, whether to attempt a
 //! transform at all; these predicates hold the rustc wordings those decisions key on, so each is
-//! documented and unit-tested. The wordings that several crates read are in `cargo-cgp-signals`.
-//! The readers that take a name out of a message live here too. They are *signals*, not
-//! classifications: a positive match only makes a diagnostic a candidate, and the typed resolver
-//! (or the span checks around a cascade) still verifies the real condition before anything is
-//! rewritten or dropped.
+//! documented and unit-tested. Each serves one stage or pass, and the wordings that the edits of a
+//! diagnostic or more than one stage read are in `cargo-cgp-signals`. The readers that take a name
+//! out of a message live here too. They are *signals*, not classifications: a positive match only
+//! makes a diagnostic a candidate, and the typed resolver (or the span checks around a cascade)
+//! still verifies the real condition before anything is rewritten or dropped.
 
 /// Whether a message is an unmet `Copy` bound's `E0277`, as "the trait bound `String: Copy` is not
 /// satisfied". A getter macro's `copy_value` call fails with this message, so the getter stage
