@@ -17,7 +17,7 @@ pub enum DispatchLeaf {
 /// A payload of an enum's variant that lacks the trait a `#[cgp_auto_dispatch]` trait's walk
 /// dispatches to it. The macro implements the trait for the enum by calling each variant's
 /// payload, so its blanket impl requires every payload to implement the trait.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct PayloadWithoutTrait {
     /// The payload's type, e.g. `Square`.
     pub payload: String,

@@ -2,6 +2,9 @@
 
 use std::collections::HashMap;
 
+use cgp::prelude::*;
+
+use crate::diagnosis::cause::{CauseIdentity, HasLeafType};
 use crate::diagnosis::leaf::Leaf;
 use crate::diagnosis::resolved::Resolved;
 
@@ -10,12 +13,15 @@ use crate::diagnosis::resolved::Resolved;
 /// each in arrival order, the groups ordered by their first member.
 ///
 /// Postcondition: no two groups share a root cause, a cause being identified by its leaf's
-/// [`identity`](Leaf::identity), and an ordinary bound together with the context it was reached
+/// [identity](CauseIdentity), and an ordinary bound together with the context it was reached
 /// from.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/merging.md` for why grouping is
 /// transitive and keys on the leaf rather than its wording.
-pub fn group_by_shared_cause(resolveds: &[&Resolved]) -> Vec<Vec<usize>> {
+#[cgp_fn]
+#[uses(CauseIdentity)]
+#[use_type(HasLeafType.{Leaf = Leaf})]
+pub fn group_by_shared_cause(&self, resolveds: &[&Resolved]) -> Vec<Vec<usize>> {
     let mut parent: Vec<usize> = (0..resolveds.len()).collect();
 
     // Union every failure carrying a cause with the first failure that carried it, so each cause
@@ -24,7 +30,7 @@ pub fn group_by_shared_cause(resolveds: &[&Resolved]) -> Vec<Vec<usize>> {
     for (index, resolved) in resolveds.iter().enumerate() {
         for cause in resolved.causes.iter() {
             let context = matches!(cause.leaf, Leaf::Bound(_)).then_some(resolved.context.as_str());
-            let key = (context, cause.leaf.identity());
+            let key = (context, self.cause_identity(&cause.leaf));
             match first_holder.get(&key) {
                 Some(&holder) => union(&mut parent, index, holder),
                 None => {

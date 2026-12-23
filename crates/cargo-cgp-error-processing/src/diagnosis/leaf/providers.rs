@@ -23,7 +23,7 @@ pub enum ProviderLeaf {
 /// provider belongs. Distinct from [`MissingDispatchEntry`](super::MissingDispatchEntry): the owner
 /// is not a delegation table missing one key, it is simply not a provider, so the fix is to use an
 /// actual provider (e.g. wrap it in the endpoint handler), not to add a wiring entry.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct NotAProvider {
     /// The type wired where a provider was expected, e.g. `QueryBalanceRequest`.
     pub provider: String,
@@ -58,7 +58,7 @@ pub struct ProviderForOtherArguments {
 /// `IsProviderFor` impl beside it. `delegate_components!` writes both, and a consumer call
 /// needs the context's `IsProviderFor` as well as its delegate, so a check of the component
 /// passes while every call fails.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct WiringWithoutProviderFor {
     /// The component the context wires, e.g. `GreeterComponent`.
     pub component: String,

@@ -6,8 +6,8 @@
 //! carries.
 
 use cargo_cgp_driver::emitter::{
-    BufEntry, ChainNodeSet, InsertNote as _, MergedDiag as _, RenderBlocks as _, ResolvedEntry,
-    coalesced_groups,
+    BufEntry, CanGroupCoalescible as _, ChainNodeSet, CoalescedGroups, InsertNote as _,
+    MergedDiag as _, RenderBlocks as _, ResolvedEntry,
 };
 use cargo_cgp_error_processing::{
     AmbiguousNames, COALESCED_SITE_LABEL, Cause, ChainNode, DepNode, Field, FieldFix, FieldIssue,
@@ -110,6 +110,11 @@ fn text(messages: &[(DiagMessage, Style)]) -> String {
             other => panic!("expected a plain message, got {other:?}"),
         })
         .collect()
+}
+
+/// The coalescible resolutions of `buffer`, grouped by the causes they share.
+fn coalesced_groups(buffer: &[BufEntry]) -> CoalescedGroups {
+    LeafCx.coalesced_groups(buffer)
 }
 
 /// The buffer rendered by the flush, with every group as `coalesced_groups` finds it.

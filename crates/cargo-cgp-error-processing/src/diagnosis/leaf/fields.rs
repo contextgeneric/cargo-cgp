@@ -20,7 +20,7 @@ pub enum FieldLeaf {
 
 /// A `HasField` bound the wiring needs. The emitter renders this as a clean, tree-first
 /// diagnostic of its own, with a lead worded by the [`FieldIssue`] and a derive `help`.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct Field {
     /// The field name, decoded from its `Symbol!`, e.g. `height`.
     pub name: String,
@@ -80,7 +80,7 @@ pub struct UnderivedFields {
 /// A field that a bare owned `#[implicit]` argument reads by value through `CopyField`, whose
 /// type is not `Copy`. `CopyField`'s `ValueGetter` impl requires the field's type to be `Copy`,
 /// so a `String` field read as `#[implicit] name: String` fails there.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct CopiedFieldNotCopy {
     /// The field, e.g. `name`.
     pub field: String,

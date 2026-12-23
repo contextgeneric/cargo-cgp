@@ -5,7 +5,7 @@ use cargo_cgp_error_processing::{
     PartialKind, PartialValue, RenderNode as _, Subject, coalesce_underived_fields,
 };
 
-use super::support::{Cause, ChainNode, LeafCx, causes_of, describe_cause, field_leaf};
+use super::support::{Cause, ChainNode, LeafCx, causes_of, describe_cause, field_leaf, identity};
 
 /// A cause reaching `owner`'s `name` field through the named consumer: the shape one member of a
 /// coalesced block contributes, each member reaching the shared cause down its own chain.
@@ -131,7 +131,7 @@ fn routes_that_differ_in_help_facts_alone_are_one_path() {
     let causes = LeafCx.from_sub_chains([sub_chain(requiring("f64")), sub_chain(requiring("u32"))]);
 
     let agreed = field_leaf("height", "App", FieldIssue::Missing);
-    let end = ChainNode::Leaf(agreed.identity());
+    let end = ChainNode::Leaf(identity(&agreed));
     let expected = Cause {
         leaf: agreed,
         paths: vec![vec![ChainNode::Hop(wrapper_hop()), end]],

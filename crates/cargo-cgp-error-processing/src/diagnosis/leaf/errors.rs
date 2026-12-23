@@ -14,7 +14,7 @@ pub enum ErrorLeaf {
 
 /// A source error that an error raiser dispatches on its `ErrorImplKind`, which the type lacks:
 /// it implements no `core::error::Error`, and its crate declares no kind for it.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct SourceWithoutErrorKind {
     /// The source error's type, e.g. `ConfigError`.
     pub source: String,

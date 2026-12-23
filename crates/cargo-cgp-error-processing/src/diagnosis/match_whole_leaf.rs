@@ -4,21 +4,13 @@
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::{
-    CauseReconciler, CauseReconcilerComponent, FixClearer, FixClearerComponent, HasLeafType,
-    StepOmitter, StepOmitterComponent, UnimplementedProviderRecognizer,
-    UnimplementedProviderRecognizerComponent,
+    CauseReconciler, CauseReconcilerComponent, HasLeafType, StepOmitter, StepOmitterComponent,
+    UnimplementedProviderRecognizer, UnimplementedProviderRecognizerComponent,
 };
 use crate::diagnosis::leaf::{Leaf, NotAProvider};
 
 /// Answers each question about a [`Leaf`] but its wording by matching its variants.
 pub struct MatchWholeLeaf;
-
-#[cgp_impl(MatchWholeLeaf)]
-impl FixClearer<Leaf> {
-    fn clear_fix(&self, cause: &mut Leaf) {
-        cause.clear_fix();
-    }
-}
 
 #[cgp_impl(MatchWholeLeaf)]
 #[use_type(HasLeafType.{Leaf = Leaf})]

@@ -13,10 +13,9 @@ pub struct LeafCx;
 delegate_components! {
     LeafCx {
         LeafTypeProviderComponent: UseType<Leaf>,
-        [CauseDescriberComponent, CauseHelperComponent]: SharedWordings,
+        [CauseDescriberComponent, CauseHelperComponent, FixClearerComponent]: SharedWordings,
         [
             CauseReconcilerComponent,
-            FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: MatchWholeLeaf,
     }

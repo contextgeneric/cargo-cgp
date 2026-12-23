@@ -39,7 +39,7 @@ pub struct UnboundedParameter {
 /// `ErrorTypeProviderComponent` to `UseType<T>`, while a provider pins it to another with the
 /// `#[use_type(HasErrorType.{Error = AppError})]` equality form. The emitter words this as a
 /// `[CGP-E005]` main message of its own.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct AssocTypeMismatch {
     /// The associated type's name, e.g. `Error`.
     pub assoc: String,
@@ -75,7 +75,7 @@ pub struct AssocTypeMismatch {
 /// Any other terminal unmet bound: an ordinary trait bound such as `f64: Eq`, or a trait
 /// bound the walk cannot descend further. The emitter keeps rustc's own header for these and
 /// only replaces the sub-notes with the dependency tree.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct Bound {
     /// The bound restated as `self: Trait`, e.g. `f64: std::cmp::Eq`, for the note lead and
     /// for de-duplicating a leaf reached by several paths.

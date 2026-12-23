@@ -21,7 +21,7 @@ pub enum WiringLeaf {
 /// to a genuinely missing field, but the fix is to wire the component rather than add a
 /// field. The emitter renders this as a tree-first diagnostic of its own, with a lead naming
 /// the component to wire.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct MissingWiring {
     /// The component marker the context does not wire, e.g. `BarProviderComponent`: the name
     /// the programmer writes on the left of a `delegate_components!` entry to fix it.
@@ -61,7 +61,7 @@ pub struct MissingDispatchEntry {
 /// [`MissingWiring`], but keyed by a redirect *path* rather than a bare component marker:
 /// the fix is to add a wiring entry for the path (on the context, or in the namespace it
 /// joins).
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct MissingRedirectWiring {
     /// The redirect path with no terminating entry, e.g.
     /// `Path!(@app.finance.types.QuantityTypeProviderComponent)` (resugared from its `PathCons`

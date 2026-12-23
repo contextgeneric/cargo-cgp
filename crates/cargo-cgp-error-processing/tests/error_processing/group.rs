@@ -2,10 +2,10 @@
 
 use cargo_cgp_error_processing::{
     Bound, CanMergeCauses as _, DepNode, Field, FieldFix, FieldIssue, Leaf, Resolved,
-    ResolvedClass, Subject, group_by_shared_cause,
+    ResolvedClass, Subject,
 };
 
-use super::support::{Cause, ChainNode, LeafCx, causes_of, field_leaf};
+use super::support::{Cause, ChainNode, LeafCx, causes_of, field_leaf, group_by_shared_cause};
 
 /// A failure of `consumer` on `context` bottoming out on one missing field per name in `fields`:
 /// the shape a check entry or a use-site call recovers, with the field names standing for the

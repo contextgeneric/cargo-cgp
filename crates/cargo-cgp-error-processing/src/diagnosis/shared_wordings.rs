@@ -3,7 +3,10 @@
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::{CauseDescriberComponent, CauseHelperComponent, NoHelp};
+use crate::diagnosis::cause::{
+    CauseDescriberComponent, CauseHelperComponent, FixClearerComponent, LeaveUnchanged, NoHelp,
+    ResetField,
+};
 use crate::diagnosis::describe::{
     DescribeAssocTypeMismatch, DescribeBound, DescribeCopiedFieldNotCopy,
     DescribeDataTraitUnimplemented, DescribeField, DescribeFieldAlreadySet,
@@ -39,7 +42,7 @@ pub struct SharedWordings;
 
 delegate_components! {
     SharedWordings {
-        open { CauseDescriberComponent, CauseHelperComponent };
+        open { CauseDescriberComponent, CauseHelperComponent, FixClearerComponent };
 
         @CauseDescriberComponent.Field: DescribeField,
         @CauseDescriberComponent.FieldTypeMismatch: DescribeFieldTypeMismatch,
@@ -96,5 +99,35 @@ delegate_components! {
             VariantTypeMismatch,
         ]: NoHelp,
         @CauseHelperComponent.Leaf: UseDispatch,
+
+        @FixClearerComponent.[
+            Field,
+            CopiedFieldNotCopy,
+            MissingWiring,
+            MissingRedirectWiring,
+            NotAProvider,
+            Bound,
+            PayloadWithoutTrait,
+            SourceWithoutErrorKind,
+        ]: ResetField<Symbol!("fix")>,
+        @FixClearerComponent.WiringWithoutProviderFor: ResetField<Symbol!("delegate")>,
+        @FixClearerComponent.AssocTypeMismatch: ResetField<Symbol!("dispatch")>,
+        @FixClearerComponent.[FieldAlreadySet, FieldsNotSet]: ResetField<Symbol!("steps")>,
+        @FixClearerComponent.MissingVariant: ResetField<Symbol!("similar")>,
+        @FixClearerComponent.DataTraitUnimplemented: ResetField<Symbol!("derive")>,
+        @FixClearerComponent.FieldNotOptional: ResetField<Symbol!("convert")>,
+        @FixClearerComponent.PartialLacksDataTrait: ResetField<Symbol!("replacement")>,
+        @FixClearerComponent.[
+            FieldTypeMismatch,
+            UnderivedFields,
+            MissingDispatchEntry,
+            ProviderForOtherArguments,
+            UnboundedParameter,
+            VariantAlreadyExtracted,
+            VariantsNotExtracted,
+            VariantTypeMismatch,
+            FieldlessVariant,
+        ]: LeaveUnchanged,
+        @FixClearerComponent.Leaf: UseDispatch,
     }
 }

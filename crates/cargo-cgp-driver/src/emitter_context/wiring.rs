@@ -49,10 +49,9 @@ delegate_components! {
         CheckEntryPreferrerComponent: PreferEntryWithObligation,
         DiagnosticResolverComponent: ResolveThroughAnchors,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [CauseDescriberComponent, CauseHelperComponent]: SharedWordings,
+        [CauseDescriberComponent, CauseHelperComponent, FixClearerComponent]: SharedWordings,
         [
             CauseReconcilerComponent,
-            FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: MatchWholeLeaf,
         // The first stage that claims a diagnostic decides it, so the order is behavior.

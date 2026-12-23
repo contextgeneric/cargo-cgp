@@ -7,6 +7,7 @@ mod help;
 mod leaf_type;
 mod omit_step;
 mod reconcile;
+mod unchanged;
 mod unimplemented_provider;
 
 pub use clear_fix::*;
@@ -15,4 +16,5 @@ pub use help::*;
 pub use leaf_type::*;
 pub use omit_step::*;
 pub use reconcile::*;
+pub use unchanged::*;
 pub use unimplemented_provider::*;

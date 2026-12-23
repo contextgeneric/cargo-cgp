@@ -6,10 +6,11 @@ use std::collections::HashSet;
 
 use cargo_cgp_error_processing::{
     self as ep, CanDescribeCause as _, CanHelpCause as _, CanMergeCauses as _,
-    CauseDescriberComponent, CauseHelperComponent, CauseNotes as _, CauseReconcilerComponent,
-    DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue, FixClearerComponent, Grouped,
-    Help, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf, SharedWordings,
-    StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
+    CauseDescriberComponent, CauseHelperComponent, CauseIdentity as _, CauseNotes as _,
+    CauseReconcilerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue,
+    FixClearerComponent, GroupBySharedCause as _, Grouped, Help, Leaf, LeafTypeProviderComponent,
+    MatchWholeLeaf, RealLeaf, Resolved, SharedWordings, StepOmitterComponent, Subject,
+    UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 
@@ -19,10 +20,9 @@ pub struct LeafCx;
 delegate_components! {
     LeafCx {
         LeafTypeProviderComponent: UseType<Leaf>,
-        [CauseDescriberComponent, CauseHelperComponent]: SharedWordings,
+        [CauseDescriberComponent, CauseHelperComponent, FixClearerComponent]: SharedWordings,
         [
             CauseReconcilerComponent,
-            FixClearerComponent,
             StepOmitterComponent,
             UnimplementedProviderRecognizerComponent,
         ]: MatchWholeLeaf,
@@ -60,6 +60,16 @@ pub fn cause_code(leaf: &Leaf) -> &'static str {
 /// The entry of `leaf` in the dependency tree.
 pub fn dependency_tree_leaf(leaf: &Leaf) -> String {
     LeafCx.dependency_tree_leaf(leaf)
+}
+
+/// The identity of `leaf`, without the facts for its `help`s.
+pub fn identity(leaf: &Leaf) -> Leaf {
+    LeafCx.cause_identity(leaf)
+}
+
+/// The groups of the failures in `resolveds` that share a root cause.
+pub fn group_by_shared_cause(resolveds: &[&Resolved]) -> Vec<Vec<usize>> {
+    LeafCx.group_by_shared_cause(resolveds)
 }
 
 /// The `help`s of `leaf`.

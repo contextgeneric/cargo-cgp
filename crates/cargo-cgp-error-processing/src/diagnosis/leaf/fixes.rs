@@ -5,7 +5,7 @@ use crate::diagnosis::node::PartialValue;
 
 /// What a missing field's `help`s can name. It rides on a
 /// [`Leaf::Field`](crate::diagnosis::Leaf::Field) but is not part of the leaf's identity, which
-/// [`Leaf::identity`](crate::diagnosis::Leaf::identity) gives without it. So one missing field
+/// [`CauseIdentity`](crate::diagnosis::CauseIdentity) gives without it. So one missing field
 /// reached through requirements that state its type differently stays one cause, and
 /// [`Leaf::reconcile_fix`](crate::diagnosis::Leaf::reconcile_fix) keeps only what every route
 /// agrees on.

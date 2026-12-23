@@ -34,7 +34,7 @@ pub enum DataLeaf {
 /// a second `build_field`, or a second source of one field in a merge. The builder's partial
 /// type tracks each field's state in a marker, so the operation's `UpdateField` bound finds the
 /// field present where it requires it absent.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct FieldAlreadySet {
     /// The field set twice, e.g. `first_name`.
     pub name: String,
@@ -47,7 +47,7 @@ pub struct FieldAlreadySet {
 
 /// Fields of a record builder that an operation needs set, which the builder lacks: a
 /// `finalize_build` before every field is built, or a `take_field` of a field never built.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct FieldsNotSet {
     /// The unset fields, in declaration order, e.g. `["port"]`.
     pub names: Vec<String>,
@@ -60,7 +60,7 @@ pub struct FieldsNotSet {
 
 /// A variant an extensible-data operation names that the enum does not declare: a cast whose
 /// other enum lacks one of the variants it moves, or a construction by a tag the enum lacks.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct MissingVariant {
     /// The variant the operation names, e.g. `Bar`.
     pub name: String,
@@ -111,7 +111,7 @@ pub struct VariantTypeMismatch {
 /// A type that does not implement a trait an extensible-data operation needs and a data derive
 /// supplies: `HasFields` (from `#[derive(HasFields)]`), `HasExtractor` (from
 /// `#[derive(ExtractField)]`), `HasBuilder` (from `#[derive(BuildField)]`), and the rest.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct DataTraitUnimplemented {
     /// The type, e.g. `Shape`.
     pub owner: String,
@@ -126,7 +126,7 @@ pub struct DataTraitUnimplemented {
 /// A field an operation on an optional builder needs held as optional (`set`, `set_optional`),
 /// which the builder holds plainly: the builder is a record's core builder, whose fields are
 /// set or unset, not an optional one.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct FieldNotOptional {
     /// The field, e.g. `foo`.
     pub name: String,
@@ -140,7 +140,7 @@ pub struct FieldNotOptional {
 /// A partial value (a record builder or an enum extractor) given to an operation that needs a
 /// trait the struct or enum itself implements, which no partial value does: `downcast` called
 /// on the remainder of an earlier downcast, where an extractor takes `downcast_fields`.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct PartialLacksDataTrait {
     /// What the partial value is.
     pub kind: PartialKind,

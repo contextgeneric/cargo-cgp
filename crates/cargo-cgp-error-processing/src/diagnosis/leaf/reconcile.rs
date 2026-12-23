@@ -11,7 +11,7 @@ impl Leaf {
     /// Fold the `help` facts of `other`, the same cause reached another way, into this leaf. A
     /// `help` that rests on one route's fact would not fix the other route.
     ///
-    /// Precondition: `self.identity() == other.identity()`.
+    /// Precondition: the two leaves have one [identity](crate::diagnosis::CauseIdentity).
     /// [`add_cause`](crate::diagnosis::CanMergeCauses::add_cause) finds the leaf by that equality
     /// before it folds.
     /// Postcondition: a fact that names something, such as a near miss, a type, a builder's step

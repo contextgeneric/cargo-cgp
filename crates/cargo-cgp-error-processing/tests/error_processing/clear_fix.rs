@@ -10,7 +10,7 @@ use cargo_cgp_error_processing::{
     SourceWithoutErrorKind, StepsFix, SuggestedCall, WiringWithoutProviderFor,
 };
 
-use super::support::{cause_code, describe_cause};
+use super::support::{cause_code, describe_cause, identity};
 
 /// The leaf that `leaf` builds with the facts `fix`, and the one it builds with none.
 fn with_and_without<Fix: Default>(leaf: impl Fn(Fix) -> Leaf, fix: Fix) -> (Leaf, Leaf) {
@@ -262,12 +262,12 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
 }
 
 // Property: for all leaves that carry facts for a `help`, the identity is the leaf with every such
-//   fact empty and every other field as it was (`Leaf::identity`'s doc).
+//   fact empty and every other field as it was (`CauseIdentity`'s doc).
 #[test]
 fn an_identity_drops_every_help_fact_and_nothing_else() {
     for (leaf, without_facts) in leaves_with_facts() {
         assert_ne!(leaf, without_facts, "the leaf carries a fact to clear");
-        assert_eq!(leaf.identity(), without_facts);
+        assert_eq!(identity(&leaf), without_facts);
     }
 }
 
@@ -276,9 +276,9 @@ fn an_identity_drops_every_help_fact_and_nothing_else() {
 #[test]
 fn clearing_a_leaf_keeps_its_sentence_and_its_code() {
     for (leaf, _) in leaves_with_facts() {
-        let identity = leaf.identity();
-        assert_eq!(describe_cause(&identity), describe_cause(&leaf));
-        assert_eq!(cause_code(&identity), cause_code(&leaf));
-        assert_eq!(identity.identity(), identity);
+        let cleared = identity(&leaf);
+        assert_eq!(describe_cause(&cleared), describe_cause(&leaf));
+        assert_eq!(cause_code(&cleared), cause_code(&leaf));
+        assert_eq!(identity(&cleared), cleared);
     }
 }

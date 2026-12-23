@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use cargo_cgp_error_processing::{AmbiguousNames, Resolved, group_by_shared_cause};
+use cargo_cgp_error_processing::{AmbiguousNames, GroupBySharedCause, Resolved};
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::source_map::SourceMap;
@@ -25,14 +25,14 @@ pub struct CoalescedGroups {
 /// when the crate is known to use CGP, merges a diagnostic rustc reported twice, so a plain Rust
 /// error is never touched.
 #[cgp_fn(CanRenderBuffer)]
-#[uses(RenderBlocks)]
+#[uses(CanGroupCoalescible, RenderBlocks)]
 pub fn render_buffer(
     &self,
     buffer: &[BufEntry],
     ambiguous: &AmbiguousNames,
     repeats: Option<&SourceMap>,
 ) -> Vec<DiagInner> {
-    let groups = coalesced_groups(buffer);
+    let groups = self.coalesced_groups(buffer);
     let mut to_emit = self.render_blocks(buffer, &groups, ambiguous);
     if let Some(source_map) = repeats {
         to_emit = merge_repeats(to_emit, source_map);
@@ -45,8 +45,10 @@ pub fn render_buffer(
 /// The coalescible entries in buffer order, grouped by the root causes they share. Grouping on
 /// shared causes rather than on one whole-failure key keeps a single mistake in a single block: the
 /// depths it surfaces at each see a different subset of its causes, so no two of them ever carry
-/// equal keys (see [`group_by_shared_cause`]).
-pub fn coalesced_groups(buffer: &[BufEntry]) -> CoalescedGroups {
+/// equal keys (see [`GroupBySharedCause`]).
+#[cgp_fn(CanGroupCoalescible)]
+#[uses(GroupBySharedCause)]
+pub fn coalesced_groups(&self, buffer: &[BufEntry]) -> CoalescedGroups {
     let positions: Vec<usize> = buffer
         .iter()
         .enumerate()
@@ -62,7 +64,8 @@ pub fn coalesced_groups(buffer: &[BufEntry]) -> CoalescedGroups {
             _ => unreachable!("indices came from the coalescible entries"),
         })
         .collect();
-    let groups: Vec<Vec<usize>> = group_by_shared_cause(&resolveds)
+    let groups: Vec<Vec<usize>> = self
+        .group_by_shared_cause(&resolveds)
         .into_iter()
         .map(|group| group.into_iter().map(|member| positions[member]).collect())
         .collect();

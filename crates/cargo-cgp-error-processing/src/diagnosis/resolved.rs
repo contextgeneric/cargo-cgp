@@ -9,7 +9,8 @@ use std::ops::Deref;
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::{
-    CanClearFix, CanOmitStep, CanRecognizeUnimplementedProvider, CanReconcileCause, HasLeafType,
+    CanClearFix, CanOmitStep, CanRecognizeUnimplementedProvider, CanReconcileCause, CauseIdentity,
+    HasLeafType,
 };
 use crate::diagnosis::leaf::RealLeaf;
 use crate::diagnosis::node::{
@@ -21,14 +22,15 @@ use crate::diagnosis::node::{
 #[use_type(HasLeafType.Leaf, HasChainTypes.{open ChainNode})]
 #[uses(
     HasLeafType<Leaf: Clone + PartialEq>,
+    CauseIdentity,
     CanClearFix<Leaf>,
     CanReconcileCause<Leaf>,
     CanRecognizeUnimplementedProvider<Leaf>
 )]
 pub mod merge_causes {
     use super::{
-        CanClearFix, CanRecognizeUnimplementedProvider, CanReconcileCause, ChainNode, DepNode,
-        HasChainTypes, HasLeafType, Subject,
+        CanClearFix, CanRecognizeUnimplementedProvider, CanReconcileCause, CauseIdentity,
+        ChainNode, DepNode, HasChainTypes, HasLeafType, Subject,
     };
 
     /// One recovered root cause: the leaf it names for the note heading, and every root→leaf path
@@ -105,8 +107,8 @@ pub mod merge_causes {
                 self.clear_fix(end);
             }
         }
-        let identity = self.identity_of(&leaf);
-        let same = |seen: &&mut Cause| self.identity_of(&seen.leaf) == identity;
+        let identity = self.cause_identity(&leaf);
+        let same = |seen: &&mut Cause| self.cause_identity(&seen.leaf) == identity;
         match causes.causes.iter_mut().find(same) {
             Some(existing) => {
                 self.reconcile_cause(&mut existing.leaf, leaf);
@@ -118,13 +120,6 @@ pub mod merge_causes {
             }
             None => causes.causes.push(Cause { leaf, paths }),
         }
-    }
-
-    /// `leaf` without the facts it carries for a `help`.
-    fn identity_of(&self, leaf: &Leaf) -> Leaf {
-        let mut identity = leaf.clone();
-        self.clear_fix(&mut identity);
-        identity
     }
 
     /// Reword the provider-trait hop directly above the cause that the same provider has no impl

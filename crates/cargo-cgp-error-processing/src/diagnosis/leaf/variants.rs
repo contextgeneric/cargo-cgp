@@ -104,10 +104,3 @@ impl Leaf {
         )
     }
 }
-
-// A leaf's identity is every field but the facts it carries for a `help`: two causes are the same
-// cause exactly when `Leaf::identity` gives equal leaves. A key naming only the *thing to fix* (a
-// field or associated-type name) would merge two leaves naming the same thing on different owners
-// into one cause whose heading could name only the first of them. The whole identity keeps the
-// useful merge (one leaf reached by several paths, which is how a diamond survives to the renderer)
-// and separates the rest.
