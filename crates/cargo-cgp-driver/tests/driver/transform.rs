@@ -1,6 +1,6 @@
 //! Tests for what the transform and the flush do with a diagnostic
 //! ([`cargo_cgp_driver::emitter::CanTransform`], [`cargo_cgp_driver::emitter::CanFlush`]), and for
-//! what the emitter that the session holds does with one still queued
+//! what the emitter that the session holds does with one still queued and with every other call
 //! ([`cargo_cgp_driver::emitter::DeferringEmitter`]), over a context whose one stage reads its
 //! decision off the message.
 //!
@@ -8,7 +8,8 @@
 //! cover what no fixture shows
 //! (`cgp-knowledge-base/cargo-cgp/implementation/emitter/README.md`).
 
-use std::sync::{Arc, Mutex};
+use std::path::Path;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use cargo_cgp_driver::emitter::{
     CanFlush, CanTransform, CheckEntryPreferrer, CheckEntryPreferrerComponent, CrateFactReader,
@@ -20,7 +21,8 @@ use cargo_cgp_driver::emitter::{
 use cargo_cgp_error_processing::{AmbiguousNames, Claim, ClassPlan, SpanPolicy};
 use cgp::prelude::*;
 use rustc_data_structures::sync::set_dyn_thread_safe_mode;
-use rustc_errors::emitter::Emitter;
+use rustc_errors::emitter::{Emitter, TimingEvent};
+use rustc_errors::timings::{TimingRecord, TimingSection};
 use rustc_errors::{DiagInner, Level, MultiSpan};
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
@@ -53,8 +55,16 @@ impl Drop for TestEmitter {
     }
 }
 
-/// Records the main message of each diagnostic, and the first line of each note.
+/// Records the main message of each diagnostic, the first line of each note, and each other call.
+/// Its answers are not those of [`Emitter`]'s default methods.
 struct Recorder(Arc<Mutex<Vec<String>>>);
+
+impl Recorder {
+    fn record(&self, call: String) {
+        let mut seen = self.0.lock().expect("no test panics while it records");
+        seen.push(call);
+    }
+}
 
 impl Emitter for Recorder {
     fn emit_diagnostic(&mut self, diag: DiagInner) {
@@ -65,6 +75,34 @@ impl Emitter for Recorder {
         let mut seen = self.0.lock().expect("no test panics while it records");
         seen.push(text(&diag.messages[0].0));
         seen.extend(diag.children.iter().map(|child| text(&child.messages[0].0)));
+    }
+
+    fn emit_artifact_notification(&mut self, path: &Path, artifact_type: &str) {
+        self.record(format!("artifact {} {artifact_type}", path.display()));
+    }
+
+    fn emit_timing_section(&mut self, record: TimingRecord, event: TimingEvent) {
+        let event = match event {
+            TimingEvent::Start => "start",
+            TimingEvent::End => "end",
+        };
+        self.record(format!("timing {:?} {event}", record.section));
+    }
+
+    fn emit_future_breakage_report(&mut self, diags: Vec<DiagInner>) {
+        self.record(format!("future breakage {}", diags.len()));
+    }
+
+    fn emit_unused_externs(&mut self, level: rustc_lint_defs::Level, unused_externs: &[&str]) {
+        self.record(format!("unused externs {level:?} {unused_externs:?}"));
+    }
+
+    fn should_show_explain(&self) -> bool {
+        false
+    }
+
+    fn supports_color(&self) -> bool {
+        true
     }
 
     fn source_map(&self) -> Option<&SourceMap> {
@@ -139,6 +177,17 @@ fn recording_into(seen: &Arc<Mutex<Vec<String>>>) -> TestEmitter {
     }
 }
 
+/// Held while a test wraps a context in a session's emitter. The queue of the analysis belongs to
+/// the process, so such an emitter also takes what another test queued.
+static ONE_SESSION: Mutex<()> = Mutex::new(());
+
+/// Wait for the other tests that hold a session's emitter, and set the thread mode of rustc that
+/// wrapping a context needs.
+fn start_session() -> MutexGuard<'static, ()> {
+    set_dyn_thread_safe_mode(true);
+    ONE_SESSION.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 /// An error of `message` at `caret`.
 fn error(message: &str, caret: Span) -> DiagInner {
     let mut diag = DiagInner::new(Level::Error, message.to_owned());
@@ -193,8 +242,7 @@ fn a_panic_in_a_stage_keeps_the_diagnostic() {
 //   transformed as it arrived.
 #[test]
 fn a_diagnostic_still_queued_is_emitted_when_the_session_ends() {
-    // The registrations that wrapping a context makes need rustc's thread mode.
-    set_dyn_thread_safe_mode(true);
+    let _session = start_session();
     let seen = Arc::new(Mutex::new(Vec::new()));
     source::with_source(SOURCE, |_, span| {
         let mut session = DeferringEmitter::new(recording_into(&seen));
@@ -203,4 +251,37 @@ fn a_diagnostic_still_queued_is_emitted_when_the_session_ends() {
     });
     let seen = seen.lock().expect("nothing panicked");
     assert_eq!(*seen, [RESHAPED, MISTAKE]);
+}
+
+// Concern: `Emitter` has a default body for each of these calls, so an emitter that wraps another
+//   and leaves one out still compiles, and the call is lost.
+// Handled: the session's emitter passes each to the compiler's own.
+// Property: each call other than a diagnostic reaches the inner emitter as it is made, with its
+//   arguments, and each question gets the inner emitter's answer.
+#[test]
+fn every_other_call_reaches_the_inner_emitter_at_once() {
+    let _session = start_session();
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let mut session = DeferringEmitter::new(recording_into(&seen));
+
+    session.emit_artifact_notification(Path::new("lib.rmeta"), "metadata");
+    let record = TimingRecord {
+        section: TimingSection::Linking,
+        timestamp: 0,
+    };
+    session.emit_timing_section(record, TimingEvent::End);
+    session.emit_future_breakage_report(vec![DiagInner::new(Level::Warning(None), "a lint")]);
+    session.emit_unused_externs(rustc_lint_defs::Level::Warn, &["serde"]);
+
+    assert_eq!(
+        *seen.lock().expect("nothing panicked"),
+        [
+            "artifact lib.rmeta metadata",
+            "timing Linking end",
+            "future breakage 1",
+            "unused externs Warn [\"serde\"]",
+        ]
+    );
+    assert!(!session.should_show_explain());
+    assert!(session.supports_color());
 }
