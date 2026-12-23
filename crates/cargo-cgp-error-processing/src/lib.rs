@@ -5,7 +5,6 @@
 pub mod claim;
 pub mod code;
 pub mod diagnosis;
-pub mod postprocess;
 pub mod rewrite;
 pub mod signals;
 
@@ -114,7 +113,6 @@ pub use diagnosis::{
     unimported_abstract_type_help, untyped_raise_help, use_type_misspelling_help, wiring_hop,
     wiring_overflow_help, wiring_overflow_reason, wrap_foreign_error_help,
 };
-pub use postprocess::{Origin, postprocess_fragments, postprocess_message};
 pub use rewrite::{ComponentNameMap, ComponentTraitNames, RewriteMessage};
 pub use signals::{
     is_copy_bound_text, is_log_value_bound_text, is_missing_type_parameter_help_text,

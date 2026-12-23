@@ -4,7 +4,7 @@
 use std::cell::OnceCell;
 use std::sync::{Arc, LazyLock};
 
-use cargo_cgp_error_processing::Origin;
+use cargo_cgp_postprocess::Origin;
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
@@ -54,7 +54,7 @@ pub struct CrateFacts {
 #[cgp_module(KnowsCrateFacts)]
 #[uses(CanReadCrateFacts)]
 pub mod known_crate_facts {
-    use cargo_cgp_error_processing::Origin;
+    use cargo_cgp_postprocess::Origin;
     use cargo_cgp_strip_paths::AmbiguousNames;
     use cgp::prelude::*;
 

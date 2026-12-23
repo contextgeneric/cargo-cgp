@@ -40,7 +40,7 @@ cargo-cgp-shape = { workspace = true }
 
 # The text resugaring, whose results the agreement test compares with this crate's.
 [dev-dependencies]
-cargo-cgp-error-processing = { workspace = true }
+cargo-cgp-postprocess = { workspace = true }
 cargo-cgp-strip-paths = { workspace = true }
 
 [lints]

@@ -80,6 +80,7 @@ dependencies = [
  "cargo-cgp-macro-names",
  "cargo-cgp-missing-field",
  "cargo-cgp-order",
+ "cargo-cgp-postprocess",
  "cargo-cgp-shape",
  "cargo-cgp-signals",
  "cargo-cgp-similar",
@@ -94,11 +95,8 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-coded-header",
  "cargo-cgp-macro-names",
- "cargo-cgp-missing-field",
  "cargo-cgp-phrase",
- "cargo-cgp-resugar-text",
  "cargo-cgp-signals",
- "cargo-cgp-strip-paths",
  "cargo-cgp-tree",
  "cgp",
  "insta",
@@ -108,7 +106,7 @@ dependencies = [
 name = "cargo-cgp-expand"
 version = "0.1.0"
 dependencies = [
- "cargo-cgp-error-processing",
+ "cargo-cgp-postprocess",
  "cargo-cgp-shape",
  "cargo-cgp-strip-paths",
  "cargo-cgp-syntax",
@@ -148,6 +146,15 @@ dependencies = [
 [[package]]
 name = "cargo-cgp-phrase"
 version = "0.1.0"
+
+[[package]]
+name = "cargo-cgp-postprocess"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-missing-field",
+ "cargo-cgp-resugar-text",
+ "cargo-cgp-strip-paths",
+]
 
 [[package]]
 name = "cargo-cgp-resugar-text"

@@ -30,7 +30,8 @@ use crate::emitter::stage::Resolution;
     HasReshapeType.{open Reshape},
 )]
 pub mod diagnostic_transform {
-    use cargo_cgp_error_processing::{Claim, Origin};
+    use cargo_cgp_error_processing::Claim;
+    use cargo_cgp_postprocess::Origin;
     use rustc_errors::DiagInner;
     use rustc_middle::ty::TyCtxt;
     use rustc_span::Span;

@@ -1,0 +1,20 @@
+[package]
+name         = "cargo-cgp-postprocess"
+description  = "The text pass that cargo-cgp runs over each message, which shows CGP's encodings as a program writes them."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-missing-field = { workspace = true }
+cargo-cgp-resugar-text = { workspace = true }
+cargo-cgp-strip-paths = { workspace = true }
+
+[lints]
+workspace = true

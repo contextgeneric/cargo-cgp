@@ -2,8 +2,9 @@
 
 use cargo_cgp_error_processing::{
     CanHelpCause, CanMergeCauses, Causes, ChainNode, CoalescedHeadline, HasChainTypes, HasLeafType,
-    Leaf, Origin, PendingNote, RenderNote, Resolved, coalesce_underived_fields, merge_helps,
+    Leaf, PendingNote, RenderNote, Resolved, coalesce_underived_fields, merge_helps,
 };
+use cargo_cgp_postprocess::Origin;
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cgp::prelude::*;
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};

@@ -1,9 +1,9 @@
 //! The syntax-tree resugaring (this crate) and the diagnostic text resugaring
-//! (`cargo-cgp-error-processing`) agree on every construct both can show; see
+//! (`cargo-cgp-postprocess`) agree on every construct both can show; see
 //! `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
-use cargo_cgp_error_processing::{Origin, postprocess_message};
 use cargo_cgp_expand::{ExpandOptions, resugar_expanded_source};
+use cargo_cgp_postprocess::{Origin, postprocess_message};
 use cargo_cgp_strip_paths::AmbiguousNames;
 
 /// The type as the diagnostic text resugaring shows it.

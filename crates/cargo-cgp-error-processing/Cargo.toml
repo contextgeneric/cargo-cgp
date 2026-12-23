@@ -12,10 +12,10 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 # This crate holds the string-level diagnostic logic the driver drives: the wiring-message
-# rewrite, the fallback post-processing transforms, and the diagnosis model with its wording. It
-# deliberately does *not* depend on `rustc_private`: it operates on plain text and typed
-# tree data the driver hands it, so it builds and its tests run on any toolchain, without
-# the driver's compiler linkage. See `cgp-knowledge-base/cargo-cgp/implementation/architecture.md`.
+# rewrite, and the diagnosis model with its wording. It deliberately does *not* depend on
+# `rustc_private`: it operates on plain text and typed tree data the driver hands it, so it builds
+# and its tests run on any toolchain, without the driver's compiler linkage. See
+# `cgp-knowledge-base/cargo-cgp/implementation/architecture.md`.
 
 # The dependency-graph rendering tests pin each rendered tree as an inline snapshot with `insta`.
 [dev-dependencies]
@@ -28,11 +28,8 @@ cgp = { workspace = true }
 # The text crates that were parts of this one, each of a single subject.
 cargo-cgp-coded-header = { workspace = true }
 cargo-cgp-macro-names = { workspace = true }
-cargo-cgp-missing-field = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
-cargo-cgp-resugar-text = { workspace = true }
 cargo-cgp-signals = { workspace = true }
-cargo-cgp-strip-paths = { workspace = true }
 cargo-cgp-tree = { workspace = true }
 
 [lints]
