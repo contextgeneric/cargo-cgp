@@ -7,7 +7,8 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
+    Suggestion,
 };
 
 /// Rewords the `E0107` a `#[cgp_impl]` or `#[cgp_provider]` header gives when its component's key
@@ -20,7 +21,7 @@ use crate::emitter::pipeline::{
 /// trait's component is the derived name with parameters of its own.
 #[cgp_impl(new DerivedComponentWithoutArgsStage)]
 #[uses(CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.{Reshape, open Suggestion})]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -44,12 +45,12 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         let name = detect::derived_component_name(tcx, &header)?;
         let name = UnresolvedWiringName::DerivedComponentName(name);
         let reshape = match detect::derived_component_fix(tcx, &header, primary_span) {
-            Some(fix) => Reshape::new(
+            Some(fix) => Self::new_reshape_with_fix(
                 ClassPlan::unresolved_wiring_name_beside_fix(&name),
                 SpanPolicy::Primary,
-            )
-            .with_fix(Some(fix)),
-            None => Reshape::new(
+                fix,
+            ),
+            None => Self::new_reshape(
                 ClassPlan::unresolved_wiring_name(&name),
                 SpanPolicy::Primary,
             ),

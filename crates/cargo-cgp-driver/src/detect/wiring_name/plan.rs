@@ -12,10 +12,11 @@ use rustc_span::def_id::{DefId, LocalDefId};
 use crate::detect::wiring_name::component::component_markers;
 use crate::detect::wiring_name::slot::{NameSlot, name_slot_at};
 use crate::detect::wiring_name::{
-    DeclaredNames, NameFix, component_not_imported, derived_component_fix,
-    header_component_mistake, import_fix, named_marker, provider_header_at, providers_of_key,
-    unprovable_requirements, unresolved_key,
+    DeclaredNames, FixCx, component_not_imported, derived_component_fix, header_component_mistake,
+    import_fix, named_marker, provider_header_at, providers_of_key, unprovable_requirements,
+    unresolved_key,
 };
+use crate::emitter::Suggestion;
 
 /// What to do with the name-resolution diagnostics of the wiring entries, and the overflows to
 /// expect from them.
@@ -35,7 +36,7 @@ pub enum NameAction {
     Reword(UnresolvedWiringName),
     /// Reword it into the coded form of this mistake, with its help given as a fix: the import of
     /// a component not in scope, or the component named in a provider header's attribute.
-    Fix(UnresolvedWiringName, NameFix),
+    Fix(UnresolvedWiringName, Suggestion<FixCx>),
     /// Reword only its header into the coded form of this mistake, keeping the compiler's own notes
     /// and suggestions, which are right for the mistake except for a type parameter to add.
     RewordHeader(UnresolvedWiringName),
@@ -256,7 +257,7 @@ impl<'a, 'tcx> NamesPlanner<'a, 'tcx> {
 
 /// The action for the mistake `name`: its coded form with `fix` in place of its help, or with its
 /// help when there is no fix.
-fn with_fix(name: UnresolvedWiringName, fix: Option<NameFix>) -> NameAction {
+fn with_fix(name: UnresolvedWiringName, fix: Option<Suggestion<FixCx>>) -> NameAction {
     match fix {
         Some(fix) => NameAction::Fix(name, fix),
         None => NameAction::Reword(name),

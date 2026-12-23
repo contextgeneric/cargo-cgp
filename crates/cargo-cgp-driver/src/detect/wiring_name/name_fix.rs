@@ -11,55 +11,51 @@
 use cargo_cgp_error_processing::{
     COMPONENT_IMPORT_FIX_MESSAGE, ComponentNotImported, component_import_line,
 };
+use cgp::prelude::*;
 use rustc_hir::ItemKind;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::def_id::{DefId, LocalDefId, LocalModId};
 use rustc_span::{BytePos, Span};
 
+use crate::emitter::{SpanTypeProviderComponent, Suggestion};
 use crate::resolve::query::has_one_import_path;
 
-/// A fix of a wiring name: its message, the edits, and the name the error points at.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NameFix {
-    /// The message, which the edits' text follows.
-    pub message: String,
-    /// Each edit, as where it goes and the text it writes there.
-    pub edits: Vec<(Span, String)>,
-    /// The name the error points at, which the fix leaves unchanged.
-    pub name_span: Span,
-    /// The name's text as written.
-    pub name_text: String,
-    /// Whether the fix is the one repair to choose, so an editor or `cargo fix` may apply it.
-    pub machine_applicable: bool,
+/// The context of a fix that a detector builds: rustc's spans, and nothing else.
+pub struct FixCx;
+
+delegate_components! {
+    FixCx {
+        SpanTypeProviderComponent: UseType<Span>,
+    }
 }
 
-impl NameFix {
-    /// The fix worded `message` that makes `edits` and keeps the name at `name_span`. `None` when a
-    /// span is not one the program can edit, or the spans are in different files.
-    pub fn new(
-        tcx: TyCtxt<'_>,
-        message: &str,
-        edits: Vec<(Span, String)>,
-        name_span: Span,
-        machine_applicable: bool,
-    ) -> Option<Self> {
-        let source_map = tcx.sess.source_map();
-        let file = source_map.lookup_source_file(name_span.lo()).name.clone();
-        if !name_span.can_be_used_for_suggestions()
-            || edits.iter().any(|(span, _)| {
-                span.from_expansion() || source_map.lookup_source_file(span.lo()).name != file
-            })
-        {
-            return None;
-        }
-        Some(Self {
-            message: message.to_owned(),
-            edits,
-            name_span,
-            name_text: source_map.span_to_snippet(name_span).ok()?,
-            machine_applicable,
+/// The fix worded `message` that makes `edits` and keeps the name at `name_span` unchanged, as a
+/// part of its own. `None` when a span is not one the program can edit, or the spans are in
+/// different files.
+pub fn name_fix(
+    tcx: TyCtxt<'_>,
+    message: &str,
+    edits: Vec<(Span, String)>,
+    name_span: Span,
+    machine_applicable: bool,
+) -> Option<Suggestion<FixCx>> {
+    let source_map = tcx.sess.source_map();
+    let file = source_map.lookup_source_file(name_span.lo()).name.clone();
+    if !name_span.can_be_used_for_suggestions()
+        || edits.iter().any(|(span, _)| {
+            span.from_expansion() || source_map.lookup_source_file(span.lo()).name != file
         })
+    {
+        return None;
     }
+    let mut parts = edits;
+    parts.push((name_span, source_map.span_to_snippet(name_span).ok()?));
+    parts.sort_by_key(|(span, _)| span.lo());
+    Some(Suggestion::<FixCx> {
+        message: message.to_owned(),
+        parts,
+        machine_applicable,
+    })
 }
 
 /// The fix that imports `marker` into the module holding `owner`, for `name`, a component not in
@@ -71,9 +67,9 @@ pub fn import_fix(
     marker: DefId,
     name: &ComponentNotImported,
     name_span: Span,
-) -> Option<NameFix> {
+) -> Option<Suggestion<FixCx>> {
     let module = tcx.parent_module_from_def_id(owner);
-    NameFix::new(
+    name_fix(
         tcx,
         COMPONENT_IMPORT_FIX_MESSAGE,
         vec![import_edit(tcx, module, &name.path)?],

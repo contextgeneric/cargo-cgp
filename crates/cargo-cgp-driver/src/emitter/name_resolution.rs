@@ -16,7 +16,7 @@ use rustc_span::Span;
 use crate::detect::{self, NameAction, UnresolvedNameCandidate};
 use crate::emitter::buffer::BufEntry;
 use crate::emitter::buffer_pass::buffer_pass;
-use crate::emitter::edit::{main_message_text, push_name_fix, retain_suggestions, subdiag};
+use crate::emitter::edit::{main_message_text, push_suggestion, retain_suggestions, subdiag};
 use crate::emitter::output::record_unprovable_requirements;
 use crate::emitter::pipeline::apply_reshape;
 
@@ -87,7 +87,7 @@ pub fn reshape_name_resolution_errors(tcx: TyCtxt<'_>) {
                             ClassPlan::unresolved_wiring_name_beside_fix(&name),
                             SpanPolicy::Primary,
                         );
-                        push_name_fix(diag, fix);
+                        push_suggestion(diag, fix.message, fix.parts, fix.machine_applicable);
                     }
                     Some(Claim::Take(NameAction::RewordHeader(name))) => {
                         let Some(BufEntry::Plain(diag)) = buffer.get_mut(*index) else {

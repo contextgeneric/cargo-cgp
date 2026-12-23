@@ -7,7 +7,7 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasSpanType, Reshape, Stage,
+    CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasReshapeType, HasSpanType, Stage,
     StageComponent,
 };
 
@@ -20,7 +20,7 @@ use crate::emitter::pipeline::{
 /// [`detect::detect_composite_step_out_of_order`] confirms it structurally.
 #[cgp_impl(new CompositeStepOutOfOrderStage)]
 #[uses(CanReadDiagnostic, CanSearchMessages)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -33,7 +33,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         }
         let out_of_order =
             detect::detect_composite_step_out_of_order(tcx?, Self::primary_span(diag)?)?;
-        Some(Claim::Take(Reshape::new(
+        Some(Claim::Take(Self::new_reshape(
             ClassPlan::composite_step_out_of_order(&out_of_order),
             SpanPolicy::Primary,
         )))

@@ -8,7 +8,7 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
 };
 use crate::emitter::stage::report_once::report_once;
 
@@ -21,8 +21,8 @@ pub trait HasReportedEntryMistakes {
 
 /// Reports a `for` loop in a wiring whose key does not use its variable, from the `E0207` on it.
 #[cgp_impl(new LoopKeyStage)]
-#[uses(HasReportedEntryMistakes, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[uses(ReportEntryMistake, CanReadDiagnostic)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -33,18 +33,15 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let mistake = detect::detect_loop_key_without_variable(tcx?, Self::primary_span(diag)?)?;
-        Some(report_entry_mistake(
-            self.reported_entry_mistakes(),
-            EntryMistake::LoopKeyWithoutVariable(mistake),
-        ))
+        Some(self.report_entry_mistake(EntryMistake::LoopKeyWithoutVariable(mistake)))
     }
 }
 
 /// Reports a `#[default_impl]` on a generic provider impl, from the `E0207` on the impl's
 /// parameter.
 #[cgp_impl(new GenericDefaultImplStage)]
-#[uses(HasReportedEntryMistakes, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[uses(ReportEntryMistake, CanReadDiagnostic)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -55,17 +52,14 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let mistake = detect::detect_generic_default_impl(tcx?, Self::primary_span(diag)?)?;
-        Some(report_entry_mistake(
-            self.reported_entry_mistakes(),
-            EntryMistake::GenericDefaultImpl(mistake),
-        ))
+        Some(self.report_entry_mistake(EntryMistake::GenericDefaultImpl(mistake)))
     }
 }
 
 /// Reports a wiring entry whose key does not use its generic parameters, from the `E0207` on one.
 #[cgp_impl(new EntryParametersStage)]
-#[uses(HasReportedEntryMistakes, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[uses(ReportEntryMistake, CanReadDiagnostic)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -76,18 +70,18 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let mistake = detect::detect_entry_parameters_not_in_key(tcx?, Self::primary_span(diag)?)?;
-        Some(report_entry_mistake(
-            self.reported_entry_mistakes(),
-            EntryMistake::EntryParametersNotInKey(mistake),
-        ))
+        Some(self.report_entry_mistake(EntryMistake::EntryParametersNotInKey(mistake)))
     }
 }
 
-/// The claim on a mistake in an entry's generic parameters: its reshape, or a drop when `reported`
-/// holds it already. rustc's suggestions to remove the parameter or add it to the context are not
-/// the fix, and the caret stays on the parameter alone.
-fn report_entry_mistake(reported: &mut Vec<EntryMistake>, mistake: EntryMistake) -> Claim<Reshape> {
-    report_once(reported, mistake, |mistake| {
-        Reshape::new(ClassPlan::entry_mistake(mistake), SpanPolicy::Primary)
+/// The claim on a mistake in an entry's generic parameters: its reshape, or a drop when the context
+/// holds it as reported already. rustc's suggestions to remove the parameter or add it to the
+/// context are not the fix, and the caret stays on the parameter alone.
+#[cgp_fn]
+#[uses(HasReportedEntryMistakes)]
+#[use_type(HasReshapeType.Reshape)]
+pub fn report_entry_mistake(&mut self, mistake: EntryMistake) -> Claim<Reshape> {
+    report_once(self.reported_entry_mistakes(), mistake, |mistake| {
+        Self::new_reshape(ClassPlan::entry_mistake(mistake), SpanPolicy::Primary)
     })
 }

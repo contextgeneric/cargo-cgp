@@ -6,7 +6,8 @@
 //! `tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`.
 
 use cargo_cgp_driver::emitter::{
-    DiagnosticTypeProviderComponent, FirstTake, HasDiagnosticType, Reshape, Stage, StageComponent,
+    DiagnosticTypeProviderComponent, FirstTake, HasDiagnosticType, HasReshapeType, Reshape,
+    SpanTypeProviderComponent, Stage, StageComponent,
 };
 use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
 use cgp::prelude::*;
@@ -22,6 +23,7 @@ delegate_components! {
     Recorder {
         // The set of the stages that claim the diagnostic, as bits.
         DiagnosticTypeProviderComponent: UseType<u8>,
+        SpanTypeProviderComponent: UseType<()>,
     }
 }
 
@@ -29,7 +31,7 @@ delegate_components! {
 struct ClaimBit<const N: usize>;
 
 #[cgp_impl(ClaimBit<N>)]
-#[use_type(HasDiagnosticType.{Diagnostic = u8})]
+#[use_type(HasDiagnosticType.{Diagnostic = u8}, HasReshapeType.Reshape)]
 impl<const N: usize> Stage<()> for Recorder {
     fn collect_stage(&mut self, _handle: Option<()>, _diag: &Diagnostic) {
         self.collected.push(N);
@@ -42,7 +44,7 @@ impl<const N: usize> Stage<()> for Recorder {
 }
 
 /// What stage `n` makes of a diagnostic it claims: the odd ones drop it.
-fn claim(n: usize) -> Claim<Reshape> {
+fn claim(n: usize) -> Claim<Reshape<Recorder>> {
     if n % 2 == 1 {
         return Claim::Drop;
     }
@@ -51,11 +53,11 @@ fn claim(n: usize) -> Claim<Reshape> {
         notes: Vec::new(),
         helps: Vec::new(),
     };
-    Claim::Take(Reshape::new(plan, SpanPolicy::Keep))
+    Claim::Take(Recorder::new_reshape(plan, SpanPolicy::Keep))
 }
 
 /// The claim of `Stages` on `diag`, with the stages that ran.
-fn run<Stages: Stage<Recorder, ()>>(diag: u8) -> (Option<Claim<Reshape>>, Vec<usize>) {
+fn run<Stages: Stage<Recorder, ()>>(diag: u8) -> (Option<Claim<Reshape<Recorder>>>, Vec<usize>) {
     let mut cx = Recorder::default();
     let claim = Stages::run_stage(&mut cx, None, &diag);
     (claim, cx.ran)

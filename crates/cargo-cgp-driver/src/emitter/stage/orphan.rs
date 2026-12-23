@@ -7,7 +7,7 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
 };
 
 /// Rewords the `E0210` (or its sibling `E0117`) of a crate registering wiring into a foreign
@@ -19,7 +19,7 @@ use crate::emitter::pipeline::{
 /// names none, is left to the typed classifier alone.
 #[cgp_impl(new OrphanConflictStage)]
 #[uses(CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -32,7 +32,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             _ => return None,
         }
         let conflict = detect::classify_orphan_conflict(tcx?, Self::primary_span(diag)?)?;
-        Some(Claim::Take(Reshape::new(
+        Some(Claim::Take(Self::new_reshape(
             ClassPlan::orphan_conflict(&conflict),
             SpanPolicy::Primary,
         )))

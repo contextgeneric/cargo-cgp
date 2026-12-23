@@ -2,11 +2,11 @@
 
 use cgp::prelude::*;
 
-use crate::emitter::pipeline::{HasDiagnosticType, HasSpanType, Reshape};
+use crate::emitter::pipeline::{HasDiagnosticType, HasReshapeType, HasSpanType};
 
 /// Changing the diagnostics already buffered.
 #[cgp_component(BufferEditor)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 pub trait CanEditBuffer {
     /// Drop every buffered diagnostic that `is_sibling` accepts, except a resolved failure, whose
     /// causes are its own.

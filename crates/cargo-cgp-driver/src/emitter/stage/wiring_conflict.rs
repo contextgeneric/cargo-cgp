@@ -8,7 +8,8 @@ use rustc_span::Span;
 use crate::config::{DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use crate::detect::{self, ConflictTrait};
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, HasSpanType, Stage,
+    StageComponent,
 };
 
 /// Handles the `E0119` a duplicate `delegate_components!` or `cgp_namespace!` entry produces as one
@@ -18,7 +19,7 @@ use crate::emitter::pipeline::{
 /// the caret before either fires.
 #[cgp_impl(new WiringConflictStage)]
 #[uses(CanReadDiagnostic, CanReadSpans)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -47,10 +48,8 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             primary_span,
             &Self::labelled_spans(diag),
         )?;
-        Some(
-            claim.map(|conflict| {
-                Reshape::new(ClassPlan::wiring_conflict(&conflict), SpanPolicy::Keep)
-            }),
-        )
+        Some(claim.map(|conflict| {
+            Self::new_reshape(ClassPlan::wiring_conflict(&conflict), SpanPolicy::Keep)
+        }))
     }
 }

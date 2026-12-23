@@ -7,8 +7,8 @@ use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, MultiSpan, Style, Subdiag, Sublevel,
     Substitution, SubstitutionPart, SuggestionStyle, Suggestions,
 };
+use rustc_span::Span;
 
-use crate::detect::NameFix;
 use crate::emitter::edit::strip_multispan_labels;
 
 /// Replace a diagnostic's main message with `header`, keeping its spans and their labels while
@@ -22,26 +22,26 @@ pub fn replace_header(diag: &mut DiagInner, header: String) {
     diag.suggestions = Suggestions::Enabled(Vec::new());
 }
 
-/// Add `fix` to `diag` as a structured suggestion of its edits and the name at the caret
-/// unchanged, in source order, so an editor offers it on that name: machine-applicable when the
-/// fix says it is the one repair, and maybe correct otherwise. A diagnostic whose suggestions are
-/// disabled gets the fix's message as a `help` instead.
-pub fn push_name_fix(diag: &mut DiagInner, fix: NameFix) {
-    let mut parts: Vec<SubstitutionPart> = fix
-        .edits
+/// Add a structured suggestion worded `message` to `diag`, which replaces each span of `parts` with
+/// its text: machine-applicable when it is the one repair, and maybe correct otherwise. A
+/// diagnostic whose suggestions are disabled gets the message as a `help` instead.
+///
+/// Precondition: `parts` are in source order.
+pub fn push_suggestion(
+    diag: &mut DiagInner,
+    message: String,
+    parts: Vec<(Span, String)>,
+    machine_applicable: bool,
+) {
+    let parts = parts
         .into_iter()
         .map(|(span, snippet)| SubstitutionPart { span, snippet })
-        .chain([SubstitutionPart {
-            span: fix.name_span,
-            snippet: fix.name_text,
-        }])
         .collect();
-    parts.sort_by_key(|part| part.span.lo());
     let suggestion = CodeSuggestion {
         substitutions: vec![Substitution { parts }],
-        msg: DiagMessage::Str(fix.message.clone().into()),
+        msg: DiagMessage::Str(message.clone().into()),
         style: SuggestionStyle::ShowAlways,
-        applicability: if fix.machine_applicable {
+        applicability: if machine_applicable {
             Applicability::MachineApplicable
         } else {
             Applicability::MaybeIncorrect
@@ -50,7 +50,7 @@ pub fn push_name_fix(diag: &mut DiagInner, fix: NameFix) {
     match &mut diag.suggestions {
         Suggestions::Enabled(suggestions) => suggestions.push(suggestion),
         Suggestions::Sealed(_) | Suggestions::Disabled => {
-            diag.children.push(subdiag(Sublevel::Help, fix.message));
+            diag.children.push(subdiag(Sublevel::Help, message));
         }
     }
 }

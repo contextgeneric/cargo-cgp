@@ -7,8 +7,8 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadArgument, CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasSpanType, Reshape,
-    Stage, StageComponent,
+    CanReadArgument, CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType,
+    HasSpanType, Stage, StageComponent,
 };
 use crate::emitter::stage::report_once::report_once;
 
@@ -23,8 +23,8 @@ pub trait HasReportedCheckMistakes {
 /// check impls. One that `delegate_and_check_components!` wrote is dropped, since the wiring
 /// conflict states the mistake.
 #[cgp_impl(new DuplicateCheckStage)]
-#[uses(HasReportedCheckMistakes, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[uses(ReportCheckMistake, CanReadDiagnostic)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -36,10 +36,9 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         }
         match detect::detect_duplicate_check(tcx?, Self::primary_span(diag)?)? {
             Claim::Drop => Some(Claim::Drop),
-            Claim::Take(mistake) => Some(report_check_mistake(
-                self.reported_check_mistakes(),
-                CheckMistake::DuplicateCheck(mistake),
-            )),
+            Claim::Take(mistake) => {
+                Some(self.report_check_mistake(CheckMistake::DuplicateCheck(mistake)))
+            }
         }
     }
 }
@@ -48,13 +47,8 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
 /// Name resolution reports it, so the stage queries nothing. The name is an argument of rustc's
 /// message, and the one secondary label is the earlier definition.
 #[cgp_impl(new DuplicateCheckTraitStage)]
-#[uses(
-    HasReportedCheckMistakes,
-    CanReadDiagnostic,
-    CanReadArgument,
-    CanReadSpans
-)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[uses(ReportCheckMistake, CanReadDiagnostic, CanReadArgument, CanReadSpans)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle> {
     fn run_stage(&mut self, _handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         if Self::code(diag) != Some(428) {
@@ -65,18 +59,15 @@ impl<Handle> Stage<Handle> {
             Self::secondary_span(diag)?,
             Self::primary_span(diag)?,
         )?;
-        Some(report_check_mistake(
-            self.reported_check_mistakes(),
-            CheckMistake::DuplicateCheckTrait(mistake),
-        ))
+        Some(self.report_check_mistake(CheckMistake::DuplicateCheckTrait(mistake)))
     }
 }
 
 /// Reports a check entry that names no parameters for a component that takes some, from the `E0277`
 /// of the check at the unit parameters.
 #[cgp_impl(new CheckAtUnitParametersStage)]
-#[uses(HasReportedCheckMistakes, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[uses(ReportCheckMistake, CanReadDiagnostic)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -87,17 +78,17 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let mistake = detect::detect_check_at_unit_parameters(tcx?, Self::primary_span(diag)?)?;
-        Some(report_check_mistake(
-            self.reported_check_mistakes(),
-            CheckMistake::CheckAtUnitParameters(mistake),
-        ))
+        Some(self.report_check_mistake(CheckMistake::CheckAtUnitParameters(mistake)))
     }
 }
 
-/// The claim on a mistake in a check table: its reshape, or a drop when `reported` holds it
-/// already.
-fn report_check_mistake(reported: &mut Vec<CheckMistake>, mistake: CheckMistake) -> Claim<Reshape> {
-    report_once(reported, mistake, |mistake| {
-        Reshape::new(ClassPlan::check_mistake(mistake), mistake.span_policy())
+/// The claim on a mistake in a check table: its reshape, or a drop when the context holds it as
+/// reported already.
+#[cgp_fn]
+#[uses(HasReportedCheckMistakes)]
+#[use_type(HasReshapeType.Reshape)]
+pub fn report_check_mistake(&mut self, mistake: CheckMistake) -> Claim<Reshape> {
+    report_once(self.reported_check_mistakes(), mistake, |mistake| {
+        Self::new_reshape(ClassPlan::check_mistake(mistake), mistake.span_policy())
     })
 }

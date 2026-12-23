@@ -4,11 +4,9 @@
 
 use cargo_cgp_error_processing::Claim;
 
-use crate::emitter::pipeline::Reshape;
-
 /// The reshape of a mistake that `reported` does not hold yet, which it then does, or a
 /// `Claim::Drop` for a repeat.
-pub fn report_once<Mistake: PartialEq>(
+pub fn report_once<Mistake: PartialEq, Reshape>(
     reported: &mut Vec<Mistake>,
     mistake: Mistake,
     reshape: impl FnOnce(&Mistake) -> Reshape,

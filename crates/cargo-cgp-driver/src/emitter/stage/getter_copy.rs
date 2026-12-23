@@ -7,7 +7,7 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
 };
 
 /// Rewords the `E0277` of a getter macro's `copy_value` call on a getter's owned return. The
@@ -17,7 +17,7 @@ use crate::emitter::pipeline::{
 /// [`detect::detect_getter_returns_non_copy`] confirms it structurally.
 #[cgp_impl(new GetterReturnsNonCopyStage)]
 #[uses(CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -30,7 +30,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let mistake = detect::detect_getter_returns_non_copy(tcx?, Self::primary_span(diag)?)?;
-        Some(Claim::Take(Reshape::new(
+        Some(Claim::Take(Self::new_reshape(
             ClassPlan::getter_returns_non_copy(&mistake),
             SpanPolicy::Primary,
         )))

@@ -7,7 +7,7 @@ use rustc_errors::codes::E0275;
 
 use crate::emitter::name_resolution::is_unresolved_wiring_overflow;
 use crate::emitter::pipeline::{
-    CanReadUnprovableRequirements, HasDiagnosticType, Reshape, Stage, StageComponent,
+    CanReadUnprovableRequirements, HasDiagnosticType, HasReshapeType, Stage, StageComponent,
 };
 
 /// Drops an `E0275` overflow on a requirement that a wiring entry with an unresolved value left
@@ -15,7 +15,7 @@ use crate::emitter::pipeline::{
 /// reported at the value, explains it.
 #[cgp_impl(new UnresolvedWiringOverflowStage)]
 #[uses(CanReadUnprovableRequirements)]
-#[use_type(HasDiagnosticType.{Diagnostic = DiagInner})]
+#[use_type(HasDiagnosticType.{Diagnostic = DiagInner}, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle> {
     fn run_stage(&mut self, _handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         // The recorded requirements are copied out only for an overflow.

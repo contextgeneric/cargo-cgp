@@ -6,9 +6,9 @@
 //! resolves to nothing fails during name resolution (`E0425`), before the HIR exists, so those are
 //! recognized together once resolution is over ([`plan_unresolved_names`]), from the driver's
 //! `after_expansion` callback. [`slot`] finds the entry or header a name sits in, [`header`] the
-//! provider header whose derived component a name is, [`component`] and
-//! [`declared`] look names up across the crate graph, [`name_fix`] builds the edit that repairs a
-//! name, and [`unprovable`] lists what a wiring entry with an unresolved value leaves unprovable.
+//! provider header whose derived component a name is, [`component`] and [`declared`] look names up
+//! across the crate graph, [`mod@name_fix`] builds the edit that repairs a name, and [`unprovable`]
+//! lists what a wiring entry with an unresolved value leaves unprovable.
 
 mod component;
 mod consumer_trait_key;

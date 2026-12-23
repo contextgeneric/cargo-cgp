@@ -13,8 +13,8 @@ use rustc_span::def_id::DefId;
 use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::detect::{self, DetectedUndeclaredRequirement, DetectedUnimportedAbstractType};
 use crate::emitter::pipeline::{
-    CanEditBuffer, CanReadArgument, CanReadDiagnostic, HasDiagnosticType, HasSpanType, Reshape,
-    Stage, StageComponent,
+    CanEditBuffer, CanReadArgument, CanReadDiagnostic, HasDiagnosticType, HasReshapeType,
+    HasSpanType, Stage, StageComponent,
 };
 
 /// An abstract type reported as used but not imported: the trait declaring it, the generated item
@@ -57,7 +57,7 @@ pub trait HasUnimportedMemory {
 /// requirement's `E0277` comes first.
 #[cgp_impl(new UnimportedAbstractTypeStage)]
 #[uses(HasUnimportedMemory, CanReadDiagnostic, DetectUnimported)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn collect_stage(&mut self, tcx: Option<TyCtxt<'tcx>>, diag: &Diagnostic) {
         if let Some(detected) = Self::detect_unimported(tcx, diag) {
@@ -87,7 +87,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             item: detected.item,
             span,
         });
-        Some(Claim::Take(Reshape::new(
+        Some(Claim::Take(Self::new_reshape(
             ClassPlan::unimported_abstract_type(&detected.unimported),
             SpanPolicy::Primary,
         )))
@@ -103,7 +103,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
 /// macro's call site, without rustc's note that the error originates in the macro.
 #[cgp_impl(new UndeclaredRequirementStage)]
 #[uses(HasUnimportedMemory, CanReadDiagnostic, ConvertUnresolvedAbstractType)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -158,7 +158,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             requirements: kept,
             ..requirement
         };
-        Some(Claim::Take(Reshape::new(
+        Some(Claim::Take(Self::new_reshape(
             ClassPlan::undeclared_requirement(&requirement),
             SpanPolicy::PrimaryCallSite,
         )))
@@ -171,7 +171,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
 /// declares it, so the requirement that names the trait is where the use is recognized. Returns
 /// whether one was found.
 #[cgp_fn]
-#[uses(HasUnimportedMemory, CanReadDiagnostic, CanEditBuffer)]
+#[uses(HasUnimportedMemory, CanReadDiagnostic, CanEditBuffer, HasReshapeType)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
 pub fn convert_unresolved_abstract_type(
     &mut self,
@@ -186,7 +186,7 @@ pub fn convert_unresolved_abstract_type(
                 == Some(unimported.type_name.as_str())
             && Self::primary_span(diag).is_some_and(|span| impl_span.contains(span))
     };
-    let reshape = Reshape::new(
+    let reshape = Self::new_reshape(
         ClassPlan::unimported_abstract_type(&unimported),
         SpanPolicy::Primary,
     );

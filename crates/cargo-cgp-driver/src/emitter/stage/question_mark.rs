@@ -5,7 +5,8 @@ use cgp::prelude::*;
 use rustc_span::Span;
 
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, HasSpanType, Stage,
+    StageComponent,
 };
 
 /// The primary spans of every CGP failure the emitter recognized this compilation, which its tails
@@ -25,7 +26,7 @@ pub trait HasCgpSpans {
 /// the `?` cascade is dropped.
 #[cgp_impl(new QuestionMarkCascade)]
 #[uses(HasCgpSpans, CanReadDiagnostic, CanReadSpans)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle> {
     fn run_stage(&mut self, _handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         if !Self::main_message(diag).is_some_and(is_question_mark_cascade_text) {

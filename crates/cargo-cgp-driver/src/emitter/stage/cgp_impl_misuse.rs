@@ -15,8 +15,8 @@ use rustc_span::Span;
 use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::detect::{self, DetectedCgpImplMisuse};
 use crate::emitter::pipeline::{
-    CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasSpanType, Reshape,
-    Stage, StageComponent,
+    CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasReshapeType,
+    HasSpanType, Stage, StageComponent,
 };
 
 /// The crate's `#[cgp_impl]` header mistakes, detected once.
@@ -33,7 +33,7 @@ pub trait HasCgpImplMisuses {
 /// those already buffered as it reshapes, and those that follow as they arrive.
 #[cgp_impl(new CgpImplMisuseStage)]
 #[uses(HasCgpImplMisuses, CanReadDiagnostic, CanEditBuffer, IsCgpImplSibling)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -60,7 +60,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         {
             // Keep rustc's caret, already on the misused trait name, without its "expected N
             // generic arguments" label, which no longer fits the reshaped message.
-            let reshape = Reshape::new(
+            let reshape = Self::new_reshape(
                 ClassPlan::cgp_impl_misuse(&misuse.misuse),
                 SpanPolicy::Primary,
             );

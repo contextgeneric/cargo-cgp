@@ -10,8 +10,8 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanReadSpans, CanSearchMessages, HasDiagnosticType, HasSpanType, Reshape,
-    Stage, StageComponent,
+    CanReadDiagnostic, CanReadSpans, CanSearchMessages, HasDiagnosticType, HasReshapeType,
+    HasSpanType, Stage, StageComponent,
 };
 
 /// Rewords the vague `E0599` a trait called in a `#[cgp_fn]` or `#[cgp_impl]` body without
@@ -24,7 +24,7 @@ use crate::emitter::pipeline::{
 /// mistake.
 #[cgp_impl(new UndeclaredTraitStage)]
 #[uses(CanReadDiagnostic, CanSearchMessages, CanReadSpans)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -40,7 +40,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         let spans = Self::all_spans(diag);
         let claim = detect::detect_undeclared_trait(tcx?, Self::primary_span(diag)?, &spans)?;
         Some(claim.map(|undeclared| {
-            Reshape::new(
+            Self::new_reshape(
                 ClassPlan::undeclared_trait(&undeclared),
                 SpanPolicy::Primary,
             )
@@ -56,7 +56,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
 /// help is read. [`detect::detect_missing_use_provider`] confirms it structurally.
 #[cgp_impl(new MissingUseProviderStage)]
 #[uses(CanReadDiagnostic, CanSearchMessages)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -68,7 +68,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let missing = detect::detect_missing_use_provider(tcx?, Self::primary_span(diag)?)?;
-        Some(Claim::Take(Reshape::new(
+        Some(Claim::Take(Self::new_reshape(
             ClassPlan::missing_use_provider(&missing),
             SpanPolicy::Primary,
         )))

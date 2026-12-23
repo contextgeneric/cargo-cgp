@@ -26,7 +26,7 @@ use crate::emitter::crate_facts::{
 use crate::emitter::deferred::{DeferredTarget, defer, is_deferring, register_target, take_queued};
 use crate::emitter::edit::{
     bound_candidate_lists, is_question_mark_cascade, main_message_text, message_signature,
-    push_name_fix,
+    push_suggestion,
 };
 use crate::emitter::fallback::{render_or_untransformed, transform_or_original};
 use crate::emitter::flush::render;
@@ -149,11 +149,11 @@ impl<E: Emitter> CgpEmitter<E> {
     /// Write `reshape` into `diag` and buffer the result: the tail every reshaping stage shares.
     /// The wording and the span go first, then the post-processing of a rewritten diagnostic, and
     /// the span record that lets a later `?` cascade on the same expression be dropped.
-    fn reshape(&mut self, mut diag: DiagInner, reshape: Reshape) {
-        let Reshape { plan, span, fix } = reshape;
+    fn reshape(&mut self, mut diag: DiagInner, reshape: Reshape<Self>) {
+        let Reshape::<Self> { plan, span, fix } = reshape;
         apply_reshape(&mut diag, plan, span);
         if let Some(fix) = fix {
-            push_name_fix(&mut diag, *fix);
+            push_suggestion(&mut diag, fix.message, fix.parts, fix.machine_applicable);
         }
         self.postprocess(&mut diag, Origin::Rewritten);
         self.record_cgp_spans(&diag);
@@ -352,7 +352,7 @@ impl<E: Emitter> CanEditBuffer for CgpEmitter<E> {
     fn reshape_first(
         &mut self,
         is_use: &dyn Fn(&DiagInner) -> bool,
-        reshape: Reshape,
+        reshape: Reshape<Self>,
     ) -> Option<Span> {
         let mut reshape = Some(reshape);
         let mut reshaped = None;
@@ -363,7 +363,7 @@ impl<E: Emitter> CanEditBuffer for CgpEmitter<E> {
             if !is_use(diag) {
                 return true;
             }
-            let Some(Reshape { plan, span, .. }) = reshape.take() else {
+            let Some(Reshape::<Self> { plan, span, .. }) = reshape.take() else {
                 return false;
             };
             reshaped = diag.span.primary_span();

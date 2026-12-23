@@ -7,7 +7,8 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, HasSpanType, Stage,
+    StageComponent,
 };
 
 /// Rewords the `E0119` between a hand-written impl of a `#[cgp_auto_dispatch]` trait and the
@@ -17,7 +18,7 @@ use crate::emitter::pipeline::{
 /// wrote keeps rustc's error.
 #[cgp_impl(new AutoDispatchOverlapStage)]
 #[uses(CanReadDiagnostic, CanReadSpans)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -28,7 +29,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let overlap = detect::classify_auto_dispatch_overlap(tcx?, &Self::labelled_spans(diag))?;
-        Some(Claim::Take(Reshape::new(
+        Some(Claim::Take(Self::new_reshape(
             ClassPlan::auto_dispatch_overlap(&overlap),
             SpanPolicy::Keep,
         )))

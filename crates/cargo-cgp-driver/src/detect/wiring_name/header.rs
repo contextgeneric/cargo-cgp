@@ -18,7 +18,8 @@ use rustc_span::def_id::{DefId, LocalDefId, LocalModId};
 use rustc_span::{BytePos, Span};
 
 use crate::config::COMPONENT_MARKER_SUFFIX;
-use crate::detect::wiring_name::{NameFix, import_edit};
+use crate::detect::wiring_name::{FixCx, import_edit, name_fix};
+use crate::emitter::Suggestion;
 use crate::resolve::query::{
     has_one_import_path, import_path, local_trait_impls, provider_blanket_marker, same_range,
 };
@@ -154,7 +155,7 @@ pub fn derived_component_fix(
     tcx: TyCtxt<'_>,
     header: &ProviderHeader<'_>,
     name_span: Span,
-) -> Option<NameFix> {
+) -> Option<Suggestion<FixCx>> {
     let (args, all_written) = attribute_args(tcx, header);
     let marker_name = tcx.item_name(header.marker).to_string();
     let module = module_of(tcx, header);
@@ -163,7 +164,7 @@ pub fn derived_component_fix(
             .and_then(|naming| naming.insertion)
     };
     if key_in_scope(tcx, module, header.marker) {
-        return NameFix::new(
+        return name_fix(
             tcx,
             derived_component_name_fix_message(false),
             vec![naming(&marker_name)?],
@@ -177,9 +178,9 @@ pub fn derived_component_fix(
             let one_path = has_one_import_path(tcx, header.marker, module.to_local_def_id());
             let edits = vec![import, naming(&marker_name)?];
             let message = derived_component_name_fix_message(true);
-            NameFix::new(tcx, message, edits, name_span, all_written && one_path)
+            name_fix(tcx, message, edits, name_span, all_written && one_path)
         }
-        None => NameFix::new(
+        None => name_fix(
             tcx,
             derived_component_name_fix_message(false),
             vec![naming(&path)?],

@@ -7,14 +7,14 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
 };
 
 /// Rewords the `E0782` a consumer trait as a wiring key produces. rustc reports a trait where a
 /// type belongs and suggests `dyn`; the reshape names the component the key should be.
 #[cgp_impl(new ConsumerTraitAsKeyStage)]
 #[uses(CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -25,7 +25,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let name = detect::detect_consumer_trait_as_key(tcx?, Self::primary_span(diag)?)?;
-        Some(Claim::Take(Reshape::new(
+        Some(Claim::Take(Self::new_reshape(
             ClassPlan::unresolved_wiring_name(&UnresolvedWiringName::ConsumerTraitAsKey(name)),
             SpanPolicy::Primary,
         )))

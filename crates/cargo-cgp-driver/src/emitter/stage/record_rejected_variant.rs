@@ -6,7 +6,7 @@ use cgp::prelude::*;
 use rustc_span::Span;
 
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
 };
 
 /// The primary spans of the variants that `#[derive(CgpData)]` rejected this compilation, so a
@@ -23,7 +23,7 @@ pub trait HasRejectedVariantSpans {
 /// it causes.
 #[cgp_impl(new RecordRejectedVariant)]
 #[uses(HasRejectedVariantSpans, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle> {
     fn run_stage(&mut self, _handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         if Self::code(diag).is_none()

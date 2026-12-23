@@ -54,7 +54,7 @@ impl CanEditBuffer for TestEmitter {
     fn reshape_first(
         &mut self,
         _is_use: &dyn Fn(&DiagInner) -> bool,
-        _reshape: Reshape,
+        _reshape: Reshape<Self>,
     ) -> Option<Span> {
         unreachable!("the misuse stage reshapes no buffered diagnostic");
     }
@@ -62,7 +62,7 @@ impl CanEditBuffer for TestEmitter {
 
 impl TestEmitter {
     /// The stage's claim on `diag`, without a compiler handle.
-    fn run(&mut self, diag: &DiagInner) -> Option<Claim<Reshape>> {
+    fn run(&mut self, diag: &DiagInner) -> Option<Claim<Reshape<Self>>> {
         self.run_stage(None::<TyCtxt<'_>>, diag)
     }
 }

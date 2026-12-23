@@ -7,7 +7,7 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
 };
 
 /// Rewords the `E0107` that `#[uses(AreaCalculator)]` produces, where a dependency names the
@@ -16,7 +16,7 @@ use crate::emitter::pipeline::{
 /// names the consumer trait to declare and keeps the caret on the trait name.
 #[cgp_impl(new ProviderTraitInUsesStage)]
 #[uses(CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
@@ -27,7 +27,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let misuse = detect::detect_provider_trait_in_uses(tcx?, Self::primary_span(diag)?)?;
-        Some(Claim::Take(Reshape::new(
+        Some(Claim::Take(Self::new_reshape(
             ClassPlan::provider_trait_in_uses(&misuse),
             SpanPolicy::Primary,
         )))

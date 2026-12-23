@@ -3,7 +3,7 @@
 use cargo_cgp_error_processing::Claim;
 use cgp::prelude::*;
 
-use crate::emitter::pipeline::Reshape;
+use crate::emitter::pipeline::HasReshapeType;
 
 /// The type of a diagnostic: rustc's `DiagInner` on the emitter.
 #[cgp_type]
@@ -23,7 +23,7 @@ pub trait HasSpanType {
 /// `TyCtxt<'tcx>`. A stage is a type without state. What it remembers between diagnostics lives in
 /// the context, behind an accessor trait of its own.
 #[cgp_component(Stage)]
-#[use_type(HasDiagnosticType.Diagnostic)]
+#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
 pub trait CanRunStage<Handle> {
     /// Record what `diag` shows, before any diagnostic of the analysis's queue is transformed. Most
     /// stages record nothing.
