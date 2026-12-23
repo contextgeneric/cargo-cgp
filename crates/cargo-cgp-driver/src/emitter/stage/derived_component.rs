@@ -1,6 +1,6 @@
 //! The stage for a provider header whose derived component lacks the parameters its key takes.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
+use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy, UnresolvedWiringName};
 use rustc_errors::DiagInner;
 use rustc_errors::codes::E0107;
 use rustc_middle::ty::TyCtxt;
@@ -36,7 +36,8 @@ pub fn derived_component_without_args(
         return None;
     }
     let name = detect::derived_component_name(tcx, &header)?;
-    let reshape = match detect::derived_component_fix(tcx, &header, &name, primary_span) {
+    let name = UnresolvedWiringName::DerivedComponentName(name);
+    let reshape = match detect::derived_component_fix(tcx, &header, primary_span) {
         Some(fix) => Reshape::new(
             ClassPlan::unresolved_wiring_name_beside_fix(&name),
             SpanPolicy::Primary,

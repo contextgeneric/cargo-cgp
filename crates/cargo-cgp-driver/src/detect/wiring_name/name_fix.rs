@@ -9,7 +9,7 @@
 //! same `use` line ([`import_edit`]) when the key is not in scope there.
 
 use cargo_cgp_error_processing::{
-    UnresolvedWiringName, component_import_line, unresolved_wiring_name_fix_message,
+    COMPONENT_IMPORT_FIX_MESSAGE, ComponentNotImported, component_import_line,
 };
 use rustc_hir::ItemKind;
 use rustc_middle::ty::TyCtxt;
@@ -34,13 +34,11 @@ pub struct NameFix {
 }
 
 impl NameFix {
-    /// The fix of `name` that makes `edits` and keeps the name at `name_span`, worded with
-    /// `imports_component` when one edit imports the component. `None` when `name` has no fix, or
-    /// a span is not one the program can edit, or the spans are in different files.
+    /// The fix worded `message` that makes `edits` and keeps the name at `name_span`. `None` when a
+    /// span is not one the program can edit, or the spans are in different files.
     pub fn new(
         tcx: TyCtxt<'_>,
-        name: &UnresolvedWiringName,
-        imports_component: bool,
+        message: &str,
         edits: Vec<(Span, String)>,
         name_span: Span,
         machine_applicable: bool,
@@ -55,7 +53,7 @@ impl NameFix {
             return None;
         }
         Some(Self {
-            message: unresolved_wiring_name_fix_message(name, imports_component)?.to_owned(),
+            message: message.to_owned(),
             edits,
             name_span,
             name_text: source_map.span_to_snippet(name_span).ok()?,
@@ -71,18 +69,14 @@ pub fn import_fix(
     tcx: TyCtxt<'_>,
     owner: LocalDefId,
     marker: DefId,
-    name: &UnresolvedWiringName,
+    name: &ComponentNotImported,
     name_span: Span,
 ) -> Option<NameFix> {
-    let UnresolvedWiringName::ComponentNotImported { path, .. } = name else {
-        return None;
-    };
     let module = tcx.parent_module_from_def_id(owner);
     NameFix::new(
         tcx,
-        name,
-        true,
-        vec![import_edit(tcx, module, path)?],
+        COMPONENT_IMPORT_FIX_MESSAGE,
+        vec![import_edit(tcx, module, &name.path)?],
         name_span,
         has_one_import_path(tcx, marker, module.to_local_def_id()),
     )

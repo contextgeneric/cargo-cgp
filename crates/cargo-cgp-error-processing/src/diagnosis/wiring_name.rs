@@ -12,196 +12,151 @@ use crate::code::{
 /// derives, that does not resolve.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UnresolvedWiringName {
-    /// A key names the consumer trait `consumer` where its component `component` belongs.
-    ConsumerTraitAsKey {
-        /// The consumer trait the key names.
-        consumer: String,
-        /// The component the key should name.
-        component: String,
-    },
-    /// A key, or the component a provider header derives, names the component `component`, which
-    /// exists but is not in scope; `path` is the path a `use` imports it by.
-    ComponentNotImported {
-        /// The component the key names.
-        component: String,
-        /// The path a `use` imports it by.
-        path: String,
-    },
-    /// A provider header names its provider trait through the module `module`, which re-exports the
-    /// trait without its component `component`, so the component the header derives through the
-    /// same module does not resolve; `trait_path` names the trait through the module that defines
-    /// its component.
-    ComponentNotInModule {
-        /// The component the header derives.
-        component: String,
-        /// The module the header names the trait through.
-        module: String,
-        /// The trait's path through the module that defines its component.
-        trait_path: String,
-    },
-    /// A provider header derives the component `derived` from the trait name `written`, but the
-    /// component of the provider trait `provider_trait` is `component`, because the trait is
-    /// imported under another name or the component's `name:` renames its key or gives it
-    /// parameters; `attribute` is the header's attribute naming the component explicitly.
-    DerivedComponentName {
-        /// The component the header derives.
-        derived: String,
-        /// The trait name the header writes.
-        written: String,
-        /// The provider trait the name resolves to.
-        provider_trait: String,
-        /// The trait's component as declared, with its parameters.
-        component: String,
-        /// The header's attribute with the component named, such as
-        /// `#[cgp_impl(new GreetHello: GreeterComponent)]`.
-        attribute: String,
-        /// Whether the module imports the component by name, an import rustc calls unused while
-        /// the header derives another name.
-        imports_component: bool,
-    },
-    /// A key `key` names no component, and stripping its `Component` suffix names the consumer
-    /// trait `consumer`, whose component is `component`.
-    KeyNamesNoComponent {
-        /// The key as written.
-        key: String,
-        /// The consumer trait the key names without its suffix.
-        consumer: String,
-        /// The component of that consumer trait.
-        component: String,
-    },
-    /// A value names the provider `provider`, which is never declared, for the component `key`;
-    /// `near_miss` is a provider of that component with a similar name, when one exists.
-    ProviderNotDeclared {
-        /// The provider the value names.
-        provider: String,
-        /// The component the value is wired for.
-        key: String,
-        /// A provider of that component with a similar name, when one exists.
-        near_miss: Option<String>,
-    },
-    /// `#[cgp_impl(provider)]` names a provider struct that is never declared.
-    CgpImplProviderNotDeclared {
-        /// The provider the attribute names.
-        provider: String,
-    },
-    /// A type `name` written in the `@`-path of a wiring key or value is never declared;
-    /// `whole_segment` says the type is a segment of the path by itself, which a lowercase spelling
-    /// would turn into a symbol, rather than a type nested in a segment's generic arguments.
-    PathTypeNotDeclared {
-        /// The type as written.
-        name: String,
-        /// Whether the type is a segment of the path by itself.
-        whole_segment: bool,
-    },
+    /// `[CGP-E040]`: a key names a consumer trait.
+    ConsumerTraitAsKey(ConsumerTraitAsKey),
+    /// `[CGP-E041]`: a component exists but is not in scope.
+    ComponentNotImported(ComponentNotImported),
+    /// `[CGP-E041]`: the module a provider header names its trait through lacks the component.
+    ComponentNotInModule(ComponentNotInModule),
+    /// `[CGP-E070]`: a provider header derives a name that is not its component's.
+    DerivedComponentName(DerivedComponentName),
+    /// `[CGP-E042]`: a key guessed from a consumer trait's name names no component.
+    KeyNamesNoComponent(KeyNamesNoComponent),
+    /// `[CGP-E043]`: a value names a provider that is never declared.
+    ProviderNotDeclared(ProviderNotDeclared),
+    /// `[CGP-E038]`: `#[cgp_impl]` names a provider struct that is never declared.
+    CgpImplProviderNotDeclared(CgpImplProviderNotDeclared),
+    /// `[CGP-E044]`: a type in an `@`-path is never declared.
+    PathTypeNotDeclared(PathTypeNotDeclared),
 }
 
-/// The coded header that replaces the compiler's message for `name`.
-pub fn plan_unresolved_wiring_name(name: &UnresolvedWiringName) -> String {
-    match name {
-        UnresolvedWiringName::ConsumerTraitAsKey { consumer, .. } => format!(
-            "[{CONSUMER_TRAIT_AS_KEY}] the wiring key `{consumer}` is a consumer trait, but a key \
-             names a component",
-        ),
-        UnresolvedWiringName::ComponentNotImported { component, .. } => {
-            format!("[{COMPONENT_NOT_IMPORTED}] the component `{component}` is not in scope")
-        }
-        UnresolvedWiringName::ComponentNotInModule {
-            component, module, ..
-        } => format!(
-            "[{COMPONENT_NOT_IMPORTED}] the component `{component}` is not in module `{module}`"
-        ),
-        UnresolvedWiringName::DerivedComponentName {
-            derived,
-            written,
-            provider_trait,
-            component,
-            ..
-        } => format!(
-            "[{DERIVED_COMPONENT_NAME}] the header derives the component `{derived}` from the \
-             trait name `{written}`, but the component of `{provider_trait}` is `{component}`"
-        ),
-        UnresolvedWiringName::KeyNamesNoComponent { key, .. } => {
-            format!("[{KEY_NAMES_NO_COMPONENT}] the wiring key `{key}` names no component")
-        }
-        UnresolvedWiringName::ProviderNotDeclared { provider, key, .. } => format!(
-            "[{PROVIDER_NOT_DECLARED}] the provider `{provider}` wired for `{key}` is not declared",
-        ),
-        UnresolvedWiringName::CgpImplProviderNotDeclared { provider } => {
-            format!("[{CGP_IMPL_PROVIDER_NOT_DECLARED}] the provider `{provider}` is not declared",)
-        }
-        UnresolvedWiringName::PathTypeNotDeclared { name, .. } => {
-            format!("[{PATH_TYPE_NOT_DECLARED}] the type `{name}` in a wiring path is not declared")
-        }
-    }
+/// A key names the consumer trait `consumer` where its component `component` belongs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConsumerTraitAsKey {
+    /// The consumer trait the key names.
+    pub consumer: String,
+    /// The component the key should name.
+    pub component: String,
 }
 
-/// The `help` naming the fix, or `None` when the tool has no fix to offer (an undeclared provider
-/// with no near miss, a type nested in a segment of a path).
-pub fn unresolved_wiring_name_help(name: &UnresolvedWiringName) -> Option<String> {
-    match name {
-        UnresolvedWiringName::ConsumerTraitAsKey { component, .. } => {
-            Some(format!("name its component instead: `{component}`"))
-        }
-        UnresolvedWiringName::ComponentNotImported { path, .. } => {
-            Some(format!("import it with `use {path};`"))
-        }
-        UnresolvedWiringName::ComponentNotInModule {
-            component,
-            module,
-            trait_path,
-        } => Some(format!(
-            "name the trait as `{trait_path}`, through the module that defines its component, or \
-             re-export `{component}` from `{module}` beside the trait"
-        )),
-        UnresolvedWiringName::DerivedComponentName { attribute, .. } => Some(format!(
-            "name the component in the attribute: `{attribute}`"
-        )),
-        UnresolvedWiringName::KeyNamesNoComponent {
-            consumer,
-            component,
-            ..
-        } => Some(format!(
-            "name the component of `{consumer}` instead: `{component}`"
-        )),
-        UnresolvedWiringName::ProviderNotDeclared { key, near_miss, .. } => {
-            near_miss.as_ref().map(|near_miss| {
-                format!("a provider of `{key}` with a similar name exists: `{near_miss}`")
-            })
-        }
-        UnresolvedWiringName::CgpImplProviderNotDeclared { provider } => {
-            Some(format!("declare it with `#[cgp_impl(new {provider})]`"))
-        }
-        UnresolvedWiringName::PathTypeNotDeclared {
-            name,
-            whole_segment: true,
-            ..
-        } => Some(format!(
-            "declare or import the type `{name}`, or write the segment in lowercase to make it a \
-             symbol"
-        )),
-        UnresolvedWiringName::PathTypeNotDeclared { .. } => None,
-    }
+/// A key, or the component a provider header derives, names the component `component`, which
+/// exists but is not in scope; `path` is the path a `use` imports it by.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ComponentNotImported {
+    /// The component the key names.
+    pub component: String,
+    /// The path a `use` imports it by.
+    pub path: String,
 }
 
-/// The message of the fix that repairs `name` as an edit, the structured form of its help, for the
-/// mistakes whose help is one: the import of a component not in scope, whose inserted line,
-/// [`component_import_line`], shows the path, and the component named in a provider header's
-/// attribute, which `imports_component` says the fix also imports. `None` for the others.
-pub fn unresolved_wiring_name_fix_message(
-    name: &UnresolvedWiringName,
-    imports_component: bool,
-) -> Option<&'static str> {
-    match name {
-        UnresolvedWiringName::ComponentNotImported { .. } => Some("import the component"),
-        UnresolvedWiringName::DerivedComponentName { .. } if imports_component => {
-            Some("import the component and name it in the attribute")
-        }
-        UnresolvedWiringName::DerivedComponentName { .. } => {
-            Some("name the component in the attribute")
-        }
-        _ => None,
-    }
+/// A provider header names its provider trait through the module `module`, which re-exports the
+/// trait without its component `component`, so the component the header derives through the
+/// same module does not resolve; `trait_path` names the trait through the module that defines
+/// its component.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ComponentNotInModule {
+    /// The component the header derives.
+    pub component: String,
+    /// The module the header names the trait through.
+    pub module: String,
+    /// The trait's path through the module that defines its component.
+    pub trait_path: String,
 }
+
+/// A provider header derives the component `derived` from the trait name `written`, but the
+/// component of the provider trait `provider_trait` is `component`, because the trait is
+/// imported under another name or the component's `name:` renames its key or gives it
+/// parameters; `attribute` is the header's attribute naming the component explicitly.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DerivedComponentName {
+    /// The component the header derives.
+    pub derived: String,
+    /// The trait name the header writes.
+    pub written: String,
+    /// The provider trait the name resolves to.
+    pub provider_trait: String,
+    /// The trait's component as declared, with its parameters.
+    pub component: String,
+    /// The header's attribute with the component named, such as
+    /// `#[cgp_impl(new GreetHello: GreeterComponent)]`.
+    pub attribute: String,
+    /// Whether the module imports the component by name, an import rustc calls unused while
+    /// the header derives another name.
+    pub imports_component: bool,
+}
+
+/// A key `key` names no component, and stripping its `Component` suffix names the consumer
+/// trait `consumer`, whose component is `component`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeyNamesNoComponent {
+    /// The key as written.
+    pub key: String,
+    /// The consumer trait the key names without its suffix.
+    pub consumer: String,
+    /// The component of that consumer trait.
+    pub component: String,
+}
+
+/// A value names the provider `provider`, which is never declared, for the component `key`;
+/// `near_miss` is a provider of that component with a similar name, when one exists.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProviderNotDeclared {
+    /// The provider the value names.
+    pub provider: String,
+    /// The component the value is wired for.
+    pub key: String,
+    /// A provider of that component with a similar name, when one exists.
+    pub near_miss: Option<String>,
+}
+
+/// `#[cgp_impl(provider)]` names a provider struct that is never declared.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CgpImplProviderNotDeclared {
+    /// The provider the attribute names.
+    pub provider: String,
+}
+
+/// A type `name` written in the `@`-path of a wiring key or value is never declared;
+/// `whole_segment` says the type is a segment of the path by itself, which a lowercase spelling
+/// would turn into a symbol, rather than a type nested in a segment's generic arguments.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PathTypeNotDeclared {
+    /// The type as written.
+    pub name: String,
+    /// Whether the type is a segment of the path by itself.
+    pub whole_segment: bool,
+}
+
+/// The coded header for a consumer trait written as a key.
+pub fn plan_consumer_trait_as_key(name: &ConsumerTraitAsKey) -> String {
+    format!(
+        "[{CONSUMER_TRAIT_AS_KEY}] the wiring key `{}` is a consumer trait, but a key names a \
+         component",
+        name.consumer,
+    )
+}
+
+/// The `help` that names the component the key should name.
+pub fn consumer_trait_as_key_help(name: &ConsumerTraitAsKey) -> String {
+    format!("name its component instead: `{}`", name.component)
+}
+
+/// The coded header for a component that is not in scope.
+pub fn plan_component_not_imported(name: &ComponentNotImported) -> String {
+    format!(
+        "[{COMPONENT_NOT_IMPORTED}] the component `{}` is not in scope",
+        name.component
+    )
+}
+
+/// The `help` that names the component's import.
+pub fn component_not_imported_help(name: &ComponentNotImported) -> String {
+    format!("import it with `use {};`", name.path)
+}
+
+/// The message of the fix that imports a component not in scope, the structured form of
+/// [`component_not_imported_help`]: the inserted line, [`component_import_line`], shows the path.
+pub const COMPONENT_IMPORT_FIX_MESSAGE: &str = "import the component";
 
 /// The `use` line that imports a component by `path`, as the fix inserts it at the start of a
 /// line before an item indented by `indent`: indented the same way, ending with a line break, and
@@ -212,24 +167,147 @@ pub fn component_import_line(path: &str, module_has_use: bool, indent: &str) -> 
     format!("{indent}use {path};\n{blank_line}")
 }
 
-/// The `note` saying why the name does not resolve, for the provider-header mistakes whose cause
-/// the header alone does not show, or `None`.
-pub fn unresolved_wiring_name_note(name: &UnresolvedWiringName) -> Option<String> {
-    match name {
-        UnresolvedWiringName::ComponentNotInModule { module, .. } => Some(format!(
-            "the header names its provider trait through `{module}`, so the macro names the \
-             trait's component through that module too"
-        )),
-        UnresolvedWiringName::DerivedComponentName {
-            written,
-            provider_trait,
-            component,
-            imports_component: true,
-            ..
-        } if written != provider_trait => Some(format!(
+/// The coded header for a component that the module a header names its trait through lacks.
+pub fn plan_component_not_in_module(name: &ComponentNotInModule) -> String {
+    let ComponentNotInModule {
+        component, module, ..
+    } = name;
+    format!("[{COMPONENT_NOT_IMPORTED}] the component `{component}` is not in module `{module}`")
+}
+
+/// The `note` that says why the macro looks for the component in that module, which the header
+/// alone does not show.
+pub fn component_not_in_module_note(name: &ComponentNotInModule) -> String {
+    format!(
+        "the header names its provider trait through `{}`, so the macro names the trait's component \
+         through that module too",
+        name.module
+    )
+}
+
+/// The `help` that names the trait through its component's module, or re-exports the component.
+pub fn component_not_in_module_help(name: &ComponentNotInModule) -> String {
+    let ComponentNotInModule {
+        component,
+        module,
+        trait_path,
+    } = name;
+    format!(
+        "name the trait as `{trait_path}`, through the module that defines its component, or \
+         re-export `{component}` from `{module}` beside the trait"
+    )
+}
+
+/// The coded header for a derived name that is not the component's.
+pub fn plan_derived_component_name(name: &DerivedComponentName) -> String {
+    let DerivedComponentName {
+        derived,
+        written,
+        provider_trait,
+        component,
+        ..
+    } = name;
+    format!(
+        "[{DERIVED_COMPONENT_NAME}] the header derives the component `{derived}` from the trait \
+         name `{written}`, but the component of `{provider_trait}` is `{component}`"
+    )
+}
+
+/// The `note` that says why the component's import reads as unused, when the module imports the
+/// component by name and the header names its trait under another name.
+pub fn derived_component_name_note(name: &DerivedComponentName) -> Option<String> {
+    let DerivedComponentName {
+        written,
+        provider_trait,
+        component,
+        imports_component,
+        ..
+    } = name;
+    (*imports_component && written != provider_trait).then(|| {
+        format!(
             "`{written}` imports `{provider_trait}` under another name, so the import of \
              `{component}` reads as unused while the header names `{written}`"
-        )),
-        _ => None,
+        )
+    })
+}
+
+/// The `help` that names the component in the header's attribute.
+pub fn derived_component_name_help(name: &DerivedComponentName) -> String {
+    format!("name the component in the attribute: `{}`", name.attribute)
+}
+
+/// The message of the fix that names the component in the header's attribute, the structured form
+/// of [`derived_component_name_help`]; `imports_component` says whether the fix also imports it.
+pub fn derived_component_name_fix_message(imports_component: bool) -> &'static str {
+    if imports_component {
+        "import the component and name it in the attribute"
+    } else {
+        "name the component in the attribute"
     }
+}
+
+/// The coded header for a key that names no component.
+pub fn plan_key_names_no_component(name: &KeyNamesNoComponent) -> String {
+    format!(
+        "[{KEY_NAMES_NO_COMPONENT}] the wiring key `{}` names no component",
+        name.key
+    )
+}
+
+/// The `help` that names the component of the consumer trait the key was guessed from.
+pub fn key_names_no_component_help(name: &KeyNamesNoComponent) -> String {
+    format!(
+        "name the component of `{}` instead: `{}`",
+        name.consumer, name.component
+    )
+}
+
+/// The coded header for a wired provider that is not declared.
+pub fn plan_provider_not_declared(name: &ProviderNotDeclared) -> String {
+    let ProviderNotDeclared { provider, key, .. } = name;
+    format!("[{PROVIDER_NOT_DECLARED}] the provider `{provider}` wired for `{key}` is not declared")
+}
+
+/// The `help` that names a provider with a similar name, or `None` without one.
+pub fn provider_not_declared_help(name: &ProviderNotDeclared) -> Option<String> {
+    let ProviderNotDeclared { key, near_miss, .. } = name;
+    near_miss
+        .as_ref()
+        .map(|near_miss| format!("a provider of `{key}` with a similar name exists: `{near_miss}`"))
+}
+
+/// The coded header for a `#[cgp_impl]` provider that is not declared.
+pub fn plan_cgp_impl_provider_not_declared(name: &CgpImplProviderNotDeclared) -> String {
+    format!(
+        "[{CGP_IMPL_PROVIDER_NOT_DECLARED}] the provider `{}` is not declared",
+        name.provider
+    )
+}
+
+/// The `help` that declares the provider with the `new` keyword.
+pub fn cgp_impl_provider_not_declared_help(name: &CgpImplProviderNotDeclared) -> String {
+    format!("declare it with `#[cgp_impl(new {})]`", name.provider)
+}
+
+/// The coded header for a type in an `@`-path that is not declared.
+pub fn plan_path_type_not_declared(name: &PathTypeNotDeclared) -> String {
+    format!(
+        "[{PATH_TYPE_NOT_DECLARED}] the type `{}` in a wiring path is not declared",
+        name.name
+    )
+}
+
+/// The `help` that names the fix for a type that is a segment of the path by itself, or `None` for
+/// a type nested in a segment.
+pub fn path_type_not_declared_help(name: &PathTypeNotDeclared) -> Option<String> {
+    let PathTypeNotDeclared {
+        name,
+        whole_segment,
+    } = name;
+    whole_segment.then(|| {
+        format!(
+            "declare or import the type `{name}`, or write the segment in lowercase to make it a \
+             symbol"
+        )
+    })
 }

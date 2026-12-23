@@ -12,26 +12,31 @@ use crate::diagnosis::{
     EntryMistake, GetterReturnsNonCopy, MissingUseProvider, OrphanConflict,
     ProviderImplWithoutMacro, ProviderTraitInUses, UndeclaredRequirement, UndeclaredTrait,
     UnimportedAbstractType, UnresolvedWiringName, WiringConflict, auto_dispatch_overlap_help,
-    auto_dispatch_overlap_note, check_at_unit_parameters_help, composite_step_out_of_order_help,
+    auto_dispatch_overlap_note, cgp_impl_provider_not_declared_help, check_at_unit_parameters_help,
+    component_not_imported_help, component_not_in_module_help, component_not_in_module_note,
+    composite_step_out_of_order_help, consumer_trait_as_key_help,
     consumer_trait_in_provider_bound_help, consumer_trait_in_provider_impl_help,
-    duplicate_check_help, duplicate_check_trait_help, entry_parameters_not_in_key_help,
-    generic_default_impl_help, getter_returns_non_copy_helps, log_field_not_log_value_helps,
+    derived_component_name_help, derived_component_name_note, duplicate_check_help,
+    duplicate_check_trait_help, entry_parameters_not_in_key_help, generic_default_impl_help,
+    getter_returns_non_copy_helps, key_names_no_component_help, log_field_not_log_value_helps,
     loop_key_without_variable_help, missing_use_provider_help, non_cgp_trait_in_cgp_impl_help,
-    orphan_conflict_help, plan_auto_dispatch_overlap, plan_check_at_unit_parameters,
-    plan_composite_step_out_of_order, plan_consumer_trait_in_provider_bound,
-    plan_consumer_trait_in_provider_impl, plan_duplicate_check, plan_duplicate_check_trait,
-    plan_duplicate_redirect, plan_duplicate_wiring, plan_entry_parameters_not_in_key,
-    plan_generic_default_impl, plan_getter_returns_non_copy, plan_log_field_not_log_value,
-    plan_loop_key_without_variable, plan_missing_use_provider, plan_multiple_namespaces,
-    plan_non_cgp_trait_in_cgp_impl, plan_orphan_conflict, plan_overlapping_wiring,
-    plan_provider_impl_without_macro, plan_provider_trait_in_uses,
+    orphan_conflict_help, path_type_not_declared_help, plan_auto_dispatch_overlap,
+    plan_cgp_impl_provider_not_declared, plan_check_at_unit_parameters,
+    plan_component_not_imported, plan_component_not_in_module, plan_composite_step_out_of_order,
+    plan_consumer_trait_as_key, plan_consumer_trait_in_provider_bound,
+    plan_consumer_trait_in_provider_impl, plan_derived_component_name, plan_duplicate_check,
+    plan_duplicate_check_trait, plan_duplicate_redirect, plan_duplicate_wiring,
+    plan_entry_parameters_not_in_key, plan_generic_default_impl, plan_getter_returns_non_copy,
+    plan_key_names_no_component, plan_log_field_not_log_value, plan_loop_key_without_variable,
+    plan_missing_use_provider, plan_multiple_namespaces, plan_non_cgp_trait_in_cgp_impl,
+    plan_orphan_conflict, plan_overlapping_wiring, plan_path_type_not_declared,
+    plan_provider_impl_without_macro, plan_provider_not_declared, plan_provider_trait_in_uses,
     plan_question_mark_on_foreign_error, plan_redirect_collision, plan_undeclared_requirement,
-    plan_undeclared_trait, plan_unimported_abstract_type, plan_unresolved_wiring_name,
-    plan_untyped_raise, plan_wrap_foreign_error, provider_impl_without_macro_help,
+    plan_undeclared_trait, plan_unimported_abstract_type, plan_untyped_raise,
+    plan_wrap_foreign_error, provider_impl_without_macro_help, provider_not_declared_help,
     provider_trait_in_uses_help, question_mark_on_foreign_error_helps, redirect_collision_help,
     undeclared_requirement_helps, undeclared_trait_help, unimported_abstract_type_help,
-    unresolved_wiring_name_help, unresolved_wiring_name_note, untyped_raise_helps,
-    wrap_foreign_error_helps,
+    untyped_raise_helps, wrap_foreign_error_helps,
 };
 
 /// The wording of one reshaped diagnostic: the coded header that replaces rustc's message, the
@@ -268,10 +273,52 @@ impl ClassPlan {
     /// A wiring name that does not resolve (`[CGP-E038]`, `[CGP-E040]` to `[CGP-E044]`); the help
     /// is left out when the tool knows no fix.
     pub fn unresolved_wiring_name(name: &UnresolvedWiringName) -> Self {
+        let (header, note, help) = match name {
+            UnresolvedWiringName::ConsumerTraitAsKey(name) => (
+                plan_consumer_trait_as_key(name),
+                None,
+                Some(consumer_trait_as_key_help(name)),
+            ),
+            UnresolvedWiringName::ComponentNotImported(name) => (
+                plan_component_not_imported(name),
+                None,
+                Some(component_not_imported_help(name)),
+            ),
+            UnresolvedWiringName::ComponentNotInModule(name) => (
+                plan_component_not_in_module(name),
+                Some(component_not_in_module_note(name)),
+                Some(component_not_in_module_help(name)),
+            ),
+            UnresolvedWiringName::DerivedComponentName(name) => (
+                plan_derived_component_name(name),
+                derived_component_name_note(name),
+                Some(derived_component_name_help(name)),
+            ),
+            UnresolvedWiringName::KeyNamesNoComponent(name) => (
+                plan_key_names_no_component(name),
+                None,
+                Some(key_names_no_component_help(name)),
+            ),
+            UnresolvedWiringName::ProviderNotDeclared(name) => (
+                plan_provider_not_declared(name),
+                None,
+                provider_not_declared_help(name),
+            ),
+            UnresolvedWiringName::CgpImplProviderNotDeclared(name) => (
+                plan_cgp_impl_provider_not_declared(name),
+                None,
+                Some(cgp_impl_provider_not_declared_help(name)),
+            ),
+            UnresolvedWiringName::PathTypeNotDeclared(name) => (
+                plan_path_type_not_declared(name),
+                None,
+                path_type_not_declared_help(name),
+            ),
+        };
         Self {
-            header: plan_unresolved_wiring_name(name),
-            notes: unresolved_wiring_name_note(name).into_iter().collect(),
-            helps: unresolved_wiring_name_help(name).into_iter().collect(),
+            header,
+            notes: note.into_iter().collect(),
+            helps: help.into_iter().collect(),
         }
     }
 
@@ -279,9 +326,8 @@ impl ClassPlan {
     /// since the suggestion carries the fix the help names.
     pub fn unresolved_wiring_name_beside_fix(name: &UnresolvedWiringName) -> Self {
         Self {
-            header: plan_unresolved_wiring_name(name),
-            notes: unresolved_wiring_name_note(name).into_iter().collect(),
             helps: Vec::new(),
+            ..Self::unresolved_wiring_name(name)
         }
     }
 }

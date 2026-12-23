@@ -7,7 +7,10 @@
 //! resolves, so the provider trait, and through its delegation blanket the real component, is read
 //! by `DefId`, never by name: two components whose provider traits share a name stay distinct.
 
-use cargo_cgp_error_processing::UnresolvedWiringName;
+use cargo_cgp_error_processing::{
+    ComponentNotImported, ComponentNotInModule, DerivedComponentName, UnresolvedWiringName,
+    derived_component_name_fix_message,
+};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{GenericArg, ItemKind, Path, UseKind, UseTree};
 use rustc_middle::ty::{self, GenericParamDefKind, TyCtxt};
@@ -92,24 +95,28 @@ pub fn header_component_mistake(
         return None;
     }
     if tcx.item_name(header.marker).as_str() != name || has_own_params(tcx, header.marker) {
-        return derived_component_name(tcx, header);
+        return derived_component_name(tcx, header).map(UnresolvedWiringName::DerivedComponentName);
     }
     let path = import_path(tcx, header.marker)?;
     match module {
-        None => Some(UnresolvedWiringName::ComponentNotImported {
-            component: name.to_owned(),
-            path,
-        }),
+        None => Some(UnresolvedWiringName::ComponentNotImported(
+            ComponentNotImported {
+                component: name.to_owned(),
+                path,
+            },
+        )),
         Some(module) => {
             let (defining_module, _) = path.rsplit_once("::")?;
-            Some(UnresolvedWiringName::ComponentNotInModule {
-                component: name.to_owned(),
-                module: module.to_owned(),
-                trait_path: format!(
-                    "{defining_module}::{}",
-                    tcx.item_name(header.provider_trait)
-                ),
-            })
+            Some(UnresolvedWiringName::ComponentNotInModule(
+                ComponentNotInModule {
+                    component: name.to_owned(),
+                    module: module.to_owned(),
+                    trait_path: format!(
+                        "{defining_module}::{}",
+                        tcx.item_name(header.provider_trait)
+                    ),
+                },
+            ))
         }
     }
 }
@@ -120,12 +127,12 @@ pub fn header_component_mistake(
 pub fn derived_component_name(
     tcx: TyCtxt<'_>,
     header: &ProviderHeader<'_>,
-) -> Option<UnresolvedWiringName> {
+) -> Option<DerivedComponentName> {
     let marker_name = tcx.item_name(header.marker);
     let params = own_param_names(tcx, header.marker);
     let declared = with_args(marker_name.as_str(), &params);
     let component = attribute_component(tcx, header);
-    Some(UnresolvedWiringName::DerivedComponentName {
+    Some(DerivedComponentName {
         derived: header.derived(),
         written: header.written(),
         provider_trait: tcx.item_name(header.provider_trait).to_string(),
@@ -135,7 +142,7 @@ pub fn derived_component_name(
     })
 }
 
-/// The fix for `name`, the header's derived name that is not its component's, at `name_span`: the
+/// The fix for the header's derived name that is not its component's, at `name_span`: the
 /// component added to the header's attribute, after the provider of `#[cgp_impl(...)]` or as the
 /// argument of a provider attribute. A key not in scope at the header is imported by the same fix,
 /// with the `use` line a missing component's import inserts, or written by its path when the module
@@ -146,7 +153,6 @@ pub fn derived_component_name(
 pub fn derived_component_fix(
     tcx: TyCtxt<'_>,
     header: &ProviderHeader<'_>,
-    name: &UnresolvedWiringName,
     name_span: Span,
 ) -> Option<NameFix> {
     let (args, all_written) = attribute_args(tcx, header);
@@ -159,8 +165,7 @@ pub fn derived_component_fix(
     if key_in_scope(tcx, module, header.marker) {
         return NameFix::new(
             tcx,
-            name,
-            false,
+            derived_component_name_fix_message(false),
             vec![naming(&marker_name)?],
             name_span,
             all_written,
@@ -171,12 +176,12 @@ pub fn derived_component_fix(
         Some(import) => {
             let one_path = has_one_import_path(tcx, header.marker, module.to_local_def_id());
             let edits = vec![import, naming(&marker_name)?];
-            NameFix::new(tcx, name, true, edits, name_span, all_written && one_path)
+            let message = derived_component_name_fix_message(true);
+            NameFix::new(tcx, message, edits, name_span, all_written && one_path)
         }
         None => NameFix::new(
             tcx,
-            name,
-            false,
+            derived_component_name_fix_message(false),
             vec![naming(&path)?],
             name_span,
             all_written,

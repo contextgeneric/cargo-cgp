@@ -1,6 +1,6 @@
 //! The stage for a consumer trait written as a wiring key.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
+use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy, UnresolvedWiringName};
 use rustc_errors::DiagInner;
 use rustc_errors::codes::E0782;
 use rustc_middle::ty::TyCtxt;
@@ -16,7 +16,7 @@ pub fn consumer_trait_as_key(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Optio
     }
     let name = detect::detect_consumer_trait_as_key(tcx?, diag.span.primary_span()?)?;
     Some(Claim::Take(Reshape::new(
-        ClassPlan::unresolved_wiring_name(&name),
+        ClassPlan::unresolved_wiring_name(&UnresolvedWiringName::ConsumerTraitAsKey(name)),
         SpanPolicy::Primary,
     )))
 }

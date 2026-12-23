@@ -1,7 +1,10 @@
 //! Planning what to do with the name-resolution errors of the wiring entries and `#[cgp_impl]`
 //! headers.
 
-use cargo_cgp_error_processing::{Claim, UnresolvedWiringName, similar_name};
+use cargo_cgp_error_processing::{
+    CgpImplProviderNotDeclared, Claim, PathTypeNotDeclared, ProviderNotDeclared,
+    UnresolvedWiringName, similar_name,
+};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::{DefId, LocalDefId};
@@ -107,11 +110,14 @@ pub fn plan_unresolved_names(
                     return Some(Claim::Drop);
                 }
                 let mistake = header_component_mistake(tcx, &header, name, module.as_deref())?;
-                let fix = match mistake {
-                    UnresolvedWiringName::DerivedComponentName { .. } => {
-                        derived_component_fix(tcx, &header, &mistake, *span)
+                let fix = match &mistake {
+                    UnresolvedWiringName::DerivedComponentName(_) => {
+                        derived_component_fix(tcx, &header, *span)
                     }
-                    _ => import_fix(tcx, header.impl_did, header.marker, &mistake, *span),
+                    UnresolvedWiringName::ComponentNotImported(name) => {
+                        import_fix(tcx, header.impl_did, header.marker, name, *span)
+                    }
+                    _ => None,
                 };
                 return Some(Claim::Take(with_fix(mistake, fix)));
             };
@@ -156,8 +162,13 @@ impl<'a, 'tcx> NamesPlanner<'a, 'tcx> {
         let tcx = self.tcx;
         let markers = self.markers.get_or_insert_with(|| component_markers(tcx));
         let mistake = unresolved_key(tcx, name, markers)?;
-        let marker = named_marker(tcx, name, markers);
-        let fix = marker.and_then(|marker| import_fix(tcx, impl_did, marker, &mistake, span));
+        let fix = match &mistake {
+            UnresolvedWiringName::ComponentNotImported(not_imported) => {
+                named_marker(tcx, name, markers)
+                    .and_then(|marker| import_fix(tcx, impl_did, marker, not_imported, span))
+            }
+            _ => None,
+        };
         Some(with_fix(mistake, fix))
     }
 
@@ -183,20 +194,22 @@ impl<'a, 'tcx> NamesPlanner<'a, 'tcx> {
             similar_name(name, providers.iter().map(String::as_str)).map(str::to_owned)
         });
         Some(Claim::Take(NameAction::Reword(
-            UnresolvedWiringName::ProviderNotDeclared {
+            UnresolvedWiringName::ProviderNotDeclared(ProviderNotDeclared {
                 provider: name.to_owned(),
                 key: key_text,
                 near_miss,
-            },
+            }),
         )))
     }
 
     /// A name that is the provider of a `#[cgp_impl]` header.
     fn cgp_impl_action(&mut self, name: &str) -> Option<NameAction> {
         (!self.declared.is_declared(self.tcx, name)).then(|| {
-            NameAction::Reword(UnresolvedWiringName::CgpImplProviderNotDeclared {
-                provider: name.to_owned(),
-            })
+            NameAction::Reword(UnresolvedWiringName::CgpImplProviderNotDeclared(
+                CgpImplProviderNotDeclared {
+                    provider: name.to_owned(),
+                },
+            ))
         })
     }
 
@@ -223,17 +236,20 @@ impl<'a, 'tcx> NamesPlanner<'a, 'tcx> {
             self.reported_in_paths.push(name);
             let fix = named_marker(tcx, name, markers)
                 .and_then(|marker| import_fix(tcx, impl_did, marker, &not_imported, span));
-            return Some(Claim::Take(with_fix(not_imported, fix)));
+            return Some(Claim::Take(with_fix(
+                UnresolvedWiringName::ComponentNotImported(not_imported),
+                fix,
+            )));
         }
         if self.declared.is_declared(tcx, name) {
             return None;
         }
         self.reported_in_paths.push(name);
         Some(Claim::Take(NameAction::RewordHeader(
-            UnresolvedWiringName::PathTypeNotDeclared {
+            UnresolvedWiringName::PathTypeNotDeclared(PathTypeNotDeclared {
                 name: name.to_owned(),
                 whole_segment,
-            },
+            }),
         )))
     }
 }

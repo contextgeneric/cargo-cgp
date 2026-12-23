@@ -1,7 +1,7 @@
 //! Recognizing a consumer trait written as a wiring key, as the compiler lowers the entry
 //! (`E0782`).
 
-use cargo_cgp_error_processing::UnresolvedWiringName;
+use cargo_cgp_error_processing::ConsumerTraitAsKey;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{QPath, TyKind};
 use rustc_middle::ty::TyCtxt;
@@ -13,7 +13,7 @@ use crate::resolve::query::is_consumer_trait;
 
 /// Recognize an `E0782` at `span` as a consumer trait written as a wiring key: the span is the key
 /// of a wiring entry, the key resolves to a CGP consumer trait, and that trait has a component.
-pub fn detect_consumer_trait_as_key(tcx: TyCtxt<'_>, span: Span) -> Option<UnresolvedWiringName> {
+pub fn detect_consumer_trait_as_key(tcx: TyCtxt<'_>, span: Span) -> Option<ConsumerTraitAsKey> {
     let NameSlot::Key { key, .. } = name_slot_at(tcx, span)? else {
         return None;
     };
@@ -31,7 +31,7 @@ pub fn detect_consumer_trait_as_key(tcx: TyCtxt<'_>, span: Span) -> Option<Unres
         return None;
     }
     let component_did = consumer_component(tcx, consumer_did)?;
-    Some(UnresolvedWiringName::ConsumerTraitAsKey {
+    Some(ConsumerTraitAsKey {
         consumer: tcx.item_name(consumer_did).to_string(),
         component: tcx.item_name(component_did).to_string(),
     })

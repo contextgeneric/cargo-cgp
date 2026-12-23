@@ -15,13 +15,14 @@
 //!   text end to end.
 
 use cargo_cgp_error_processing::{
-    AutoDispatchOverlap, BorrowShape, CgpImplMisuse, CheckForm, CheckMistake, CheckTraitName,
-    ClassPlan, CompositeStepOutOfOrder, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl,
-    DuplicateCheck, DuplicateCheckTrait, DuplicateWiring, GetterReturnsNonCopy, MissingUseProvider,
-    NonCgpTraitInCgpImpl, OrphanConflict, OrphanTrigger, OverlapTarget, OwnedGetter,
-    ProviderImplWithoutMacro, ProviderTraitInUses, RedirectCollision, Requirement,
-    UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName,
-    WiringConflict, WiringKey,
+    AutoDispatchOverlap, BorrowShape, CgpImplMisuse, CgpImplProviderNotDeclared, CheckForm,
+    CheckMistake, CheckTraitName, ClassPlan, CompositeStepOutOfOrder, ConsumerTraitAsKey,
+    ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, DuplicateCheck, DuplicateCheckTrait,
+    DuplicateWiring, GetterReturnsNonCopy, MissingUseProvider, NonCgpTraitInCgpImpl,
+    OrphanConflict, OrphanTrigger, OverlapTarget, OwnedGetter, PathTypeNotDeclared,
+    ProviderImplWithoutMacro, ProviderNotDeclared, ProviderTraitInUses, RedirectCollision,
+    Requirement, UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType,
+    UnresolvedWiringName, WiringConflict, WiringKey,
 };
 
 /// Check `plan`, the row named `case`, against the property above: its header carries `code`, and
@@ -364,22 +365,23 @@ fn lowering_rows() -> Vec<Row> {
 }
 
 fn wiring_name_rows() -> Vec<Row> {
-    let consumer_key = UnresolvedWiringName::ConsumerTraitAsKey {
+    let consumer_key = UnresolvedWiringName::ConsumerTraitAsKey(ConsumerTraitAsKey {
         consumer: "CanPrice".to_owned(),
         component: "PricerComponent".to_owned(),
-    };
-    let no_near_miss = UnresolvedWiringName::ProviderNotDeclared {
+    });
+    let no_near_miss = UnresolvedWiringName::ProviderNotDeclared(ProviderNotDeclared {
         provider: "FixedPrise".to_owned(),
         key: "PricerComponent".to_owned(),
         near_miss: None,
-    };
-    let undeclared_provider = UnresolvedWiringName::CgpImplProviderNotDeclared {
-        provider: "FixedPrice".to_owned(),
-    };
-    let nested_type = UnresolvedWiringName::PathTypeNotDeclared {
+    });
+    let undeclared_provider =
+        UnresolvedWiringName::CgpImplProviderNotDeclared(CgpImplProviderNotDeclared {
+            provider: "FixedPrice".to_owned(),
+        });
+    let nested_type = UnresolvedWiringName::PathTypeNotDeclared(PathTypeNotDeclared {
         name: "Money".to_owned(),
         whole_segment: false,
-    };
+    });
     vec![
         (
             "a consumer trait as a key",

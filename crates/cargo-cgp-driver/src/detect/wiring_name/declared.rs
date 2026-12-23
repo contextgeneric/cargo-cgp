@@ -1,7 +1,7 @@
 //! Looking a wiring name up: whether a type of the name is declared, and which component a key
 //! names.
 
-use cargo_cgp_error_processing::UnresolvedWiringName;
+use cargo_cgp_error_processing::{ComponentNotImported, KeyNamesNoComponent, UnresolvedWiringName};
 use rustc_hir::{QPath, TyKind};
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
@@ -21,16 +21,19 @@ pub fn unresolved_key(
     markers: &[(DefId, DefId)],
 ) -> Option<UnresolvedWiringName> {
     if is_component_name(tcx, name, markers) {
-        return component_not_imported(tcx, name, markers);
+        return component_not_imported(tcx, name, markers)
+            .map(UnresolvedWiringName::ComponentNotImported);
     }
     let consumer = name.strip_suffix(COMPONENT_MARKER_SUFFIX)?;
     let consumer_did = consumer_trait_named(tcx, consumer)?;
     let component_did = consumer_component(tcx, consumer_did)?;
-    Some(UnresolvedWiringName::KeyNamesNoComponent {
-        key: name.to_owned(),
-        consumer: consumer.to_owned(),
-        component: tcx.item_name(component_did).to_string(),
-    })
+    Some(UnresolvedWiringName::KeyNamesNoComponent(
+        KeyNamesNoComponent {
+            key: name.to_owned(),
+            consumer: consumer.to_owned(),
+            component: tcx.item_name(component_did).to_string(),
+        },
+    ))
 }
 
 /// The names of the providers that implement the provider trait of the component `key` names, when
@@ -77,8 +80,8 @@ pub fn component_not_imported(
     tcx: TyCtxt<'_>,
     name: &str,
     markers: &[(DefId, DefId)],
-) -> Option<UnresolvedWiringName> {
-    Some(UnresolvedWiringName::ComponentNotImported {
+) -> Option<ComponentNotImported> {
+    Some(ComponentNotImported {
         component: name.to_owned(),
         path: import_path(tcx, named_marker(tcx, name, markers)?)?,
     })
