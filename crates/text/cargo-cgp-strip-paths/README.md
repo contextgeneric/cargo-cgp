@@ -22,6 +22,8 @@ let stripped = strip_unambiguous_paths(message, &ambiguous);
 assert_eq!(stripped.as_deref(), Some("`CanRaiseError<std::io::Error>` for `App`"));
 ```
 
+A path right after the word `use` keeps its modules, since you would type it as it stands.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.

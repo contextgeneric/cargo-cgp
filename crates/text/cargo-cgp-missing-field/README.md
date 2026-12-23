@@ -22,8 +22,8 @@ let rewritten = rewrite_missing_fields(message, derives);
 assert_eq!(rewritten.as_deref(), Some("missing field `height` on `Rectangle`"));
 ```
 
-Without such a second field, the context may lack the derive instead, so the message keeps the
-compiler's words.
+Where the text shows no other field, the context may lack the derive instead, so the message keeps
+the compiler's words.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

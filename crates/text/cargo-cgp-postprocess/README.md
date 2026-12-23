@@ -9,7 +9,8 @@ toolchain, which shows CGP's types as you write them.**
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and its macros
 encode names, lists, and paths as types that are hard to read in a compiler error. This crate runs
 the steps that make them readable, each on the text that the one before it left. It shortens the
-paths, folds the encoded types back to their macros, and names a missing field:
+paths, folds the encoded types back to their macros, and names a missing field where the text shows
+one:
 
 ```rust
 use cargo_cgp_postprocess::{Origin, postprocess_message};

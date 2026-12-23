@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-error-processing"
-description  = "Compiler-free string transforms that make CGP diagnostics readable, driven by the cargo-cgp driver."
+description  = "The root causes of a CGP error, their wording, and the dependency graph, for the cargo-cgp driver."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }

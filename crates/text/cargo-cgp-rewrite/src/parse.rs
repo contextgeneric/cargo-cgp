@@ -3,9 +3,9 @@
 use crate::text::{last_segment, split_generics};
 
 /// The parsed pieces of a "the trait bound `S: Trait<…>` is not satisfied" message: the form
-/// rustc opens a trait-bound failure with. The driver uses the parse on its own to *classify*
-/// a main message (is this a `CanUseComponent` failure? does the header already name the
-/// leaf bound?) before deciding how to transform the diagnostic around it.
+/// rustc opens a trait-bound failure with. The plan of a resolved failure uses the parse on its own
+/// to *classify* a main message (is this a `CanUseComponent` failure? does the header already name
+/// the leaf bound?) before it words the diagnostic around it.
 pub struct ParsedTraitBound<'a> {
     /// The bound's self type, e.g. `Rectangle` or `f64`.
     pub subject: &'a str,

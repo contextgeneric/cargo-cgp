@@ -8,9 +8,9 @@
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and a mistake
 in wiring them can reach you as an error about a trait that you never wrote, such as
-`CanUseComponent`. This crate rewrites such a message to name the trait that you did write. It looks
-that trait up in a map from each component to its traits, which `cargo-cgp` fills in from the
-compiler:
+`CanUseComponent`. When no other part of `cargo-cgp` has explained such an error, this crate
+rewrites its text to name the trait that you did write. It looks that trait up in a map from each
+component to its traits, which `cargo-cgp` fills in from the compiler:
 
 ```rust
 use std::collections::HashMap;

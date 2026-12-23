@@ -8,7 +8,8 @@
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and its macros
 encode names, lists, and paths as types. A program writes `Symbol!("x")`, and the compiler prints
-`Symbol<1, Chars<'x', Nil>>`. This crate finds such types in a message and folds each one back:
+`Symbol<1, Chars<'x', Nil>>`. This crate finds such types in a message, and folds back those whose
+structure it can read exactly:
 
 ```rust
 use cargo_cgp_resugar_text::{resugar_lists, resugar_path, resugar_symbol};
