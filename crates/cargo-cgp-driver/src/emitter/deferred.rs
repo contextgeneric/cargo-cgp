@@ -71,7 +71,7 @@ pub trait DeferredTarget {
 }
 
 /// The registered emitter, as the processing of the queue reaches it.
-type SharedTarget = Mutex<dyn DeferredTarget + DynSend>;
+pub type SharedTarget = Mutex<dyn DeferredTarget + DynSend>;
 
 thread_local! {
     /// The registration of [`TARGET`] when rustc runs on one thread.
@@ -82,9 +82,8 @@ thread_local! {
 static TARGET: Registry<SharedTarget> = Registry::new(&LOCAL_TARGET);
 
 /// Register `target` as the emitter that processes the queue.
-pub fn register_target<T: DeferredTarget + DynSend + 'static>(target: &Arc<Mutex<T>>) {
-    let target: Arc<SharedTarget> = target.clone();
-    TARGET.register(&target);
+pub fn register_target(target: &Arc<SharedTarget>) {
+    TARGET.register(target);
 }
 
 /// Whether a diagnostic arriving now must be queued, because the analysis is running.

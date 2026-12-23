@@ -16,7 +16,7 @@ use rustc_errors::json::JsonEmitter;
 use rustc_interface::interface::Config;
 use rustc_session::output::ErrorOutputType;
 
-use crate::emitter::cgp_emitter::DeferringEmitter;
+use crate::emitter::cgp_emitter::{CgpEmitter, DeferringEmitter};
 
 /// Install the transforming emitter on the compiler session, replicating how rustc builds its
 /// default emitter so cargo's output matches vanilla `rustc`'s apart from the CGP transforms.
@@ -69,11 +69,13 @@ pub fn install(config: &mut Config, bug_report_url: &'static str) {
                 .track_diagnostics(track_diagnostics)
                 .terminal_url(terminal_url);
 
-                psess.dcx().set_emitter(Box::new(DeferringEmitter::new(
-                    inner,
-                    source_map,
-                    bug_report_url,
-                )));
+                psess
+                    .dcx()
+                    .set_emitter(Box::new(DeferringEmitter::new(CgpEmitter::new(
+                        inner,
+                        source_map,
+                        bug_report_url,
+                    ))));
             }));
         }
         ErrorOutputType::HumanReadable {
@@ -103,11 +105,13 @@ pub fn install(config: &mut Config, bug_report_url: &'static str) {
                     .no_graphics(no_graphics)
                     .ui_testing(ui_testing);
 
-                psess.dcx().set_emitter(Box::new(DeferringEmitter::new(
-                    inner,
-                    source_map,
-                    bug_report_url,
-                )));
+                psess
+                    .dcx()
+                    .set_emitter(Box::new(DeferringEmitter::new(CgpEmitter::new(
+                        inner,
+                        source_map,
+                        bug_report_url,
+                    ))));
             }));
         }
     }
