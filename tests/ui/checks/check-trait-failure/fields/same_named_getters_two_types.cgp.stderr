@@ -1,0 +1,15 @@
+error[E0277]: [CGP-E001] missing field `height` on `Person`
+  --> src/main.rs:64:9
+   |
+64 |         HeightDescriberComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `height` on `Person`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanDescribeHeight` for context `Person`
+             └─ [CGP-E102] provider trait impl `HeightDescriber` with context `Person` for provider `DescribeHeight`
+               └─ [CGP-E104] trait impl `HasHeight` for `Person`
+                 └─ [CGP-E110] missing field `height` on `Person`
+   = help: add the field `height` to `Person`
+
+For more information about this error, try `rustc --explain E0277`.
