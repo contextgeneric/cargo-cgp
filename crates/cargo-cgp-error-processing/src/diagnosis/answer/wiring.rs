@@ -1,4 +1,4 @@
-//! The question that the causes in a context's wiring answer.
+//! Naming the fieldless variant whose payload a missing path looks up.
 
 use cgp::prelude::*;
 

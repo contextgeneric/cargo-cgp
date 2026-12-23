@@ -1,4 +1,4 @@
-//! The question that the causes in what a component is wired to answer.
+//! Recognizing a type that is wired where a provider was expected.
 
 use cgp::prelude::*;
 
