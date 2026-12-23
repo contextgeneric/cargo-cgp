@@ -9,15 +9,17 @@ use rustc_span::Span;
 use crate::emitter::{
     ArgumentReaderComponent, AutoDispatchOverlapStage, CgpEmitter, CgpImplMisuseStage,
     CheckAtUnitParametersStage, CompositeStepOutOfOrderStage, ConsumerTraitAsKeyStage,
-    DerivedComponentWithoutArgsStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
-    DropMacrolessConsequence, DuplicateCheckStage, DuplicateCheckTraitStage, EntryParametersStage,
-    FirstTake, GenericDefaultImplStage, GetterReturnsNonCopyStage, LogFieldNotLogValueStage,
-    LoopKeyStage, MessageSearcherComponent, MissingUseProviderStage, OrphanConflictStage,
-    ProviderTraitInUsesStage, QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner,
-    RecordRejectedVariant, ReportMacrolessProvider, SpanReaderComponent, SpanTypeProviderComponent,
-    StageComponent, UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
-    UnresolvedWiringOverflowStage, UntypedRaiseStage, WiringConflictStage, WrapForeignErrorStage,
+    CrateFactReaderComponent, DerivedComponentWithoutArgsStage, DiagnosticReaderComponent,
+    DiagnosticTypeProviderComponent, DropMacrolessConsequence, DuplicateCheckStage,
+    DuplicateCheckTraitStage, EntryParametersStage, FirstTake, GenericDefaultImplStage,
+    GetterReturnsNonCopyStage, LogFieldNotLogValueStage, LoopKeyStage, MessageSearcherComponent,
+    MissingUseProviderStage, OrphanConflictStage, ProviderTraitInUsesStage, QuestionMarkCascade,
+    QuestionMarkOnForeignErrorStage, ReadDiagInner, RecordRejectedVariant, ReportMacrolessProvider,
+    SpanReaderComponent, SpanTypeProviderComponent, StageComponent, UndeclaredRequirementStage,
+    UndeclaredTraitStage, UnimportedAbstractTypeStage, UnresolvedWiringOverflowStage,
+    UntypedRaiseStage, WiringConflictStage, WrapForeignErrorStage,
 };
+use crate::emitter_context::ReadCrateFactsFromTls;
 
 delegate_components! {
     <E: Emitter> CgpEmitter<E> {
@@ -29,6 +31,7 @@ delegate_components! {
             SpanReaderComponent,
             ArgumentReaderComponent,
         ]: ReadDiagInner,
+        CrateFactReaderComponent: ReadCrateFactsFromTls,
         // The first stage that claims a diagnostic decides it, so the order is behavior.
         StageComponent: FirstTake<Product![
             RecordRejectedVariant,
@@ -65,6 +68,7 @@ delegate_components! {
 
 check_components! {
     <'tcx, E: Emitter> CgpEmitter<E> {
+        CrateFactReaderComponent,
         StageComponent: TyCtxt<'tcx>,
     }
 }

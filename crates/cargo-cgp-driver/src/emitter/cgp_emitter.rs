@@ -17,18 +17,18 @@ use rustc_span::source_map::SourceMap;
 
 use crate::component_map::build_name_map_from_tls;
 use crate::detect::DetectedCgpImplMisuse;
-use crate::emitter::attribute_splice::drop_attribute_splices;
 use crate::emitter::buffer::{BufEntry, PendingEntry, PendingKind, ResolvedEntry, settle_pending};
 use crate::emitter::containment::contain;
-use crate::emitter::crate_facts::{CrateFacts, EMPTY_AMBIGUOUS_NAMES};
+use crate::emitter::crate_facts::{
+    CanDropMacroSuggestions, CanPostprocess, CrateFacts, EMPTY_AMBIGUOUS_NAMES, KnowsCrateFacts,
+};
 use crate::emitter::deferred::{DeferredTarget, defer, is_deferring, register_target, take_queued};
 use crate::emitter::edit::{
     bound_candidate_lists, is_question_mark_cascade, main_message_text, message_signature,
-    postprocess_diag, push_name_fix,
+    push_name_fix,
 };
 use crate::emitter::fallback::{render_or_untransformed, transform_or_original};
 use crate::emitter::flush::render;
-use crate::emitter::generated_names::drop_generated_names;
 use crate::emitter::order::sort_canonically;
 use crate::emitter::output::{Output, lock_output, register_output};
 use crate::emitter::pipeline::{
@@ -164,17 +164,6 @@ impl<E: Emitter> CgpEmitter<E> {
         self.cgp_spans
             .extend(diag.span.primary_spans().iter().copied());
     }
-
-    /// Post-process a diagnostic after transforming it ([`postprocess_diag`]). `origin` says
-    /// whether the tool rewrote it; an untransformed one changes only where the chain recovers a
-    /// CGP encoding (see [`Origin`]), and only in a crate that loads CGP, so a plain Rust error
-    /// passes through exactly as rustc built it.
-    fn postprocess(&self, diag: &mut DiagInner, origin: Origin) {
-        if origin == Origin::Untransformed && !self.facts.uses_cgp() {
-            return;
-        }
-        postprocess_diag(diag, origin, self.facts.ambiguous_names(origin));
-    }
 }
 
 impl<E: Emitter> CgpEmitter<E> {
@@ -256,12 +245,7 @@ impl<E: Emitter> CgpEmitter<E> {
             Origin::Untransformed
         };
         self.postprocess(&mut diag, origin);
-        if self.facts.uses_cgp() {
-            drop_attribute_splices(&mut diag);
-            if let Some(source_map) = self.source_map.as_deref() {
-                drop_generated_names(&mut diag, source_map);
-            }
-        }
+        self.drop_macro_suggestions(&mut diag);
         // A `?`-operator error is a cascade candidate, settled at the flush against every CGP span
         // recorded by then, so it must not record its own.
         let cascade = is_question_mark_cascade(original);
@@ -543,7 +527,7 @@ impl<E: Emitter> Drop for CgpEmitter<E> {
                     .iter()
                     .any(|entry| matches!(entry, BufEntry::Resolved(_)))
                 {
-                    self.facts.ambiguous_names(Origin::Rewritten)
+                    self.ambiguous_names(Origin::Rewritten)
                 } else {
                     &EMPTY_AMBIGUOUS_NAMES
                 };
