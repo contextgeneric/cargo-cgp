@@ -68,8 +68,9 @@ pub mod emitter_core_types {
     }
 }
 
-/// A context that holds the emitter's core. It borrows the whole context, so a function that only
-/// reads the core takes it as an implicit argument instead.
+/// A context that holds the emitter's core, for the functions that change it. The getter borrows
+/// the whole context, so such a function ends the borrow before it calls the context again, and one
+/// that only reads the core takes it as an implicit argument instead.
 #[cgp_auto_getter]
 #[use_type(HasEmitterCoreType.EmitterCore)]
 pub trait HasEmitterCore {

@@ -110,7 +110,7 @@ pub mod diagnostic_transform {
         }
     }
 
-    /// Buffer `diag` as rustc built it.
+    /// Buffer `diag` as it stands, without a transform.
     pub fn buffer_untransformed(&self, #[implicit] emitter_core: &EmitterCore, diag: Diagnostic) {
         emitter_core.push(BufEntry::Plain(Box::new(diag)));
     }
