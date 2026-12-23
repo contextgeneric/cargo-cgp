@@ -2,8 +2,8 @@
 
 use cargo_cgp_error_processing::{
     CanMergeCauses as _, Cause, CauseDescriberComponent, CauseHelperComponent,
-    CauseReconcilerComponent, Causes, FixClearerComponent, Leaf, LeafTypeProviderComponent,
-    RealLeaf, SharedWordings, UnimplementedProviderRecognizerComponent,
+    CauseReconcilerComponent, Causes, DataStateRecognizerComponent, FixClearerComponent, Leaf,
+    LeafTypeProviderComponent, RealLeaf, SharedWordings, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 
@@ -17,6 +17,7 @@ delegate_components! {
             CauseDescriberComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
+            DataStateRecognizerComponent,
             FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: SharedWordings,

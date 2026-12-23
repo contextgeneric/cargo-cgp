@@ -4,7 +4,8 @@
 //! wins, so the order is part of the behaviour. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 
-use cargo_cgp_error_processing::Resolved;
+use cargo_cgp_error_processing::{CanRecognizeDataState, Leaf, Resolved};
+use cgp::prelude::*;
 use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};
 use rustc_span::Span;
@@ -80,7 +81,7 @@ pub struct Anchor {
     /// The anchor itself, given the part of the input it reads.
     pub run: fn(ResolveCtx<'_, '_>, &AnchorInput<'_>) -> Option<Resolved>,
     /// Whether this resolution explains the diagnostic.
-    pub accept: fn(&AnchorInput<'_>, &Resolved) -> bool,
+    pub accept: fn(ResolveCtx<'_, '_>, &AnchorInput<'_>, &Resolved) -> bool,
     /// Whether the resolution plans as a use-site failure whatever its rustc code: set by the
     /// anchors at a call expression, and by the forwarding-entry anchor, whose wiring entry fails
     /// as the consumer it wires.
@@ -104,18 +105,21 @@ fn called_function_bound(input: &AnchorInput<'_>) -> bool {
 }
 
 /// Any resolution explains its diagnostic.
-fn accept_any(_: &AnchorInput<'_>, _: &Resolved) -> bool {
+fn accept_any(_: ResolveCtx<'_, '_>, _: &AnchorInput<'_>, _: &Resolved) -> bool {
     true
 }
 
-/// A mismatched argument is a plain type error unless the walk finds the field or variant state the
-/// operation rejects behind it.
-fn accept_data_call(input: &AnchorInput<'_>, resolved: &Resolved) -> bool {
+/// Whether `resolved` explains the diagnostic that the data-call anchor read. A mismatched argument
+/// is a plain type error unless the walk finds the field or variant state the operation rejects
+/// behind it.
+#[cgp_fn]
+#[uses(CanRecognizeDataState<Leaf>)]
+pub fn accept_data_call(&self, input: &AnchorInput<'_>, resolved: &Resolved) -> bool {
     input.code != Some(E0308)
         || resolved
             .causes
             .iter()
-            .all(|cause| cause.leaf.is_data_state())
+            .all(|cause| self.is_data_state(&cause.leaf))
 }
 
 /// The anchors, in the order they are tried.
@@ -203,7 +207,7 @@ pub static ANCHORS: [Anchor; 13] = [
         kind: AnchorKind::DataCall,
         gate: |_| true,
         run: |cx, input| resolve_data_call(cx, input.primary_spans),
-        accept: accept_data_call,
+        accept: |cx, input, resolved| cx.accept_data_call(input, resolved),
         at_call: true,
     },
     // A provider trait's method called through the provider's own path
@@ -257,6 +261,6 @@ pub fn resolve(cx: ResolveCtx<'_, '_>, input: &AnchorInput<'_>) -> Option<(Resol
         .filter(|anchor| (anchor.gate)(input))
         .find_map(|anchor| {
             let resolved = (anchor.run)(cx, input)?;
-            (anchor.accept)(input, &resolved).then_some((resolved, anchor.at_call))
+            (anchor.accept)(cx, input, &resolved).then_some((resolved, anchor.at_call))
         })
 }

@@ -6,8 +6,9 @@ use cgp::prelude::*;
 use crate::diagnosis::answer::{NameNilPayloadVariant, OmitUnsetFieldStep, RecognizeNotAProvider};
 use crate::diagnosis::cause::{
     AnswerNo, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
-    FieldlessVariantNamerComponent, FixClearerComponent, KeepAgreedField, LeaveUnchanged, NoHelp,
-    ResetField, StepOmitterComponent, UnimplementedProviderRecognizerComponent,
+    DataStateRecognizerComponent, FieldlessVariantNamerComponent, FixClearerComponent, IsDataState,
+    KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
+    UnimplementedProviderRecognizerComponent,
 };
 use crate::diagnosis::describe::{
     DescribeAssocTypeMismatch, DescribeBound, DescribeCopiedFieldNotCopy,
@@ -57,6 +58,7 @@ delegate_components! {
             StepOmitterComponent,
             UnimplementedProviderRecognizerComponent,
             FieldlessVariantNamerComponent,
+            DataStateRecognizerComponent,
         };
 
         @CauseDescriberComponent.Field: DescribeField,
@@ -268,5 +270,36 @@ delegate_components! {
             SourceWithoutErrorKind,
         ]: LeaveUnchanged,
         @FieldlessVariantNamerComponent.Leaf: UseDispatch,
+
+        @DataStateRecognizerComponent.[
+            FieldAlreadySet,
+            FieldsNotSet,
+            MissingVariant,
+            VariantAlreadyExtracted,
+            VariantsNotExtracted,
+            FieldNotOptional,
+            PartialLacksDataTrait,
+        ]: IsDataState,
+        @DataStateRecognizerComponent.[
+            Field,
+            FieldTypeMismatch,
+            UnderivedFields,
+            CopiedFieldNotCopy,
+            MissingWiring,
+            MissingRedirectWiring,
+            MissingDispatchEntry,
+            NotAProvider,
+            ProviderForOtherArguments,
+            WiringWithoutProviderFor,
+            UnboundedParameter,
+            AssocTypeMismatch,
+            Bound,
+            VariantTypeMismatch,
+            DataTraitUnimplemented,
+            PayloadWithoutTrait,
+            FieldlessVariant,
+            SourceWithoutErrorKind,
+        ]: AnswerNo,
+        @DataStateRecognizerComponent.Leaf: UseDispatch,
     }
 }

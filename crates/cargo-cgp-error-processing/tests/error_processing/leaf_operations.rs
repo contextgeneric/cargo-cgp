@@ -376,7 +376,7 @@ fn only_a_type_that_is_no_provider_is_an_unimplemented_provider() {
 }
 
 // Property: the causes read off a partial value's markers or a variant list are the data states,
-//   and no other cause is one.
+//   and no other cause is one (`CanRecognizeDataState`'s doc).
 #[test]
 fn the_data_states_are_exactly_these_kinds() {
     let states: Vec<Leaf> = every_leaf().into_iter().filter(is_data_state).collect();

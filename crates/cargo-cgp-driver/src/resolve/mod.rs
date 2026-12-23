@@ -20,6 +20,6 @@ mod overflow;
 pub mod query;
 pub mod walk;
 
-pub use anchors::{ANCHORS, Anchor, AnchorInput, AnchorKind, resolve};
+pub use anchors::{ANCHORS, AcceptDataCall, Anchor, AnchorInput, AnchorKind, resolve};
 pub use ctx::ResolveCtx;
 pub use overflow::overflow_walk;

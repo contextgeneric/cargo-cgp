@@ -1,7 +1,7 @@
 //! Tests for the anchor list's gates and acceptance, the decisions it makes before and after an
 //! anchor runs: a diagnostic's shape reaches only the anchors that can read it.
 
-use cargo_cgp_driver::resolve::{ANCHORS, AnchorInput, AnchorKind};
+use cargo_cgp_driver::resolve::{ANCHORS, AcceptDataCall as _, AnchorInput, AnchorKind};
 use cargo_cgp_error_processing::{
     Bound, CanMergeCauses as _, ChainNode, FieldAlreadySet, Leaf, RealLeaf, Resolved,
     ResolvedClass, StepsFix,
@@ -158,10 +158,12 @@ fn plain_bound() -> Leaf {
 // reads is explained by whatever it resolved.
 // Concern: a mismatched argument is usually a plain type error, which a resolution must not
 // replace.
-// Handled: the entry's `accept` reads each cause's leaf.
+// Handled: the entry's `accept` reads each cause's leaf. It asks `accept_data_call`, as
+// `tests/ui/data/extensible-data/build_field_misspelled_last_field.rs` pins.
 #[test]
 fn the_data_call_anchor_accepts_a_mismatch_only_for_a_data_state() {
-    let accept = ANCHORS[position(AnchorKind::DataCall)].accept;
+    let accept =
+        |input: &AnchorInput<'_>, resolved: &Resolved| LeafCx.accept_data_call(input, resolved);
     assert!(
         accept(&input(E0308, true), &resolved_with(data_state())),
         "a data state explains a mismatched argument",

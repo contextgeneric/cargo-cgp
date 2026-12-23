@@ -6,12 +6,12 @@ use std::collections::HashSet;
 
 use cargo_cgp_error_processing::{
     self as ep, CanDescribeCause as _, CanHelpCause as _, CanMergeCauses as _,
-    CanNameFieldlessVariant as _, CauseDescriberComponent, CauseHelperComponent,
-    CauseIdentity as _, CauseNotes as _, CauseReconcilerComponent, DepNode,
-    DependencyTreeLeaf as _, Field, FieldFix, FieldIssue, FieldlessVariantNamerComponent,
-    FixClearerComponent, GroupBySharedCause as _, Grouped, Help, Leaf, LeafTypeProviderComponent,
-    RealLeaf, Resolved, SharedWordings, StepOmitterComponent, Subject,
-    UnimplementedProviderRecognizerComponent,
+    CanNameFieldlessVariant as _, CanRecognizeDataState as _, CauseDescriberComponent,
+    CauseHelperComponent, CauseIdentity as _, CauseNotes as _, CauseReconcilerComponent,
+    DataStateRecognizerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue,
+    FieldlessVariantNamerComponent, FixClearerComponent, GroupBySharedCause as _, Grouped, Help,
+    Leaf, LeafTypeProviderComponent, RealLeaf, Resolved, SharedWordings, StepOmitterComponent,
+    Subject, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 
@@ -25,6 +25,7 @@ delegate_components! {
             CauseDescriberComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
+            DataStateRecognizerComponent,
             FieldlessVariantNamerComponent,
             FixClearerComponent,
             StepOmitterComponent,
@@ -98,7 +99,7 @@ pub fn shared_lead(leaf: &Leaf) -> Option<Grouped> {
 
 /// Whether `leaf` is the state of a field or a variant.
 pub fn is_data_state(leaf: &Leaf) -> bool {
-    leaf.is_data_state()
+    LeafCx.is_data_state(leaf)
 }
 
 /// Name `variant` as the fieldless variant that `leaf` is below.

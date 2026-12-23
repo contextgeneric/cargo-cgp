@@ -3,6 +3,7 @@
 
 mod answer_no;
 mod clear_fix;
+mod data_state;
 mod describe;
 mod fieldless_variant;
 mod help;
@@ -15,6 +16,7 @@ mod unimplemented_provider;
 
 pub use answer_no::*;
 pub use clear_fix::*;
+pub use data_state::*;
 pub use describe::*;
 pub use fieldless_variant::*;
 pub use help::*;

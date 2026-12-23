@@ -65,22 +65,3 @@ pub enum Leaf {
     /// Any other terminal unmet bound.
     Bound(Bound),
 }
-
-impl Leaf {
-    /// Whether this cause is the state of a field or variant that an extensible-data operation does
-    /// not allow (set twice, not set, extracted twice, not extracted, not optional), a variant the
-    /// operation names that the enum lacks, or a partial value given where its struct or enum
-    /// belongs: a cause read off a partial value's presence markers or a variant list.
-    pub fn is_data_state(&self) -> bool {
-        matches!(
-            self,
-            Leaf::FieldAlreadySet(_)
-                | Leaf::FieldsNotSet(_)
-                | Leaf::FieldNotOptional(_)
-                | Leaf::MissingVariant(_)
-                | Leaf::VariantAlreadyExtracted(_)
-                | Leaf::VariantsNotExtracted(_)
-                | Leaf::PartialLacksDataTrait(_)
-        )
-    }
-}
