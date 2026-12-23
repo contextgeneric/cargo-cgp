@@ -12,8 +12,8 @@ use cargo_cgp_driver::emitter::{
     RestatesCgpImplMisuse, SpanTypeProviderComponent, StageComponent,
 };
 use cargo_cgp_error_processing::{
-    AdapterFix, CanMergeCauses as _, CgpImplMisuse, ChainNode, Claim, ConsumerTraitInProviderImpl,
-    CoreProviderFix, Leaf, NotAProvider, ProvidesFix, RealLeaf, Resolved, ResolvedClass,
+    CanMergeCauses as _, CgpImplMisuse, ChainNode, Claim, ConsumerTraitInProviderImpl, Leaf,
+    NotAProvider, NotAProviderFix, RealLeaf, Resolved, ResolvedClass,
 };
 use cgp::prelude::*;
 use rustc_errors::codes::{E0277, E0308};
@@ -122,9 +122,7 @@ fn not_a_provider(provider: &str, provider_trait: &str) -> Leaf {
     Leaf::NotAProvider(NotAProvider {
         provider: provider.to_owned(),
         provider_trait: provider_trait.to_owned(),
-        adapter: AdapterFix::default(),
-        provides: ProvidesFix::default(),
-        core: CoreProviderFix::default(),
+        fix: NotAProviderFix::default(),
     })
 }
 

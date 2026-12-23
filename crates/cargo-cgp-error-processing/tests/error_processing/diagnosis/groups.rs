@@ -3,8 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cargo_cgp_error_processing::{
-    DeriveFix, Group, Grouped, Help, KeySegmentFix, NilPayloadFix, PayloadFix, fixes_for,
-    merge_helps, shared_lead,
+    DeriveFix, Group, Grouped, Help, PayloadFix, fixes_for, merge_helps, shared_lead,
 };
 
 use super::*;
@@ -143,15 +142,12 @@ fn leaves_with_groups() -> [Leaf; 9] {
         Leaf::MissingWiring(MissingWiring {
             component: "GreeterComponent".to_owned(),
             owner: "App".to_owned(),
-            similar: NearMiss::default(),
-            routing: RoutingFix::default(),
+            fix: MissingWiringFix::default(),
         }),
         Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@app.GreeterComponent".to_owned(),
             context: "App".to_owned(),
-            similar: NearMiss::default(),
-            segment: KeySegmentFix::default(),
-            nil_payload: NilPayloadFix::default(),
+            fix: MissingRedirectWiringFix::default(),
         }),
         Leaf::MissingDispatchEntry(MissingDispatchEntry {
             key: "String".to_owned(),

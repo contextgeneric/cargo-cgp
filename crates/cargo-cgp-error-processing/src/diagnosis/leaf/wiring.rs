@@ -1,6 +1,6 @@
 //! Causes in a context's wiring or in a provider's table: an entry that is missing.
 
-use crate::diagnosis::leaf::{KeySegmentFix, NearMiss, NilPayloadFix, RoutingFix};
+use crate::diagnosis::leaf::{MissingRedirectWiringFix, MissingWiringFix};
 
 /// A component the wiring needs but the context does not delegate at all: the
 /// `DelegateComponent<Marker>` bound has no impl, so no provider is chosen for it. Parallel
@@ -14,11 +14,9 @@ pub struct MissingWiring {
     pub component: String,
     /// The context that must wire the component, e.g. `App`.
     pub owner: String,
-    /// A key the context wires that is a likely slip of this one, for a `help`.
-    pub similar: NearMiss,
-    /// The statement the context's wiring lacks when no lookup reaches the entries it wires for
-    /// the component, for a `help`.
-    pub routing: RoutingFix,
+    /// What a `help` names. Like [`NearMiss`](super::NearMiss), it is not part of the leaf's
+    /// identity.
+    pub fix: MissingWiringFix,
 }
 
 /// A non-context delegation table that has no entry for a key it is asked to resolve. The owner is
@@ -59,12 +57,7 @@ pub struct MissingRedirectWiring {
     /// The context the lookup is forwarded inside, e.g. `MockApp`: the table that carries no
     /// delegate entry for the path.
     pub context: String,
-    /// A key the context wires that is a likely slip of this path, for a `help`.
-    pub similar: NearMiss,
-    /// The generic key the near miss should be written as, when it lacks a parameter's segment,
-    /// for a `help` in place of the near miss's.
-    pub segment: KeySegmentFix,
-    /// The fieldless variant whose `Nil` payload a dispatch step looks up at the path, for a
-    /// `help`. Like [`NearMiss`], it is not part of the leaf's identity.
-    pub nil_payload: NilPayloadFix,
+    /// What a `help` names. Like [`NearMiss`](super::NearMiss), it is not part of the leaf's
+    /// identity.
+    pub fix: MissingRedirectWiringFix,
 }

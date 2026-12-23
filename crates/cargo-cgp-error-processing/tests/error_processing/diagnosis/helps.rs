@@ -1,10 +1,10 @@
 //! The `help` lines a plan attaches: the fix each kind of cause calls for, merged per owner.
 
 use cargo_cgp_error_processing::{
-    Adapter, AdapterFix, BorrowShape, CopiedFieldFix, CoreProviderFix, CoreProviderHint, DeriveFix,
-    DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute, FieldFix,
-    FormatTrait, KeySegment, KeySegmentFix, MethodFix, NearMiss, PartialKind, PayloadFix,
-    ProvidedComponent, ProvidesFix, RoutingFix, RoutingHint, SuggestedCall, borrowed_type,
+    Adapter, BorrowShape, CopiedFieldFix, CoreProviderHint, DeriveFix, DispatchMismatchFix,
+    DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute, FieldFix, FormatTrait, KeySegment,
+    MethodFix, NearMiss, PartialKind, PayloadFix, ProvidedComponent, RoutingHint, SuggestedCall,
+    borrowed_type,
 };
 
 use super::*;
@@ -123,8 +123,7 @@ fn missing_wiring_on_one_context_shares_one_help() {
         Leaf::MissingWiring(MissingWiring {
             component: component.to_owned(),
             owner: "App".to_owned(),
-            similar: NearMiss::default(),
-            routing: RoutingFix::default(),
+            fix: MissingWiringFix::default(),
         })
     };
     let causes = [
@@ -132,9 +131,7 @@ fn missing_wiring_on_one_context_shares_one_help() {
         app_cause(Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@app.BarComponent".to_owned(),
             context: "App".to_owned(),
-            similar: NearMiss::default(),
-            segment: KeySegmentFix::default(),
-            nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+            fix: MissingRedirectWiringFix::default(),
         })),
     ];
     assert_eq!(
@@ -155,8 +152,10 @@ fn a_routing_hint_names_the_route_the_wiring_lacks() {
         Leaf::MissingWiring(MissingWiring {
             component: component.to_owned(),
             owner: "App".to_owned(),
-            similar: NearMiss::default(),
-            routing: RoutingFix(Some(hint)),
+            fix: MissingWiringFix {
+                routing: Some(hint),
+                ..MissingWiringFix::default()
+            },
         })
     };
     let joined = [
@@ -193,12 +192,14 @@ fn a_near_miss_without_a_segment_names_the_generic_key() {
     let leaf = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@ComputerComponent.Area.Shape".to_owned(),
         context: "App".to_owned(),
-        similar: NearMiss(Some("@ComputerComponent.Shape".to_owned())),
-        segment: KeySegmentFix(Some(KeySegment {
-            param: "Code".to_owned(),
-            key: "@ComputerComponent.<Code> Code.Shape".to_owned(),
-        })),
-        nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+        fix: MissingRedirectWiringFix {
+            similar: Some("@ComputerComponent.Shape".to_owned()),
+            segment: Some(KeySegment {
+                param: "Code".to_owned(),
+                key: "@ComputerComponent.<Code> Code.Shape".to_owned(),
+            }),
+            ..MissingRedirectWiringFix::default()
+        },
     });
     assert_eq!(
         fix_help_messages(&[app_cause(leaf)]),
@@ -243,8 +244,7 @@ fn mixed_causes_get_one_help_per_kind_in_cause_order() {
         app_cause(Leaf::MissingWiring(MissingWiring {
             component: "FooComponent".to_owned(),
             owner: "App".to_owned(),
-            similar: NearMiss::default(),
-            routing: RoutingFix::default(),
+            fix: MissingWiringFix::default(),
         })),
         app_cause(typed_missing_field("name", "App", Some("String"))),
         app_cause(field_leaf("width", "Rectangle", FieldIssue::Present)),
@@ -254,10 +254,8 @@ fn mixed_causes_get_one_help_per_kind_in_cause_order() {
         })),
         app_cause(Leaf::NotAProvider(NotAProvider {
             provider: "Request".to_owned(),
-            adapter: AdapterFix::default(),
-            provides: ProvidesFix::default(),
-            core: CoreProviderFix::default(),
             provider_trait: "Handler".to_owned(),
+            fix: NotAProviderFix::default(),
         })),
         app_cause(Leaf::ProviderForOtherArguments(ProviderForOtherArguments {
             provider: "Double".to_owned(),
@@ -353,9 +351,7 @@ fn a_key_holding_a_reference_gets_no_help() {
         app_cause(Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@ItemEncoderComponent.&u64".to_owned(),
             context: "App".to_owned(),
-            similar: NearMiss::default(),
-            segment: KeySegmentFix::default(),
-            nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+            fix: MissingRedirectWiringFix::default(),
         })),
         app_cause(Leaf::MissingDispatchEntry(MissingDispatchEntry {
             key: "&str".to_owned(),
@@ -374,9 +370,7 @@ fn a_key_holding_a_reference_gets_no_help() {
         app_cause(Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "PathCons<Symbol<3, Chars<'a', Chars<'_', Chars<'b', Nil>>>>, Nil>".to_owned(),
             context: "App".to_owned(),
-            similar: NearMiss::default(),
-            segment: KeySegmentFix::default(),
-            nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+            fix: MissingRedirectWiringFix::default(),
         })),
     ];
     assert_eq!(
@@ -408,15 +402,18 @@ fn a_near_miss_is_named_before_the_fix() {
     let path = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@app.GreeterComponent".to_owned(),
         context: "App".to_owned(),
-        similar: NearMiss(Some("@App.GreeterComponent".to_owned())),
-        segment: KeySegmentFix::default(),
-        nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+        fix: MissingRedirectWiringFix {
+            similar: Some("@App.GreeterComponent".to_owned()),
+            ..MissingRedirectWiringFix::default()
+        },
     });
     let wiring = Leaf::MissingWiring(MissingWiring {
         component: "GreeterComponent".to_owned(),
         owner: "App".to_owned(),
-        similar: NearMiss(Some("@app.GreeterComponent".to_owned())),
-        routing: RoutingFix::default(),
+        fix: MissingWiringFix {
+            similar: Some("@app.GreeterComponent".to_owned()),
+            ..MissingWiringFix::default()
+        },
     });
     let causes = [app_cause(field), app_cause(path), app_cause(wiring)];
     assert_eq!(
@@ -458,17 +455,16 @@ fn not_a_provider(adapters: Vec<(&str, Option<&str>)>) -> Leaf {
     Leaf::NotAProvider(NotAProvider {
         provider: "Double".to_owned(),
         provider_trait: "TryComputer".to_owned(),
-        provides: ProvidesFix::default(),
-        core: CoreProviderFix::default(),
-        adapter: AdapterFix(
-            adapters
+        fix: NotAProviderFix {
+            adapters: adapters
                 .into_iter()
                 .map(|(ty, import)| Adapter {
                     ty: ty.to_owned(),
                     import: import.map(str::to_owned),
                 })
                 .collect(),
-        ),
+            ..NotAProviderFix::default()
+        },
     })
 }
 
@@ -524,12 +520,13 @@ fn a_non_provider_that_provides_another_component_names_its_key() {
     let leaf = Leaf::NotAProvider(NotAProvider {
         provider: "SayBye".to_owned(),
         provider_trait: "Greeter".to_owned(),
-        adapter: AdapterFix::default(),
-        provides: ProvidesFix(vec![ProvidedComponent {
-            provider_trait: "Farewell".to_owned(),
-            component: "FarewellComponent".to_owned(),
-        }]),
-        core: CoreProviderFix::default(),
+        fix: NotAProviderFix {
+            provides: vec![ProvidedComponent {
+                provider_trait: "Farewell".to_owned(),
+                component: "FarewellComponent".to_owned(),
+            }],
+            ..NotAProviderFix::default()
+        },
     });
     assert_eq!(
         fix_help_messages(&[app_cause(leaf)]),
@@ -546,9 +543,10 @@ fn a_non_provider_that_provides_another_component_names_its_key() {
     let several = Leaf::NotAProvider(NotAProvider {
         provider: "SayBye".to_owned(),
         provider_trait: "Greeter".to_owned(),
-        adapter: AdapterFix::default(),
-        provides: ProvidesFix(vec![provided("Farewell"), provided("Closer")]),
-        core: CoreProviderFix::default(),
+        fix: NotAProviderFix {
+            provides: vec![provided("Farewell"), provided("Closer")],
+            ..NotAProviderFix::default()
+        },
     });
     assert_eq!(
         fix_help_messages(&[app_cause(several)]),
@@ -564,9 +562,10 @@ fn core_hint(hint: CoreProviderHint) -> Leaf {
     Leaf::NotAProvider(NotAProvider {
         provider: "Wired".to_owned(),
         provider_trait: "Slot".to_owned(),
-        adapter: AdapterFix::default(),
-        provides: ProvidesFix::default(),
-        core: CoreProviderFix(Some(hint)),
+        fix: NotAProviderFix {
+            core: Some(hint),
+            ..NotAProviderFix::default()
+        },
     })
 }
 
@@ -885,12 +884,13 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
         Leaf::NotAProvider(NotAProvider {
             provider: "SayBye".to_owned(),
             provider_trait: "Greeter".to_owned(),
-            adapter: AdapterFix::default(),
-            provides: ProvidesFix(vec![ProvidedComponent {
-                provider_trait: "Farewell".to_owned(),
-                component: component.to_owned(),
-            }]),
-            core: CoreProviderFix::default(),
+            fix: NotAProviderFix {
+                provides: vec![ProvidedComponent {
+                    provider_trait: "Farewell".to_owned(),
+                    component: component.to_owned(),
+                }],
+                ..NotAProviderFix::default()
+            },
         })
     };
     let derive = |derive: &str| {
@@ -968,29 +968,32 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
             },
         })
     };
-    let near = |name: Option<&str>| NearMiss(name.map(str::to_owned));
+    let near = |name: Option<&str>| name.map(str::to_owned);
     let wiring = |similar: Option<&str>| {
         Leaf::MissingWiring(MissingWiring {
             component: "GreeterComponent".to_owned(),
             owner: "App".to_owned(),
-            similar: near(similar),
-            routing: RoutingFix::default(),
+            fix: MissingWiringFix {
+                similar: near(similar),
+                ..MissingWiringFix::default()
+            },
         })
     };
     let redirect = |similar: Option<&str>| {
         Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@app.Greeter&".to_owned(),
             context: "App".to_owned(),
-            similar: near(similar),
-            segment: KeySegmentFix::default(),
-            nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+            fix: MissingRedirectWiringFix {
+                similar: near(similar),
+                ..MissingRedirectWiringFix::default()
+            },
         })
     };
     let variant = |similar: Option<&str>| {
         Leaf::MissingVariant(MissingVariant {
             name: "circle".to_owned(),
             owner: "Shape".to_owned(),
-            similar: near(similar),
+            similar: NearMiss(near(similar)),
         })
     };
     let disagreeing_near_misses = [
@@ -1167,8 +1170,10 @@ fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
         Leaf::MissingWiring(MissingWiring {
             component: "GreeterComponent".to_owned(),
             owner: "App".to_owned(),
-            similar: NearMiss::default(),
-            routing: RoutingFix(hint),
+            fix: MissingWiringFix {
+                routing: hint,
+                ..MissingWiringFix::default()
+            },
         })
     };
     // The path holds a reference, so it gets no wiring `help` of its own.
@@ -1176,11 +1181,13 @@ fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
         Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@ComputerComponent.&Area.Shape".to_owned(),
             context: "App".to_owned(),
-            similar: NearMiss(Some("@ComputerComponent.Shape".to_owned())),
-            segment: KeySegmentFix(segment),
-            nil_payload: NilPayloadFix {
-                nil_key: true,
-                variant: variant.map(str::to_owned),
+            fix: MissingRedirectWiringFix {
+                similar: Some("@ComputerComponent.Shape".to_owned()),
+                segment,
+                nil_payload: NilPayloadFix {
+                    nil_key: true,
+                    variant: variant.map(str::to_owned),
+                },
             },
         })
     };
@@ -1250,11 +1257,12 @@ fn nil_entry(variant: Option<&str>) -> Leaf {
     let mut leaf = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@EncoderComponent.Nil".to_owned(),
         context: "App".to_owned(),
-        similar: NearMiss::default(),
-        segment: KeySegmentFix::default(),
-        nil_payload: cargo_cgp_error_processing::NilPayloadFix {
-            nil_key: true,
-            variant: None,
+        fix: MissingRedirectWiringFix {
+            nil_payload: NilPayloadFix {
+                nil_key: true,
+                variant: None,
+            },
+            ..MissingRedirectWiringFix::default()
         },
     });
     if let Some(variant) = variant {
@@ -1282,9 +1290,7 @@ fn a_fieldless_variant_names_its_nil_payload() {
     let mut other = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@EncoderComponent.Text".to_owned(),
         context: "App".to_owned(),
-        similar: NearMiss::default(),
-        segment: KeySegmentFix::default(),
-        nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+        fix: MissingRedirectWiringFix::default(),
     });
     other.below_fieldless_variant("Empty");
     assert_eq!(

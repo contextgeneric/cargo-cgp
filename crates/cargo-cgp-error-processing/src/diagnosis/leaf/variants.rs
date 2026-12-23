@@ -78,10 +78,10 @@ impl Leaf {
     ///
     /// Precondition: the leaf is below the dispatch step to `variant`.
     pub fn below_fieldless_variant(&mut self, variant: &str) {
-        if let Leaf::MissingRedirectWiring(MissingRedirectWiring { nil_payload, .. }) = self
-            && nil_payload.nil_key
+        if let Leaf::MissingRedirectWiring(MissingRedirectWiring { fix, .. }) = self
+            && fix.nil_payload.nil_key
         {
-            nil_payload.variant = Some(variant.to_owned());
+            fix.nil_payload.variant = Some(variant.to_owned());
         }
     }
 

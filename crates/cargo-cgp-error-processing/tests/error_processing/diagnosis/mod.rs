@@ -19,16 +19,16 @@ use std::collections::{HashMap, HashSet};
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf, quoted_list};
 use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_error_processing::{
-    AdapterFix, AssocTypeMismatch, Bound, CanDrawGraph as _, CanMergeCauses as _,
-    CopiedFieldNotCopy, CoreProviderFix, DataTraitUnimplemented, DepNode, DiagKind, Field,
-    FieldAlreadySet, FieldIssue, FieldNotOptional, FieldTypeMismatch, FieldlessVariant,
-    FieldsNotSet, Leaf, MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring,
-    NearMiss, NotAProvider, PartialLacksDataTrait, PayloadWithoutTrait, PendingNote,
-    ProviderForOtherArguments, ProvidesFix, RenderNote as _, Resolved, ResolvedClass, RoutingFix,
-    SourceWithoutErrorKind, Subject, UnboundedParameter, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted, WiringWithoutProviderFor, cause_headline,
-    cause_signature, coalesced_headline, consumer_header, dependency_leaf_code, fix_help_messages,
-    merged_cause, plan_resolved,
+    AssocTypeMismatch, Bound, CanDrawGraph as _, CanMergeCauses as _, CopiedFieldNotCopy,
+    DataTraitUnimplemented, DepNode, DiagKind, Field, FieldAlreadySet, FieldIssue,
+    FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
+    MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant,
+    MissingWiring, MissingWiringFix, NearMiss, NilPayloadFix, NotAProvider, NotAProviderFix,
+    PartialLacksDataTrait, PayloadWithoutTrait, PendingNote, ProviderForOtherArguments,
+    RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind, Subject, UnboundedParameter,
+    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted, WiringWithoutProviderFor,
+    cause_headline, cause_signature, coalesced_headline, consumer_header, dependency_leaf_code,
+    fix_help_messages, merged_cause, plan_resolved,
 };
 
 use super::support::{

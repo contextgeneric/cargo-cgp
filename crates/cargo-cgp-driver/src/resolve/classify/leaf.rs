@@ -1,10 +1,10 @@
 //! Turning a terminal predicate into the rustc-free [`Leaf`] the emitter words.
 
 use cargo_cgp_error_processing::{
-    AdapterFix, AssocTypeMismatch, Bound, BoundFix, CoreProviderFix, DelegateLeafFacts,
-    DelegateLeafShape, DispatchMismatchFix, Field, FieldFix, FieldIssue, FieldTypeMismatch,
-    KeySegmentFix, Leaf, MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NearMiss,
-    NilPayloadFix, NotAProvider, ProvidesFix, RoutingFix, delegate_leaf_shape,
+    AssocTypeMismatch, Bound, BoundFix, DelegateLeafFacts, DelegateLeafShape, DispatchMismatchFix,
+    Field, FieldFix, FieldIssue, FieldTypeMismatch, Leaf, MissingDispatchEntry,
+    MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
+    NilPayloadFix, NotAProvider, NotAProviderFix, delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -144,15 +144,16 @@ fn delegate_component_leaf<'tcx>(
         DelegateLeafShape::RedirectWiring => {
             let similar = wired_near_miss(tcx, self_ty, render_path(tcx, key));
             let segment = similar
-                .0
                 .as_deref()
                 .and_then(|near| near_miss_segment(tcx, self_ty, key, near));
             Leaf::MissingRedirectWiring(MissingRedirectWiring {
                 path: tcx.erase_and_anonymize_regions(key).to_string(),
-                similar,
-                segment: KeySegmentFix(segment),
                 context: owner,
-                nil_payload: nil_payload_fix(tcx, key),
+                fix: MissingRedirectWiringFix {
+                    similar,
+                    segment,
+                    nil_payload: nil_payload_fix(tcx, key),
+                },
             })
         }
         DelegateLeafShape::Wiring => {
@@ -160,8 +161,10 @@ fn delegate_component_leaf<'tcx>(
             // (`BarProviderComponent`), so the leaf names it.
             let component = component_marker_name(tcx, key);
             Leaf::MissingWiring(MissingWiring {
-                similar: wired_near_miss(tcx, self_ty, Some(component.clone())),
-                routing: RoutingFix(missing_route(tcx, self_ty, key)),
+                fix: MissingWiringFix {
+                    similar: wired_near_miss(tcx, self_ty, Some(component.clone())),
+                    routing: missing_route(tcx, self_ty, key),
+                },
                 component,
                 owner,
             })
@@ -180,9 +183,11 @@ fn delegate_component_leaf<'tcx>(
             Leaf::NotAProvider(NotAProvider {
                 provider: owner,
                 provider_trait: tcx.item_name(parent.def_id).to_string(),
-                adapter: AdapterFix(wrapping_adapters(tcx, parent)),
-                provides: ProvidesFix(provided_components(tcx, parent)),
-                core: CoreProviderFix(core_provider_hint(tcx, parent)),
+                fix: NotAProviderFix {
+                    adapters: wrapping_adapters(tcx, parent),
+                    provides: provided_components(tcx, parent),
+                    core: core_provider_hint(tcx, parent),
+                },
             })
         }
     })
@@ -275,11 +280,13 @@ fn namespace_lookup_leaf<'tcx>(
         .map(|table| table.to_string())
         .unwrap_or_else(|| path.clone());
     Leaf::MissingRedirectWiring(MissingRedirectWiring {
-        nil_payload: nil_payload_fix(tcx, leaf_ref.self_ty()),
         path,
         context,
-        similar,
-        segment: KeySegmentFix::default(),
+        fix: MissingRedirectWiringFix {
+            similar,
+            segment: None,
+            nil_payload: nil_payload_fix(tcx, leaf_ref.self_ty()),
+        },
     })
 }
 
@@ -422,6 +429,10 @@ fn component_marker_name<'tcx>(tcx: TyCtxt<'tcx>, marker: Ty<'tcx>) -> String {
 /// The near miss for a key missing from `context`'s wiring: a key the context wires that is a
 /// likely slip of `target`, the missing key rendered as an entry writes it (`None` when it has no
 /// such rendering).
-fn wired_near_miss<'tcx>(tcx: TyCtxt<'tcx>, context: Ty<'tcx>, target: Option<String>) -> NearMiss {
-    NearMiss(target.and_then(|target| similar_wired_key(tcx, context, &target)))
+fn wired_near_miss<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    context: Ty<'tcx>,
+    target: Option<String>,
+) -> Option<String> {
+    target.and_then(|target| similar_wired_key(tcx, context, &target))
 }

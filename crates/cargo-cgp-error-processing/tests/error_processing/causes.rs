@@ -1,9 +1,8 @@
 //! The `Causes` set and the *one cause per distinct leaf* invariant it enforces by construction.
 
 use cargo_cgp_error_processing::{
-    AdapterFix, CanMergeCauses as _, CoreProviderFix, DepNode, FieldIssue, Leaf, NotAProvider,
-    PartialKind, PartialValue, ProvidesFix, RenderNode as _, Subject, coalesce_underived_fields,
-    root_cause_lead,
+    CanMergeCauses as _, DepNode, FieldIssue, Leaf, NotAProvider, NotAProviderFix, PartialKind,
+    PartialValue, RenderNode as _, Subject, coalesce_underived_fields, root_cause_lead,
 };
 
 use super::support::{Cause, ChainNode, LeafCx, causes_of, field_leaf};
@@ -208,10 +207,8 @@ fn provider_hop(provider: &str) -> ChainNode {
 fn not_a_provider(provider: &str) -> Leaf {
     Leaf::NotAProvider(NotAProvider {
         provider: provider.to_owned(),
-        adapter: AdapterFix::default(),
-        provides: ProvidesFix::default(),
-        core: CoreProviderFix::default(),
         provider_trait: "Greeter".to_owned(),
+        fix: NotAProviderFix::default(),
     })
 }
 

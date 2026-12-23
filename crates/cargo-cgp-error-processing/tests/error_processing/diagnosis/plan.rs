@@ -52,8 +52,7 @@ fn plans_a_missing_wiring_check_failure() {
     let leaf = Leaf::MissingWiring(MissingWiring {
         component: "BarProviderComponent".to_owned(),
         owner: "App".to_owned(),
-        similar: NearMiss::default(),
-        routing: RoutingFix::default(),
+        fix: MissingWiringFix::default(),
     });
     let cause = one_path(leaf, vec![consumer("CanUseFoo", "App")]);
     let path = cause.paths[0].clone();
@@ -122,10 +121,8 @@ fn plans_a_missing_dispatch_entry_check_failure() {
 fn plans_a_not_a_provider_check_failure() {
     let leaf = Leaf::NotAProvider(NotAProvider {
         provider: "QueryBalanceRequest".to_owned(),
-        adapter: AdapterFix::default(),
-        provides: ProvidesFix::default(),
-        core: CoreProviderFix::default(),
         provider_trait: "ApiHandler".to_owned(),
+        fix: NotAProviderFix::default(),
     });
     let cause = one_path(
         leaf,
@@ -153,9 +150,7 @@ fn plans_a_missing_redirect_wiring_check_failure() {
     let leaf = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@app.finance.types.QuantityTypeProviderComponent".to_owned(),
         context: "App".to_owned(),
-        similar: NearMiss::default(),
-        segment: cargo_cgp_error_processing::KeySegmentFix::default(),
-        nil_payload: cargo_cgp_error_processing::NilPayloadFix::default(),
+        fix: MissingRedirectWiringFix::default(),
     });
     let cause = one_path(
         leaf,

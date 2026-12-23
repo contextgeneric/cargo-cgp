@@ -1,7 +1,7 @@
 //! Causes in what a component is wired to: a type that is no provider, a provider for other
 //! arguments, or a hand-written entry without an `IsProviderFor` impl.
 
-use crate::diagnosis::leaf::{AdapterFix, CoreProviderFix, EntryFix, ProvidesFix};
+use crate::diagnosis::leaf::{EntryFix, NotAProviderFix};
 
 /// A type wired where a *provider* was expected that does not implement the provider trait at all.
 /// A higher-order provider's inner slot (or any wiring position that expects a provider) is filled
@@ -15,15 +15,9 @@ pub struct NotAProvider {
     pub provider: String,
     /// The provider trait it fails to implement, e.g. `ApiHandler`.
     pub provider_trait: String,
-    /// The adapter types that make it a provider of the trait, for the `help`. Not part of the
-    /// leaf's identity.
-    pub adapter: AdapterFix,
-    /// The other components the wired type is a provider of, for the `help`. Not part of the
-    /// leaf's identity.
-    pub provides: ProvidesFix,
-    /// The CGP core provider that serves the slot where the wired one cannot, for the `help`.
-    /// Not part of the leaf's identity.
-    pub core: CoreProviderFix,
+    /// What a `help` names. Like [`NearMiss`](super::NearMiss), it is not part of the leaf's
+    /// identity.
+    pub fix: NotAProviderFix,
 }
 
 /// A provider that implements the provider trait, but not for the context or the component

@@ -17,8 +17,7 @@ fn dependency_tree_leaf_codes_every_root_cause() {
         dependency_tree_leaf(&Leaf::MissingWiring(MissingWiring {
             component: "BarProviderComponent".to_owned(),
             owner: "App".to_owned(),
-            similar: NearMiss::default(),
-            routing: RoutingFix::default(),
+            fix: MissingWiringFix::default(),
         })),
         "[CGP-E113] missing wiring for `BarProviderComponent` on `App`"
     );
@@ -46,10 +45,8 @@ fn dependency_tree_leaf_codes_every_root_cause() {
     assert_eq!(
         dependency_tree_leaf(&Leaf::NotAProvider(NotAProvider {
             provider: "QueryBalanceRequest".to_owned(),
-            adapter: AdapterFix::default(),
-            provides: ProvidesFix::default(),
-            core: CoreProviderFix::default(),
             provider_trait: "ApiHandler".to_owned(),
+            fix: NotAProviderFix::default(),
         })),
         "[CGP-E115] `QueryBalanceRequest` is not a provider of `ApiHandler`"
     );

@@ -1,5 +1,6 @@
 //! The facts a leaf carries for its `help`s alone, which are not part of its identity.
 
+use crate::diagnosis::leaf::{KeySegment, RoutingHint};
 use crate::diagnosis::node::PartialValue;
 
 /// What a missing field's `help`s can name. It rides on a
@@ -25,33 +26,54 @@ pub struct FieldFix {
     pub index_tag: Option<String>,
 }
 
-/// A key the context wires that is a likely slip of a missing one
-/// ([`similar_key`](crate::diagnosis::similar_key)), such as `@App.GreeterComponent` for
-/// `@app.GreeterComponent`. Like [`FieldFix`], it is carried for a `help` and is not part of the
-/// leaf's identity.
+/// A variant the enum declares whose name is a likely slip of a missing one
+/// ([`similar_name`](crate::diagnosis::similar_name)). Like [`FieldFix`], it is carried for a
+/// `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default)]
 pub struct NearMiss(pub Option<String>);
 
-/// The statement a context's wiring lacks for a component it does not wire, when no lookup reaches
-/// the entries it wires for the component ([`routing_hint`](crate::diagnosis::routing_hint)). Like
-/// [`NearMiss`], it is carried for a `help` and is not part of the leaf's identity.
+/// What a `help` names for a [`Leaf::MissingWiring`](crate::diagnosis::Leaf::MissingWiring). Like
+/// [`NearMiss`], it is carried for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default)]
-pub struct RoutingFix(pub Option<super::RoutingHint>);
+pub struct MissingWiringFix {
+    /// A key the context wires that is a likely slip of the missing one
+    /// ([`similar_key`](crate::diagnosis::similar_key)).
+    pub similar: Option<String>,
+    /// The statement the context's wiring lacks when no lookup reaches the entries it wires for the
+    /// component ([`routing_hint`](crate::diagnosis::routing_hint)).
+    pub routing: Option<RoutingHint>,
+}
 
-/// The generic key a missing path's near miss should be written as, when the near miss lacks a
-/// segment for one of its component's parameters
-/// ([`key_segment_fix`](crate::diagnosis::key_segment_fix)). Like [`NearMiss`], it is carried for a
-/// `help` and is not part of the leaf's identity.
+/// What a `help` names for a
+/// [`Leaf::MissingRedirectWiring`](crate::diagnosis::Leaf::MissingRedirectWiring). Like
+/// [`NearMiss`], it is carried for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default)]
-pub struct KeySegmentFix(pub Option<super::KeySegment>);
+pub struct MissingRedirectWiringFix {
+    /// A key the context wires that is a likely slip of the missing path
+    /// ([`similar_key`](crate::diagnosis::similar_key)), such as `@App.GreeterComponent` for
+    /// `@app.GreeterComponent`.
+    pub similar: Option<String>,
+    /// The generic key the near miss should be written as, when it lacks a segment for one of its
+    /// component's parameters ([`key_segment_fix`](crate::diagnosis::key_segment_fix)), for a
+    /// `help` in place of the near miss's.
+    pub segment: Option<KeySegment>,
+    /// The fieldless variant whose `Nil` payload a dispatch step looks up at the path.
+    pub nil_payload: NilPayloadFix,
+}
 
-/// The adapter types a `help` names for a
-/// [`Leaf::NotAProvider`](crate::diagnosis::Leaf::NotAProvider): each wraps the wired type, and the
-/// solver confirmed the result is a provider of the slot's trait (`WithProvider<ReadName>` for a
-/// hand-written getter). Like [`NearMiss`], it is carried for the `help` and is not part of the
-/// leaf's identity.
+/// What a `help` names for a [`Leaf::NotAProvider`](crate::diagnosis::Leaf::NotAProvider). Like
+/// [`NearMiss`], it is carried for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default)]
-pub struct AdapterFix(pub Vec<Adapter>);
+pub struct NotAProviderFix {
+    /// The adapter types that make the wired type a provider of the slot's trait, each confirmed by
+    /// the solver (`WithProvider<ReadName>` for a hand-written getter).
+    pub adapters: Vec<Adapter>,
+    /// The other components the wired type is a provider of, each confirmed by the solver for the
+    /// same context: the likely mix-up of a provider wired under the wrong key.
+    pub provides: Vec<ProvidedComponent>,
+    /// What serves the slot where the wired type is a CGP core provider that cannot.
+    pub core: Option<CoreProviderHint>,
+}
 
 /// An adapter type applied to a wired type, with the `use` path its name needs when the prelude
 /// does not export it (`Promote` comes from `cgp::extra::handler`, `WithProvider` from the
@@ -65,13 +87,6 @@ pub struct Adapter {
     pub import: Option<String>,
 }
 
-/// The other components a [`Leaf::NotAProvider`](crate::diagnosis::Leaf::NotAProvider)'s wired type
-/// is a provider of, each confirmed by the solver for the same context: the likely mix-up of a
-/// provider wired under the wrong key. Like [`NearMiss`], it is carried for the `help` and is not
-/// part of the leaf's identity.
-#[derive(Debug, Clone, Default)]
-pub struct ProvidesFix(pub Vec<ProvidedComponent>);
-
 /// A component a wired type provides.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProvidedComponent {
@@ -80,12 +95,6 @@ pub struct ProvidedComponent {
     /// The component's marker, the key to wire it under, e.g. `FarewellComponent`.
     pub component: String,
 }
-
-/// The fix a `help` names for a [`Leaf::NotAProvider`](crate::diagnosis::Leaf::NotAProvider) that
-/// is a misused CGP core provider. Like [`NearMiss`], it is carried for the `help` and is not part
-/// of the leaf's identity.
-#[derive(Debug, Clone, Default)]
-pub struct CoreProviderFix(pub Option<CoreProviderHint>);
 
 /// What serves a slot a CGP core provider cannot.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -326,10 +335,8 @@ pub enum DispatchMismatchOwner {
     PayloadImpl,
 }
 
-/// What a `help` names for a missing redirect path that ends in `Nil`, a
-/// [`Leaf::MissingRedirectWiring`](crate::diagnosis::Leaf::MissingRedirectWiring): the fieldless
-/// variant whose payload a dispatch step looks up there. Like [`NearMiss`], it is carried for the
-/// `help` and is not part of the leaf's identity.
+/// The fieldless variant whose payload a dispatch step looks up at a missing redirect path that
+/// ends in `Nil`, for the `help` of a [`MissingRedirectWiringFix`].
 #[derive(Debug, Clone, Default)]
 pub struct NilPayloadFix {
     /// Whether the path's last segment is `Nil`, read when the leaf is classified.
@@ -357,10 +364,10 @@ macro_rules! identity_free {
 }
 
 identity_free!(FieldFix);
-identity_free!(AdapterFix);
-identity_free!(ProvidesFix);
-identity_free!(CoreProviderFix);
 identity_free!(NearMiss);
+identity_free!(MissingWiringFix);
+identity_free!(MissingRedirectWiringFix);
+identity_free!(NotAProviderFix);
 identity_free!(DeriveFix);
 identity_free!(EntryFix);
 identity_free!(MethodFix);
@@ -371,5 +378,3 @@ identity_free!(ErrorKindFix);
 identity_free!(BoundFix);
 identity_free!(DispatchMismatchFix);
 identity_free!(NilPayloadFix);
-identity_free!(RoutingFix);
-identity_free!(KeySegmentFix);

@@ -27,27 +27,17 @@ impl Leaf {
         }
         match (self, other) {
             (
-                Leaf::NotAProvider(NotAProvider {
-                    adapter,
-                    provides,
-                    core,
-                    ..
-                }),
-                Leaf::NotAProvider(NotAProvider {
-                    adapter: their_adapter,
-                    provides: their_provides,
-                    core: their_core,
-                    ..
-                }),
+                Leaf::NotAProvider(NotAProvider { fix, .. }),
+                Leaf::NotAProvider(NotAProvider { fix: theirs, .. }),
             ) => {
-                if adapter.0 != their_adapter.0 {
-                    adapter.0.clear();
+                if fix.adapters != theirs.adapters {
+                    fix.adapters.clear();
                 }
-                if provides.0 != their_provides.0 {
-                    provides.0.clear();
+                if fix.provides != theirs.provides {
+                    fix.provides.clear();
                 }
-                if core.0 != their_core.0 {
-                    core.0 = None;
+                if fix.core != theirs.core {
+                    fix.core = None;
                 }
             }
             (Leaf::Field(Field { fix, .. }), Leaf::Field(Field { fix: theirs, .. })) => {
@@ -57,38 +47,22 @@ impl Leaf {
                 agree(&mut fix.index_tag, &theirs.index_tag);
             }
             (
-                Leaf::MissingRedirectWiring(MissingRedirectWiring {
-                    similar,
-                    segment,
-                    nil_payload,
-                    ..
-                }),
-                Leaf::MissingRedirectWiring(MissingRedirectWiring {
-                    similar: theirs,
-                    segment: their_segment,
-                    nil_payload: their_nil,
-                    ..
-                }),
+                Leaf::MissingRedirectWiring(MissingRedirectWiring { fix, .. }),
+                Leaf::MissingRedirectWiring(MissingRedirectWiring { fix: theirs, .. }),
             ) => {
-                agree(&mut similar.0, &theirs.0);
-                if segment.0 != their_segment.0 {
-                    segment.0 = None;
+                agree(&mut fix.similar, &theirs.similar);
+                if fix.segment != theirs.segment {
+                    fix.segment = None;
                 }
-                agree(&mut nil_payload.variant, &their_nil.variant);
+                agree(&mut fix.nil_payload.variant, &theirs.nil_payload.variant);
             }
             (
-                Leaf::MissingWiring(MissingWiring {
-                    similar, routing, ..
-                }),
-                Leaf::MissingWiring(MissingWiring {
-                    similar: theirs,
-                    routing: their_routing,
-                    ..
-                }),
+                Leaf::MissingWiring(MissingWiring { fix, .. }),
+                Leaf::MissingWiring(MissingWiring { fix: theirs, .. }),
             ) => {
-                agree(&mut similar.0, &theirs.0);
-                if routing.0 != their_routing.0 {
-                    routing.0 = None;
+                agree(&mut fix.similar, &theirs.similar);
+                if fix.routing != theirs.routing {
+                    fix.routing = None;
                 }
             }
             (

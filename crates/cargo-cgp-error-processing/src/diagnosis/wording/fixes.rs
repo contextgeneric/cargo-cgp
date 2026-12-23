@@ -1,14 +1,14 @@
 //! Choosing the fixes a cause's leaf calls for.
 
 use crate::diagnosis::leaf::{
-    Adapter, AdapterFix, AssocTypeMismatch, Bound, BoundFix, BoundHint, CopiedFieldFix,
-    CopiedFieldNotCopy, CoreProviderFix, CoreProviderHint, DataTraitUnimplemented, DeriveFix,
-    DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute, Field,
-    FieldAlreadySet, FieldIssue, FieldNotOptional, FieldlessVariant, FieldsNotSet, KeySegment,
-    Leaf, MethodFix, MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring,
-    NearMiss, NotAProvider, PartialLacksDataTrait, PayloadFix, PayloadWithoutTrait,
-    ProvidedComponent, ProvidesFix, RoutingHint, SourceWithoutErrorKind, StepsFix, SuggestedCall,
-    UnboundedParameter, UnderivedFields, WiringWithoutProviderFor, borrowed_type,
+    Adapter, AssocTypeMismatch, Bound, BoundFix, BoundHint, CopiedFieldFix, CopiedFieldNotCopy,
+    CoreProviderHint, DataTraitUnimplemented, DeriveFix, DispatchMismatchFix,
+    DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute, Field, FieldAlreadySet, FieldIssue,
+    FieldNotOptional, FieldlessVariant, FieldsNotSet, KeySegment, Leaf, MethodFix,
+    MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring, NotAProvider,
+    PartialLacksDataTrait, PayloadFix, PayloadWithoutTrait, ProvidedComponent, RoutingHint,
+    SourceWithoutErrorKind, StepsFix, SuggestedCall, UnboundedParameter, UnderivedFields,
+    WiringWithoutProviderFor, borrowed_type,
 };
 use crate::diagnosis::wording::Help;
 use crate::diagnosis::wording::help_groups::{
@@ -61,28 +61,21 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
         Leaf::MissingWiring(MissingWiring {
             component,
             owner,
-            similar,
-            routing,
+            fix,
         }) => {
-            fixes.extend(similar_key_fix(owner, similar));
-            let routing = routing.0.as_ref();
+            fixes.extend(similar_key_fix(owner, fix.similar.as_deref()));
+            let routing = fix.routing.as_ref();
             fixes.extend(routing.map(|hint| Help::Whole(routing_help(owner, component, hint))));
             fixes.push(Help::Grouped(wire_help(owner, component)));
         }
-        Leaf::MissingRedirectWiring(MissingRedirectWiring {
-            path,
-            context,
-            similar,
-            segment,
-            nil_payload,
-        }) => {
-            match (&similar.0, &segment.0) {
+        Leaf::MissingRedirectWiring(MissingRedirectWiring { path, context, fix }) => {
+            match (&fix.similar, &fix.segment) {
                 (Some(near), Some(segment)) => {
                     fixes.push(Help::Whole(key_segment_help(near, segment)));
                 }
-                _ => fixes.extend(similar_key_fix(context, similar)),
+                _ => fixes.extend(similar_key_fix(context, fix.similar.as_deref())),
             }
-            if let Some(variant) = &nil_payload.variant {
+            if let Some(variant) = &fix.nil_payload.variant {
                 fixes.push(Help::Whole(format!(
                     "the variant `{variant}` has no fields, so it dispatches its payload as `Nil`, \
                      which `use cgp::core::field::types::Nil;` imports"
@@ -112,13 +105,12 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
         Leaf::NotAProvider(NotAProvider {
             provider,
             provider_trait,
-            adapter: AdapterFix(adapters),
-            provides: ProvidesFix(provides),
-            core: CoreProviderFix(core),
+            fix,
         }) => {
-            fixes.extend(other_component_help(provider, provider_trait, provides));
-            fixes.extend(adapter_help(provider, adapters));
-            fixes.extend(core.as_ref().map(|hint| core_provider_help(provider, hint)));
+            fixes.extend(other_component_help(provider, provider_trait, &fix.provides));
+            fixes.extend(adapter_help(provider, &fix.adapters));
+            let core = fix.core.as_ref();
+            fixes.extend(core.map(|hint| core_provider_help(provider, hint)));
         }
         Leaf::AssocTypeMismatch(mismatch) => {
             fixes.extend(assoc_mismatch_help(mismatch).map(Help::Whole));
@@ -394,8 +386,8 @@ fn key_segment_help(near: &str, segment: &KeySegment) -> String {
 }
 
 /// The near-miss `help` for a key missing from `context`'s wiring, when it wires a similar one.
-fn similar_key_fix(context: &str, similar: &NearMiss) -> Option<Help> {
-    let similar = similar.0.as_ref()?;
+fn similar_key_fix(context: &str, similar: Option<&str>) -> Option<Help> {
+    let similar = similar?;
     Some(Help::Whole(format!(
         "a similar key exists in the wiring of `{context}`: `{similar}`"
     )))
