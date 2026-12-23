@@ -10,7 +10,6 @@ use rustc_data_structures::FatalErrorMarker;
 use rustc_errors::DiagCtxtHandle;
 
 use crate::emitter::output::flush_registered_output;
-use crate::version::TOOL_VERSION;
 
 thread_local! {
     /// Whether this thread is inside [`contain`], so the panic hook stays quiet.
@@ -37,11 +36,11 @@ pub fn contain<R>(f: impl FnOnce() -> R) -> Result<R, String> {
     })
 }
 
-/// Install rustc's ICE hook with cargo-cgp's bug-report URL, then wrap it so a contained panic is
-/// recorded instead of reported, and an uncontained one prints the buffered diagnostics first.
-/// Call once, before the compiler runs.
-pub fn install_panic_hooks(bug_report_url: &'static str) {
-    rustc_driver::install_ice_hook(bug_report_url, add_version_note);
+/// Install rustc's ICE hook, which names `bug_report_url` and runs `add_note` on the report, then
+/// wrap it so a contained panic is recorded instead of reported, and an uncontained one prints the
+/// buffered diagnostics first. Call once, before the compiler runs.
+pub fn install_panic_hooks(bug_report_url: &'static str, add_note: fn(DiagCtxtHandle<'_>)) {
+    rustc_driver::install_ice_hook(bug_report_url, add_note);
 
     let ice_hook = panic::take_hook();
     panic::set_hook(Box::new(move |info| {
@@ -71,11 +70,6 @@ pub fn is_closed_stdout_panic(message: &str) -> bool {
     message
         .strip_prefix("failed printing to stdout: ")
         .is_some_and(|error| error.starts_with("Broken pipe"))
-}
-
-/// The extra line the ICE report carries, naming the driver version that crashed.
-fn add_version_note(dcx: DiagCtxtHandle<'_>) {
-    dcx.note(format!("cargo-cgp-driver version: {TOOL_VERSION}"));
 }
 
 /// A panic's message and where it was raised.

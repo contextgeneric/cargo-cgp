@@ -16,7 +16,7 @@ use crate::config::{
 use crate::emitter::install_panic_hooks;
 use crate::expand::take_expand_request;
 use crate::help::{help_text, wants_help};
-use crate::version::{version_string, wants_version};
+use crate::version::{add_version_note, version_string, wants_version};
 
 /// Run the compiler in-process over the wrapper's arguments and return the exit code.
 ///
@@ -57,7 +57,7 @@ pub fn run() -> ExitCode {
     else {
         return ExitCode::FAILURE;
     };
-    install_panic_hooks(BUG_REPORT_URL);
+    install_panic_hooks(BUG_REPORT_URL, add_version_note);
 
     rustc_driver::catch_with_exit_code(|| {
         // Cargo may move all but the wrapper and the `rustc` path into an `@file`, so it is

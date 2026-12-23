@@ -26,8 +26,9 @@ use crate::emitter::cgp_emitter::DeferringEmitter;
 /// rebuilding whichever emitter the compiler's `default_emitter` would for that format and
 /// wrapping it in [`DeferringEmitter`]. The session options the emitter construction needs are
 /// not reachable from `psess_created`'s `&mut ParseSess`, so they are read here from
-/// [`Config::opts`] and moved into the callback.
-pub fn install(config: &mut Config) {
+/// [`Config::opts`] and moved into the callback. The note on a panic in the emitter names
+/// `bug_report_url`.
+pub fn install(config: &mut Config, bug_report_url: &'static str) {
     let sopts = &config.opts;
 
     let macro_backtrace = sopts.unstable_opts.macro_backtrace;
@@ -68,9 +69,11 @@ pub fn install(config: &mut Config) {
                 .track_diagnostics(track_diagnostics)
                 .terminal_url(terminal_url);
 
-                psess
-                    .dcx()
-                    .set_emitter(Box::new(DeferringEmitter::new(inner, source_map)));
+                psess.dcx().set_emitter(Box::new(DeferringEmitter::new(
+                    inner,
+                    source_map,
+                    bug_report_url,
+                )));
             }));
         }
         ErrorOutputType::HumanReadable {
@@ -100,9 +103,11 @@ pub fn install(config: &mut Config) {
                     .no_graphics(no_graphics)
                     .ui_testing(ui_testing);
 
-                psess
-                    .dcx()
-                    .set_emitter(Box::new(DeferringEmitter::new(inner, source_map)));
+                psess.dcx().set_emitter(Box::new(DeferringEmitter::new(
+                    inner,
+                    source_map,
+                    bug_report_url,
+                )));
             }));
         }
     }

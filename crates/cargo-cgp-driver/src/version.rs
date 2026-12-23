@@ -9,6 +9,8 @@
 //! In *wrapper* mode the same flags belong to the real compiler (cargo probes it with
 //! `rustc -vV` / `--version`), so [`crate::run`] answers here only when not in wrapper mode.
 
+use rustc_errors::DiagCtxtHandle;
+
 /// The driver's crate version, kept equal to the front-end's by the shared
 /// `[workspace.package]` version.
 pub const TOOL_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -34,4 +36,9 @@ pub fn version_string() -> String {
          pinned-toolchain: {PINNED_TOOLCHAIN}\n\
          built-against-rustc: {BUILT_AGAINST_RUSTC}"
     )
+}
+
+/// The extra line the ICE report carries, naming the driver version that crashed.
+pub fn add_version_note(dcx: DiagCtxtHandle<'_>) {
+    dcx.note(format!("cargo-cgp-driver version: {TOOL_VERSION}"));
 }

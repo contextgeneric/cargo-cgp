@@ -12,6 +12,7 @@ use cargo_cgp_driver::emitter::{
     contain, install_panic_hooks, is_closed_stdout_panic, render_or_untransformed,
     transform_or_original,
 };
+use cargo_cgp_driver::version::add_version_note;
 use rustc_data_structures::FatalErrorMarker;
 use rustc_errors::{DiagInner, DiagMessage, Level};
 
@@ -19,7 +20,7 @@ use rustc_errors::{DiagInner, DiagMessage, Level};
 /// the compiler, so a contained panic is recorded with its location.
 fn hooks() {
     static INSTALL: Once = Once::new();
-    INSTALL.call_once(|| install_panic_hooks(BUG_REPORT_URL));
+    INSTALL.call_once(|| install_panic_hooks(BUG_REPORT_URL, add_version_note));
 }
 
 fn diag(message: &str) -> DiagInner {
@@ -110,7 +111,7 @@ fn a_nested_contain_leaves_the_outer_one_containing() {
 #[test]
 fn a_transform_that_finishes_leaves_nothing_in_its_place() {
     hooks();
-    assert!(transform_or_original(diag("rustc's message"), |_, _| {}).is_none());
+    assert!(transform_or_original(diag("rustc's message"), BUG_REPORT_URL, |_, _| {}).is_none());
 }
 
 // Property: the transform receives the diagnostic and a copy of it as rustc built it, equal in
@@ -118,9 +119,10 @@ fn a_transform_that_finishes_leaves_nothing_in_its_place() {
 #[test]
 fn the_transform_receives_the_diagnostic_as_rustc_built_it() {
     hooks();
-    let fallback = transform_or_original(diag("rustc's message"), |diag, original| {
-        assert_eq!(texts(&diag), texts(original));
-    });
+    let fallback =
+        transform_or_original(diag("rustc's message"), BUG_REPORT_URL, |diag, original| {
+            assert_eq!(texts(&diag), texts(original));
+        });
 
     assert!(fallback.is_none());
 }
@@ -131,7 +133,7 @@ fn the_transform_receives_the_diagnostic_as_rustc_built_it() {
 #[test]
 fn a_transform_that_panics_gives_back_rustcs_diagnostic_with_a_note() {
     hooks();
-    let fallback = transform_or_original(diag("rustc's message"), |mut diag, _| {
+    let fallback = transform_or_original(diag("rustc's message"), BUG_REPORT_URL, |mut diag, _| {
         diag.messages.clear();
         panic!("transform bug")
     })
@@ -151,6 +153,7 @@ fn a_render_that_finishes_is_what_is_emitted() {
     hooks();
     let emitted = render_or_untransformed(
         vec!["first", "second"],
+        BUG_REPORT_URL,
         |buffer| vec![diag(&buffer.join(" and "))],
         |_, _| unreachable!("a render that finishes needs no fallback"),
     );
@@ -172,6 +175,7 @@ fn a_render_that_panics_emits_every_entry_untransformed_in_order() {
     hooks();
     let emitted = render_or_untransformed(
         vec!["first", "second"],
+        BUG_REPORT_URL,
         |_| panic!("render bug"),
         |entry, note| {
             assert!(note.contains("render bug"), "{note}");

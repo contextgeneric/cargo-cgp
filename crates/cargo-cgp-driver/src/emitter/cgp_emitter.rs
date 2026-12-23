@@ -101,12 +101,14 @@ pub struct CgpEmitter<E: Emitter> {
     unimported_memory: UnimportedMemory,
     /// The crate facts the post-processing reads, decided once the compiler can answer.
     facts: CrateFacts,
+    /// Where the note on a panic in the emitter asks the reader to report it.
+    bug_report_url: &'static str,
 }
 
 impl<E: Emitter> CgpEmitter<E> {
     /// Wrap `inner`, which renders against `source_map`, and register the shared output for the
-    /// panic hook.
-    pub fn new(inner: E, source_map: Option<Arc<SourceMap>>) -> Self
+    /// panic hook. A note on a panic in the emitter names `bug_report_url`.
+    pub fn new(inner: E, source_map: Option<Arc<SourceMap>>, bug_report_url: &'static str) -> Self
     where
         E: DynSend + 'static,
     {
@@ -130,6 +132,7 @@ impl<E: Emitter> CgpEmitter<E> {
             macroless_providers: Vec::new(),
             unimported_memory: UnimportedMemory::default(),
             facts: CrateFacts::default(),
+            bug_report_url,
         }
     }
 
@@ -328,7 +331,9 @@ impl<E: Emitter> CgpEmitter<E> {
     /// buffered as rustc built it, with a note saying why, and the compilation goes on.
     pub fn emit_now(&mut self, diag: DiagInner) {
         if let Some(original) =
-            transform_or_original(diag, |diag, original| self.transform(diag, original))
+            transform_or_original(diag, self.bug_report_url, |diag, original| {
+                self.transform(diag, original);
+            })
         {
             self.push(BufEntry::Plain(Box::new(original)));
         }
@@ -414,9 +419,14 @@ pub struct DeferringEmitter<E: Emitter> {
 
 impl<E: Emitter + DynSend + 'static> DeferringEmitter<E> {
     /// Wrap `inner`, which renders against `source_map`, and register the transforming half for the
-    /// panic hook and for the processing of the queue.
-    pub fn new(inner: E, source_map: Option<Arc<SourceMap>>) -> Self {
-        let emitter = Arc::new(Mutex::new(CgpEmitter::new(inner, source_map.clone())));
+    /// panic hook and for the processing of the queue. A note on a panic in the emitter names
+    /// `bug_report_url`.
+    pub fn new(inner: E, source_map: Option<Arc<SourceMap>>, bug_report_url: &'static str) -> Self {
+        let emitter = Arc::new(Mutex::new(CgpEmitter::new(
+            inner,
+            source_map.clone(),
+            bug_report_url,
+        )));
         register_target(&emitter);
         Self {
             emitter,
@@ -525,6 +535,7 @@ impl<E: Emitter> Drop for CgpEmitter<E> {
         };
         let to_emit = render_or_untransformed(
             buffer,
+            self.bug_report_url,
             |buffer| {
                 // Only a resolution's note and a merged block are post-processed here, so the
                 // ambiguous names are read only when the buffer holds a resolution.
