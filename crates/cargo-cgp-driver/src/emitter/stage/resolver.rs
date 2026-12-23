@@ -9,7 +9,7 @@ use cargo_cgp_error_processing::rewrite::{
     ComponentNameMap, rewrite_message, rewrite_required_for,
 };
 use cargo_cgp_error_processing::{
-    DiagKind, PendingNote, Resolved, WiringOverflow, cause_signature, is_method_bounds_text,
+    Claim, DiagKind, PendingNote, Resolved, WiringOverflow, cause_signature, is_method_bounds_text,
     is_recursion_limit_help_text, overflow_requirement_rest, plan_resolved,
     rewrite_wiring_overflow, wiring_overflow_help,
 };
@@ -238,9 +238,9 @@ pub fn wiring_overflow(cx: Option<ResolveCtx<'_, '_>>, diag: &DiagInner) -> Opti
     let requirement = overflow_requirement_rest(main_message_text(diag)?)?
         .split_once('`')?
         .0;
-    match resolve::overflow_walk(cx?, span, requirement) {
-        resolve::OverflowWalk::Cut(reason) => Some(reason),
-        resolve::OverflowWalk::NotCut | resolve::OverflowWalk::NoEntry => None,
+    match resolve::overflow_walk(cx?, span, requirement)? {
+        Claim::Take(reason) => Some(reason),
+        Claim::Drop => None,
     }
 }
 

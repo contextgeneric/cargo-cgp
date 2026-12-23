@@ -22,4 +22,4 @@ pub mod walk;
 
 pub use anchors::{ANCHORS, Anchor, AnchorInput, AnchorKind, resolve};
 pub use ctx::ResolveCtx;
-pub use overflow::{OverflowWalk, overflow_walk};
+pub use overflow::overflow_walk;

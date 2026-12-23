@@ -1,6 +1,6 @@
 //! How a wiring overflow never resolves: a cycle in the wiring, or a lookup that grows.
 
-use cargo_cgp_error_processing::WiringOverflow;
+use cargo_cgp_error_processing::{Claim, WiringOverflow};
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
 
@@ -10,37 +10,25 @@ use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::query::{CallTrait, is_context_adt, traits_with_method};
 use crate::resolve::walk::walk_overflow;
 
-/// What walking the obligation at an `E0275` overflow's caret shows about it.
-pub enum OverflowWalk {
-    /// No check entry or consumer-method call sits at the span, so the walk cannot say why the
-    /// lookup overflowed.
-    NoEntry,
-    /// The walk ran to its leaves: the overflow follows from something other than the wiring, such
-    /// as a type the compiler could not resolve.
-    NotCut,
-    /// The walk met an obligation again, or reached its depth cap, as the reason says.
-    Cut(WiringOverflow),
-}
-
 /// Walk the consumer obligation at `primary_span`, the overflow's caret, and report how its lookup
-/// never resolves (see [`OverflowWalk`]). The obligation is a `check_components!` entry's, or else
-/// that of the consumer-method call at the caret whose consumer trait `requirement` names, as the
-/// overflow's message gives it (`Person: CanGreet`).
+/// never resolves. The obligation is a `check_components!` entry's, or else that of the
+/// consumer-method call at the caret whose consumer trait `requirement` names, as the overflow's
+/// message gives it (`Person: CanGreet`).
+///
+/// - `None`: no check entry or consumer-method call sits at the span, so the walk cannot say why
+///   the lookup overflowed.
+/// - `Claim::Drop`: the walk ran to its leaves, so the overflow follows from something other than
+///   the wiring, such as a type the compiler could not resolve.
+/// - `Claim::Take`: the walk met an obligation again, or reached its depth cap, as the reason says.
 pub fn overflow_walk(
     cx: ResolveCtx<'_, '_>,
     primary_span: Span,
     requirement: &str,
-) -> OverflowWalk {
+) -> Option<Claim<WiringOverflow>> {
     let tcx = cx.tcx;
     let obligation = check_entry_obligation(tcx, primary_span)
-        .or_else(|| call_obligation(tcx, primary_span, requirement));
-    let Some(obligation) = obligation else {
-        return OverflowWalk::NoEntry;
-    };
-    match walk_overflow(cx, obligation) {
-        Some(reason) => OverflowWalk::Cut(reason),
-        None => OverflowWalk::NotCut,
-    }
+        .or_else(|| call_obligation(tcx, primary_span, requirement))?;
+    Some(walk_overflow(cx, obligation).map_or(Claim::Drop, Claim::Take))
 }
 
 /// The consumer obligation of the method call at `primary_span`, when the call's consumer trait is
