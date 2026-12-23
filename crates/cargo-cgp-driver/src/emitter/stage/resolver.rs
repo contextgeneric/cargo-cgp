@@ -262,8 +262,8 @@ pub fn wiring_overflow(cx: Option<ResolveCtx<'_, '_>>, diag: &DiagInner) -> Opti
 /// for a diagnostic the typed resolver declined. The primary header takes the full rewrite
 /// (including the coded main-message forms); the children take only the obligation-chain rename,
 /// since a CGP error code belongs on a main message and never on a sub-message. A message that is
-/// not a wiring form is left untouched, and the name map is forced only when some message is
-/// actually rewritten.
+/// not a wiring form is left untouched, and only a message that is one forces the name map. Returns
+/// whether any message changed.
 #[cgp_fn]
 #[uses(RewriteMessage, RewriteRequiredFor)]
 pub fn rewrite_diagnostic(&self, diag: &mut DiagInner) -> bool {

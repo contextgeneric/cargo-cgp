@@ -1,6 +1,7 @@
 //! Builders for the values several test modules construct by hand: field leaves, trait hops, and
 //! redirect hops. A module with fixed defaults wraps these in a shorter local helper. [`LeafCx`]
-//! and the names beside it give the chain's types and functions over the shipped leaf.
+//! and the names beside it give the chain's types and functions over the shipped leaf, and
+//! [`NamesCx`] runs those that also look a component's names up.
 
 use std::collections::HashSet;
 

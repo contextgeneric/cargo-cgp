@@ -102,11 +102,11 @@ pub fn wiring_overflow_help(overflow: &WiringOverflow) -> String {
 
 /// Rewrite the `overflow evaluating the requirement …` header (`E0275`) of a wiring lookup that
 /// never resolves, or return `None` for any other overflow. Only an overflow whose requirement is a
-/// `Self: CanUseComponent<Marker, …>` bound, as a check reports it, or a consumer trait the map
-/// knows, as a call reports it (`Person: CanGreet`), is a wiring lookup; `overflow` says how it
-/// never resolves, as the driver's walk found it: a cycle ([`WIRING_CYCLE`]) or a growing lookup
-/// ([`GROWING_LOOKUP`]). The fix rides in [`wiring_overflow_help`], kept out of the header so the
-/// headline stays one sentence.
+/// `Self: CanUseComponent<Marker, …>` bound, as a check reports it, or a consumer trait that the
+/// context's name map knows, as a call reports it (`Person: CanGreet`), is a wiring lookup;
+/// `overflow` says how it never resolves, as the driver's walk found it: a cycle
+/// ([`WIRING_CYCLE`]) or a growing lookup ([`GROWING_LOOKUP`]). The fix rides in
+/// [`wiring_overflow_help`], kept out of the header so the headline stays one sentence.
 #[cgp_fn]
 pub fn rewrite_wiring_overflow(
     &self,

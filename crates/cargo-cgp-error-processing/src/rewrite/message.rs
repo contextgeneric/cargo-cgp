@@ -31,7 +31,7 @@ pub fn rewrite_message(&self, message: &str) -> Option<String> {
 /// form, or return `None` to leave the message untouched.
 ///
 /// Returns `None` for any message that is not one of the two recognized note forms, and for a
-/// recognized form whose component marker is absent from `names`, so a message is only ever
+/// recognized form whose component marker the context's name map lacks, so a message is only ever
 /// rewritten when the replacement names are known. A type is called a context only when it is
 /// one: a generated parameter such as `__Context__` stands for every context a provider is generic
 /// over, so the provider form leaves its context out and the consumer form names it plainly.
@@ -95,7 +95,7 @@ pub fn rewrite_required_for(
 /// there is more than one; those parameters are reattached to the named trait so the rewritten
 /// message stays accurate: `IsProviderFor<C, Ctx, f64>` names `ProviderTrait<f64>`, and
 /// `IsProviderFor<C, Ctx, (u32, u64)>` names `ProviderTrait<u32, u64>`. As with
-/// [`RewriteRequiredFor`], a marker absent from `names` is left unchanged.
+/// [`RewriteRequiredFor`], a header whose marker the name map lacks is left unchanged.
 #[cgp_fn]
 pub fn rewrite_trait_bound(
     &self,
