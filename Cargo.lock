@@ -217,6 +217,9 @@ version = "0.1.0"
 [[package]]
 name = "cargo-cgp-text-pass"
 version = "0.1.0"
+dependencies = [
+ "cgp",
+]
 
 [[package]]
 name = "cargo-cgp-tree"

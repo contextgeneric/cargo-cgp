@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-text-pass"
-description  = "Who built the message that cargo-cgp cleans up."
+description  = "The steps by which cargo-cgp writes the CGP types in a message as a program does, as a list of providers."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }
@@ -10,6 +10,9 @@ homepage     = { workspace = true }
 authors      = { workspace = true }
 keywords     = { workspace = true }
 categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
 
 [lints]
 workspace = true
