@@ -1,12 +1,11 @@
 //! Tests for the checks that compare passes ([`cargo_cgp_ui_tests::passes`]) and for the JSON
 //! reduction.
 
-use std::fs;
 use std::time::Duration;
 
 use cargo_cgp_ui_tests::directives::parse;
 use cargo_cgp_ui_tests::passes::{
-    Baseline, cgp_codes, diagnostic_blocks, expand_status_check, header_check, pass_through_check,
+    cgp_codes, diagnostic_blocks, expand_status_check, header_check, pass_through_check,
     reduce_json, status_check, timeout_check,
 };
 use cargo_cgp_ui_tests::snapshot::Outcome;
@@ -70,41 +69,6 @@ fn disagreeing_exit_statuses_fail() {
         "{text}"
     );
     assert!(!is_ok(&status_check(true, false)));
-}
-
-// Property: the postcondition of `Baseline::from_snapshot`, for a clean compile, a warning whose
-//   text names an error, a coded error after a warning, and a compiler crash.
-#[test]
-fn a_snapshot_records_a_failure_iff_it_holds_an_error() {
-    let compiles = |snapshot: &str| Baseline::from_snapshot(snapshot.to_owned()).success;
-    assert!(compiles("\n"));
-    assert!(compiles(
-        "warning: unused variable: `error`\n  | error here\n"
-    ));
-    assert!(!compiles(
-        "warning: unused\n\nerror[E0308]: mismatched types\n"
-    ));
-    assert!(!compiles("error: the compiler unexpectedly panicked\n"));
-}
-
-// Concern: a fixture whose `.rust.stderr` was deleted could be checked against an empty baseline,
-//   which reads as a clean compile.
-// Handled: `Baseline::read_committed` reports the missing file instead of a baseline.
-#[test]
-fn a_missing_committed_baseline_is_reported() {
-    let fixture = std::env::temp_dir().join(format!("cgp-ui-baseline-{}.rs", std::process::id()));
-    let snapshot = fixture.with_extension("rust.stderr");
-    let _ = fs::remove_file(&snapshot);
-    let Err(missing) = Baseline::read_committed(&fixture) else {
-        panic!("a missing snapshot gives no baseline");
-    };
-    let text = mismatch(missing);
-    assert!(text.contains("rust: missing snapshot"), "{text}");
-
-    fs::write(&snapshot, "error: a\n").unwrap();
-    let baseline = Baseline::read_committed(&fixture);
-    let _ = fs::remove_file(&snapshot);
-    assert!(baseline.is_ok_and(|baseline| !baseline.success && baseline.stderr == "error: a\n"));
 }
 
 #[test]

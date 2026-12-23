@@ -18,24 +18,6 @@ fn parses_flags_and_filters() {
     assert_eq!(o.filters, ["hidden", "greet"]);
 }
 
-// Property: `--committed-baseline` alone sets the mode, and it is not read as a filter.
-#[test]
-fn parses_the_committed_baseline_mode() {
-    assert!(!opts(&["hidden"]).committed_baseline);
-    let o = opts(&["--committed-baseline", "hidden"]);
-    assert!(o.committed_baseline);
-    assert_eq!(o.filters, ["hidden"]);
-}
-
-// Concern: a bless that read the baseline from the snapshot would leave a changed fixture's
-//   `.rust.stderr` as it was, and report it blessed.
-// Handled: `parse` rejects the two flags together, in either order.
-#[test]
-#[should_panic(expected = "they exclude each other")]
-fn a_bless_from_the_committed_baseline_is_rejected() {
-    let _ = opts(&["--committed-baseline", "--bless"]);
-}
-
 #[test]
 fn ignores_unknown_flags() {
     let o = opts(&["--nocapture", "--exact"]);
