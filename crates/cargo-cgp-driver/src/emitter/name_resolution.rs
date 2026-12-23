@@ -5,7 +5,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
 use cargo_cgp_error_processing::{
-    ClassPlan, UnresolvedWiringName, is_missing_type_parameter_help_text,
+    Claim, ClassPlan, UnresolvedWiringName, is_missing_type_parameter_help_text,
     overflow_requirement_rest, unresolved_type_in_module, unresolved_type_name,
 };
 use rustc_errors::codes::{E0275, E0425};
@@ -68,7 +68,7 @@ pub fn reshape_name_resolution_errors(tcx: TyCtxt<'_>) {
                 match action {
                     // The candidates are unchanged, so the diagnostic's primary span is still the
                     // name's span.
-                    Some(NameAction::Reword(name)) => {
+                    Some(Claim::Take(NameAction::Reword(name))) => {
                         let Some(BufEntry::Plain(diag)) = buffer.get_mut(*index) else {
                             continue;
                         };
@@ -78,7 +78,7 @@ pub fn reshape_name_resolution_errors(tcx: TyCtxt<'_>) {
                             SpanPolicy::Primary,
                         );
                     }
-                    Some(NameAction::Fix(name, fix)) => {
+                    Some(Claim::Take(NameAction::Fix(name, fix))) => {
                         let Some(BufEntry::Plain(diag)) = buffer.get_mut(*index) else {
                             continue;
                         };
@@ -89,13 +89,13 @@ pub fn reshape_name_resolution_errors(tcx: TyCtxt<'_>) {
                         );
                         push_name_fix(diag, fix);
                     }
-                    Some(NameAction::RewordHeader(name)) => {
+                    Some(Claim::Take(NameAction::RewordHeader(name))) => {
                         let Some(BufEntry::Plain(diag)) = buffer.get_mut(*index) else {
                             continue;
                         };
                         reword_header_keeping_advice(diag, &name);
                     }
-                    Some(NameAction::Drop) => dropped.push(*index),
+                    Some(Claim::Drop) => dropped.push(*index),
                     None => {}
                 }
             }

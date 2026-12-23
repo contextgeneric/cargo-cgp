@@ -1,7 +1,7 @@
 //! Planning what to do with the name-resolution errors of the wiring entries and `#[cgp_impl]`
 //! headers.
 
-use cargo_cgp_error_processing::{UnresolvedWiringName, similar_name};
+use cargo_cgp_error_processing::{Claim, UnresolvedWiringName, similar_name};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::{DefId, LocalDefId};
@@ -17,15 +17,16 @@ use crate::detect::wiring_name::{
 /// What to do with the name-resolution diagnostics of the wiring entries, and the overflows to
 /// expect from them.
 pub struct UnresolvedNamesPlan {
-    /// The action for each diagnostic, in the order given.
-    pub actions: Vec<Option<NameAction>>,
+    /// The action for each diagnostic, in the order given. A `Claim::Drop` is a repeat of a
+    /// diagnostic at the same span, or the consequence of another's mistake.
+    pub actions: Vec<Option<Claim<NameAction>>>,
     /// The requirements (`Person: CanGreet`) a wiring entry whose value does not resolve leaves
     /// unprovable, as the compiler prints them: a later `E0275` overflow on one is that entry's
     /// consequence.
     pub overflow_requirements: Vec<String>,
 }
 
-/// What to do with a diagnostic about a name that does not resolve.
+/// How to reword a diagnostic about a name that does not resolve.
 pub enum NameAction {
     /// Reword it into the coded form of this mistake.
     Reword(UnresolvedWiringName),
@@ -35,8 +36,6 @@ pub enum NameAction {
     /// Reword only its header into the coded form of this mistake, keeping the compiler's own notes
     /// and suggestions, which are right for the mistake except for a type parameter to add.
     RewordHeader(UnresolvedWiringName),
-    /// Drop it: a repeat of a diagnostic at the same span, or the consequence of another's mistake.
-    Drop,
 }
 
 /// One name-resolution `E0425` "cannot find type `name`": its primary span, the name, and the module
@@ -105,7 +104,7 @@ pub fn plan_unresolved_names(
             let Some(slot) = slot else {
                 let header = provider_header_at(tcx, *span)?;
                 if repeat {
-                    return Some(NameAction::Drop);
+                    return Some(Claim::Drop);
                 }
                 let mistake = header_component_mistake(tcx, &header, name, module.as_deref())?;
                 let fix = match mistake {
@@ -114,15 +113,17 @@ pub fn plan_unresolved_names(
                     }
                     _ => import_fix(tcx, header.impl_did, header.marker, &mistake, *span),
                 };
-                return Some(with_fix(mistake, fix));
+                return Some(Claim::Take(with_fix(mistake, fix)));
             };
             if repeat {
-                return Some(NameAction::Drop);
+                return Some(Claim::Drop);
             }
             match slot {
-                NameSlot::Key { impl_did, .. } => planner.key_action(name, *impl_did, *span),
+                NameSlot::Key { impl_did, .. } => {
+                    planner.key_action(name, *impl_did, *span).map(Claim::Take)
+                }
                 NameSlot::Value { key, impl_did } => planner.value_action(name, key, *impl_did),
-                NameSlot::CgpImplProvider => planner.cgp_impl_action(name),
+                NameSlot::CgpImplProvider => planner.cgp_impl_action(name).map(Claim::Take),
                 NameSlot::Inside {
                     key,
                     impl_did,
@@ -166,12 +167,12 @@ impl<'a, 'tcx> NamesPlanner<'a, 'tcx> {
         name: &str,
         key: &'tcx rustc_hir::Ty<'tcx>,
         impl_did: LocalDefId,
-    ) -> Option<NameAction> {
+    ) -> Option<Claim<NameAction>> {
         let tcx = self.tcx;
         self.overflow_requirements
             .extend(unprovable_requirements(tcx, key, impl_did));
         if self.undeclared_in_cgp_impl.contains(&name) {
-            return Some(NameAction::Drop);
+            return Some(Claim::Drop);
         }
         if self.declared.is_declared(tcx, name) {
             return None;
@@ -181,13 +182,13 @@ impl<'a, 'tcx> NamesPlanner<'a, 'tcx> {
         let near_miss = providers_of_key(tcx, key, markers).and_then(|providers| {
             similar_name(name, providers.iter().map(String::as_str)).map(str::to_owned)
         });
-        Some(NameAction::Reword(
+        Some(Claim::Take(NameAction::Reword(
             UnresolvedWiringName::ProviderNotDeclared {
                 provider: name.to_owned(),
                 key: key_text,
                 near_miss,
             },
-        ))
+        )))
     }
 
     /// A name that is the provider of a `#[cgp_impl]` header.
@@ -208,32 +209,32 @@ impl<'a, 'tcx> NamesPlanner<'a, 'tcx> {
         in_value: bool,
         whole_segment: bool,
         span: Span,
-    ) -> Option<NameAction> {
+    ) -> Option<Claim<NameAction>> {
         let tcx = self.tcx;
         if in_value {
             self.overflow_requirements
                 .extend(unprovable_requirements(tcx, key, impl_did));
         }
         if self.reported_in_paths.contains(&name) {
-            return Some(NameAction::Drop);
+            return Some(Claim::Drop);
         }
         let markers = self.markers.get_or_insert_with(|| component_markers(tcx));
         if whole_segment && let Some(not_imported) = component_not_imported(tcx, name, markers) {
             self.reported_in_paths.push(name);
             let fix = named_marker(tcx, name, markers)
                 .and_then(|marker| import_fix(tcx, impl_did, marker, &not_imported, span));
-            return Some(with_fix(not_imported, fix));
+            return Some(Claim::Take(with_fix(not_imported, fix)));
         }
         if self.declared.is_declared(tcx, name) {
             return None;
         }
         self.reported_in_paths.push(name);
-        Some(NameAction::RewordHeader(
+        Some(Claim::Take(NameAction::RewordHeader(
             UnresolvedWiringName::PathTypeNotDeclared {
                 name: name.to_owned(),
                 whole_segment,
             },
-        ))
+        )))
     }
 }
 
