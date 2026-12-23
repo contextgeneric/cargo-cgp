@@ -7,11 +7,10 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
-/// The most workers to start by default. Capped low because each worker rebuilds cgp in
-/// its own target directory, so past a handful the extra `cgp` builds cost more in
-/// compilation and disk than the added parallelism saves; `--jobs` overrides it upward
-/// for a machine that can afford more.
-const DEFAULT_MAX_JOBS: usize = 8;
+/// The most workers to start by default. Each worker builds `cgp` in a target directory of its own,
+/// and a fixture's compile leaves little to gain past this many: on a machine with 32 cores, 24 and
+/// 32 workers took about as long as 16. `--jobs` overrides it.
+const DEFAULT_MAX_JOBS: usize = 16;
 
 /// The default worker count when `--jobs` is not given: the machine's parallelism, but
 /// never more than `DEFAULT_MAX_JOBS` and never more workers than there are fixtures
