@@ -31,10 +31,16 @@ enum Asked {
 /// each question.
 #[derive(HasField)]
 struct TestEmitter {
-    facts: CrateFacts,
-    source_map: Option<Arc<SourceMap>>,
+    emitter_core: TestCore,
     cgp_used: Cell<Option<bool>>,
     asked: RefCell<Vec<Asked>>,
+}
+
+/// The parts of the emitter's core that the edits read.
+#[derive(HasField)]
+struct TestCore {
+    facts: CrateFacts,
+    source_map: Option<Arc<SourceMap>>,
 }
 
 /// Answers from the context's field.
@@ -62,11 +68,13 @@ delegate_components! {
 }
 
 impl TestEmitter {
-    /// The context whose compiler answers `cgp_used`.
-    fn new(cgp_used: Option<bool>) -> Self {
+    /// The context whose compiler answers `cgp_used`, over `source_map`.
+    fn new(cgp_used: Option<bool>, source_map: Option<Arc<SourceMap>>) -> Self {
         Self {
-            facts: CrateFacts::default(),
-            source_map: None,
+            emitter_core: TestCore {
+                facts: CrateFacts::default(),
+                source_map,
+            },
             cgp_used: Cell::new(cgp_used),
             asked: RefCell::default(),
         }
@@ -109,10 +117,7 @@ fn edited(cgp_used: Option<bool>, origin: Origin) -> (DiagInner, DiagInner) {
         );
         let caret = file.start_pos + BytePos(9);
         let before = diagnostic(Span::with_root_ctxt(caret, caret));
-        let emitter = TestEmitter {
-            source_map: Some(Arc::new(map)),
-            ..TestEmitter::new(cgp_used)
-        };
+        let emitter = TestEmitter::new(cgp_used, Some(Arc::new(map)));
         let mut diag = before.clone();
         emitter.postprocess(&mut diag, origin);
         emitter.drop_macro_suggestions(&mut diag);
@@ -167,7 +172,7 @@ fn a_rewritten_diagnostic_is_always_postprocessed() {
 // Property: a fact is asked again while the compiler cannot answer, and the first answer is kept.
 #[test]
 fn a_fact_is_asked_until_it_is_answered() {
-    let emitter = TestEmitter::new(None);
+    let emitter = TestEmitter::new(None, None);
     assert!(
         !emitter.uses_cgp(),
         "no answer reads as a crate without CGP"
@@ -191,7 +196,7 @@ fn a_fact_is_asked_until_it_is_answered() {
 //   and the answers for the two origins are kept apart.
 #[test]
 fn only_a_rewritten_diagnostic_reads_the_glob_items() {
-    let emitter = TestEmitter::new(Some(true));
+    let emitter = TestEmitter::new(Some(true), None);
     for origin in [Origin::Untransformed, Origin::Rewritten] {
         emitter.ambiguous_names(origin);
         emitter.ambiguous_names(origin);

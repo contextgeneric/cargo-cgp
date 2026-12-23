@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 
 use cargo_cgp_error_processing::order::Spanless;
 use cargo_cgp_error_processing::rewrite::ComponentNameMap;
-use cargo_cgp_error_processing::{CheckMistake, Claim, DedupLedger, EntryMistake, Origin};
+use cargo_cgp_error_processing::{CheckMistake, Claim, EntryMistake, Origin};
 use cgp::prelude::*;
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::DiagInner;
@@ -16,28 +16,25 @@ use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
 
 use crate::component_map::build_name_map_from_tls;
-use crate::emitter::buffer::{BufEntry, PendingEntry, PendingKind, ResolvedEntry, settle_pending};
+use crate::emitter::buffer::{BufEntry, settle_pending};
 use crate::emitter::check_entry::{CanPreferCheckEntry, CheckEntryLookup};
 use crate::emitter::containment::contain;
 use crate::emitter::crate_facts::{
-    CanDropMacroSuggestions, CanPostprocess, CrateFacts, EMPTY_AMBIGUOUS_NAMES, KnowsCrateFacts,
+    CanDropMacroSuggestions, CanPostprocess, EMPTY_AMBIGUOUS_NAMES, KnowsCrateFacts,
 };
 use crate::emitter::deferred::{DeferredTarget, defer, is_deferring, register_target, take_queued};
-use crate::emitter::edit::{
-    bound_candidate_lists, is_question_mark_cascade, main_message_text, message_signature,
-    push_suggestion,
-};
+use crate::emitter::edit::{bound_candidate_lists, push_suggestion};
+use crate::emitter::emitter_core::EmitterCore;
 use crate::emitter::fallback::{render_or_untransformed, transform_or_original};
 use crate::emitter::flush::render;
 use crate::emitter::order::sort_canonically;
-use crate::emitter::output::{Output, lock_output, register_output};
+use crate::emitter::output::{lock_output, register_output};
 use crate::emitter::pipeline::{
     CanEditBuffer, CanReadUnprovableRequirements, CanRunStage, Reshape, apply_reshape,
 };
-use crate::emitter::placement::{Placement, placement};
 use crate::emitter::stage::{
-    CgpImplMisuses, Resolution, ResolvedFailure, RestatesCgpImplMisuse, UnimportedMemory,
-    resolve_or_rewrite, restates_rejected_derive,
+    CgpImplMisuses, Resolution, RestatesCgpImplMisuse, UnimportedMemory, resolve_or_rewrite,
+    restates_rejected_derive,
 };
 use crate::resolve::ResolveCtx;
 use crate::resolve::cache::ResolveCache;
@@ -49,12 +46,8 @@ use crate::resolve::cache::ResolveCache;
 /// through [`DeferringEmitter`], which decides when a diagnostic is transformed.
 #[derive(HasField)]
 pub struct CgpEmitter<E: Emitter> {
-    /// The compiler's own emitter and the diagnostics buffered for it, shared with the panic hook
-    /// so a compiler crash can print the buffer before its report (see [`Output`]).
-    output: Arc<Mutex<Output<E>>>,
-    /// The source map the inner emitter renders against, kept here as well because
-    /// [`Emitter::source_map`] lends it out, which a value behind the lock cannot be.
-    source_map: Option<Arc<SourceMap>>,
+    /// What the tails and the flush own.
+    emitter_core: EmitterCore<E>,
     /// The component-marker → trait-names map. A [`ComponentNameMap`] owns the laziness: its
     /// `fn`-pointer initializer ([`build_name_map_from_tls`]) runs the expensive
     /// whole-trait-graph walk at most once, on the first message that actually needs a
@@ -64,25 +57,13 @@ pub struct CgpEmitter<E: Emitter> {
     /// `IsProviderFor` supertraits, the blanket impls) and stores owned `String`s, not
     /// compiler handles.
     names: ComponentNameMap,
-    /// The ledger of CGP diagnostics already emitted this compilation, so a wiring mistake that
-    /// surfaces at many sites is shown once and its identical re-reports are suppressed (see
-    /// [`emit_now`](CgpEmitter::emit_now)). The keys (the recovered root cause for
-    /// a resolved diagnostic, the rendered text for a declined-but-rewritten one, and the coded
-    /// header) live with the ledger in the rustc-free crate.
-    dedup: DedupLedger,
     /// Memoization of the typed resolver's walk, so a wiring mistake re-reported at many sites is
     /// resolved once and reused rather than re-walked per diagnostic (see [`ResolveCache`] and
     /// `cgp-knowledge-base/cargo-cgp/implementation/cached-dependency-resolution.md`). Keyed at
     /// **every node** on the region-erased obligation and its context, valued by that node's owned
     /// rustc-free sub-result, so entries persist for the whole compilation like
-    /// [`names`](Self::names) and [`dedup`](Self::dedup).
+    /// [`names`](Self::names) and the ledger of the core.
     resolve_cache: ResolveCache,
-    /// The primary spans of every CGP wiring failure this emitter has recognized this compilation,
-    /// written by the tails and read by the `?`-cascade stage
-    /// ([`QuestionMarkCascade`](crate::emitter::stage::QuestionMarkCascade)) to drop a downstream
-    /// `?`-operator cascade on the same expression as it arrives, and by the flush
-    /// ([`settle_pending`]) to drop one that arrived before its failure.
-    cgp_spans: Vec<Span>,
     /// The memory behind
     /// [`HasRejectedVariantSpans`](crate::emitter::stage::HasRejectedVariantSpans).
     rejected_variant_spans: Vec<Span>,
@@ -99,10 +80,6 @@ pub struct CgpEmitter<E: Emitter> {
     macroless_providers: Vec<String>,
     /// The memory behind [`HasUnimportedMemory`](crate::emitter::stage::HasUnimportedMemory).
     unimported_memory: UnimportedMemory,
-    /// The crate facts the post-processing reads, decided once the compiler can answer.
-    facts: CrateFacts,
-    /// Where the note on a panic in the emitter asks the reader to report it.
-    bug_report_url: &'static str,
 }
 
 impl<E: Emitter> CgpEmitter<E> {
@@ -112,43 +89,24 @@ impl<E: Emitter> CgpEmitter<E> {
     where
         E: DynSend + 'static,
     {
-        let output = Arc::new(Mutex::new(Output {
-            inner,
-            buffer: Vec::new(),
-            unprovable_requirements: Vec::new(),
-        }));
-        register_output(&output);
+        let emitter_core = EmitterCore::new(inner, source_map, bug_report_url);
+        register_output(&emitter_core.output);
         Self {
-            output,
-            source_map,
+            emitter_core,
             names: ComponentNameMap::new(build_name_map_from_tls),
-            dedup: DedupLedger::new(),
             resolve_cache: ResolveCache::new(),
-            cgp_spans: Vec::new(),
             rejected_variant_spans: Vec::new(),
             cgp_impl_misuses: None,
             reported_check_mistakes: Vec::new(),
             reported_entry_mistakes: Vec::new(),
             macroless_providers: Vec::new(),
             unimported_memory: UnimportedMemory::default(),
-            facts: CrateFacts::default(),
-            bug_report_url,
         }
     }
 
-    /// The shared output, locked.
-    fn output(&self) -> MutexGuard<'_, Output<E>> {
-        lock_output(&self.output)
-    }
-
-    /// Buffer `entry` for the flush.
-    fn push(&self, entry: BufEntry) {
-        self.output().buffer.push(entry);
-    }
-
     /// Write `reshape` into `diag` and buffer the result: the tail every reshaping stage shares.
-    /// The wording and the span go first, then the post-processing of a rewritten diagnostic, and
-    /// the span record that lets a later `?` cascade on the same expression be dropped.
+    /// The wording and the span go first, then the post-processing of a rewritten diagnostic. The
+    /// core then records its spans and buffers it.
     fn reshape(&mut self, mut diag: DiagInner, reshape: Reshape<Self>) {
         let Reshape::<Self> { plan, span, fix } = reshape;
         apply_reshape(&mut diag, plan, span);
@@ -156,17 +114,7 @@ impl<E: Emitter> CgpEmitter<E> {
             push_suggestion(&mut diag, fix.message, fix.parts, fix.machine_applicable);
         }
         self.postprocess(&mut diag, Origin::Rewritten);
-        self.record_cgp_spans(&diag);
-        self.push(BufEntry::Plain(Box::new(diag)));
-    }
-
-    /// Record the primary spans of a recognized CGP wiring failure, so a later `?`-operator
-    /// cascade on the same expression can be suppressed. Called for every diagnostic the emitter
-    /// transforms, before de-duplication, so even a re-report that is itself dropped still anchors
-    /// its cascade.
-    fn record_cgp_spans(&mut self, diag: &DiagInner) {
-        self.cgp_spans
-            .extend(diag.span.primary_spans().iter().copied());
+        self.emitter_core.finish_reshaped(diag);
     }
 }
 
@@ -217,105 +165,19 @@ impl<E: Emitter> CgpEmitter<E> {
     }
 
     /// The final tail, after the resolver's step: post-process the result, drop the suggestions a
-    /// macro made wrong, record a rewritten diagnostic's spans, de-duplicate it, and buffer it.
+    /// macro made wrong, and hand it to the core, which records, de-duplicates, and buffers it.
     fn finish(&mut self, mut diag: DiagInner, original: &DiagInner, resolution: Resolution) {
-        let (rewritten, cause_sig, resolution, class_headers) = match resolution {
-            Resolution::Drop => return,
-            Resolution::Resolved(failure) => {
-                let ResolvedFailure {
-                    resolved,
-                    cause_signature,
-                    transformed,
-                } = *failure;
-                (
-                    true,
-                    Some(cause_signature),
-                    // A failure whose headline gives way to its cause coalesces at flush with
-                    // every failure it shares a root cause with; a mismatch or a kept rustc
-                    // headline emits on its own. Every resolution defers its note to the flush,
-                    // so all of them elide against one another.
-                    Some((resolved, transformed.note, transformed.coalesces)),
-                    transformed.headers,
-                )
-            }
-            Resolution::Declined { rewritten } => (rewritten, None, None, Vec::new()),
-        };
         // Post-process the result either way, so no raw CGP construct leaks. A typed resolution
         // or a text rewrite constructs the message, so its paths render bare (`@…`); a diagnostic
         // the tool left untouched keeps the `Path!(@…)` resugaring form.
-        let origin = if rewritten {
-            Origin::Rewritten
-        } else {
-            Origin::Untransformed
+        let origin = match &resolution {
+            Resolution::Drop => return,
+            Resolution::Resolved(_) | Resolution::Declined { rewritten: true } => Origin::Rewritten,
+            Resolution::Declined { rewritten: false } => Origin::Untransformed,
         };
         self.postprocess(&mut diag, origin);
         self.drop_macro_suggestions(&mut diag);
-        // A `?`-operator error is a cascade candidate, settled at the flush against every CGP span
-        // recorded by then, so it must not record its own.
-        let cascade = is_question_mark_cascade(original);
-        if rewritten && !cascade {
-            // Remember where this wiring failure landed, so a `?`-operator cascade on the same
-            // expression is dropped. Recorded before de-duplication, so a re-report that is itself
-            // suppressed still anchors its cascade.
-            self.record_cgp_spans(&diag);
-        }
-        if rewritten && self.is_repeat_report(&diag, cause_sig.as_deref(), &class_headers) {
-            return;
-        }
-        // A declined failure the text rewrite reworded restates a resolved failure that records its
-        // coded headline; one that arrives later records it after this check, so the flush decides.
-        let declined_headers = main_message_text(&diag)
-            .filter(|header| rewritten && cause_sig.is_none() && header.starts_with("[CGP-E0"))
-            .map(str::to_owned)
-            .into_iter()
-            .collect();
-        // Buffer rather than emit now: a resolution has its `root cause:` note rendered at flush,
-        // where the emission order lets it elide what an earlier block drew, and a consumer failure
-        // is additionally grouped there with every failure sharing one of its root causes.
-        // Everything else is emitted verbatim at its place in the flush's order. The flush happens
-        // in `Drop`, the only point after every diagnostic has arrived.
-        let entry = match placement(resolution, cascade, declined_headers) {
-            Placement::Resolved((resolved, note, coalescible)) => {
-                BufEntry::Resolved(Box::new(ResolvedEntry {
-                    coalescible,
-                    resolved,
-                    note,
-                    diag,
-                    original: original.clone(),
-                }))
-            }
-            Placement::PendingCascade => BufEntry::Pending(Box::new(PendingEntry {
-                diag,
-                kind: PendingKind::Cascade,
-            })),
-            Placement::PendingDeclined { headers } => BufEntry::Pending(Box::new(PendingEntry {
-                diag,
-                kind: PendingKind::Declined { headers },
-            })),
-            Placement::Plain => BufEntry::Plain(Box::new(diag)),
-        };
-        self.push(entry);
-    }
-
-    /// Cross-diagnostic de-duplication: a transformed diagnostic whose signature the
-    /// [`DedupLedger`] already recorded is a re-report, and only the first in processing order is
-    /// shown.
-    ///
-    /// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/merging.md` for the keys and
-    /// `cgp-knowledge-base/cargo-cgp/implementation/emitter/order.md` for the order.
-    fn is_repeat_report(
-        &mut self,
-        diag: &DiagInner,
-        cause_sig: Option<&str>,
-        class_headers: &[String],
-    ) -> bool {
-        let headers: Vec<&str> = if class_headers.is_empty() {
-            main_message_text(diag).into_iter().collect()
-        } else {
-            class_headers.iter().map(String::as_str).collect()
-        };
-        self.dedup
-            .check_and_record(cause_sig, || message_signature(diag), &headers)
+        self.emitter_core.finish(diag, original, resolution);
     }
 }
 
@@ -324,22 +186,25 @@ impl<E: Emitter> CgpEmitter<E> {
     /// buffered as rustc built it, with a note saying why, and the compilation goes on.
     pub fn emit_now(&mut self, diag: DiagInner) {
         if let Some(original) =
-            transform_or_original(diag, self.bug_report_url, |diag, original| {
+            transform_or_original(diag, self.emitter_core.bug_report_url, |diag, original| {
                 self.transform(diag, original);
             })
         {
-            self.push(BufEntry::Plain(Box::new(original)));
+            self.emitter_core.push(BufEntry::Plain(Box::new(original)));
         }
     }
 }
 
 impl<E: Emitter> CanEditBuffer for CgpEmitter<E> {
     fn drop_where(&mut self, is_sibling: &dyn Fn(&DiagInner) -> bool) {
-        self.output().buffer.retain(|entry| match entry {
-            BufEntry::Plain(diag) => !is_sibling(diag),
-            BufEntry::Pending(pending) => !is_sibling(&pending.diag),
-            BufEntry::Resolved(_) => true,
-        });
+        self.emitter_core
+            .output()
+            .buffer
+            .retain(|entry| match entry {
+                BufEntry::Plain(diag) => !is_sibling(diag),
+                BufEntry::Pending(pending) => !is_sibling(&pending.diag),
+                BufEntry::Resolved(_) => true,
+            });
     }
 
     fn reshape_first(
@@ -349,7 +214,7 @@ impl<E: Emitter> CanEditBuffer for CgpEmitter<E> {
     ) -> Option<Span> {
         let mut reshape = Some(reshape);
         let mut reshaped = None;
-        self.output().buffer.retain_mut(|entry| {
+        self.emitter_core.output().buffer.retain_mut(|entry| {
             let BufEntry::Plain(diag) = entry else {
                 return true;
             };
@@ -369,7 +234,7 @@ impl<E: Emitter> CanEditBuffer for CgpEmitter<E> {
 
 impl<E: Emitter> CanReadUnprovableRequirements for CgpEmitter<E> {
     fn unprovable_requirements(&self) -> Vec<String> {
-        self.output().unprovable_requirements.clone()
+        self.emitter_core.output().unprovable_requirements.clone()
     }
 }
 
@@ -391,7 +256,7 @@ impl<E: Emitter> DeferredTarget for CgpEmitter<E> {
     }
 
     fn keep_untransformed(&mut self, diag: DiagInner) {
-        self.push(BufEntry::Plain(Box::new(diag)));
+        self.emitter_core.push(BufEntry::Plain(Box::new(diag)));
     }
 
     fn check_entry_lookup(&self) -> CheckEntryLookup {
@@ -455,6 +320,7 @@ impl<E: Emitter> Emitter for DeferringEmitter<E> {
 
     fn emit_artifact_notification(&mut self, path: &Path, artifact_type: &str) {
         self.emitter()
+            .emitter_core
             .output()
             .inner
             .emit_artifact_notification(path, artifact_type);
@@ -462,6 +328,7 @@ impl<E: Emitter> Emitter for DeferringEmitter<E> {
 
     fn emit_timing_section(&mut self, record: TimingRecord, event: TimingEvent) {
         self.emitter()
+            .emitter_core
             .output()
             .inner
             .emit_timing_section(record, event);
@@ -469,6 +336,7 @@ impl<E: Emitter> Emitter for DeferringEmitter<E> {
 
     fn emit_future_breakage_report(&mut self, diags: Vec<DiagInner>) {
         self.emitter()
+            .emitter_core
             .output()
             .inner
             .emit_future_breakage_report(diags);
@@ -476,17 +344,22 @@ impl<E: Emitter> Emitter for DeferringEmitter<E> {
 
     fn emit_unused_externs(&mut self, lint_level: rustc_lint_defs::Level, unused_externs: &[&str]) {
         self.emitter()
+            .emitter_core
             .output()
             .inner
             .emit_unused_externs(lint_level, unused_externs);
     }
 
     fn should_show_explain(&self) -> bool {
-        self.emitter().output().inner.should_show_explain()
+        self.emitter()
+            .emitter_core
+            .output()
+            .inner
+            .should_show_explain()
     }
 
     fn supports_color(&self) -> bool {
-        self.emitter().output().inner.supports_color()
+        self.emitter().emitter_core.output().inner.supports_color()
     }
 }
 
@@ -508,9 +381,9 @@ impl<E: Emitter> Drop for CgpEmitter<E> {
     ///
     /// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/merging.md`.
     fn drop(&mut self) {
-        let buffer = std::mem::take(&mut self.output().buffer);
-        let buffer = settle_pending(buffer, &self.cgp_spans, |header| {
-            self.dedup.records_header(header)
+        let buffer = std::mem::take(&mut self.emitter_core.output().buffer);
+        let buffer = settle_pending(buffer, &self.emitter_core.cgp_spans, |header| {
+            self.emitter_core.dedup.records_header(header)
         });
         if buffer.is_empty() {
             return;
@@ -518,7 +391,7 @@ impl<E: Emitter> Drop for CgpEmitter<E> {
         // Emit in the canonical order, so the blocks, each note's elision against the blocks before
         // it, and the repeats merged into an earlier block are the same whatever order rustc
         // produced the diagnostics in.
-        let buffer = match self.source_map.as_deref() {
+        let buffer = match self.emitter_core.source_map.as_deref() {
             // The diagnostics without a span keep their order: those of the analysis were sorted by
             // content in their batch, and rustc's closing lines come last in a fixed order.
             Some(source_map) => {
@@ -528,7 +401,7 @@ impl<E: Emitter> Drop for CgpEmitter<E> {
         };
         let to_emit = render_or_untransformed(
             buffer,
-            self.bug_report_url,
+            self.emitter_core.bug_report_url,
             |buffer| {
                 // Only a resolution's note and a merged block are post-processed here, so the
                 // ambiguous names are read only when the buffer holds a resolution.
@@ -540,8 +413,8 @@ impl<E: Emitter> Drop for CgpEmitter<E> {
                 } else {
                     &EMPTY_AMBIGUOUS_NAMES
                 };
-                let repeats = if self.facts.cgp_used.get() == Some(&true) {
-                    self.source_map.as_deref()
+                let repeats = if self.emitter_core.facts.cgp_used.get() == Some(&true) {
+                    self.emitter_core.source_map.as_deref()
                 } else {
                     None
                 };
@@ -549,7 +422,7 @@ impl<E: Emitter> Drop for CgpEmitter<E> {
             },
             |entry, note| entry.untransformed(Some(note)),
         );
-        let mut output = self.output();
+        let mut output = self.emitter_core.output();
         for diag in to_emit {
             output.inner.emit_diagnostic(diag);
         }

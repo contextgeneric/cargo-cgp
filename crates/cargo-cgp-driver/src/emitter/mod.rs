@@ -11,9 +11,11 @@ mod buffer_pass;
 mod cgp_emitter;
 mod check_entry;
 mod containment;
+mod core_field;
 mod crate_facts;
 mod deferred;
 mod edit;
+mod emitter_core;
 mod fallback;
 mod flush;
 mod generated_names;
@@ -33,12 +35,14 @@ pub use buffer::*;
 pub use cgp_emitter::{CgpEmitter, DeferringEmitter};
 pub use check_entry::*;
 pub use containment::{contain, install_panic_hooks, is_closed_stdout_panic};
+pub use core_field::CoreField;
 pub use crate_facts::*;
 pub use deferred::{
     Handling, KeptFatal, MAX_ROUNDS, contained_lookup, drain_queue, override_required_analysis,
     transform_deferred, unless_fatal,
 };
 pub use edit::{merged_span, postprocess_multispan};
+pub use emitter_core::EmitterCore;
 pub use fallback::*;
 pub use flush::*;
 pub use generated_names::{drop_generated_name_suggestions, drop_generated_names};

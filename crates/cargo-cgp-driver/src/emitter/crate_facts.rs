@@ -10,6 +10,7 @@ use rustc_errors::DiagInner;
 use rustc_span::source_map::SourceMap;
 
 use crate::emitter::attribute_splice::drop_attribute_splices;
+use crate::emitter::core_field::CoreField;
 use crate::emitter::edit::postprocess_diag;
 use crate::emitter::generated_names::drop_generated_names;
 
@@ -47,19 +48,20 @@ pub struct CrateFacts {
     pub ambiguous_with_glob_items: OnceCell<AmbiguousNames>,
 }
 
-/// The facts of a context that keeps them in its field `facts`, each asked of the compiler until it
+/// The facts of a context that keeps them in its core, each asked of the compiler until it
 /// answers, and then never again.
 #[cgp_module(KnowsCrateFacts)]
 #[uses(CanReadCrateFacts)]
 pub mod known_crate_facts {
     use cargo_cgp_error_processing::{AmbiguousNames, Origin};
+    use cgp::prelude::*;
 
-    use super::{CanReadCrateFacts, CrateFacts, EMPTY_AMBIGUOUS_NAMES};
+    use super::{CanReadCrateFacts, CoreField, CrateFacts, EMPTY_AMBIGUOUS_NAMES};
 
     /// Whether the crate being compiled uses CGP, decided once the compiler can answer. Before then
     /// (a parse or name-resolution error) the answer is `false`, which leaves the diagnostic as
     /// rustc built it.
-    pub fn uses_cgp(&self, #[implicit] facts: &CrateFacts) -> bool {
+    pub fn uses_cgp(&self, #[implicit(CoreField<Symbol!("facts")>)] facts: &CrateFacts) -> bool {
         if let Some(&known) = facts.cgp_used.get() {
             return known;
         }
@@ -77,7 +79,7 @@ pub mod known_crate_facts {
     /// emitter, so an untransformed message gets the glob-imported names alone.
     pub fn ambiguous_names(
         &self,
-        #[implicit] facts: &CrateFacts,
+        #[implicit(CoreField<Symbol!("facts")>)] facts: &CrateFacts,
         origin: Origin,
     ) -> &AmbiguousNames {
         let read_glob_items = origin == Origin::Rewritten;
@@ -115,7 +117,7 @@ pub fn postprocess(&self, diag: &mut DiagInner, origin: Origin) {
 #[uses(KnowsCrateFacts)]
 pub fn drop_macro_suggestions(
     &self,
-    #[implicit] source_map: &Option<Arc<SourceMap>>,
+    #[implicit(CoreField<Symbol!("source_map")>)] source_map: &Option<Arc<SourceMap>>,
     diag: &mut DiagInner,
 ) {
     if self.uses_cgp() {
