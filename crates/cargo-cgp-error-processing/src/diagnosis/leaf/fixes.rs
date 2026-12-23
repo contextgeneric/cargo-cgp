@@ -19,7 +19,7 @@ pub struct FieldFix {
     /// one.
     pub ty: Option<String>,
     /// A field the struct carries whose name is a likely slip of the missing one
-    /// ([`similar_name`](crate::diagnosis::similar_name)), such as `first_name` for `frist_name`.
+    /// (`similar_name`), such as `first_name` for `frist_name`.
     pub similar: Option<String>,
     /// The `Index<N>` tag of the tuple field the missing field's name is the position of, when the
     /// struct is a tuple struct and the tag was written as `Symbol!("N")`.
@@ -31,7 +31,7 @@ pub struct FieldFix {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct MissingWiringFix {
     /// A key the context wires that is a likely slip of the missing one
-    /// ([`similar_key`](crate::diagnosis::similar_key)).
+    /// (`similar_key`).
     pub similar: Option<String>,
     /// The statement the context's wiring lacks when no lookup reaches the entries it wires for the
     /// component ([`routing_hint`](crate::diagnosis::routing_hint)).
@@ -44,7 +44,7 @@ pub struct MissingWiringFix {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct MissingRedirectWiringFix {
     /// A key the context wires that is a likely slip of the missing path
-    /// ([`similar_key`](crate::diagnosis::similar_key)), such as `@App.GreeterComponent` for
+    /// (`similar_key`), such as `@App.GreeterComponent` for
     /// `@app.GreeterComponent`.
     pub similar: Option<String>,
     /// The generic key the near miss should be written as, when it lacks a segment for one of its

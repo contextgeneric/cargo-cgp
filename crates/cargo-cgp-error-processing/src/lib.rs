@@ -116,7 +116,7 @@ pub use diagnosis::{
     plan_undeclared_trait, plan_unimported_abstract_type, plan_untyped_raise,
     plan_wrap_foreign_error, provider_impl_without_macro_help, provider_not_declared_help,
     provider_trait_in_uses_help, question_mark_on_foreign_error_help, redirect_collision_help,
-    routing_hint, similar_key, similar_name, undeclared_requirement_helps, undeclared_trait_help,
+    routing_hint, undeclared_requirement_helps, undeclared_trait_help,
     unimported_abstract_type_help, untyped_raise_help, use_type_misspelling_help, wiring_hop,
     wiring_overflow_help, wiring_overflow_reason, wrap_foreign_error_help,
 };

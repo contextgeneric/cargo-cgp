@@ -3,8 +3,9 @@
 
 use cargo_cgp_error_processing::{
     CgpImplProviderNotDeclared, Claim, PathTypeNotDeclared, ProviderNotDeclared,
-    UnresolvedWiringName, similar_name,
+    UnresolvedWiringName,
 };
+use cargo_cgp_similar::similar_name;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::{DefId, LocalDefId};

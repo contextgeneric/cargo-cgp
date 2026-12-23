@@ -1,6 +1,6 @@
 //! Finding near misses: similar field names and similar wiring keys.
 
-use cargo_cgp_error_processing::{similar_key, similar_name};
+use cargo_cgp_similar::{similar_key, similar_name};
 
 // Property: a candidate equal to the target ignoring ASCII case, or within the edit limit counting
 //   a swap of adjacent characters as one edit, is a near miss (`similar_name`'s doc).

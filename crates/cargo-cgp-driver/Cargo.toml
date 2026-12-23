@@ -33,6 +33,7 @@ cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-caret = { workspace = true }
 cargo-cgp-macro-names = { workspace = true }
 cargo-cgp-shape = { workspace = true }
+cargo-cgp-similar = { workspace = true }
 cargo-cgp-syntax = { workspace = true }
 # The rustc-free resugaring the expand mode drives: the driver prints the expanded crate with the
 # compiler's own printer and hands the text here to have its CGP constructs folded back to the

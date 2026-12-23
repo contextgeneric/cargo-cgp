@@ -67,7 +67,7 @@ pub struct MissingVariant {
     /// The enum that lacks it, e.g. `Big`.
     pub owner: String,
     /// A variant the enum declares whose name is a likely slip of this one
-    /// ([`similar_name`](crate::diagnosis::similar_name)), for a `help`. It is not part of the
+    /// (`similar_name`), for a `help`. It is not part of the
     /// leaf's identity.
     pub similar: Option<String>,
 }

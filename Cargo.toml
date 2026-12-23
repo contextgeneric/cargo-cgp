@@ -12,6 +12,7 @@ members  = [
     "crates/text/cargo-cgp-macro-names",
     "crates/text/cargo-cgp-byte-range",
     "crates/text/cargo-cgp-caret",
+    "crates/text/cargo-cgp-similar",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -78,6 +79,8 @@ cargo-cgp-macro-names = { version = "0.1.0", path = "crates/text/cargo-cgp-macro
 cargo-cgp-byte-range = { version = "0.1.0", path = "crates/text/cargo-cgp-byte-range" }
 # Where a caret sits: whether it is about a call, and its place in an impl.
 cargo-cgp-caret = { version = "0.1.0", path = "crates/text/cargo-cgp-caret" }
+# Finding a near miss: the name or the wiring key that the program probably meant.
+cargo-cgp-similar = { version = "0.1.0", path = "crates/text/cargo-cgp-similar" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

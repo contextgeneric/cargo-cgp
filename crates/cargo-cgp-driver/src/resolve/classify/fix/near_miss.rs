@@ -1,6 +1,7 @@
 //! Finding a near miss for a missing field or wiring key: a similar name the program wrote.
 
-use cargo_cgp_error_processing::{WiringKey, similar_key, similar_name};
+use cargo_cgp_error_processing::WiringKey;
+use cargo_cgp_similar::{similar_key, similar_name};
 use rustc_hir::def::CtorKind;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
