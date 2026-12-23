@@ -25,6 +25,7 @@ mod registry;
 mod repeats;
 mod stage;
 mod use_type_misspelling;
+mod wiring;
 
 pub use attribute_splice::drop_attribute_splices;
 pub use buffer::*;
@@ -45,5 +46,5 @@ pub use output::*;
 pub use pipeline::*;
 pub use registry::{LocalSlot, Registry};
 pub use repeats::merge_repeats;
-pub use stage::CgpImplMisuseStage;
+pub use stage::{CgpImplMisuseStage, HasCgpImplMisuses, RestatesCgpImplMisuse};
 pub use use_type_misspelling::reshape_use_type_misspellings;

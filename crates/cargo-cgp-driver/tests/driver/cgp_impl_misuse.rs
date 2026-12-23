@@ -6,13 +6,19 @@
 //! hand (`cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md`).
 
 use cargo_cgp_driver::detect::DetectedCgpImplMisuse;
-use cargo_cgp_driver::emitter::CgpImplMisuseStage;
+use cargo_cgp_driver::emitter::{
+    CanEditBuffer, CanRunStage, CgpImplMisuseStage, DiagnosticReaderComponent,
+    DiagnosticTypeProviderComponent, MessageSearcherComponent, ReadDiagInner, Reshape,
+    RestatesCgpImplMisuse, SpanTypeProviderComponent, StageComponent,
+};
 use cargo_cgp_error_processing::{
     AdapterFix, Causes, CgpImplMisuse, ChainNode, Claim, ConsumerTraitInProviderImpl,
     CoreProviderFix, Leaf, ProvidesFix, Resolved, ResolvedClass,
 };
+use cgp::prelude::*;
 use rustc_errors::codes::{E0277, E0308};
 use rustc_errors::{DiagInner, ErrCode, Level, MultiSpan};
+use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::driver::source::with_source;
@@ -25,10 +31,39 @@ const IMPL: (u32, u32) = (18, 46);
 const TRAIT_NAME: (u32, u32) = (23, 31);
 const BODY: (u32, u32) = (43, 44);
 
-/// The stage after it detected that `Unit`'s header names `CanGreet` in place of `Greeter`.
-fn stage(span: &dyn Fn((u32, u32)) -> Span) -> CgpImplMisuseStage {
-    CgpImplMisuseStage {
-        misuses: Some(vec![DetectedCgpImplMisuse {
+/// A context that runs the misuse stage alone.
+#[derive(HasField)]
+struct TestEmitter {
+    cgp_impl_misuses: Option<Vec<DetectedCgpImplMisuse>>,
+}
+
+delegate_components! {
+    TestEmitter {
+        DiagnosticTypeProviderComponent: UseType<DiagInner>,
+        SpanTypeProviderComponent: UseType<Span>,
+        [DiagnosticReaderComponent, MessageSearcherComponent]: ReadDiagInner,
+        StageComponent: CgpImplMisuseStage,
+    }
+}
+
+impl CanEditBuffer for TestEmitter {
+    fn drop_where(&mut self, _is_sibling: &dyn Fn(&DiagInner) -> bool) {
+        unreachable!("no test here reshapes the misused header's own error");
+    }
+}
+
+impl TestEmitter {
+    /// The stage's claim on `diag`, without a compiler handle.
+    fn run(&mut self, diag: &DiagInner) -> Option<Claim<Reshape>> {
+        self.run_stage(None::<TyCtxt<'_>>, diag)
+    }
+}
+
+/// The context after the stage detected that `Unit`'s header names `CanGreet` in place of
+/// `Greeter`.
+fn detected(span: &dyn Fn((u32, u32)) -> Span) -> TestEmitter {
+    TestEmitter {
+        cgp_impl_misuses: Some(vec![DetectedCgpImplMisuse {
             misuse: CgpImplMisuse::ConsumerTraitInProviderImpl(ConsumerTraitInProviderImpl {
                 consumer: "CanGreet".to_owned(),
                 provider: "Greeter".to_owned(),
@@ -57,13 +92,9 @@ fn error(code: ErrCode, message: &str, caret: Span) -> DiagInner {
 fn another_code_at_the_trait_name_is_left() {
     with_source(SOURCE, |_, span| {
         let diag = error(E0277, "the trait bound is not satisfied", span(TRAIT_NAME));
-        assert_eq!(
-            stage(span).run(None, &diag),
-            None,
-            "an `E0277` is no sibling"
-        );
+        assert_eq!(detected(span).run(&diag), None, "an `E0277` is no sibling");
         let diag = error(E0308, "mismatched types", span(TRAIT_NAME));
-        assert_eq!(stage(span).run(None, &diag), None, "nor is a plain `E0308`");
+        assert_eq!(detected(span).run(&diag), None, "nor is a plain `E0308`");
     });
 }
 
@@ -73,7 +104,7 @@ fn another_code_at_the_trait_name_is_left() {
 fn a_mismatch_whose_message_names_the_context_is_dropped() {
     with_source(SOURCE, |_, span| {
         let diag = error(E0308, "expected `__Context__`, found `u32`", span(BODY));
-        assert_eq!(stage(span).run(None, &diag), Some(Claim::Drop));
+        assert_eq!(detected(span).run(&diag), Some(Claim::Drop));
     });
 }
 
@@ -108,9 +139,9 @@ fn failure(leaves: Vec<Leaf>) -> Resolved {
 #[test]
 fn a_failure_restates_the_mistake_only_through_its_own_provider() {
     with_source(SOURCE, |_, span| {
-        let stage = stage(span);
+        let emitter = detected(span);
         let restated = || not_a_provider("Unit", "Greeter");
-        assert!(stage.is_check_report(&failure(vec![restated()])));
+        assert!(emitter.restates_cgp_impl_misuse(&failure(vec![restated()])));
         for (leaves, why) in [
             (vec![], "no cause"),
             (vec![not_a_provider("Other", "Greeter")], "another provider"),
@@ -120,7 +151,7 @@ fn a_failure_restates_the_mistake_only_through_its_own_provider() {
                 "a cause of its own beside the restated one",
             ),
         ] {
-            assert!(!stage.is_check_report(&failure(leaves)), "{why}");
+            assert!(!emitter.restates_cgp_impl_misuse(&failure(leaves)), "{why}");
         }
     });
 }

@@ -1,13 +1,21 @@
 //! The stage pipeline the emitter runs each diagnostic through.
 //!
-//! Each stage reads the diagnostic and returns an `Option<Claim<Reshape>>`: `None` leaves it to the
-//! next stage, `Claim::Drop` drops it as a consequence of a failure already reported, and
-//! `Claim::Take` reshapes it. A [`Reshape`] holds every edit a stage makes as data (the class's
-//! wording, the span to keep, and an edit of the diagnostics already buffered), so
-//! [`apply_reshape`] and the emitter's tail write every reshape the same way.
+//! A stage is a provider of the [`Stage`] component, and [`FirstTake`] runs a type-level list of
+//! them in order, so the list in the emitter's wiring states the order. A stage reads the
+//! diagnostic through the components of `read`. A [`Reshape`] holds every edit a stage makes to it
+//! as data, so [`apply_reshape`] and the emitter's tail write every reshape the same way. A stage
+//! edits the diagnostics already buffered through [`CanEditBuffer`].
 
 mod apply;
+mod buffered;
+mod first_take;
+mod read;
 mod reshape;
+mod stage;
 
 pub use apply::*;
+pub use buffered::*;
+pub use first_take::*;
+pub use read::*;
 pub use reshape::*;
+pub use stage::*;

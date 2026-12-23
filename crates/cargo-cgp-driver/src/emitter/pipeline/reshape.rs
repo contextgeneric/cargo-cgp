@@ -1,34 +1,28 @@
 //! The edits a reshaping stage makes to a diagnostic, as a value.
 
 use cargo_cgp_error_processing::{ClassPlan, SpanPolicy};
-use rustc_span::Span;
 
 use crate::detect::NameFix;
 
-/// Every edit a reshaping stage makes, as data: the class's wording, which of rustc's spans stay,
-/// and the edit of the diagnostics already buffered. Replacing the header always drops rustc's own
-/// notes and suggestions.
+/// Every edit a reshaping stage makes to its diagnostic, as data: the class's wording and which of
+/// rustc's spans stay. Replacing the header always drops rustc's own notes and suggestions.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Reshape {
     /// The class's wording: the header, notes, and helps that replace rustc's.
     pub plan: ClassPlan,
     /// Which of rustc's spans stay.
     pub span: SpanPolicy,
-    /// The edit of the diagnostics already buffered.
-    pub buffer_edit: BufferEdit,
     /// A fix added as a structured suggestion after the plan's helps, boxed since few stages
     /// give one.
     pub fix: Option<Box<NameFix>>,
 }
 
 impl Reshape {
-    /// The reshape most stages make: `plan` over `span`, recording its spans and leaving the buffer
-    /// as it is.
+    /// The reshape most stages make: `plan` over `span`, without a fix.
     pub fn new(plan: ClassPlan, span: SpanPolicy) -> Self {
         Self {
             plan,
             span,
-            buffer_edit: BufferEdit::None,
             fix: None,
         }
     }
@@ -40,20 +34,4 @@ impl Reshape {
             ..self
         }
     }
-}
-
-/// An edit of the diagnostics already buffered, which a reshape makes beside its own diagnostic.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BufferEdit {
-    /// The buffer stays as it is.
-    None,
-    /// Drop the buffered siblings of a `#[cgp_impl]` header mistake: the macro-lowering errors in
-    /// the impl at `impl_span` or at the macro call site `macro_span`, which can arrive before the
-    /// error the mistake is recognized from.
-    DropCgpImplSiblings {
-        /// The span of the impl the macro wrote.
-        impl_span: Span,
-        /// The macro's call site.
-        macro_span: Span,
-    },
 }

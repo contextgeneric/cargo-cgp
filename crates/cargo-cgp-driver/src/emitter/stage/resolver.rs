@@ -22,7 +22,6 @@ use crate::emitter::edit::{
     diag_kind, diagnostic_spans, is_no_matching_item, is_question_mark_cascade, main_message_text,
     mentions_wiring, rewrite_messages, strip_method_probe_advice, subdiag,
 };
-use crate::emitter::stage::CgpImplMisuseStage;
 use crate::resolve::{self, AnchorInput, ResolveCtx};
 
 /// What the resolver's stage made of a diagnostic no earlier stage took.
@@ -60,19 +59,20 @@ pub struct TransformedResolution {
 
 /// Transform a resolvable wiring failure around its dependency tree, or, when the resolver
 /// declines, run the wiring-message rename and the overflow rewrite as the fallback. `cx` is `None`
-/// when no compiler handle is in scope, which the text fallback does not need. `cgp_impl_misuse` is
-/// the `#[cgp_impl]` misuse stage, whose detected mistakes make a failing check's re-report a drop.
+/// when no compiler handle is in scope, which the text fallback does not need. `restates_misuse`
+/// recognizes a failing check's re-report of a `#[cgp_impl]` mistake already shown, which is
+/// dropped.
 pub fn resolve_or_rewrite(
     cx: Option<ResolveCtx<'_, '_>>,
     diag: &mut DiagInner,
     names: &ComponentNameMap,
-    cgp_impl_misuse: &CgpImplMisuseStage,
+    restates_misuse: impl Fn(&Resolved) -> bool,
 ) -> Resolution {
     if let Some((resolved, span, at_call)) = try_resolve(cx, diag) {
         // The downstream check re-report of a `#[cgp_impl]` consumer-trait mistake (its provider
         // struct failing `NotAProvider` because its impl targets the wrong trait) is dropped. A
         // failing requirement of that impl resolves to a cause of its own and is kept.
-        if cgp_impl_misuse.is_check_report(&resolved) {
+        if restates_misuse(&resolved) {
             return Resolution::Drop;
         }
         let cause_signature = cause_signature(&resolved);

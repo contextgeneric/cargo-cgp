@@ -5,8 +5,8 @@ use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 
 use cargo_cgp_error_processing::order::Spanless;
 use cargo_cgp_error_processing::rewrite::ComponentNameMap;
-use cargo_cgp_error_processing::signals::is_rejected_variant_text;
 use cargo_cgp_error_processing::{Claim, DedupLedger, Origin};
+use cgp::prelude::*;
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::DiagInner;
 use rustc_errors::emitter::{Emitter, TimingEvent};
@@ -16,6 +16,7 @@ use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
 
 use crate::component_map::build_name_map_from_tls;
+use crate::detect::DetectedCgpImplMisuse;
 use crate::emitter::attribute_splice::drop_attribute_splices;
 use crate::emitter::buffer::{BufEntry, PendingEntry, PendingKind, ResolvedEntry, settle_pending};
 use crate::emitter::containment::contain;
@@ -30,14 +31,14 @@ use crate::emitter::flush::render;
 use crate::emitter::generated_names::drop_generated_names;
 use crate::emitter::order::sort_canonically;
 use crate::emitter::output::{Output, lock_output, register_output};
-use crate::emitter::pipeline::{BufferEdit, Reshape, apply_reshape};
+use crate::emitter::pipeline::{
+    CanEditBuffer, CanReadUnprovableRequirements, CanRunStage, Reshape, apply_reshape,
+};
 use crate::emitter::stage::{
-    CgpImplMisuseStage, MacrolessProviderStage, Resolution, ResolvedFailure, StructuralStage,
-    UnimportedStage, auto_dispatch_overlap, composite_step_out_of_order, consumer_trait_as_key,
-    derived_component_without_args, getter_returns_non_copy, is_cgp_impl_sibling_entry, magic_body,
-    missing_use_provider, orphan_conflict, provider_trait_in_uses, question_mark_cascade,
-    resolve_or_rewrite, restates_rejected_derive, undeclared_requirement, undeclared_trait,
-    unresolved_wiring_overflow, wiring_conflict,
+    MacrolessProviderStage, Resolution, ResolvedFailure, RestatesCgpImplMisuse, StructuralStage,
+    UnimportedStage, composite_step_out_of_order, getter_returns_non_copy, magic_body,
+    missing_use_provider, question_mark_cascade, resolve_or_rewrite, restates_rejected_derive,
+    undeclared_requirement, undeclared_trait,
 };
 use crate::resolve::ResolveCtx;
 use crate::resolve::cache::ResolveCache;
@@ -47,6 +48,7 @@ use crate::resolve::cache::ResolveCache;
 /// compiler's default would build for the active error format (a `JsonEmitter` or an
 /// `AnnotateSnippetEmitter`) and render like vanilla `rustc` in either. The session holds it
 /// through [`DeferringEmitter`], which decides when a diagnostic is transformed.
+#[derive(HasField)]
 pub struct CgpEmitter<E: Emitter> {
     /// The compiler's own emitter and the diagnostics buffered for it, shared with the panic hook
     /// so a compiler crash can print the buffer before its report (see [`Output`]).
@@ -81,13 +83,12 @@ pub struct CgpEmitter<E: Emitter> {
     /// downstream `?`-operator cascade on the same expression as it arrives, and by the flush
     /// ([`settle_pending`]) to drop one that arrived before its failure.
     cgp_spans: Vec<Span>,
-    /// The primary spans of the variants `#[derive(CgpData)]` rejected this compilation, recorded
-    /// as the derive's errors arrive, so a later failure that only restates the derive's error is
-    /// dropped (see [`restates_rejected_derive`]).
+    /// The memory behind
+    /// [`HasRejectedVariantSpans`](crate::emitter::stage::HasRejectedVariantSpans).
     rejected_variant_spans: Vec<Span>,
-    /// The `#[cgp_impl]` misuse stage, which owns the crate's `#[cgp_impl]` header mistakes once
-    /// detected; the resolver's stage reads them to drop a check re-report of one.
-    cgp_impl_misuse: CgpImplMisuseStage,
+    /// The memory behind [`HasCgpImplMisuses`](crate::emitter::stage::HasCgpImplMisuses), which the
+    /// resolver's step reads to drop a check re-report of a mistake.
+    cgp_impl_misuses: Option<Vec<DetectedCgpImplMisuse>>,
     /// The structural stage, which owns the structural mistakes already reported.
     structural: StructuralStage,
     /// The macro-less provider's stages, which own the providers reported as written without
@@ -121,7 +122,7 @@ impl<E: Emitter> CgpEmitter<E> {
             resolve_cache: ResolveCache::new(),
             cgp_spans: Vec::new(),
             rejected_variant_spans: Vec::new(),
-            cgp_impl_misuse: CgpImplMisuseStage::default(),
+            cgp_impl_misuses: None,
             structural: StructuralStage::default(),
             macroless_provider: MacrolessProviderStage::default(),
             unimported: UnimportedStage::default(),
@@ -140,17 +141,10 @@ impl<E: Emitter> CgpEmitter<E> {
     }
 
     /// Write `reshape` into `diag` and buffer the result: the tail every reshaping stage shares.
-    /// The buffer edit goes first, then the wording and the span, the post-processing of a
-    /// rewritten diagnostic, and the span record that lets a later `?` cascade on the same
-    /// expression be dropped.
+    /// The wording and the span go first, then the post-processing of a rewritten diagnostic, and
+    /// the span record that lets a later `?` cascade on the same expression be dropped.
     fn reshape(&mut self, mut diag: DiagInner, reshape: Reshape) {
-        let Reshape {
-            plan,
-            span,
-            buffer_edit,
-            fix,
-        } = reshape;
-        self.edit_buffer(buffer_edit);
+        let Reshape { plan, span, fix } = reshape;
         apply_reshape(&mut diag, plan, span);
         if let Some(fix) = fix {
             push_name_fix(&mut diag, *fix);
@@ -158,21 +152,6 @@ impl<E: Emitter> CgpEmitter<E> {
         self.postprocess(&mut diag, Origin::Rewritten);
         self.record_cgp_spans(&diag);
         self.push(BufEntry::Plain(Box::new(diag)));
-    }
-
-    /// Apply a reshape's edit of the diagnostics already buffered.
-    fn edit_buffer(&self, edit: BufferEdit) {
-        match edit {
-            BufferEdit::None => {}
-            BufferEdit::DropCgpImplSiblings {
-                impl_span,
-                macro_span,
-            } => {
-                self.output()
-                    .buffer
-                    .retain(|entry| !is_cgp_impl_sibling_entry(entry, impl_span, macro_span));
-            }
-        }
     }
 
     /// Record the primary spans of a recognized CGP wiring failure, so a later `?`-operator
@@ -216,21 +195,8 @@ impl<E: Emitter> CgpEmitter<E> {
         // The injected `--verbose` lists every implementor in a failed bound's help; cut the list
         // back to rustc's own length before anything else reads the diagnostic.
         bound_candidate_lists(&mut diag);
-        // A derive's error arrives during expansion, before any failure it causes. It is recorded
-        // and then shown as rustc wrote it.
-        if diag.code.is_none() && main_message_text(&diag).is_some_and(is_rejected_variant_text) {
-            self.rejected_variant_spans.extend(diag.span.primary_span());
-        }
         let claim = self
-            .cgp_impl_misuse
-            .run(tcx, &diag)
-            .or_else(|| derived_component_without_args(tcx, &diag))
-            .or_else(|| provider_trait_in_uses(tcx, &diag))
-            .or_else(|| unresolved_wiring_overflow(&diag, &self.output().unprovable_requirements))
-            .or_else(|| consumer_trait_as_key(tcx, &diag))
-            .or_else(|| wiring_conflict(tcx, &diag))
-            .or_else(|| orphan_conflict(tcx, &diag))
-            .or_else(|| auto_dispatch_overlap(tcx, &diag))
+            .run_stage(tcx, &diag)
             .or_else(|| self.structural.run(tcx, &diag))
             .or_else(|| undeclared_trait(tcx, &diag))
             .or_else(|| composite_step_out_of_order(tcx, &diag))
@@ -259,8 +225,9 @@ impl<E: Emitter> CgpEmitter<E> {
             tcx,
             cache: &self.resolve_cache,
         });
-        let resolution = match resolve_or_rewrite(cx, &mut diag, &self.names, &self.cgp_impl_misuse)
-        {
+        let resolution = match resolve_or_rewrite(cx, &mut diag, &self.names, |resolved| {
+            self.restates_cgp_impl_misuse(resolved)
+        }) {
             Resolution::Resolved(failure)
                 if restates_rejected_derive(
                     tcx,
@@ -399,6 +366,22 @@ impl<E: Emitter> CgpEmitter<E> {
         {
             self.push(BufEntry::Plain(Box::new(original)));
         }
+    }
+}
+
+impl<E: Emitter> CanEditBuffer for CgpEmitter<E> {
+    fn drop_where(&mut self, is_sibling: &dyn Fn(&DiagInner) -> bool) {
+        self.output().buffer.retain(|entry| match entry {
+            BufEntry::Plain(diag) => !is_sibling(diag),
+            BufEntry::Pending(pending) => !is_sibling(&pending.diag),
+            BufEntry::Resolved(_) => true,
+        });
+    }
+}
+
+impl<E: Emitter> CanReadUnprovableRequirements for CgpEmitter<E> {
+    fn unprovable_requirements(&self) -> Vec<String> {
+        self.output().unprovable_requirements.clone()
     }
 }
 

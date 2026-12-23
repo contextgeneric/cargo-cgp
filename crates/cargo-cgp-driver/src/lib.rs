@@ -20,9 +20,6 @@ extern crate rustc_session;
 extern crate rustc_span;
 extern crate rustc_trait_selection;
 
-// No module names `cgp` yet, and cargo warns of a dependency that nothing links.
-use cgp as _;
-
 pub mod args;
 pub mod callbacks;
 pub mod component_map;

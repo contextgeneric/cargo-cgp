@@ -8,104 +8,102 @@
 //! rest of the burst.
 
 use cargo_cgp_error_processing::{CgpImplMisuse, Claim, ClassPlan, Leaf, Resolved, SpanPolicy};
-use rustc_errors::codes::{E0107, E0186, E0207, E0308, E0425};
-use rustc_errors::{DiagInner, DiagMessage, Style};
+use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::detect::{self, DetectedCgpImplMisuse};
-use crate::emitter::buffer::BufEntry;
-use crate::emitter::pipeline::{BufferEdit, Reshape};
+use crate::emitter::pipeline::{
+    CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasSpanType, Reshape,
+    Stage, StageComponent,
+};
 
-/// The `#[cgp_impl]` misuse stage, with its memory: the crate's `#[cgp_impl]` header mistakes,
-/// detected once.
-#[derive(Default)]
-pub struct CgpImplMisuseStage {
+/// The crate's `#[cgp_impl]` header mistakes, detected once.
+#[cgp_auto_getter]
+pub trait HasCgpImplMisuses {
     /// The mistakes found, or `None` until a `TyCtxt` was in scope to look. The macro-lowering
     /// errors that trigger detection can arrive before trait solving puts one there, so detection
     /// is retried on a later diagnostic; an empty list means none was found. Owned names and `Copy`
     /// spans, so the memo outlives the `TyCtxt`.
-    pub misuses: Option<Vec<DetectedCgpImplMisuse>>,
+    fn cgp_impl_misuses(&mut self) -> &mut Option<Vec<DetectedCgpImplMisuse>>;
 }
 
-impl CgpImplMisuseStage {
-    /// Reshape the `E0107` on a misused trait name, drop a sibling error of the same mistake, or
-    /// leave anything else to the next stage.
-    pub fn run(&mut self, tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Option<Claim<Reshape>> {
-        if !matches!(
-            diag.code,
-            Some(E0107) | Some(E0425) | Some(E0186) | Some(E0207) | Some(E0308)
-        ) {
+/// Reshapes the `E0107` on a misused trait name, and drops the sibling errors of the same mistake:
+/// those already buffered as it reshapes, and those that follow as they arrive.
+#[cgp_impl(new CgpImplMisuseStage)]
+#[uses(HasCgpImplMisuses, CanReadDiagnostic, CanEditBuffer, IsCgpImplSibling)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+impl<'tcx> Stage<TyCtxt<'tcx>> {
+    fn run_stage(
+        &mut self,
+        tcx: Option<TyCtxt<'tcx>>,
+        diag: &Diagnostic,
+    ) -> Option<Claim<Reshape>> {
+        let code = Self::code(diag)?;
+        if !matches!(code, 107 | 425 | 186 | 207 | 308) {
             return None;
         }
         // Detection forces HIR and trait-graph queries, which re-enter the `DiagCtxt` lock and
         // abort the compiler if run while an early-phase diagnostic is emitting (name resolution,
         // where the `E0425` lands, is mid-`hir_owner`). So only the `E0107`, a type-lowering-phase
-        // error always present for this mistake, triggers it. The siblings that precede it are
-        // purged from the buffer when it is reshaped; those that follow are dropped here.
-        if diag.code == Some(E0107) && self.misuses.is_none() {
-            self.misuses = tcx.map(detect::detect_cgp_impl_misuses);
+        // error always present for this mistake, triggers it.
+        if code == 107 && self.cgp_impl_misuses().is_none() {
+            *self.cgp_impl_misuses() = tcx.map(detect::detect_cgp_impl_misuses);
         }
-        self.claim(diag)
-    }
-
-    /// The claim on `diag` against the mistakes already detected.
-    fn claim(&self, diag: &DiagInner) -> Option<Claim<Reshape>> {
-        let misuses = self.misuses.as_deref()?;
-        let primary = diag.span.primary_span()?;
-        if diag.code == Some(E0107)
+        let misuses = self.cgp_impl_misuses().as_deref()?;
+        let primary = Self::primary_span(diag)?;
+        if code == 107
             && let Some(misuse) = misuses
                 .iter()
                 .find(|misuse| misuse.trait_ref_span.overlaps(primary))
         {
             // Keep rustc's caret, already on the misused trait name, without its "expected N
             // generic arguments" label, which no longer fits the reshaped message.
-            return Some(Claim::Take(Reshape {
-                buffer_edit: BufferEdit::DropCgpImplSiblings {
-                    impl_span: misuse.impl_span,
-                    macro_span: misuse.macro_span,
-                },
-                ..Reshape::new(
-                    ClassPlan::cgp_impl_misuse(&misuse.misuse),
-                    SpanPolicy::Primary,
-                )
-            }));
+            let reshape = Reshape::new(
+                ClassPlan::cgp_impl_misuse(&misuse.misuse),
+                SpanPolicy::Primary,
+            );
+            // A sibling, notably the name-resolution `E0425`, can arrive before the `E0107`.
+            let (impl_span, macro_span) = (misuse.impl_span, misuse.macro_span);
+            self.drop_where(&|diag| Self::is_cgp_impl_sibling(diag, impl_span, macro_span));
+            return Some(Claim::Take(reshape));
         }
-        if misuses
+        misuses
             .iter()
-            .any(|misuse| is_cgp_impl_sibling(diag, misuse.impl_span, misuse.macro_span))
-        {
-            return Some(Claim::Drop);
-        }
-        None
+            .any(|misuse| Self::is_cgp_impl_sibling(diag, misuse.impl_span, misuse.macro_span))
+            .then_some(Claim::Drop)
     }
+}
 
-    /// Whether `resolved` is the downstream check re-report of a detected consumer-trait mistake:
-    /// every cause a `NotAProvider` leaf naming that mistake's provider struct and the provider
-    /// trait its header should have targeted. Such a failure is a consequence of the `[CGP-E032]`
-    /// already shown. A requirement of that impl which fails on its own, such as a field the
-    /// context lacks, resolves to its own cause through the impl as written, so a report carrying
-    /// it is kept.
-    pub fn is_check_report(&self, resolved: &Resolved) -> bool {
-        let Some(misuses) = self.misuses.as_deref() else {
-            return false;
-        };
-        if misuses.is_empty() || resolved.causes.is_empty() {
-            return false;
-        }
-        resolved.causes.iter().all(|cause| {
-            matches!(
-                &cause.leaf,
-                Leaf::NotAProvider { provider, provider_trait, .. }
-                    if misuses.iter().any(|misuse| matches!(
-                        &misuse.misuse,
-                        CgpImplMisuse::ConsumerTraitInProviderImpl(header)
-                            if provider == &misuse.self_ty && provider_trait == &header.provider
-                    ))
-            )
-        })
+/// Whether `resolved` is the downstream check re-report of a detected consumer-trait mistake:
+/// every cause a `NotAProvider` leaf naming that mistake's provider struct and the provider trait
+/// its header should have targeted. Such a failure is a consequence of the `[CGP-E032]` already
+/// shown. A requirement of that impl which fails on its own, such as a field the context lacks,
+/// resolves to its own cause through the impl as written, so a report carrying it is kept.
+#[cgp_fn]
+pub fn restates_cgp_impl_misuse(
+    &self,
+    #[implicit] cgp_impl_misuses: &Option<Vec<DetectedCgpImplMisuse>>,
+    resolved: &Resolved,
+) -> bool {
+    let Some(misuses) = cgp_impl_misuses.as_deref() else {
+        return false;
+    };
+    if misuses.is_empty() || resolved.causes.is_empty() {
+        return false;
     }
+    resolved.causes.iter().all(|cause| {
+        matches!(
+            &cause.leaf,
+            Leaf::NotAProvider { provider, provider_trait, .. }
+                if misuses.iter().any(|misuse| matches!(
+                    &misuse.misuse,
+                    CgpImplMisuse::ConsumerTraitInProviderImpl(header)
+                        if provider == &misuse.self_ty && provider_trait == &header.provider
+                ))
+        )
+    })
 }
 
 /// Whether `diag` is a sibling macro-lowering error of a `#[cgp_impl]` mistake, landing in the impl
@@ -114,42 +112,19 @@ impl CgpImplMisuseStage {
 /// there; an `E0308` mismatch cascade (from a malformed inner-provider bound) is one only when it
 /// mentions the generated `__Context__`, so a type error of the program's own that names no
 /// generated type is kept. One that does, in the impl holding the mistake, is dropped with it.
-pub fn is_cgp_impl_sibling(diag: &DiagInner, impl_span: Span, macro_span: Span) -> bool {
-    let Some(primary) = diag.span.primary_span() else {
+#[cgp_fn]
+#[uses(CanReadDiagnostic, CanSearchMessages)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+pub fn is_cgp_impl_sibling(diag: &Diagnostic, impl_span: Span, macro_span: Span) -> bool {
+    let Some(primary) = Self::primary_span(diag) else {
         return false;
     };
     if !(impl_span.overlaps(primary) || macro_span.overlaps(primary)) {
         return false;
     }
-    match diag.code {
-        Some(E0425) | Some(E0186) | Some(E0207) => true,
-        Some(E0308) => mentions_generated_context(diag),
+    match Self::code(diag) {
+        Some(425 | 186 | 207) => true,
+        Some(308) => Self::has_message(diag, |text| text.contains(CGP_IMPL_CONTEXT_PARAM)),
         _ => false,
     }
-}
-
-/// Whether a buffered entry is a sibling of the impl at `(impl_span, macro_span)`, the shape purged
-/// when the reshaped `E0107` is produced, since a sibling (notably the name-resolution `E0425`) can
-/// arrive before it. A pending entry, such as a `?` cascade in the impl's body, is purged too.
-pub fn is_cgp_impl_sibling_entry(entry: &BufEntry, impl_span: Span, macro_span: Span) -> bool {
-    match entry {
-        BufEntry::Plain(diag) => is_cgp_impl_sibling(diag, impl_span, macro_span),
-        BufEntry::Pending(pending) => is_cgp_impl_sibling(&pending.diag, impl_span, macro_span),
-        BufEntry::Resolved(_) => false,
-    }
-}
-
-/// Whether any message of `diag` or its children names the generated `__Context__` parameter, the
-/// tell that an `E0308` mismatch is a macro-lowering cascade rather than a user's own type error.
-fn mentions_generated_context(diag: &DiagInner) -> bool {
-    let in_messages = |messages: &[(DiagMessage, Style)]| {
-        messages.iter().any(|(message, _)| {
-            matches!(message, DiagMessage::Str(text) if text.contains(CGP_IMPL_CONTEXT_PARAM))
-        })
-    };
-    in_messages(&diag.messages)
-        || diag
-            .children
-            .iter()
-            .any(|child| in_messages(&child.messages))
 }

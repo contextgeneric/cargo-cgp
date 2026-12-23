@@ -1,34 +1,36 @@
 //! The stage for an impl beside a `#[cgp_auto_dispatch]` trait's blanket impl.
 
 use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
-use rustc_errors::DiagInner;
-use rustc_errors::codes::E0119;
+use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
-use crate::emitter::pipeline::Reshape;
+use crate::emitter::pipeline::{
+    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasSpanType, Reshape, Stage, StageComponent,
+};
 
-/// Reword the `E0119` between a hand-written impl of a `#[cgp_auto_dispatch]` trait and the
+/// Rewords the `E0119` between a hand-written impl of a `#[cgp_auto_dispatch]` trait and the
 /// macro's blanket impl as `[CGP-E023]`, keeping rustc's two carets. rustc names neither the macro
 /// nor a fix. Its notes, for `Nil` or a foreign type, say only that an upstream crate may add a
 /// trait. The detector names both impls by `DefId`, so a conflict between two impls the program
 /// wrote keeps rustc's error.
-pub fn auto_dispatch_overlap(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Option<Claim<Reshape>> {
-    if diag.code != Some(E0119) {
-        return None;
+#[cgp_impl(new AutoDispatchOverlapStage)]
+#[uses(CanReadDiagnostic, CanReadSpans)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+impl<'tcx> Stage<TyCtxt<'tcx>> {
+    fn run_stage(
+        &mut self,
+        tcx: Option<TyCtxt<'tcx>>,
+        diag: &Diagnostic,
+    ) -> Option<Claim<Reshape>> {
+        if Self::code(diag) != Some(119) {
+            return None;
+        }
+        let overlap = detect::classify_auto_dispatch_overlap(tcx?, &Self::labelled_spans(diag))?;
+        Some(Claim::Take(Reshape::new(
+            ClassPlan::auto_dispatch_overlap(&overlap),
+            SpanPolicy::Keep,
+        )))
     }
-    let tcx = tcx?;
-    let spans: Vec<Span> = diag
-        .span
-        .span_labels()
-        .into_iter()
-        .map(|label| label.span)
-        .chain(diag.span.primary_span())
-        .collect();
-    let overlap = detect::classify_auto_dispatch_overlap(tcx, &spans)?;
-    Some(Claim::Take(Reshape::new(
-        ClassPlan::auto_dispatch_overlap(&overlap),
-        SpanPolicy::Keep,
-    )))
 }

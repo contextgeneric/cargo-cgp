@@ -1,5 +1,5 @@
 //! The unit tests of the driver: rustc argument preparation, the expand marker flags, the help and
-//! version answers, the panic containment, the emitter's stage pipeline and its apply step, the
+//! version answers, the panic containment, the emitter's stage list and its apply step, the
 //! overflow drop for an unresolved wiring value, the post-processing of span labels, the merge of a
 //! diagnostic rustc reports twice, the flush's coalescing, the rebuilt explanation footer, and the
 //! anchor list's gates.
@@ -12,6 +12,7 @@
 
 extern crate rustc_data_structures;
 extern crate rustc_errors;
+extern crate rustc_middle;
 extern crate rustc_span;
 
 pub mod driver;
