@@ -9,20 +9,16 @@
 //! the driver's `rustc_private` linkage. The `chain` module composes the individual transforms in
 //! the order they must run.
 
-mod ambiguous;
 mod chain;
 mod missing_field;
 mod resugar_list;
 mod resugar_path;
 mod resugar_symbol;
 mod spine;
-mod strip_modules;
 
-pub use ambiguous::*;
 pub use chain::*;
 pub use missing_field::*;
 pub use resugar_list::*;
 pub use resugar_path::*;
 pub use resugar_symbol::*;
 pub use spine::*;
-pub use strip_modules::*;

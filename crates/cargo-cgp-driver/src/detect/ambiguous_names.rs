@@ -1,6 +1,6 @@
 //! Which qualified type names are ambiguous, for the path strip to leave qualified.
 
-use cargo_cgp_error_processing::AmbiguousNames;
+use cargo_cgp_strip_paths::AmbiguousNames;
 use rustc_hir::def::{Namespace, Res};
 use rustc_hir::{ItemKind, Node, UseKind};
 use rustc_middle::ty::TyCtxt;

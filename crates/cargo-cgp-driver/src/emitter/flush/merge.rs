@@ -1,10 +1,10 @@
 //! The one block a group of failures sharing a root cause is emitted as.
 
 use cargo_cgp_error_processing::{
-    AmbiguousNames, CanHelpCause, CanMergeCauses, Causes, ChainNode, CoalescedHeadline,
-    HasChainTypes, HasLeafType, Leaf, Origin, PendingNote, RenderNote, Resolved,
-    coalesce_underived_fields, merge_helps,
+    CanHelpCause, CanMergeCauses, Causes, ChainNode, CoalescedHeadline, HasChainTypes, HasLeafType,
+    Leaf, Origin, PendingNote, RenderNote, Resolved, coalesce_underived_fields, merge_helps,
 };
+use cargo_cgp_strip_paths::AmbiguousNames;
 use cgp::prelude::*;
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};
 

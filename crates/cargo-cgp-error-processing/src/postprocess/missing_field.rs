@@ -1,15 +1,14 @@
 //! Post-processor: turn an unmet `HasField` bound into a missing-field message, where the text
 //! shows the field is missing.
 //!
-//! Meant to run after [`strip_unambiguous_paths`](super::strip_unambiguous_paths) and
-//! [`resugar_symbol`](fn@super::resugar_symbol), so it matches the bare, resugared
+//! Meant to run after [`strip_unambiguous_paths`](cargo_cgp_strip_paths::strip_unambiguous_paths)
+//! and [`resugar_symbol`](fn@super::resugar_symbol), so it matches the bare, resugared
 //! `HasField<Symbol!("…")>` form. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/post-processing.md` for when it fires and which
 //! clauses keep rustc's wording.
 
 use cargo_cgp_macro_names::is_reserved_name;
-
-use crate::postprocess::strip_modules::strip_module_paths;
+use cargo_cgp_strip_paths::strip_module_paths;
 
 /// The text that opens the unmet-`HasField` clause, once prefixes are stripped and the
 /// symbol resugared.

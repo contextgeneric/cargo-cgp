@@ -1,0 +1,18 @@
+[package]
+name         = "cargo-cgp-strip-paths"
+description  = "Shortening the paths in a diagnostic's text, as cargo-cgp does."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-syntax = { workspace = true }
+
+[lints]
+workspace = true

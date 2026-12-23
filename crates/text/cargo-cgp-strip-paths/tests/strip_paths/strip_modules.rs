@@ -3,7 +3,7 @@
 //! Each transform reads plain text and gives `Some` when it changed it, so it is driven directly
 //! over the case under test, with no diagnostic wrapper and no compiler.
 
-use cargo_cgp_error_processing::{AmbiguousNames, strip_module_paths, strip_unambiguous_paths};
+use cargo_cgp_strip_paths::{AmbiguousNames, strip_module_paths, strip_unambiguous_paths};
 
 // Property: for all `a::b::C` runs, `strip_module_paths` keeps the run from its first uppercase
 // segment.
@@ -173,4 +173,25 @@ fn unambiguous_path_strip_keeps_a_disambiguating_qualifier() {
         strip_unambiguous_paths("Symbol!(\"a::B\")", &AmbiguousNames::default()),
         None
     );
+}
+
+// Property: for all text, a `\"` inside a string literal does not end it, and a `\\` before a quote
+// leaves that quote closing it.
+#[test]
+fn an_escape_decides_where_a_literal_ends() {
+    assert_eq!(
+        strip_module_paths(r#""a::B\"c::D" e::F"#).as_deref(),
+        Some(r#""a::B\"c::D" F"#)
+    );
+    assert_eq!(
+        strip_module_paths(r#""a::B\\" e::F"#).as_deref(),
+        Some(r#""a::B\\" F"#)
+    );
+}
+
+// Property: for all text whose last string literal does not close, the rest of the text is inside
+// it, so no path in it is stripped.
+#[test]
+fn an_unclosed_literal_runs_to_the_end() {
+    assert_eq!(strip_module_paths(r#""a::B"#), None);
 }

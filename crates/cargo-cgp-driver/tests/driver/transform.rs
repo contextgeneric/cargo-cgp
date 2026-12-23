@@ -19,10 +19,11 @@ use cargo_cgp_driver::emitter::{
     StageComponent, defer,
 };
 use cargo_cgp_error_processing::{
-    AmbiguousNames, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, Claim,
-    ClassPlan, FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
+    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, Claim, ClassPlan,
+    FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
     SharedWordings, SpanPolicy, UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_strip_paths::AmbiguousNames;
 use cgp::prelude::*;
 use rustc_data_structures::sync::set_dyn_thread_safe_mode;
 use rustc_errors::emitter::{Emitter, TimingEvent};

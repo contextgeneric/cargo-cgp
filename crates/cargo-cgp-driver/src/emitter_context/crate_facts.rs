@@ -1,6 +1,6 @@
 //! The provider that asks the compiler about the crate.
 
-use cargo_cgp_error_processing::AmbiguousNames;
+use cargo_cgp_strip_paths::AmbiguousNames;
 use cgp::prelude::*;
 use rustc_middle::ty::tls;
 

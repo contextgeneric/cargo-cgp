@@ -21,6 +21,7 @@ members  = [
     "crates/text/cargo-cgp-dedup",
     "crates/text/cargo-cgp-order",
     "crates/text/cargo-cgp-item-names",
+    "crates/text/cargo-cgp-strip-paths",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -106,6 +107,9 @@ cargo-cgp-dedup = { version = "0.1.0", path = "crates/text/cargo-cgp-dedup" }
 cargo-cgp-order = { version = "0.1.0", path = "crates/text/cargo-cgp-order" }
 # The names of CGP's crates, items, and macros, by which the driver finds them in a compilation.
 cargo-cgp-item-names = { version = "0.1.0", path = "crates/text/cargo-cgp-item-names" }
+# Shortening each path in a message to the item it names, except where the qualifier tells two items
+# apart.
+cargo-cgp-strip-paths = { version = "0.1.0", path = "crates/text/cargo-cgp-strip-paths" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

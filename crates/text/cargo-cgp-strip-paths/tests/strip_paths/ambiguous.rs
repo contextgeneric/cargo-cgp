@@ -1,6 +1,6 @@
 //! Tests for which qualified names stay qualified.
 
-use cargo_cgp_error_processing::AmbiguousNames;
+use cargo_cgp_strip_paths::AmbiguousNames;
 
 // Property: for all paths rustc prints for a glob-imported item, `keeps_qualifier` is false, and a
 // tail starting at a root name names another item.

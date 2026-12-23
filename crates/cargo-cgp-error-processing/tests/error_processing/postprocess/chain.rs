@@ -3,9 +3,8 @@
 //! Each transform reads plain text and gives `Some` when it changed it, so it is driven directly
 //! over the case under test, with no diagnostic wrapper and no compiler.
 
-use cargo_cgp_error_processing::{
-    AmbiguousNames, Origin, postprocess_fragments, postprocess_message,
-};
+use cargo_cgp_error_processing::{Origin, postprocess_fragments, postprocess_message};
+use cargo_cgp_strip_paths::AmbiguousNames;
 
 // Property: `postprocess_message` resugars `Symbol!` before the lists, so a raw `Field` tag still
 // names its field.

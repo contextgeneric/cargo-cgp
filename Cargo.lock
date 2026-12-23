@@ -82,6 +82,7 @@ dependencies = [
  "cargo-cgp-shape",
  "cargo-cgp-signals",
  "cargo-cgp-similar",
+ "cargo-cgp-strip-paths",
  "cargo-cgp-syntax",
  "cgp",
 ]
@@ -95,6 +96,7 @@ dependencies = [
  "cargo-cgp-phrase",
  "cargo-cgp-shape",
  "cargo-cgp-signals",
+ "cargo-cgp-strip-paths",
  "cargo-cgp-syntax",
  "cargo-cgp-tree",
  "cgp",
@@ -107,6 +109,7 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-error-processing",
  "cargo-cgp-shape",
+ "cargo-cgp-strip-paths",
  "cargo-cgp-syntax",
  "prettyplease",
  "proc-macro2",
@@ -150,6 +153,13 @@ version = "0.1.0"
 
 [[package]]
 name = "cargo-cgp-similar"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-syntax",
+]
+
+[[package]]
+name = "cargo-cgp-strip-paths"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-syntax",

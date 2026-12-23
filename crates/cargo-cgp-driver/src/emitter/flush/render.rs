@@ -2,7 +2,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use cargo_cgp_error_processing::{AmbiguousNames, GroupBySharedCause, Resolved};
+use cargo_cgp_error_processing::{GroupBySharedCause, Resolved};
+use cargo_cgp_strip_paths::AmbiguousNames;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::source_map::SourceMap;

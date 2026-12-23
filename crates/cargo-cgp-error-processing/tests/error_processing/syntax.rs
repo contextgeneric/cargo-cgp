@@ -1,19 +1,11 @@
-//! Tests for reading text outside string literals, through the post-processing steps that do so.
+//! Tests for reading text outside string literals, through the split of a spine cell.
 
-use cargo_cgp_error_processing::{scan_head_tail, strip_module_paths};
+use cargo_cgp_error_processing::scan_head_tail;
 
 // Property: for all text, a `\"` inside a string literal does not end it, and a `\\` before a quote
-// leaves that quote closing it, for each reader of a literal.
+// leaves that quote closing it.
 #[test]
 fn an_escape_decides_where_a_literal_ends() {
-    assert_eq!(
-        strip_module_paths(r#""a::B\"c::D" e::F"#).as_deref(),
-        Some(r#""a::B\"c::D" F"#)
-    );
-    assert_eq!(
-        strip_module_paths(r#""a::B\\" e::F"#).as_deref(),
-        Some(r#""a::B\\" F"#)
-    );
     assert_eq!(
         scan_head_tail(r#"Name<"a\\">, Nil>"#),
         Some((r#"Name<"a\\">"#, " Nil", 17))
@@ -24,6 +16,5 @@ fn an_escape_decides_where_a_literal_ends() {
 // it, so nothing in it is read as code.
 #[test]
 fn an_unclosed_literal_runs_to_the_end() {
-    assert_eq!(strip_module_paths(r#""a::B"#), None);
     assert_eq!(scan_head_tail(r#"u8, "Nil>"#), None);
 }

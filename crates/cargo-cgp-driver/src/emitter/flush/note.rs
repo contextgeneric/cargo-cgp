@@ -1,9 +1,10 @@
 //! Rendering a resolution's deferred `root cause:` note into its diagnostic.
 
 use cargo_cgp_error_processing::{
-    AmbiguousNames, ChainNode, HasChainTypes, HasLeafType, Leaf, Origin, PendingNote, RenderNote,
+    ChainNode, HasChainTypes, HasLeafType, Leaf, Origin, PendingNote, RenderNote,
     postprocess_message,
 };
+use cargo_cgp_strip_paths::AmbiguousNames;
 use cgp::prelude::*;
 use rustc_errors::{DiagInner, Sublevel};
 
