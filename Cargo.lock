@@ -67,6 +67,7 @@ dependencies = [
  "cargo-cgp-expand",
  "cargo-cgp-macro-names",
  "cargo-cgp-shape",
+ "cargo-cgp-signals",
  "cargo-cgp-similar",
  "cargo-cgp-syntax",
  "cgp",
@@ -81,6 +82,7 @@ dependencies = [
  "cargo-cgp-macro-names",
  "cargo-cgp-phrase",
  "cargo-cgp-shape",
+ "cargo-cgp-signals",
  "cargo-cgp-syntax",
  "cgp",
  "insta",
@@ -114,6 +116,10 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-syntax",
 ]
+
+[[package]]
+name = "cargo-cgp-signals"
+version = "0.1.0"
 
 [[package]]
 name = "cargo-cgp-similar"

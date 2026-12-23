@@ -1,8 +1,7 @@
 //! The stage for a builder step that a composite calls before its chain's earlier step.
 
-use cargo_cgp_error_processing::{
-    CanPlanClass, Claim, CompositeStepOutOfOrder, is_unbounded_type_param_item_text,
-};
+use cargo_cgp_error_processing::{CanPlanClass, Claim, CompositeStepOutOfOrder};
+use cargo_cgp_signals::is_unbounded_type_param_item_text;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

@@ -1,29 +1,13 @@
 //! Text signals: the stable rustc phrasings the emitter routes decisions on.
 //!
 //! The emitter must decide, from a diagnostic's rendered messages alone, whether to attempt a
-//! transform at all; these predicates centralize the rustc wordings those decisions key on, so
-//! each is documented and unit-tested in one place. The readers that take a name out of a message
+//! transform at all; these predicates hold the rustc wordings those decisions key on, so each is
+//! documented and unit-tested. The wordings that several crates read are in `cargo-cgp-signals`.
+//! The readers that take a name out of a message
 //! and the writers of the footer lines the emitter rebuilds live here too, beside the wording they
 //! share. They are *signals*, not classifications: a
 //! positive match only makes a diagnostic a candidate, and the typed resolver (or the span checks
 //! around a cascade) still verifies the real condition before anything is rewritten or dropped.
-
-/// Whether a message mentions a CGP wiring trait: the cheap pre-filter that makes a diagnostic a
-/// typed-resolution candidate even when its rustc code alone would not. `HasField` catches a
-/// use-site failure (a consumer-method `E0599`), whose text names the missing leaf but not
-/// `CanUseComponent`/`IsProviderFor`.
-pub fn mentions_wiring_text(text: &str) -> bool {
-    text.contains("CanUseComponent") || text.contains("IsProviderFor") || text.contains("HasField")
-}
-
-/// Whether a main message is the method-bounds `E0599` shape, "the method `…` exists … but its
-/// trait bounds were not satisfied". It is the one `E0599` form the typed resolver may run on. A
-/// *resolution*-class `E0599` (`no variant named …`) is emitted mid-`clauses_of`, where running the
-/// solver re-enters the diagnostic context and aborts the compiler, so the distinction is
-/// load-bearing (see `cgp-knowledge-base/cargo-cgp/implementation/panic-hazards.md`).
-pub fn is_method_bounds_text(text: &str) -> bool {
-    text.contains("trait bounds were not satisfied")
-}
 
 /// Whether a message is an unmet `Copy` bound's `E0277`, as "the trait bound `String: Copy` is not
 /// satisfied". A getter macro's `copy_value` call fails with this message, so the getter stage
@@ -59,36 +43,6 @@ pub fn is_log_value_bound_text(text: &str) -> bool {
             || text.contains("LogValue` is not satisfied in `"))
 }
 
-/// Whether a message is rustc's "item on an unbounded type parameter" `E0599` help: "items from
-/// traits can only be used if the type parameter is bounded by the trait". This is the failure a
-/// higher-order provider hits when it calls an inner provider it never imported with
-/// `#[use_provider]`: the inner parameter carries no provider-trait bound, so the
-/// associated-function call cannot resolve. The `E0599`'s main message is a Fluent (non-`Str`)
-/// message, so this signal keys on the help, which *is* a plain string. It is distinctive to this
-/// shape, reported during typeck of the calling body, where the queries the detector forces are
-/// already cached, and absent from the resolution-class `E0599` emitted mid-`clauses_of` (where
-/// running those queries would re-enter the diagnostic context and abort the compiler).
-pub fn is_unbounded_type_param_item_text(text: &str) -> bool {
-    text.contains("the type parameter is bounded by the trait")
-}
-
-/// Whether a message is part of rustc's method-probe advice on a CGP consumer-method failure: the
-/// "this is an associated function, not a method" caret label, the "found the following
-/// associated functions …" note (with its "the candidate is defined in …" follow-up), and the
-/// "use associated function syntax instead" suggestion. All are artifacts of CGP's `self`-less
-/// provider methods: the probe sees the provider trait's associated fn and concludes the *call
-/// syntax* is wrong, when the real fault is an unmet wiring bound the same diagnostic already
-/// names. The emitter drops messages matching this on a method-bounds `E0599` that mentions a CGP
-/// wiring trait, so the misleading advice never outranks the real cause, and keeps rustc's other
-/// suggestions.
-pub fn is_method_probe_advice_text(text: &str) -> bool {
-    text.contains("this is an associated function, not a method")
-        || text.starts_with("found the following associated functions")
-        || text.starts_with("the candidate is defined in")
-        || text.starts_with("the candidates are defined in")
-        || text.starts_with("use associated function syntax instead")
-}
-
 /// Whether a message is rustc's "you might be missing a type parameter" suggestion, which an
 /// unresolved name gets when it could be a generic parameter of the item around it. A wiring
 /// entry's key or value is the argument of a generated impl, which has no generics to add the name
@@ -116,16 +70,6 @@ pub fn mentions_orphan_param_text(text: &str) -> bool {
 /// is dropped.
 pub fn is_rejected_variant_text(text: &str) -> bool {
     text.contains("but a variant holds one unnamed field or none")
-}
-
-/// Whether a main message is a `?`-operator error: the `Try`/`FromResidual` shape rustc emits
-/// when `expr?` is applied to a value whose type it could not resolve because an earlier trait
-/// bound on that same expression failed. Both `Try` shapes share rustc's stable "the `?` operator
-/// can only be …" wording. On its own this is not enough to suppress: a genuine `?` misuse reads
-/// the same, so the emitter pairs it with a span check: the cascade is dropped only when it sits
-/// on an expression where a CGP wiring failure was already reported.
-pub fn is_question_mark_cascade_text(text: &str) -> bool {
-    text.contains("`?` operator")
 }
 
 /// Whether a `help` is rustc's advice to raise the recursion limit, which an `E0275` overflow
@@ -193,20 +137,6 @@ pub fn explain_footer_codes(text: &str) -> Vec<String> {
         .filter(|code| !code.is_empty())
         .into_iter()
         .collect()
-}
-
-/// The text after the lead of an `E0275`'s ``overflow evaluating the requirement `…` `` message:
-/// the requirement and its closing backtick, or `None` for any other message. Each caller reads the
-/// requirement off the rest itself.
-pub fn overflow_requirement_rest(text: &str) -> Option<&str> {
-    text.strip_prefix("overflow evaluating the requirement `")
-}
-
-/// The name an `E0425` ``cannot find type `Name` in this scope`` message names, or `None` for any
-/// other message.
-pub fn unresolved_type_name(text: &str) -> Option<&str> {
-    text.strip_prefix("cannot find type `")?
-        .strip_suffix("` in this scope")
 }
 
 /// The type and the module an `E0425` ``cannot find type `Name` in module `path` `` message names,

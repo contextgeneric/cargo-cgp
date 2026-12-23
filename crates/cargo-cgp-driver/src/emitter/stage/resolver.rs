@@ -8,9 +8,9 @@
 use cargo_cgp_error_processing::rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_error_processing::{
     CauseSignature, Claim, DiagKind, PendingNote, PlanResolved, Resolved, RewriteWiringOverflow,
-    WiringOverflow, is_method_bounds_text, is_recursion_limit_help_text, overflow_requirement_rest,
-    wiring_overflow_help,
+    WiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
 };
+use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_rest};
 use cgp::prelude::*;
 use rustc_errors::codes::{E0271, E0275, E0277, E0308, E0599};
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style, Sublevel, Suggestions};

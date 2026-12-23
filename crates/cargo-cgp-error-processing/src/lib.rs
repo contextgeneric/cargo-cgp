@@ -128,11 +128,9 @@ pub use postprocess::{
 pub use rewrite::{ComponentNameMap, ComponentTraitNames, RewriteMessage};
 pub use signals::{
     explain_footer_codes, explain_list_text, explain_pointer_text, is_copy_bound_text,
-    is_explain_footer_text, is_explain_list_text, is_log_value_bound_text, is_method_bounds_text,
-    is_method_probe_advice_text, is_missing_type_parameter_help_text,
-    is_question_mark_cascade_text, is_question_mark_conversion_text, is_recursion_limit_help_text,
-    is_unbounded_type_param_item_text, is_untyped_raise_bound_text, mentions_orphan_param_text,
-    mentions_wiring_text, overflow_requirement_rest, unresolved_assoc_type,
-    unresolved_type_in_module, unresolved_type_name,
+    is_explain_footer_text, is_explain_list_text, is_log_value_bound_text,
+    is_missing_type_parameter_help_text, is_question_mark_conversion_text,
+    is_recursion_limit_help_text, is_untyped_raise_bound_text, mentions_orphan_param_text,
+    unresolved_assoc_type, unresolved_type_in_module,
 };
 pub use tree::{DependencyTree, render_dependency_forest, render_dependency_tree};

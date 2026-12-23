@@ -2,8 +2,9 @@
 //! does not declare, which share the record of the types already reported.
 
 use cargo_cgp_error_processing::{
-    CanPlanClass, Claim, UndeclaredRequirement, UnimportedAbstractType, unresolved_type_name,
+    CanPlanClass, Claim, UndeclaredRequirement, UnimportedAbstractType,
 };
+use cargo_cgp_signals::unresolved_type_name;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

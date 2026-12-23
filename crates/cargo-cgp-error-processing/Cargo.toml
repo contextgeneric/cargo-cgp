@@ -35,6 +35,7 @@ cargo-cgp-coded-header = { workspace = true }
 cargo-cgp-macro-names = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
 cargo-cgp-shape = { workspace = true }
+cargo-cgp-signals = { workspace = true }
 cargo-cgp-syntax = { workspace = true }
 
 [lints]

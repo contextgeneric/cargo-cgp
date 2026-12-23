@@ -5,30 +5,10 @@
 use cargo_cgp_error_processing::signals::is_rejected_variant_text;
 use cargo_cgp_error_processing::{
     explain_footer_codes, explain_list_text, explain_pointer_text, is_copy_bound_text,
-    is_explain_footer_text, is_explain_list_text, is_log_value_bound_text, is_method_bounds_text,
-    is_method_probe_advice_text, is_missing_type_parameter_help_text,
-    is_question_mark_cascade_text, is_recursion_limit_help_text, is_untyped_raise_bound_text,
-    mentions_orphan_param_text, mentions_wiring_text, overflow_requirement_rest,
-    unresolved_assoc_type, unresolved_type_in_module, unresolved_type_name,
+    is_explain_footer_text, is_explain_list_text, is_log_value_bound_text,
+    is_missing_type_parameter_help_text, is_recursion_limit_help_text, is_untyped_raise_bound_text,
+    mentions_orphan_param_text, unresolved_assoc_type, unresolved_type_in_module,
 };
-
-// Property: `mentions_wiring_text` holds for a message naming `CanUseComponent`, `IsProviderFor`,
-//   or `HasField`, and not for one naming none of them (its doc).
-#[test]
-fn wiring_signal_matches_each_wiring_trait_and_nothing_else() {
-    assert!(mentions_wiring_text(
-        "the trait bound `App: CanUseComponent<GreeterComponent>` is not satisfied"
-    ));
-    assert!(mentions_wiring_text(
-        "required for `GreetHello` to implement `IsProviderFor<GreeterComponent, App>`"
-    ));
-    // A use-site `E0599` names the missing `HasField` leaf but no
-    // `CanUseComponent`/`IsProviderFor`, so `HasField` makes it a candidate.
-    assert!(mentions_wiring_text(
-        "doesn't satisfy `_: HasField<Symbol!(\"name\")>`"
-    ));
-    assert!(!mentions_wiring_text("mismatched types"));
-}
 
 // Property: `is_copy_bound_text` holds for an unmet `Copy` bound's message, and not for another
 //   bound's or a bound whose trait only ends in `Copy` (its doc).
@@ -42,49 +22,6 @@ fn copy_bound_signal_matches_only_a_copy_bound() {
     ));
     assert!(!is_copy_bound_text(
         "the trait bound `String: MyCopy` is not satisfied"
-    ));
-}
-
-// Property: `is_method_bounds_text` holds for the method-bounds `E0599` and not for the
-//   resolution-class `E0599` (its doc).
-#[test]
-fn method_bounds_signal_tells_the_two_e0599_shapes_apart() {
-    assert!(is_method_bounds_text(
-        "the method `greet` exists for struct `Person`, but its trait bounds were not satisfied"
-    ));
-    // A resolution-class `E0599` must not match: running the resolver on it re-enters the
-    // diagnostic context and aborts the compiler.
-    assert!(!is_method_bounds_text(
-        "no variant named `Blue` found for enum `Color`"
-    ));
-}
-
-// Property: `is_method_probe_advice_text` holds for each artifact of the method probe its doc
-//   lists, and not for rustc's other suggestions or the unmet bound the diagnostic names (its doc).
-#[test]
-fn method_probe_advice_signal_matches_each_artifact() {
-    assert!(is_method_probe_advice_text(
-        "this is an associated function, not a method"
-    ));
-    assert!(is_method_probe_advice_text(
-        "found the following associated functions; to be used as methods, functions must have a `self` parameter"
-    ));
-    assert!(is_method_probe_advice_text(
-        "the candidate is defined in the trait `PairFormatter`"
-    ));
-    assert!(is_method_probe_advice_text(
-        "the candidates are defined in the trait `PairFormatter`"
-    ));
-    // The structured suggestion's message, dropped while rustc's other suggestions stay.
-    assert!(is_method_probe_advice_text(
-        "use associated function syntax instead"
-    ));
-    assert!(!is_method_probe_advice_text(
-        "the following trait defines an item `describe`, perhaps you need to restrict type parameter `Value` with it:"
-    ));
-    // The real unmet bound the same diagnostic carries is not probe advice: it must survive.
-    assert!(!is_method_probe_advice_text(
-        "trait bound `App: HasField<Symbol!(\"separator\")>` was not satisfied"
     ));
 }
 
@@ -105,16 +42,6 @@ fn orphan_signal_needs_both_the_phrase_and_a_reserved_marker() {
     assert!(!mentions_orphan_param_text(
         "cannot find type `__Table__` in this scope"
     ));
-}
-
-// Property: `is_question_mark_cascade_text` holds for rustc's `?` wording and not for another
-//   message (its doc).
-#[test]
-fn question_mark_signal_matches_rustc_try_wording() {
-    assert!(is_question_mark_cascade_text(
-        "the `?` operator can only be applied to values that implement `Try`"
-    ));
-    assert!(!is_question_mark_cascade_text("mismatched types"));
 }
 
 // Property: `is_explain_footer_text` holds for both footer forms and not for a note that mentions
@@ -231,35 +158,6 @@ fn writes_the_footer_lines_as_rustc_does_and_reads_them_back() {
         "For more information about an error, try `rustc --explain E0277`."
     );
     assert_eq!(explain_footer_codes(&first), vec!["E0277"]);
-}
-
-// Property: `overflow_requirement_rest` returns the text after rustc's overflow lead, the
-//   requirement with its closing backtick, and `None` for any other message (its doc).
-#[test]
-fn reads_the_rest_of_an_overflow_message() {
-    assert_eq!(
-        overflow_requirement_rest("overflow evaluating the requirement `Person: CanGreet`"),
-        Some("Person: CanGreet`")
-    );
-    assert_eq!(overflow_requirement_rest("mismatched types"), None);
-}
-
-// Property: `unresolved_type_name` returns the name of rustc's `cannot find type` message and
-//   `None` for another kind of item or another message (its doc).
-#[test]
-fn reads_the_name_an_unresolved_type_message_names() {
-    assert_eq!(
-        unresolved_type_name("cannot find type `Error` in this scope"),
-        Some("Error")
-    );
-    assert_eq!(
-        unresolved_type_name("cannot find trait `Error` in this scope"),
-        None
-    );
-    assert_eq!(
-        unresolved_type_name("cannot find type `Error` in module `app`"),
-        None
-    );
 }
 
 // Property: `unresolved_assoc_type` returns the associated type and the trait of rustc's

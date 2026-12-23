@@ -6,9 +6,9 @@
 
 use cargo_cgp_error_processing::{
     CanPlanClass, Claim, ClassPlan, ClassPlanner, PlanBesideFix, UnresolvedWiringName,
-    is_missing_type_parameter_help_text, overflow_requirement_rest, unresolved_type_in_module,
-    unresolved_type_name,
+    is_missing_type_parameter_help_text, unresolved_type_in_module,
 };
+use cargo_cgp_signals::{overflow_requirement_rest, unresolved_type_name};
 use cgp::prelude::*;
 use rustc_errors::codes::{E0275, E0425};
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};
