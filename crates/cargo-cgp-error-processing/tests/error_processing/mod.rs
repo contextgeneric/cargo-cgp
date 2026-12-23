@@ -22,7 +22,6 @@ pub mod internal_error;
 pub mod key_segment_fix;
 pub mod leaf_operations;
 pub mod macro_less_provider;
-pub mod naming;
 pub mod node;
 pub mod order;
 pub mod orphan;

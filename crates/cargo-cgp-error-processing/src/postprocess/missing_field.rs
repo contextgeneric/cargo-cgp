@@ -7,7 +7,8 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/post-processing.md` for when it fires and which
 //! clauses keep rustc's wording.
 
-use crate::naming::is_reserved_name;
+use cargo_cgp_macro_names::is_reserved_name;
+
 use crate::postprocess::strip_modules::strip_module_paths;
 
 /// The text that opens the unmet-`HasField` clause, once prefixes are stripped and the

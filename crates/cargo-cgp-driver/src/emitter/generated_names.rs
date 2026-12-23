@@ -3,7 +3,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/emitter/dropped-suggestions.md`.
 
-use cargo_cgp_error_processing::{ELIDED_LIFETIME_HELP, elide_generated_lifetimes, reserved_names};
+use cargo_cgp_macro_names::{ELIDED_LIFETIME_HELP, elide_generated_lifetimes, reserved_names};
 use rustc_errors::codes::E0106;
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, Substitution, SubstitutionPart,

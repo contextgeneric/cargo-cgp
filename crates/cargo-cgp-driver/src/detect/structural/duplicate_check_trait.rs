@@ -1,6 +1,7 @@
 //! Two check tables in one module whose check traits share a name.
 
-use cargo_cgp_error_processing::{CheckForm, CheckTraitName, DuplicateCheckTrait, invokes_macro};
+use cargo_cgp_error_processing::{CheckForm, CheckTraitName, DuplicateCheckTrait};
+use cargo_cgp_macro_names::invokes_macro;
 use rustc_span::Span;
 use rustc_span::hygiene::{ExpnKind, MacroKind};
 

@@ -9,6 +9,7 @@ members  = [
     "crates/text/cargo-cgp-phrase",
     "crates/text/cargo-cgp-syntax",
     "crates/text/cargo-cgp-shape",
+    "crates/text/cargo-cgp-macro-names",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -68,6 +69,9 @@ cargo-cgp-syntax = { version = "0.1.0", path = "crates/text/cargo-cgp-syntax" }
 # Whether a list of fields has a `Struct!` or `Enum!` spelling, and that spelling. The text passes,
 # the driver's typed renderer, and the expand crate share it, so they cannot disagree.
 cargo-cgp-shape = { version = "0.1.0", path = "crates/text/cargo-cgp-shape" }
+# The names that CGP's macros generate: the reserved identifiers and lifetimes, a dispatch walk's
+# name, and a macro invocation's path.
+cargo-cgp-macro-names = { version = "0.1.0", path = "crates/text/cargo-cgp-macro-names" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

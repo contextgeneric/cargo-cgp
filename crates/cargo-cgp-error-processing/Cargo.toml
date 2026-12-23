@@ -30,6 +30,7 @@ cgp = { workspace = true }
 # the rendering is unit-tested without the driver's `rustc_private` linkage.
 termtree = { workspace = true }
 # The text crates that were parts of this one, each of a single subject.
+cargo-cgp-macro-names = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
 cargo-cgp-shape = { workspace = true }
 cargo-cgp-syntax = { workspace = true }

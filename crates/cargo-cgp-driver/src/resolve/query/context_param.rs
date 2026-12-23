@@ -1,6 +1,6 @@
 //! Reading the reserved `__Context__` parameter the CGP macros give their generated impls.
 
-use cargo_cgp_error_processing::invokes_macro;
+use cargo_cgp_macro_names::invokes_macro;
 use rustc_hir::{GenericParamKind, ItemKind, ParamName};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

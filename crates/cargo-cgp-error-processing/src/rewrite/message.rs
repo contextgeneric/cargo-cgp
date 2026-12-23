@@ -5,10 +5,10 @@
 //! in the map that the context holds in its field `names`. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/text-rewrite.md`.
 
+use cargo_cgp_macro_names::is_reserved_name;
 use cgp::prelude::*;
 
 use crate::code::PROVIDER_TRAIT_UNIMPLEMENTED;
-use crate::naming::is_reserved_name;
 use crate::rewrite::names::ComponentNameMap;
 use crate::rewrite::parse::parse_trait_bound;
 use crate::rewrite::text::{last_segment, split_generics, split_top_level};

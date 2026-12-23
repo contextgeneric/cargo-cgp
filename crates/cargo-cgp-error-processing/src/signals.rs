@@ -195,14 +195,6 @@ pub fn explain_footer_codes(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Whether `path`, a macro invocation's path as the compiler records it in an expansion
-/// (`check_components`, or `cgp::prelude::check_components` for a call written by its path), names
-/// the macro `name`: its last segment is `name` exactly. A crate's own macro whose name only ends
-/// the same way, such as `table_check_components`, is a different macro.
-pub fn invokes_macro(path: &str, name: &str) -> bool {
-    path.rsplit("::").next() == Some(name)
-}
-
 /// The text after the lead of an `E0275`'s ``overflow evaluating the requirement `…` `` message:
 /// the requirement and its closing backtick, or `None` for any other message. Each caller reads the
 /// requirement off the rest itself.

@@ -1,6 +1,6 @@
 //! Recognizing the variant walk that `#[derive_dispatch]` and `#[cgp_auto_dispatch]` generate.
 
-use cargo_cgp_error_processing::dispatch_walk_name;
+use cargo_cgp_macro_names::dispatch_walk_name;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 

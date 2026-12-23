@@ -5,7 +5,7 @@
 //! suggestion inserts a lifetime before `str` in `Cow<str>`.
 
 use cargo_cgp_driver::emitter::drop_generated_names;
-use cargo_cgp_error_processing::ELIDED_LIFETIME_HELP;
+use cargo_cgp_macro_names::ELIDED_LIFETIME_HELP;
 use rustc_errors::codes::{E0106, E0277};
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, ErrCode, Level, Substitution,
