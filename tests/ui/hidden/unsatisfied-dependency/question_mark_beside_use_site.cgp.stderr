@@ -1,0 +1,31 @@
+error[E0599]: [CGP-E001] missing field `name` on `App`
+  --> src/main.rs:39:9
+   |
+39 |     app.greet()
+   |         ^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetHello`
+               └─ [CGP-E110] missing field `name` on `App`
+   = help: add the field `name` to `App`
+
+error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`)
+  --> src/main.rs:43:39
+   |
+42 | pub fn print_port(app: &App) {
+   | ---------------------------- this function should return `Result` or `Option` to accept `?`
+43 |     let port = app.port.parse::<u16>()?;
+   |                                       ^ cannot use the `?` operator in a function that returns `()`
+   |
+help: consider adding return type
+   |
+42 ~ pub fn print_port(app: &App) -> Result<(), Box<dyn std::error::Error>> {
+43 |     let port = app.port.parse::<u16>()?;
+44 |     println!("{port}");
+45 +     Ok(())
+   |
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

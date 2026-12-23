@@ -50,8 +50,9 @@ fn error(code: ErrCode, message: &str, caret: Span) -> DiagInner {
     diag
 }
 
-// Property: only an `E0107` at the misused trait name is reshaped. An error of a code that does not
-//   follow from the mistake, at the same caret, is left to the later stages.
+// Property: only an `E0107` at the misused trait name is reshaped. An error at the same caret that
+//   does not follow from the mistake is left to the later stages: one of another code, or an
+//   `E0308` that does not name `__Context__`.
 #[test]
 fn another_code_at_the_trait_name_is_left() {
     with_source(SOURCE, |_, span| {
