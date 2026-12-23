@@ -16,7 +16,6 @@ use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
 
 use crate::component_map::build_name_map_from_tls;
-use crate::detect::DetectedCgpImplMisuse;
 use crate::emitter::buffer::{BufEntry, PendingEntry, PendingKind, ResolvedEntry, settle_pending};
 use crate::emitter::check_entry::{CanPreferCheckEntry, CheckEntryLookup};
 use crate::emitter::containment::contain;
@@ -37,8 +36,8 @@ use crate::emitter::pipeline::{
 };
 use crate::emitter::placement::{Placement, placement};
 use crate::emitter::stage::{
-    Resolution, ResolvedFailure, RestatesCgpImplMisuse, UnimportedMemory, resolve_or_rewrite,
-    restates_rejected_derive,
+    CgpImplMisuses, Resolution, ResolvedFailure, RestatesCgpImplMisuse, UnimportedMemory,
+    resolve_or_rewrite, restates_rejected_derive,
 };
 use crate::resolve::ResolveCtx;
 use crate::resolve::cache::ResolveCache;
@@ -89,7 +88,7 @@ pub struct CgpEmitter<E: Emitter> {
     rejected_variant_spans: Vec<Span>,
     /// The memory behind [`HasCgpImplMisuses`](crate::emitter::stage::HasCgpImplMisuses), which the
     /// resolver's step reads to drop a check re-report of a mistake.
-    cgp_impl_misuses: Option<Vec<DetectedCgpImplMisuse>>,
+    cgp_impl_misuses: CgpImplMisuses,
     /// The memory behind
     /// [`HasReportedCheckMistakes`](crate::emitter::stage::HasReportedCheckMistakes).
     reported_check_mistakes: Vec<CheckMistake>,

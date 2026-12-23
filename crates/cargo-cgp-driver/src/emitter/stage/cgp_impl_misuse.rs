@@ -19,14 +19,17 @@ use crate::emitter::pipeline::{
     HasSpanType, Stage, StageComponent,
 };
 
+/// The `#[cgp_impl]` header mistakes found, or `None` until a `TyCtxt` was in scope to look. The
+/// macro-lowering errors that trigger detection can arrive before trait solving puts one there, so
+/// detection is retried on a later diagnostic; an empty list means none was found. Owned names and
+/// `Copy` spans, so the memo outlives the `TyCtxt`.
+pub type CgpImplMisuses = Option<Vec<DetectedCgpImplMisuse>>;
+
 /// The crate's `#[cgp_impl]` header mistakes, detected once.
 #[cgp_auto_getter]
 pub trait HasCgpImplMisuses {
-    /// The mistakes found, or `None` until a `TyCtxt` was in scope to look. The macro-lowering
-    /// errors that trigger detection can arrive before trait solving puts one there, so detection
-    /// is retried on a later diagnostic; an empty list means none was found. Owned names and `Copy`
-    /// spans, so the memo outlives the `TyCtxt`.
-    fn cgp_impl_misuses(&mut self) -> &mut Option<Vec<DetectedCgpImplMisuse>>;
+    /// The mistakes.
+    fn cgp_impl_misuses(&mut self) -> &mut CgpImplMisuses;
 }
 
 /// Reshapes the `E0107` on a misused trait name, and drops the sibling errors of the same mistake:
@@ -84,7 +87,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
 #[cgp_fn]
 pub fn restates_cgp_impl_misuse(
     &self,
-    #[implicit] cgp_impl_misuses: &Option<Vec<DetectedCgpImplMisuse>>,
+    #[implicit] cgp_impl_misuses: &CgpImplMisuses,
     resolved: &Resolved,
 ) -> bool {
     let Some(misuses) = cgp_impl_misuses.as_deref() else {
