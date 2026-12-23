@@ -4,7 +4,9 @@
 //! Runs after [`resugar_symbol`](fn@super::resugar_symbol). See
 //! `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
+use cargo_cgp_item_names::{CONS_TYPE, EITHER_TYPE, FIELD_TYPE, INDEX_TYPE, NIL_TYPE, VOID_TYPE};
 use cargo_cgp_shape::{ShapeTag, render_enum_shape, render_struct_shape};
+use cargo_cgp_syntax::{NameStart, after_opening, find_opening, opening_len};
 
 use crate::spine::scan_head_tail;
 
@@ -23,16 +25,16 @@ impl ListKind {
     /// The spine cell type name (`Cons` / `Either`).
     fn cell(self) -> &'static str {
         match self {
-            ListKind::Product => "Cons",
-            ListKind::Sum => "Either",
+            ListKind::Product => CONS_TYPE,
+            ListKind::Sum => EITHER_TYPE,
         }
     }
 
     /// The spine terminator type name (`Nil` / `Void`).
     fn terminator(self) -> &'static str {
         match self {
-            ListKind::Product => "Nil",
-            ListKind::Sum => "Void",
+            ListKind::Product => NIL_TYPE,
+            ListKind::Sum => VOID_TYPE,
         }
     }
 
@@ -56,7 +58,6 @@ pub fn resugar_lists(text: &str) -> Option<String> {
     while let Some((index, kind)) = next_cell(rest) {
         out.push_str(&rest[..index]);
         let candidate = &rest[index..];
-        let token_len = kind.cell().len() + 1; // `Cons<` / `Either<`
         match parse_spine(candidate, kind) {
             Some((rendered, consumed)) => {
                 out.push_str(&rendered);
@@ -64,8 +65,9 @@ pub fn resugar_lists(text: &str) -> Option<String> {
                 changed = true;
             }
             None => {
-                out.push_str(&candidate[..token_len]);
-                rest = &candidate[token_len..];
+                let (opening, after) = candidate.split_at(opening_len(kind.cell()));
+                out.push_str(opening);
+                rest = after;
             }
         }
     }
@@ -74,24 +76,14 @@ pub fn resugar_lists(text: &str) -> Option<String> {
     changed.then_some(out)
 }
 
-/// Find the next standalone `Cons<` or `Either<` in `text`: the start of a spine to try. The
-/// preceding character must not be part of an identifier, so a `Cons<` inside `PathCons<` (or any
-/// name ending in the cell's) is not mistaken for a spine cell.
+/// Find the next standalone `Cons<` or `Either<` in `text`: the start of a spine to try. The name
+/// must stand alone, so a `Cons<` inside `PathCons<` (or any name ending in the cell's) is not
+/// mistaken for a spine cell.
 fn next_cell(text: &str) -> Option<(usize, ListKind)> {
-    let mut prev: Option<char> = None;
-    for (index, ch) in text.char_indices() {
-        if prev.is_none_or(|p| !is_ident_char(p)) {
-            let rest = &text[index..];
-            if rest.starts_with("Cons<") {
-                return Some((index, ListKind::Product));
-            }
-            if rest.starts_with("Either<") {
-                return Some((index, ListKind::Sum));
-            }
-        }
-        prev = Some(ch);
-    }
-    None
+    [ListKind::Product, ListKind::Sum]
+        .into_iter()
+        .filter_map(|kind| Some((find_opening(text, kind.cell(), NameStart::Alone)?, kind)))
+        .min_by_key(|&(index, _)| index)
 }
 
 /// Parse a `Cons`/`Either` spine at the start of `input` (which begins with the cell's opening
@@ -100,10 +92,9 @@ fn next_cell(text: &str) -> Option<(usize, ListKind)> {
 /// the whole remaining tail (a malformed or open-ended spine, which must not be silently
 /// rewritten).
 fn parse_spine(input: &str, kind: ListKind) -> Option<(String, usize)> {
-    let open = &input[..kind.cell().len() + 1];
-    let after = input.strip_prefix(open)?;
-    let (head, tail, inner_len) = scan_head_tail(after)?;
-    let consumed = open.len() + inner_len;
+    let cell = kind.cell();
+    let (head, tail, inner_len) = scan_head_tail(after_opening(input, cell)?)?;
+    let consumed = opening_len(cell) + inner_len;
 
     let mut elems = vec![head.trim()];
     let mut tail = tail.trim();
@@ -116,10 +107,9 @@ fn parse_spine(input: &str, kind: ListKind) -> Option<(String, usize)> {
         if tail == kind.terminator() {
             break;
         }
-        let tail_after = tail.strip_prefix(open)?;
-        let (tail_head, tail_tail, tail_inner_len) = scan_head_tail(tail_after)?;
+        let (tail_head, tail_tail, tail_inner_len) = scan_head_tail(after_opening(tail, cell)?)?;
         // The tail's cell must be the whole tail: nothing may trail it, or the spine is malformed.
-        if open.len() + tail_inner_len != tail.len() {
+        if opening_len(cell) + tail_inner_len != tail.len() {
             return None;
         }
         elems.push(tail_head.trim());
@@ -139,7 +129,7 @@ fn render(kind: ListKind, elems: &[&str]) -> String {
             ListKind::Sum => render_enum_shape(
                 &fields
                     .into_iter()
-                    .map(|(tag, value)| (tag, (value != "Nil").then_some(value)))
+                    .map(|(tag, value)| (tag, (value != NIL_TYPE).then_some(value)))
                     .collect::<Vec<_>>(),
             ),
         };
@@ -163,11 +153,11 @@ fn field_cells(elems: &[&str]) -> Option<Vec<(ShapeTag, String)>> {
         .iter()
         .map(|elem| {
             let elem = elem.trim();
-            let after = elem.strip_prefix("Field<")?;
+            let after = after_opening(elem, FIELD_TYPE)?;
             let (tag, value, inner_len) = scan_head_tail(after)?;
             // `Field<…>` must be the whole element: a trailing `::Something` or arguments mean it
             // is not a bare field cell.
-            if "Field<".len() + inner_len != elem.len() {
+            if opening_len(FIELD_TYPE) + inner_len != elem.len() {
                 return None;
             }
             Some((shape_tag(tag.trim())?, resugar_element(value.trim())))
@@ -187,10 +177,7 @@ fn resugar_element(elem: &str) -> String {
 /// guesswork. Meant to run after [`resugar_symbol`](fn@super::resugar_symbol) has already produced
 /// the `Symbol!("…")` surface form.
 fn shape_tag(tag: &str) -> Option<ShapeTag> {
-    if let Some(index) = tag
-        .strip_prefix("Index<")
-        .and_then(|rest| rest.strip_suffix('>'))
-    {
+    if let Some(index) = after_opening(tag, INDEX_TYPE).and_then(|rest| rest.strip_suffix('>')) {
         if !index.is_empty() && index.chars().all(|c| c.is_ascii_digit()) {
             return index.parse().ok().map(ShapeTag::Index);
         }
@@ -201,10 +188,4 @@ fn shape_tag(tag: &str) -> Option<ShapeTag> {
         return None;
     }
     Some(ShapeTag::Name(inner.to_owned()))
-}
-
-/// Whether `c` can appear inside a Rust identifier: used to keep `next_cell` from matching a cell
-/// name that is only the tail of a longer identifier (`PathCons`).
-fn is_ident_char(c: char) -> bool {
-    c == '_' || c.is_alphanumeric()
 }

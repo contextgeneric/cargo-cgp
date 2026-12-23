@@ -4,7 +4,10 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md` for how each segment renders, which
 //! ones decline, and the open-ended tail.
 
-use cargo_cgp_syntax::{is_ident, is_primitive_type};
+use cargo_cgp_item_names::{NIL_TYPE, PATH_CONS_TYPE};
+use cargo_cgp_syntax::{
+    NameStart, after_opening, find_opening, is_ident, is_primitive_type, opening_len,
+};
 
 use crate::spine::scan_head_tail;
 
@@ -22,7 +25,7 @@ pub fn resugar_path(text: &str, wrap: bool) -> Option<String> {
     let mut rest = text;
     let mut changed = false;
 
-    while let Some(index) = rest.find("PathCons<") {
+    while let Some(index) = find_opening(rest, PATH_CONS_TYPE, NameStart::Anywhere) {
         out.push_str(&rest[..index]);
         let candidate = &rest[index..];
         match parse_path(candidate, wrap) {
@@ -32,8 +35,9 @@ pub fn resugar_path(text: &str, wrap: bool) -> Option<String> {
                 changed = true;
             }
             None => {
-                out.push_str("PathCons<");
-                rest = &candidate["PathCons<".len()..];
+                let (opening, after) = candidate.split_at(opening_len(PATH_CONS_TYPE));
+                out.push_str(opening);
+                rest = after;
             }
         }
     }
@@ -48,9 +52,9 @@ pub fn resugar_path(text: &str, wrap: bool) -> Option<String> {
 /// not round-trip through `Path!`. An open `_` tail is left out of the bare form, and declines the
 /// `Path!(…)` form.
 fn parse_path(input: &str, wrap: bool) -> Option<(String, usize)> {
-    let after_open = input.strip_prefix("PathCons<")?;
+    let after_open = after_opening(input, PATH_CONS_TYPE)?;
     let (head, tail, inner_len) = scan_head_tail(after_open)?;
-    let consumed = "PathCons<".len() + inner_len;
+    let consumed = opening_len(PATH_CONS_TYPE) + inner_len;
 
     let mut segments = vec![head.trim().to_owned()];
     let mut tail = tail.trim();
@@ -60,7 +64,7 @@ fn parse_path(input: &str, wrap: bool) -> Option<(String, usize)> {
         if guard > 256 {
             return None;
         }
-        if tail == "Nil" {
+        if tail == NIL_TYPE {
             break;
         }
         // An open-ended path ends not in `Nil` but in the macros' generic "rest of path"
@@ -72,11 +76,11 @@ fn parse_path(input: &str, wrap: bool) -> Option<(String, usize)> {
             }
             break;
         }
-        let tail_after_open = tail.strip_prefix("PathCons<")?;
+        let tail_after_open = after_opening(tail, PATH_CONS_TYPE)?;
         let (tail_head, tail_tail, tail_inner_len) = scan_head_tail(tail_after_open)?;
         // A tail segment's `PathCons<…>` must be the whole tail: nothing may trail it, or
         // the spine is malformed and must not be silently rewritten.
-        if "PathCons<".len() + tail_inner_len != tail.len() {
+        if opening_len(PATH_CONS_TYPE) + tail_inner_len != tail.len() {
             return None;
         }
         segments.push(tail_head.trim().to_owned());

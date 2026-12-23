@@ -2,6 +2,9 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
+use cargo_cgp_item_names::{CHARS_TYPE, NIL_TYPE, SYMBOL_TYPE};
+use cargo_cgp_syntax::{NameStart, after_opening, find_opening, opening_len};
+
 /// Rewrite every well-formed `Symbol<…>` spine in `text` to its `Symbol!("…")` surface
 /// form, returning the rewritten text when any was rewritten (and `None` otherwise). Meant
 /// to run after the text's paths are stripped, so it matches the bare `Symbol`, `Chars`, and `Nil`
@@ -11,7 +14,7 @@ pub fn resugar_symbol(text: &str) -> Option<String> {
     let mut rest = text;
     let mut changed = false;
 
-    while let Some(index) = rest.find("Symbol<") {
+    while let Some(index) = find_opening(rest, SYMBOL_TYPE, NameStart::Anywhere) {
         out.push_str(&rest[..index]);
         let candidate = &rest[index..];
         match parse_symbol(candidate) {
@@ -21,8 +24,9 @@ pub fn resugar_symbol(text: &str) -> Option<String> {
                 changed = true;
             }
             None => {
-                out.push_str("Symbol<");
-                rest = &candidate["Symbol<".len()..];
+                let (opening, after) = candidate.split_at(opening_len(SYMBOL_TYPE));
+                out.push_str(opening);
+                rest = after;
             }
         }
     }
@@ -36,7 +40,7 @@ pub fn resugar_symbol(text: &str) -> Option<String> {
 /// mismatch. `LEN` is the string's byte length (see the `Symbol!` reference), so it is
 /// checked against `name.len()`, not the character count.
 fn parse_symbol(input: &str) -> Option<(String, usize)> {
-    let rest = input.strip_prefix("Symbol<")?.trim_start();
+    let rest = after_opening(input, SYMBOL_TYPE)?.trim_start();
     let (declared_len, rest) = parse_usize(rest)?;
     let rest = rest.trim_start().strip_prefix(',')?.trim_start();
     let (name, rest) = parse_chars_spine(rest)?;
@@ -63,11 +67,11 @@ fn parse_usize(input: &str) -> Option<(usize, &str)> {
 /// Parse a `Chars<'c', tail>` chain terminated by `Nil`, decoding it to a string and
 /// returning the remaining text after the chain.
 fn parse_chars_spine(input: &str) -> Option<(String, &str)> {
-    if let Some(rest) = input.strip_prefix("Nil") {
+    if let Some(rest) = input.strip_prefix(NIL_TYPE) {
         return Some((String::new(), rest));
     }
 
-    let rest = input.strip_prefix("Chars<")?.trim_start();
+    let rest = after_opening(input, CHARS_TYPE)?.trim_start();
     let (head, rest) = parse_char_literal(rest)?;
     let rest = rest.trim_start().strip_prefix(',')?.trim_start();
     let (tail, rest) = parse_chars_spine(rest)?;

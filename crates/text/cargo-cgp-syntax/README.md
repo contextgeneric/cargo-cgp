@@ -27,6 +27,21 @@ assert!(is_primitive_type("u32"));
 It also holds the rules by which CGP's `Path!` macro reads a name. The tool's diagnostics and its
 `cargo cgp expand` command both follow them, so the two spell a name alike.
 
+To find a generic type in a message, the tool looks for the type's name and the `<` right after it.
+A name can also end a longer one, as `Cons` ends `PathCons`, so the search takes a `NameStart` that
+says whether such an ending counts:
+
+```rust
+use cargo_cgp_syntax::{NameStart, after_opening, find_opening};
+
+let text = "PathCons<Name, Nil> or Cons<u8, Nil>";
+assert_eq!(find_opening(text, "Cons", NameStart::Anywhere), Some(4));
+assert_eq!(find_opening(text, "Cons", NameStart::Alone), Some(23));
+assert_eq!(after_opening(&text[23..], "Cons"), Some("u8, Nil>"));
+```
+
+It reads the text as it stands, so a name inside a string literal is found as well.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.

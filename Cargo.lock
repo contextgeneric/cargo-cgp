@@ -161,6 +161,7 @@ dependencies = [
 name = "cargo-cgp-resugar-text"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-item-names",
  "cargo-cgp-shape",
  "cargo-cgp-syntax",
 ]
