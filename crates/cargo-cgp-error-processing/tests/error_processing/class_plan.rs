@@ -8,11 +8,11 @@
 //! Property: for all models m of a class C, `ClassPlan::c(&m).header` starts with C's code as the
 //!   catalog numbers it, `notes` holds C's explanations, and `helps` holds one entry per fix the
 //!   catalog says C states for m, each a non-empty sentence that is not itself a coded header.
-//! Relies on: the wording tests of each class (`wiring.rs`, `orphan.rs`, `check_tables.rs`,
-//!   `entry_generics.rs`, `undeclared.rs`, `cgp_impl_misuse.rs`, `macro_less_provider.rs`,
-//!   `unimported.rs`, `requirement.rs`, and `wiring_name.rs`), which pin the text itself; the
-//!   `[CGP-E023]` fixtures `auto_dispatch_impl_*` in `tests/ui/wiring/conflicting-wiring/` pin that
-//!   class's text end to end.
+//! Relies on: the wording tests of each class with a row here (`wiring.rs`, `orphan.rs`,
+//!   `check_tables.rs`, `undeclared.rs`, `getter_copy.rs`, `cgp_impl_misuse.rs`,
+//!   `macro_less_provider.rs`, `unimported.rs`, `requirement.rs`, and `wiring_name.rs`), which pin
+//!   the text itself; the `[CGP-E023]` fixtures `auto_dispatch_impl_*` in
+//!   `tests/ui/wiring/conflicting-wiring/` pin that class's text end to end.
 
 use cargo_cgp_error_processing::{
     AutoDispatchOverlap, BorrowShape, CgpImplMisuse, CgpImplProviderNotDeclared, CheckForm,
@@ -146,7 +146,7 @@ fn overlap(target: OverlapTarget) -> AutoDispatchOverlap {
     }
 }
 
-fn structural_rows() -> Vec<Row> {
+fn check_table_rows() -> Vec<Row> {
     let check_trait = |name: CheckTraitName, first: CheckForm| {
         CheckMistake::DuplicateCheckTrait(DuplicateCheckTrait {
             name,
@@ -421,7 +421,7 @@ fn wiring_name_rows() -> Vec<Row> {
 fn each_class_plan_holds_the_helps_the_catalog_gives_it() {
     for (case, plan, code, notes, helps) in wiring_rows()
         .into_iter()
-        .chain(structural_rows())
+        .chain(check_table_rows())
         .chain(lowering_rows())
         .chain(wiring_name_rows())
     {

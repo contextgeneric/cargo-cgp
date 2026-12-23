@@ -99,17 +99,23 @@ fn several_entry_parameters_are_named_together() {
     );
 }
 
+// Property: the help for parameters that an entry uses outside a provider points at their uses, and
+//   agrees in number with the parameters.
 #[test]
 fn an_entry_parameter_used_outside_a_provider_points_at_its_uses() {
-    let mistake = EntryParametersNotInKey {
+    let mistake = |parameters: &[&str]| EntryParametersNotInKey {
         table: EntryTable::Context("Kiosk".to_owned()),
         key: "GreeterComponent".to_owned(),
-        parameters: vec!["T".to_owned()],
+        parameters: parameters.iter().map(|&p| p.to_owned()).collect(),
         used: ParameterUse::Value,
     };
     assert_eq!(
-        entry_parameters_not_in_key_help(&mistake),
+        entry_parameters_not_in_key_help(&mistake(&["T"])),
         "write a concrete type in place of `T` where the entry uses it, and remove `T` from the entry's generic parameters",
+    );
+    assert_eq!(
+        entry_parameters_not_in_key_help(&mistake(&["T", "U"])),
+        "write concrete types in place of `T` and `U` where the entry uses them, and remove `T` and `U` from the entry's generic parameters",
     );
 }
 
