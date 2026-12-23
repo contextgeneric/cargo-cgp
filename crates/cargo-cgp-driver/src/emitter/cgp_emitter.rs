@@ -262,11 +262,6 @@ impl<E: Emitter> CgpEmitter<E> {
         if rewritten && self.is_repeat_report(&diag, cause_sig.as_deref(), &class_headers) {
             return;
         }
-        // Buffer rather than emit now: a resolution has its `root cause:` note rendered at flush,
-        // where the emission order lets it elide what an earlier block drew, and a consumer failure
-        // is additionally grouped there with every failure sharing one of its root causes.
-        // Everything else is emitted verbatim at its place in the flush's order. The flush happens
-        // in `Drop`, the only point after every diagnostic has arrived.
         // A declined failure the text rewrite reworded restates a resolved failure that records its
         // coded headline; one that arrives later records it after this check, so the flush decides.
         let declined_headers = main_message_text(&diag)
@@ -274,6 +269,11 @@ impl<E: Emitter> CgpEmitter<E> {
             .map(str::to_owned)
             .into_iter()
             .collect();
+        // Buffer rather than emit now: a resolution has its `root cause:` note rendered at flush,
+        // where the emission order lets it elide what an earlier block drew, and a consumer failure
+        // is additionally grouped there with every failure sharing one of its root causes.
+        // Everything else is emitted verbatim at its place in the flush's order. The flush happens
+        // in `Drop`, the only point after every diagnostic has arrived.
         let entry = match placement(resolution, cascade, declined_headers) {
             Placement::Resolved((resolved, note, coalescible)) => {
                 BufEntry::Resolved(Box::new(ResolvedEntry {

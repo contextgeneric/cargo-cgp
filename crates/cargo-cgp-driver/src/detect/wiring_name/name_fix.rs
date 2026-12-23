@@ -1,6 +1,6 @@
 //! The edits that repair a wiring name, as a fix an editor or `cargo fix` applies.
 //!
-//! A fix makes its edits and keeps the name the error points at unchanged, as a last part. An
+//! A fix makes its edits and keeps the name the error points at unchanged, as a part of its own. An
 //! editor offers a check's fix only on the fix's own spans, and the edits are often elsewhere, so
 //! the unchanged part puts the fix where the reader looks. The import of a component not in scope
 //! ([`import_fix`]) inserts its `use` line where rustc places its own import suggestion

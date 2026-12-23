@@ -1,4 +1,5 @@
-//! The emitter's wiring: the types of its diagnostics, and its stages in the order they run.
+//! The emitter's wiring: the types of its diagnostics, the providers of what it asks, and its
+//! stages in the order they run.
 
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
