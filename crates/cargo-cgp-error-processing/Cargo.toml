@@ -28,6 +28,7 @@ cgp = { workspace = true }
 # The text crates that were parts of this one, each of a single subject.
 cargo-cgp-coded-header = { workspace = true }
 cargo-cgp-macro-names = { workspace = true }
+cargo-cgp-missing-field = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
 cargo-cgp-resugar-text = { workspace = true }
 cargo-cgp-signals = { workspace = true }

@@ -1,6 +1,7 @@
 //! Readers and predicates over a diagnostic's messages, code, and arguments.
 
-use cargo_cgp_error_processing::{DiagKind, context_has_hasfield_impls};
+use cargo_cgp_error_processing::DiagKind;
+use cargo_cgp_missing_field::context_has_hasfield_impls;
 use cargo_cgp_signals::{is_question_mark_cascade_text, mentions_wiring_text};
 use rustc_errors::codes::{E0271, E0599};
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style};

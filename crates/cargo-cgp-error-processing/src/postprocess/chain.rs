@@ -2,10 +2,9 @@
 
 use std::borrow::Cow;
 
+use cargo_cgp_missing_field::rewrite_missing_fields;
 use cargo_cgp_resugar_text::{resugar_lists, resugar_path, resugar_symbol};
 use cargo_cgp_strip_paths::{AmbiguousNames, strip_unambiguous_paths};
-
-use crate::postprocess::missing_field::rewrite_missing_fields;
 
 /// Who built the message the chain cleans up, which decides how much of the chain applies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -26,7 +25,9 @@ pub enum Origin {
 ///
 /// `ambiguous` holds the type names that name more than one item in the build, whose paths keep
 /// their qualifier. `has_field_impls` is the whole-diagnostic fact the field rewrite needs, which
-/// the caller computes once with [`context_has_hasfield_impls`](super::context_has_hasfield_impls).
+/// the caller computes once with [`context_has_hasfield_impls`].
+///
+/// [`context_has_hasfield_impls`]: cargo_cgp_missing_field::context_has_hasfield_impls
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/post-processing.md` for the stages and why
 /// their order matters.

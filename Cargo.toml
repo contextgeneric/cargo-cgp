@@ -23,6 +23,7 @@ members  = [
     "crates/text/cargo-cgp-item-names",
     "crates/text/cargo-cgp-strip-paths",
     "crates/text/cargo-cgp-resugar-text",
+    "crates/text/cargo-cgp-missing-field",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -114,6 +115,9 @@ cargo-cgp-strip-paths = { version = "0.1.0", path = "crates/text/cargo-cgp-strip
 # Folding the raw `Symbol`, `PathCons`, and `Cons`/`Either` types in a message back to the macros
 # that a program writes.
 cargo-cgp-resugar-text = { version = "0.1.0", path = "crates/text/cargo-cgp-resugar-text" }
+# Rewording an unmet `HasField` bound as a missing field, where the text shows that the field is
+# missing.
+cargo-cgp-missing-field = { version = "0.1.0", path = "crates/text/cargo-cgp-missing-field" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

@@ -78,6 +78,7 @@ dependencies = [
  "cargo-cgp-explain-footer",
  "cargo-cgp-item-names",
  "cargo-cgp-macro-names",
+ "cargo-cgp-missing-field",
  "cargo-cgp-order",
  "cargo-cgp-shape",
  "cargo-cgp-signals",
@@ -93,6 +94,7 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-coded-header",
  "cargo-cgp-macro-names",
+ "cargo-cgp-missing-field",
  "cargo-cgp-phrase",
  "cargo-cgp-resugar-text",
  "cargo-cgp-signals",
@@ -127,6 +129,14 @@ version = "0.1.0"
 [[package]]
 name = "cargo-cgp-macro-names"
 version = "0.1.0"
+
+[[package]]
+name = "cargo-cgp-missing-field"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-macro-names",
+ "cargo-cgp-strip-paths",
+]
 
 [[package]]
 name = "cargo-cgp-order"

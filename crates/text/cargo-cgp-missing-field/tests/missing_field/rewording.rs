@@ -3,7 +3,7 @@
 //! Each transform reads plain text and gives `Some` when it changed it, so it is driven directly
 //! over the case under test, with no diagnostic wrapper and no compiler.
 
-use cargo_cgp_error_processing::{context_has_hasfield_impls, rewrite_missing_fields};
+use cargo_cgp_missing_field::{context_has_hasfield_impls, rewrite_missing_fields};
 
 // Property: an unmet clause followed by the inline landmark rewrites to `missing field`, and the
 // landmark goes.
