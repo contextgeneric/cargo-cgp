@@ -69,19 +69,6 @@ pub fn body_mistake(facts: BodyMistakeFacts) -> Option<BodyMistakeKind> {
     })
 }
 
-/// A recognized body mistake, with the names its wording needs.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum BodyMistake {
-    /// `[CGP-E080]`: `?` on a foreign error.
-    QuestionMarkOnForeignError(QuestionMarkOnForeignError),
-    /// `[CGP-E081]`: an untyped `.raise_error()` whose source nothing declares.
-    UntypedRaise(UntypedRaise),
-    /// `[CGP-E082]`: `.wrap_error()` on a foreign error.
-    WrapForeignError(WrapForeignError),
-    /// `[CGP-E083]`: a log field that is not a `LogValue`.
-    LogFieldNotLogValue(LogFieldNotLogValue),
-}
-
 /// `[CGP-E080]`: `?` on a `Result` whose error is the foreign `source`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuestionMarkOnForeignError {

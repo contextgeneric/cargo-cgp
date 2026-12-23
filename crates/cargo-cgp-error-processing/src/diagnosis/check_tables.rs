@@ -26,25 +26,6 @@ pub enum CheckMistake {
     CheckAtUnitParameters(CheckAtUnitParameters),
 }
 
-impl CheckMistake {
-    /// Which of rustc's spans the reshaped diagnostic keeps.
-    pub fn span_policy(&self) -> SpanPolicy {
-        match self {
-            // rustc's carets on the two sites stay.
-            CheckMistake::DuplicateCheck(_) => SpanPolicy::Keep,
-            // rustc's labels and note name the generated check trait; the two tables are labelled
-            // instead, the reported one as the second.
-            CheckMistake::DuplicateCheckTrait(_) => SpanPolicy::TwoDefinitions {
-                first: FIRST_CHECK_TABLE_LABEL,
-                second: SECOND_CHECK_TABLE_LABEL,
-            },
-            // rustc's suggestion to add a `where` clause to a check entry is not the fix; the caret
-            // stays on the entry alone.
-            CheckMistake::CheckAtUnitParameters(_) => SpanPolicy::Primary,
-        }
-    }
-}
-
 /// One `check_components!` table checks `entry` (a component, with its parameters when it
 /// takes any, as the table wrote them) twice for `context`.
 #[derive(Debug, Clone, PartialEq, Eq)]
