@@ -3,5 +3,9 @@
 #![warn(missing_docs)]
 
 mod chain;
+mod message_cx;
 
-pub use chain::{postprocess_fragments, postprocess_message};
+pub use chain::{PostprocessFragments, PostprocessText};
+pub use message_cx::{
+    HasAmbiguousNames, HasMessageCx, MessageCxBuilder, MessageCxBuilderComponent,
+};

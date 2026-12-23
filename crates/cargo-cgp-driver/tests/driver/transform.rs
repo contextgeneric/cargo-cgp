@@ -18,11 +18,13 @@ use cargo_cgp_driver::emitter::{
     InnerEmitterTypeProviderComponent, Resolution, SpanTypeProviderComponent, Stage,
     StageComponent, defer,
 };
+use cargo_cgp_driver::emitter_context::BuildMessageCx;
 use cargo_cgp_error_processing::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, Claim, ClassPlan,
     FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
     SharedWordings, SpanPolicy, UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cgp::prelude::*;
 use rustc_data_structures::sync::set_dyn_thread_safe_mode;
@@ -170,6 +172,7 @@ delegate_components! {
         DiagnosticTypeProviderComponent: UseType<DiagInner>,
         SpanTypeProviderComponent: UseType<Span>,
         CrateFactReaderComponent: WithoutCgp,
+        MessageCxBuilderComponent: BuildMessageCx,
         DiagnosticResolverComponent: DeclineEvery,
         StageComponent: DecideByMessage,
         LeafTypeProviderComponent: UseType<Leaf>,

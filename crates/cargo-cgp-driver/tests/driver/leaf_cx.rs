@@ -1,18 +1,38 @@
-//! A context over the shipped leaf, which merges causes and renders notes as the emitter's do.
+//! A context over the shipped leaf, which merges causes, renders notes, and post-processes them as
+//! the emitter's do.
 
+use cargo_cgp_driver::emitter::EMPTY_AMBIGUOUS_NAMES;
+use cargo_cgp_driver::emitter_context::MessageCx;
 use cargo_cgp_error_processing::{
     CanMergeCauses as _, Cause, CauseDescriberComponent, CauseHelperComponent,
     CauseReconcilerComponent, Causes, DataStateRecognizerComponent, FailureClassWorderComponent,
     FixClearerComponent, Leaf, LeafTypeProviderComponent, RealLeaf, SharedWordings,
     UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_postprocess::{MessageCxBuilder, MessageCxBuilderComponent};
+use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
 
 /// The context.
 pub struct LeafCx;
 
+/// Builds the context of a message in a crate without ambiguous names.
+#[cgp_impl(new WithoutAmbiguousNames)]
+impl<'a> MessageCxBuilder<'a> {
+    type MessageCx = MessageCx<'a>;
+
+    fn message_cx(&'a self, origin: Origin, has_field_impls: bool) -> MessageCx<'a> {
+        MessageCx {
+            origin,
+            has_field_impls,
+            ambiguous: &EMPTY_AMBIGUOUS_NAMES,
+        }
+    }
+}
+
 delegate_components! {
     LeafCx {
+        MessageCxBuilderComponent: WithoutAmbiguousNames,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseDescriberComponent,

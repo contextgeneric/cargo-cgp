@@ -45,7 +45,7 @@ pub use deferred::{
 };
 pub use deferring_emitter::*;
 pub use diagnostic_resolver::*;
-pub use edit::{merged_span, postprocess_multispan};
+pub use edit::{PostprocessMultispan, merged_span};
 pub use edit_buffer::*;
 pub use emitter_core::*;
 pub use fallback::*;

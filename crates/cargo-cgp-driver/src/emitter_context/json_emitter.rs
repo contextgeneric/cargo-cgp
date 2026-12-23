@@ -8,6 +8,8 @@ use cargo_cgp_error_processing::{
     FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
     ResolvedClass, UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_postprocess::MessageCxBuilderComponent;
+use cgp::core::field::types::Life;
 use cgp::prelude::*;
 use rustc_errors::json::JsonEmitter;
 use rustc_middle::ty::TyCtxt;
@@ -83,6 +85,7 @@ delegate_components! {
             BufferEditorComponent,
             UnprovableRequirementReaderComponent,
             CrateFactReaderComponent,
+            MessageCxBuilderComponent,
             CheckEntryPreferrerComponent,
             DiagnosticResolverComponent,
             StageComponent,
@@ -99,12 +102,13 @@ delegate_components! {
 }
 
 check_components! {
-    <'tcx> JsonCgpEmitter {
+    <'a, 'tcx> JsonCgpEmitter {
         [
             BufferEditorComponent,
             UnprovableRequirementReaderComponent,
             CrateFactReaderComponent,
         ],
+        MessageCxBuilderComponent: Life<'a>,
         [CheckEntryPreferrerComponent, DiagnosticResolverComponent, StageComponent]: TyCtxt<'tcx>,
         [
             CauseDescriberComponent,

@@ -122,8 +122,8 @@ cargo-cgp-resugar-text = { version = "0.1.0", path = "crates/text/cargo-cgp-resu
 # Rewording an unmet `HasField` bound as a missing field, where the text shows that the field is
 # missing.
 cargo-cgp-missing-field = { version = "0.1.0", path = "crates/text/cargo-cgp-missing-field" }
-# The text pass over each message, which runs the strip, the resugaring, and the missing-field
-# rewording in order.
+# The post-processing of a message, which strips its paths and then runs the passes that the
+# message's context lists.
 cargo-cgp-postprocess = { version = "0.1.0", path = "crates/text/cargo-cgp-postprocess" }
 # Rewording a wiring message to name the traits behind a component marker, with the map that the
 # driver fills in.

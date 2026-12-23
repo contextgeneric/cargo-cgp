@@ -13,7 +13,6 @@ use cargo_cgp_error_processing::{
     COALESCED_SITE_LABEL, Cause, ChainNode, ConsumerFailure, DepNode, Field, FieldFix, FieldIssue,
     Leaf, PendingNote, RealLeaf, Resolved, ResolvedClass, Subject,
 };
-use cargo_cgp_strip_paths::AmbiguousNames;
 use rustc_errors::codes::E0277;
 use rustc_errors::{
     DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag, Sublevel, Suggestions,
@@ -120,11 +119,7 @@ fn coalesced_groups(buffer: &[BufEntry]) -> CoalescedGroups {
 
 /// The buffer rendered by the flush, with every group as `coalesced_groups` finds it.
 fn blocks(buffer: &[BufEntry]) -> Vec<DiagInner> {
-    LeafCx.render_blocks(
-        buffer,
-        &coalesced_groups(buffer),
-        &AmbiguousNames::default(),
-    )
+    LeafCx.render_blocks(buffer, &coalesced_groups(buffer))
 }
 
 // Property: for all buffers, the groups partition exactly the coalescible resolutions by shared
@@ -255,7 +250,6 @@ fn a_merged_block_states_the_cause_once_and_names_every_consumer() {
             &[&first, &second],
             &[&with_children, &other],
             &mut ChainNodeSet::new(),
-            &AmbiguousNames::default(),
         );
 
         let headline = text(&merged.messages);
@@ -315,7 +309,6 @@ fn a_merged_block_states_underived_fields_as_one_fix() {
                 &error("CanBar", span(SECOND)),
             ],
             &mut ChainNodeSet::new(),
-            &AmbiguousNames::default(),
         );
 
         assert_eq!(
@@ -440,12 +433,7 @@ fn a_note_goes_ahead_of_the_first_help() {
             child(Sublevel::Help, "a fix"),
             child(Sublevel::Help, "another"),
         ];
-        LeafCx.insert_note(
-            &mut with_help,
-            &note,
-            &mut ChainNodeSet::new(),
-            &AmbiguousNames::default(),
-        );
+        LeafCx.insert_note(&mut with_help, &note, &mut ChainNodeSet::new());
         let order: Vec<Sublevel> = with_help.children.iter().map(|child| child.level).collect();
         assert_eq!(
             order,
@@ -460,12 +448,7 @@ fn a_note_goes_ahead_of_the_first_help() {
         assert_eq!(text(&with_help.children[2].messages), "a fix");
 
         let mut no_help = error("header", span(FIRST));
-        LeafCx.insert_note(
-            &mut no_help,
-            &note,
-            &mut ChainNodeSet::new(),
-            &AmbiguousNames::default(),
-        );
+        LeafCx.insert_note(&mut no_help, &note, &mut ChainNodeSet::new());
         assert_eq!(no_help.children.len(), 1);
         assert_eq!(no_help.children[0].level, Sublevel::Note);
     });

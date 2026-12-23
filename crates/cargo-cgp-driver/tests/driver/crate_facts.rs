@@ -11,6 +11,8 @@ use cargo_cgp_driver::emitter::{
     CanDropMacroSuggestions, CanPostprocess, CrateFactReader, CrateFactReaderComponent, CrateFacts,
     KnowsCrateFacts,
 };
+use cargo_cgp_driver::emitter_context::BuildMessageCx;
+use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
@@ -65,6 +67,7 @@ impl CrateFactReader for TestEmitter {
 delegate_components! {
     TestEmitter {
         CrateFactReaderComponent: AnswerFromField,
+        MessageCxBuilderComponent: BuildMessageCx,
     }
 }
 

@@ -12,7 +12,7 @@ use rustc_span::source_map::SourceMap;
 
 use crate::emitter::attribute_splice::drop_attribute_splices;
 use crate::emitter::core_field::CoreField;
-use crate::emitter::edit::postprocess_diag;
+use crate::emitter::edit::PostprocessDiag;
 use crate::emitter::generated_names::drop_generated_names;
 
 /// No ambiguous names, for a message post-processed before the compiler can say which names are
@@ -102,15 +102,15 @@ pub mod known_crate_facts {
 
 /// Post-process a diagnostic after transforming it: strip module paths, resugar the encodings, and
 /// reword an unmet field bound. `origin` says whether the tool rewrote it; an untransformed one
-/// changes only where the chain recovers a CGP encoding (see [`Origin`]), and only in a crate that
+/// changes only where a pass recovers a CGP encoding (see [`Origin`]), and only in a crate that
 /// loads CGP, so a plain Rust error passes through exactly as rustc built it.
 #[cgp_fn(CanPostprocess)]
-#[uses(KnowsCrateFacts)]
+#[uses(KnowsCrateFacts, PostprocessDiag)]
 pub fn postprocess(&self, diag: &mut DiagInner, origin: Origin) {
     if origin == Origin::Untransformed && !self.uses_cgp() {
         return;
     }
-    postprocess_diag(diag, origin, self.ambiguous_names(origin));
+    self.postprocess_diag(diag, origin);
 }
 
 /// Drop the suggestions a CGP macro made wrong ([`drop_attribute_splices`],

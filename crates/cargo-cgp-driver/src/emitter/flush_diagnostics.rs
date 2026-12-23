@@ -1,12 +1,10 @@
 //! The flush of what the emitter's core holds.
 
 use cargo_cgp_order::Spanless;
-use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
 use rustc_errors::emitter::Emitter;
 
 use crate::emitter::buffer::{BufEntry, settle_pending};
-use crate::emitter::crate_facts::{EMPTY_AMBIGUOUS_NAMES, KnowsCrateFacts};
 use crate::emitter::emitter_core::{EmitterCore, HasEmitterCoreType};
 use crate::emitter::fallback::render_or_untransformed;
 use crate::emitter::flush::CanRenderBuffer;
@@ -18,7 +16,7 @@ use crate::emitter::order::sort_canonically;
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/merging.md`.
 #[cgp_fn(CanFlush)]
-#[uses(KnowsCrateFacts, CanRenderBuffer)]
+#[uses(CanRenderBuffer)]
 #[use_type(HasEmitterCoreType.{open EmitterCore})]
 pub fn flush_diagnostics(&self, #[implicit] emitter_core: &EmitterCore) {
     let buffer = std::mem::take(&mut emitter_core.output().buffer);
@@ -43,22 +41,12 @@ pub fn flush_diagnostics(&self, #[implicit] emitter_core: &EmitterCore) {
         buffer,
         emitter_core.bug_report_url,
         |buffer| {
-            // Only a resolution's note and a merged block are post-processed here, so the
-            // ambiguous names are read only when the buffer holds a resolution.
-            let ambiguous = if buffer
-                .iter()
-                .any(|entry| matches!(entry, BufEntry::Resolved(_)))
-            {
-                self.ambiguous_names(Origin::Rewritten)
-            } else {
-                &EMPTY_AMBIGUOUS_NAMES
-            };
             let repeats = if emitter_core.facts.cgp_used.get() == Some(&true) {
                 emitter_core.source_map.as_deref()
             } else {
                 None
             };
-            self.render_buffer(buffer, ambiguous, repeats)
+            self.render_buffer(buffer, repeats)
         },
         |entry, note| entry.untransformed(Some(note)),
     );

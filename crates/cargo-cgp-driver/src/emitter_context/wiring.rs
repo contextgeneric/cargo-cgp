@@ -6,6 +6,7 @@ use cargo_cgp_error_processing::{
     FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
     SharedWordings, UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::Span;
@@ -26,7 +27,7 @@ use crate::emitter::{
     WiringConflictStage, WrapForeignErrorStage,
 };
 use crate::emitter_context::{
-    PreferEntryWithObligation, ReadCrateFactsFromTls, ResolveThroughAnchors,
+    BuildMessageCx, PreferEntryWithObligation, ReadCrateFactsFromTls, ResolveThroughAnchors,
 };
 
 /// What every context wires alike. A context delegates each component here, and fixes the type of
@@ -46,6 +47,7 @@ delegate_components! {
         BufferEditorComponent: EditBufferInCore,
         UnprovableRequirementReaderComponent: ReadRequirementsFromCore,
         CrateFactReaderComponent: ReadCrateFactsFromTls,
+        MessageCxBuilderComponent: BuildMessageCx,
         CheckEntryPreferrerComponent: PreferEntryWithObligation,
         DiagnosticResolverComponent: ResolveThroughAnchors,
         LeafTypeProviderComponent: UseType<Leaf>,

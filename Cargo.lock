@@ -81,6 +81,7 @@ dependencies = [
  "cargo-cgp-missing-field",
  "cargo-cgp-order",
  "cargo-cgp-postprocess",
+ "cargo-cgp-resugar-text",
  "cargo-cgp-rewrite",
  "cargo-cgp-shape",
  "cargo-cgp-signals",
@@ -111,10 +112,12 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-postprocess",
+ "cargo-cgp-resugar-text",
  "cargo-cgp-shape",
  "cargo-cgp-strip-paths",
  "cargo-cgp-syntax",
  "cargo-cgp-text-pass",
+ "cgp",
  "prettyplease",
  "proc-macro2",
  "quote",
@@ -163,6 +166,7 @@ dependencies = [
  "cargo-cgp-resugar-text",
  "cargo-cgp-strip-paths",
  "cargo-cgp-text-pass",
+ "cgp",
 ]
 
 [[package]]

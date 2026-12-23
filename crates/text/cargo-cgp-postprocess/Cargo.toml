@@ -12,10 +12,14 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
-cargo-cgp-missing-field = { workspace = true }
-cargo-cgp-resugar-text = { workspace = true }
 cargo-cgp-strip-paths = { workspace = true }
 cargo-cgp-text-pass = { workspace = true }
+cgp = { workspace = true }
+
+# The passes that the tests and the README list.
+[dev-dependencies]
+cargo-cgp-missing-field = { workspace = true }
+cargo-cgp-resugar-text = { workspace = true }
 
 [lints]
 workspace = true

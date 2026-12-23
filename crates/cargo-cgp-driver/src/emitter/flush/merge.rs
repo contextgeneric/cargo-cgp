@@ -4,12 +4,11 @@ use cargo_cgp_error_processing::{
     CanHelpCause, CanMergeCauses, Causes, ChainNode, CoalescedHeadline, HasChainTypes, HasLeafType,
     Leaf, PendingNote, RenderNote, Resolved, coalesce_underived_fields, merge_helps,
 };
-use cargo_cgp_strip_paths::AmbiguousNames;
 use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};
 
-use crate::emitter::edit::{merged_span, postprocess_diag, subdiag};
+use crate::emitter::edit::{PostprocessDiag, merged_span, subdiag};
 use crate::emitter::flush::ChainNodeSet;
 
 /// Build the one merged block for a coalesced group of several failures sharing a root cause: a
@@ -20,14 +19,13 @@ use crate::emitter::flush::ChainNodeSet;
 /// chains to the shared cause render side by side, and no member's chain is dropped. The headline
 /// takes the class code of the member written first in the source.
 #[cgp_fn]
-#[uses(CoalescedHeadline, RenderNote, CanHelpCause<Leaf>)]
+#[uses(CoalescedHeadline, RenderNote, CanHelpCause<Leaf>, PostprocessDiag)]
 #[use_type(HasLeafType.{Leaf = Leaf}, HasChainTypes.{open ChainNode}, CanMergeCauses.{open Causes})]
 pub fn merged_diag(
     &self,
     resolveds: &[&Resolved],
     diags: &[&DiagInner],
     seen: &mut ChainNodeSet,
-    ambiguous: &AmbiguousNames,
 ) -> DiagInner {
     // Every cause across the coalesced consumers. The dependency graph then merges what they
     // share: a consumer whose chain runs through another collapses into it, while independent
@@ -59,6 +57,6 @@ pub fn merged_diag(
     // The header, notes, and helps are freshly built, so post-process them (strip the module
     // qualifiers that tell no two items apart, resugar `Symbol!`) as the streaming path does for a
     // rewritten diagnostic.
-    postprocess_diag(&mut diag, Origin::Rewritten, ambiguous);
+    self.postprocess_diag(&mut diag, Origin::Rewritten);
     diag
 }

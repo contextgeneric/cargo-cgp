@@ -1,11 +1,12 @@
 //! Tests for the post-processing chain over a message and over its styled fragments.
 //!
-//! Each transform reads plain text and gives `Some` when it changed it, so it is driven directly
-//! over the case under test, with no diagnostic wrapper and no compiler.
+//! The chain reads plain text and gives `Some` when it changed it, so it is driven directly over
+//! the case under test, with no diagnostic wrapper and no compiler.
 
-use cargo_cgp_postprocess::{postprocess_fragments, postprocess_message};
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cargo_cgp_text_pass::Origin;
+
+use crate::postprocess::support::{postprocess_fragments, postprocess_message};
 
 // Property: `postprocess_message` resugars `Symbol!` before the lists, so a raw `Field` tag still
 // names its field.
