@@ -6,7 +6,7 @@
 
 use cargo_cgp_shape::{ShapeTag, render_enum_shape, render_struct_shape};
 
-use crate::postprocess::scan_head_tail;
+use crate::spine::scan_head_tail;
 
 /// Which type-level list a spine is: the cell/terminator names it is built from and the surface
 /// macros it resugars to (the plain list, and the record/variant form when every element is a

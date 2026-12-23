@@ -3,7 +3,7 @@
 //! Each transform reads plain text and gives `Some` when it changed it, so it is driven directly
 //! over the case under test, with no diagnostic wrapper and no compiler.
 
-use cargo_cgp_error_processing::resugar_lists;
+use cargo_cgp_resugar_text::resugar_lists;
 
 // Property: for all spines `Cons<A, ..., Nil>` of non-`Field` elements, `resugar_lists` gives
 // `Product![A, ...]`.

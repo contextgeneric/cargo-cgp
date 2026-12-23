@@ -2,8 +2,8 @@
 //! shows the field is missing.
 //!
 //! Meant to run after [`strip_unambiguous_paths`](cargo_cgp_strip_paths::strip_unambiguous_paths)
-//! and [`resugar_symbol`](fn@super::resugar_symbol), so it matches the bare, resugared
-//! `HasField<Symbol!("…")>` form. See
+//! and the resugaring of `Symbol!`, so it matches the bare, resugared `HasField<Symbol!("…")>`
+//! form. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/post-processing.md` for when it fires and which
 //! clauses keep rustc's wording.
 

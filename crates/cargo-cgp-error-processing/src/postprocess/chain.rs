@@ -2,12 +2,10 @@
 
 use std::borrow::Cow;
 
+use cargo_cgp_resugar_text::{resugar_lists, resugar_path, resugar_symbol};
 use cargo_cgp_strip_paths::{AmbiguousNames, strip_unambiguous_paths};
 
 use crate::postprocess::missing_field::rewrite_missing_fields;
-use crate::postprocess::resugar_list::resugar_lists;
-use crate::postprocess::resugar_path::resugar_path;
-use crate::postprocess::resugar_symbol::resugar_symbol;
 
 /// Who built the message the chain cleans up, which decides how much of the chain applies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

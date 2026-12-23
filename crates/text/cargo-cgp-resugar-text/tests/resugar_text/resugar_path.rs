@@ -3,7 +3,7 @@
 //! Each transform reads plain text and gives `Some` when it changed it, so it is driven directly
 //! over the case under test, with no diagnostic wrapper and no compiler.
 
-use cargo_cgp_error_processing::resugar_path;
+use cargo_cgp_resugar_text::resugar_path;
 
 // Property: for all well-formed paths, `wrap = false` gives the bare `@...` form.
 #[test]

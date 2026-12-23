@@ -115,8 +115,8 @@ pub use diagnosis::{
     wiring_overflow_help, wiring_overflow_reason, wrap_foreign_error_help,
 };
 pub use postprocess::{
-    Origin, context_has_hasfield_impls, postprocess_fragments, postprocess_message, resugar_lists,
-    resugar_path, resugar_symbol, rewrite_missing_fields, scan_head_tail,
+    Origin, context_has_hasfield_impls, postprocess_fragments, postprocess_message,
+    rewrite_missing_fields,
 };
 pub use rewrite::{ComponentNameMap, ComponentTraitNames, RewriteMessage};
 pub use signals::{

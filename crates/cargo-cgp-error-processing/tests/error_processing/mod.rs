@@ -30,7 +30,6 @@ pub mod routing_hint;
 pub mod signals;
 pub mod small_leaf;
 pub mod support;
-pub mod syntax;
 pub mod undeclared;
 pub mod unimported;
 pub mod use_type_misspelling;

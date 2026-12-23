@@ -11,14 +11,6 @@
 
 mod chain;
 mod missing_field;
-mod resugar_list;
-mod resugar_path;
-mod resugar_symbol;
-mod spine;
 
 pub use chain::*;
 pub use missing_field::*;
-pub use resugar_list::*;
-pub use resugar_path::*;
-pub use resugar_symbol::*;
-pub use spine::*;

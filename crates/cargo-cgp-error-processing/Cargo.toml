@@ -29,10 +29,9 @@ cgp = { workspace = true }
 cargo-cgp-coded-header = { workspace = true }
 cargo-cgp-macro-names = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
-cargo-cgp-shape = { workspace = true }
+cargo-cgp-resugar-text = { workspace = true }
 cargo-cgp-signals = { workspace = true }
 cargo-cgp-strip-paths = { workspace = true }
-cargo-cgp-syntax = { workspace = true }
 cargo-cgp-tree = { workspace = true }
 
 [lints]

@@ -94,10 +94,9 @@ dependencies = [
  "cargo-cgp-coded-header",
  "cargo-cgp-macro-names",
  "cargo-cgp-phrase",
- "cargo-cgp-shape",
+ "cargo-cgp-resugar-text",
  "cargo-cgp-signals",
  "cargo-cgp-strip-paths",
- "cargo-cgp-syntax",
  "cargo-cgp-tree",
  "cgp",
  "insta",
@@ -139,6 +138,14 @@ dependencies = [
 [[package]]
 name = "cargo-cgp-phrase"
 version = "0.1.0"
+
+[[package]]
+name = "cargo-cgp-resugar-text"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-shape",
+ "cargo-cgp-syntax",
+]
 
 [[package]]
 name = "cargo-cgp-shape"
