@@ -3,7 +3,7 @@
 //! The text post-processing and the driver's typed renderer both call these functions, so each
 //! rule is pinned once here, over names and already-rendered values, with no compiler involved.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_shape::{
     ShapeTag, render_enum_shape, render_struct_shape, render_variant, shape_name,
 };
 
@@ -171,4 +171,16 @@ fn a_sum_with_no_enum_spelling_declines() {
     );
     assert_eq!(render_enum_shape(&[(name("not a name"), None)]), None);
     assert_eq!(render_enum_shape(&[]), None);
+}
+
+// Property: for all payloads, a delimiter inside a string literal is not one of the `Struct!`
+//   call's own, whether the literal holds an escaped quote or does not close.
+#[test]
+fn a_delimiter_inside_a_literal_does_not_close_the_shape() {
+    assert_eq!(
+        render_variant("V", Some(r#"Struct!(Symbol!("\")"))"#)),
+        r#"V(Symbol!("\")"))"#
+    );
+    // The `(` is inside the literal, so the call's own `)` still balances the body.
+    assert_eq!(render_variant("V", Some(r#"Struct!("a(b)"#)), r#"V("a(b)"#);
 }

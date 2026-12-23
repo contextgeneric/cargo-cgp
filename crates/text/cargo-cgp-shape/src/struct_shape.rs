@@ -1,4 +1,4 @@
-use crate::shape::shape_name;
+use crate::shape_name;
 
 /// The tag of one `Field` cell in a shape: a `Symbol!` name, or an `Index<N>` position.
 #[derive(Clone, Debug, PartialEq, Eq)]

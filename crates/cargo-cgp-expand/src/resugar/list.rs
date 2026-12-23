@@ -1,7 +1,7 @@
 //! Resugaring `Product!` and `Sum!`, and the `Struct!` and `Enum!` shapes a list of `Field` cells
 //! folds to; see `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
-use cargo_cgp_error_processing::shape_name;
+use cargo_cgp_shape::shape_name;
 use proc_macro2::{Ident, TokenStream};
 use quote::quote;
 use syn::visit_mut::{self, VisitMut};

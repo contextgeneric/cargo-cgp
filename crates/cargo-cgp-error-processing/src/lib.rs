@@ -12,7 +12,6 @@ pub mod naming;
 pub mod order;
 pub mod postprocess;
 pub mod rewrite;
-pub mod shape;
 pub mod signals;
 pub mod tree;
 
@@ -133,7 +132,6 @@ pub use postprocess::{
     strip_module_paths, strip_unambiguous_paths,
 };
 pub use rewrite::{ComponentNameMap, ComponentTraitNames, RewriteMessage};
-pub use shape::{ShapeTag, render_enum_shape, render_struct_shape, render_variant, shape_name};
 pub use signals::{
     explain_footer_codes, explain_list_text, explain_pointer_text, invokes_macro,
     is_copy_bound_text, is_explain_footer_text, is_explain_list_text, is_log_value_bound_text,

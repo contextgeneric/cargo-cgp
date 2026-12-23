@@ -8,6 +8,7 @@ members  = [
     "crates/cargo-cgp-ui-tests",
     "crates/text/cargo-cgp-phrase",
     "crates/text/cargo-cgp-syntax",
+    "crates/text/cargo-cgp-shape",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -54,9 +55,8 @@ semver = { version = "1.0.28" }
 ureq = { version = "3.5.2" }
 # JSON parsing of the sparse-index lines. Ubiquitous and dependency-light.
 serde_json = { version = "1.0.154" }
-# The rustc-free error-processing library the driver drives, whose spelling rules the expand crate
-# also calls. An ordinary crate that does not touch `rustc_private`, so it builds and its tests run
-# on any toolchain.
+# The rustc-free error-processing library the driver drives. An ordinary crate that does not touch
+# `rustc_private`, so it builds and its tests run on any toolchain.
 cargo-cgp-error-processing = { version = "0.1.0", path = "crates/cargo-cgp-error-processing" }
 # The phrases that several messages share: a quoted list, a required type, and a name with its
 # arguments.
@@ -65,6 +65,9 @@ cargo-cgp-phrase = { version = "0.1.0", path = "crates/text/cargo-cgp-phrase" }
 # name is spelled. The text passes and the expand crate share it, so a name is spelled the same in a
 # diagnostic and in an expansion.
 cargo-cgp-syntax = { version = "0.1.0", path = "crates/text/cargo-cgp-syntax" }
+# Whether a list of fields has a `Struct!` or `Enum!` spelling, and that spelling. The text passes,
+# the driver's typed renderer, and the expand crate share it, so they cannot disagree.
+cargo-cgp-shape = { version = "0.1.0", path = "crates/text/cargo-cgp-shape" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

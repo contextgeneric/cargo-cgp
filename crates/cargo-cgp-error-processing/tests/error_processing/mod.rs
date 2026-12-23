@@ -32,7 +32,6 @@ pub mod rejected_derive;
 pub mod requirement;
 pub mod rewrite;
 pub mod routing_hint;
-pub mod shape;
 pub mod signals;
 pub mod similar;
 pub mod small_leaf;
