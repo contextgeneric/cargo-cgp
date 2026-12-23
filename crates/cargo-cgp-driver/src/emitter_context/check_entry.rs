@@ -1,0 +1,17 @@
+//! The provider that recognizes a check entry.
+
+use cgp::prelude::*;
+use rustc_middle::ty::TyCtxt;
+use rustc_span::Span;
+
+use crate::emitter::{CheckEntryPreferrer, CheckEntryPreferrerComponent, HasSpanType};
+use crate::resolve::anchor::check_entry_obligation;
+
+/// Prefers the diagnostics whose caret is an entry that the resolver reads an obligation from.
+#[cgp_impl(new PreferEntryWithObligation)]
+#[use_type(HasSpanType.{Span = Span})]
+impl<'tcx> CheckEntryPreferrer<TyCtxt<'tcx>> {
+    fn is_check_entry(tcx: TyCtxt<'tcx>, span: Span) -> bool {
+        check_entry_obligation(tcx, span).is_some()
+    }
+}

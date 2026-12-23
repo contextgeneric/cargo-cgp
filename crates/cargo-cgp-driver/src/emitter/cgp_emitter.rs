@@ -18,6 +18,7 @@ use rustc_span::source_map::SourceMap;
 use crate::component_map::build_name_map_from_tls;
 use crate::detect::DetectedCgpImplMisuse;
 use crate::emitter::buffer::{BufEntry, PendingEntry, PendingKind, ResolvedEntry, settle_pending};
+use crate::emitter::check_entry::{CanPreferCheckEntry, CheckEntryLookup};
 use crate::emitter::containment::contain;
 use crate::emitter::crate_facts::{
     CanDropMacroSuggestions, CanPostprocess, CrateFacts, EMPTY_AMBIGUOUS_NAMES, KnowsCrateFacts,
@@ -393,6 +394,10 @@ impl<E: Emitter> DeferredTarget for CgpEmitter<E> {
 
     fn keep_untransformed(&mut self, diag: DiagInner) {
         self.push(BufEntry::Plain(Box::new(diag)));
+    }
+
+    fn check_entry_lookup(&self) -> CheckEntryLookup {
+        |tcx, span| Self::is_check_entry(tcx, span)
     }
 }
 

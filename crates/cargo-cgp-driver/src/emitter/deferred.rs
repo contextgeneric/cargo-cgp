@@ -27,11 +27,11 @@ use rustc_middle::ty::TyCtxt;
 use rustc_middle::util::Providers;
 use rustc_session::Session;
 
+use crate::emitter::check_entry::CheckEntryLookup;
 use crate::emitter::containment::contain;
 use crate::emitter::order::sort_canonically;
 use crate::emitter::output::lock_output;
 use crate::emitter::registry::{LocalSlot, Registry};
-use crate::resolve::anchor::check_entry_obligation;
 
 /// The most batches the processing takes from the queue. Each batch after the first holds the
 /// diagnostics that the previous batch's queries emitted; past the cap, the rest is kept
@@ -64,6 +64,10 @@ pub trait DeferredTarget {
 
     /// Buffer `diag` as rustc built it.
     fn keep_untransformed(&mut self, diag: DiagInner);
+
+    /// How to tell a diagnostic at a check entry, which goes ahead of the others of its batch. A
+    /// function rather than an answer, since the processing asks between two transforms.
+    fn check_entry_lookup(&self) -> CheckEntryLookup;
 }
 
 /// The registered emitter, as the processing of the queue reaches it.
@@ -183,12 +187,13 @@ fn transform_queue(tcx: TyCtxt<'_>) -> Option<Box<dyn Any + Send>> {
     // stops the transforms and is resumed once the queue is buffered, so no diagnostic already
     // taken is lost.
     let fatal = RefCell::new(None);
+    let is_check_entry = lock_output(&target).check_entry_lookup();
     let at_check_entry = |diag: &DiagInner| {
         contained_lookup(
             || {
                 diag.span
                     .primary_span()
-                    .is_some_and(|span| check_entry_obligation(tcx, span).is_some())
+                    .is_some_and(|span| is_check_entry(tcx, span))
             },
             &fatal,
         )
