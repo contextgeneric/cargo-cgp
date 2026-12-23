@@ -1,0 +1,89 @@
+error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProviderFor<_, App, Error>` is not satisfied
+  --> src/main.rs:68:9
+   |
+68 |         LoaderComponent,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<ErrorRaiserComponent, App, std::io::Error>` is not implemented for `RedirectLookup<App, PathCons<ErrorRaiserComponent, Nil>>`
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+             IsProviderFor<ErrorTypeProviderComponent, __Context__>
+           and 17 others
+note: required for `App` to implement `IsProviderFor<ErrorRaiserComponent, App, std::io::Error>`
+  --> src/main.rs:55:1
+   |
+55 | / delegate_components! {
+56 | |     App {
+   | |     ^^^
+57 | |         open ErrorRaiserComponent;
+...  |
+64 | | }
+   | |_^
+   = note: required for `App` to implement `ErrorRaiser<App, std::io::Error>`
+   = note: required for `App` to implement `cgp::prelude::CanRaiseError<std::io::Error>`
+   = note: 1 redundant requirement hidden
+   = note: required for `LoadFile` to implement `IsProviderFor<LoaderComponent, App>`
+   = note: required for `App` to implement `CanUseComponent<LoaderComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:66:1
+   |
+66 | / check_components! {
+67 | |     App {
+68 | |         LoaderComponent,
+69 | |         SaverComponent,
+70 | |     }
+71 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProviderFor<_, App, Error>` is not satisfied
+  --> src/main.rs:69:9
+   |
+69 |         SaverComponent,
+   |         ^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<ErrorRaiserComponent, App, std::io::Error>` is not implemented for `RedirectLookup<App, PathCons<ErrorRaiserComponent, Nil>>`
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+             IsProviderFor<ErrorTypeProviderComponent, __Context__>
+           and 17 others
+note: required for `App` to implement `IsProviderFor<ErrorRaiserComponent, App, std::io::Error>`
+  --> src/main.rs:55:1
+   |
+55 | / delegate_components! {
+56 | |     App {
+   | |     ^^^
+57 | |         open ErrorRaiserComponent;
+...  |
+64 | | }
+   | |_^
+   = note: required for `App` to implement `ErrorRaiser<App, std::io::Error>`
+   = note: required for `App` to implement `cgp::prelude::CanRaiseError<std::io::Error>`
+   = note: 1 redundant requirement hidden
+   = note: required for `SaveFile` to implement `IsProviderFor<SaverComponent, App>`
+   = note: required for `App` to implement `CanUseComponent<SaverComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:66:1
+   |
+66 | / check_components! {
+67 | |     App {
+68 | |         LoaderComponent,
+69 | |         SaverComponent,
+70 | |     }
+71 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
