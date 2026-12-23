@@ -7,9 +7,7 @@
 //! The cases take one input per class: the follow-on itself, an empty list, a mixed list, an owner
 //! outside r, a generic owner, and an owner printed with its path.
 
-use cargo_cgp_error_processing::{
-    Bound, DataTraitUnimplemented, DeriveFix, Leaf, follows_rejected_derive,
-};
+use cargo_cgp_error_processing::{Bound, DataTraitUnimplemented, Leaf, follows_rejected_derive};
 
 use super::support::{Cause, Causes, causes_of};
 
@@ -18,7 +16,7 @@ fn missing(owner: &str, trait_name: &str) -> Leaf {
     Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
         owner: owner.to_owned(),
         trait_name: trait_name.to_owned(),
-        derive: DeriveFix(None),
+        derive: None,
     })
 }
 
@@ -58,7 +56,7 @@ fn a_cause_of_another_kind_keeps_the_failure() {
         missing("Shape", "HasFields"),
         Leaf::Bound(Bound {
             summary: "Square: HasArea".to_owned(),
-            fix: cargo_cgp_error_processing::BoundFix::default(),
+            fix: None,
         }),
     ]);
     assert!(!follows_rejected_derive(&causes, &rejected()));

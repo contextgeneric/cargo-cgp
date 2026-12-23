@@ -28,8 +28,7 @@ pub struct MissingWiring {
     pub component: String,
     /// The context that must wire the component, e.g. `App`.
     pub owner: String,
-    /// What a `help` names. Like [`NearMiss`](super::NearMiss), it is not part of the leaf's
-    /// identity.
+    /// What a `help` names. It is not part of the leaf's identity.
     pub fix: MissingWiringFix,
 }
 
@@ -71,7 +70,6 @@ pub struct MissingRedirectWiring {
     /// The context the lookup is forwarded inside, e.g. `MockApp`: the table that carries no
     /// delegate entry for the path.
     pub context: String,
-    /// What a `help` names. Like [`NearMiss`](super::NearMiss), it is not part of the leaf's
-    /// identity.
+    /// What a `help` names. It is not part of the leaf's identity.
     pub fix: MissingRedirectWiringFix,
 }

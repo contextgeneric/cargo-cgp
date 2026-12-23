@@ -27,8 +27,8 @@ pub struct PayloadWithoutTrait {
     pub trait_name: String,
     /// The enum, when the walk's context is the enum that declares the variant, e.g. `Shape`.
     pub owner: Option<String>,
-    /// Whether the crate may implement the trait for the payload. Like
-    /// [`NearMiss`](super::NearMiss), it is not part of the leaf's identity.
+    /// Whether the crate may implement the trait for the payload. It is not part of the leaf's
+    /// identity.
     pub fix: PayloadFix,
 }
 

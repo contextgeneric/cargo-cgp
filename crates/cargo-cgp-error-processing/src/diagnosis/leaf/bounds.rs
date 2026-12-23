@@ -3,7 +3,7 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{BoundFix, DispatchMismatchFix};
+use crate::diagnosis::leaf::{BoundHint, DispatchMismatchOwner};
 
 /// A cause in a bound. Each variant has the name it has in
 /// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
@@ -68,9 +68,8 @@ pub struct AssocTypeMismatch {
     /// fix.
     pub component: Option<String>,
     /// What gives the type when the projection sits below a dispatch walk's step, for the `help`
-    /// that every variant takes the first variant's type. Like [`NearMiss`](super::NearMiss), it is
-    /// not part of the leaf's identity.
-    pub dispatch: DispatchMismatchFix,
+    /// that every variant takes the first variant's type. It is not part of the leaf's identity.
+    pub dispatch: Option<DispatchMismatchOwner>,
 }
 
 /// Any other terminal unmet bound: an ordinary trait bound such as `f64: Eq`, or a trait
@@ -81,7 +80,7 @@ pub struct Bound {
     /// The bound restated as `self: Trait`, e.g. `f64: std::cmp::Eq`, for the note lead and
     /// for de-duplicating a leaf reached by several paths.
     pub summary: String,
-    /// What the `help` names for a bound a `UseDyn` component puts on its field's value. Like
-    /// [`NearMiss`](super::NearMiss), it is not part of the leaf's identity.
-    pub fix: BoundFix,
+    /// What the `help` names for a bound a `UseDyn` component puts on its field's value. It is not
+    /// part of the leaf's identity.
+    pub fix: Option<BoundHint>,
 }

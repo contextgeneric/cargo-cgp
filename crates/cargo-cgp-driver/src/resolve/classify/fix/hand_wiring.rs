@@ -1,6 +1,6 @@
 //! A component wired by a hand-written `DelegateComponent` impl, with no `IsProviderFor` beside it.
 
-use cargo_cgp_error_processing::{EntryFix, Leaf, WiringWithoutProviderFor};
+use cargo_cgp_error_processing::{Leaf, WiringWithoutProviderFor};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
@@ -43,7 +43,7 @@ pub fn wiring_without_provider_for<'tcx>(
     Some(Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
         component: render_ty(tcx, component),
         owner: render_ty(tcx, context),
-        delegate: EntryFix(delegate),
+        delegate,
     }))
 }
 

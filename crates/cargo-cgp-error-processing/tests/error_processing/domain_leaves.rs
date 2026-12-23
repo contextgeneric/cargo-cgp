@@ -1,8 +1,8 @@
 //! The enum of each domain of causes, and `Leaf`, which holds every domain's.
 
 use cargo_cgp_error_processing::{
-    Bound, BoundFix, BoundLeaf, DataLeaf, DispatchLeaf, ErrorKindFix, ErrorLeaf, FieldLeaf,
-    FieldlessVariant, Leaf, MissingDispatchEntry, NotAProvider, NotAProviderFix, ProviderLeaf,
+    Bound, BoundLeaf, DataLeaf, DispatchLeaf, ErrorKindFix, ErrorLeaf, FieldLeaf, FieldlessVariant,
+    Leaf, MissingDispatchEntry, NotAProvider, NotAProviderFix, ProviderLeaf,
     SourceWithoutErrorKind, UnderivedFields, VariantAlreadyExtracted, WiringLeaf,
 };
 use cgp::core::field::impls::{CanDowncast, CanDowncastFields, CanUpcast};
@@ -87,7 +87,7 @@ fn a_widened_cause_narrows_to_its_domain() {
         })),
         InDomain::Bound(BoundLeaf::Bound(Bound {
             summary: "f64: Eq".to_owned(),
-            fix: BoundFix::default(),
+            fix: None,
         })),
         InDomain::Data(DataLeaf::VariantAlreadyExtracted(VariantAlreadyExtracted {
             name: "Circle".to_owned(),

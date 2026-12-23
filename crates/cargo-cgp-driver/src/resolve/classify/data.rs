@@ -1,10 +1,9 @@
 //! Classifying an unmet extensible-data obligation by the presence markers it reads.
 
 use cargo_cgp_error_processing::{
-    DataTraitUnimplemented, DeriveFix, Field, FieldAlreadySet, FieldFix, FieldIssue,
-    FieldNotOptional, FieldSteps, FieldsNotSet, Leaf, MethodFix, MissingVariant, NearMiss,
-    PartialKind, PartialLacksDataTrait, StepsFix, SuggestedCall, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted,
+    DataTraitUnimplemented, Field, FieldAlreadySet, FieldFix, FieldIssue, FieldNotOptional,
+    FieldSteps, FieldsNotSet, Leaf, MissingVariant, PartialKind, PartialLacksDataTrait, StepsFix,
+    SuggestedCall, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -114,7 +113,7 @@ fn update_field_leaf<'tcx>(
                 Some(Leaf::FieldNotOptional(FieldNotOptional {
                     name,
                     owner,
-                    convert: MethodFix(to_optional(tcx, self_ty)),
+                    convert: to_optional(tcx, self_ty),
                 }))
             }
             _ => None,
@@ -199,7 +198,7 @@ fn extract_field_leaf<'tcx>(
     let owner = partial.target.to_string();
     match partial.marker_of(&name) {
         None => Some(Leaf::MissingVariant(MissingVariant {
-            similar: NearMiss(similar_variant(partial.target, &name)),
+            similar: similar_variant(partial.target, &name),
             name,
             owner,
         })),
@@ -254,7 +253,7 @@ fn from_variant_leaf<'tcx>(
     // impl for this tag is a variant the enum lacks; one with no impl at all lacks the derive.
     if owner_has_impl_of(tcx, did, self_ty) {
         return Some(Leaf::MissingVariant(MissingVariant {
-            similar: NearMiss(similar_variant(self_ty, &name)),
+            similar: similar_variant(self_ty, &name),
             name,
             owner,
         }));
@@ -282,19 +281,17 @@ fn derive_leaf<'tcx>(
             kind: partial.kind,
             target: partial.target.to_string(),
             trait_name: tcx.item_name(did).to_string(),
-            replacement: MethodFix(
-                // The operation the partial value was given to, when it is the trait the leaf is
-                // required by (the downcast whose `Self` is the extractor).
-                parent
-                    .filter(|parent| tcx.erase_and_anonymize_regions(parent.self_ty()) == self_ty)
-                    .and_then(|parent| partial_operation(tcx, parent)),
-            ),
+            // The operation the partial value was given to, when it is the trait the leaf is
+            // required by (the downcast whose `Self` is the extractor).
+            replacement: parent
+                .filter(|parent| tcx.erase_and_anonymize_regions(parent.self_ty()) == self_ty)
+                .and_then(|parent| partial_operation(tcx, parent)),
         }));
     }
     Some(Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
         owner: self_ty.to_string(),
         trait_name: tcx.item_name(did).to_string(),
-        derive: DeriveFix(derive_applies(self_ty, derive).then(|| derive.to_owned())),
+        derive: derive_applies(self_ty, derive).then(|| derive.to_owned()),
     }))
 }
 

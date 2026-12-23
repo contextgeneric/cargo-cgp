@@ -58,7 +58,7 @@ impl DelegateLeafFacts for Facts {
 fn other_arguments_leaf() -> Leaf {
     Leaf::Bound(Bound {
         summary: "GreetPerson: Greeter<App>".to_owned(),
-        fix: cargo_cgp_error_processing::BoundFix::default(),
+        fix: None,
     })
 }
 

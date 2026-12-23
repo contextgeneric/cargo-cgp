@@ -2,8 +2,7 @@
 //! `help`s, the data class headline, and the partial value a chain hop names in words.
 
 use cargo_cgp_error_processing::{
-    CanOmitStepOfCauses as _, DeriveFix, FieldSteps, MethodFix, PartialKind, PartialValue,
-    StepsFix, SuggestedCall,
+    CanOmitStepOfCauses as _, FieldSteps, PartialKind, PartialValue, StepsFix, SuggestedCall,
 };
 
 use super::*;
@@ -13,7 +12,7 @@ fn unimplemented(owner: &str, trait_name: &str, derive: Option<&str>) -> Leaf {
     Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
         owner: owner.to_owned(),
         trait_name: trait_name.to_owned(),
-        derive: DeriveFix(derive.map(str::to_owned)),
+        derive: derive.map(str::to_owned),
     })
 }
 
@@ -24,11 +23,11 @@ fn partial_lacks(kind: PartialKind, replacement: Option<&str>) -> Leaf {
         kind,
         target: "FooBarBaz".to_owned(),
         trait_name: "HasExtractor".to_owned(),
-        replacement: MethodFix(replacement.map(|method| SuggestedCall {
+        replacement: replacement.map(|method| SuggestedCall {
             method: method.to_owned(),
             replaces: Some("downcast".to_owned()),
             trait_path: Some("cgp::core::field::impls::CanDowncastFields".to_owned()),
-        })),
+        }),
     })
 }
 
@@ -76,7 +75,7 @@ fn data_leaves_have_their_sentences_and_codes() {
             Leaf::MissingVariant(MissingVariant {
                 name: "Bar".to_owned(),
                 owner: "Big".to_owned(),
-                similar: NearMiss::default(),
+                similar: None,
             }),
             "[CGP-E120] missing variant `Bar` on `Big`",
         ),
@@ -118,7 +117,7 @@ fn data_leaves_have_their_sentences_and_codes() {
             Leaf::FieldNotOptional(FieldNotOptional {
                 name: "foo".to_owned(),
                 owner: "Context".to_owned(),
-                convert: MethodFix::default(),
+                convert: None,
             }),
             "[CGP-E125] field `foo` of `Context` is not optional",
         ),
@@ -191,7 +190,7 @@ fn a_missing_variant_names_a_similar_one() {
         Leaf::MissingVariant(MissingVariant {
             name: "circle".to_owned(),
             owner: "Shape".to_owned(),
-            similar: NearMiss(Some("Circle".to_owned())),
+            similar: Some("Circle".to_owned()),
         }),
         vec![],
     )];
@@ -224,11 +223,11 @@ fn a_method_help_names_the_call_and_its_import() {
         Leaf::FieldNotOptional(FieldNotOptional {
             name: "foo".to_owned(),
             owner: "Context".to_owned(),
-            convert: MethodFix(Some(SuggestedCall {
+            convert: Some(SuggestedCall {
                 method: "to_optional".to_owned(),
                 replaces: None,
                 trait_path: Some("cgp::extra::field::impls::ToOptional".to_owned()),
-            })),
+            }),
         }),
         vec![],
     )];
@@ -258,12 +257,12 @@ fn the_data_states_are_told_apart_from_other_causes() {
         Leaf::FieldNotOptional(FieldNotOptional {
             name: "port".to_owned(),
             owner: "Config".to_owned(),
-            convert: MethodFix::default(),
+            convert: None,
         }),
         Leaf::MissingVariant(MissingVariant {
             name: "Bar".to_owned(),
             owner: "Big".to_owned(),
-            similar: NearMiss::default(),
+            similar: None,
         }),
         Leaf::VariantAlreadyExtracted(VariantAlreadyExtracted {
             name: "Circle".to_owned(),
@@ -282,7 +281,7 @@ fn the_data_states_are_told_apart_from_other_causes() {
     assert!(
         !Leaf::Bound(Bound {
             summary: "Port: Default".to_owned(),
-            fix: cargo_cgp_error_processing::BoundFix::default(),
+            fix: None,
         })
         .is_data_state()
     );
@@ -297,7 +296,7 @@ fn a_call_to_a_data_trait_takes_the_data_class() {
     let leaf = Leaf::MissingVariant(MissingVariant {
         name: "Bar".to_owned(),
         owner: "Big".to_owned(),
-        similar: NearMiss::default(),
+        similar: None,
     });
     let resolved = data_resolved(
         "Small",

@@ -88,7 +88,6 @@ pub struct CopiedFieldNotCopy {
     pub owner: String,
     /// The field's type, e.g. `String`.
     pub field_ty: String,
-    /// The borrow and the clone a `help` names. Like [`NearMiss`](super::NearMiss), it is not part
-    /// of the leaf's identity.
+    /// The borrow and the clone a `help` names. They are not part of the leaf's identity.
     pub fix: CopiedFieldFix,
 }

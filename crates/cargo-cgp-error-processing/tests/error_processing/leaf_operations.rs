@@ -5,7 +5,7 @@ use cargo_cgp_error_processing::{
     Adapter, BorrowShape, CanClearFix as _, CanOmitStep as _,
     CanRecognizeUnimplementedProvider as _, CanReconcileCause as _, CopiedFieldFix,
     CoreProviderHint, ErrorKindFix, ErrorRoute, FieldFix, FieldTypeMismatch, FieldlessVariant,
-    FormatTrait, KeySegment, Leaf, MethodFix, MissingDispatchEntry, MissingRedirectWiringFix,
+    FormatTrait, KeySegment, Leaf, MissingDispatchEntry, MissingRedirectWiringFix,
     MissingWiringFix, NilPayloadFix, NotAProviderFix, PartialKind, PartialLacksDataTrait,
     ProvidedComponent, ProviderForOtherArguments, RoutingHint, SuggestedCall, UnboundedParameter,
     UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
@@ -449,11 +449,11 @@ fn a_partial_value_gets_no_help_for_a_method_that_replaces_none() {
         kind: PartialKind::Extractor,
         target: owned("Shape"),
         trait_name: owned("HasExtractor"),
-        replacement: MethodFix(Some(SuggestedCall {
+        replacement: Some(SuggestedCall {
             method: owned("downcast_fields"),
             replaces: None,
             trait_path: None,
-        })),
+        }),
     });
     assert!(cause_helps(&leaf).is_empty());
 }

@@ -1,7 +1,7 @@
 //! Grouping coalescible failures by the root causes they share, over hand-built `Resolved` values.
 
 use cargo_cgp_error_processing::{
-    Bound, BoundFix, CanMergeCauses as _, DepNode, Field, FieldFix, FieldIssue, Leaf, Resolved,
+    Bound, CanMergeCauses as _, DepNode, Field, FieldFix, FieldIssue, Leaf, Resolved,
     ResolvedClass, Subject, group_by_shared_cause,
 };
 
@@ -151,7 +151,7 @@ fn a_shared_cause_groups_failures_whose_help_facts_differ() {
 fn bound_failure(context: &str, consumer: &str, summary: &str) -> Resolved {
     let leaf = Leaf::Bound(Bound {
         summary: summary.to_owned(),
-        fix: BoundFix::default(),
+        fix: None,
     });
     Resolved {
         causes: LeafCx.from_sub_chains([(leaf.clone(), vec![ChainNode::Leaf(leaf)])]),

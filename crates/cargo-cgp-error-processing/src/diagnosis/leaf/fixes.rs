@@ -26,14 +26,8 @@ pub struct FieldFix {
     pub index_tag: Option<String>,
 }
 
-/// A variant the enum declares whose name is a likely slip of a missing one
-/// ([`similar_name`](crate::diagnosis::similar_name)). Like [`FieldFix`], it is carried for a
-/// `help` and is not part of the leaf's identity.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct NearMiss(pub Option<String>);
-
 /// What a `help` names for a [`Leaf::MissingWiring`](crate::diagnosis::Leaf::MissingWiring). Like
-/// [`NearMiss`], it is carried for the `help` and is not part of the leaf's identity.
+/// [`FieldFix`], it is carried for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct MissingWiringFix {
     /// A key the context wires that is a likely slip of the missing one
@@ -46,7 +40,7 @@ pub struct MissingWiringFix {
 
 /// What a `help` names for a
 /// [`Leaf::MissingRedirectWiring`](crate::diagnosis::Leaf::MissingRedirectWiring). Like
-/// [`NearMiss`], it is carried for the `help` and is not part of the leaf's identity.
+/// [`FieldFix`], it is carried for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct MissingRedirectWiringFix {
     /// A key the context wires that is a likely slip of the missing path
@@ -62,7 +56,7 @@ pub struct MissingRedirectWiringFix {
 }
 
 /// What a `help` names for a [`Leaf::NotAProvider`](crate::diagnosis::Leaf::NotAProvider). Like
-/// [`NearMiss`], it is carried for the `help` and is not part of the leaf's identity.
+/// [`FieldFix`], it is carried for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct NotAProviderFix {
     /// The adapter types that make the wired type a provider of the slot's trait, each confirmed by
@@ -125,27 +119,8 @@ pub enum CoreProviderHint {
     },
 }
 
-/// The derive a `help` names for a
-/// [`Leaf::DataTraitUnimplemented`](crate::diagnosis::Leaf::DataTraitUnimplemented), when one can
-/// be added to the type. Like [`NearMiss`], it is carried for the `help` and is not part of the
-/// leaf's identity.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct DeriveFix(pub Option<String>);
-
-/// The provider a `help` names for a
-/// [`Leaf::WiringWithoutProviderFor`](crate::diagnosis::Leaf::WiringWithoutProviderFor), to write
-/// the entry that replaces a hand-written `DelegateComponent` impl. Like [`NearMiss`], it is
-/// carried for the `help` and is not part of the leaf's identity.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct EntryFix(pub Option<String>);
-
 /// A method a `help` tells the reader to call: `to_optional` on a core builder before an optional
-/// one's `set`, or `downcast_fields` on an extractor in place of `downcast`. Like [`NearMiss`], it
-/// is carried for the `help` and is not part of the leaf's identity.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct MethodFix(pub Option<SuggestedCall>);
-
-/// The method a [`MethodFix`] names.
+/// one's `set`, or `downcast_fields` on an extractor in place of `downcast`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct SuggestedCall {
     /// The method to call, e.g. `downcast_fields`.
@@ -159,7 +134,7 @@ pub struct SuggestedCall {
 
 /// The builder steps a `help` names for a field a builder lacks or holds twice: a
 /// [`Leaf::FieldsNotSet`](crate::diagnosis::Leaf::FieldsNotSet) or a
-/// [`Leaf::FieldAlreadySet`](crate::diagnosis::Leaf::FieldAlreadySet). Like [`NearMiss`], it is
+/// [`Leaf::FieldAlreadySet`](crate::diagnosis::Leaf::FieldAlreadySet). Like [`FieldFix`], it is
 /// carried for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct StepsFix {
@@ -190,7 +165,7 @@ impl StepsFix {
 
 /// What a `help` names for a
 /// [`Leaf::CopiedFieldNotCopy`](crate::diagnosis::Leaf::CopiedFieldNotCopy): the borrowed form of
-/// the field's type, and whether `CloneField` serves it. Like [`NearMiss`], it is carried for the
+/// the field's type, and whether `CloneField` serves it. Like [`FieldFix`], it is carried for the
 /// `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct CopiedFieldFix {
@@ -227,7 +202,7 @@ pub fn borrowed_type(shape: BorrowShape, field_ty: &str) -> String {
 }
 
 /// What a `help` names for a
-/// [`Leaf::PayloadWithoutTrait`](crate::diagnosis::Leaf::PayloadWithoutTrait). Like [`NearMiss`],
+/// [`Leaf::PayloadWithoutTrait`](crate::diagnosis::Leaf::PayloadWithoutTrait). Like [`FieldFix`],
 /// it is carried for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct PayloadFix {
@@ -239,7 +214,7 @@ pub struct PayloadFix {
 /// What a `help` names for a
 /// [`Leaf::SourceWithoutErrorKind`](crate::diagnosis::Leaf::SourceWithoutErrorKind): whether the
 /// program owns the source type, the formatting trait it implements, and how the context's wiring
-/// routes its raiser. Like [`NearMiss`], it is carried for the `help` and is not part of the leaf's
+/// routes its raiser. Like [`FieldFix`], it is carried for the `help` and is not part of the leaf's
 /// identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct ErrorKindFix {
@@ -292,12 +267,6 @@ pub enum ErrorRoute {
     },
 }
 
-/// What a `help` names for a [`Leaf::Bound`](crate::diagnosis::Leaf::Bound) that `UseDyn<Tag>`'s
-/// impl puts on the value its field holds. Like [`NearMiss`], it is carried for the `help` and is
-/// not part of the leaf's identity.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct BoundFix(pub Option<BoundHint>);
-
 /// What a `UseDyn<Tag>` component needs where its field's value lacks the generated dyn trait.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum BoundHint {
@@ -318,13 +287,6 @@ pub enum BoundHint {
         context: PartialValue,
     },
 }
-
-/// What a `help` names for a [`Leaf::AssocTypeMismatch`](crate::diagnosis::Leaf::AssocTypeMismatch)
-/// below a dispatch walk's step: the implementation that gives a variant's associated type, which
-/// must give the first variant's type. Like [`NearMiss`], it is carried for the `help` and is not
-/// part of the leaf's identity.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct DispatchMismatchFix(pub Option<DispatchMismatchOwner>);
 
 /// What gives the associated type of a dispatched variant.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

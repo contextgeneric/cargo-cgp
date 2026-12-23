@@ -3,7 +3,7 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{DeriveFix, MethodFix, NearMiss, StepsFix};
+use crate::diagnosis::leaf::{StepsFix, SuggestedCall};
 use crate::diagnosis::node::PartialKind;
 
 /// A cause in extensible data. Each variant has the name it has in
@@ -40,8 +40,8 @@ pub struct FieldAlreadySet {
     pub name: String,
     /// The struct the builder builds, e.g. `Person`.
     pub owner: String,
-    /// The builder steps that set the field, for the `help`. Like [`NearMiss`], it is not part
-    /// of the leaf's identity.
+    /// The builder steps that set the field, for the `help`. They are not part of the leaf's
+    /// identity.
     pub steps: StepsFix,
 }
 
@@ -53,8 +53,8 @@ pub struct FieldsNotSet {
     pub names: Vec<String>,
     /// The struct the builder builds, e.g. `Config`.
     pub owner: String,
-    /// The builder steps that set each field, for the `help`s. Like [`NearMiss`], it is not
-    /// part of the leaf's identity.
+    /// The builder steps that set each field, for the `help`s. They are not part of the leaf's
+    /// identity.
     pub steps: StepsFix,
 }
 
@@ -66,8 +66,10 @@ pub struct MissingVariant {
     pub name: String,
     /// The enum that lacks it, e.g. `Big`.
     pub owner: String,
-    /// A variant the enum declares whose name is a likely slip of this one, for a `help`.
-    pub similar: NearMiss,
+    /// A variant the enum declares whose name is a likely slip of this one
+    /// ([`similar_name`](crate::diagnosis::similar_name)), for a `help`. It is not part of the
+    /// leaf's identity.
+    pub similar: Option<String>,
 }
 
 /// A variant an extractor has already ruled out, extracted again: the remainder of an
@@ -115,11 +117,10 @@ pub struct DataTraitUnimplemented {
     pub owner: String,
     /// The trait it does not implement, e.g. `HasFields`.
     pub trait_name: String,
-    /// The derive that implements the trait, named for the `help` when `owner` is a struct or
-    /// enum the crate defines (so a derive can be added to it), e.g. `HasFields`. `None` when
-    /// the derive cannot be added there. Like [`NearMiss`], it is not part of the leaf's
-    /// identity.
-    pub derive: DeriveFix,
+    /// The derive that implements the trait, named for the `help` when `owner` is a struct or enum
+    /// the crate defines (so a derive can be added to it), e.g. `HasFields`. `None` when the derive
+    /// cannot be added there. It is not part of the leaf's identity.
+    pub derive: Option<String>,
 }
 
 /// A field an operation on an optional builder needs held as optional (`set`, `set_optional`),
@@ -131,9 +132,9 @@ pub struct FieldNotOptional {
     pub name: String,
     /// The struct the builder builds, e.g. `Context`.
     pub owner: String,
-    /// The conversion to an optional builder (`to_optional`), when the builder takes it, for
-    /// the `help`. Like [`NearMiss`], it is not part of the leaf's identity.
-    pub convert: MethodFix,
+    /// The conversion to an optional builder (`to_optional`), when the builder takes it, for the
+    /// `help`. It is not part of the leaf's identity.
+    pub convert: Option<SuggestedCall>,
 }
 
 /// A partial value (a record builder or an enum extractor) given to an operation that needs a
@@ -147,7 +148,7 @@ pub struct PartialLacksDataTrait {
     pub target: String,
     /// The trait it does not implement, e.g. `HasExtractor`.
     pub trait_name: String,
-    /// The method a partial value takes in place of the one called, for the `help`. Like
-    /// [`NearMiss`], it is not part of the leaf's identity.
-    pub replacement: MethodFix,
+    /// The method a partial value takes in place of the one called, for the `help`. It is not part
+    /// of the leaf's identity.
+    pub replacement: Option<SuggestedCall>,
 }

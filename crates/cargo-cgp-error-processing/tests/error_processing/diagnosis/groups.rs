@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cargo_cgp_error_processing::{
-    DeriveFix, Group, Grouped, Help, PayloadFix, fixes_for, merge_helps, shared_lead,
+    Group, Grouped, Help, PayloadFix, fixes_for, merge_helps, shared_lead,
 };
 
 use super::*;
@@ -156,7 +156,7 @@ fn leaves_with_groups() -> [Leaf; 9] {
         Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
             owner: "Shape".to_owned(),
             trait_name: "HasFields".to_owned(),
-            derive: DeriveFix(Some("HasFields".to_owned())),
+            derive: Some("HasFields".to_owned()),
         }),
         Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
             payload: "Square".to_owned(),

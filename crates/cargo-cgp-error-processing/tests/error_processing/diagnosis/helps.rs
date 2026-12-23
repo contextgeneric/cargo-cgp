@@ -1,10 +1,9 @@
 //! The `help` lines a plan attaches: the fix each kind of cause calls for, merged per owner.
 
 use cargo_cgp_error_processing::{
-    Adapter, BorrowShape, CopiedFieldFix, CoreProviderHint, DeriveFix, DispatchMismatchFix,
-    DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute, FieldFix, FormatTrait, KeySegment,
-    MethodFix, NearMiss, PartialKind, PayloadFix, ProvidedComponent, RoutingHint, SuggestedCall,
-    borrowed_type,
+    Adapter, BorrowShape, CopiedFieldFix, CoreProviderHint, DispatchMismatchOwner, ErrorKindFix,
+    ErrorRoute, FieldFix, FormatTrait, KeySegment, PartialKind, PayloadFix, ProvidedComponent,
+    RoutingHint, SuggestedCall, borrowed_type,
 };
 
 use super::*;
@@ -250,7 +249,7 @@ fn mixed_causes_get_one_help_per_kind_in_cause_order() {
         app_cause(field_leaf("width", "Rectangle", FieldIssue::Present)),
         app_cause(Leaf::Bound(Bound {
             summary: "f64: Eq".to_owned(),
-            fix: cargo_cgp_error_processing::BoundFix::default(),
+            fix: None,
         })),
         app_cause(Leaf::NotAProvider(NotAProvider {
             provider: "Request".to_owned(),
@@ -654,7 +653,7 @@ fn a_hand_written_wiring_names_the_entry_to_write_when_its_delegate_is_known() {
         Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
             component: "GreeterComponent".to_owned(),
             owner: "App".to_owned(),
-            delegate: EntryFix(delegate.map(str::to_owned)),
+            delegate: delegate.map(str::to_owned),
         })
     };
     assert_eq!(
@@ -897,22 +896,22 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
         Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
             owner: "Shape".to_owned(),
             trait_name: "HasFields".to_owned(),
-            derive: DeriveFix(Some(derive.to_owned())),
+            derive: Some(derive.to_owned()),
         })
     };
     let delegate = |provider: &str| {
         Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
             component: "GreeterComponent".to_owned(),
             owner: "App".to_owned(),
-            delegate: EntryFix(Some(provider.to_owned())),
+            delegate: Some(provider.to_owned()),
         })
     };
     let call = |method: &str, replaces: Option<&str>| {
-        MethodFix(Some(SuggestedCall {
+        Some(SuggestedCall {
             method: method.to_owned(),
             replaces: replaces.map(str::to_owned),
             trait_path: None,
-        }))
+        })
     };
     let not_optional = |method: &str| {
         Leaf::FieldNotOptional(FieldNotOptional {
@@ -993,7 +992,7 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
         Leaf::MissingVariant(MissingVariant {
             name: "circle".to_owned(),
             owner: "Shape".to_owned(),
-            similar: NearMiss(near(similar)),
+            similar: near(similar),
         })
     };
     let disagreeing_near_misses = [
@@ -1113,7 +1112,7 @@ fn dispatched_mismatch(owner: &str, dispatch: Option<DispatchMismatchOwner>) -> 
         expected_normalized: None,
         actual: "u32".to_owned(),
         component: None,
-        dispatch: DispatchMismatchFix(dispatch),
+        dispatch,
     })
 }
 
@@ -1152,7 +1151,7 @@ fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
         expected_normalized: Some("Tx<Postgres>".to_owned()),
         actual: "u32".to_owned(),
         component: None,
-        dispatch: DispatchMismatchFix(Some(DispatchMismatchOwner::Provider)),
+        dispatch: Some(DispatchMismatchOwner::Provider),
     });
     assert_eq!(
         fix_help_messages(&[app_cause(projected)]),
@@ -1165,7 +1164,7 @@ fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
 //   route names are dropped, and the `help` that needs none of them stays (`reconcile_fix`'s doc).
 #[test]
 fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
-    use cargo_cgp_error_processing::{BoundFix, BoundHint, NilPayloadFix};
+    use cargo_cgp_error_processing::{BoundHint, NilPayloadFix};
     let wiring = |hint: Option<RoutingHint>| {
         Leaf::MissingWiring(MissingWiring {
             component: "GreeterComponent".to_owned(),
@@ -1199,7 +1198,7 @@ fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
     let bound = |hint: Option<BoundHint>| {
         Leaf::Bound(Bound {
             summary: "dyn CanGreet: DynGreeter<App>".to_owned(),
-            fix: BoundFix(hint),
+            fix: hint,
         })
     };
     let dyn_field = BoundHint::DynField {
@@ -1302,7 +1301,7 @@ fn a_fieldless_variant_names_its_nil_payload() {
 fn dyn_bound(hint: cargo_cgp_error_processing::BoundHint) -> Leaf {
     Leaf::Bound(Bound {
         summary: "dyn CanGreet: DynGreeter<App>".to_owned(),
-        fix: cargo_cgp_error_processing::BoundFix(Some(hint)),
+        fix: Some(hint),
     })
 }
 
@@ -1312,7 +1311,7 @@ fn dyn_bound(hint: cargo_cgp_error_processing::BoundHint) -> Leaf {
 //   `CGP-E117`).
 #[test]
 fn a_use_dyn_field_bound_names_what_the_field_must_hold() {
-    use cargo_cgp_error_processing::{BoundFix, BoundHint, PartialValue};
+    use cargo_cgp_error_processing::{BoundHint, PartialValue};
     assert_eq!(
         fix_help_messages(&[app_cause(dyn_bound(BoundHint::DynField {
             field: "greeter".to_owned(),
@@ -1335,7 +1334,7 @@ fn a_use_dyn_field_bound_names_what_the_field_must_hold() {
     );
     let plain = Leaf::Bound(Bound {
         summary: "f64: Eq".to_owned(),
-        fix: BoundFix::default(),
+        fix: None,
     });
     assert!(fix_help_messages(&[app_cause(plain)]).is_empty());
 }

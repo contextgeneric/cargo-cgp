@@ -131,7 +131,7 @@ fn mixed_causes_keep_the_class_sentence_with_a_count() {
         one_path(
             Leaf::Bound(Bound {
                 summary: "f64: Eq".to_owned(),
-                fix: cargo_cgp_error_processing::BoundFix::default(),
+                fix: None,
             }),
             vec![consumer("CanUseFoo", "App")],
         ),

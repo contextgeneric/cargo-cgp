@@ -70,17 +70,17 @@ impl Leaf {
                 Leaf::MissingVariant(MissingVariant {
                     similar: theirs, ..
                 }),
-            ) => agree(&mut similar.0, &theirs.0),
+            ) => agree(similar, theirs),
             (
                 Leaf::DataTraitUnimplemented(DataTraitUnimplemented { derive, .. }),
                 Leaf::DataTraitUnimplemented(DataTraitUnimplemented { derive: theirs, .. }),
-            ) => agree(&mut derive.0, &theirs.0),
+            ) => agree(derive, theirs),
             (
                 Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor { delegate, .. }),
                 Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
                     delegate: theirs, ..
                 }),
-            ) => agree(&mut delegate.0, &theirs.0),
+            ) => agree(delegate, theirs),
             (
                 Leaf::FieldNotOptional(FieldNotOptional { convert: fix, .. }),
                 Leaf::FieldNotOptional(FieldNotOptional {
@@ -95,7 +95,7 @@ impl Leaf {
                     replacement: theirs,
                     ..
                 }),
-            ) if fix.0 != theirs.0 => fix.0 = None,
+            ) if fix != theirs => *fix = None,
             (
                 Leaf::FieldsNotSet(FieldsNotSet { steps, .. })
                 | Leaf::FieldAlreadySet(FieldAlreadySet { steps, .. }),
@@ -129,11 +129,11 @@ impl Leaf {
                 Leaf::AssocTypeMismatch(AssocTypeMismatch {
                     dispatch: theirs, ..
                 }),
-            ) if dispatch.0 != theirs.0 => dispatch.0 = None,
+            ) if dispatch != theirs => *dispatch = None,
             (Leaf::Bound(Bound { fix, .. }), Leaf::Bound(Bound { fix: theirs, .. }))
-                if fix.0 != theirs.0 =>
+                if fix != theirs =>
             {
-                fix.0 = None;
+                *fix = None;
             }
             _ => {}
         }

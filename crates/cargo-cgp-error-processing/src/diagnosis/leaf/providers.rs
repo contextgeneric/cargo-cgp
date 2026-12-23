@@ -3,7 +3,7 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{EntryFix, NotAProviderFix};
+use crate::diagnosis::leaf::NotAProviderFix;
 
 /// A cause in what a component is wired to. Each variant has the name it has in
 /// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
@@ -29,8 +29,7 @@ pub struct NotAProvider {
     pub provider: String,
     /// The provider trait it fails to implement, e.g. `ApiHandler`.
     pub provider_trait: String,
-    /// What a `help` names. Like [`NearMiss`](super::NearMiss), it is not part of the leaf's
-    /// identity.
+    /// What a `help` names. It is not part of the leaf's identity.
     pub fix: NotAProviderFix,
 }
 
@@ -66,6 +65,6 @@ pub struct WiringWithoutProviderFor {
     /// The context, e.g. `App`.
     pub owner: String,
     /// The provider the hand-written impl delegates to, for the `help`, when the impl is one the
-    /// program wrote. Like [`NearMiss`](super::NearMiss), it is not part of the leaf's identity.
-    pub delegate: EntryFix,
+    /// program wrote. It is not part of the leaf's identity.
+    pub delegate: Option<String>,
 }

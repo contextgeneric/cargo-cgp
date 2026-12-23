@@ -239,7 +239,7 @@ fn plans_an_abstract_type_mismatch() {
         expected_normalized: None,
         actual: "String".to_owned(),
         component: Some("ErrorTypeProviderComponent".to_owned()),
-        dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
+        dispatch: None,
     });
     let cause = one_path(leaf.clone(), vec![consumer("CanRaiseHttpError", "App")]);
     let path = cause.paths[0].clone();
@@ -289,7 +289,7 @@ fn plans_a_plain_associated_type_mismatch() {
         expected_normalized: None,
         actual: "u16".to_owned(),
         component: None,
-        dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
+        dispatch: None,
     });
     let resolved = cgp_resolved(
         "App",

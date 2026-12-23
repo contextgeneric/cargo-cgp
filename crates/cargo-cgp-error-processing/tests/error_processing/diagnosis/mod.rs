@@ -24,7 +24,7 @@ use cargo_cgp_error_processing::{
     DepNode, DiagKind, DiagnosisPlan, Field, FieldAlreadySet, FieldIssue, FieldNotOptional,
     FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf, MergedCause as _,
     MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant,
-    MissingWiring, MissingWiringFix, NearMiss, NilPayloadFix, NotAProvider, NotAProviderFix,
+    MissingWiring, MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix,
     PartialLacksDataTrait, PayloadWithoutTrait, PendingNote, PlanResolved as _,
     ProviderForOtherArguments, RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind,
     Subject, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,

@@ -20,7 +20,6 @@ pub struct SourceWithoutErrorKind {
     pub source: String,
     /// The context that raises it, e.g. `App`, which keeps each context's cause apart.
     pub context: String,
-    /// The impl and the route a `help` names. Like [`NearMiss`](super::NearMiss), it is not
-    /// part of the leaf's identity.
+    /// The impl and the route a `help` names. They are not part of the leaf's identity.
     pub fix: ErrorKindFix,
 }

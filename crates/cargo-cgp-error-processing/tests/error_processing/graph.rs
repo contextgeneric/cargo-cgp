@@ -5,7 +5,7 @@
 use std::collections::HashSet;
 
 use cargo_cgp_error_processing::{
-    AssocTypeMismatch, Bound, CanDrawGraph as _, DepNode, DispatchMismatchFix, Leaf, Subject,
+    AssocTypeMismatch, Bound, CanDrawGraph as _, DepNode, Leaf, Subject,
 };
 
 use super::support::{self, ChainNode, LeafCx, trait_hop};
@@ -20,7 +20,7 @@ fn hop(name: &str) -> ChainNode {
 fn leaf(name: &str) -> ChainNode {
     ChainNode::Leaf(Leaf::Bound(Bound {
         summary: name.to_owned(),
-        fix: cargo_cgp_error_processing::BoundFix::default(),
+        fix: None,
     }))
 }
 
@@ -437,7 +437,7 @@ fn mismatch(component: &str) -> ChainNode {
         expected_normalized: None,
         actual: "String".to_owned(),
         component: Some(component.to_owned()),
-        dispatch: DispatchMismatchFix::default(),
+        dispatch: None,
     }))
 }
 

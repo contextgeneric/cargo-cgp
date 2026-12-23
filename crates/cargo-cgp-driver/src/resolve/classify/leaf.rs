@@ -1,10 +1,10 @@
 //! Turning a terminal predicate into the rustc-free [`Leaf`] the emitter words.
 
 use cargo_cgp_error_processing::{
-    AssocTypeMismatch, Bound, BoundFix, DelegateLeafFacts, DelegateLeafShape, DispatchMismatchFix,
-    Field, FieldFix, FieldIssue, FieldTypeMismatch, Leaf, MissingDispatchEntry,
-    MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
-    NilPayloadFix, NotAProvider, NotAProviderFix, delegate_leaf_shape,
+    AssocTypeMismatch, Bound, DelegateLeafFacts, DelegateLeafShape, Field, FieldFix, FieldIssue,
+    FieldTypeMismatch, Leaf, MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix,
+    MissingWiring, MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix,
+    delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -101,7 +101,7 @@ pub fn classify_leaf<'tcx>(
         return Some(leaf);
     }
     // A `UseDyn` component's bound on its field's value names what the field must hold.
-    let fix = BoundFix(dyn_bound_hint(tcx, leaf_ref, parent));
+    let fix = dyn_bound_hint(tcx, leaf_ref, parent);
     // An empty list in the bound reads as the `Product![]` the program wrote.
     let leaf_ref = fold_empty_lists(tcx, leaf_ref);
     Some(Leaf::Bound(Bound {
@@ -411,7 +411,7 @@ fn assoc_type_mismatch<'tcx>(
         actual,
         component: abstract_type_component_marker(tcx, trait_did)
             .map(|marker| component_marker_name(tcx, marker)),
-        dispatch: DispatchMismatchFix(dispatched.map(|dispatched| dispatched.kind)),
+        dispatch: dispatched.map(|dispatched| dispatched.kind),
     })
 }
 

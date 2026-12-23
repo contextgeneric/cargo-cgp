@@ -1,12 +1,11 @@
 //! Clearing a leaf of the facts it carries for its `help`s alone, which leaves its identity.
 
 use cargo_cgp_error_processing::{
-    Adapter, AssocTypeMismatch, BorrowShape, Bound, BoundFix, BoundHint, CopiedFieldFix,
-    CopiedFieldNotCopy, CoreProviderHint, DataTraitUnimplemented, DeriveFix, DispatchMismatchFix,
-    DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute, Field, FieldAlreadySet, FieldFix,
-    FieldIssue, FieldNotOptional, FieldSteps, FieldsNotSet, FormatTrait, KeySegment, Leaf,
-    MethodFix, MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant, MissingWiring,
-    MissingWiringFix, NearMiss, NilPayloadFix, NotAProvider, NotAProviderFix, PartialKind,
+    Adapter, AssocTypeMismatch, BorrowShape, Bound, BoundHint, CopiedFieldFix, CopiedFieldNotCopy,
+    CoreProviderHint, DataTraitUnimplemented, DispatchMismatchOwner, ErrorKindFix, ErrorRoute,
+    Field, FieldAlreadySet, FieldFix, FieldIssue, FieldNotOptional, FieldSteps, FieldsNotSet,
+    FormatTrait, KeySegment, Leaf, MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant,
+    MissingWiring, MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix, PartialKind,
     PartialLacksDataTrait, PayloadFix, PayloadWithoutTrait, ProvidedComponent, RoutingHint,
     SourceWithoutErrorKind, StepsFix, SuggestedCall, WiringWithoutProviderFor,
 };
@@ -38,12 +37,12 @@ fn steps() -> StepsFix {
 }
 
 /// A call of `downcast_fields` in place of `downcast`.
-fn call() -> MethodFix {
-    MethodFix(Some(SuggestedCall {
+fn call() -> Option<SuggestedCall> {
+    Some(SuggestedCall {
         method: owned("downcast_fields"),
         replaces: some("downcast"),
         trait_path: some("cgp::core::field::impls::CanDowncastFields"),
-    }))
+    })
 }
 
 /// Each kind of leaf that carries facts for a `help`, with every fact set and with none.
@@ -106,7 +105,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                     delegate,
                 })
             },
-            EntryFix(some("GreetHello")),
+            some("GreetHello"),
         ),
         with_and_without(
             |fix| {
@@ -141,7 +140,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                     dispatch,
                 })
             },
-            DispatchMismatchFix(Some(DispatchMismatchOwner::PayloadImpl)),
+            Some(DispatchMismatchOwner::PayloadImpl),
         ),
         with_and_without(
             |steps| {
@@ -171,7 +170,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                     similar,
                 })
             },
-            NearMiss(some("Circle")),
+            some("Circle"),
         ),
         with_and_without(
             |derive| {
@@ -181,7 +180,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                     derive,
                 })
             },
-            DeriveFix(some("HasFields")),
+            some("HasFields"),
         ),
         with_and_without(
             |convert| {
@@ -253,11 +252,11 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                     fix,
                 })
             },
-            BoundFix(Some(BoundHint::DynField {
+            Some(BoundHint::DynField {
                 field: owned("greeter"),
                 dyn_trait: owned("DynGreeter<App>"),
                 consumer: owned("CanGreet"),
-            })),
+            }),
         ),
     ]
 }
