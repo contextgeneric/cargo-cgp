@@ -14,7 +14,7 @@ mod helps;
 mod notes;
 mod plan;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf, quoted_list};
 use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
@@ -36,7 +36,7 @@ use super::support::{self, field_leaf, trait_hop};
 /// The plan's `root cause:` note as text. The plan carries the note unrendered so the emitter can
 /// elide it against what earlier diagnostics drew; a test has no such context, so it renders alone.
 fn notes(plan: &cargo_cgp_error_processing::DiagnosisPlan) -> Vec<String> {
-    plan.note.render(&mut std::collections::HashSet::new())
+    plan.note.render(&mut HashSet::new())
 }
 
 /// Indent every line by the two spaces the note wording nests a dependency chain under its

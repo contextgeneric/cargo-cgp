@@ -302,7 +302,7 @@ fn a_wholly_contained_block_still_renders_its_chain() {
         vec![consumer("CanCalculateArea", "Rectangle")],
     );
 
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = HashSet::new();
     let first = PendingNote {
         causes: [wrapper].into_iter().collect(),
         header_leaf: None,
@@ -349,7 +349,7 @@ fn a_partly_contained_block_still_elides_its_shared_tail() {
         ]],
     };
 
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = HashSet::new();
     let _first = PendingNote {
         causes: [inner].into_iter().collect(),
         header_leaf: None,
@@ -368,5 +368,72 @@ fn a_partly_contained_block_still_elides_its_shared_tail() {
     assert!(
         second[0].contains("missing field `height` on `Rectangle`"),
         "and the elided branch still bottoms out at the root cause"
+    );
+}
+
+// Property: no causes give no note (`cause_notes`'s doc).
+#[test]
+fn no_causes_give_no_note() {
+    assert_eq!(cause_notes(&[], None), Vec::<String>::new());
+}
+
+// Property: a root cause that several listed causes name is stated once above the chain, in the
+//   singular form when it is the only one (`cause_notes`'s doc: the distinct root causes).
+#[test]
+fn a_root_cause_named_twice_is_stated_once() {
+    let through = |consumer_trait: &str| {
+        one_path(
+            missing_field_leaf(),
+            vec![consumer(consumer_trait, "Rectangle")],
+        )
+    };
+
+    let note = &cause_notes(&[through("CanFoo"), through("CanBar")], None)[0];
+
+    assert!(
+        note.starts_with("root cause: [CGP-E110] missing field `height` on `Rectangle`\n"),
+        "{note}"
+    );
+}
+
+// Property: the lead is dropped only for the very leaf that the header states, and kept beside a
+//   header that states another (`cause_notes`'s doc on `header_leaf`).
+#[test]
+fn a_header_that_states_another_leaf_keeps_the_lead() {
+    let cause = missing_field_cause();
+    let another = field_leaf("width", "Rectangle", FieldIssue::Missing);
+
+    let beside_another = cause_notes(std::slice::from_ref(&cause), Some(&another));
+    let beside_its_own = cause_notes(std::slice::from_ref(&cause), Some(&cause.leaf));
+
+    assert!(beside_another[0].starts_with("root cause: [CGP-E110] missing field `height`"));
+    assert!(beside_its_own[0].starts_with("this is required through the dependency chain:"));
+}
+
+// Property: the nodes of a block that renders its whole chain again count as drawn for later
+//   blocks, also those that no earlier block drew (`cause_notes_seen`'s doc: a subtree an earlier
+//   note already drew).
+#[test]
+fn a_block_rendered_in_full_still_elides_the_blocks_after_it() {
+    let mut seen = HashSet::new();
+    let mut note = |hops: Vec<ChainNode>| {
+        PendingNote {
+            causes: vec![one_path(missing_field_leaf(), hops)],
+            header_leaf: None,
+        }
+        .render(&mut seen)
+        .remove(0)
+    };
+    let shared = || consumer("CanShare", "Rectangle");
+    let new = || trait_hop("OnlyBelowTheSecond", "Rectangle");
+
+    note(vec![shared()]);
+    let in_full = note(vec![shared(), new()]);
+    let after = note(vec![trait_hop("Later", "Rectangle"), new()]);
+
+    assert!(!in_full.contains("(*)"), "{in_full}");
+    assert!(
+        after.contains("`OnlyBelowTheSecond` for `Rectangle` (*)"),
+        "{after}"
     );
 }

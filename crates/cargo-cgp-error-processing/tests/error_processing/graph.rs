@@ -4,7 +4,10 @@
 
 use std::collections::HashSet;
 
-use cargo_cgp_error_processing::{Bound, ChainNode, DepNode, DependencyGraph, Leaf, Subject};
+use cargo_cgp_error_processing::{
+    AssocTypeMismatch, Bound, ChainNode, DepNode, DependencyGraph, DispatchMismatchFix, Leaf,
+    Subject,
+};
 
 use super::support::{self, trait_hop};
 
@@ -360,4 +363,96 @@ fn a_leaf_only_graph_is_never_elided() {
     let paths = vec![vec![leaf("missing")]];
     let _ = DependencyGraph::from_paths(&paths).render_seen(&mut seen);
     assert!(!DependencyGraph::from_paths(&paths).fully_elided_by(&seen));
+}
+
+// Shows: a hop repeated within one path stays registered under its first occurrence, so a later
+//   path branches from the first (`DependencyGraph::from_paths`'s doc).
+#[test]
+fn a_later_path_joins_the_first_occurrence_of_a_repeated_hop() {
+    let out = render(&[
+        vec![hop("Again"), hop("Again"), leaf("first")],
+        vec![hop("Again"), hop("Other"), leaf("second")],
+    ]);
+    insta::assert_snapshot!(out, @"
+    [CGP-E104] trait impl `Again` for `Ctx`
+    ├─ [CGP-E104] trait impl `Again` for `Ctx`
+    │ └─ [CGP-E117] the trait bound `first` is not satisfied
+    └─ [CGP-E104] trait impl `Other` for `Ctx`
+      └─ [CGP-E117] the trait bound `second` is not satisfied
+    ");
+}
+
+// Property: an empty graph is not fully elided, whatever was drawn (`fully_elided_by`'s doc: every
+//   top-level root was drawn, and it has none).
+#[test]
+fn an_empty_graph_is_not_fully_elided() {
+    assert!(!DependencyGraph::from_paths(&[]).fully_elided_by(&HashSet::from([hop("Drawn")])));
+}
+
+// Property: a graph with one root that no earlier graph drew is not fully elided
+//   (`fully_elided_by`'s doc: every top-level root).
+#[test]
+fn a_graph_with_an_undrawn_root_is_not_fully_elided() {
+    let mut seen = HashSet::new();
+    let _ = DependencyGraph::from_paths(&[vec![hop("Drawn"), leaf("a")]]).render_seen(&mut seen);
+
+    let graph = DependencyGraph::from_paths(&[
+        vec![hop("Drawn"), leaf("a")],
+        vec![hop("Undrawn"), leaf("b")],
+    ]);
+    assert!(!graph.fully_elided_by(&seen));
+}
+
+// Property: for all graphs, `seen` gains exactly the drawn nodes with children, since a leaf hides
+//   no subtree, and a graph that is a bare leaf is not elided even when `seen` holds the leaf
+//   (`expand`'s and `fully_elided_by`'s docs).
+#[test]
+fn a_leaf_neither_joins_the_drawn_nodes_nor_elides() {
+    let mut seen = HashSet::new();
+    let _ = DependencyGraph::from_paths(&[vec![hop("Drawn"), leaf("a")]]).render_seen(&mut seen);
+    assert_eq!(seen, HashSet::from([hop("Drawn")]));
+
+    let bare = DependencyGraph::from_paths(&[vec![leaf("a")]]);
+    assert!(!bare.fully_elided_by(&HashSet::from([leaf("a")])));
+}
+
+/// A leaf whose required component is part of its identity and not of its sentence, so two of them
+/// read alike and stay apart.
+fn mismatch(component: &str) -> ChainNode {
+    ChainNode::Leaf(Leaf::AssocTypeMismatch(AssocTypeMismatch {
+        assoc: "Error".to_owned(),
+        trait_name: "HasErrorType".to_owned(),
+        owner: "App".to_owned(),
+        expected: "AppError".to_owned(),
+        expected_normalized: None,
+        actual: "String".to_owned(),
+        component: Some(component.to_owned()),
+        dispatch: DispatchMismatchFix::default(),
+    }))
+}
+
+// Shows: below a subtree that an earlier graph drew, each distinct root cause is listed once, in
+//   first-seen order, although two routes reach one and two leaves read alike (`leaves_below`'s
+//   doc).
+#[test]
+fn an_elided_subtree_lists_each_root_cause_once_in_order() {
+    let shared = |rest: Vec<ChainNode>| [vec![hop("Shared")], rest].concat();
+    let paths = [
+        shared(vec![hop("Left"), leaf("first")]),
+        shared(vec![hop("Right"), leaf("first")]),
+        shared(vec![mismatch("A")]),
+        shared(vec![mismatch("B")]),
+        shared(vec![leaf("last")]),
+    ];
+    let mut seen = HashSet::new();
+    let _ = DependencyGraph::from_paths(&paths).render_seen(&mut seen);
+
+    let headed = paths.map(|path| [vec![hop("Top")], path].concat());
+    insta::assert_snapshot!(DependencyGraph::from_paths(&headed).render_seen(&mut seen), @"
+    [CGP-E104] trait impl `Top` for `Ctx`
+    └─ [CGP-E104] trait impl `Shared` for `Ctx` (*)
+      ├─ [CGP-E117] the trait bound `first` is not satisfied
+      ├─ [CGP-E116] abstract type `Error` of `HasErrorType` on `App` is `String`, but `AppError` is required
+      └─ [CGP-E117] the trait bound `last` is not satisfied
+    ");
 }

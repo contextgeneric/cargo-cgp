@@ -1,0 +1,127 @@
+error[E0277]: the trait bound `SayFarewellByTitle: IsProviderFor<FarewellSayerComponent, App>` is not satisfied
+  --> src/main.rs:65:23
+   |
+65 | impl CanAddRoutes for Box<App> {}
+   |                       ^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<FarewellSayerComponent, App>` is not implemented for `SayFarewellByTitle`
+  --> src/main.rs:35:16
+   |
+35 | #[cgp_impl(new SayFarewellByTitle)]
+   |                ^^^^^^^^^^^^^^^^^^
+help: the trait `IsProviderFor<FarewellSayerComponent, __Context__>` is conditionally implemented for `SayFarewellByTitle`
+  --> src/main.rs:36:1
+   |
+35 |   #[cgp_impl(new SayFarewellByTitle)]
+   |   -----------------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<5, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<5, Chars<..>>>>::Value: AsRef<str>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<5, Chars<..>>>>::Value: 'static`
+36 | / impl FarewellSayer {
+37 | |     fn say_farewell(&self, #[implicit] title: &str) -> String {
+38 | |         format!("Goodbye, {title}!")
+39 | |     }
+40 | | }
+   | |_^
+note: required for `App` to implement `IsProviderFor<FarewellSayerComponent, App>`
+  --> src/main.rs:48:1
+   |
+48 | / delegate_components! {
+49 | |     App {
+   | |     ^^^
+50 | |         GreeterComponent: GreetByName,
+51 | |         FarewellSayerComponent: SayFarewellByTitle,
+52 | |     }
+53 | | }
+   | |_^
+note: required for `App` to implement `FarewellSayer<App>`
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_component(FarewellSayer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `App` to implement `CanSayFarewell`
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_component(FarewellSayer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 | pub trait CanSayFarewell {
+   |           ^^^^^^^^^^^^^^
+note: required for `Box<App>` to implement `CanAddFarewellRoute`
+  --> src/main.rs:61:31
+   |
+61 | impl<Context: CanSayFarewell> CanAddFarewellRoute for Box<Context> {}
+   |               --------------  ^^^^^^^^^^^^^^^^^^^     ^^^^^^^^^^^^
+   |               |
+   |               unsatisfied trait bound introduced here
+note: required by a bound in `CanAddRoutes`
+  --> src/main.rs:63:44
+   |
+63 | pub trait CanAddRoutes: CanAddGreetRoute + CanAddFarewellRoute {}
+   |                                            ^^^^^^^^^^^^^^^^^^^ required by this bound in `CanAddRoutes`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `GreetByName: IsProviderFor<GreeterComponent, App>` is not satisfied
+  --> src/main.rs:65:23
+   |
+65 | impl CanAddRoutes for Box<App> {}
+   |                       ^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetByName`
+  --> src/main.rs:28:16
+   |
+28 | #[cgp_impl(new GreetByName)]
+   |                ^^^^^^^^^^^
+help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally implemented for `GreetByName`
+  --> src/main.rs:29:1
+   |
+28 |   #[cgp_impl(new GreetByName)]
+   |   ----------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
+29 | / impl Greeter {
+30 | |     fn greet(&self, #[implicit] name: &str) -> String {
+31 | |         format!("Hello, {name}!")
+32 | |     }
+33 | | }
+   | |_^
+note: required for `App` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:48:1
+   |
+48 | / delegate_components! {
+49 | |     App {
+   | |     ^^^
+50 | |         GreeterComponent: GreetByName,
+51 | |         FarewellSayerComponent: SayFarewellByTitle,
+52 | |     }
+53 | | }
+   | |_^
+note: required for `App` to implement `Greeter<App>`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `App` to implement `CanGreet`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | pub trait CanGreet {
+   |           ^^^^^^^^
+note: required for `Box<App>` to implement `CanAddGreetRoute`
+  --> src/main.rs:57:25
+   |
+57 | impl<Context: CanGreet> CanAddGreetRoute for Box<Context> {}
+   |               --------  ^^^^^^^^^^^^^^^^     ^^^^^^^^^^^^
+   |               |
+   |               unsatisfied trait bound introduced here
+note: required by a bound in `CanAddRoutes`
+  --> src/main.rs:63:25
+   |
+63 | pub trait CanAddRoutes: CanAddGreetRoute + CanAddFarewellRoute {}
+   |                         ^^^^^^^^^^^^^^^^ required by this bound in `CanAddRoutes`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
