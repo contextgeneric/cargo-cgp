@@ -1,7 +1,7 @@
 //! Tests for the anchors' decisions over byte ranges.
 
 use cargo_cgp_byte_range::ByteRange;
-use cargo_cgp_error_processing::byte_range::{CaretPlace, Operand, caret_place, is_about_call};
+use cargo_cgp_caret::{CaretPlace, Operand, caret_place, is_about_call};
 
 fn range(lo: u32, hi: u32) -> ByteRange {
     ByteRange { lo, hi }

@@ -5,7 +5,7 @@
 //! failure's spans touch.
 
 use cargo_cgp_byte_range::ByteRange;
-use cargo_cgp_error_processing::byte_range::{CaretPlace, caret_place};
+use cargo_cgp_caret::{CaretPlace, caret_place};
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{self, Interner as _, Ty, TyCtxt};
 use rustc_span::Span;

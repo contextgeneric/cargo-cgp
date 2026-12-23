@@ -1,7 +1,7 @@
 //! Locating the failing call and the consumer traits it could resolve through.
 
+use cargo_cgp_caret::Operand;
 use cargo_cgp_error_processing::Resolved;
-use cargo_cgp_error_processing::byte_range::{self as range, Operand};
 use rustc_hir::{Expr, ExprKind, HirId};
 use rustc_middle::ty::{TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
@@ -134,7 +134,7 @@ pub fn is_about_call<'a, 'tcx: 'a>(
     call: Span,
     operands: impl IntoIterator<Item = &'a Expr<'tcx>>,
 ) -> bool {
-    range::is_about_call(
+    cargo_cgp_caret::is_about_call(
         byte_range(span),
         byte_range(call),
         operands.into_iter().map(|operand| Operand {
