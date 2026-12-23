@@ -22,7 +22,8 @@ categories   = { workspace = true }
 insta = { workspace = true }
 
 [dependencies]
-# The components that the operations on a cause are written with, and the modules of the chain's types.
+# The components that the operations on a cause are written with, and the modules of the chain's
+# types.
 cgp = { workspace = true }
 # Renders the dependency tree of a resolved check failure. The driver builds the tree data
 # from typed compiler state and this crate turns it into `cargo tree`-style text, kept here so

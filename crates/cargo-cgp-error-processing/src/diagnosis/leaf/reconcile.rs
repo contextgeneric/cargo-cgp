@@ -12,7 +12,8 @@ impl Leaf {
     /// `help` that rests on one route's fact would not fix the other route.
     ///
     /// Precondition: `*self == *other`, which compares every field but the `help` facts.
-    /// [`Causes`](crate::diagnosis::Causes) finds the leaf by that equality before it folds.
+    /// [`add_cause`](crate::diagnosis::CanMergeCauses::add_cause) finds the leaf by that equality
+    /// before it folds.
     /// Postcondition: a fact that names something, such as a near miss, a type, a builder's step
     /// list, or an error's formatting trait, stays only when both routes name the same one, and is
     /// empty otherwise. A fact that confirms something, such as that adding the field fixes the

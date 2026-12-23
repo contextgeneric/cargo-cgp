@@ -129,8 +129,8 @@ fn collect_wrapper_chain_causes<'tcx>(
     // The handoff: `obligation` is a CGP consumer on a context. Recover its cause tree and
     // prepend the chain of ordinary hops that led here.
     if let Some(causes) = consumer_handoff_causes(cx, obligation) {
-        // Prepend the ordinary hops that led here to each path. `Causes` groups these by leaf at
-        // the top, so alternative routes reaching one cause down different branches all survive.
+        // Prepend the ordinary hops that led here to each path. `resolve_wrapper_chain` groups them
+        // by leaf, so alternative routes reaching one cause down different branches all survive.
         for cause in causes.iter() {
             for path in &cause.paths {
                 out.push((cause.leaf.clone(), prepend_chain(chain, path.clone())));

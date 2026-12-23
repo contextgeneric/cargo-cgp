@@ -5,8 +5,8 @@
 //! several paths reach in common by structural identity, and renders it. A node reached again is
 //! drawn once and referenced with `(*)` (the convention `cargo tree` uses), so a shared dependency,
 //! a diamond, a super-root, and independent chains converging on one leaf all render correctly. The
-//! whole thing is a pure function over the structured nodes, so every shape is unit-tested without
-//! a compiler.
+//! functions read the structured nodes and the context's wording of a leaf, and nothing else, so
+//! every shape is unit-tested without a compiler.
 
 use cgp::prelude::*;
 
