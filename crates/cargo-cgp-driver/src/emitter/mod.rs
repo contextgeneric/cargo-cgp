@@ -40,8 +40,8 @@ pub use containment::{contain, install_panic_hooks, is_closed_stdout_panic};
 pub use core_field::CoreField;
 pub use crate_facts::*;
 pub use deferred::{
-    DeferredTarget, Handling, KeptFatal, MAX_ROUNDS, SharedTarget, contained_lookup, drain_queue,
-    override_required_analysis, transform_deferred, unless_fatal,
+    DeferredTarget, Handling, KeptFatal, MAX_ROUNDS, SharedTarget, contained_lookup, defer,
+    drain_queue, override_required_analysis, transform_deferred, unless_fatal,
 };
 pub use deferring_emitter::*;
 pub use diagnostic_resolver::*;

@@ -1,6 +1,8 @@
 //! Tests for what the transform and the flush do with a diagnostic
-//! ([`cargo_cgp_driver::emitter::CanTransform`], [`cargo_cgp_driver::emitter::CanFlush`]), over a
-//! context whose one stage reads its decision off the message.
+//! ([`cargo_cgp_driver::emitter::CanTransform`], [`cargo_cgp_driver::emitter::CanFlush`]), and for
+//! what the emitter that the session holds does with one still queued
+//! ([`cargo_cgp_driver::emitter::DeferringEmitter`]), over a context whose one stage reads its
+//! decision off the message.
 //!
 //! The fixtures under `tests/ui/` pin the same steps with every stage and the compiler. These tests
 //! cover what no fixture shows
@@ -9,13 +11,15 @@
 use std::sync::{Arc, Mutex};
 
 use cargo_cgp_driver::emitter::{
-    CanFlush, CanTransform, CrateFactReader, CrateFactReaderComponent, DiagnosticResolver,
-    DiagnosticResolverComponent, DiagnosticTypeProviderComponent, EmitterCore, HasDiagnosticType,
-    HasReshapeType, InnerEmitterTypeProviderComponent, Resolution, SpanTypeProviderComponent,
-    Stage, StageComponent,
+    CanFlush, CanTransform, CheckEntryPreferrer, CheckEntryPreferrerComponent, CrateFactReader,
+    CrateFactReaderComponent, DeferringEmitter, DiagnosticResolver, DiagnosticResolverComponent,
+    DiagnosticTypeProviderComponent, EmitterCore, HasDiagnosticType, HasReshapeType, HasSpanType,
+    InnerEmitterTypeProviderComponent, Resolution, SpanTypeProviderComponent, Stage,
+    StageComponent, defer,
 };
 use cargo_cgp_error_processing::{AmbiguousNames, Claim, ClassPlan, SpanPolicy};
 use cgp::prelude::*;
+use rustc_data_structures::sync::set_dyn_thread_safe_mode;
 use rustc_errors::emitter::Emitter;
 use rustc_errors::{DiagInner, Level, MultiSpan};
 use rustc_span::Span;
@@ -107,8 +111,18 @@ impl CrateFactReader {
     }
 }
 
+/// Finds no check entry.
+#[cgp_impl(new WithoutCheckEntries)]
+#[use_type(HasSpanType.Span)]
+impl<Handle> CheckEntryPreferrer<Handle> {
+    fn is_check_entry(_handle: Handle, _span: Span) -> bool {
+        false
+    }
+}
+
 delegate_components! {
     TestEmitter {
+        CheckEntryPreferrerComponent: WithoutCheckEntries,
         InnerEmitterTypeProviderComponent: UseType<Recorder>,
         DiagnosticTypeProviderComponent: UseType<DiagInner>,
         SpanTypeProviderComponent: UseType<Span>,
@@ -118,21 +132,27 @@ delegate_components! {
     }
 }
 
+/// A context whose inner emitter records into `seen`.
+fn recording_into(seen: &Arc<Mutex<Vec<String>>>) -> TestEmitter {
+    TestEmitter {
+        emitter_core: EmitterCore::<TestEmitter>::new(Recorder(seen.clone()), None, "the tracker"),
+    }
+}
+
+/// An error of `message` at `caret`.
+fn error(message: &str, caret: Span) -> DiagInner {
+    let mut diag = DiagInner::new(Level::Error, message.to_owned());
+    diag.span = MultiSpan::from_span(caret);
+    diag
+}
+
 /// What the inner emitter is given once a context that transformed `diagnostics` is dropped.
 fn emitted(diagnostics: &[(&str, (u32, u32))]) -> Vec<String> {
     let seen = Arc::new(Mutex::new(Vec::new()));
     source::with_source(SOURCE, |_, span| {
-        let mut emitter = TestEmitter {
-            emitter_core: EmitterCore::<TestEmitter>::new(
-                Recorder(seen.clone()),
-                None,
-                "the tracker",
-            ),
-        };
+        let mut emitter = recording_into(&seen);
         for &(message, caret) in diagnostics {
-            let mut diag = DiagInner::new(Level::Error, message.to_owned());
-            diag.span = MultiSpan::from_span(span(caret));
-            emitter.emit_now(diag);
+            emitter.emit_now(error(message, span(caret)));
         }
         let before = seen.lock().expect("nothing panicked").len();
         assert_eq!(before, 0, "nothing is emitted before the flush");
@@ -164,4 +184,23 @@ fn a_panic_in_a_stage_keeps_the_diagnostic() {
     };
     assert_eq!([bug, reshaped], [BUG, RESHAPED]);
     assert!(note.contains("the stage has a bug"), "{note}");
+}
+
+// Concern: a fatal error in the passes after type checking ends the compilation while the queue of
+//   the analysis still holds diagnostics, which would then never be shown.
+// Handled: the session's emitter buffers them as rustc built them when it is dropped.
+// Property: a diagnostic still queued then is emitted as it stands, after the one that was
+//   transformed as it arrived.
+#[test]
+fn a_diagnostic_still_queued_is_emitted_when_the_session_ends() {
+    // The registrations that wrapping a context makes need rustc's thread mode.
+    set_dyn_thread_safe_mode(true);
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    source::with_source(SOURCE, |_, span| {
+        let mut session = DeferringEmitter::new(recording_into(&seen));
+        session.emit_diagnostic(error(MISTAKE, span(CALL)));
+        defer(error(MISTAKE, span(OTHER_CALL)));
+    });
+    let seen = seen.lock().expect("nothing panicked");
+    assert_eq!(*seen, [RESHAPED, MISTAKE]);
 }
