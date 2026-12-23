@@ -270,8 +270,9 @@ impl ClassPlan {
         }
     }
 
-    /// A wiring name that does not resolve (`[CGP-E038]`, `[CGP-E040]` to `[CGP-E044]`); the help
-    /// is left out when the tool knows no fix.
+    /// A wiring name that does not resolve (`[CGP-E038]`, `[CGP-E040]` to `[CGP-E044]`, and
+    /// `[CGP-E070]`), with the reason where the header alone does not show it; the help is left out
+    /// when the tool knows no fix.
     pub fn unresolved_wiring_name(name: &UnresolvedWiringName) -> Self {
         let (header, note, help) = match name {
             UnresolvedWiringName::ConsumerTraitAsKey(name) => (
