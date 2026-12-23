@@ -13,9 +13,9 @@ use crate::diagnosis::leaf::{
     AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet,
     FieldIssue, FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
     MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring, NotAProvider,
-    PartialLacksDataTrait, PayloadWithoutTrait, ProviderForOtherArguments, UnboundedParameter,
-    UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
-    WiringWithoutProviderFor,
+    PartialLacksDataTrait, PayloadWithoutTrait, ProviderForOtherArguments, SourceWithoutErrorKind,
+    UnboundedParameter, UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch,
+    VariantsNotExtracted, WiringWithoutProviderFor,
 };
 use crate::diagnosis::wording::{quoted_list, required_type};
 
@@ -182,7 +182,7 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
         }) => format!(
             "the field `{field}` of `{owner}` is read by value, and `{field_ty}` is not `Copy`"
         ),
-        Leaf::SourceWithoutErrorKind { source, .. } => {
+        Leaf::SourceWithoutErrorKind(SourceWithoutErrorKind { source, .. }) => {
             format!("`{source}` has no error kind: it does not implement `core::error::Error`")
         }
         Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
@@ -238,7 +238,7 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
         Leaf::FieldNotOptional(_) => DEP_FIELD_NOT_OPTIONAL,
         Leaf::PartialLacksDataTrait(_) => DEP_PARTIAL_LACKS_DATA_TRAIT,
         Leaf::CopiedFieldNotCopy(_) => DEP_COPIED_FIELD_NOT_COPY,
-        Leaf::SourceWithoutErrorKind { .. } => DEP_SOURCE_WITHOUT_ERROR_KIND,
+        Leaf::SourceWithoutErrorKind(_) => DEP_SOURCE_WITHOUT_ERROR_KIND,
         Leaf::PayloadWithoutTrait(_) | Leaf::FieldlessVariant(_) => DEP_PAYLOAD_WITHOUT_TRAIT,
         Leaf::Bound(_) => DEP_ORDINARY_BOUND,
     }

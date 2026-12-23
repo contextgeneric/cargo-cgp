@@ -756,7 +756,7 @@ fn source_without_kind(
     format: Option<FormatTrait>,
     route: Option<ErrorRoute>,
 ) -> Leaf {
-    Leaf::SourceWithoutErrorKind {
+    Leaf::SourceWithoutErrorKind(SourceWithoutErrorKind {
         source: source.to_owned(),
         context: "App".to_owned(),
         fix: ErrorKindFix {
@@ -764,7 +764,7 @@ fn source_without_kind(
             format,
             route,
         },
-    }
+    })
 }
 
 fn bare_key() -> Option<ErrorRoute> {

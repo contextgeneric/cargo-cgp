@@ -1,6 +1,8 @@
 //! Reading an ordinary bound on a source error's `ErrorImplKind` that an error raiser puts on it.
 
-use cargo_cgp_error_processing::{ErrorKindFacts, Leaf, RaiserEntryFacts, error_kind_fix};
+use cargo_cgp_error_processing::{
+    ErrorKindFacts, Leaf, RaiserEntryFacts, SourceWithoutErrorKind, error_kind_fix,
+};
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::{Symbol, sym};
 
@@ -50,11 +52,11 @@ pub fn source_without_error_kind_leaf<'tcx>(
         debug: implements(tcx, sym::Debug, source),
         entry: raiser_entry(tcx, context, raiser),
     };
-    Some(Leaf::SourceWithoutErrorKind {
+    Some(Leaf::SourceWithoutErrorKind(SourceWithoutErrorKind {
         source: render_ty(tcx, source),
         context: render_ty(tcx, context),
         fix: error_kind_fix(facts),
-    })
+    }))
 }
 
 /// Whether the solver confirms that `ty` implements the trait the diagnostic item `name` names.

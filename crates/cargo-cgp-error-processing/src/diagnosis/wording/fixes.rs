@@ -7,8 +7,8 @@ use crate::diagnosis::leaf::{
     FieldAlreadySet, FieldIssue, FieldNotOptional, FieldlessVariant, FieldsNotSet, KeySegment,
     Leaf, MethodFix, MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring,
     NearMiss, NotAProvider, PartialLacksDataTrait, PayloadFix, PayloadWithoutTrait,
-    ProvidedComponent, ProvidesFix, RoutingHint, StepsFix, SuggestedCall, UnboundedParameter,
-    UnderivedFields, WiringWithoutProviderFor, borrowed_type,
+    ProvidedComponent, ProvidesFix, RoutingHint, SourceWithoutErrorKind, StepsFix, SuggestedCall,
+    UnboundedParameter, UnderivedFields, WiringWithoutProviderFor, borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -126,7 +126,7 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fix,
             ..
         }) => fixes.push(whole(copied_field_help(field, field_ty, fix))),
-        Leaf::SourceWithoutErrorKind { source, fix, .. } => {
+        Leaf::SourceWithoutErrorKind(SourceWithoutErrorKind { source, fix, .. }) => {
             fixes.extend(error_kind_helps(source, fix).into_iter().map(whole));
         }
         Leaf::PayloadWithoutTrait(PayloadWithoutTrait {

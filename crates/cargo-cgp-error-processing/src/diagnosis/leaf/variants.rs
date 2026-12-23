@@ -1,10 +1,10 @@
 //! The causes a dependency chain bottoms out on.
 
 use crate::diagnosis::leaf::{
-    AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, ErrorKindFix, Field,
-    FieldAlreadySet, FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet,
-    MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring, NotAProvider,
-    PartialLacksDataTrait, PayloadWithoutTrait, ProviderForOtherArguments, UnboundedParameter,
+    AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet,
+    FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, MissingDispatchEntry,
+    MissingRedirectWiring, MissingVariant, MissingWiring, NotAProvider, PartialLacksDataTrait,
+    PayloadWithoutTrait, ProviderForOtherArguments, SourceWithoutErrorKind, UnboundedParameter,
     UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
     WiringWithoutProviderFor,
 };
@@ -54,17 +54,8 @@ pub enum Leaf {
     PartialLacksDataTrait(PartialLacksDataTrait),
     /// A field read by value whose type is not `Copy`.
     CopiedFieldNotCopy(CopiedFieldNotCopy),
-    /// A source error that an error raiser dispatches on its `ErrorImplKind`, which the type lacks:
-    /// it implements no `core::error::Error`, and its crate declares no kind for it.
-    SourceWithoutErrorKind {
-        /// The source error's type, e.g. `ConfigError`.
-        source: String,
-        /// The context that raises it, e.g. `App`, which keeps each context's cause apart.
-        context: String,
-        /// The impl and the route a `help` names. Like [`NearMiss`](super::NearMiss), it is not
-        /// part of the leaf's identity.
-        fix: ErrorKindFix,
-    },
+    /// A source error without an error kind.
+    SourceWithoutErrorKind(SourceWithoutErrorKind),
     /// A variant's payload without the dispatched trait.
     PayloadWithoutTrait(PayloadWithoutTrait),
     /// A fieldless variant under a dispatch walk.
