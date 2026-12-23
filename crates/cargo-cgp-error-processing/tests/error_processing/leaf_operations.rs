@@ -319,6 +319,28 @@ fn a_merge_drops_the_one_fact_on_which_two_routes_differ() {
     }
 }
 
+// Property: for all causes, a merge with a route that carries none of the facts drops each of them,
+//   whichever route comes first. Two facts follow from the cause itself, so every route gives the
+//   same one: the borrowed form of a copied field, and whether a path ends in `Nil`
+//   (`CanReconcileCause`'s doc).
+#[test]
+fn a_merge_with_a_route_without_facts_drops_them() {
+    for (leaf, mut without) in leaves_with_facts() {
+        match (&leaf, &mut without) {
+            (Leaf::CopiedFieldNotCopy(full), Leaf::CopiedFieldNotCopy(without)) => {
+                without.fix.borrow = full.fix.borrow;
+            }
+            (Leaf::MissingRedirectWiring(_), Leaf::MissingRedirectWiring(without)) => {
+                without.fix.nil_payload.nil_key = true;
+            }
+            _ => {}
+        }
+        assert_ne!(leaf, without, "the leaf carries a fact to drop");
+        assert_eq!(reconciled(&leaf, &without), without);
+        assert_eq!(reconciled(&without, &leaf), without);
+    }
+}
+
 // Property: for all causes, a merge with a route that carries the same facts changes nothing
 //   (`CanReconcileCause`'s doc).
 #[test]

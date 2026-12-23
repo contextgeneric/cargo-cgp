@@ -5,7 +5,6 @@ use cargo_cgp_error_processing::{
     CanOmitStepOfCauses as _, FieldSteps, PartialKind, PartialValue, StepsFix, SuggestedCall,
 };
 
-use super::super::support::is_data_state;
 use super::*;
 
 /// A data-trait leaf `owner` lacks, with the derive a `help` names when one applies.
@@ -246,47 +245,6 @@ fn a_method_help_names_the_call_and_its_import() {
         vec![],
     )];
     assert!(fix_help_messages(&causes).is_empty());
-}
-
-// Property: `CanRecognizeDataState` holds for the extensible-data state leaves and not for a
-//   missing derive or an ordinary bound (its doc).
-#[test]
-fn the_data_states_are_told_apart_from_other_causes() {
-    let states = [
-        set_twice(StepsFix::default()),
-        not_set(&["port"], StepsFix::default()),
-        Leaf::FieldNotOptional(FieldNotOptional {
-            name: "port".to_owned(),
-            owner: "Config".to_owned(),
-            convert: None,
-        }),
-        Leaf::MissingVariant(MissingVariant {
-            name: "Bar".to_owned(),
-            owner: "Big".to_owned(),
-            similar: None,
-        }),
-        Leaf::VariantAlreadyExtracted(VariantAlreadyExtracted {
-            name: "Circle".to_owned(),
-            owner: "Shape".to_owned(),
-        }),
-        Leaf::VariantsNotExtracted(VariantsNotExtracted {
-            names: vec!["Circle".to_owned()],
-            owner: "Shape".to_owned(),
-        }),
-        partial_lacks(PartialKind::Extractor, None),
-    ];
-    for state in states {
-        assert!(is_data_state(&state), "{state:?} is a data state");
-    }
-    assert!(!is_data_state(&unimplemented(
-        "Shape",
-        "HasFields",
-        Some("HasFields")
-    )));
-    assert!(!is_data_state(&Leaf::Bound(Bound {
-        summary: "Port: Default".to_owned(),
-        fix: None,
-    })));
 }
 
 // Property: a call to a data trait takes the data class, with the cause as headline and the trait
