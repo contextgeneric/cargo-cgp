@@ -1,14 +1,9 @@
-//! The rustc-free model and wording for the structural mistakes in a wiring or its checks.
+//! The rustc-free model and wording for the mistakes in a check table.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md` and
-//! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/entry-generics.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
 
-use crate::code::{
-    CHECK_AT_UNIT_PARAMETERS, DUPLICATE_CHECK, DUPLICATE_CHECK_TRAIT, ENTRY_PARAMETERS_NOT_IN_KEY,
-    GENERIC_DEFAULT_IMPL, LOOP_KEY_WITHOUT_VARIABLE,
-};
+use crate::code::{CHECK_AT_UNIT_PARAMETERS, DUPLICATE_CHECK, DUPLICATE_CHECK_TRAIT};
 use crate::diagnosis::SpanPolicy;
-use crate::diagnosis::wording::quoted_list;
 
 /// The label on the first of two check tables whose check traits share a name.
 const FIRST_CHECK_TABLE_LABEL: &str = "the first table";
@@ -87,61 +82,6 @@ pub struct CheckAtUnitParameters {
     pub form: CheckForm,
 }
 
-/// A mistake in the generic parameters of a wiring entry or a registration that the driver
-/// recovered from the generated items an error lands on.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum EntryMistake {
-    /// `[CGP-E017]`: a `for` loop's key does not use the loop's variable.
-    LoopKeyWithoutVariable(LoopKeyWithoutVariable),
-    /// `[CGP-E018]`: a `#[default_impl]` registers a generic provider impl.
-    GenericDefaultImpl(GenericDefaultImpl),
-    /// `[CGP-E019]`: an entry's key does not use the entry's generic parameters.
-    EntryParametersNotInKey(EntryParametersNotInKey),
-}
-
-/// A `for <variable, …> in Table` loop in the wiring of `context` whose `key` does not use
-/// `variable`, the loop's key variable, so the variable is bound to nothing.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LoopKeyWithoutVariable {
-    /// The context whose wiring holds the loop.
-    pub context: String,
-    /// The loop's key variable.
-    pub variable: String,
-    /// The key the loop writes.
-    pub key: String,
-}
-
-/// A `#[default_impl(key in …)]` on the impl of `provider` that is generic over `parameter`,
-/// which the registration copies but nothing in it uses. `provider_at_key` is the provider with
-/// `key` in place of `parameter`, when the provider struct itself uses the parameter
-/// (`ShowWith<String>` for `ShowWith<T>`).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GenericDefaultImpl {
-    /// The provider the impl is for.
-    pub provider: String,
-    /// The key the registration names.
-    pub key: String,
-    /// The impl's generic parameter nothing in the registration uses.
-    pub parameter: String,
-    /// The provider with the key in place of the parameter, when the provider struct uses it.
-    pub provider_at_key: Option<String>,
-}
-
-/// An entry for `key` in `table` binds generic `parameters` (in written order) that its key
-/// does not use, so the impls it lowers to cannot bind them; `used` says what in the entry
-/// uses them.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct EntryParametersNotInKey {
-    /// The wiring or namespace the entry belongs to.
-    pub table: EntryTable,
-    /// The entry's key.
-    pub key: String,
-    /// The parameters the key does not use, in written order.
-    pub parameters: Vec<String>,
-    /// What in the entry uses them.
-    pub used: ParameterUse,
-}
-
 /// The macro a check entry is written in, which decides how its parameters are written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CheckForm {
@@ -159,27 +99,6 @@ impl CheckForm {
             CheckForm::DelegateAndCheckComponents => "delegate_and_check_components!",
         }
     }
-}
-
-/// The wiring table an entry belongs to.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum EntryTable {
-    /// The wiring of a context, written with `delegate_components!` or
-    /// `delegate_and_check_components!`.
-    Context(String),
-    /// A namespace defined with `cgp_namespace!`.
-    Namespace(String),
-}
-
-/// What in an entry uses the generic parameters its key does not.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ParameterUse {
-    /// The provider the entry maps its key to, as written (`GreetWith<T>`).
-    Provider(String),
-    /// Another part of the entry's value, such as the table a `->` entry forwards to.
-    Value,
-    /// Nothing: the entry declares the parameters and never uses them.
-    Unused,
 }
 
 /// The name two check tables gave their check traits.
@@ -269,101 +188,6 @@ pub fn check_at_unit_parameters_help(mistake: &CheckAtUnitParameters) -> String 
         }
     };
     format!("check it at the parameters its provider implements: `{check}`")
-}
-
-/// The header that replaces the compiler's message for a loop whose key skips its variable.
-pub fn plan_loop_key_without_variable(mistake: &LoopKeyWithoutVariable) -> String {
-    let LoopKeyWithoutVariable {
-        context,
-        variable,
-        key,
-    } = mistake;
-    format!(
-        "[{LOOP_KEY_WITHOUT_VARIABLE}] the `for` loop in the wiring of `{context}` binds `{variable}`, but its key `{key}` does not use it"
-    )
-}
-
-/// The `help` naming the fix for a loop whose key skips its variable.
-pub fn loop_key_without_variable_help(mistake: &LoopKeyWithoutVariable) -> String {
-    format!(
-        "write `{}` in the key where the type the loop covers goes",
-        mistake.variable
-    )
-}
-
-/// The header that replaces the compiler's message for a `#[default_impl]` on a generic impl.
-pub fn plan_generic_default_impl(mistake: &GenericDefaultImpl) -> String {
-    let GenericDefaultImpl {
-        provider,
-        key,
-        parameter,
-        ..
-    } = mistake;
-    format!(
-        "[{GENERIC_DEFAULT_IMPL}] `#[default_impl]` cannot register `{provider}` for `{key}`, because the provider's impl is generic over `{parameter}`"
-    )
-}
-
-/// The `help` naming the fix for a `#[default_impl]` on a generic impl.
-pub fn generic_default_impl_help(mistake: &GenericDefaultImpl) -> String {
-    let GenericDefaultImpl {
-        provider,
-        key,
-        parameter,
-        provider_at_key,
-    } = mistake;
-    match provider_at_key {
-        None => format!(
-            "write `{provider}`'s impl for `{key}` alone, in the concise `#[cgp_impl]` form without `{parameter}`"
-        ),
-        Some(provider_at_key) => format!(
-            "write the impl for `{key}` alone, as `#[cgp_impl({provider_at_key})]` with `{key}` in place of `{parameter}`"
-        ),
-    }
-}
-
-/// The header that replaces the compiler's message for an entry whose key skips its parameters.
-pub fn plan_entry_parameters_not_in_key(mistake: &EntryParametersNotInKey) -> String {
-    let EntryParametersNotInKey {
-        table,
-        key,
-        parameters,
-        ..
-    } = mistake;
-    let table = match table {
-        EntryTable::Context(context) => format!("the wiring of `{context}`"),
-        EntryTable::Namespace(namespace) => format!("the namespace `{namespace}`"),
-    };
-    let pronoun = if parameters.len() == 1 { "it" } else { "them" };
-    format!(
-        "[{ENTRY_PARAMETERS_NOT_IN_KEY}] the entry for `{key}` in {table} binds {}, but its key does not use {pronoun}",
-        quoted_list(parameters),
-    )
-}
-
-/// The `help` naming the fix for an entry whose key skips its parameters.
-pub fn entry_parameters_not_in_key_help(mistake: &EntryParametersNotInKey) -> String {
-    let EntryParametersNotInKey {
-        parameters, used, ..
-    } = mistake;
-    let names = quoted_list(parameters);
-    let remove = format!("remove {names} from the entry's generic parameters");
-    let (types, pronoun) = if parameters.len() == 1 {
-        ("a concrete type", "it")
-    } else {
-        ("concrete types", "them")
-    };
-    match used {
-        ParameterUse::Provider(provider) => {
-            format!("write {types} in place of {names} in `{provider}`, and {remove}")
-        }
-        ParameterUse::Value => {
-            format!(
-                "write {types} in place of {names} where the entry uses {pronoun}, and {remove}"
-            )
-        }
-        ParameterUse::Unused => remove,
-    }
 }
 
 /// The two check tables of a [`DuplicateCheckTrait`], each named by its macro:
