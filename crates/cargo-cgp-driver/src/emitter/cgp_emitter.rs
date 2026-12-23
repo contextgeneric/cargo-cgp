@@ -370,56 +370,65 @@ impl<E: Emitter> Drop for DeferringEmitter<E> {
 }
 
 impl<E: Emitter> Drop for CgpEmitter<E> {
-    /// Flush the buffered diagnostics, in the canonical order ([`sort_canonically`]), when the
-    /// compiler drops the emitter, the one place with every diagnostic in hand. If the rendering
-    /// panics, the panic is contained and the buffer is emitted as rustc built it.
-    ///
-    /// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/merging.md`.
+    /// Flush the buffered diagnostics when the compiler drops the emitter, the one place with every
+    /// diagnostic in hand.
     fn drop(&mut self) {
-        let buffer = std::mem::take(&mut self.emitter_core.output().buffer);
-        let buffer = settle_pending(buffer, &self.emitter_core.cgp_spans, |header| {
-            self.emitter_core.dedup.records_header(header)
-        });
-        if buffer.is_empty() {
-            return;
+        self.flush_diagnostics();
+    }
+}
+
+/// Emit the buffered diagnostics, in the canonical order ([`sort_canonically`]). If the rendering
+/// panics, the panic is contained and the buffer is emitted as rustc built it. The `Drop` of each
+/// context calls it, since a context that is dropped without it loses its diagnostics.
+///
+/// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/merging.md`.
+#[cgp_fn(CanFlush)]
+#[uses(KnowsCrateFacts)]
+#[use_type(HasEmitterCoreType.{open EmitterCore})]
+pub fn flush_diagnostics(&self, #[implicit] emitter_core: &EmitterCore) {
+    let buffer = std::mem::take(&mut emitter_core.output().buffer);
+    let buffer = settle_pending(buffer, &emitter_core.cgp_spans, |header| {
+        emitter_core.dedup.records_header(header)
+    });
+    if buffer.is_empty() {
+        return;
+    }
+    // Emit in the canonical order, so the blocks, each note's elision against the blocks before
+    // it, and the repeats merged into an earlier block are the same whatever order rustc
+    // produced the diagnostics in.
+    let buffer = match emitter_core.source_map.as_deref() {
+        // The diagnostics without a span keep their order: those of the analysis were sorted by
+        // content in their batch, and rustc's closing lines come last in a fixed order.
+        Some(source_map) => {
+            sort_canonically(buffer, BufEntry::diag, source_map, Spanless::InArrivalOrder)
         }
-        // Emit in the canonical order, so the blocks, each note's elision against the blocks before
-        // it, and the repeats merged into an earlier block are the same whatever order rustc
-        // produced the diagnostics in.
-        let buffer = match self.emitter_core.source_map.as_deref() {
-            // The diagnostics without a span keep their order: those of the analysis were sorted by
-            // content in their batch, and rustc's closing lines come last in a fixed order.
-            Some(source_map) => {
-                sort_canonically(buffer, BufEntry::diag, source_map, Spanless::InArrivalOrder)
-            }
-            None => buffer,
-        };
-        let to_emit = render_or_untransformed(
-            buffer,
-            self.emitter_core.bug_report_url,
-            |buffer| {
-                // Only a resolution's note and a merged block are post-processed here, so the
-                // ambiguous names are read only when the buffer holds a resolution.
-                let ambiguous = if buffer
-                    .iter()
-                    .any(|entry| matches!(entry, BufEntry::Resolved(_)))
-                {
-                    self.ambiguous_names(Origin::Rewritten)
-                } else {
-                    &EMPTY_AMBIGUOUS_NAMES
-                };
-                let repeats = if self.emitter_core.facts.cgp_used.get() == Some(&true) {
-                    self.emitter_core.source_map.as_deref()
-                } else {
-                    None
-                };
-                render(buffer, ambiguous, repeats)
-            },
-            |entry, note| entry.untransformed(Some(note)),
-        );
-        let mut output = self.emitter_core.output();
-        for diag in to_emit {
-            output.inner.emit_diagnostic(diag);
-        }
+        None => buffer,
+    };
+    let to_emit = render_or_untransformed(
+        buffer,
+        emitter_core.bug_report_url,
+        |buffer| {
+            // Only a resolution's note and a merged block are post-processed here, so the
+            // ambiguous names are read only when the buffer holds a resolution.
+            let ambiguous = if buffer
+                .iter()
+                .any(|entry| matches!(entry, BufEntry::Resolved(_)))
+            {
+                self.ambiguous_names(Origin::Rewritten)
+            } else {
+                &EMPTY_AMBIGUOUS_NAMES
+            };
+            let repeats = if emitter_core.facts.cgp_used.get() == Some(&true) {
+                emitter_core.source_map.as_deref()
+            } else {
+                None
+            };
+            render(buffer, ambiguous, repeats)
+        },
+        |entry, note| entry.untransformed(Some(note)),
+    );
+    let mut output = emitter_core.output();
+    for diag in to_emit {
+        output.inner.emit_diagnostic(diag);
     }
 }
