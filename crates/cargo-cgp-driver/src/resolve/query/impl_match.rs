@@ -123,9 +123,9 @@ fn read_where_clause<'tcx>(
 /// inference context, or `None` when it does not. The impl's parameters start as fresh variables
 /// ([`fresh_impl_ref`]) and its trait ref is normalized before it is related, so two impls whose
 /// trait refs differ only in a projected argument are told apart: `eq` alone would leave the
-/// projection as a goal and match both. This is the impl match the next solver allows, since
-/// `SelectionContext` asserts against it, and each caller reads the matched impl's clauses its own
-/// way.
+/// projection as a goal and match both. This is the impl match to use under the next solver, since
+/// `SelectionContext`'s search for candidates asserts that this solver is off, and each caller
+/// reads the matched impl's clauses its own way.
 ///
 /// The obligation's binder is instantiated with placeholders in this inference context first. A
 /// higher-ranked obligation (`Self: for<'a> CanSerializeValue<&'a Value>`, the shape a recursive

@@ -1,6 +1,6 @@
 //! The `//@` header directives a fixture carries, modeled on Clippy's `//@` annotations, with an
 //! unknown or doubled directive rejected; see
-//! `cgp-knowledge-base/cargo-cgp/implementation/testing.md` for each directive.
+//! `cgp-knowledge-base/cargo-cgp/implementation/testing/fixtures.md` for each directive.
 
 use std::fs;
 use std::path::Path;

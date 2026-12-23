@@ -1,7 +1,7 @@
 //! The rustc-free decision, model, and wording for a mistake in a body that `#[handle_error]` or
 //! `#[handle_log]` rewrites (`[CGP-E080]` to `[CGP-E083]`).
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
 use crate::code::{
     LOG_FIELD_NOT_LOG_VALUE, QUESTION_MARK_ON_FOREIGN_ERROR, UNTYPED_RAISE_ERROR,

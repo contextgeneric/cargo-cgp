@@ -18,8 +18,8 @@ pub fn insert_note(
 ) {
     // A resolver-built note never carries the `` `HasField<…>` is not implemented `` clause the
     // missing-field reword keys on (see
-    // cgp-knowledge-base/cargo-cgp/implementation/error-processing.md), so that branch has
-    // nothing to match and the flag it needs is moot here.
+    // cgp-knowledge-base/cargo-cgp/implementation/post-processing.md), so that branch has nothing
+    // to match and the flag it needs is moot here.
     const HAS_FIELD_IMPLS: bool = false;
     let notes: Vec<_> = note
         .render(seen)

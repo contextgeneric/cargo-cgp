@@ -1,7 +1,7 @@
 //! Normalizing tool output into a portable snapshot: machine-specific paths, a crash report's
 //! thread id, host, version, and run-dependent flags, and, in the baseline alone, the `Chars<…>`
 //! spines rustc truncates at a varying depth ([`normalize_baseline`]). See
-//! `cgp-knowledge-base/cargo-cgp/implementation/testing.md`.
+//! `cgp-knowledge-base/cargo-cgp/implementation/testing/harness.md`.
 
 use std::path::Path;
 

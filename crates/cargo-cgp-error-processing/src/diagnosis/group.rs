@@ -12,7 +12,7 @@ use crate::diagnosis::resolved::Resolved;
 /// Postcondition: no two groups share a root cause, a cause being identified by its [`Leaf`], and
 /// an ordinary bound together with the context it was reached from.
 ///
-/// See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md` for why grouping is
+/// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/merging.md` for why grouping is
 /// transitive and keys on the leaf rather than its wording.
 pub fn group_by_shared_cause(resolveds: &[&Resolved]) -> Vec<Vec<usize>> {
     let mut parent: Vec<usize> = (0..resolveds.len()).collect();

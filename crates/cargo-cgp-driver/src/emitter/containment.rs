@@ -1,6 +1,6 @@
 //! Containing a panic in the emitter's own code, and the panic hook that makes it quiet.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/emitter/containment.md`.
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};

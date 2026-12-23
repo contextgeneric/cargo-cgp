@@ -4,7 +4,7 @@
 //! Each detector reads the signal's facts and leaves the choice of the code to the rustc-free
 //! [`body_mistake`].
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
 use cargo_cgp_error_processing::{
     BodyMistake, BodyMistakeFacts, BodyMistakeKind, BodySignal, LogFieldForm, body_mistake,

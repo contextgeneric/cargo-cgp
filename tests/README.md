@@ -11,7 +11,7 @@ links each class to the fixtures here that pin it.
 
 For how the fixtures fit into the project's testing (the unit tests, the harness mechanics, the
 toolchain caveat, and the comparison with Clippy), see the
-[Testing](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/testing.md)
+[Testing](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/testing/README.md)
 implementation document. This README is the quick operational guide.
 
 ## Layout
@@ -176,7 +176,7 @@ Stable `rustc` rejects it with an `E0275` overflow, but on the pinned nightly bo
 solver and the next-generation solver accept it, so both snapshots are empty. It is a *missing*
 error rather than a suppressed cause, and a documented limitation of checking with the next solver
 (see
-[The driver](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/driver/program.md#choosing-the-trait-solver)).
+[The injected flags](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/driver/flags.md#choosing-the-trait-solver)).
 Its exit-status check fails if a later nightly makes the two compilers disagree.
 
 ## Running

@@ -2,7 +2,7 @@
 //! `//@aux-build: <crate>` directive builds a crate from
 //! [`auxiliary/`](crate::paths::auxiliary_src_dir), [materialized](materialize_all) once per run
 //! into [`aux_build_root`], and adds it as a dependency. See
-//! `cgp-knowledge-base/cargo-cgp/implementation/testing.md`.
+//! `cgp-knowledge-base/cargo-cgp/implementation/testing/harness.md`.
 
 use std::fs;
 use std::path::{Path, PathBuf};

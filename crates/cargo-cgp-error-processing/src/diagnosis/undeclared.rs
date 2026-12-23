@@ -1,7 +1,8 @@
 //! The rustc-free models and wording for an undeclared-trait failure (`[CGP-E030]`) and for a
 //! composite body that calls its steps out of order (`[CGP-E072]`).
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md` and
+//! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
 
 use crate::code::{COMPOSITE_STEP_OUT_OF_ORDER, UNDECLARED_TRAIT};
 use crate::diagnosis::wording::quoted_list;

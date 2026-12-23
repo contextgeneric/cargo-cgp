@@ -120,7 +120,7 @@ pub const NO_EXPANSION: &str = "// no expansion: compilation stops before macro 
 /// Compile one fixture through plain `cargo check`, with no `cargo-cgp` or driver, and return its
 /// rendered diagnostics from stderr with its exit status: the baseline the tool's `.cgp.stderr`
 /// improves on, run on one thread through [`baseline_rustflags`] and in its own `target-rust/`
-/// directory. See `cgp-knowledge-base/cargo-cgp/implementation/testing.md`.
+/// directory. See `cgp-knowledge-base/cargo-cgp/implementation/testing/harness.md`.
 pub fn run_fixture_rust(harness_crate: &Path, fixture: &Path, timeout: Duration) -> Run {
     fs::copy(fixture, harness_crate.join("src/main.rs"))
         .unwrap_or_else(|e| panic!("copying fixture {}: {e}", fixture.display()));
@@ -193,7 +193,7 @@ fn join_flags(base: Option<&str>, extra: Option<&str>) -> String {
 
 /// Copy the fixture in as the throwaway crate's `src/main.rs`, which forces cargo to recompile, and
 /// run `cargo-cgp` with the given arguments, under `env` from [`tool_env`] and with
-/// `CARGO_CGP_NO_MANAGE` set; see `cgp-knowledge-base/cargo-cgp/implementation/testing.md`.
+/// `CARGO_CGP_NO_MANAGE` set; see `cgp-knowledge-base/cargo-cgp/implementation/testing/harness.md`.
 ///
 /// Each worker's tool passes build in that worker's own `target/cgp`: `CARGO_TARGET_DIR` names the
 /// worker's `target/`, so a `build.target-dir` in the user's cargo configuration, or an inherited

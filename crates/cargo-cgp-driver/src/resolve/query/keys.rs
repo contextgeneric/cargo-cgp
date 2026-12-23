@@ -68,9 +68,9 @@ pub fn render_lookup_trait(tcx: TyCtxt<'_>, impl_did: DefId) -> String {
 /// other type prints as itself, arguments included (`Wrap<u64>`); a generic segment, such as an
 /// `open` key's per-entry generic or a `for`-loop key parameter, prints its parameter name
 /// (`@ComputerComponent.Code.u64`). The `__Wildcard__` tail `cgp`'s macros end a key with is left
-/// out, since the programmer never wrote it, so a key reads exactly as its entry wrote it. The bare
-/// The rewritten conflict message uses the bare `@…` form (no `Path!(…)` wrapper). `None` on a
-/// spine that is not `PathCons`/`Nil`.
+/// out, since the programmer never wrote it, so a key reads exactly as its entry wrote it. The
+/// result is the bare `@…` form that a rewritten message uses, without a `Path!(…)` wrapper. `None`
+/// on a spine that is not `PathCons`/`Nil`.
 pub fn render_path<'tcx>(tcx: TyCtxt<'tcx>, path: Ty<'tcx>) -> Option<String> {
     let mut segments: Vec<String> = Vec::new();
     let mut current = path;

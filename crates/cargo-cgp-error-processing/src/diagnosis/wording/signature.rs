@@ -5,10 +5,10 @@ use crate::diagnosis::wording::lead::root_cause_lead;
 
 /// A span-independent signature identifying *the same wiring failure* across the several
 /// diagnostics one mistake produces, built from the context, the failing consumer traits, and each
-/// leaf's root-cause lead. It is textual because the de-duplication ledger compares it with
-/// rendered-message keys.
+/// leaf's root-cause lead. It is textual because the de-duplication ledger keeps all its keys in
+/// one set of strings.
 ///
-/// See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
+/// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/merging.md`.
 pub fn cause_signature(resolved: &Resolved) -> String {
     let mut consumers = resolved.consumers.clone();
     consumers.sort();

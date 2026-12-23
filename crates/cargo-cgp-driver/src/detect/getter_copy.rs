@@ -1,6 +1,6 @@
 //! Detecting a getter trait whose owned return is not `Copy` (`[CGP-E071]`).
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/getters.md`.
 
 use cargo_cgp_error_processing::{GetterReturnsNonCopy, OwnedGetter};
 use rustc_hir::def::{DefKind, Res};

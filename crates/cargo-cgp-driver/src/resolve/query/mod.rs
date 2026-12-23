@@ -2,7 +2,10 @@
 //! compiler and decides no resolution, and the resolver's other modules and the class detectors
 //! import from here, while nothing here imports them.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/recognizers.md` for what
+//! counts as an item of CGP, and
+//! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/expression-typer.md` for the
+//! reading of an expression's type.
 
 mod argument_ty;
 mod binding;

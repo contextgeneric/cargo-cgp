@@ -11,7 +11,7 @@
 //! that stops, and the `after_analysis` callback transforms it for one that does not
 //! ([`transform_deferred`]), each with no lock held. Diagnostics emitted before or after the
 //! analysis, such as name resolution's, keep the streaming path. See
-//! `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
+//! `cgp-knowledge-base/cargo-cgp/implementation/emitter/deferral.md`.
 
 use std::any::Any;
 use std::cell::RefCell;
@@ -120,7 +120,7 @@ pub fn override_required_analysis(_session: &Session, providers: &mut Providers)
 /// (`DEFERRING` holds) exactly when the original returned and no error other than a lint's was
 /// reported; otherwise the queue has been transformed.
 ///
-/// See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md` for the batches and the
+/// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/deferral.md` for the batches and the
 /// unwinds.
 fn required_analysis_deferred(tcx: TyCtxt<'_>, key: ()) {
     let original = *ORIGINAL_REQUIRED_ANALYSIS

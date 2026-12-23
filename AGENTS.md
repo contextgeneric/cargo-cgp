@@ -40,13 +40,13 @@ Read how the tool works and what CGP's errors are before changing either:
 
 - Invoke the `/cgp` skill when a task touches CGP constructs or their diagnostics.
 - Read the [error catalog](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/README.md)
-  and the relevant reference and implementation documents, starting with
-  [usage](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/usage.md),
-  [typed-resolution](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/typed-resolution/overview.md),
-  the [driver](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/driver/program.md),
-  and [testing](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/testing.md),
-  plus troubleshooting, the error-code catalog, diagnostic reshapes, error processing, architecture, and
-  rustc diagnostic internals when the task reaches them.
+  for CGP's error classes, and
+  [usage](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/usage.md)
+  for what the tool does.
+- Read the [architecture](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/architecture.md),
+  then the documents that
+  [the table of tasks](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/README.md#which-documents-a-task-needs)
+  names for the task.
 - Treat the Rust compiler and Clippy checkouts under `../external/` as read-only ground truth; cite
   them, never edit them, and never depend on them.
 - Read the `cgp` source to understand CGP behavior; never modify it.

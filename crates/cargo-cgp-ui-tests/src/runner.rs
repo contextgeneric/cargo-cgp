@@ -1,6 +1,6 @@
 //! Scheduling fixtures across a pool of workers, each with its own throwaway crate, reporting each
 //! result through a `done` callback in completion order; see
-//! `cgp-knowledge-base/cargo-cgp/implementation/testing.md`.
+//! `cgp-knowledge-base/cargo-cgp/implementation/testing/harness.md`.
 
 use std::path::Path;
 use std::sync::Mutex;

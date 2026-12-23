@@ -1,6 +1,6 @@
 //! Recognizing the enums whose `#[derive(CgpData)]` rejected a variant.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/rejected-derives.md`.
 
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::TyCtxt;

@@ -2,7 +2,8 @@
 //! (`[CGP-E030]`), and a `#[cgp_builder]` body that calls a step before the step that produces its
 //! input (`[CGP-E072]`).
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md` and
+//! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
 
 use cargo_cgp_error_processing::{CompositeStepOutOfOrder, UndeclaredTrait};
 use rustc_hir::def::{DefKind, Res};
@@ -33,7 +34,7 @@ pub enum UndeclaredCall {
 /// diagnostic is not one. Everything is keyed on `primary_span`, the failing method call, never on
 /// the diagnostic's note spans, which point at other generated impls.
 ///
-/// See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md` for the
+/// See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md` for the
 /// conditions it checks.
 pub fn detect_undeclared_trait(
     tcx: TyCtxt<'_>,
@@ -103,7 +104,7 @@ pub fn detect_undeclared_trait(
 /// The first such pair decides, in the order of `traits_with_method` and then of the impl's
 /// clauses. `Self` is not the `Output` of any step, so a step bound on `Self` never pairs.
 ///
-/// See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+/// See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
 pub fn detect_composite_step_out_of_order<'tcx>(
     tcx: TyCtxt<'tcx>,
     primary_span: Span,

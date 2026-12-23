@@ -2,7 +2,7 @@
 //! `after_expansion` callback. The buffer is read and written under the output's lock, and the
 //! planning, which runs compiler queries, runs with the lock released.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
 use cargo_cgp_error_processing::{
     ClassPlan, UnresolvedWiringName, is_missing_type_parameter_help_text,

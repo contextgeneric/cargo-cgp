@@ -275,7 +275,7 @@ fn mixed_causes_get_one_help_per_kind_in_cause_order() {
 
 // Property: a field is named with its type only when every route to it agrees on the type (the
 //   error-code catalog's `CGP-E110`;
-//   cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/output.md).
+//   cgp-knowledge-base/cargo-cgp/implementation/causes/fields.md).
 #[test]
 fn a_field_reached_with_two_required_types_is_one_cause_named_without_a_type() {
     // The required type is not part of the cause's identity, so the two routes stay one cause; they

@@ -1,7 +1,7 @@
 //! The rustc-free model and wording for a hand-written impl that overlaps a `#[cgp_auto_dispatch]`
 //! trait's blanket impl (`[CGP-E023]`).
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/dispatch-overlaps.md`.
 
 use crate::code::AUTO_DISPATCH_OVERLAP;
 

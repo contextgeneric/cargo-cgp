@@ -2,8 +2,8 @@
 //! [`CgpEmitter`] acts on each diagnostic before handing it to a real inner emitter, so the result
 //! reaches cargo shaped and rendered like vanilla `rustc`.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md` and
-//! `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/emitter/README.md` and
+//! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/README.md`.
 
 mod attribute_splice;
 mod buffer;

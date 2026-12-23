@@ -1,7 +1,7 @@
 //! Dropping a suggestion that names an identifier a CGP macro generated, or eliding the lifetime
 //! such a suggestion would insert.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/emitter/dropped-suggestions.md`.
 
 use cargo_cgp_error_processing::{ELIDED_LIFETIME_HELP, elide_generated_lifetimes, reserved_names};
 use rustc_errors::codes::E0106;

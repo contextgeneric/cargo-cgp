@@ -1,6 +1,6 @@
 //! Recognizing a hand-written impl that overlaps a `#[cgp_auto_dispatch]` trait's blanket impl.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/dispatch-overlaps.md`.
 
 use cargo_cgp_error_processing::{AutoDispatchOverlap, OverlapTarget};
 use rustc_middle::ty::print::with_forced_trimmed_paths;

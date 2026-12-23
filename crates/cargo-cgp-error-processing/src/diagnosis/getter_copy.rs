@@ -1,7 +1,7 @@
 //! The rustc-free model and wording for a getter trait that returns a non-`Copy` field by value
 //! (`[CGP-E071]`).
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/getters.md`.
 
 use crate::code::GETTER_RETURNS_NON_COPY;
 use crate::diagnosis::leaf::{BorrowShape, borrowed_type};

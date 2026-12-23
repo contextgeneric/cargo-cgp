@@ -12,7 +12,7 @@
 # contain compiler diagnostics, and a diagnostic pointing into the standard library shows
 # the `core`/`std` source line only when that component is present, so without it here, a
 # snapshot would depend on whichever components a contributor's toolchain happened to pick
-# up. See cgp-knowledge-base/cargo-cgp/implementation/testing.md.
+# up. See cgp-knowledge-base/cargo-cgp/implementation/testing/harness.md.
 [toolchain]
 channel    = "nightly-2026-12-18"
 components = ["rustc-dev", "llvm-tools", "rust-src", "clippy", "rustfmt"]

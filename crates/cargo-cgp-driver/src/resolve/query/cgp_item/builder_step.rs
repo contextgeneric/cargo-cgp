@@ -32,9 +32,9 @@ pub enum BuilderStepMarker<'tcx> {
 /// three markers, the first such supertrait deciding; a `Field` or `Record` holds that marker's
 /// argument.
 ///
-/// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md` for the anchors
-/// that classify a step's call, and `cgp-knowledge-base/cgp/reference/attributes/builder.md` for
-/// the markers.
+/// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/recognizers.md` for what
+/// counts as a builder step, and `cgp-knowledge-base/cgp/reference/attributes/builder.md` for the
+/// markers.
 pub fn builder_step_marker(tcx: TyCtxt<'_>, def_id: DefId) -> Option<BuilderStepMarker<'_>> {
     if !tcx.is_trait(def_id) {
         return None;

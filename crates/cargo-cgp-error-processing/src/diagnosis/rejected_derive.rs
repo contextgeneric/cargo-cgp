@@ -1,6 +1,6 @@
 //! Recognizing a failure that only follows from a `#[derive(CgpData)]` that rejected a variant.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/driver/diagnostic-reshapes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/rejected-derives.md`.
 
 use crate::diagnosis::{Cause, Leaf};
 
