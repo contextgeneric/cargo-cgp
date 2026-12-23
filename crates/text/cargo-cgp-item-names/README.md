@@ -10,7 +10,8 @@ Context-Generic Programming (CGP) extends Rust with pluggable trait implementati
 explains the compiler errors that a mistake in wiring them gives. To do so, it must find CGP's own
 items in the program that it checks. Where it can ask the compiler about a trait or a type, it
 compares both the name and the crate that defines the item, so that one of yours with the same name
-is not taken for CGP's. This crate holds those names:
+is not taken for CGP's. In the text of a message, it has only the name to go by. This crate holds
+those names:
 
 ```rust
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DATA_DERIVES, IS_PROVIDER_FOR_TRAIT};

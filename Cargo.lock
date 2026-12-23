@@ -133,6 +133,7 @@ version = "0.1.0"
 name = "cargo-cgp-missing-field"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-item-names",
  "cargo-cgp-macro-names",
  "cargo-cgp-strip-paths",
 ]
@@ -170,6 +171,7 @@ dependencies = [
 name = "cargo-cgp-rewrite"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-item-names",
  "cargo-cgp-macro-names",
  "cgp",
 ]
@@ -184,6 +186,9 @@ dependencies = [
 [[package]]
 name = "cargo-cgp-signals"
 version = "0.1.0"
+dependencies = [
+ "cargo-cgp-item-names",
+]
 
 [[package]]
 name = "cargo-cgp-similar"
@@ -196,6 +201,7 @@ dependencies = [
 name = "cargo-cgp-strip-paths"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-item-names",
  "cargo-cgp-syntax",
 ]
 

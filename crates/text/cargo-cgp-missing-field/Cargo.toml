@@ -12,6 +12,7 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
+cargo-cgp-item-names = { workspace = true }
 cargo-cgp-macro-names = { workspace = true }
 cargo-cgp-strip-paths = { workspace = true }
 

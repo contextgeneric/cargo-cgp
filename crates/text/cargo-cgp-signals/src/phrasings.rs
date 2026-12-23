@@ -4,12 +4,20 @@
 //! and the typed resolver, or the span checks around a cascade, still verifies the real condition
 //! before anything is rewritten or dropped.
 
+use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, HAS_FIELD_TRAIT, IS_PROVIDER_FOR_TRAIT};
+
 /// Whether a message mentions a CGP wiring trait: the cheap pre-filter that makes a diagnostic a
 /// typed-resolution candidate even when its rustc code alone would not. `HasField` catches a
 /// use-site failure (a consumer-method `E0599`), whose text names the missing leaf but not
 /// `CanUseComponent`/`IsProviderFor`.
 pub fn mentions_wiring_text(text: &str) -> bool {
-    text.contains("CanUseComponent") || text.contains("IsProviderFor") || text.contains("HasField")
+    [
+        CAN_USE_COMPONENT_TRAIT,
+        IS_PROVIDER_FOR_TRAIT,
+        HAS_FIELD_TRAIT,
+    ]
+    .iter()
+    .any(|name| text.contains(name))
 }
 
 /// Whether a main message is the method-bounds `E0599` shape, "the method `…` exists … but its

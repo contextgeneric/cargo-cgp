@@ -7,12 +7,15 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/post-processing.md` for when it fires and which
 //! clauses keep rustc's wording.
 
+use cargo_cgp_item_names::HAS_FIELD_TRAIT;
 use cargo_cgp_macro_names::is_reserved_name;
 use cargo_cgp_strip_paths::strip_module_paths;
 
 /// The text that opens the unmet-`HasField` clause, once prefixes are stripped and the
 /// symbol resugared.
-const ANCHOR: &str = "the trait `HasField<Symbol!(\"";
+fn clause_opening() -> String {
+    format!("the trait `{HAS_FIELD_TRAIT}<Symbol!(\"")
+}
 
 /// Does the text show the context implementing `HasField` for at least one field? Both of rustc's
 /// "similar impl" phrasings count; their absence across the whole diagnostic means no impls at all.
@@ -21,7 +24,8 @@ const ANCHOR: &str = "the trait `HasField<Symbol!(\"";
 /// message's fragments joined, since rustc highlights the `is` of `is implemented for it` apart.
 pub fn context_has_hasfield_impls(text: &str) -> bool {
     let text = strip_module_paths(text).unwrap_or_else(|| text.to_owned());
-    text.contains("is implemented for it") || text.contains("implements trait `HasField")
+    text.contains("is implemented for it")
+        || text.contains(&format!("implements trait `{HAS_FIELD_TRAIT}"))
 }
 
 /// Rewrite every unmet-`HasField` clause in `text` that names a missing field into
@@ -38,15 +42,15 @@ pub fn rewrite_missing_fields(text: &str, has_field_impls: bool) -> Option<Strin
     let mut rest = text;
     let mut changed = false;
 
-    while let Some(index) = rest.find(ANCHOR) {
-        out.push_str(&rest[..index]);
-        let candidate = &rest[index..];
+    let opening = clause_opening();
+    while let Some((before, after_opening)) = rest.split_once(&opening) {
+        out.push_str(before);
 
-        let Some((field, context, after_clause)) = parse_clause(candidate)
+        let Some((field, context, after_clause)) = parse_clause(after_opening)
             .filter(|(field, context, _)| names_a_missing_field(field, context))
         else {
-            out.push_str(ANCHOR);
-            rest = &candidate[ANCHOR.len()..];
+            out.push_str(&opening);
+            rest = after_opening;
             continue;
         };
 
@@ -55,8 +59,7 @@ pub fn rewrite_missing_fields(text: &str, has_field_impls: bool) -> Option<Strin
         // Absorb the inline single-impl landmark when it directly follows the clause, so it does
         // not dangle after the rewrite. The separate multi-impl note (when present instead) is
         // left in place.
-        let after = consume_inline_landmark(after_clause).unwrap_or(after_clause);
-        rest = &candidate[candidate.len() - after.len()..];
+        rest = consume_inline_landmark(after_clause).unwrap_or(after_clause);
     }
 
     out.push_str(rest);
@@ -72,11 +75,10 @@ fn names_a_missing_field(field: &str, context: &str) -> bool {
     !numeric && !generated
 }
 
-/// Parse `the trait `HasField<Symbol!("FIELD")>` is not implemented for `CONTEXT`` at the
-/// start of `input`, returning the field, the context, and the text after the clause.
-fn parse_clause(input: &str) -> Option<(String, String, &str)> {
-    let rest = input.strip_prefix(ANCHOR)?;
-    let (field, rest) = take_until(rest, "\")")?;
+/// Parse the rest of `the trait `HasField<Symbol!("FIELD")>` is not implemented for `CONTEXT``
+/// after its [`clause_opening`], returning the field, the context, and the text after the clause.
+fn parse_clause(after_opening: &str) -> Option<(String, String, &str)> {
+    let (field, rest) = take_until(after_opening, "\")")?;
     let rest = rest.strip_prefix(">` is not implemented for `")?;
     let (context, rest) = take_until(rest, "`")?;
     Some((field.to_owned(), context.to_owned(), rest))
@@ -86,7 +88,7 @@ fn parse_clause(input: &str) -> Option<(String, String, &str)> {
 /// directly follows, return the text after it; otherwise `None`.
 fn consume_inline_landmark(after_clause: &str) -> Option<&str> {
     let trimmed = after_clause.trim_start();
-    if !trimmed.starts_with("but trait `HasField<") {
+    if !trimmed.starts_with(&format!("but trait `{HAS_FIELD_TRAIT}<")) {
         return None;
     }
     const END: &str = "is implemented for it";

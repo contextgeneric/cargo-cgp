@@ -5,6 +5,7 @@
 //! in the map that the context holds in its field `names`. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/text-rewrite.md`.
 
+use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_macro_names::is_reserved_name;
 use cgp::prelude::*;
 
@@ -48,7 +49,7 @@ pub fn rewrite_required_for(
     let args = split_top_level(args_str);
 
     match last_segment(path) {
-        "IsProviderFor" => {
+        IS_PROVIDER_FOR_TRAIT => {
             // `IsProviderFor<Component, Context, Params?>`: the provider (`subject`)
             // implements the provider trait behind `Component` for `Context`.
             let component = args.first()?.trim();
@@ -65,7 +66,7 @@ pub fn rewrite_required_for(
                 entry.provider
             ))
         }
-        "CanUseComponent" => {
+        CAN_USE_COMPONENT_TRAIT => {
             // `CanUseComponent<Component, Params?>`: the context (`subject`) implements
             // the consumer trait behind `Component`.
             let component = args.first()?.trim();
@@ -107,7 +108,7 @@ pub fn rewrite_trait_bound(
     let args = split_top_level(parsed.args);
 
     match parsed.trait_name {
-        "IsProviderFor" if args.len() >= 2 => {
+        IS_PROVIDER_FOR_TRAIT if args.len() >= 2 => {
             // `IsProviderFor<Marker, Context, Params?>`: the context is named in prose, and
             // the provider trait's generics are the component's extra parameters.
             let component = args[0].trim();

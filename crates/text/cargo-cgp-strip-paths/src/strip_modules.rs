@@ -4,6 +4,10 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/path-strips.md` for which runs it rewrites and
 //! which it leaves.
 
+use cargo_cgp_item_names::{
+    CGP_UMBRELLA_CRATE, CHARS_TYPE, CONS_TYPE, EITHER_TYPE, FIELD_TYPE, HAS_FIELD_TRAIT,
+    INDEX_TYPE, NIL_TYPE, PATH_CONS_TYPE, SYMBOL_TYPE, VOID_TYPE,
+};
 use cargo_cgp_syntax::string_literal_end;
 
 use crate::ambiguous::AmbiguousNames;
@@ -20,7 +24,16 @@ pub fn strip_module_paths(text: &str) -> Option<String> {
 /// Some of them are ambiguous (`std::str::Chars`, `std::ops::Index`), but in a CGP diagnostic they
 /// are the encoding the later stages fold away.
 pub const CGP_ENCODING_NAMES: &[&str] = &[
-    "Symbol", "Chars", "Nil", "Cons", "Either", "Void", "PathCons", "Field", "Index", "HasField",
+    SYMBOL_TYPE,
+    CHARS_TYPE,
+    NIL_TYPE,
+    CONS_TYPE,
+    EITHER_TYPE,
+    VOID_TYPE,
+    PATH_CONS_TYPE,
+    FIELD_TYPE,
+    INDEX_TYPE,
+    HAS_FIELD_TRAIT,
 ];
 
 /// Strip module qualifiers from `text` except where they tell two items apart: collapse each
@@ -31,7 +44,7 @@ pub const CGP_ENCODING_NAMES: &[&str] = &[
 /// [`CGP_ENCODING_NAMES`]. Returns the rewritten text when any run was collapsed, `None` otherwise.
 pub fn strip_unambiguous_paths(text: &str, ambiguous: &AmbiguousNames) -> Option<String> {
     collapse_paths(text, |path, first_segment, last_segment| {
-        first_segment == "cgp"
+        first_segment == CGP_UMBRELLA_CRATE
             || CGP_ENCODING_NAMES.contains(&last_segment)
             || !ambiguous.keeps_qualifier(path, last_segment)
     })
