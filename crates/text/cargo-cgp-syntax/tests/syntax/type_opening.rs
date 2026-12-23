@@ -27,6 +27,14 @@ fn a_name_alone_is_not_the_end_of_a_longer_one() {
     assert_eq!(find_opening("Cons<u8>", "Cons", NameStart::Alone), Some(0));
 }
 
+// Concern: a search that steps over whole matches of the name misses one that overlaps the match
+// before it.
+// Handled: `find_opening` looks at each `<`, and reads the name that ends there.
+#[test]
+fn a_name_that_overlaps_itself_is_found() {
+    assert_eq!(find_opening("AAA<u8>", "AA", NameStart::Anywhere), Some(1));
+}
+
 // Property: for all `text` starting with `name` and a `<`, `after_opening` gives the rest, which
 // starts `opening_len(name)` bytes in, and `None` for any other text.
 #[test]

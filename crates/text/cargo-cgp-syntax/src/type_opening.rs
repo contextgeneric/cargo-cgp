@@ -12,16 +12,11 @@ pub enum NameStart {
 
 /// The byte offset of the first `name` in `text` that a `<` follows directly and that starts where
 /// `start` allows.
-///
-/// Precondition: `name` is not empty.
 pub fn find_opening(text: &str, name: &str, start: NameStart) -> Option<usize> {
-    text.match_indices(name)
-        .map(|(index, _)| index)
-        .find(|&index| {
-            let stands_alone = !text[..index].ends_with(is_name_char);
-            after_opening(&text[index..], name).is_some()
-                && (start == NameStart::Anywhere || stands_alone)
-        })
+    text.match_indices('<')
+        .filter_map(|(bracket, _)| text[..bracket].strip_suffix(name))
+        .find(|before| start == NameStart::Anywhere || !before.ends_with(is_name_char))
+        .map(str::len)
 }
 
 /// The text after `name` and its `<`, or `None` when `text` does not start with the two.
