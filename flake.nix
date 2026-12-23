@@ -75,7 +75,13 @@
           pname = "cargo-cgp";
           version = "0.1.0";
           inherit src;
-          cargoLock.lockFile = ./Cargo.lock;
+          cargoLock = {
+            lockFile = ./Cargo.lock;
+            # `cgp` comes from Git until its 0.9.0 is published, and Nix needs the hash of each Git
+            # source. One entry covers every crate of the source. Update it with the revision in
+            # `Cargo.lock`: `nix build` prints the new hash when this one is stale.
+            outputHashes."cgp-0.8.0" = "sha256-QQylCm3//bBFD8ElP5K1Rl7Udnqi3LMVTb5U1b+lyJM=";
+          };
 
           # Build only the two shipped binaries. `cargo-cgp-error-processing` builds as a
           # dependency of the driver; `cargo-cgp-ui-tests` (the snapshot harness) is left
