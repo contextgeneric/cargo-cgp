@@ -33,7 +33,7 @@ mod use_type_misspelling;
 
 pub use attribute_splice::drop_attribute_splices;
 pub use buffer::*;
-pub use cgp_emitter::{CgpEmitter, DeferringEmitter};
+pub use cgp_emitter::*;
 pub use check_entry::*;
 pub use containment::{contain, install_panic_hooks, is_closed_stdout_panic};
 pub use core_field::CoreField;

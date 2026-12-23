@@ -25,13 +25,15 @@ use crate::emitter::crate_facts::{
 use crate::emitter::deferred::{DeferredTarget, defer, is_deferring, register_target, take_queued};
 use crate::emitter::diagnostic_resolver::CanResolveDiagnostic;
 use crate::emitter::edit::{bound_candidate_lists, push_suggestion};
-use crate::emitter::emitter_core::EmitterCore;
+use crate::emitter::emitter_core::{EmitterCore, HasEmitterCoreType};
 use crate::emitter::fallback::{render_or_untransformed, transform_or_original};
 use crate::emitter::flush::render;
 use crate::emitter::order::sort_canonically;
 use crate::emitter::output::{lock_output, register_output};
 use crate::emitter::pipeline::{
-    CanEditBuffer, CanReadUnprovableRequirements, CanRunStage, Reshape, apply_reshape,
+    BufferEditor, BufferEditorComponent, CanRunStage, HasDiagnosticType, HasReshapeType,
+    HasSpanType, Reshape, UnprovableRequirementReader, UnprovableRequirementReaderComponent,
+    apply_reshape,
 };
 use crate::emitter::stage::{CgpImplMisuses, Resolution, UnimportedMemory};
 use crate::resolve::cache::ResolveCache;
@@ -175,33 +177,43 @@ impl<E: Emitter> CgpEmitter<E> {
     }
 }
 
-impl<E: Emitter> CanEditBuffer for CgpEmitter<E> {
-    fn drop_where(&mut self, is_sibling: &dyn Fn(&DiagInner) -> bool) {
-        self.emitter_core
-            .output()
-            .buffer
-            .retain(|entry| match entry {
-                BufEntry::Plain(diag) => !is_sibling(diag),
-                BufEntry::Pending(pending) => !is_sibling(&pending.diag),
-                BufEntry::Resolved(_) => true,
-            });
+/// Edits the buffer of the core. Each edit holds the buffer's lock for itself alone.
+#[cgp_impl(new EditBufferInCore)]
+#[use_type(
+    HasEmitterCoreType.{open EmitterCore},
+    HasDiagnosticType.{Diagnostic = DiagInner},
+    HasSpanType.{Span = Span},
+    HasReshapeType.{open Reshape},
+)]
+impl BufferEditor {
+    fn drop_where(
+        &mut self,
+        #[implicit] emitter_core: &EmitterCore,
+        is_sibling: &dyn Fn(&Diagnostic) -> bool,
+    ) {
+        emitter_core.output().buffer.retain(|entry| match entry {
+            BufEntry::Plain(diag) => !is_sibling(diag),
+            BufEntry::Pending(pending) => !is_sibling(&pending.diag),
+            BufEntry::Resolved(_) => true,
+        });
     }
 
     fn reshape_first(
         &mut self,
-        is_use: &dyn Fn(&DiagInner) -> bool,
-        reshape: Reshape<Self>,
+        #[implicit] emitter_core: &EmitterCore,
+        is_use: &dyn Fn(&Diagnostic) -> bool,
+        reshape: Reshape,
     ) -> Option<Span> {
         let mut reshape = Some(reshape);
         let mut reshaped = None;
-        self.emitter_core.output().buffer.retain_mut(|entry| {
+        emitter_core.output().buffer.retain_mut(|entry| {
             let BufEntry::Plain(diag) = entry else {
                 return true;
             };
             if !is_use(diag) {
                 return true;
             }
-            let Some(Reshape::<Self> { plan, span, .. }) = reshape.take() else {
+            let Some(Reshape { plan, span, .. }) = reshape.take() else {
                 return false;
             };
             reshaped = diag.span.primary_span();
@@ -212,9 +224,12 @@ impl<E: Emitter> CanEditBuffer for CgpEmitter<E> {
     }
 }
 
-impl<E: Emitter> CanReadUnprovableRequirements for CgpEmitter<E> {
-    fn unprovable_requirements(&self) -> Vec<String> {
-        self.emitter_core.output().unprovable_requirements.clone()
+/// Reads the requirements that the name-resolution pass recorded in the output of the core.
+#[cgp_impl(new ReadRequirementsFromCore)]
+#[use_type(HasEmitterCoreType.{open EmitterCore})]
+impl UnprovableRequirementReader {
+    fn unprovable_requirements(&self, #[implicit] emitter_core: &EmitterCore) -> Vec<String> {
+        emitter_core.output().unprovable_requirements.clone()
     }
 }
 
