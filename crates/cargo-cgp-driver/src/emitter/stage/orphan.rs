@@ -1,13 +1,13 @@
 //! The stage for an orphan-rule namespace registration.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, mentions_orphan_param_text};
+use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy, mentions_orphan_param_text};
 use rustc_errors::DiagInner;
 use rustc_errors::codes::{E0117, E0210};
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect;
 use crate::emitter::edit::main_message_text;
-use crate::emitter::pipeline::{Reshape, SpanPolicy};
+use crate::emitter::pipeline::Reshape;
 
 /// Reword the `E0210` (or its sibling `E0117`) of a crate registering wiring into a foreign
 /// namespace keyed on a foreign key. The raw error names the machinery parameter and frames a

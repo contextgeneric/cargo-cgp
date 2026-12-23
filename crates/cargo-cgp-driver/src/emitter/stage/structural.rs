@@ -1,14 +1,15 @@
 //! The stage for a structural mistake in a wiring or its checks.
 
 use cargo_cgp_error_processing::{
-    Claim, ClassPlan, FIRST_CHECK_TABLE_LABEL, SECOND_CHECK_TABLE_LABEL, StructuralMistake,
+    Claim, ClassPlan, FIRST_CHECK_TABLE_LABEL, SECOND_CHECK_TABLE_LABEL, SpanPolicy,
+    StructuralMistake,
 };
 use rustc_errors::codes::{E0119, E0207, E0277, E0428};
 use rustc_errors::{DiagArgValue, DiagInner};
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect;
-use crate::emitter::pipeline::{Reshape, SpanPolicy};
+use crate::emitter::pipeline::Reshape;
 
 /// The structural stage, with its memory: the structural mistakes already reported, so a mistake
 /// rustc reports as several errors becomes one.

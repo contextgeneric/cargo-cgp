@@ -1,12 +1,12 @@
 //! The stage for a consumer trait written as a wiring key.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan};
+use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
 use rustc_errors::DiagInner;
 use rustc_errors::codes::E0782;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect;
-use crate::emitter::pipeline::{Reshape, SpanPolicy};
+use crate::emitter::pipeline::Reshape;
 
 /// Reword the `E0782` a consumer trait as a wiring key produces. rustc reports a trait where a type
 /// belongs and suggests `dyn`; the reshape names the component the key should be.

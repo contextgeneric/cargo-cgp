@@ -1,13 +1,13 @@
 //! The stage for an impl beside a `#[cgp_auto_dispatch]` trait's blanket impl.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan};
+use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
 use rustc_errors::DiagInner;
 use rustc_errors::codes::E0119;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
-use crate::emitter::pipeline::{Reshape, SpanPolicy};
+use crate::emitter::pipeline::Reshape;
 
 /// Reword the `E0119` between a hand-written impl of a `#[cgp_auto_dispatch]` trait and the
 /// macro's blanket impl as `[CGP-E023]`, keeping rustc's two carets. rustc names neither the macro

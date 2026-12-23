@@ -1,10 +1,9 @@
 //! Writing a reshape's wording and span into the diagnostic.
 
-use cargo_cgp_error_processing::ClassPlan;
+use cargo_cgp_error_processing::{ClassPlan, SpanPolicy};
 use rustc_errors::{DiagInner, MultiSpan, Sublevel};
 
 use crate::emitter::edit::{replace_header, subdiag, two_definitions_span};
-use crate::emitter::pipeline::SpanPolicy;
 
 /// Write `plan` into `diag` over the spans `span` keeps: the header replaces rustc's message, and
 /// the plan's notes and then its helps replace rustc's notes and suggestions, so each fix follows

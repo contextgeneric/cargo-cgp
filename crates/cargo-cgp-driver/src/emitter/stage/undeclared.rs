@@ -3,7 +3,8 @@
 //! `#[use_provider]`, and a getter's owned return that is not `Copy`.
 
 use cargo_cgp_error_processing::{
-    Claim, ClassPlan, is_copy_bound_text, is_method_bounds_text, is_unbounded_type_param_item_text,
+    Claim, ClassPlan, SpanPolicy, is_copy_bound_text, is_method_bounds_text,
+    is_unbounded_type_param_item_text,
 };
 use rustc_errors::DiagInner;
 use rustc_errors::codes::{E0277, E0599};
@@ -11,7 +12,7 @@ use rustc_middle::ty::TyCtxt;
 
 use crate::detect;
 use crate::emitter::edit::{diag_mentions, diagnostic_spans, main_message_text};
-use crate::emitter::pipeline::{Reshape, SpanPolicy};
+use crate::emitter::pipeline::Reshape;
 
 /// Reword the vague `E0599` a trait called in a `#[cgp_fn]` or `#[cgp_impl]` body without
 /// `#[uses(…)]` produces, since its method cannot resolve on the generated `__Context__`. The

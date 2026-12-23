@@ -7,7 +7,7 @@
 //! the compiler and reshapes the `E0107` whose caret is on the misused trait name, dropping the
 //! rest of the burst.
 
-use cargo_cgp_error_processing::{CgpImplMisuse, Claim, ClassPlan, Leaf, Resolved};
+use cargo_cgp_error_processing::{CgpImplMisuse, Claim, ClassPlan, Leaf, Resolved, SpanPolicy};
 use rustc_errors::codes::{E0107, E0186, E0207, E0308, E0425};
 use rustc_errors::{DiagInner, DiagMessage, Style};
 use rustc_middle::ty::TyCtxt;
@@ -16,7 +16,7 @@ use rustc_span::Span;
 use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::detect::{self, DetectedCgpImplMisuse};
 use crate::emitter::buffer::BufEntry;
-use crate::emitter::pipeline::{BufferEdit, Reshape, SpanPolicy};
+use crate::emitter::pipeline::{BufferEdit, Reshape};
 
 /// The `#[cgp_impl]` misuse stage, with its memory: the crate's `#[cgp_impl]` header mistakes,
 /// detected once.

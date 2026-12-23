@@ -2,7 +2,7 @@
 //! (`[CGP-E080]` to `[CGP-E083]`).
 
 use cargo_cgp_error_processing::{
-    Claim, ClassPlan, is_log_value_bound_text, is_question_mark_conversion_text,
+    Claim, ClassPlan, SpanPolicy, is_log_value_bound_text, is_question_mark_conversion_text,
     is_untyped_raise_bound_text,
 };
 use rustc_errors::DiagInner;
@@ -11,7 +11,7 @@ use rustc_middle::ty::TyCtxt;
 
 use crate::detect;
 use crate::emitter::edit::main_message_text;
-use crate::emitter::pipeline::{Reshape, SpanPolicy};
+use crate::emitter::pipeline::Reshape;
 
 /// Reword the error of a body mistake that a magic method or macro fixes, keeping the caret: a `?`
 /// on a foreign error (`[CGP-E080]`), an untyped `.raise_error()` whose source nothing declares

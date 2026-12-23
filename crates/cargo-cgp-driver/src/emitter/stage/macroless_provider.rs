@@ -1,7 +1,7 @@
 //! The stages for a provider-trait impl written without `#[cgp_provider]`, and the failure it
 //! leaves behind.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, ProviderImplWithoutMacro};
+use cargo_cgp_error_processing::{Claim, ClassPlan, ProviderImplWithoutMacro, SpanPolicy};
 use rustc_errors::DiagInner;
 use rustc_errors::codes::E0277;
 use rustc_middle::ty::TyCtxt;
@@ -9,7 +9,7 @@ use rustc_middle::ty::TyCtxt;
 use crate::config::IS_PROVIDER_FOR_TRAIT;
 use crate::detect;
 use crate::emitter::edit::main_message_text;
-use crate::emitter::pipeline::{Reshape, SpanPolicy};
+use crate::emitter::pipeline::Reshape;
 
 /// The macro-less provider's stages, with their memory: the provider structs reported as written
 /// without `#[cgp_provider]`, so a later failure on one is that report's consequence.

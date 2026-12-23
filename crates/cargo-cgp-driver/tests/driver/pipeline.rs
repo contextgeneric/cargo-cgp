@@ -6,8 +6,8 @@
 //! suggestions (a fix follows the explanation it repairs), and the span policy decides which of
 //! rustc's spans stay. Each test builds its diagnostic over one in-memory source file.
 
-use cargo_cgp_driver::emitter::{SpanPolicy, apply_reshape};
-use cargo_cgp_error_processing::ClassPlan;
+use cargo_cgp_driver::emitter::apply_reshape;
+use cargo_cgp_error_processing::{ClassPlan, SpanPolicy};
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag,
     Sublevel, SuggestionStyle, Suggestions,

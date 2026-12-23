@@ -5,7 +5,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
 use cargo_cgp_error_processing::{
-    Claim, ClassPlan, UnresolvedWiringName, is_missing_type_parameter_help_text,
+    Claim, ClassPlan, SpanPolicy, UnresolvedWiringName, is_missing_type_parameter_help_text,
     overflow_requirement_rest, unresolved_type_in_module, unresolved_type_name,
 };
 use rustc_errors::codes::{E0275, E0425};
@@ -18,7 +18,7 @@ use crate::emitter::buffer::BufEntry;
 use crate::emitter::buffer_pass::buffer_pass;
 use crate::emitter::edit::{main_message_text, push_name_fix, retain_suggestions, subdiag};
 use crate::emitter::output::record_unprovable_requirements;
-use crate::emitter::pipeline::{SpanPolicy, apply_reshape};
+use crate::emitter::pipeline::apply_reshape;
 
 /// Whether `diag` is an `E0275` overflow on one of the `unprovable` requirements a wiring entry
 /// with an unresolved value left (`overflow evaluating the requirement `Person: CanGreet``), the

@@ -1,6 +1,6 @@
 //! The stage for a duplicate-key wiring conflict.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan};
+use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
 use rustc_errors::DiagInner;
 use rustc_errors::codes::E0119;
 use rustc_middle::ty::TyCtxt;
@@ -9,7 +9,7 @@ use rustc_span::Span;
 use crate::config::{DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use crate::detect::{self, ConflictTrait};
 use crate::emitter::edit::main_message_text;
-use crate::emitter::pipeline::{Reshape, SpanPolicy};
+use crate::emitter::pipeline::Reshape;
 
 /// Handle the `E0119` a duplicate `delegate_components!` or `cgp_namespace!` entry produces as one
 /// logical error. The redundant `IsProviderFor` half of the pair is dropped, and the

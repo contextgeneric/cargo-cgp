@@ -1,13 +1,13 @@
 //! The stage for a provider header whose derived component lacks the parameters its key takes.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan};
+use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
 use rustc_errors::DiagInner;
 use rustc_errors::codes::E0107;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect;
 use crate::emitter::edit::main_message_text;
-use crate::emitter::pipeline::{Reshape, SpanPolicy};
+use crate::emitter::pipeline::Reshape;
 
 /// Reword the `E0107` a `#[cgp_impl]` or `#[cgp_provider]` header gives when its component's key
 /// takes parameters, as `name: AreaCalculatorComponent<Shape>` declares, and the header derives the

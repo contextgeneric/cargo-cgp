@@ -1,12 +1,12 @@
 //! The stage for a provider trait named in `#[uses(…)]`.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan};
+use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
 use rustc_errors::DiagInner;
 use rustc_errors::codes::E0107;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect;
-use crate::emitter::pipeline::{Reshape, SpanPolicy};
+use crate::emitter::pipeline::Reshape;
 
 /// Reword the `E0107` that `#[uses(AreaCalculator)]` produces, where a dependency names the
 /// provider trait in place of its consumer trait. rustc reports the provider trait one argument
