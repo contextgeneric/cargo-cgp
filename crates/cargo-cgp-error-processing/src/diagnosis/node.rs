@@ -242,10 +242,11 @@ impl DepNode {
 }
 
 impl DepNode {
-    /// Write each empty list in the hop's types as `Nil`, the payload a fieldless variant
-    /// dispatches. Every hop renders a standalone `Nil` as the `Product![]` a program writes. The
-    /// hops below a dispatch step to a fieldless variant hold that variant's payload, which the
-    /// leaf and the `@Component.Nil` entry name `Nil`. A partial value is left as it is.
+    /// Write each empty list in the hop's trait, in its subject, and in a redirect's key as `Nil`,
+    /// the payload a fieldless variant dispatches. Every hop renders a standalone `Nil` as the
+    /// `Product![]` a program writes. The hops below a dispatch step to a fieldless variant hold
+    /// that variant's payload, which the leaf and the `@Component.Nil` entry name `Nil`. A provider
+    /// and a partial value are left as they are.
     ///
     /// Precondition: the hop is below a dispatch step to a fieldless variant, where each
     /// [`EMPTY_PRODUCT`] stands for that variant's `Nil` payload (assumed: such a hop's types hold

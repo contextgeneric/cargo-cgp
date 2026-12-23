@@ -26,7 +26,7 @@ enum Merged {
 }
 
 /// Merge the helps of each cause in `causes`: the helps of one group become one, which sits where
-/// the first of its causes opened it, and a whole help is listed once.
+/// the first of its causes opened it and names each item once, and a whole help is listed once.
 ///
 /// Property: a whole help that a cause lists before a grouped one comes before that group, also
 ///   when an earlier cause opened the group, unless an earlier cause already listed the whole help.

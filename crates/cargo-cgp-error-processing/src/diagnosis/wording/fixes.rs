@@ -29,12 +29,12 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
             fix,
         }) => {
             if let Some(similar) = &fix.similar {
-                fixes.push(whole(format!(
+                fixes.push(Help::Whole(format!(
                     "a similar field exists on `{owner}`: `{similar}`"
                 )));
             }
             if let Some(tag) = &fix.index_tag {
-                fixes.push(whole(format!(
+                fixes.push(Help::Whole(format!(
                     "a field of the tuple struct `{owner}` is keyed by `{tag}`, not by `Symbol!(\"{name}\")`"
                 )));
             }
@@ -65,7 +65,8 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
             routing,
         }) => {
             fixes.extend(similar_key_fix(owner, similar));
-            fixes.extend(routing.0.as_ref().map(|hint| whole(routing_help(owner, component, hint))));
+            let routing = routing.0.as_ref();
+            fixes.extend(routing.map(|hint| Help::Whole(routing_help(owner, component, hint))));
             fixes.push(Help::Grouped(wire_help(owner, component)));
         }
         Leaf::MissingRedirectWiring(MissingRedirectWiring {
@@ -76,11 +77,13 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
             nil_payload,
         }) => {
             match (&similar.0, &segment.0) {
-                (Some(near), Some(segment)) => fixes.push(whole(key_segment_help(near, segment))),
+                (Some(near), Some(segment)) => {
+                    fixes.push(Help::Whole(key_segment_help(near, segment)));
+                }
                 _ => fixes.extend(similar_key_fix(context, similar)),
             }
             if let Some(variant) = &nil_payload.variant {
-                fixes.push(whole(format!(
+                fixes.push(Help::Whole(format!(
                     "the variant `{variant}` has no fields, so it dispatches its payload as `Nil`, \
                      which `use cgp::core::field::types::Nil;` imports"
                 )));
@@ -96,14 +99,14 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
             component,
             owner,
             delegate: EntryFix(Some(delegate)),
-        }) => fixes.push(whole(format!(
+        }) => fixes.push(Help::Whole(format!(
             "replace the hand-written `DelegateComponent` impl with `delegate_components! {{ {owner} {{ {component}: {delegate} }} }}`"
         ))),
         Leaf::UnboundedParameter(UnboundedParameter {
             param,
             trait_name,
             item,
-        }) => fixes.push(whole(format!(
+        }) => fixes.push(Help::Whole(format!(
             "add the bound `{param}: {trait_name}` to `{item}`"
         ))),
         Leaf::NotAProvider(NotAProvider {
@@ -118,20 +121,20 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
             fixes.extend(core.as_ref().map(|hint| core_provider_help(provider, hint)));
         }
         Leaf::AssocTypeMismatch(mismatch) => {
-            fixes.extend(assoc_mismatch_help(mismatch).map(whole));
-            fixes.extend(dispatch_mismatch_help(mismatch).map(whole));
+            fixes.extend(assoc_mismatch_help(mismatch).map(Help::Whole));
+            fixes.extend(dispatch_mismatch_help(mismatch).map(Help::Whole));
         }
         Leaf::FieldsNotSet(FieldsNotSet { steps, .. }) => {
-            fixes.extend(set_field_helps(steps).map(whole));
+            fixes.extend(set_field_helps(steps).map(Help::Whole));
         }
         Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
             field,
             field_ty,
             fix,
             ..
-        }) => fixes.push(whole(copied_field_help(field, field_ty, fix))),
+        }) => fixes.push(Help::Whole(copied_field_help(field, field_ty, fix))),
         Leaf::SourceWithoutErrorKind(SourceWithoutErrorKind { source, fix, .. }) => {
-            fixes.extend(error_kind_helps(source, fix).into_iter().map(whole));
+            fixes.extend(error_kind_helps(source, fix).into_iter().map(Help::Whole));
         }
         Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
             payload,
@@ -151,7 +154,7 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
             variant,
             trait_name,
             ..
-        }) => fixes.push(whole(format!(
+        }) => fixes.push(Help::Whole(format!(
             "hold `{payload}` in a payload struct, as `{variant}({variant})` with \
              `pub struct {variant}(pub {payload});`, and implement `{trait_name}` for `{variant}`; \
              an impl for `{payload}` conflicts with the macro's blanket impl"
@@ -160,7 +163,7 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
             variant,
             trait_name,
             ..
-        }) => fixes.push(whole(format!(
+        }) => fixes.push(Help::Whole(format!(
             "give the variant `{variant}` a payload, as `{variant}({variant})` with \
              `pub struct {variant};`, and implement `{trait_name}` for `{variant}`, or dispatch the \
              enum with `#[derive_dispatch]`; an impl for `Nil` conflicts with the macro's blanket \
@@ -169,13 +172,13 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
         Leaf::Bound(Bound {
             fix: BoundFix(Some(hint)),
             ..
-        }) => fixes.push(whole(bound_help(hint))),
+        }) => fixes.push(Help::Whole(bound_help(hint))),
         Leaf::FieldAlreadySet(FieldAlreadySet { name, steps, .. }) => {
-            fixes.extend(remove_step_help(name, steps).map(whole));
+            fixes.extend(remove_step_help(name, steps).map(Help::Whole));
         }
         Leaf::MissingVariant(MissingVariant { owner, similar, .. }) => {
             if let Some(similar) = &similar.0 {
-                fixes.push(whole(format!(
+                fixes.push(Help::Whole(format!(
                     "a similar variant exists on `{owner}`: `{similar}`"
                 )));
             }
@@ -188,7 +191,7 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
         Leaf::FieldNotOptional(FieldNotOptional {
             convert: MethodFix(Some(call)),
             ..
-        }) => fixes.push(whole(format!(
+        }) => fixes.push(Help::Whole(format!(
             "call `{}` on the builder first to hold each field as optional{}",
             call.method,
             trait_note(call)
@@ -199,7 +202,7 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
             ..
         }) => {
             if let Some(replaces) = &call.replaces {
-                fixes.push(whole(format!(
+                fixes.push(Help::Whole(format!(
                     "call `{}` in place of `{replaces}` on {}{}",
                     call.method,
                     kind.with_article(),
@@ -232,7 +235,7 @@ fn adapter_help(provider: &str, adapters: &[Adapter]) -> Option<Help> {
     } else {
         format!(", with {} in scope", imports.join(" and "))
     };
-    Some(whole(format!(
+    Some(Help::Whole(format!(
         "wire {} in place of `{provider}`{scope}",
         named.join(" or ")
     )))
@@ -284,18 +287,18 @@ fn alternatives(items: &[String]) -> String {
 /// The `help` for a misused CGP core provider: what serves the slot in its place.
 fn core_provider_help(provider: &str, hint: &CoreProviderHint) -> Help {
     match hint {
-        CoreProviderHint::UseFields => whole(format!(
+        CoreProviderHint::UseFields => Help::Whole(format!(
             "wire `UseFields` in place of `{provider}`, which reads each method's field by the method's name"
         )),
-        CoreProviderHint::OpenDispatch { component, params } => whole(format!(
+        CoreProviderHint::OpenDispatch { component, params } => Help::Whole(format!(
             "dispatch with `open {component};` and one `@{component}.{}: <provider>` entry per type, in place of `{provider}`",
             params.join(".")
         )),
-        CoreProviderHint::DeriveDispatch { consumer } => whole(format!(
+        CoreProviderHint::DeriveDispatch { consumer } => Help::Whole(format!(
             "add `#[derive_dispatch]` to `{consumer}`, and mark the value each method dispatches on with `#[dispatch]`"
         )),
         CoreProviderHint::DeriveDyn { consumer } => {
-            whole(format!("add `#[derive_dyn]` to `{consumer}`"))
+            Help::Whole(format!("add `#[derive_dyn]` to `{consumer}`"))
         }
     }
 }
@@ -333,7 +336,7 @@ fn other_component_help(
         .iter()
         .map(|provided| format!("`{}`", provided.component))
         .collect();
-    Some(whole(format!(
+    Some(Help::Whole(format!(
         "`{provider}` provides {}: wire it under {}, or wire a provider of `{provider_trait}` here",
         provides
             .iter()
@@ -352,11 +355,6 @@ fn trait_note(call: &SuggestedCall) -> String {
         Some(path) => format!(", with `use {path};` in scope"),
         None => String::new(),
     }
-}
-
-/// A `help` worded whole, never merged with another.
-fn whole(help: String) -> Help {
-    Help::Whole(help)
 }
 
 /// The `help` for a component that `context` does not wire, when no lookup reaches the entries it
@@ -398,7 +396,7 @@ fn key_segment_help(near: &str, segment: &KeySegment) -> String {
 /// The near-miss `help` for a key missing from `context`'s wiring, when it wires a similar one.
 fn similar_key_fix(context: &str, similar: &NearMiss) -> Option<Help> {
     let similar = similar.0.as_ref()?;
-    Some(whole(format!(
+    Some(Help::Whole(format!(
         "a similar key exists in the wiring of `{context}`: `{similar}`"
     )))
 }

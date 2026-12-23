@@ -12,6 +12,17 @@ pub struct Group {
     pub detail: Option<String>,
 }
 
+impl Group {
+    /// The group of `kind` on `owner`, without a detail.
+    pub fn new(kind: &'static str, owner: &str) -> Self {
+        Group {
+            kind,
+            owner: owner.to_owned(),
+            detail: None,
+        }
+    }
+}
+
 /// Words a whole group over its items.
 pub type WordGroup = fn(&Group, &[String]) -> String;
 

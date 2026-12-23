@@ -25,9 +25,9 @@ pub fn cause_headline(code: &str, class_sentence: &str, causes: &[Cause]) -> Str
 
 /// One sentence stating every cause, when they can share one: a single cause, or several of one
 /// kind on one owner (fields missing from one struct, wiring missing from one context, entries
-/// missing from one provider's table, data traits one type lacks, dispatched payloads that lack one
-/// trait). A long list names its first items and counts the rest, which the note lists in full.
-/// `None` for no causes, a mix, or causes that would name one item twice.
+/// missing from one provider's table, data traits one type lacks, dispatched payloads or fieldless
+/// variants that lack one trait). A long list names its first items and counts the rest, which the
+/// note lists in full. `None` for no causes, a mix, or causes that would name one item twice.
 pub fn merged_cause(causes: &[Cause]) -> Option<String> {
     match causes {
         [] => None,
@@ -99,7 +99,8 @@ fn coalesced_class_sentence(members: &[&Resolved]) -> String {
 }
 
 /// The group in which a headline states this cause together with others, or `None` for a cause that
-/// is never stated together with another.
+/// is never stated together with another. Each such group has an item, since a merged headline
+/// lists what its causes add.
 pub fn shared_lead(leaf: &Leaf) -> Option<Grouped> {
     match leaf {
         Leaf::Field(Field {
