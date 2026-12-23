@@ -5,7 +5,12 @@ use cgp::prelude::*;
 use crate::code::{DEP_MISSING_DELEGATE_ENTRY, DEP_MISSING_DISPATCH_ENTRY};
 use crate::diagnosis::cause::{CauseDescriber, CauseDescriberComponent};
 use crate::diagnosis::leaf::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring};
-use crate::diagnosis::wording::missing_wiring;
+
+/// The statement that a context wires nothing for a key: a component marker for a plain missing
+/// wiring, or a redirect path for an unterminated namespace lookup.
+pub fn missing_wiring(context: &str, key: &str) -> String {
+    format!("missing wiring for `{key}` on `{context}`")
+}
 
 /// Words a component that the context does not wire.
 #[cgp_impl(new DescribeMissingWiring)]

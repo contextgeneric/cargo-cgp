@@ -5,7 +5,17 @@ use cgp::prelude::*;
 use crate::code::{DEP_ASSOC_TYPE_MISMATCH, DEP_ORDINARY_BOUND, DEP_UNBOUNDED_PARAMETER};
 use crate::diagnosis::cause::{CauseDescriber, CauseDescriberComponent};
 use crate::diagnosis::leaf::{AssocTypeMismatch, Bound, UnboundedParameter};
-use crate::diagnosis::wording::{assoc_type_noun, required_type};
+use crate::diagnosis::wording::required_type;
+
+/// What an associated type is called in a message: `abstract type` when it belongs to a CGP
+/// abstract-type component (a context *chooses* its concrete type by wiring), and `associated type`
+/// for any other trait, where no such choice exists.
+pub fn assoc_type_noun(component: Option<&str>) -> &'static str {
+    match component {
+        Some(_) => "abstract type",
+        None => "associated type",
+    }
+}
 
 /// Words a bound that a generic item's type parameter lacks.
 #[cgp_impl(new DescribeUnboundedParameter)]
