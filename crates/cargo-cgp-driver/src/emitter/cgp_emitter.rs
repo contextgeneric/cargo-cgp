@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 
 use cargo_cgp_error_processing::order::Spanless;
 use cargo_cgp_error_processing::rewrite::ComponentNameMap;
-use cargo_cgp_error_processing::{Claim, DedupLedger, Origin};
+use cargo_cgp_error_processing::{CheckMistake, Claim, DedupLedger, EntryMistake, Origin};
 use cgp::prelude::*;
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::DiagInner;
@@ -35,10 +35,9 @@ use crate::emitter::pipeline::{
     CanEditBuffer, CanReadUnprovableRequirements, CanRunStage, Reshape, apply_reshape,
 };
 use crate::emitter::stage::{
-    MacrolessProviderStage, Resolution, ResolvedFailure, RestatesCgpImplMisuse, StructuralStage,
-    UnimportedStage, composite_step_out_of_order, getter_returns_non_copy, magic_body,
-    missing_use_provider, question_mark_cascade, resolve_or_rewrite, restates_rejected_derive,
-    undeclared_requirement, undeclared_trait,
+    MacrolessProviderStage, Resolution, ResolvedFailure, RestatesCgpImplMisuse, UnimportedStage,
+    magic_body, question_mark_cascade, resolve_or_rewrite, restates_rejected_derive,
+    undeclared_requirement,
 };
 use crate::resolve::ResolveCtx;
 use crate::resolve::cache::ResolveCache;
@@ -89,8 +88,12 @@ pub struct CgpEmitter<E: Emitter> {
     /// The memory behind [`HasCgpImplMisuses`](crate::emitter::stage::HasCgpImplMisuses), which the
     /// resolver's step reads to drop a check re-report of a mistake.
     cgp_impl_misuses: Option<Vec<DetectedCgpImplMisuse>>,
-    /// The structural stage, which owns the structural mistakes already reported.
-    structural: StructuralStage,
+    /// The memory behind
+    /// [`HasReportedCheckMistakes`](crate::emitter::stage::HasReportedCheckMistakes).
+    reported_check_mistakes: Vec<CheckMistake>,
+    /// The memory behind
+    /// [`HasReportedEntryMistakes`](crate::emitter::stage::HasReportedEntryMistakes).
+    reported_entry_mistakes: Vec<EntryMistake>,
     /// The macro-less provider's stages, which own the providers reported as written without
     /// `#[cgp_provider]`.
     macroless_provider: MacrolessProviderStage,
@@ -123,7 +126,8 @@ impl<E: Emitter> CgpEmitter<E> {
             cgp_spans: Vec::new(),
             rejected_variant_spans: Vec::new(),
             cgp_impl_misuses: None,
-            structural: StructuralStage::default(),
+            reported_check_mistakes: Vec::new(),
+            reported_entry_mistakes: Vec::new(),
             macroless_provider: MacrolessProviderStage::default(),
             unimported: UnimportedStage::default(),
             facts: CrateFacts::default(),
@@ -197,11 +201,6 @@ impl<E: Emitter> CgpEmitter<E> {
         bound_candidate_lists(&mut diag);
         let claim = self
             .run_stage(tcx, &diag)
-            .or_else(|| self.structural.run(tcx, &diag))
-            .or_else(|| undeclared_trait(tcx, &diag))
-            .or_else(|| composite_step_out_of_order(tcx, &diag))
-            .or_else(|| missing_use_provider(tcx, &diag))
-            .or_else(|| getter_returns_non_copy(tcx, &diag))
             .or_else(|| self.macroless_provider.run(tcx, &diag))
             .or_else(|| self.unimported.unimported_abstract_type(tcx, &diag))
             .or_else(|| {

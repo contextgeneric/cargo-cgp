@@ -8,14 +8,17 @@ use rustc_span::Span;
 
 use crate::emitter::cgp_emitter::CgpEmitter;
 use crate::emitter::pipeline::{
-    DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FirstTake,
+    ArgumentReaderComponent, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FirstTake,
     MessageSearcherComponent, ReadDiagInner, SpanReaderComponent, SpanTypeProviderComponent,
     StageComponent,
 };
 use crate::emitter::stage::{
-    AutoDispatchOverlapStage, CgpImplMisuseStage, ConsumerTraitAsKeyStage,
-    DerivedComponentWithoutArgsStage, OrphanConflictStage, ProviderTraitInUsesStage,
-    RecordRejectedVariant, UnresolvedWiringOverflowStage, WiringConflictStage,
+    AutoDispatchOverlapStage, CgpImplMisuseStage, CheckAtUnitParametersStage,
+    CompositeStepOutOfOrderStage, ConsumerTraitAsKeyStage, DerivedComponentWithoutArgsStage,
+    DuplicateCheckStage, DuplicateCheckTraitStage, EntryParametersStage, GenericDefaultImplStage,
+    GetterReturnsNonCopyStage, LoopKeyStage, MissingUseProviderStage, OrphanConflictStage,
+    ProviderTraitInUsesStage, RecordRejectedVariant, UndeclaredTraitStage,
+    UnresolvedWiringOverflowStage, WiringConflictStage,
 };
 
 delegate_components! {
@@ -26,6 +29,7 @@ delegate_components! {
             DiagnosticReaderComponent,
             MessageSearcherComponent,
             SpanReaderComponent,
+            ArgumentReaderComponent,
         ]: ReadDiagInner,
         // The first stage that claims a diagnostic decides it, so the order is behavior.
         StageComponent: FirstTake<Product![
@@ -38,6 +42,16 @@ delegate_components! {
             WiringConflictStage,
             OrphanConflictStage,
             AutoDispatchOverlapStage,
+            DuplicateCheckStage,
+            DuplicateCheckTraitStage,
+            CheckAtUnitParametersStage,
+            LoopKeyStage,
+            GenericDefaultImplStage,
+            EntryParametersStage,
+            UndeclaredTraitStage,
+            CompositeStepOutOfOrderStage,
+            MissingUseProviderStage,
+            GetterReturnsNonCopyStage,
         ]>,
     }
 }
