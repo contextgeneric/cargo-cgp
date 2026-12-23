@@ -6,12 +6,13 @@ use std::collections::HashSet;
 
 use cargo_cgp_error_processing::{
     self as ep, CanDescribeCause as _, CanHelpCause as _, CanMergeCauses as _,
-    CanNameFieldlessVariant as _, CanRecognizeDataState as _, CauseDescriberComponent,
-    CauseHelperComponent, CauseIdentity as _, CauseNotes as _, CauseReconcilerComponent,
-    DataStateRecognizerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue,
-    FieldlessVariantNamerComponent, FixClearerComponent, GroupBySharedCause as _, Grouped, Help,
-    Leaf, LeafTypeProviderComponent, RealLeaf, Resolved, SharedWordings, StepOmitterComponent,
-    Subject, UnimplementedProviderRecognizerComponent,
+    CanNameFieldlessVariant as _, CanPlanClass, CanRecognizeDataState as _,
+    CauseDescriberComponent, CauseHelperComponent, CauseIdentity as _, CauseNotes as _,
+    CauseReconcilerComponent, ClassPlan, ClassPlannerComponent, DataStateRecognizerComponent,
+    DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue, FieldlessVariantNamerComponent,
+    FixClearerComponent, GroupBySharedCause as _, Grouped, Help, Leaf, LeafTypeProviderComponent,
+    RealLeaf, Resolved, SharedWordings, StepOmitterComponent, Subject,
+    UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 
@@ -25,6 +26,7 @@ delegate_components! {
             CauseDescriberComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
+            ClassPlannerComponent,
             DataStateRecognizerComponent,
             FieldlessVariantNamerComponent,
             FixClearerComponent,
@@ -110,6 +112,14 @@ pub fn below_fieldless_variant(leaf: &mut Leaf, variant: &str) {
 /// The note of `causes`, rendered alone.
 pub fn cause_notes(causes: &[Cause], header_leaf: Option<&Leaf>) -> Vec<String> {
     LeafCx.cause_notes(causes, header_leaf, &mut HashSet::new())
+}
+
+/// The plan of `class`.
+pub fn plan_class<Class>(class: &Class) -> ClassPlan
+where
+    LeafCx: CanPlanClass<Class>,
+{
+    LeafCx.plan_class(class)
 }
 
 /// The leaf for `owner`'s `name` field, in the given state.

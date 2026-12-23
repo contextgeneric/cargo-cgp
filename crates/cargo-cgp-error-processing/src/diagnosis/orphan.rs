@@ -3,7 +3,11 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
+use cgp::prelude::*;
+
 use crate::code::ORPHAN_FOREIGN_NAMESPACE;
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 use crate::diagnosis::wiring::WiringKey;
 
 /// Which construct registered the wiring the orphan rule rejected: the two differ only in the
@@ -76,5 +80,21 @@ pub fn orphan_conflict_help(conflict: &OrphanConflict) -> String {
              `cgp_namespace! {{ new MyNamespace: {} {{ … }} }}`",
             conflict.namespace,
         ),
+    }
+}
+
+/// Plans an orphan-rule namespace registration (`[CGP-E022]`), with its ownership fix.
+#[cgp_impl(new PlanOrphanConflict)]
+impl ClassPlanner<OrphanConflict> {
+    fn plan_class(&self, class: &OrphanConflict) -> ClassPlan {
+        ClassPlan {
+            header: plan_orphan_conflict(class),
+            notes: Vec::new(),
+            helps: vec![orphan_conflict_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &OrphanConflict) -> SpanPolicy {
+        SpanPolicy::Primary
     }
 }

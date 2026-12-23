@@ -4,9 +4,13 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md` and the `CGP-E032`
 //! to `CGP-E034` entries of `cgp-knowledge-base/cargo-cgp/error-code.md`.
 
+use cgp::prelude::*;
+
 use crate::code::{
     CONSUMER_TRAIT_IN_PROVIDER_BOUND, CONSUMER_TRAIT_IN_PROVIDER_IMPL, NON_CGP_TRAIT_IN_CGP_IMPL,
 };
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 use crate::syntax::with_arguments;
 
 /// A trait named where a `#[cgp_impl]` provider trait belongs: in the impl header, or in a
@@ -16,7 +20,7 @@ use crate::syntax::with_arguments;
 /// the generated `__Context__` scaffolding the raw errors talk about, and its help states the fix
 /// the raw errors never do. A trait the fix names carries the arguments the program wrote, so the
 /// reader can type it as it stands.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, CgpData)]
 pub enum CgpImplMisuse {
     /// `[CGP-E032]`: the impl header names the component's consumer trait.
     ConsumerTraitInProviderImpl(ConsumerTraitInProviderImpl),
@@ -128,4 +132,52 @@ pub fn consumer_trait_in_provider_bound_help(misuse: &ConsumerTraitInProviderBou
          consumer trait `{consumer}`)",
         with_arguments(provider, arguments),
     )
+}
+
+/// Plans a `#[cgp_impl]` header that names a consumer trait (`[CGP-E032]`).
+#[cgp_impl(new PlanConsumerTraitInProviderImpl)]
+impl ClassPlanner<ConsumerTraitInProviderImpl> {
+    fn plan_class(&self, class: &ConsumerTraitInProviderImpl) -> ClassPlan {
+        ClassPlan {
+            header: plan_consumer_trait_in_provider_impl(class),
+            notes: Vec::new(),
+            helps: vec![consumer_trait_in_provider_impl_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &ConsumerTraitInProviderImpl) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a `#[cgp_impl]` header that names a trait of no component (`[CGP-E033]`).
+#[cgp_impl(new PlanNonCgpTraitInCgpImpl)]
+impl ClassPlanner<NonCgpTraitInCgpImpl> {
+    fn plan_class(&self, class: &NonCgpTraitInCgpImpl) -> ClassPlan {
+        ClassPlan {
+            header: plan_non_cgp_trait_in_cgp_impl(class),
+            notes: Vec::new(),
+            helps: vec![non_cgp_trait_in_cgp_impl_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &NonCgpTraitInCgpImpl) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans an inner-provider bound that names a consumer trait (`[CGP-E034]`).
+#[cgp_impl(new PlanConsumerTraitInProviderBound)]
+impl ClassPlanner<ConsumerTraitInProviderBound> {
+    fn plan_class(&self, class: &ConsumerTraitInProviderBound) -> ClassPlan {
+        ClassPlan {
+            header: plan_consumer_trait_in_provider_bound(class),
+            notes: Vec::new(),
+            helps: vec![consumer_trait_in_provider_bound_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &ConsumerTraitInProviderBound) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
 }

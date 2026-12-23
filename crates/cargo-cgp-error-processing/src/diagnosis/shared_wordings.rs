@@ -1,15 +1,29 @@
-//! How every shipped context answers the questions about a cause.
+//! How every shipped context answers the questions about a cause, and words each class of mistake.
 
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
 use crate::diagnosis::answer::{NameNilPayloadVariant, OmitUnsetFieldStep, RecognizeNotAProvider};
+use crate::diagnosis::auto_dispatch_overlap::{AutoDispatchOverlap, PlanAutoDispatchOverlap};
+use crate::diagnosis::body_mistake::{
+    LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError, PlanUntypedRaise,
+    PlanWrapForeignError, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
+};
 use crate::diagnosis::cause::{
     AnswerNo, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
     DataStateRecognizerComponent, FieldlessVariantNamerComponent, FixClearerComponent, IsDataState,
     KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
     UnimplementedProviderRecognizerComponent,
 };
+use crate::diagnosis::cgp_impl_misuse::{
+    CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,
+    PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
+};
+use crate::diagnosis::check_tables::{
+    CheckAtUnitParameters, CheckMistake, DuplicateCheck, DuplicateCheckTrait,
+    PlanCheckAtUnitParameters, PlanDuplicateCheck, PlanDuplicateCheckTrait,
+};
+use crate::diagnosis::class_plan::ClassPlannerComponent;
 use crate::diagnosis::describe::{
     DescribeAssocTypeMismatch, DescribeBound, DescribeCopiedFieldNotCopy,
     DescribeDataTraitUnimplemented, DescribeField, DescribeFieldAlreadySet,
@@ -21,6 +35,11 @@ use crate::diagnosis::describe::{
     DescribeVariantAlreadyExtracted, DescribeVariantTypeMismatch, DescribeVariantsNotExtracted,
     DescribeWiringWithoutProviderFor,
 };
+use crate::diagnosis::entry_generics::{
+    EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, LoopKeyWithoutVariable,
+    PlanEntryParametersNotInKey, PlanGenericDefaultImpl, PlanLoopKeyWithoutVariable,
+};
+use crate::diagnosis::getter_copy::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use crate::diagnosis::help::{
     HelpAssocTypeMismatch, HelpBound, HelpCopiedFieldNotCopy, HelpDataTraitUnimplemented,
     HelpField, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldlessVariant, HelpFieldsNotSet,
@@ -37,14 +56,38 @@ use crate::diagnosis::leaf::{
     UnboundedParameter, UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch,
     VariantsNotExtracted, WiringWithoutProviderFor,
 };
+use crate::diagnosis::macro_less_provider::{
+    PlanProviderImplWithoutMacro, ProviderImplWithoutMacro,
+};
+use crate::diagnosis::missing_use_provider::{MissingUseProvider, PlanMissingUseProvider};
+use crate::diagnosis::orphan::{OrphanConflict, PlanOrphanConflict};
+use crate::diagnosis::provider_trait_in_uses::{PlanProviderTraitInUses, ProviderTraitInUses};
 use crate::diagnosis::reconcile::{
     ReconcileCopiedFieldNotCopy, ReconcileField, ReconcileMissingRedirectWiring,
     ReconcileMissingWiring, ReconcileNotAProvider, ReconcilePayloadWithoutTrait,
     ReconcileSourceWithoutErrorKind,
 };
+use crate::diagnosis::requirement::{PlanUndeclaredRequirement, UndeclaredRequirement};
+use crate::diagnosis::undeclared::{
+    CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, PlanUndeclaredTrait, UndeclaredTrait,
+};
+use crate::diagnosis::unimported::{PlanUnimportedAbstractType, UnimportedAbstractType};
+use crate::diagnosis::wiring::{
+    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring,
+    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOverlappingWiring,
+    PlanRedirectCollision, RedirectCollision, WiringConflict,
+};
+use crate::diagnosis::wiring_name::{
+    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ConsumerTraitAsKey,
+    DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,
+    PlanComponentNotImported, PlanComponentNotInModule, PlanConsumerTraitAsKey,
+    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanPathTypeNotDeclared,
+    PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
+};
 
 /// Answers each question about a cause through a provider for the cause's struct, and for a
-/// [`Leaf`] through the one for the struct it holds. A context delegates each of these components
+/// [`Leaf`] through the one for the struct it holds. It words each class of mistake through a
+/// provider for the class's struct in the same way. A context delegates each of these components
 /// here.
 pub struct SharedWordings;
 
@@ -59,6 +102,7 @@ delegate_components! {
             UnimplementedProviderRecognizerComponent,
             FieldlessVariantNamerComponent,
             DataStateRecognizerComponent,
+            ClassPlannerComponent,
         };
 
         @CauseDescriberComponent.Field: DescribeField,
@@ -301,5 +345,49 @@ delegate_components! {
             SourceWithoutErrorKind,
         ]: AnswerNo,
         @DataStateRecognizerComponent.Leaf: UseDispatch,
+
+        @ClassPlannerComponent.DuplicateWiring: PlanDuplicateWiring,
+        @ClassPlannerComponent.OverlappingWiring: PlanOverlappingWiring,
+        @ClassPlannerComponent.MultipleNamespaces: PlanMultipleNamespaces,
+        @ClassPlannerComponent.RedirectCollision: PlanRedirectCollision,
+        @ClassPlannerComponent.DuplicateRedirect: PlanDuplicateRedirect,
+        @ClassPlannerComponent.OrphanConflict: PlanOrphanConflict,
+        @ClassPlannerComponent.AutoDispatchOverlap: PlanAutoDispatchOverlap,
+        @ClassPlannerComponent.DuplicateCheck: PlanDuplicateCheck,
+        @ClassPlannerComponent.DuplicateCheckTrait: PlanDuplicateCheckTrait,
+        @ClassPlannerComponent.CheckAtUnitParameters: PlanCheckAtUnitParameters,
+        @ClassPlannerComponent.LoopKeyWithoutVariable: PlanLoopKeyWithoutVariable,
+        @ClassPlannerComponent.GenericDefaultImpl: PlanGenericDefaultImpl,
+        @ClassPlannerComponent.EntryParametersNotInKey: PlanEntryParametersNotInKey,
+        @ClassPlannerComponent.UndeclaredTrait: PlanUndeclaredTrait,
+        @ClassPlannerComponent.CompositeStepOutOfOrder: PlanCompositeStepOutOfOrder,
+        @ClassPlannerComponent.QuestionMarkOnForeignError: PlanQuestionMarkOnForeignError,
+        @ClassPlannerComponent.UntypedRaise: PlanUntypedRaise,
+        @ClassPlannerComponent.WrapForeignError: PlanWrapForeignError,
+        @ClassPlannerComponent.LogFieldNotLogValue: PlanLogFieldNotLogValue,
+        @ClassPlannerComponent.GetterReturnsNonCopy: PlanGetterReturnsNonCopy,
+        @ClassPlannerComponent.MissingUseProvider: PlanMissingUseProvider,
+        @ClassPlannerComponent.ConsumerTraitInProviderImpl: PlanConsumerTraitInProviderImpl,
+        @ClassPlannerComponent.NonCgpTraitInCgpImpl: PlanNonCgpTraitInCgpImpl,
+        @ClassPlannerComponent.ConsumerTraitInProviderBound: PlanConsumerTraitInProviderBound,
+        @ClassPlannerComponent.ProviderTraitInUses: PlanProviderTraitInUses,
+        @ClassPlannerComponent.ProviderImplWithoutMacro: PlanProviderImplWithoutMacro,
+        @ClassPlannerComponent.UnimportedAbstractType: PlanUnimportedAbstractType,
+        @ClassPlannerComponent.UndeclaredRequirement: PlanUndeclaredRequirement,
+        @ClassPlannerComponent.ConsumerTraitAsKey: PlanConsumerTraitAsKey,
+        @ClassPlannerComponent.ComponentNotImported: PlanComponentNotImported,
+        @ClassPlannerComponent.ComponentNotInModule: PlanComponentNotInModule,
+        @ClassPlannerComponent.DerivedComponentName: PlanDerivedComponentName,
+        @ClassPlannerComponent.KeyNamesNoComponent: PlanKeyNamesNoComponent,
+        @ClassPlannerComponent.ProviderNotDeclared: PlanProviderNotDeclared,
+        @ClassPlannerComponent.CgpImplProviderNotDeclared: PlanCgpImplProviderNotDeclared,
+        @ClassPlannerComponent.PathTypeNotDeclared: PlanPathTypeNotDeclared,
+        @ClassPlannerComponent.[
+            WiringConflict,
+            CheckMistake,
+            EntryMistake,
+            CgpImplMisuse,
+            UnresolvedWiringName,
+        ]: UseDispatch,
     }
 }

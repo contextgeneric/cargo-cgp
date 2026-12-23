@@ -1,5 +1,9 @@
 //! The rustc-free model and wording for a provider trait named in `#[uses(…)]`.
 
+use cgp::prelude::*;
+
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 use crate::syntax::with_arguments;
 
 /// A provider trait named in `#[uses(…)]`, where a dependency on a component names its consumer
@@ -38,4 +42,20 @@ pub fn provider_trait_in_uses_help(misuse: &ProviderTraitInUses) -> String {
         with_arguments(&misuse.consumer, &misuse.arguments),
         misuse.provider,
     )
+}
+
+/// Plans a provider trait named in `#[uses]` (`[CGP-E037]`).
+#[cgp_impl(new PlanProviderTraitInUses)]
+impl ClassPlanner<ProviderTraitInUses> {
+    fn plan_class(&self, class: &ProviderTraitInUses) -> ClassPlan {
+        ClassPlan {
+            header: plan_provider_trait_in_uses(class),
+            notes: Vec::new(),
+            helps: vec![provider_trait_in_uses_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &ProviderTraitInUses) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
 }

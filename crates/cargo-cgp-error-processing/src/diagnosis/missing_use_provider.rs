@@ -1,5 +1,9 @@
 //! The rustc-free model and wording for an inner provider a higher-order provider never imported.
 
+use cgp::prelude::*;
+
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 use crate::diagnosis::wording::quoted_list;
 
 /// An inner provider a higher-order provider's body calls (`inner::method(self)`) without importing
@@ -48,4 +52,21 @@ pub fn missing_use_provider_help(missing: &MissingUseProvider) -> Option<String>
             quoted_list(&missing.unresolved),
         ),
     })
+}
+
+/// Plans an inner provider used without `#[use_provider]` (`[CGP-E031]`), with a help when the
+/// provider trait can be written.
+#[cgp_impl(new PlanMissingUseProvider)]
+impl ClassPlanner<MissingUseProvider> {
+    fn plan_class(&self, class: &MissingUseProvider) -> ClassPlan {
+        ClassPlan {
+            header: plan_missing_use_provider(class),
+            notes: Vec::new(),
+            helps: missing_use_provider_help(class).into_iter().collect(),
+        }
+    }
+
+    fn span_policy(&self, _class: &MissingUseProvider) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
 }

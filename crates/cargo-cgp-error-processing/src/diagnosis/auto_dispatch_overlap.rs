@@ -3,7 +3,11 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/dispatch-overlaps.md`.
 
+use cgp::prelude::*;
+
 use crate::code::AUTO_DISPATCH_OVERLAP;
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 
 /// The type that a hand-written impl of a `#[cgp_auto_dispatch]` trait names, by the fix its
 /// overlap needs.
@@ -80,5 +84,23 @@ pub fn auto_dispatch_overlap_help(overlap: &AutoDispatchOverlap) -> String {
             "remove the impl for `{self_ty}`, or use `#[derive_dispatch]` on a component for an \
              enum whose behavior differs from its payloads'"
         ),
+    }
+}
+
+/// Plans an impl beside a `#[cgp_auto_dispatch]` trait's blanket impl (`[CGP-E023]`), with the
+/// reason it overlaps and the fix for its `Self` type.
+#[cgp_impl(new PlanAutoDispatchOverlap)]
+impl ClassPlanner<AutoDispatchOverlap> {
+    fn plan_class(&self, class: &AutoDispatchOverlap) -> ClassPlan {
+        ClassPlan {
+            header: plan_auto_dispatch_overlap(class),
+            notes: vec![auto_dispatch_overlap_note(class)],
+            helps: vec![auto_dispatch_overlap_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &AutoDispatchOverlap) -> SpanPolicy {
+        // rustc's two carets show the two impls.
+        SpanPolicy::Keep
     }
 }

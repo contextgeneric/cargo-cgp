@@ -3,14 +3,18 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
+use cgp::prelude::*;
+
 use crate::code::{
     CGP_IMPL_PROVIDER_NOT_DECLARED, COMPONENT_NOT_IMPORTED, CONSUMER_TRAIT_AS_KEY,
     DERIVED_COMPONENT_NAME, KEY_NAMES_NO_COMPONENT, PATH_TYPE_NOT_DECLARED, PROVIDER_NOT_DECLARED,
 };
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 
 /// A wiring key, a wiring value, a `#[cgp_impl]` provider, or the component a provider header
 /// derives, that does not resolve.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, CgpData)]
 pub enum UnresolvedWiringName {
     /// `[CGP-E040]`: a key names a consumer trait.
     ConsumerTraitAsKey(ConsumerTraitAsKey),
@@ -310,4 +314,135 @@ pub fn path_type_not_declared_help(name: &PathTypeNotDeclared) -> Option<String>
              symbol"
         )
     })
+}
+
+/// Plans a consumer trait written as a key (`[CGP-E040]`).
+#[cgp_impl(new PlanConsumerTraitAsKey)]
+impl ClassPlanner<ConsumerTraitAsKey> {
+    fn plan_class(&self, class: &ConsumerTraitAsKey) -> ClassPlan {
+        ClassPlan {
+            header: plan_consumer_trait_as_key(class),
+            notes: Vec::new(),
+            helps: vec![consumer_trait_as_key_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &ConsumerTraitAsKey) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a component that is not in scope (`[CGP-E041]`).
+#[cgp_impl(new PlanComponentNotImported)]
+impl ClassPlanner<ComponentNotImported> {
+    fn plan_class(&self, class: &ComponentNotImported) -> ClassPlan {
+        ClassPlan {
+            header: plan_component_not_imported(class),
+            notes: Vec::new(),
+            helps: vec![component_not_imported_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &ComponentNotImported) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a component that the module of a header's trait lacks (`[CGP-E041]`), with the reason the
+/// macro looks there.
+#[cgp_impl(new PlanComponentNotInModule)]
+impl ClassPlanner<ComponentNotInModule> {
+    fn plan_class(&self, class: &ComponentNotInModule) -> ClassPlan {
+        ClassPlan {
+            header: plan_component_not_in_module(class),
+            notes: vec![component_not_in_module_note(class)],
+            helps: vec![component_not_in_module_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &ComponentNotInModule) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a derived name that is not the component's (`[CGP-E070]`), with a note when the
+/// component's import reads as unused.
+#[cgp_impl(new PlanDerivedComponentName)]
+impl ClassPlanner<DerivedComponentName> {
+    fn plan_class(&self, class: &DerivedComponentName) -> ClassPlan {
+        ClassPlan {
+            header: plan_derived_component_name(class),
+            notes: derived_component_name_note(class).into_iter().collect(),
+            helps: vec![derived_component_name_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &DerivedComponentName) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a key that names no component (`[CGP-E042]`).
+#[cgp_impl(new PlanKeyNamesNoComponent)]
+impl ClassPlanner<KeyNamesNoComponent> {
+    fn plan_class(&self, class: &KeyNamesNoComponent) -> ClassPlan {
+        ClassPlan {
+            header: plan_key_names_no_component(class),
+            notes: Vec::new(),
+            helps: vec![key_names_no_component_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &KeyNamesNoComponent) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a wired provider that is not declared (`[CGP-E043]`), with a help for a near miss.
+#[cgp_impl(new PlanProviderNotDeclared)]
+impl ClassPlanner<ProviderNotDeclared> {
+    fn plan_class(&self, class: &ProviderNotDeclared) -> ClassPlan {
+        ClassPlan {
+            header: plan_provider_not_declared(class),
+            notes: Vec::new(),
+            helps: provider_not_declared_help(class).into_iter().collect(),
+        }
+    }
+
+    fn span_policy(&self, _class: &ProviderNotDeclared) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a `#[cgp_impl]` provider that is not declared (`[CGP-E038]`).
+#[cgp_impl(new PlanCgpImplProviderNotDeclared)]
+impl ClassPlanner<CgpImplProviderNotDeclared> {
+    fn plan_class(&self, class: &CgpImplProviderNotDeclared) -> ClassPlan {
+        ClassPlan {
+            header: plan_cgp_impl_provider_not_declared(class),
+            notes: Vec::new(),
+            helps: vec![cgp_impl_provider_not_declared_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &CgpImplProviderNotDeclared) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a type in an `@`-path that is not declared (`[CGP-E044]`), with a help for a whole
+/// segment.
+#[cgp_impl(new PlanPathTypeNotDeclared)]
+impl ClassPlanner<PathTypeNotDeclared> {
+    fn plan_class(&self, class: &PathTypeNotDeclared) -> ClassPlan {
+        ClassPlan {
+            header: plan_path_type_not_declared(class),
+            notes: Vec::new(),
+            helps: path_type_not_declared_help(class).into_iter().collect(),
+        }
+    }
+
+    fn span_policy(&self, _class: &PathTypeNotDeclared) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
 }

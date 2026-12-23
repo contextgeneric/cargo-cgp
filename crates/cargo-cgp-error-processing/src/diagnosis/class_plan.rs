@@ -7,6 +7,9 @@
 //! its tests. The typed resolver's wording keeps its own [`DiagnosisPlan`](crate::DiagnosisPlan),
 //! since its note is rendered at the flush rather than when the diagnostic arrives.
 
+use cgp::prelude::*;
+
+use crate::diagnosis::span_policy::SpanPolicy;
 use crate::diagnosis::{
     AutoDispatchOverlap, BodyMistake, CgpImplMisuse, CheckMistake, CompositeStepOutOfOrder,
     EntryMistake, GetterReturnsNonCopy, MissingUseProvider, OrphanConflict,
@@ -331,5 +334,36 @@ impl ClassPlan {
             helps: Vec::new(),
             ..Self::unresolved_wiring_name(name)
         }
+    }
+}
+
+/// Wording a class of mistake: its plan, and which of rustc's spans stay beside it. A context that
+/// wires an enum of classes to [`UseDispatch`](cgp::core::component::UseDispatch) words it as the
+/// payload of its variant.
+#[cgp_component(ClassPlanner)]
+#[derive_dispatch]
+pub trait CanPlanClass<Class> {
+    /// The header, notes, and `help`s of `class`.
+    fn plan_class(&self, #[dispatch] class: &Class) -> ClassPlan;
+
+    /// Which of rustc's spans the report of `class` keeps.
+    fn span_policy(&self, #[dispatch] class: &Class) -> SpanPolicy;
+}
+
+/// Plans any class as its context does, without the `help`s, for a report whose structured
+/// suggestion carries the fix that they name. A caller names this provider in place of the
+/// context's own.
+#[cgp_impl(new PlanBesideFix)]
+#[uses(CanPlanClass<Class>)]
+impl<Class> ClassPlanner<Class> {
+    fn plan_class(&self, class: &Class) -> ClassPlan {
+        ClassPlan {
+            helps: Vec::new(),
+            ..CanPlanClass::plan_class(self, class)
+        }
+    }
+
+    fn span_policy(&self, class: &Class) -> SpanPolicy {
+        CanPlanClass::span_policy(self, class)
     }
 }

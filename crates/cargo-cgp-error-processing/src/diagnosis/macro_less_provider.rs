@@ -8,7 +8,11 @@
 //! [`plan_provider_impl_without_macro`] words the coded header with
 //! [`provider_impl_without_macro_help`] carrying the fix.
 
+use cgp::prelude::*;
+
 use crate::code::PROVIDER_IMPL_WITHOUT_MACRO;
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 
 /// A provider-trait impl on a provider struct that has no `IsProviderFor` impl for the trait's
 /// component.
@@ -34,4 +38,20 @@ pub fn provider_impl_without_macro_help(mistake: &ProviderImplWithoutMacro) -> S
         "add `#[cgp_provider]` to the impl of `{}`, or write the provider with `#[cgp_impl]`",
         mistake.provider_trait,
     )
+}
+
+/// Plans a provider-trait impl written without `#[cgp_provider]` (`[CGP-E039]`).
+#[cgp_impl(new PlanProviderImplWithoutMacro)]
+impl ClassPlanner<ProviderImplWithoutMacro> {
+    fn plan_class(&self, class: &ProviderImplWithoutMacro) -> ClassPlan {
+        ClassPlan {
+            header: plan_provider_impl_without_macro(class),
+            notes: Vec::new(),
+            helps: vec![provider_impl_without_macro_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &ProviderImplWithoutMacro) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
 }

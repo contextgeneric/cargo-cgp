@@ -2,10 +2,14 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
+use cgp::prelude::*;
+
 use crate::code::{
     DUPLICATE_REDIRECT, DUPLICATE_WIRING, MULTIPLE_NAMESPACES, OVERLAPPING_WIRING,
     REDIRECT_COLLISION,
 };
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 
 /// One key of a conflicting `delegate_components!` entry, rendered in the surface form the
 /// programmer wrote it. The driver decides which variant a key is by inspecting the impl the
@@ -69,7 +73,7 @@ impl WiringKey {
 /// terms. The compiler's two carets ("first implementation here" / "conflicting implementation")
 /// are kept alongside, so the header says *what* collided and the carets say *where*. They are the
 /// fix for every shape but a redirect collision, so only that one has a help.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, CgpData)]
 pub enum WiringConflict {
     /// `[CGP-E010]`: two entries wire the same key directly.
     DuplicateWiring(DuplicateWiring),
@@ -245,5 +249,91 @@ pub fn plan_duplicate_redirect(conflict: &DuplicateRedirect) -> String {
              `{first_path}` and to `{second_path}`",
             key.noun(),
         )
+    }
+}
+
+/// Plans two entries that wire one key (`[CGP-E010]`), whose carets are the fix.
+#[cgp_impl(new PlanDuplicateWiring)]
+impl ClassPlanner<DuplicateWiring> {
+    fn plan_class(&self, class: &DuplicateWiring) -> ClassPlan {
+        ClassPlan {
+            header: plan_duplicate_wiring(class),
+            notes: Vec::new(),
+            helps: Vec::new(),
+        }
+    }
+
+    fn span_policy(&self, _class: &DuplicateWiring) -> SpanPolicy {
+        // rustc's two carets show the colliding entries.
+        SpanPolicy::Keep
+    }
+}
+
+/// Plans two entries whose keys overlap (`[CGP-E011]`), whose carets are the fix.
+#[cgp_impl(new PlanOverlappingWiring)]
+impl ClassPlanner<OverlappingWiring> {
+    fn plan_class(&self, class: &OverlappingWiring) -> ClassPlan {
+        ClassPlan {
+            header: plan_overlapping_wiring(class),
+            notes: Vec::new(),
+            helps: Vec::new(),
+        }
+    }
+
+    fn span_policy(&self, _class: &OverlappingWiring) -> SpanPolicy {
+        // rustc's two carets show the colliding entries.
+        SpanPolicy::Keep
+    }
+}
+
+/// Plans a context that joins two namespaces (`[CGP-E012]`), whose carets are the fix.
+#[cgp_impl(new PlanMultipleNamespaces)]
+impl ClassPlanner<MultipleNamespaces> {
+    fn plan_class(&self, class: &MultipleNamespaces) -> ClassPlan {
+        ClassPlan {
+            header: plan_multiple_namespaces(class),
+            notes: Vec::new(),
+            helps: Vec::new(),
+        }
+    }
+
+    fn span_policy(&self, _class: &MultipleNamespaces) -> SpanPolicy {
+        // rustc's two carets show the colliding entries.
+        SpanPolicy::Keep
+    }
+}
+
+/// Plans a key that one entry redirects and another wires (`[CGP-E013]`), with a help when a reader
+/// wrote the provider.
+#[cgp_impl(new PlanRedirectCollision)]
+impl ClassPlanner<RedirectCollision> {
+    fn plan_class(&self, class: &RedirectCollision) -> ClassPlan {
+        ClassPlan {
+            header: plan_redirect_collision(class),
+            notes: Vec::new(),
+            helps: redirect_collision_help(class).into_iter().collect(),
+        }
+    }
+
+    fn span_policy(&self, _class: &RedirectCollision) -> SpanPolicy {
+        // rustc's two carets show the colliding entries.
+        SpanPolicy::Keep
+    }
+}
+
+/// Plans a key that is redirected twice (`[CGP-E014]`), whose carets are the fix.
+#[cgp_impl(new PlanDuplicateRedirect)]
+impl ClassPlanner<DuplicateRedirect> {
+    fn plan_class(&self, class: &DuplicateRedirect) -> ClassPlan {
+        ClassPlan {
+            header: plan_duplicate_redirect(class),
+            notes: Vec::new(),
+            helps: Vec::new(),
+        }
+    }
+
+    fn span_policy(&self, _class: &DuplicateRedirect) -> SpanPolicy {
+        // rustc's two carets show the colliding entries.
+        SpanPolicy::Keep
     }
 }

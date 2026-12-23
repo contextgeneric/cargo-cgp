@@ -4,7 +4,11 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md` and
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
 
+use cgp::prelude::*;
+
 use crate::code::{COMPOSITE_STEP_OUT_OF_ORDER, UNDECLARED_TRAIT};
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 use crate::diagnosis::wording::quoted_list;
 
 /// A CGP trait a `#[cgp_fn]`/`#[cgp_impl]` body calls without declaring it as a dependency.
@@ -81,4 +85,38 @@ pub fn composite_step_out_of_order_help(out_of_order: &CompositeStepOutOfOrder) 
         "call `{}` first, as the chain declares",
         out_of_order.producer
     )
+}
+
+/// Plans a trait that a CGP body uses without declaring it (`[CGP-E030]`), with a help when the
+/// bound can be written.
+#[cgp_impl(new PlanUndeclaredTrait)]
+impl ClassPlanner<UndeclaredTrait> {
+    fn plan_class(&self, class: &UndeclaredTrait) -> ClassPlan {
+        ClassPlan {
+            header: plan_undeclared_trait(class),
+            notes: Vec::new(),
+            helps: undeclared_trait_help(class).into_iter().collect(),
+        }
+    }
+
+    fn span_policy(&self, _class: &UndeclaredTrait) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a `#[cgp_builder]` body that calls a step before the step whose output it runs on
+/// (`[CGP-E072]`).
+#[cgp_impl(new PlanCompositeStepOutOfOrder)]
+impl ClassPlanner<CompositeStepOutOfOrder> {
+    fn plan_class(&self, class: &CompositeStepOutOfOrder) -> ClassPlan {
+        ClassPlan {
+            header: plan_composite_step_out_of_order(class),
+            notes: Vec::new(),
+            helps: vec![composite_step_out_of_order_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &CompositeStepOutOfOrder) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
 }

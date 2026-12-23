@@ -2,8 +2,11 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
 
+use cgp::prelude::*;
+
 use crate::code::{CHECK_AT_UNIT_PARAMETERS, DUPLICATE_CHECK, DUPLICATE_CHECK_TRAIT};
-use crate::diagnosis::SpanPolicy;
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 
 /// The label on the first of two check tables whose check traits share a name.
 const FIRST_CHECK_TABLE_LABEL: &str = "the first table";
@@ -13,7 +16,7 @@ const FIRST_CHECK_TABLE_LABEL: &str = "the first table";
 const SECOND_CHECK_TABLE_LABEL: &str = "the second table";
 
 /// A mistake in a check table that the driver recovered from the generated items an error lands on.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, CgpData)]
 pub enum CheckMistake {
     /// `[CGP-E015]`: one table checks an entry twice.
     DuplicateCheck(DuplicateCheck),
@@ -202,5 +205,61 @@ fn check_tables(first: &CheckForm, second: &CheckForm) -> String {
             first.macro_name(),
             second.macro_name()
         )
+    }
+}
+
+/// Plans an entry that one table checks twice (`[CGP-E015]`).
+#[cgp_impl(new PlanDuplicateCheck)]
+impl ClassPlanner<DuplicateCheck> {
+    fn plan_class(&self, class: &DuplicateCheck) -> ClassPlan {
+        ClassPlan {
+            header: plan_duplicate_check(class),
+            notes: Vec::new(),
+            helps: vec![duplicate_check_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &DuplicateCheck) -> SpanPolicy {
+        // rustc's carets on the two sites stay.
+        SpanPolicy::Keep
+    }
+}
+
+/// Plans two check tables whose check traits share a name (`[CGP-E016]`).
+#[cgp_impl(new PlanDuplicateCheckTrait)]
+impl ClassPlanner<DuplicateCheckTrait> {
+    fn plan_class(&self, class: &DuplicateCheckTrait) -> ClassPlan {
+        ClassPlan {
+            header: plan_duplicate_check_trait(class),
+            notes: Vec::new(),
+            helps: vec![duplicate_check_trait_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &DuplicateCheckTrait) -> SpanPolicy {
+        // rustc's labels and note name the generated check trait; the two tables are labelled
+        // instead, the reported one as the second.
+        SpanPolicy::TwoDefinitions {
+            first: FIRST_CHECK_TABLE_LABEL,
+            second: SECOND_CHECK_TABLE_LABEL,
+        }
+    }
+}
+
+/// Plans a check entry that names no parameters for a component that takes some (`[CGP-E060]`).
+#[cgp_impl(new PlanCheckAtUnitParameters)]
+impl ClassPlanner<CheckAtUnitParameters> {
+    fn plan_class(&self, class: &CheckAtUnitParameters) -> ClassPlan {
+        ClassPlan {
+            header: plan_check_at_unit_parameters(class),
+            notes: Vec::new(),
+            helps: vec![check_at_unit_parameters_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &CheckAtUnitParameters) -> SpanPolicy {
+        // rustc's suggestion to add a `where` clause to a check entry is not the fix; the caret
+        // stays on the entry alone.
+        SpanPolicy::Primary
     }
 }

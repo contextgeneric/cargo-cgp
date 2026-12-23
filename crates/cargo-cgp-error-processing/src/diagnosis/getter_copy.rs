@@ -3,8 +3,12 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/getters.md`.
 
+use cgp::prelude::*;
+
 use crate::code::GETTER_RETURNS_NON_COPY;
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
 use crate::diagnosis::leaf::{BorrowShape, borrowed_type};
+use crate::diagnosis::span_policy::SpanPolicy;
 use crate::diagnosis::wording::quoted_list;
 
 /// The getters of one `#[cgp_auto_getter]` or `#[cgp_getter]` trait whose owned returns are not
@@ -61,4 +65,21 @@ pub fn getter_returns_non_copy_helps(mistake: &GetterReturnsNonCopy) -> Vec<Stri
             )
         })
         .collect()
+}
+
+/// Plans a getter trait whose owned returns are not `Copy` (`[CGP-E071]`), with a help for each
+/// getter.
+#[cgp_impl(new PlanGetterReturnsNonCopy)]
+impl ClassPlanner<GetterReturnsNonCopy> {
+    fn plan_class(&self, class: &GetterReturnsNonCopy) -> ClassPlan {
+        ClassPlan {
+            header: plan_getter_returns_non_copy(class),
+            notes: Vec::new(),
+            helps: getter_returns_non_copy_helps(class),
+        }
+    }
+
+    fn span_policy(&self, _class: &GetterReturnsNonCopy) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
 }

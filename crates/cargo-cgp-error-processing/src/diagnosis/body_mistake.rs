@@ -3,10 +3,14 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
+use cgp::prelude::*;
+
 use crate::code::{
     LOG_FIELD_NOT_LOG_VALUE, QUESTION_MARK_ON_FOREIGN_ERROR, UNTYPED_RAISE_ERROR,
     WRAP_ERROR_ON_FOREIGN_ERROR,
 };
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 
 /// The rustc error a body mistake arrives as, read from the diagnostic's code and message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -244,5 +248,70 @@ pub fn log_field_not_log_value_help(mistake: &LogFieldNotLogValue) -> Option<Str
             "bound it, as `{ty}: LogValue` with `use cgp::core::log::LogValue;`, or as \
              `{ty}: core::fmt::Debug` and log it as `?{field}`"
         )),
+    }
+}
+
+/// Plans a `?` on a foreign error (`[CGP-E080]`).
+#[cgp_impl(new PlanQuestionMarkOnForeignError)]
+impl ClassPlanner<QuestionMarkOnForeignError> {
+    fn plan_class(&self, class: &QuestionMarkOnForeignError) -> ClassPlan {
+        ClassPlan {
+            header: plan_question_mark_on_foreign_error(class),
+            notes: Vec::new(),
+            helps: vec![question_mark_on_foreign_error_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &QuestionMarkOnForeignError) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans an untyped `.raise_error()` whose source nothing declares (`[CGP-E081]`).
+#[cgp_impl(new PlanUntypedRaise)]
+impl ClassPlanner<UntypedRaise> {
+    fn plan_class(&self, class: &UntypedRaise) -> ClassPlan {
+        ClassPlan {
+            header: plan_untyped_raise(class),
+            notes: Vec::new(),
+            helps: vec![untyped_raise_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &UntypedRaise) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a `.wrap_error()` on a foreign error (`[CGP-E082]`).
+#[cgp_impl(new PlanWrapForeignError)]
+impl ClassPlanner<WrapForeignError> {
+    fn plan_class(&self, class: &WrapForeignError) -> ClassPlan {
+        ClassPlan {
+            header: plan_wrap_foreign_error(class),
+            notes: Vec::new(),
+            helps: vec![wrap_foreign_error_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &WrapForeignError) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a log field that is not a `LogValue` (`[CGP-E083]`), with a help when the tool can state a
+/// fix.
+#[cgp_impl(new PlanLogFieldNotLogValue)]
+impl ClassPlanner<LogFieldNotLogValue> {
+    fn plan_class(&self, class: &LogFieldNotLogValue) -> ClassPlan {
+        ClassPlan {
+            header: plan_log_field_not_log_value(class),
+            notes: Vec::new(),
+            helps: log_field_not_log_value_help(class).into_iter().collect(),
+        }
+    }
+
+    fn span_policy(&self, _class: &LogFieldNotLogValue) -> SpanPolicy {
+        SpanPolicy::Primary
     }
 }

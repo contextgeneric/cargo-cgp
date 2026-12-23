@@ -3,7 +3,11 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
+use cgp::prelude::*;
+
 use crate::code::UNDECLARED_REQUIREMENT;
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 use crate::diagnosis::wording::quoted_list;
 
 /// The requirements a provider trait places on the context that a provider does not declare.
@@ -78,4 +82,22 @@ pub fn undeclared_requirement_helps(undeclared: &UndeclaredRequirement) -> Vec<S
         )),
     }
     helps
+}
+
+/// Plans the requirements that a provider does not declare (`[CGP-E036]`), with a help for each
+/// kind of declaration.
+#[cgp_impl(new PlanUndeclaredRequirement)]
+impl ClassPlanner<UndeclaredRequirement> {
+    fn plan_class(&self, class: &UndeclaredRequirement) -> ClassPlan {
+        ClassPlan {
+            header: plan_undeclared_requirement(class),
+            notes: Vec::new(),
+            helps: undeclared_requirement_helps(class),
+        }
+    }
+
+    fn span_policy(&self, _class: &UndeclaredRequirement) -> SpanPolicy {
+        // The caret moves to the call of the macro that wrote the impl.
+        SpanPolicy::PrimaryCallSite
+    }
 }

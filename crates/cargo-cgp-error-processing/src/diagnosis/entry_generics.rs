@@ -2,12 +2,16 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/entry-generics.md`.
 
+use cgp::prelude::*;
+
 use crate::code::{ENTRY_PARAMETERS_NOT_IN_KEY, GENERIC_DEFAULT_IMPL, LOOP_KEY_WITHOUT_VARIABLE};
+use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
+use crate::diagnosis::span_policy::SpanPolicy;
 use crate::diagnosis::wording::quoted_list;
 
 /// A mistake in the generic parameters of a wiring entry or a registration that the driver
 /// recovered from the generated items an error lands on.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, CgpData)]
 pub enum EntryMistake {
     /// `[CGP-E017]`: a `for` loop's key does not use the loop's variable.
     LoopKeyWithoutVariable(LoopKeyWithoutVariable),
@@ -173,5 +177,53 @@ pub fn entry_parameters_not_in_key_help(mistake: &EntryParametersNotInKey) -> St
             )
         }
         ParameterUse::Unused => remove,
+    }
+}
+
+/// Plans a `for` loop whose key skips its variable (`[CGP-E017]`).
+#[cgp_impl(new PlanLoopKeyWithoutVariable)]
+impl ClassPlanner<LoopKeyWithoutVariable> {
+    fn plan_class(&self, class: &LoopKeyWithoutVariable) -> ClassPlan {
+        ClassPlan {
+            header: plan_loop_key_without_variable(class),
+            notes: Vec::new(),
+            helps: vec![loop_key_without_variable_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &LoopKeyWithoutVariable) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a `#[default_impl]` on a generic provider impl (`[CGP-E018]`).
+#[cgp_impl(new PlanGenericDefaultImpl)]
+impl ClassPlanner<GenericDefaultImpl> {
+    fn plan_class(&self, class: &GenericDefaultImpl) -> ClassPlan {
+        ClassPlan {
+            header: plan_generic_default_impl(class),
+            notes: Vec::new(),
+            helps: vec![generic_default_impl_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &GenericDefaultImpl) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans an entry whose key skips its generic parameters (`[CGP-E019]`).
+#[cgp_impl(new PlanEntryParametersNotInKey)]
+impl ClassPlanner<EntryParametersNotInKey> {
+    fn plan_class(&self, class: &EntryParametersNotInKey) -> ClassPlan {
+        ClassPlan {
+            header: plan_entry_parameters_not_in_key(class),
+            notes: Vec::new(),
+            helps: vec![entry_parameters_not_in_key_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &EntryParametersNotInKey) -> SpanPolicy {
+        SpanPolicy::Primary
     }
 }
