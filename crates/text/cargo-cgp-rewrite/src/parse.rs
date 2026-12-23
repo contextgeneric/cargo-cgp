@@ -1,6 +1,6 @@
 //! Parsing rustc's "the trait bound `…` is not satisfied" header.
 
-use crate::rewrite::text::{last_segment, split_generics};
+use crate::text::{last_segment, split_generics};
 
 /// The parsed pieces of a "the trait bound `S: Trait<…>` is not satisfied" message: the form
 /// rustc opens a trait-bound failure with. The driver uses the parse on its own to *classify*

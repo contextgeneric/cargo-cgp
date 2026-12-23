@@ -1,12 +1,9 @@
-//! Tests for the wiring-message rewrite (`cargo_cgp_error_processing::rewrite`).
-//!
-//! This crate links no compiler internals, so, unlike the driver that drives this logic, the tests
-//! need no `rustc_private` gate and run on any toolchain. The rewrite is exercised from a
-//! hand-built name map, the same shape the driver produces from a `TyCtxt`.
+//! Tests for the wiring-message rewrite, over a hand-built name map of the shape that the driver
+//! produces from a `TyCtxt`.
 
 use std::collections::HashMap;
 
-use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
+use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
 
 use super::support::{name_map, rewrite_message, rewrite_required_for, rewrite_trait_bound};
 

@@ -1,6 +1,7 @@
 //! The plan the emitter applies, and the function that builds it.
 
 use cargo_cgp_coded_header::split_code;
+use cargo_cgp_rewrite::parse_trait_bound;
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::CanHelpCause;
@@ -10,7 +11,6 @@ use crate::diagnosis::plan::categorized_header::{CategorizedHeader, Header, boun
 use crate::diagnosis::plan::{DiagKind, PendingNote};
 use crate::diagnosis::resolved::Resolved;
 use crate::diagnosis::wording::{CauseHeadline, merge_helps};
-use crate::rewrite::parse_trait_bound;
 
 /// The plan for transforming a resolved wiring failure's diagnostic: the replacement main
 /// message (or `None` to keep rustc's own), the `help` sub-messages, and the `note` sub-messages.

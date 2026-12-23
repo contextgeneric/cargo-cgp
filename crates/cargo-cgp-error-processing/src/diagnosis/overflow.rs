@@ -8,13 +8,13 @@
 //! the provider step that causes it when the walk can name one; [`RewriteWiringOverflow`] and
 //! [`wiring_overflow_reason`] word the headline, and [`wiring_overflow_help`] the fix.
 
+use cargo_cgp_rewrite::{
+    ComponentNameMap, last_segment, render_trait_generics, split_generics, split_top_level,
+};
 use cargo_cgp_signals::overflow_requirement_rest;
 use cgp::prelude::*;
 
 use crate::code::{GROWING_LOOKUP, WIRING_CYCLE};
-use crate::rewrite::{
-    ComponentNameMap, last_segment, render_trait_generics, split_generics, split_top_level,
-};
 
 /// Why a wiring lookup never resolves, as the driver's walk found it.
 #[derive(Debug, Clone, PartialEq, Eq)]

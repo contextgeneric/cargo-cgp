@@ -4,18 +4,13 @@
 //! `cgp-knowledge-base/cargo-cgp/error-code.md` for the scheme, the family blocks, and what each
 //! code means.
 
-// A trait the context cannot use (`CGP-E001` to `CGP-E009`).
+// A trait the context cannot use (`CGP-E001` to `CGP-E009`). `CGP-E002` is in `cargo-cgp-rewrite`,
+// which words it too.
 
 /// `CGP-E001`: the consumer trait behind a component is not implemented for the context. Stamped on
 /// a resolved failure whose anchor recovered a CGP consumer trait (a check entry, a consumer-method
 /// call, or a bound on a called function).
 pub const CONSUMER_TRAIT_UNIMPLEMENTED: &str = "CGP-E001";
-
-/// `CGP-E002`: the provider trait behind a component is not implemented for a provider. Stamped on
-/// a resolved failure whose anchor records that provider (a `#[check_providers(...)]` entry, or a
-/// provider's own method called directly), and by the text rewrite on a declined `IsProviderFor`
-/// bound.
-pub const PROVIDER_TRAIT_UNIMPLEMENTED: &str = "CGP-E002";
 
 /// `CGP-E003`: a trait that is not a CGP component, implemented on or required of the context, is
 /// not implemented because a CGP component it depends on fails. Unlike

@@ -5,7 +5,6 @@
 //! declines, the wiring-message rename and the overflow rewrite run as the fallback. Either way the
 //! emitter's final tail post-processes, de-duplicates, and buffers the result.
 
-use cargo_cgp_error_processing::rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_error_processing::{
     CauseSignature, Claim, DiagKind, PendingNote, PlanResolved, Resolved, RewriteWiringOverflow,
     WiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
@@ -13,6 +12,7 @@ use cargo_cgp_error_processing::{
 use cargo_cgp_item_names::{
     CHECK_COMPONENTS_TRAIT_PREFIX, DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX,
 };
+use cargo_cgp_rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_rest};
 use cgp::prelude::*;
 use rustc_errors::codes::{E0271, E0275, E0277, E0308, E0599};

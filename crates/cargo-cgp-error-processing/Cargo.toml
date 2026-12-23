@@ -11,8 +11,8 @@ authors      = { workspace = true }
 keywords     = { workspace = true }
 categories   = { workspace = true }
 
-# This crate holds the string-level diagnostic logic the driver drives: the wiring-message
-# rewrite, and the diagnosis model with its wording. It deliberately does *not* depend on
+# This crate holds the string-level diagnostic logic the driver drives: the diagnosis model with
+# its wording, and the signals that a single stage reads. It deliberately does *not* depend on
 # `rustc_private`: it operates on plain text and typed tree data the driver hands it, so it builds
 # and its tests run on any toolchain, without the driver's compiler linkage. See
 # `cgp-knowledge-base/cargo-cgp/implementation/architecture.md`.
@@ -27,8 +27,8 @@ insta = { workspace = true }
 cgp = { workspace = true }
 # The text crates that were parts of this one, each of a single subject.
 cargo-cgp-coded-header = { workspace = true }
-cargo-cgp-macro-names = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
+cargo-cgp-rewrite = { workspace = true }
 cargo-cgp-signals = { workspace = true }
 cargo-cgp-tree = { workspace = true }
 

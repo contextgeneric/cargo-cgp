@@ -17,7 +17,6 @@ mod plan;
 use std::collections::{HashMap, HashSet};
 
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf};
-use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_error_processing::{
     AssocTypeMismatch, Bound, BuilderStepFailure, CanDrawGraph as _, CanMergeCauses as _,
     CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _, ConsumerFailure,
@@ -31,6 +30,7 @@ use cargo_cgp_error_processing::{
     Subject, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,
     VariantsNotExtracted, WiringWithoutProviderFor, WrapperFailure,
 };
+use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
 
 use super::support::{
     self, Cause, ChainNode, LeafCx, NamesCx, cause_code, cause_notes, causes_of,

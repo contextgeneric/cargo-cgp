@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use crate::rewrite::text::last_segment;
+use crate::text::last_segment;
 
 /// The consumer and provider trait names behind one component marker, recovered from the
 /// compiler. Keyed in the map by the marker's *full path* (e.g.

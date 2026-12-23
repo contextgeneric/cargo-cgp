@@ -1,5 +1,6 @@
 //! The headline a resolved failure's class calls for: its type-mismatch or bound-text decision.
 
+use cargo_cgp_rewrite::{ParsedTraitBound, RewriteTraitBound, parse_trait_bound};
 use cgp::prelude::*;
 
 use crate::code::{ABSTRACT_TYPE_MISMATCH, FIELD_TYPE_MISMATCH};
@@ -10,7 +11,6 @@ use crate::diagnosis::resolved::{Resolved, ResolvedClass};
 use crate::diagnosis::wording::{
     CanWordFailureClass, ConsumerHeader, assoc_mismatch_leaf, mismatch_leaf, variant_mismatch_leaf,
 };
-use crate::rewrite::{ParsedTraitBound, RewriteTraitBound, parse_trait_bound};
 
 /// What [`CategorizedHeader::categorized_header`] decided: the main message to show, and the leaf
 /// it states.

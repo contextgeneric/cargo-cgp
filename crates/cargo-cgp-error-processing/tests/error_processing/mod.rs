@@ -24,7 +24,6 @@ pub mod orphan;
 pub mod overflow;
 pub mod rejected_derive;
 pub mod requirement;
-pub mod rewrite;
 pub mod routing_hint;
 pub mod signals;
 pub mod small_leaf;

@@ -1,8 +1,41 @@
 //! Tests for the wording of a wiring lookup that never resolves.
 
-use cargo_cgp_error_processing::{OverflowStep, WiringOverflow, wiring_overflow_help};
+use std::collections::HashMap;
 
-use super::rewrite::support::{name_map, rewrite_wiring_overflow};
+use cargo_cgp_error_processing::{
+    OverflowStep, RewriteWiringOverflow as _, WiringOverflow, wiring_overflow_help,
+};
+use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
+
+use super::support::NamesCx;
+
+/// The fixed map these tests look names up in.
+fn names() -> HashMap<String, ComponentTraitNames> {
+    let mut map = HashMap::new();
+    map.insert(
+        "AreaCalculatorComponent".to_owned(),
+        ComponentTraitNames {
+            consumer: "CanCalculateArea".to_owned(),
+            provider: "AreaCalculator".to_owned(),
+            params: 0,
+        },
+    );
+    map
+}
+
+/// A lazily-initialized map over [`names`].
+fn name_map() -> ComponentNameMap {
+    ComponentNameMap::new(names)
+}
+
+/// The rewrite of the overflow header `message`, for a lookup that never resolves by `overflow`.
+fn rewrite_wiring_overflow(
+    message: &str,
+    names: &ComponentNameMap,
+    overflow: &WiringOverflow,
+) -> Option<String> {
+    NamesCx { names }.rewrite_wiring_overflow(message, overflow)
+}
 
 /// A cycle the walk closed at `UseContext`'s `Greeter` step.
 fn use_context_cycle() -> WiringOverflow {

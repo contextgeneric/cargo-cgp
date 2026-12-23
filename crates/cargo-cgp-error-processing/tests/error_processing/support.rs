@@ -9,12 +9,13 @@ use cargo_cgp_error_processing::{
     self as ep, CanDescribeCause as _, CanHelpCause as _, CanMergeCauses as _,
     CanNameFieldlessVariant as _, CanPlanClass, CanRecognizeDataState as _,
     CauseDescriberComponent, CauseHelperComponent, CauseIdentity as _, CauseNotes as _,
-    CauseReconcilerComponent, ClassPlan, ClassPlannerComponent, ComponentNameMap,
-    DataStateRecognizerComponent, DepNode, DependencyTreeLeaf as _, FailureClassWorderComponent,
-    Field, FieldFix, FieldIssue, FieldlessVariantNamerComponent, FixClearerComponent,
-    GroupBySharedCause as _, Grouped, Help, Leaf, LeafTypeProviderComponent, RealLeaf, Resolved,
-    SharedWordings, StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
+    CauseReconcilerComponent, ClassPlan, ClassPlannerComponent, DataStateRecognizerComponent,
+    DepNode, DependencyTreeLeaf as _, FailureClassWorderComponent, Field, FieldFix, FieldIssue,
+    FieldlessVariantNamerComponent, FixClearerComponent, GroupBySharedCause as _, Grouped, Help,
+    Leaf, LeafTypeProviderComponent, RealLeaf, Resolved, SharedWordings, StepOmitterComponent,
+    Subject, UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_rewrite::ComponentNameMap;
 use cgp::core::field::traits::HasField;
 use cgp::prelude::*;
 

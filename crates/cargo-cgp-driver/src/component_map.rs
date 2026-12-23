@@ -1,13 +1,13 @@
-//! Building the component-marker → trait-names map from the compiler, for the rustc-free
-//! [`rewrite`](cargo_cgp_error_processing::rewrite) module.
+//! Building the component-marker → trait-names map from the compiler, for the rustc-free crate
+//! [`cargo_cgp_rewrite`].
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/text-rewrite.md` for the two links it
 //! inverts, the `DefId` anchor, and why entries are keyed by full path.
 
 use std::collections::HashMap;
 
-use cargo_cgp_error_processing::rewrite::ComponentTraitNames;
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_rewrite::ComponentTraitNames;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
@@ -15,7 +15,7 @@ use rustc_span::def_id::DefId;
 /// an empty map if none is present.
 ///
 /// This is the `fn`-pointer initializer the driver hands to
-/// [`ComponentNameMap`](cargo_cgp_error_processing::rewrite::ComponentNameMap): the emitter
+/// [`ComponentNameMap`](cargo_cgp_rewrite::ComponentNameMap): the emitter
 /// installs it at session setup, before any `TyCtxt` exists, and it is forced only on the first
 /// message rewrite, which happens during trait solving, when a `TyCtxt` *is* in scope
 /// ([`rustc_middle::ty::tls`]). Being a plain `fn` (capturing nothing, reading TLS) lets the

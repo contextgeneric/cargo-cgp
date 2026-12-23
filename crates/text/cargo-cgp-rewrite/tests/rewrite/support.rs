@@ -1,15 +1,29 @@
-//! The name map the rewrite's tests and the overflow tests share, and the rewrites over a given
-//! map.
+//! The name map that the rewrite's tests share, and the rewrites over a given map.
 
 use std::collections::HashMap;
 
-use cargo_cgp_error_processing::rewrite::{
+use cargo_cgp_rewrite::{
     ComponentNameMap, ComponentTraitNames, RewriteMessage as _, RewriteRequiredFor as _,
     RewriteTraitBound as _,
 };
-use cargo_cgp_error_processing::{RewriteWiringOverflow as _, WiringOverflow};
+use cgp::core::field::traits::HasField;
+use cgp::prelude::*;
 
-use crate::error_processing::support::NamesCx;
+/// A context that holds a name map alone. It borrows the map, so a test can use one map for several
+/// calls.
+struct NamesCx<'a> {
+    /// The traits behind each component marker.
+    names: &'a ComponentNameMap,
+}
+
+// The derive would give the borrow itself as the field's type, where the rewrite asks for the map.
+impl HasField<Symbol!("names")> for NamesCx<'_> {
+    type Value = ComponentNameMap;
+
+    fn get_field(&self, _tag: PhantomData<Symbol!("names")>) -> &ComponentNameMap {
+        self.names
+    }
+}
 
 /// The fixed map every test's [`ComponentNameMap`] initializes to.
 pub fn names() -> HashMap<String, ComponentTraitNames> {
@@ -43,13 +57,4 @@ pub fn rewrite_required_for(message: &str, names: &ComponentNameMap) -> Option<S
 /// The rewrite of the trait-bound header `message`.
 pub fn rewrite_trait_bound(message: &str, names: &ComponentNameMap) -> Option<String> {
     NamesCx { names }.rewrite_trait_bound(message)
-}
-
-/// The rewrite of the overflow header `message`, for a lookup that never resolves by `overflow`.
-pub fn rewrite_wiring_overflow(
-    message: &str,
-    names: &ComponentNameMap,
-    overflow: &WiringOverflow,
-) -> Option<String> {
-    NamesCx { names }.rewrite_wiring_overflow(message, overflow)
 }

@@ -1,11 +1,12 @@
 //! The class headline of a resolved failure, and the provider that words each class.
 
 use cargo_cgp_phrase::quoted_list;
+use cargo_cgp_rewrite::PROVIDER_TRAIT_UNIMPLEMENTED;
 use cgp::prelude::*;
 
 use crate::code::{
     BUILDER_STEP_UNIMPLEMENTED, CONSUMER_TRAIT_UNIMPLEMENTED, DATA_OPERATION_UNIMPLEMENTED,
-    PROVIDER_TRAIT_UNIMPLEMENTED, WRAPPER_TRAIT_UNIMPLEMENTED,
+    WRAPPER_TRAIT_UNIMPLEMENTED,
 };
 use crate::diagnosis::resolved::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, Resolved,

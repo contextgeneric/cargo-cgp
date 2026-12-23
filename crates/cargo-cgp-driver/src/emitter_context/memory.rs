@@ -1,7 +1,7 @@
 //! What the context of every output format remembers between diagnostics.
 
-use cargo_cgp_error_processing::rewrite::ComponentNameMap;
 use cargo_cgp_error_processing::{CheckMistake, EntryMistake};
+use cargo_cgp_rewrite::ComponentNameMap;
 use cgp::prelude::*;
 use rustc_span::Span;
 

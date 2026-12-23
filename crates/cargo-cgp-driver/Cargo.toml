@@ -24,9 +24,8 @@ path = "bin/cargo-cgp-driver.rs"
 [dependencies]
 # The components that the emitter's stages are written with.
 cgp = { workspace = true }
-# The rustc-free error-processing crate, for the compiler-free message-rewrite logic (`rewrite`) and
-# the `ComponentNameMap` the driver fills in from the compiler. Keeping that logic there lets it be
-# unit-tested without the driver's nightly `rustc_private` linkage.
+# The rustc-free error-processing crate, for the diagnosis model and its wording. Keeping that logic
+# there lets it be unit-tested without the driver's nightly `rustc_private` linkage.
 cargo-cgp-error-processing = { workspace = true }
 # The text crates that the driver calls itself, each of a single subject.
 cargo-cgp-byte-range = { workspace = true }
@@ -39,6 +38,7 @@ cargo-cgp-macro-names = { workspace = true }
 cargo-cgp-missing-field = { workspace = true }
 cargo-cgp-order = { workspace = true }
 cargo-cgp-postprocess = { workspace = true }
+cargo-cgp-rewrite = { workspace = true }
 cargo-cgp-shape = { workspace = true }
 cargo-cgp-signals = { workspace = true }
 cargo-cgp-similar = { workspace = true }

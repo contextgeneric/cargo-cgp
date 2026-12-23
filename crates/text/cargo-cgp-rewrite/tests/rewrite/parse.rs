@@ -1,6 +1,6 @@
 //! Tests for parsing rustc's trait-bound header.
 
-use cargo_cgp_error_processing::rewrite::parse_trait_bound;
+use cargo_cgp_rewrite::parse_trait_bound;
 
 // Property: for all trait-bound headers, `parse_trait_bound` gives the subject, the whole bound,
 // the trait's last segment, and the raw generic arguments; any other message gives `None`.

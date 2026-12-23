@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
+use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
 
 use super::support::{rewrite_message, rewrite_required_for};
 

@@ -9,17 +9,16 @@ use cargo_cgp_macro_names::is_reserved_name;
 use cgp::prelude::*;
 
 use crate::code::PROVIDER_TRAIT_UNIMPLEMENTED;
-use crate::rewrite::names::ComponentNameMap;
-use crate::rewrite::parse::parse_trait_bound;
-use crate::rewrite::text::{last_segment, split_generics, split_top_level};
+use crate::names::ComponentNameMap;
+use crate::parse::parse_trait_bound;
+use crate::text::{last_segment, split_generics, split_top_level};
 
 /// Rewrite one diagnostic message into its trait-named form, or return `None` to leave it
 /// unchanged. This is the entry point the emitter drives over every message; it tries each
 /// recognized CGP wiring form: the obligation-chain notes ([`RewriteRequiredFor`]) and the
 /// primary `the trait bound … is not satisfied` header ([`RewriteTraitBound`]). The
-/// `overflow evaluating the requirement …` header has its own entry point,
-/// [`RewriteWiringOverflow`](crate::RewriteWiringOverflow), since its wording depends on why
-/// the lookup never resolves.
+/// `overflow evaluating the requirement …` header has an entry point of its own in
+/// `cargo-cgp-error-processing`, since its wording depends on why the lookup never resolves.
 #[cgp_fn]
 #[uses(RewriteRequiredFor, RewriteTraitBound)]
 pub fn rewrite_message(&self, message: &str) -> Option<String> {

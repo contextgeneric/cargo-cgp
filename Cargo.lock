@@ -81,6 +81,7 @@ dependencies = [
  "cargo-cgp-missing-field",
  "cargo-cgp-order",
  "cargo-cgp-postprocess",
+ "cargo-cgp-rewrite",
  "cargo-cgp-shape",
  "cargo-cgp-signals",
  "cargo-cgp-similar",
@@ -94,8 +95,8 @@ name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-coded-header",
- "cargo-cgp-macro-names",
  "cargo-cgp-phrase",
+ "cargo-cgp-rewrite",
  "cargo-cgp-signals",
  "cargo-cgp-tree",
  "cgp",
@@ -162,6 +163,14 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-shape",
  "cargo-cgp-syntax",
+]
+
+[[package]]
+name = "cargo-cgp-rewrite"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-macro-names",
+ "cgp",
 ]
 
 [[package]]
