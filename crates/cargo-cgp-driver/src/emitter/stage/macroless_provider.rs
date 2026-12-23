@@ -1,7 +1,7 @@
 //! The stages for a provider-trait impl written without `#[cgp_provider]`, and the failure it
 //! leaves behind.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, ProviderImplWithoutMacro, SpanPolicy};
+use cargo_cgp_error_processing::{CanPlanClass, Claim, ProviderImplWithoutMacro};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
@@ -9,7 +9,8 @@ use rustc_span::Span;
 use crate::config::IS_PROVIDER_FOR_TRAIT;
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
+    StageComponent,
 };
 
 /// The provider structs reported as written without `#[cgp_provider]`, so a later failure on one is
@@ -29,7 +30,7 @@ pub trait HasMacrolessProviders {
 /// [`DropMacrolessConsequence`] drops a check that restates the mistake even when the check arrived
 /// first.
 #[cgp_impl(new ReportMacrolessProvider)]
-#[uses(HasMacrolessProviders, DetectMacrolessProvider)]
+#[uses(HasMacrolessProviders, DetectMacrolessProvider, CanPlanClass<ProviderImplWithoutMacro>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn collect_stage(&mut self, tcx: Option<TyCtxt<'tcx>>, diag: &Diagnostic) {
@@ -44,10 +45,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         diag: &Diagnostic,
     ) -> Option<Claim<Reshape>> {
         let mistake = Self::detect_macroless_provider(tcx, diag)?;
-        let reshape = Self::new_reshape(
-            ClassPlan::provider_impl_without_macro(&mistake),
-            SpanPolicy::Primary,
-        );
+        let reshape = self.reshape_of(&mistake);
         remember(self.macroless_providers(), mistake.provider);
         Some(Claim::Take(reshape))
     }

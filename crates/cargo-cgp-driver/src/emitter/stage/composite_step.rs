@@ -1,14 +1,16 @@
 //! The stage for a builder step that a composite calls before its chain's earlier step.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy, is_unbounded_type_param_item_text};
+use cargo_cgp_error_processing::{
+    CanPlanClass, Claim, CompositeStepOutOfOrder, is_unbounded_type_param_item_text,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasReshapeType, HasSpanType, Stage,
-    StageComponent,
+    CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasReshapeType, HasSpanType,
+    ReshapeOf, Stage, StageComponent,
 };
 
 /// Rewords the `E0599` of a `#[cgp_builder]` body that calls a builder step too early. The body
@@ -19,7 +21,7 @@ use crate::emitter::pipeline::{
 /// unbounded-type-parameter help that this `E0599` carries.
 /// [`detect::detect_composite_step_out_of_order`] confirms it structurally.
 #[cgp_impl(new CompositeStepOutOfOrderStage)]
-#[uses(CanReadDiagnostic, CanSearchMessages)]
+#[uses(CanReadDiagnostic, CanSearchMessages, CanPlanClass<CompositeStepOutOfOrder>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -33,9 +35,6 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         }
         let out_of_order =
             detect::detect_composite_step_out_of_order(tcx?, Self::primary_span(diag)?)?;
-        Some(Claim::Take(Self::new_reshape(
-            ClassPlan::composite_step_out_of_order(&out_of_order),
-            SpanPolicy::Primary,
-        )))
+        Some(Claim::Take(self.reshape_of(&out_of_order)))
     }
 }

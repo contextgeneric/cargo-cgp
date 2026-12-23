@@ -8,6 +8,7 @@
 
 mod apply;
 mod buffered;
+mod class_reshape;
 mod first_take;
 mod read;
 mod read_diag_inner;
@@ -16,6 +17,7 @@ mod stage;
 
 pub use apply::*;
 pub use buffered::*;
+pub use class_reshape::*;
 pub use first_take::*;
 pub use read::*;
 pub use read_diag_inner::*;

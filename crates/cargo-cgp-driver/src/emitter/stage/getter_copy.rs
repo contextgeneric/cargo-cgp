@@ -1,13 +1,14 @@
 //! The stage for a getter's owned return that is not `Copy`.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy, is_copy_bound_text};
+use cargo_cgp_error_processing::{CanPlanClass, Claim, GetterReturnsNonCopy, is_copy_bound_text};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
+    StageComponent,
 };
 
 /// Rewords the `E0277` of a getter macro's `copy_value` call on a getter's owned return. The
@@ -16,7 +17,7 @@ use crate::emitter::pipeline::{
 /// an unmet `Copy` bound's message, so the detector walks the crate's bodies only for one.
 /// [`detect::detect_getter_returns_non_copy`] confirms it structurally.
 #[cgp_impl(new GetterReturnsNonCopyStage)]
-#[uses(CanReadDiagnostic)]
+#[uses(CanReadDiagnostic, CanPlanClass<GetterReturnsNonCopy>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -30,9 +31,6 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let mistake = detect::detect_getter_returns_non_copy(tcx?, Self::primary_span(diag)?)?;
-        Some(Claim::Take(Self::new_reshape(
-            ClassPlan::getter_returns_non_copy(&mistake),
-            SpanPolicy::Primary,
-        )))
+        Some(Claim::Take(self.reshape_of(&mistake)))
     }
 }

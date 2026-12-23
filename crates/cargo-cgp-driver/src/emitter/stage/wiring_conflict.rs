@@ -1,6 +1,6 @@
 //! The stage for a duplicate-key wiring conflict.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
+use cargo_cgp_error_processing::{CanPlanClass, Claim, WiringConflict};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
@@ -8,8 +8,8 @@ use rustc_span::Span;
 use crate::config::{DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use crate::detect::{self, ConflictTrait};
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, HasSpanType, Stage,
-    StageComponent,
+    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf,
+    Stage, StageComponent,
 };
 
 /// Handles the `E0119` a duplicate `delegate_components!` or `cgp_namespace!` entry produces as one
@@ -18,7 +18,7 @@ use crate::emitter::pipeline::{
 /// message text routes the shape, and the typed classifier verifies that genuine CGP impls sit at
 /// the caret before either fires.
 #[cgp_impl(new WiringConflictStage)]
-#[uses(CanReadDiagnostic, CanReadSpans)]
+#[uses(CanReadDiagnostic, CanReadSpans, CanPlanClass<WiringConflict>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -48,8 +48,6 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             primary_span,
             &Self::labelled_spans(diag),
         )?;
-        Some(claim.map(|conflict| {
-            Self::new_reshape(ClassPlan::wiring_conflict(&conflict), SpanPolicy::Keep)
-        }))
+        Some(claim.map(|conflict| self.reshape_of(&conflict)))
     }
 }

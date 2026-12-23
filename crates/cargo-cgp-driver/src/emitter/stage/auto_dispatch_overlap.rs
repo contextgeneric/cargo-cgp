@@ -1,14 +1,14 @@
 //! The stage for an impl beside a `#[cgp_auto_dispatch]` trait's blanket impl.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
+use cargo_cgp_error_processing::{AutoDispatchOverlap, CanPlanClass, Claim};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, HasSpanType, Stage,
-    StageComponent,
+    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf,
+    Stage, StageComponent,
 };
 
 /// Rewords the `E0119` between a hand-written impl of a `#[cgp_auto_dispatch]` trait and the
@@ -17,7 +17,7 @@ use crate::emitter::pipeline::{
 /// trait. The detector names both impls by `DefId`, so a conflict between two impls the program
 /// wrote keeps rustc's error.
 #[cgp_impl(new AutoDispatchOverlapStage)]
-#[uses(CanReadDiagnostic, CanReadSpans)]
+#[uses(CanReadDiagnostic, CanReadSpans, CanPlanClass<AutoDispatchOverlap>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -29,9 +29,6 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let overlap = detect::classify_auto_dispatch_overlap(tcx?, &Self::labelled_spans(diag))?;
-        Some(Claim::Take(Self::new_reshape(
-            ClassPlan::auto_dispatch_overlap(&overlap),
-            SpanPolicy::Keep,
-        )))
+        Some(Claim::Take(self.reshape_of(&overlap)))
     }
 }

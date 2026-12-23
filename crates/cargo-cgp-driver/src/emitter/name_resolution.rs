@@ -5,9 +5,11 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
 use cargo_cgp_error_processing::{
-    Claim, ClassPlan, SpanPolicy, UnresolvedWiringName, is_missing_type_parameter_help_text,
-    overflow_requirement_rest, unresolved_type_in_module, unresolved_type_name,
+    CanPlanClass, Claim, ClassPlan, ClassPlanner, PlanBesideFix, UnresolvedWiringName,
+    is_missing_type_parameter_help_text, overflow_requirement_rest, unresolved_type_in_module,
+    unresolved_type_name,
 };
+use cgp::prelude::*;
 use rustc_errors::codes::{E0275, E0425};
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};
 use rustc_middle::ty::TyCtxt;
@@ -46,7 +48,9 @@ pub fn is_unresolved_wiring_overflow(diag: &DiagInner, unprovable: &[String]) ->
 /// and record in the output the requirements the entries with an unresolved value leave unprovable.
 /// Call once name resolution is over, while a `TyCtxt` is available. A panic in the planning leaves
 /// every diagnostic as rustc wrote it.
-pub fn reshape_name_resolution_errors(tcx: TyCtxt<'_>) {
+#[cgp_fn]
+#[uses(CanPlanClass<UnresolvedWiringName>)]
+pub fn reshape_name_resolution_errors(&self, tcx: TyCtxt<'_>) {
     buffer_pass(
         unresolved_names,
         |candidates| {
@@ -72,28 +76,22 @@ pub fn reshape_name_resolution_errors(tcx: TyCtxt<'_>) {
                         let Some(BufEntry::Plain(diag)) = buffer.get_mut(*index) else {
                             continue;
                         };
-                        apply_reshape(
-                            diag,
-                            ClassPlan::unresolved_wiring_name(&name),
-                            SpanPolicy::Primary,
-                        );
+                        apply_reshape(diag, self.plan_class(&name), self.span_policy(&name));
                     }
                     Some(Claim::Take(NameAction::Fix(name, fix))) => {
                         let Some(BufEntry::Plain(diag)) = buffer.get_mut(*index) else {
                             continue;
                         };
-                        apply_reshape(
-                            diag,
-                            ClassPlan::unresolved_wiring_name_beside_fix(&name),
-                            SpanPolicy::Primary,
-                        );
+                        let plan =
+                            <PlanBesideFix as ClassPlanner<Self, _>>::plan_class(self, &name);
+                        apply_reshape(diag, plan, self.span_policy(&name));
                         push_suggestion(diag, fix.message, fix.parts, fix.machine_applicable);
                     }
                     Some(Claim::Take(NameAction::RewordHeader(name))) => {
                         let Some(BufEntry::Plain(diag)) = buffer.get_mut(*index) else {
                             continue;
                         };
-                        reword_header_keeping_advice(diag, &name);
+                        reword_header_keeping_advice(diag, self.plan_class(&name));
                     }
                     Some(Claim::Drop) => dropped.push(*index),
                     None => {}
@@ -106,11 +104,10 @@ pub fn reshape_name_resolution_errors(tcx: TyCtxt<'_>) {
     );
 }
 
-/// Replace the header of `diag` with the coded form of `name`, keeping the compiler's notes and
+/// Replace the header of `diag` with the one of `plan`, keeping the compiler's notes and
 /// suggestions except the one to add a type parameter, which no wiring entry can take. The coded
 /// help is added only when nothing else is left that says how to fix the name.
-fn reword_header_keeping_advice(diag: &mut DiagInner, name: &UnresolvedWiringName) {
-    let plan = ClassPlan::unresolved_wiring_name(name);
+fn reword_header_keeping_advice(diag: &mut DiagInner, plan: ClassPlan) {
     diag.messages = vec![(DiagMessage::Str(plan.header.into()), Style::NoStyle)];
     retain_suggestions(
         diag,

@@ -5,6 +5,8 @@ use rustc_interface::interface::{Compiler, Config};
 use rustc_middle::ty::TyCtxt;
 
 use crate::config::BUG_REPORT_URL;
+use crate::emitter::ReshapeNameResolutionErrors as _;
+use crate::emitter_context::NamePassCx;
 use crate::expand::{ExpandRequest, print_expansion};
 use crate::{emitter, emitter_context};
 
@@ -37,7 +39,7 @@ impl rustc_driver::Callbacks for CgpCallbacks {
     fn after_expansion(&mut self, compiler: &Compiler, tcx: TyCtxt<'_>) -> Compilation {
         let Some(request) = &self.expand else {
             // Name resolution is over, so the wiring entries its errors sit in can be read back.
-            emitter::reshape_name_resolution_errors(tcx);
+            NamePassCx.reshape_name_resolution_errors(tcx);
             emitter::reshape_use_type_misspellings(tcx);
             emitter::drop_generated_name_suggestions(tcx);
             return Compilation::Continue;

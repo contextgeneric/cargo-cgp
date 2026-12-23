@@ -1,14 +1,14 @@
 //! The stage for a provider header whose derived component lacks the parameters its key takes.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy, UnresolvedWiringName};
+use cargo_cgp_error_processing::{CanPlanClass, Claim, DerivedComponentName};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
-    Suggestion,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeBesideFix, ReshapeOf,
+    Stage, StageComponent, Suggestion,
 };
 
 /// Rewords the `E0107` a `#[cgp_impl]` or `#[cgp_provider]` header gives when its component's key
@@ -20,7 +20,7 @@ use crate::emitter::pipeline::{
 /// error. It is then confirmed structurally: the caret is a provider header's trait name, and that
 /// trait's component is the derived name with parameters of its own.
 #[cgp_impl(new DerivedComponentWithoutArgsStage)]
-#[uses(CanReadDiagnostic)]
+#[uses(CanReadDiagnostic, CanPlanClass<DerivedComponentName>)]
 #[use_type(
     HasDiagnosticType.Diagnostic,
     HasSpanType.{Span = Span},
@@ -47,17 +47,9 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let name = detect::derived_component_name(tcx, &header)?;
-        let name = UnresolvedWiringName::DerivedComponentName(name);
         let reshape = match detect::derived_component_fix(tcx, &header, primary_span) {
-            Some(fix) => Self::new_reshape_with_fix(
-                ClassPlan::unresolved_wiring_name_beside_fix(&name),
-                SpanPolicy::Primary,
-                fix,
-            ),
-            None => Self::new_reshape(
-                ClassPlan::unresolved_wiring_name(&name),
-                SpanPolicy::Primary,
-            ),
+            Some(fix) => self.reshape_beside_fix(&name, fix),
+            None => self.reshape_of(&name),
         };
         Some(Claim::Take(reshape))
     }

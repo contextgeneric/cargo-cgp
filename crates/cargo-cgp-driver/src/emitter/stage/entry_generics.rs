@@ -1,14 +1,15 @@
 //! The stages for the mistakes in an entry's generic parameters, which share a memory of those
 //! reported.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, EntryMistake, SpanPolicy};
+use cargo_cgp_error_processing::{CanPlanClass, Claim, EntryMistake};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
+    StageComponent,
 };
 use crate::emitter::stage::report_once::report_once;
 
@@ -78,10 +79,9 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
 /// holds it as reported already. rustc's suggestions to remove the parameter or add it to the
 /// context are not the fix, and the caret stays on the parameter alone.
 #[cgp_fn]
-#[uses(HasReportedEntryMistakes)]
+#[uses(HasReportedEntryMistakes, CanPlanClass<EntryMistake>)]
 #[use_type(HasReshapeType.Reshape)]
 pub fn report_entry_mistake(&mut self, mistake: EntryMistake) -> Claim<Reshape> {
-    report_once(self.reported_entry_mistakes(), mistake, |mistake| {
-        Self::new_reshape(ClassPlan::entry_mistake(mistake), SpanPolicy::Primary)
-    })
+    let reshape = self.reshape_of(&mistake);
+    report_once(self.reported_entry_mistakes(), mistake, reshape)
 }

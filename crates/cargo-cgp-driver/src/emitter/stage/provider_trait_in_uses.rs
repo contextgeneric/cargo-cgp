@@ -1,13 +1,14 @@
 //! The stage for a provider trait named in `#[uses(…)]`.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
+use cargo_cgp_error_processing::{CanPlanClass, Claim, ProviderTraitInUses};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
+    StageComponent,
 };
 
 /// Rewords the `E0107` that `#[uses(AreaCalculator)]` produces, where a dependency names the
@@ -15,7 +16,7 @@ use crate::emitter::pipeline::{
 /// short and suggests the generated `__Context__`, or a generic component's parameter; the reshape
 /// names the consumer trait to declare and keeps the caret on the trait name.
 #[cgp_impl(new ProviderTraitInUsesStage)]
-#[uses(CanReadDiagnostic)]
+#[uses(CanReadDiagnostic, CanPlanClass<ProviderTraitInUses>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -27,9 +28,6 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let misuse = detect::detect_provider_trait_in_uses(tcx?, Self::primary_span(diag)?)?;
-        Some(Claim::Take(Self::new_reshape(
-            ClassPlan::provider_trait_in_uses(&misuse),
-            SpanPolicy::Primary,
-        )))
+        Some(Claim::Take(self.reshape_of(&misuse)))
     }
 }

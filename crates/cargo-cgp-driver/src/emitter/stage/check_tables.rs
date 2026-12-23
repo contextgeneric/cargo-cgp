@@ -1,6 +1,6 @@
 //! The stages for the mistakes in a check table, which share a memory of those reported.
 
-use cargo_cgp_error_processing::{CheckMistake, Claim, ClassPlan};
+use cargo_cgp_error_processing::{CanPlanClass, CheckMistake, Claim};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
@@ -8,7 +8,7 @@ use rustc_span::Span;
 use crate::detect;
 use crate::emitter::pipeline::{
     CanReadArgument, CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType,
-    HasSpanType, Stage, StageComponent,
+    HasSpanType, ReshapeOf, Stage, StageComponent,
 };
 use crate::emitter::stage::report_once::report_once;
 
@@ -85,10 +85,9 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
 /// The claim on a mistake in a check table: its reshape, or a drop when the context holds it as
 /// reported already.
 #[cgp_fn]
-#[uses(HasReportedCheckMistakes)]
+#[uses(HasReportedCheckMistakes, CanPlanClass<CheckMistake>)]
 #[use_type(HasReshapeType.Reshape)]
 pub fn report_check_mistake(&mut self, mistake: CheckMistake) -> Claim<Reshape> {
-    report_once(self.reported_check_mistakes(), mistake, |mistake| {
-        Self::new_reshape(ClassPlan::check_mistake(mistake), mistake.span_policy())
-    })
+    let reshape = self.reshape_of(&mistake);
+    report_once(self.reported_check_mistakes(), mistake, reshape)
 }

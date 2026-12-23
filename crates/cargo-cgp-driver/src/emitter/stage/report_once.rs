@@ -4,17 +4,16 @@
 
 use cargo_cgp_error_processing::Claim;
 
-/// The reshape of a mistake that `reported` does not hold yet, which it then does, or a
-/// `Claim::Drop` for a repeat.
+/// The claim on `mistake`: `reshape` when `reported` does not hold the mistake yet, which it then
+/// does, or a `Claim::Drop` for a repeat.
 pub fn report_once<Mistake: PartialEq, Reshape>(
     reported: &mut Vec<Mistake>,
     mistake: Mistake,
-    reshape: impl FnOnce(&Mistake) -> Reshape,
+    reshape: Reshape,
 ) -> Claim<Reshape> {
     if reported.contains(&mistake) {
         return Claim::Drop;
     }
-    let reshape = reshape(&mistake);
     reported.push(mistake);
     Claim::Take(reshape)
 }

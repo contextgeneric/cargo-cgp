@@ -7,8 +7,9 @@
 //! cascade's, so a `?` in such a body is reworded rather than dropped.
 
 use cargo_cgp_error_processing::{
-    BodyMistake, Claim, ClassPlan, SpanPolicy, is_log_value_bound_text,
-    is_question_mark_conversion_text, is_untyped_raise_bound_text,
+    CanPlanClass, Claim, LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise,
+    WrapForeignError, is_log_value_bound_text, is_question_mark_conversion_text,
+    is_untyped_raise_bound_text,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -16,12 +17,13 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
+    StageComponent,
 };
 
 /// Reports a `.wrap_error()` on a foreign error (`[CGP-E082]`).
 #[cgp_impl(new WrapForeignErrorStage)]
-#[uses(CanReadDiagnostic, RewordBodyMistake)]
+#[uses(CanReadDiagnostic, CanPlanClass<WrapForeignError>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -33,15 +35,13 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let mistake = detect::detect_wrap_foreign_error(tcx?, Self::primary_span(diag)?)?;
-        Some(Self::reword_body_mistake(BodyMistake::WrapForeignError(
-            mistake,
-        )))
+        Some(Claim::Take(self.reshape_of(&mistake)))
     }
 }
 
 /// Reports a `?` on a foreign error (`[CGP-E080]`).
 #[cgp_impl(new QuestionMarkOnForeignErrorStage)]
-#[uses(CanReadDiagnostic, RewordBodyMistake)]
+#[uses(CanReadDiagnostic, CanPlanClass<QuestionMarkOnForeignError>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -56,15 +56,13 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         }
         let mistake =
             detect::detect_question_mark_on_foreign_error(tcx?, Self::primary_span(diag)?)?;
-        Some(Self::reword_body_mistake(
-            BodyMistake::QuestionMarkOnForeignError(mistake),
-        ))
+        Some(Claim::Take(self.reshape_of(&mistake)))
     }
 }
 
 /// Reports an untyped `.raise_error()` whose source nothing declares (`[CGP-E081]`).
 #[cgp_impl(new UntypedRaiseStage)]
-#[uses(CanReadDiagnostic, RewordBodyMistake)]
+#[uses(CanReadDiagnostic, CanPlanClass<UntypedRaise>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -78,15 +76,13 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let mistake = detect::detect_untyped_raise(tcx?, Self::primary_span(diag)?)?;
-        Some(Self::reword_body_mistake(BodyMistake::UntypedRaise(
-            mistake,
-        )))
+        Some(Claim::Take(self.reshape_of(&mistake)))
     }
 }
 
 /// Reports a log field that is not a `LogValue` (`[CGP-E083]`).
 #[cgp_impl(new LogFieldNotLogValueStage)]
-#[uses(CanReadDiagnostic, RewordBodyMistake)]
+#[uses(CanReadDiagnostic, CanPlanClass<LogFieldNotLogValue>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -100,18 +96,6 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let mistake = detect::detect_log_field_not_log_value(tcx?, Self::primary_span(diag)?)?;
-        Some(Self::reword_body_mistake(BodyMistake::LogFieldNotLogValue(
-            mistake,
-        )))
+        Some(Claim::Take(self.reshape_of(&mistake)))
     }
-}
-
-/// The claim that rewords `mistake`.
-#[cgp_fn]
-#[use_type(HasReshapeType.Reshape)]
-pub fn reword_body_mistake(mistake: BodyMistake) -> Claim<Reshape> {
-    Claim::Take(Self::new_reshape(
-        ClassPlan::body_mistake(&mistake),
-        SpanPolicy::Primary,
-    ))
 }

@@ -2,7 +2,8 @@
 //! inner provider used without `#[use_provider]`.
 
 use cargo_cgp_error_processing::{
-    Claim, ClassPlan, SpanPolicy, is_method_bounds_text, is_unbounded_type_param_item_text,
+    CanPlanClass, Claim, MissingUseProvider, UndeclaredTrait, is_method_bounds_text,
+    is_unbounded_type_param_item_text,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -11,7 +12,7 @@ use rustc_span::Span;
 use crate::detect;
 use crate::emitter::pipeline::{
     CanReadDiagnostic, CanReadSpans, CanSearchMessages, HasDiagnosticType, HasReshapeType,
-    HasSpanType, Stage, StageComponent,
+    HasSpanType, ReshapeOf, Stage, StageComponent,
 };
 
 /// Rewords the vague `E0599` a trait called in a `#[cgp_fn]` or `#[cgp_impl]` body without
@@ -23,7 +24,7 @@ use crate::emitter::pipeline::{
 /// declares under its provider trait is dropped, since the `[CGP-E037]` on that bound states the
 /// mistake.
 #[cgp_impl(new UndeclaredTraitStage)]
-#[uses(CanReadDiagnostic, CanSearchMessages, CanReadSpans)]
+#[uses(CanReadDiagnostic, CanSearchMessages, CanReadSpans, CanPlanClass<UndeclaredTrait>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -39,12 +40,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         }
         let spans = Self::all_spans(diag);
         let claim = detect::detect_undeclared_trait(tcx?, Self::primary_span(diag)?, &spans)?;
-        Some(claim.map(|undeclared| {
-            Self::new_reshape(
-                ClassPlan::undeclared_trait(&undeclared),
-                SpanPolicy::Primary,
-            )
-        }))
+        Some(claim.map(|undeclared| self.reshape_of(&undeclared)))
     }
 }
 
@@ -55,7 +51,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
 /// resolution-class `E0599` emitted mid-`clauses_of`); its main message is a Fluent one, so its
 /// help is read. [`detect::detect_missing_use_provider`] confirms it structurally.
 #[cgp_impl(new MissingUseProviderStage)]
-#[uses(CanReadDiagnostic, CanSearchMessages)]
+#[uses(CanReadDiagnostic, CanSearchMessages, CanPlanClass<MissingUseProvider>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -68,9 +64,6 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             return None;
         }
         let missing = detect::detect_missing_use_provider(tcx?, Self::primary_span(diag)?)?;
-        Some(Claim::Take(Self::new_reshape(
-            ClassPlan::missing_use_provider(&missing),
-            SpanPolicy::Primary,
-        )))
+        Some(Claim::Take(self.reshape_of(&missing)))
     }
 }

@@ -9,6 +9,7 @@ mod human_emitter;
 mod install;
 mod json_emitter;
 mod memory;
+mod name_pass;
 mod resolver;
 mod wiring;
 
@@ -18,5 +19,6 @@ pub use human_emitter::*;
 pub use install::install;
 pub use json_emitter::*;
 pub use memory::*;
+pub use name_pass::*;
 pub use resolver::*;
 pub use wiring::*;

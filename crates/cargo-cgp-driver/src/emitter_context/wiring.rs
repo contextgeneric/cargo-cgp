@@ -2,8 +2,9 @@
 //! emitter asks, and the stages in the order they run.
 
 use cargo_cgp_error_processing::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
-    Leaf, LeafTypeProviderComponent, SharedWordings, UnimplementedProviderRecognizerComponent,
+    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, ClassPlannerComponent,
+    FixClearerComponent, Leaf, LeafTypeProviderComponent, SharedWordings,
+    UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
@@ -52,6 +53,7 @@ delegate_components! {
             CauseDescriberComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
+            ClassPlannerComponent,
             FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: SharedWordings,

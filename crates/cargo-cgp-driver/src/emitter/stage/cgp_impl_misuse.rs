@@ -8,7 +8,7 @@
 //! rest of the burst.
 
 use cargo_cgp_error_processing::{
-    CgpImplMisuse, Claim, ClassPlan, Leaf, NotAProvider, Resolved, SpanPolicy,
+    CanPlanClass, CgpImplMisuse, Claim, Leaf, NotAProvider, Resolved,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -18,7 +18,7 @@ use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::detect::{self, DetectedCgpImplMisuse};
 use crate::emitter::pipeline::{
     CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasReshapeType,
-    HasSpanType, Stage, StageComponent,
+    HasSpanType, ReshapeOf, Stage, StageComponent,
 };
 
 /// The `#[cgp_impl]` header mistakes found, or `None` until a `TyCtxt` was in scope to look. The
@@ -37,7 +37,13 @@ pub trait HasCgpImplMisuses {
 /// Reshapes the `E0107` on a misused trait name, and drops the sibling errors of the same mistake:
 /// those already buffered as it reshapes, and those that follow as they arrive.
 #[cgp_impl(new CgpImplMisuseStage)]
-#[uses(HasCgpImplMisuses, CanReadDiagnostic, CanEditBuffer, IsCgpImplSibling)]
+#[uses(
+    HasCgpImplMisuses,
+    CanReadDiagnostic,
+    CanEditBuffer,
+    IsCgpImplSibling,
+    CanPlanClass<CgpImplMisuse>,
+)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -65,12 +71,11 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         {
             // Keep rustc's caret, already on the misused trait name, without its "expected N
             // generic arguments" label, which no longer fits the reshaped message.
-            let reshape = Self::new_reshape(
-                ClassPlan::cgp_impl_misuse(&misuse.misuse),
-                SpanPolicy::Primary,
-            );
-            // A sibling, notably the name-resolution `E0425`, can arrive before the `E0107`.
             let (impl_span, macro_span) = (misuse.impl_span, misuse.macro_span);
+            // A copy, since the context that plans the reshape holds the mistakes.
+            let misuse = misuse.misuse.clone();
+            let reshape = self.reshape_of(&misuse);
+            // A sibling, notably the name-resolution `E0425`, can arrive before the `E0107`.
             self.drop_where(&|diag| Self::is_cgp_impl_sibling(diag, impl_span, macro_span));
             return Some(Claim::Take(reshape));
         }

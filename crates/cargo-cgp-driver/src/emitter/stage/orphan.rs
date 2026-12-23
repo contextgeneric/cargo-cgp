@@ -1,13 +1,14 @@
 //! The stage for an orphan-rule namespace registration.
 
-use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy, mentions_orphan_param_text};
+use cargo_cgp_error_processing::{CanPlanClass, Claim, OrphanConflict, mentions_orphan_param_text};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
+    StageComponent,
 };
 
 /// Rewords the `E0210` (or its sibling `E0117`) of a crate registering wiring into a foreign
@@ -18,7 +19,7 @@ use crate::emitter::pipeline::{
 /// (`__Components__` or `__Table__`) before the impl scan runs; the rarer `E0117`, whose message
 /// names none, is left to the typed classifier alone.
 #[cgp_impl(new OrphanConflictStage)]
-#[uses(CanReadDiagnostic)]
+#[uses(CanReadDiagnostic, CanPlanClass<OrphanConflict>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
@@ -32,9 +33,6 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
             _ => return None,
         }
         let conflict = detect::classify_orphan_conflict(tcx?, Self::primary_span(diag)?)?;
-        Some(Claim::Take(Self::new_reshape(
-            ClassPlan::orphan_conflict(&conflict),
-            SpanPolicy::Primary,
-        )))
+        Some(Claim::Take(self.reshape_of(&conflict)))
     }
 }

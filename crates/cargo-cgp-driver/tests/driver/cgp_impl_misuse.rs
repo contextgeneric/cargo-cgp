@@ -12,8 +12,9 @@ use cargo_cgp_driver::emitter::{
     RestatesCgpImplMisuse, SpanTypeProviderComponent, StageComponent,
 };
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, CgpImplMisuse, ChainNode, Claim, ConsumerTraitInProviderImpl, Leaf,
-    NotAProvider, NotAProviderFix, RealLeaf, Resolved, ResolvedClass,
+    CanMergeCauses as _, CgpImplMisuse, ChainNode, Claim, ClassPlannerComponent,
+    ConsumerTraitInProviderImpl, Leaf, NotAProvider, NotAProviderFix, RealLeaf, Resolved,
+    ResolvedClass, SharedWordings,
 };
 use cgp::prelude::*;
 use rustc_errors::codes::{E0277, E0308};
@@ -43,6 +44,7 @@ delegate_components! {
         DiagnosticTypeProviderComponent: UseType<DiagInner>,
         SpanTypeProviderComponent: UseType<Span>,
         [DiagnosticReaderComponent, MessageSearcherComponent]: ReadDiagInner,
+        ClassPlannerComponent: SharedWordings,
         StageComponent: CgpImplMisuseStage,
     }
 }
