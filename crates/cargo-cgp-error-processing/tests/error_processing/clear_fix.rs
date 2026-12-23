@@ -261,8 +261,8 @@ fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
     ]
 }
 
-// Property: for all leaves, the identity is the leaf with every fact for a `help` empty and every
-//   other field as it was (`Leaf::identity`'s doc).
+// Property: for all leaves that carry facts for a `help`, the identity is the leaf with every such
+//   fact empty and every other field as it was (`Leaf::identity`'s doc).
 #[test]
 fn an_identity_drops_every_help_fact_and_nothing_else() {
     for (leaf, without_facts) in leaves_with_facts() {
