@@ -1,209 +1,414 @@
-//! Choosing the fixes a cause's leaf calls for.
+//! The provider that gives the helps of each cause that calls for one, and the headline it shares.
 
+use cgp::prelude::*;
+
+use crate::diagnosis::cause::{CauseHelper, CauseHelperComponent};
 use crate::diagnosis::leaf::{
     Adapter, AssocTypeMismatch, Bound, BoundHint, CopiedFieldFix, CopiedFieldNotCopy,
     CoreProviderHint, DataTraitUnimplemented, DispatchMismatchOwner, ErrorKindFix, ErrorRoute,
     Field, FieldAlreadySet, FieldIssue, FieldNotOptional, FieldlessVariant, FieldsNotSet,
-    KeySegment, Leaf, MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring,
-    NotAProvider, PartialLacksDataTrait, PayloadFix, PayloadWithoutTrait, ProvidedComponent,
-    RoutingHint, SourceWithoutErrorKind, StepsFix, SuggestedCall, UnboundedParameter,
-    UnderivedFields, WiringWithoutProviderFor, borrowed_type,
+    KeySegment, MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring,
+    NotAProvider, PartialLacksDataTrait, PayloadWithoutTrait, ProvidedComponent, RoutingHint,
+    SourceWithoutErrorKind, StepsFix, SuggestedCall, UnboundedParameter, UnderivedFields,
+    WiringWithoutProviderFor, borrowed_type,
 };
-use crate::diagnosis::wording::Help;
-use crate::diagnosis::wording::help_groups::{
-    add_entry_help, add_field_help, derive_data_help, derive_has_field_help,
-    implement_for_payload_help, wire_help,
+use crate::diagnosis::wording::{
+    Grouped, Help, add_entry_help, add_field_help, data_trait_lead, derive_data_help,
+    derive_has_field_help, fieldless_variant_lead, implement_for_payload_help, missing_entry_lead,
+    missing_field_lead, missing_wiring_lead, payload_lead, wire_help,
 };
 
-/// The helps a cause's leaf calls for: a near miss first, since a slipped name is the likelier
-/// mistake, then the fix the cause itself states. Empty for a cause whose fix the tool does not
-/// word.
-pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
-    let mut fixes = Vec::new();
-    match leaf {
-        Leaf::Field(Field {
-            name,
-            owner,
-            issue: FieldIssue::Missing,
-            fix,
-        }) => {
-            if let Some(similar) = &fix.similar {
-                fixes.push(Help::Whole(format!(
-                    "a similar field exists on `{owner}`: `{similar}`"
-                )));
-            }
-            if let Some(tag) = &fix.index_tag {
-                fixes.push(Help::Whole(format!(
-                    "a field of the tuple struct `{owner}` is keyed by `{tag}`, not by `Symbol!(\"{name}\")`"
-                )));
-            }
-            if fix.confirmed {
-                let field = match &fix.ty {
-                    Some(ty) => format!("{name}: {ty}"),
-                    None => name.clone(),
-                };
-                fixes.push(Help::Grouped(add_field_help(owner, &field)));
-            }
-        }
-        Leaf::Field(Field {
-            owner,
-            issue: FieldIssue::Present,
-            ..
-        })
-        | Leaf::UnderivedFields(UnderivedFields { owner, .. }) => {
-            fixes.push(Help::Grouped(derive_has_field_help(owner)));
-        }
-        Leaf::Field(Field {
-            issue: FieldIssue::PresentViaDeref { target },
-            ..
-        }) => fixes.push(Help::Grouped(derive_has_field_help(target))),
-        Leaf::MissingWiring(MissingWiring {
-            component,
-            owner,
-            fix,
-        }) => {
-            fixes.extend(similar_key_fix(owner, fix.similar.as_deref()));
-            let routing = fix.routing.as_ref();
-            fixes.extend(routing.map(|hint| Help::Whole(routing_help(owner, component, hint))));
-            fixes.push(Help::Grouped(wire_help(owner, component)));
-        }
-        Leaf::MissingRedirectWiring(MissingRedirectWiring { path, context, fix }) => {
-            match (&fix.similar, &fix.segment) {
-                (Some(near), Some(segment)) => {
-                    fixes.push(Help::Whole(key_segment_help(near, segment)));
+/// Helps with a field that is missing or underived.
+#[cgp_impl(new HelpField)]
+impl CauseHelper<Field> {
+    fn cause_helps(&self, cause: &Field) -> Vec<Help> {
+        let Field {
+            name, owner, fix, ..
+        } = cause;
+        match &cause.issue {
+            FieldIssue::Missing => {
+                let mut helps = Vec::new();
+                if let Some(similar) = &fix.similar {
+                    helps.push(Help::Whole(format!(
+                        "a similar field exists on `{owner}`: `{similar}`"
+                    )));
                 }
-                _ => fixes.extend(similar_key_fix(context, fix.similar.as_deref())),
+                if let Some(tag) = &fix.index_tag {
+                    helps.push(Help::Whole(format!(
+                        "a field of the tuple struct `{owner}` is keyed by `{tag}`, not by `Symbol!(\"{name}\")`"
+                    )));
+                }
+                if fix.confirmed {
+                    let field = match &fix.ty {
+                        Some(ty) => format!("{name}: {ty}"),
+                        None => name.clone(),
+                    };
+                    helps.push(Help::Grouped(add_field_help(owner, &field)));
+                }
+                helps
             }
-            if let Some(variant) = &fix.nil_payload.variant {
-                fixes.push(Help::Whole(format!(
-                    "the variant `{variant}` has no fields, so it dispatches its payload as `Nil`, \
-                     which `use cgp::core::field::types::Nil;` imports"
-                )));
-            }
-            if is_typeable_key(path) {
-                fixes.push(Help::Grouped(wire_help(context, path)));
+            FieldIssue::Present => vec![Help::Grouped(derive_has_field_help(owner))],
+            FieldIssue::PresentViaDeref { target } => {
+                vec![Help::Grouped(derive_has_field_help(target))]
             }
         }
-        Leaf::MissingDispatchEntry(MissingDispatchEntry { key, table }) if is_typeable_key(key) => {
-            fixes.push(Help::Grouped(add_entry_help(table, key)));
+    }
+
+    fn shared_lead(&self, cause: &Field) -> Option<Grouped> {
+        match cause.issue {
+            FieldIssue::Missing => Some(missing_field_lead(&cause.owner, &cause.name)),
+            FieldIssue::Present | FieldIssue::PresentViaDeref { .. } => None,
         }
-        Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
+    }
+}
+
+/// Helps with several fields that one struct does not derive.
+#[cgp_impl(new HelpUnderivedFields)]
+impl CauseHelper<UnderivedFields> {
+    fn cause_helps(&self, cause: &UnderivedFields) -> Vec<Help> {
+        vec![Help::Grouped(derive_has_field_help(&cause.owner))]
+    }
+
+    fn shared_lead(&self, _cause: &UnderivedFields) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with a field read by value whose type is not `Copy`.
+#[cgp_impl(new HelpCopiedFieldNotCopy)]
+impl CauseHelper<CopiedFieldNotCopy> {
+    fn cause_helps(&self, cause: &CopiedFieldNotCopy) -> Vec<Help> {
+        vec![Help::Whole(copied_field_help(
+            &cause.field,
+            &cause.field_ty,
+            &cause.fix,
+        ))]
+    }
+
+    fn shared_lead(&self, _cause: &CopiedFieldNotCopy) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with a component that the context does not wire.
+#[cgp_impl(new HelpMissingWiring)]
+impl CauseHelper<MissingWiring> {
+    fn cause_helps(&self, cause: &MissingWiring) -> Vec<Help> {
+        let MissingWiring {
             component,
             owner,
-            delegate: Some(delegate),
-        }) => fixes.push(Help::Whole(format!(
-            "replace the hand-written `DelegateComponent` impl with `delegate_components! {{ {owner} {{ {component}: {delegate} }} }}`"
-        ))),
-        Leaf::UnboundedParameter(UnboundedParameter {
-            param,
-            trait_name,
-            item,
-        }) => fixes.push(Help::Whole(format!(
-            "add the bound `{param}: {trait_name}` to `{item}`"
-        ))),
-        Leaf::NotAProvider(NotAProvider {
+            fix,
+        } = cause;
+        let mut helps = Vec::new();
+        helps.extend(similar_key_fix(owner, fix.similar.as_deref()));
+        let routing = fix.routing.as_ref();
+        helps.extend(routing.map(|hint| Help::Whole(routing_help(owner, component, hint))));
+        helps.push(Help::Grouped(wire_help(owner, component)));
+        helps
+    }
+
+    fn shared_lead(&self, cause: &MissingWiring) -> Option<Grouped> {
+        Some(missing_wiring_lead(&cause.owner, &cause.component))
+    }
+}
+
+/// Helps with a redirect path that no entry terminates.
+#[cgp_impl(new HelpMissingRedirectWiring)]
+impl CauseHelper<MissingRedirectWiring> {
+    fn cause_helps(&self, cause: &MissingRedirectWiring) -> Vec<Help> {
+        let MissingRedirectWiring { path, context, fix } = cause;
+        let mut helps = Vec::new();
+        match (&fix.similar, &fix.segment) {
+            (Some(near), Some(segment)) => {
+                helps.push(Help::Whole(key_segment_help(near, segment)));
+            }
+            _ => helps.extend(similar_key_fix(context, fix.similar.as_deref())),
+        }
+        if let Some(variant) = &fix.nil_payload.variant {
+            helps.push(Help::Whole(format!(
+                "the variant `{variant}` has no fields, so it dispatches its payload as `Nil`, \
+                 which `use cgp::core::field::types::Nil;` imports"
+            )));
+        }
+        if is_typeable_key(path) {
+            helps.push(Help::Grouped(wire_help(context, path)));
+        }
+        helps
+    }
+
+    fn shared_lead(&self, cause: &MissingRedirectWiring) -> Option<Grouped> {
+        Some(missing_wiring_lead(&cause.context, &cause.path))
+    }
+}
+
+/// Helps with an entry that a provider's table lacks.
+#[cgp_impl(new HelpMissingDispatchEntry)]
+impl CauseHelper<MissingDispatchEntry> {
+    fn cause_helps(&self, cause: &MissingDispatchEntry) -> Vec<Help> {
+        let MissingDispatchEntry { key, table } = cause;
+        if is_typeable_key(key) {
+            vec![Help::Grouped(add_entry_help(table, key))]
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn shared_lead(&self, cause: &MissingDispatchEntry) -> Option<Grouped> {
+        Some(missing_entry_lead(&cause.table, &cause.key))
+    }
+}
+
+/// Helps with a type wired where a provider was expected.
+#[cgp_impl(new HelpNotAProvider)]
+impl CauseHelper<NotAProvider> {
+    fn cause_helps(&self, cause: &NotAProvider) -> Vec<Help> {
+        let NotAProvider {
             provider,
             provider_trait,
             fix,
-        }) => {
-            fixes.extend(other_component_help(provider, provider_trait, &fix.provides));
-            fixes.extend(adapter_help(provider, &fix.adapters));
-            let core = fix.core.as_ref();
-            fixes.extend(core.map(|hint| core_provider_help(provider, hint)));
-        }
-        Leaf::AssocTypeMismatch(mismatch) => {
-            fixes.extend(assoc_mismatch_help(mismatch).map(Help::Whole));
-            fixes.extend(dispatch_mismatch_help(mismatch).map(Help::Whole));
-        }
-        Leaf::FieldsNotSet(FieldsNotSet { steps, .. }) => {
-            fixes.extend(set_field_helps(steps).map(Help::Whole));
-        }
-        Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
-            field,
-            field_ty,
-            fix,
-            ..
-        }) => fixes.push(Help::Whole(copied_field_help(field, field_ty, fix))),
-        Leaf::SourceWithoutErrorKind(SourceWithoutErrorKind { source, fix, .. }) => {
-            fixes.extend(error_kind_helps(source, fix).into_iter().map(Help::Whole));
-        }
-        Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
-            payload,
-            trait_name,
+        } = cause;
+        let mut helps = Vec::new();
+        helps.extend(other_component_help(
+            provider,
+            provider_trait,
+            &fix.provides,
+        ));
+        helps.extend(adapter_help(provider, &fix.adapters));
+        let core = fix.core.as_ref();
+        helps.extend(core.map(|hint| core_provider_help(provider, hint)));
+        helps
+    }
+
+    fn shared_lead(&self, _cause: &NotAProvider) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with a hand-written entry without an `IsProviderFor` impl.
+#[cgp_impl(new HelpWiringWithoutProviderFor)]
+impl CauseHelper<WiringWithoutProviderFor> {
+    fn cause_helps(&self, cause: &WiringWithoutProviderFor) -> Vec<Help> {
+        let WiringWithoutProviderFor {
+            component,
             owner,
-            fix: PayloadFix { local: true },
-            ..
-        }) => {
-            fixes.push(Help::Grouped(implement_for_payload_help(
-                trait_name,
-                owner.as_deref(),
-                payload,
-            )));
-        }
-        Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
+            delegate,
+        } = cause;
+        let entry = delegate.iter().map(|delegate| {
+            Help::Whole(format!(
+                "replace the hand-written `DelegateComponent` impl with `delegate_components! {{ {owner} {{ {component}: {delegate} }} }}`"
+            ))
+        });
+        entry.collect()
+    }
+
+    fn shared_lead(&self, _cause: &WiringWithoutProviderFor) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with a type parameter that lacks the bound a call needs.
+#[cgp_impl(new HelpUnboundedParameter)]
+impl CauseHelper<UnboundedParameter> {
+    fn cause_helps(&self, cause: &UnboundedParameter) -> Vec<Help> {
+        vec![Help::Whole(format!(
+            "add the bound `{}: {}` to `{}`",
+            cause.param, cause.trait_name, cause.item
+        ))]
+    }
+
+    fn shared_lead(&self, _cause: &UnboundedParameter) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with an associated type of another type than the required one.
+#[cgp_impl(new HelpAssocTypeMismatch)]
+impl CauseHelper<AssocTypeMismatch> {
+    fn cause_helps(&self, cause: &AssocTypeMismatch) -> Vec<Help> {
+        let wiring = assoc_mismatch_help(cause).map(Help::Whole);
+        let dispatch = dispatch_mismatch_help(cause).map(Help::Whole);
+        wiring.into_iter().chain(dispatch).collect()
+    }
+
+    fn shared_lead(&self, _cause: &AssocTypeMismatch) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with an ordinary bound that a `UseDyn` component puts on its field's value.
+#[cgp_impl(new HelpBound)]
+impl CauseHelper<Bound> {
+    fn cause_helps(&self, cause: &Bound) -> Vec<Help> {
+        let hint = cause.fix.iter();
+        hint.map(|hint| Help::Whole(bound_help(hint))).collect()
+    }
+
+    fn shared_lead(&self, _cause: &Bound) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with a builder's field that is set twice.
+#[cgp_impl(new HelpFieldAlreadySet)]
+impl CauseHelper<FieldAlreadySet> {
+    fn cause_helps(&self, cause: &FieldAlreadySet) -> Vec<Help> {
+        let help = remove_step_help(&cause.name, &cause.steps);
+        help.map(Help::Whole).into_iter().collect()
+    }
+
+    fn shared_lead(&self, _cause: &FieldAlreadySet) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with the fields that a builder does not hold yet.
+#[cgp_impl(new HelpFieldsNotSet)]
+impl CauseHelper<FieldsNotSet> {
+    fn cause_helps(&self, cause: &FieldsNotSet) -> Vec<Help> {
+        set_field_helps(&cause.steps).map(Help::Whole).collect()
+    }
+
+    fn shared_lead(&self, _cause: &FieldsNotSet) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with a variant that the enum does not declare.
+#[cgp_impl(new HelpMissingVariant)]
+impl CauseHelper<MissingVariant> {
+    fn cause_helps(&self, cause: &MissingVariant) -> Vec<Help> {
+        let similar = cause.similar.iter().map(|similar| {
+            Help::Whole(format!(
+                "a similar variant exists on `{}`: `{similar}`",
+                cause.owner
+            ))
+        });
+        similar.collect()
+    }
+
+    fn shared_lead(&self, _cause: &MissingVariant) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with a type that lacks a trait a data derive supplies.
+#[cgp_impl(new HelpDataTraitUnimplemented)]
+impl CauseHelper<DataTraitUnimplemented> {
+    fn cause_helps(&self, cause: &DataTraitUnimplemented) -> Vec<Help> {
+        let derive = cause.derive.iter();
+        derive
+            .map(|derive| Help::Grouped(derive_data_help(&cause.owner, derive)))
+            .collect()
+    }
+
+    fn shared_lead(&self, cause: &DataTraitUnimplemented) -> Option<Grouped> {
+        Some(data_trait_lead(&cause.owner, &cause.trait_name))
+    }
+}
+
+/// Helps with a builder's field that is not held as optional.
+#[cgp_impl(new HelpFieldNotOptional)]
+impl CauseHelper<FieldNotOptional> {
+    fn cause_helps(&self, cause: &FieldNotOptional) -> Vec<Help> {
+        let convert = cause.convert.iter().map(|call| {
+            Help::Whole(format!(
+                "call `{}` on the builder first to hold each field as optional{}",
+                call.method,
+                trait_note(call)
+            ))
+        });
+        convert.collect()
+    }
+
+    fn shared_lead(&self, _cause: &FieldNotOptional) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with a partial value given where its struct or enum belongs.
+#[cgp_impl(new HelpPartialLacksDataTrait)]
+impl CauseHelper<PartialLacksDataTrait> {
+    fn cause_helps(&self, cause: &PartialLacksDataTrait) -> Vec<Help> {
+        let Some(call) = &cause.replacement else {
+            return Vec::new();
+        };
+        let replaced = call.replaces.iter().map(|replaces| {
+            Help::Whole(format!(
+                "call `{}` in place of `{replaces}` on {}{}",
+                call.method,
+                cause.kind.with_article(),
+                trait_note(call)
+            ))
+        });
+        replaced.collect()
+    }
+
+    fn shared_lead(&self, _cause: &PartialLacksDataTrait) -> Option<Grouped> {
+        None
+    }
+}
+
+/// Helps with a payload without the dispatched trait.
+#[cgp_impl(new HelpPayloadWithoutTrait)]
+impl CauseHelper<PayloadWithoutTrait> {
+    fn cause_helps(&self, cause: &PayloadWithoutTrait) -> Vec<Help> {
+        let PayloadWithoutTrait {
             payload,
             variant,
             trait_name,
-            ..
-        }) => fixes.push(Help::Whole(format!(
+            owner,
+            fix,
+        } = cause;
+        if fix.local {
+            let owner = owner.as_deref();
+            let implement = implement_for_payload_help(trait_name, owner, payload);
+            return vec![Help::Grouped(implement)];
+        }
+        vec![Help::Whole(format!(
             "hold `{payload}` in a payload struct, as `{variant}({variant})` with \
              `pub struct {variant}(pub {payload});`, and implement `{trait_name}` for `{variant}`; \
              an impl for `{payload}` conflicts with the macro's blanket impl"
-        ))),
-        Leaf::FieldlessVariant(FieldlessVariant {
+        ))]
+    }
+
+    fn shared_lead(&self, cause: &PayloadWithoutTrait) -> Option<Grouped> {
+        Some(payload_lead(&cause.trait_name, &cause.payload))
+    }
+}
+
+/// Helps with a fieldless variant under a dispatch walk.
+#[cgp_impl(new HelpFieldlessVariant)]
+impl CauseHelper<FieldlessVariant> {
+    fn cause_helps(&self, cause: &FieldlessVariant) -> Vec<Help> {
+        let FieldlessVariant {
             variant,
             trait_name,
             ..
-        }) => fixes.push(Help::Whole(format!(
+        } = cause;
+        vec![Help::Whole(format!(
             "give the variant `{variant}` a payload, as `{variant}({variant})` with \
              `pub struct {variant};`, and implement `{trait_name}` for `{variant}`, or dispatch the \
              enum with `#[derive_dispatch]`; an impl for `Nil` conflicts with the macro's blanket \
              impl"
-        ))),
-        Leaf::Bound(Bound {
-            fix: Some(hint),
-            ..
-        }) => fixes.push(Help::Whole(bound_help(hint))),
-        Leaf::FieldAlreadySet(FieldAlreadySet { name, steps, .. }) => {
-            fixes.extend(remove_step_help(name, steps).map(Help::Whole));
-        }
-        Leaf::MissingVariant(MissingVariant {
-            owner,
-            similar: Some(similar),
-            ..
-        }) => fixes.push(Help::Whole(format!(
-            "a similar variant exists on `{owner}`: `{similar}`"
-        ))),
-        Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
-            owner,
-            derive: Some(derive),
-            ..
-        }) => fixes.push(Help::Grouped(derive_data_help(owner, derive))),
-        Leaf::FieldNotOptional(FieldNotOptional {
-            convert: Some(call),
-            ..
-        }) => fixes.push(Help::Whole(format!(
-            "call `{}` on the builder first to hold each field as optional{}",
-            call.method,
-            trait_note(call)
-        ))),
-        Leaf::PartialLacksDataTrait(PartialLacksDataTrait {
-            kind,
-            replacement: Some(call),
-            ..
-        }) => {
-            if let Some(replaces) = &call.replaces {
-                fixes.push(Help::Whole(format!(
-                    "call `{}` in place of `{replaces}` on {}{}",
-                    call.method,
-                    kind.with_article(),
-                    trait_note(call)
-                )));
-            }
-        }
-        _ => {}
+        ))]
     }
-    fixes
+
+    fn shared_lead(&self, cause: &FieldlessVariant) -> Option<Grouped> {
+        Some(fieldless_variant_lead(&cause.trait_name, &cause.variant))
+    }
+}
+
+/// Helps with a source error without an error kind.
+#[cgp_impl(new HelpSourceWithoutErrorKind)]
+impl CauseHelper<SourceWithoutErrorKind> {
+    fn cause_helps(&self, cause: &SourceWithoutErrorKind) -> Vec<Help> {
+        let helps = error_kind_helps(&cause.source, &cause.fix);
+        helps.into_iter().map(Help::Whole).collect()
+    }
+
+    fn shared_lead(&self, _cause: &SourceWithoutErrorKind) -> Option<Grouped> {
+        None
+    }
 }
 
 /// The `help` for a wired type an adapter makes a provider: the adapters to wire in its place, with

@@ -5,11 +5,11 @@
 use std::collections::HashSet;
 
 use cargo_cgp_error_processing::{
-    self as ep, CanDescribeCause as _, CanMergeCauses as _, CauseDescriberComponent,
-    CauseNotes as _, CauseReconcilerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix,
-    FieldIssue, FixClearerComponent, Grouped, Help, Leaf, LeafTypeProviderComponent,
-    MatchWholeLeaf, RealLeaf, SharedWordings, StepOmitterComponent, Subject,
-    UnimplementedProviderRecognizerComponent,
+    self as ep, CanDescribeCause as _, CanHelpCause as _, CanMergeCauses as _,
+    CauseDescriberComponent, CauseHelperComponent, CauseNotes as _, CauseReconcilerComponent,
+    DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue, FixClearerComponent, Grouped,
+    Help, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf, SharedWordings,
+    StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 
@@ -19,7 +19,7 @@ pub struct LeafCx;
 delegate_components! {
     LeafCx {
         LeafTypeProviderComponent: UseType<Leaf>,
-        CauseDescriberComponent: SharedWordings,
+        [CauseDescriberComponent, CauseHelperComponent]: SharedWordings,
         [
             CauseReconcilerComponent,
             FixClearerComponent,
@@ -64,7 +64,12 @@ pub fn dependency_tree_leaf(leaf: &Leaf) -> String {
 
 /// The `help`s of `leaf`.
 pub fn cause_helps(leaf: &Leaf) -> Vec<Help> {
-    ep::fixes_for(leaf)
+    LeafCx.cause_helps(leaf)
+}
+
+/// The `help` messages of a block with `causes`.
+pub fn fix_help_messages(causes: &[Cause]) -> Vec<String> {
+    ep::merge_helps(causes.iter().map(|cause| cause_helps(&cause.leaf)))
 }
 
 /// The `help` messages of `leaf` alone.
@@ -74,7 +79,7 @@ pub fn help_messages(leaf: &Leaf) -> Vec<String> {
 
 /// The group in which a headline states `leaf` together with others.
 pub fn shared_lead(leaf: &Leaf) -> Option<Grouped> {
-    ep::shared_lead(leaf)
+    LeafCx.shared_lead(leaf)
 }
 
 /// Whether `leaf` is the state of a field or a variant.

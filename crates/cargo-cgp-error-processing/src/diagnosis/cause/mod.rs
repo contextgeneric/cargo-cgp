@@ -3,6 +3,7 @@
 
 mod clear_fix;
 mod describe;
+mod help;
 mod leaf_type;
 mod omit_step;
 mod reconcile;
@@ -10,6 +11,7 @@ mod unimplemented_provider;
 
 pub use clear_fix::*;
 pub use describe::*;
+pub use help::*;
 pub use leaf_type::*;
 pub use omit_step::*;
 pub use reconcile::*;

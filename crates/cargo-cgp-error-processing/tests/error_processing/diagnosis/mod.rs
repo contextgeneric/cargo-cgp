@@ -28,12 +28,12 @@ use cargo_cgp_error_processing::{
     PartialLacksDataTrait, PayloadWithoutTrait, PendingNote, PlanResolved as _,
     ProviderForOtherArguments, RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind,
     Subject, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,
-    VariantsNotExtracted, WiringWithoutProviderFor, consumer_header, fix_help_messages,
+    VariantsNotExtracted, WiringWithoutProviderFor, consumer_header,
 };
 
 use super::support::{
     self, Cause, ChainNode, LeafCx, cause_code, cause_notes, causes_of, dependency_tree_leaf,
-    field_leaf, trait_hop,
+    field_leaf, fix_help_messages, trait_hop,
 };
 
 /// The plan's `root cause:` note as text. The plan carries the note unrendered so the emitter can

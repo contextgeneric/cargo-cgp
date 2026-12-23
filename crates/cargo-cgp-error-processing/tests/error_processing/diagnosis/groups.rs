@@ -2,10 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use cargo_cgp_error_processing::{
-    Group, Grouped, Help, PayloadFix, fixes_for, merge_helps, shared_lead,
-};
+use cargo_cgp_error_processing::{Group, Grouped, Help, PayloadFix, merge_helps};
 
+use super::super::support::{cause_helps, shared_lead};
 use super::*;
 
 /// A help of the group `owner` that adds `item`.
@@ -180,10 +179,12 @@ fn leaves_with_groups() -> [Leaf; 9] {
 fn each_kind_of_group_has_a_name_and_a_wording_of_its_own() {
     let mut wordings: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
     for leaf in leaves_with_groups() {
-        let helps = fixes_for(&leaf).into_iter().filter_map(|help| match help {
-            Help::Grouped(help) => Some(help),
-            Help::Whole(_) => None,
-        });
+        let helps = cause_helps(&leaf)
+            .into_iter()
+            .filter_map(|help| match help {
+                Help::Grouped(help) => Some(help),
+                Help::Whole(_) => None,
+            });
         for Grouped { group, word, .. } in helps.chain(shared_lead(&leaf)) {
             let samples = [None, Some("Detail".to_owned())]
                 .into_iter()

@@ -2,13 +2,15 @@
 
 use cgp::prelude::*;
 
+use crate::diagnosis::cause::CanHelpCause;
 use crate::diagnosis::coalesce::coalesce_underived_fields;
+use crate::diagnosis::leaf::Leaf;
 use crate::diagnosis::plan::categorized_header::{
     CategorizedHeader, Header, bound_leaf, split_code,
 };
 use crate::diagnosis::plan::{DiagKind, PendingNote};
 use crate::diagnosis::resolved::Resolved;
-use crate::diagnosis::wording::{CauseHeadline, fix_help_messages};
+use crate::diagnosis::wording::{CauseHeadline, merge_helps};
 use crate::rewrite::{ComponentNameMap, parse_trait_bound};
 
 /// The plan for transforming a resolved wiring failure's diagnostic: the replacement main
@@ -28,7 +30,7 @@ pub struct DiagnosisPlan {
     /// resolver classed by its consumer. The ledger records it as a second key.
     pub declined_header: Option<String>,
     /// The `help` messages naming each fix the causes call for, in the order the causes are listed
-    /// (see [`fix_help_messages`]).
+    /// (see [`merge_helps`]).
     pub helps: Vec<String>,
     /// The `root cause:` note, **not yet rendered**: see [`PendingNote`].
     pub note: PendingNote,
@@ -54,7 +56,7 @@ impl DiagnosisPlan {
 /// lists one root cause per required fix. The note is returned unrendered, as a [`PendingNote`];
 /// the caller renders it once it knows what earlier notes have drawn.
 #[cgp_fn]
-#[uses(CategorizedHeader, CauseHeadline)]
+#[uses(CategorizedHeader, CauseHeadline, CanHelpCause<Leaf>)]
 pub fn plan_resolved(
     &self,
     kind: DiagKind,
@@ -68,7 +70,7 @@ pub fn plan_resolved(
         declined,
     } = self.categorized_header(kind, main_message, resolved, names);
     let causes = coalesce_underived_fields(&resolved.causes);
-    let helps = fix_help_messages(&causes);
+    let helps = merge_helps(causes.iter().map(|cause| self.cause_helps(&cause.leaf)));
     // A mismatch headline already is its cause; every other class headline gives way to the cause.
     let header = text.as_deref().map(|class| match &states_leaf {
         Some(_) => class.to_owned(),

@@ -1,9 +1,9 @@
 //! The one block a group of failures sharing a root cause is emitted as.
 
 use cargo_cgp_error_processing::{
-    AmbiguousNames, CanMergeCauses, Causes, ChainNode, CoalescedHeadline, HasChainTypes,
-    HasLeafType, Leaf, Origin, PendingNote, RenderNote, Resolved, coalesce_underived_fields,
-    fix_help_messages,
+    AmbiguousNames, CanHelpCause, CanMergeCauses, Causes, ChainNode, CoalescedHeadline,
+    HasChainTypes, HasLeafType, Leaf, Origin, PendingNote, RenderNote, Resolved,
+    coalesce_underived_fields, merge_helps,
 };
 use cgp::prelude::*;
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};
@@ -19,7 +19,7 @@ use crate::emitter::flush::ChainNodeSet;
 /// chains to the shared cause render side by side, and no member's chain is dropped. The headline
 /// takes the class code of the member written first in the source.
 #[cgp_fn]
-#[uses(CoalescedHeadline, RenderNote)]
+#[uses(CoalescedHeadline, RenderNote, CanHelpCause<Leaf>)]
 #[use_type(HasLeafType.{Leaf = Leaf}, HasChainTypes.{open ChainNode}, CanMergeCauses.{open Causes})]
 pub fn merged_diag(
     &self,
@@ -38,7 +38,7 @@ pub fn merged_diag(
     let causes = coalesce_underived_fields(&causes);
     let headline = self.coalesced_headline(resolveds, &causes);
     // The fixes follow the note that explains them, as they do in a block of its own.
-    let helps = fix_help_messages(&causes);
+    let helps = merge_helps(causes.iter().map(|cause| self.cause_helps(&cause.leaf)));
     let note = PendingNote {
         causes,
         header_leaf: None,

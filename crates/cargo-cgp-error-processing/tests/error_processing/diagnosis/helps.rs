@@ -85,7 +85,7 @@ fn a_deref_target_help_points_at_the_target() {
 }
 
 // Property: a confirmed missing field's `help` names the type its requirement states
-//   (`fix_help_messages`'s doc).
+//   (`FieldFix::ty`'s doc).
 #[test]
 fn a_missing_field_help_names_the_type_its_requirement_states() {
     let causes = [app_cause(typed_missing_field("height", "App", Some("f64")))];
@@ -96,7 +96,7 @@ fn a_missing_field_help_names_the_type_its_requirement_states() {
 }
 
 // Property: missing fields on one struct share one `help`, naming them in written order
-//   (`fix_help_messages`'s doc).
+//   (`merge_helps`'s doc).
 #[test]
 fn missing_fields_on_one_struct_share_one_help_in_written_order() {
     let causes = [
@@ -114,8 +114,7 @@ fn missing_fields_on_one_struct_share_one_help_in_written_order() {
     );
 }
 
-// Property: missing wiring on one context shares one `help`, naming each key (`fix_help_messages`'s
-//   doc).
+// Property: missing wiring on one context shares one `help`, naming each key (`merge_helps`'s doc).
 #[test]
 fn missing_wiring_on_one_context_shares_one_help() {
     let wiring = |component: &str| {
@@ -211,7 +210,7 @@ fn a_near_miss_without_a_segment_names_the_generic_key() {
     );
 }
 
-// Property: missing entries share one `help` per table (`fix_help_messages`'s doc).
+// Property: missing entries share one `help` per table (`merge_helps`'s doc).
 #[test]
 fn missing_entries_share_one_help_per_table() {
     let entry = |key: &str, table: &str| {
@@ -236,7 +235,7 @@ fn missing_entries_share_one_help_per_table() {
 
 // Property: mixed causes get one `help` per kind and owner, in the order the causes are listed, and
 //   an ordinary bound, a non-provider without a confirmed fix, and a provider for other arguments
-//   add none (`fix_help_messages`'s doc).
+//   add none (`merge_helps`'s doc).
 #[test]
 fn mixed_causes_get_one_help_per_kind_in_cause_order() {
     let causes = [
@@ -317,7 +316,7 @@ fn a_field_reached_with_two_required_types_is_one_cause_named_without_a_type() {
 }
 
 // Property: a missing field whose fix is not confirmed on every route gets no add-field `help`
-//   (`fix_help_messages`'s doc).
+//   (`FieldFix::confirmed`'s doc).
 #[test]
 fn a_missing_field_whose_fix_is_unconfirmed_gets_no_help() {
     // Its struct implements `HasField` for no field, so the derive may be missing as well.
@@ -382,9 +381,9 @@ fn a_key_holding_a_reference_gets_no_help() {
     );
 }
 
-// Property: the postcondition of `fix_help_messages`, that a near miss comes before its cause's
-//   fix. The wiring cause's fix merges into the help the path cause opened, so its near miss moves
-//   ahead of that merged help rather than after it.
+// Property: a near miss comes before its cause's fix (`CanHelpCause::cause_helps`'s doc). The
+//   wiring cause's fix merges into the help the path cause opened, so its near miss moves ahead of
+//   that merged help rather than after it.
 #[test]
 fn a_near_miss_is_named_before_the_fix() {
     let field = Leaf::Field(Field {
@@ -430,7 +429,7 @@ fn a_near_miss_is_named_before_the_fix() {
 }
 
 // Property: a near miss is named even when its cause's own fix is not confirmed
-//   (`fix_help_messages`'s doc).
+//   (`CanHelpCause::cause_helps`'s doc).
 #[test]
 fn a_near_miss_needs_no_confirmed_fix() {
     // A struct that does not derive `HasField` gets no add-field help, but its similar field is

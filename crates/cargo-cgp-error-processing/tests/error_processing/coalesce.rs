@@ -1,10 +1,10 @@
 //! Coalescing underived-field causes, over hand-built `Cause` values.
 
 use cargo_cgp_error_processing::{
-    Field, FieldIssue, Leaf, UnderivedFields, coalesce_underived_fields, fix_help_messages,
+    Field, FieldIssue, Leaf, UnderivedFields, coalesce_underived_fields,
 };
 
-use super::support::{Cause, ChainNode, describe_cause, field_leaf, trait_hop};
+use super::support::{Cause, ChainNode, describe_cause, field_leaf, fix_help_messages, trait_hop};
 
 /// A cause whose single path is `HasFields` hop → the field leaf, with the given issue.
 fn field_cause(name: &str, owner: &str, issue: FieldIssue) -> Cause {

@@ -1,9 +1,9 @@
 //! A context over the shipped leaf, which merges causes and renders notes as the emitter's do.
 
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, Cause, CauseDescriberComponent, CauseReconcilerComponent, Causes,
-    FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf, SharedWordings,
-    UnimplementedProviderRecognizerComponent,
+    CanMergeCauses as _, Cause, CauseDescriberComponent, CauseHelperComponent,
+    CauseReconcilerComponent, Causes, FixClearerComponent, Leaf, LeafTypeProviderComponent,
+    MatchWholeLeaf, RealLeaf, SharedWordings, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 
@@ -13,7 +13,7 @@ pub struct LeafCx;
 delegate_components! {
     LeafCx {
         LeafTypeProviderComponent: UseType<Leaf>,
-        CauseDescriberComponent: SharedWordings,
+        [CauseDescriberComponent, CauseHelperComponent]: SharedWordings,
         [
             CauseReconcilerComponent,
             FixClearerComponent,

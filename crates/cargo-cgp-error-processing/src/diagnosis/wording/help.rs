@@ -1,18 +1,6 @@
 //! The `help` messages a resolved failure carries: the fixes its causes call for, merged.
 
-use crate::diagnosis::leaf::RealLeaf;
-use crate::diagnosis::resolved::Cause;
-use crate::diagnosis::wording::fixes::fixes_for;
 use crate::diagnosis::wording::{Group, Grouped, Help, WordGroup};
-
-/// Every `help` a resolved failure's causes call for, in the order the causes are listed, as
-/// [`merge_helps`] merges them.
-///
-/// See `cgp-knowledge-base/cargo-cgp/implementation/causes/README.md` for what merges and when a
-/// fix gets no `help`.
-pub fn fix_help_messages(causes: &[Cause<RealLeaf>]) -> Vec<String> {
-    merge_helps(causes.iter().map(|cause| fixes_for(&cause.leaf)))
-}
 
 /// A help of the merged list.
 enum Merged {
@@ -31,6 +19,9 @@ enum Merged {
 ///
 /// Property: a whole help that a cause lists before a grouped one comes before that group, also
 ///   when an earlier cause opened the group, unless an earlier cause already listed the whole help.
+///
+/// See `cgp-knowledge-base/cargo-cgp/implementation/causes/README.md` for what merges and when a
+/// fix gets no `help`.
 pub fn merge_helps(causes: impl IntoIterator<Item = Vec<Help>>) -> Vec<String> {
     let mut merged: Vec<Merged> = Vec::new();
     for helps in causes {

@@ -2,8 +2,8 @@
 //! emitter asks, and the stages in the order they run.
 
 use cargo_cgp_error_processing::{
-    CauseDescriberComponent, CauseReconcilerComponent, FixClearerComponent, Leaf,
-    LeafTypeProviderComponent, MatchWholeLeaf, SharedWordings,
+    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
+    Leaf, LeafTypeProviderComponent, MatchWholeLeaf, SharedWordings,
     UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
@@ -49,7 +49,7 @@ delegate_components! {
         CheckEntryPreferrerComponent: PreferEntryWithObligation,
         DiagnosticResolverComponent: ResolveThroughAnchors,
         LeafTypeProviderComponent: UseType<Leaf>,
-        CauseDescriberComponent: SharedWordings,
+        [CauseDescriberComponent, CauseHelperComponent]: SharedWordings,
         [
             CauseReconcilerComponent,
             FixClearerComponent,

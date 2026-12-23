@@ -2,16 +2,10 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::CanDescribeCause;
-use crate::diagnosis::leaf::{
-    DataTraitUnimplemented, Field, FieldIssue, FieldlessVariant, Leaf, MissingDispatchEntry,
-    MissingRedirectWiring, MissingWiring, PayloadWithoutTrait, RealLeaf,
-};
+use crate::diagnosis::cause::{CanDescribeCause, CanHelpCause};
+use crate::diagnosis::leaf::{Leaf, RealLeaf};
 use crate::diagnosis::resolved::{Cause, Resolved};
-use crate::diagnosis::wording::{
-    Grouped, class_code, class_sentence, data_trait_lead, fieldless_variant_lead,
-    missing_entry_lead, missing_field_lead, missing_wiring_lead, payload_lead,
-};
+use crate::diagnosis::wording::{Grouped, class_code, class_sentence};
 
 /// The headline a resolved block displays, after its class `code`. One cause is stated as itself;
 /// several causes of one kind on one owner are stated together ([`MergedCause::merged_cause`]);
@@ -38,16 +32,16 @@ pub fn cause_headline(
 /// variants that lack one trait). A long list names its first items and counts the rest, which the
 /// note lists in full. `None` for no causes, a mix, or causes that would name one item twice.
 #[cgp_fn]
-#[uses(CanDescribeCause<Leaf>)]
+#[uses(CanDescribeCause<Leaf>, CanHelpCause<Leaf>)]
 pub fn merged_cause(&self, causes: &[Cause<RealLeaf>]) -> Option<String> {
     match causes {
         [] => None,
         [only] => Some(self.describe_cause(&only.leaf)),
         [first, ..] => {
-            let Grouped { group, word, .. } = shared_lead(&first.leaf)?;
+            let Grouped { group, word, .. } = self.shared_lead(&first.leaf)?;
             let mut items: Vec<String> = Vec::new();
             for cause in causes {
-                let lead = shared_lead(&cause.leaf)?;
+                let lead = self.shared_lead(&cause.leaf)?;
                 let item = lead.item?;
                 // Causes that name one item twice, such as two variants holding one payload type,
                 // differ in what the item stands for, so they are not stated as one list.
@@ -108,42 +102,5 @@ fn coalesced_class_sentence(members: &[&Resolved]) -> String {
         [] => String::new(),
         [one] => one.clone(),
         [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
-    }
-}
-
-/// The group in which a headline states this cause together with others, or `None` for a cause that
-/// is never stated together with another. Each such group has an item, since a merged headline
-/// lists what its causes add.
-pub fn shared_lead(leaf: &Leaf) -> Option<Grouped> {
-    match leaf {
-        Leaf::Field(Field {
-            name,
-            owner,
-            issue: FieldIssue::Missing,
-            ..
-        }) => Some(missing_field_lead(owner, name)),
-        Leaf::MissingWiring(MissingWiring {
-            component, owner, ..
-        }) => Some(missing_wiring_lead(owner, component)),
-        Leaf::MissingRedirectWiring(MissingRedirectWiring { path, context, .. }) => {
-            Some(missing_wiring_lead(context, path))
-        }
-        Leaf::MissingDispatchEntry(MissingDispatchEntry { key, table }) => {
-            Some(missing_entry_lead(table, key))
-        }
-        Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
-            owner, trait_name, ..
-        }) => Some(data_trait_lead(owner, trait_name)),
-        Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
-            payload,
-            trait_name,
-            ..
-        }) => Some(payload_lead(trait_name, payload)),
-        Leaf::FieldlessVariant(FieldlessVariant {
-            variant,
-            trait_name,
-            ..
-        }) => Some(fieldless_variant_lead(trait_name, variant)),
-        _ => None,
     }
 }

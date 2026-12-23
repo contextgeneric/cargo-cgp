@@ -1,9 +1,9 @@
-//! How every shipped context words a cause.
+//! How every shipped context answers the questions about a cause.
 
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::CauseDescriberComponent;
+use crate::diagnosis::cause::{CauseDescriberComponent, CauseHelperComponent, NoHelp};
 use crate::diagnosis::describe::{
     DescribeAssocTypeMismatch, DescribeBound, DescribeCopiedFieldNotCopy,
     DescribeDataTraitUnimplemented, DescribeField, DescribeFieldAlreadySet,
@@ -23,14 +23,23 @@ use crate::diagnosis::leaf::{
     UnboundedParameter, UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch,
     VariantsNotExtracted, WiringWithoutProviderFor,
 };
+use crate::diagnosis::wording::{
+    HelpAssocTypeMismatch, HelpBound, HelpCopiedFieldNotCopy, HelpDataTraitUnimplemented,
+    HelpField, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldlessVariant, HelpFieldsNotSet,
+    HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingVariant, HelpMissingWiring,
+    HelpNotAProvider, HelpPartialLacksDataTrait, HelpPayloadWithoutTrait,
+    HelpSourceWithoutErrorKind, HelpUnboundedParameter, HelpUnderivedFields,
+    HelpWiringWithoutProviderFor,
+};
 
-/// Words each kind of cause through the provider of its struct, and a [`Leaf`] through the one of
-/// the struct it holds. A context delegates its describer here.
+/// Answers each question about a cause through a provider for the cause's struct, and for a
+/// [`Leaf`] through the one for the struct it holds. A context delegates each of these components
+/// here.
 pub struct SharedWordings;
 
 delegate_components! {
     SharedWordings {
-        open CauseDescriberComponent;
+        open { CauseDescriberComponent, CauseHelperComponent };
 
         @CauseDescriberComponent.Field: DescribeField,
         @CauseDescriberComponent.FieldTypeMismatch: DescribeFieldTypeMismatch,
@@ -58,5 +67,34 @@ delegate_components! {
         @CauseDescriberComponent.FieldlessVariant: DescribeFieldlessVariant,
         @CauseDescriberComponent.SourceWithoutErrorKind: DescribeSourceWithoutErrorKind,
         @CauseDescriberComponent.Leaf: UseDispatch,
+
+        @CauseHelperComponent.Field: HelpField,
+        @CauseHelperComponent.UnderivedFields: HelpUnderivedFields,
+        @CauseHelperComponent.CopiedFieldNotCopy: HelpCopiedFieldNotCopy,
+        @CauseHelperComponent.MissingWiring: HelpMissingWiring,
+        @CauseHelperComponent.MissingRedirectWiring: HelpMissingRedirectWiring,
+        @CauseHelperComponent.MissingDispatchEntry: HelpMissingDispatchEntry,
+        @CauseHelperComponent.NotAProvider: HelpNotAProvider,
+        @CauseHelperComponent.WiringWithoutProviderFor: HelpWiringWithoutProviderFor,
+        @CauseHelperComponent.UnboundedParameter: HelpUnboundedParameter,
+        @CauseHelperComponent.AssocTypeMismatch: HelpAssocTypeMismatch,
+        @CauseHelperComponent.Bound: HelpBound,
+        @CauseHelperComponent.FieldAlreadySet: HelpFieldAlreadySet,
+        @CauseHelperComponent.FieldsNotSet: HelpFieldsNotSet,
+        @CauseHelperComponent.MissingVariant: HelpMissingVariant,
+        @CauseHelperComponent.DataTraitUnimplemented: HelpDataTraitUnimplemented,
+        @CauseHelperComponent.FieldNotOptional: HelpFieldNotOptional,
+        @CauseHelperComponent.PartialLacksDataTrait: HelpPartialLacksDataTrait,
+        @CauseHelperComponent.PayloadWithoutTrait: HelpPayloadWithoutTrait,
+        @CauseHelperComponent.FieldlessVariant: HelpFieldlessVariant,
+        @CauseHelperComponent.SourceWithoutErrorKind: HelpSourceWithoutErrorKind,
+        @CauseHelperComponent.[
+            FieldTypeMismatch,
+            ProviderForOtherArguments,
+            VariantAlreadyExtracted,
+            VariantsNotExtracted,
+            VariantTypeMismatch,
+        ]: NoHelp,
+        @CauseHelperComponent.Leaf: UseDispatch,
     }
 }
