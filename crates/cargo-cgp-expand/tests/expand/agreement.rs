@@ -3,8 +3,9 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
 use cargo_cgp_expand::{ExpandOptions, resugar_expanded_source};
-use cargo_cgp_postprocess::{Origin, postprocess_message};
+use cargo_cgp_postprocess::postprocess_message;
 use cargo_cgp_strip_paths::AmbiguousNames;
+use cargo_cgp_text_pass::Origin;
 
 /// The type as the diagnostic text resugaring shows it.
 fn text_pass(raw: &str) -> String {

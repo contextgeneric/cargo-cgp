@@ -5,19 +5,7 @@ use std::borrow::Cow;
 use cargo_cgp_missing_field::rewrite_missing_fields;
 use cargo_cgp_resugar_text::{resugar_lists, resugar_path, resugar_symbol};
 use cargo_cgp_strip_paths::{AmbiguousNames, strip_unambiguous_paths};
-
-/// Who built the message the chain cleans up, which decides how much of the chain applies.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Origin {
-    /// The tool built or rewrote the diagnostic, so every stage applies and a path shows as a bare
-    /// `@…`, the way the tool's own sentences name one.
-    Rewritten,
-    /// rustc built the diagnostic and the tool left it alone. The chain then changes a message only
-    /// where it recovers a CGP encoding (a `Symbol!`, a path, a type-level list, or an unmet
-    /// `HasField` bound), so a plain Rust message stays exactly as rustc printed it; a path shows
-    /// in its `Path!(@…)` form, since the reader meets it as a type.
-    Untransformed,
-}
+use cargo_cgp_text_pass::Origin;
 
 /// Run the post-processing chain over one message string, returning the rewritten text when the
 /// chain changed it and `None` otherwise. For an [`Origin::Untransformed`] message the strips alone

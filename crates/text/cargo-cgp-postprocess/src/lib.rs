@@ -4,4 +4,4 @@
 
 mod chain;
 
-pub use chain::{Origin, postprocess_fragments, postprocess_message};
+pub use chain::{postprocess_fragments, postprocess_message};

@@ -15,6 +15,7 @@ categories   = { workspace = true }
 cargo-cgp-missing-field = { workspace = true }
 cargo-cgp-resugar-text = { workspace = true }
 cargo-cgp-strip-paths = { workspace = true }
+cargo-cgp-text-pass = { workspace = true }
 
 [lints]
 workspace = true

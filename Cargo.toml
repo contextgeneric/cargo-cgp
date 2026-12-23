@@ -26,6 +26,7 @@ members  = [
     "crates/text/cargo-cgp-missing-field",
     "crates/text/cargo-cgp-postprocess",
     "crates/text/cargo-cgp-rewrite",
+    "crates/text/cargo-cgp-text-pass",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -127,6 +128,8 @@ cargo-cgp-postprocess = { version = "0.1.0", path = "crates/text/cargo-cgp-postp
 # Rewording a wiring message to name the traits behind a component marker, with the map that the
 # driver fills in.
 cargo-cgp-rewrite = { version = "0.1.0", path = "crates/text/cargo-cgp-rewrite" }
+# Who built a message, which decides how much of its text the tool changes.
+cargo-cgp-text-pass = { version = "0.1.0", path = "crates/text/cargo-cgp-text-pass" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

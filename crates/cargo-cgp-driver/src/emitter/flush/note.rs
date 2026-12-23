@@ -3,8 +3,9 @@
 use cargo_cgp_error_processing::{
     ChainNode, HasChainTypes, HasLeafType, Leaf, PendingNote, RenderNote,
 };
-use cargo_cgp_postprocess::{Origin, postprocess_message};
+use cargo_cgp_postprocess::postprocess_message;
 use cargo_cgp_strip_paths::AmbiguousNames;
+use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
 use rustc_errors::{DiagInner, Sublevel};
 

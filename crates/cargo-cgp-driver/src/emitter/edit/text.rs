@@ -2,8 +2,9 @@
 
 use std::borrow::Cow;
 
-use cargo_cgp_postprocess::{Origin, postprocess_fragments, postprocess_message};
+use cargo_cgp_postprocess::{postprocess_fragments, postprocess_message};
 use cargo_cgp_strip_paths::AmbiguousNames;
+use cargo_cgp_text_pass::Origin;
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style};
 use rustc_span::Span;
 

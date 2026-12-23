@@ -44,6 +44,7 @@ cargo-cgp-signals = { workspace = true }
 cargo-cgp-similar = { workspace = true }
 cargo-cgp-strip-paths = { workspace = true }
 cargo-cgp-syntax = { workspace = true }
+cargo-cgp-text-pass = { workspace = true }
 # The rustc-free resugaring the expand mode drives: the driver prints the expanded crate with the
 # compiler's own printer and hands the text here to have its CGP constructs folded back to the
 # surface macros. Kept out of this crate for the same reason as the error processing, so it builds

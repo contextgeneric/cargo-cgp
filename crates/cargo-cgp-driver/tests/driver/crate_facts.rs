@@ -11,8 +11,8 @@ use cargo_cgp_driver::emitter::{
     CanDropMacroSuggestions, CanPostprocess, CrateFactReader, CrateFactReaderComponent, CrateFacts,
     KnowsCrateFacts,
 };
-use cargo_cgp_postprocess::Origin;
 use cargo_cgp_strip_paths::AmbiguousNames;
+use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, Level, Substitution, SubstitutionPart,

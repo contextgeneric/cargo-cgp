@@ -13,8 +13,9 @@ paths, folds the encoded types back to their macros, and names a missing field w
 one:
 
 ```rust
-use cargo_cgp_postprocess::{Origin, postprocess_message};
+use cargo_cgp_postprocess::postprocess_message;
 use cargo_cgp_strip_paths::AmbiguousNames;
+use cargo_cgp_text_pass::Origin;
 
 let names = AmbiguousNames::default();
 let pass = |text, origin| postprocess_message(text, false, origin, &names);

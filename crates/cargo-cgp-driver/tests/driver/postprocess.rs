@@ -1,8 +1,8 @@
 //! Tests for post-processing a diagnostic's span labels in place.
 
 use cargo_cgp_driver::emitter::postprocess_multispan;
-use cargo_cgp_postprocess::Origin;
 use cargo_cgp_strip_paths::AmbiguousNames;
+use cargo_cgp_text_pass::Origin;
 use rustc_errors::{DiagMessage, MultiSpan};
 
 use crate::driver::source::with_source;

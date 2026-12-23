@@ -87,6 +87,7 @@ dependencies = [
  "cargo-cgp-similar",
  "cargo-cgp-strip-paths",
  "cargo-cgp-syntax",
+ "cargo-cgp-text-pass",
  "cgp",
 ]
 
@@ -113,6 +114,7 @@ dependencies = [
  "cargo-cgp-shape",
  "cargo-cgp-strip-paths",
  "cargo-cgp-syntax",
+ "cargo-cgp-text-pass",
  "prettyplease",
  "proc-macro2",
  "quote",
@@ -158,6 +160,7 @@ dependencies = [
  "cargo-cgp-missing-field",
  "cargo-cgp-resugar-text",
  "cargo-cgp-strip-paths",
+ "cargo-cgp-text-pass",
 ]
 
 [[package]]
@@ -209,6 +212,10 @@ dependencies = [
 
 [[package]]
 name = "cargo-cgp-syntax"
+version = "0.1.0"
+
+[[package]]
+name = "cargo-cgp-text-pass"
 version = "0.1.0"
 
 [[package]]
