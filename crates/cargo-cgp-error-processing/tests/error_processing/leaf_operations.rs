@@ -10,6 +10,8 @@ use cargo_cgp_error_processing::{
     ProvidedComponent, ProviderForOtherArguments, RoutingHint, SuggestedCall, UnboundedParameter,
     UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
+use cgp::core::field::traits::{HasFields, StaticString};
+use cgp::core::field::types::{Either, Field, Void};
 
 use super::clear_fix::leaves_with_facts;
 use super::support::{
@@ -76,11 +78,37 @@ fn leaves_without_facts() -> Vec<Leaf> {
     ]
 }
 
-/// One leaf of each kind, with every fact that it can carry for a `help`.
+/// The names of the variants in the `Fields` of an enum, in the order of its declaration.
+trait VariantNames {
+    /// Each variant's name.
+    fn variant_names() -> Vec<String>;
+}
+
+impl VariantNames for Void {
+    fn variant_names() -> Vec<String> {
+        Vec::new()
+    }
+}
+
+impl<Tag: StaticString, Payload, Rest: VariantNames> VariantNames
+    for Either<Field<Tag, Payload>, Rest>
+{
+    fn variant_names() -> Vec<String> {
+        let mut names = vec![owned(Tag::VALUE)];
+        names.extend(Rest::variant_names());
+        names
+    }
+}
+
+/// One leaf of each kind, with every fact that it can carry for a `help`. A kind that `Leaf` gains
+/// fails here until it joins the leaves with facts or those without, so its author has to say
+/// which it is.
 fn every_leaf() -> Vec<Leaf> {
     let with_facts = leaves_with_facts().into_iter().map(|(leaf, _)| leaf);
     let every: Vec<Leaf> = with_facts.chain(leaves_without_facts()).collect();
-    assert_eq!(kinds(&every).len(), 25, "one leaf for each kind");
+    let mut declared = <Leaf as HasFields>::Fields::variant_names();
+    declared.sort();
+    assert_eq!(kinds(&every), declared, "one leaf for each kind");
     every
 }
 
@@ -420,8 +448,6 @@ fn the_data_states_are_exactly_these_kinds() {
 //   fixes, gets no `help`
 //   (`cgp-knowledge-base/cargo-cgp/implementation/causes/README.md`'s *The fix `help`s*), and every
 //   other kind gets one once its facts are known.
-// Reaches: the field set twice has one step here, and its `help` needs two
-//   (`a_field_set_twice_names_its_steps_only_when_two_set_it`).
 #[test]
 fn these_kinds_of_cause_get_no_help() {
     let silent: Vec<Leaf> = every_leaf()
@@ -431,7 +457,6 @@ fn these_kinds_of_cause_get_no_help() {
     assert_eq!(
         kinds(&silent),
         [
-            "FieldAlreadySet",
             "FieldTypeMismatch",
             "ProviderForOtherArguments",
             "VariantAlreadyExtracted",
@@ -441,8 +466,9 @@ fn these_kinds_of_cause_get_no_help() {
     );
 }
 
-// Property (assumed from `shared_lead`'s kinds): a merged headline states causes of these kinds
-//   alone together.
+// Property: a merged headline states causes of these kinds alone together
+//   (`cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/output.md`'s rules for the
+//   displayed headline).
 #[test]
 fn these_kinds_of_cause_share_a_headline() {
     let shared: Vec<Leaf> = every_leaf()

@@ -25,12 +25,12 @@ fn some(text: &str) -> Option<String> {
     Some(text.to_owned())
 }
 
-/// The steps that set `port`, before `finalize_build`.
+/// The two steps that set `port`, before `finalize_build`.
 fn steps() -> StepsFix {
     StepsFix {
         fields: vec![FieldSteps {
             field: owned("port"),
-            steps: vec![owned("build_port")],
+            steps: vec![owned("build_port"), owned("load_port")],
         }],
         before: some("finalize_build"),
     }
