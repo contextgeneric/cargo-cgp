@@ -1,4 +1,5 @@
-//! Tests that run the built driver binary, for the behavior that lives in its entrypoint.
+//! Tests that run the built driver binary, for the behavior of its entrypoint and of the emitter
+//! that it installs.
 
 /// A non-Unicode argument is reported as rustc reports one, not a panic. rustc's own ICE hook reads
 /// `env::args` when `RUST_BACKTRACE` is unset, so the case is run with it unset.

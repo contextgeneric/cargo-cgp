@@ -1,9 +1,9 @@
 //! The emitter's stages, one module for each subject.
 //!
 //! A stage is a provider of the [`Stage`](crate::emitter::pipeline::Stage) component, and the list
-//! in the emitter's wiring gives the order. What a stage remembers between diagnostics is a field
-//! of the emitter, behind an accessor trait beside the stage. The resolver's step, which follows
-//! the list, is here too.
+//! in the wiring that the contexts share gives the order. What a stage remembers between
+//! diagnostics is a field of the context's memory, behind an accessor trait beside the stage. The
+//! resolver's step, which follows the list, is here too.
 
 mod auto_dispatch_overlap;
 mod cgp_impl_misuse;

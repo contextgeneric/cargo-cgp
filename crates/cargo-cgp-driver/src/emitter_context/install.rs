@@ -23,8 +23,8 @@ use crate::emitter_context::{HumanCgpEmitter, JsonCgpEmitter};
 /// Install the transforming emitter on the compiler session, replicating how rustc builds its
 /// default emitter so cargo's output matches vanilla `rustc`'s apart from the CGP transforms.
 ///
-/// It handles both the JSON error format (the one the front-end drives cargo with) and the
-/// human-readable one a direct `cargo-cgp-driver` (or `cargo cgp check`) invocation renders,
+/// It handles both the JSON error format, which cargo asks of every compiler that it runs, and the
+/// human-readable one, which a direct run of `cargo-cgp-driver` renders by default,
 /// rebuilding whichever emitter the compiler's `default_emitter` would for that format and wrapping
 /// it in the format's context and a [`DeferringEmitter`]. The session options the emitter
 /// construction needs are not reachable from `psess_created`'s `&mut ParseSess`, so they are read
