@@ -4,6 +4,7 @@ pub mod cgp_impl_misuse;
 pub mod containment;
 pub mod crate_facts;
 pub mod deferred;
+pub mod emitter_core;
 pub mod expand;
 pub mod flush;
 pub mod footers;
