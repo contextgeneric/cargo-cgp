@@ -15,6 +15,14 @@ use crate::diagnosis::describe::{
     DescribeVariantAlreadyExtracted, DescribeVariantTypeMismatch, DescribeVariantsNotExtracted,
     DescribeWiringWithoutProviderFor,
 };
+use crate::diagnosis::help::{
+    HelpAssocTypeMismatch, HelpBound, HelpCopiedFieldNotCopy, HelpDataTraitUnimplemented,
+    HelpField, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldlessVariant, HelpFieldsNotSet,
+    HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingVariant, HelpMissingWiring,
+    HelpNotAProvider, HelpPartialLacksDataTrait, HelpPayloadWithoutTrait,
+    HelpSourceWithoutErrorKind, HelpUnboundedParameter, HelpUnderivedFields,
+    HelpWiringWithoutProviderFor,
+};
 use crate::diagnosis::leaf::{
     AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet,
     FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
@@ -22,14 +30,6 @@ use crate::diagnosis::leaf::{
     PartialLacksDataTrait, PayloadWithoutTrait, ProviderForOtherArguments, SourceWithoutErrorKind,
     UnboundedParameter, UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch,
     VariantsNotExtracted, WiringWithoutProviderFor,
-};
-use crate::diagnosis::wording::{
-    HelpAssocTypeMismatch, HelpBound, HelpCopiedFieldNotCopy, HelpDataTraitUnimplemented,
-    HelpField, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldlessVariant, HelpFieldsNotSet,
-    HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingVariant, HelpMissingWiring,
-    HelpNotAProvider, HelpPartialLacksDataTrait, HelpPayloadWithoutTrait,
-    HelpSourceWithoutErrorKind, HelpUnboundedParameter, HelpUnderivedFields,
-    HelpWiringWithoutProviderFor,
 };
 
 /// Answers each question about a cause through a provider for the cause's struct, and for a
