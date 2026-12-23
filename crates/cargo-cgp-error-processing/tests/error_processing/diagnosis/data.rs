@@ -396,8 +396,7 @@ fn a_variant_payload_mismatch_is_its_blocks_headline() {
 }
 
 // Property: a partial value is named in words by its target and the members it holds set, optional,
-//   or extracted, never by its generated type (`PartialValue::describe`'s doc; the catalog's
-//   `CGP-E104`).
+//   or extracted, never by its generated type (`PartialValue::describe`'s doc).
 #[test]
 fn a_partial_value_is_named_in_words() {
     let builder = |marked: &[&str], optional: &[&str]| PartialValue {
@@ -435,14 +434,6 @@ fn a_partial_value_is_named_in_words() {
     assert_eq!(
         extractor(PartialKind::RefExtractor, &["Circle"]).describe(),
         "the reference extractor of `Shape` with `Circle` ruled out"
-    );
-    assert_eq!(
-        ChainNode::Hop(DepNode::Trait {
-            trait_ref: "BuildField<Symbol!(\"host\")>".to_owned(),
-            subject: Subject::Partial(builder(&["host"], &[])),
-        })
-        .render(),
-        "[CGP-E104] trait impl `BuildField<Symbol!(\"host\")>` for the builder of `Person` with `host` set"
     );
 }
 

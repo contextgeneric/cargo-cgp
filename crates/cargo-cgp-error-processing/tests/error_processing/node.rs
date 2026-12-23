@@ -99,14 +99,26 @@ fn each_kind_of_hop_prints_the_template_of_its_code() {
 }
 
 // Property: below a dispatch step to a fieldless variant, a hop writes each empty list as `Nil` in
-//   its trait and in a subject that is a type. A partial value is left as it is (assumed from the
-//   code), since its words name the struct or enum and no payload.
+//   its trait, in a subject that is a type, and in a redirect's key (the doc of
+//   `DepNode::write_empty_lists_as_nil`). A provider, a partial value, and a dispatch hop are left
+//   as they are (assumed from the code).
 #[test]
-fn a_hop_below_a_fieldless_variant_writes_nil_in_its_trait_and_its_type() {
+fn a_hop_below_a_fieldless_variant_writes_nil_in_its_trait_its_type_and_its_key() {
     let list = || "Encode<Product![]>".to_owned();
     let nil = || "Encode<Nil>".to_owned();
-    let provider = || "EncodeUnit".to_owned();
+    let provider = || "EncodeWith<Product![]>".to_owned();
+    let dispatch = || DepNode::Dispatch {
+        method: "encode".to_owned(),
+        variant: "Empty".to_owned(),
+    };
+    let redirect = |key: String| DepNode::Redirect {
+        path: "@EncoderComponent".to_owned(),
+        table: "App".to_owned(),
+        key,
+    };
     let nodes = [
+        (dispatch(), dispatch()),
+        (redirect(list()), redirect(nil())),
         (
             DepNode::Consumer {
                 trait_ref: list(),

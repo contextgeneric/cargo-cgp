@@ -27,9 +27,10 @@ fn whole(text: &str) -> Help {
     Help::Whole(text.to_owned())
 }
 
-// Property: a whole help that a cause lists before a grouped one comes before that group, also when
-//   an earlier cause opened the group, unless an earlier cause already listed the whole help
-//   (`merge_helps`'s doc). Checked for every sequence of three causes over these lists of helps.
+// Property: every help that a cause lists is in the merged list once, and a whole help that a cause
+//   lists before a grouped one comes before that group, also when an earlier cause opened the
+//   group, unless an earlier cause already listed the whole help (`merge_helps`'s doc). Checked for
+//   every sequence of three causes over these lists of helps.
 #[test]
 fn a_whole_help_comes_before_the_group_its_cause_lists_after_it() {
     let lists: [&[&str]; 6] = [
@@ -40,30 +41,43 @@ fn a_whole_help_comes_before_the_group_its_cause_lists_after_it() {
         &["far", "App"],
         &["far", "near", "App"],
     ];
-    let helps = |list: &[&str]| -> Vec<Help> {
-        let help = |name: &&str| match *name {
-            "App" => grouped("App", None, "item"),
-            text => whole(text),
-        };
-        list.iter().map(help).collect()
-    };
     for first in lists {
         for second in lists {
             for third in lists {
-                let causes = [first, second, third];
-                let merged = merge_helps(causes.map(helps));
-                let place = |text: &str| merged.iter().position(|help| help.starts_with(text));
-                for (at, cause) in causes.iter().enumerate() {
-                    for text in cause.iter().filter(|name| **name != "App") {
-                        let listed_before =
-                            causes[..at].iter().any(|earlier| earlier.contains(text));
-                        assert!(
-                            listed_before || !cause.contains(&"App") || place(text) < place("App"),
-                            "`{text}` of cause {at} in {causes:?} gives {merged:?}"
-                        );
-                    }
-                }
+                check_merged_order([first, second, third]);
             }
+        }
+    }
+}
+
+/// Check the property above for `causes`, where `App` names the one group and any other name is a
+/// whole help.
+fn check_merged_order(causes: [&[&str]; 3]) {
+    let help = |name: &&str| match *name {
+        "App" => grouped("App", None, "item"),
+        text => whole(text),
+    };
+    let merged = merge_helps(causes.map(|cause| cause.iter().map(help).collect()));
+    let place = |name: &str| {
+        let places: Vec<usize> = (0..merged.len())
+            .filter(|at| merged[*at].starts_with(name))
+            .collect();
+        assert_eq!(places.len(), 1, "`{name}` of {causes:?} in {merged:?}");
+        places[0]
+    };
+    for (at, cause) in causes.iter().enumerate() {
+        let places: Vec<usize> = cause.iter().map(|name| place(name)).collect();
+        // Each list names its whole helps before the group.
+        let Some((group, near_misses)) = places.split_last().filter(|_| cause.contains(&"App"))
+        else {
+            continue;
+        };
+        for (name, near_miss) in cause.iter().zip(near_misses) {
+            let listed_before = causes[..at].iter().any(|earlier| earlier.contains(name));
+            assert!(
+                listed_before || near_miss < group,
+                "`{name}` of cause {at} in {causes:?} gives {merged:?}"
+            );
         }
     }
 }
@@ -175,12 +189,21 @@ fn each_kind_of_group_has_a_name_and_a_wording_of_its_own() {
             Help::Whole(_) => None,
         });
         for Grouped { group, word, .. } in helps.chain(shared_lead(&leaf)) {
-            let sample = Group {
-                kind: group.kind,
-                owner: "Owner".to_owned(),
-                detail: None,
-            };
-            let text = word(&sample, &["a".to_owned(), "b".to_owned()]);
+            let samples = [None, Some("Detail".to_owned())]
+                .into_iter()
+                .flat_map(|detail| {
+                    let sample = Group {
+                        kind: group.kind,
+                        owner: "Owner".to_owned(),
+                        detail,
+                    };
+                    [1, 2, 6].map(|count| {
+                        let items: Vec<String> =
+                            (0..count).map(|item| format!("item{item}")).collect();
+                        word(&sample, &items)
+                    })
+                });
+            let text = samples.collect::<Vec<_>>().join("\n");
             wordings.entry(group.kind).or_default().insert(text);
         }
     }
