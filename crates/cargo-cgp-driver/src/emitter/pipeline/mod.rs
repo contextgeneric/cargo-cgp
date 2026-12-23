@@ -7,7 +7,7 @@
 //! [`apply_reshape`] and the emitter's tail write every reshape the same way.
 
 mod apply;
-mod verdict;
+mod reshape;
 
 pub use apply::*;
-pub use verdict::*;
+pub use reshape::*;
