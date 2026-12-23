@@ -1,8 +1,8 @@
 //! The one block a group of failures sharing a root cause is emitted as.
 
 use cargo_cgp_error_processing::{
-    AmbiguousNames, CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType, Leaf, Origin,
-    PendingNote, RenderNote, Resolved, coalesce_underived_fields, coalesced_headline,
+    AmbiguousNames, CanMergeCauses, Causes, ChainNode, CoalescedHeadline, HasChainTypes,
+    HasLeafType, Leaf, Origin, PendingNote, RenderNote, Resolved, coalesce_underived_fields,
     fix_help_messages,
 };
 use cgp::prelude::*;
@@ -12,14 +12,14 @@ use crate::emitter::edit::{merged_span, postprocess_diag, subdiag};
 use crate::emitter::flush::ChainNodeSet;
 
 /// Build the one merged block for a coalesced group of several failures sharing a root cause: a
-/// headline stating the cause once ([`coalesced_headline`]), the first failing site in the source
-/// as its caret and every other site as a labelled secondary span ([`merged_span`]), and
-/// one root-cause note built by folding *every* member's causes into a single dependency graph,
-/// so a chain that runs through another collapses into it, independent chains to the shared
-/// cause render side by side, and no member's chain is dropped. The headline takes the class
-/// code of the member written first in the source.
+/// headline stating the cause once ([`CoalescedHeadline::coalesced_headline`]), the first failing
+/// site in the source as its caret and every other site as a labelled secondary span
+/// ([`merged_span`]), and one root-cause note built by folding *every* member's causes into a
+/// single dependency graph, so a chain that runs through another collapses into it, independent
+/// chains to the shared cause render side by side, and no member's chain is dropped. The headline
+/// takes the class code of the member written first in the source.
 #[cgp_fn]
-#[uses(RenderNote)]
+#[uses(CoalescedHeadline, RenderNote)]
 #[use_type(HasLeafType.{Leaf = Leaf}, HasChainTypes.{open ChainNode}, CanMergeCauses.{open Causes})]
 pub fn merged_diag(
     &self,
@@ -36,7 +36,7 @@ pub fn merged_diag(
     // one-cause-per-distinct-leaf invariant the wording below assumes, kept by construction.
     let causes = self.union_causes(resolveds.iter().map(|resolved| resolved.causes.clone()));
     let causes = coalesce_underived_fields(&causes);
-    let headline = coalesced_headline(resolveds, &causes);
+    let headline = self.coalesced_headline(resolveds, &causes);
     // The fixes follow the note that explains them, as they do in a block of its own.
     let helps = fix_help_messages(&causes);
     let note = PendingNote {

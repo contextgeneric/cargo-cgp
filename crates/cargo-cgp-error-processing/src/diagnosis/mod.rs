@@ -2,10 +2,10 @@
 //!
 //! The driver's typed resolver produces a [`Resolved`], the recovered root causes of a check
 //! failure in owned `String` form, and this module turns it into the text the emitter emits.
-//! [`plan_resolved`] composes the wording into a whole [`DiagnosisPlan`] (a rewritten header
-//! and the replacement help/note messages); the emitter only maps that plan onto rustc's
-//! `DiagInner`. Keeping every piece here rustc-free makes the diagnosis-to-text layer
-//! unit-testable without a `TyCtxt`.
+//! [`PlanResolved::plan_resolved`] composes the wording into a whole [`DiagnosisPlan`] (a rewritten
+//! header and the replacement help/note messages); the emitter only maps that plan onto rustc's
+//! `DiagInner`. Keeping every piece here rustc-free makes the diagnosis-to-text layer unit-testable
+//! without a `TyCtxt`.
 
 mod auto_dispatch_overlap;
 mod body_mistake;

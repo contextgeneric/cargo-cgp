@@ -6,9 +6,10 @@
 //! bodies over their dependency chains, [`help`] the fixes each cause calls for, chosen in
 //! [`fixes`] and merged by their group, and [`signature`] the span-independent key that identifies
 //! one wiring failure across its many re-reports. [`grouped`] holds what the causes of one group
-//! share, [`help_groups`] the groups of helps, and [`headline_groups`] those of headlines. Each is
-//! a plain function over the rustc-free [`Resolved`](super::Resolved) model, so it is unit-tested
-//! without a compiler; the [plan](super::plan) module composes them into the whole
+//! share, [`help_groups`] the groups of helps, and [`headline_groups`] those of headlines. A
+//! builder that states a cause runs on a context, which it asks for the cause's sentence. Each
+//! reads the rustc-free [`Resolved`](super::Resolved) model, so it is unit-tested without a
+//! compiler; the [plan](super::plan) module composes them into the whole
 //! [`DiagnosisPlan`](super::DiagnosisPlan).
 
 mod fixes;

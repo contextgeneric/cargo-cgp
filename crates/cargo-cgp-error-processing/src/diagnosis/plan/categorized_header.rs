@@ -1,28 +1,31 @@
 //! The headline a resolved failure's class calls for: its type-mismatch or bound-text decision.
 
+use cgp::prelude::*;
+
 use crate::code::{ABSTRACT_TYPE_MISMATCH, FIELD_TYPE_MISMATCH};
+use crate::diagnosis::cause::CanDescribeCause;
 use crate::diagnosis::leaf::{Bound, Leaf};
 use crate::diagnosis::plan::DiagKind;
 use crate::diagnosis::resolved::Resolved;
 use crate::diagnosis::wording::{
-    assoc_mismatch_leaf, class_code, consumer_header, mismatch_leaf, root_cause_lead,
-    variant_mismatch_leaf,
+    assoc_mismatch_leaf, class_code, consumer_header, mismatch_leaf, variant_mismatch_leaf,
 };
 use crate::rewrite::{ComponentNameMap, ParsedTraitBound, parse_trait_bound, rewrite_trait_bound};
 
-/// What [`categorized_header`] decided: the main message to show, and the leaf it states.
-pub struct Header<'a> {
+/// What [`CategorizedHeader::categorized_header`] decided: the main message to show, and the leaf
+/// it states.
+pub struct Header {
     /// The rewritten main message, or `None` to keep rustc's own.
     pub text: Option<String>,
     /// The leaf the rewritten message states in full, when it was worded from one, so the note can
     /// drop that leaf's now-redundant `root cause:` lead.
-    pub states_leaf: Option<&'a Leaf>,
+    pub states_leaf: Option<Leaf>,
     /// The headline the text rewrite gives rustc's own message, when it is a different class
     /// sentence a declined re-report of the same failure would carry.
     pub declined: Option<String>,
 }
 
-impl Header<'_> {
+impl Header {
     /// A header that keeps rustc's own main message, stating no leaf of its own.
     fn keep() -> Self {
         Header {
@@ -54,14 +57,17 @@ impl Header<'_> {
 /// `#[check_providers]` entry or a provider's own method called directly, the consumer class for a
 /// CGP consumer trait, and the plain-trait class for any other trait, whatever bound rustc's own
 /// headline stopped on.
-pub fn categorized_header<'a>(
+#[cgp_fn]
+#[uses(TypeMismatchHeader, BoundTextHeader)]
+pub fn categorized_header(
+    &self,
     kind: DiagKind,
     main_message: Option<&str>,
-    resolved: &'a Resolved,
+    resolved: &Resolved,
     names: &ComponentNameMap,
-) -> Header<'a> {
+) -> Header {
     if kind == DiagKind::TypeMismatch
-        && let Some(header) = type_mismatch_header(resolved)
+        && let Some(header) = self.type_mismatch_header(resolved)
     {
         return header;
     }
@@ -79,7 +85,7 @@ pub fn categorized_header<'a>(
     if let Some(text) = main_message
         && let Some(parsed) = parse_trait_bound(text)
     {
-        return bound_text_header(resolved, text, &parsed, names);
+        return self.bound_text_header(resolved, text, &parsed, names);
     }
     // A failure recovered at the use site reports the consumer trait the *call* needs.
     if kind == DiagKind::MethodNotFound {
@@ -90,15 +96,20 @@ pub fn categorized_header<'a>(
 
 /// The headline of a projection mismatch stated by its own leaf, or `None` when the resolver traced
 /// it to another cause.
-pub fn type_mismatch_header(resolved: &Resolved) -> Option<Header<'_>> {
+#[cgp_fn]
+#[uses(CanDescribeCause<Leaf>)]
+pub fn type_mismatch_header(&self, resolved: &Resolved) -> Option<Header> {
     // A projection mismatch (`E0271`) the resolver traced to a failing associated type is its own
     // class, worded from the mismatch leaf rather than from the consumer trait: the `[CGP-E004]`
     // field form for a `HasField` value, the `[CGP-E005]` abstract-type form for any other. The
     // field form is tried first, since a `HasField` value type is the more specific classification.
     if let Some(leaf) = mismatch_leaf(resolved) {
         return Some(Header {
-            text: Some(format!("[{FIELD_TYPE_MISMATCH}] {}", root_cause_lead(leaf))),
-            states_leaf: Some(leaf),
+            text: Some(format!(
+                "[{FIELD_TYPE_MISMATCH}] {}",
+                self.describe_cause(leaf)
+            )),
+            states_leaf: Some(leaf.clone()),
             declined: None,
         });
     }
@@ -106,9 +117,9 @@ pub fn type_mismatch_header(resolved: &Resolved) -> Option<Header<'_>> {
         return Some(Header {
             text: Some(format!(
                 "[{ABSTRACT_TYPE_MISMATCH}] {}",
-                root_cause_lead(leaf)
+                self.describe_cause(leaf)
             )),
-            states_leaf: Some(leaf),
+            states_leaf: Some(leaf.clone()),
             declined: None,
         });
     }
@@ -120,9 +131,9 @@ pub fn type_mismatch_header(resolved: &Resolved) -> Option<Header<'_>> {
             text: Some(format!(
                 "[{}] {}",
                 class_code(resolved),
-                root_cause_lead(leaf)
+                self.describe_cause(leaf)
             )),
-            states_leaf: Some(leaf),
+            states_leaf: Some(leaf.clone()),
             declined: None,
         });
     }
@@ -130,12 +141,15 @@ pub fn type_mismatch_header(resolved: &Resolved) -> Option<Header<'_>> {
 }
 
 /// The headline of a failure whose main message `text` is the trait bound `parsed`.
-pub fn bound_text_header<'a>(
-    resolved: &'a Resolved,
+#[cgp_fn]
+#[uses(CanDescribeCause<Leaf>)]
+pub fn bound_text_header(
+    &self,
+    resolved: &Resolved,
     text: &str,
     parsed: &ParsedTraitBound<'_>,
     names: &ComponentNameMap,
-) -> Header<'a> {
+) -> Header {
     if parsed.trait_name == "CanUseComponent" {
         return Header::rewritten(consumer_header(resolved));
     }
@@ -160,8 +174,8 @@ pub fn bound_text_header<'a>(
     if let Some(leaf) = bound_leaf(resolved, parsed.bound) {
         return match leaf {
             Leaf::Bound(Bound { summary, .. }) if summary != parsed.bound => Header {
-                text: Some(root_cause_lead(leaf)),
-                states_leaf: Some(leaf),
+                text: Some(self.describe_cause(leaf)),
+                states_leaf: Some(leaf.clone()),
                 declined: None,
             },
             _ => Header::keep(),

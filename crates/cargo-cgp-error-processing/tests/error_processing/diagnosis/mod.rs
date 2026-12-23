@@ -19,16 +19,17 @@ use std::collections::{HashMap, HashSet};
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf, quoted_list};
 use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_error_processing::{
-    AssocTypeMismatch, Bound, CanDrawGraph as _, CanMergeCauses as _, CopiedFieldNotCopy,
-    DataTraitUnimplemented, DepNode, DiagKind, Field, FieldAlreadySet, FieldIssue,
-    FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
+    AssocTypeMismatch, Bound, CanDrawGraph as _, CanMergeCauses as _, CauseHeadline as _,
+    CauseSignature as _, CoalescedHeadline as _, CopiedFieldNotCopy, DataTraitUnimplemented,
+    DepNode, DiagKind, DiagnosisPlan, Field, FieldAlreadySet, FieldIssue, FieldNotOptional,
+    FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf, MergedCause as _,
     MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant,
     MissingWiring, MissingWiringFix, NearMiss, NilPayloadFix, NotAProvider, NotAProviderFix,
-    PartialLacksDataTrait, PayloadWithoutTrait, PendingNote, ProviderForOtherArguments,
-    RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind, Subject, UnboundedParameter,
-    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted, WiringWithoutProviderFor,
-    cause_headline, cause_signature, coalesced_headline, consumer_header, dependency_leaf_code,
-    fix_help_messages, merged_cause, plan_resolved,
+    PartialLacksDataTrait, PayloadWithoutTrait, PendingNote, PlanResolved as _,
+    ProviderForOtherArguments, RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind,
+    Subject, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,
+    VariantsNotExtracted, WiringWithoutProviderFor, consumer_header, dependency_leaf_code,
+    fix_help_messages,
 };
 
 use super::support::{
@@ -38,8 +39,38 @@ use super::support::{
 
 /// The plan's `root cause:` note as text. The plan carries the note unrendered so the emitter can
 /// elide it against what earlier diagnostics drew; a test has no such context, so it renders alone.
-fn notes(plan: &cargo_cgp_error_processing::DiagnosisPlan) -> Vec<String> {
+fn notes(plan: &DiagnosisPlan) -> Vec<String> {
     LeafCx.render_note(&plan.note, &mut HashSet::new())
+}
+
+/// The plan of a resolved failure, on the shipped wordings.
+fn plan_resolved(
+    kind: DiagKind,
+    main_message: Option<&str>,
+    resolved: &Resolved,
+    names: &ComponentNameMap,
+) -> DiagnosisPlan {
+    LeafCx.plan_resolved(kind, main_message, resolved, names)
+}
+
+/// The signature of a resolved failure, on the shipped wordings.
+fn cause_signature(resolved: &Resolved) -> String {
+    LeafCx.cause_signature(resolved)
+}
+
+/// The one sentence that states every cause of `causes`, on the shipped wordings.
+fn merged_cause(causes: &[Cause]) -> Option<String> {
+    LeafCx.merged_cause(causes)
+}
+
+/// The headline of a block with `causes`, on the shipped wordings.
+fn cause_headline(code: &str, class_sentence: &str, causes: &[Cause]) -> String {
+    LeafCx.cause_headline(code, class_sentence, causes)
+}
+
+/// The headline of a block that coalesces `members`, on the shipped wordings.
+fn coalesced_headline(members: &[&Resolved], causes: &[Cause]) -> String {
+    LeafCx.coalesced_headline(members, causes)
 }
 
 /// Indent every line by the two spaces the note wording nests a dependency chain under its

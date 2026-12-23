@@ -1,12 +1,14 @@
 //! The plan the emitter applies, and the function that builds it.
 
+use cgp::prelude::*;
+
 use crate::diagnosis::coalesce::coalesce_underived_fields;
 use crate::diagnosis::plan::categorized_header::{
-    Header, bound_leaf, categorized_header, split_code,
+    CategorizedHeader, Header, bound_leaf, split_code,
 };
 use crate::diagnosis::plan::{DiagKind, PendingNote};
 use crate::diagnosis::resolved::Resolved;
-use crate::diagnosis::wording::{cause_headline, fix_help_messages};
+use crate::diagnosis::wording::{CauseHeadline, fix_help_messages};
 use crate::rewrite::{ComponentNameMap, parse_trait_bound};
 
 /// The plan for transforming a resolved wiring failure's diagnostic: the replacement main
@@ -14,7 +16,7 @@ use crate::rewrite::{ComponentNameMap, parse_trait_bound};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DiagnosisPlan {
     /// The displayed main message: the `[CGP-Exxx]` code and the cause (see
-    /// [`cause_headline`]), or `None` when the original is not an identified
+    /// [`CauseHeadline::cause_headline`]), or `None` when the original is not an identified
     /// CGP class and must be kept.
     pub header: Option<String>,
     /// The internal headline: the code and the class sentence, as a declined re-report of the same
@@ -43,15 +45,18 @@ impl DiagnosisPlan {
 
 /// Build the [`DiagnosisPlan`] for a resolved failure. The main message is rewritten only when it
 /// is an identified CGP class (see `categorized_header`), and then it states the cause: a mismatch
-/// headline is its cause sentence, and every other class gives way to [`cause_headline`], keeping
-/// the class sentence as the internal headline. The sub-messages are replaced either way. When the
-/// main message already states the leaf (a mismatch, or a kept rustc headline restating the
-/// ordinary bound), the note drops its `root cause:` lead so it does not repeat the header. Causes
-/// that share one fix (several underived fields on one struct) are first coalesced into a single
-/// cause ([`coalesce_underived_fields`]), so the note lists one root cause per required fix. The
-/// note is returned unrendered, as a [`PendingNote`]; the caller renders it once it knows what
-/// earlier notes have drawn.
+/// headline is its cause sentence, and every other class gives way to
+/// [`CauseHeadline::cause_headline`], keeping the class sentence as the internal headline. The
+/// sub-messages are replaced either way. When the main message already states the leaf (a mismatch,
+/// or a kept rustc headline restating the ordinary bound), the note drops its `root cause:` lead so
+/// it does not repeat the header. Causes that share one fix (several underived fields on one
+/// struct) are first coalesced into a single cause ([`coalesce_underived_fields`]), so the note
+/// lists one root cause per required fix. The note is returned unrendered, as a [`PendingNote`];
+/// the caller renders it once it knows what earlier notes have drawn.
+#[cgp_fn]
+#[uses(CategorizedHeader, CauseHeadline)]
 pub fn plan_resolved(
+    &self,
     kind: DiagKind,
     main_message: Option<&str>,
     resolved: &Resolved,
@@ -61,15 +66,15 @@ pub fn plan_resolved(
         text,
         states_leaf,
         declined,
-    } = categorized_header(kind, main_message, resolved, names);
+    } = self.categorized_header(kind, main_message, resolved, names);
     // The leaf the main message already states, whether because the header was *rewritten* from
     // that leaf or because rustc's kept header restates the ordinary bound the walk descended to.
     // Its note then drops the `root cause:` lead rather than repeating the header.
-    let header_leaf = states_leaf.or_else(|| {
+    let header_leaf = states_leaf.clone().or_else(|| {
         if text.is_some() {
             return None;
         }
-        bound_leaf(resolved, parse_trait_bound(main_message?)?.bound)
+        bound_leaf(resolved, parse_trait_bound(main_message?)?.bound).cloned()
     });
 
     let causes = coalesce_underived_fields(&resolved.causes);
@@ -78,7 +83,7 @@ pub fn plan_resolved(
     let header = text.as_deref().map(|class| match states_leaf {
         Some(_) => class.to_owned(),
         None => match split_code(class) {
-            Some((code, sentence)) => cause_headline(code, sentence, &causes),
+            Some((code, sentence)) => self.cause_headline(code, sentence, &causes),
             None => class.to_owned(),
         },
     });
@@ -89,7 +94,7 @@ pub fn plan_resolved(
         declined_header: declined,
         helps,
         note: PendingNote {
-            header_leaf: header_leaf.cloned(),
+            header_leaf,
             causes,
         },
     }

@@ -8,15 +8,15 @@ use rustc_span::Span;
 
 use crate::emitter::{
     DiagnosticResolver, DiagnosticResolverComponent, HasDiagnosticType, Resolution,
-    RestatesCgpImplMisuse, resolve_or_rewrite, restates_rejected_derive,
+    ResolveOrRewrite, RestatesCgpImplMisuse, restates_rejected_derive,
 };
 use crate::resolve::ResolveCtx;
 use crate::resolve::cache::ResolveCache;
 
-/// Asks the resolver's anchors ([`resolve_or_rewrite`]), and drops a failure that restates a
-/// misused `#[cgp_impl]` header or a rejected derive.
+/// Asks the resolver's anchors ([`ResolveOrRewrite::resolve_or_rewrite`]), and drops a failure that
+/// restates a misused `#[cgp_impl]` header or a rejected derive.
 #[cgp_impl(new ResolveThroughAnchors)]
-#[uses(RestatesCgpImplMisuse)]
+#[uses(ResolveOrRewrite, RestatesCgpImplMisuse)]
 #[use_type(HasDiagnosticType.{Diagnostic = DiagInner})]
 impl<'tcx> DiagnosticResolver<TyCtxt<'tcx>> {
     fn resolve_diagnostic(
@@ -31,7 +31,7 @@ impl<'tcx> DiagnosticResolver<TyCtxt<'tcx>> {
             tcx,
             cache: resolve_cache,
         });
-        match resolve_or_rewrite(cx, diag, names, |resolved| {
+        match self.resolve_or_rewrite(cx, diag, names, |resolved| {
             self.restates_cgp_impl_misuse(resolved)
         }) {
             Resolution::Resolved(failure)

@@ -9,10 +9,11 @@ use cargo_cgp_error_processing::rewrite::{
     ComponentNameMap, rewrite_message, rewrite_required_for,
 };
 use cargo_cgp_error_processing::{
-    Claim, DiagKind, PendingNote, Resolved, WiringOverflow, cause_signature, is_method_bounds_text,
-    is_recursion_limit_help_text, overflow_requirement_rest, plan_resolved,
+    CauseSignature, Claim, DiagKind, PendingNote, PlanResolved, Resolved, WiringOverflow,
+    is_method_bounds_text, is_recursion_limit_help_text, overflow_requirement_rest,
     rewrite_wiring_overflow, wiring_overflow_help,
 };
+use cgp::prelude::*;
 use rustc_errors::codes::{E0271, E0275, E0277, E0308, E0599};
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style, Sublevel, Suggestions};
 use rustc_span::Span;
@@ -48,9 +49,9 @@ pub struct ResolvedFailure {
     pub transformed: TransformedResolution,
 }
 
-/// What [`transform_resolved`] leaves for the rest of the transform: the note the flush renders,
-/// the class headline the de-duplication ledger records, and whether the block may coalesce with
-/// others sharing its cause.
+/// What [`TransformResolved::transform_resolved`] leaves for the rest of the transform: the note
+/// the flush renders, the class headline the de-duplication ledger records, and whether the block
+/// may coalesce with others sharing its cause.
 pub struct TransformedResolution {
     /// The `root cause:` note, rendered at the flush.
     pub note: PendingNote,
@@ -65,7 +66,10 @@ pub struct TransformedResolution {
 /// when no compiler handle is in scope, which the text fallback does not need. `restates_misuse`
 /// recognizes a failing check's re-report of a `#[cgp_impl]` mistake already shown, which is
 /// dropped.
+#[cgp_fn]
+#[uses(CauseSignature, TransformResolved)]
 pub fn resolve_or_rewrite(
+    &self,
     cx: Option<ResolveCtx<'_, '_>>,
     diag: &mut DiagInner,
     names: &ComponentNameMap,
@@ -78,8 +82,8 @@ pub fn resolve_or_rewrite(
         if restates_misuse(&resolved) {
             return Resolution::Drop;
         }
-        let cause_signature = cause_signature(&resolved);
-        let transformed = transform_resolved(diag, &resolved, span, at_call, names);
+        let cause_signature = self.cause_signature(&resolved);
+        let transformed = self.transform_resolved(diag, &resolved, span, at_call, names);
         return Resolution::Resolved(Box::new(ResolvedFailure {
             resolved,
             cause_signature,
@@ -178,14 +182,18 @@ pub fn try_resolve(
     Some((resolved, primary_span, at_call))
 }
 
-/// Transform a resolved wiring failure in place from the rustc-free [`plan_resolved`]: replace the
-/// main message when the plan carries a coded header (re-aiming the caret at the failing entry),
-/// then replace the sub-messages with the plan's fix `help`s, dropping rustc's own suggestions; the
-/// `root cause:` note is returned for the flush to render. A resolution whose anchor sets
-/// [`at_call`](crate::resolve::Anchor::at_call) plans as a use-site failure whatever its rustc
-/// code, so its class is the consumer the call or the wiring entry needs, except a genuine
-/// field-type mismatch, whose `E0271` class is the more specific `[CGP-E004]`.
+/// Transform a resolved wiring failure in place from the rustc-free
+/// [`PlanResolved::plan_resolved`]: replace the main message when the plan carries a coded header
+/// (re-aiming the caret at the failing entry), then replace the sub-messages with the plan's fix
+/// `help`s, dropping rustc's own suggestions; the `root cause:` note is returned for the flush to
+/// render. A resolution whose anchor sets [`at_call`](crate::resolve::Anchor::at_call) plans as a
+/// use-site failure whatever its rustc code, so its class is the consumer the call or the wiring
+/// entry needs, except a genuine field-type mismatch, whose `E0271` class is the more specific
+/// `[CGP-E004]`.
+#[cgp_fn]
+#[uses(PlanResolved)]
 pub fn transform_resolved(
+    &self,
     diag: &mut DiagInner,
     resolved: &Resolved,
     span: Span,
@@ -196,7 +204,7 @@ pub fn transform_resolved(
         kind if at_call && kind != DiagKind::TypeMismatch => DiagKind::MethodNotFound,
         kind => kind,
     };
-    let plan = plan_resolved(kind, main_message_text(diag), resolved, names);
+    let plan = self.plan_resolved(kind, main_message_text(diag), resolved, names);
     let coalesces = plan.coalesces();
 
     if let Some(header) = plan.header {

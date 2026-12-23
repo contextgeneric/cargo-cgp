@@ -83,7 +83,7 @@ pub fn class_code(resolved: &Resolved) -> &'static str {
 /// The class headline of a resolved failure: its [`class_code`] and [`class_sentence`]. It is the
 /// internal headline that matches a re-report the resolver declined (whose text rewrite produces
 /// the same sentence), and the displayed one only when the causes are too mixed to state at once
-/// (see [`cause_headline`](super::cause_headline)).
+/// (see [`cause_headline`](super::CauseHeadline::cause_headline)).
 pub fn consumer_header(resolved: &Resolved) -> String {
     format!("[{}] {}", class_code(resolved), class_sentence(resolved))
 }
