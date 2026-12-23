@@ -3,7 +3,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
-use cargo_cgp_error_processing::WiringConflict;
+use cargo_cgp_error_processing::{DuplicateWiring, WiringConflict};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
@@ -57,10 +57,10 @@ pub fn classify_namespace_conflict(
     }
     let first_key = describe_key(tcx, first.key, first.impl_did)?;
     if first_key == key {
-        Some(WiringConflict::Duplicate {
+        Some(WiringConflict::DuplicateWiring(DuplicateWiring {
             context: namespace,
             key,
-        })
+        }))
     } else {
         overlap_conflict(tcx, namespace, (&first, first_key), (&conflicting, key))
     }

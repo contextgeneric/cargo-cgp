@@ -63,146 +63,157 @@ impl WiringKey {
 /// A recognized duplicate-key wiring conflict, in the five shapes the driver tells apart. Every
 /// shape carries the `context` it is wired on; the wording (and the `[CGP-E0xx]` code) differs by
 /// how the two entries relate.
+///
+/// Each shape's header opens with `conflicting wiring:`, so a reader meets the class before the
+/// detail, then states the subject, the key, and how the entries collide, in the programmer's own
+/// terms. The compiler's two carets ("first implementation here" / "conflicting implementation")
+/// are kept alongside, so the header says *what* collided and the carets say *where*. They are the
+/// fix for every shape but a redirect collision, so only that one has a help.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WiringConflict {
-    /// Two entries wire the same key directly: the same component or the same `@`-path mapped
-    /// twice (`CGP-E010`).
-    Duplicate {
-        /// The context or namespace the entries are wired on.
-        context: String,
-        /// The key both entries wire.
-        key: WiringKey,
-    },
-    /// Two entries wire *overlapping but distinct* keys, so one cannot claim what the other
-    /// already covers: a generic entry over a specific one, or a path that is a prefix of
-    /// another (`CGP-E011`). `first` is the key that covers `conflicting`, which may be the key the
-    /// two entries share when neither covers the other.
-    Overlap {
-        /// The context or namespace the entries are wired on.
-        context: String,
-        /// The key that collides.
-        conflicting: WiringKey,
-        /// The key that covers it, or the key the two entries share.
-        first: WiringKey,
-    },
-    /// A context joins more than one namespace, so two blanket forwardings each cover every key
-    /// and overlap. `first` and `second` are the two namespace/table trait names (`CGP-E012`).
-    MultipleNamespaces {
-        /// The context that joins the namespaces.
-        context: String,
-        /// The first namespace or table trait.
-        first: String,
-        /// The second namespace or table trait.
-        second: String,
-    },
-    /// One entry redirects the key (via `open` or a namespace) while the other sets it directly to
-    /// `provider`, so the direct wiring never takes effect; the fix is to wire `provider` under the
-    /// redirected `path` instead (`CGP-E013`). `provider` is `None` when the direct entry names no
-    /// provider a reader wrote. `params` are the component's type parameters, which the redirect
-    /// appends to `path` when it looks the component up, so a generic component is wired one key
-    /// per parameter value rather than at `path` itself.
-    Redirect {
-        /// The context or namespace the entries are wired on.
-        context: String,
-        /// The key wired directly.
-        key: WiringKey,
-        /// The path the key is redirected to.
-        path: String,
-        /// The provider the direct entry names, when a reader wrote one.
-        provider: Option<String>,
-        /// The component's type parameters, which the redirect appends to the path.
-        params: Vec<String>,
-    },
-    /// The same key is redirected more than once. `first_path` and `second_path` are the two
-    /// redirect targets, equal when both redirects point the same way (`CGP-E014`).
-    DuplicateRedirect {
-        /// The context or namespace the redirects are on.
-        context: String,
-        /// The key redirected twice.
-        key: WiringKey,
-        /// The first redirect's target.
-        first_path: String,
-        /// The second redirect's target.
-        second_path: String,
-    },
+    /// `[CGP-E010]`: two entries wire the same key directly.
+    DuplicateWiring(DuplicateWiring),
+    /// `[CGP-E011]`: two entries wire distinct keys that overlap.
+    OverlappingWiring(OverlappingWiring),
+    /// `[CGP-E012]`: a context joins more than one namespace.
+    MultipleNamespaces(MultipleNamespaces),
+    /// `[CGP-E013]`: one entry redirects the key that the other wires directly.
+    RedirectCollision(RedirectCollision),
+    /// `[CGP-E014]`: the same key is redirected more than once.
+    DuplicateRedirect(DuplicateRedirect),
 }
 
-/// Word a [`WiringConflict`] into the `[CGP-E0xx]` header the emitter puts on the surviving
-/// `E0119`, naming the colliding key(s) in the programmer's own terms. Every shape opens with
-/// `conflicting wiring:`, so a reader meets the class before the detail, then states the subject,
-/// the key, and how the entries collide. The compiler's two carets ("first implementation here" /
-/// "conflicting implementation") are kept alongside, so the header says *what* collided and the
-/// carets say *where*.
-pub fn plan_wiring_conflict(conflict: &WiringConflict) -> String {
-    match conflict {
-        WiringConflict::Duplicate { context, key } => format!(
-            "[{DUPLICATE_WIRING}] conflicting wiring: `{context}` wires {} twice",
-            key.noun(),
-        ),
-        WiringConflict::Overlap {
-            context,
-            conflicting,
-            first,
-        } => format!(
-            "[{OVERLAPPING_WIRING}] conflicting wiring: `{context}` wires {}, which {} already covers",
-            conflicting.conflicting_phrase(),
-            first.source_phrase(),
-        ),
-        WiringConflict::MultipleNamespaces {
-            context,
-            first,
-            second,
-        } => format!(
-            "[{MULTIPLE_NAMESPACES}] conflicting wiring: `{context}` joins both `{first}` and \
-             `{second}`, but a target type in `delegate_components!` can join only one namespace",
-        ),
-        WiringConflict::Redirect {
-            context, key, path, ..
-        } => format!(
-            "[{REDIRECT_COLLISION}] conflicting wiring: `{context}` wires {} directly, but it is \
-             redirected to `{path}`",
-            key.noun(),
-        ),
-        WiringConflict::DuplicateRedirect {
-            context,
-            key,
-            first_path,
-            second_path,
-        } => {
-            if first_path == second_path {
-                format!(
-                    "[{DUPLICATE_REDIRECT}] conflicting wiring: `{context}` redirects {} twice, \
-                     both times to `{first_path}`",
-                    key.noun(),
-                )
-            } else {
-                format!(
-                    "[{DUPLICATE_REDIRECT}] conflicting wiring: `{context}` redirects {} twice, to \
-                     `{first_path}` and to `{second_path}`",
-                    key.noun(),
-                )
-            }
-        }
-    }
+/// Two entries wire the same key directly: the same component or the same `@`-path mapped
+/// twice (`CGP-E010`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DuplicateWiring {
+    /// The context or namespace the entries are wired on.
+    pub context: String,
+    /// The key both entries wire.
+    pub key: WiringKey,
 }
 
-/// The `help` message accompanying a conflict's header, when it has one. A redirect collision names
-/// how to fix it: wire the direct entry's provider under the redirected key rather than setting the
-/// key directly, kept out of the header so the headline stays one short sentence. A redirect looks
-/// a component up with its type parameters appended to the path, so for a generic component the key
-/// takes them as a generic segment each, `@AreaCalculatorComponent.<Shape> Shape`, which serves
-/// every parameter value the direct entry served. The help is omitted when the direct entry names
-/// no provider a reader wrote. Every other shape's carets are the fix, so they carry no help.
-pub fn wiring_conflict_help(conflict: &WiringConflict) -> Option<String> {
-    let WiringConflict::Redirect {
+/// Two entries wire *overlapping but distinct* keys, so one cannot claim what the other
+/// already covers: a generic entry over a specific one, or a path that is a prefix of
+/// another (`CGP-E011`). `first` is the key that covers `conflicting`, which may be the key the
+/// two entries share when neither covers the other.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OverlappingWiring {
+    /// The context or namespace the entries are wired on.
+    pub context: String,
+    /// The key that collides.
+    pub conflicting: WiringKey,
+    /// The key that covers it, or the key the two entries share.
+    pub first: WiringKey,
+}
+
+/// A context joins more than one namespace, so two blanket forwardings each cover every key
+/// and overlap. `first` and `second` are the two namespace/table trait names (`CGP-E012`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MultipleNamespaces {
+    /// The context that joins the namespaces.
+    pub context: String,
+    /// The first namespace or table trait.
+    pub first: String,
+    /// The second namespace or table trait.
+    pub second: String,
+}
+
+/// One entry redirects the key (via `open` or a namespace) while the other sets it directly to
+/// `provider`, so the direct wiring never takes effect; the fix is to wire `provider` under the
+/// redirected `path` instead (`CGP-E013`). `provider` is `None` when the direct entry names no
+/// provider a reader wrote. `params` are the component's type parameters, which the redirect
+/// appends to `path` when it looks the component up, so a generic component is wired one key
+/// per parameter value rather than at `path` itself.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RedirectCollision {
+    /// The context or namespace the entries are wired on.
+    pub context: String,
+    /// The key wired directly.
+    pub key: WiringKey,
+    /// The path the key is redirected to.
+    pub path: String,
+    /// The provider the direct entry names, when a reader wrote one.
+    pub provider: Option<String>,
+    /// The component's type parameters, which the redirect appends to the path.
+    pub params: Vec<String>,
+}
+
+/// The same key is redirected more than once. `first_path` and `second_path` are the two
+/// redirect targets, equal when both redirects point the same way (`CGP-E014`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DuplicateRedirect {
+    /// The context or namespace the redirects are on.
+    pub context: String,
+    /// The key redirected twice.
+    pub key: WiringKey,
+    /// The first redirect's target.
+    pub first_path: String,
+    /// The second redirect's target.
+    pub second_path: String,
+}
+
+/// The coded header for two entries that wire the same key directly.
+pub fn plan_duplicate_wiring(conflict: &DuplicateWiring) -> String {
+    let DuplicateWiring { context, key } = conflict;
+    format!(
+        "[{DUPLICATE_WIRING}] conflicting wiring: `{context}` wires {} twice",
+        key.noun(),
+    )
+}
+
+/// The coded header for two entries whose distinct keys overlap.
+pub fn plan_overlapping_wiring(conflict: &OverlappingWiring) -> String {
+    let OverlappingWiring {
+        context,
+        conflicting,
+        first,
+    } = conflict;
+    format!(
+        "[{OVERLAPPING_WIRING}] conflicting wiring: `{context}` wires {}, which {} already covers",
+        conflicting.conflicting_phrase(),
+        first.source_phrase(),
+    )
+}
+
+/// The coded header for a context that joins more than one namespace.
+pub fn plan_multiple_namespaces(conflict: &MultipleNamespaces) -> String {
+    let MultipleNamespaces {
+        context,
+        first,
+        second,
+    } = conflict;
+    format!(
+        "[{MULTIPLE_NAMESPACES}] conflicting wiring: `{context}` joins both `{first}` and \
+         `{second}`, but a target type in `delegate_components!` can join only one namespace",
+    )
+}
+
+/// The coded header for a key that one entry redirects and the other wires directly.
+pub fn plan_redirect_collision(conflict: &RedirectCollision) -> String {
+    let RedirectCollision {
+        context, key, path, ..
+    } = conflict;
+    format!(
+        "[{REDIRECT_COLLISION}] conflicting wiring: `{context}` wires {} directly, but it is \
+         redirected to `{path}`",
+        key.noun(),
+    )
+}
+
+/// The `help` that names how to fix a redirect collision: wire the direct entry's provider under
+/// the redirected key rather than setting the key directly, kept out of the header so the headline
+/// stays one short sentence. A redirect looks a component up with its type parameters appended to
+/// the path, so for a generic component the key takes them as a generic segment each,
+/// `@AreaCalculatorComponent.<Shape> Shape`, which serves every parameter value the direct entry
+/// served. The help is omitted when the direct entry names no provider a reader wrote.
+pub fn redirect_collision_help(conflict: &RedirectCollision) -> Option<String> {
+    let RedirectCollision {
         path,
         provider,
         params,
         ..
-    } = conflict
-    else {
-        return None;
-    };
+    } = conflict;
     let provider = provider.as_ref()?;
     let key = if params.is_empty() {
         path.clone()
@@ -212,4 +223,27 @@ pub fn wiring_conflict_help(conflict: &WiringConflict) -> Option<String> {
     Some(format!(
         "wire the provider `{provider}` with the key `{key}`"
     ))
+}
+
+/// The coded header for a key that is redirected more than once.
+pub fn plan_duplicate_redirect(conflict: &DuplicateRedirect) -> String {
+    let DuplicateRedirect {
+        context,
+        key,
+        first_path,
+        second_path,
+    } = conflict;
+    if first_path == second_path {
+        format!(
+            "[{DUPLICATE_REDIRECT}] conflicting wiring: `{context}` redirects {} twice, both times \
+             to `{first_path}`",
+            key.noun(),
+        )
+    } else {
+        format!(
+            "[{DUPLICATE_REDIRECT}] conflicting wiring: `{context}` redirects {} twice, to \
+             `{first_path}` and to `{second_path}`",
+            key.noun(),
+        )
+    }
 }

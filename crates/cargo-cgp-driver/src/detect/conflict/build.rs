@@ -1,6 +1,9 @@
 //! Wording the recovered conflicting impls into a [`WiringConflict`].
 
-use cargo_cgp_error_processing::{WiringConflict, WiringKey};
+use cargo_cgp_error_processing::{
+    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, RedirectCollision, WiringConflict,
+    WiringKey,
+};
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::conflict::{
@@ -48,13 +51,16 @@ pub fn build_conflict<'tcx>(
         // Two blanket forwardings, each over every key: a context joining more than one
         // namespace (`namespace` desugars to a bare-key `for` loop, so the two are the same shape).
         (WiringKey::Blanket(first_ns), WiringKey::Blanket(second_ns)) => {
-            Some(WiringConflict::MultipleNamespaces {
+            Some(WiringConflict::MultipleNamespaces(MultipleNamespaces {
                 context,
                 first: first_ns.clone(),
                 second: second_ns.clone(),
-            })
+            }))
         }
-        _ if first_key == key => Some(WiringConflict::Duplicate { context, key }),
+        _ if first_key == key => Some(WiringConflict::DuplicateWiring(DuplicateWiring {
+            context,
+            key,
+        })),
         _ => overlap_conflict(
             tcx,
             context,
@@ -90,22 +96,22 @@ pub fn redirect_conflict<'tcx>(
     let context = subject.to_owned();
     match (first_target, conflicting_target) {
         (EntryTarget::Redirect(first_path), EntryTarget::Redirect(second_path)) => {
-            Some(WiringConflict::DuplicateRedirect {
+            Some(WiringConflict::DuplicateRedirect(DuplicateRedirect {
                 context,
                 key: key()?,
                 first_path,
                 second_path,
-            })
+            }))
         }
         (EntryTarget::Redirect(path), EntryTarget::Provider(provider))
         | (EntryTarget::Provider(provider), EntryTarget::Redirect(path)) => {
-            Some(WiringConflict::Redirect {
+            Some(WiringConflict::RedirectCollision(RedirectCollision {
                 context,
                 key: key()?,
                 path,
                 provider,
                 params: component_params(tcx, key_ty),
-            })
+            }))
         }
         (EntryTarget::Provider(_), EntryTarget::Provider(_)) => None,
     }

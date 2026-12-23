@@ -1,6 +1,6 @@
 //! Wording two colliding entries whose keys differ: which key covers the other.
 
-use cargo_cgp_error_processing::{WiringConflict, WiringKey};
+use cargo_cgp_error_processing::{OverlappingWiring, WiringConflict, WiringKey};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode};
 use rustc_span::DUMMY_SP;
@@ -42,11 +42,11 @@ pub fn overlap_conflict<'tcx>(
         let shared = shared_key(tcx, first, conflicting)?;
         (describe_key(tcx, shared, conflicting.impl_did)?, first_key)
     };
-    Some(WiringConflict::Overlap {
+    Some(WiringConflict::OverlappingWiring(OverlappingWiring {
         context,
         conflicting: covered,
         first: covering,
-    })
+    }))
 }
 
 /// Whether `general`'s key matches every key `specific`'s does: the general entry's impl

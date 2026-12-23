@@ -16,10 +16,11 @@
 
 use cargo_cgp_error_processing::{
     AutoDispatchOverlap, BorrowShape, CgpImplMisuse, CheckForm, CheckMistake, CheckTraitName,
-    ClassPlan, CompositeStepOutOfOrder, DuplicateCheck, DuplicateCheckTrait, GetterReturnsNonCopy,
-    MissingUseProvider, OrphanConflict, OrphanTrigger, OverlapTarget, OwnedGetter,
-    ProviderImplWithoutMacro, ProviderTraitInUses, Requirement, UndeclaredRequirement,
-    UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName, WiringConflict, WiringKey,
+    ClassPlan, CompositeStepOutOfOrder, DuplicateCheck, DuplicateCheckTrait, DuplicateWiring,
+    GetterReturnsNonCopy, MissingUseProvider, OrphanConflict, OrphanTrigger, OverlapTarget,
+    OwnedGetter, ProviderImplWithoutMacro, ProviderTraitInUses, RedirectCollision, Requirement,
+    UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType, UnresolvedWiringName,
+    WiringConflict, WiringKey,
 };
 
 /// Check `plan`, the row named `case`, against the property above: its header carries `code`, and
@@ -55,17 +56,19 @@ fn check_plan(case: &str, plan: &ClassPlan, code: &str, notes: usize, helps: usi
 type Row = (&'static str, ClassPlan, &'static str, usize, usize);
 
 fn wiring_rows() -> Vec<Row> {
-    let redirect = |provider: Option<&str>| WiringConflict::Redirect {
+    let redirect = |provider: Option<&str>| {
+        WiringConflict::RedirectCollision(RedirectCollision {
+            context: "Shop".to_owned(),
+            key: WiringKey::Component("PricerComponent".to_owned()),
+            path: "@shop.PricerComponent".to_owned(),
+            provider: provider.map(str::to_owned),
+            params: Vec::new(),
+        })
+    };
+    let duplicate = WiringConflict::DuplicateWiring(DuplicateWiring {
         context: "Shop".to_owned(),
         key: WiringKey::Component("PricerComponent".to_owned()),
-        path: "@shop.PricerComponent".to_owned(),
-        provider: provider.map(str::to_owned),
-        params: Vec::new(),
-    };
-    let duplicate = WiringConflict::Duplicate {
-        context: "Shop".to_owned(),
-        key: WiringKey::Component("PricerComponent".to_owned()),
-    };
+    });
     let orphan = OrphanConflict {
         namespace: "UpstreamNamespace".to_owned(),
         key: WiringKey::Component("PricerComponent".to_owned()),

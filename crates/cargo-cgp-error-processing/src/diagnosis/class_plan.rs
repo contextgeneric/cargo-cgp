@@ -18,16 +18,18 @@ use crate::diagnosis::{
     log_field_not_log_value_helps, loop_key_without_variable_help, missing_use_provider_help,
     orphan_conflict_help, plan_auto_dispatch_overlap, plan_cgp_impl_misuse,
     plan_check_at_unit_parameters, plan_composite_step_out_of_order, plan_duplicate_check,
-    plan_duplicate_check_trait, plan_entry_parameters_not_in_key, plan_generic_default_impl,
-    plan_getter_returns_non_copy, plan_log_field_not_log_value, plan_loop_key_without_variable,
-    plan_missing_use_provider, plan_orphan_conflict, plan_provider_impl_without_macro,
-    plan_provider_trait_in_uses, plan_question_mark_on_foreign_error, plan_undeclared_requirement,
+    plan_duplicate_check_trait, plan_duplicate_redirect, plan_duplicate_wiring,
+    plan_entry_parameters_not_in_key, plan_generic_default_impl, plan_getter_returns_non_copy,
+    plan_log_field_not_log_value, plan_loop_key_without_variable, plan_missing_use_provider,
+    plan_multiple_namespaces, plan_orphan_conflict, plan_overlapping_wiring,
+    plan_provider_impl_without_macro, plan_provider_trait_in_uses,
+    plan_question_mark_on_foreign_error, plan_redirect_collision, plan_undeclared_requirement,
     plan_undeclared_trait, plan_unimported_abstract_type, plan_unresolved_wiring_name,
-    plan_untyped_raise, plan_wiring_conflict, plan_wrap_foreign_error,
-    provider_impl_without_macro_help, provider_trait_in_uses_help,
-    question_mark_on_foreign_error_helps, undeclared_requirement_helps, undeclared_trait_help,
-    unimported_abstract_type_help, unresolved_wiring_name_help, unresolved_wiring_name_note,
-    untyped_raise_helps, wiring_conflict_help, wrap_foreign_error_helps,
+    plan_untyped_raise, plan_wrap_foreign_error, provider_impl_without_macro_help,
+    provider_trait_in_uses_help, question_mark_on_foreign_error_helps, redirect_collision_help,
+    undeclared_requirement_helps, undeclared_trait_help, unimported_abstract_type_help,
+    unresolved_wiring_name_help, unresolved_wiring_name_note, untyped_raise_helps,
+    wrap_foreign_error_helps,
 };
 
 /// The wording of one reshaped diagnostic: the coded header that replaces rustc's message, the
@@ -47,10 +49,26 @@ impl ClassPlan {
     /// A duplicate-key wiring conflict (`[CGP-E010]` to `[CGP-E014]`); only a redirect collision
     /// that names its provider has a help.
     pub fn wiring_conflict(conflict: &WiringConflict) -> Self {
+        let (header, help) = match conflict {
+            WiringConflict::DuplicateWiring(conflict) => (plan_duplicate_wiring(conflict), None),
+            WiringConflict::OverlappingWiring(conflict) => {
+                (plan_overlapping_wiring(conflict), None)
+            }
+            WiringConflict::MultipleNamespaces(conflict) => {
+                (plan_multiple_namespaces(conflict), None)
+            }
+            WiringConflict::RedirectCollision(conflict) => (
+                plan_redirect_collision(conflict),
+                redirect_collision_help(conflict),
+            ),
+            WiringConflict::DuplicateRedirect(conflict) => {
+                (plan_duplicate_redirect(conflict), None)
+            }
+        };
         Self {
-            header: plan_wiring_conflict(conflict),
+            header,
             notes: Vec::new(),
-            helps: wiring_conflict_help(conflict).into_iter().collect(),
+            helps: help.into_iter().collect(),
         }
     }
 
