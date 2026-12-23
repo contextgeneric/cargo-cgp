@@ -1,7 +1,9 @@
 //! The emitter's stages, one module each, in the order the emitter runs them.
 //!
 //! A stage with memory of its own is a struct that owns it; a stage without is a function. Each
-//! takes only the values it reads and returns an `Option<Claim<Reshape>>`.
+//! takes only the values it reads and returns an `Option<Claim<Reshape>>`. One stage has two steps:
+//! [`undeclared_requirement`] detects the mistake or leaves the diagnostic, and
+//! [`UnimportedStage::requirement`] then always claims it.
 
 mod auto_dispatch_overlap;
 mod cgp_impl_misuse;
