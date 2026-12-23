@@ -17,16 +17,21 @@ pub fn review(path: &Path, actual: &str, bless: bool, label: &str) -> Outcome {
     }
 
     let Ok(expected) = fs::read_to_string(path) else {
-        return Outcome::Mismatch(format!(
-            "  --- {label}: missing snapshot {}; run with `--bless` to create it\n",
-            path.display()
-        ));
+        return missing_snapshot(path, label);
     };
     if expected.trim_end() == actual.trim_end() {
         Outcome::Ok
     } else {
         Outcome::Mismatch(format_diff(label, expected.trim_end(), actual.trim_end()))
     }
+}
+
+/// The mismatch that reports the snapshot at `path` as missing, for the pass `label` names.
+pub fn missing_snapshot(path: &Path, label: &str) -> Outcome {
+    Outcome::Mismatch(format!(
+        "  --- {label}: missing snapshot {}; run with `--bless` to create it\n",
+        path.display()
+    ))
 }
 
 /// Guarantee exactly one trailing newline, so blessed snapshots end cleanly regardless

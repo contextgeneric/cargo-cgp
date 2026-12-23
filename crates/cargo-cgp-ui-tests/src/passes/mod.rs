@@ -3,6 +3,7 @@
 //! and [`status_check`], [`timeout_check`], [`expand_status_check`], [`pass_through_check`], and
 //! [`header_check`]. See `cgp-knowledge-base/cargo-cgp/implementation/testing/harness.md`.
 
+mod baseline;
 mod checks;
 mod codes;
 mod pass_paths;
@@ -10,6 +11,7 @@ mod reduce_json;
 mod run_passes;
 mod snapshot_passes;
 
+pub use baseline::*;
 pub use checks::*;
 pub use codes::*;
 pub use pass_paths::*;

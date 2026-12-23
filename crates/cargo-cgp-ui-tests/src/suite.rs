@@ -13,6 +13,7 @@ use crate::{aux, directives, fixtures, harness, passes, paths, runner};
 /// Run the UI suite. `args` are the harness arguments (everything cargo passes after
 /// `--`): `--bless` to regenerate snapshots, `--print` to print each fixture's raw output
 /// instead of comparing, `--list` to list each fixture with its quality and codes,
+/// `--committed-baseline` to read plain `cargo check`'s output from its snapshot,
 /// `--jobs N` (`-j N`) to set the worker count, `--threads N|default` to set the tool's front-end
 /// threads, `--iterations K` to run each fixture's passes up to K times, `--timeout SECS` to bound
 /// each command, and any bare words as path substring filters (see [`Options::parse`]).
@@ -42,10 +43,15 @@ pub fn run(args: Vec<String>) {
             None => "rustc's default threads".to_owned(),
         };
         eprintln!(
-            "checking {} fixture(s) across {} worker(s), the tool with {threads}, {} iteration(s)",
+            "checking {} fixture(s) across {} worker(s), the tool with {threads}, {} iteration(s){}",
             fixtures.len(),
             setup.jobs,
             options.iterations,
+            if options.committed_baseline {
+                ", without plain `cargo check`"
+            } else {
+                ""
+            },
         );
     }
 

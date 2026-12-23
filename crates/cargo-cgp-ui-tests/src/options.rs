@@ -16,6 +16,10 @@ pub struct Options {
     pub print: bool,
     /// List the selected fixtures with their declared quality and codes, compiling nothing.
     pub list: bool,
+    /// Take plain `cargo check`'s side of the checks from the committed `.rust.stderr` instead of
+    /// running it, from `--committed-baseline`. A change to the tool cannot alter that output, so
+    /// a run that looks only for the effect of such a change need not compile it again.
+    pub committed_baseline: bool,
     /// How many fixtures to check concurrently, from `--jobs`/`-j`. `None` lets the
     /// harness pick a default from the machine's parallelism (see [`crate::runner`]).
     pub jobs: Option<usize>,
@@ -61,19 +65,22 @@ impl Threads {
 
 impl Options {
     /// Parse harness arguments. Recognized flags are `--bless`, `--print`, `--list`,
-    /// `--jobs N` / `-j N` (also `--jobs=N`, `-jN`), `--threads N|default`, `--iterations K`, and
-    /// `--timeout SECS` (each of the last three also as `--name=value`); any other `--flag` (such
-    /// as those a test runner may inject) is ignored, and bare words become path filters.
+    /// `--committed-baseline`, `--jobs N` / `-j N` (also `--jobs=N`, `-jN`),
+    /// `--threads N|default`, `--iterations K`, and `--timeout SECS` (each of the last three also
+    /// as `--name=value`); any other `--flag` (such as those a test runner may inject) is ignored,
+    /// and bare words become path filters.
     ///
     /// # Panics
     ///
     /// When `--threads`, `--iterations`, or `--timeout` lacks a value or has one that does not
-    /// parse, since falling back to the default would run another mode than the one asked for.
+    /// parse, since falling back to the default would run another mode than the one asked for;
+    /// and when `--bless` comes with `--committed-baseline`, since a bless writes that baseline.
     pub fn parse(args: impl IntoIterator<Item = String>) -> Self {
         let mut options = Options {
             bless: false,
             print: false,
             list: false,
+            committed_baseline: false,
             jobs: None,
             threads: Threads::ONE,
             iterations: NonZeroUsize::MIN,
@@ -99,6 +106,7 @@ impl Options {
                     "--bless" => options.bless = true,
                     "--print" => options.print = true,
                     "--list" => options.list = true,
+                    "--committed-baseline" => options.committed_baseline = true,
                     // `--jobs`/`-j` take their count from the next argument, so consume it
                     // even when it fails to parse, since otherwise it would be read as a filter.
                     "--jobs" | "-j" => options.jobs = args.next().and_then(|n| n.parse().ok()),
@@ -109,6 +117,11 @@ impl Options {
             }
         }
 
+        assert!(
+            !(options.bless && options.committed_baseline),
+            "`--bless` writes the baseline that `--committed-baseline` reads, so they exclude each \
+             other"
+        );
         options
     }
 

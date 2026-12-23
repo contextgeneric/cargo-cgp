@@ -4,6 +4,7 @@ use std::path::Path;
 
 use crate::directives::Directives;
 use crate::options::Options;
+use crate::passes::baseline::Baseline;
 use crate::passes::checks::{
     expand_status_check, header_check, pass_through_check, status_check, timeout_check,
 };
@@ -18,6 +19,10 @@ use crate::{harness, normalize};
 /// the two compilers' exit statuses, the timeout check reports a command killed at its deadline,
 /// and, where they apply, the pass-through check and the JSON pass.
 ///
+/// Under `--committed-baseline` the rust pass is left out, and the status and pass-through checks
+/// read plain `cargo check`'s side from the committed `.rust.stderr`. A missing one is reported in
+/// the pass's place, and those two checks are then left out.
+///
 /// `tool_env` is the environment of the tool's passes, from [`harness::tool_env`]. Under a
 /// parallel `--threads`, a fixture marked `//@varies-under-threads:` skips the tool's snapshot
 /// comparisons and keeps every check.
@@ -30,7 +35,17 @@ pub fn run_passes(
     paths: &Paths<'_>,
 ) -> Vec<(&'static str, Outcome)> {
     let timeout = options.timeout;
-    let rust = harness::run_fixture_rust(paths.harness_crate, fixture, timeout);
+    let (rust_outcome, baseline, rust_timed_out) = if options.committed_baseline {
+        match Baseline::read_committed(fixture) {
+            Ok(baseline) => (None, Some(baseline), false),
+            Err(missing) => (Some(missing), None, false),
+        }
+    } else {
+        let rust = harness::run_fixture_rust(paths.harness_crate, fixture, timeout);
+        let outcome = rust_stderr_pass(&rust, fixture, paths, options.bless);
+        let baseline = Baseline::from_run(&rust, paths);
+        (Some(outcome), Some(baseline), rust.timed_out)
+    };
     let cgp = harness::run_fixture(paths.harness_crate, fixture, tool_env, timeout);
     let expand = harness::run_fixture_expand(paths.harness_crate, fixture, tool_env, timeout);
 
@@ -42,22 +57,22 @@ pub fn run_passes(
         cgp_stderr_pass(&cgp, fixture, paths, options.bless)
     };
 
-    let mut outcomes = vec![
-        (
-            "rust",
-            rust_stderr_pass(&rust, fixture, paths, options.bless),
-        ),
+    let mut outcomes = Vec::new();
+    outcomes.extend(rust_outcome.map(|outcome| ("rust", outcome)));
+    outcomes.extend([
         ("cgp", cgp_outcome),
         (
             "expand",
             expand_pass(&expand.expansion, fixture, paths, options.bless),
         ),
-        ("status", status_check(rust.success, cgp.success)),
-        (
-            "expand status",
-            expand_status_check(expand.run.success, &expand.run.stderr),
-        ),
-    ];
+    ]);
+    if let Some(baseline) = &baseline {
+        outcomes.push(("status", status_check(baseline.success, cgp.success)));
+    }
+    outcomes.push((
+        "expand status",
+        expand_status_check(expand.run.success, &expand.run.stderr),
+    ));
 
     let exempt = ["ok/", "pass-through/", "robustness/"]
         .iter()
@@ -70,20 +85,14 @@ pub fn run_passes(
     );
     outcomes.push(("header", header_check(exempt, directives, &tool_output)));
 
-    if name.starts_with("pass-through/") {
-        let baseline = |stderr: &str| {
-            normalize::normalize_baseline(
-                stderr,
-                paths.harness_crate,
-                paths.cgp_root,
-                paths.sysroot,
-            )
-        };
+    if let Some(baseline) = &baseline
+        && name.starts_with("pass-through/")
+    {
         outcomes.push((
             "pass-through",
             pass_through_check(
-                &baseline(&rust.stderr),
-                &baseline(&cgp.stderr),
+                &baseline.stderr,
+                &Baseline::from_run(&cgp, paths).stderr,
                 directives.rewrites_falsely.as_deref(),
             ),
         ));
@@ -104,7 +113,7 @@ pub fn run_passes(
     }
 
     let commands = [
-        ("cargo check", rust.timed_out),
+        ("cargo check", rust_timed_out),
         ("cargo cgp check", cgp.timed_out),
         ("cargo cgp expand", expand.run.timed_out),
         ("cargo cgp check --message-format=json", json_timed_out),

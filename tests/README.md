@@ -196,6 +196,7 @@ cargo test -p cargo-cgp-ui-tests --test ui -- wiring/      # only fixtures whose
 cargo test -p cargo-cgp-ui-tests --test ui -- --bless      # regenerate the snapshots
 cargo test -p cargo-cgp-ui-tests --test ui -- -j 4         # check at most 4 fixtures at once
 cargo test -p cargo-cgp-ui-tests --test ui -- --threads default --iterations 3  # under threads, three times
+cargo test -p cargo-cgp-ui-tests --test ui -- --committed-baseline  # without running plain `cargo check`
 cargo test -q -p cargo-cgp-ui-tests --test ui -- --print unsatisfied_dependency  # raw output of all three passes
 cargo test -q -p cargo-cgp-ui-tests --test ui -- --list | grep ^usability        # the fixtures still to improve
 ```
@@ -216,6 +217,12 @@ fixture's passes up to K times and reports the first iteration that fails; a ble
 `cargo check` stays on one thread in every mode, because the harness appends `-Zthreads=1` to its
 `RUSTFLAGS`, and so `.rust.stderr` keeps rustc's sequential order. CI runs the suite once on one
 thread and once with `--threads default --iterations 3`.
+
+`--committed-baseline` leaves out the plain `cargo check` pass, which saves compiling every fixture
+once more. The exit-status and pass-through checks then read that side from the committed
+`.rust.stderr`. It suits a run that looks only for the effect of a change to the tool, such as one
+that breaks a branch of the driver to see which fixtures notice, since such a change cannot alter
+what plain `cargo check` prints. It cannot be combined with `--bless`, and CI runs the whole suite.
 
 ## Adding a fixture
 
