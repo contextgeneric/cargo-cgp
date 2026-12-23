@@ -1,13 +1,12 @@
 //! The plan the emitter applies, and the function that builds it.
 
+use cargo_cgp_coded_header::split_code;
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::CanHelpCause;
 use crate::diagnosis::coalesce::coalesce_underived_fields;
 use crate::diagnosis::leaf::Leaf;
-use crate::diagnosis::plan::categorized_header::{
-    CategorizedHeader, Header, bound_leaf, split_code,
-};
+use crate::diagnosis::plan::categorized_header::{CategorizedHeader, Header, bound_leaf};
 use crate::diagnosis::plan::{DiagKind, PendingNote};
 use crate::diagnosis::resolved::Resolved;
 use crate::diagnosis::wording::{CauseHeadline, merge_helps};
