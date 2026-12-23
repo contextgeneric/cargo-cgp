@@ -1,6 +1,7 @@
-//! The provider for each question that only a few causes answer, in a module for each domain that
-//! has one. [`SharedWordings`](super::SharedWordings) wires each to its causes, and every other
-//! cause to [`LeaveUnchanged`](super::LeaveUnchanged) or [`AnswerNo`](super::AnswerNo).
+//! The provider for each question that one kind of cause answers from its own fields, in a module
+//! for that cause's domain. [`SharedWordings`](super::SharedWordings) wires each to its cause, and
+//! every other kind to [`LeaveUnchanged`](super::LeaveUnchanged) or
+//! [`AnswerNo`](super::AnswerNo).
 
 mod data;
 mod providers;

@@ -1,7 +1,7 @@
-//! The provider that merges two routes to each cause that carries several facts for its `help`s, in
-//! a module for each domain of causes. A cause that carries one takes
-//! [`KeepAgreedField`](super::KeepAgreedField). [`SharedWordings`](super::SharedWordings) wires
-//! each to its cause.
+//! The provider that merges two routes to each cause that carries several facts for its `help`s, or
+//! a fact that only confirms a fix, in a module for each domain of causes. A cause whose one fact
+//! names a fix takes [`KeepAgreedField`](super::KeepAgreedField).
+//! [`SharedWordings`](super::SharedWordings) wires each to its cause.
 
 mod dispatch;
 mod errors;
