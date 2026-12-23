@@ -7,8 +7,9 @@ use std::collections::HashSet;
 use cargo_cgp_error_processing::{
     self as ep, CanDescribeCause as _, CanMergeCauses as _, CauseDescriberComponent,
     CauseNotes as _, CauseReconcilerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix,
-    FieldIssue, FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf,
-    SharedWordings, StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
+    FieldIssue, FixClearerComponent, Grouped, Help, Leaf, LeafTypeProviderComponent,
+    MatchWholeLeaf, RealLeaf, SharedWordings, StepOmitterComponent, Subject,
+    UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 
@@ -59,6 +60,31 @@ pub fn cause_code(leaf: &Leaf) -> &'static str {
 /// The entry of `leaf` in the dependency tree.
 pub fn dependency_tree_leaf(leaf: &Leaf) -> String {
     LeafCx.dependency_tree_leaf(leaf)
+}
+
+/// The `help`s of `leaf`.
+pub fn cause_helps(leaf: &Leaf) -> Vec<Help> {
+    ep::fixes_for(leaf)
+}
+
+/// The `help` messages of `leaf` alone.
+pub fn help_messages(leaf: &Leaf) -> Vec<String> {
+    ep::merge_helps([cause_helps(leaf)])
+}
+
+/// The group in which a headline states `leaf` together with others.
+pub fn shared_lead(leaf: &Leaf) -> Option<Grouped> {
+    ep::shared_lead(leaf)
+}
+
+/// Whether `leaf` is the state of a field or a variant.
+pub fn is_data_state(leaf: &Leaf) -> bool {
+    leaf.is_data_state()
+}
+
+/// Name `variant` as the fieldless variant that `leaf` is below.
+pub fn below_fieldless_variant(leaf: &mut Leaf, variant: &str) {
+    leaf.below_fieldless_variant(variant);
 }
 
 /// The note of `causes`, rendered alone.

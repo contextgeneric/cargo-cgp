@@ -47,7 +47,7 @@ fn call() -> MethodFix {
 }
 
 /// Each kind of leaf that carries facts for a `help`, with every fact set and with none.
-fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
+pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
     vec![
         with_and_without(
             |fix| {
