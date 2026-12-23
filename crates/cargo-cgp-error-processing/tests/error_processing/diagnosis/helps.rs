@@ -1021,13 +1021,13 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
 
 /// The payload `payload` of the variant `variant` without `HasArea`, under `#[cgp_auto_dispatch]`.
 fn payload_without_trait(payload: &str, variant: &str, owner: Option<&str>, local: bool) -> Leaf {
-    Leaf::PayloadWithoutTrait {
+    Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
         payload: payload.to_owned(),
         variant: variant.to_owned(),
         trait_name: "HasArea".to_owned(),
         owner: owner.map(str::to_owned),
         fix: PayloadFix { local },
-    }
+    })
 }
 
 // Property: for all local payloads that lack one dispatched trait, the causes share one `help` that

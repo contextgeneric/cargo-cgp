@@ -205,19 +205,19 @@ fn a_coalesced_block_names_each_subject_when_its_causes_are_mixed() {
 /// `name` when `fieldless` holds.
 fn dispatched(name: &str, trait_name: &str, fieldless: bool) -> Cause {
     let leaf = if fieldless {
-        Leaf::FieldlessVariant {
+        Leaf::FieldlessVariant(FieldlessVariant {
             variant: name.to_owned(),
             trait_name: trait_name.to_owned(),
             owner: Some("Shape".to_owned()),
-        }
+        })
     } else {
-        Leaf::PayloadWithoutTrait {
+        Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
             payload: name.to_owned(),
             variant: name.to_owned(),
             trait_name: trait_name.to_owned(),
             owner: Some("Shape".to_owned()),
             fix: Default::default(),
-        }
+        })
     };
     one_path(leaf, vec![consumer("HasArea", "Shape")])
 }
@@ -266,13 +266,13 @@ fn dispatched_causes_merge_by_kind_and_trait() {
 fn causes_that_name_one_payload_twice_keep_the_class_sentence() {
     let one_payload = |variant: &str| {
         one_path(
-            Leaf::PayloadWithoutTrait {
+            Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
                 payload: "Square".to_owned(),
                 variant: variant.to_owned(),
                 trait_name: "HasArea".to_owned(),
                 owner: Some("Shape".to_owned()),
                 fix: Default::default(),
-            },
+            }),
             vec![consumer("HasArea", "Shape")],
         )
     };

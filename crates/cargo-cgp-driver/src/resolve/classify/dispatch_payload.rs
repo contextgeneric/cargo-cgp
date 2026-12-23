@@ -1,6 +1,8 @@
 //! Reading an ordinary bound that a `#[cgp_auto_dispatch]` walk's step puts on a variant's payload.
 
-use cargo_cgp_error_processing::{DispatchPayload, DispatchStep, Leaf, PayloadFix};
+use cargo_cgp_error_processing::{
+    DispatchPayload, DispatchStep, FieldlessVariant, Leaf, PayloadFix, PayloadWithoutTrait,
+};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::query::{
@@ -52,7 +54,7 @@ pub fn payload_leaf<'tcx>(
     variant: String,
 ) -> Leaf {
     let payload = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
-    Leaf::PayloadWithoutTrait {
+    Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
         payload: payload.to_string(),
         owner: enum_with_variant(tcx, context, &variant),
         variant,
@@ -60,7 +62,7 @@ pub fn payload_leaf<'tcx>(
         fix: PayloadFix {
             local: is_local_payload(payload),
         },
-    }
+    })
 }
 
 /// The [`Leaf::FieldlessVariant`] for the ordinary bound `leaf_ref` on the `Nil` payload of the
@@ -71,11 +73,11 @@ pub fn fieldless_leaf<'tcx>(
     context: Ty<'tcx>,
     variant: String,
 ) -> Leaf {
-    Leaf::FieldlessVariant {
+    Leaf::FieldlessVariant(FieldlessVariant {
         owner: enum_with_variant(tcx, context, &variant),
         variant,
         trait_name: tcx.item_name(leaf_ref.def_id).to_string(),
-    }
+    })
 }
 
 /// The walk's context, printed, when it is an enum that declares `variant`: the enum whose

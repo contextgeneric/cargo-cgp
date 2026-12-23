@@ -20,13 +20,14 @@ use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames}
 use cargo_cgp_error_processing::{
     AdapterFix, AssocTypeMismatch, Bound, Cause, ChainNode, CopiedFieldNotCopy, CoreProviderFix,
     DataTraitUnimplemented, DepNode, DependencyGraph, DiagKind, Field, FieldAlreadySet, FieldIssue,
-    FieldNotOptional, FieldTypeMismatch, FieldsNotSet, Leaf, MissingDispatchEntry,
-    MissingRedirectWiring, MissingVariant, MissingWiring, NearMiss, NotAProvider,
-    PartialLacksDataTrait, PendingNote, ProviderForOtherArguments, ProvidesFix, Resolved,
-    ResolvedClass, RoutingFix, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,
-    VariantsNotExtracted, WiringWithoutProviderFor, cause_headline, cause_notes, cause_signature,
-    coalesced_headline, consumer_header, dependency_leaf_code, dependency_tree_leaf,
-    fix_help_messages, merged_cause, plan_resolved,
+    FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
+    MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring, NearMiss,
+    NotAProvider, PartialLacksDataTrait, PayloadWithoutTrait, PendingNote,
+    ProviderForOtherArguments, ProvidesFix, Resolved, ResolvedClass, RoutingFix,
+    UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    WiringWithoutProviderFor, cause_headline, cause_notes, cause_signature, coalesced_headline,
+    consumer_header, dependency_leaf_code, dependency_tree_leaf, fix_help_messages, merged_cause,
+    plan_resolved,
 };
 
 use super::support::{self, field_leaf, trait_hop};

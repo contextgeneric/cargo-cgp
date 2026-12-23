@@ -4,11 +4,11 @@ use crate::diagnosis::leaf::{
     Adapter, AdapterFix, AssocTypeMismatch, Bound, BoundFix, BoundHint, CopiedFieldFix,
     CopiedFieldNotCopy, CoreProviderFix, CoreProviderHint, DataTraitUnimplemented, DeriveFix,
     DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute, Field,
-    FieldAlreadySet, FieldIssue, FieldNotOptional, FieldsNotSet, KeySegment, Leaf, MethodFix,
-    MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring, NearMiss,
-    NotAProvider, PartialLacksDataTrait, PayloadFix, ProvidedComponent, ProvidesFix, RoutingHint,
-    StepsFix, SuggestedCall, UnboundedParameter, UnderivedFields, WiringWithoutProviderFor,
-    borrowed_type,
+    FieldAlreadySet, FieldIssue, FieldNotOptional, FieldlessVariant, FieldsNotSet, KeySegment,
+    Leaf, MethodFix, MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring,
+    NearMiss, NotAProvider, PartialLacksDataTrait, PayloadFix, PayloadWithoutTrait,
+    ProvidedComponent, ProvidesFix, RoutingHint, StepsFix, SuggestedCall, UnboundedParameter,
+    UnderivedFields, WiringWithoutProviderFor, borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -129,13 +129,13 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
         Leaf::SourceWithoutErrorKind { source, fix, .. } => {
             fixes.extend(error_kind_helps(source, fix).into_iter().map(whole));
         }
-        Leaf::PayloadWithoutTrait {
+        Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
             payload,
             trait_name,
             owner,
             fix: PayloadFix { local: true },
             ..
-        } => {
+        }) => {
             fixes.push((
                 FixKind::ImplementForPayloads {
                     owner_enum: owner.clone(),
@@ -144,21 +144,21 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
                 Some(payload.clone()),
             ));
         }
-        Leaf::PayloadWithoutTrait {
+        Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
             payload,
             variant,
             trait_name,
             ..
-        } => fixes.push(whole(format!(
+        }) => fixes.push(whole(format!(
             "hold `{payload}` in a payload struct, as `{variant}({variant})` with \
              `pub struct {variant}(pub {payload});`, and implement `{trait_name}` for `{variant}`; \
              an impl for `{payload}` conflicts with the macro's blanket impl"
         ))),
-        Leaf::FieldlessVariant {
+        Leaf::FieldlessVariant(FieldlessVariant {
             variant,
             trait_name,
             ..
-        } => fixes.push(whole(format!(
+        }) => fixes.push(whole(format!(
             "give the variant `{variant}` a payload, as `{variant}({variant})` with \
              `pub struct {variant};`, and implement `{trait_name}` for `{variant}`, or dispatch the \
              enum with `#[derive_dispatch]`; an impl for `Nil` conflicts with the macro's blanket \

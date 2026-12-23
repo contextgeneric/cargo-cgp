@@ -3,7 +3,7 @@
 use crate::diagnosis::leaf::{
     AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet,
     FieldNotOptional, FieldsNotSet, Leaf, MissingRedirectWiring, MissingVariant, MissingWiring,
-    NotAProvider, PartialLacksDataTrait, WiringWithoutProviderFor,
+    NotAProvider, PartialLacksDataTrait, PayloadWithoutTrait, WiringWithoutProviderFor,
 };
 
 impl Leaf {
@@ -130,8 +130,8 @@ impl Leaf {
                 Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy { fix: theirs, .. }),
             ) => fix.clone &= theirs.clone,
             (
-                Leaf::PayloadWithoutTrait { fix, .. },
-                Leaf::PayloadWithoutTrait { fix: theirs, .. },
+                Leaf::PayloadWithoutTrait(PayloadWithoutTrait { fix, .. }),
+                Leaf::PayloadWithoutTrait(PayloadWithoutTrait { fix: theirs, .. }),
             ) => fix.local &= theirs.local,
             (
                 Leaf::SourceWithoutErrorKind { fix, .. },

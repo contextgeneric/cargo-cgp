@@ -11,10 +11,11 @@ use crate::code::{
 };
 use crate::diagnosis::leaf::{
     AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet,
-    FieldIssue, FieldNotOptional, FieldTypeMismatch, FieldsNotSet, Leaf, MissingDispatchEntry,
-    MissingRedirectWiring, MissingVariant, MissingWiring, NotAProvider, PartialLacksDataTrait,
-    ProviderForOtherArguments, UnboundedParameter, UnderivedFields, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted, WiringWithoutProviderFor,
+    FieldIssue, FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
+    MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring, NotAProvider,
+    PartialLacksDataTrait, PayloadWithoutTrait, ProviderForOtherArguments, UnboundedParameter,
+    UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    WiringWithoutProviderFor,
 };
 use crate::diagnosis::wording::{quoted_list, required_type};
 
@@ -184,19 +185,19 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
         Leaf::SourceWithoutErrorKind { source, .. } => {
             format!("`{source}` has no error kind: it does not implement `core::error::Error`")
         }
-        Leaf::PayloadWithoutTrait {
+        Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
             payload,
             variant,
             trait_name,
             ..
-        } => format!(
+        }) => format!(
             "the payload `{payload}` of the variant `{variant}` does not implement `{trait_name}`"
         ),
-        Leaf::FieldlessVariant {
+        Leaf::FieldlessVariant(FieldlessVariant {
             variant,
             trait_name,
             ..
-        } => format!(
+        }) => format!(
             "the fieldless variant `{variant}` has no payload that implements `{trait_name}`"
         ),
         Leaf::Bound(Bound { summary, .. }) => {
@@ -238,9 +239,7 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
         Leaf::PartialLacksDataTrait(_) => DEP_PARTIAL_LACKS_DATA_TRAIT,
         Leaf::CopiedFieldNotCopy(_) => DEP_COPIED_FIELD_NOT_COPY,
         Leaf::SourceWithoutErrorKind { .. } => DEP_SOURCE_WITHOUT_ERROR_KIND,
-        Leaf::PayloadWithoutTrait { .. } | Leaf::FieldlessVariant { .. } => {
-            DEP_PAYLOAD_WITHOUT_TRAIT
-        }
+        Leaf::PayloadWithoutTrait(_) | Leaf::FieldlessVariant(_) => DEP_PAYLOAD_WITHOUT_TRAIT,
         Leaf::Bound(_) => DEP_ORDINARY_BOUND,
     }
 }

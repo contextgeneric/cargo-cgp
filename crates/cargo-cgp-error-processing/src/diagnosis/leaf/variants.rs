@@ -2,10 +2,11 @@
 
 use crate::diagnosis::leaf::{
     AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, ErrorKindFix, Field,
-    FieldAlreadySet, FieldNotOptional, FieldTypeMismatch, FieldsNotSet, MissingDispatchEntry,
-    MissingRedirectWiring, MissingVariant, MissingWiring, NotAProvider, PartialLacksDataTrait,
-    PayloadFix, ProviderForOtherArguments, UnboundedParameter, UnderivedFields,
-    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted, WiringWithoutProviderFor,
+    FieldAlreadySet, FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet,
+    MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring, NotAProvider,
+    PartialLacksDataTrait, PayloadWithoutTrait, ProviderForOtherArguments, UnboundedParameter,
+    UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    WiringWithoutProviderFor,
 };
 
 /// What a resolved dependency chain bottoms out on: the actual root cause the tree leads to.
@@ -64,33 +65,10 @@ pub enum Leaf {
         /// part of the leaf's identity.
         fix: ErrorKindFix,
     },
-    /// A payload of an enum's variant that lacks the trait a `#[cgp_auto_dispatch]` trait's walk
-    /// dispatches to it. The macro implements the trait for the enum by calling each variant's
-    /// payload, so its blanket impl requires every payload to implement the trait.
-    PayloadWithoutTrait {
-        /// The payload's type, e.g. `Square`.
-        payload: String,
-        /// The variant that holds it, e.g. `Square`.
-        variant: String,
-        /// The dispatched trait, e.g. `HasArea`.
-        trait_name: String,
-        /// The enum, when the walk's context is the enum that declares the variant, e.g. `Shape`.
-        owner: Option<String>,
-        /// Whether the crate may implement the trait for the payload. Like
-        /// [`NearMiss`](super::NearMiss), it is not part of the leaf's identity.
-        fix: PayloadFix,
-    },
-    /// A fieldless variant of an enum under a `#[cgp_auto_dispatch]` trait's walk. The walk reads
-    /// its payload as `Nil`, which lacks the trait. An impl for `Nil` would conflict with the
-    /// macro's blanket impl.
-    FieldlessVariant {
-        /// The variant, e.g. `Empty`.
-        variant: String,
-        /// The dispatched trait, e.g. `HasArea`.
-        trait_name: String,
-        /// The enum, when the walk's context is the enum that declares the variant, e.g. `Shape`.
-        owner: Option<String>,
-    },
+    /// A variant's payload without the dispatched trait.
+    PayloadWithoutTrait(PayloadWithoutTrait),
+    /// A fieldless variant under a dispatch walk.
+    FieldlessVariant(FieldlessVariant),
     /// Any other terminal unmet bound.
     Bound(Bound),
 }
