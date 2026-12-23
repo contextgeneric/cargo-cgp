@@ -10,18 +10,20 @@
 //!   catalog says C states for m, each a non-empty sentence that is not itself a coded header.
 //! Relies on: the wording tests of each class with a row here (`wiring.rs`, `orphan.rs`,
 //!   `check_tables.rs`, `undeclared.rs`, `getter_copy.rs`, `cgp_impl_misuse.rs`,
-//!   `macro_less_provider.rs`, `unimported.rs`, `requirement.rs`, and `wiring_name.rs`), which pin
-//!   the text itself; the `[CGP-E023]` fixtures `auto_dispatch_impl_*` in
-//!   `tests/ui/wiring/conflicting-wiring/` pin that class's text end to end.
+//!   `macro_less_provider.rs`, `unimported.rs`, `requirement.rs`, `wiring_name.rs`, and
+//!   `body_mistake.rs`), which pin the text itself; the `[CGP-E023]` fixtures
+//!   `auto_dispatch_impl_*` in `tests/ui/wiring/conflicting-wiring/` pin that class's text end to
+//!   end.
 
 use cargo_cgp_error_processing::{
-    AutoDispatchOverlap, BorrowShape, CgpImplMisuse, CgpImplProviderNotDeclared, CheckForm,
-    CheckMistake, CheckTraitName, ClassPlan, CompositeStepOutOfOrder, ConsumerTraitAsKey,
-    ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, DuplicateCheck, DuplicateCheckTrait,
-    DuplicateWiring, GetterReturnsNonCopy, MissingUseProvider, NonCgpTraitInCgpImpl,
-    OrphanConflict, OrphanTrigger, OverlapTarget, OwnedGetter, PathTypeNotDeclared,
-    ProviderImplWithoutMacro, ProviderNotDeclared, ProviderTraitInUses, RedirectCollision,
-    Requirement, UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType,
+    AutoDispatchOverlap, BodyMistake, BorrowShape, CgpImplMisuse, CgpImplProviderNotDeclared,
+    CheckForm, CheckMistake, CheckTraitName, ClassPlan, CompositeStepOutOfOrder,
+    ConsumerTraitAsKey, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl,
+    DerivedComponentName, DuplicateCheck, DuplicateCheckTrait, DuplicateWiring,
+    GetterReturnsNonCopy, LogFieldForm, LogFieldNotLogValue, MissingUseProvider,
+    NonCgpTraitInCgpImpl, OrphanConflict, OrphanTrigger, OverlapTarget, OwnedGetter,
+    PathTypeNotDeclared, ProviderImplWithoutMacro, ProviderNotDeclared, ProviderTraitInUses,
+    RedirectCollision, Requirement, UndeclaredRequirement, UndeclaredTrait, UnimportedAbstractType,
     UnresolvedWiringName, WiringConflict, WiringKey,
 };
 
@@ -369,19 +371,23 @@ fn wiring_name_rows() -> Vec<Row> {
         consumer: "CanPrice".to_owned(),
         component: "PricerComponent".to_owned(),
     });
-    let no_near_miss = UnresolvedWiringName::ProviderNotDeclared(ProviderNotDeclared {
-        provider: "FixedPrise".to_owned(),
-        key: "PricerComponent".to_owned(),
-        near_miss: None,
-    });
+    let undeclared_value = |near_miss: Option<&str>| {
+        UnresolvedWiringName::ProviderNotDeclared(ProviderNotDeclared {
+            provider: "FixedPrise".to_owned(),
+            key: "PricerComponent".to_owned(),
+            near_miss: near_miss.map(str::to_owned),
+        })
+    };
     let undeclared_provider =
         UnresolvedWiringName::CgpImplProviderNotDeclared(CgpImplProviderNotDeclared {
             provider: "FixedPrice".to_owned(),
         });
-    let nested_type = UnresolvedWiringName::PathTypeNotDeclared(PathTypeNotDeclared {
-        name: "Money".to_owned(),
-        whole_segment: false,
-    });
+    let path_type = |whole_segment| {
+        UnresolvedWiringName::PathTypeNotDeclared(PathTypeNotDeclared {
+            name: "Money".to_owned(),
+            whole_segment,
+        })
+    };
     vec![
         (
             "a consumer trait as a key",
@@ -393,10 +399,17 @@ fn wiring_name_rows() -> Vec<Row> {
         // The catalog gives `CGP-E043` a help only for a near miss.
         (
             "an undeclared provider without a near miss",
-            ClassPlan::unresolved_wiring_name(&no_near_miss),
+            ClassPlan::unresolved_wiring_name(&undeclared_value(None)),
             "CGP-E043",
             0,
             0,
+        ),
+        (
+            "an undeclared provider with a near miss",
+            ClassPlan::unresolved_wiring_name(&undeclared_value(Some("FixedPrice"))),
+            "CGP-E043",
+            0,
+            1,
         ),
         (
             "an undeclared cgp_impl provider",
@@ -408,8 +421,73 @@ fn wiring_name_rows() -> Vec<Row> {
         // The catalog gives `CGP-E044` a help only for a whole segment of the path.
         (
             "a type nested in a path segment",
-            ClassPlan::unresolved_wiring_name(&nested_type),
+            ClassPlan::unresolved_wiring_name(&path_type(false)),
             "CGP-E044",
+            0,
+            0,
+        ),
+        (
+            "a type that is a whole path segment",
+            ClassPlan::unresolved_wiring_name(&path_type(true)),
+            "CGP-E044",
+            0,
+            1,
+        ),
+        // The catalog gives `CGP-E070` a note only when the trait is imported under another name.
+        (
+            "a derived name of a trait imported under another name",
+            ClassPlan::unresolved_wiring_name(&derived_name("P")),
+            "CGP-E070",
+            1,
+            1,
+        ),
+        (
+            "a derived name of a component with a key of its own",
+            ClassPlan::unresolved_wiring_name(&derived_name("Pricer")),
+            "CGP-E070",
+            0,
+            1,
+        ),
+    ]
+}
+
+/// A header that names the provider trait `Pricer` as `written`, in a module that imports the
+/// trait's component.
+fn derived_name(written: &str) -> UnresolvedWiringName {
+    UnresolvedWiringName::DerivedComponentName(DerivedComponentName {
+        derived: format!("{written}Component"),
+        written: written.to_owned(),
+        provider_trait: "Pricer".to_owned(),
+        component: "PriceComponent".to_owned(),
+        attribute: "#[cgp_impl(new FixedPrice: PriceComponent)]".to_owned(),
+        imports_component: true,
+    })
+}
+
+fn body_rows() -> Vec<Row> {
+    let log_field = |debug| {
+        BodyMistake::LogFieldNotLogValue(LogFieldNotLogValue {
+            field: "price".to_owned(),
+            ty: "Price".to_owned(),
+            form: LogFieldForm::Concrete {
+                debug,
+                display: false,
+            },
+        })
+    };
+    // The catalog gives `CGP-E083` a help only for a type that a shorthand logs.
+    vec![
+        (
+            "a log field that a shorthand logs",
+            ClassPlan::body_mistake(&log_field(true)),
+            "CGP-E083",
+            0,
+            1,
+        ),
+        (
+            "a log field that no shorthand logs",
+            ClassPlan::body_mistake(&log_field(false)),
+            "CGP-E083",
             0,
             0,
         ),
@@ -424,7 +502,25 @@ fn each_class_plan_holds_the_helps_the_catalog_gives_it() {
         .chain(check_table_rows())
         .chain(lowering_rows())
         .chain(wiring_name_rows())
+        .chain(body_rows())
     {
         check_plan(case, &plan, code, notes, helps);
     }
+}
+
+// Property: the plan beside a fix is the name's plan without its helps, since the fix carries what
+//   the help names. The header and the notes stay.
+// Reaches: the name has a note and a help of its own.
+#[test]
+fn the_plan_beside_a_fix_drops_the_helps_alone() {
+    let name = derived_name("P");
+    let plan = ClassPlan::unresolved_wiring_name(&name);
+    assert!(!plan.notes.is_empty() && !plan.helps.is_empty(), "{plan:?}");
+    assert_eq!(
+        ClassPlan::unresolved_wiring_name_beside_fix(&name),
+        ClassPlan {
+            helps: Vec::new(),
+            ..plan
+        }
+    );
 }
