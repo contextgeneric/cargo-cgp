@@ -318,9 +318,8 @@ fn a_merged_block_states_underived_fields_as_one_fix() {
     });
 }
 
-/// A buffered resolution that never coalesces, failing `consumer` through `shared` on a missing
-/// field.
-fn through_shared(consumer: &str, shared: &str, caret: Span) -> BufEntry {
+/// A buffered resolution that fails `consumer` through `shared` on a missing field.
+fn through_shared(consumer: &str, shared: &str, caret: Span, coalescible: bool) -> BufEntry {
     let mut resolved = failure(consumer, &["name"], ResolvedClass::Consumer);
     let causes = causes_of(resolved.causes.iter().cloned().map(|mut cause| {
         cause.paths[0].insert(
@@ -339,7 +338,7 @@ fn through_shared(consumer: &str, shared: &str, caret: Span) -> BufEntry {
         header_leaf: None,
     };
     BufEntry::Resolved(Box::new(ResolvedEntry {
-        coalescible: false,
+        coalescible,
         resolved,
         note,
         original: error("as rustc built it", caret),
@@ -353,8 +352,8 @@ fn through_shared(consumer: &str, shared: &str, caret: Span) -> BufEntry {
 fn a_later_block_elides_what_an_earlier_one_drew() {
     source::with_source(SOURCE, |_, span| {
         let buffer = [
-            through_shared("CanFoo", "CanShared", span(FIRST)),
-            through_shared("CanBar", "CanShared", span(SECOND)),
+            through_shared("CanFoo", "CanShared", span(FIRST), false),
+            through_shared("CanBar", "CanShared", span(SECOND), false),
         ];
 
         let emitted = blocks(&buffer);
@@ -366,6 +365,39 @@ fn a_later_block_elides_what_an_earlier_one_drew() {
         assert!(!notes[0].contains("(*)"), "{}", notes[0]);
         assert!(notes[1].contains("CanShared"), "{}", notes[1]);
         assert!(notes[1].contains("(*)"), "{}", notes[1]);
+    });
+}
+
+// Property: for all buffers, a coalescible resolution that shares its cause with no other, and a
+// merged block, also elide the subtree that an earlier block showed (`render_blocks`'s doc). Each
+// `CanShared` line is then marked, while a block that ignored the earlier one would draw the first
+// of them in full.
+#[test]
+fn a_coalescible_block_elides_what_an_earlier_one_drew() {
+    source::with_source(SOURCE, |_, span| {
+        let earlier = || through_shared("CanFoo", "CanShared", span(FIRST), false);
+        let lone = [
+            earlier(),
+            through_shared("CanBar", "CanShared", span(SECOND), true),
+        ];
+        let merged = [
+            earlier(),
+            through_shared("CanBar", "CanShared", span(SECOND), true),
+            through_shared("CanBaz", "CanShared", span(THIRD), true),
+        ];
+
+        for (buffer, heads) in [(&lone[..], 1), (&merged[..], 2)] {
+            let emitted = blocks(buffer);
+
+            assert_eq!(emitted.len(), 2);
+            let note = text(&emitted[1].children[0].messages);
+            let shared: Vec<&str> = note
+                .lines()
+                .filter(|line| line.contains("CanShared"))
+                .collect();
+            assert_eq!(shared.len(), heads, "{note}");
+            assert!(shared.iter().all(|line| line.ends_with("(*)")), "{note}");
+        }
     });
 }
 
