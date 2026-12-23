@@ -7,6 +7,7 @@
 //! assembly (lead, heading, indentation, singular vs plural) around it.
 
 mod data;
+mod groups;
 mod headers;
 mod headline;
 mod helps;

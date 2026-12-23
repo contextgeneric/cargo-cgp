@@ -10,12 +10,16 @@ use crate::diagnosis::leaf::{
     ProvidedComponent, ProvidesFix, RoutingHint, SourceWithoutErrorKind, StepsFix, SuggestedCall,
     UnboundedParameter, UnderivedFields, WiringWithoutProviderFor, borrowed_type,
 };
-use crate::diagnosis::wording::fix_kind::FixKind;
+use crate::diagnosis::wording::Help;
+use crate::diagnosis::wording::help_groups::{
+    add_entry_help, add_field_help, derive_data_help, derive_has_field_help,
+    implement_for_payload_help, wire_help,
+};
 
-/// The fixes a cause's leaf calls for, each as its kind, the owner it lands on, and the item it
-/// names: a near miss first, since a slipped name is the likelier mistake, then the fix the cause
-/// itself states. Empty for a cause whose fix the tool does not word.
-pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
+/// The helps a cause's leaf calls for: a near miss first, since a slipped name is the likelier
+/// mistake, then the fix the cause itself states. Empty for a cause whose fix the tool does not
+/// word.
+pub fn fixes_for(leaf: &Leaf) -> Vec<Help> {
     let mut fixes = Vec::new();
     match leaf {
         Leaf::Field(Field {
@@ -39,7 +43,7 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
                     Some(ty) => format!("{name}: {ty}"),
                     None => name.clone(),
                 };
-                fixes.push((FixKind::AddFields, owner.clone(), Some(field)));
+                fixes.push(Help::Grouped(add_field_help(owner, &field)));
             }
         }
         Leaf::Field(Field {
@@ -48,12 +52,12 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             ..
         })
         | Leaf::UnderivedFields(UnderivedFields { owner, .. }) => {
-            fixes.push((FixKind::Derive, owner.clone(), None));
+            fixes.push(Help::Grouped(derive_has_field_help(owner)));
         }
         Leaf::Field(Field {
             issue: FieldIssue::PresentViaDeref { target },
             ..
-        }) => fixes.push((FixKind::Derive, target.clone(), None)),
+        }) => fixes.push(Help::Grouped(derive_has_field_help(target))),
         Leaf::MissingWiring(MissingWiring {
             component,
             owner,
@@ -62,7 +66,7 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
         }) => {
             fixes.extend(similar_key_fix(owner, similar));
             fixes.extend(routing.0.as_ref().map(|hint| whole(routing_help(owner, component, hint))));
-            fixes.push((FixKind::Wire, owner.clone(), Some(component.clone())));
+            fixes.push(Help::Grouped(wire_help(owner, component)));
         }
         Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path,
@@ -82,11 +86,11 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
                 )));
             }
             if is_typeable_key(path) {
-                fixes.push((FixKind::Wire, context.clone(), Some(path.clone())));
+                fixes.push(Help::Grouped(wire_help(context, path)));
             }
         }
         Leaf::MissingDispatchEntry(MissingDispatchEntry { key, table }) if is_typeable_key(key) => {
-            fixes.push((FixKind::AddEntries, table.clone(), Some(key.clone())));
+            fixes.push(Help::Grouped(add_entry_help(table, key)));
         }
         Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
             component,
@@ -136,13 +140,11 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fix: PayloadFix { local: true },
             ..
         }) => {
-            fixes.push((
-                FixKind::ImplementForPayloads {
-                    owner_enum: owner.clone(),
-                },
-                trait_name.clone(),
-                Some(payload.clone()),
-            ));
+            fixes.push(Help::Grouped(implement_for_payload_help(
+                trait_name,
+                owner.as_deref(),
+                payload,
+            )));
         }
         Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
             payload,
@@ -182,7 +184,7 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             owner,
             derive: DeriveFix(Some(derive)),
             ..
-        }) => fixes.push((FixKind::DeriveData, owner.clone(), Some(derive.clone()))),
+        }) => fixes.push(Help::Grouped(derive_data_help(owner, derive))),
         Leaf::FieldNotOptional(FieldNotOptional {
             convert: MethodFix(Some(call)),
             ..
@@ -212,7 +214,7 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
 
 /// The `help` for a wired type an adapter makes a provider: the adapters to wire in its place, with
 /// the `use` each needs when the prelude does not export it. `None` when no adapter is confirmed.
-fn adapter_help(provider: &str, adapters: &[Adapter]) -> Option<(FixKind, String, Option<String>)> {
+fn adapter_help(provider: &str, adapters: &[Adapter]) -> Option<Help> {
     if adapters.is_empty() {
         return None;
     }
@@ -280,10 +282,7 @@ fn alternatives(items: &[String]) -> String {
 }
 
 /// The `help` for a misused CGP core provider: what serves the slot in its place.
-fn core_provider_help(
-    provider: &str,
-    hint: &CoreProviderHint,
-) -> (FixKind, String, Option<String>) {
+fn core_provider_help(provider: &str, hint: &CoreProviderHint) -> Help {
     match hint {
         CoreProviderHint::UseFields => whole(format!(
             "wire `UseFields` in place of `{provider}`, which reads each method's field by the method's name"
@@ -326,7 +325,7 @@ fn other_component_help(
     provider: &str,
     provider_trait: &str,
     provides: &[ProvidedComponent],
-) -> Option<(FixKind, String, Option<String>)> {
+) -> Option<Help> {
     if provides.is_empty() {
         return None;
     }
@@ -356,8 +355,8 @@ fn trait_note(call: &SuggestedCall) -> String {
 }
 
 /// A `help` worded whole, never merged with another.
-fn whole(help: String) -> (FixKind, String, Option<String>) {
-    (FixKind::Whole, help, None)
+fn whole(help: String) -> Help {
+    Help::Whole(help)
 }
 
 /// The `help` for a component that `context` does not wire, when no lookup reaches the entries it
@@ -397,7 +396,7 @@ fn key_segment_help(near: &str, segment: &KeySegment) -> String {
 }
 
 /// The near-miss `help` for a key missing from `context`'s wiring, when it wires a similar one.
-fn similar_key_fix(context: &str, similar: &NearMiss) -> Option<(FixKind, String, Option<String>)> {
+fn similar_key_fix(context: &str, similar: &NearMiss) -> Option<Help> {
     let similar = similar.0.as_ref()?;
     Some(whole(format!(
         "a similar key exists in the wiring of `{context}`: `{similar}`"

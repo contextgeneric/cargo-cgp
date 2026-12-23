@@ -1,98 +1,93 @@
 //! The `help` messages a resolved failure carries: the fixes its causes call for, merged.
 
 use crate::diagnosis::resolved::Cause;
-use crate::diagnosis::wording::fix_kind::FixKind;
 use crate::diagnosis::wording::fixes::fixes_for;
-use crate::diagnosis::wording::quoted_list;
+use crate::diagnosis::wording::{Group, Grouped, Help, WordGroup};
 
-/// Every `help` a resolved failure's causes call for, in the order the causes are listed, the fixes
-/// of one kind on one owner merged into one `help`.
-///
-/// Postcondition: a near miss, a similar name the program wrote, comes before the fix of its cause,
-/// also when that fix merges into a `help` an earlier cause opened.
+/// Every `help` a resolved failure's causes call for, in the order the causes are listed, as
+/// [`merge_helps`] merges them.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/causes/README.md` for what merges and when a
 /// fix gets no `help`.
 pub fn fix_help_messages(causes: &[Cause]) -> Vec<String> {
-    // One group per help: its kind and owner, and the items it names in first-seen order. A whole
-    // fix's owner is its text.
-    let mut groups: Vec<(FixKind, String, Vec<String>)> = Vec::new();
-    for cause in causes {
-        // The whole fixes `fixes_for` lists before a cause's mergeable fix (its near misses, and a
-        // missing field's tuple tag) go just before that fix's group, wherever the group sits.
-        let mut near_misses: Vec<String> = Vec::new();
-        for (kind, owner, item) in fixes_for(&cause.leaf) {
-            if kind == FixKind::Whole {
-                near_misses.push(owner);
-                continue;
-            }
-            let found = groups
-                .iter()
-                .position(|(seen_kind, seen_owner, _)| *seen_kind == kind && *seen_owner == owner);
+    merge_helps(causes.iter().map(|cause| fixes_for(&cause.leaf)))
+}
+
+/// A help of the merged list.
+enum Merged {
+    /// A help worded whole.
+    Whole(String),
+    /// A group, with the items its causes add in first-seen order.
+    Group {
+        group: Group,
+        items: Vec<String>,
+        word: WordGroup,
+    },
+}
+
+/// Merge the helps of each cause in `causes`: the helps of one group become one, which sits where
+/// the first of its causes opened it, and a whole help is listed once.
+///
+/// Property: a whole help that a cause lists before a grouped one comes before that group, also
+///   when an earlier cause opened the group, unless an earlier cause already listed the whole help.
+pub fn merge_helps(causes: impl IntoIterator<Item = Vec<Help>>) -> Vec<String> {
+    let mut merged: Vec<Merged> = Vec::new();
+    for helps in causes {
+        // The whole helps a cause lists before a grouped one (its near misses, and a missing
+        // field's tuple tag) go just before that group, wherever the group sits.
+        let mut whole: Vec<String> = Vec::new();
+        for help in helps {
+            let Grouped { group, item, word } = match help {
+                Help::Whole(text) => {
+                    whole.push(text);
+                    continue;
+                }
+                Help::Grouped(grouped) => grouped,
+            };
+            let found = merged.iter().position(
+                |seen| matches!(seen, Merged::Group { group: seen, .. } if *seen == group),
+            );
             let at = found.unwrap_or_else(|| {
-                groups.push((kind, owner, Vec::new()));
-                groups.len() - 1
+                merged.push(Merged::Group {
+                    group,
+                    items: Vec::new(),
+                    word,
+                });
+                merged.len() - 1
             });
-            let at = insert_whole_before(&mut groups, at, near_misses.drain(..));
+            let at = insert_whole_before(&mut merged, at, whole.drain(..));
             if let Some(item) = item
-                && !groups[at].2.contains(&item)
+                && let Merged::Group { items, .. } = &mut merged[at]
+                && !items.contains(&item)
             {
-                groups[at].2.push(item);
+                items.push(item);
             }
         }
-        let end = groups.len();
-        insert_whole_before(&mut groups, end, near_misses);
+        let end = merged.len();
+        insert_whole_before(&mut merged, end, whole);
     }
-    groups
+    merged
         .into_iter()
-        .map(|(kind, owner, items)| {
-            let one = items.len() == 1;
-            let derives = items.join(", ");
-            let items = quoted_list(&items);
-            match kind {
-                FixKind::AddFields => {
-                    let noun = if one { "field" } else { "fields" };
-                    format!("add the {noun} {items} to `{owner}`")
-                }
-                FixKind::Derive => format!("add `#[derive(HasField)]` to `{owner}`"),
-                FixKind::Wire => {
-                    let provider = if one { "a provider" } else { "providers" };
-                    format!("wire {items} to {provider} in the wiring of `{owner}`")
-                }
-                FixKind::AddEntries => {
-                    let entry = if one { "an entry" } else { "entries" };
-                    format!("add {entry} for {items} to `{owner}`")
-                }
-                FixKind::DeriveData => format!("add `#[derive({derives})]` to `{owner}`"),
-                FixKind::ImplementForPayloads { owner_enum } => {
-                    let enum_name = match owner_enum {
-                        Some(name) => format!("`{name}`"),
-                        None => "the enum".to_owned(),
-                    };
-                    format!(
-                        "implement `{owner}` for {items}: `#[cgp_auto_dispatch]` implements it for \
-                         {enum_name} by calling each variant's payload"
-                    )
-                }
-                FixKind::Whole => owner,
-            }
+        .map(|help| match help {
+            Merged::Whole(text) => text,
+            Merged::Group { group, items, word } => word(&group, &items),
         })
         .collect()
 }
 
-/// Insert each whole `help` in `texts` that `groups` does not hold yet at index `at`, in order, and
-/// return the index the group at `at` moved to.
+/// Insert each whole `help` in `texts` that `merged` does not hold yet at index `at`, in order, and
+/// return the index the help at `at` moved to.
 fn insert_whole_before(
-    groups: &mut Vec<(FixKind, String, Vec<String>)>,
+    merged: &mut Vec<Merged>,
     mut at: usize,
     texts: impl IntoIterator<Item = String>,
 ) -> usize {
     for text in texts {
-        let seen = groups
+        let seen = merged
             .iter()
-            .any(|(kind, owner, _)| *kind == FixKind::Whole && *owner == text);
+            .any(|help| matches!(help, Merged::Whole(seen) if *seen == text));
         if !seen {
-            groups.insert(at, (FixKind::Whole, text, Vec::new()));
+            merged.insert(at, Merged::Whole(text));
             at += 1;
         }
     }

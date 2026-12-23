@@ -6,7 +6,10 @@ use crate::diagnosis::leaf::{
 };
 use crate::diagnosis::resolved::{Cause, Resolved};
 use crate::diagnosis::wording::lead::root_cause_lead;
-use crate::diagnosis::wording::{class_code, class_sentence, quoted_list};
+use crate::diagnosis::wording::{
+    Grouped, class_code, class_sentence, data_trait_lead, fieldless_variant_lead,
+    missing_entry_lead, missing_field_lead, missing_wiring_lead, payload_lead,
+};
 
 /// The headline a resolved block displays, after its class `code`. One cause is stated as itself;
 /// several causes of one kind on one owner are stated together ([`merged_cause`]); causes too mixed
@@ -20,68 +23,31 @@ pub fn cause_headline(code: &str, class_sentence: &str, causes: &[Cause]) -> Str
     }
 }
 
-/// The most items a merged headline names before it counts the rest (see [`merged_cause`]).
-pub const MERGED_CAUSE_NAMES: usize = 3;
-
 /// One sentence stating every cause, when they can share one: a single cause, or several of one
 /// kind on one owner (fields missing from one struct, wiring missing from one context, entries
 /// missing from one provider's table, data traits one type lacks, dispatched payloads that lack one
-/// trait). A long list names its first [`MERGED_CAUSE_NAMES`] items and counts the rest, which the
-/// note lists in full. `None` for no causes, a mix, or causes that would name one item twice.
+/// trait). A long list names its first items and counts the rest, which the note lists in full.
+/// `None` for no causes, a mix, or causes that would name one item twice.
 pub fn merged_cause(causes: &[Cause]) -> Option<String> {
     match causes {
         [] => None,
         [only] => Some(root_cause_lead(&only.leaf)),
         [first, ..] => {
-            let (kind, owner, _) = mergeable(&first.leaf)?;
+            let Grouped { group, word, .. } = shared_lead(&first.leaf)?;
             let mut items: Vec<String> = Vec::new();
             for cause in causes {
-                let (other_kind, other_owner, item) = mergeable(&cause.leaf)?;
+                let lead = shared_lead(&cause.leaf)?;
+                let item = lead.item?;
                 // Causes that name one item twice, such as two variants holding one payload type,
                 // differ in what the item stands for, so they are not stated as one list.
-                if other_kind != kind
-                    || other_owner != owner
-                    || items.iter().any(|seen| seen == item)
-                {
+                if lead.group != group || items.contains(&item) {
                     return None;
                 }
-                items.push(item.to_owned());
+                items.push(item);
             }
-            let items = capped_list(&items);
-            Some(match kind {
-                MergeKind::Field => format!("missing fields {items} on `{owner}`"),
-                MergeKind::Wiring => format!("missing wiring for {items} on `{owner}`"),
-                MergeKind::Entry => {
-                    format!("missing entries for {items} in provider `{owner}`")
-                }
-                MergeKind::DataTrait => format!("`{owner}` does not implement {items}"),
-                MergeKind::Payload => format!("the payloads {items} do not implement `{owner}`"),
-                MergeKind::FieldlessVariant => {
-                    format!(
-                        "the fieldless variants {items} have no payload that implements `{owner}`"
-                    )
-                }
-            })
+            Some(word(&group, &items))
         }
     }
-}
-
-/// A [`quoted_list`](fn@quoted_list) of `items`, or its first [`MERGED_CAUSE_NAMES`] items and a
-/// count of the rest when the list is longer. A list one item past the cap is named in full, since
-/// its count would take as much room as the item.
-fn capped_list(items: &[String]) -> String {
-    if items.len() <= MERGED_CAUSE_NAMES + 1 {
-        return quoted_list(items);
-    }
-    let named: Vec<String> = items[..MERGED_CAUSE_NAMES]
-        .iter()
-        .map(|item| format!("`{item}`"))
-        .collect();
-    format!(
-        "{}, and {} more",
-        named.join(", "),
-        items.len() - MERGED_CAUSE_NAMES
-    )
 }
 
 /// The label on each failing site of a coalesced block after the first, which is the block's caret.
@@ -132,51 +98,38 @@ fn coalesced_class_sentence(members: &[&Resolved]) -> String {
     }
 }
 
-/// The kinds of missing thing that several of, on one owner, state as one: fields, wiring entries,
-/// table entries, the data traits a type lacks, and the dispatched payloads or fieldless variants
-/// that lack one trait, whose owner is the trait.
-#[derive(PartialEq, Eq)]
-enum MergeKind {
-    Field,
-    Wiring,
-    Entry,
-    DataTrait,
-    Payload,
-    FieldlessVariant,
-}
-
-/// A cause's merge kind, its owner, and the item it names, or `None` for a cause that is never
-/// stated together with another.
-fn mergeable(leaf: &Leaf) -> Option<(MergeKind, &str, &str)> {
+/// The group in which a headline states this cause together with others, or `None` for a cause that
+/// is never stated together with another.
+pub fn shared_lead(leaf: &Leaf) -> Option<Grouped> {
     match leaf {
         Leaf::Field(Field {
             name,
             owner,
             issue: FieldIssue::Missing,
             ..
-        }) => Some((MergeKind::Field, owner, name)),
+        }) => Some(missing_field_lead(owner, name)),
         Leaf::MissingWiring(MissingWiring {
             component, owner, ..
-        }) => Some((MergeKind::Wiring, owner, component)),
+        }) => Some(missing_wiring_lead(owner, component)),
         Leaf::MissingRedirectWiring(MissingRedirectWiring { path, context, .. }) => {
-            Some((MergeKind::Wiring, context, path))
+            Some(missing_wiring_lead(context, path))
         }
         Leaf::MissingDispatchEntry(MissingDispatchEntry { key, table }) => {
-            Some((MergeKind::Entry, table, key))
+            Some(missing_entry_lead(table, key))
         }
         Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
             owner, trait_name, ..
-        }) => Some((MergeKind::DataTrait, owner, trait_name)),
+        }) => Some(data_trait_lead(owner, trait_name)),
         Leaf::PayloadWithoutTrait(PayloadWithoutTrait {
             payload,
             trait_name,
             ..
-        }) => Some((MergeKind::Payload, trait_name, payload)),
+        }) => Some(payload_lead(trait_name, payload)),
         Leaf::FieldlessVariant(FieldlessVariant {
             variant,
             trait_name,
             ..
-        }) => Some((MergeKind::FieldlessVariant, trait_name, variant)),
+        }) => Some(fieldless_variant_lead(trait_name, variant)),
         _ => None,
     }
 }
