@@ -195,3 +195,24 @@ fn an_escape_decides_where_a_literal_ends() {
 fn an_unclosed_literal_runs_to_the_end() {
     assert_eq!(strip_module_paths(r#""a::B"#), None);
 }
+
+// Property: a path ending in any name that the later steps match bare collapses, even where every
+// other qualified name is ambiguous.
+#[test]
+fn every_encoding_name_loses_its_qualifier() {
+    let ambiguous = AmbiguousNames::new([], []);
+    for name in [
+        "Symbol", "Chars", "Nil", "Cons", "Either", "Void", "PathCons", "Field", "Index",
+        "HasField",
+    ] {
+        assert_eq!(
+            strip_unambiguous_paths(&format!("`app::prelude::{name}`"), &ambiguous),
+            Some(format!("`{name}`")),
+            "{name}",
+        );
+    }
+    assert_eq!(
+        strip_unambiguous_paths("`app::prelude::Life`", &ambiguous),
+        None
+    );
+}

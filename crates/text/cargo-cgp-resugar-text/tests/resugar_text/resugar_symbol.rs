@@ -53,3 +53,13 @@ fn resugar_leaves_other_symbol_uses_alone() {
         None
     );
 }
+
+// Property: a symbol that is not an exact match stays as written, and the text after it is still
+// read.
+#[test]
+fn a_declined_symbol_stays_before_one_that_resugars() {
+    assert_eq!(
+        resugar_symbol("Symbol<2, SomeOtherType> and Symbol<1, Chars<'a', Nil>>").as_deref(),
+        Some("Symbol<2, SomeOtherType> and Symbol!(\"a\")"),
+    );
+}

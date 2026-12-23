@@ -211,3 +211,26 @@ fn resugar_path_leaves_plain_text_alone() {
         None
     );
 }
+
+// Property: a path that declines stays as written, and the text after it is still read.
+#[test]
+fn a_declined_path_stays_before_one_that_resugars() {
+    assert_eq!(
+        resugar_path(
+            "PathCons<foo::bar, Nil> and PathCons<GreeterComponent, Nil>",
+            false
+        )
+        .as_deref(),
+        Some("PathCons<foo::bar, Nil> and @GreeterComponent"),
+    );
+}
+
+// Property: a tail that holds more than its own cell does not continue the path, so the outer cell
+// stays and only the path inside it resugars.
+#[test]
+fn a_tail_with_text_after_its_cell_does_not_continue_a_path() {
+    assert_eq!(
+        resugar_path("PathCons<Outer, PathCons<Inner, Nil>::Assoc>", false).as_deref(),
+        Some("PathCons<Outer, @Inner::Assoc>"),
+    );
+}

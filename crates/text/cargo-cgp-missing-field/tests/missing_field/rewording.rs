@@ -88,3 +88,17 @@ fn missing_field_leaves_unrelated_diagnostics_alone() {
     assert!(!context_has_hasfield_impls(text));
     assert_eq!(rewrite_missing_fields(text, false), None);
 }
+
+// Property: a clause that keeps rustc's wording stays whole, and the text after it is still read.
+#[test]
+fn a_kept_clause_stays_before_one_that_is_reworded() {
+    let text = "the trait `HasField<Symbol!(\"0\")>` is not implemented for `Pair`, and \
+         the trait `HasField<Symbol!(\"name\")>` is not implemented for `App`";
+    assert_eq!(
+        rewrite_missing_fields(text, true).as_deref(),
+        Some(
+            "the trait `HasField<Symbol!(\"0\")>` is not implemented for `Pair`, and \
+             missing field `name` on `App`"
+        ),
+    );
+}

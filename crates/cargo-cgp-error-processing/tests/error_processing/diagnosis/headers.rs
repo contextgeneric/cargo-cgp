@@ -101,6 +101,28 @@ fn an_ordinary_bound_header_writes_an_empty_list_as_the_leaf_does() {
     );
 }
 
+// Property: a kept ordinary-bound header writes an empty CGP sum as `Sum![]`, as its leaf does (the
+//   doc of `bound_leaf`).
+#[test]
+fn an_ordinary_bound_header_writes_an_empty_sum_as_the_leaf_does() {
+    let leaf = Leaf::Bound(Bound {
+        summary: "Sum![]: PickFirst".to_owned(),
+        fix: None,
+    });
+    let cause = one_path(leaf, vec![consumer("CanGreet", "App")]);
+    let resolved = cgp_resolved("App", &["CanGreet"], vec![cause]);
+    let plan = plan_resolved(
+        DiagKind::Check,
+        Some("the trait bound `Void: PickFirst` is not satisfied"),
+        &resolved,
+        &empty_names(),
+    );
+    assert_eq!(
+        plan.header.as_deref(),
+        Some("the trait bound `Sum![]: PickFirst` is not satisfied")
+    );
+}
+
 // Property: a rustc header naming a bound that is not the recovered leaf is replaced, with the
 //   consumer class sentence as the internal headline and the cause as the displayed one (the class
 //   code is chosen by the anchor, not rustc's headline).

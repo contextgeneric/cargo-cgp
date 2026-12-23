@@ -160,3 +160,52 @@ fn does_not_match_cons_inside_path_cons() {
     // left for the path resugaring rather than being read as a `Product!`.
     assert_eq!(resugar_lists("PathCons<Foo, Nil>"), None);
 }
+
+// Property: a cell name that only ends a longer identifier is not a spine cell, for a sum as for a
+// product.
+#[test]
+fn does_not_match_either_inside_a_longer_name() {
+    assert_eq!(resugar_lists("MyEither<u8, Void>"), None);
+}
+
+// Property: for all text, each spine resugars where it stands, whichever kind comes first.
+#[test]
+fn resugars_products_and_sums_in_any_order() {
+    assert_eq!(
+        resugar_lists("Either<u8, Void>, Cons<u16, Nil>, Either<u32, Void>").as_deref(),
+        Some("Sum![u8], Product![u16], Sum![u32]"),
+    );
+}
+
+// Property: a spine that declines stays as written, and the text after it is still read.
+#[test]
+fn a_declined_spine_stays_before_one_that_resugars() {
+    assert_eq!(
+        resugar_lists("Cons<u8, Rest>, Either<u8, Rest>, Cons<u8, Nil>").as_deref(),
+        Some("Cons<u8, Rest>, Either<u8, Rest>, Product![u8]"),
+    );
+}
+
+// Property: a tail that holds more than its own cell does not continue the spine, so the outer cell
+// stays and only the spine inside it resugars.
+#[test]
+fn a_tail_with_text_after_its_cell_does_not_continue_a_spine() {
+    assert_eq!(
+        resugar_lists("Cons<u8, Cons<u16, Nil>::Assoc>").as_deref(),
+        Some("Cons<u8, Product![u16]::Assoc>"),
+    );
+}
+
+// Property: an element that holds more than a `Field` cell, or whose position is not a number, is
+// not a field, so the list keeps its plain form.
+#[test]
+fn an_element_that_is_no_bare_field_stays_a_plain_product() {
+    assert_eq!(
+        resugar_lists("Cons<Field<Symbol!(\"a\"), u8>::Assoc, Nil>").as_deref(),
+        Some("Product![Field<Symbol!(\"a\"), u8>::Assoc]"),
+    );
+    assert_eq!(
+        resugar_lists("Cons<Field<Index<N>, u8>, Cons<Field<Index<1>, u8>, Nil>>").as_deref(),
+        Some("Product![Field<Index<N>, u8>, Field<Index<1>, u8>]"),
+    );
+}
