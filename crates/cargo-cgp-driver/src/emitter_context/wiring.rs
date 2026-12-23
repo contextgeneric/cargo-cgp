@@ -3,8 +3,7 @@
 
 use cargo_cgp_error_processing::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
-    Leaf, LeafTypeProviderComponent, MatchWholeLeaf, SharedWordings,
-    UnimplementedProviderRecognizerComponent,
+    Leaf, LeafTypeProviderComponent, SharedWordings, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
@@ -54,8 +53,8 @@ delegate_components! {
             CauseHelperComponent,
             CauseReconcilerComponent,
             FixClearerComponent,
+            UnimplementedProviderRecognizerComponent,
         ]: SharedWordings,
-        UnimplementedProviderRecognizerComponent: MatchWholeLeaf,
         // The first stage that claims a diagnostic decides it, so the order is behavior.
         StageComponent: FirstTake<Product![
             RecordRejectedVariant,

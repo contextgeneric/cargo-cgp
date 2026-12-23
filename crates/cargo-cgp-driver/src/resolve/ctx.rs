@@ -6,8 +6,8 @@
 //! cache rather than owning it.
 
 use cargo_cgp_error_processing::{
-    CauseReconcilerComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf,
-    SharedWordings, StepOmitterComponent, UnimplementedProviderRecognizerComponent,
+    CauseReconcilerComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent, SharedWordings,
+    StepOmitterComponent, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -28,8 +28,12 @@ pub struct ResolveCtx<'a, 'tcx> {
 delegate_components! {
     <'a, 'tcx> ResolveCtx<'a, 'tcx> {
         LeafTypeProviderComponent: UseType<Leaf>,
-        [CauseReconcilerComponent, FixClearerComponent, StepOmitterComponent]: SharedWordings,
-        UnimplementedProviderRecognizerComponent: MatchWholeLeaf,
+        [
+            CauseReconcilerComponent,
+            FixClearerComponent,
+            StepOmitterComponent,
+            UnimplementedProviderRecognizerComponent,
+        ]: SharedWordings,
     }
 }
 

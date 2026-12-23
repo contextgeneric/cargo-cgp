@@ -3,10 +3,11 @@
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::diagnosis::answer::OmitUnsetFieldStep;
+use crate::diagnosis::answer::{OmitUnsetFieldStep, RecognizeNotAProvider};
 use crate::diagnosis::cause::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
-    KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
+    AnswerNo, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
+    FixClearerComponent, KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
+    UnimplementedProviderRecognizerComponent,
 };
 use crate::diagnosis::describe::{
     DescribeAssocTypeMismatch, DescribeBound, DescribeCopiedFieldNotCopy,
@@ -54,6 +55,7 @@ delegate_components! {
             FixClearerComponent,
             CauseReconcilerComponent,
             StepOmitterComponent,
+            UnimplementedProviderRecognizerComponent,
         };
 
         @CauseDescriberComponent.Field: DescribeField,
@@ -207,5 +209,34 @@ delegate_components! {
             SourceWithoutErrorKind,
         ]: LeaveUnchanged,
         @StepOmitterComponent.Leaf: UseDispatch,
+
+        @UnimplementedProviderRecognizerComponent.NotAProvider: RecognizeNotAProvider,
+        @UnimplementedProviderRecognizerComponent.[
+            Field,
+            FieldTypeMismatch,
+            UnderivedFields,
+            CopiedFieldNotCopy,
+            MissingWiring,
+            MissingRedirectWiring,
+            MissingDispatchEntry,
+            ProviderForOtherArguments,
+            WiringWithoutProviderFor,
+            UnboundedParameter,
+            AssocTypeMismatch,
+            Bound,
+            FieldAlreadySet,
+            FieldsNotSet,
+            MissingVariant,
+            VariantAlreadyExtracted,
+            VariantsNotExtracted,
+            VariantTypeMismatch,
+            DataTraitUnimplemented,
+            FieldNotOptional,
+            PartialLacksDataTrait,
+            PayloadWithoutTrait,
+            FieldlessVariant,
+            SourceWithoutErrorKind,
+        ]: AnswerNo,
+        @UnimplementedProviderRecognizerComponent.Leaf: UseDispatch,
     }
 }

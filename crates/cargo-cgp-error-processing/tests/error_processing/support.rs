@@ -9,7 +9,7 @@ use cargo_cgp_error_processing::{
     CauseDescriberComponent, CauseHelperComponent, CauseIdentity as _, CauseNotes as _,
     CauseReconcilerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue,
     FixClearerComponent, GroupBySharedCause as _, Grouped, Help, Leaf, LeafTypeProviderComponent,
-    MatchWholeLeaf, RealLeaf, Resolved, SharedWordings, StepOmitterComponent, Subject,
+    RealLeaf, Resolved, SharedWordings, StepOmitterComponent, Subject,
     UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
@@ -26,8 +26,8 @@ delegate_components! {
             CauseReconcilerComponent,
             FixClearerComponent,
             StepOmitterComponent,
+            UnimplementedProviderRecognizerComponent,
         ]: SharedWordings,
-        UnimplementedProviderRecognizerComponent: MatchWholeLeaf,
     }
 }
 
