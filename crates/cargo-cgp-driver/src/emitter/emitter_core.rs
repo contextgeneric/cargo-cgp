@@ -2,7 +2,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use cargo_cgp_error_processing::DedupLedger;
+use cargo_cgp_dedup::DedupLedger;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_errors::emitter::Emitter;
@@ -28,7 +28,7 @@ pub trait HasEmitterType {
 pub mod emitter_core_types {
     use std::sync::{Arc, Mutex};
 
-    use cargo_cgp_error_processing::DedupLedger;
+    use cargo_cgp_dedup::DedupLedger;
     use cgp::prelude::*;
     use rustc_span::Span;
     use rustc_span::source_map::SourceMap;

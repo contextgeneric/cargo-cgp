@@ -1,6 +1,6 @@
 //! The cross-diagnostic de-duplication ledger, over hand-built signatures.
 
-use cargo_cgp_error_processing::DedupLedger;
+use cargo_cgp_dedup::DedupLedger;
 
 /// A `text_signature` thunk that must not be called: for the resolved path, whose key is the
 /// recovered cause.

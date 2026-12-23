@@ -4,7 +4,6 @@
 
 pub mod claim;
 pub mod code;
-pub mod dedup;
 pub mod diagnosis;
 pub mod order;
 pub mod postprocess;
@@ -12,7 +11,6 @@ pub mod rewrite;
 pub mod signals;
 
 pub use claim::Claim;
-pub use dedup::DedupLedger;
 pub use diagnosis::{
     Adapter, AnswerNo, AssocTypeMismatch, AutoDispatchOverlap, BodyMistakeFacts, BodyMistakeKind,
     BodySignal, BorrowShape, Bound, BoundHint, BoundLeaf, BoundLeafFacts, BoundLeafShape,
