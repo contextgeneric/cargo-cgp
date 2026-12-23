@@ -83,8 +83,8 @@
             outputHashes."cgp-0.8.0" = "sha256-QQylCm3//bBFD8ElP5K1Rl7Udnqi3LMVTb5U1b+lyJM=";
           };
 
-          # Build only the two shipped binaries. `cargo-cgp-error-processing` builds as a
-          # dependency of the driver; `cargo-cgp-ui-tests` (the snapshot harness) is left
+          # Build only the two shipped binaries. The rustc-free crates build as
+          # dependencies of the driver; `cargo-cgp-ui-tests` (the snapshot harness) is left
           # out, since it drives a live toolchain and expects a sibling `cgp` checkout.
           cargoBuildFlags = [ "-p" "cargo-cgp" "-p" "cargo-cgp-driver" ];
 

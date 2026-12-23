@@ -1,10 +1,10 @@
 //! The rustc-free model and wording for a provider trait named in `#[uses(…)]`.
 
+use cargo_cgp_phrase::with_arguments;
 use cgp::prelude::*;
 
 use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
 use crate::diagnosis::span_policy::SpanPolicy;
-use crate::syntax::with_arguments;
 
 /// A provider trait named in `#[uses(…)]`, where a dependency on a component names its consumer
 /// trait. `#[uses(AreaCalculator)]` emits `Self: AreaCalculator`, which lacks the context argument

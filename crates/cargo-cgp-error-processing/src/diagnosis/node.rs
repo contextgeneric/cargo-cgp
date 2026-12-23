@@ -6,6 +6,7 @@
 //! class needs; the terminal root cause is the context's leaf, and a [`ChainNode`] is one or the
 //! other. Each node renders to the label template of its code.
 
+use cargo_cgp_phrase::quoted_list;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -13,7 +14,6 @@ use crate::code::{
     DEP_TRAIT_IMPL,
 };
 use crate::diagnosis::cause::{DependencyTreeLeaf, HasLeafType};
-use crate::diagnosis::wording::quoted_list;
 
 /// One interior hop of a dependency chain (a wiring step the walk descended), tagged by the
 /// `CGP-E1xx` rendering template it takes. The trait-bearing variants keep the trait reference

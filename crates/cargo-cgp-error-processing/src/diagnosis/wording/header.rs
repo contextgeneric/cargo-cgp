@@ -1,5 +1,6 @@
 //! The class headline of a resolved failure, and the provider that words each class.
 
+use cargo_cgp_phrase::quoted_list;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -10,7 +11,6 @@ use crate::diagnosis::resolved::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, Resolved,
     ResolvedClass, WrapperFailure,
 };
-use crate::diagnosis::wording::quoted_list;
 
 /// What a class sentence reads of a [`Resolved`] beside its class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

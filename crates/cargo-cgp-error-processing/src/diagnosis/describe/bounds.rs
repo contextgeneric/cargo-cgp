@@ -1,11 +1,11 @@
 //! Wording the causes in a bound.
 
+use cargo_cgp_phrase::required_type;
 use cgp::prelude::*;
 
 use crate::code::{DEP_ASSOC_TYPE_MISMATCH, DEP_ORDINARY_BOUND, DEP_UNBOUNDED_PARAMETER};
 use crate::diagnosis::cause::{CauseDescriber, CauseDescriberComponent};
 use crate::diagnosis::leaf::{AssocTypeMismatch, Bound, UnboundedParameter};
-use crate::diagnosis::wording::required_type;
 
 /// What an associated type is called in a message: `abstract type` when it belongs to a CGP
 /// abstract-type component (a context *chooses* its concrete type by wiring), and `associated type`

@@ -20,8 +20,6 @@ mod help;
 mod help_groups;
 mod mismatch_leaf;
 mod note;
-mod quoted_list;
-mod required_type;
 mod signature;
 mod typeable_key;
 
@@ -33,7 +31,5 @@ pub use help::*;
 pub use help_groups::*;
 pub use mismatch_leaf::*;
 pub use note::*;
-pub use quoted_list::*;
-pub use required_type::*;
 pub use signature::*;
 pub use typeable_key::*;

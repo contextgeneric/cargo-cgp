@@ -16,7 +16,7 @@ mod plan;
 
 use std::collections::{HashMap, HashSet};
 
-use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf, quoted_list};
+use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf};
 use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_error_processing::{
     AssocTypeMismatch, Bound, BuilderStepFailure, CanDrawGraph as _, CanMergeCauses as _,

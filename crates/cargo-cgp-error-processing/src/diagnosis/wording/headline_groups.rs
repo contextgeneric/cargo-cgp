@@ -1,6 +1,8 @@
 //! The groups of causes that one headline states, each with its wording.
 
-use crate::diagnosis::wording::{Group, Grouped, quoted_list};
+use cargo_cgp_phrase::quoted_list;
+
+use crate::diagnosis::wording::{Group, Grouped};
 
 /// The most items a merged headline names before it counts the rest.
 pub const MERGED_CAUSE_NAMES: usize = 3;

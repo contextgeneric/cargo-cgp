@@ -1,5 +1,6 @@
 //! Wording the causes in a struct's field.
 
+use cargo_cgp_phrase::{quoted_list, required_type};
 use cgp::prelude::*;
 
 use crate::code::{
@@ -10,7 +11,6 @@ use crate::diagnosis::cause::{CauseDescriber, CauseDescriberComponent};
 use crate::diagnosis::leaf::{
     CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, UnderivedFields,
 };
-use crate::diagnosis::wording::{quoted_list, required_type};
 
 /// Words a field that is missing or underived.
 #[cgp_impl(new DescribeField)]

@@ -2,12 +2,12 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/entry-generics.md`.
 
+use cargo_cgp_phrase::quoted_list;
 use cgp::prelude::*;
 
 use crate::code::{ENTRY_PARAMETERS_NOT_IN_KEY, GENERIC_DEFAULT_IMPL, LOOP_KEY_WITHOUT_VARIABLE};
 use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
 use crate::diagnosis::span_policy::SpanPolicy;
-use crate::diagnosis::wording::quoted_list;
 
 /// A mistake in the generic parameters of a wiring entry or a registration that the driver
 /// recovered from the generated items an error lands on.

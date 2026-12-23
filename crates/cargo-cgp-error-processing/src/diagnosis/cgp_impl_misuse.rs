@@ -4,6 +4,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md` and the `CGP-E032`
 //! to `CGP-E034` entries of `cgp-knowledge-base/cargo-cgp/error-code.md`.
 
+use cargo_cgp_phrase::with_arguments;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -11,7 +12,6 @@ use crate::code::{
 };
 use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
 use crate::diagnosis::span_policy::SpanPolicy;
-use crate::syntax::with_arguments;
 
 /// A trait named where a `#[cgp_impl]` provider trait belongs: in the impl header, or in a
 /// higher-order provider's inner-provider bound.

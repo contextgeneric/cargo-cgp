@@ -158,21 +158,10 @@ fn cause_signature_matches_re_reports_and_separates_distinct_failures() {
     assert_ne!(cause_signature(&at_check), cause_signature(&other_cause));
 }
 
-// Property: `quoted_list` joins names with the Oxford comma, and a mismatch's required type shows
-//   both its projection and its reduction when they differ (the error-code catalog's `CGP-E004`).
+// Property: a mismatch's required type shows both its projection and its reduction when they
+//   differ (the error-code catalog's `CGP-E004`).
 #[test]
 fn wording_helpers_format_directly() {
-    assert_eq!(quoted_list(&[]), "");
-    assert_eq!(quoted_list(&["a".to_owned()]), "`a`");
-    assert_eq!(
-        quoted_list(&["a".to_owned(), "b".to_owned()]),
-        "`a` and `b`"
-    );
-    assert_eq!(
-        quoted_list(&["a".to_owned(), "b".to_owned(), "c".to_owned()]),
-        "`a`, `b`, and `c`"
-    );
-
     // A required type that projects through the context's own wiring carries both forms: the
     // projection says where the requirement comes from, the reduction says what it resolves to.
     assert_eq!(

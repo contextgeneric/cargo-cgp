@@ -1,5 +1,6 @@
 //! Wording the causes in extensible data.
 
+use cargo_cgp_phrase::quoted_list;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -12,7 +13,6 @@ use crate::diagnosis::leaf::{
     DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsNotSet, MissingVariant,
     PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
-use crate::diagnosis::wording::quoted_list;
 
 /// Words a builder's field that is set twice.
 #[cgp_impl(new DescribeFieldAlreadySet)]

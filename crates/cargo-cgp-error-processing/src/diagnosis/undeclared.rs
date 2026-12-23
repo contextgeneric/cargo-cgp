@@ -4,12 +4,12 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md` and
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
 
+use cargo_cgp_phrase::quoted_list;
 use cgp::prelude::*;
 
 use crate::code::{COMPOSITE_STEP_OUT_OF_ORDER, UNDECLARED_TRAIT};
 use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
 use crate::diagnosis::span_policy::SpanPolicy;
-use crate::diagnosis::wording::quoted_list;
 
 /// A CGP trait a `#[cgp_fn]`/`#[cgp_impl]` body calls without declaring it as a dependency.
 #[derive(Debug, Clone, PartialEq, Eq)]

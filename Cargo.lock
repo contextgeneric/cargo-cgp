@@ -55,6 +55,7 @@ dependencies = [
 name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-phrase",
  "cgp",
  "insta",
  "termtree",
@@ -70,6 +71,10 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "cargo-cgp-phrase"
+version = "0.1.0"
 
 [[package]]
 name = "cargo-cgp-ui-tests"

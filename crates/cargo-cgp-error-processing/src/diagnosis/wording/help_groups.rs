@@ -1,6 +1,8 @@
 //! The groups that share a fix, each with the wording of its help.
 
-use crate::diagnosis::wording::{Group, Grouped, quoted_list};
+use cargo_cgp_phrase::quoted_list;
+
+use crate::diagnosis::wording::{Group, Grouped};
 
 /// Add the missing field `field` to the struct `owner`.
 pub fn add_field_help(owner: &str, field: &str) -> Grouped {
