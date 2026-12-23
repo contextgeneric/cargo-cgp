@@ -13,8 +13,9 @@ use crate::emitter::{
     ConsumerTraitAsKeyStage, CrateFactReaderComponent, DerivedComponentWithoutArgsStage,
     DiagnosticReaderComponent, DiagnosticResolverComponent, DiagnosticTypeProviderComponent,
     DropMacrolessConsequence, DuplicateCheckStage, DuplicateCheckTraitStage, EntryParametersStage,
-    FirstTake, GenericDefaultImplStage, GetterReturnsNonCopyStage, LogFieldNotLogValueStage,
-    LoopKeyStage, MessageSearcherComponent, MissingUseProviderStage, OrphanConflictStage,
+    FirstTake, GenericDefaultImplStage, GetterReturnsNonCopyStage,
+    InnerEmitterTypeProviderComponent, LogFieldNotLogValueStage, LoopKeyStage,
+    MessageSearcherComponent, MissingUseProviderStage, OrphanConflictStage,
     ProviderTraitInUsesStage, QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner,
     RecordRejectedVariant, ReportMacrolessProvider, SpanReaderComponent, SpanTypeProviderComponent,
     StageComponent, UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
@@ -26,6 +27,7 @@ use crate::emitter_context::{
 
 delegate_components! {
     <E: Emitter> CgpEmitter<E> {
+        InnerEmitterTypeProviderComponent: UseType<E>,
         DiagnosticTypeProviderComponent: UseType<DiagInner>,
         SpanTypeProviderComponent: UseType<Span>,
         [

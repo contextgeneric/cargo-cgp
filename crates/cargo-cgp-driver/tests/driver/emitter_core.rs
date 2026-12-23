@@ -1,13 +1,17 @@
 //! Tests for what the emitter's core keeps of a finished diagnostic
-//! ([`cargo_cgp_driver::emitter::EmitterCore`]), over a core without an inner emitter.
+//! ([`cargo_cgp_driver::emitter::EmitterCore`]), over a core whose inner emitter is never reached.
 //!
 //! `tests/driver/pending.rs` holds the decision that the flush makes on the recorded spans and
 //! headlines. These tests hold that the tails record the right ones, by settling the buffer as the
 //! flush does.
 
-use cargo_cgp_driver::emitter::{BufEntry, EmitterCore, Resolution, settle_pending};
+use cargo_cgp_driver::emitter::{
+    BufEntry, EmitterCore, HasEmitterType, Resolution, settle_pending,
+};
+use rustc_errors::emitter::Emitter;
 use rustc_errors::{DiagInner, Level, MultiSpan};
 use rustc_span::Span;
+use rustc_span::source_map::SourceMap;
 
 use crate::driver::source;
 
@@ -23,6 +27,26 @@ const FAILURE: &str = "the call fails";
 /// rustc's `?`-operator error.
 const CASCADE: &str = "the `?` operator can only be applied to values that implement `Try`";
 
+/// A context that only names the type of its core.
+struct CoreOnly;
+
+impl HasEmitterType for CoreOnly {
+    type InnerEmitter = Unreached;
+}
+
+/// The inner emitter of a core that is never flushed.
+struct Unreached;
+
+impl Emitter for Unreached {
+    fn emit_diagnostic(&mut self, _diag: DiagInner) {
+        unreachable!("no test here emits the buffer");
+    }
+
+    fn source_map(&self) -> Option<&SourceMap> {
+        None
+    }
+}
+
 fn error(message: &str, caret: Span) -> DiagInner {
     let mut diag = DiagInner::new(Level::Error, message.to_owned());
     diag.span = MultiSpan::from_span(caret);
@@ -30,14 +54,14 @@ fn error(message: &str, caret: Span) -> DiagInner {
 }
 
 /// Finish an error that the resolver declined, reworded by the text rewrite or as rustc wrote it.
-fn finish(core: &mut EmitterCore<()>, message: &str, caret: Span, rewritten: bool) {
+fn finish(core: &mut EmitterCore<CoreOnly>, message: &str, caret: Span, rewritten: bool) {
     let diag = error(message, caret);
     core.finish(diag.clone(), &diag, Resolution::Declined { rewritten });
 }
 
 /// The messages that the flush would print for what `run` finishes on a new core.
-fn printed(run: impl FnOnce(&mut EmitterCore<()>)) -> Vec<String> {
-    let mut core = EmitterCore::new((), None, "the issue tracker");
+fn printed(run: impl FnOnce(&mut EmitterCore<CoreOnly>)) -> Vec<String> {
+    let mut core = EmitterCore::<CoreOnly>::new(Unreached, None, "the issue tracker");
     run(&mut core);
     let buffer = std::mem::take(&mut core.output().buffer);
     settle_pending(buffer, &core.cgp_spans, |header| {

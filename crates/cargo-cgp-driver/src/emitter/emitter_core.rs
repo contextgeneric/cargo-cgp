@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use cargo_cgp_error_processing::DedupLedger;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
-use rustc_span::Span;
+use rustc_errors::emitter::Emitter;
 use rustc_span::source_map::SourceMap;
 
 use crate::emitter::buffer::{BufEntry, PendingEntry, PendingKind, ResolvedEntry};
@@ -15,41 +15,69 @@ use crate::emitter::output::{Output, lock_output};
 use crate::emitter::placement::{Placement, placement};
 use crate::emitter::stage::{Resolution, ResolvedFailure};
 
-/// The state that every diagnostic shares on its way to the compiler's own emitter `E`: the buffer,
-/// what decides whether a diagnostic is shown, and what the edits and the flush read of the crate.
-#[derive(HasField)]
-pub struct EmitterCore<E> {
-    /// The compiler's own emitter and the diagnostics buffered for it, shared with the panic hook
-    /// so a compiler crash can print the buffer before its report (see [`Output`]).
-    pub output: Arc<Mutex<Output<E>>>,
-    /// The source map the inner emitter renders against, kept here as well because
-    /// [`Emitter::source_map`](rustc_errors::emitter::Emitter::source_map) lends it out, which a
-    /// value behind the lock cannot be.
-    pub source_map: Option<Arc<SourceMap>>,
-    /// The ledger of CGP diagnostics already emitted this compilation, so a wiring mistake that
-    /// surfaces at many sites is shown once and its identical re-reports are suppressed (see
-    /// [`finish`](Self::finish)). The keys (the recovered root cause for a resolved diagnostic, the
-    /// rendered text for a declined-but-rewritten one, and the coded header) live with the ledger
-    /// in the rustc-free crate.
-    pub dedup: DedupLedger,
-    /// The primary spans of every CGP wiring failure this emitter has recognized this compilation,
-    /// written by the tails and read by the `?`-cascade stage
-    /// ([`QuestionMarkCascade`](crate::emitter::stage::QuestionMarkCascade)) to drop a downstream
-    /// `?`-operator cascade on the same expression as it arrives, and by the flush
-    /// ([`settle_pending`](crate::emitter::settle_pending)) to drop one that arrived before its
-    /// failure.
-    pub cgp_spans: Vec<Span>,
-    /// The crate facts that the post-processing and the flush read, decided once the compiler can
-    /// answer.
-    pub facts: CrateFacts,
-    /// Where the note on a panic in the emitter asks the reader to report it.
-    pub bug_report_url: &'static str,
+/// The type of the compiler's own emitter, which each context fixes for its output format.
+#[cgp_type]
+pub trait HasEmitterType {
+    /// The compiler's own emitter.
+    type InnerEmitter: Emitter;
 }
 
-impl<E> EmitterCore<E> {
+/// The emitter's core, over the context's own emitter type.
+#[cgp_module(HasEmitterCoreType)]
+#[use_type(HasEmitterType.InnerEmitter)]
+pub mod emitter_core_types {
+    use std::sync::{Arc, Mutex};
+
+    use cargo_cgp_error_processing::DedupLedger;
+    use cgp::prelude::*;
+    use rustc_span::Span;
+    use rustc_span::source_map::SourceMap;
+
+    use super::{CrateFacts, HasEmitterType, Output};
+
+    /// The state that every diagnostic shares on its way to the compiler's own emitter: the buffer,
+    /// what decides whether a diagnostic is shown, and what the edits and the flush read of the
+    /// crate.
+    #[derive(HasField)]
+    pub struct EmitterCore {
+        /// The compiler's own emitter and the diagnostics buffered for it, shared with the panic
+        /// hook so a compiler crash can print the buffer before its report (see [`Output`]).
+        pub output: Arc<Mutex<Output<InnerEmitter>>>,
+        /// The source map the inner emitter renders against, kept here as well because
+        /// [`Emitter::source_map`](rustc_errors::emitter::Emitter::source_map) lends it out, which
+        /// a value behind the lock cannot be.
+        pub source_map: Option<Arc<SourceMap>>,
+        /// The ledger of CGP diagnostics already emitted this compilation, so a wiring mistake that
+        /// surfaces at many sites is shown once and its identical re-reports are suppressed (see
+        /// [`finish`](Self::finish)). The keys (the recovered root cause for a resolved diagnostic,
+        /// the rendered text for a declined-but-rewritten one, and the coded header) live with the
+        /// ledger in the rustc-free crate.
+        pub dedup: DedupLedger,
+        /// The primary spans of every CGP wiring failure this emitter has recognized this
+        /// compilation, written by the tails and read by the `?`-cascade stage
+        /// ([`QuestionMarkCascade`](crate::emitter::stage::QuestionMarkCascade)) to drop a
+        /// downstream `?`-operator cascade on the same expression as it arrives, and by the flush
+        /// ([`settle_pending`](crate::emitter::settle_pending)) to drop one that arrived before its
+        /// failure.
+        pub cgp_spans: Vec<Span>,
+        /// The crate facts that the post-processing and the flush read, decided once the compiler
+        /// can answer.
+        pub facts: CrateFacts,
+        /// Where the note on a panic in the emitter asks the reader to report it.
+        pub bug_report_url: &'static str,
+    }
+}
+
+// The methods of `EmitterCore`, on the item the module generates for it, since a module takes no
+// impl block.
+impl<InnerEmitter> __EmitterCore<InnerEmitter> {
     /// The core around `inner`, which renders against `source_map`, with nothing buffered or
     /// recorded. A note on a panic in the emitter names `bug_report_url`.
-    pub fn new(inner: E, source_map: Option<Arc<SourceMap>>, bug_report_url: &'static str) -> Self {
+    pub fn new(
+        inner: InnerEmitter,
+        source_map: Option<Arc<SourceMap>>,
+        bug_report_url: &'static str,
+    ) -> Self {
         Self {
             output: Arc::new(Mutex::new(Output {
                 inner,
@@ -65,7 +93,7 @@ impl<E> EmitterCore<E> {
     }
 
     /// The shared output, locked.
-    pub fn output(&self) -> MutexGuard<'_, Output<E>> {
+    pub fn output(&self) -> MutexGuard<'_, Output<InnerEmitter>> {
         lock_output(&self.output)
     }
 

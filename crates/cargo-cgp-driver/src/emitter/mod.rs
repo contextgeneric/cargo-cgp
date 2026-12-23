@@ -44,7 +44,7 @@ pub use deferred::{
 };
 pub use diagnostic_resolver::*;
 pub use edit::{merged_span, postprocess_multispan};
-pub use emitter_core::EmitterCore;
+pub use emitter_core::*;
 pub use fallback::*;
 pub use flush::*;
 pub use generated_names::{drop_generated_name_suggestions, drop_generated_names};

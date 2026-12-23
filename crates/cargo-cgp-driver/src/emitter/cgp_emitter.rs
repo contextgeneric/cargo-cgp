@@ -44,7 +44,7 @@ use crate::resolve::cache::ResolveCache;
 #[derive(HasField)]
 pub struct CgpEmitter<E: Emitter> {
     /// What the tails and the flush own.
-    emitter_core: EmitterCore<E>,
+    emitter_core: EmitterCore<Self>,
     /// The component-marker → trait-names map. A [`ComponentNameMap`] owns the laziness: its
     /// `fn`-pointer initializer ([`build_name_map_from_tls`]) runs the expensive
     /// whole-trait-graph walk at most once, on the first message that actually needs a
@@ -86,7 +86,7 @@ impl<E: Emitter> CgpEmitter<E> {
     where
         E: DynSend + 'static,
     {
-        let emitter_core = EmitterCore::new(inner, source_map, bug_report_url);
+        let emitter_core = EmitterCore::<Self>::new(inner, source_map, bug_report_url);
         register_output(&emitter_core.output);
         Self {
             emitter_core,
