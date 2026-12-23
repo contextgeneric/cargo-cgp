@@ -1,6 +1,6 @@
 //! The impl-site anchor: a wiring failure surfaced inside a hand-written `impl Trait for Context`.
 
-use cargo_cgp_error_processing::{Causes, DepNode, Resolved, ResolvedClass};
+use cargo_cgp_error_processing::{Causes, DepNode, Resolved, ResolvedClass, Subject};
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Upcast as _};
 use rustc_span::Span;
@@ -138,7 +138,7 @@ fn wrapper_consumer_causes<'tcx>(
     let wrapper = trait_ref.print_only_trait_path().to_string();
     let wrapper_node = DepNode::Trait {
         trait_ref: wrapper,
-        self_ty: context.to_string(),
+        subject: Subject::Type(context.to_string()),
     };
 
     let mut causes: Vec<Causes> = Vec::new();

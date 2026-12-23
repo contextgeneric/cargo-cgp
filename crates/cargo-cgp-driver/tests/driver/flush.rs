@@ -11,7 +11,7 @@ use cargo_cgp_driver::emitter::{
 };
 use cargo_cgp_error_processing::{
     AmbiguousNames, COALESCED_SITE_LABEL, Cause, Causes, ChainNode, DepNode, Field, FieldFix,
-    FieldIssue, Leaf, PendingNote, Resolved, ResolvedClass,
+    FieldIssue, Leaf, PendingNote, Resolved, ResolvedClass, Subject,
 };
 use rustc_errors::codes::E0277;
 use rustc_errors::{
@@ -45,7 +45,7 @@ fn failure(consumer: &str, fields: &[&str], class: ResolvedClass) -> Resolved {
                 paths: vec![vec![
                     ChainNode::Hop(DepNode::Consumer {
                         trait_ref: consumer.to_owned(),
-                        context: "App".to_owned(),
+                        subject: Subject::Type("App".to_owned()),
                         is_context: true,
                     }),
                     ChainNode::Leaf(leaf.clone()),
@@ -289,7 +289,7 @@ fn through_shared(consumer: &str, shared: &str, caret: Span) -> BufEntry {
                 1,
                 ChainNode::Hop(DepNode::Consumer {
                     trait_ref: shared.to_owned(),
-                    context: "App".to_owned(),
+                    subject: Subject::Type("App".to_owned()),
                     is_context: true,
                 }),
             );

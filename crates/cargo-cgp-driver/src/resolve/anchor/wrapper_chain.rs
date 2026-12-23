@@ -1,6 +1,8 @@
 //! The foreign-wrapper anchor: descending a `where`-clause chain to a CGP consumer.
 
-use cargo_cgp_error_processing::{Causes, ChainNode, DepNode, Leaf, Resolved, ResolvedClass};
+use cargo_cgp_error_processing::{
+    Causes, ChainNode, DepNode, Leaf, Resolved, ResolvedClass, Subject,
+};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};
@@ -45,7 +47,7 @@ pub fn resolve_wrapper_chain(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<R
         let wrapper = trait_ref.print_only_trait_path().to_string();
         let top_node = DepNode::Trait {
             trait_ref: wrapper.clone(),
-            self_ty: self_ty.to_string(),
+            subject: Subject::Type(self_ty.to_string()),
         };
 
         // Descend each unmet supertrait of the impl's own trait, collecting a cause per CGP handoff
@@ -144,9 +146,10 @@ fn collect_wrapper_chain_causes<'tcx>(
     let trait_ref = obligation.skip_binder().trait_ref;
     let node = DepNode::Trait {
         trait_ref: trait_ref.print_only_trait_path().to_string(),
-        self_ty: tcx
-            .erase_and_anonymize_regions(trait_ref.self_ty())
-            .to_string(),
+        subject: Subject::Type(
+            tcx.erase_and_anonymize_regions(trait_ref.self_ty())
+                .to_string(),
+        ),
     };
     let mut next_chain = chain.to_vec();
     next_chain.push(node);

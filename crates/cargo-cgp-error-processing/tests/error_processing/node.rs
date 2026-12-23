@@ -1,6 +1,6 @@
 //! The label of each kind of hop, and the hops below a dispatch step to a fieldless variant.
 
-use cargo_cgp_error_processing::{DepNode, PartialKind, PartialValue};
+use cargo_cgp_error_processing::{DepNode, PartialKind, PartialValue, Subject};
 
 /// The builder of `target` with `host` set.
 fn builder(target: &str) -> PartialValue {
@@ -19,7 +19,7 @@ fn builder(target: &str) -> PartialValue {
 fn each_kind_of_hop_prints_the_template_of_its_code() {
     let consumer = |context: &str, is_context| DepNode::Consumer {
         trait_ref: "CanGreet<u32>".to_owned(),
-        context: context.to_owned(),
+        subject: Subject::Type(context.to_owned()),
         is_context,
     };
     let labels = [
@@ -32,24 +32,25 @@ fn each_kind_of_hop_prints_the_template_of_its_code() {
             "[CGP-E101] consumer trait impl `CanGreet<u32>` for `Person`",
         ),
         (
-            DepNode::PartialConsumer {
+            DepNode::Consumer {
                 trait_ref: "CanGreet<u32>".to_owned(),
-                value: builder("Page"),
+                subject: Subject::Partial(builder("Page")),
+                is_context: false,
             },
             "[CGP-E101] consumer trait impl `CanGreet<u32>` for the builder of `Page` with `host` set",
         ),
         (
             DepNode::Provider {
                 trait_ref: "Greeter<u32>".to_owned(),
-                context: "App".to_owned(),
+                subject: Subject::Type("App".to_owned()),
                 provider: "GreetHello".to_owned(),
             },
             "[CGP-E102] provider trait impl `Greeter<u32>` with context `App` for provider `GreetHello`",
         ),
         (
-            DepNode::PartialProvider {
+            DepNode::Provider {
                 trait_ref: "Greeter<u32>".to_owned(),
-                value: builder("Page"),
+                subject: Subject::Partial(builder("Page")),
                 provider: "GreetHello".to_owned(),
             },
             "[CGP-E102] provider trait impl `Greeter<u32>` for provider `GreetHello` on the builder of `Page` with `host` set",
@@ -73,14 +74,14 @@ fn each_kind_of_hop_prints_the_template_of_its_code() {
         (
             DepNode::Trait {
                 trait_ref: "HasName".to_owned(),
-                self_ty: "App".to_owned(),
+                subject: Subject::Type("App".to_owned()),
             },
             "[CGP-E104] trait impl `HasName` for `App`",
         ),
         (
-            DepNode::PartialTrait {
+            DepNode::Trait {
                 trait_ref: "HasName".to_owned(),
-                value: builder("Page"),
+                subject: Subject::Partial(builder("Page")),
             },
             "[CGP-E104] trait impl `HasName` for the builder of `Page` with `host` set",
         ),
@@ -109,24 +110,24 @@ fn a_hop_below_a_fieldless_variant_writes_nil_in_its_trait_and_its_type() {
         (
             DepNode::Consumer {
                 trait_ref: list(),
-                context: list(),
+                subject: Subject::Type(list()),
                 is_context: true,
             },
             DepNode::Consumer {
                 trait_ref: nil(),
-                context: nil(),
+                subject: Subject::Type(nil()),
                 is_context: true,
             },
         ),
         (
             DepNode::Provider {
                 trait_ref: list(),
-                context: list(),
+                subject: Subject::Type(list()),
                 provider: provider(),
             },
             DepNode::Provider {
                 trait_ref: nil(),
-                context: nil(),
+                subject: Subject::Type(nil()),
                 provider: provider(),
             },
         ),
@@ -145,43 +146,45 @@ fn a_hop_below_a_fieldless_variant_writes_nil_in_its_trait_and_its_type() {
         (
             DepNode::Trait {
                 trait_ref: list(),
-                self_ty: list(),
+                subject: Subject::Type(list()),
             },
             DepNode::Trait {
                 trait_ref: nil(),
-                self_ty: nil(),
+                subject: Subject::Type(nil()),
             },
         ),
         (
-            DepNode::PartialConsumer {
+            DepNode::Consumer {
                 trait_ref: list(),
-                value: builder("Page<Product![]>"),
+                subject: Subject::Partial(builder("Page<Product![]>")),
+                is_context: false,
             },
-            DepNode::PartialConsumer {
+            DepNode::Consumer {
                 trait_ref: nil(),
-                value: builder("Page<Product![]>"),
+                subject: Subject::Partial(builder("Page<Product![]>")),
+                is_context: false,
             },
         ),
         (
-            DepNode::PartialProvider {
+            DepNode::Provider {
                 trait_ref: list(),
-                value: builder("Page<Product![]>"),
+                subject: Subject::Partial(builder("Page<Product![]>")),
                 provider: provider(),
             },
-            DepNode::PartialProvider {
+            DepNode::Provider {
                 trait_ref: nil(),
-                value: builder("Page<Product![]>"),
+                subject: Subject::Partial(builder("Page<Product![]>")),
                 provider: provider(),
             },
         ),
         (
-            DepNode::PartialTrait {
+            DepNode::Trait {
                 trait_ref: list(),
-                value: builder("Page<Product![]>"),
+                subject: Subject::Partial(builder("Page<Product![]>")),
             },
-            DepNode::PartialTrait {
+            DepNode::Trait {
                 trait_ref: nil(),
-                value: builder("Page<Product![]>"),
+                subject: Subject::Partial(builder("Page<Product![]>")),
             },
         ),
     ];

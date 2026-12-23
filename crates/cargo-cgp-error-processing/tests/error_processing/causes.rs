@@ -2,7 +2,7 @@
 
 use cargo_cgp_error_processing::{
     AdapterFix, Cause, Causes, ChainNode, CoreProviderFix, DepNode, FieldIssue, Leaf, NotAProvider,
-    PartialKind, PartialValue, ProvidesFix, coalesce_underived_fields, root_cause_lead,
+    PartialKind, PartialValue, ProvidesFix, Subject, coalesce_underived_fields, root_cause_lead,
 };
 
 use super::support::field_leaf;
@@ -15,7 +15,7 @@ fn field_cause_via(consumer: &str, name: &str, owner: &str, issue: FieldIssue) -
         paths: vec![vec![
             ChainNode::Hop(DepNode::Consumer {
                 trait_ref: consumer.to_owned(),
-                context: owner.to_owned(),
+                subject: Subject::Type(owner.to_owned()),
                 is_context: true,
             }),
             ChainNode::Leaf(leaf.clone()),
@@ -28,7 +28,7 @@ fn field_cause_via(consumer: &str, name: &str, owner: &str, issue: FieldIssue) -
 fn wrapper_hop() -> DepNode {
     DepNode::Trait {
         trait_ref: "CanGreetChecked".to_owned(),
-        self_ty: "App".to_owned(),
+        subject: Subject::Type("App".to_owned()),
     }
 }
 
@@ -227,7 +227,7 @@ fn heading_commutes_with_grouping() {
 fn provider_hop(provider: &str) -> ChainNode {
     ChainNode::Hop(DepNode::Provider {
         trait_ref: "Greeter".to_owned(),
-        context: "App".to_owned(),
+        subject: Subject::Type("App".to_owned()),
         provider: provider.to_owned(),
     })
 }
@@ -291,14 +291,14 @@ fn a_hop_for_another_provider_above_a_not_a_provider_leaf_keeps_its_impl_form() 
 #[test]
 fn a_hop_on_a_partial_context_above_a_not_a_provider_leaf_keeps_its_impl_form() {
     let leaf = not_a_provider("NotAGreeter");
-    let hop = DepNode::PartialProvider {
+    let hop = DepNode::Provider {
         trait_ref: "Greeter".to_owned(),
-        value: PartialValue {
+        subject: Subject::Partial(PartialValue {
             kind: PartialKind::Builder,
             target: "Page".to_owned(),
             marked: Vec::new(),
             optional: Vec::new(),
-        },
+        }),
         provider: "NotAGreeter".to_owned(),
     };
     let causes = Causes::from_sub_chains([(

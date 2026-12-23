@@ -437,9 +437,9 @@ fn a_partial_value_is_named_in_words() {
         "the reference extractor of `Shape` with `Circle` ruled out"
     );
     assert_eq!(
-        ChainNode::Hop(DepNode::PartialTrait {
+        ChainNode::Hop(DepNode::Trait {
             trait_ref: "BuildField<Symbol!(\"host\")>".to_owned(),
-            value: builder(&["host"], &[]),
+            subject: Subject::Partial(builder(&["host"], &[])),
         })
         .render(),
         "[CGP-E104] trait impl `BuildField<Symbol!(\"host\")>` for the builder of `Person` with `host` set"

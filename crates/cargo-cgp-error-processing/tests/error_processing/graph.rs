@@ -4,7 +4,7 @@
 
 use std::collections::HashSet;
 
-use cargo_cgp_error_processing::{Bound, ChainNode, DepNode, DependencyGraph, Leaf};
+use cargo_cgp_error_processing::{Bound, ChainNode, DepNode, DependencyGraph, Leaf, Subject};
 
 use super::support::{self, trait_hop};
 
@@ -144,12 +144,12 @@ fn a_repeated_trait_still_names_its_generics_in_full() {
     // They are distinct nodes, with different providers, so the graph does not merge them.
     let parent = ChainNode::Hop(DepNode::Provider {
         trait_ref: "Handler<Big>".to_owned(),
-        context: "Ctx".to_owned(),
+        subject: Subject::Type("Ctx".to_owned()),
         provider: "P1".to_owned(),
     });
     let child = ChainNode::Hop(DepNode::Provider {
         trait_ref: "Handler<Big>".to_owned(),
-        context: "Ctx".to_owned(),
+        subject: Subject::Type("Ctx".to_owned()),
         provider: "P2".to_owned(),
     });
     let out = render(&[vec![parent, child, leaf("D")]]);
@@ -169,12 +169,12 @@ fn a_hop_whose_generics_differ_from_its_parent_keeps_its_full_form() {
     // full, as every hop is.
     let parent = ChainNode::Hop(DepNode::Provider {
         trait_ref: "ValueEncoder<Outer>".to_owned(),
-        context: "Ctx".to_owned(),
+        subject: Subject::Type("Ctx".to_owned()),
         provider: "EncodeRecord".to_owned(),
     });
     let child = ChainNode::Hop(DepNode::Provider {
         trait_ref: "ValueEncoder<Vec<Mid>>".to_owned(),
-        context: "Ctx".to_owned(),
+        subject: Subject::Type("Ctx".to_owned()),
         provider: "EncodeIterator".to_owned(),
     });
     let out = render(&[vec![parent, child, leaf("D")]]);

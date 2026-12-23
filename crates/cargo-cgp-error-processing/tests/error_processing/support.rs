@@ -1,7 +1,7 @@
 //! Builders for the values several test modules construct by hand: field leaves, trait hops, and
 //! redirect hops. A module with fixed defaults wraps these in a shorter local helper.
 
-use cargo_cgp_error_processing::{ChainNode, DepNode, Field, FieldFix, FieldIssue, Leaf};
+use cargo_cgp_error_processing::{ChainNode, DepNode, Field, FieldFix, FieldIssue, Leaf, Subject};
 
 /// The leaf for `owner`'s `name` field, in the given state.
 /// A missing field gets the usual fix: its struct derives `HasField` for its other fields, so
@@ -23,7 +23,7 @@ pub fn field_leaf(name: &str, owner: &str, issue: FieldIssue) -> Leaf {
 pub fn trait_hop(trait_ref: &str, self_ty: &str) -> ChainNode {
     ChainNode::Hop(DepNode::Trait {
         trait_ref: trait_ref.to_owned(),
-        self_ty: self_ty.to_owned(),
+        subject: Subject::Type(self_ty.to_owned()),
     })
 }
 

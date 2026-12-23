@@ -2,7 +2,7 @@
 
 use cargo_cgp_error_processing::{
     Bound, BoundFix, Cause, Causes, ChainNode, DepNode, FieldIssue, Leaf, Resolved, ResolvedClass,
-    group_by_shared_cause,
+    Subject, group_by_shared_cause,
 };
 
 use super::support::field_leaf;
@@ -19,7 +19,7 @@ fn failure(context: &str, consumer: &str, fields: &[&str]) -> Resolved {
                 paths: vec![vec![
                     ChainNode::Hop(DepNode::Consumer {
                         trait_ref: consumer.to_owned(),
-                        context: context.to_owned(),
+                        subject: Subject::Type(context.to_owned()),
                         is_context: true,
                     }),
                     ChainNode::Leaf(leaf.clone()),

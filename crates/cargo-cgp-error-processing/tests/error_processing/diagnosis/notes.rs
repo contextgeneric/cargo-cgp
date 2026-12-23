@@ -378,7 +378,7 @@ fn a_partly_contained_block_still_elides_its_shared_tail() {
 fn hops_below_a_fieldless_variant_write_empty_lists_as_nil() {
     let mut provider = DepNode::Provider {
         trait_ref: "Encoder<Product![]>".to_owned(),
-        context: "App".to_owned(),
+        subject: Subject::Type("App".to_owned()),
         provider: "UseContext".to_owned(),
     };
     provider.write_empty_lists_as_nil();
@@ -388,7 +388,7 @@ fn hops_below_a_fieldless_variant_write_empty_lists_as_nil() {
     );
     let mut trait_hop = DepNode::Trait {
         trait_ref: "HasArea".to_owned(),
-        self_ty: "Product![]".to_owned(),
+        subject: Subject::Type("Product![]".to_owned()),
     };
     trait_hop.write_empty_lists_as_nil();
     assert_eq!(
@@ -397,7 +397,7 @@ fn hops_below_a_fieldless_variant_write_empty_lists_as_nil() {
     );
     let mut consumer = DepNode::Consumer {
         trait_ref: "CanEncode<Product![]>".to_owned(),
-        context: "App".to_owned(),
+        subject: Subject::Type("App".to_owned()),
         is_context: true,
     };
     consumer.write_empty_lists_as_nil();

@@ -25,35 +25,18 @@ pub enum DepNode {
     Consumer {
         /// The consumer trait, with its arguments.
         trait_ref: String,
-        /// The type the trait is implemented for.
-        context: String,
-        /// Whether that type carries wiring of its own.
+        /// What the trait is implemented for.
+        subject: Subject,
+        /// Whether the subject is a type that carries wiring of its own; `false` for a partial
+        /// value, which is named in words alone.
         is_context: bool,
-    },
-    /// `CGP-E101`: a hop through a consumer-trait impl for a partial value of extensible data, a
-    /// builder or an extractor, named in words since its type is generated.
-    PartialConsumer {
-        /// The consumer trait, with its arguments.
-        trait_ref: String,
-        /// The partial value the trait is implemented for.
-        value: PartialValue,
     },
     /// `CGP-E102`: a hop through a provider's provider-trait impl.
     Provider {
         /// The provider trait, with its arguments after the context.
         trait_ref: String,
         /// The context the provider trait is implemented for.
-        context: String,
-        /// The provider.
-        provider: String,
-    },
-    /// `CGP-E102`: a hop through a provider's provider-trait impl whose context is a partial value
-    /// of extensible data, named in words since its type is generated.
-    PartialProvider {
-        /// The provider trait, with its arguments after the context.
-        trait_ref: String,
-        /// The partial value the provider trait is implemented with as its context.
-        value: PartialValue,
+        subject: Subject,
         /// The provider.
         provider: String,
     },
@@ -87,8 +70,8 @@ pub enum DepNode {
     Trait {
         /// The trait, with its arguments.
         trait_ref: String,
-        /// The type the trait is implemented for.
-        self_ty: String,
+        /// What the trait is implemented for.
+        subject: Subject,
     },
     /// `CGP-E105`: a hop through the step of a dispatch walk that tries one variant, whose payload
     /// the dispatched method is called with.
@@ -98,14 +81,26 @@ pub enum DepNode {
         /// The variant the step tries.
         variant: String,
     },
-    /// `CGP-E104`: a hop through a trait implemented for a partial value of extensible data, a
-    /// builder or an extractor, named in words since its type is generated.
-    PartialTrait {
-        /// The trait, with its arguments.
-        trait_ref: String,
-        /// The partial value the trait is implemented for.
-        value: PartialValue,
-    },
+}
+
+/// What a hop's trait is implemented for, or the context of a provider hop.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum Subject {
+    /// A type, rendered in full.
+    Type(String),
+    /// A partial value of extensible data, a builder or an extractor, named in words since its type
+    /// is generated.
+    Partial(PartialValue),
+}
+
+impl Subject {
+    /// The subject as a label names it: a type in backticks, or a partial value in words.
+    pub fn describe(&self) -> String {
+        match self {
+            Subject::Type(name) => format!("`{name}`"),
+            Subject::Partial(value) => value.describe(),
+        }
+    }
 }
 
 /// A partial value an extensible-data operation runs on (a record builder or an enum extractor),
@@ -199,28 +194,25 @@ impl DepNode {
         match self {
             DepNode::Consumer {
                 trait_ref,
-                context,
+                subject,
                 is_context,
             } => {
-                let subject = if *is_context { "context " } else { "" };
+                let noun = if *is_context { "context " } else { "" };
                 format!(
-                    "[{DEP_CONSUMER_TRAIT_IMPL}] consumer trait impl `{trait_ref}` for {subject}`{context}`"
+                    "[{DEP_CONSUMER_TRAIT_IMPL}] consumer trait impl `{trait_ref}` for {noun}{}",
+                    subject.describe()
                 )
             }
             DepNode::Provider {
                 trait_ref,
-                context,
+                subject: Subject::Type(context),
                 provider,
             } => format!(
                 "[{DEP_PROVIDER_TRAIT_IMPL}] provider trait impl `{trait_ref}` with context `{context}` for provider `{provider}`"
             ),
-            DepNode::PartialConsumer { trait_ref, value } => format!(
-                "[{DEP_CONSUMER_TRAIT_IMPL}] consumer trait impl `{trait_ref}` for {}",
-                value.describe()
-            ),
-            DepNode::PartialProvider {
+            DepNode::Provider {
                 trait_ref,
-                value,
+                subject: Subject::Partial(value),
                 provider,
             } => format!(
                 "[{DEP_PROVIDER_TRAIT_IMPL}] provider trait impl `{trait_ref}` for provider `{provider}` on {}",
@@ -236,18 +228,13 @@ impl DepNode {
             DepNode::Redirect { path, table, .. } => {
                 format!("[{DEP_REDIRECT_LOOKUP}] redirect lookup to `{path}` in `{table}`")
             }
-            DepNode::Trait { trait_ref, self_ty } => {
-                format!("[{DEP_TRAIT_IMPL}] trait impl `{trait_ref}` for `{self_ty}`")
-            }
+            DepNode::Trait { trait_ref, subject } => format!(
+                "[{DEP_TRAIT_IMPL}] trait impl `{trait_ref}` for {}",
+                subject.describe()
+            ),
             DepNode::Dispatch { method, variant } => {
                 format!(
                     "[{DEP_DISPATCH_STEP}] the dispatch of `{method}` to the variant `{variant}`"
-                )
-            }
-            DepNode::PartialTrait { trait_ref, value } => {
-                format!(
-                    "[{DEP_TRAIT_IMPL}] trait impl `{trait_ref}` for {}",
-                    value.describe()
                 )
             }
         }
@@ -258,7 +245,7 @@ impl DepNode {
     /// Write each empty list in the hop's types as `Nil`, the payload a fieldless variant
     /// dispatches. Every hop renders a standalone `Nil` as the `Product![]` a program writes. The
     /// hops below a dispatch step to a fieldless variant hold that variant's payload, which the
-    /// leaf and the `@Component.Nil` entry name `Nil`.
+    /// leaf and the `@Component.Nil` entry name `Nil`. A partial value is left as it is.
     ///
     /// Precondition: the hop is below a dispatch step to a fieldless variant, where each
     /// [`EMPTY_PRODUCT`] stands for that variant's `Nil` payload (assumed: such a hop's types hold
@@ -269,25 +256,24 @@ impl DepNode {
         }
         match self {
             DepNode::Consumer {
-                trait_ref, context, ..
+                trait_ref, subject, ..
             }
             | DepNode::Provider {
-                trait_ref, context, ..
+                trait_ref, subject, ..
             }
-            | DepNode::ProviderRequired {
+            | DepNode::Trait { trait_ref, subject } => {
+                nil(trait_ref);
+                if let Subject::Type(name) = subject {
+                    nil(name);
+                }
+            }
+            DepNode::ProviderRequired {
                 trait_ref, context, ..
             } => {
                 nil(trait_ref);
                 nil(context);
             }
-            DepNode::PartialConsumer { trait_ref, .. }
-            | DepNode::PartialProvider { trait_ref, .. }
-            | DepNode::PartialTrait { trait_ref, .. } => nil(trait_ref),
             DepNode::Redirect { key, .. } => nil(key),
-            DepNode::Trait { trait_ref, self_ty } => {
-                nil(trait_ref);
-                nil(self_ty);
-            }
             DepNode::Dispatch { .. } => {}
         }
     }

@@ -24,10 +24,10 @@ use cargo_cgp_error_processing::{
     MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring, NearMiss,
     NotAProvider, PartialLacksDataTrait, PayloadWithoutTrait, PendingNote,
     ProviderForOtherArguments, ProvidesFix, Resolved, ResolvedClass, RoutingFix,
-    SourceWithoutErrorKind, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,
-    VariantsNotExtracted, WiringWithoutProviderFor, cause_headline, cause_notes, cause_signature,
-    coalesced_headline, consumer_header, dependency_leaf_code, dependency_tree_leaf,
-    fix_help_messages, merged_cause, plan_resolved,
+    SourceWithoutErrorKind, Subject, UnboundedParameter, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted, WiringWithoutProviderFor, cause_headline,
+    cause_notes, cause_signature, coalesced_headline, consumer_header, dependency_leaf_code,
+    dependency_tree_leaf, fix_help_messages, merged_cause, plan_resolved,
 };
 
 use super::support::{self, field_leaf, trait_hop};
@@ -52,7 +52,7 @@ fn indent2(chain: &str) -> String {
 fn consumer(trait_ref: &str, context: &str) -> ChainNode {
     ChainNode::Hop(DepNode::Consumer {
         trait_ref: trait_ref.to_owned(),
-        context: context.to_owned(),
+        subject: Subject::Type(context.to_owned()),
         is_context: true,
     })
 }
@@ -61,7 +61,7 @@ fn consumer(trait_ref: &str, context: &str) -> ChainNode {
 fn provider(trait_ref: &str, context: &str, provider: &str) -> ChainNode {
     ChainNode::Hop(DepNode::Provider {
         trait_ref: trait_ref.to_owned(),
-        context: context.to_owned(),
+        subject: Subject::Type(context.to_owned()),
         provider: provider.to_owned(),
     })
 }

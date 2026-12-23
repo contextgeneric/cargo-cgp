@@ -7,7 +7,7 @@
 use std::ops::Deref;
 
 use crate::diagnosis::leaf::{Leaf, NotAProvider};
-use crate::diagnosis::node::{ChainNode, DepNode, PartialValue};
+use crate::diagnosis::node::{ChainNode, DepNode, PartialValue, Subject};
 
 /// One recovered root cause: the leaf it names for the note heading, and every root→leaf path that
 /// reaches it. A leaf reached one way has a single path, the common case; a leaf reached through a
@@ -195,7 +195,7 @@ pub struct Resolved {
 /// Reword the provider-trait hop directly above a [`Leaf::NotAProvider`] of the same provider. The
 /// hop reads as a step through the provider's impl of the trait, which the leaf beneath says does
 /// not exist, so it becomes the requirement it is ([`DepNode::ProviderRequired`]). It stays a step
-/// of the chain with every fact it carried.
+/// of the chain with every fact it carried. A hop whose context is a partial value stays as it is.
 fn reword_unimplemented_provider_hop(path: &mut [ChainNode]) {
     let [
         ..,
@@ -210,7 +210,7 @@ fn reword_unimplemented_provider_hop(path: &mut [ChainNode]) {
     };
     if let DepNode::Provider {
         trait_ref,
-        context,
+        subject: Subject::Type(context),
         provider,
     } = hop
         && provider == leaf_provider

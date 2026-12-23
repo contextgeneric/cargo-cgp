@@ -45,7 +45,7 @@ pub use diagnosis::{
     ProviderImplWithoutMacro, ProviderNotDeclared, ProviderTraitInUses, ProvidesFix,
     QuestionMarkOnForeignError, RaiserEntryFacts, RedirectCollision, Requirement, Resolved,
     ResolvedClass, RoutingFacts, RoutingFix, RoutingHint, SourceWithoutErrorKind, SpanPolicy,
-    StepsFix, SuggestedCall, UnboundedParameter, UndeclaredRequirement, UndeclaredTrait,
+    StepsFix, Subject, SuggestedCall, UnboundedParameter, UndeclaredRequirement, UndeclaredTrait,
     UnderivedFields, UnimportedAbstractType, UnresolvedWiringName, UntypedRaise,
     UseTypeMisspelling, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
     WiredSegment, WiringConflict, WiringHop, WiringHopFacts, WiringKey, WiringOverflow,
