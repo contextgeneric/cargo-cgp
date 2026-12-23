@@ -48,8 +48,8 @@ pub struct CrateFacts {
     pub ambiguous_with_glob_items: OnceCell<AmbiguousNames>,
 }
 
-/// The facts of a context that keeps them in its core, each asked of the compiler until it
-/// answers, and then never again.
+/// The facts of a context that keeps them in its field `emitter_core`, each asked of the compiler
+/// until it answers, and then never again.
 #[cgp_module(KnowsCrateFacts)]
 #[uses(CanReadCrateFacts)]
 pub mod known_crate_facts {

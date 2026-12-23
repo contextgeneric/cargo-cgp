@@ -1,8 +1,9 @@
 //! Tests for what the emitter's core keeps of a finished diagnostic
 //! ([`cargo_cgp_driver::emitter::EmitterCore`]), over a core without an inner emitter.
 //!
-//! `tests/driver/pending.rs` holds the decision that the flush makes on the recorded spans. These
-//! tests hold that the tails record the right ones, by settling the buffer as the flush does.
+//! `tests/driver/pending.rs` holds the decision that the flush makes on the recorded spans and
+//! headlines. These tests hold that the tails record the right ones, by settling the buffer as the
+//! flush does.
 
 use cargo_cgp_driver::emitter::{BufEntry, EmitterCore, Resolution, settle_pending};
 use rustc_errors::{DiagInner, Level, MultiSpan};

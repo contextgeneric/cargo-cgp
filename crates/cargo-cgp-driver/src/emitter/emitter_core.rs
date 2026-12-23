@@ -15,8 +15,8 @@ use crate::emitter::output::{Output, lock_output};
 use crate::emitter::placement::{Placement, placement};
 use crate::emitter::stage::{Resolution, ResolvedFailure};
 
-/// The state that every transformed diagnostic passes through on its way to the compiler's own
-/// emitter `E`: the buffer, and what decides whether a diagnostic is shown.
+/// The state that every diagnostic shares on its way to the compiler's own emitter `E`: the buffer,
+/// what decides whether a diagnostic is shown, and what the edits and the flush read of the crate.
 #[derive(HasField)]
 pub struct EmitterCore<E> {
     /// The compiler's own emitter and the diagnostics buffered for it, shared with the panic hook
@@ -39,7 +39,8 @@ pub struct EmitterCore<E> {
     /// ([`settle_pending`](crate::emitter::settle_pending)) to drop one that arrived before its
     /// failure.
     pub cgp_spans: Vec<Span>,
-    /// The crate facts the post-processing reads, decided once the compiler can answer.
+    /// The crate facts that the post-processing and the flush read, decided once the compiler can
+    /// answer.
     pub facts: CrateFacts,
     /// Where the note on a panic in the emitter asks the reader to report it.
     pub bug_report_url: &'static str,
@@ -136,7 +137,7 @@ impl<E> EmitterCore<E> {
         // where the emission order lets it elide what an earlier block drew, and a consumer failure
         // is additionally grouped there with every failure sharing one of its root causes.
         // Everything else is emitted verbatim at its place in the flush's order. The flush happens
-        // in `Drop`, the only point after every diagnostic has arrived.
+        // in the emitter's `Drop`, the only point after every diagnostic has arrived.
         let entry = match placement(resolution, cascade, declined_headers) {
             Placement::Resolved((resolved, note, coalescible)) => {
                 BufEntry::Resolved(Box::new(ResolvedEntry {
