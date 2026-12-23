@@ -23,6 +23,7 @@ use crate::emitter::crate_facts::{
     CanDropMacroSuggestions, CanPostprocess, EMPTY_AMBIGUOUS_NAMES, KnowsCrateFacts,
 };
 use crate::emitter::deferred::{DeferredTarget, defer, is_deferring, register_target, take_queued};
+use crate::emitter::diagnostic_resolver::CanResolveDiagnostic;
 use crate::emitter::edit::{bound_candidate_lists, push_suggestion};
 use crate::emitter::emitter_core::EmitterCore;
 use crate::emitter::fallback::{render_or_untransformed, transform_or_original};
@@ -32,11 +33,7 @@ use crate::emitter::output::{lock_output, register_output};
 use crate::emitter::pipeline::{
     CanEditBuffer, CanReadUnprovableRequirements, CanRunStage, Reshape, apply_reshape,
 };
-use crate::emitter::stage::{
-    CgpImplMisuses, Resolution, RestatesCgpImplMisuse, UnimportedMemory, resolve_or_rewrite,
-    restates_rejected_derive,
-};
-use crate::resolve::ResolveCtx;
+use crate::emitter::stage::{CgpImplMisuses, Resolution, UnimportedMemory};
 use crate::resolve::cache::ResolveCache;
 
 /// The transforming half of the emitter, which transforms CGP diagnostics before delegating to the
@@ -143,24 +140,7 @@ impl<E: Emitter> CgpEmitter<E> {
             Some(Claim::Drop) => return,
             Some(Claim::Take(reshape)) => return self.reshape(diag, reshape),
         }
-        let cx = tcx.map(|tcx| ResolveCtx {
-            tcx,
-            cache: &self.resolve_cache,
-        });
-        let resolution = match resolve_or_rewrite(cx, &mut diag, &self.names, |resolved| {
-            self.restates_cgp_impl_misuse(resolved)
-        }) {
-            Resolution::Resolved(failure)
-                if restates_rejected_derive(
-                    tcx,
-                    &self.rejected_variant_spans,
-                    &failure.resolved,
-                ) =>
-            {
-                Resolution::Drop
-            }
-            resolution => resolution,
-        };
+        let resolution = self.resolve_diagnostic(tcx, &mut diag);
         self.finish(diag, original, resolution);
     }
 

@@ -11,16 +11,18 @@ use crate::emitter::{
     ArgumentReaderComponent, AutoDispatchOverlapStage, CgpEmitter, CgpImplMisuseStage,
     CheckAtUnitParametersStage, CheckEntryPreferrerComponent, CompositeStepOutOfOrderStage,
     ConsumerTraitAsKeyStage, CrateFactReaderComponent, DerivedComponentWithoutArgsStage,
-    DiagnosticReaderComponent, DiagnosticTypeProviderComponent, DropMacrolessConsequence,
-    DuplicateCheckStage, DuplicateCheckTraitStage, EntryParametersStage, FirstTake,
-    GenericDefaultImplStage, GetterReturnsNonCopyStage, LogFieldNotLogValueStage, LoopKeyStage,
-    MessageSearcherComponent, MissingUseProviderStage, OrphanConflictStage,
+    DiagnosticReaderComponent, DiagnosticResolverComponent, DiagnosticTypeProviderComponent,
+    DropMacrolessConsequence, DuplicateCheckStage, DuplicateCheckTraitStage, EntryParametersStage,
+    FirstTake, GenericDefaultImplStage, GetterReturnsNonCopyStage, LogFieldNotLogValueStage,
+    LoopKeyStage, MessageSearcherComponent, MissingUseProviderStage, OrphanConflictStage,
     ProviderTraitInUsesStage, QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner,
     RecordRejectedVariant, ReportMacrolessProvider, SpanReaderComponent, SpanTypeProviderComponent,
     StageComponent, UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
     UnresolvedWiringOverflowStage, UntypedRaiseStage, WiringConflictStage, WrapForeignErrorStage,
 };
-use crate::emitter_context::{PreferEntryWithObligation, ReadCrateFactsFromTls};
+use crate::emitter_context::{
+    PreferEntryWithObligation, ReadCrateFactsFromTls, ResolveThroughAnchors,
+};
 
 delegate_components! {
     <E: Emitter> CgpEmitter<E> {
@@ -34,6 +36,7 @@ delegate_components! {
         ]: ReadDiagInner,
         CrateFactReaderComponent: ReadCrateFactsFromTls,
         CheckEntryPreferrerComponent: PreferEntryWithObligation,
+        DiagnosticResolverComponent: ResolveThroughAnchors,
         // The first stage that claims a diagnostic decides it, so the order is behavior.
         StageComponent: FirstTake<Product![
             RecordRejectedVariant,
@@ -71,6 +74,6 @@ delegate_components! {
 check_components! {
     <'tcx, E: Emitter> CgpEmitter<E> {
         CrateFactReaderComponent,
-        [CheckEntryPreferrerComponent, StageComponent]: TyCtxt<'tcx>,
+        [CheckEntryPreferrerComponent, DiagnosticResolverComponent, StageComponent]: TyCtxt<'tcx>,
     }
 }

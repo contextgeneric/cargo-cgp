@@ -14,6 +14,7 @@ mod containment;
 mod core_field;
 mod crate_facts;
 mod deferred;
+mod diagnostic_resolver;
 mod edit;
 mod emitter_core;
 mod fallback;
@@ -41,6 +42,7 @@ pub use deferred::{
     Handling, KeptFatal, MAX_ROUNDS, contained_lookup, drain_queue, override_required_analysis,
     transform_deferred, unless_fatal,
 };
+pub use diagnostic_resolver::*;
 pub use edit::{merged_span, postprocess_multispan};
 pub use emitter_core::EmitterCore;
 pub use fallback::*;

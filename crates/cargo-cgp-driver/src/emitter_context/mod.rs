@@ -3,7 +3,9 @@
 
 mod check_entry;
 mod crate_facts;
+mod resolver;
 mod wiring;
 
 pub use check_entry::*;
 pub use crate_facts::*;
+pub use resolver::*;
