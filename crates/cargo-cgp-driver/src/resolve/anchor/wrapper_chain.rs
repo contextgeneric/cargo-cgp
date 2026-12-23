@@ -1,7 +1,8 @@
 //! The foreign-wrapper anchor: descending a `where`-clause chain to a CGP consumer.
 
 use cargo_cgp_error_processing::{
-    Causes, ChainNode, DepNode, Leaf, Resolved, ResolvedClass, Subject,
+    CanMergeCauses as _, Causes, ChainNode, DepNode, Leaf, RealLeaf, Resolved, ResolvedClass,
+    Subject,
 };
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
@@ -52,7 +53,7 @@ pub fn resolve_wrapper_chain(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<R
 
         // Descend each unmet supertrait of the impl's own trait, collecting a cause per CGP handoff
         // reached beneath it.
-        let mut causes: Vec<(Leaf, Vec<ChainNode>)> = Vec::new();
+        let mut causes: Vec<(Leaf, Vec<ChainNode<RealLeaf>>)> = Vec::new();
         for &(clause, _) in tcx
             .explicit_super_clauses_of(trait_ref.def_id)
             .skip_binder()
@@ -71,7 +72,7 @@ pub fn resolve_wrapper_chain(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<R
             // Head every cause's paths with the impl's own trait (the code the programmer wrote),
             // and keep one cause per distinct leaf, since separate supertraits can descend to the
             // same one.
-            let causes = Causes::from_sub_chains(causes).headed_by(&top_node);
+            let causes = cx.from_sub_chains(causes).headed_by(&top_node);
             return Some(Resolved {
                 context: self_ty.to_string(),
                 consumers: vec![wrapper],
@@ -118,7 +119,7 @@ fn collect_wrapper_chain_causes<'tcx>(
     obligation: ty::PolyTraitClause<'tcx>,
     chain: &[DepNode],
     depth: u32,
-    out: &mut Vec<(Leaf, Vec<ChainNode>)>,
+    out: &mut Vec<(Leaf, Vec<ChainNode<RealLeaf>>)>,
 ) {
     let tcx = cx.tcx;
     if depth > MAX_WRAPPER_DEPTH {
@@ -171,7 +172,7 @@ fn collect_wrapper_chain_causes<'tcx>(
 fn consumer_handoff_causes<'tcx>(
     cx: ResolveCtx<'_, 'tcx>,
     obligation: ty::PolyTraitClause<'tcx>,
-) -> Option<Causes> {
+) -> Option<Causes<RealLeaf>> {
     let tcx = cx.tcx;
     let trait_ref = obligation.skip_binder().trait_ref;
     let context = tcx.erase_and_anonymize_regions(trait_ref.self_ty());
@@ -240,9 +241,12 @@ fn wrapper_chain_children<'tcx>(
 
 /// Prepend a top-to-bottom list of ordinary-hop nodes to `path`, so `chain[0]` becomes the
 /// outermost node above the recovered CGP chain.
-fn prepend_chain(chain: &[DepNode], mut path: Vec<ChainNode>) -> Vec<ChainNode> {
+fn prepend_chain(
+    chain: &[DepNode],
+    mut path: Vec<ChainNode<RealLeaf>>,
+) -> Vec<ChainNode<RealLeaf>> {
     for hop in chain.iter().rev() {
-        path.insert(0, ChainNode::Hop(hop.clone()));
+        path.insert(0, ChainNode::<RealLeaf>::Hop(hop.clone()));
     }
     path
 }

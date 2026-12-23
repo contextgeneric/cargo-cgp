@@ -6,44 +6,73 @@
 
 use std::ops::Deref;
 
-use crate::diagnosis::leaf::{Leaf, NotAProvider};
-use crate::diagnosis::node::{ChainNode, DepNode, PartialValue, Subject};
+use cgp::prelude::*;
 
-/// One recovered root cause: the leaf it names for the note heading, and every root→leaf path that
-/// reaches it. A leaf reached one way has a single path, the common case; a leaf reached through a
-/// shared trait several providers depend on has several, which the
-/// [dependency graph](crate::DependencyGraph) merges when it renders. Keeping several paths on one
-/// cause preserves the *one cause per distinct leaf* invariant the de-duplication signatures, the
-/// consumer coalescing, and the derive `help`s all rely on. For a coalesced underived-field cause
-/// the heading `leaf` is the merged [`Leaf::UnderivedFields`], while the paths still terminate at
-/// the individual per-field leaves so the graph branches to each.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Cause {
-    /// The leaf the note heading names (its lead, code, and derive `help` come from this).
-    pub leaf: Leaf,
-    /// Every root→leaf path that reaches this cause, each a full chain of nodes (interior hops then
-    /// the terminal leaf node).
-    pub paths: Vec<Vec<ChainNode>>,
-}
+use crate::diagnosis::cause::{
+    CanOmitStep, CanRecognizeUnimplementedProvider, CanReconcileCause, HasLeafType,
+};
+use crate::diagnosis::leaf::RealLeaf;
+use crate::diagnosis::node::{
+    __ChainNode, ChainNode, DepNode, HasChainTypes, PartialValue, Subject,
+};
 
-/// The root causes of one failure.
-///
-/// Invariant: one [`Cause`] per distinct leaf, each holding every path that reaches it; every
-/// constructor normalizes and the field is private. Reads go through [`Deref`] to `[Cause]`.
-///
-/// See `cgp-knowledge-base/cargo-cgp/implementation/dependency-graph-rendering.md`.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Causes(Vec<Cause>);
+/// The causes of a failure, beside the functions that keep one cause for each distinct leaf.
+#[cgp_module(CanMergeCauses)]
+#[use_type(HasLeafType.Leaf, HasChainTypes.{open ChainNode})]
+#[uses(
+    HasLeafType<Leaf: Clone + PartialEq>,
+    CanReconcileCause<Leaf>,
+    CanRecognizeUnimplementedProvider<Leaf>
+)]
+pub mod merge_causes {
+    use super::{
+        CanRecognizeUnimplementedProvider, CanReconcileCause, ChainNode, DepNode, HasChainTypes,
+        HasLeafType, Subject,
+    };
 
-impl Causes {
+    /// One recovered root cause: the leaf it names for the note heading, and every root→leaf path
+    /// that reaches it. A leaf reached one way has a single path, the common case; a leaf reached
+    /// through a shared trait several providers depend on has several, which the
+    /// [dependency graph](crate::DependencyGraph) merges when it renders. Keeping several paths on
+    /// one cause preserves the *one cause per distinct leaf* invariant the de-duplication
+    /// signatures, the consumer coalescing, and the derive `help`s all rely on. For a coalesced
+    /// underived-field cause the heading `leaf` is the merged
+    /// [`Leaf::UnderivedFields`](crate::Leaf::UnderivedFields), while the paths still terminate at
+    /// the individual per-field leaves so the graph branches to each.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct Cause {
+        /// The leaf the note heading names (its lead, code, and derive `help` come from this).
+        pub leaf: Leaf,
+        /// Every root→leaf path that reaches this cause, each a full chain of nodes (interior hops
+        /// then the terminal leaf node).
+        pub paths: Vec<Vec<ChainNode>>,
+    }
+
+    /// The root causes of one failure.
+    ///
+    /// Invariant: one [`Cause`] per distinct leaf, each holding every path that reaches it. Every
+    /// function that adds a cause goes through `add_cause`, and the field is hidden outside this
+    /// file. Reads go through [`Deref`](std::ops::Deref) to `[Cause]`.
+    ///
+    /// See `cgp-knowledge-base/cargo-cgp/implementation/dependency-graph-rendering.md`.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct Causes {
+        pub(super) causes: Vec<Cause>,
+    }
+
     /// Collect `(leaf, path)` sub-chains, one per way the walk reached a root cause, grouping the
     /// paths that reach one leaf onto a single cause. The walk's own result folds through
     /// this, which keeps a shared trait's diamond intact: a leaf reached twice keeps both
     /// routes rather than only the first.
-    pub fn from_sub_chains(chains: impl IntoIterator<Item = (Leaf, Vec<ChainNode>)>) -> Self {
-        let mut causes = Causes::default();
-        for (leaf, path) in chains {
-            causes.add(leaf, path);
+    pub fn from_sub_chains(
+        &self,
+        chains: impl IntoIterator<Item = (Leaf, Vec<ChainNode>)>,
+    ) -> Causes {
+        let mut causes = Causes { causes: Vec::new() };
+        for (leaf, mut path) in chains {
+            self.reword_unimplemented_provider_hop(&mut path);
+            let paths = Vec::from([path]);
+            self.add_cause(&mut causes, Cause { leaf, paths });
         }
         causes
     }
@@ -51,94 +80,110 @@ impl Causes {
     /// Merge several failures' causes into one set: the emitter's coalesced block, and any anchor
     /// that collects a walk per wired component. Total and associative, which a
     /// concatenation followed by a separate merge would not be.
-    pub fn union(parts: impl IntoIterator<Item = Self>) -> Self {
-        let mut merged = Causes::default();
+    pub fn union_causes(&self, parts: impl IntoIterator<Item = Causes>) -> Causes {
+        let mut merged = Causes { causes: Vec::new() };
         for part in parts {
-            for cause in part.0 {
-                merged.add_cause(cause);
+            for cause in part.causes {
+                self.add_cause(&mut merged, cause);
             }
         }
         merged
     }
 
-    /// Leave out the builder step whose method is `step` from each unset field's step `help`, as
-    /// [`Leaf::without_step`] does for one leaf.
-    pub fn without_step(&mut self, step: &str) {
-        for cause in &mut self.0 {
-            cause.leaf.without_step(step);
-        }
-    }
-
-    /// Head every path with `node`, so a recovered CGP chain hangs beneath the trait the programmer
-    /// actually wrote (the wrapper an `impl` block names). Prepending a single constant hop cannot
-    /// change any leaf's identity, so the grouping is unaffected and the operation needs no
-    /// re-merge.
-    pub fn headed_by(&self, node: &DepNode) -> Self {
-        Causes(
-            self.0
-                .iter()
-                .map(|cause| Cause {
-                    leaf: cause.leaf.clone(),
-                    paths: cause
-                        .paths
-                        .iter()
-                        .map(|path| {
-                            let mut path = path.clone();
-                            path.insert(0, ChainNode::Hop(node.clone()));
-                            path
-                        })
-                        .collect(),
-                })
-                .collect(),
-        )
-    }
-
-    /// File one `(leaf, path)` sub-chain under its leaf.
-    fn add(&mut self, leaf: Leaf, mut path: Vec<ChainNode>) {
-        reword_unimplemented_provider_hop(&mut path);
-        self.add_cause(Cause {
-            leaf,
-            paths: vec![path],
-        });
-    }
-
     /// Fold `cause` in, extending the entry for its leaf rather than adding a second one: the
-    /// single place the invariant is maintained, which is why every constructor routes through
-    /// here. An exact duplicate path is dropped: the [dependency graph](crate::DependencyGraph)
-    /// merges paths by structural identity when it renders, so keeping it would change nothing but
-    /// the work.
-    fn add_cause(&mut self, cause: Cause) {
-        match self.0.iter_mut().find(|seen| seen.leaf == cause.leaf) {
+    /// single place the invariant is maintained, which is why every way to add a cause routes
+    /// through here. An exact duplicate path is dropped: the
+    /// [dependency graph](crate::DependencyGraph) merges paths by structural identity when it
+    /// renders, so keeping it would change nothing but the work.
+    pub fn add_cause(&self, causes: &mut Causes, cause: Cause) {
+        let Cause { leaf, paths } = cause;
+        match causes.causes.iter_mut().find(|seen| seen.leaf == leaf) {
             Some(existing) => {
-                existing.leaf.reconcile_fix(&cause.leaf);
-                for path in cause.paths {
+                self.reconcile_cause(&mut existing.leaf, leaf);
+                for path in paths {
                     if !existing.paths.contains(&path) {
                         existing.paths.push(path);
                     }
                 }
             }
-            None => self.0.push(cause),
+            None => causes.causes.push(Cause { leaf, paths }),
+        }
+    }
+
+    /// Reword the provider-trait hop directly above the cause that the same provider has no impl
+    /// of the trait. The hop reads as a step through the provider's impl of the trait, which the
+    /// leaf beneath says does not exist, so it becomes the requirement it is
+    /// ([`DepNode::ProviderRequired`]). It stays a step of the chain with every fact it carried. A
+    /// hop whose context is a partial value stays as it is.
+    fn reword_unimplemented_provider_hop(&self, path: &mut [ChainNode]) {
+        let [.., ChainNode::Hop(hop), ChainNode::Leaf(leaf)] = path else {
+            return;
+        };
+        if let DepNode::Provider {
+            trait_ref,
+            subject: Subject::Type(context),
+            provider,
+        } = hop
+            && self.is_unimplemented_provider(leaf, provider)
+        {
+            *hop = DepNode::ProviderRequired {
+                trait_ref: std::mem::take(trait_ref),
+                context: std::mem::take(context),
+                provider: std::mem::take(provider),
+            };
         }
     }
 }
 
-impl FromIterator<Cause> for Causes {
-    /// Collect ready-made causes, folding any that name one leaf together, so collecting cannot
-    /// produce a `Causes` that breaks the invariant either.
-    fn from_iter<I: IntoIterator<Item = Cause>>(iter: I) -> Self {
-        let mut causes = Causes::default();
-        for cause in iter {
-            causes.add_cause(cause);
+// The methods of `Causes`, on the item the module generates for it, since a module takes no impl
+// block. None of them adds a cause.
+impl<Leaf: Clone> __Causes<Leaf, __ChainNode<Leaf>> {
+    /// Head every path with `node`, so a recovered CGP chain hangs beneath the trait the programmer
+    /// actually wrote (the wrapper an `impl` block names). Prepending a single constant hop cannot
+    /// change any leaf's identity, so the grouping is unaffected and the operation needs no
+    /// re-merge.
+    pub fn headed_by(&self, node: &DepNode) -> Self {
+        let causes = self.causes.iter().map(|cause| __Cause {
+            leaf: cause.leaf.clone(),
+            paths: cause
+                .paths
+                .iter()
+                .map(|path| {
+                    let mut path = path.clone();
+                    path.insert(0, __ChainNode::Hop(node.clone()));
+                    path
+                })
+                .collect(),
+        });
+        Self {
+            causes: causes.collect(),
         }
-        causes
     }
 }
 
-impl Deref for Causes {
-    type Target = [Cause];
+impl<Leaf, Node> Default for __Causes<Leaf, Node> {
+    /// No causes.
+    fn default() -> Self {
+        Self { causes: Vec::new() }
+    }
+}
+
+impl<Leaf, Node> Deref for __Causes<Leaf, Node> {
+    type Target = [__Cause<Leaf, Node>];
 
     fn deref(&self) -> &Self::Target {
-        &self.0
+        &self.causes
+    }
+}
+
+/// Leave out the builder step whose method is `step` from the steps that the `help` of each of
+/// `causes` names.
+#[cgp_fn(CanOmitStepOfCauses)]
+#[uses(CanOmitStep<Leaf>)]
+#[use_type(HasLeafType.Leaf, CanMergeCauses.{open Causes})]
+pub fn omit_step_of_causes(&self, causes: &mut Causes, step: &str) {
+    for cause in &mut causes.causes {
+        self.omit_step(&mut cause.leaf, step);
     }
 }
 
@@ -189,36 +234,5 @@ pub struct Resolved {
     /// mislabelled a context.
     pub subject_is_context: bool,
     /// The root causes, one entry per distinct leaf, in first-seen order.
-    pub causes: Causes,
-}
-
-/// Reword the provider-trait hop directly above a [`Leaf::NotAProvider`] of the same provider. The
-/// hop reads as a step through the provider's impl of the trait, which the leaf beneath says does
-/// not exist, so it becomes the requirement it is ([`DepNode::ProviderRequired`]). It stays a step
-/// of the chain with every fact it carried. A hop whose context is a partial value stays as it is.
-fn reword_unimplemented_provider_hop(path: &mut [ChainNode]) {
-    let [
-        ..,
-        ChainNode::Hop(hop),
-        ChainNode::Leaf(Leaf::NotAProvider(NotAProvider {
-            provider: leaf_provider,
-            ..
-        })),
-    ] = path
-    else {
-        return;
-    };
-    if let DepNode::Provider {
-        trait_ref,
-        subject: Subject::Type(context),
-        provider,
-    } = hop
-        && provider == leaf_provider
-    {
-        *hop = DepNode::ProviderRequired {
-            trait_ref: std::mem::take(trait_ref),
-            context: std::mem::take(context),
-            provider: std::mem::take(provider),
-        };
-    }
+    pub causes: Causes<RealLeaf>,
 }

@@ -6,7 +6,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use cargo_cgp_error_processing::{ChainNode, DepNode, Leaf, WiringOverflow};
+use cargo_cgp_error_processing::{ChainNode, DepNode, Leaf, RealLeaf, WiringOverflow};
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_data_structures::fx::FxHashSet;
 use rustc_data_structures::stable_hash::{StableHash, StableHasher};
@@ -20,7 +20,7 @@ pub struct SubCause {
     /// The classified leaf the sub-chain ends at.
     pub leaf: Leaf,
     /// The nodes from this node's own hop down to the leaf's node.
-    pub path: Vec<ChainNode>,
+    pub path: Vec<ChainNode<RealLeaf>>,
 }
 
 /// The owned result of resolving one node's subtree: its sub-causes, the fingerprints of every
@@ -67,9 +67,9 @@ impl SubResult {
     /// it has one; `reachable` holds the fingerprints of the obligations the path covers.
     pub fn cause(hop: Option<DepNode>, leaf: Leaf, reachable: &[Fingerprint]) -> Self {
         let path = hop
-            .map(ChainNode::Hop)
+            .map(ChainNode::<RealLeaf>::Hop)
             .into_iter()
-            .chain([ChainNode::Leaf(leaf.clone())])
+            .chain([ChainNode::<RealLeaf>::Leaf(leaf.clone())])
             .collect();
         Self {
             causes: vec![SubCause { path, leaf }],

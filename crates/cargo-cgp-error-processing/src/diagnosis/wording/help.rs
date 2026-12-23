@@ -1,5 +1,6 @@
 //! The `help` messages a resolved failure carries: the fixes its causes call for, merged.
 
+use crate::diagnosis::leaf::RealLeaf;
 use crate::diagnosis::resolved::Cause;
 use crate::diagnosis::wording::fixes::fixes_for;
 use crate::diagnosis::wording::{Group, Grouped, Help, WordGroup};
@@ -9,7 +10,7 @@ use crate::diagnosis::wording::{Group, Grouped, Help, WordGroup};
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/causes/README.md` for what merges and when a
 /// fix gets no `help`.
-pub fn fix_help_messages(causes: &[Cause]) -> Vec<String> {
+pub fn fix_help_messages(causes: &[Cause<RealLeaf>]) -> Vec<String> {
     merge_helps(causes.iter().map(|cause| fixes_for(&cause.leaf)))
 }
 

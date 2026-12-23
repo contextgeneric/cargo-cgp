@@ -6,12 +6,12 @@
 //! carries.
 
 use cargo_cgp_driver::emitter::{
-    BufEntry, ChainNodeSet, ResolvedEntry, coalesced_groups, insert_note, merged_diag,
-    render_blocks,
+    BufEntry, ChainNodeSet, InsertNote as _, MergedDiag as _, RenderBlocks as _, ResolvedEntry,
+    coalesced_groups,
 };
 use cargo_cgp_error_processing::{
-    AmbiguousNames, COALESCED_SITE_LABEL, Cause, Causes, ChainNode, DepNode, Field, FieldFix,
-    FieldIssue, Leaf, PendingNote, Resolved, ResolvedClass, Subject,
+    AmbiguousNames, COALESCED_SITE_LABEL, Cause, ChainNode, DepNode, Field, FieldFix, FieldIssue,
+    Leaf, PendingNote, RealLeaf, Resolved, ResolvedClass, Subject,
 };
 use rustc_errors::codes::E0277;
 use rustc_errors::{
@@ -19,6 +19,7 @@ use rustc_errors::{
 };
 use rustc_span::Span;
 
+use crate::driver::leaf_cx::{LeafCx, causes_of};
 use crate::driver::source;
 
 /// The source the carets point into: `first` is bytes 8 to 13, `second` 25 to 31, `third` 43 to 48.
@@ -29,31 +30,28 @@ const THIRD: (u32, u32) = (43, 48);
 
 /// A failure of `consumer` on `App` bottoming out on a missing field per name in `fields`.
 fn failure(consumer: &str, fields: &[&str], class: ResolvedClass) -> Resolved {
-    let causes: Causes = fields
-        .iter()
-        .map(|name| {
-            let leaf = Leaf::Field(Field {
-                name: (*name).to_owned(),
-                owner: "App".to_owned(),
-                issue: FieldIssue::Missing,
-                fix: FieldFix {
-                    confirmed: true,
-                    ..FieldFix::default()
-                },
-            });
-            Cause {
-                paths: vec![vec![
-                    ChainNode::Hop(DepNode::Consumer {
-                        trait_ref: consumer.to_owned(),
-                        subject: Subject::Type("App".to_owned()),
-                        is_context: true,
-                    }),
-                    ChainNode::Leaf(leaf.clone()),
-                ]],
-                leaf,
-            }
-        })
-        .collect();
+    let causes = causes_of(fields.iter().map(|name| {
+        let leaf = Leaf::Field(Field {
+            name: (*name).to_owned(),
+            owner: "App".to_owned(),
+            issue: FieldIssue::Missing,
+            fix: FieldFix {
+                confirmed: true,
+                ..FieldFix::default()
+            },
+        });
+        Cause::<RealLeaf> {
+            paths: vec![vec![
+                ChainNode::<RealLeaf>::Hop(DepNode::Consumer {
+                    trait_ref: consumer.to_owned(),
+                    subject: Subject::Type("App".to_owned()),
+                    is_context: true,
+                }),
+                ChainNode::<RealLeaf>::Leaf(leaf.clone()),
+            ]],
+            leaf,
+        }
+    }));
     Resolved {
         context: "App".to_owned(),
         consumers: vec![consumer.to_owned()],
@@ -116,7 +114,7 @@ fn text(messages: &[(DiagMessage, Style)]) -> String {
 
 /// The buffer rendered by the flush, with every group as `coalesced_groups` finds it.
 fn blocks(buffer: &[BufEntry]) -> Vec<DiagInner> {
-    render_blocks(
+    LeafCx.render_blocks(
         buffer,
         &coalesced_groups(buffer),
         &AmbiguousNames::default(),
@@ -239,7 +237,7 @@ fn a_merged_block_states_the_cause_once_and_names_every_consumer() {
         with_children.suggestions = Suggestions::Disabled;
         let other = error("CanBar", span(SECOND));
 
-        let merged = merged_diag(
+        let merged = LeafCx.merged_diag(
             &[&first, &second],
             &[&with_children, &other],
             &mut ChainNodeSet::new(),
@@ -280,22 +278,17 @@ fn a_merged_block_states_the_cause_once_and_names_every_consumer() {
 /// field.
 fn through_shared(consumer: &str, shared: &str, caret: Span) -> BufEntry {
     let mut resolved = failure(consumer, &["name"], ResolvedClass::Consumer);
-    let causes: Causes = resolved
-        .causes
-        .iter()
-        .cloned()
-        .map(|mut cause| {
-            cause.paths[0].insert(
-                1,
-                ChainNode::Hop(DepNode::Consumer {
-                    trait_ref: shared.to_owned(),
-                    subject: Subject::Type("App".to_owned()),
-                    is_context: true,
-                }),
-            );
-            cause
-        })
-        .collect();
+    let causes = causes_of(resolved.causes.iter().cloned().map(|mut cause| {
+        cause.paths[0].insert(
+            1,
+            ChainNode::<RealLeaf>::Hop(DepNode::Consumer {
+                trait_ref: shared.to_owned(),
+                subject: Subject::Type("App".to_owned()),
+                is_context: true,
+            }),
+        );
+        cause
+    }));
     resolved.causes = causes;
     let note = PendingNote {
         causes: resolved.causes.iter().cloned().collect(),
@@ -349,7 +342,7 @@ fn a_note_goes_ahead_of_the_first_help() {
             child(Sublevel::Help, "a fix"),
             child(Sublevel::Help, "another"),
         ];
-        insert_note(
+        LeafCx.insert_note(
             &mut with_help,
             &note,
             &mut ChainNodeSet::new(),
@@ -369,7 +362,7 @@ fn a_note_goes_ahead_of_the_first_help() {
         assert_eq!(text(&with_help.children[2].messages), "a fix");
 
         let mut no_help = error("header", span(FIRST));
-        insert_note(
+        LeafCx.insert_note(
             &mut no_help,
             &note,
             &mut ChainNodeSet::new(),

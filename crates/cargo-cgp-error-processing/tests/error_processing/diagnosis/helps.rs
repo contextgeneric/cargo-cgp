@@ -1,9 +1,9 @@
 //! The `help` lines a plan attaches: the fix each kind of cause calls for, merged per owner.
 
 use cargo_cgp_error_processing::{
-    Adapter, AdapterFix, BorrowShape, Causes, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
-    DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute,
-    FieldFix, FormatTrait, KeySegment, KeySegmentFix, MethodFix, NearMiss, PartialKind, PayloadFix,
+    Adapter, AdapterFix, BorrowShape, CopiedFieldFix, CoreProviderFix, CoreProviderHint, DeriveFix,
+    DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute, FieldFix,
+    FormatTrait, KeySegment, KeySegmentFix, MethodFix, NearMiss, PartialKind, PayloadFix,
     ProvidedComponent, ProvidesFix, RoutingFix, RoutingHint, SuggestedCall, borrowed_type,
 };
 
@@ -286,7 +286,7 @@ fn mixed_causes_get_one_help_per_kind_in_cause_order() {
 fn a_field_reached_with_two_required_types_is_one_cause_named_without_a_type() {
     // The required type is not part of the cause's identity, so the two routes stay one cause; they
     // disagree on the type, so the help names the field alone.
-    let causes = Causes::from_sub_chains([
+    let causes = LeafCx.from_sub_chains([
         (
             typed_missing_field("height", "App", Some("f64")),
             vec![consumer("CanRun", "App")],
@@ -303,7 +303,7 @@ fn a_field_reached_with_two_required_types_is_one_cause_named_without_a_type() {
     );
 
     // Routes that agree keep the type.
-    let causes = Causes::from_sub_chains([
+    let causes = LeafCx.from_sub_chains([
         (
             typed_missing_field("height", "App", Some("f64")),
             vec![consumer("CanRun", "App")],
@@ -333,7 +333,7 @@ fn a_missing_field_whose_fix_is_unconfirmed_gets_no_help() {
     assert!(fix_help_messages(&[app_cause(leaf.clone())]).is_empty());
 
     // One route that cannot confirm the fix makes the merged cause unconfirmed.
-    let causes = Causes::from_sub_chains([
+    let causes = LeafCx.from_sub_chains([
         (
             typed_missing_field("name", "App", Some("String")),
             vec![consumer("CanRun", "App")],
@@ -869,7 +869,7 @@ fn a_source_without_an_error_kind_keeps_only_the_fixes_every_route_agrees_on() {
 /// The `help`s of one cause reached by two routes, one ending at each of `leaves`.
 fn helps_of_two_routes(leaves: [Leaf; 2]) -> Vec<String> {
     let [first, second] = leaves;
-    let causes = Causes::from_sub_chains([
+    let causes = LeafCx.from_sub_chains([
         (first, vec![consumer("CanRun", "App")]),
         (second, vec![consumer("CanWalk", "App")]),
     ]);

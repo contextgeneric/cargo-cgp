@@ -1,7 +1,59 @@
 //! Builders for the values several test modules construct by hand: field leaves, trait hops, and
-//! redirect hops. A module with fixed defaults wraps these in a shorter local helper.
+//! redirect hops. A module with fixed defaults wraps these in a shorter local helper. [`LeafCx`]
+//! and the names beside it give the chain's types and functions over the shipped leaf.
 
-use cargo_cgp_error_processing::{ChainNode, DepNode, Field, FieldFix, FieldIssue, Leaf, Subject};
+use std::collections::HashSet;
+
+use cargo_cgp_error_processing::{
+    self as ep, CanMergeCauses as _, CauseDescriberComponent, CauseNotes as _,
+    CauseReconcilerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue, Leaf,
+    LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf, StepOmitterComponent, Subject,
+    UnimplementedProviderRecognizerComponent,
+};
+use cgp::prelude::*;
+
+/// A context over the shipped leaf, wired as the driver's contexts are.
+pub struct LeafCx;
+
+delegate_components! {
+    LeafCx {
+        LeafTypeProviderComponent: UseType<Leaf>,
+        [
+            CauseDescriberComponent,
+            CauseReconcilerComponent,
+            StepOmitterComponent,
+            UnimplementedProviderRecognizerComponent,
+        ]: MatchWholeLeaf,
+    }
+}
+
+/// A node of a chain that ends at a shipped leaf.
+pub type ChainNode = ep::ChainNode<RealLeaf>;
+
+/// A cause over the shipped leaf.
+pub type Cause = ep::Cause<RealLeaf>;
+
+/// The causes of a failure over the shipped leaf.
+pub type Causes = ep::Causes<RealLeaf>;
+
+/// `causes` folded into one set, one at a time.
+pub fn causes_of(causes: impl IntoIterator<Item = Cause>) -> Causes {
+    let mut merged = Causes::default();
+    for cause in causes {
+        LeafCx.add_cause(&mut merged, cause);
+    }
+    merged
+}
+
+/// The entry of `leaf` in the dependency tree.
+pub fn dependency_tree_leaf(leaf: &Leaf) -> String {
+    LeafCx.dependency_tree_leaf(leaf)
+}
+
+/// The note of `causes`, rendered alone.
+pub fn cause_notes(causes: &[Cause], header_leaf: Option<&Leaf>) -> Vec<String> {
+    LeafCx.cause_notes(causes, header_leaf, &mut HashSet::new())
+}
 
 /// The leaf for `owner`'s `name` field, in the given state.
 /// A missing field gets the usual fix: its struct derives `HasField` for its other fields, so

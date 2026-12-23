@@ -32,6 +32,7 @@ pub mod routing_hint;
 pub mod shape;
 pub mod signals;
 pub mod similar;
+pub mod small_leaf;
 pub mod support;
 pub mod syntax;
 pub mod tree;

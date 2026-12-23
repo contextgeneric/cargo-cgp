@@ -3,6 +3,10 @@
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 
+use cargo_cgp_error_processing::{
+    CauseDescriberComponent, CauseReconcilerComponent, Leaf, LeafTypeProviderComponent,
+    UnimplementedProviderRecognizerComponent,
+};
 use cgp::prelude::*;
 use rustc_errors::json::JsonEmitter;
 use rustc_middle::ty::TyCtxt;
@@ -81,6 +85,10 @@ delegate_components! {
             CheckEntryPreferrerComponent,
             DiagnosticResolverComponent,
             StageComponent,
+            LeafTypeProviderComponent,
+            CauseDescriberComponent,
+            CauseReconcilerComponent,
+            UnimplementedProviderRecognizerComponent,
         ]: SharedEmitterComponents,
     }
 }
@@ -93,5 +101,10 @@ check_components! {
             CrateFactReaderComponent,
         ],
         [CheckEntryPreferrerComponent, DiagnosticResolverComponent, StageComponent]: TyCtxt<'tcx>,
+        [
+            CauseDescriberComponent,
+            CauseReconcilerComponent,
+            UnimplementedProviderRecognizerComponent,
+        ]: Leaf,
     }
 }

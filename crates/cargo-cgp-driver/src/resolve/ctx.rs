@@ -5,16 +5,43 @@
 //! whole compilation, so the context is built per diagnostic inside that closure and borrows the
 //! cache rather than owning it.
 
+use cargo_cgp_error_processing::{
+    CauseReconcilerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf,
+    StepOmitterComponent, UnimplementedProviderRecognizerComponent,
+};
+use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::resolve::cache::ResolveCache;
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
-/// anchors and the walk. A detector that never reads the cache takes the `TyCtxt` alone.
+/// anchors and the walk, and the context that merges the causes they find. A detector that never
+/// reads the cache takes the `TyCtxt` alone.
 #[derive(Clone, Copy)]
 pub struct ResolveCtx<'a, 'tcx> {
     /// The compiler handle, valid only inside the emitter's `ty::tls::with_opt` closure.
     pub tcx: TyCtxt<'tcx>,
     /// The cache the emitter keeps for the whole compilation.
     pub cache: &'a ResolveCache,
+}
+
+delegate_components! {
+    <'a, 'tcx> ResolveCtx<'a, 'tcx> {
+        LeafTypeProviderComponent: UseType<Leaf>,
+        [
+            CauseReconcilerComponent,
+            StepOmitterComponent,
+            UnimplementedProviderRecognizerComponent,
+        ]: MatchWholeLeaf,
+    }
+}
+
+check_components! {
+    <'a, 'tcx> ResolveCtx<'a, 'tcx> {
+        [
+            CauseReconcilerComponent,
+            StepOmitterComponent,
+            UnimplementedProviderRecognizerComponent,
+        ]: Leaf,
+    }
 }

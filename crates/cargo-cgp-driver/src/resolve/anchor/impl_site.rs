@@ -1,6 +1,8 @@
 //! The impl-site anchor: a wiring failure surfaced inside a hand-written `impl Trait for Context`.
 
-use cargo_cgp_error_processing::{Causes, DepNode, Resolved, ResolvedClass, Subject};
+use cargo_cgp_error_processing::{
+    CanMergeCauses as _, Causes, DepNode, RealLeaf, Resolved, ResolvedClass, Subject,
+};
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Upcast as _};
 use rustc_span::Span;
@@ -132,7 +134,7 @@ fn wrapper_consumer_causes<'tcx>(
     cx: ResolveCtx<'_, 'tcx>,
     obligation: ty::PolyTraitClause<'tcx>,
     context: ty::Ty<'tcx>,
-) -> Option<(ResolvedClass, Causes)> {
+) -> Option<(ResolvedClass, Causes<RealLeaf>)> {
     let tcx = cx.tcx;
     let trait_ref = obligation.skip_binder().trait_ref;
     let wrapper = trait_ref.print_only_trait_path().to_string();
@@ -141,7 +143,7 @@ fn wrapper_consumer_causes<'tcx>(
         subject: Subject::Type(context.to_string()),
     };
 
-    let mut causes: Vec<Causes> = Vec::new();
+    let mut causes: Vec<Causes<RealLeaf>> = Vec::new();
     // Each supertrait the wrapper trait carries, instantiated for this `Self`. A CGP consumer trait
     // among them that does not hold is the wiring failure the wrapper surfaces.
     for &(clause, _) in tcx
@@ -179,7 +181,7 @@ fn wrapper_consumer_causes<'tcx>(
     // Head each recovered path with the wrapper hop, so the CGP chain hangs beneath the trait the
     // programmer wrote. The union keeps one cause per distinct leaf, so alternative paths to one
     // cause survive rather than only the first supertrait's.
-    let causes = Causes::union(causes).headed_by(&wrapper_node);
+    let causes = cx.union_causes(causes).headed_by(&wrapper_node);
     // Whether the wrapper trait is a CGP *consumer* trait or a plain wrapper, decided by its
     // fingerprint: a consumer trait carries a blanket impl routing to a provider trait
     // (`consumer_provider_trait`), while a hand-written wrapper like `CanHandleApiSend` has only

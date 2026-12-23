@@ -5,11 +5,10 @@
 use std::collections::HashSet;
 
 use cargo_cgp_error_processing::{
-    AssocTypeMismatch, Bound, ChainNode, DepNode, DependencyGraph, DispatchMismatchFix, Leaf,
-    Subject,
+    AssocTypeMismatch, Bound, CanDrawGraph as _, DepNode, DispatchMismatchFix, Leaf, Subject,
 };
 
-use super::support::{self, trait_hop};
+use super::support::{self, ChainNode, LeafCx, trait_hop};
 
 /// An interior `trait impl` hop labeled `name` (self type fixed to `Ctx`).
 fn hop(name: &str) -> ChainNode {
@@ -32,7 +31,7 @@ fn redirect(route: &str, key: &str) -> ChainNode {
 }
 
 fn render(paths: &[Vec<ChainNode>]) -> String {
-    DependencyGraph::from_paths(paths).render()
+    LeafCx.render_graph(&LeafCx::graph_from_paths(paths), &mut HashSet::new())
 }
 
 // Shows: a single path renders as one root with each node nested one level under the one before.
@@ -46,7 +45,7 @@ fn renders_a_linear_spine() {
 }
 
 // Shows: a prefix several paths share renders once, branching where the paths diverge
-//   (`DependencyGraph::from_paths`'s doc).
+//   (`graph_from_paths`'s doc).
 #[test]
 fn merges_a_shared_prefix_into_one_branching_tree() {
     // Two paths sharing `Con → Prov` diverge into two leaves: the shape a provider with two unmet
@@ -66,7 +65,7 @@ fn merges_a_shared_prefix_into_one_branching_tree() {
 }
 
 // Shows: a path head that is another path's child is not a top-level root, so only the deeper chain
-//   renders (`DependencyGraph::roots`'s doc).
+//   renders (`roots`'s doc).
 #[test]
 fn a_subsuming_chain_drops_the_contained_root() {
     // `Density → Area → D` and `Area → D`: `Area` is a head of the second path but also a child in
@@ -190,7 +189,7 @@ fn a_hop_whose_generics_differ_from_its_parent_keeps_its_full_form() {
 }
 
 // Shows: a label repeated within one path stays a distinct node, so the chain stays linear with no
-//   `(*)` (`from_paths`'s doc).
+//   `(*)` (`graph_from_paths`'s doc).
 #[test]
 fn a_within_path_label_repeat_stays_a_linear_chain() {
     // A single path passes through a same-labelled hop `R` twice: a recursive descent (a redirect
@@ -240,7 +239,7 @@ fn cross_path_redirects_differing_only_by_key_stay_distinct() {
 }
 
 // Shows: a redirect lookup with the same route and key in two paths merges into one node,
-//   `(*)`-referenced under the second (`from_paths`'s doc).
+//   `(*)`-referenced under the second (`graph_from_paths`'s doc).
 #[test]
 fn cross_path_redirects_with_the_same_key_merge() {
     // Same route *and* same key is genuinely the same lookup, so it merges across paths like any
@@ -258,10 +257,9 @@ fn cross_path_redirects_with_the_same_key_merge() {
     ");
 }
 
-// Property: an empty path set builds an empty graph, which renders as an empty string.
+// Property: an empty path set renders as an empty string.
 #[test]
 fn an_empty_path_set_renders_empty() {
-    assert!(DependencyGraph::from_paths(&[]).is_empty());
     insta::assert_snapshot!(render(&[]), @"");
 }
 
@@ -286,14 +284,14 @@ fn a_cycle_across_paths_terminates_and_is_marked() {
 /// blocks form when one mistake surfaces in several diagnostics that do not de-duplicate. The
 /// second keeps its own prefix and truncates at the subtree the first already drew.
 // Shows: a graph rendered against an earlier graph's `seen` set keeps its own hops, references the
-//   shared subtree as `(*)`, and still ends at the root cause (`render_seen` and `leaves_below`'s
+//   shared subtree as `(*)`, and still ends at the root cause (`render_graph` and `leaves_below`'s
 //   docs).
 #[test]
 fn a_second_graph_elides_what_the_first_drew() {
     let mut seen = HashSet::new();
 
-    let first = DependencyGraph::from_paths(&[vec![hop("Check"), hop("Shared"), leaf("missing")]]);
-    insta::assert_snapshot!(first.render_seen(&mut seen), @"
+    let first = LeafCx::graph_from_paths(&[vec![hop("Check"), hop("Shared"), leaf("missing")]]);
+    insta::assert_snapshot!(LeafCx.render_graph(&first, &mut seen), @"
     [CGP-E104] trait impl `Check` for `Ctx`
     └─ [CGP-E104] trait impl `Shared` for `Ctx`
       └─ [CGP-E117] the trait bound `missing` is not satisfied
@@ -302,14 +300,17 @@ fn a_second_graph_elides_what_the_first_drew() {
     // `Wrapper` is this graph's own hop and renders; `Shared` was drawn above, so its intervening
     // hops are referenced rather than repeated, but the chain still bottoms out at the root cause,
     // which the reader of *this* block would otherwise never see.
-    let second = DependencyGraph::from_paths(&[vec![
+    let second = LeafCx::graph_from_paths(&[vec![
         hop("Wrapper"),
         hop("Shared"),
         hop("Deep"),
         leaf("missing"),
     ]]);
-    assert!(!second.fully_elided_by(&seen), "its own root is unseen");
-    insta::assert_snapshot!(second.render_seen(&mut seen), @"
+    assert!(
+        !LeafCx.fully_elided_by(&second, &seen),
+        "its own root is unseen"
+    );
+    insta::assert_snapshot!(LeafCx.render_graph(&second, &mut seen), @"
     [CGP-E104] trait impl `Wrapper` for `Ctx`
     └─ [CGP-E104] trait impl `Shared` for `Ctx` (*)
       └─ [CGP-E117] the trait bound `missing` is not satisfied
@@ -346,11 +347,11 @@ fn a_wholly_redundant_graph_reports_itself_fully_elided() {
     let mut seen = HashSet::new();
     let paths = vec![vec![hop("Shared"), leaf("missing")]];
 
-    let first = DependencyGraph::from_paths(&paths);
-    assert!(!first.fully_elided_by(&seen), "nothing drawn yet");
-    let _ = first.render_seen(&mut seen);
+    let first = LeafCx::graph_from_paths(&paths);
+    assert!(!LeafCx.fully_elided_by(&first, &seen), "nothing drawn yet");
+    let _ = LeafCx.render_graph(&first, &mut seen);
 
-    assert!(DependencyGraph::from_paths(&paths).fully_elided_by(&seen));
+    assert!(LeafCx.fully_elided_by(&LeafCx::graph_from_paths(&paths), &seen));
 }
 
 /// A bare leaf hides no subtree, so it is drawn in full wherever a chain bottoms out on it: a
@@ -361,12 +362,12 @@ fn a_wholly_redundant_graph_reports_itself_fully_elided() {
 fn a_leaf_only_graph_is_never_elided() {
     let mut seen = HashSet::new();
     let paths = vec![vec![leaf("missing")]];
-    let _ = DependencyGraph::from_paths(&paths).render_seen(&mut seen);
-    assert!(!DependencyGraph::from_paths(&paths).fully_elided_by(&seen));
+    let _ = LeafCx.render_graph(&LeafCx::graph_from_paths(&paths), &mut seen);
+    assert!(!LeafCx.fully_elided_by(&LeafCx::graph_from_paths(&paths), &seen));
 }
 
 // Shows: a hop repeated within one path stays registered under its first occurrence, so a later
-//   path branches from the first (`DependencyGraph::from_paths`'s doc).
+//   path branches from the first (`graph_from_paths`'s doc).
 #[test]
 fn a_later_path_joins_the_first_occurrence_of_a_repeated_hop() {
     let out = render(&[
@@ -386,7 +387,10 @@ fn a_later_path_joins_the_first_occurrence_of_a_repeated_hop() {
 //   top-level root was drawn, and it has none).
 #[test]
 fn an_empty_graph_is_not_fully_elided() {
-    assert!(!DependencyGraph::from_paths(&[]).fully_elided_by(&HashSet::from([hop("Drawn")])));
+    assert!(!LeafCx.fully_elided_by(
+        &LeafCx::graph_from_paths(&[]),
+        &HashSet::from([hop("Drawn")])
+    ));
 }
 
 // Property: a graph with one root that no earlier graph drew is not fully elided
@@ -394,13 +398,16 @@ fn an_empty_graph_is_not_fully_elided() {
 #[test]
 fn a_graph_with_an_undrawn_root_is_not_fully_elided() {
     let mut seen = HashSet::new();
-    let _ = DependencyGraph::from_paths(&[vec![hop("Drawn"), leaf("a")]]).render_seen(&mut seen);
+    let _ = LeafCx.render_graph(
+        &LeafCx::graph_from_paths(&[vec![hop("Drawn"), leaf("a")]]),
+        &mut seen,
+    );
 
-    let graph = DependencyGraph::from_paths(&[
+    let graph = LeafCx::graph_from_paths(&[
         vec![hop("Drawn"), leaf("a")],
         vec![hop("Undrawn"), leaf("b")],
     ]);
-    assert!(!graph.fully_elided_by(&seen));
+    assert!(!LeafCx.fully_elided_by(&graph, &seen));
 }
 
 // Property: for all graphs, `seen` gains exactly the drawn nodes with children, since a leaf hides
@@ -409,11 +416,14 @@ fn a_graph_with_an_undrawn_root_is_not_fully_elided() {
 #[test]
 fn a_leaf_neither_joins_the_drawn_nodes_nor_elides() {
     let mut seen = HashSet::new();
-    let _ = DependencyGraph::from_paths(&[vec![hop("Drawn"), leaf("a")]]).render_seen(&mut seen);
+    let _ = LeafCx.render_graph(
+        &LeafCx::graph_from_paths(&[vec![hop("Drawn"), leaf("a")]]),
+        &mut seen,
+    );
     assert_eq!(seen, HashSet::from([hop("Drawn")]));
 
-    let bare = DependencyGraph::from_paths(&[vec![leaf("a")]]);
-    assert!(!bare.fully_elided_by(&HashSet::from([leaf("a")])));
+    let bare = LeafCx::graph_from_paths(&[vec![leaf("a")]]);
+    assert!(!LeafCx.fully_elided_by(&bare, &HashSet::from([leaf("a")])));
 }
 
 /// A leaf whose required component is part of its identity and not of its sentence, so two of them
@@ -445,10 +455,10 @@ fn an_elided_subtree_lists_each_root_cause_once_in_order() {
         shared(vec![leaf("last")]),
     ];
     let mut seen = HashSet::new();
-    let _ = DependencyGraph::from_paths(&paths).render_seen(&mut seen);
+    let _ = LeafCx.render_graph(&LeafCx::graph_from_paths(&paths), &mut seen);
 
     let headed = paths.map(|path| [vec![hop("Top")], path].concat());
-    insta::assert_snapshot!(DependencyGraph::from_paths(&headed).render_seen(&mut seen), @"
+    insta::assert_snapshot!(LeafCx.render_graph(&LeafCx::graph_from_paths(&headed), &mut seen), @"
     [CGP-E104] trait impl `Top` for `Ctx`
     └─ [CGP-E104] trait impl `Shared` for `Ctx` (*)
       ├─ [CGP-E117] the trait bound `first` is not satisfied

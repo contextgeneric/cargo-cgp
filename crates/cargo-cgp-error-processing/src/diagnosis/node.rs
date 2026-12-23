@@ -3,15 +3,17 @@
 //! A dependency chain is a sequence of these nodes rather than pre-rendered strings, so the
 //! [graph](super::graph) can compare nodes for identity (merging a hop or leaf several paths reach
 //! in common). Each [`DepNode`] variant is one `CGP-E1xx` chain-hop class carrying the names that
-//! class needs; the terminal root cause is the [`Leaf`], and a [`ChainNode`] is one or the other.
-//! Each node renders to the label template of its code.
+//! class needs; the terminal root cause is the context's leaf, and a [`ChainNode`] is one or the
+//! other. Each node renders to the label template of its code.
+
+use cgp::prelude::*;
 
 use crate::code::{
     DEP_CONSUMER_TRAIT_IMPL, DEP_DISPATCH_STEP, DEP_PROVIDER_TRAIT_IMPL, DEP_REDIRECT_LOOKUP,
     DEP_TRAIT_IMPL,
 };
-use crate::diagnosis::leaf::Leaf;
-use crate::diagnosis::wording::{dependency_tree_leaf, quoted_list};
+use crate::diagnosis::cause::HasLeafType;
+use crate::diagnosis::wording::{DependencyTreeLeaf, quoted_list};
 
 /// One interior hop of a dependency chain (a wiring step the walk descended), tagged by the
 /// `CGP-E1xx` rendering template it takes. The trait-bearing variants keep the trait reference
@@ -283,23 +285,32 @@ impl DepNode {
 /// How the driver renders a standalone empty list, the `Product![]` a program writes for `Nil`.
 pub const EMPTY_PRODUCT: &str = "Product![]";
 
-/// A node of the rendered dependency graph: an interior [`DepNode`] hop or the terminal root-cause
-/// [`Leaf`]. Node identity (used by the graph to merge shared nodes) is structural equality on this
-/// enum.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum ChainNode {
-    /// An interior hop of the chain.
-    Hop(DepNode),
-    /// The root cause the chain ends at.
-    Leaf(Leaf),
+/// The nodes of a chain, in a module without functions, so that a reader of them needs a leaf type
+/// and nothing else.
+#[cgp_module(HasChainTypes)]
+#[use_type(HasLeafType.Leaf)]
+pub mod chain_types {
+    use super::{DepNode, HasLeafType};
+
+    /// A node of the rendered dependency graph: an interior [`DepNode`] hop or the terminal root
+    /// cause. Node identity (used by the graph to merge shared nodes) is structural equality on
+    /// this enum.
+    #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+    pub enum ChainNode {
+        /// An interior hop of the chain.
+        Hop(DepNode),
+        /// The root cause the chain ends at.
+        Leaf(Leaf),
+    }
 }
 
-impl ChainNode {
-    /// The rendered label of this node: the hop template, or the terminal leaf's tree form.
-    pub fn render(&self) -> String {
-        match self {
-            ChainNode::Hop(hop) => hop.render(),
-            ChainNode::Leaf(leaf) => dependency_tree_leaf(leaf),
-        }
+/// The rendered label of `node`: the hop template, or the terminal leaf's tree form.
+#[cgp_fn]
+#[uses(DependencyTreeLeaf)]
+#[use_type(HasChainTypes.{open ChainNode})]
+pub fn render_node(&self, node: &ChainNode) -> String {
+    match node {
+        ChainNode::Hop(hop) => hop.render(),
+        ChainNode::Leaf(leaf) => self.dependency_tree_leaf(leaf),
     }
 }

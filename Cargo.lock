@@ -55,6 +55,7 @@ dependencies = [
 name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
+ "cgp",
  "insta",
  "termtree",
 ]

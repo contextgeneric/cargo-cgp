@@ -1,6 +1,10 @@
 //! The wiring that the contexts share: the types of their diagnostics, the providers of what the
 //! emitter asks, and the stages in the order they run.
 
+use cargo_cgp_error_processing::{
+    CauseDescriberComponent, CauseReconcilerComponent, Leaf, LeafTypeProviderComponent,
+    MatchWholeLeaf, UnimplementedProviderRecognizerComponent,
+};
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::Span;
@@ -43,6 +47,12 @@ delegate_components! {
         CrateFactReaderComponent: ReadCrateFactsFromTls,
         CheckEntryPreferrerComponent: PreferEntryWithObligation,
         DiagnosticResolverComponent: ResolveThroughAnchors,
+        LeafTypeProviderComponent: UseType<Leaf>,
+        [
+            CauseDescriberComponent,
+            CauseReconcilerComponent,
+            UnimplementedProviderRecognizerComponent,
+        ]: MatchWholeLeaf,
         // The first stage that claims a diagnostic decides it, so the order is behavior.
         StageComponent: FirstTake<Product![
             RecordRejectedVariant,

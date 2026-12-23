@@ -280,7 +280,7 @@ fn wrapper_header_reads_the_trait_not_the_consumer_trait() {
         consumers: vec!["CanHandleApiSend<QueryBalanceApi>".to_owned()],
         class: ResolvedClass::Wrapper,
         subject_is_context: true,
-        causes: [missing_field_cause()].into_iter().collect(),
+        causes: causes_of([missing_field_cause()]),
     };
     assert_eq!(
         consumer_header(&resolved),
@@ -300,7 +300,7 @@ fn wrapper_header_names_a_foreign_subject_plainly() {
         consumers: vec!["CanAddApiRoutes".to_owned()],
         class: ResolvedClass::Wrapper,
         subject_is_context: false,
-        causes: [missing_field_cause()].into_iter().collect(),
+        causes: causes_of([missing_field_cause()]),
     };
     assert_eq!(
         consumer_header(&resolved),

@@ -8,8 +8,10 @@
 //! outside r, a generic owner, and an owner printed with its path.
 
 use cargo_cgp_error_processing::{
-    Bound, Cause, Causes, DataTraitUnimplemented, DeriveFix, Leaf, follows_rejected_derive,
+    Bound, DataTraitUnimplemented, DeriveFix, Leaf, follows_rejected_derive,
 };
+
+use super::support::{Cause, Causes, causes_of};
 
 /// A missing `trait_name` on `owner`, the leaf a failed derive leaves behind.
 fn missing(owner: &str, trait_name: &str) -> Leaf {
@@ -22,13 +24,10 @@ fn missing(owner: &str, trait_name: &str) -> Leaf {
 
 /// The causes of `leaves`, each reached by an empty path.
 fn causes(leaves: Vec<Leaf>) -> Causes {
-    leaves
-        .into_iter()
-        .map(|leaf| Cause {
-            leaf,
-            paths: Vec::new(),
-        })
-        .collect()
+    causes_of(leaves.into_iter().map(|leaf| Cause {
+        leaf,
+        paths: Vec::new(),
+    }))
 }
 
 fn rejected() -> Vec<String> {

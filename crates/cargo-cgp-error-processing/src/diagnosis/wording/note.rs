@@ -2,38 +2,45 @@
 
 use std::collections::HashSet;
 
-use crate::diagnosis::graph::DependencyGraph;
-use crate::diagnosis::leaf::Leaf;
-use crate::diagnosis::node::ChainNode;
+use cgp::prelude::*;
+
+use crate::diagnosis::cause::HasLeafType;
+use crate::diagnosis::graph::CanDrawGraph;
+use crate::diagnosis::leaf::{Leaf, RealLeaf};
+use crate::diagnosis::node::{ChainNode, HasChainTypes};
 use crate::diagnosis::resolved::Cause;
-use crate::diagnosis::wording::lead::{dependency_leaf_code, root_cause_lead};
+use crate::diagnosis::wording::lead::DependencyTreeLeaf;
 
 /// The `root cause:` note(s) for a resolved failure. Every path of every cause is folded into one
-/// [`DependencyGraph`], which merges the nodes they share and renders the whole as a `cargo
-/// tree`-style diagram; the heading then names the distinct root cause(s) above it. The result is a
-/// single note (or none, for no causes), since the graph already fuses what separate per-root
-/// blocks would keep apart.
+/// [dependency graph](crate::DependencyGraph), which merges the nodes they share and renders the
+/// whole as a `cargo tree`-style diagram; the heading then names the distinct root cause(s) above
+/// it. The result is a single note (or none, for no causes), since the graph already fuses what
+/// separate per-root blocks would keep apart.
 ///
 /// `header_leaf` is the leaf the diagnostic's main message already states in full, if any: its lead
 /// is then dropped so the note does not repeat the header. A caller that rewords the header itself,
 /// as the emitter's coalesced block does, passes `None`: its header names the affected consumers
 /// rather than the cause, so every lead is worth keeping.
-pub fn cause_notes(causes: &[Cause], header_leaf: Option<&Leaf>) -> Vec<String> {
-    cause_notes_seen(causes, header_leaf, &mut HashSet::new())
-}
-
-/// [`cause_notes`] against a `seen` set shared with the other notes of one compilation, so a
-/// subtree an earlier note already drew is `(*)`-referenced here rather than repeated in full. See
-/// [`DependencyGraph::render_seen`].
-pub fn cause_notes_seen(
-    causes: &[Cause],
+///
+/// The `seen` set is shared with the other notes of one compilation, so a subtree an earlier note
+/// already drew is `(*)`-referenced here rather than repeated in full.
+#[cgp_fn]
+#[uses(CanDrawGraph, LeafLead, LeafList)]
+#[use_type(HasLeafType.{Leaf = Leaf}, HasChainTypes.{open ChainNode})]
+pub fn cause_notes(
+    &self,
+    causes: &[Cause<RealLeaf>],
     header_leaf: Option<&Leaf>,
     seen: &mut HashSet<ChainNode>,
 ) -> Vec<String> {
     if causes.is_empty() {
         return Vec::new();
     }
-    let graph = causes_graph(causes);
+    let paths: Vec<Vec<ChainNode>> = causes
+        .iter()
+        .flat_map(|cause| cause.paths.iter().cloned())
+        .collect();
+    let graph = Self::graph_from_paths(&paths);
 
     // The distinct root causes, in first-seen order: a leaf reached by several paths is named once.
     let mut leaves: Vec<&Leaf> = Vec::new();
@@ -53,47 +60,36 @@ pub fn cause_notes_seen(
     // before. The cost is bounded: a wholly-contained graph is by construction no larger than the
     // one that contains it, and the nodes still join `seen`, so later notes elide against this
     // block as usual.
-    let chain = if graph.fully_elided_by(seen) {
+    let chain = if self.fully_elided_by(&graph, seen) {
         let mut fresh = HashSet::new();
-        let rendered = graph.render_seen(&mut fresh);
+        let rendered = self.render_graph(&graph, &mut fresh);
         seen.extend(fresh);
         rendered
     } else {
-        graph.render_seen(seen)
+        self.render_graph(&graph, seen)
     };
     let note = match leaves.as_slice() {
-        [only] => leaf_lead(only, header_leaf)
+        [only] => self
+            .leaf_lead(only, header_leaf)
             .map(|lead| format!("{lead}\n{}", chain_heading(&chain)))
             .unwrap_or_else(|| chain_heading(&chain)),
         many => format!(
             "root causes:\n{}\n{}",
-            leaf_list(many),
+            self.leaf_list(many),
             chain_heading(&chain)
         ),
     };
     vec![note]
 }
 
-/// The dependency graph built from every path of every cause.
-fn causes_graph(causes: &[Cause]) -> DependencyGraph {
-    let paths: Vec<Vec<ChainNode>> = causes
-        .iter()
-        .flat_map(|cause| cause.paths.iter().cloned())
-        .collect();
-    DependencyGraph::from_paths(&paths)
-}
-
 /// The `- [code] lead` bullet per distinct root cause, one per line, for a `root causes:` heading.
-fn leaf_list(leaves: &[&Leaf]) -> String {
+#[cgp_fn]
+#[uses(DependencyTreeLeaf)]
+#[use_type(HasLeafType.Leaf)]
+fn leaf_list(&self, leaves: &[&Leaf]) -> String {
     leaves
         .iter()
-        .map(|leaf| {
-            format!(
-                "  - [{code}] {lead}",
-                code = dependency_leaf_code(leaf),
-                lead = root_cause_lead(leaf),
-            )
-        })
+        .map(|leaf| format!("  - {}", self.dependency_tree_leaf(leaf)))
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -106,15 +102,14 @@ fn leaf_list(leaves: &[&Leaf]) -> String {
 /// kind instead would drop a mismatch's lead even under a header that never mentioned it, as the
 /// emitter's coalesced block produces, where the header lists the affected consumers and the lead
 /// is the only place above the tree the cause appears.
-fn leaf_lead(leaf: &Leaf, header_leaf: Option<&Leaf>) -> Option<String> {
+#[cgp_fn]
+#[uses(HasLeafType<Leaf: PartialEq>, DependencyTreeLeaf)]
+#[use_type(HasLeafType.Leaf)]
+fn leaf_lead(&self, leaf: &Leaf, header_leaf: Option<&Leaf>) -> Option<String> {
     if header_leaf == Some(leaf) {
         return None;
     }
-    Some(format!(
-        "root cause: [{code}] {lead}",
-        code = dependency_leaf_code(leaf),
-        lead = root_cause_lead(leaf),
-    ))
+    Some(format!("root cause: {}", self.dependency_tree_leaf(leaf)))
 }
 
 /// The `this is required through the dependency chain:` heading with the rendered chain nested two

@@ -9,6 +9,7 @@
 
 mod auto_dispatch_overlap;
 mod body_mistake;
+mod cause;
 mod cgp_impl_misuse;
 mod check_tables;
 mod class_plan;
@@ -20,6 +21,7 @@ mod group;
 mod internal_error;
 mod leaf;
 mod macro_less_provider;
+mod match_whole_leaf;
 mod missing_use_provider;
 mod node;
 mod orphan;
@@ -40,6 +42,7 @@ mod wording;
 
 pub use auto_dispatch_overlap::*;
 pub use body_mistake::*;
+pub use cause::*;
 pub use cgp_impl_misuse::*;
 pub use check_tables::*;
 pub use class_plan::*;
@@ -51,6 +54,7 @@ pub use group::*;
 pub use internal_error::*;
 pub use leaf::*;
 pub use macro_less_provider::*;
+pub use match_whole_leaf::*;
 pub use missing_use_provider::*;
 pub use node::*;
 pub use orphan::*;

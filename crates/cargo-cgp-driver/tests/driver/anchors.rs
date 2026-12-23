@@ -3,11 +3,14 @@
 
 use cargo_cgp_driver::resolve::{ANCHORS, AnchorInput, AnchorKind};
 use cargo_cgp_error_processing::{
-    Bound, Causes, ChainNode, FieldAlreadySet, Leaf, Resolved, ResolvedClass, StepsFix,
+    Bound, CanMergeCauses as _, ChainNode, FieldAlreadySet, Leaf, RealLeaf, Resolved,
+    ResolvedClass, StepsFix,
 };
 use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};
 use rustc_span::DUMMY_SP;
+
+use crate::driver::leaf_cx::LeafCx;
 
 /// The position of `kind`'s entry in the list.
 fn position(kind: AnchorKind) -> usize {
@@ -132,7 +135,7 @@ fn resolved_with(leaf: Leaf) -> Resolved {
         consumers: vec!["BuildField".to_owned()],
         class: ResolvedClass::DataOperation,
         subject_is_context: false,
-        causes: Causes::from_sub_chains([(leaf.clone(), vec![ChainNode::Leaf(leaf)])]),
+        causes: LeafCx.from_sub_chains([(leaf.clone(), vec![ChainNode::<RealLeaf>::Leaf(leaf)])]),
     }
 }
 

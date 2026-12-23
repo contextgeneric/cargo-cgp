@@ -2,7 +2,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/rejected-derives.md`.
 
-use crate::diagnosis::{Cause, DataTraitUnimplemented, Leaf};
+use crate::diagnosis::{Cause, DataTraitUnimplemented, Leaf, RealLeaf};
 
 /// Whether every cause of a failure is an extensible-data trait that one of `rejected` lacks.
 /// `rejected` names the enums whose own `#[derive(CgpData)]` failed on a variant, so such a
@@ -12,7 +12,7 @@ use crate::diagnosis::{Cause, DataTraitUnimplemented, Leaf};
 /// [`Leaf::DataTraitUnimplemented`] whose owner's name, without its module path and its generic
 /// arguments, is in `rejected`. rustc prints the owner with its path when two types share its
 /// name, while `rejected` holds bare names.
-pub fn follows_rejected_derive(causes: &[Cause], rejected: &[String]) -> bool {
+pub fn follows_rejected_derive(causes: &[Cause<RealLeaf>], rejected: &[String]) -> bool {
     !causes.is_empty()
         && causes.iter().all(|cause| match &cause.leaf {
             Leaf::DataTraitUnimplemented(DataTraitUnimplemented { owner, .. }) => {

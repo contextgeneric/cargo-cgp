@@ -1,6 +1,8 @@
 //! The walk's entry points, and the fold of the root node's sub-result into a `Resolved`.
 
-use cargo_cgp_error_processing::{Causes, Resolved, ResolvedClass, WiringOverflow};
+use cargo_cgp_error_processing::{
+    CanMergeCauses as _, CanOmitStepOfCauses as _, Resolved, ResolvedClass, WiringOverflow,
+};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
 use crate::resolve::ctx::ResolveCtx;
@@ -144,7 +146,7 @@ pub fn compute_leaves<'tcx>(
 
     // One cause per distinct leaf; a leaf reached by several paths keeps each path, so the graph
     // can render the convergence rather than dropping every path but the first.
-    let mut causes = Causes::from_sub_chains(sub.causes.into_iter().map(|sc| (sc.leaf, sc.path)));
+    let mut causes = cx.from_sub_chains(sub.causes.into_iter().map(|sc| (sc.leaf, sc.path)));
 
     if causes.is_empty() {
         return None;
@@ -154,7 +156,7 @@ pub fn compute_leaves<'tcx>(
     // unset field therefore leaves it out, while a field set twice still names it.
     let top_ref = top.skip_binder().trait_ref;
     if let Some(step) = builder_step_method(tcx, top_ref.def_id) {
-        causes.without_step(&step);
+        cx.omit_step_of_causes(&mut causes, &step);
     }
 
     // The consumer trait is the seed obligation's own trait, named straight off its `DefId` with

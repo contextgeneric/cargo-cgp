@@ -12,8 +12,8 @@ use cargo_cgp_driver::emitter::{
     RestatesCgpImplMisuse, SpanTypeProviderComponent, StageComponent,
 };
 use cargo_cgp_error_processing::{
-    AdapterFix, Causes, CgpImplMisuse, ChainNode, Claim, ConsumerTraitInProviderImpl,
-    CoreProviderFix, Leaf, NotAProvider, ProvidesFix, Resolved, ResolvedClass,
+    AdapterFix, CanMergeCauses as _, CgpImplMisuse, ChainNode, Claim, ConsumerTraitInProviderImpl,
+    CoreProviderFix, Leaf, NotAProvider, ProvidesFix, RealLeaf, Resolved, ResolvedClass,
 };
 use cgp::prelude::*;
 use rustc_errors::codes::{E0277, E0308};
@@ -21,6 +21,7 @@ use rustc_errors::{DiagInner, ErrCode, Level, MultiSpan};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
+use crate::driver::leaf_cx::LeafCx;
 use crate::driver::source::with_source;
 
 /// The source the spans point into: the attribute, the impl, its header's trait name, and the `x`
@@ -134,10 +135,10 @@ fn failure(leaves: Vec<Leaf>) -> Resolved {
         consumers: vec!["CanGreet".to_owned()],
         class: ResolvedClass::Consumer,
         subject_is_context: true,
-        causes: Causes::from_sub_chains(
+        causes: LeafCx.from_sub_chains(
             leaves
                 .into_iter()
-                .map(|leaf| (leaf.clone(), vec![ChainNode::Leaf(leaf)])),
+                .map(|leaf| (leaf.clone(), vec![ChainNode::<RealLeaf>::Leaf(leaf)])),
         ),
     }
 }

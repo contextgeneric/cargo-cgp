@@ -1,6 +1,10 @@
 //! Rendering a resolution's deferred `root cause:` note into its diagnostic.
 
-use cargo_cgp_error_processing::{AmbiguousNames, Origin, PendingNote, postprocess_message};
+use cargo_cgp_error_processing::{
+    AmbiguousNames, ChainNode, HasChainTypes, HasLeafType, Leaf, Origin, PendingNote, RenderNote,
+    postprocess_message,
+};
+use cgp::prelude::*;
 use rustc_errors::{DiagInner, Sublevel};
 
 use crate::emitter::edit::subdiag;
@@ -10,7 +14,11 @@ use crate::emitter::flush::ChainNodeSet;
 /// `diag`, ahead of its `help`s, so each fix follows the cause it repairs. The note is
 /// post-processed on its own, since the rest of the diagnostic was already processed when it
 /// arrived and re-running the chain over it could compound.
+#[cgp_fn]
+#[uses(RenderNote)]
+#[use_type(HasLeafType.{Leaf = Leaf}, HasChainTypes.{open ChainNode})]
 pub fn insert_note(
+    &self,
     diag: &mut DiagInner,
     note: &PendingNote,
     seen: &mut ChainNodeSet,
@@ -21,8 +29,8 @@ pub fn insert_note(
     // cgp-knowledge-base/cargo-cgp/implementation/post-processing.md), so that branch has nothing
     // to match and the flag it needs is moot here.
     const HAS_FIELD_IMPLS: bool = false;
-    let notes: Vec<_> = note
-        .render(seen)
+    let notes: Vec<_> = self
+        .render_note(note, seen)
         .into_iter()
         .map(|text| {
             let text = postprocess_message(&text, HAS_FIELD_IMPLS, Origin::Rewritten, ambiguous)

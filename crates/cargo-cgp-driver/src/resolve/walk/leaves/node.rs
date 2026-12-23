@@ -1,6 +1,6 @@
 //! Resolving one node of the dependency graph, memoized at every node.
 
-use cargo_cgp_error_processing::{ChainNode, WiringOverflow};
+use cargo_cgp_error_processing::{ChainNode, RealLeaf, WiringOverflow};
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_data_structures::fx::FxHashSet;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt};
@@ -242,7 +242,7 @@ pub fn merge_children<'tcx>(
             }
             if let Some(hop) = &child_hop {
                 // Prepend this node's hop so the stored sub-path is rooted at this node.
-                sc.path.insert(0, ChainNode::Hop(hop.clone()));
+                sc.path.insert(0, ChainNode::<RealLeaf>::Hop(hop.clone()));
             }
             causes.push(sc);
         }
@@ -272,8 +272,8 @@ fn below_fieldless_variant(cause: &mut SubCause, variant: &str) {
     cause.leaf.below_fieldless_variant(variant);
     for node in &mut cause.path {
         match node {
-            ChainNode::Hop(hop) => hop.write_empty_lists_as_nil(),
-            ChainNode::Leaf(leaf) => leaf.below_fieldless_variant(variant),
+            ChainNode::<RealLeaf>::Hop(hop) => hop.write_empty_lists_as_nil(),
+            ChainNode::<RealLeaf>::Leaf(leaf) => leaf.below_fieldless_variant(variant),
         }
     }
 }
@@ -297,7 +297,9 @@ pub fn with_own_dispatch_hop<'tcx>(
 ) -> SubResult {
     if let Some(hop) = dispatch_step_hop(tcx, erased) {
         for cause in &mut result.causes {
-            cause.path.insert(0, ChainNode::Hop(hop.clone()));
+            cause
+                .path
+                .insert(0, ChainNode::<RealLeaf>::Hop(hop.clone()));
         }
     }
     result

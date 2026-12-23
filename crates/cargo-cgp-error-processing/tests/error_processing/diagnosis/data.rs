@@ -2,7 +2,8 @@
 //! `help`s, the data class headline, and the partial value a chain hop names in words.
 
 use cargo_cgp_error_processing::{
-    Causes, DeriveFix, FieldSteps, MethodFix, PartialKind, PartialValue, StepsFix, SuggestedCall,
+    CanOmitStepOfCauses as _, DeriveFix, FieldSteps, MethodFix, PartialKind, PartialValue,
+    StepsFix, SuggestedCall,
 };
 
 use super::*;
@@ -38,7 +39,7 @@ fn data_resolved(owner: &str, trait_ref: &str, causes: Vec<Cause>) -> Resolved {
         consumers: vec![trait_ref.to_owned()],
         class: ResolvedClass::DataOperation,
         subject_is_context: false,
-        causes: causes.into_iter().collect(),
+        causes: causes_of(causes),
     }
 }
 
@@ -549,10 +550,10 @@ fn a_field_set_twice_names_its_steps_only_when_two_set_it() {
 }
 
 // Property: for all causes, leaving out the step `s` removes `s` from every unset field's steps. It
-//   leaves the steps of a field set twice unchanged (`Leaf::without_step`'s doc).
+//   leaves the steps of a field set twice unchanged (`CanOmitStep`'s doc).
 #[test]
 fn the_called_step_is_left_out_of_an_unset_fields_steps_only() {
-    let mut causes = Causes::from_sub_chains([
+    let mut causes = LeafCx.from_sub_chains([
         (
             not_set(
                 &["config"],
@@ -571,7 +572,7 @@ fn the_called_step_is_left_out_of_an_unset_fields_steps_only() {
             vec![],
         ),
     ]);
-    causes.without_step("build_default_config");
+    LeafCx.omit_step_of_causes(&mut causes, "build_default_config");
     assert_eq!(
         fix_help_messages(&causes),
         [
@@ -593,7 +594,7 @@ fn routes_that_name_different_steps_keep_no_step_help() {
     ];
     for (first, second) in disagreeing {
         let case = format!("{first:?} and {second:?}");
-        let causes = Causes::from_sub_chains([
+        let causes = LeafCx.from_sub_chains([
             (
                 not_set(&["config"], first),
                 vec![trait_hop("BuildDatabase", "App")],

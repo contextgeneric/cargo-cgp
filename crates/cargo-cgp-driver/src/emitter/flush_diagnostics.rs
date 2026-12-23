@@ -9,7 +9,7 @@ use crate::emitter::buffer::{BufEntry, settle_pending};
 use crate::emitter::crate_facts::{EMPTY_AMBIGUOUS_NAMES, KnowsCrateFacts};
 use crate::emitter::emitter_core::{EmitterCore, HasEmitterCoreType};
 use crate::emitter::fallback::render_or_untransformed;
-use crate::emitter::flush::render;
+use crate::emitter::flush::CanRenderBuffer;
 use crate::emitter::order::sort_canonically;
 
 /// Emit the buffered diagnostics, in the canonical order ([`sort_canonically`]). If the rendering
@@ -18,7 +18,7 @@ use crate::emitter::order::sort_canonically;
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/merging.md`.
 #[cgp_fn(CanFlush)]
-#[uses(KnowsCrateFacts)]
+#[uses(KnowsCrateFacts, CanRenderBuffer)]
 #[use_type(HasEmitterCoreType.{open EmitterCore})]
 pub fn flush_diagnostics(&self, #[implicit] emitter_core: &EmitterCore) {
     let buffer = std::mem::take(&mut emitter_core.output().buffer);
@@ -58,7 +58,7 @@ pub fn flush_diagnostics(&self, #[implicit] emitter_core: &EmitterCore) {
             } else {
                 None
             };
-            render(buffer, ambiguous, repeats)
+            self.render_buffer(buffer, ambiguous, repeats)
         },
         |entry, note| entry.untransformed(Some(note)),
     );

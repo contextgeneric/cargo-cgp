@@ -2,7 +2,7 @@
 
 use crate::diagnosis::leaf::{
     DataTraitUnimplemented, Field, FieldIssue, FieldlessVariant, Leaf, MissingDispatchEntry,
-    MissingRedirectWiring, MissingWiring, PayloadWithoutTrait,
+    MissingRedirectWiring, MissingWiring, PayloadWithoutTrait, RealLeaf,
 };
 use crate::diagnosis::resolved::{Cause, Resolved};
 use crate::diagnosis::wording::lead::root_cause_lead;
@@ -16,7 +16,7 @@ use crate::diagnosis::wording::{
 /// to state at once fall back to the block's `class_sentence` with their count, and the note lists
 /// each. The class sentence stays the block's internal headline either way, the one the
 /// de-duplication ledger matches a declined re-report on.
-pub fn cause_headline(code: &str, class_sentence: &str, causes: &[Cause]) -> String {
+pub fn cause_headline(code: &str, class_sentence: &str, causes: &[Cause<RealLeaf>]) -> String {
     match merged_cause(causes) {
         Some(cause) => format!("[{code}] {cause}"),
         None => format!("[{code}] {class_sentence}: {} root causes", causes.len()),
@@ -28,7 +28,7 @@ pub fn cause_headline(code: &str, class_sentence: &str, causes: &[Cause]) -> Str
 /// missing from one provider's table, data traits one type lacks, dispatched payloads or fieldless
 /// variants that lack one trait). A long list names its first items and counts the rest, which the
 /// note lists in full. `None` for no causes, a mix, or causes that would name one item twice.
-pub fn merged_cause(causes: &[Cause]) -> Option<String> {
+pub fn merged_cause(causes: &[Cause<RealLeaf>]) -> Option<String> {
     match causes {
         [] => None,
         [only] => Some(root_cause_lead(&only.leaf)),
@@ -58,7 +58,7 @@ pub const COALESCED_SITE_LABEL: &str = "also required here";
 /// The headline of a block that coalesces several resolved failures sharing a root cause: the
 /// first member's class code, then the merged cause, or, for mixed causes, every member's class
 /// sentence with the cause count.
-pub fn coalesced_headline(members: &[&Resolved], causes: &[Cause]) -> String {
+pub fn coalesced_headline(members: &[&Resolved], causes: &[Cause<RealLeaf>]) -> String {
     let code = members
         .first()
         .map(|first| class_code(first))

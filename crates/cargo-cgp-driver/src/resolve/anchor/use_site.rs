@@ -1,6 +1,6 @@
 //! The by-component use-site anchor: re-checking every component the context wires.
 
-use cargo_cgp_error_processing::{Causes, Resolved, ResolvedClass};
+use cargo_cgp_error_processing::{CanMergeCauses as _, Causes, RealLeaf, Resolved, ResolvedClass};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
 
@@ -25,7 +25,7 @@ pub fn resolve_use_site(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolv
     // A diagnostic span can land on a provider struct as well as the real context (both are local
     // ADTs), so try each candidate and keep the first that actually wires a failing component.
     for context in context_candidates_from_spans(tcx, spans) {
-        let mut causes: Vec<Causes> = Vec::new();
+        let mut causes: Vec<Causes<RealLeaf>> = Vec::new();
         let mut consumers: Vec<String> = Vec::new();
         for (marker, params) in delegated_check_targets(tcx, context) {
             // Map the wired marker to its consumer trait and walk the real obligation
@@ -60,7 +60,7 @@ pub fn resolve_use_site(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolv
                 class: ResolvedClass::Consumer,
                 // The subject is the checked context itself.
                 subject_is_context: true,
-                causes: Causes::union(causes),
+                causes: cx.union_causes(causes),
             });
         }
     }

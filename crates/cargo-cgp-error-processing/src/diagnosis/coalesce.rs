@@ -1,6 +1,6 @@
 //! Coalescing root causes that share one fix into a single cause.
 
-use crate::diagnosis::leaf::{Field, FieldIssue, Leaf, UnderivedFields};
+use crate::diagnosis::leaf::{Field, FieldIssue, Leaf, RealLeaf, UnderivedFields};
 use crate::diagnosis::resolved::Cause;
 
 /// Coalesce causes that are each a *present-but-underived* field on the same struct into one
@@ -8,8 +8,8 @@ use crate::diagnosis::resolved::Cause;
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/dependency-graph-rendering.md` for why only a
 /// present field on one struct merges.
-pub fn coalesce_underived_fields(causes: &[Cause]) -> Vec<Cause> {
-    let mut out: Vec<Cause> = Vec::new();
+pub fn coalesce_underived_fields(causes: &[Cause<RealLeaf>]) -> Vec<Cause<RealLeaf>> {
+    let mut out: Vec<Cause<RealLeaf>> = Vec::new();
     // The owners already coalesced, so the group is emitted once, at its first member's position.
     let mut coalesced: Vec<&str> = Vec::new();
 
@@ -27,7 +27,7 @@ pub fn coalesce_underived_fields(causes: &[Cause]) -> Vec<Cause> {
             continue;
         }
 
-        let group: Vec<&Cause> = causes
+        let group: Vec<&Cause<RealLeaf>> = causes
             .iter()
             .filter(|candidate| {
                 matches!(
@@ -55,7 +55,7 @@ pub fn coalesce_underived_fields(causes: &[Cause]) -> Vec<Cause> {
             .iter()
             .flat_map(|cause| cause.paths.iter().cloned())
             .collect();
-        out.push(Cause {
+        out.push(Cause::<RealLeaf> {
             leaf: Leaf::UnderivedFields(UnderivedFields {
                 names,
                 owner: owner.clone(),

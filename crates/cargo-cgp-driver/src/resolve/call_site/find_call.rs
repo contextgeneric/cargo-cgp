@@ -43,7 +43,7 @@ pub fn resolve_call_site_through(
         let Some(context) = receiver_context(tcx, call.receiver) else {
             // A receiver typed by a type parameter of the enclosing item is no context, but a
             // consumer method called on it fails for a bound the item does not declare.
-            if let Some(resolved) = unbounded_receiver(tcx, &call) {
+            if let Some(resolved) = unbounded_receiver(cx, &call) {
                 return Some(resolved);
             }
             continue;

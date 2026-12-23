@@ -1,32 +1,41 @@
 //! The dependency graph: a DAG assembled from root→leaf paths, rendered `cargo tree`-style.
 //!
-//! The resolver produces one path of [`ChainNode`]s per way a root cause is reached. This module
-//! folds a set of such paths into a directed acyclic graph, merging every node several paths reach
-//! in common by structural identity, and renders it. A node reached again is drawn once and
-//! referenced with `(*)` (the convention `cargo tree` uses), so a shared dependency, a diamond, a
-//! super-root, and independent chains converging on one leaf all render correctly. The whole thing
-//! is a pure function over the structured nodes, so every shape is unit-tested without a compiler.
+//! The resolver produces one path of [`ChainNode`](super::ChainNode)s per way a root cause is
+//! reached. This module folds a set of such paths into a directed acyclic graph, merging every node
+//! several paths reach in common by structural identity, and renders it. A node reached again is
+//! drawn once and referenced with `(*)` (the convention `cargo tree` uses), so a shared dependency,
+//! a diamond, a super-root, and independent chains converging on one leaf all render correctly. The
+//! whole thing is a pure function over the structured nodes, so every shape is unit-tested without
+//! a compiler.
 
-use std::collections::{HashMap, HashSet};
+use cgp::prelude::*;
 
-use crate::diagnosis::node::ChainNode;
-use crate::tree::{DependencyTree, render_dependency_forest};
+/// The graph and its rendering, over the nodes of the context's chain.
+#[cgp_module(CanDrawGraph)]
+#[use_type(HasLeafType.Leaf, HasChainTypes.{open ChainNode})]
+#[uses(HasLeafType<Leaf: Clone + Eq + Hash>, RenderNode)]
+pub mod draw_graph {
+    use std::collections::{HashMap, HashSet};
+    use std::hash::Hash;
 
-/// A dependency DAG built from root→leaf paths. Nodes are deduplicated by structural identity, so a
-/// hop or leaf several paths share is one node with several parents and/or children; edges and path
-/// heads are kept in first-seen order for deterministic rendering.
-pub struct DependencyGraph {
-    /// Every distinct node, indexed by id (insertion order).
-    nodes: Vec<ChainNode>,
-    /// Each node's dependency children, unique and in first-seen order.
-    children: Vec<Vec<usize>>,
-    /// Whether each node is ever some node's child: the complement of "is a top-level root".
-    is_child: Vec<bool>,
-    /// The head (first node) of each input path, unique and in first-seen order.
-    heads: Vec<usize>,
-}
+    use crate::diagnosis::cause::HasLeafType;
+    use crate::diagnosis::node::{ChainNode, HasChainTypes, RenderNode};
+    use crate::tree::{DependencyTree, render_dependency_forest};
 
-impl DependencyGraph {
+    /// A dependency DAG built from root→leaf paths. Nodes are deduplicated by structural identity,
+    /// so a hop or leaf several paths share is one node with several parents and/or children; edges
+    /// and path heads are kept in first-seen order for deterministic rendering.
+    pub struct DependencyGraph {
+        /// Every distinct node, indexed by id (insertion order).
+        nodes: Vec<ChainNode>,
+        /// Each node's dependency children, unique and in first-seen order.
+        children: Vec<Vec<usize>>,
+        /// Whether each node is ever some node's child: the complement of "is a top-level root".
+        is_child: Vec<bool>,
+        /// The head (first node) of each input path, unique and in first-seen order.
+        heads: Vec<usize>,
+    }
+
     /// Fold a set of root→leaf paths into the graph. A node equal to one already seen in *another*
     /// path reuses its id, so a dependency several paths share becomes one node (a diamond); each
     /// adjacent pair adds a child edge, and each path's first node is recorded as a head.
@@ -36,7 +45,7 @@ impl DependencyGraph {
     /// recursive `RedirectLookup` resolving `Outer` then `Inner`, say, whose label omits the key,
     /// and merging those would fold the spine into a false cycle. Only a genuine cross-path
     /// convergence merges.
-    pub fn from_paths(paths: &[Vec<ChainNode>]) -> Self {
+    pub fn graph_from_paths(paths: &[Vec<ChainNode>]) -> DependencyGraph {
         let mut index: HashMap<ChainNode, usize> = HashMap::new();
         let mut nodes: Vec<ChainNode> = Vec::new();
         let mut children: Vec<Vec<usize>> = Vec::new();
@@ -89,11 +98,6 @@ impl DependencyGraph {
         }
     }
 
-    /// Whether the graph holds no nodes.
-    pub fn is_empty(&self) -> bool {
-        self.nodes.is_empty()
-    }
-
     /// Whether rendering against `seen` would say nothing new: every top-level root was already
     /// drawn elsewhere, so the whole diagram would collapse to `(*)` references.
     ///
@@ -103,28 +107,28 @@ impl DependencyGraph {
     /// asserting a cause with no account of where it came from. It reports the *whole* graph being
     /// redundant, not a subtree: a partly-elided graph still has its own hops to show and elides
     /// normally.
-    pub fn fully_elided_by(&self, seen: &HashSet<ChainNode>) -> bool {
-        let roots = self.roots();
+    pub fn fully_elided_by(&self, graph: &DependencyGraph, seen: &HashSet<ChainNode>) -> bool {
+        let roots = self.roots(graph);
         !roots.is_empty()
             && roots
                 .iter()
                 // A childless root is a bare leaf, which is never elided, so it always renders.
-                .all(|&root| !self.children[root].is_empty() && seen.contains(&self.nodes[root]))
+                .all(|&root| !graph.children[root].is_empty() && seen.contains(&graph.nodes[root]))
     }
 
     /// The top-level roots: path heads that are not also some node's child. A head that appears
     /// inside another path (one consumer's chain running through another) is therefore not rendered
     /// as a second root, which is how subsumption falls out. Falls back to every head if that set
     /// is empty (a pathological all-cyclic input), so rendering never yields nothing.
-    fn roots(&self) -> Vec<usize> {
-        let roots: Vec<usize> = self
+    fn roots(&self, graph: &DependencyGraph) -> Vec<usize> {
+        let roots: Vec<usize> = graph
             .heads
             .iter()
             .copied()
-            .filter(|&head| !self.is_child[head])
+            .filter(|&head| !graph.is_child[head])
             .collect();
         if roots.is_empty() {
-            self.heads.clone()
+            graph.heads.clone()
         } else {
             roots
         }
@@ -132,29 +136,24 @@ impl DependencyGraph {
 
     /// Render the graph as one `cargo tree`-style diagram, with several roots as the branches of
     /// one root branch, and with no trailing newline (so a caller can drop it into a diagnostic
-    /// note).
-    pub fn render(&self) -> String {
-        self.render_seen(&mut HashSet::new())
-    }
-
-    /// [`render`](Self::render) against a `seen` set that outlives this graph, so a node some
-    /// *earlier* graph already drew is `(*)`-referenced here instead of expanded again.
+    /// note). The `seen` set outlives this graph, so a node some *earlier* graph already drew is
+    /// `(*)`-referenced here instead of expanded again.
     ///
     /// See `cgp-knowledge-base/cargo-cgp/implementation/dependency-graph-rendering.md` for eliding
     /// across blocks.
-    pub fn render_seen(&self, seen: &mut HashSet<ChainNode>) -> String {
-        let mut expanded = vec![false; self.nodes.len()];
+    pub fn render_graph(&self, graph: &DependencyGraph, seen: &mut HashSet<ChainNode>) -> String {
+        let mut expanded = vec![false; graph.nodes.len()];
         // Nodes this render draws are collected apart and folded into `seen` only at the end, so
         // within this render `seen` names *only* what earlier ones drew. That separation is
         // load-bearing: `seen` is keyed by node value, while a label repeating within a single path
-        // is deliberately a distinct node (see [`from_paths`](Self::from_paths)), so consulting a
-        // set this render is also filling would mark the second occurrence `(*)` and fold a linear
-        // descent into a false cycle. Within a render, only `expanded`, keyed by id, elides.
+        // is deliberately a distinct node (see `graph_from_paths`), so consulting a set this render
+        // is also filling would mark the second occurrence `(*)` and fold a linear descent into a
+        // false cycle. Within a render, only `expanded`, keyed by id, elides.
         let mut drawn: Vec<ChainNode> = Vec::new();
         let trees = self
-            .roots()
+            .roots(graph)
             .into_iter()
-            .map(|root| self.expand(root, &mut expanded, seen, &mut drawn))
+            .map(|root| self.expand(graph, root, &mut expanded, seen, &mut drawn))
             .collect::<Vec<_>>();
         let rendered = render_dependency_forest(&trees);
         seen.extend(drawn);
@@ -165,22 +164,22 @@ impl DependencyGraph {
     /// elided branch bottoms out on them, so a chain whose middle was drawn in another note
     /// still ends at the root cause. Descent is bounded by a visited set, so a cyclic graph, which
     /// the resolver should never emit, but which the renderer promises to survive, terminates.
-    fn leaves_below(&self, id: usize) -> Vec<DependencyTree> {
+    fn leaves_below(&self, graph: &DependencyGraph, id: usize) -> Vec<DependencyTree> {
         let mut leaves = Vec::new();
-        let mut visited = vec![false; self.nodes.len()];
+        let mut visited = vec![false; graph.nodes.len()];
         let mut stack = vec![id];
         while let Some(current) = stack.pop() {
             if std::mem::replace(&mut visited[current], true) {
                 continue;
             }
-            if matches!(self.nodes[current], ChainNode::Leaf(_)) {
-                let rendered = self.nodes[current].render();
+            if let ChainNode::Leaf(_) = &graph.nodes[current] {
+                let rendered = self.render_node(&graph.nodes[current]);
                 if !leaves.contains(&rendered) {
                     leaves.push(rendered);
                 }
             }
             // Reversed, so the pop order matches the children's first-seen order.
-            stack.extend(self.children[current].iter().rev().copied());
+            stack.extend(graph.children[current].iter().rev().copied());
         }
         leaves.into_iter().map(DependencyTree::leaf).collect()
     }
@@ -193,15 +192,16 @@ impl DependencyGraph {
     /// rendering rules.
     fn expand(
         &self,
+        graph: &DependencyGraph,
         id: usize,
         expanded: &mut [bool],
         seen: &HashSet<ChainNode>,
         drawn: &mut Vec<ChainNode>,
     ) -> DependencyTree {
-        let node = &self.nodes[id];
-        let label = node.render();
+        let node = &graph.nodes[id];
+        let label = self.render_node(node);
 
-        let has_children = !self.children[id].is_empty();
+        let has_children = !graph.children[id].is_empty();
         if has_children && expanded[id] {
             // Already drawn *in this render*: the subtree, root cause and all, is visible above in
             // the same note, so the marker alone points at it.
@@ -212,17 +212,17 @@ impl DependencyGraph {
             // intervening hops are elided, but the chain must still bottom out at the cause it
             // leads to: a chain that stops short of the root cause is the one thing it may never
             // do.
-            return DependencyTree::node(format!("{label} (*)"), self.leaves_below(id));
+            return DependencyTree::node(format!("{label} (*)"), self.leaves_below(graph, id));
         }
         expanded[id] = true;
         if has_children {
             drawn.push(node.clone());
         }
 
-        let kids = self.children[id]
+        let kids = graph.children[id]
             .clone()
             .into_iter()
-            .map(|child| self.expand(child, expanded, seen, drawn))
+            .map(|child| self.expand(graph, child, expanded, seen, drawn))
             .collect();
         DependencyTree::node(label, kids)
     }

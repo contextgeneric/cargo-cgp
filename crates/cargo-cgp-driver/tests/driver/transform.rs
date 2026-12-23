@@ -18,7 +18,11 @@ use cargo_cgp_driver::emitter::{
     InnerEmitterTypeProviderComponent, Resolution, SpanTypeProviderComponent, Stage,
     StageComponent, defer,
 };
-use cargo_cgp_error_processing::{AmbiguousNames, Claim, ClassPlan, SpanPolicy};
+use cargo_cgp_error_processing::{
+    AmbiguousNames, CauseDescriberComponent, CauseReconcilerComponent, Claim, ClassPlan, Leaf,
+    LeafTypeProviderComponent, MatchWholeLeaf, SpanPolicy,
+    UnimplementedProviderRecognizerComponent,
+};
 use cgp::prelude::*;
 use rustc_data_structures::sync::set_dyn_thread_safe_mode;
 use rustc_errors::emitter::{Emitter, TimingEvent};
@@ -167,6 +171,12 @@ delegate_components! {
         CrateFactReaderComponent: WithoutCgp,
         DiagnosticResolverComponent: DeclineEvery,
         StageComponent: DecideByMessage,
+        LeafTypeProviderComponent: UseType<Leaf>,
+        [
+            CauseDescriberComponent,
+            CauseReconcilerComponent,
+            UnimplementedProviderRecognizerComponent,
+        ]: MatchWholeLeaf,
     }
 }
 

@@ -1,13 +1,14 @@
 //! A consumer method called on a type parameter its generic item does not bound by the consumer.
 
 use cargo_cgp_error_processing::{
-    Causes, ChainNode, Leaf, Resolved, ResolvedClass, UnboundedParameter,
+    CanMergeCauses as _, ChainNode, Leaf, RealLeaf, Resolved, ResolvedClass, UnboundedParameter,
 };
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, QPath};
-use rustc_middle::ty::{self, TyCtxt, Upcast as _};
+use rustc_middle::ty::{self, Upcast as _};
 
 use crate::resolve::call_site::MethodCall;
+use crate::resolve::ctx::ResolveCtx;
 use crate::resolve::label::{label_for, render_ty};
 use crate::resolve::query::{
     CallTrait, declared_binding_ty, local_binding, peel_hir_refs, traits_with_method,
@@ -23,7 +24,11 @@ use crate::resolve::query::{
 /// `None` for any other receiver, when no consumer trait or more than one declares the method, when
 /// the trait takes parameters besides `Self` (the bound to add would need arguments the call does
 /// not show), or when the item already declares the bound.
-pub fn unbounded_receiver<'tcx>(tcx: TyCtxt<'tcx>, call: &MethodCall<'tcx>) -> Option<Resolved> {
+pub fn unbounded_receiver<'tcx>(
+    cx: ResolveCtx<'_, 'tcx>,
+    call: &MethodCall<'tcx>,
+) -> Option<Resolved> {
+    let tcx = cx.tcx;
     let binding = local_binding(call.receiver)?;
     let declared = peel_hir_refs(declared_binding_ty(tcx, binding)?);
     let hir::TyKind::Path(QPath::Resolved(None, ty_path)) = declared.kind else {
@@ -72,15 +77,15 @@ pub fn unbounded_receiver<'tcx>(tcx: TyCtxt<'tcx>, call: &MethodCall<'tcx>) -> O
     });
     let mut chain = Vec::new();
     if let Some(hop) = label_for(tcx, ty::Binder::dummy(trait_ref).upcast(tcx), param_ty) {
-        chain.push(ChainNode::Hop(hop));
+        chain.push(ChainNode::<RealLeaf>::Hop(hop));
     }
-    chain.push(ChainNode::Leaf(leaf.clone()));
+    chain.push(ChainNode::<RealLeaf>::Leaf(leaf.clone()));
     Some(Resolved {
         context: render_ty(tcx, param_ty),
         consumers: vec![tcx.item_name(trait_did).to_string()],
         class: ResolvedClass::Consumer,
         // A type parameter carries no wiring, so it is named plainly.
         subject_is_context: false,
-        causes: Causes::from_sub_chains([(leaf, chain)]),
+        causes: cx.from_sub_chains([(leaf, chain)]),
     })
 }

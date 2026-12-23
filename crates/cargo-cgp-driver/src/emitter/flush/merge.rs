@@ -1,9 +1,11 @@
 //! The one block a group of failures sharing a root cause is emitted as.
 
 use cargo_cgp_error_processing::{
-    AmbiguousNames, Causes, Origin, PendingNote, Resolved, coalesce_underived_fields,
-    coalesced_headline, fix_help_messages,
+    AmbiguousNames, CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType, Leaf, Origin,
+    PendingNote, RenderNote, Resolved, coalesce_underived_fields, coalesced_headline,
+    fix_help_messages,
 };
+use cgp::prelude::*;
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};
 
 use crate::emitter::edit::{merged_span, postprocess_diag, subdiag};
@@ -16,7 +18,11 @@ use crate::emitter::flush::ChainNodeSet;
 /// so a chain that runs through another collapses into it, independent chains to the shared
 /// cause render side by side, and no member's chain is dropped. The headline takes the class
 /// code of the member written first in the source.
+#[cgp_fn]
+#[uses(RenderNote)]
+#[use_type(HasLeafType.{Leaf = Leaf}, HasChainTypes.{open ChainNode}, CanMergeCauses.{open Causes})]
 pub fn merged_diag(
+    &self,
     resolveds: &[&Resolved],
     diags: &[&DiagInner],
     seen: &mut ChainNodeSet,
@@ -26,21 +32,22 @@ pub fn merged_diag(
     // share: a consumer whose chain runs through another collapses into it, while independent
     // chains to one cause render side by side, so no chain is dropped and every consumer appears.
     // These members were grouped precisely *because* they share a cause, so each carries its own
-    // copy; `Causes::union` folds those copies back into one cause holding every path: the
+    // copy; `union_causes` folds those copies back into one cause holding every path: the
     // one-cause-per-distinct-leaf invariant the wording below assumes, kept by construction.
-    let causes = Causes::union(resolveds.iter().map(|resolved| resolved.causes.clone()));
+    let causes = self.union_causes(resolveds.iter().map(|resolved| resolved.causes.clone()));
     let causes = coalesce_underived_fields(&causes);
     let headline = coalesced_headline(resolveds, &causes);
     // The fixes follow the note that explains them, as they do in a block of its own.
     let helps = fix_help_messages(&causes);
-    let mut children: Vec<_> = PendingNote {
+    let note = PendingNote {
         causes,
         header_leaf: None,
-    }
-    .render(seen)
-    .into_iter()
-    .map(|note| subdiag(Sublevel::Note, note))
-    .collect();
+    };
+    let mut children: Vec<_> = self
+        .render_note(&note, seen)
+        .into_iter()
+        .map(|note| subdiag(Sublevel::Note, note))
+        .collect();
     children.extend(helps.into_iter().map(|help| subdiag(Sublevel::Help, help)));
 
     let mut diag = diags[0].clone();

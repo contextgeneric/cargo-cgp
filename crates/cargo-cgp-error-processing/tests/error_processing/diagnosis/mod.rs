@@ -2,7 +2,7 @@
 //!
 //! These exercise the wording and planning apart from the driver's emitter, so each case is a
 //! plain unit test over a hand-built [`Resolved`], with no compiler in the loop. The dependency
-//! chain each note carries is built by the [`DependencyGraph`] from structured node paths; the
+//! chain each note carries is drawn from a dependency graph over structured node paths; the
 //! graph's own rendering is pinned separately in `graph.rs`, so here the focus is the note
 //! assembly (lead, heading, indentation, singular vs plural) around it.
 
@@ -19,24 +19,27 @@ use std::collections::{HashMap, HashSet};
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf, quoted_list};
 use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_error_processing::{
-    AdapterFix, AssocTypeMismatch, Bound, Cause, ChainNode, CopiedFieldNotCopy, CoreProviderFix,
-    DataTraitUnimplemented, DepNode, DependencyGraph, DiagKind, Field, FieldAlreadySet, FieldIssue,
-    FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
-    MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring, NearMiss,
-    NotAProvider, PartialLacksDataTrait, PayloadWithoutTrait, PendingNote,
-    ProviderForOtherArguments, ProvidesFix, Resolved, ResolvedClass, RoutingFix,
+    AdapterFix, AssocTypeMismatch, Bound, CanDrawGraph as _, CanMergeCauses as _,
+    CopiedFieldNotCopy, CoreProviderFix, DataTraitUnimplemented, DepNode, DiagKind, Field,
+    FieldAlreadySet, FieldIssue, FieldNotOptional, FieldTypeMismatch, FieldlessVariant,
+    FieldsNotSet, Leaf, MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring,
+    NearMiss, NotAProvider, PartialLacksDataTrait, PayloadWithoutTrait, PendingNote,
+    ProviderForOtherArguments, ProvidesFix, RenderNote as _, Resolved, ResolvedClass, RoutingFix,
     SourceWithoutErrorKind, Subject, UnboundedParameter, VariantAlreadyExtracted,
     VariantTypeMismatch, VariantsNotExtracted, WiringWithoutProviderFor, cause_headline,
-    cause_notes, cause_signature, coalesced_headline, consumer_header, dependency_leaf_code,
-    dependency_tree_leaf, fix_help_messages, merged_cause, plan_resolved,
+    cause_signature, coalesced_headline, consumer_header, dependency_leaf_code, fix_help_messages,
+    merged_cause, plan_resolved,
 };
 
-use super::support::{self, field_leaf, trait_hop};
+use super::support::{
+    self, Cause, ChainNode, LeafCx, cause_notes, causes_of, dependency_tree_leaf, field_leaf,
+    trait_hop,
+};
 
 /// The plan's `root cause:` note as text. The plan carries the note unrendered so the emitter can
 /// elide it against what earlier diagnostics drew; a test has no such context, so it renders alone.
 fn notes(plan: &cargo_cgp_error_processing::DiagnosisPlan) -> Vec<String> {
-    plan.note.render(&mut HashSet::new())
+    LeafCx.render_note(&plan.note, &mut HashSet::new())
 }
 
 /// Indent every line by the two spaces the note wording nests a dependency chain under its
@@ -74,7 +77,10 @@ fn redirect(path: &str, table: &str) -> ChainNode {
 
 /// The rendered dependency chain for a single path: the graph over just that path.
 fn render_path(path: &[ChainNode]) -> String {
-    DependencyGraph::from_paths(&[path.to_vec()]).render()
+    LeafCx.render_graph(
+        &LeafCx::graph_from_paths(&[path.to_vec()]),
+        &mut HashSet::new(),
+    )
 }
 
 /// A cause with one path down to `leaf` (the terminal node is `leaf` itself).
@@ -96,7 +102,7 @@ fn cgp_resolved(context: &str, consumers: &[&str], causes: Vec<Cause>) -> Resolv
         consumers: consumers.iter().map(|c| (*c).to_owned()).collect(),
         class: ResolvedClass::Consumer,
         subject_is_context: true,
-        causes: causes.into_iter().collect(),
+        causes: causes_of(causes),
     }
 }
 

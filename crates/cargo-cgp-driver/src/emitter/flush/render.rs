@@ -3,11 +3,12 @@
 use std::collections::{HashMap, HashSet};
 
 use cargo_cgp_error_processing::{AmbiguousNames, Resolved, group_by_shared_cause};
+use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::source_map::SourceMap;
 
 use crate::emitter::buffer::BufEntry;
-use crate::emitter::flush::{ChainNodeSet, insert_note, merged_diag, rebuild_explain_footers};
+use crate::emitter::flush::{ChainNodeSet, InsertNote, MergedDiag, rebuild_explain_footers};
 use crate::emitter::repeats::merge_repeats;
 
 /// The coalescible resolutions of a buffer, grouped by the root causes they share.
@@ -23,13 +24,16 @@ pub struct CoalescedGroups {
 /// the qualifiers the post-processing of a rewritten message keeps, and `repeats`, the source map
 /// when the crate is known to use CGP, merges a diagnostic rustc reported twice, so a plain Rust
 /// error is never touched.
-pub fn render(
+#[cgp_fn(CanRenderBuffer)]
+#[uses(RenderBlocks)]
+pub fn render_buffer(
+    &self,
     buffer: &[BufEntry],
     ambiguous: &AmbiguousNames,
     repeats: Option<&SourceMap>,
 ) -> Vec<DiagInner> {
     let groups = coalesced_groups(buffer);
-    let mut to_emit = render_blocks(buffer, &groups, ambiguous);
+    let mut to_emit = self.render_blocks(buffer, &groups, ambiguous);
     if let Some(source_map) = repeats {
         to_emit = merge_repeats(to_emit, source_map);
     }
@@ -75,7 +79,10 @@ pub fn coalesced_groups(buffer: &[BufEntry]) -> CoalescedGroups {
 /// first member's position. The subtrees drawn so far are threaded through every block in emission
 /// order, so a later one truncates at what an earlier one already showed; this is why notes are
 /// rendered here rather than on arrival, since only now is that order known.
+#[cgp_fn]
+#[uses(InsertNote, MergedDiag)]
 pub fn render_blocks(
+    &self,
     buffer: &[BufEntry],
     groups: &CoalescedGroups,
     ambiguous: &AmbiguousNames,
@@ -92,7 +99,7 @@ pub fn render_blocks(
                 let Some(&group) = groups.group_of.get(&index) else {
                     // A resolution that never coalesces: render its own note and emit it here.
                     let mut diag = entry.diag.clone();
-                    insert_note(&mut diag, &entry.note, &mut seen, ambiguous);
+                    self.insert_note(&mut diag, &entry.note, &mut seen, ambiguous);
                     to_emit.push(diag);
                     continue;
                 };
@@ -103,7 +110,7 @@ pub fn render_blocks(
                 if members.len() == 1 {
                     // A group's first member is where it is emitted, so that member is `entry`.
                     let mut diag = entry.diag.clone();
-                    insert_note(&mut diag, &entry.note, &mut seen, ambiguous);
+                    self.insert_note(&mut diag, &entry.note, &mut seen, ambiguous);
                     to_emit.push(diag);
                 } else {
                     let mut pairs: Vec<(&Resolved, &DiagInner)> = members
@@ -118,7 +125,7 @@ pub fn render_blocks(
                     pairs.sort_by_key(|(_, diag)| diag.span.primary_span().map(|span| span.lo()));
                     let (resolveds, diags): (Vec<&Resolved>, Vec<&DiagInner>) =
                         pairs.into_iter().unzip();
-                    to_emit.push(merged_diag(&resolveds, &diags, &mut seen, ambiguous));
+                    to_emit.push(self.merged_diag(&resolveds, &diags, &mut seen, ambiguous));
                 }
             }
         }

@@ -1,33 +1,30 @@
 //! Grouping coalescible failures by the root causes they share, over hand-built `Resolved` values.
 
 use cargo_cgp_error_processing::{
-    Bound, BoundFix, Cause, Causes, ChainNode, DepNode, FieldIssue, Leaf, Resolved, ResolvedClass,
+    Bound, BoundFix, CanMergeCauses as _, DepNode, FieldIssue, Leaf, Resolved, ResolvedClass,
     Subject, group_by_shared_cause,
 };
 
-use super::support::field_leaf;
+use super::support::{Cause, ChainNode, LeafCx, causes_of, field_leaf};
 
 /// A failure of `consumer` on `context` bottoming out on one missing field per name in `fields`:
 /// the shape a check entry or a use-site call recovers, with the field names standing for the
 /// distinct root causes a failure reaches.
 fn failure(context: &str, consumer: &str, fields: &[&str]) -> Resolved {
-    let causes: Causes = fields
-        .iter()
-        .map(|name| {
-            let leaf = field_leaf(name, context, FieldIssue::Missing);
-            Cause {
-                paths: vec![vec![
-                    ChainNode::Hop(DepNode::Consumer {
-                        trait_ref: consumer.to_owned(),
-                        subject: Subject::Type(context.to_owned()),
-                        is_context: true,
-                    }),
-                    ChainNode::Leaf(leaf.clone()),
-                ]],
-                leaf,
-            }
-        })
-        .collect();
+    let causes = causes_of(fields.iter().map(|name| {
+        let leaf = field_leaf(name, context, FieldIssue::Missing);
+        Cause {
+            paths: vec![vec![
+                ChainNode::Hop(DepNode::Consumer {
+                    trait_ref: consumer.to_owned(),
+                    subject: Subject::Type(context.to_owned()),
+                    is_context: true,
+                }),
+                ChainNode::Leaf(leaf.clone()),
+            ]],
+            leaf,
+        }
+    }));
 
     Resolved {
         context: context.to_owned(),
@@ -116,7 +113,7 @@ fn bound_failure(context: &str, consumer: &str, summary: &str) -> Resolved {
         fix: BoundFix::default(),
     });
     Resolved {
-        causes: Causes::from_sub_chains([(leaf.clone(), vec![ChainNode::Leaf(leaf)])]),
+        causes: LeafCx.from_sub_chains([(leaf.clone(), vec![ChainNode::Leaf(leaf)])]),
         ..failure(context, consumer, &[])
     }
 }

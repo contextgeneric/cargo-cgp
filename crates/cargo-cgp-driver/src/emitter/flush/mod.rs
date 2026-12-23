@@ -13,7 +13,7 @@ mod render;
 
 use std::collections::HashSet;
 
-use cargo_cgp_error_processing::ChainNode;
+use cargo_cgp_error_processing::{ChainNode, RealLeaf};
 pub use footers::*;
 pub use merge::*;
 pub use note::*;
@@ -21,4 +21,4 @@ pub use render::*;
 
 /// The subtrees a flush has already drawn, shared across its blocks so a later one `(*)`-elides
 /// what an earlier one showed rather than repeating it.
-pub type ChainNodeSet = HashSet<ChainNode>;
+pub type ChainNodeSet = HashSet<ChainNode<RealLeaf>>;

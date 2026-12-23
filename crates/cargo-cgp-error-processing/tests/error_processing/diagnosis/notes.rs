@@ -283,7 +283,7 @@ fn independent_root_causes_render_as_one_note_with_branched_chains() {
 /// is a distinct failure that merely runs through ground another one covered, and it earns its
 /// chain.
 // Property: a block whose every root an earlier block drew still renders its own chain
-//   (`DependencyGraph::fully_elided_by`'s doc).
+//   (`fully_elided_by`'s doc).
 #[test]
 fn a_wholly_contained_block_still_renders_its_chain() {
     let leaf = missing_field_leaf();
@@ -303,16 +303,20 @@ fn a_wholly_contained_block_still_renders_its_chain() {
     );
 
     let mut seen = HashSet::new();
-    let first = PendingNote {
-        causes: [wrapper].into_iter().collect(),
-        header_leaf: None,
-    }
-    .render(&mut seen);
-    let second = PendingNote {
-        causes: [inner].into_iter().collect(),
-        header_leaf: None,
-    }
-    .render(&mut seen);
+    let first = LeafCx.render_note(
+        &PendingNote {
+            causes: [wrapper].into_iter().collect(),
+            header_leaf: None,
+        },
+        &mut seen,
+    );
+    let second = LeafCx.render_note(
+        &PendingNote {
+            causes: [inner].into_iter().collect(),
+            header_leaf: None,
+        },
+        &mut seen,
+    );
 
     assert!(first[0].contains("this is required through the dependency chain:"));
     assert!(
@@ -332,7 +336,7 @@ fn a_wholly_contained_block_still_renders_its_chain() {
 /// The partial case is untouched: a block with its own prefix still elides the shared tail, keeping
 /// the `(*)` marker and the leaves beneath it.
 // Property: a block with its own prefix elides the tail an earlier block drew, keeping the `(*)`
-//   marker and the leaves beneath it (`DependencyGraph::render_seen`'s doc).
+//   marker and the leaves beneath it (`render_graph`'s doc).
 #[test]
 fn a_partly_contained_block_still_elides_its_shared_tail() {
     let leaf = missing_field_leaf();
@@ -350,16 +354,20 @@ fn a_partly_contained_block_still_elides_its_shared_tail() {
     };
 
     let mut seen = HashSet::new();
-    let _first = PendingNote {
-        causes: [inner].into_iter().collect(),
-        header_leaf: None,
-    }
-    .render(&mut seen);
-    let second = PendingNote {
-        causes: [outer].into_iter().collect(),
-        header_leaf: None,
-    }
-    .render(&mut seen);
+    let _first = LeafCx.render_note(
+        &PendingNote {
+            causes: [inner].into_iter().collect(),
+            header_leaf: None,
+        },
+        &mut seen,
+    );
+    let second = LeafCx.render_note(
+        &PendingNote {
+            causes: [outer].into_iter().collect(),
+            header_leaf: None,
+        },
+        &mut seen,
+    );
 
     assert!(
         second[0].contains("(*)"),
@@ -411,18 +419,17 @@ fn a_header_that_states_another_leaf_keeps_the_lead() {
 }
 
 // Property: the nodes of a block that renders its whole chain again count as drawn for later
-//   blocks, also those that no earlier block drew (`cause_notes_seen`'s doc: a subtree an earlier
+//   blocks, also those that no earlier block drew (`cause_notes`'s doc: a subtree an earlier
 //   note already drew).
 #[test]
 fn a_block_rendered_in_full_still_elides_the_blocks_after_it() {
     let mut seen = HashSet::new();
     let mut note = |hops: Vec<ChainNode>| {
-        PendingNote {
+        let note = PendingNote {
             causes: vec![one_path(missing_field_leaf(), hops)],
             header_leaf: None,
-        }
-        .render(&mut seen)
-        .remove(0)
+        };
+        LeafCx.render_note(&note, &mut seen).remove(0)
     };
     let shared = || consumer("CanShare", "Rectangle");
     let new = || trait_hop("OnlyBelowTheSecond", "Rectangle");
