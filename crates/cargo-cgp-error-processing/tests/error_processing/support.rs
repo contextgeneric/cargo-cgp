@@ -25,8 +25,9 @@ delegate_components! {
             CauseHelperComponent,
             CauseReconcilerComponent,
             FixClearerComponent,
+            StepOmitterComponent,
         ]: SharedWordings,
-        [StepOmitterComponent, UnimplementedProviderRecognizerComponent]: MatchWholeLeaf,
+        UnimplementedProviderRecognizerComponent: MatchWholeLeaf,
     }
 }
 

@@ -67,14 +67,6 @@ pub enum Leaf {
 }
 
 impl Leaf {
-    /// Leave out the builder step whose method is `step` from an unset field's step list. A step
-    /// whose own call fails cannot set the field before it runs. Any other leaf is unchanged.
-    pub fn without_step(&mut self, step: &str) {
-        if let Leaf::FieldsNotSet(FieldsNotSet { steps, .. }) = self {
-            steps.without_step(step);
-        }
-    }
-
     /// Name `variant` as the fieldless variant whose `Nil` payload this leaf's path looks up, when
     /// the path ends in `Nil`. Any other leaf is unchanged.
     ///

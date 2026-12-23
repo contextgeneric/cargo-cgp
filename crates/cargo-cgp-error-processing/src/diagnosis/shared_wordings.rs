@@ -3,9 +3,10 @@
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
+use crate::diagnosis::answer::OmitUnsetFieldStep;
 use crate::diagnosis::cause::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
-    KeepAgreedField, LeaveUnchanged, NoHelp, ResetField,
+    KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
 };
 use crate::diagnosis::describe::{
     DescribeAssocTypeMismatch, DescribeBound, DescribeCopiedFieldNotCopy,
@@ -52,6 +53,7 @@ delegate_components! {
             CauseHelperComponent,
             FixClearerComponent,
             CauseReconcilerComponent,
+            StepOmitterComponent,
         };
 
         @CauseDescriberComponent.Field: DescribeField,
@@ -176,5 +178,34 @@ delegate_components! {
             FieldlessVariant,
         ]: LeaveUnchanged,
         @CauseReconcilerComponent.Leaf: UseDispatch,
+
+        @StepOmitterComponent.FieldsNotSet: OmitUnsetFieldStep,
+        @StepOmitterComponent.[
+            Field,
+            FieldTypeMismatch,
+            UnderivedFields,
+            CopiedFieldNotCopy,
+            MissingWiring,
+            MissingRedirectWiring,
+            MissingDispatchEntry,
+            NotAProvider,
+            ProviderForOtherArguments,
+            WiringWithoutProviderFor,
+            UnboundedParameter,
+            AssocTypeMismatch,
+            Bound,
+            FieldAlreadySet,
+            MissingVariant,
+            VariantAlreadyExtracted,
+            VariantsNotExtracted,
+            VariantTypeMismatch,
+            DataTraitUnimplemented,
+            FieldNotOptional,
+            PartialLacksDataTrait,
+            PayloadWithoutTrait,
+            FieldlessVariant,
+            SourceWithoutErrorKind,
+        ]: LeaveUnchanged,
+        @StepOmitterComponent.Leaf: UseDispatch,
     }
 }

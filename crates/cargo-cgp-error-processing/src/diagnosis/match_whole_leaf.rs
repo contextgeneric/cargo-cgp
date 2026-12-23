@@ -4,20 +4,12 @@
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::{
-    StepOmitter, StepOmitterComponent, UnimplementedProviderRecognizer,
-    UnimplementedProviderRecognizerComponent,
+    UnimplementedProviderRecognizer, UnimplementedProviderRecognizerComponent,
 };
 use crate::diagnosis::leaf::{Leaf, NotAProvider};
 
 /// Answers each question about a [`Leaf`] but its wording by matching its variants.
 pub struct MatchWholeLeaf;
-
-#[cgp_impl(MatchWholeLeaf)]
-impl StepOmitter<Leaf> {
-    fn omit_step(&self, cause: &mut Leaf, step: &str) {
-        cause.without_step(step);
-    }
-}
 
 #[cgp_impl(MatchWholeLeaf)]
 impl UnimplementedProviderRecognizer<Leaf> {
