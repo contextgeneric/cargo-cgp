@@ -2,7 +2,7 @@
 //! does not declare, which share the record of the types already reported.
 
 use cargo_cgp_error_processing::{
-    ClassPlan, UndeclaredRequirement, UnimportedAbstractType, unresolved_type_name,
+    Claim, ClassPlan, UndeclaredRequirement, UnimportedAbstractType, unresolved_type_name,
 };
 use rustc_errors::codes::{E0220, E0277, E0425};
 use rustc_errors::{DiagArgValue, DiagInner};
@@ -14,7 +14,7 @@ use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::detect::{self, DetectedUndeclaredRequirement, DetectedUnimportedAbstractType};
 use crate::emitter::buffer::BufEntry;
 use crate::emitter::edit::main_message_text;
-use crate::emitter::pipeline::{Reshape, SpanPolicy, Verdict, apply_reshape};
+use crate::emitter::pipeline::{Reshape, SpanPolicy, apply_reshape};
 
 /// An abstract type reported as used but not imported: the trait declaring it, the generated item
 /// the use sits in, and the use's caret. A later report of the same type is the same mistake when
@@ -52,26 +52,24 @@ impl UnimportedStage {
         &mut self,
         tcx: Option<TyCtxt<'_>>,
         diag: &DiagInner,
-    ) -> Verdict {
-        let Some((detected, primary_span)) = detect_unimported(tcx, diag) else {
-            return Verdict::Continue;
-        };
+    ) -> Option<Claim<Reshape>> {
+        let (detected, primary_span) = detect_unimported(tcx, diag)?;
         let repeated = self.reported.iter().any(|report| {
             report.trait_did == detected.trait_did
                 && (report.item == detected.item || report.span == primary_span)
         });
         if repeated {
-            return Verdict::Drop;
+            return Some(Claim::Drop);
         }
         self.reported.push(UnimportedReport {
             trait_did: detected.trait_did,
             item: detected.item,
             span: primary_span,
         });
-        Verdict::Reshape(Reshape::new(
+        Some(Claim::Take(Reshape::new(
             ClassPlan::unimported_abstract_type(&detected.unimported),
             SpanPolicy::Primary,
-        ))
+        )))
     }
 
     /// Record the abstract type `diag` reports as used but not imported, before any diagnostic is
@@ -96,9 +94,9 @@ impl UnimportedStage {
         &mut self,
         detected: DetectedUndeclaredRequirement,
         buffer: &mut Vec<BufEntry>,
-    ) -> Verdict {
+    ) -> Claim<Reshape> {
         if self.requirement_impls.contains(&detected.impl_did) {
-            return Verdict::Drop;
+            return Claim::Drop;
         }
         self.requirement_impls.push(detected.impl_did);
         let DetectedUndeclaredRequirement {
@@ -128,13 +126,13 @@ impl UnimportedStage {
             }
         }
         if kept.is_empty() {
-            return Verdict::Drop;
+            return Claim::Drop;
         }
         let requirement = UndeclaredRequirement {
             requirements: kept,
             ..requirement
         };
-        Verdict::Reshape(Reshape::new(
+        Claim::Take(Reshape::new(
             ClassPlan::undeclared_requirement(&requirement),
             SpanPolicy::PrimaryCallSite,
         ))

@@ -1,14 +1,14 @@
 //! The stage for a structural mistake in a wiring or its checks.
 
 use cargo_cgp_error_processing::{
-    ClassPlan, FIRST_CHECK_TABLE_LABEL, SECOND_CHECK_TABLE_LABEL, StructuralMistake,
+    Claim, ClassPlan, FIRST_CHECK_TABLE_LABEL, SECOND_CHECK_TABLE_LABEL, StructuralMistake,
 };
 use rustc_errors::codes::{E0119, E0207, E0277, E0428};
 use rustc_errors::{DiagArgValue, DiagInner};
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{self, DuplicateCheck};
-use crate::emitter::pipeline::{Reshape, SpanPolicy, Verdict};
+use crate::emitter::pipeline::{Reshape, SpanPolicy};
 
 /// The structural stage, with its memory: the structural mistakes already reported, so a mistake
 /// rustc reports as several errors becomes one.
@@ -24,14 +24,13 @@ impl StructuralStage {
     /// already reported. One mistake can produce several errors: a loop's key and value variables,
     /// or each parameter of an entry, are unconstrained in the entry and in its `IsProviderFor`
     /// twin.
-    pub fn run(&mut self, tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Verdict {
-        let mistake = match structural_mistake(tcx, diag) {
-            Some(Found::Mistake(mistake)) => mistake,
-            Some(Found::Restated) => return Verdict::Drop,
-            None => return Verdict::Continue,
+    pub fn run(&mut self, tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Option<Claim<Reshape>> {
+        let mistake = match structural_mistake(tcx, diag)? {
+            Found::Mistake(mistake) => mistake,
+            Found::Restated => return Some(Claim::Drop),
         };
         if self.reported.contains(&mistake) {
-            return Verdict::Drop;
+            return Some(Claim::Drop);
         }
         self.reported.push(mistake.clone());
         let span = match mistake {
@@ -51,7 +50,10 @@ impl StructuralStage {
             // rustc's carets on the two sites stay.
             StructuralMistake::DuplicateCheck { .. } => SpanPolicy::Keep,
         };
-        Verdict::Reshape(Reshape::new(ClassPlan::structural_mistake(&mistake), span))
+        Some(Claim::Take(Reshape::new(
+            ClassPlan::structural_mistake(&mistake),
+            span,
+        )))
     }
 }
 

@@ -7,7 +7,7 @@
 //! the compiler and reshapes the `E0107` whose caret is on the misused trait name, dropping the
 //! rest of the burst.
 
-use cargo_cgp_error_processing::{CgpImplMisuse, ClassPlan, Leaf, Resolved};
+use cargo_cgp_error_processing::{CgpImplMisuse, Claim, ClassPlan, Leaf, Resolved};
 use rustc_errors::codes::{E0107, E0186, E0207, E0308, E0425};
 use rustc_errors::{DiagInner, DiagMessage, Style};
 use rustc_middle::ty::TyCtxt;
@@ -16,7 +16,7 @@ use rustc_span::Span;
 use crate::config::CGP_IMPL_CONTEXT_PARAM;
 use crate::detect::{self, DetectedCgpImplMisuse};
 use crate::emitter::buffer::BufEntry;
-use crate::emitter::pipeline::{BufferEdit, Reshape, SpanPolicy, Verdict};
+use crate::emitter::pipeline::{BufferEdit, Reshape, SpanPolicy};
 
 /// The `#[cgp_impl]` misuse stage, with its memory: the crate's `#[cgp_impl]` header mistakes,
 /// detected once.
@@ -32,12 +32,12 @@ pub struct CgpImplMisuseStage {
 impl CgpImplMisuseStage {
     /// Reshape the `E0107` on a misused trait name, drop a sibling error of the same mistake, or
     /// leave anything else to the next stage.
-    pub fn run(&mut self, tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Verdict {
+    pub fn run(&mut self, tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Option<Claim<Reshape>> {
         if !matches!(
             diag.code,
             Some(E0107) | Some(E0425) | Some(E0186) | Some(E0207) | Some(E0308)
         ) {
-            return Verdict::Continue;
+            return None;
         }
         // Detection forces HIR and trait-graph queries, which re-enter the `DiagCtxt` lock and
         // abort the compiler if run while an early-phase diagnostic is emitting (name resolution,
@@ -47,17 +47,13 @@ impl CgpImplMisuseStage {
         if diag.code == Some(E0107) && self.misuses.is_none() {
             self.misuses = tcx.map(detect::detect_cgp_impl_misuses);
         }
-        self.verdict(diag)
+        self.claim(diag)
     }
 
-    /// The verdict for `diag` against the mistakes already detected.
-    fn verdict(&self, diag: &DiagInner) -> Verdict {
-        let Some(misuses) = self.misuses.as_deref() else {
-            return Verdict::Continue;
-        };
-        let Some(primary) = diag.span.primary_span() else {
-            return Verdict::Continue;
-        };
+    /// The claim on `diag` against the mistakes already detected.
+    fn claim(&self, diag: &DiagInner) -> Option<Claim<Reshape>> {
+        let misuses = self.misuses.as_deref()?;
+        let primary = diag.span.primary_span()?;
         if diag.code == Some(E0107)
             && let Some(misuse) = misuses
                 .iter()
@@ -65,7 +61,7 @@ impl CgpImplMisuseStage {
         {
             // Keep rustc's caret, already on the misused trait name, without its "expected N
             // generic arguments" label, which no longer fits the reshaped message.
-            return Verdict::Reshape(Reshape {
+            return Some(Claim::Take(Reshape {
                 buffer_edit: BufferEdit::DropCgpImplSiblings {
                     impl_span: misuse.impl_span,
                     macro_span: misuse.macro_span,
@@ -74,15 +70,15 @@ impl CgpImplMisuseStage {
                     ClassPlan::cgp_impl_misuse(&misuse.misuse),
                     SpanPolicy::Primary,
                 )
-            });
+            }));
         }
         if misuses
             .iter()
             .any(|misuse| is_cgp_impl_sibling(diag, misuse.impl_span, misuse.macro_span))
         {
-            return Verdict::Drop;
+            return Some(Claim::Drop);
         }
-        Verdict::Continue
+        None
     }
 
     /// Whether `resolved` is the downstream check re-report of a detected consumer-trait mistake:

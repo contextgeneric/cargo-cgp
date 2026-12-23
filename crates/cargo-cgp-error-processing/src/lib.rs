@@ -4,6 +4,7 @@
 
 pub mod byte_range;
 pub mod candidates;
+pub mod claim;
 pub mod code;
 pub mod dedup;
 pub mod diagnosis;
@@ -17,6 +18,7 @@ pub mod syntax;
 pub mod tree;
 
 pub use candidates::{RUSTC_CANDIDATE_LIMIT, bound_candidate_list};
+pub use claim::Claim;
 pub use dedup::DedupLedger;
 pub use diagnosis::{
     Adapter, AdapterFix, AutoDispatchOverlap, BodyMistake, BodyMistakeFacts, BodyMistakeKind,

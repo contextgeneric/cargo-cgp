@@ -1,7 +1,7 @@
 //! The emitter's stages, one module each, in the order the emitter runs them.
 //!
 //! A stage with memory of its own is a struct that owns it; a stage without is a function. Each
-//! takes only the values it reads and returns a [`Verdict`](crate::emitter::pipeline::Verdict).
+//! takes only the values it reads and returns an `Option<Claim<Reshape>>`.
 
 mod auto_dispatch_overlap;
 mod cgp_impl_misuse;

@@ -1,30 +1,9 @@
-//! What a stage decides about a diagnostic, as a value.
+//! The edits a reshaping stage makes to a diagnostic, as a value.
 
 use cargo_cgp_error_processing::ClassPlan;
 use rustc_span::Span;
 
 use crate::detect::NameFix;
-
-/// A stage's decision about one diagnostic.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Verdict {
-    /// Not this stage's diagnostic: the next stage reads it.
-    Continue,
-    /// A consequence of a failure already reported: nothing is buffered.
-    Drop,
-    /// This stage's class: the emitter writes the reshape and buffers the result.
-    Reshape(Reshape),
-}
-
-impl Verdict {
-    /// This verdict, or the one `next` gives when this one leaves the diagnostic to the next stage.
-    pub fn or_else(self, next: impl FnOnce() -> Verdict) -> Verdict {
-        match self {
-            Verdict::Continue => next(),
-            decided => decided,
-        }
-    }
-}
 
 /// Every edit a reshaping stage makes, as data: the class's wording, which of rustc's spans stay,
 /// and the edit of the diagnostics already buffered. Replacing the header always drops rustc's own

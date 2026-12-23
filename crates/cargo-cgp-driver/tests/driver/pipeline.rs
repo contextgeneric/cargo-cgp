@@ -1,4 +1,4 @@
-//! Tests for the emitter's stage pipeline: the verdict chain and the step that writes a reshape.
+//! Tests for the step of the emitter's stage pipeline that writes a reshape.
 //!
 //! `apply_reshape` is the one place every reshaping stage's wording and span reach the diagnostic,
 //! so its properties are those the emitter's design states for every reshape: the class's header
@@ -6,9 +6,7 @@
 //! suggestions (a fix follows the explanation it repairs), and the span policy decides which of
 //! rustc's spans stay. Each test builds its diagnostic over one in-memory source file.
 
-use std::cell::Cell;
-
-use cargo_cgp_driver::emitter::{Reshape, SpanPolicy, Verdict, apply_reshape};
+use cargo_cgp_driver::emitter::{SpanPolicy, apply_reshape};
 use cargo_cgp_error_processing::ClassPlan;
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag,
@@ -212,29 +210,4 @@ fn two_definitions_labels_both_definitions() {
             "the caret stays"
         );
     });
-}
-
-// Property: for all verdicts v other than `Continue`, `v.or_else(next) == v` without calling
-//   `next`; `Continue.or_else(next) == next()`. A later stage reads a diagnostic only when every
-//   earlier one left it.
-#[test]
-fn a_decided_verdict_ends_the_chain() {
-    let reshape = Verdict::Reshape(Reshape::new(plan(), SpanPolicy::Keep));
-    for decided in [Verdict::Drop, reshape] {
-        let called = Cell::new(false);
-        let verdict = decided.clone().or_else(|| {
-            called.set(true);
-            Verdict::Continue
-        });
-        assert_eq!(verdict, decided, "a decided verdict is kept");
-        assert!(
-            !called.get(),
-            "the next stage does not run after {decided:?}"
-        );
-    }
-    assert_eq!(
-        Verdict::Continue.or_else(|| Verdict::Drop),
-        Verdict::Drop,
-        "a diagnostic no stage took goes to the next one",
-    );
 }

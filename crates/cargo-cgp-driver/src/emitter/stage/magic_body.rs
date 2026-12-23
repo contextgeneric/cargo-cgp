@@ -2,7 +2,7 @@
 //! (`[CGP-E080]` to `[CGP-E083]`).
 
 use cargo_cgp_error_processing::{
-    ClassPlan, is_log_value_bound_text, is_question_mark_conversion_text,
+    Claim, ClassPlan, is_log_value_bound_text, is_question_mark_conversion_text,
     is_untyped_raise_bound_text,
 };
 use rustc_errors::DiagInner;
@@ -11,7 +11,7 @@ use rustc_middle::ty::TyCtxt;
 
 use crate::detect;
 use crate::emitter::edit::main_message_text;
-use crate::emitter::pipeline::{Reshape, SpanPolicy, Verdict};
+use crate::emitter::pipeline::{Reshape, SpanPolicy};
 
 /// Reword the error of a body mistake that a magic method or macro fixes, keeping the caret: a `?`
 /// on a foreign error (`[CGP-E080]`), an untyped `.raise_error()` whose source nothing declares
@@ -19,10 +19,8 @@ use crate::emitter::pipeline::{Reshape, SpanPolicy, Verdict};
 /// `LogValue` (`[CGP-E083]`). Each signal is gated by its code and message. Its detector then
 /// confirms it structurally, so a hand-written impl keeps rustc's error. The stage runs before the
 /// `?` cascade stage, so a `?` in such a body is reworded rather than dropped.
-pub fn magic_body(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Verdict {
-    let (Some(tcx), Some(primary_span)) = (tcx, diag.span.primary_span()) else {
-        return Verdict::Continue;
-    };
+pub fn magic_body(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Option<Claim<Reshape>> {
+    let (tcx, primary_span) = (tcx?, diag.span.primary_span()?);
     let message = main_message_text(diag);
     let mistake = if diag.code == Some(E0308) {
         detect::detect_wrap_foreign_error(tcx, primary_span)
@@ -36,12 +34,9 @@ pub fn magic_body(tcx: Option<TyCtxt<'_>>, diag: &DiagInner) -> Verdict {
         detect::detect_log_field_not_log_value(tcx, primary_span)
     } else {
         None
-    };
-    match mistake {
-        Some(mistake) => Verdict::Reshape(Reshape::new(
-            ClassPlan::body_mistake(&mistake),
-            SpanPolicy::Primary,
-        )),
-        None => Verdict::Continue,
-    }
+    }?;
+    Some(Claim::Take(Reshape::new(
+        ClassPlan::body_mistake(&mistake),
+        SpanPolicy::Primary,
+    )))
 }

@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use cargo_cgp_error_processing::order::Spanless;
 use cargo_cgp_error_processing::rewrite::ComponentNameMap;
 use cargo_cgp_error_processing::signals::is_rejected_variant_text;
-use cargo_cgp_error_processing::{DedupLedger, Origin};
+use cargo_cgp_error_processing::{Claim, DedupLedger, Origin};
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::DiagInner;
 use rustc_errors::emitter::{Emitter, TimingEvent};
@@ -30,7 +30,7 @@ use crate::emitter::flush::render;
 use crate::emitter::generated_names::drop_generated_names;
 use crate::emitter::order::sort_canonically;
 use crate::emitter::output::{Output, lock_output, register_output};
-use crate::emitter::pipeline::{BufferEdit, Reshape, Verdict, apply_reshape};
+use crate::emitter::pipeline::{BufferEdit, Reshape, apply_reshape};
 use crate::emitter::stage::{
     CgpImplMisuseStage, MacrolessProviderStage, Resolution, ResolvedFailure, StructuralStage,
     UnimportedStage, auto_dispatch_overlap, composite_step_out_of_order, consumer_trait_as_key,
@@ -221,7 +221,7 @@ impl<E: Emitter> CgpEmitter<E> {
         if diag.code.is_none() && main_message_text(&diag).is_some_and(is_rejected_variant_text) {
             self.rejected_variant_spans.extend(diag.span.primary_span());
         }
-        let verdict = self
+        let claim = self
             .cgp_impl_misuse
             .run(tcx, &diag)
             .or_else(|| derived_component_without_args(tcx, &diag))
@@ -238,21 +238,22 @@ impl<E: Emitter> CgpEmitter<E> {
             .or_else(|| getter_returns_non_copy(tcx, &diag))
             .or_else(|| self.macroless_provider.run(tcx, &diag))
             .or_else(|| self.unimported.unimported_abstract_type(tcx, &diag))
-            .or_else(|| match undeclared_requirement(tcx, &diag) {
+            .or_else(|| {
                 // The requirement's query runs first; only then is the buffer locked, to convert
                 // the name-resolution errors of the abstract types it names.
-                Some(detected) => self
-                    .unimported
-                    .requirement(detected, &mut lock_output(&self.output).buffer),
-                None => Verdict::Continue,
+                let detected = undeclared_requirement(tcx, &diag)?;
+                Some(
+                    self.unimported
+                        .requirement(detected, &mut lock_output(&self.output).buffer),
+                )
             })
             .or_else(|| magic_body(tcx, &diag))
             .or_else(|| question_mark_cascade(&diag, &self.cgp_spans))
             .or_else(|| self.macroless_provider.consequence(&diag));
-        match verdict {
-            Verdict::Continue => {}
-            Verdict::Drop => return,
-            Verdict::Reshape(reshape) => return self.reshape(diag, reshape),
+        match claim {
+            None => {}
+            Some(Claim::Drop) => return,
+            Some(Claim::Take(reshape)) => return self.reshape(diag, reshape),
         }
         let cx = tcx.map(|tcx| ResolveCtx {
             tcx,
