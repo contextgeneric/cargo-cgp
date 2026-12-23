@@ -1,12 +1,14 @@
 //! The type of a root cause, and what a context is asked about one. Each question is a component
 //! over the cause's type, so the chain's types and the functions over them name no concrete cause.
 
+mod clear_fix;
 mod describe;
 mod leaf_type;
 mod omit_step;
 mod reconcile;
 mod unimplemented_provider;
 
+pub use clear_fix::*;
 pub use describe::*;
 pub use leaf_type::*;
 pub use omit_step::*;

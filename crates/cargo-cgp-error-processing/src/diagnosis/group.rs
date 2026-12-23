@@ -9,8 +9,9 @@ use crate::diagnosis::resolved::Resolved;
 /// coalesce each group into one block. Returns one `Vec` of indices into `resolveds` per group,
 /// each in arrival order, the groups ordered by their first member.
 ///
-/// Postcondition: no two groups share a root cause, a cause being identified by its [`Leaf`], and
-/// an ordinary bound together with the context it was reached from.
+/// Postcondition: no two groups share a root cause, a cause being identified by its leaf's
+/// [`identity`](Leaf::identity), and an ordinary bound together with the context it was reached
+/// from.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/merging.md` for why grouping is
 /// transitive and keys on the leaf rather than its wording.
@@ -19,11 +20,11 @@ pub fn group_by_shared_cause(resolveds: &[&Resolved]) -> Vec<Vec<usize>> {
 
     // Union every failure carrying a cause with the first failure that carried it, so each cause
     // links its holders into one component.
-    let mut first_holder: HashMap<(Option<&str>, &Leaf), usize> = HashMap::new();
+    let mut first_holder: HashMap<(Option<&str>, Leaf), usize> = HashMap::new();
     for (index, resolved) in resolveds.iter().enumerate() {
         for cause in resolved.causes.iter() {
             let context = matches!(cause.leaf, Leaf::Bound(_)).then_some(resolved.context.as_str());
-            let key = (context, &cause.leaf);
+            let key = (context, cause.leaf.identity());
             match first_holder.get(&key) {
                 Some(&holder) => union(&mut parent, index, holder),
                 None => {

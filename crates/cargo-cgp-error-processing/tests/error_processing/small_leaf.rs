@@ -5,8 +5,8 @@ use std::collections::HashSet;
 
 use cargo_cgp_error_processing::{
     CanDrawGraph as _, CanMergeCauses as _, CauseDescriber, CauseDescriberComponent,
-    CauseReconciler, CauseReconcilerComponent, ChainNode, DepNode, HasLeafType,
-    LeafTypeProviderComponent, Subject, UnimplementedProviderRecognizer,
+    CauseReconciler, CauseReconcilerComponent, ChainNode, DepNode, FixClearer, FixClearerComponent,
+    HasLeafType, LeafTypeProviderComponent, Subject, UnimplementedProviderRecognizer,
     UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
@@ -21,6 +21,14 @@ struct SmallLeaf {
 impl PartialEq for SmallLeaf {
     fn eq(&self, other: &Self) -> bool {
         self.name == other.name
+    }
+}
+
+/// Clears the hint.
+#[cgp_impl(new ClearHint)]
+impl FixClearer<SmallLeaf> {
+    fn clear_fix(&self, cause: &mut SmallLeaf) {
+        cause.hint = None;
     }
 }
 
@@ -49,6 +57,7 @@ struct MergeCx;
 delegate_components! {
     MergeCx {
         LeafTypeProviderComponent: UseType<SmallLeaf>,
+        FixClearerComponent: ClearHint,
         CauseReconcilerComponent: ReconcileHint,
         UnimplementedProviderRecognizerComponent: RecognizeByName,
     }

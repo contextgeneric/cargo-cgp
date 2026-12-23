@@ -6,9 +6,9 @@ use std::collections::HashSet;
 
 use cargo_cgp_error_processing::{
     self as ep, CanMergeCauses as _, CauseDescriberComponent, CauseNotes as _,
-    CauseReconcilerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue, Leaf,
-    LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf, StepOmitterComponent, Subject,
-    UnimplementedProviderRecognizerComponent,
+    CauseReconcilerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue,
+    FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf,
+    StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 
@@ -21,6 +21,7 @@ delegate_components! {
         [
             CauseDescriberComponent,
             CauseReconcilerComponent,
+            FixClearerComponent,
             StepOmitterComponent,
             UnimplementedProviderRecognizerComponent,
         ]: MatchWholeLeaf,

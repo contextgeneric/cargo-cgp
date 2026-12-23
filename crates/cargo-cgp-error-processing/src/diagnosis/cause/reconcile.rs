@@ -11,6 +11,7 @@ pub trait CanReconcileCause<Cause> {
     /// Keep in `cause` the `help` facts on which `other`, the same cause reached another way,
     /// agrees.
     ///
-    /// Precondition: `other` is the same cause as `cause`: they are equal but for the `help` facts.
+    /// Precondition: `other` is the same cause as `cause`: their cleared forms are equal, as
+    /// [`CanClearFix`](super::CanClearFix) gives them.
     fn reconcile_cause(&self, cause: &mut Cause, other: Leaf);
 }

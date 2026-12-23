@@ -9,7 +9,7 @@ use std::ops::Deref;
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::{
-    CanOmitStep, CanRecognizeUnimplementedProvider, CanReconcileCause, HasLeafType,
+    CanClearFix, CanOmitStep, CanRecognizeUnimplementedProvider, CanReconcileCause, HasLeafType,
 };
 use crate::diagnosis::leaf::RealLeaf;
 use crate::diagnosis::node::{
@@ -21,13 +21,14 @@ use crate::diagnosis::node::{
 #[use_type(HasLeafType.Leaf, HasChainTypes.{open ChainNode})]
 #[uses(
     HasLeafType<Leaf: Clone + PartialEq>,
+    CanClearFix<Leaf>,
     CanReconcileCause<Leaf>,
     CanRecognizeUnimplementedProvider<Leaf>
 )]
 pub mod merge_causes {
     use super::{
-        CanRecognizeUnimplementedProvider, CanReconcileCause, ChainNode, DepNode, HasChainTypes,
-        HasLeafType, Subject,
+        CanClearFix, CanRecognizeUnimplementedProvider, CanReconcileCause, ChainNode, DepNode,
+        HasChainTypes, HasLeafType, Subject,
     };
 
     /// One recovered root cause: the leaf it names for the note heading, and every root→leaf path
@@ -92,12 +93,20 @@ pub mod merge_causes {
 
     /// Fold `cause` in, extending the entry for its leaf rather than adding a second one: the
     /// single place the invariant is maintained, which is why every way to add a cause routes
-    /// through here. An exact duplicate path is dropped: the
-    /// [dependency graph](crate::DependencyGraph) merges paths by structural identity when it
-    /// renders, so keeping it would change nothing but the work.
+    /// through here. Two causes are one when their leaves are equal without the `help` facts, which
+    /// the kept leaf then reconciles. The leaf that ends a path is cleared of them, so the
+    /// [dependency graph](crate::DependencyGraph), which merges equal nodes, draws one cause once.
+    /// An exact duplicate path is dropped, since keeping it would change nothing but the work.
     pub fn add_cause(&self, causes: &mut Causes, cause: Cause) {
-        let Cause { leaf, paths } = cause;
-        match causes.causes.iter_mut().find(|seen| seen.leaf == leaf) {
+        let Cause { leaf, mut paths } = cause;
+        for path in &mut paths {
+            if let Some(ChainNode::Leaf(end)) = path.last_mut() {
+                self.clear_fix(end);
+            }
+        }
+        let identity = self.identity_of(&leaf);
+        let same = |seen: &&mut Cause| self.identity_of(&seen.leaf) == identity;
+        match causes.causes.iter_mut().find(same) {
             Some(existing) => {
                 self.reconcile_cause(&mut existing.leaf, leaf);
                 for path in paths {
@@ -108,6 +117,13 @@ pub mod merge_causes {
             }
             None => causes.causes.push(Cause { leaf, paths }),
         }
+    }
+
+    /// `leaf` without the facts it carries for a `help`.
+    fn identity_of(&self, leaf: &Leaf) -> Leaf {
+        let mut identity = leaf.clone();
+        self.clear_fix(&mut identity);
+        identity
     }
 
     /// Reword the provider-trait hop directly above the cause that the same provider has no impl

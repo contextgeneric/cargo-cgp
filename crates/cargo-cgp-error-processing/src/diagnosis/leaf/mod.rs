@@ -15,6 +15,7 @@
 
 mod bound_leaf_shape;
 mod bounds;
+mod clear;
 mod data;
 mod delegate_leaf_shape;
 mod dispatch;

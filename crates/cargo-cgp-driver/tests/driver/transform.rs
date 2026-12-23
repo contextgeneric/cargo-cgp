@@ -19,8 +19,8 @@ use cargo_cgp_driver::emitter::{
     StageComponent, defer,
 };
 use cargo_cgp_error_processing::{
-    AmbiguousNames, CauseDescriberComponent, CauseReconcilerComponent, Claim, ClassPlan, Leaf,
-    LeafTypeProviderComponent, MatchWholeLeaf, SpanPolicy,
+    AmbiguousNames, CauseDescriberComponent, CauseReconcilerComponent, Claim, ClassPlan,
+    FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, SpanPolicy,
     UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
@@ -175,6 +175,7 @@ delegate_components! {
         [
             CauseDescriberComponent,
             CauseReconcilerComponent,
+            FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: MatchWholeLeaf,
     }

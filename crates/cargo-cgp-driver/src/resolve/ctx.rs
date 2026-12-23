@@ -6,7 +6,7 @@
 //! cache rather than owning it.
 
 use cargo_cgp_error_processing::{
-    CauseReconcilerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf,
+    CauseReconcilerComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf,
     StepOmitterComponent, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
@@ -30,6 +30,7 @@ delegate_components! {
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
+            FixClearerComponent,
             StepOmitterComponent,
             UnimplementedProviderRecognizerComponent,
         ]: MatchWholeLeaf,
@@ -40,6 +41,7 @@ check_components! {
     <'a, 'tcx> ResolveCtx<'a, 'tcx> {
         [
             CauseReconcilerComponent,
+            FixClearerComponent,
             StepOmitterComponent,
             UnimplementedProviderRecognizerComponent,
         ]: Leaf,

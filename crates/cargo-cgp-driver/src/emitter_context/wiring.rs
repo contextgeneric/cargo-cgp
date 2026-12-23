@@ -2,8 +2,8 @@
 //! emitter asks, and the stages in the order they run.
 
 use cargo_cgp_error_processing::{
-    CauseDescriberComponent, CauseReconcilerComponent, Leaf, LeafTypeProviderComponent,
-    MatchWholeLeaf, UnimplementedProviderRecognizerComponent,
+    CauseDescriberComponent, CauseReconcilerComponent, FixClearerComponent, Leaf,
+    LeafTypeProviderComponent, MatchWholeLeaf, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
@@ -51,6 +51,7 @@ delegate_components! {
         [
             CauseDescriberComponent,
             CauseReconcilerComponent,
+            FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: MatchWholeLeaf,
         // The first stage that claims a diagnostic decides it, so the order is behavior.

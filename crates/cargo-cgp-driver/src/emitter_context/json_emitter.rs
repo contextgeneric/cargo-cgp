@@ -4,8 +4,8 @@ use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 
 use cargo_cgp_error_processing::{
-    CauseDescriberComponent, CauseReconcilerComponent, Leaf, LeafTypeProviderComponent,
-    UnimplementedProviderRecognizerComponent,
+    CauseDescriberComponent, CauseReconcilerComponent, FixClearerComponent, Leaf,
+    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_errors::json::JsonEmitter;
@@ -88,6 +88,7 @@ delegate_components! {
             LeafTypeProviderComponent,
             CauseDescriberComponent,
             CauseReconcilerComponent,
+            FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: SharedEmitterComponents,
     }
@@ -104,6 +105,7 @@ check_components! {
         [
             CauseDescriberComponent,
             CauseReconcilerComponent,
+            FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: Leaf,
     }

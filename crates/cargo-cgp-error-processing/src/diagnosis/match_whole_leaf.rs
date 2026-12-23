@@ -3,9 +3,9 @@
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::{
-    CauseDescriber, CauseDescriberComponent, CauseReconciler, CauseReconcilerComponent,
-    HasLeafType, StepOmitter, StepOmitterComponent, UnimplementedProviderRecognizer,
-    UnimplementedProviderRecognizerComponent,
+    CauseDescriber, CauseDescriberComponent, CauseReconciler, CauseReconcilerComponent, FixClearer,
+    FixClearerComponent, HasLeafType, StepOmitter, StepOmitterComponent,
+    UnimplementedProviderRecognizer, UnimplementedProviderRecognizerComponent,
 };
 use crate::diagnosis::leaf::{Leaf, NotAProvider};
 use crate::diagnosis::wording::{dependency_leaf_code, root_cause_lead};
@@ -21,6 +21,13 @@ impl CauseDescriber<Leaf> {
 
     fn cause_code(&self, cause: &Leaf) -> &'static str {
         dependency_leaf_code(cause)
+    }
+}
+
+#[cgp_impl(MatchWholeLeaf)]
+impl FixClearer<Leaf> {
+    fn clear_fix(&self, cause: &mut Leaf) {
+        cause.clear_fix();
     }
 }
 

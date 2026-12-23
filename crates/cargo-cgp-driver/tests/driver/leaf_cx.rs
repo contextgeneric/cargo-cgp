@@ -1,8 +1,9 @@
 //! A context over the shipped leaf, which merges causes and renders notes as the emitter's do.
 
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, Cause, CauseDescriberComponent, CauseReconcilerComponent, Causes, Leaf,
-    LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf, UnimplementedProviderRecognizerComponent,
+    CanMergeCauses as _, Cause, CauseDescriberComponent, CauseReconcilerComponent, Causes,
+    FixClearerComponent, Leaf, LeafTypeProviderComponent, MatchWholeLeaf, RealLeaf,
+    UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 
@@ -15,6 +16,7 @@ delegate_components! {
         [
             CauseDescriberComponent,
             CauseReconcilerComponent,
+            FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: MatchWholeLeaf,
     }
