@@ -1,8 +1,8 @@
 //! Grouping coalescible failures by the root causes they share, over hand-built `Resolved` values.
 
 use cargo_cgp_error_processing::{
-    Bound, BoundFix, CanMergeCauses as _, DepNode, FieldIssue, Leaf, Resolved, ResolvedClass,
-    Subject, group_by_shared_cause,
+    Bound, BoundFix, CanMergeCauses as _, DepNode, Field, FieldFix, FieldIssue, Leaf, Resolved,
+    ResolvedClass, Subject, group_by_shared_cause,
 };
 
 use super::support::{Cause, ChainNode, LeafCx, causes_of, field_leaf};
@@ -103,6 +103,47 @@ fn the_same_field_on_two_contexts_never_groups() {
     let resolveds = [&inner, &outer];
 
     assert_eq!(group_by_shared_cause(&resolveds), vec![vec![0], vec![1]]);
+}
+
+/// A failure of `consumer` on `App` bottoming out on its missing field `name`, whose `help`s can
+/// name what `fix` holds.
+fn failure_with_fix(consumer: &str, fix: FieldFix) -> Resolved {
+    let leaf = Leaf::Field(Field {
+        name: "name".to_owned(),
+        owner: "App".to_owned(),
+        issue: FieldIssue::Missing,
+        fix,
+    });
+    Resolved {
+        causes: LeafCx.from_sub_chains([(leaf.clone(), vec![ChainNode::Leaf(leaf)])]),
+        ..failure("App", consumer, &[])
+    }
+}
+
+// Property: for all failures a and b that share a root cause, `group_by_shared_cause` puts them in
+//   one group, whatever facts for a `help` each one's leaf carries.
+// Concern: a key that holds the `help` facts would print one mistake as two blocks.
+// Handled: the facts are not part of what identifies a cause.
+#[test]
+fn a_shared_cause_groups_failures_whose_help_facts_differ() {
+    let first = failure_with_fix(
+        "CanFoo",
+        FieldFix {
+            similar: Some("nmae".to_owned()),
+            ..FieldFix::default()
+        },
+    );
+    let second = failure_with_fix(
+        "CanBar",
+        FieldFix {
+            similar: Some("names".to_owned()),
+            ..FieldFix::default()
+        },
+    );
+
+    let resolveds = [&first, &second];
+
+    assert_eq!(group_by_shared_cause(&resolveds), vec![vec![0, 1]]);
 }
 
 /// A failure of `consumer` on `context` bottoming out on the ordinary bound `summary`, whose leaf
