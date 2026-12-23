@@ -95,6 +95,7 @@ name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-coded-header",
+ "cargo-cgp-item-names",
  "cargo-cgp-phrase",
  "cargo-cgp-rewrite",
  "cargo-cgp-signals",

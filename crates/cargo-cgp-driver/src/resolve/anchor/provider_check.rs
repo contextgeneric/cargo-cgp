@@ -76,8 +76,9 @@ fn names_component(tcx: TyCtxt<'_>, marker: ty::Ty<'_>, message: &str) -> bool {
     let path = tcx.def_path_str(marker_did);
     let leaf = path.rsplit("::").next().unwrap_or(&path);
     message
-        .match_indices("IsProviderFor<")
-        .map(|(start, _)| bound_component(&message[start + "IsProviderFor<".len()..]))
+        .split(&format!("{IS_PROVIDER_FOR_TRAIT}<"))
+        .skip(1)
+        .map(bound_component)
         .any(|named| named == leaf || named == path || path.ends_with(&format!("::{named}")))
 }
 

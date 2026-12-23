@@ -8,6 +8,8 @@
 //! makes a diagnostic a candidate, and the typed resolver (or the span checks around a cascade)
 //! still verifies the real condition before anything is rewritten or dropped.
 
+use cargo_cgp_item_names::{LOG_VALUE_TRAIT, RAISE_TRAITS};
+
 /// Whether a message is an unmet `Copy` bound's `E0277`, as "the trait bound `String: Copy` is not
 /// satisfied". A getter macro's `copy_value` call fails with this message, so the getter stage
 /// walks the crate's bodies only for such a diagnostic.
@@ -29,7 +31,9 @@ pub fn is_question_mark_conversion_text(text: &str) -> bool {
 pub fn is_untyped_raise_bound_text(text: &str) -> bool {
     text.starts_with("the trait bound `")
         && text.ends_with("` is not satisfied")
-        && (text.contains("CanRaiseErrorWithContext<_>`") || text.contains("CanRaiseError<_>`"))
+        && RAISE_TRAITS
+            .iter()
+            .any(|name| text.contains(&format!("{name}<_>`")))
 }
 
 /// Whether a message is the `E0277` of an unmet `LogValue` bound, as "the trait bound `User:
@@ -38,8 +42,8 @@ pub fn is_untyped_raise_bound_text(text: &str) -> bool {
 /// caret.
 pub fn is_log_value_bound_text(text: &str) -> bool {
     text.starts_with("the trait bound `")
-        && (text.ends_with("LogValue` is not satisfied")
-            || text.contains("LogValue` is not satisfied in `"))
+        && (text.ends_with(&format!("{LOG_VALUE_TRAIT}` is not satisfied"))
+            || text.contains(&format!("{LOG_VALUE_TRAIT}` is not satisfied in `")))
 }
 
 /// Whether a message is rustc's "you might be missing a type parameter" suggestion, which an

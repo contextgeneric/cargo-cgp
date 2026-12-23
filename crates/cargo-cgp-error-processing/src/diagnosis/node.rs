@@ -6,6 +6,7 @@
 //! class needs; the terminal root cause is the context's leaf, and a [`ChainNode`] is one or the
 //! other. Each node renders to the label template of its code.
 
+use cargo_cgp_item_names::NIL_TYPE;
 use cargo_cgp_phrase::quoted_list;
 use cgp::prelude::*;
 
@@ -255,7 +256,7 @@ impl DepNode {
     /// no other empty list); elsewhere a `Product![]` the program wrote would be rewritten.
     pub fn write_empty_lists_as_nil(&mut self) {
         fn nil(text: &mut String) {
-            *text = text.replace(EMPTY_PRODUCT, "Nil");
+            *text = text.replace(EMPTY_PRODUCT, NIL_TYPE);
         }
         match self {
             DepNode::Consumer {

@@ -1,5 +1,6 @@
 //! The headline a resolved failure's class calls for: its type-mismatch or bound-text decision.
 
+use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT, NIL_TYPE, VOID_TYPE};
 use cargo_cgp_rewrite::{ParsedTraitBound, RewriteTraitBound, parse_trait_bound};
 use cgp::prelude::*;
 
@@ -148,7 +149,7 @@ pub fn bound_text_header(
     text: &str,
     parsed: &ParsedTraitBound<'_>,
 ) -> Header {
-    if parsed.trait_name == "CanUseComponent" {
+    if parsed.trait_name == CAN_USE_COMPONENT_TRAIT {
         return Header::rewritten(self.consumer_header(resolved));
     }
     // The class follows the anchor, never the provider rustc's bound happened to stop on:
@@ -157,7 +158,7 @@ pub fn bound_text_header(
     // to a provider's own method, whose anchor records its provider, is the provider class.
     // The provider form the text rewrite gives rustc's own headline is kept as a second
     // key, since a declined re-report of the same failure is worded with it.
-    if parsed.trait_name == "IsProviderFor" {
+    if parsed.trait_name == IS_PROVIDER_FOR_TRAIT {
         return Header {
             declined: self.rewrite_trait_bound(text),
             ..Header::rewritten(self.consumer_header(resolved))
@@ -202,6 +203,6 @@ pub fn bound_leaf<'a>(resolved: &'a Resolved, bound: &str) -> Option<&'a Leaf> {
 /// A bound as rustc prints it: the leaf's `Product![]` and `Sum![]` back to `Nil` and `Void`.
 pub fn as_rustc_prints(summary: &str) -> String {
     summary
-        .replace("Product![]", "Nil")
-        .replace("Sum![]", "Void")
+        .replace("Product![]", NIL_TYPE)
+        .replace("Sum![]", VOID_TYPE)
 }

@@ -8,6 +8,7 @@
 //! the provider step that causes it when the walk can name one; [`RewriteWiringOverflow`] and
 //! [`wiring_overflow_reason`] word the headline, and [`wiring_overflow_help`] the fix.
 
+use cargo_cgp_item_names::CAN_USE_COMPONENT_TRAIT;
 use cargo_cgp_rewrite::{
     ComponentNameMap, last_segment, render_trait_generics, split_generics, split_top_level,
 };
@@ -118,7 +119,7 @@ pub fn rewrite_wiring_overflow(
     let (bound, _tail) = rest.split_once('`')?;
     let (subject, trait_ref) = bound.split_once(": ")?;
     let (path, args_str) = split_generics(trait_ref).unwrap_or((trait_ref, ""));
-    let consumer = if last_segment(path) == "CanUseComponent" {
+    let consumer = if last_segment(path) == CAN_USE_COMPONENT_TRAIT {
         let args = split_top_level(args_str);
         let component = args.first()?.trim();
         let entry = names.get(component)?;

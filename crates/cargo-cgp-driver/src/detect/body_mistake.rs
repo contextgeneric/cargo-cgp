@@ -11,7 +11,8 @@ use cargo_cgp_error_processing::{
     QuestionMarkOnForeignError, UntypedRaise, WrapForeignError, body_mistake,
 };
 use cargo_cgp_item_names::{
-    CGP_ERROR_CRATE, CGP_LOG_EXTRA_CRATE, LOG_KEYS_CONST, LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT,
+    CGP_ERROR_CRATE, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT, LOG_KEYS_CONST,
+    LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
 };
 use rustc_ast::LitKind;
 use rustc_hir::def::{DefKind, Res};
@@ -28,15 +29,6 @@ use crate::resolve::label::render_ty;
 use crate::resolve::query::{
     ExprTyper, enclosing_trait_impl, holds, is_cgp_definition_impl, is_cgp_item, local_body_exprs,
 };
-
-/// The trait whose `Error` is the context's abstract error type.
-const HAS_ERROR_TYPE_TRAIT: &str = "HasErrorType";
-
-/// The raise traits whose bound declares a source type for `.raise_error()`.
-const RAISE_TRAITS: [&str; 2] = ["CanRaiseErrorWithContext", "CanRaiseError"];
-
-/// The wrap traits whose call `.wrap_error()` lowers to.
-const WRAP_TRAITS: [&str; 2] = ["CanWrapErrorWithContext", "CanWrapError"];
 
 /// Recognize the `E0277` of a `?` on a foreign error in a host's body, with its caret on the `?` at
 /// `primary_span`, and recover the error that the `?` cannot convert. `None` for any other
