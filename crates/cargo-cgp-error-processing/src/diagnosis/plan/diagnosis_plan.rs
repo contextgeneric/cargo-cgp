@@ -67,25 +67,24 @@ pub fn plan_resolved(
         states_leaf,
         declined,
     } = self.categorized_header(kind, main_message, resolved, names);
-    // The leaf the main message already states, whether because the header was *rewritten* from
-    // that leaf or because rustc's kept header restates the ordinary bound the walk descended to.
-    // Its note then drops the `root cause:` lead rather than repeating the header.
-    let header_leaf = states_leaf.clone().or_else(|| {
-        if text.is_some() {
-            return None;
-        }
-        bound_leaf(resolved, parse_trait_bound(main_message?)?.bound).cloned()
-    });
-
     let causes = coalesce_underived_fields(&resolved.causes);
     let helps = fix_help_messages(&causes);
     // A mismatch headline already is its cause; every other class headline gives way to the cause.
-    let header = text.as_deref().map(|class| match states_leaf {
+    let header = text.as_deref().map(|class| match &states_leaf {
         Some(_) => class.to_owned(),
         None => match split_code(class) {
             Some((code, sentence)) => self.cause_headline(code, sentence, &causes),
             None => class.to_owned(),
         },
+    });
+    // The leaf the main message already states, whether because the header was *rewritten* from
+    // that leaf or because rustc's kept header restates the ordinary bound the walk descended to.
+    // Its note then drops the `root cause:` lead rather than repeating the header.
+    let header_leaf = states_leaf.or_else(|| {
+        if text.is_some() {
+            return None;
+        }
+        bound_leaf(resolved, parse_trait_bound(main_message?)?.bound).cloned()
     });
 
     DiagnosisPlan {

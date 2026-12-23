@@ -4,8 +4,8 @@ use cgp::prelude::*;
 
 use crate::diagnosis::cause::HasLeafType;
 
-/// Wording a cause in one sentence. The component dispatches on the cause, so an enum of causes is
-/// worded by the provider that the context wires for the variant's payload.
+/// Wording a cause in one sentence. A context that wires an enum of causes to
+/// [`UseDispatch`](cgp::core::component::UseDispatch) words it as the payload of its variant.
 #[cgp_component(CauseDescriber)]
 #[derive_dispatch]
 pub trait CanDescribeCause<Cause> {

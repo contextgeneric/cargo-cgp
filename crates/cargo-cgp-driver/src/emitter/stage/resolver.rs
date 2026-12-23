@@ -19,6 +19,7 @@ use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style, Sublevel, Suggestio
 use rustc_span::Span;
 
 use crate::config::{CHECK_COMPONENTS_TRAIT_PREFIX, DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX};
+use crate::emitter::RestatesCgpImplMisuse;
 use crate::emitter::edit::{
     diag_kind, diagnostic_spans, is_no_matching_item, is_question_mark_cascade, main_message_text,
     mentions_wiring, rewrite_messages, strip_method_probe_advice, subdiag,
@@ -63,23 +64,21 @@ pub struct TransformedResolution {
 
 /// Transform a resolvable wiring failure around its dependency tree, or, when the resolver
 /// declines, run the wiring-message rename and the overflow rewrite as the fallback. `cx` is `None`
-/// when no compiler handle is in scope, which the text fallback does not need. `restates_misuse`
-/// recognizes a failing check's re-report of a `#[cgp_impl]` mistake already shown, which is
-/// dropped.
+/// when no compiler handle is in scope, which the text fallback does not need. A failing check's
+/// re-report of a `#[cgp_impl]` mistake already shown is dropped.
 #[cgp_fn]
-#[uses(CauseSignature, TransformResolved)]
+#[uses(CauseSignature, RestatesCgpImplMisuse, TransformResolved)]
 pub fn resolve_or_rewrite(
     &self,
     cx: Option<ResolveCtx<'_, '_>>,
     diag: &mut DiagInner,
     names: &ComponentNameMap,
-    restates_misuse: impl Fn(&Resolved) -> bool,
 ) -> Resolution {
     if let Some((resolved, span, at_call)) = try_resolve(cx, diag) {
         // The downstream check re-report of a `#[cgp_impl]` consumer-trait mistake (its provider
         // struct failing `NotAProvider` because its impl targets the wrong trait) is dropped. A
         // failing requirement of that impl resolves to a cause of its own and is kept.
-        if restates_misuse(&resolved) {
+        if self.restates_cgp_impl_misuse(&resolved) {
             return Resolution::Drop;
         }
         let cause_signature = self.cause_signature(&resolved);
