@@ -1,8 +1,8 @@
 //! Grouping coalescible failures by the root causes they share, over hand-built `Resolved` values.
 
 use cargo_cgp_error_processing::{
-    Bound, CanMergeCauses as _, DepNode, Field, FieldFix, FieldIssue, Leaf, Resolved,
-    ResolvedClass, Subject,
+    Bound, CanMergeCauses as _, ConsumerFailure, DepNode, Field, FieldFix, FieldIssue, Leaf,
+    Resolved, ResolvedClass, Subject,
 };
 
 use super::support::{Cause, ChainNode, LeafCx, causes_of, field_leaf, group_by_shared_cause};
@@ -29,7 +29,7 @@ fn failure(context: &str, consumer: &str, fields: &[&str]) -> Resolved {
     Resolved {
         context: context.to_owned(),
         consumers: vec![consumer.to_owned()],
-        class: ResolvedClass::Consumer,
+        class: ResolvedClass::Consumer(ConsumerFailure),
         subject_is_context: true,
         causes,
     }

@@ -199,29 +199,54 @@ pub fn omit_step_of_causes(&self, causes: &mut Causes, step: &str) {
     }
 }
 
+/// A provider that fails to implement a provider trait: a `#[check_providers]` entry, or a
+/// provider's own method called directly (`CGP-E002`). [`Resolved::consumers`] names the provider
+/// trait, which the provider lacks for [`Resolved::context`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProviderFailure {
+    /// The provider, as the program writes its type.
+    pub provider: String,
+}
+
+/// A call to one of CGP's extensible-data traits, a cast such as `CanUpcast`, a builder operation
+/// such as `BuildField`, or an extractor operation (`CGP-E050`). It is worded with the plain trait
+/// sentence, since these traits are not components.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DataOperationFailure;
+
+/// A call to a builder step, initializer, or composite from `#[builder]` or `#[cgp_builder]`,
+/// recognized by its marker supertrait (`CGP-E051`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BuilderStepFailure {
+    /// The partial value that the step runs on, for the class sentence to name in words. An
+    /// initializer runs on the context type itself, so it holds `None`.
+    pub value: Option<PartialValue>,
+}
+
+/// A CGP consumer trait that a context fails to implement, from a `check_components!` entry or a
+/// consumer-method call (`CGP-E001`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConsumerFailure;
+
+/// Any other trait that fails: a hand-written wrapper such as `CanHandleApiSend`, or a `#[cgp_fn]`
+/// blanket trait (`CGP-E003`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WrapperFailure;
+
 /// What the failing trait is, chosen by the anchor that matched the caret. It selects a block's
 /// class code and how its class sentence names the trait.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ResolvedClass {
-    /// A `#[check_providers]` entry, or a provider's own method called directly (`CGP-E002`). It
-    /// holds the provider, and [`Resolved::consumers`] the provider trait it fails to implement for
-    /// [`Resolved::context`].
-    Provider(String),
-    /// A call to one of CGP's extensible-data traits, a cast such as `CanUpcast`, a builder
-    /// operation such as `BuildField`, or an extractor operation (`CGP-E050`). It is worded with
-    /// the plain trait sentence, since these traits are not components.
-    DataOperation,
-    /// A call to a builder step, initializer, or composite from `#[builder]` or `#[cgp_builder]`,
-    /// recognized by its marker supertrait (`CGP-E051`). It holds the partial value that the step
-    /// runs on, for the class sentence to name in words. An initializer runs on the context type
-    /// itself, so it holds `None`.
-    BuilderStep(Option<PartialValue>),
-    /// A CGP consumer trait, from a `check_components!` entry or a consumer-method call
-    /// (`CGP-E001`).
-    Consumer,
-    /// Any other trait: a hand-written wrapper such as `CanHandleApiSend`, or a `#[cgp_fn]` blanket
-    /// trait (`CGP-E003`).
-    Wrapper,
+    /// A provider trait that a provider lacks.
+    Provider(ProviderFailure),
+    /// An operation of extensible data.
+    DataOperation(DataOperationFailure),
+    /// A builder step.
+    BuilderStep(BuilderStepFailure),
+    /// A consumer trait.
+    Consumer(ConsumerFailure),
+    /// Any other trait.
+    Wrapper(WrapperFailure),
 }
 
 /// The recovered root cause(s) of a check failure, in owned form so they outlive the inference

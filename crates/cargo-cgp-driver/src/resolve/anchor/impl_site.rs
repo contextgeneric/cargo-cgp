@@ -1,7 +1,8 @@
 //! The impl-site anchor: a wiring failure surfaced inside a hand-written `impl Trait for Context`.
 
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, Causes, DepNode, RealLeaf, Resolved, ResolvedClass, Subject,
+    CanMergeCauses as _, Causes, ConsumerFailure, DepNode, RealLeaf, Resolved, ResolvedClass,
+    Subject, WrapperFailure,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Upcast as _};
@@ -187,9 +188,9 @@ fn wrapper_consumer_causes<'tcx>(
     // (`consumer_provider_trait`), while a hand-written wrapper like `CanHandleApiSend` has only
     // its concrete impl. This picks `the consumer trait` vs `the trait` in the header.
     let class = if consumer_provider_trait(tcx, trait_ref.def_id).is_some() {
-        ResolvedClass::Consumer
+        ResolvedClass::Consumer(ConsumerFailure)
     } else {
-        ResolvedClass::Wrapper
+        ResolvedClass::Wrapper(WrapperFailure)
     };
     Some((class, causes))
 }

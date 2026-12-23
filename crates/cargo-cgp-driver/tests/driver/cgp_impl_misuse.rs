@@ -12,7 +12,7 @@ use cargo_cgp_driver::emitter::{
     RestatesCgpImplMisuse, SpanTypeProviderComponent, StageComponent,
 };
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, CgpImplMisuse, ChainNode, Claim, ClassPlannerComponent,
+    CanMergeCauses as _, CgpImplMisuse, ChainNode, Claim, ClassPlannerComponent, ConsumerFailure,
     ConsumerTraitInProviderImpl, Leaf, NotAProvider, NotAProviderFix, RealLeaf, Resolved,
     ResolvedClass, SharedWordings,
 };
@@ -133,7 +133,7 @@ fn failure(leaves: Vec<Leaf>) -> Resolved {
     Resolved {
         context: "App".to_owned(),
         consumers: vec!["CanGreet".to_owned()],
-        class: ResolvedClass::Consumer,
+        class: ResolvedClass::Consumer(ConsumerFailure),
         subject_is_context: true,
         causes: LeafCx.from_sub_chains(
             leaves

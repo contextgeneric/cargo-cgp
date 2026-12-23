@@ -4,7 +4,9 @@ use crate::code::{
     BUILDER_STEP_UNIMPLEMENTED, CONSUMER_TRAIT_UNIMPLEMENTED, DATA_OPERATION_UNIMPLEMENTED,
     PROVIDER_TRAIT_UNIMPLEMENTED, WRAPPER_TRAIT_UNIMPLEMENTED,
 };
-use crate::diagnosis::resolved::{Resolved, ResolvedClass};
+use crate::diagnosis::resolved::{
+    BuilderStepFailure, ConsumerFailure, ProviderFailure, Resolved, ResolvedClass,
+};
 use crate::diagnosis::wording::quoted_list;
 
 /// The class sentence of a resolved failure: the trait(s) the context fails to implement, taken
@@ -20,7 +22,7 @@ use crate::diagnosis::wording::quoted_list;
 /// context type of an initializer.
 pub fn class_sentence(resolved: &Resolved) -> String {
     match &resolved.class {
-        ResolvedClass::Provider(provider) => {
+        ResolvedClass::Provider(ProviderFailure { provider }) => {
             return format!(
                 "the provider trait {} with context `{}` is not implemented for provider \
                  `{provider}`",
@@ -28,7 +30,7 @@ pub fn class_sentence(resolved: &Resolved) -> String {
                 resolved.context,
             );
         }
-        ResolvedClass::BuilderStep(value) => {
+        ResolvedClass::BuilderStep(BuilderStepFailure { value }) => {
             let noun = if resolved.consumers.len() == 1 {
                 "builder step"
             } else {
@@ -58,7 +60,7 @@ pub fn class_sentence(resolved: &Resolved) -> String {
     } else {
         format!("`{}`", resolved.context)
     };
-    let kind = if resolved.class == ResolvedClass::Consumer {
+    let kind = if resolved.class == ResolvedClass::Consumer(ConsumerFailure) {
         "consumer "
     } else {
         ""
@@ -73,10 +75,10 @@ pub fn class_sentence(resolved: &Resolved) -> String {
 pub fn class_code(resolved: &Resolved) -> &'static str {
     match resolved.class {
         ResolvedClass::Provider(_) => PROVIDER_TRAIT_UNIMPLEMENTED,
-        ResolvedClass::DataOperation => DATA_OPERATION_UNIMPLEMENTED,
+        ResolvedClass::DataOperation(_) => DATA_OPERATION_UNIMPLEMENTED,
         ResolvedClass::BuilderStep(_) => BUILDER_STEP_UNIMPLEMENTED,
-        ResolvedClass::Consumer => CONSUMER_TRAIT_UNIMPLEMENTED,
-        ResolvedClass::Wrapper => WRAPPER_TRAIT_UNIMPLEMENTED,
+        ResolvedClass::Consumer(_) => CONSUMER_TRAIT_UNIMPLEMENTED,
+        ResolvedClass::Wrapper(_) => WRAPPER_TRAIT_UNIMPLEMENTED,
     }
 }
 

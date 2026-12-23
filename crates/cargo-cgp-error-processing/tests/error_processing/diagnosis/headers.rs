@@ -198,7 +198,9 @@ fn a_check_providers_entry_is_the_provider_class() {
             )],
         )],
     );
-    resolved.class = ResolvedClass::Provider("ScaledArea<RectangleArea>".to_owned());
+    resolved.class = ResolvedClass::Provider(ProviderFailure {
+        provider: "ScaledArea<RectangleArea>".to_owned(),
+    });
     let plan = plan_resolved(
         DiagKind::Check,
         Some("the trait bound `Rectangle: HasField<Symbol!(\"scale_factor\")>` is not satisfied"),
@@ -277,7 +279,7 @@ fn wrapper_header_reads_the_trait_not_the_consumer_trait() {
     let resolved = Resolved {
         context: "MockApp".to_owned(),
         consumers: vec!["CanHandleApiSend<QueryBalanceApi>".to_owned()],
-        class: ResolvedClass::Wrapper,
+        class: ResolvedClass::Wrapper(WrapperFailure),
         subject_is_context: true,
         causes: causes_of([missing_field_cause()]),
     };
@@ -297,7 +299,7 @@ fn wrapper_header_names_a_foreign_subject_plainly() {
     let resolved = Resolved {
         context: "Router<Arc<MockApp>>".to_owned(),
         consumers: vec!["CanAddApiRoutes".to_owned()],
-        class: ResolvedClass::Wrapper,
+        class: ResolvedClass::Wrapper(WrapperFailure),
         subject_is_context: false,
         causes: causes_of([missing_field_cause()]),
     };

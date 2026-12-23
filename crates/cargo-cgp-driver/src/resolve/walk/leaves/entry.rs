@@ -1,7 +1,8 @@
 //! The walk's entry points, and the fold of the root node's sub-result into a `Resolved`.
 
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, CanOmitStepOfCauses as _, Resolved, ResolvedClass, WiringOverflow,
+    BuilderStepFailure, CanMergeCauses as _, CanOmitStepOfCauses as _, ConsumerFailure,
+    DataOperationFailure, ProviderFailure, Resolved, ResolvedClass, WiringOverflow, WrapperFailure,
 };
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
@@ -41,14 +42,20 @@ pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> See
     let trait_ref = top.skip_binder().trait_ref;
     let carries = || carries_wiring(tcx, trait_ref.self_ty());
     let (class, subject_is_context) = if is_data_operation(tcx, trait_ref.def_id) {
-        (ResolvedClass::DataOperation, carries())
+        (
+            ResolvedClass::DataOperation(DataOperationFailure),
+            carries(),
+        )
     } else if builder_step_marker(tcx, trait_ref.def_id).is_some() {
         let value = read_partial(tcx, trait_ref.self_ty()).map(|partial| partial.value());
-        (ResolvedClass::BuilderStep(value), carries())
+        (
+            ResolvedClass::BuilderStep(BuilderStepFailure { value }),
+            carries(),
+        )
     } else if is_consumer_trait(tcx, trait_ref.def_id) {
-        (ResolvedClass::Consumer, true)
+        (ResolvedClass::Consumer(ConsumerFailure), true)
     } else {
-        (ResolvedClass::Wrapper, carries())
+        (ResolvedClass::Wrapper(WrapperFailure), carries())
     };
     SeedClass {
         class,
@@ -101,7 +108,9 @@ pub fn resolve_provider_leaves<'tcx>(
         tcx.item_name(top_ref.def_id),
         trait_generics(tcx, top_ref, 2)
     )];
-    resolved.class = ResolvedClass::Provider(render_ty(tcx, top_ref.self_ty()));
+    resolved.class = ResolvedClass::Provider(ProviderFailure {
+        provider: render_ty(tcx, top_ref.self_ty()),
+    });
     Some(resolved)
 }
 
@@ -175,7 +184,7 @@ pub fn compute_leaves<'tcx>(
         // The class defaults to a consumer's. An anchor whose seed may name another kind of trait
         // applies [`class_for`]. The impl-site and wrapper-chain anchors choose a class from the
         // trait of the impl they start at.
-        class: ResolvedClass::Consumer,
+        class: ResolvedClass::Consumer(ConsumerFailure),
         // The subject is the checked context itself.
         subject_is_context: true,
         causes,

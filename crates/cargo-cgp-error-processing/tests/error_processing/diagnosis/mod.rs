@@ -19,16 +19,17 @@ use std::collections::{HashMap, HashSet};
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf, quoted_list};
 use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_error_processing::{
-    AssocTypeMismatch, Bound, CanDrawGraph as _, CanMergeCauses as _, CauseHeadline as _,
-    CauseSignature as _, CoalescedHeadline as _, CopiedFieldNotCopy, DataTraitUnimplemented,
-    DepNode, DiagKind, DiagnosisPlan, Field, FieldAlreadySet, FieldIssue, FieldNotOptional,
-    FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf, MergedCause as _,
-    MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant,
-    MissingWiring, MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix,
-    PartialLacksDataTrait, PayloadWithoutTrait, PendingNote, PlanResolved as _,
+    AssocTypeMismatch, Bound, BuilderStepFailure, CanDrawGraph as _, CanMergeCauses as _,
+    CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _, ConsumerFailure,
+    CopiedFieldNotCopy, DataOperationFailure, DataTraitUnimplemented, DepNode, DiagKind,
+    DiagnosisPlan, Field, FieldAlreadySet, FieldIssue, FieldNotOptional, FieldTypeMismatch,
+    FieldlessVariant, FieldsNotSet, Leaf, MergedCause as _, MissingDispatchEntry,
+    MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant, MissingWiring,
+    MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix, PartialLacksDataTrait,
+    PayloadWithoutTrait, PendingNote, PlanResolved as _, ProviderFailure,
     ProviderForOtherArguments, RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind,
     Subject, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,
-    VariantsNotExtracted, WiringWithoutProviderFor, consumer_header,
+    VariantsNotExtracted, WiringWithoutProviderFor, WrapperFailure, consumer_header,
 };
 
 use super::support::{
@@ -130,7 +131,7 @@ fn cgp_resolved(context: &str, consumers: &[&str], causes: Vec<Cause>) -> Resolv
     Resolved {
         context: context.to_owned(),
         consumers: consumers.iter().map(|c| (*c).to_owned()).collect(),
-        class: ResolvedClass::Consumer,
+        class: ResolvedClass::Consumer(ConsumerFailure),
         subject_is_context: true,
         causes: causes_of(causes),
     }

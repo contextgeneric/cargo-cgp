@@ -1,8 +1,8 @@
 //! The foreign-wrapper anchor: descending a `where`-clause chain to a CGP consumer.
 
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, Causes, ChainNode, DepNode, Leaf, RealLeaf, Resolved, ResolvedClass,
-    Subject,
+    CanMergeCauses as _, Causes, ChainNode, ConsumerFailure, DepNode, Leaf, RealLeaf, Resolved,
+    ResolvedClass, Subject, WrapperFailure,
 };
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
@@ -80,9 +80,9 @@ pub fn resolve_wrapper_chain(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<R
                 // `CanAddApiRoutes` is a plain trait, not a CGP consumer, so it reads `the trait`
                 // (`CGP-E003`).
                 class: if consumer_provider_trait(tcx, trait_ref.def_id).is_some() {
-                    ResolvedClass::Consumer
+                    ResolvedClass::Consumer(ConsumerFailure)
                 } else {
-                    ResolvedClass::Wrapper
+                    ResolvedClass::Wrapper(WrapperFailure)
                 },
                 // `Self` is a foreign wrapper holding the context, not the context itself: reached
                 // here only *because* it is not the context (else `resolve_impl_site` caught it).

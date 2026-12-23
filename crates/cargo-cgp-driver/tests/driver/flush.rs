@@ -10,8 +10,8 @@ use cargo_cgp_driver::emitter::{
     MergedDiag as _, RenderBlocks as _, ResolvedEntry,
 };
 use cargo_cgp_error_processing::{
-    AmbiguousNames, COALESCED_SITE_LABEL, Cause, ChainNode, DepNode, Field, FieldFix, FieldIssue,
-    Leaf, PendingNote, RealLeaf, Resolved, ResolvedClass, Subject,
+    AmbiguousNames, COALESCED_SITE_LABEL, Cause, ChainNode, ConsumerFailure, DepNode, Field,
+    FieldFix, FieldIssue, Leaf, PendingNote, RealLeaf, Resolved, ResolvedClass, Subject,
 };
 use rustc_errors::codes::E0277;
 use rustc_errors::{
@@ -85,7 +85,7 @@ fn child(level: Sublevel, text: &str) -> Subdiag {
 
 /// A buffered resolution of `consumer`, headed by its name, with one `help` already attached.
 fn resolution(consumer: &str, fields: &[&str], caret: Span, coalescible: bool) -> BufEntry {
-    let resolved = failure(consumer, fields, ResolvedClass::Consumer);
+    let resolved = failure(consumer, fields, ResolvedClass::Consumer(ConsumerFailure));
     let note = PendingNote {
         causes: resolved.causes.iter().cloned().collect(),
         header_leaf: None,
@@ -233,8 +233,16 @@ fn a_merged_block_points_at_the_site_written_first() {
 #[test]
 fn a_merged_block_states_the_cause_once_and_names_every_consumer() {
     source::with_source(SOURCE, |_, span| {
-        let first = failure("CanFoo", &["name"], ResolvedClass::Consumer);
-        let second = failure("CanBar", &["name"], ResolvedClass::Consumer);
+        let first = failure(
+            "CanFoo",
+            &["name"],
+            ResolvedClass::Consumer(ConsumerFailure),
+        );
+        let second = failure(
+            "CanBar",
+            &["name"],
+            ResolvedClass::Consumer(ConsumerFailure),
+        );
         let mut with_children = error("CanFoo", span(FIRST));
         with_children
             .children
@@ -285,7 +293,7 @@ fn a_merged_block_states_the_cause_once_and_names_every_consumer() {
 fn a_merged_block_states_underived_fields_as_one_fix() {
     source::with_source(SOURCE, |_, span| {
         let underived = |consumer: &str, fields: &[&str]| {
-            let mut resolved = failure(consumer, fields, ResolvedClass::Consumer);
+            let mut resolved = failure(consumer, fields, ResolvedClass::Consumer(ConsumerFailure));
             let causes = resolved.causes.iter().cloned().map(|mut cause| {
                 if let Leaf::Field(field) = &mut cause.leaf {
                     field.issue = FieldIssue::Present;
@@ -325,7 +333,11 @@ fn a_merged_block_states_underived_fields_as_one_fix() {
 
 /// A buffered resolution that fails `consumer` through `shared` on a missing field.
 fn through_shared(consumer: &str, shared: &str, caret: Span, coalescible: bool) -> BufEntry {
-    let mut resolved = failure(consumer, &["name"], ResolvedClass::Consumer);
+    let mut resolved = failure(
+        consumer,
+        &["name"],
+        ResolvedClass::Consumer(ConsumerFailure),
+    );
     let causes = causes_of(resolved.causes.iter().cloned().map(|mut cause| {
         cause.paths[0].insert(
             1,
@@ -411,7 +423,11 @@ fn a_coalescible_block_elides_what_an_earlier_one_drew() {
 #[test]
 fn a_note_goes_ahead_of_the_first_help() {
     source::with_source(SOURCE, |_, span| {
-        let resolved = failure("CanFoo", &["name"], ResolvedClass::Consumer);
+        let resolved = failure(
+            "CanFoo",
+            &["name"],
+            ResolvedClass::Consumer(ConsumerFailure),
+        );
         let note = PendingNote {
             causes: resolved.causes.iter().cloned().collect(),
             header_leaf: None,

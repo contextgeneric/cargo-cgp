@@ -1,7 +1,8 @@
 //! A consumer method called on a type parameter its generic item does not bound by the consumer.
 
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, ChainNode, Leaf, RealLeaf, Resolved, ResolvedClass, UnboundedParameter,
+    CanMergeCauses as _, ChainNode, ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass,
+    UnboundedParameter,
 };
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, QPath};
@@ -83,7 +84,7 @@ pub fn unbounded_receiver<'tcx>(
     Some(Resolved {
         context: render_ty(tcx, param_ty),
         consumers: vec![tcx.item_name(trait_did).to_string()],
-        class: ResolvedClass::Consumer,
+        class: ResolvedClass::Consumer(ConsumerFailure),
         // A type parameter carries no wiring, so it is named plainly.
         subject_is_context: false,
         causes: cx.from_sub_chains([(leaf, chain)]),

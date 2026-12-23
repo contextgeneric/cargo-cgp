@@ -3,8 +3,8 @@
 
 use cargo_cgp_driver::resolve::{ANCHORS, AcceptDataCall as _, AnchorInput, AnchorKind};
 use cargo_cgp_error_processing::{
-    Bound, CanMergeCauses as _, ChainNode, FieldAlreadySet, Leaf, RealLeaf, Resolved,
-    ResolvedClass, StepsFix,
+    Bound, CanMergeCauses as _, ChainNode, DataOperationFailure, FieldAlreadySet, Leaf, RealLeaf,
+    Resolved, ResolvedClass, StepsFix,
 };
 use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};
@@ -133,7 +133,7 @@ fn resolved_with(leaf: Leaf) -> Resolved {
     Resolved {
         context: "Person".to_owned(),
         consumers: vec!["BuildField".to_owned()],
-        class: ResolvedClass::DataOperation,
+        class: ResolvedClass::DataOperation(DataOperationFailure),
         subject_is_context: false,
         causes: LeafCx.from_sub_chains([(leaf.clone(), vec![ChainNode::<RealLeaf>::Leaf(leaf)])]),
     }

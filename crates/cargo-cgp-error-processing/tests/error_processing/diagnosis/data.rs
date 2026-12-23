@@ -36,7 +36,7 @@ fn data_resolved(owner: &str, trait_ref: &str, causes: Vec<Cause>) -> Resolved {
     Resolved {
         context: owner.to_owned(),
         consumers: vec![trait_ref.to_owned()],
-        class: ResolvedClass::DataOperation,
+        class: ResolvedClass::DataOperation(DataOperationFailure),
         subject_is_context: false,
         causes: causes_of(causes),
     }
@@ -285,7 +285,7 @@ fn builder_step_resolved(steps: &[&str], value: Option<PartialValue>) -> Resolve
     Resolved {
         context: "App".to_owned(),
         consumers: steps.iter().map(|step| (*step).to_owned()).collect(),
-        class: ResolvedClass::BuilderStep(value),
+        class: ResolvedClass::BuilderStep(BuilderStepFailure { value }),
         subject_is_context: true,
         causes: Default::default(),
     }
