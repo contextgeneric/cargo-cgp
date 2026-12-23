@@ -86,6 +86,29 @@ fn postprocess_message_chains_the_transforms() {
     );
 }
 
+// Property: for each origin, `postprocess_message` rewords an unmet field bound last, once the
+// strip and `Symbol!` have written the form that the reword reads, and only when the diagnostic
+// shows the context implementing `HasField` for another field.
+#[test]
+fn postprocess_message_rewords_a_missing_field_last() {
+    let text = "the trait `cgp::prelude::HasField<Symbol<1, Chars<'x', Nil>>>` is not implemented for `app::App`";
+    for origin in [Origin::Rewritten, Origin::Untransformed] {
+        let pass = |has_field_impls| {
+            postprocess_message(text, has_field_impls, origin, &AmbiguousNames::default())
+        };
+        assert_eq!(
+            pass(true).as_deref(),
+            Some("missing field `x` on `App`"),
+            "{origin:?}"
+        );
+        assert_eq!(
+            pass(false).as_deref(),
+            Some("the trait `HasField<Symbol!(\"x\")>` is not implemented for `App`"),
+            "{origin:?}"
+        );
+    }
+}
+
 // Property: for all messages holding no CGP encoding, the chain gives `None`.
 #[test]
 fn postprocess_message_leaves_plain_rust_alone() {
