@@ -236,7 +236,7 @@ fn plans_a_field_type_mismatch() {
 //   `help` (the error-code catalog's `CGP-E005`).
 #[test]
 fn plans_an_abstract_type_mismatch() {
-    let leaf = Leaf::AssocTypeMismatch {
+    let leaf = Leaf::AssocTypeMismatch(AssocTypeMismatch {
         assoc: "Error".to_owned(),
         trait_name: "HasErrorType".to_owned(),
         owner: "App".to_owned(),
@@ -245,7 +245,7 @@ fn plans_an_abstract_type_mismatch() {
         actual: "String".to_owned(),
         component: Some("ErrorTypeProviderComponent".to_owned()),
         dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
-    };
+    });
     let cause = one_path(leaf.clone(), vec![consumer("CanRaiseHttpError", "App")]);
     let path = cause.paths[0].clone();
     let resolved = cgp_resolved("App", &["CanRaiseHttpError"], vec![cause]);
@@ -286,7 +286,7 @@ fn plans_an_abstract_type_mismatch() {
 //   and carries no `help` (the error-code catalog's `CGP-E005`).
 #[test]
 fn plans_a_plain_associated_type_mismatch() {
-    let leaf = Leaf::AssocTypeMismatch {
+    let leaf = Leaf::AssocTypeMismatch(AssocTypeMismatch {
         assoc: "Item".to_owned(),
         trait_name: "Iterator".to_owned(),
         owner: "Feed".to_owned(),
@@ -295,7 +295,7 @@ fn plans_a_plain_associated_type_mismatch() {
         actual: "u16".to_owned(),
         component: None,
         dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
-    };
+    });
     let resolved = cgp_resolved(
         "App",
         &["CanRead"],

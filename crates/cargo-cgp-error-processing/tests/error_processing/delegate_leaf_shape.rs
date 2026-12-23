@@ -6,7 +6,9 @@
 
 use std::cell::Cell;
 
-use cargo_cgp_error_processing::{DelegateLeafFacts, DelegateLeafShape, Leaf, delegate_leaf_shape};
+use cargo_cgp_error_processing::{
+    Bound, DelegateLeafFacts, DelegateLeafShape, Leaf, delegate_leaf_shape,
+};
 
 /// A stand-in for the compiler: each fact is a field, and the solver-backed finder counts its reads.
 struct Facts {
@@ -54,10 +56,10 @@ impl DelegateLeafFacts for Facts {
 
 /// A leaf the other-arguments finder could return; the decision passes it through unread.
 fn other_arguments_leaf() -> Leaf {
-    Leaf::Bound {
+    Leaf::Bound(Bound {
         summary: "GreetPerson: Greeter<App>".to_owned(),
         fix: cargo_cgp_error_processing::BoundFix::default(),
-    }
+    })
 }
 
 /// Every combination of the six booleans and of a found or absent other-arguments leaf.

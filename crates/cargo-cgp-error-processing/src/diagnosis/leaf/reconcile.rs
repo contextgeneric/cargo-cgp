@@ -1,8 +1,8 @@
 //! Folding the `help` facts of one cause reached by several routes.
 
 use crate::diagnosis::leaf::{
-    CopiedFieldNotCopy, Field, Leaf, MissingRedirectWiring, MissingWiring, NotAProvider,
-    WiringWithoutProviderFor,
+    AssocTypeMismatch, Bound, CopiedFieldNotCopy, Field, Leaf, MissingRedirectWiring,
+    MissingWiring, NotAProvider, WiringWithoutProviderFor,
 };
 
 impl Leaf {
@@ -144,12 +144,14 @@ impl Leaf {
                 }
             }
             (
-                Leaf::AssocTypeMismatch { dispatch, .. },
-                Leaf::AssocTypeMismatch {
+                Leaf::AssocTypeMismatch(AssocTypeMismatch { dispatch, .. }),
+                Leaf::AssocTypeMismatch(AssocTypeMismatch {
                     dispatch: theirs, ..
-                },
+                }),
             ) if dispatch.0 != theirs.0 => dispatch.0 = None,
-            (Leaf::Bound { fix, .. }, Leaf::Bound { fix: theirs, .. }) if fix.0 != theirs.0 => {
+            (Leaf::Bound(Bound { fix, .. }), Leaf::Bound(Bound { fix: theirs, .. }))
+                if fix.0 != theirs.0 =>
+            {
                 fix.0 = None;
             }
             _ => {}

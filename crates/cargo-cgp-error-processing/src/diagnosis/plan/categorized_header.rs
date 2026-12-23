@@ -1,7 +1,7 @@
 //! The headline a resolved failure's class calls for: its type-mismatch or bound-text decision.
 
 use crate::code::{ABSTRACT_TYPE_MISMATCH, FIELD_TYPE_MISMATCH};
-use crate::diagnosis::leaf::Leaf;
+use crate::diagnosis::leaf::{Bound, Leaf};
 use crate::diagnosis::plan::DiagKind;
 use crate::diagnosis::resolved::Resolved;
 use crate::diagnosis::wording::{
@@ -159,7 +159,7 @@ pub fn bound_text_header<'a>(
     // header takes the leaf's wording in rustc's sentence instead.
     if let Some(leaf) = bound_leaf(resolved, parsed.bound) {
         return match leaf {
-            Leaf::Bound { summary, .. } if summary != parsed.bound => Header {
+            Leaf::Bound(Bound { summary, .. }) if summary != parsed.bound => Header {
                 text: Some(root_cause_lead(leaf)),
                 states_leaf: Some(leaf),
                 declined: None,
@@ -183,7 +183,7 @@ pub fn bound_text_header<'a>(
 /// the leaf back in rustc's form.
 pub fn bound_leaf<'a>(resolved: &'a Resolved, bound: &str) -> Option<&'a Leaf> {
     resolved.causes.iter().map(|cause| &cause.leaf).find(
-        |leaf| matches!(leaf, Leaf::Bound { summary, .. } if as_rustc_prints(summary) == bound),
+        |leaf| matches!(leaf, Leaf::Bound(Bound { summary, .. }) if as_rustc_prints(summary) == bound),
     )
 }
 

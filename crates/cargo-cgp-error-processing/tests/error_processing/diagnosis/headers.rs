@@ -18,7 +18,7 @@ fn keeps_a_mismatch_lead_under_a_header_that_does_not_state_it() {
             expected_normalized: None,
             actual: "i32".to_owned(),
         }),
-        Leaf::AssocTypeMismatch {
+        Leaf::AssocTypeMismatch(AssocTypeMismatch {
             assoc: "Error".to_owned(),
             trait_name: "HasErrorType".to_owned(),
             owner: "App".to_owned(),
@@ -27,7 +27,7 @@ fn keeps_a_mismatch_lead_under_a_header_that_does_not_state_it() {
             actual: "String".to_owned(),
             component: Some("ErrorTypeProviderComponent".to_owned()),
             dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
-        },
+        }),
     ] {
         let cause = one_path(leaf.clone(), vec![consumer("CanGreet", "App")]);
         let note = &cause_notes(std::slice::from_ref(&cause), None)[0];
@@ -42,10 +42,10 @@ fn keeps_a_mismatch_lead_under_a_header_that_does_not_state_it() {
 //   states (the error-code catalog's `CGP-E117`).
 #[test]
 fn keeps_an_ordinary_bound_header_and_drops_the_repeated_lead() {
-    let leaf = Leaf::Bound {
+    let leaf = Leaf::Bound(Bound {
         summary: "f64: std::cmp::Eq".to_owned(),
         fix: cargo_cgp_error_processing::BoundFix::default(),
-    };
+    });
     let cause = one_path(leaf, vec![consumer("CanCalculateArea", "Rectangle")]);
     let path = cause.paths[0].clone();
     let resolved = cgp_resolved("Rectangle", &["CanCalculateArea"], vec![cause]);
@@ -74,10 +74,10 @@ fn an_ordinary_bound_header_writes_an_empty_list_as_the_leaf_does() {
     // rustc prints CGP's empty list as `Nil`; the leaf, which knows the type, writes `Product![]`.
     // The header still restates the leaf, so it takes the leaf's wording in rustc's sentence,
     // uncoded.
-    let leaf = Leaf::Bound {
+    let leaf = Leaf::Bound(Bound {
         summary: "Product![]: PickFirst".to_owned(),
         fix: cargo_cgp_error_processing::BoundFix::default(),
-    };
+    });
     let cause = one_path(leaf, vec![consumer("CanGreet", "App")]);
     let path = cause.paths[0].clone();
     let resolved = cgp_resolved("App", &["CanGreet"], vec![cause]);
@@ -151,10 +151,10 @@ fn an_is_provider_for_headline_is_classed_by_its_anchor() {
         "App",
         &["CanFoo"],
         vec![one_path(
-            Leaf::Bound {
+            Leaf::Bound(Bound {
                 summary: "App: DefaultNamespace".to_owned(),
                 fix: cargo_cgp_error_processing::BoundFix::default(),
-            },
+            }),
             vec![consumer("CanFoo", "App")],
         )],
     );
@@ -227,10 +227,10 @@ fn redirect_lookup_provider_follows_through_to_consumer_header() {
         "App",
         &["CanFoo"],
         vec![one_path(
-            Leaf::Bound {
+            Leaf::Bound(Bound {
                 summary: "App: DefaultNamespace".to_owned(),
                 fix: cargo_cgp_error_processing::BoundFix::default(),
-            },
+            }),
             vec![consumer("CanFoo", "App")],
         )],
     );

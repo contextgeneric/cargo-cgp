@@ -1,10 +1,10 @@
 //! Turning a terminal predicate into the rustc-free [`Leaf`] the emitter words.
 
 use cargo_cgp_error_processing::{
-    AdapterFix, BoundFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape,
-    DispatchMismatchFix, Field, FieldFix, FieldIssue, FieldTypeMismatch, KeySegmentFix, Leaf,
-    MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NearMiss, NilPayloadFix,
-    NotAProvider, ProvidesFix, RoutingFix, delegate_leaf_shape,
+    AdapterFix, AssocTypeMismatch, Bound, BoundFix, CoreProviderFix, DelegateLeafFacts,
+    DelegateLeafShape, DispatchMismatchFix, Field, FieldFix, FieldIssue, FieldTypeMismatch,
+    KeySegmentFix, Leaf, MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NearMiss,
+    NilPayloadFix, NotAProvider, ProvidesFix, RoutingFix, delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -104,14 +104,14 @@ pub fn classify_leaf<'tcx>(
     let fix = BoundFix(dyn_bound_hint(tcx, leaf_ref, parent));
     // An empty list in the bound reads as the `Product![]` the program wrote.
     let leaf_ref = fold_empty_lists(tcx, leaf_ref);
-    Some(Leaf::Bound {
+    Some(Leaf::Bound(Bound {
         summary: format!(
             "{}: {}",
             leaf_ref.self_ty(),
             leaf_ref.print_only_trait_path()
         ),
         fix,
-    })
+    }))
 }
 
 /// Classify an unmet `DelegateComponent<Key>`, or `None` when it is a routing dead-end rather than
@@ -395,7 +395,7 @@ fn assoc_type_mismatch<'tcx>(
         .map(|ty| ty.to_string())
         .filter(|normalized| *normalized != expected);
 
-    Leaf::AssocTypeMismatch {
+    Leaf::AssocTypeMismatch(AssocTypeMismatch {
         assoc: tcx.item_name(mismatch.assoc_did).to_string(),
         trait_name: tcx.item_name(named_trait).to_string(),
         owner: owner.to_string(),
@@ -405,7 +405,7 @@ fn assoc_type_mismatch<'tcx>(
         component: abstract_type_component_marker(tcx, trait_did)
             .map(|marker| component_marker_name(tcx, marker)),
         dispatch: DispatchMismatchFix(dispatched.map(|dispatched| dispatched.kind)),
-    }
+    })
 }
 
 /// The plain item name of a component marker type (`BarProviderComponent` for the

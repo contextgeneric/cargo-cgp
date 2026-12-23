@@ -18,13 +18,13 @@ use std::collections::HashMap;
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf, quoted_list};
 use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_error_processing::{
-    AdapterFix, Cause, ChainNode, CopiedFieldNotCopy, CoreProviderFix, DepNode, DependencyGraph,
-    DiagKind, Field, FieldIssue, FieldTypeMismatch, Leaf, MissingDispatchEntry,
-    MissingRedirectWiring, MissingWiring, NearMiss, NotAProvider, PendingNote,
-    ProviderForOtherArguments, ProvidesFix, Resolved, ResolvedClass, RoutingFix,
-    WiringWithoutProviderFor, cause_headline, cause_notes, cause_signature, coalesced_headline,
-    consumer_header, dependency_leaf_code, dependency_tree_leaf, fix_help_messages, merged_cause,
-    plan_resolved,
+    AdapterFix, AssocTypeMismatch, Bound, Cause, ChainNode, CopiedFieldNotCopy, CoreProviderFix,
+    DepNode, DependencyGraph, DiagKind, Field, FieldIssue, FieldTypeMismatch, Leaf,
+    MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NearMiss, NotAProvider,
+    PendingNote, ProviderForOtherArguments, ProvidesFix, Resolved, ResolvedClass, RoutingFix,
+    UnboundedParameter, WiringWithoutProviderFor, cause_headline, cause_notes, cause_signature,
+    coalesced_headline, consumer_header, dependency_leaf_code, dependency_tree_leaf,
+    fix_help_messages, merged_cause, plan_resolved,
 };
 
 use super::support::{self, field_leaf, trait_hop};

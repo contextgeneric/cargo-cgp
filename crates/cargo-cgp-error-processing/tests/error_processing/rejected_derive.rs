@@ -7,7 +7,7 @@
 //! The cases take one input per class: the follow-on itself, an empty list, a mixed list, an owner
 //! outside r, a generic owner, and an owner printed with its path.
 
-use cargo_cgp_error_processing::{Cause, Causes, DeriveFix, Leaf, follows_rejected_derive};
+use cargo_cgp_error_processing::{Bound, Cause, Causes, DeriveFix, Leaf, follows_rejected_derive};
 
 /// A missing `trait_name` on `owner`, the leaf a failed derive leaves behind.
 fn missing(owner: &str, trait_name: &str) -> Leaf {
@@ -55,10 +55,10 @@ fn no_causes_restate_no_derive() {
 fn a_cause_of_another_kind_keeps_the_failure() {
     let causes = causes(vec![
         missing("Shape", "HasFields"),
-        Leaf::Bound {
+        Leaf::Bound(Bound {
             summary: "Square: HasArea".to_owned(),
             fix: cargo_cgp_error_processing::BoundFix::default(),
-        },
+        }),
     ]);
     assert!(!follows_rejected_derive(&causes, &rejected()));
 }

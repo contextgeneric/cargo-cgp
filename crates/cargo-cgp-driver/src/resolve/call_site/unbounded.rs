@@ -1,6 +1,8 @@
 //! A consumer method called on a type parameter its generic item does not bound by the consumer.
 
-use cargo_cgp_error_processing::{Causes, ChainNode, Leaf, Resolved, ResolvedClass};
+use cargo_cgp_error_processing::{
+    Causes, ChainNode, Leaf, Resolved, ResolvedClass, UnboundedParameter,
+};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, QPath};
 use rustc_middle::ty::{self, TyCtxt, Upcast as _};
@@ -63,11 +65,11 @@ pub fn unbounded_receiver<'tcx>(tcx: TyCtxt<'tcx>, call: &MethodCall<'tcx>) -> O
     }
 
     let trait_ref = ty::TraitRef::new(tcx, trait_did, [param_ty]);
-    let leaf = Leaf::UnboundedParameter {
+    let leaf = Leaf::UnboundedParameter(UnboundedParameter {
         param: render_ty(tcx, param_ty),
         trait_name: tcx.item_name(trait_did).to_string(),
         item: tcx.item_name(item_did).to_string(),
-    };
+    });
     let mut chain = Vec::new();
     if let Some(hop) = label_for(tcx, ty::Binder::dummy(trait_ref).upcast(tcx), param_ty) {
         chain.push(ChainNode::Hop(hop));

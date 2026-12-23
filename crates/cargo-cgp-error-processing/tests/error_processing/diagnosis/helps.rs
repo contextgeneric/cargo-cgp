@@ -248,10 +248,10 @@ fn mixed_causes_get_one_help_per_kind_in_cause_order() {
         })),
         app_cause(typed_missing_field("name", "App", Some("String"))),
         app_cause(field_leaf("width", "Rectangle", FieldIssue::Present)),
-        app_cause(Leaf::Bound {
+        app_cause(Leaf::Bound(Bound {
             summary: "f64: Eq".to_owned(),
             fix: cargo_cgp_error_processing::BoundFix::default(),
-        }),
+        })),
         app_cause(Leaf::NotAProvider(NotAProvider {
             provider: "Request".to_owned(),
             adapter: AdapterFix::default(),
@@ -678,11 +678,11 @@ fn a_hand_written_wiring_names_the_entry_to_write_when_its_delegate_is_known() {
 //   catalog's `CGP-E129`).
 #[test]
 fn an_unbounded_parameter_names_the_bound_to_add() {
-    let leaf = Leaf::UnboundedParameter {
+    let leaf = Leaf::UnboundedParameter(UnboundedParameter {
         param: "Context".to_owned(),
         trait_name: "CanGreet".to_owned(),
         item: "run".to_owned(),
-    };
+    });
     assert_eq!(
         dependency_tree_leaf(&leaf),
         "[CGP-E129] the type parameter `Context` of `run` is not bounded by `CanGreet`"
@@ -1062,7 +1062,7 @@ fn local_payloads_without_the_trait_share_one_implement_help() {
 }
 
 fn dispatched_mismatch(owner: &str, dispatch: Option<DispatchMismatchOwner>) -> Leaf {
-    Leaf::AssocTypeMismatch {
+    Leaf::AssocTypeMismatch(AssocTypeMismatch {
         assoc: "Summary".to_owned(),
         trait_name: "Summarizer".to_owned(),
         owner: owner.to_owned(),
@@ -1071,7 +1071,7 @@ fn dispatched_mismatch(owner: &str, dispatch: Option<DispatchMismatchOwner>) -> 
         actual: "u32".to_owned(),
         component: None,
         dispatch: DispatchMismatchFix(dispatch),
-    }
+    })
 }
 
 // Property: an associated type that a dispatched variant gives differently gets the `help` that
@@ -1101,7 +1101,7 @@ fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
     assert!(fix_help_messages(&[app_cause(dispatched_mismatch("Feed", None))]).is_empty());
     // A requirement that projects through the wiring is named by the type it reduces to, since the
     // `help` prescribes an edit.
-    let projected = Leaf::AssocTypeMismatch {
+    let projected = Leaf::AssocTypeMismatch(AssocTypeMismatch {
         assoc: "Summary".to_owned(),
         trait_name: "Summarizer".to_owned(),
         owner: "SummarizePen".to_owned(),
@@ -1110,7 +1110,7 @@ fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
         actual: "u32".to_owned(),
         component: None,
         dispatch: DispatchMismatchFix(Some(DispatchMismatchOwner::Provider)),
-    };
+    });
     assert_eq!(
         fix_help_messages(&[app_cause(projected)]),
         vec!["dispatch takes `Summary` from the first variant, so make `SummarizePen` give `Tx<Postgres>`"
@@ -1149,9 +1149,11 @@ fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
         key: "@ComputerComponent.<Code> Code.Shape".to_owned(),
     };
     let similar = "a similar key exists in the wiring of `App`: `@ComputerComponent.Shape`";
-    let bound = |hint: Option<BoundHint>| Leaf::Bound {
-        summary: "dyn CanGreet: DynGreeter<App>".to_owned(),
-        fix: BoundFix(hint),
+    let bound = |hint: Option<BoundHint>| {
+        Leaf::Bound(Bound {
+            summary: "dyn CanGreet: DynGreeter<App>".to_owned(),
+            fix: BoundFix(hint),
+        })
     };
     let dyn_field = BoundHint::DynField {
         field: "greeter".to_owned(),
@@ -1252,10 +1254,10 @@ fn a_fieldless_variant_names_its_nil_payload() {
 }
 
 fn dyn_bound(hint: cargo_cgp_error_processing::BoundHint) -> Leaf {
-    Leaf::Bound {
+    Leaf::Bound(Bound {
         summary: "dyn CanGreet: DynGreeter<App>".to_owned(),
         fix: cargo_cgp_error_processing::BoundFix(Some(hint)),
-    }
+    })
 }
 
 // Property: a `UseDyn` component's bound on its field's value gets the `help` that names the
@@ -1285,9 +1287,9 @@ fn a_use_dyn_field_bound_names_what_the_field_must_hold() {
         vec!["dyn providers are not supported on a partial context, such as the builder of `Service` with `greeter` set"
             .to_owned()]
     );
-    let plain = Leaf::Bound {
+    let plain = Leaf::Bound(Bound {
         summary: "f64: Eq".to_owned(),
         fix: BoundFix::default(),
-    };
+    });
     assert!(fix_help_messages(&[app_cause(plain)]).is_empty());
 }

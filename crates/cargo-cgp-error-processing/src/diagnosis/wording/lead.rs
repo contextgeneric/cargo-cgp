@@ -10,9 +10,9 @@ use crate::code::{
     DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED, DEP_WIRING_WITHOUT_PROVIDER_FOR,
 };
 use crate::diagnosis::leaf::{
-    CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, Leaf, MissingDispatchEntry,
-    MissingRedirectWiring, MissingWiring, NotAProvider, ProviderForOtherArguments, UnderivedFields,
-    WiringWithoutProviderFor,
+    AssocTypeMismatch, Bound, CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, Leaf,
+    MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NotAProvider,
+    ProviderForOtherArguments, UnboundedParameter, UnderivedFields, WiringWithoutProviderFor,
 };
 use crate::diagnosis::wording::{quoted_list, required_type};
 
@@ -87,11 +87,11 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
         Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
             component, owner, ..
         }) => format!("the wiring of `{component}` on `{owner}` has no `IsProviderFor` impl"),
-        Leaf::UnboundedParameter {
+        Leaf::UnboundedParameter(UnboundedParameter {
             param,
             trait_name,
             item,
-        } => format!("the type parameter `{param}` of `{item}` is not bounded by `{trait_name}`"),
+        }) => format!("the type parameter `{param}` of `{item}` is not bounded by `{trait_name}`"),
         Leaf::Field(Field { name, owner, .. }) => {
             format!("`HasField` not derived for field `{name}` of `{owner}`")
         }
@@ -111,7 +111,7 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
             let required = required_type(expected, expected_normalized.as_deref());
             format!("field `{name}` on `{owner}` has type `{actual}`, but {required} is required")
         }
-        Leaf::AssocTypeMismatch {
+        Leaf::AssocTypeMismatch(AssocTypeMismatch {
             assoc,
             trait_name,
             owner,
@@ -120,7 +120,7 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
             actual,
             component,
             ..
-        } => {
+        }) => {
             let noun = assoc_type_noun(component.as_deref());
             let required = required_type(expected, expected_normalized.as_deref());
             format!(
@@ -196,7 +196,9 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
         } => format!(
             "the fieldless variant `{variant}` has no payload that implements `{trait_name}`"
         ),
-        Leaf::Bound { summary, .. } => format!("the trait bound `{summary}` is not satisfied"),
+        Leaf::Bound(Bound { summary, .. }) => {
+            format!("the trait bound `{summary}` is not satisfied")
+        }
     }
 }
 
@@ -219,9 +221,9 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
         Leaf::NotAProvider(_) => DEP_NOT_A_PROVIDER,
         Leaf::ProviderForOtherArguments(_) => DEP_PROVIDER_FOR_OTHER_ARGUMENTS,
         Leaf::WiringWithoutProviderFor(_) => DEP_WIRING_WITHOUT_PROVIDER_FOR,
-        Leaf::UnboundedParameter { .. } => DEP_UNBOUNDED_PARAMETER,
+        Leaf::UnboundedParameter(_) => DEP_UNBOUNDED_PARAMETER,
         Leaf::FieldTypeMismatch(_) => DEP_FIELD_TYPE_MISMATCH,
-        Leaf::AssocTypeMismatch { .. } => DEP_ASSOC_TYPE_MISMATCH,
+        Leaf::AssocTypeMismatch(_) => DEP_ASSOC_TYPE_MISMATCH,
         Leaf::FieldAlreadySet { .. } => DEP_FIELD_ALREADY_SET,
         Leaf::FieldsNotSet { .. } => DEP_FIELDS_NOT_SET,
         Leaf::MissingVariant { .. } => DEP_MISSING_VARIANT,
@@ -236,7 +238,7 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
         Leaf::PayloadWithoutTrait { .. } | Leaf::FieldlessVariant { .. } => {
             DEP_PAYLOAD_WITHOUT_TRAIT
         }
-        Leaf::Bound { .. } => DEP_ORDINARY_BOUND,
+        Leaf::Bound(_) => DEP_ORDINARY_BOUND,
     }
 }
 

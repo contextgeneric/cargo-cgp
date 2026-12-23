@@ -22,8 +22,7 @@ pub fn group_by_shared_cause(resolveds: &[&Resolved]) -> Vec<Vec<usize>> {
     let mut first_holder: HashMap<(Option<&str>, &Leaf), usize> = HashMap::new();
     for (index, resolved) in resolveds.iter().enumerate() {
         for cause in resolved.causes.iter() {
-            let context =
-                matches!(cause.leaf, Leaf::Bound { .. }).then_some(resolved.context.as_str());
+            let context = matches!(cause.leaf, Leaf::Bound(_)).then_some(resolved.context.as_str());
             let key = (context, &cause.leaf);
             match first_holder.get(&key) {
                 Some(&holder) => union(&mut parent, index, holder),

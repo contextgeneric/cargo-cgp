@@ -20,7 +20,7 @@ pub fn assoc_mismatch_leaf(resolved: &Resolved) -> Option<&Leaf> {
         .causes
         .iter()
         .map(|cause| &cause.leaf)
-        .find(|leaf| matches!(leaf, Leaf::AssocTypeMismatch { .. }))
+        .find(|leaf| matches!(leaf, Leaf::AssocTypeMismatch(_)))
 }
 
 /// The first variant-payload-mismatch cause of a resolution, if any: the extensible-data

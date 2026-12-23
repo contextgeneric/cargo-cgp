@@ -54,7 +54,7 @@ fn dependency_tree_leaf_codes_every_root_cause() {
         "[CGP-E115] `QueryBalanceRequest` is not a provider of `ApiHandler`"
     );
     assert_eq!(
-        dependency_tree_leaf(&Leaf::AssocTypeMismatch {
+        dependency_tree_leaf(&Leaf::AssocTypeMismatch(AssocTypeMismatch {
             assoc: "Error".to_owned(),
             trait_name: "HasErrorType".to_owned(),
             owner: "App".to_owned(),
@@ -63,15 +63,15 @@ fn dependency_tree_leaf_codes_every_root_cause() {
             actual: "String".to_owned(),
             component: Some("ErrorTypeProviderComponent".to_owned()),
             dispatch: cargo_cgp_error_processing::DispatchMismatchFix::default(),
-        }),
+        })),
         "[CGP-E116] abstract type `Error` of `HasErrorType` on `App` is `String`, but `AppError` is required"
     );
     // An ordinary bound keeps the compiler's phrasing, under its own code.
     assert_eq!(
-        dependency_tree_leaf(&Leaf::Bound {
+        dependency_tree_leaf(&Leaf::Bound(Bound {
             summary: "f64: Eq".to_owned(),
             fix: cargo_cgp_error_processing::BoundFix::default(),
-        }),
+        })),
         "[CGP-E117] the trait bound `f64: Eq` is not satisfied"
     );
 
@@ -81,10 +81,10 @@ fn dependency_tree_leaf_codes_every_root_cause() {
         "CGP-E110"
     );
     assert_eq!(
-        dependency_leaf_code(&Leaf::Bound {
+        dependency_leaf_code(&Leaf::Bound(Bound {
             summary: "f64: Eq".to_owned(),
             fix: cargo_cgp_error_processing::BoundFix::default(),
-        }),
+        })),
         "CGP-E117"
     );
 }

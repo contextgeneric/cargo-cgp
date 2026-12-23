@@ -4,7 +4,7 @@
 
 use std::collections::HashSet;
 
-use cargo_cgp_error_processing::{ChainNode, DepNode, DependencyGraph, Leaf};
+use cargo_cgp_error_processing::{Bound, ChainNode, DepNode, DependencyGraph, Leaf};
 
 use super::support::{self, trait_hop};
 
@@ -16,10 +16,10 @@ fn hop(name: &str) -> ChainNode {
 /// A terminal ordinary-bound leaf, rendered as
 /// `[CGP-E117] the trait bound \`name\` is not satisfied`.
 fn leaf(name: &str) -> ChainNode {
-    ChainNode::Leaf(Leaf::Bound {
+    ChainNode::Leaf(Leaf::Bound(Bound {
         summary: name.to_owned(),
         fix: cargo_cgp_error_processing::BoundFix::default(),
-    })
+    }))
 }
 
 /// A redirect-lookup hop along `route` dispatching `key` (identity carries the key; render does

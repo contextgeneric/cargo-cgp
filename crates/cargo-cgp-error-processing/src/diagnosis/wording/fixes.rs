@@ -1,12 +1,12 @@
 //! Choosing the fixes a cause's leaf calls for.
 
 use crate::diagnosis::leaf::{
-    Adapter, AdapterFix, BoundFix, BoundHint, CopiedFieldFix, CopiedFieldNotCopy, CoreProviderFix,
-    CoreProviderHint, DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix,
-    ErrorKindFix, ErrorRoute, Field, FieldIssue, KeySegment, Leaf, MethodFix, MissingDispatchEntry,
-    MissingRedirectWiring, MissingWiring, NearMiss, NotAProvider, PayloadFix, ProvidedComponent,
-    ProvidesFix, RoutingHint, StepsFix, SuggestedCall, UnderivedFields, WiringWithoutProviderFor,
-    borrowed_type,
+    Adapter, AdapterFix, AssocTypeMismatch, Bound, BoundFix, BoundHint, CopiedFieldFix,
+    CopiedFieldNotCopy, CoreProviderFix, CoreProviderHint, DeriveFix, DispatchMismatchFix,
+    DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute, Field, FieldIssue, KeySegment, Leaf,
+    MethodFix, MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NearMiss, NotAProvider,
+    PayloadFix, ProvidedComponent, ProvidesFix, RoutingHint, StepsFix, SuggestedCall,
+    UnboundedParameter, UnderivedFields, WiringWithoutProviderFor, borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -93,11 +93,11 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
         }) => fixes.push(whole(format!(
             "replace the hand-written `DelegateComponent` impl with `delegate_components! {{ {owner} {{ {component}: {delegate} }} }}`"
         ))),
-        Leaf::UnboundedParameter {
+        Leaf::UnboundedParameter(UnboundedParameter {
             param,
             trait_name,
             item,
-        } => fixes.push(whole(format!(
+        }) => fixes.push(whole(format!(
             "add the bound `{param}: {trait_name}` to `{item}`"
         ))),
         Leaf::NotAProvider(NotAProvider {
@@ -111,7 +111,7 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fixes.extend(adapter_help(provider, adapters));
             fixes.extend(core.as_ref().map(|hint| core_provider_help(provider, hint)));
         }
-        Leaf::AssocTypeMismatch { .. } => {
+        Leaf::AssocTypeMismatch(_) => {
             fixes.extend(assoc_mismatch_help(leaf).map(whole));
             fixes.extend(dispatch_mismatch_help(leaf).map(whole));
         }
@@ -160,10 +160,10 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
              enum with `#[derive_dispatch]`; an impl for `Nil` conflicts with the macro's blanket \
              impl"
         ))),
-        Leaf::Bound {
+        Leaf::Bound(Bound {
             fix: BoundFix(Some(hint)),
             ..
-        } => fixes.push(whole(bound_help(hint))),
+        }) => fixes.push(whole(bound_help(hint))),
         Leaf::FieldAlreadySet { name, steps, .. } => {
             fixes.extend(remove_step_help(name, steps).map(whole));
         }
@@ -420,14 +420,14 @@ fn is_typeable_key(key: &str) -> bool {
 /// generates for exactly this). An ordinary trait's associated type is fixed by whatever impl
 /// supplies it, with no wiring entry to name, so it gets none.
 fn assoc_mismatch_help(leaf: &Leaf) -> Option<String> {
-    let Leaf::AssocTypeMismatch {
+    let Leaf::AssocTypeMismatch(AssocTypeMismatch {
         owner,
         expected,
         expected_normalized,
         actual,
         component: Some(component),
         ..
-    } = leaf
+    }) = leaf
     else {
         return None;
     };
@@ -445,7 +445,7 @@ fn assoc_mismatch_help(leaf: &Leaf) -> Option<String> {
 /// The `help` for an associated type that a dispatched variant gives differently: dispatch takes
 /// the type from the first variant, so the variant's provider or the payload's impl must give it.
 fn dispatch_mismatch_help(leaf: &Leaf) -> Option<String> {
-    let Leaf::AssocTypeMismatch {
+    let Leaf::AssocTypeMismatch(AssocTypeMismatch {
         assoc,
         trait_name,
         owner,
@@ -453,7 +453,7 @@ fn dispatch_mismatch_help(leaf: &Leaf) -> Option<String> {
         expected_normalized,
         dispatch: DispatchMismatchFix(Some(kind)),
         ..
-    } = leaf
+    }) = leaf
     else {
         return None;
     };

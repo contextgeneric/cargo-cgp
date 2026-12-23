@@ -279,10 +279,10 @@ fn the_data_states_are_told_apart_from_other_causes() {
     }
     assert!(!unimplemented("Shape", "HasFields", Some("HasFields")).is_data_state());
     assert!(
-        !Leaf::Bound {
+        !Leaf::Bound(Bound {
             summary: "Port: Default".to_owned(),
             fix: cargo_cgp_error_processing::BoundFix::default(),
-        }
+        })
         .is_data_state()
     );
 }

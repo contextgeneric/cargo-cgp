@@ -2,7 +2,9 @@
 //! anchor runs: a diagnostic's shape reaches only the anchors that can read it.
 
 use cargo_cgp_driver::resolve::{ANCHORS, AnchorInput, AnchorKind};
-use cargo_cgp_error_processing::{Causes, ChainNode, Leaf, Resolved, ResolvedClass, StepsFix};
+use cargo_cgp_error_processing::{
+    Bound, Causes, ChainNode, Leaf, Resolved, ResolvedClass, StepsFix,
+};
 use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};
 use rustc_span::DUMMY_SP;
@@ -143,10 +145,10 @@ fn data_state() -> Leaf {
 }
 
 fn plain_bound() -> Leaf {
-    Leaf::Bound {
+    Leaf::Bound(Bound {
         summary: "u8: Clone".to_owned(),
         fix: cargo_cgp_error_processing::BoundFix::default(),
-    }
+    })
 }
 
 // Property: an `E0308` is explained only by a field or variant state; every other shape the anchor
