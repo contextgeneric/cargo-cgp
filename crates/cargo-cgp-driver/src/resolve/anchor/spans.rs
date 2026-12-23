@@ -4,7 +4,8 @@
 //! inside (and whether a caret inside one is about it), and the struct/enum definitions a use-site
 //! failure's spans touch.
 
-use cargo_cgp_error_processing::byte_range::{ByteRange, CaretPlace, caret_place};
+use cargo_cgp_byte_range::ByteRange;
+use cargo_cgp_error_processing::byte_range::{CaretPlace, caret_place};
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{self, Interner as _, Ty, TyCtxt};
 use rustc_span::Span;

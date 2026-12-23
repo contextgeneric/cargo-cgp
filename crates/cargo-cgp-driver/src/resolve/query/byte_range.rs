@@ -1,6 +1,6 @@
 //! Converting a `Span` to the rustc-free [`ByteRange`] the span decisions read.
 
-use cargo_cgp_error_processing::byte_range::ByteRange;
+use cargo_cgp_byte_range::ByteRange;
 use rustc_span::Span;
 
 /// The byte range `span` covers, its expansion context dropped.

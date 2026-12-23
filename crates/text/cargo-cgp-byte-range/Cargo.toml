@@ -1,0 +1,15 @@
+[package]
+name         = "cargo-cgp-byte-range"
+description  = "A range of source bytes, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[lints]
+workspace = true

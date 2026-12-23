@@ -43,9 +43,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-byte-range"
+version = "0.1.0"
+
+[[package]]
 name = "cargo-cgp-driver"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-byte-range",
  "cargo-cgp-error-processing",
  "cargo-cgp-expand",
  "cargo-cgp-macro-names",
@@ -58,6 +63,7 @@ dependencies = [
 name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-byte-range",
  "cargo-cgp-macro-names",
  "cargo-cgp-phrase",
  "cargo-cgp-shape",

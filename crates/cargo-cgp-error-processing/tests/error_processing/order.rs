@@ -4,7 +4,7 @@
 
 use std::cmp::Ordering;
 
-use cargo_cgp_error_processing::byte_range::ByteRange;
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_error_processing::order::{
     OrderKey, SpanPlace, Spanless, preferred_first, sort_by_order_key,
 };

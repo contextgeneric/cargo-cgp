@@ -8,7 +8,7 @@
 
 use std::cmp::Ordering;
 
-use crate::byte_range::ByteRange;
+use cargo_cgp_byte_range::ByteRange;
 
 /// Where a diagnostic's primary span sits: its file's name and its bytes within that file. The
 /// offsets are the file's own, never the source map's global positions, since a dependency's file
