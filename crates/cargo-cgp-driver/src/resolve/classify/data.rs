@@ -1,8 +1,8 @@
 //! Classifying an unmet extensible-data obligation by the presence markers it reads.
 
 use cargo_cgp_error_processing::{
-    DeriveFix, FieldFix, FieldIssue, FieldSteps, Leaf, MethodFix, NearMiss, PartialKind, StepsFix,
-    SuggestedCall,
+    DeriveFix, Field, FieldFix, FieldIssue, FieldSteps, Leaf, MethodFix, NearMiss, PartialKind,
+    StepsFix, SuggestedCall,
 };
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -86,7 +86,7 @@ fn update_field_leaf<'tcx>(
         // Adding the field to the struct is not offered: the operation then builds it, but a
         // field the struct needs from elsewhere may still be unset, as when a merged source
         // carries a renamed field.
-        (None, _) if partial.marker_of(&name).is_none() => Some(Leaf::Field {
+        (None, _) if partial.marker_of(&name).is_none() => Some(Leaf::Field(Field {
             fix: FieldFix {
                 confirmed: false,
                 ty: None,
@@ -96,7 +96,7 @@ fn update_field_leaf<'tcx>(
             name,
             owner,
             issue: FieldIssue::Missing,
-        }),
+        })),
         (_, Some(mapper)) => match (marker(tcx, mapper.expected), partial.marker_of(&name)?) {
             (Marker::Nothing, Marker::Present) => Some(Leaf::FieldAlreadySet {
                 steps: field_steps(tcx, partial.target, std::slice::from_ref(&name), None),

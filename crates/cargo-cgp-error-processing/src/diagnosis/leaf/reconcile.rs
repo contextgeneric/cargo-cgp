@@ -1,6 +1,6 @@
 //! Folding the `help` facts of one cause reached by several routes.
 
-use crate::diagnosis::leaf::Leaf;
+use crate::diagnosis::leaf::{CopiedFieldNotCopy, Field, Leaf};
 
 impl Leaf {
     /// Fold the `help` facts of `other`, the same cause reached another way, into this leaf: adding
@@ -41,7 +41,7 @@ impl Leaf {
                     core.0 = None;
                 }
             }
-            (Leaf::Field { fix, .. }, Leaf::Field { fix: theirs, .. }) => {
+            (Leaf::Field(Field { fix, .. }), Leaf::Field(Field { fix: theirs, .. })) => {
                 fix.confirmed &= theirs.confirmed;
                 agree(&mut fix.ty, &theirs.ty);
                 agree(&mut fix.similar, &theirs.similar);
@@ -121,8 +121,8 @@ impl Leaf {
                 *steps = Default::default();
             }
             (
-                Leaf::CopiedFieldNotCopy { fix, .. },
-                Leaf::CopiedFieldNotCopy { fix: theirs, .. },
+                Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy { fix, .. }),
+                Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy { fix: theirs, .. }),
             ) => fix.clone &= theirs.clone,
             (
                 Leaf::PayloadWithoutTrait { fix, .. },

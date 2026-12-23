@@ -27,13 +27,13 @@ fn dependency_tree_leaf_codes_every_root_cause() {
         "[CGP-E111] `HasField` not derived for field `name` of `Person`"
     );
     assert_eq!(
-        dependency_tree_leaf(&Leaf::FieldTypeMismatch {
+        dependency_tree_leaf(&Leaf::FieldTypeMismatch(FieldTypeMismatch {
             name: "height".to_owned(),
             owner: "Rectangle".to_owned(),
             expected: "f64".to_owned(),
             expected_normalized: None,
             actual: "i32".to_owned(),
-        }),
+        })),
         "[CGP-E112] field `height` on `Rectangle` has type `i32`, but `f64` is required"
     );
     assert_eq!(
@@ -175,13 +175,13 @@ fn wording_helpers_format_directly() {
     // A required type that projects through the context's own wiring carries both forms: the
     // projection says where the requirement comes from, the reduction says what it resolves to.
     assert_eq!(
-        dependency_tree_leaf(&Leaf::FieldTypeMismatch {
+        dependency_tree_leaf(&Leaf::FieldTypeMismatch(FieldTypeMismatch {
             name: "database".to_owned(),
             owner: "App".to_owned(),
             expected: "Pool<<App as HasDbType>::Db>".to_owned(),
             expected_normalized: Some("Pool<Postgres>".to_owned()),
             actual: "Pool<Sqlite>".to_owned(),
-        }),
+        })),
         "[CGP-E112] field `database` on `App` has type `Pool<Sqlite>`, but \
          `Pool<<App as HasDbType>::Db>` (`Pool<Postgres>`) is required"
     );

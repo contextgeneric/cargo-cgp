@@ -1,6 +1,6 @@
 //! The displayed headline of a resolved failure: its cause, after the class code.
 
-use crate::diagnosis::leaf::{FieldIssue, Leaf};
+use crate::diagnosis::leaf::{Field, FieldIssue, Leaf};
 use crate::diagnosis::resolved::{Cause, Resolved};
 use crate::diagnosis::wording::lead::root_cause_lead;
 use crate::diagnosis::wording::{class_code, class_sentence, quoted_list};
@@ -146,12 +146,12 @@ enum MergeKind {
 /// stated together with another.
 fn mergeable(leaf: &Leaf) -> Option<(MergeKind, &str, &str)> {
     match leaf {
-        Leaf::Field {
+        Leaf::Field(Field {
             name,
             owner,
             issue: FieldIssue::Missing,
             ..
-        } => Some((MergeKind::Field, owner, name)),
+        }) => Some((MergeKind::Field, owner, name)),
         Leaf::MissingWiring {
             component, owner, ..
         } => Some((MergeKind::Wiring, owner, component)),

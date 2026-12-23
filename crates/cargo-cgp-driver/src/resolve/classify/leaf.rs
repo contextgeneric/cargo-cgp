@@ -2,8 +2,8 @@
 
 use cargo_cgp_error_processing::{
     AdapterFix, BoundFix, CoreProviderFix, DelegateLeafFacts, DelegateLeafShape,
-    DispatchMismatchFix, FieldFix, FieldIssue, KeySegmentFix, Leaf, NearMiss, NilPayloadFix,
-    ProvidesFix, RoutingFix, delegate_leaf_shape,
+    DispatchMismatchFix, Field, FieldFix, FieldIssue, FieldTypeMismatch, KeySegmentFix, Leaf,
+    NearMiss, NilPayloadFix, ProvidesFix, RoutingFix, delegate_leaf_shape,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -330,13 +330,13 @@ fn field_leaf<'tcx>(
             .map(|ty| ty.to_string())
             .filter(|normalized| *normalized != expected);
 
-        return Leaf::FieldTypeMismatch {
+        return Leaf::FieldTypeMismatch(FieldTypeMismatch {
             actual: field_type(tcx, owner, &name).unwrap_or_else(|| "_".to_owned()),
             name,
             owner: owner.to_string(),
             expected,
             expected_normalized,
-        };
+        });
     }
     let issue = field_issue(tcx, owner, &name);
     // Adding a missing field fixes the cause only when the struct has named fields, which a
@@ -352,12 +352,12 @@ fn field_leaf<'tcx>(
         },
         _ => FieldFix::default(),
     };
-    Leaf::Field {
+    Leaf::Field(Field {
         name,
         owner: owner.to_string(),
         issue,
         fix,
-    }
+    })
 }
 
 /// Build the [`Leaf::AssocTypeMismatch`] for a projection mismatch on a trait other than

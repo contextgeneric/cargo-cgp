@@ -10,7 +10,7 @@ pub fn mismatch_leaf(resolved: &Resolved) -> Option<&Leaf> {
         .causes
         .iter()
         .map(|cause| &cause.leaf)
-        .find(|leaf| matches!(leaf, Leaf::FieldTypeMismatch { .. }))
+        .find(|leaf| matches!(leaf, Leaf::FieldTypeMismatch(_)))
 }
 
 /// The first associated-type-mismatch cause of a resolution, if any: the leaf `[CGP-E005]` is

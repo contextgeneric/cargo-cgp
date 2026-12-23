@@ -12,7 +12,7 @@ use super::*;
 /// A missing field `name` on `owner`, confirmed to be fixed by adding it, whose requirement states
 /// `ty` as its type.
 fn typed_missing_field(name: &str, owner: &str, ty: Option<&str>) -> Leaf {
-    Leaf::Field {
+    Leaf::Field(Field {
         name: name.to_owned(),
         owner: owner.to_owned(),
         issue: FieldIssue::Missing,
@@ -22,7 +22,7 @@ fn typed_missing_field(name: &str, owner: &str, ty: Option<&str>) -> Leaf {
             similar: None,
             index_tag: None,
         },
-    }
+    })
 }
 
 /// A cause with one path from `CanRun` on `App` down to `leaf`.
@@ -65,14 +65,14 @@ fn plans_a_missing_derive_with_a_help() {
 //   on the target (the error-code catalog's `CGP-E111`).
 #[test]
 fn a_deref_target_help_points_at_the_target() {
-    let leaf = Leaf::Field {
+    let leaf = Leaf::Field(Field {
         name: "name".to_owned(),
         owner: "App".to_owned(),
         issue: FieldIssue::PresentViaDeref {
             target: "AppFields".to_owned(),
         },
         fix: FieldFix::default(),
-    };
+    });
     let resolved = cgp_resolved(
         "App",
         &["CanGreet"],
@@ -318,12 +318,12 @@ fn a_field_reached_with_two_required_types_is_one_cause_named_without_a_type() {
 #[test]
 fn a_missing_field_whose_fix_is_unconfirmed_gets_no_help() {
     // Its struct implements `HasField` for no field, so the derive may be missing as well.
-    let leaf = Leaf::Field {
+    let leaf = Leaf::Field(Field {
         name: "name".to_owned(),
         owner: "App".to_owned(),
         issue: FieldIssue::Missing,
         fix: FieldFix::default(),
-    };
+    });
     assert!(fix_help_messages(&[app_cause(leaf.clone())]).is_empty());
 
     // One route that cannot confirm the fix makes the merged cause unconfirmed.
@@ -388,7 +388,7 @@ fn a_key_holding_a_reference_gets_no_help() {
 //   ahead of that merged help rather than after it.
 #[test]
 fn a_near_miss_is_named_before_the_fix() {
-    let field = Leaf::Field {
+    let field = Leaf::Field(Field {
         name: "frist_name".to_owned(),
         owner: "Person".to_owned(),
         issue: FieldIssue::Missing,
@@ -398,7 +398,7 @@ fn a_near_miss_is_named_before_the_fix() {
             similar: Some("first_name".to_owned()),
             index_tag: None,
         },
-    };
+    });
     let path = Leaf::MissingRedirectWiring {
         path: "@app.GreeterComponent".to_owned(),
         context: "App".to_owned(),
@@ -433,7 +433,7 @@ fn a_near_miss_is_named_before_the_fix() {
 fn a_near_miss_needs_no_confirmed_fix() {
     // A struct that does not derive `HasField` gets no add-field help, but its similar field is
     // still named.
-    let field = Leaf::Field {
+    let field = Leaf::Field(Field {
         name: "widht".to_owned(),
         owner: "Shape".to_owned(),
         issue: FieldIssue::Missing,
@@ -441,7 +441,7 @@ fn a_near_miss_needs_no_confirmed_fix() {
             similar: Some("width".to_owned()),
             ..FieldFix::default()
         },
-    };
+    });
     assert_eq!(
         fix_help_messages(&[app_cause(field)]),
         vec!["a similar field exists on `Shape`: `width`".to_owned()]
@@ -622,7 +622,7 @@ fn a_non_provider_with_no_confirmed_adapter_gets_no_help() {
 #[test]
 fn a_tuple_field_tagged_by_a_string_names_its_index_tag() {
     // A tuple struct cannot gain a named field, so only the `Index` tag is named.
-    let field = Leaf::Field {
+    let field = Leaf::Field(Field {
         name: "0".to_owned(),
         owner: "Pair".to_owned(),
         issue: FieldIssue::Missing,
@@ -630,7 +630,7 @@ fn a_tuple_field_tagged_by_a_string_names_its_index_tag() {
             index_tag: Some("Index<0>".to_owned()),
             ..FieldFix::default()
         },
-    };
+    });
     assert_eq!(
         fix_help_messages(&[app_cause(field)]),
         vec![
@@ -687,12 +687,12 @@ fn an_unbounded_parameter_names_the_bound_to_add() {
 
 /// A field `field` of `App`, of type `field_ty`, read by value through `CopyField`.
 fn copied_field(field: &str, field_ty: &str, borrow: BorrowShape, clone: bool) -> Leaf {
-    Leaf::CopiedFieldNotCopy {
+    Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
         field: field.to_owned(),
         owner: "App".to_owned(),
         field_ty: field_ty.to_owned(),
         fix: CopiedFieldFix { borrow, clone },
-    }
+    })
 }
 
 // Property: a field read by value whose type is not `Copy` gets the `CGP-E131` lead and one
@@ -937,16 +937,18 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
 
     // A near miss or a tuple field's tag one route names and the other does not, or names
     // differently, is dropped the same way.
-    let field = |similar: Option<&str>, index_tag: Option<&str>| Leaf::Field {
-        name: "frist".to_owned(),
-        owner: "Person".to_owned(),
-        issue: FieldIssue::Missing,
-        fix: FieldFix {
-            confirmed: false,
-            ty: None,
-            similar: similar.map(str::to_owned),
-            index_tag: index_tag.map(str::to_owned),
-        },
+    let field = |similar: Option<&str>, index_tag: Option<&str>| {
+        Leaf::Field(Field {
+            name: "frist".to_owned(),
+            owner: "Person".to_owned(),
+            issue: FieldIssue::Missing,
+            fix: FieldFix {
+                confirmed: false,
+                ty: None,
+                similar: similar.map(str::to_owned),
+                index_tag: index_tag.map(str::to_owned),
+            },
+        })
     };
     let near = |name: Option<&str>| NearMiss(name.map(str::to_owned));
     let wiring = |similar: Option<&str>| Leaf::MissingWiring {

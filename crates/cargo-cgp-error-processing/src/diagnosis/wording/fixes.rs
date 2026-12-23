@@ -1,10 +1,11 @@
 //! Choosing the fixes a cause's leaf calls for.
 
 use crate::diagnosis::leaf::{
-    Adapter, AdapterFix, BoundFix, BoundHint, CopiedFieldFix, CoreProviderFix, CoreProviderHint,
-    DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix, ErrorKindFix, ErrorRoute,
-    FieldIssue, KeySegment, Leaf, MethodFix, NearMiss, PayloadFix, ProvidedComponent, ProvidesFix,
-    RoutingHint, StepsFix, SuggestedCall, borrowed_type,
+    Adapter, AdapterFix, BoundFix, BoundHint, CopiedFieldFix, CopiedFieldNotCopy, CoreProviderFix,
+    CoreProviderHint, DeriveFix, DispatchMismatchFix, DispatchMismatchOwner, EntryFix,
+    ErrorKindFix, ErrorRoute, Field, FieldIssue, KeySegment, Leaf, MethodFix, NearMiss, PayloadFix,
+    ProvidedComponent, ProvidesFix, RoutingHint, StepsFix, SuggestedCall, UnderivedFields,
+    borrowed_type,
 };
 use crate::diagnosis::wording::fix_kind::FixKind;
 
@@ -14,12 +15,12 @@ use crate::diagnosis::wording::fix_kind::FixKind;
 pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
     let mut fixes = Vec::new();
     match leaf {
-        Leaf::Field {
+        Leaf::Field(Field {
             name,
             owner,
             issue: FieldIssue::Missing,
             fix,
-        } => {
+        }) => {
             if let Some(similar) = &fix.similar {
                 fixes.push(whole(format!(
                     "a similar field exists on `{owner}`: `{similar}`"
@@ -38,16 +39,18 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
                 fixes.push((FixKind::AddFields, owner.clone(), Some(field)));
             }
         }
-        Leaf::Field {
+        Leaf::Field(Field {
             owner,
             issue: FieldIssue::Present,
             ..
+        })
+        | Leaf::UnderivedFields(UnderivedFields { owner, .. }) => {
+            fixes.push((FixKind::Derive, owner.clone(), None));
         }
-        | Leaf::UnderivedFields { owner, .. } => fixes.push((FixKind::Derive, owner.clone(), None)),
-        Leaf::Field {
+        Leaf::Field(Field {
             issue: FieldIssue::PresentViaDeref { target },
             ..
-        } => fixes.push((FixKind::Derive, target.clone(), None)),
+        }) => fixes.push((FixKind::Derive, target.clone(), None)),
         Leaf::MissingWiring {
             component,
             owner,
@@ -112,12 +115,12 @@ pub fn fixes_for(leaf: &Leaf) -> Vec<(FixKind, String, Option<String>)> {
             fixes.extend(dispatch_mismatch_help(leaf).map(whole));
         }
         Leaf::FieldsNotSet { steps, .. } => fixes.extend(set_field_helps(steps).map(whole)),
-        Leaf::CopiedFieldNotCopy {
+        Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
             field,
             field_ty,
             fix,
             ..
-        } => fixes.push(whole(copied_field_help(field, field_ty, fix))),
+        }) => fixes.push(whole(copied_field_help(field, field_ty, fix))),
         Leaf::SourceWithoutErrorKind { source, fix, .. } => {
             fixes.extend(error_kind_helps(source, fix).into_iter().map(whole));
         }

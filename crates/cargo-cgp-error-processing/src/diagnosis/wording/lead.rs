@@ -9,7 +9,9 @@ use crate::code::{
     DEP_UNBOUNDED_PARAMETER, DEP_UNIMPLEMENTED_ACCESSOR, DEP_VARIANT_ALREADY_EXTRACTED,
     DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED, DEP_WIRING_WITHOUT_PROVIDER_FOR,
 };
-use crate::diagnosis::leaf::{FieldIssue, Leaf};
+use crate::diagnosis::leaf::{
+    CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, Leaf, UnderivedFields,
+};
 use crate::diagnosis::wording::{quoted_list, required_type};
 
 /// What an associated type is called in a message: `abstract type` when it belongs to a CGP
@@ -39,12 +41,12 @@ pub fn missing_wiring(context: &str, key: &str) -> String {
 /// ordinary bound keeps the compiler's wording.
 pub fn root_cause_lead(leaf: &Leaf) -> String {
     match leaf {
-        Leaf::Field {
+        Leaf::Field(Field {
             name,
             owner,
             issue: FieldIssue::Missing,
             ..
-        } => format!("missing field `{name}` on `{owner}`"),
+        }) => format!("missing field `{name}` on `{owner}`"),
         Leaf::MissingWiring {
             component, owner, ..
         } => missing_wiring(owner, component),
@@ -86,22 +88,22 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
             trait_name,
             item,
         } => format!("the type parameter `{param}` of `{item}` is not bounded by `{trait_name}`"),
-        Leaf::Field { name, owner, .. } => {
+        Leaf::Field(Field { name, owner, .. }) => {
             format!("`HasField` not derived for field `{name}` of `{owner}`")
         }
-        Leaf::UnderivedFields { names, owner } => {
+        Leaf::UnderivedFields(UnderivedFields { names, owner }) => {
             format!(
                 "`HasField` not derived for fields {} of `{owner}`",
                 quoted_list(names)
             )
         }
-        Leaf::FieldTypeMismatch {
+        Leaf::FieldTypeMismatch(FieldTypeMismatch {
             name,
             owner,
             expected,
             expected_normalized,
             actual,
-        } => {
+        }) => {
             let required = required_type(expected, expected_normalized.as_deref());
             format!("field `{name}` on `{owner}` has type `{actual}`, but {required} is required")
         }
@@ -164,12 +166,12 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
             "{} of `{target}` does not implement `{trait_name}`",
             kind.with_article()
         ),
-        Leaf::CopiedFieldNotCopy {
+        Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
             field,
             owner,
             field_ty,
             ..
-        } => format!(
+        }) => format!(
             "the field `{field}` of `{owner}` is read by value, and `{field_ty}` is not `Copy`"
         ),
         Leaf::SourceWithoutErrorKind { source, .. } => {
@@ -203,11 +205,11 @@ pub fn root_cause_lead(leaf: &Leaf) -> String {
 /// field that is not `Copy`, a source error without an error kind, and an ordinary trait bound.
 pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
     match leaf {
-        Leaf::Field {
+        Leaf::Field(Field {
             issue: FieldIssue::Missing,
             ..
-        } => DEP_MISSING_FIELD,
-        Leaf::Field { .. } | Leaf::UnderivedFields { .. } => DEP_UNIMPLEMENTED_ACCESSOR,
+        }) => DEP_MISSING_FIELD,
+        Leaf::Field(_) | Leaf::UnderivedFields(_) => DEP_UNIMPLEMENTED_ACCESSOR,
         Leaf::MissingWiring { .. } | Leaf::MissingRedirectWiring { .. } => {
             DEP_MISSING_DELEGATE_ENTRY
         }
@@ -216,7 +218,7 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
         Leaf::ProviderForOtherArguments { .. } => DEP_PROVIDER_FOR_OTHER_ARGUMENTS,
         Leaf::WiringWithoutProviderFor { .. } => DEP_WIRING_WITHOUT_PROVIDER_FOR,
         Leaf::UnboundedParameter { .. } => DEP_UNBOUNDED_PARAMETER,
-        Leaf::FieldTypeMismatch { .. } => DEP_FIELD_TYPE_MISMATCH,
+        Leaf::FieldTypeMismatch(_) => DEP_FIELD_TYPE_MISMATCH,
         Leaf::AssocTypeMismatch { .. } => DEP_ASSOC_TYPE_MISMATCH,
         Leaf::FieldAlreadySet { .. } => DEP_FIELD_ALREADY_SET,
         Leaf::FieldsNotSet { .. } => DEP_FIELDS_NOT_SET,
@@ -227,7 +229,7 @@ pub fn dependency_leaf_code(leaf: &Leaf) -> &'static str {
         Leaf::VariantAlreadyExtracted { .. } => DEP_VARIANT_ALREADY_EXTRACTED,
         Leaf::FieldNotOptional { .. } => DEP_FIELD_NOT_OPTIONAL,
         Leaf::PartialLacksDataTrait { .. } => DEP_PARTIAL_LACKS_DATA_TRAIT,
-        Leaf::CopiedFieldNotCopy { .. } => DEP_COPIED_FIELD_NOT_COPY,
+        Leaf::CopiedFieldNotCopy(_) => DEP_COPIED_FIELD_NOT_COPY,
         Leaf::SourceWithoutErrorKind { .. } => DEP_SOURCE_WITHOUT_ERROR_KIND,
         Leaf::PayloadWithoutTrait { .. } | Leaf::FieldlessVariant { .. } => {
             DEP_PAYLOAD_WITHOUT_TRAIT

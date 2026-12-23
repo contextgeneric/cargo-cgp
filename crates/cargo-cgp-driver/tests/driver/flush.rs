@@ -10,8 +10,8 @@ use cargo_cgp_driver::emitter::{
     render_blocks,
 };
 use cargo_cgp_error_processing::{
-    AmbiguousNames, COALESCED_SITE_LABEL, Cause, Causes, ChainNode, DepNode, FieldFix, FieldIssue,
-    Leaf, PendingNote, Resolved, ResolvedClass,
+    AmbiguousNames, COALESCED_SITE_LABEL, Cause, Causes, ChainNode, DepNode, Field, FieldFix,
+    FieldIssue, Leaf, PendingNote, Resolved, ResolvedClass,
 };
 use rustc_errors::codes::E0277;
 use rustc_errors::{
@@ -32,7 +32,7 @@ fn failure(consumer: &str, fields: &[&str], class: ResolvedClass) -> Resolved {
     let causes: Causes = fields
         .iter()
         .map(|name| {
-            let leaf = Leaf::Field {
+            let leaf = Leaf::Field(Field {
                 name: (*name).to_owned(),
                 owner: "App".to_owned(),
                 issue: FieldIssue::Missing,
@@ -40,7 +40,7 @@ fn failure(consumer: &str, fields: &[&str], class: ResolvedClass) -> Resolved {
                     confirmed: true,
                     ..FieldFix::default()
                 },
-            };
+            });
             Cause {
                 paths: vec![vec![
                     ChainNode::Hop(DepNode::Consumer {

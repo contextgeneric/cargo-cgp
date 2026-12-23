@@ -191,13 +191,13 @@ fn plans_a_missing_redirect_wiring_check_failure() {
 //   carries the chain alone (the error-code catalog's `CGP-E004`).
 #[test]
 fn plans_a_field_type_mismatch() {
-    let leaf = Leaf::FieldTypeMismatch {
+    let leaf = Leaf::FieldTypeMismatch(FieldTypeMismatch {
         name: "height".to_owned(),
         owner: "Rectangle".to_owned(),
         expected: "f64".to_owned(),
         expected_normalized: None,
         actual: "i32".to_owned(),
-    };
+    });
     let cause = one_path(
         leaf.clone(),
         vec![consumer("CanCalculateArea", "Rectangle")],

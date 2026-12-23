@@ -11,13 +11,13 @@ use super::*;
 #[test]
 fn keeps_a_mismatch_lead_under_a_header_that_does_not_state_it() {
     for leaf in [
-        Leaf::FieldTypeMismatch {
+        Leaf::FieldTypeMismatch(FieldTypeMismatch {
             name: "height".to_owned(),
             owner: "Rectangle".to_owned(),
             expected: "f64".to_owned(),
             expected_normalized: None,
             actual: "i32".to_owned(),
-        },
+        }),
         Leaf::AssocTypeMismatch {
             assoc: "Error".to_owned(),
             trait_name: "HasErrorType".to_owned(),

@@ -1,7 +1,9 @@
 //! The causes an owned `#[implicit]` read states at its getter's `ValueGetter` impl: a field that
 //! is not `Copy`, and a field of another type than the argument's.
 
-use cargo_cgp_error_processing::{BorrowShape, CopiedFieldFix, Leaf};
+use cargo_cgp_error_processing::{
+    BorrowShape, CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch, Leaf,
+};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
 use rustc_span::sym;
 
@@ -63,7 +65,7 @@ pub fn copied_field_leaf<'tcx>(
             ty::Binder::dummy(ty::TraitRef::new(tcx, clone, [field_ty])).upcast(tcx),
         )
     });
-    Some(Leaf::CopiedFieldNotCopy {
+    Some(Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
         field,
         owner: render_ty(tcx, owner),
         field_ty: render_ty(tcx, field_ty),
@@ -71,7 +73,7 @@ pub fn copied_field_leaf<'tcx>(
             borrow: borrow_shape(tcx, field_ty),
             clone,
         },
-    })
+    }))
 }
 
 /// The field-type mismatch that an owned `#[implicit]` read states at its getter's `Value`. The
@@ -106,13 +108,13 @@ pub fn copied_field_type_mismatch<'tcx>(
     let expected_normalized = projected_type(tcx, mismatch.expected)
         .map(|ty| ty.to_string())
         .filter(|normalized| *normalized != expected);
-    Some(Leaf::FieldTypeMismatch {
+    Some(Leaf::FieldTypeMismatch(FieldTypeMismatch {
         actual,
         name,
         owner: owner.to_string(),
         expected,
         expected_normalized,
-    })
+    }))
 }
 
 /// The field that an owned `#[implicit]` read names, and the context it reads the field on. A bare

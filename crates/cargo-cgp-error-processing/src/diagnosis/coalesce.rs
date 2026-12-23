@@ -1,6 +1,6 @@
 //! Coalescing root causes that share one fix into a single cause.
 
-use crate::diagnosis::leaf::{FieldIssue, Leaf};
+use crate::diagnosis::leaf::{Field, FieldIssue, Leaf, UnderivedFields};
 use crate::diagnosis::resolved::Cause;
 
 /// Coalesce causes that are each a *present-but-underived* field on the same struct into one
@@ -14,11 +14,11 @@ pub fn coalesce_underived_fields(causes: &[Cause]) -> Vec<Cause> {
     let mut coalesced: Vec<&str> = Vec::new();
 
     for cause in causes {
-        let Leaf::Field {
+        let Leaf::Field(Field {
             owner,
             issue: FieldIssue::Present,
             ..
-        } = &cause.leaf
+        }) = &cause.leaf
         else {
             out.push(cause.clone());
             continue;
@@ -32,7 +32,7 @@ pub fn coalesce_underived_fields(causes: &[Cause]) -> Vec<Cause> {
             .filter(|candidate| {
                 matches!(
                     &candidate.leaf,
-                    Leaf::Field { owner: candidate_owner, issue: FieldIssue::Present, .. }
+                    Leaf::Field(Field { owner: candidate_owner, issue: FieldIssue::Present, .. })
                         if candidate_owner == owner
                 )
             })
@@ -46,7 +46,7 @@ pub fn coalesce_underived_fields(causes: &[Cause]) -> Vec<Cause> {
         let names = group
             .iter()
             .filter_map(|cause| match &cause.leaf {
-                Leaf::Field { name, .. } => Some(name.clone()),
+                Leaf::Field(Field { name, .. }) => Some(name.clone()),
                 _ => None,
             })
             .collect();
@@ -56,10 +56,10 @@ pub fn coalesce_underived_fields(causes: &[Cause]) -> Vec<Cause> {
             .flat_map(|cause| cause.paths.iter().cloned())
             .collect();
         out.push(Cause {
-            leaf: Leaf::UnderivedFields {
+            leaf: Leaf::UnderivedFields(UnderivedFields {
                 names,
                 owner: owner.clone(),
-            },
+            }),
             paths,
         });
         coalesced.push(owner);

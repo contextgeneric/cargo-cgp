@@ -1,8 +1,8 @@
 //! Coalescing underived-field causes, over hand-built `Cause` values.
 
 use cargo_cgp_error_processing::{
-    Cause, ChainNode, FieldIssue, Leaf, coalesce_underived_fields, fix_help_messages,
-    root_cause_lead,
+    Cause, ChainNode, Field, FieldIssue, Leaf, UnderivedFields, coalesce_underived_fields,
+    fix_help_messages, root_cause_lead,
 };
 
 use super::support::{field_leaf, trait_hop};
@@ -32,7 +32,7 @@ fn two_underived_fields_on_one_struct_become_one_cause() {
     let coalesced = coalesce_underived_fields(&causes);
 
     assert_eq!(coalesced.len(), 1);
-    let Leaf::UnderivedFields { names, owner } = &coalesced[0].leaf else {
+    let Leaf::UnderivedFields(UnderivedFields { names, owner }) = &coalesced[0].leaf else {
         panic!(
             "expected an UnderivedFields leaf, got {:?}",
             coalesced[0].leaf
@@ -104,12 +104,12 @@ fn an_underived_group_beside_a_missing_field_coalesces_only_the_group() {
 
     assert_eq!(coalesced.len(), 2);
     // The merged group takes the position of its first member.
-    assert!(matches!(&coalesced[0].leaf, Leaf::UnderivedFields { .. }));
+    assert!(matches!(&coalesced[0].leaf, Leaf::UnderivedFields(_)));
     assert!(matches!(
         &coalesced[1].leaf,
-        Leaf::Field {
+        Leaf::Field(Field {
             issue: FieldIssue::Missing,
             ..
-        }
+        })
     ));
 }
