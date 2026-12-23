@@ -21,7 +21,11 @@ use crate::emitter::pipeline::{
 /// trait's component is the derived name with parameters of its own.
 #[cgp_impl(new DerivedComponentWithoutArgsStage)]
 #[uses(CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.{Reshape, open Suggestion})]
+#[use_type(
+    HasDiagnosticType.Diagnostic,
+    HasSpanType.{Span = Span},
+    HasReshapeType.{Reshape, open Suggestion},
+)]
 impl<'tcx> Stage<TyCtxt<'tcx>> {
     fn run_stage(
         &mut self,
