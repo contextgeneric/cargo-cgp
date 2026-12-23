@@ -3,8 +3,8 @@
 
 use cargo_cgp_error_processing::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, ClassPlannerComponent,
-    FixClearerComponent, Leaf, LeafTypeProviderComponent, SharedWordings,
-    UnimplementedProviderRecognizerComponent,
+    FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
+    SharedWordings, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
@@ -54,6 +54,7 @@ delegate_components! {
             CauseHelperComponent,
             CauseReconcilerComponent,
             ClassPlannerComponent,
+            FailureClassWorderComponent,
             FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: SharedWordings,

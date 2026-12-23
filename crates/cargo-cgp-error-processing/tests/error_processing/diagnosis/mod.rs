@@ -21,15 +21,15 @@ use cargo_cgp_error_processing::rewrite::{ComponentNameMap, ComponentTraitNames}
 use cargo_cgp_error_processing::{
     AssocTypeMismatch, Bound, BuilderStepFailure, CanDrawGraph as _, CanMergeCauses as _,
     CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _, ConsumerFailure,
-    CopiedFieldNotCopy, DataOperationFailure, DataTraitUnimplemented, DepNode, DiagKind,
-    DiagnosisPlan, Field, FieldAlreadySet, FieldIssue, FieldNotOptional, FieldTypeMismatch,
-    FieldlessVariant, FieldsNotSet, Leaf, MergedCause as _, MissingDispatchEntry,
-    MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant, MissingWiring,
-    MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix, PartialLacksDataTrait,
-    PayloadWithoutTrait, PendingNote, PlanResolved as _, ProviderFailure,
+    ConsumerHeader as _, CopiedFieldNotCopy, DataOperationFailure, DataTraitUnimplemented, DepNode,
+    DiagKind, DiagnosisPlan, Field, FieldAlreadySet, FieldIssue, FieldNotOptional,
+    FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf, MergedCause as _,
+    MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant,
+    MissingWiring, MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix,
+    PartialLacksDataTrait, PayloadWithoutTrait, PendingNote, PlanResolved as _, ProviderFailure,
     ProviderForOtherArguments, RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind,
     Subject, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,
-    VariantsNotExtracted, WiringWithoutProviderFor, WrapperFailure, consumer_header,
+    VariantsNotExtracted, WiringWithoutProviderFor, WrapperFailure,
 };
 
 use super::support::{
@@ -51,6 +51,11 @@ fn plan_resolved(
     names: &ComponentNameMap,
 ) -> DiagnosisPlan {
     NamesCx { names }.plan_resolved(kind, main_message, resolved)
+}
+
+/// The class headline of a resolved failure, on the shipped wordings.
+fn consumer_header(resolved: &Resolved) -> String {
+    LeafCx.consumer_header(resolved)
 }
 
 /// The signature of a resolved failure, on the shipped wordings.

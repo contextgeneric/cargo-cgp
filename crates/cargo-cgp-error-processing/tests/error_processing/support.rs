@@ -10,10 +10,10 @@ use cargo_cgp_error_processing::{
     CanNameFieldlessVariant as _, CanPlanClass, CanRecognizeDataState as _,
     CauseDescriberComponent, CauseHelperComponent, CauseIdentity as _, CauseNotes as _,
     CauseReconcilerComponent, ClassPlan, ClassPlannerComponent, ComponentNameMap,
-    DataStateRecognizerComponent, DepNode, DependencyTreeLeaf as _, Field, FieldFix, FieldIssue,
-    FieldlessVariantNamerComponent, FixClearerComponent, GroupBySharedCause as _, Grouped, Help,
-    Leaf, LeafTypeProviderComponent, RealLeaf, Resolved, SharedWordings, StepOmitterComponent,
-    Subject, UnimplementedProviderRecognizerComponent,
+    DataStateRecognizerComponent, DepNode, DependencyTreeLeaf as _, FailureClassWorderComponent,
+    Field, FieldFix, FieldIssue, FieldlessVariantNamerComponent, FixClearerComponent,
+    GroupBySharedCause as _, Grouped, Help, Leaf, LeafTypeProviderComponent, RealLeaf, Resolved,
+    SharedWordings, StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
 };
 use cgp::core::field::traits::HasField;
 use cgp::prelude::*;
@@ -30,6 +30,7 @@ delegate_components! {
             CauseReconcilerComponent,
             ClassPlannerComponent,
             DataStateRecognizerComponent,
+            FailureClassWorderComponent,
             FieldlessVariantNamerComponent,
             FixClearerComponent,
             StepOmitterComponent,
@@ -57,7 +58,7 @@ impl HasField<Symbol!("names")> for NamesCx<'_> {
 delegate_components! {
     <'a> NamesCx<'a> {
         LeafTypeProviderComponent: UseType<Leaf>,
-        [CauseDescriberComponent, CauseHelperComponent]: SharedWordings,
+        [CauseDescriberComponent, CauseHelperComponent, FailureClassWorderComponent]: SharedWordings,
     }
 }
 

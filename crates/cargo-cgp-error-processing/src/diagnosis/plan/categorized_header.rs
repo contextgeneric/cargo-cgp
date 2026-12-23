@@ -6,9 +6,9 @@ use crate::code::{ABSTRACT_TYPE_MISMATCH, FIELD_TYPE_MISMATCH};
 use crate::diagnosis::cause::CanDescribeCause;
 use crate::diagnosis::leaf::{Bound, Leaf};
 use crate::diagnosis::plan::DiagKind;
-use crate::diagnosis::resolved::Resolved;
+use crate::diagnosis::resolved::{Resolved, ResolvedClass};
 use crate::diagnosis::wording::{
-    assoc_mismatch_leaf, class_code, consumer_header, mismatch_leaf, variant_mismatch_leaf,
+    CanWordFailureClass, ConsumerHeader, assoc_mismatch_leaf, mismatch_leaf, variant_mismatch_leaf,
 };
 use crate::rewrite::{ParsedTraitBound, RewriteTraitBound, parse_trait_bound};
 
@@ -58,7 +58,7 @@ impl Header {
 /// CGP consumer trait, and the plain-trait class for any other trait, whatever bound rustc's own
 /// headline stopped on.
 #[cgp_fn]
-#[uses(TypeMismatchHeader, BoundTextHeader)]
+#[uses(TypeMismatchHeader, BoundTextHeader, ConsumerHeader)]
 pub fn categorized_header(
     &self,
     kind: DiagKind,
@@ -79,7 +79,7 @@ pub fn categorized_header(
     // consumer failing, not a type mismatch. Its rustc message (`type mismatch resolving …`) is
     // opaque, so name the consumer trait that could not be implemented instead.
     if kind == DiagKind::TypeMismatch {
-        return Header::rewritten(consumer_header(resolved));
+        return Header::rewritten(self.consumer_header(resolved));
     }
     if let Some(text) = main_message
         && let Some(parsed) = parse_trait_bound(text)
@@ -88,7 +88,7 @@ pub fn categorized_header(
     }
     // A failure recovered at the use site reports the consumer trait the *call* needs.
     if kind == DiagKind::MethodNotFound {
-        return Header::rewritten(consumer_header(resolved));
+        return Header::rewritten(self.consumer_header(resolved));
     }
     Header::keep()
 }
@@ -96,7 +96,7 @@ pub fn categorized_header(
 /// The headline of a projection mismatch stated by its own leaf, or `None` when the resolver traced
 /// it to another cause.
 #[cgp_fn]
-#[uses(CanDescribeCause<Leaf>)]
+#[uses(CanDescribeCause<Leaf>, CanWordFailureClass<ResolvedClass>)]
 pub fn type_mismatch_header(&self, resolved: &Resolved) -> Option<Header> {
     // A projection mismatch (`E0271`) the resolver traced to a failing associated type is its own
     // class, worded from the mismatch leaf rather than from the consumer trait: the `[CGP-E004]`
@@ -129,7 +129,7 @@ pub fn type_mismatch_header(&self, resolved: &Resolved) -> Option<Header> {
         return Some(Header {
             text: Some(format!(
                 "[{}] {}",
-                class_code(resolved),
+                self.class_code(&resolved.class),
                 self.describe_cause(leaf)
             )),
             states_leaf: Some(leaf.clone()),
@@ -141,7 +141,7 @@ pub fn type_mismatch_header(&self, resolved: &Resolved) -> Option<Header> {
 
 /// The headline of a failure whose main message `text` is the trait bound `parsed`.
 #[cgp_fn]
-#[uses(CanDescribeCause<Leaf>, RewriteTraitBound)]
+#[uses(CanDescribeCause<Leaf>, RewriteTraitBound, ConsumerHeader)]
 pub fn bound_text_header(
     &self,
     resolved: &Resolved,
@@ -149,7 +149,7 @@ pub fn bound_text_header(
     parsed: &ParsedTraitBound<'_>,
 ) -> Header {
     if parsed.trait_name == "CanUseComponent" {
-        return Header::rewritten(consumer_header(resolved));
+        return Header::rewritten(self.consumer_header(resolved));
     }
     // The class follows the anchor, never the provider rustc's bound happened to stop on:
     // that may be dispatch plumbing, a `RedirectLookup`, or a provider deep in the chain,
@@ -160,7 +160,7 @@ pub fn bound_text_header(
     if parsed.trait_name == "IsProviderFor" {
         return Header {
             declined: self.rewrite_trait_bound(text),
-            ..Header::rewritten(consumer_header(resolved))
+            ..Header::rewritten(self.consumer_header(resolved))
         };
     }
     // rustc opened the diagnostic on a bound that restates a genuine recovered leaf: an
@@ -184,7 +184,7 @@ pub fn bound_text_header(
     // request, say, whose real cause is a missing wiring one level down). Naming the
     // consumer trait the context fails to implement is truer than leaking that symptom
     // bound as the headline.
-    Header::rewritten(consumer_header(resolved))
+    Header::rewritten(self.consumer_header(resolved))
 }
 
 /// The recovered [`Leaf::Bound`] root cause that `bound` states, if any: `bound` is the whole

@@ -1,4 +1,5 @@
-//! How every shipped context answers the questions about a cause, and words each class of mistake.
+//! How every shipped context answers the questions about a cause, and words each class of mistake
+//! and of resolved failure.
 
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -68,6 +69,10 @@ use crate::diagnosis::reconcile::{
     ReconcileSourceWithoutErrorKind,
 };
 use crate::diagnosis::requirement::{PlanUndeclaredRequirement, UndeclaredRequirement};
+use crate::diagnosis::resolved::{
+    BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, ResolvedClass,
+    WrapperFailure,
+};
 use crate::diagnosis::undeclared::{
     CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, PlanUndeclaredTrait, UndeclaredTrait,
 };
@@ -84,11 +89,15 @@ use crate::diagnosis::wiring_name::{
     PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanPathTypeNotDeclared,
     PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
 };
+use crate::diagnosis::wording::{
+    FailureClassWorderComponent, WordBuilderStepFailure, WordConsumerFailure,
+    WordDataOperationFailure, WordProviderFailure, WordWrapperFailure,
+};
 
 /// Answers each question about a cause through a provider for the cause's struct, and for a
-/// [`Leaf`] through the one for the struct it holds. It words each class of mistake through a
-/// provider for the class's struct in the same way. A context delegates each of these components
-/// here.
+/// [`Leaf`] through the one for the struct it holds. It words each class of mistake, and each class
+/// of a resolved failure, through a provider for the class's struct in the same way. A context
+/// delegates each of these components here.
 pub struct SharedWordings;
 
 delegate_components! {
@@ -103,6 +112,7 @@ delegate_components! {
             FieldlessVariantNamerComponent,
             DataStateRecognizerComponent,
             ClassPlannerComponent,
+            FailureClassWorderComponent,
         };
 
         @CauseDescriberComponent.Field: DescribeField,
@@ -389,5 +399,12 @@ delegate_components! {
             CgpImplMisuse,
             UnresolvedWiringName,
         ]: UseDispatch,
+
+        @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
+        @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,
+        @FailureClassWorderComponent.BuilderStepFailure: WordBuilderStepFailure,
+        @FailureClassWorderComponent.ConsumerFailure: WordConsumerFailure,
+        @FailureClassWorderComponent.WrapperFailure: WordWrapperFailure,
+        @FailureClassWorderComponent.ResolvedClass: UseDispatch,
     }
 }

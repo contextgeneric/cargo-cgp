@@ -5,7 +5,8 @@ use std::sync::Arc;
 
 use cargo_cgp_error_processing::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, ClassPlannerComponent,
-    FixClearerComponent, Leaf, LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
+    FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
+    ResolvedClass, UnimplementedProviderRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_errors::annotate_snippet_emitter_writer::AnnotateSnippetEmitter;
@@ -90,6 +91,7 @@ delegate_components! {
             CauseHelperComponent,
             CauseReconcilerComponent,
             ClassPlannerComponent,
+            FailureClassWorderComponent,
             FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: SharedEmitterComponents,
@@ -111,5 +113,6 @@ check_components! {
             FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: Leaf,
+        FailureClassWorderComponent: ResolvedClass,
     }
 }

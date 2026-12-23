@@ -4,8 +4,8 @@ use cgp::prelude::*;
 
 use crate::diagnosis::cause::{CanDescribeCause, CanHelpCause};
 use crate::diagnosis::leaf::{Leaf, RealLeaf};
-use crate::diagnosis::resolved::{Cause, Resolved};
-use crate::diagnosis::wording::{Grouped, class_code, class_sentence};
+use crate::diagnosis::resolved::{Cause, Resolved, ResolvedClass};
+use crate::diagnosis::wording::{CanWordFailureClass, Grouped};
 
 /// The headline a resolved block displays, after its class `code`. One cause is stated as itself;
 /// several causes of one kind on one owner are stated together ([`MergedCause::merged_cause`]);
@@ -64,18 +64,22 @@ pub const COALESCED_SITE_LABEL: &str = "also required here";
 /// first member's class code, then the merged cause, or, for mixed causes, every member's class
 /// sentence with the cause count.
 #[cgp_fn]
-#[uses(CauseHeadline)]
+#[uses(CauseHeadline, CanWordFailureClass<ResolvedClass>)]
 pub fn coalesced_headline(&self, members: &[&Resolved], causes: &[Cause<RealLeaf>]) -> String {
     let code = members
         .first()
-        .map(|first| class_code(first))
+        .map(|first| self.class_code(&first.class))
         .unwrap_or_default();
-    self.cause_headline(code, &coalesced_class_sentence(members), causes)
+    let clauses: Vec<String> = distinct_subjects(members)
+        .iter()
+        .map(|subject| self.class_sentence(&subject.class, &subject.into()))
+        .collect();
+    self.cause_headline(code, &joined_clauses(&clauses), causes)
 }
 
-/// The class sentence of a coalesced block: one clause per distinct subject, in arrival order,
-/// each naming every trait its members fail to implement there.
-fn coalesced_class_sentence(members: &[&Resolved]) -> String {
+/// One failure without causes for each distinct subject of `members`, in arrival order, each naming
+/// every trait that its members fail to implement there.
+fn distinct_subjects(members: &[&Resolved]) -> Vec<Resolved> {
     let mut subjects: Vec<Resolved> = Vec::new();
     for member in members {
         let same_subject = |subject: &&mut Resolved| {
@@ -97,8 +101,12 @@ fn coalesced_class_sentence(members: &[&Resolved]) -> String {
             }),
         }
     }
-    let clauses: Vec<String> = subjects.iter().map(class_sentence).collect();
-    match clauses.as_slice() {
+    subjects
+}
+
+/// The clauses of a coalesced block's class sentence, as a list.
+fn joined_clauses(clauses: &[String]) -> String {
+    match clauses {
         [] => String::new(),
         [one] => one.clone(),
         [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),

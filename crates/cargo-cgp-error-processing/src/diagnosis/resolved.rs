@@ -235,7 +235,7 @@ pub struct WrapperFailure;
 
 /// What the failing trait is, chosen by the anchor that matched the caret. It selects a block's
 /// class code and how its class sentence names the trait.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, CgpData)]
 pub enum ResolvedClass {
     /// A provider trait that a provider lacks.
     Provider(ProviderFailure),

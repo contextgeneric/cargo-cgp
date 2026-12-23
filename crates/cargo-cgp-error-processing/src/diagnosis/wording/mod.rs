@@ -6,9 +6,10 @@
 //! helps of the causes by their group, and [`signature`] is the span-independent key that
 //! identifies one wiring failure across its many re-reports. [`grouped`] holds what the causes of
 //! one group share, [`help_groups`] the groups of helps, and [`headline_groups`] those of
-//! headlines. A builder that states a cause runs on a context, which it asks for the cause's
-//! sentence and its helps. Each reads the rustc-free [`Resolved`](super::Resolved) model, so it is
-//! unit-tested without a compiler; the [plan](super::plan) module composes them into the whole
+//! headlines. A builder that states a cause or a class runs on a context, which it asks for the
+//! cause's sentence and helps, or the class's sentence and code. Each reads the rustc-free
+//! [`Resolved`](super::Resolved) model, so it is unit-tested without a compiler; the
+//! [plan](super::plan) module composes them into the whole
 //! [`DiagnosisPlan`](super::DiagnosisPlan).
 
 mod grouped;

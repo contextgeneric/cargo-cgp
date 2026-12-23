@@ -1,91 +1,157 @@
-//! The class headline of a resolved failure.
+//! The class headline of a resolved failure, and the provider that words each class.
+
+use cgp::prelude::*;
 
 use crate::code::{
     BUILDER_STEP_UNIMPLEMENTED, CONSUMER_TRAIT_UNIMPLEMENTED, DATA_OPERATION_UNIMPLEMENTED,
     PROVIDER_TRAIT_UNIMPLEMENTED, WRAPPER_TRAIT_UNIMPLEMENTED,
 };
 use crate::diagnosis::resolved::{
-    BuilderStepFailure, ConsumerFailure, ProviderFailure, Resolved, ResolvedClass,
+    BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, Resolved,
+    ResolvedClass, WrapperFailure,
 };
 use crate::diagnosis::wording::quoted_list;
 
-/// The class sentence of a resolved failure: the trait(s) the context fails to implement, taken
-/// from the typed resolution, which keys each component marker by its full path, so two same-named
-/// components in different modules can never be confused. A CGP consumer trait reads as
-/// `the consumer trait …`; a trait that is not a CGP consumer (a hand-written wrapper, or a
-/// `#[cgp_fn]` blanket trait) reads as `the trait …`, chosen by [`Resolved::class`]. The subject is
-/// named `` context `X` `` when it is the checked context, or plainly `` `X` `` when it is a
-/// foreign type that merely holds the context (`Router<Arc<MockApp>>`), chosen by
-/// [`Resolved::subject_is_context`]. A `#[check_providers]` entry, or a provider's own method
-/// called directly, reads as the provider trait the provider fails to implement for the context. A
-/// builder step reads as the step that cannot run on its value: a builder, named in words, or the
-/// context type of an initializer.
-pub fn class_sentence(resolved: &Resolved) -> String {
-    match &resolved.class {
-        ResolvedClass::Provider(ProviderFailure { provider }) => {
-            return format!(
-                "the provider trait {} with context `{}` is not implemented for provider \
-                 `{provider}`",
-                quoted_list(&resolved.consumers),
-                resolved.context,
-            );
+/// What a class sentence reads of a [`Resolved`] beside its class.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FailedSubject<'a> {
+    /// The trait(s) that are not implemented ([`Resolved::consumers`]).
+    pub consumers: &'a [String],
+    /// The type that they are not implemented for ([`Resolved::context`]).
+    pub context: &'a str,
+    /// Whether that type is the checked context itself ([`Resolved::subject_is_context`]).
+    pub is_context: bool,
+}
+
+impl<'a> From<&'a Resolved> for FailedSubject<'a> {
+    fn from(resolved: &'a Resolved) -> Self {
+        FailedSubject {
+            consumers: &resolved.consumers,
+            context: &resolved.context,
+            is_context: resolved.subject_is_context,
         }
-        ResolvedClass::BuilderStep(BuilderStepFailure { value }) => {
-            let noun = if resolved.consumers.len() == 1 {
-                "builder step"
-            } else {
-                "builder steps"
-            };
-            let subject = match value {
-                Some(value) => value.describe(),
-                None => format!("`{}`", resolved.context),
-            };
-            return format!(
-                "the {noun} {} cannot run on {subject}",
-                quoted_list(&resolved.consumers)
-            );
-        }
-        _ => {}
     }
-    let (noun, verb) = if resolved.consumers.len() == 1 {
+}
+
+/// Wording the class of a resolved failure. The traits are named from the typed resolution, which
+/// keys each component marker by its full path, so two same-named components in different modules
+/// can never be confused. A context that wires [`ResolvedClass`] to
+/// [`UseDispatch`](cgp::core::component::UseDispatch) words it as the struct of its variant.
+#[cgp_component(FailureClassWorder)]
+#[derive_dispatch]
+pub trait CanWordFailureClass<Class> {
+    /// The class sentence: what `class` says is not implemented for `subject`.
+    fn class_sentence(&self, #[dispatch] class: &Class, subject: &FailedSubject<'_>) -> String;
+
+    /// The class code.
+    fn class_code(&self, #[dispatch] class: &Class) -> &'static str;
+}
+
+/// Words a provider's failure as the provider trait that the provider lacks for the context.
+#[cgp_impl(new WordProviderFailure)]
+impl FailureClassWorder<ProviderFailure> {
+    fn class_sentence(&self, class: &ProviderFailure, subject: &FailedSubject<'_>) -> String {
+        format!(
+            "the provider trait {} with context `{}` is not implemented for provider `{}`",
+            quoted_list(subject.consumers),
+            subject.context,
+            class.provider,
+        )
+    }
+
+    fn class_code(&self, _class: &ProviderFailure) -> &'static str {
+        PROVIDER_TRAIT_UNIMPLEMENTED
+    }
+}
+
+/// Words a builder step's failure as the step that cannot run on its value: a builder, named in
+/// words, or the context type of an initializer.
+#[cgp_impl(new WordBuilderStepFailure)]
+impl FailureClassWorder<BuilderStepFailure> {
+    fn class_sentence(&self, class: &BuilderStepFailure, subject: &FailedSubject<'_>) -> String {
+        let noun = if subject.consumers.len() == 1 {
+            "builder step"
+        } else {
+            "builder steps"
+        };
+        let value = match &class.value {
+            Some(value) => value.describe(),
+            None => format!("`{}`", subject.context),
+        };
+        format!(
+            "the {noun} {} cannot run on {value}",
+            quoted_list(subject.consumers)
+        )
+    }
+
+    fn class_code(&self, _class: &BuilderStepFailure) -> &'static str {
+        BUILDER_STEP_UNIMPLEMENTED
+    }
+}
+
+/// Words a consumer trait's failure, which reads `the consumer trait …`.
+#[cgp_impl(new WordConsumerFailure)]
+impl FailureClassWorder<ConsumerFailure> {
+    fn class_sentence(&self, _class: &ConsumerFailure, subject: &FailedSubject<'_>) -> String {
+        unimplemented_sentence("consumer ", subject)
+    }
+
+    fn class_code(&self, _class: &ConsumerFailure) -> &'static str {
+        CONSUMER_TRAIT_UNIMPLEMENTED
+    }
+}
+
+/// Words the failure of an extensible-data operation, whose trait reads plainly as `the trait …`.
+#[cgp_impl(new WordDataOperationFailure)]
+impl FailureClassWorder<DataOperationFailure> {
+    fn class_sentence(&self, _class: &DataOperationFailure, subject: &FailedSubject<'_>) -> String {
+        unimplemented_sentence("", subject)
+    }
+
+    fn class_code(&self, _class: &DataOperationFailure) -> &'static str {
+        DATA_OPERATION_UNIMPLEMENTED
+    }
+}
+
+/// Words the failure of any other trait, which reads plainly as `the trait …`.
+#[cgp_impl(new WordWrapperFailure)]
+impl FailureClassWorder<WrapperFailure> {
+    fn class_sentence(&self, _class: &WrapperFailure, subject: &FailedSubject<'_>) -> String {
+        unimplemented_sentence("", subject)
+    }
+
+    fn class_code(&self, _class: &WrapperFailure) -> &'static str {
+        WRAPPER_TRAIT_UNIMPLEMENTED
+    }
+}
+
+/// The sentence that `subject` does not implement its traits, each called a `kind` trait. The
+/// subject is named `` context `X` `` when it is the checked context, or plainly `` `X` `` when it
+/// is a foreign type that merely holds the context (`Router<Arc<MockApp>>`), so that it is not
+/// mislabelled a context.
+fn unimplemented_sentence(kind: &str, subject: &FailedSubject<'_>) -> String {
+    let (noun, verb) = if subject.consumers.len() == 1 {
         ("trait", "is")
     } else {
         ("traits", "are")
     };
-    let list = quoted_list(&resolved.consumers);
-    // A foreign wrapper subject (`subject_is_context == false`) is named plainly, so it is not
-    // mislabelled a context.
-    let subject = if resolved.subject_is_context {
-        format!("context `{}`", resolved.context)
+    let list = quoted_list(subject.consumers);
+    let context = subject.context;
+    let name = if subject.is_context {
+        format!("context `{context}`")
     } else {
-        format!("`{}`", resolved.context)
+        format!("`{context}`")
     };
-    let kind = if resolved.class == ResolvedClass::Consumer(ConsumerFailure) {
-        "consumer "
-    } else {
-        ""
-    };
-    format!("the {kind}{noun} {list} {verb} not implemented for {subject}")
+    format!("the {kind}{noun} {list} {verb} not implemented for {name}")
 }
 
-/// The class code of a resolved failure, chosen by the anchor that matched the caret: `CGP-E002`
-/// for a `#[check_providers]` entry or a provider's own method called directly, `CGP-E050` for a
-/// call to one of CGP's extensible-data traits, `CGP-E051` for a builder step, `CGP-E001` for a CGP
-/// consumer trait, and `CGP-E003` for any other trait.
-pub fn class_code(resolved: &Resolved) -> &'static str {
-    match resolved.class {
-        ResolvedClass::Provider(_) => PROVIDER_TRAIT_UNIMPLEMENTED,
-        ResolvedClass::DataOperation(_) => DATA_OPERATION_UNIMPLEMENTED,
-        ResolvedClass::BuilderStep(_) => BUILDER_STEP_UNIMPLEMENTED,
-        ResolvedClass::Consumer(_) => CONSUMER_TRAIT_UNIMPLEMENTED,
-        ResolvedClass::Wrapper(_) => WRAPPER_TRAIT_UNIMPLEMENTED,
-    }
-}
-
-/// The class headline of a resolved failure: its [`class_code`] and [`class_sentence`]. It is the
-/// internal headline that matches a re-report the resolver declined (whose text rewrite produces
-/// the same sentence), and the displayed one only when the causes are too mixed to state at once
-/// (see [`cause_headline`](super::CauseHeadline::cause_headline)).
-pub fn consumer_header(resolved: &Resolved) -> String {
-    format!("[{}] {}", class_code(resolved), class_sentence(resolved))
+/// The class headline of a resolved failure: its class's code and sentence. It is the internal
+/// headline that matches a re-report the resolver declined (whose text rewrite produces the same
+/// sentence), and the displayed one only when the causes are too mixed to state at once (see
+/// [`cause_headline`](super::CauseHeadline::cause_headline)).
+#[cgp_fn]
+#[uses(CanWordFailureClass<ResolvedClass>)]
+pub fn consumer_header(&self, resolved: &Resolved) -> String {
+    let sentence = self.class_sentence(&resolved.class, &resolved.into());
+    format!("[{}] {sentence}", self.class_code(&resolved.class))
 }
