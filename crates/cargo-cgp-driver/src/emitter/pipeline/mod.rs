@@ -10,6 +10,7 @@ mod apply;
 mod buffered;
 mod first_take;
 mod read;
+mod read_diag_inner;
 mod reshape;
 mod stage;
 
@@ -17,5 +18,6 @@ pub use apply::*;
 pub use buffered::*;
 pub use first_take::*;
 pub use read::*;
+pub use read_diag_inner::*;
 pub use reshape::*;
 pub use stage::*;

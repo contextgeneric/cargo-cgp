@@ -1,0 +1,41 @@
+//! The stage for a builder step that a composite calls before its chain's earlier step.
+
+use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy, is_unbounded_type_param_item_text};
+use cgp::prelude::*;
+use rustc_middle::ty::TyCtxt;
+use rustc_span::Span;
+
+use crate::detect;
+use crate::emitter::pipeline::{
+    CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasSpanType, Reshape, Stage,
+    StageComponent,
+};
+
+/// Rewords the `E0599` of a `#[cgp_builder]` body that calls a builder step too early. The body
+/// runs the step on an earlier step's output, as its `#[use_builder]` chain declares, before that
+/// earlier step. rustc names only the type parameter that lacks the method. The reshape
+/// `[CGP-E072]` names the earlier step and keeps the caret on the call. Like
+/// [`UndeclaredTraitStage`](super::UndeclaredTraitStage), it is gated to the
+/// unbounded-type-parameter help that this `E0599` carries.
+/// [`detect::detect_composite_step_out_of_order`] confirms it structurally.
+#[cgp_impl(new CompositeStepOutOfOrderStage)]
+#[uses(CanReadDiagnostic, CanSearchMessages)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
+impl<'tcx> Stage<TyCtxt<'tcx>> {
+    fn run_stage(
+        &mut self,
+        tcx: Option<TyCtxt<'tcx>>,
+        diag: &Diagnostic,
+    ) -> Option<Claim<Reshape>> {
+        if Self::code(diag) != Some(599) || !Self::has_text(diag, is_unbounded_type_param_item_text)
+        {
+            return None;
+        }
+        let out_of_order =
+            detect::detect_composite_step_out_of_order(tcx?, Self::primary_span(diag)?)?;
+        Some(Claim::Take(Reshape::new(
+            ClassPlan::composite_step_out_of_order(&out_of_order),
+            SpanPolicy::Primary,
+        )))
+    }
+}
