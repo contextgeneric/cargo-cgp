@@ -7,11 +7,11 @@
 //! resolves, so the provider trait, and through its delegation blanket the real component, is read
 //! by `DefId`, never by name: two components whose provider traits share a name stay distinct.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_item_names::COMPONENT_MARKER_SUFFIX;
+use cargo_cgp_wiring_names::{
     ComponentNotImported, ComponentNotInModule, DerivedComponentName, UnresolvedWiringName,
     derived_component_name_fix_message,
 };
-use cargo_cgp_item_names::COMPONENT_MARKER_SUFFIX;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{GenericArg, ItemKind, Path, UseKind, UseTree};
 use rustc_middle::ty::{self, GenericParamDefKind, TyCtxt};

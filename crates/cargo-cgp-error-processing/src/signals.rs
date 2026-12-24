@@ -46,14 +46,6 @@ pub fn is_log_value_bound_text(text: &str) -> bool {
             || text.contains(&format!("{LOG_VALUE_TRAIT}` is not satisfied in `")))
 }
 
-/// Whether a message is rustc's "you might be missing a type parameter" suggestion, which an
-/// unresolved name gets when it could be a generic parameter of the item around it. A wiring
-/// entry's key or value is the argument of a generated impl, which has no generics to add the name
-/// to, so on a type written in an entry's `@`-path the suggestion is wrong.
-pub fn is_missing_type_parameter_help_text(text: &str) -> bool {
-    text.starts_with("you might be missing a type parameter")
-}
-
 /// Whether a main message is `#[derive(CgpData)]`'s rejection of a variant with named fields or
 /// several unnamed fields: "the variant `Rect` holds named fields, but a variant holds one unnamed
 /// field or none; …". It routes the derive's error to the record of rejected variants; the driver
@@ -61,15 +53,6 @@ pub fn is_missing_type_parameter_help_text(text: &str) -> bool {
 /// is dropped.
 pub fn is_rejected_variant_text(text: &str) -> bool {
     text.contains("but a variant holds one unnamed field or none")
-}
-
-/// The type and the module an `E0425` ``cannot find type `Name` in module `path` `` message names,
-/// the form rustc gives a qualified path whose module lacks the type, or `None` for any other
-/// message.
-pub fn unresolved_type_in_module(text: &str) -> Option<(&str, &str)> {
-    text.strip_prefix("cannot find type `")?
-        .strip_suffix('`')?
-        .split_once("` in module `")
 }
 
 /// The associated type and the trait an `E0576`

@@ -58,6 +58,13 @@ use cargo_cgp_wiring_conflicts::{
     PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOrphanConflict,
     PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision, WiringConflict,
 };
+use cargo_cgp_wiring_names::{
+    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ConsumerTraitAsKey,
+    DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,
+    PlanComponentNotImported, PlanComponentNotInModule, PlanConsumerTraitAsKey,
+    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanPathTypeNotDeclared,
+    PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
+};
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
@@ -86,13 +93,6 @@ use crate::diagnosis::undeclared::{
     CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, PlanUndeclaredTrait, UndeclaredTrait,
 };
 use crate::diagnosis::unimported::{PlanUnimportedAbstractType, UnimportedAbstractType};
-use crate::diagnosis::wiring_name::{
-    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ConsumerTraitAsKey,
-    DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,
-    PlanComponentNotImported, PlanComponentNotInModule, PlanConsumerTraitAsKey,
-    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanPathTypeNotDeclared,
-    PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
-};
 use crate::diagnosis::wording::{
     FailureClassWorderComponent, WordBuilderStepFailure, WordConsumerFailure,
     WordDataOperationFailure, WordProviderFailure, WordWrapperFailure,

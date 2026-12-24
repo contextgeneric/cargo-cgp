@@ -2,10 +2,10 @@
 //! headers.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{
+use cargo_cgp_similar::similar_name;
+use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, PathTypeNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
 };
-use cargo_cgp_similar::similar_name;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::{DefId, LocalDefId};

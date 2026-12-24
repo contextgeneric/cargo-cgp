@@ -1,8 +1,8 @@
 //! Looking a wiring name up: whether a type of the name is declared, and which component a key
 //! names.
 
-use cargo_cgp_error_processing::{ComponentNotImported, KeyNamesNoComponent, UnresolvedWiringName};
 use cargo_cgp_item_names::COMPONENT_MARKER_SUFFIX;
+use cargo_cgp_wiring_names::{ComponentNotImported, KeyNamesNoComponent, UnresolvedWiringName};
 use rustc_hir::{QPath, TyKind};
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;

@@ -8,7 +8,7 @@
 //! is built beside the header ([`derived_component_fix`](super::derived_component_fix)), with the
 //! same `use` line ([`import_edit`]) when the key is not in scope there.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_wiring_names::{
     COMPONENT_IMPORT_FIX_MESSAGE, ComponentNotImported, component_import_line,
 };
 use cgp::prelude::*;

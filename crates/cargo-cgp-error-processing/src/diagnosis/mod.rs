@@ -25,7 +25,6 @@ mod shared_wordings;
 mod undeclared;
 mod unimported;
 mod use_type_misspelling;
-mod wiring_name;
 mod wording;
 
 pub use auto_dispatch_overlap::*;
@@ -46,5 +45,4 @@ pub use shared_wordings::*;
 pub use undeclared::*;
 pub use unimported::*;
 pub use use_type_misspelling::*;
-pub use wiring_name::*;
 pub use wording::*;

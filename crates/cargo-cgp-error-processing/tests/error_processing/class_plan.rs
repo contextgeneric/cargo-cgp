@@ -12,8 +12,7 @@
 //! Relies on: the wording tests of these classes, which pin the text itself.
 
 use cargo_cgp_error_processing::{
-    DerivedComponentName, LogFieldForm, LogFieldNotLogValue, MissingUseProvider,
-    PathTypeNotDeclared, ProviderNotDeclared, UndeclaredTrait, UnresolvedWiringName,
+    LogFieldForm, LogFieldNotLogValue, MissingUseProvider, UndeclaredTrait,
 };
 use cargo_cgp_plan::ClassPlan;
 
@@ -65,36 +64,6 @@ fn missing(provider_trait: Option<&str>) -> MissingUseProvider {
     }
 }
 
-/// A wired provider that is not declared, beside a provider with a similar name.
-fn undeclared_value(near_miss: Option<&str>) -> UnresolvedWiringName {
-    UnresolvedWiringName::ProviderNotDeclared(ProviderNotDeclared {
-        provider: "FixedPrise".to_owned(),
-        key: "PricerComponent".to_owned(),
-        near_miss: near_miss.map(str::to_owned),
-    })
-}
-
-/// An undeclared type in a wiring path, as a whole segment or nested in one.
-fn path_type(whole_segment: bool) -> UnresolvedWiringName {
-    UnresolvedWiringName::PathTypeNotDeclared(PathTypeNotDeclared {
-        name: "Money".to_owned(),
-        whole_segment,
-    })
-}
-
-/// A header that names the provider trait `Pricer` as `written`, in a module that imports the
-/// trait's component.
-fn derived_name(written: &str) -> UnresolvedWiringName {
-    UnresolvedWiringName::DerivedComponentName(DerivedComponentName {
-        derived: format!("{written}Component"),
-        written: written.to_owned(),
-        provider_trait: "Pricer".to_owned(),
-        component: "PriceComponent".to_owned(),
-        attribute: "#[cgp_impl(new FixedPrice: PriceComponent)]".to_owned(),
-        imports_component: true,
-    })
-}
-
 /// A log field of a concrete type, which implements `Debug` or no formatting trait.
 fn log_field(debug: bool) -> LogFieldNotLogValue {
     LogFieldNotLogValue {
@@ -140,51 +109,6 @@ fn a_class_plan_holds_an_entry_only_for_a_note_or_fix_it_states() {
             "CGP-E031",
             0,
             0,
-        ),
-        // The catalog gives `CGP-E043` a help only for a near miss.
-        (
-            "an undeclared provider without a near miss",
-            plan_class(&undeclared_value(None)),
-            "CGP-E043",
-            0,
-            0,
-        ),
-        (
-            "an undeclared provider with a near miss",
-            plan_class(&undeclared_value(Some("FixedPrice"))),
-            "CGP-E043",
-            0,
-            1,
-        ),
-        // The catalog gives `CGP-E044` a help only for a whole segment of the path.
-        (
-            "a type nested in a path segment",
-            plan_class(&path_type(false)),
-            "CGP-E044",
-            0,
-            0,
-        ),
-        (
-            "a type that is a whole path segment",
-            plan_class(&path_type(true)),
-            "CGP-E044",
-            0,
-            1,
-        ),
-        // The catalog gives `CGP-E070` a note only when the trait is imported under another name.
-        (
-            "a derived name of a trait imported under another name",
-            plan_class(&derived_name("P")),
-            "CGP-E070",
-            1,
-            1,
-        ),
-        (
-            "a derived name of a component with a key of its own",
-            plan_class(&derived_name("Pricer")),
-            "CGP-E070",
-            0,
-            1,
         ),
         // The catalog gives `CGP-E083` a help only for a type that a shorthand logs.
         (

@@ -4,8 +4,7 @@
 
 use cargo_cgp_error_processing::signals::is_rejected_variant_text;
 use cargo_cgp_error_processing::{
-    is_copy_bound_text, is_log_value_bound_text, is_missing_type_parameter_help_text,
-    is_untyped_raise_bound_text, unresolved_assoc_type, unresolved_type_in_module,
+    is_copy_bound_text, is_log_value_bound_text, is_untyped_raise_bound_text, unresolved_assoc_type,
 };
 
 // Property: `is_copy_bound_text` holds for an unmet `Copy` bound's message, and not for another
@@ -23,21 +22,6 @@ fn copy_bound_signal_matches_only_a_copy_bound() {
     ));
 }
 
-// Property: `is_missing_type_parameter_help_text` holds for that suggestion and not for rustc's
-//   other help on an unresolved name (its doc).
-#[test]
-fn the_missing_type_parameter_signal_matches_only_that_help() {
-    assert!(is_missing_type_parameter_help_text(
-        "you might be missing a type parameter"
-    ));
-    assert!(!is_missing_type_parameter_help_text(
-        "a struct with a similar name exists"
-    ));
-    assert!(!is_missing_type_parameter_help_text(
-        "consider importing this struct"
-    ));
-}
-
 // Property: `unresolved_assoc_type` returns the associated type and the trait of rustc's
 //   `cannot find associated type` message and `None` for any other message (its doc).
 #[test]
@@ -49,20 +33,6 @@ fn reads_the_names_an_unresolved_associated_type_message_names() {
     assert_eq!(
         unresolved_assoc_type("cannot find type `Eror` in this scope"),
         None
-    );
-}
-
-// Property: `unresolved_type_in_module` returns the type and the module of rustc's `cannot find
-// type … in module …` message, the form a qualified path gets, and nothing for the in-scope form.
-#[test]
-fn unresolved_type_in_module_reads_the_qualified_form() {
-    assert_eq!(
-        unresolved_type_in_module("cannot find type `GreeterComponent` in module `crate::facade`"),
-        Some(("GreeterComponent", "crate::facade")),
-    );
-    assert_eq!(
-        unresolved_type_in_module("cannot find type `GreeterComponent` in this scope"),
-        None,
     );
 }
 

@@ -6,7 +6,7 @@
 //! over hand-built values; `derived_component_name_fix_message` words the fix that replaces a help,
 //! and `component_import_line` the line the import's fix inserts.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ConsumerTraitAsKey,
     DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared, ProviderNotDeclared,
     cgp_impl_provider_not_declared_help, component_import_line, component_not_imported_help,

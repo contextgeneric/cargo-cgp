@@ -45,6 +45,7 @@ members  = [
     "crates/domain/cargo-cgp-wiring-conflicts",
     "crates/domain/cargo-cgp-check-tables",
     "crates/domain/cargo-cgp-entry-generics",
+    "crates/domain/cargo-cgp-wiring-names",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -197,6 +198,9 @@ cargo-cgp-check-tables = { version = "0.1.0", path = "crates/domain/cargo-cgp-ch
 # The classes of mistake in the generic parameters of a wiring entry or a registration, which its
 # key does not use.
 cargo-cgp-entry-generics = { version = "0.1.0", path = "crates/domain/cargo-cgp-entry-generics" }
+# The classes of mistake in a name that wiring uses and that does not resolve: a key, a provider, a
+# type in a path, or the component that a provider's header derives.
+cargo-cgp-wiring-names = { version = "0.1.0", path = "crates/domain/cargo-cgp-wiring-names" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

@@ -1,7 +1,7 @@
 //! Recognizing a consumer trait written as a wiring key, as the compiler lowers the entry
 //! (`E0782`).
 
-use cargo_cgp_error_processing::ConsumerTraitAsKey;
+use cargo_cgp_wiring_names::ConsumerTraitAsKey;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{QPath, TyKind};
 use rustc_middle::ty::TyCtxt;

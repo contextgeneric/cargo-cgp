@@ -79,37 +79,10 @@ pub const UNDECLARED_REQUIREMENT: &str = "CGP-E036";
 /// consumer trait. The Rust code stays `E0107`.
 pub const PROVIDER_TRAIT_IN_USES: &str = "CGP-E037";
 
-/// `CGP-E038`: `#[cgp_impl(Provider)]` names a provider struct that is never declared, where
-/// `#[cgp_impl(new Provider)]` declares it. The Rust code stays `E0425`.
-pub const CGP_IMPL_PROVIDER_NOT_DECLARED: &str = "CGP-E038";
-
 /// `CGP-E039`: a provider trait is implemented for a provider struct by a plain `impl`, without
 /// `#[cgp_provider]` or `#[cgp_impl]`, so the provider has no `IsProviderFor` impl and fails the
 /// provider trait's own supertrait. The Rust code stays `E0277`.
 pub const PROVIDER_IMPL_WITHOUT_MACRO: &str = "CGP-E039";
-
-// Unresolved wiring names (`CGP-E040` to `CGP-E049`).
-
-/// `CGP-E040`: a wiring key names a consumer trait where its component belongs. The Rust code stays
-/// `E0782`.
-pub const CONSUMER_TRAIT_AS_KEY: &str = "CGP-E040";
-
-/// `CGP-E041`: a wiring key, or the component a `#[cgp_impl]` or `#[cgp_provider]` header derives
-/// from its provider trait, names a component that exists but is not in scope where it is named.
-/// The Rust code stays `E0425`.
-pub const COMPONENT_NOT_IMPORTED: &str = "CGP-E041";
-
-/// `CGP-E042`: a wiring key names no component, and the name points at a consumer trait whose
-/// component is named differently. The Rust code stays `E0425`.
-pub const KEY_NAMES_NO_COMPONENT: &str = "CGP-E042";
-
-/// `CGP-E043`: a wiring value names a provider that is never declared. The Rust code stays
-/// `E0425`.
-pub const PROVIDER_NOT_DECLARED: &str = "CGP-E043";
-
-/// `CGP-E044`: a type written inside a wiring entry's `@`-path (a key, or a redirect's value) is
-/// never declared. The Rust code stays `E0425`.
-pub const PATH_TYPE_NOT_DECLARED: &str = "CGP-E044";
 
 // Extensible data (`CGP-E050` to `CGP-E059`).
 
@@ -126,12 +99,6 @@ pub const BUILDER_STEP_UNIMPLEMENTED: &str = "CGP-E051";
 
 // More macro input mistakes (`CGP-E070` to `CGP-E079`): `CGP-E030` to
 // `CGP-E039` are all taken.
-
-/// `CGP-E070`: a `#[cgp_impl]` or `#[cgp_provider]` header derives its component from the provider
-/// trait's name as written, and that name is not the component's: the trait is imported under
-/// another name, or the component's `name:` renames its key or gives it parameters. The Rust code
-/// stays `E0425`, or `E0107` for a key with parameters.
-pub const DERIVED_COMPONENT_NAME: &str = "CGP-E070";
 
 /// `CGP-E072`: a `#[cgp_builder]` body calls a builder step too early, on the output of an earlier
 /// step in its `#[use_builder]` chain, before that step runs. The Rust code stays `E0599`.

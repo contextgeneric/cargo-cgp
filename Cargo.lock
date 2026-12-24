@@ -166,6 +166,7 @@ dependencies = [
  "cargo-cgp-wiring",
  "cargo-cgp-wiring-conflicts",
  "cargo-cgp-wiring-key",
+ "cargo-cgp-wiring-names",
  "cargo-cgp-wiring-overflow",
  "cgp",
 ]
@@ -202,6 +203,7 @@ dependencies = [
  "cargo-cgp-rewrite",
  "cargo-cgp-wiring",
  "cargo-cgp-wiring-conflicts",
+ "cargo-cgp-wiring-names",
  "cgp",
 ]
 
@@ -416,6 +418,14 @@ dependencies = [
 [[package]]
 name = "cargo-cgp-wiring-key"
 version = "0.1.0"
+
+[[package]]
+name = "cargo-cgp-wiring-names"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-plan",
+ "cgp",
+]
 
 [[package]]
 name = "cargo-cgp-wiring-overflow"
