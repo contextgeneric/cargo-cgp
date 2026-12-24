@@ -1,7 +1,8 @@
 //! Reading CGP's type-level spines: paths, the `Nil` terminator, symbols, and indices.
 
 use cargo_cgp_facts::{
-    HasTyType, PathSplitter, PathSplitterComponent, SymbolDecoder, SymbolDecoderComponent,
+    HasTyType, NilRecognizer, NilRecognizerComponent, PathSplitter, PathSplitterComponent,
+    SymbolDecoder, SymbolDecoderComponent,
 };
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CHARS_TYPE, INDEX_TYPE, NIL_TYPE, PATH_CONS_TYPE,
@@ -84,6 +85,16 @@ pub fn trim_unknown_path_tail<'tcx>(tcx: TyCtxt<'tcx>, path: Ty<'tcx>) -> Option
 /// Whether `ty` is CGP's type-level path/list terminator `Nil`.
 pub fn is_nil(tcx: TyCtxt<'_>, ty: Ty<'_>) -> bool {
     matches!(ty.kind(), ty::Adt(def, _) if is_cgp_item(tcx, def.did(), NIL_TYPE, CGP_BASE_TYPES_CRATE))
+}
+
+/// Recognizes the type by its definition, as [`is_nil`] does.
+#[cgp_impl(new RecognizeNilByDefId)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> NilRecognizer {
+    fn is_nil(&self, ty: Ty) -> bool {
+        is_nil(self.tcx(), ty)
+    }
 }
 
 /// Decode a CGP `Symbol!` type into its string, by walking the `Chars<'c', Tail>` spine and

@@ -1,7 +1,7 @@
-//! `CanSplitPath` on the compiler's context, over types that the compiler built.
+//! The questions on a path and on what ends it, answered by the compiler's context.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_facts::{CanDecodeSymbol as _, CanSplitPath as _};
+use cargo_cgp_facts::{CanDecodeSymbol as _, CanRecognizeNil as _, CanSplitPath as _};
 use rustc_middle::ty::Ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
@@ -63,6 +63,25 @@ fn a_type_that_is_no_path_does_not_split() {
     ] {
         with_subject(items, &format!("Subject = {ty}"), |cx, subject, _| {
             assert_eq!(cx.split_path(subject), None, "splitting `{ty}`");
+        });
+    }
+}
+
+// Property: exactly CGP's empty list is `Nil`, and neither a longer list, the empty sum, nor a
+//   program's own `Nil` is.
+#[test]
+fn only_the_empty_list_is_nil() {
+    let items = "pub mod own { pub struct Nil; }";
+    for (ty, expected) in [
+        ("Product![]", true),
+        ("cgp::core::field::types::Nil", true),
+        ("Product![u8]", false),
+        ("Sum![]", false),
+        ("own::Nil", false),
+        ("()", false),
+    ] {
+        with_subject(items, &format!("Subject = {ty}"), |cx, subject, _| {
+            assert_eq!(cx.is_nil(subject), expected, "`{ty}`");
         });
     }
 }

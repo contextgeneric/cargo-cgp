@@ -59,7 +59,10 @@ pub use macro_impl::{
 };
 pub use namespace::{CanRecognizeNamespace, NamespaceRecognizer, NamespaceRecognizerComponent};
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};
-pub use path::{CanSplitPath, PathSplitter, PathSplitterComponent};
+pub use path::{
+    CanRecognizeNil, CanSplitPath, NilRecognizer, NilRecognizerComponent, PathSplitter,
+    PathSplitterComponent,
+};
 pub use rendered_ty::{CanRenderTy, TyRenderer, TyRendererComponent};
 pub use solver::{
     CanCheckHolds, CanCheckHoldsUnder, CanResolveProjection, HoldsChecker, HoldsCheckerComponent,

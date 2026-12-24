@@ -19,11 +19,11 @@ use cargo_cgp_facts::{
     DispatchWalkReaderComponent, HoldsCheckerComponent, HoldsUnderCheckerComponent,
     ImportPathFinderComponent, ItemNamerComponent, JoinedDelegateReaderComponent,
     KeyDescriberComponent, KeyedTraitFinderComponent, LocalTypeRecognizerComponent,
-    MacroImplRecognizerComponent, NamespaceRecognizerComponent, ObligationTypeProviderComponent,
-    OwnNameKeyDescriberComponent, OwnerImplFinderComponent, PathSplitterComponent,
-    ProjectionResolverComponent, ProviderTraitFinderComponent, RedirectReaderComponent,
-    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefTypeProviderComponent,
-    TyTypeProviderComponent, WiringEntryListerComponent,
+    MacroImplRecognizerComponent, NamespaceRecognizerComponent, NilRecognizerComponent,
+    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnerImplFinderComponent,
+    PathSplitterComponent, ProjectionResolverComponent, ProviderTraitFinderComponent,
+    RedirectReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
+    TraitRefTypeProviderComponent, TyTypeProviderComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -39,8 +39,9 @@ use crate::resolve::query::{
     NormalizeProjection, ReadAbstractTypeImpls, ReadConsumerBlanket, ReadContextParam,
     ReadDelegateItem, ReadFirstVariant, ReadMarkerSupertrait, ReadProviderBlanket,
     ReadProviderGenerics, ReadRangeOfSpan, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
-    RecognizeNamespaceByImpls, RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets,
-    SearchModules, SearchProviderBlankets, SearchTraitsWithMethod, SplitPathCons,
+    RecognizeNamespaceByImpls, RecognizeNilByDefId, RenderRedirectPath, ResolveForwarding,
+    SearchConsumerBlankets, SearchModules, SearchProviderBlankets, SearchTraitsWithMethod,
+    SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -65,6 +66,7 @@ delegate_components! {
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         SymbolDecoderComponent: DecodeSymbolFromTy,
         PathSplitterComponent: SplitPathCons,
+        NilRecognizerComponent: RecognizeNilByDefId,
         ByteRangeReaderComponent: ReadRangeOfSpan,
         ItemNamerComponent: NameItemByDefId,
         OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
@@ -114,6 +116,7 @@ check_components! {
         ObligationTypeProviderComponent,
         SymbolDecoderComponent,
         PathSplitterComponent,
+        NilRecognizerComponent,
         ByteRangeReaderComponent,
         ItemNamerComponent,
         OwnNameKeyDescriberComponent,
