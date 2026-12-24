@@ -5,21 +5,25 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
 use cargo_cgp_undeclared_requirements::{unresolved_assoc_type, use_type_misspelling_help};
+use cgp::prelude::*;
 use rustc_errors::codes::E0576;
 use rustc_errors::{CodeSuggestion, Sublevel};
-use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
+use crate::detect;
 use crate::emitter::buffer::BufEntry;
 use crate::emitter::buffer_pass::buffer_pass;
 use crate::emitter::edit::{main_message_text, retain_suggestions, subdiag};
-use crate::{detect, resolve};
+use crate::resolve::query::{HasTcx, links_cgp};
 
 /// Replace the compiler's help on each buffered `E0576` that a misspelled `#[use_type]` import
-/// produced. Call once name resolution is over, while a `TyCtxt` is available. A panic in the
-/// detection leaves every diagnostic as rustc wrote it.
-pub fn reshape_use_type_misspellings(tcx: TyCtxt<'_>) {
-    if !resolve::query::links_cgp(tcx) {
+/// produced. Call once name resolution is over. A panic in the detection leaves every diagnostic as
+/// rustc wrote it.
+#[cgp_fn]
+#[uses(HasTcx<'tcx>)]
+pub fn reshape_use_type_misspellings<'tcx>(&self) {
+    let tcx = self.tcx();
+    if !links_cgp(tcx) {
         return;
     }
     buffer_pass(

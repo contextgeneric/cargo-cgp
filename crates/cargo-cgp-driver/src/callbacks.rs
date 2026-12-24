@@ -5,15 +5,14 @@ use rustc_interface::interface::{Compiler, Config};
 use rustc_middle::ty::TyCtxt;
 
 use crate::config::BUG_REPORT_URL;
-use crate::emitter::ReshapeNameResolutionErrors as _;
-use crate::emitter_context::NamePassCx;
 use crate::expand::{ExpandRequest, print_expansion};
 use crate::{emitter, emitter_context};
 
 /// The driver's [`rustc_driver::Callbacks`] implementation: `config` installs the [`emitter`] and
 /// wraps the `required_analysis` query ([`emitter::override_required_analysis`]),
-/// `after_expansion` runs the name-resolution passes in a check or prints the expansion
-/// ([`crate::expand`]), and `after_analysis` transforms the diagnostics the analysis queued
+/// `after_expansion` runs the passes over the name-resolution errors in a check
+/// ([`emitter_context::run_after_expansion`]) or prints the expansion ([`crate::expand`]), and
+/// `after_analysis` transforms the diagnostics the analysis queued
 /// ([`emitter::transform_deferred`]).
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
@@ -38,10 +37,7 @@ impl rustc_driver::Callbacks for CgpCallbacks {
 
     fn after_expansion(&mut self, compiler: &Compiler, tcx: TyCtxt<'_>) -> Compilation {
         let Some(request) = &self.expand else {
-            // Name resolution is over, so the wiring entries its errors sit in can be read back.
-            NamePassCx.reshape_name_resolution_errors(tcx);
-            emitter::reshape_use_type_misspellings(tcx);
-            emitter::drop_generated_name_suggestions(tcx);
+            emitter_context::run_after_expansion(tcx);
             return Compilation::Continue;
         };
 

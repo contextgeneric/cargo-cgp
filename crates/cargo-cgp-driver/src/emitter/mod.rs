@@ -61,4 +61,4 @@ pub use registry::{LocalSlot, Registry};
 pub use repeats::merge_repeats;
 pub use stage::*;
 pub use transform::*;
-pub use use_type_misspelling::reshape_use_type_misspellings;
+pub use use_type_misspelling::ReshapeUseTypeMisspellings;
