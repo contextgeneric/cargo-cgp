@@ -21,9 +21,9 @@ pub trait CanReadRaiserEntry {
 /// How `context`'s own wiring routes the raiser `raiser`, in a form that a `help` can rewrite.
 ///
 /// Postcondition: the first entry of the raiser's key decides. Where it is a redirect, the route is
-/// its path, and where it names `raiser`, the route is the key with it. `None` where the entry
-/// names another provider, or a redirect whose path has no spelling, and where the context has no
-/// entry of the key.
+/// its path, also when `raiser` is that redirect itself. Where it names `raiser` as another
+/// provider, the route is the key with it. `None` where the entry names another provider, or a
+/// redirect whose path has no spelling, and where the context has no entry of the key.
 ///
 /// Precondition: the lifetimes of `raiser` are erased, and that of [`CanPrintTy`].
 ///

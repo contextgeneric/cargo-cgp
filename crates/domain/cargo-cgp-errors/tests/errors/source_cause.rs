@@ -111,6 +111,25 @@ fn the_entry_of_the_key_gives_the_route() {
     check_route(&both, Some(path));
 }
 
+// Concern: the obligation above a source can be that of the redirect itself, which the entry then
+//   names as a bare key names its raiser.
+// Handled: the path is read first, so the route stays the one that a `help` can extend.
+#[test]
+fn a_redirect_that_is_the_raiser_gives_its_path() {
+    let redirect = Redirect(Some("@app.errors"));
+    let cx = TestFactCx {
+        entries: vec![("App", KEY, Some(redirect))],
+        ..TestFactCx::default()
+    };
+    let found = cx.source_cause(kind("Mute"), Some(on_app(redirect, "ErrorRaiser")));
+    let path = "@app.errors".to_owned();
+    let fix = ErrorKindFix {
+        route: Some(ErrorRoute::Redirect { path }),
+        ..ErrorKindFix::default()
+    };
+    assert_eq!(found, no_kind("Mute", fix));
+}
+
 // Property: no route is given without an entry of the key, where the entry names another provider,
 //   and where its path has no spelling. A later entry does not stand in for such a first one.
 #[test]
