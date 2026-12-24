@@ -13,12 +13,12 @@ use cargo_cgp_item_names::{
     UPDATE_FIELD_TRAIT, VALUE_ASSOC,
 };
 use cargo_cgp_leaf::Leaf;
-use cargo_cgp_partial::PartialKind;
+use cargo_cgp_partial::{Marker, PartialKind};
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
 
 use crate::resolve::classify::{similar_field, similar_variant};
-use crate::resolve::data::{Marker, PartialRead, data_derive, is_data_trait, marker, read_partial};
+use crate::resolve::data::{PartialRead, data_derive, is_data_trait, marker, read_partial};
 use crate::resolve::query::{
     ProjectionMismatch, builder_steps_setting, decode_index, decode_symbol, find_cgp_trait, holds,
     import_path, is_cgp_item, owner_has_impl_of, projected_type,
