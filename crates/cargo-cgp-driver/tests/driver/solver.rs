@@ -1,0 +1,99 @@
+//! `CanCheckHolds` and `CanCheckHoldsUnder` on the compiler's context.
+
+use cargo_cgp_driver::resolve::RustcCx;
+use cargo_cgp_facts::{CanCheckHolds as _, CanCheckHoldsUnder as _};
+use rustc_middle::ty::{self, Ty, Upcast as _};
+
+use crate::driver::subject::{trait_named, with_subject};
+
+/// The requirement that `ty` implements the trait named `trait_name`.
+fn requirement<'tcx>(
+    cx: RustcCx<'_, 'tcx>,
+    trait_name: &str,
+    ty: Ty<'tcx>,
+) -> ty::PolyTraitClause<'tcx> {
+    let bound = ty::TraitRef::new(cx.tcx, trait_named(cx.tcx, trait_name), [ty]);
+    ty::Binder::dummy(bound).upcast(cx.tcx)
+}
+
+/// Check whether the type of `alias` implements the trait named `trait_name` without any bound.
+fn check_holds(trait_name: &str, alias: &str, expected: bool) {
+    let items = "pub trait IsPriced {}\n\
+                 impl IsPriced for u8 {}\n\
+                 impl<T: IsPriced> IsPriced for Vec<T> {}\n\
+                 impl IsPriced for &'static str {}\n\
+                 pub trait Anything {}\n\
+                 impl<T> Anything for T {}";
+    with_subject(items, alias, |cx, ty, _| {
+        // The driver asks about types without their lifetimes.
+        let ty = cx.tcx.erase_and_anonymize_regions(ty);
+        let holds = cx.holds(requirement(cx, trait_name, ty));
+        assert_eq!(holds, expected, "`{alias}` for `{trait_name}`");
+    });
+}
+
+// Property: a requirement holds exactly when the impls satisfy it, those that an impl needs in turn
+//   included, whatever lifetime an impl asks for.
+#[test]
+fn a_requirement_holds_by_the_impls() {
+    check_holds("IsPriced", "Subject = u8", true);
+    check_holds("IsPriced", "Subject = Vec<Vec<u8>>", true);
+    check_holds("IsPriced", "Subject = &'static str", true);
+    check_holds("IsPriced", "Subject = String", false);
+    check_holds("IsPriced", "Subject = Vec<String>", false);
+}
+
+// Property: a requirement on a type parameter holds only by an impl for every type.
+#[test]
+fn a_requirement_on_a_parameter_needs_an_impl_for_every_type() {
+    check_holds("IsPriced", "Subject<T> = T", false);
+    check_holds("IsPriced", "Subject<T> = Vec<T>", false);
+    check_holds("Anything", "Subject<T> = Vec<T>", true);
+}
+
+// Property: the bounds of a definition, and those of the impl around a method, satisfy a
+//   requirement on their parameter, and a bound of the method alone does not reach the impl.
+#[test]
+fn a_declared_bound_satisfies_a_requirement() {
+    let items = "pub trait IsPriced {}\n\
+                 pub trait IsSold {}\n\
+                 pub trait IsLost {}\n\
+                 pub struct Bag<T>(pub T);\n\
+                 impl<T: IsPriced> Bag<T> { pub fn sell(&self) where T: IsSold {} }";
+    with_subject(items, "Subject = u8", |cx, _, _| {
+        let sell = cx
+            .tcx
+            .hir_body_owners()
+            .map(|owner| owner.to_def_id())
+            .find(|&owner| cx.tcx.item_name(owner).as_str() == "sell")
+            .expect("the source declares the method `sell`");
+        let bag = cx.tcx.parent(sell);
+        let param = cx
+            .tcx
+            .type_of(bag)
+            .instantiate_identity()
+            .skip_norm_wip()
+            .walk()
+            .filter_map(|part| part.as_type())
+            .find(|ty| matches!(ty.kind(), ty::Param(_)))
+            .expect("`Bag` takes a parameter");
+        for (trait_name, in_impl, in_method) in [
+            ("IsPriced", true, true),
+            ("IsSold", false, true),
+            ("IsLost", false, false),
+        ] {
+            let bound = requirement(cx, trait_name, param);
+            assert_eq!(
+                cx.holds_under(bound, bag),
+                in_impl,
+                "`{trait_name}` in the impl"
+            );
+            assert_eq!(
+                cx.holds_under(bound, sell),
+                in_method,
+                "`{trait_name}` in `sell`"
+            );
+            assert!(!cx.holds(bound), "`{trait_name}` without a bound");
+        }
+    });
+}

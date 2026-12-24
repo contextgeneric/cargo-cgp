@@ -1,5 +1,10 @@
 //! Asking the trait solver whether a predicate already holds.
 
+use cargo_cgp_facts::{
+    HasDefIdType, HasObligationType, HoldsChecker, HoldsCheckerComponent, HoldsUnderChecker,
+    HoldsUnderCheckerComponent,
+};
+use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_infer::traits::Obligation;
 use rustc_middle::ty::{self, TyCtxt, TypingMode};
@@ -7,7 +12,7 @@ use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCause;
 use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 
-use crate::resolve::query::placeholders_to_infer;
+use crate::resolve::query::{HasTcx, placeholders_to_infer};
 
 /// Whether `pred` already holds: a dependency that is satisfied and so is not descended into.
 pub fn holds<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitClause<'tcx>) -> bool {
@@ -47,4 +52,27 @@ pub fn may_hold_for_some_unknown<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitCla
     let pred = placeholders_to_infer(&infcx, pred);
     let obligation = Obligation::new(tcx, ObligationCause::dummy(), ty::ParamEnv::empty(), pred);
     infcx.predicate_may_hold(&obligation)
+}
+
+/// Asks the trait solver in an empty environment, as [`holds`] does.
+#[cgp_impl(new AskSolver)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>})]
+impl<'tcx> HoldsChecker {
+    fn holds(&self, obligation: Obligation) -> bool {
+        holds(self.tcx(), obligation)
+    }
+}
+
+/// Asks the trait solver in the definition's environment, as [`holds_under`] does.
+#[cgp_impl(new AskSolverUnder)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
+)]
+impl<'tcx> HoldsUnderChecker {
+    fn holds_under(&self, obligation: Obligation, definition: DefId) -> bool {
+        holds_under(self.tcx(), obligation, definition)
+    }
 }

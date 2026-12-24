@@ -77,6 +77,8 @@ More questions have a trait each:
   how the program wrote a key, and `CanSplitPath` for the first segment of a key that is a path.
   `CanRecognizeNamespace` asks whether a trait is a namespace.
 - **Impls:** `CanFindOwnerImpl` asks whether a type implements a trait by an impl of its own.
+  `CanCheckHolds` asks whether the impls satisfy a requirement, and `CanCheckHoldsUnder` whether
+  they do together with the bounds that a definition declares.
 
 In `cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
 there.

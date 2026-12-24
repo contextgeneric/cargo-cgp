@@ -10,6 +10,7 @@ mod local_type;
 mod namespace;
 mod owner_impl;
 mod path;
+mod solver;
 mod symbol;
 mod types;
 mod wiring_entry;
@@ -28,6 +29,10 @@ pub use local_type::{CanRecognizeLocalType, LocalTypeRecognizer, LocalTypeRecogn
 pub use namespace::{CanRecognizeNamespace, NamespaceRecognizer, NamespaceRecognizerComponent};
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};
 pub use path::{CanSplitPath, PathSplitter, PathSplitterComponent};
+pub use solver::{
+    CanCheckHolds, CanCheckHoldsUnder, HoldsChecker, HoldsCheckerComponent, HoldsUnderChecker,
+    HoldsUnderCheckerComponent,
+};
 pub use symbol::{CanDecodeSymbol, SymbolDecoder, SymbolDecoderComponent};
 pub use types::{
     DefIdTypeProvider, DefIdTypeProviderComponent, HasDefIdType, HasObligationType, HasSpanType,

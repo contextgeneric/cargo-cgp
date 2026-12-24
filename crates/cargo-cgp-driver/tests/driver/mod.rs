@@ -26,6 +26,7 @@ pub mod registry;
 pub mod repeats;
 pub mod rewrite_diagnostic;
 pub mod run;
+pub mod solver;
 pub mod subject;
 pub mod symbols;
 pub mod transform;
