@@ -20,6 +20,7 @@ pub mod dispatch_facts;
 pub mod dispatch_walks;
 pub mod emitter_core;
 pub mod error_causes;
+pub mod error_facts;
 pub mod expand;
 pub mod field_causes;
 pub mod field_facts;

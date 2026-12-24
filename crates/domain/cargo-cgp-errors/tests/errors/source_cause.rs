@@ -1,0 +1,144 @@
+//! The cause that a source error without an error kind is, with its fix, over a program given as
+//! lists.
+
+use cargo_cgp_errors::FormatTrait::{Debug, Display};
+use cargo_cgp_errors::{CanNameSourceCause as _, ErrorKindFix, ErrorRoute, SourceWithoutErrorKind};
+
+use super::fact_cx::TestTy::{Named, Redirect};
+use super::fact_cx::{TestBound, TestFactCx, TestTy};
+
+/// The bound that `source` has an error kind.
+fn kind(source: &'static str) -> TestBound {
+    on_app(Named(source), "ErrorImplKind")
+}
+
+/// The bound that `ty` implements `trait_name` for `App`.
+fn on_app(ty: TestTy, trait_name: &'static str) -> TestBound {
+    TestBound {
+        ty,
+        trait_name,
+        context: Named("App"),
+    }
+}
+
+/// The cause of `source`, which the provider `Raise` raises on `App`.
+fn cause(cx: &TestFactCx, source: &'static str) -> Option<SourceWithoutErrorKind> {
+    cx.source_cause(kind(source), Some(on_app(Named("Raise"), "ErrorRaiser")))
+}
+
+/// The cause that `source` has no error kind on `App`.
+fn no_kind(source: &str, fix: ErrorKindFix) -> Option<SourceWithoutErrorKind> {
+    Some(SourceWithoutErrorKind {
+        source: source.to_owned(),
+        context: "App".to_owned(),
+        fix,
+    })
+}
+
+// Property: the fix says whether the program defines the source, and names `Display` where it
+//   formats the source, else `Debug` where that does.
+#[test]
+fn a_source_is_named_with_the_trait_that_formats_it() {
+    let formats = vec![
+        ("Shown", Display),
+        ("Dumped", Debug),
+        ("Both", Debug),
+        ("Both", Display),
+    ];
+    let cx = TestFactCx {
+        local: vec!["Mute", "Both"],
+        formats,
+        ..TestFactCx::default()
+    };
+    for (source, local, format) in [
+        ("Shown", false, Some(Display)),
+        ("Dumped", false, Some(Debug)),
+        ("Both", true, Some(Display)),
+        ("Mute", true, None),
+    ] {
+        let fix = ErrorKindFix {
+            local,
+            format,
+            route: None,
+        };
+        assert_eq!(cause(&cx, source), no_kind(source, fix), "`{source}`");
+    }
+}
+
+/// Check the route of `Raise` on `App` in a program with the entries `entries`.
+fn check_route(
+    entries: &[(&'static str, &'static str, Option<TestTy>)],
+    route: Option<ErrorRoute>,
+) {
+    let cx = TestFactCx {
+        entries: entries.to_vec(),
+        ..TestFactCx::default()
+    };
+    let fix = ErrorKindFix {
+        route,
+        ..ErrorKindFix::default()
+    };
+    assert_eq!(cause(&cx, "Mute"), no_kind("Mute", fix), "{entries:?}");
+}
+
+/// The key of the error raiser.
+const KEY: &str = "ErrorRaiserComponent";
+
+// Property: the route is the path of a redirect, or the key with the raiser that it names. The
+//   first entry of the key on the context decides, past the entries of other keys, of other tables,
+//   and those that name nothing.
+#[test]
+fn the_entry_of_the_key_gives_the_route() {
+    let raise = Some(Named("Raise"));
+    let redirect = Some(Redirect(Some("@app.errors")));
+    let bare = ErrorRoute::BareKey {
+        component: KEY.to_owned(),
+        provider: "Raise".to_owned(),
+    };
+    let path = ErrorRoute::Redirect {
+        path: "@app.errors".to_owned(),
+    };
+    check_route(&[("App", KEY, raise)], Some(bare.clone()));
+    check_route(&[("App", KEY, redirect)], Some(path.clone()));
+    for passed in [
+        ("App", "ErrorTypeProviderComponent", redirect),
+        ("Table", KEY, redirect),
+        ("App", KEY, None),
+    ] {
+        check_route(&[passed, ("App", KEY, raise)], Some(bare.clone()));
+    }
+    let both = [("App", KEY, redirect), ("App", KEY, raise)];
+    check_route(&both, Some(path));
+}
+
+// Property: no route is given without an entry of the key, where the entry names another provider,
+//   and where its path has no spelling. A later entry does not stand in for such a first one.
+#[test]
+fn another_entry_gives_no_route() {
+    let raise = ("App", KEY, Some(Named("Raise")));
+    check_route(&[], None);
+    check_route(&[("App", "Raise", Some(Named("Raise")))], None);
+    for delegate in [Named("Table"), Redirect(None)] {
+        let entry = ("App", KEY, Some(delegate));
+        check_route(&[entry], None);
+        check_route(&[entry, raise], None);
+    }
+}
+
+// Property: a bound is a source error only where it asks for the kind and a raiser is above it.
+#[test]
+fn only_an_error_kind_below_a_raiser_is_a_source_error() {
+    let cx = TestFactCx::default();
+    let raiser = on_app(Named("Raise"), "ErrorRaiser");
+    let another = on_app(Named("Raise"), "ErrorWrapper");
+    let clone = on_app(Named("Mute"), "Clone");
+    assert!(cx.source_cause(kind("Mute"), Some(raiser)).is_some());
+    for (bound, parent) in [
+        (kind("Mute"), None),
+        (kind("Mute"), Some(another)),
+        (clone, Some(raiser)),
+    ] {
+        let found = cx.source_cause(bound, parent);
+        assert_eq!(found, None, "{bound:?} below {parent:?}");
+    }
+}

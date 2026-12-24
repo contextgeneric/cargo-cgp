@@ -1,0 +1,135 @@
+//! What the compiler's context answers about a source error, its raiser, and the entry that wires
+//! the raiser.
+
+use cargo_cgp_driver::resolve::query::RustcFactTypes;
+use cargo_cgp_errors::{
+    CanCheckFormat as _, CanReadRaisedSource as _, CanReadRaiserEntry as _, FormatTrait,
+    RaisedSource,
+};
+use cargo_cgp_facts::CanListWiringEntries as _;
+use rustc_middle::ty;
+use rustc_middle::ty::print::with_forced_trimmed_paths;
+
+use crate::driver::causes::obligation;
+use crate::driver::subject::with_subject;
+
+// Property: a source is the type that the bound is on, with the provider and the context of the
+//   raiser's obligation. The lifetimes of the first two are erased.
+#[test]
+fn a_raised_source_has_its_raiser_and_its_context() {
+    let items = "pub struct Lent<'a>(pub &'a str);\n\
+                 pub struct Raise<'a>(pub &'a str);\n\
+                 pub struct App;";
+    let alias = "Subject = (Lent<'static>, Raise<'static>, App)";
+    with_subject(items, alias, |cx, tuple, _| {
+        let [source, raiser, context] = tuple.tuple_fields()[..] else {
+            panic!("the alias has three types");
+        };
+        let bound = obligation(cx, "ErrorImplKind", &[source]);
+        let raised = obligation(cx, "ErrorRaiser", &[raiser, context, source]);
+        let erase = |ty| cx.tcx.erase_and_anonymize_regions(ty);
+        let expected = RaisedSource::<RustcFactTypes<'_>> {
+            source: erase(source),
+            raiser: erase(raiser),
+            context,
+        };
+        assert_ne!(expected.source, source, "the source has a lifetime");
+        assert_eq!(cx.raised_source(bound, raised), Some(expected));
+        // Neither trait stands in for the other, and no other trait stands in for one of them.
+        let wrapped = obligation(cx, "ErrorWrapper", &[raiser, context, source]);
+        let clone = obligation(cx, "Clone", &[source]);
+        for (bound, parent) in [(bound, wrapped), (clone, raised), (raised, bound)] {
+            assert_eq!(cx.raised_source(bound, parent), None, "{bound:?}");
+        }
+    });
+}
+
+// Property: a trait of the program that has the name of one of the two is none.
+#[test]
+fn a_programs_own_trait_of_the_name_raises_nothing() {
+    let items = "pub trait ErrorImplKind {}\npub trait ErrorRaiser<Context, Source> {}";
+    with_subject(items, "Subject = (u8, u16, u32)", |cx, tuple, _| {
+        let types = tuple.tuple_fields();
+        let named = |name: &str, own: bool| {
+            let mut traits = cx.tcx.all_traits_including_private();
+            traits
+                .find(|&found| found.is_local() == own && cx.tcx.item_name(found).as_str() == name)
+                .expect("the trait exists")
+        };
+        let kind = |own| ty::TraitRef::new(cx.tcx, named("ErrorImplKind", own), [types[0]]);
+        let raiser = |own| ty::TraitRef::new(cx.tcx, named("ErrorRaiser", own), types);
+        assert!(cx.raised_source(kind(false), raiser(false)).is_some());
+        assert_eq!(cx.raised_source(kind(true), raiser(false)), None);
+        assert_eq!(cx.raised_source(kind(false), raiser(true)), None);
+    });
+}
+
+// Property: a source is formatted by each trait that the impls implement for it, those that the
+//   impl needs in turn included. A type parameter is not formatted by either.
+#[test]
+fn a_source_is_formatted_by_the_impls() {
+    let items = "#[derive(Debug)]\npub struct Dumped;\npub struct Mute;";
+    for (alias, display, debug) in [
+        ("Subject = String", true, true),
+        ("Subject = &'static str", true, true),
+        ("Subject = Vec<u8>", false, true),
+        ("Subject = Vec<Mute>", false, false),
+        ("Subject = Dumped", false, true),
+        ("Subject = Mute", false, false),
+        ("Subject<T> = T", false, false),
+    ] {
+        with_subject(items, alias, |cx, ty, _| {
+            let ty = cx.tcx.erase_and_anonymize_regions(ty);
+            let shown = cx.is_formatted_by(ty, FormatTrait::Display);
+            assert_eq!(shown, display, "`{alias}` by `Display`");
+            let dumped = cx.is_formatted_by(ty, FormatTrait::Debug);
+            assert_eq!(dumped, debug, "`{alias}` by `Debug`");
+        });
+    }
+}
+
+// Property: an entry of CGP's key gives what it maps the key to, without its lifetimes, whichever
+//   form it has. An entry of another key gives nothing, one of the program's own key of the name
+//   and the join of a namespace included.
+#[test]
+fn only_an_entry_of_the_raisers_key_gives_a_raiser() {
+    let items = "use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};\n\
+                 use std::marker::PhantomData;\n\
+                 pub mod own { pub struct ErrorRaiserComponent; }\n\
+                 pub struct Raise<'a>(pub PhantomData<&'a str>);\n\
+                 pub struct Bare;\n\
+                 delegate_components! { Bare { ErrorRaiserComponent: Raise<'static> } }\n\
+                 pub struct Opened;\n\
+                 delegate_components! { Opened { open ErrorRaiserComponent; } }\n\
+                 pub struct Named;\n\
+                 delegate_components! { Named { own::ErrorRaiserComponent: Raise<'static> } }\n\
+                 pub struct Typed;\n\
+                 delegate_components! { Typed { ErrorTypeProviderComponent: UseType<String> } }\n\
+                 cgp_namespace! { new ShopNs { ErrorRaiserComponent => @app.raise } }\n\
+                 pub struct Joined;\n\
+                 delegate_components! { Joined { namespace ShopNs; } }";
+    for (table, expected) in [
+        ("Bare", Some("Raise<'_>")),
+        ("Opened", Some("RedirectLookup<")),
+        ("Named", None),
+        ("Typed", None),
+        ("Joined", None),
+    ] {
+        with_subject(items, &format!("Subject = {table}"), |cx, ty, _| {
+            let entries = cx.wiring_entries(ty);
+            let [entry] = &entries[..] else {
+                panic!("`{table}` has one entry: {entries:?}");
+            };
+            let found = cx.raiser_delegate(entry);
+            let shown = found.map(|ty| with_forced_trimmed_paths!(ty.to_string()));
+            assert_eq!(shown.is_some(), expected.is_some(), "on `{table}`");
+            let starts = shown
+                .unwrap_or_default()
+                .starts_with(expected.unwrap_or(""));
+            assert!(starts, "on `{table}`: {found:?}");
+            if let Some(ty) = found {
+                assert_eq!(cx.tcx.erase_and_anonymize_regions(ty), ty);
+            }
+        });
+    }
+}

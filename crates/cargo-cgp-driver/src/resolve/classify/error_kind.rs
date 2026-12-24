@@ -1,105 +1,83 @@
-//! Reading an ordinary bound on a source error's `ErrorImplKind` that an error raiser puts on it.
+//! What the decision on a source error without an error kind asks of the compiler.
 
-use cargo_cgp_errors::{ErrorKindFacts, RaiserEntryFacts, SourceWithoutErrorKind, error_kind_fix};
+use cargo_cgp_errors::{
+    FormatChecker, FormatCheckerComponent, FormatTrait, HasRaisedSourceType, RaisedSource,
+    RaisedSourceReader, RaisedSourceReaderComponent, RaiserEntryReader, RaiserEntryReaderComponent,
+};
+use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType, WiringEntry};
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_ERROR_CRATE, ERROR_IMPL_KIND_TRAIT, ERROR_RAISER_COMPONENT,
     ERROR_RAISER_TRAIT,
 };
-use cargo_cgp_leaf::Leaf;
-use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
-use rustc_span::{Symbol, sym};
+use cgp::prelude::*;
+use rustc_middle::ty::{self, Ty, Upcast as _};
+use rustc_span::def_id::DefId;
+use rustc_span::sym;
 
-use crate::resolve::label::render_ty;
-use crate::resolve::query::{
-    holds, is_cgp_item, is_local_adt, redirect_path, render_provider, wiring_entries,
-};
+use crate::resolve::query::{HasTcx, holds, impl_delegate_type, is_cgp_item};
 
-/// Whether the ordinary bound `leaf_ref` is a source error's `ErrorImplKind` below `parent`, an
-/// `ErrorRaiser` obligation. A program's own bound on the trait, below any other provider, keeps
-/// the ordinary bound.
-pub fn error_kind_under_raiser<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    leaf_ref: ty::TraitRef<'tcx>,
-    parent: Option<ty::TraitRef<'tcx>>,
-) -> bool {
-    is_cgp_item(
-        tcx,
-        leaf_ref.def_id,
-        ERROR_IMPL_KIND_TRAIT,
-        CGP_BASE_TYPES_CRATE,
-    ) && parent
-        .is_some_and(|parent| is_cgp_item(tcx, parent.def_id, ERROR_RAISER_TRAIT, CGP_ERROR_CRATE))
-}
-
-/// The [`Leaf::SourceWithoutErrorKind`] for the ordinary bound `leaf_ref` on a source error's
-/// `ErrorImplKind`, below `parent`, the raiser's `ErrorRaiser` obligation. [`error_kind_fix`]
-/// decides its fix over the facts read here.
-///
-/// Precondition: [`error_kind_under_raiser`] holds for `leaf_ref` and `parent`.
-pub fn source_without_error_kind_leaf<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    leaf_ref: ty::TraitRef<'tcx>,
-    parent: ty::TraitRef<'tcx>,
-) -> Option<Leaf> {
-    let source = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
-    let raiser = tcx.erase_and_anonymize_regions(parent.self_ty());
-    let context = parent.args.types().nth(1)?;
-    let facts = ErrorKindFacts {
-        local: is_local_adt(source),
-        display: implements(tcx, sym::Display, source),
-        debug: implements(tcx, sym::Debug, source),
-        entry: raiser_entry(tcx, context, raiser),
-    };
-    Some(Leaf::SourceWithoutErrorKind(SourceWithoutErrorKind {
-        source: render_ty(tcx, source),
-        context: render_ty(tcx, context),
-        fix: error_kind_fix(facts),
-    }))
-}
-
-/// Whether the solver confirms that `ty` implements the trait the diagnostic item `name` names.
-fn implements<'tcx>(tcx: TyCtxt<'tcx>, name: Symbol, ty: Ty<'tcx>) -> bool {
-    tcx.get_diagnostic_item(name).is_some_and(|did| {
-        holds(
+/// Recognizes the two traits by their definitions, and reads the arguments of the raiser's.
+#[cgp_impl(new ReadRaiserObligation)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasRaisedSourceType.{open RaisedSource},
+)]
+impl<'tcx> RaisedSourceReader {
+    fn raised_source(&self, bound: TraitRef, parent: TraitRef) -> Option<RaisedSource> {
+        let tcx = self.tcx();
+        let is_kind = is_cgp_item(
             tcx,
-            ty::Binder::dummy(ty::TraitRef::new(tcx, did, [ty])).upcast(tcx),
-        )
-    })
-}
-
-/// The facts of `context`'s own `DelegateComponent<ErrorRaiserComponent>` entry, or `None` without
-/// an entry of that concrete key, as under a namespace's blanket join. Coherence allows at most one
-/// such entry for each instance of a context, and the first is read.
-///
-/// Postcondition (assumed from how `open` and a `=> @path` entry lower, as the probe of a
-/// redirected key's applied help shows): a redirect's path, followed by the source type as its
-/// next segment, is the entry the redirect reads for that source.
-fn raiser_entry<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    context: Ty<'tcx>,
-    raiser: Ty<'tcx>,
-) -> Option<RaiserEntryFacts> {
-    let (key, delegate) = wiring_entries(tcx, context).find_map(|entry| {
-        let ty::Adt(key_def, _) = entry.key.kind() else {
-            return None;
-        };
-        if !is_cgp_item(tcx, key_def.did(), ERROR_RAISER_COMPONENT, CGP_ERROR_CRATE) {
+            bound.def_id,
+            ERROR_IMPL_KIND_TRAIT,
+            CGP_BASE_TYPES_CRATE,
+        );
+        if !is_kind || !is_cgp_item(tcx, parent.def_id, ERROR_RAISER_TRAIT, CGP_ERROR_CRATE) {
             return None;
         }
-        let delegate = tcx
-            .associated_items(entry.impl_did)
-            .in_definition_order()
-            .find(|item| matches!(item.kind, ty::AssocKind::Type { .. }))?;
-        let delegate = tcx
-            .type_of(delegate.def_id)
-            .instantiate_identity()
-            .skip_norm_wip();
-        Some((entry.key, tcx.erase_and_anonymize_regions(delegate)))
-    })?;
-    Some(RaiserEntryFacts {
-        component: render_provider(tcx, key),
-        provider: render_provider(tcx, delegate),
-        redirect_path: redirect_path(tcx, delegate),
-        names_raiser: delegate == raiser,
-    })
+        Some(RaisedSource {
+            source: tcx.erase_and_anonymize_regions(bound.self_ty()),
+            raiser: tcx.erase_and_anonymize_regions(parent.self_ty()),
+            context: parent.args.types().nth(1)?,
+        })
+    }
+}
+
+/// Asks the trait solver about the standard library's trait.
+#[cgp_impl(new AskSolverForFormat)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> FormatChecker {
+    fn is_formatted_by(&self, source: Ty, format: FormatTrait) -> bool {
+        let tcx = self.tcx();
+        let name = match format {
+            FormatTrait::Display => sym::Display,
+            FormatTrait::Debug => sym::Debug,
+        };
+        tcx.get_diagnostic_item(name).is_some_and(|trait_did| {
+            let bound = ty::TraitRef::new(tcx, trait_did, [source]);
+            holds(tcx, ty::Binder::dummy(bound).upcast(tcx))
+        })
+    }
+}
+
+/// Recognizes the key by its definition, and reads the entry's `Delegate`.
+#[cgp_impl(new ReadRaiserDelegate)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasWiringEntryType.{open WiringEntry},
+)]
+impl<'tcx> RaiserEntryReader {
+    fn raiser_delegate(&self, entry: &WiringEntry) -> Option<Ty> {
+        let tcx = self.tcx();
+        let key = entry.key.ty_adt_def()?;
+        if !is_cgp_item(tcx, key.did(), ERROR_RAISER_COMPONENT, CGP_ERROR_CRATE) {
+            return None;
+        }
+        impl_delegate_type(tcx, entry.impl_did)
+            .map(|delegate| tcx.erase_and_anonymize_regions(delegate))
+    }
 }

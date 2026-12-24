@@ -52,9 +52,12 @@ assert_eq!(
 );
 ```
 
-It also decides, from plain facts, which of the fixes to name. Each kind of cause is a plain struct,
-and a context chooses the provider that words it. The compiler side of `cargo-cgp` finds the causes,
-and this crate never sees a compiler type.
+It also finds this cause. `CanNameSourceCause` tells such a source from any other type that lacks a
+trait, and finds the fixes that hold for it: whether the program can implement the trait, which
+trait formats the source, and how the program routes its errors now. It asks its context for the
+facts about the program that it needs, such as the entries of its wiring. The compiler side of
+`cargo-cgp` answers them, so this crate never sees a compiler type. Each kind of cause is a plain
+struct, and a context chooses the provider that words it.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

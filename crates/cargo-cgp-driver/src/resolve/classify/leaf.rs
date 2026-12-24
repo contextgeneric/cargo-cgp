@@ -5,6 +5,7 @@ use std::marker::PhantomData;
 use cargo_cgp_bounds::{CanNameAssocTypeMismatch as _, CanNameOrdinaryBound as _};
 use cargo_cgp_data::{CanNameDataCause as _, CanNameUnknownField as _, CanNameUnsetRead as _};
 use cargo_cgp_dispatch::CanNamePayloadCause as _;
+use cargo_cgp_errors::CanNameSourceCause as _;
 use cargo_cgp_facts::{CanReadFieldBound as _, ProjectionMismatch};
 use cargo_cgp_fields::{CanNameCopiedFieldMismatch as _, CanNameFieldCause as _};
 use cargo_cgp_leaf::Leaf;
@@ -13,7 +14,6 @@ use cargo_cgp_wiring::CanDecideNamespaceLookup as _;
 use cgp::core::field::impls::CanUpcast as _;
 use rustc_middle::ty::{self, Ty};
 
-use crate::resolve::classify::{error_kind_under_raiser, source_without_error_kind_leaf};
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::RustcFactTypes;
 
@@ -36,7 +36,7 @@ use crate::resolve::query::RustcFactTypes;
 /// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
 /// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; a `#[cgp_auto_dispatch]` walk's
 /// bound on a variant's payload becomes the [`payload_cause`], and a raiser's bound on the kind of
-/// its source a [`Leaf::SourceWithoutErrorKind`]; any other bound becomes a
+/// its source the [`source_cause`]; any other bound becomes a
 /// [`Leaf::Bound`] restating it as `self: Trait` ([`ordinary_bound`]).
 ///
 /// [`copied_field_type_mismatch`]:
@@ -46,6 +46,7 @@ use crate::resolve::query::RustcFactTypes;
 /// [`field_cause`]: cargo_cgp_fields::CanNameFieldCause::field_cause
 /// [`ordinary_bound`]: cargo_cgp_bounds::CanNameOrdinaryBound::ordinary_bound
 /// [`payload_cause`]: cargo_cgp_dispatch::CanNamePayloadCause::payload_cause
+/// [`source_cause`]: cargo_cgp_errors::CanNameSourceCause::source_cause
 pub fn classify_leaf<'tcx>(
     cx: RustcCx<'_, 'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
@@ -53,7 +54,6 @@ pub fn classify_leaf<'tcx>(
     parent: Option<ty::TraitRef<'tcx>>,
     mismatch: Option<ProjectionMismatch<RustcFactTypes<'tcx>>>,
 ) -> Option<Leaf> {
-    let tcx = cx.tcx;
     // An extensible-data operation's bound names the field or variant whose state its partial value
     // records, read off the presence markers before the generic shapes below claim it. An update of
     // a field that the struct lacks is the field's cause.
@@ -101,10 +101,8 @@ pub fn classify_leaf<'tcx>(
     if let Some(leaf) = cx.payload_cause(leaf_ref, context, parent) {
         return Some(leaf.upcast(PhantomData::<Leaf>));
     }
-    if error_kind_under_raiser(tcx, leaf_ref, parent)
-        && let Some(leaf) = source_without_error_kind_leaf(tcx, leaf_ref, parent?)
-    {
-        return Some(leaf);
+    if let Some(cause) = cx.source_cause(leaf_ref, parent) {
+        return Some(Leaf::SourceWithoutErrorKind(cause));
     }
     Some(Leaf::Bound(cx.ordinary_bound(leaf_ref, parent)))
 }

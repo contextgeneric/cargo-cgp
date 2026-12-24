@@ -1,0 +1,183 @@
+//! A fact context that answers from lists, in place of the compiler.
+
+use cargo_cgp_errors::{
+    FormatChecker, FormatCheckerComponent, FormatTrait, HasRaisedSourceType, RaisedSource,
+    RaisedSourceReader, RaisedSourceReaderComponent, RaiserEntryReader, RaiserEntryReaderComponent,
+};
+use cargo_cgp_facts::{
+    DefIdTypeProviderComponent, HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType,
+    LocalTypeRecognizer, LocalTypeRecognizerComponent, RedirectReader, RedirectReaderComponent,
+    TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
+    TyTypeProviderComponent, WiringEntry, WiringEntryLister, WiringEntryListerComponent,
+};
+use cgp::prelude::*;
+
+/// A type of a test's program.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TestTy {
+    /// A type, by its name.
+    Named(&'static str),
+    /// A redirect to a path, or to one that has no spelling.
+    Redirect(Option<&'static str>),
+}
+
+/// An obligation of a test's program: a type, a trait, and the context that the trait takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TestBound {
+    pub ty: TestTy,
+    pub trait_name: &'static str,
+    pub context: TestTy,
+}
+
+/// A program, as lists.
+#[derive(Default, HasField)]
+pub struct TestFactCx {
+    /// The types that the program defines.
+    pub local: Vec<&'static str>,
+    /// The trait impls that format a type.
+    pub formats: Vec<(&'static str, FormatTrait)>,
+    /// The entries of the program's wiring: the table, the key, and what the key maps to, where the
+    /// entry says it.
+    pub entries: Vec<(&'static str, &'static str, Option<TestTy>)>,
+}
+
+/// Answers each fact from the values above.
+pub struct AnswerFromLists;
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasRaisedSourceType.{open RaisedSource},
+)]
+impl RaisedSourceReader {
+    fn raised_source(&self, bound: TraitRef, parent: TraitRef) -> Option<RaisedSource> {
+        let traits = (bound.trait_name, parent.trait_name);
+        (traits == ("ErrorImplKind", "ErrorRaiser")).then_some(RaisedSource {
+            source: bound.ty,
+            raiser: parent.ty,
+            context: parent.context,
+        })
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl FormatChecker {
+    fn is_formatted_by(
+        &self,
+        #[implicit] formats: &Vec<(&'static str, FormatTrait)>,
+        source: Ty,
+        format: FormatTrait,
+    ) -> bool {
+        let mut formats = formats.iter();
+        formats.any(|&(ty, found)| source == TestTy::Named(ty) && found == format)
+    }
+}
+
+/// The impl of an entry is its place in the list.
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = usize},
+    HasTyType.{Ty = TestTy},
+    HasWiringEntryType.{open WiringEntry},
+)]
+impl WiringEntryLister {
+    fn wiring_entries(
+        &self,
+        #[implicit] entries: &Vec<(&'static str, &'static str, Option<TestTy>)>,
+        table: Ty,
+    ) -> Vec<WiringEntry> {
+        let entries = entries.iter().enumerate();
+        entries
+            .map(|(impl_did, &(table, key, _))| WiringEntry {
+                impl_did,
+                table: TestTy::Named(table),
+                key: TestTy::Named(key),
+            })
+            .filter(|entry| entry.table == table)
+            .collect()
+    }
+
+    fn local_wiring_entries(&self) -> Vec<WiringEntry> {
+        Vec::new()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = usize},
+    HasTyType.{Ty = TestTy},
+    HasWiringEntryType.{open WiringEntry},
+)]
+impl RaiserEntryReader {
+    fn raiser_delegate(
+        &self,
+        #[implicit] entries: &Vec<(&'static str, &'static str, Option<TestTy>)>,
+        entry: &WiringEntry,
+    ) -> Option<Ty> {
+        let (_, key, delegate) = entries[entry.impl_did];
+        delegate.filter(|_| key == "ErrorRaiserComponent")
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl RedirectReader {
+    fn redirect_path(&self, delegate: Ty) -> Option<String> {
+        match delegate {
+            TestTy::Redirect(path) => path.map(str::to_owned),
+            TestTy::Named(_) => None,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl LocalTypeRecognizer {
+    fn is_local_type(&self, #[implicit] local: &Vec<&'static str>, ty: Ty) -> bool {
+        local.iter().any(|name| ty == TestTy::Named(name))
+    }
+}
+
+/// The type `ty` as a message names it.
+fn print(ty: TestTy) -> String {
+    match ty {
+        TestTy::Named(name) => name.to_owned(),
+        other => format!("{other:?}"),
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl TyPrinter {
+    fn print_ty(&self, ty: Ty) -> String {
+        print(ty)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl TyRenderer {
+    fn render_ty(&self, ty: Ty) -> String {
+        print(ty)
+    }
+}
+
+delegate_components! {
+    TestFactCx {
+        DefIdTypeProviderComponent: UseType<usize>,
+        TyTypeProviderComponent: UseType<TestTy>,
+        TraitRefTypeProviderComponent: UseType<TestBound>,
+        [
+            RaisedSourceReaderComponent,
+            FormatCheckerComponent,
+            WiringEntryListerComponent,
+            RaiserEntryReaderComponent,
+            RedirectReaderComponent,
+            LocalTypeRecognizerComponent,
+            TyPrinterComponent,
+            TyRendererComponent,
+        ]: AnswerFromLists,
+    }
+}
