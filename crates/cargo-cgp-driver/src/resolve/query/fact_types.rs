@@ -1,0 +1,20 @@
+//! The compiler's types, for a reader that has the handle and no context.
+
+use std::marker::PhantomData;
+
+use cargo_cgp_facts::{DefIdTypeProviderComponent, TyTypeProviderComponent};
+use cgp::prelude::*;
+use rustc_middle::ty::{Ty, TyCtxt};
+use rustc_span::def_id::DefId;
+
+/// The types that the result of a fact holds, such as those of a
+/// [`WiringEntry`](cargo_cgp_facts::WiringEntry). A result over them is the one that the compiler's
+/// context gives.
+pub struct RustcFactTypes<'tcx>(PhantomData<TyCtxt<'tcx>>);
+
+delegate_components! {
+    <'tcx> RustcFactTypes<'tcx> {
+        DefIdTypeProviderComponent: UseType<DefId>,
+        TyTypeProviderComponent: UseType<Ty<'tcx>>,
+    }
+}
