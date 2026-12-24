@@ -24,9 +24,9 @@ path = "bin/cargo-cgp-driver.rs"
 [dependencies]
 # The components that the emitter's stages are written with.
 cgp = { workspace = true }
-# The rustc-free error-processing crate, for the message of a resolved failure and for each class of
-# mistake. Keeping that logic there lets it be unit-tested without the driver's nightly
-# `rustc_private` linkage.
+# The rustc-free error-processing crate, for the message of a resolved failure and for the table
+# that chooses each wording. Keeping that logic there lets it be unit-tested without the driver's
+# nightly `rustc_private` linkage.
 cargo-cgp-error-processing = { workspace = true }
 # The model crates that the driver calls itself, each of a single subject.
 cargo-cgp-borrow-shape = { workspace = true }
@@ -38,6 +38,7 @@ cargo-cgp-plan = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }
 cargo-cgp-wiring-overflow = { workspace = true }
 # The domain crates that the driver calls itself, each of a single subject.
+cargo-cgp-body-mistakes = { workspace = true }
 cargo-cgp-bounds = { workspace = true }
 cargo-cgp-builder-mistakes = { workspace = true }
 cargo-cgp-check-tables = { workspace = true }

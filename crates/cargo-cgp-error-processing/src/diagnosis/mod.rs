@@ -7,7 +7,6 @@
 //! `DiagInner`. Keeping every piece here rustc-free makes the diagnosis-to-text layer unit-testable
 //! without a `TyCtxt`.
 
-mod body_mistake;
 mod coalesce;
 mod group;
 mod leaf;
@@ -17,7 +16,6 @@ mod resolved;
 mod shared_wordings;
 mod wording;
 
-pub use body_mistake::*;
 pub use coalesce::*;
 pub use group::*;
 pub use leaf::*;

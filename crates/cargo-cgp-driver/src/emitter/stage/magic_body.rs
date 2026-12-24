@@ -6,11 +6,11 @@
 //! structurally, so a hand-written impl keeps rustc's error. The stages run before the `?`
 //! cascade's, so a `?` in such a body is reworded rather than dropped.
 
-use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{
+use cargo_cgp_body_mistakes::{
     LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
     is_log_value_bound_text, is_question_mark_conversion_text, is_untyped_raise_bound_text,
 };
+use cargo_cgp_claim::Claim;
 use cargo_cgp_plan::CanPlanClass;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;

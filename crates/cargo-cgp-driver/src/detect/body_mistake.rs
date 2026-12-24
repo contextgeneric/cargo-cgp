@@ -6,7 +6,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_body_mistakes::{
     BodyMistakeFacts, BodyMistakeKind, BodySignal, LogFieldForm, LogFieldNotLogValue,
     QuestionMarkOnForeignError, UntypedRaise, WrapForeignError, body_mistake,
 };

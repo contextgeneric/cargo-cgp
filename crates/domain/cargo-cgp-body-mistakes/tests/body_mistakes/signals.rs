@@ -1,8 +1,6 @@
-//! The text signals, the stable rustc phrasings the emitter routes decisions on, over plain
-//! strings. Each predicate is a *signal*, not a classification, so these pin the exact wordings it
-//! matches and, as importantly, the near-misses it must not.
+//! The rustc phrasings of an unmet raise bound and of an unmet `LogValue` bound.
 
-use cargo_cgp_error_processing::{is_log_value_bound_text, is_untyped_raise_bound_text};
+use cargo_cgp_body_mistakes::{is_log_value_bound_text, is_untyped_raise_bound_text};
 
 // Property: `is_untyped_raise_bound_text` holds for an unmet raise bound whose source is `_`, with
 //   the trait named bare or by its path, and not for a raise bound with a source type or another

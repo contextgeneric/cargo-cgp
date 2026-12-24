@@ -11,8 +11,9 @@ in wiring them reaches you as an error about the code its macros generate. `carg
 gathers what the compiler knows about such an error, and this crate turns it into the message the
 reader sees: the `[CGP-Exxx]` headline, each root cause, and the dependency chain drawn as a tree.
 Each kind of root cause has its sentence and its fix in a crate of its own, such as
-`cargo-cgp-wiring`. When a `Rectangle` context lacks the `height` field its area provider reads,
-this crate writes the note:
+`cargo-cgp-wiring`. So has each class of mistake that `cargo-cgp` recognizes without looking for a
+root cause, such as `cargo-cgp-wiring-conflicts`. When a `Rectangle` context lacks the `height`
+field its area provider reads, this crate writes the note:
 
 ```text
    = note: root cause: [CGP-E110] missing field `height` on `Rectangle`

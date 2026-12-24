@@ -1,12 +1,7 @@
-//! Text signals: the stable rustc phrasings the emitter routes decisions on.
+//! The rustc phrasings of the errors that a mistake in a rewritten body gives.
 //!
-//! The emitter must decide, from a diagnostic's rendered messages alone, whether to attempt a
-//! transform at all; these predicates hold the rustc wordings those decisions key on, so each is
-//! documented and unit-tested. Each serves one stage or pass, and the wordings that the edits of a
-//! diagnostic or more than one stage read are in `cargo-cgp-signals`. The readers that take a name
-//! out of a message live here too. They are *signals*, not classifications: a positive match only
-//! makes a diagnostic a candidate, and the typed resolver (or the span checks around a cascade)
-//! still verifies the real condition before anything is rewritten or dropped.
+//! Each match only makes a diagnostic a candidate. The driver still confirms the mistake before it
+//! rewrites or drops anything.
 
 use cargo_cgp_item_names::{LOG_VALUE_TRAIT, RAISE_TRAITS};
 

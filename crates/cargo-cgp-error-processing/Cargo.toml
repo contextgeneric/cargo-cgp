@@ -11,14 +11,14 @@ authors      = { workspace = true }
 keywords     = { workspace = true }
 categories   = { workspace = true }
 
-# This crate holds the string-level diagnostic logic the driver drives: the diagnosis model with
-# its wording, and the signals that a single stage reads. It deliberately does *not* depend on
-# `rustc_private`: it operates on plain text and typed tree data the driver hands it, so it builds
-# and its tests run on any toolchain, without the driver's compiler linkage. See
+# This crate holds the message of a resolved failure, composed from its root causes, and the table
+# that chooses the wording of each cause and each class of mistake. It deliberately does *not*
+# depend on `rustc_private`: it operates on plain text and typed tree data the driver hands it, so
+# it builds and its tests run on any toolchain, without the driver's compiler linkage. See
 # `cgp-knowledge-base/cargo-cgp/implementation/architecture.md`.
 
 [dependencies]
-# The library that the providers are written with, which word the causes, the classes, and a failure.
+# The library that the table of wordings and the providers of a failure's header are written with.
 cgp = { workspace = true }
 # The model crates that were parts of this one, each of a single subject.
 cargo-cgp-cause = { workspace = true }
@@ -26,6 +26,7 @@ cargo-cgp-graph = { workspace = true }
 cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 # The domain crates that were parts of this one, each of a single subject.
+cargo-cgp-body-mistakes = { workspace = true }
 cargo-cgp-bounds = { workspace = true }
 cargo-cgp-builder-mistakes = { workspace = true }
 cargo-cgp-check-tables = { workspace = true }

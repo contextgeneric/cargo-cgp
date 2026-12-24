@@ -17,7 +17,7 @@ use cargo_cgp_error_processing::{
     Resolved, SharedWordings,
 };
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
-use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlannerComponent};
+use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_rewrite::ComponentNameMap;
 use cgp::core::field::traits::HasField;
 use cgp::prelude::*;
@@ -142,14 +142,6 @@ pub fn below_fieldless_variant(leaf: &mut Leaf, variant: &str) {
 /// The note of `causes`, rendered alone.
 pub fn cause_notes(causes: &[Cause], header_leaf: Option<&Leaf>) -> Vec<String> {
     LeafCx.cause_notes(causes, header_leaf, &mut HashSet::new())
-}
-
-/// The plan of `class`.
-pub fn plan_class<Class>(class: &Class) -> ClassPlan
-where
-    LeafCx: CanPlanClass<Class>,
-{
-    LeafCx.plan_class(class)
 }
 
 /// The leaf for `owner`'s `name` field, in the given state.

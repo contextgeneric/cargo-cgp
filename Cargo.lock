@@ -43,6 +43,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-body-mistakes"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-item-names",
+ "cargo-cgp-plan",
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-borrow-shape"
 version = "0.1.0"
 
@@ -144,6 +153,7 @@ dependencies = [
 name = "cargo-cgp-driver"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-body-mistakes",
  "cargo-cgp-borrow-shape",
  "cargo-cgp-bounds",
  "cargo-cgp-builder-mistakes",
@@ -207,6 +217,7 @@ dependencies = [
 name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-body-mistakes",
  "cargo-cgp-borrow-shape",
  "cargo-cgp-bounds",
  "cargo-cgp-builder-mistakes",

@@ -1,9 +1,8 @@
-//! Tests for the [`ClassPlan`] of the classes that may lack a note or a help.
+//! Tests for the plan of the classes of this domain that may lack a note or a help.
 //!
-//! Each class's planner composes the class's wording functions, whose text the class's own test
-//! module pins. Most classes always have the same number of notes and helps. The classes here have
-//! a function that may give nothing, so their planners also decide whether the plan holds an entry.
-//! The fixtures under `tests/ui/` show the whole report of every class, with the spans that stay.
+//! Each class's planner composes the class's wording functions, whose text the modules beside this
+//! one pin. These classes have a function that may give nothing, so their planners also decide
+//! whether the plan holds an entry.
 //!
 //! Property: for all models m of a class C here, the header of `plan_class(&m)` starts with C's
 //!   code, and `notes` and `helps` hold one entry for each note and fix that the error-code catalog
@@ -11,10 +10,28 @@
 //!   that is not itself a coded header.
 //! Relies on: the wording tests of these classes, which pin the text itself.
 
-use cargo_cgp_error_processing::{LogFieldForm, LogFieldNotLogValue};
-use cargo_cgp_plan::ClassPlan;
+use cargo_cgp_body_mistakes::{LogFieldForm, LogFieldNotLogValue, PlanLogFieldNotLogValue};
+use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlannerComponent};
+use cgp::prelude::*;
 
-use super::support::plan_class;
+/// A context that plans the classes of this domain, each through its shipped provider.
+struct DomainCx;
+
+delegate_components! {
+    DomainCx {
+        open { ClassPlannerComponent };
+
+        @ClassPlannerComponent.LogFieldNotLogValue: PlanLogFieldNotLogValue,
+    }
+}
+
+/// The plan of `class`.
+fn plan_class<Class>(class: &Class) -> ClassPlan
+where
+    DomainCx: CanPlanClass<Class>,
+{
+    DomainCx.plan_class(class)
+}
 
 /// Check `plan`, the row named `case`, against the property above: its header carries `code`, and
 /// it holds `notes` notes and `helps` helps, none empty and none a coded header.

@@ -5,7 +5,7 @@
 //! functions over its rustc-free model, so each is driven over hand-built values. The driver reads
 //! the facts and fills the models in from the diagnostic and the body.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_body_mistakes::{
     BodyMistakeFacts, BodyMistakeKind, BodySignal, LogFieldForm, LogFieldNotLogValue,
     QuestionMarkOnForeignError, UntypedRaise, WrapForeignError, body_mistake,
     log_field_not_log_value_help, plan_log_field_not_log_value,

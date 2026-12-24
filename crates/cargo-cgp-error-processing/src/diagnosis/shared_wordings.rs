@@ -1,6 +1,10 @@
 //! How every shipped context answers the questions about a cause, and words each class of mistake
 //! and of resolved failure.
 
+use cargo_cgp_body_mistakes::{
+    LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError, PlanUntypedRaise,
+    PlanWrapForeignError, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
+};
 use cargo_cgp_bounds::{
     AssocTypeMismatch, Bound, DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter,
     HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter, UnboundedParameter,
@@ -84,10 +88,6 @@ use cargo_cgp_wiring_names::{
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::diagnosis::body_mistake::{
-    LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError, PlanUntypedRaise,
-    PlanWrapForeignError, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
-};
 use crate::diagnosis::leaf::Leaf;
 use crate::diagnosis::resolved::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, ResolvedClass,
