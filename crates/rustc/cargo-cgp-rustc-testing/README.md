@@ -36,8 +36,9 @@ with_tcx("use cgp::prelude::*; pub type Height = Symbol!(\"height\");", |tcx| {
 ```
 
 The call panics when the source does not compile, so a check cannot be skipped unseen. One
-compilation runs at a time in a process, on one thread. The first one has cargo build `cgp`, unless
-an earlier run did.
+compilation runs at a time in a process. It runs on two threads, since rustc fixes once for the
+process whether it runs on threads, and a check of a user's program does by default. The first
+compilation has cargo build `cgp`, unless an earlier run did.
 
 The crate links the compiler, so it builds only with the nightly that the repository pins, and a
 test that uses it needs `#![feature(rustc_private)]`. It serves this repository's tests alone and is
