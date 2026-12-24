@@ -48,6 +48,7 @@ cargo-cgp-errors = { workspace = true }
 cargo-cgp-fields = { workspace = true }
 cargo-cgp-getters = { workspace = true }
 cargo-cgp-providers = { workspace = true }
+cargo-cgp-rejected-derives = { workspace = true }
 cargo-cgp-trait-misuse = { workspace = true }
 cargo-cgp-undeclared-requirements = { workspace = true }
 cargo-cgp-undeclared-traits = { workspace = true }

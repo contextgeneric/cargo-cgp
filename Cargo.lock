@@ -165,6 +165,7 @@ dependencies = [
  "cargo-cgp-plan",
  "cargo-cgp-postprocess",
  "cargo-cgp-providers",
+ "cargo-cgp-rejected-derives",
  "cargo-cgp-resugar-text",
  "cargo-cgp-rewrite",
  "cargo-cgp-shape",
@@ -349,6 +350,10 @@ dependencies = [
  "cargo-cgp-partial",
  "cgp",
 ]
+
+[[package]]
+name = "cargo-cgp-rejected-derives"
+version = "0.1.0"
 
 [[package]]
 name = "cargo-cgp-resugar-text"

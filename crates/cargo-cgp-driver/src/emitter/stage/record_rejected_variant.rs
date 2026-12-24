@@ -1,7 +1,7 @@
 //! The stage that records a `#[derive(CgpData)]`'s rejection of a variant.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::signals::is_rejected_variant_text;
+use cargo_cgp_rejected_derives::is_rejected_variant_text;
 use cgp::prelude::*;
 use rustc_span::Span;
 

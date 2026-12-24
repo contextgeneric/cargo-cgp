@@ -2,25 +2,7 @@
 //! strings. Each predicate is a *signal*, not a classification, so these pin the exact wordings it
 //! matches and, as importantly, the near-misses it must not.
 
-use cargo_cgp_error_processing::signals::is_rejected_variant_text;
 use cargo_cgp_error_processing::{is_log_value_bound_text, is_untyped_raise_bound_text};
-
-// Property: `is_rejected_variant_text` holds for `#[derive(CgpData)]`'s rejection of a variant, in
-//   both of its shapes, and not for a message that only starts like one (its doc).
-// Concern: the signal pins `cgp`'s own message, so a rewording there would silently stop the drop
-//   of the derive's follow-on; these are the two messages `cgp`'s `variant_shape_message` gives.
-#[test]
-fn rejected_variant_signal_matches_the_derives_two_shapes() {
-    assert!(is_rejected_variant_text(
-        "the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`"
-    ));
-    assert!(is_rejected_variant_text(
-        "the variant `Rect` holds 2 unnamed fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`"
-    ));
-    assert!(!is_rejected_variant_text(
-        "the variant `Rect` holds named fields"
-    ));
-}
 
 // Property: `is_untyped_raise_bound_text` holds for an unmet raise bound whose source is `_`, with
 //   the trait named bare or by its path, and not for a raise bound with a source type or another
