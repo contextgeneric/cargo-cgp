@@ -1,0 +1,19 @@
+[package]
+name         = "cargo-cgp-dispatch-overlaps"
+description  = "The class of CGP error in an impl that overlaps a dispatched trait's, with its wording, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-plan = { workspace = true }
+cgp = { workspace = true }
+
+[lints]
+workspace = true

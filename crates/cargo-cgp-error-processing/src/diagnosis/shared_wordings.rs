@@ -29,6 +29,7 @@ use cargo_cgp_dispatch::{
     DescribeFieldlessVariant, DescribePayloadWithoutTrait, FieldlessVariant, HelpFieldlessVariant,
     HelpPayloadWithoutTrait, PayloadWithoutTrait, ReconcilePayloadWithoutTrait,
 };
+use cargo_cgp_dispatch_overlaps::{AutoDispatchOverlap, PlanAutoDispatchOverlap};
 use cargo_cgp_entry_generics::{
     EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, LoopKeyWithoutVariable,
     PlanEntryParametersNotInKey, PlanGenericDefaultImpl, PlanLoopKeyWithoutVariable,
@@ -83,7 +84,6 @@ use cargo_cgp_wiring_names::{
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::diagnosis::auto_dispatch_overlap::{AutoDispatchOverlap, PlanAutoDispatchOverlap};
 use crate::diagnosis::body_mistake::{
     LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError, PlanUntypedRaise,
     PlanWrapForeignError, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,

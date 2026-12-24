@@ -33,13 +33,8 @@ pub const FIELD_TYPE_MISMATCH: &str = "CGP-E004";
 /// [`FIELD_TYPE_MISMATCH`].
 pub const ABSTRACT_TYPE_MISMATCH: &str = "CGP-E005";
 
-// Endless lookups and coherence (`CGP-E020` to `CGP-E029`). `CGP-E020` and `CGP-E021` are in
-// `cargo-cgp-wiring-overflow`, which words them.
-
-/// `CGP-E023`: a hand-written impl of a `#[cgp_auto_dispatch]` trait overlaps the macro's blanket
-/// impl, as an impl for `Nil`, for a foreign payload, or for the extensible enum itself does.
-/// Stamped on the `E0119` between the two impls.
-pub const AUTO_DISPATCH_OVERLAP: &str = "CGP-E023";
+// The codes of an endless lookup, `CGP-E020` and `CGP-E021`, are in `cargo-cgp-wiring-overflow`,
+// which words them.
 
 // Extensible data (`CGP-E050` to `CGP-E059`).
 

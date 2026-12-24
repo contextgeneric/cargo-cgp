@@ -2,7 +2,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/dispatch-overlaps.md`.
 
-use cargo_cgp_error_processing::{AutoDispatchOverlap, OverlapTarget};
+use cargo_cgp_dispatch_overlaps::{AutoDispatchOverlap, OverlapTarget};
 use cargo_cgp_item_names::{CGP_BASE_TYPES_CRATE, NIL_TYPE};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, TyCtxt};

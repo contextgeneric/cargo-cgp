@@ -7,7 +7,6 @@
 //! `DiagInner`. Keeping every piece here rustc-free makes the diagnosis-to-text layer unit-testable
 //! without a `TyCtxt`.
 
-mod auto_dispatch_overlap;
 mod body_mistake;
 mod coalesce;
 mod group;
@@ -18,7 +17,6 @@ mod resolved;
 mod shared_wordings;
 mod wording;
 
-pub use auto_dispatch_overlap::*;
 pub use body_mistake::*;
 pub use coalesce::*;
 pub use group::*;
