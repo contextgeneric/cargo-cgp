@@ -1,6 +1,7 @@
 //! The questions on a builder step, answered by the compiler's context.
 
 use cargo_cgp_driver::resolve::RustcCx;
+use cargo_cgp_driver::resolve::query::builder_steps_setting;
 use cargo_cgp_facts::{BuilderStepMarker, CanNameBuilderStepMethod as _, CanReadBuilderStep as _};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
@@ -69,4 +70,62 @@ fn another_trait_is_no_step() {
             assert_eq!(step(cx, name), (None, None), "`{name}`");
         }
     });
+}
+
+/// Check the steps that set the field `field` of `target`, over the program `items`.
+fn check_setting(items: &str, target: &str, field: &str, expected: &[&str]) {
+    with_subject(items, &format!("Subject = {target}"), |cx, ty, _| {
+        let found = builder_steps_setting(cx.tcx, ty, field);
+        assert_eq!(found, expected, "`{field}` of `{target}`");
+    });
+}
+
+// Property: the steps that set a field are those for the field and those for a record that holds
+//   it, in the order of their definitions. A step that starts the build, a chain, and the
+//   program's own trait set none.
+#[test]
+fn a_field_is_set_by_its_steps() {
+    check_setting(SHOP, "App", "width", &["build_width", "build_size"]);
+    check_setting(SHOP, "App", "height", &["build_size", "build_height"]);
+    check_setting(SHOP, "App", "config", &[]);
+}
+
+// Property: a field that the type does not declare has no steps, and neither has a type without
+//   fields.
+#[test]
+fn a_field_that_is_not_declared_has_no_steps() {
+    check_setting(SHOP, "Size", "config", &[]);
+    check_setting(SHOP, "u8", "width", &[]);
+}
+
+/// Steps for the field `size` that give a `u8`, a `String`, and a type of the call, and one
+/// for the fields of a record whose `size` is a `String`.
+const TYPED: &str = "#[derive(CgpData)]\n\
+                     pub struct App { pub size: u8 }\n\
+                     #[derive(CgpData)]\n\
+                     pub struct Label { pub size: String }\n\
+                     #[cgp_fn]\n\
+                     #[builder(size => build_byte)]\n\
+                     pub fn byte(&self) -> u8 { 1 }\n\
+                     #[cgp_fn]\n\
+                     #[builder(size => build_text)]\n\
+                     pub fn text(&self) -> String { String::new() }\n\
+                     #[cgp_fn]\n\
+                     #[builder(size => build_unit)]\n\
+                     pub fn default_unit<T: Default>(&self) -> T { T::default() }\n\
+                     #[cgp_fn]\n\
+                     #[builder(.. => build_label)]\n\
+                     pub fn text_label(&self) -> Label { Label { size: String::new() } }";
+
+// Property: a step that gives another type than the field has does not set it, and one that gives a
+//   type which each call chooses does.
+#[test]
+fn a_step_sets_a_field_of_its_type() {
+    check_setting(TYPED, "App", "size", &["build_byte", "build_unit"]);
+    check_setting(
+        TYPED,
+        "Label",
+        "size",
+        &["build_text", "build_unit", "build_label"],
+    );
 }
