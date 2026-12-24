@@ -1,22 +1,41 @@
 //! What gives the associated type of a variant that a dispatch walk's step reaches.
 
-use cargo_cgp_bounds::DispatchMismatchOwner;
+use cargo_cgp_bounds::{
+    DispatchedOwner, DispatchedOwnerFinder, DispatchedOwnerFinderComponent, HasDispatchedOwnerType,
+};
 use cargo_cgp_dispatch::{
     DispatchMismatchFacts, DispatchMismatchShape, WiringHop, WiringHopFacts,
     dispatch_mismatch_shape, wiring_hop,
 };
+use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, USE_CONTEXT_TYPE};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
 
 use crate::resolve::query::{
-    consumer_of_provider, dispatch_walk_method, impl_where_obligations, is_auto_dispatch_trait,
-    is_cgp_item, is_local_adt, is_provider_trait,
+    HasTcx, RustcFactTypes, consumer_of_provider, dispatch_walk_method, impl_where_obligations,
+    is_auto_dispatch_trait, is_cgp_item, is_local_adt, is_provider_trait,
 };
 
 /// The most impls [`wired_owner`] follows from `UseContext` to what the context wires:
 /// the consumer, the delegation, a redirect, and the provider, with room for a namespace's hops.
 const MAX_HOPS: usize = 8;
+
+/// Decides over the facts that [`dispatch_mismatch_owner`] reads.
+#[cgp_impl(new SearchDispatchedOwner)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasDispatchedOwnerType.{open DispatchedOwner},
+)]
+impl<'tcx> DispatchedOwnerFinder {
+    fn dispatched_owner(&self, bound: TraitRef, parent: TraitRef) -> Option<DispatchedOwner> {
+        dispatch_mismatch_owner(self.tcx(), bound, parent)
+    }
+}
 
 /// The owner to name and what gives the type, for a projection mismatch on `mismatch_trait` below
 /// `parent`, a dispatch walk's step, or `None` when `parent` is not one.
@@ -34,9 +53,9 @@ const MAX_HOPS: usize = 8;
 pub fn dispatch_mismatch_owner<'tcx>(
     tcx: TyCtxt<'tcx>,
     mismatch_trait: ty::TraitRef<'tcx>,
-    parent: Option<ty::TraitRef<'tcx>>,
-) -> Option<DispatchedOwner<'tcx>> {
-    dispatch_walk_method(tcx, parent?.def_id)?;
+    parent: ty::TraitRef<'tcx>,
+) -> Option<DispatchedOwner<RustcFactTypes<'tcx>>> {
+    dispatch_walk_method(tcx, parent.def_id)?;
     let owner = tcx.erase_and_anonymize_regions(mismatch_trait.self_ty());
     let facts = DispatchMismatchFacts {
         provider_trait: is_provider_trait(tcx, mismatch_trait.def_id),
@@ -47,7 +66,7 @@ pub fn dispatch_mismatch_owner<'tcx>(
         ),
     };
     match dispatch_mismatch_shape(facts) {
-        DispatchMismatchShape::Owner(kind) => Some(DispatchedOwner {
+        DispatchMismatchShape::Owner(kind) => Some(DispatchedOwner::<RustcFactTypes<'_>> {
             owner,
             kind,
             trait_did: mismatch_trait.def_id,
@@ -55,18 +74,6 @@ pub fn dispatch_mismatch_owner<'tcx>(
         DispatchMismatchShape::SearchWiring => wired_owner(tcx, mismatch_trait),
         DispatchMismatchShape::FromEnum => None,
     }
-}
-
-/// What gives a dispatched variant's associated type: the type, whether it is a provider or a
-/// payload's impl, and the trait it implements, which the leaf names.
-#[derive(Debug, Clone, Copy)]
-pub struct DispatchedOwner<'tcx> {
-    /// The provider or the payload, e.g. `SummarizePen` or `Pen`.
-    pub owner: Ty<'tcx>,
-    /// Whether `owner` is a provider or a payload's impl.
-    pub kind: DispatchMismatchOwner,
-    /// The trait `owner` implements, the provider trait or the consumer trait.
-    pub trait_did: DefId,
 }
 
 /// What `start`, a provider-trait obligation on `UseContext`, reaches through the context's wiring:
@@ -86,7 +93,7 @@ pub struct DispatchedOwner<'tcx> {
 fn wired_owner<'tcx>(
     tcx: TyCtxt<'tcx>,
     start: ty::TraitRef<'tcx>,
-) -> Option<DispatchedOwner<'tcx>> {
+) -> Option<DispatchedOwner<RustcFactTypes<'tcx>>> {
     let provider_trait = start.def_id;
     let consumer = consumer_of_provider(tcx, provider_trait, None);
     let context = tcx.erase_and_anonymize_regions(start.args.types().nth(1)?);
@@ -112,7 +119,7 @@ fn wired_owner<'tcx>(
                     .is_some(),
         };
         if let WiringHop::Found(kind) = wiring_hop(facts) {
-            return Some(DispatchedOwner {
+            return Some(DispatchedOwner::<RustcFactTypes<'_>> {
                 owner: self_ty,
                 kind,
                 trait_did: next.def_id(),

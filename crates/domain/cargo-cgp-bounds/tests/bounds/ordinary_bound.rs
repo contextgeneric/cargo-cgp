@@ -12,6 +12,7 @@ fn program() -> TestFactCx {
     TestFactCx {
         dyn_traits: vec!["DynGreeter"],
         components: vec![("Greeter", "CanGreet")],
+        ..TestFactCx::default()
     }
 }
 

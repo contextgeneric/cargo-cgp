@@ -3,7 +3,8 @@
 //! the `query` layer reads.
 
 use cargo_cgp_bounds::{
-    BoundPrinterComponent, DynProviderReaderComponent, DynTraitRecognizerComponent,
+    BoundPrinterComponent, DispatchedOwnerFinderComponent, DynProviderReaderComponent,
+    DynTraitRecognizerComponent,
 };
 use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
@@ -29,7 +30,8 @@ use crate::resolve::classify::{
     NameTraitOfObligation, PrintFoldedBound, ReadAdaptingImpls, ReadBoundOfJoin, ReadDelegateBound,
     ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound, ReadShapeOfTy, ReadUnexpandedImpl,
     ReadUseDynObligation, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
-    SearchAsDynImpl, SearchEveryTrait, SearchProviderForImpls, SearchRegistrations, SpellPathCons,
+    SearchAsDynImpl, SearchDispatchedOwner, SearchEveryTrait, SearchProviderForImpls,
+    SearchRegistrations, SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
@@ -66,6 +68,7 @@ delegate_components! {
         BoundPrinterComponent: PrintFoldedBound,
         DynProviderReaderComponent: ReadUseDynObligation,
         DynTraitRecognizerComponent: SearchAsDynImpl,
+        DispatchedOwnerFinderComponent: SearchDispatchedOwner,
     }
 }
 
@@ -100,5 +103,6 @@ check_components! {
         BoundPrinterComponent,
         DynProviderReaderComponent,
         DynTraitRecognizerComponent,
+        DispatchedOwnerFinderComponent,
     }
 }

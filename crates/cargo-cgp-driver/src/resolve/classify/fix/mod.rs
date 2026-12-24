@@ -1,8 +1,7 @@
 //! The fix facts a leaf's `help` names, read once the leaf is classified.
 //!
-//! [`required_type`] reads the type a requirement gives a missing field, [`near_miss`] finds a
-//! similar field or variant the program wrote, and [`dispatch_mismatch`] names what gives a
-//! dispatched variant's associated type.
+//! [`required_type`] reads the type a requirement gives a missing field, and [`near_miss`] finds
+//! a similar field or variant the program wrote.
 //!
 //! The other modules answer the compiler's part of what a domain's crate decides.
 //!
@@ -17,7 +16,8 @@
 //! near miss without a parameter's segment should be written as.
 //!
 //! For `cargo-cgp-bounds`, `dyn_field` recognizes a `UseDyn` component and the trait that
-//! `#[derive_dyn]` generates for it.
+//! `#[derive_dyn]` generates for it, and `dispatch_mismatch` finds what gives a dispatched
+//! variant's associated type.
 
 mod adapter;
 mod core_provider;

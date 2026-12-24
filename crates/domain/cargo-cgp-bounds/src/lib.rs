@@ -2,6 +2,7 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
+mod assoc_type;
 mod code;
 mod describe;
 mod dyn_field;
@@ -10,6 +11,10 @@ mod help;
 mod leaves;
 mod ordinary_bound;
 
+pub use assoc_type::{
+    CanFindDispatchedOwner, CanNameAssocTypeMismatch, DispatchedOwner, DispatchedOwnerFinder,
+    DispatchedOwnerFinderComponent, HasDispatchedOwnerType,
+};
 pub use code::{DEP_ASSOC_TYPE_MISMATCH, DEP_ORDINARY_BOUND, DEP_UNBOUNDED_PARAMETER};
 pub use describe::{DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter};
 pub use dyn_field::{

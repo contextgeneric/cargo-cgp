@@ -1,15 +1,17 @@
 //! A fact context that answers from lists, in place of the compiler.
 
 use cargo_cgp_bounds::{
-    BoundPrinter, BoundPrinterComponent, DynProvider, DynProviderReader,
-    DynProviderReaderComponent, DynTraitRecognizer, DynTraitRecognizerComponent,
-    HasDynProviderType,
+    BoundPrinter, BoundPrinterComponent, DispatchedOwner, DispatchedOwnerFinder,
+    DispatchedOwnerFinderComponent, DynProvider, DynProviderReader, DynProviderReaderComponent,
+    DynTraitRecognizer, DynTraitRecognizerComponent, HasDispatchedOwnerType, HasDynProviderType,
 };
 use cargo_cgp_facts::{
-    ConsumerTraitFinder, ConsumerTraitFinderComponent, DefIdTypeProviderComponent, HasDefIdType,
-    HasTraitRefType, HasTyType, ItemNamer, ItemNamerComponent, SymbolDecoder,
+    AbstractTypeReader, AbstractTypeReaderComponent, ConsumerTraitFinder,
+    ConsumerTraitFinderComponent, DeadEndLookupRecognizer, DeadEndLookupRecognizerComponent,
+    DefIdTypeProviderComponent, HasDefIdType, HasTraitRefType, HasTyType, ItemNamer,
+    ItemNamerComponent, ProjectionResolver, ProjectionResolverComponent, SymbolDecoder,
     SymbolDecoderComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
-    TyTypeProviderComponent,
+    TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
 };
 use cargo_cgp_partial::{
     HasPartialReadType, Marker, PartialKind, PartialMembers, PartialRead, PartialReader,
@@ -22,6 +24,8 @@ use cgp::prelude::*;
 pub enum TestTy {
     /// A struct, by its name.
     Named(&'static str),
+    /// The key of a component, which prints with its path.
+    Key(&'static str),
     /// The builder of the struct of the name, with its one field `greeter` set.
     Builder(&'static str),
     /// The tag of a named field.
@@ -47,12 +51,25 @@ pub struct TestFactCx {
     pub dyn_traits: Vec<&'static str>,
     /// The provider trait of each component, with its consumer trait.
     pub components: Vec<(&'static str, &'static str)>,
+    /// The associated types that the program settles, each with the type that it stands for. A
+    /// struct stands for itself.
+    pub settled: Vec<(TestTy, TestTy)>,
+    /// The types that a resolution leaves open.
+    pub open: Vec<TestTy>,
+    /// The traits that declare an abstract type, each with its key.
+    pub abstract_types: Vec<(&'static str, TestTy)>,
+    /// The types on which a lookup in a table is a dead-end.
+    pub dead_ends: Vec<TestTy>,
+    /// The traits whose obligations are the steps of a dispatch, each with what gives the type of
+    /// the variant below it.
+    pub steps: Vec<(&'static str, DispatchedOwner<TestFactCx>)>,
 }
 
 /// The type `ty` as a message names it.
 fn print(ty: TestTy) -> String {
     match ty {
         TestTy::Named(name) => name.to_owned(),
+        TestTy::Key(name) => format!("keys::{name}"),
         other => format!("{other:?}"),
     }
 }
@@ -170,6 +187,84 @@ impl BoundPrinter {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl TypeNamer {
+    fn type_name(&self, ty: Ty) -> Option<String> {
+        match ty {
+            TestTy::Named(name) | TestTy::Key(name) => Some(name.to_owned()),
+            _ => None,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl ProjectionResolver {
+    fn resolve_projection(
+        &self,
+        #[implicit] settled: &Vec<(TestTy, TestTy)>,
+        #[implicit] open: &Vec<TestTy>,
+        ty: Ty,
+    ) -> Option<Ty> {
+        if open.contains(&ty) {
+            return None;
+        }
+        let found = settled.iter().find(|(alias, _)| *alias == ty);
+        Some(found.map_or(ty, |&(_, resolved)| resolved))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl AbstractTypeReader {
+    fn abstract_type_key(
+        &self,
+        #[implicit] abstract_types: &Vec<(&'static str, TestTy)>,
+        trait_did: DefId,
+    ) -> Option<Ty> {
+        let mut types = abstract_types.iter();
+        types
+            .find(|(name, _)| *name == trait_did)
+            .map(|&(_, key)| key)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy}, HasTraitRefType.{TraitRef = TestBound})]
+impl DeadEndLookupRecognizer {
+    fn is_dead_end_lookup(
+        &self,
+        #[implicit] dead_ends: &Vec<TestTy>,
+        bound: TraitRef,
+        _context: Ty,
+        _parent: Option<TraitRef>,
+    ) -> bool {
+        bound.trait_name == "DelegateComponent" && dead_ends.contains(&bound.ty)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasDispatchedOwnerType.{open DispatchedOwner},
+)]
+impl DispatchedOwnerFinder {
+    fn dispatched_owner(
+        &self,
+        #[implicit] steps: &Vec<(&'static str, DispatchedOwner)>,
+        _bound: TraitRef,
+        parent: TraitRef,
+    ) -> Option<DispatchedOwner> {
+        let mut steps = steps.iter();
+        steps
+            .find(|(step, _)| *step == parent.trait_name)
+            .map(|&(_, owner)| owner)
+    }
+}
+
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -184,6 +279,11 @@ delegate_components! {
             ItemNamerComponent,
             TyPrinterComponent,
             BoundPrinterComponent,
+            TypeNamerComponent,
+            ProjectionResolverComponent,
+            AbstractTypeReaderComponent,
+            DeadEndLookupRecognizerComponent,
+            DispatchedOwnerFinderComponent,
         ]: AnswerFromLists,
     }
 }

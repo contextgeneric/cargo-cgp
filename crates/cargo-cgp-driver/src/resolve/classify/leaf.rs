@@ -2,8 +2,8 @@
 
 use std::marker::PhantomData;
 
-use cargo_cgp_bounds::{AssocTypeMismatch, CanNameOrdinaryBound as _};
-use cargo_cgp_facts::{CanRecognizeDeadEndLookup as _, ProjectionMismatch};
+use cargo_cgp_bounds::{CanNameAssocTypeMismatch as _, CanNameOrdinaryBound as _};
+use cargo_cgp_facts::ProjectionMismatch;
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue, FieldTypeMismatch};
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
 use cargo_cgp_leaf::Leaf;
@@ -13,14 +13,13 @@ use cgp::core::field::impls::CanUpcast as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::classify::{
-    bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
-    dispatch_mismatch_owner, field_issue, field_type, has_named_fields, required_field_type,
-    similar_field, tuple_index_tag, unset_builder_field,
+    bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch, field_issue,
+    field_type, has_named_fields, required_field_type, similar_field, tuple_index_tag,
+    unset_builder_field,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
-    RustcFactTypes, abstract_type_component_marker, decode_symbol, is_cgp_item, owner_has_impl_of,
-    projected_type, type_name,
+    RustcFactTypes, decode_symbol, is_cgp_item, owner_has_impl_of, projected_type,
 };
 
 /// Classify the terminal predicate a dependency chain bottoms out on, or `None` when it is a
@@ -70,11 +69,9 @@ pub fn classify_leaf<'tcx>(
     if let Some(mismatch) = mismatch
         && !is_cgp_item(tcx, leaf_ref.def_id, HAS_FIELD_TRAIT, CGP_FIELD_CRATE)
     {
-        // A `DelegateComponent` projection is reported only where an unmet lookup would be.
-        if cx.is_dead_end_lookup(leaf_ref, context, parent) {
-            return None;
-        }
-        return Some(assoc_type_mismatch(tcx, mismatch, parent));
+        return cx
+            .assoc_type_mismatch(&mismatch, context, parent)
+            .map(Leaf::AssocTypeMismatch);
     }
     if let Some(lookup) = cx.unmet_lookup(leaf_ref, context, parent) {
         return cx.unmet_lookup_cause(&lookup);
@@ -155,59 +152,4 @@ fn field_leaf<'tcx>(
         issue,
         fix,
     })
-}
-
-/// Build the [`Leaf::AssocTypeMismatch`] for a projection mismatch on a trait other than
-/// `HasField`: the associated type and its trait named off the projection, the *expected* type read
-/// from the failing projection's right-hand side, and the *actual* one read by normalizing the
-/// projection, the same query for a `UseType<T>` wiring and a hand-written impl alike. When the
-/// trait is a CGP abstract-type component, its wiring marker rides along so the emitter can offer
-/// the `UseType<…>` fix and call the type an *abstract* rather than a plain associated type. An
-/// actual type that does not reduce is rendered `_`, as the field query's does. Below a dispatch
-/// walk's step, the owner is the [`dispatch_mismatch_owner`], which gives the type.
-fn assoc_type_mismatch<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    mismatch: ProjectionMismatch<RustcFactTypes<'tcx>>,
-    parent: Option<ty::TraitRef<'tcx>>,
-) -> Leaf {
-    let trait_did = mismatch.trait_did;
-    // Below a dispatch walk's step, the owner is what gives the variant's type, and the help says
-    // that it must give the first variant's.
-    let dispatched = dispatch_mismatch_owner(tcx, mismatch.trait_ref, parent);
-    let owner = match dispatched {
-        Some(dispatched) => dispatched.owner,
-        None => mismatch.owner,
-    };
-    let named_trait = dispatched.map_or(trait_did, |dispatched| dispatched.trait_did);
-    let actual = projected_type(tcx, mismatch.alias)
-        .map(|ty| ty.to_string())
-        .unwrap_or_else(|| "_".to_owned());
-    let expected = mismatch.expected.to_string();
-
-    // A required type read off the projection may itself project through another abstract type, as
-    // the unification pin form produces, so carry what it reduces to alongside the
-    // form the provider wrote, on the same rule as the field leaf.
-    let expected_normalized = projected_type(tcx, mismatch.expected)
-        .map(|ty| ty.to_string())
-        .filter(|normalized| *normalized != expected);
-
-    Leaf::AssocTypeMismatch(AssocTypeMismatch {
-        assoc: tcx.item_name(mismatch.assoc_did).to_string(),
-        trait_name: tcx.item_name(named_trait).to_string(),
-        owner: owner.to_string(),
-        expected,
-        expected_normalized,
-        actual,
-        component: abstract_type_component_marker(tcx, trait_did)
-            .map(|marker| component_marker_name(tcx, marker)),
-        dispatch: dispatched.map(|dispatched| dispatched.kind),
-    })
-}
-
-/// The plain item name of a component marker type (`BarProviderComponent` for the
-/// `DelegateComponent<BarProviderComponent>` key), which is the identifier a programmer writes on
-/// the left of a `delegate_components!` entry. Falls back to the marker's printed form when it is
-/// not an ADT (which a real component marker always is).
-fn component_marker_name<'tcx>(tcx: TyCtxt<'tcx>, marker: Ty<'tcx>) -> String {
-    type_name(tcx, marker).unwrap_or_else(|| marker.to_string())
 }

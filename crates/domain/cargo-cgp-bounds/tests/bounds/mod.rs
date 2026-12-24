@@ -1,3 +1,4 @@
+pub mod assoc_type;
 pub mod describe;
 pub mod fact_cx;
 pub mod helps;
