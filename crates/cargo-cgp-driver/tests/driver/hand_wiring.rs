@@ -1,8 +1,7 @@
 //! The entry that a program wrote by hand, over impls that the compiler collected.
 
-use cargo_cgp_driver::resolve::classify::wiring_without_provider_for;
 use cargo_cgp_leaf::Leaf;
-use cargo_cgp_providers::WiringWithoutProviderFor;
+use cargo_cgp_providers::{CanDecideHandWiring as _, WiringWithoutProviderFor};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Upcast as _};
 
@@ -45,8 +44,8 @@ fn check_cause(failing: &[(&str, &str)], expected: Option<(&str, &str)>) {
                 delegate: Some(delegate.to_owned()),
             })
         });
-        let found =
-            with_forced_trimmed_paths!(wiring_without_provider_for(cx.tcx, &clauses, context));
+        let found = with_forced_trimmed_paths!(cx.wiring_without_provider_for(&clauses, context))
+            .map(Leaf::WiringWithoutProviderFor);
         assert_eq!(found, expected, "{failing:?}");
     });
 }

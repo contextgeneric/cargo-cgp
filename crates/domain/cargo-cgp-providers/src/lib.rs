@@ -7,6 +7,7 @@ mod code;
 mod delegate_leaf_shape;
 mod describe;
 mod fix;
+mod hand_wiring;
 mod help;
 mod leaves;
 mod reconcile;
@@ -21,6 +22,12 @@ pub use describe::{
     DescribeNotAProvider, DescribeProviderForOtherArguments, DescribeWiringWithoutProviderFor,
 };
 pub use fix::{Adapter, CoreProviderHint, NotAProviderFix, ProvidedComponent};
+pub use hand_wiring::{
+    CanDecideHandWiring, CanFindProviderForImpl, CanMatchKey, CanReadProviderRequirement,
+    CanReadWrittenDelegate, KeyMatcher, KeyMatcherComponent, ProviderForImplFinder,
+    ProviderForImplFinderComponent, ProviderRequirementReader, ProviderRequirementReaderComponent,
+    WrittenDelegateReader, WrittenDelegateReaderComponent,
+};
 pub use help::{HelpNotAProvider, HelpWiringWithoutProviderFor};
 pub use leaves::{NotAProvider, ProviderForOtherArguments, ProviderLeaf, WiringWithoutProviderFor};
 pub use reconcile::ReconcileNotAProvider;

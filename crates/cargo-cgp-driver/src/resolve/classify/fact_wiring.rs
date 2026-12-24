@@ -8,8 +8,9 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
-    BlanketDeadEndRecognizerComponent, DispatchLookupRecognizerComponent,
-    OtherArgumentsFinderComponent,
+    BlanketDeadEndRecognizerComponent, DispatchLookupRecognizerComponent, KeyMatcherComponent,
+    OtherArgumentsFinderComponent, ProviderForImplFinderComponent,
+    ProviderRequirementReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_wiring::{
     NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
@@ -18,8 +19,9 @@ use cargo_cgp_wiring::{
 use cgp::prelude::*;
 
 use crate::resolve::classify::{
-    CompareWithoutLifetimes, FindArgumentWithoutImpl, ReadBoundOfJoin, ReadLookupOfBound,
-    ReadShapeOfTy, RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchRegistrations,
+    CompareKeyDefinitions, CompareWithoutLifetimes, FindArgumentWithoutImpl, ReadBoundOfJoin,
+    ReadIsProviderFor, ReadLookupOfBound, ReadShapeOfTy, ReadUnexpandedImpl,
+    RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchProviderForImpls, SearchRegistrations,
     SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
@@ -36,6 +38,10 @@ delegate_components! {
         TyRendererComponent: RenderTyWithMacros,
         PartialReaderComponent: ReadPresenceMarkers,
         OtherArgumentsFinderComponent: FindArgumentWithoutImpl,
+        ProviderRequirementReaderComponent: ReadIsProviderFor,
+        ProviderForImplFinderComponent: SearchProviderForImpls,
+        KeyMatcherComponent: CompareKeyDefinitions,
+        WrittenDelegateReaderComponent: ReadUnexpandedImpl,
         PathRendererComponent: SpellPathCons,
         SegmentComparerComponent: CompareWithoutLifetimes,
         NamespaceJoinReaderComponent: ReadBoundOfJoin,
@@ -54,6 +60,10 @@ check_components! {
         TyRendererComponent,
         PartialReaderComponent,
         OtherArgumentsFinderComponent,
+        ProviderRequirementReaderComponent,
+        ProviderForImplFinderComponent,
+        KeyMatcherComponent,
+        WrittenDelegateReaderComponent,
         PathRendererComponent,
         SegmentComparerComponent,
         NamespaceJoinReaderComponent,

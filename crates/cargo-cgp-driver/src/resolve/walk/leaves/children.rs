@@ -1,10 +1,12 @@
 //! Choosing what a node of the dependency graph descends into, or the result it ends in.
 
+use cargo_cgp_leaf::Leaf;
+use cargo_cgp_providers::CanDecideHandWiring as _;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::cache::SubResult;
-use crate::resolve::classify::{copied_field_leaf, derive_applies, wiring_without_provider_for};
+use crate::resolve::classify::{copied_field_leaf, derive_applies};
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{data_derive, is_data_trait};
 use crate::resolve::query::{
@@ -232,7 +234,8 @@ pub fn result_without_unmet_clause<'tcx>(
     let tcx = cx.tcx;
     // Only scaffolding fails: the context's own `IsProviderFor` beside its delegate, which a
     // hand-written `DelegateComponent` impl leaves out.
-    if let Some(leaf) = wiring_without_provider_for(tcx, failing, context) {
+    if let Some(cause) = cx.wiring_without_provider_for(failing, context) {
+        let leaf = Leaf::WiringWithoutProviderFor(cause);
         return cause_result(tcx, erased, context, leaf, self_fp);
     }
     // Matched an impl, yet every trait-clause `where`-obligation holds: the fault is a projection

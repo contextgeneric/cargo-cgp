@@ -1,69 +1,87 @@
-//! A component wired by a hand-written `DelegateComponent` impl, with no `IsProviderFor` beside it.
+//! What the decision on a component that is wired by a hand-written impl asks of the compiler.
 
+use cargo_cgp_facts::{HasDefIdType, HasObligationType, HasTyType};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
-use cargo_cgp_leaf::Leaf;
-use cargo_cgp_providers::WiringWithoutProviderFor;
-use rustc_middle::ty::{self, Ty, TyCtxt};
+use cargo_cgp_providers::{
+    KeyMatcher, KeyMatcherComponent, ProviderForImplFinder, ProviderForImplFinderComponent,
+    ProviderRequirementReader, ProviderRequirementReaderComponent, WrittenDelegateReader,
+    WrittenDelegateReaderComponent,
+};
+use cgp::prelude::*;
+use rustc_middle::ty::{self, Ty};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::label::render_ty;
-use crate::resolve::query::{is_cgp_item, wiring_entries};
+use crate::resolve::query::{HasTcx, find_cgp_trait, impl_delegate_type, is_cgp_item};
 
-/// The [`Leaf::WiringWithoutProviderFor`] behind a step whose only failing requirements are
-/// `IsProviderFor` bounds (`failing`), the shape of the delegation blanket a consumer call routes
-/// through: its `Context: IsProviderFor<Component, Context, …>` bound fails while the delegate it
-/// names provides the component. `delegate_components!` implements that bound beside each entry,
-/// so a context with no `IsProviderFor` impl for the component wired it by a hand-written
-/// `DelegateComponent` impl.
-///
-/// `None` when no failing bound is on `context`, or when the context has an `IsProviderFor` impl
-/// for the component (or a blanket one over every key, as a namespace join writes), so the
-/// failure lies with the delegate's own `IsProviderFor` instead.
-pub fn wiring_without_provider_for<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    failing: &[ty::PolyTraitClause<'tcx>],
-    context: Ty<'tcx>,
-) -> Option<Leaf> {
-    let trait_ref = failing.iter().find_map(|pred| {
-        let trait_ref = pred.skip_binder().trait_ref;
-        (is_cgp_item(
+/// Reads the type and the key off the requirement's trait reference.
+#[cgp_impl(new ReadIsProviderFor)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
+    HasTyType.{Ty = Ty<'tcx>},
+)]
+impl<'tcx> ProviderRequirementReader {
+    fn provider_requirement(&self, requirement: Obligation) -> Option<(Ty, Ty)> {
+        let tcx = self.tcx();
+        let trait_ref = requirement.skip_binder().trait_ref;
+        is_cgp_item(
             tcx,
             trait_ref.def_id,
             IS_PROVIDER_FOR_TRAIT,
             CGP_COMPONENT_CRATE,
-        ) && tcx.erase_and_anonymize_regions(trait_ref.self_ty()) == context)
-            .then_some(trait_ref)
-    })?;
-    let component = trait_ref.args.type_at(1);
-    if has_provider_for_impl(tcx, trait_ref.def_id, context, component) {
-        return None;
+        )
+        .then(|| {
+            let owner = tcx.erase_and_anonymize_regions(trait_ref.self_ty());
+            // The arguments of `IsProviderFor` start with `Self` and the component.
+            (owner, trait_ref.args.type_at(1))
+        })
     }
-    let delegate = wiring_entries(tcx, context)
-        .find(|entry| covers_component(entry.key, component))
-        .and_then(|entry| written_delegate(tcx, entry.impl_did));
-    Some(Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
-        component: render_ty(tcx, component),
-        owner: render_ty(tcx, context),
-        delegate,
-    }))
 }
 
-/// Whether an impl of `provider_for_did`, the trait `IsProviderFor`, for `context`'s type covers
-/// `component`.
-fn has_provider_for_impl<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    provider_for_did: DefId,
-    context: Ty<'tcx>,
-    component: Ty<'tcx>,
-) -> bool {
-    let ty::Adt(context_def, _) = context.kind() else {
-        return false;
-    };
-    tcx.all_impls(provider_for_did).any(|impl_did| {
-        let impl_ref = tcx.impl_trait_ref(impl_did).skip_binder();
-        matches!(impl_ref.self_ty().kind(), ty::Adt(def, _) if def.did() == context_def.did())
-            && covers_component(impl_ref.args.type_at(1), component)
-    })
+/// Finds the impl by a scan of the impls of `IsProviderFor`.
+#[cgp_impl(new SearchProviderForImpls)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> ProviderForImplFinder {
+    fn has_provider_for_impl(&self, table: Ty, component: Ty) -> bool {
+        let tcx = self.tcx();
+        let Some(table_def) = table.ty_adt_def() else {
+            return false;
+        };
+        find_cgp_trait(tcx, IS_PROVIDER_FOR_TRAIT, CGP_COMPONENT_CRATE).is_some_and(|trait_did| {
+            tcx.all_impls(trait_did).any(|impl_did| {
+                let impl_ref = tcx.impl_trait_ref(impl_did).skip_binder();
+                impl_ref
+                    .self_ty()
+                    .ty_adt_def()
+                    .is_some_and(|def| def.did() == table_def.did())
+                    && covers_component(impl_ref.args.type_at(1), component)
+            })
+        })
+    }
+}
+
+/// Compares the definitions of the two keys.
+#[cgp_impl(new CompareKeyDefinitions)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> KeyMatcher {
+    fn key_covers(&self, key: Ty, component: Ty) -> bool {
+        covers_component(key, component)
+    }
+}
+
+/// Reads the impl's `Delegate`, when no macro expansion holds the impl.
+#[cgp_impl(new ReadUnexpandedImpl)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> WrittenDelegateReader {
+    fn written_delegate(&self, impl_did: DefId) -> Option<Ty> {
+        let tcx = self.tcx();
+        if !impl_did.is_local() || tcx.def_span(impl_did).from_expansion() {
+            return None;
+        }
+        impl_delegate_type(tcx, impl_did).map(|delegate| tcx.erase_and_anonymize_regions(delegate))
+    }
 }
 
 /// Whether the key of an impl is `component`'s type, or a parameter that stands for every key.
@@ -73,22 +91,4 @@ fn covers_component(key: Ty<'_>, component: Ty<'_>) -> bool {
         (ty::Param(_), ty::Adt(..)) => true,
         _ => false,
     }
-}
-
-/// The `Delegate` a hand-written `DelegateComponent` impl names, when the impl is in this crate and
-/// written in the source rather than by a macro, so a `help` can tell the reader to write the same
-/// entry in `delegate_components!`.
-fn written_delegate(tcx: TyCtxt<'_>, impl_did: DefId) -> Option<String> {
-    if !impl_did.is_local() || tcx.def_span(impl_did).from_expansion() {
-        return None;
-    }
-    let delegate = tcx
-        .associated_items(impl_did)
-        .in_definition_order()
-        .find(|item| matches!(item.kind, ty::AssocKind::Type { .. }))?;
-    let delegate = tcx
-        .type_of(delegate.def_id)
-        .instantiate_identity()
-        .skip_norm_wip();
-    Some(render_ty(tcx, tcx.erase_and_anonymize_regions(delegate)))
 }
