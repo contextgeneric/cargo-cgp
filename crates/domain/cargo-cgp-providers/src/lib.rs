@@ -10,6 +10,8 @@ mod fix;
 mod hand_wiring;
 mod help;
 mod leaves;
+mod other_arguments;
+mod provider_slot;
 mod reconcile;
 mod unmet_lookup;
 
@@ -30,6 +32,11 @@ pub use hand_wiring::{
 };
 pub use help::{HelpNotAProvider, HelpWiringWithoutProviderFor};
 pub use leaves::{NotAProvider, ProviderForOtherArguments, ProviderLeaf, WiringWithoutProviderFor};
+pub use other_arguments::{CanMatchImpls, ImplMatcher, ImplMatcherComponent, JudgeEachArgument};
+pub use provider_slot::{
+    CanReadProviderSlot, HasProviderSlotType, ProviderSlot, ProviderSlotReader,
+    ProviderSlotReaderComponent,
+};
 pub use reconcile::ReconcileNotAProvider;
 pub use unmet_lookup::{
     BlanketDeadEndRecognizer, BlanketDeadEndRecognizerComponent, CanFindOtherArguments,

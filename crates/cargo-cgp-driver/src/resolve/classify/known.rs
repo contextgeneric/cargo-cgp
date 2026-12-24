@@ -1,6 +1,37 @@
 //! Whether a provider obligation is known well enough to confirm a fix or a leaf against.
 
-use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _};
+use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
+use cargo_cgp_providers::{
+    HasProviderSlotType, ProviderSlot, ProviderSlotReader, ProviderSlotReaderComponent,
+};
+use cgp::prelude::*;
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
+use rustc_span::def_id::DefId;
+
+use crate::resolve::query::HasTcx;
+
+/// Reads the obligation's parts once it is known, as [`known_obligation`] tells.
+#[cgp_impl(new ReadKnownObligation)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasProviderSlotType.{open ProviderSlot},
+)]
+impl<'tcx> ProviderSlotReader {
+    fn provider_slot(&self, obligation: TraitRef) -> Option<ProviderSlot> {
+        let obligation = known_obligation(self.tcx(), obligation)?;
+        Some(ProviderSlot {
+            obligation,
+            provider_trait: obligation.def_id,
+            provider: obligation.self_ty(),
+            // The context is the first type argument after `Self`: a component's lifetime
+            // parameters sort ahead of it.
+            context: obligation.args.types().nth(1),
+        })
+    }
+}
 
 /// `parent` with its regions erased, or `None` when it holds an inference variable, a placeholder,
 /// a parameter, a projection, or an error: a fix the solver confirms against such an obligation is

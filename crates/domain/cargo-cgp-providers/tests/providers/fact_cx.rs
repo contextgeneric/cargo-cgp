@@ -1,13 +1,17 @@
 //! A fact context that answers from lists, in place of the compiler.
 
 use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, HasDefIdType, HasObligationType, HasTyType, HasWiringEntryType,
-    ObligationTypeProviderComponent, TyRenderer, TyRendererComponent, TyTypeProviderComponent,
-    WiringEntry, WiringEntryLister, WiringEntryListerComponent,
+    ComponentKeyReader, ComponentKeyReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
+    HasObligationType, HasTraitRefType, HasTyType, HasWiringEntryType, ItemNamer,
+    ItemNamerComponent, ObligationTypeProviderComponent, TraitRefTypeProviderComponent, TyRenderer,
+    TyRendererComponent, TyTypeProviderComponent, WiringEntry, WiringEntryLister,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
-    KeyMatcher, KeyMatcherComponent, ProviderForImplFinder, ProviderForImplFinderComponent,
-    ProviderRequirementReader, ProviderRequirementReaderComponent, WrittenDelegateReader,
+    HasProviderSlotType, ImplMatcher, ImplMatcherComponent, JudgeEachArgument, KeyMatcher,
+    KeyMatcherComponent, OtherArgumentsFinderComponent, ProviderForImplFinder,
+    ProviderForImplFinderComponent, ProviderRequirementReader, ProviderRequirementReaderComponent,
+    ProviderSlot, ProviderSlotReader, ProviderSlotReaderComponent, WrittenDelegateReader,
     WrittenDelegateReaderComponent,
 };
 use cgp::prelude::*;
@@ -17,8 +21,11 @@ use cgp::prelude::*;
 pub enum TestTy {
     /// A struct, by its name.
     Named(&'static str),
-    /// A type parameter. As a key, it stands for every key.
+    /// A type parameter. As a key, it stands for every key, and an argument that is one in an impl
+    /// is any type.
     Param,
+    /// A lifetime, which is no type, among the arguments of a trait.
+    Lifetime,
 }
 
 /// A requirement that a test's program does not meet.
@@ -28,6 +35,24 @@ pub enum TestRequirement {
     ProviderFor(TestTy, TestTy),
     /// A requirement of another trait.
     Ordinary,
+}
+
+/// An obligation of a test's program: a type, a trait, and the arguments of the trait. It holds a
+/// type that is not known where one is a parameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TestBound {
+    pub ty: TestTy,
+    pub trait_name: &'static str,
+    pub args: &'static [TestTy],
+}
+
+/// A component of a test's program.
+#[derive(Debug, Clone)]
+pub struct TestComponent {
+    /// The provider trait.
+    pub provider_trait: &'static str,
+    /// The names of the parameters of the provider trait after the provider, the context included.
+    pub params: &'static [&'static str],
 }
 
 /// The impl of an entry that a macro wrote. Any other is named after the provider that it maps its
@@ -41,13 +66,32 @@ pub struct TestFactCx {
     pub entries: Vec<WiringEntry<TestFactCx>>,
     /// The impls of `IsProviderFor`, each with its type and its key.
     pub provider_for: Vec<(TestTy, TestTy)>,
+    /// The components, whose keys are named after their provider traits.
+    pub components: Vec<TestComponent>,
+    /// The impls of the traits, each with a name and what it implements.
+    pub impls: Vec<(&'static str, TestBound)>,
+}
+
+impl TestFactCx {
+    /// The impl named `impl_did`.
+    fn impl_named(&self, impl_did: &str) -> TestBound {
+        let found = self.impls.iter().find(|(name, _)| *name == impl_did);
+        found.expect("the program has the impl").1
+    }
+
+    /// The component whose provider trait is `provider_trait`.
+    fn component(&self, provider_trait: &str) -> Option<&TestComponent> {
+        let mut components = self.components.iter();
+        components.find(|component| component.provider_trait == provider_trait)
+    }
 }
 
 /// The type `ty` as a message names it.
 fn render(ty: TestTy) -> String {
     match ty {
         TestTy::Named(name) => name.to_owned(),
-        TestTy::Param => "T".to_owned(),
+        TestTy::Param => "_".to_owned(),
+        TestTy::Lifetime => "'_".to_owned(),
     }
 }
 
@@ -129,11 +173,109 @@ impl WrittenDelegateReader {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ItemNamer {
+    fn item_name(&self, item: DefId) -> String {
+        item.to_owned()
+    }
+}
+
+/// The name of a component's key, by the provider trait. It lives as long as the test does.
+fn key_name(provider_trait: &str) -> &'static str {
+    format!("{provider_trait}Component").leak()
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl ComponentKeyReader for TestFactCx {
+    fn component_key_of(&self, trait_did: DefId) -> Option<Ty> {
+        self.component(trait_did)
+            .map(|component| TestTy::Named(key_name(component.provider_trait)))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasProviderSlotType.{open ProviderSlot},
+)]
+impl ProviderSlotReader {
+    fn provider_slot(&self, obligation: TraitRef) -> Option<ProviderSlot> {
+        let TestBound {
+            ty,
+            trait_name,
+            args,
+        } = obligation;
+        if args.contains(&TestTy::Param) {
+            return None;
+        }
+        Some(ProviderSlot {
+            obligation,
+            provider_trait: trait_name,
+            provider: ty,
+            context: args.iter().copied().find(|arg| *arg != TestTy::Lifetime),
+        })
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasProviderSlotType.{open ProviderSlot},
+)]
+impl ImplMatcher for TestFactCx {
+    fn own_impls(&self, slot: &ProviderSlot) -> Vec<DefId> {
+        // An impl for another instance of the provider's struct is one of its own too.
+        let struct_name = |ty: TestTy| render(ty).split('<').next().map(str::to_owned);
+        self.impls
+            .iter()
+            .filter(|(_, bound)| {
+                bound.trait_name == slot.provider_trait
+                    && struct_name(bound.ty) == struct_name(slot.provider)
+            })
+            .map(|(name, _)| *name)
+            .collect()
+    }
+
+    fn slot_arguments(&self, slot: &ProviderSlot) -> Vec<(usize, Ty)> {
+        let args = slot.obligation.args.iter().copied();
+        (1..)
+            .zip(args)
+            .filter(|(_, arg)| *arg != TestTy::Lifetime)
+            .collect()
+    }
+
+    fn accepts(&self, impl_did: DefId, position: usize, ty: Ty) -> bool {
+        let bound = self.impl_named(impl_did);
+        let written = match position {
+            0 => bound.ty,
+            _ => bound.args[position - 1],
+        };
+        written == ty || written == TestTy::Param
+    }
+
+    fn written_argument(&self, impl_did: DefId, position: usize) -> String {
+        render(self.impl_named(impl_did).args[position - 1])
+    }
+
+    fn parameter_name(&self, trait_did: DefId, position: usize) -> String {
+        let component = self.component(trait_did);
+        component.expect("the trait is a component's").params[position - 1].to_owned()
+    }
+}
+
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
         TyTypeProviderComponent: UseType<TestTy>,
         ObligationTypeProviderComponent: UseType<TestRequirement>,
+        TraitRefTypeProviderComponent: UseType<TestBound>,
+        OtherArgumentsFinderComponent: JudgeEachArgument,
         [
             WiringEntryListerComponent,
             TyRendererComponent,
@@ -141,6 +283,10 @@ delegate_components! {
             ProviderForImplFinderComponent,
             KeyMatcherComponent,
             WrittenDelegateReaderComponent,
+            ItemNamerComponent,
+            ComponentKeyReaderComponent,
+            ProviderSlotReaderComponent,
+            ImplMatcherComponent,
         ]: AnswerFromLists,
     }
 }

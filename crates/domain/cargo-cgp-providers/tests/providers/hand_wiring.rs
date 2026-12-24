@@ -51,6 +51,7 @@ fn an_impl_for_the_component_leaves_no_cause() {
         let cx = TestFactCx {
             entries: vec![entry(GREETER, "Hello")],
             provider_for: vec![provider_for],
+            ..TestFactCx::default()
         };
         cx.wiring_without_provider_for(&[ProviderFor(APP, GREETER)], APP)
     };
