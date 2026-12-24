@@ -1,0 +1,129 @@
+//! A fact context that answers from lists, in place of the compiler.
+
+use cargo_cgp_byte_range::ByteRange;
+use cargo_cgp_facts::{
+    ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
+    HasSpanType, HasTyType, ItemNamer, ItemNamerComponent, OwnNameKeyDescriber,
+    OwnNameKeyDescriberComponent, SpanTypeProviderComponent, TyTypeProviderComponent,
+};
+use cargo_cgp_wiring_conflicts::{
+    CgpMacroSpanRecognizer, CgpMacroSpanRecognizerComponent, HasOrphanCandidateType,
+    OrphanCandidate, OrphanCandidateLister, OrphanCandidateListerComponent, OrphanTrigger,
+    OrphanTriggerReader, OrphanTriggerReaderComponent,
+};
+use cargo_cgp_wiring_key::WiringKey;
+use cgp::prelude::*;
+
+/// A place in the source, and whether a CGP macro generated it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TestSpan {
+    pub range: ByteRange,
+    pub from_cgp_macro: bool,
+}
+
+/// The bytes from `lo` to `hi`.
+pub fn bytes(lo: u32, hi: u32) -> ByteRange {
+    ByteRange { lo, hi }
+}
+
+/// A key that holds a type parameter, which has no wording.
+pub const GENERIC_KEY: &str = "Vec<T>";
+/// A key that is a type parameter, which a namespace join has.
+pub const BLANKET_KEY: &str = "T";
+/// An impl that a re-opened namespace generated. Every other impl is a registration's.
+pub const REOPENING_IMPL: &str = "reopening";
+
+/// A program with `candidates` as its rejected registrations. A definition and a type are their own
+/// names.
+#[derive(Clone, HasField)]
+pub struct TestFactCx {
+    pub candidates: Vec<OrphanCandidate<TestFactCx>>,
+}
+
+/// Answers each fact from the values above.
+pub struct AnswerFromLists;
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasOrphanCandidateType.{open OrphanCandidate})]
+impl OrphanCandidateLister {
+    fn orphan_candidates(
+        &self,
+        #[implicit] candidates: &Vec<OrphanCandidate>,
+    ) -> Vec<OrphanCandidate> {
+        candidates.clone()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasSpanType.{Span = TestSpan})]
+impl ByteRangeReader {
+    fn byte_range(&self, span: Span) -> ByteRange {
+        span.range
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasSpanType.{Span = TestSpan})]
+impl CgpMacroSpanRecognizer {
+    fn is_from_cgp_macro(&self, span: Span) -> bool {
+        span.from_cgp_macro
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ItemNamer {
+    fn item_name(&self, item: DefId) -> String {
+        item.to_owned()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
+impl OwnNameKeyDescriber {
+    fn describe_key_by_own_name(&self, key: Ty, _impl_did: DefId) -> Option<WiringKey> {
+        match key {
+            GENERIC_KEY => None,
+            BLANKET_KEY => Some(WiringKey::Blanket("AppNamespace".to_owned())),
+            _ => Some(WiringKey::Component(key.to_owned())),
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl OrphanTriggerReader {
+    fn orphan_trigger(&self, impl_did: DefId) -> OrphanTrigger {
+        if impl_did == REOPENING_IMPL {
+            OrphanTrigger::Reopen
+        } else {
+            OrphanTrigger::Register
+        }
+    }
+}
+
+delegate_components! {
+    TestFactCx {
+        DefIdTypeProviderComponent: UseType<&'static str>,
+        TyTypeProviderComponent: UseType<&'static str>,
+        SpanTypeProviderComponent: UseType<TestSpan>,
+        [
+            OrphanCandidateListerComponent,
+            ByteRangeReaderComponent,
+            CgpMacroSpanRecognizerComponent,
+            ItemNamerComponent,
+            OwnNameKeyDescriberComponent,
+            OrphanTriggerReaderComponent,
+        ]: AnswerFromLists,
+    }
+}
+
+/// A registration of `key` into `AppNamespace`, whose impl is spanned on `range`.
+pub fn registration(key: &'static str, range: ByteRange) -> OrphanCandidate<TestFactCx> {
+    OrphanCandidate::<TestFactCx> {
+        impl_did: "registering",
+        trait_did: "AppNamespace",
+        key,
+        range,
+    }
+}
