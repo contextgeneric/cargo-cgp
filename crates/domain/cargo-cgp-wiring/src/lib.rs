@@ -12,6 +12,7 @@ mod key_segment_fix;
 mod leaves;
 mod reconcile;
 mod routing_hint;
+mod similar_wired_key;
 
 pub use answer::NameNilPayloadVariant;
 pub use code::{DEP_MISSING_DELEGATE_ENTRY, DEP_MISSING_DISPATCH_ENTRY};
@@ -26,3 +27,4 @@ pub use key_segment_fix::{
 pub use leaves::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring, WiringLeaf};
 pub use reconcile::{ReconcileMissingRedirectWiring, ReconcileMissingWiring};
 pub use routing_hint::{JoinedNamespace, RoutingFacts, RoutingHint, is_under_path, routing_hint};
+pub use similar_wired_key::CanFindSimilarWiredKey;

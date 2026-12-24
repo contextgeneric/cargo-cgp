@@ -10,8 +10,8 @@ use cargo_cgp_providers::{
     CanDecideDelegateLeaf as _, DelegateLeafShape, NotAProvider, NotAProviderFix, UnmetLookup,
 };
 use cargo_cgp_wiring::{
-    MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,
-    MissingWiringFix, NilPayloadFix,
+    CanFindSimilarWiredKey as _, MissingDispatchEntry, MissingRedirectWiring,
+    MissingRedirectWiringFix, MissingWiring, MissingWiringFix, NilPayloadFix,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -20,7 +20,7 @@ use crate::resolve::classify::{
     bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
     core_provider_hint, dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type,
     has_named_fields, missing_route, near_miss_segment, provided_components, required_field_type,
-    similar_field, similar_wired_key, tuple_index_tag, unset_builder_field, wrapping_adapters,
+    similar_field, tuple_index_tag, unset_builder_field, wrapping_adapters,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::fold_empty_lists;
@@ -92,7 +92,7 @@ pub fn classify_leaf<'tcx>(
         return delegate_component_leaf(cx, leaf_ref, context, parent);
     }
     if is_namespace_lookup_trait(tcx, leaf_ref.def_id) {
-        return Some(namespace_lookup_leaf(tcx, leaf_ref, context));
+        return Some(namespace_lookup_leaf(cx, leaf_ref, context));
     }
     if is_cgp_item(tcx, leaf_ref.def_id, HAS_FIELD_TRAIT, CGP_FIELD_CRATE)
         && let Some(name) = decode_symbol(tcx, leaf_ref.args.type_at(1))
@@ -148,7 +148,7 @@ fn delegate_component_leaf<'tcx>(
         // lookup along, so the leaf names the whole path, which resugars to `@…` when the note is
         // post-processed; its ADT item name alone would flatten it to `PathCons`.
         DelegateLeafShape::RedirectWiring => {
-            let similar = wired_near_miss(tcx, self_ty, render_path(tcx, key));
+            let similar = wired_near_miss(cx, self_ty, render_path(tcx, key));
             let segment = similar
                 .as_deref()
                 .and_then(|near| near_miss_segment(tcx, self_ty, key, near));
@@ -168,7 +168,7 @@ fn delegate_component_leaf<'tcx>(
             let component = component_marker_name(tcx, key);
             Leaf::MissingWiring(MissingWiring {
                 fix: MissingWiringFix {
-                    similar: wired_near_miss(tcx, self_ty, Some(component.clone())),
+                    similar: wired_near_miss(cx, self_ty, Some(component.clone())),
                     routing: missing_route(tcx, self_ty, key),
                 },
                 component,
@@ -203,10 +203,11 @@ fn delegate_component_leaf<'tcx>(
 /// trait): the redirect path missing from the context's wiring, or from an aggregate provider's
 /// table when the table is another type.
 fn namespace_lookup_leaf<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
     context: Ty<'tcx>,
 ) -> Leaf {
+    let tcx = cx.tcx;
     // A namespace lookup trait (`DefaultNamespace`, a user `cgp_namespace!` trait, …) unmet at
     // the terminal: a `RedirectLookup` forwarded the lookup to this path inside a table's
     // wiring, but nothing terminates it. The `Self` type is the redirect path (its `PathCons`
@@ -231,7 +232,7 @@ fn namespace_lookup_leaf<'tcx>(
         });
     }
     let similar = wired_near_miss(
-        tcx,
+        cx,
         table.unwrap_or(context),
         render_path(tcx, leaf_ref.self_ty()),
     );
@@ -389,9 +390,9 @@ fn component_marker_name<'tcx>(tcx: TyCtxt<'tcx>, marker: Ty<'tcx>) -> String {
 /// likely slip of `target`, the missing key rendered as an entry writes it (`None` when it has no
 /// such rendering).
 fn wired_near_miss<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     context: Ty<'tcx>,
     target: Option<String>,
 ) -> Option<String> {
-    target.and_then(|target| similar_wired_key(tcx, context, &target))
+    target.and_then(|target| cx.similar_wired_key(context, &target))
 }

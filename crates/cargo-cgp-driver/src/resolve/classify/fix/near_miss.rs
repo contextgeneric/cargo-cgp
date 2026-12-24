@@ -1,13 +1,11 @@
-//! Finding a near miss for a missing field or wiring key: a similar name the program wrote.
+//! Finding a near miss for a missing field or variant: a similar name the program wrote.
 
 use cargo_cgp_item_names::INDEX_TYPE;
-use cargo_cgp_similar::{similar_key, similar_name};
-use cargo_cgp_wiring_key::WiringKey;
+use cargo_cgp_similar::similar_name;
 use rustc_hir::def::CtorKind;
-use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_middle::ty::{self, Ty};
 
 use crate::resolve::classify::has_named_fields;
-use crate::resolve::query::{describe_key, wiring_entries};
 
 /// A named field of `owner`'s struct whose name is a likely slip of the missing `field`, such as
 /// `first_name` for `frist_name`. `None` when `owner` is not a struct or carries no such field.
@@ -58,24 +56,4 @@ pub fn similar_variant(owner: Ty<'_>, variant: &str) -> Option<String> {
         .map(|variant| variant.name.to_string())
         .collect();
     similar_name(variant, names.iter().map(String::as_str)).map(str::to_owned)
-}
-
-/// A key `context` wires that is a likely slip of `target`, a component name or an `@`-path such
-/// as `@App.GreeterComponent` for `@app.GreeterComponent`. The candidates are the context's own
-/// `DelegateComponent` entries, each key rendered as its entry wrote it.
-pub fn similar_wired_key<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    context: Ty<'tcx>,
-    target: &str,
-) -> Option<String> {
-    let keys: Vec<String> = wiring_entries(tcx, context)
-        .filter_map(
-            |entry| match describe_key(tcx, entry.key, entry.impl_did)? {
-                WiringKey::Component(name) => Some(name),
-                WiringKey::Path(path) => Some(path),
-                WiringKey::Type(_) | WiringKey::Blanket(_) => None,
-            },
-        )
-        .collect();
-    similar_key(target, keys.iter().map(String::as_str)).map(str::to_owned)
 }

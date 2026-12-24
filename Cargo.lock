@@ -518,7 +518,9 @@ name = "cargo-cgp-wiring"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-cause",
+ "cargo-cgp-facts",
  "cargo-cgp-phrase",
+ "cargo-cgp-similar",
  "cargo-cgp-wiring-key",
  "cgp",
 ]

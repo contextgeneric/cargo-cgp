@@ -13,7 +13,9 @@ categories   = { workspace = true }
 
 [dependencies]
 cargo-cgp-cause = { workspace = true }
+cargo-cgp-facts = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
+cargo-cgp-similar = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }
 cgp = { workspace = true }
 

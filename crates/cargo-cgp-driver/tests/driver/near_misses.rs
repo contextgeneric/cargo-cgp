@@ -1,8 +1,8 @@
 //! The near miss of a missing key, and its missing segment, over tables that the compiler built.
 
-use cargo_cgp_driver::resolve::classify::{near_miss_segment, similar_wired_key};
+use cargo_cgp_driver::resolve::classify::near_miss_segment;
 use cargo_cgp_driver::resolve::query::render_path;
-use cargo_cgp_wiring::KeySegment;
+use cargo_cgp_wiring::{CanFindSimilarWiredKey as _, KeySegment};
 
 use crate::driver::subject::with_subject;
 
@@ -57,7 +57,7 @@ const SHOP: &str = "use std::marker::PhantomData;\n\
 fn check_similar(table: &str, target: &str, expected: Option<&str>) {
     with_subject(SHOP, &format!("Subject = {table}"), |cx, ty, _| {
         assert_eq!(
-            similar_wired_key(cx.tcx, ty, target).as_deref(),
+            cx.similar_wired_key(ty, target).as_deref(),
             expected,
             "`{target}` on `{table}`"
         );
