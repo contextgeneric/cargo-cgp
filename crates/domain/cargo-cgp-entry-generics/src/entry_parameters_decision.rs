@@ -25,9 +25,12 @@ use crate::{
 /// `cgp_namespace!` lowers to an impl of the namespace for the key. Only the key and the table bind
 /// a parameter there, so the compiler reports each one that the key leaves out, once per impl.
 ///
-/// Postcondition: the mistake names every such parameter, so each of those errors gives the same
-/// one. An entry of a `for` loop whose variable is unbound is none, and neither is a registration
-/// that a `#[default_impl]` writes.
+/// Postcondition: the mistake names every such parameter, a type or a constant, so each of those
+/// errors gives the same one. The answer is `None` when the parameter at `caret` is a lifetime,
+/// when the key has no wording, and for an entry for every key. An entry of a `for` loop over a
+/// namespace whose variable is unbound is none, and neither is a registration that a
+/// `#[default_impl]` writes. A loop over a table that is no namespace to [`CanRecognizeNamespace`]
+/// reads as an entry with the loop's variables.
 #[cgp_fn]
 #[uses(
     CanListParamImpls,
@@ -46,6 +49,7 @@ use crate::{
 #[use_type(HasSpanType.Span, HasParamImplType.{open ParamImpl})]
 pub fn classify_entry_parameters_not_in_key(&self, caret: Span) -> Option<EntryParametersNotInKey> {
     let impls: Vec<ParamImpl> = self.impls_with_param_at(caret);
+    let place = self.byte_range(caret);
     for found in &impls {
         // The trait of a wiring table has the form of a namespace too, so it is told apart first.
         let in_context = self.entry_trait(found.trait_did) == Some(EntryTrait::Table);
@@ -59,7 +63,6 @@ pub fn classify_entry_parameters_not_in_key(&self, caret: Span) -> Option<EntryP
             &self.param_bindings(found.impl_did),
             self.impl_params(found.impl_did),
         );
-        let place = self.byte_range(caret);
         if !unbound.iter().any(|param| param.range == place)
             || self.binds_loop_variable(found.impl_did, &unbound)
         {
@@ -107,7 +110,7 @@ pub fn is_registration(&self, entry: &ParamImpl, impls: &[ParamImpl]) -> bool {
 }
 
 /// Whether one of the parameters `unbound` of the impl `impl_did` is the variable of a `for` loop,
-/// which `[CGP-E017]` is about. The table that the loop runs over bounds its variable.
+/// which `[CGP-E017]` is about. The namespace that the loop runs over bounds its variable.
 #[cgp_fn(CanBindLoopVariable)]
 #[uses(CanListParamBounds, CanRecognizeNamespace)]
 #[use_type(HasDefIdType.DefId, HasParamBoundType.{open ParamBound})]

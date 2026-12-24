@@ -24,8 +24,9 @@ use crate::{
 /// Postcondition: a provider that names the parameter (`ShowWith<T>`) is reported only at a key
 /// that is a type, which then stands in the parameter's place (`ShowWith<String>`), and only when
 /// no other parameter is left in the provider. A constant or a lifetime counts as one that the
-/// provider does not name. An entry of a namespace has the same form as a registration, so one that
-/// the program writes is reported as one, a redirect included.
+/// provider does not name. The answer is `None` for a key without a wording, and for an entry for
+/// every key. An entry of a namespace has the same form as a registration, so the program's own is
+/// reported on the same terms, a redirect included.
 #[cgp_fn]
 #[uses(
     CanListParamImpls,
@@ -41,8 +42,8 @@ use crate::{
 )]
 #[use_type(HasSpanType.Span, HasParamImplType.{open ParamImpl})]
 pub fn classify_generic_default_impl(&self, caret: Span) -> Option<GenericDefaultImpl> {
-    for found in self.impls_with_param_at(caret) {
-        let found: ParamImpl = found;
+    let impls: Vec<ParamImpl> = self.impls_with_param_at(caret);
+    for found in &impls {
         // The trait of a wiring table has the form of a namespace too, but an entry's own parameter
         // is another mistake.
         if self.entry_trait(found.trait_did) == Some(EntryTrait::Table)

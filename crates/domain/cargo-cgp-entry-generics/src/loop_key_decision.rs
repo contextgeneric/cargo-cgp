@@ -21,10 +21,14 @@ use crate::{
 /// the context, and one of `IsProviderFor`, both with the bound `T: Table<…, Delegate = Provider>`.
 /// A key that does not name `T` leaves both variables unbound, and the compiler reports each.
 ///
-/// Postcondition: the variable is the first parameter that a namespace or a table bounds and the
-/// key does not name. The first entry that declares the parameter at `caret` decides alone. The
-/// entries of one loop share the place of its variables, so a later one whose key skips the
-/// variable is not reported when the first one uses it.
+/// Postcondition: the variable is a parameter that a namespace bounds and the key does not name,
+/// the first one in the compiler's order of the bounds. A table that is no namespace to
+/// [`CanRecognizeNamespace`] makes no loop here. The answer is `None` for a key without a wording,
+/// and for an entry for every key.
+///
+/// The first entry that declares the parameter at `caret` decides alone. The entries of one loop
+/// share the place of its variables, so a later one whose key skips the variable is not reported
+/// when the first one uses it.
 #[cgp_fn]
 #[uses(
     CanListParamImpls,

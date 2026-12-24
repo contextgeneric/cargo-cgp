@@ -101,6 +101,18 @@ fn an_unbound_loop_variable_is_another_mistake() {
     assert_eq!(found.parameters, ["U"]);
 }
 
+// Property: a loop over a table that is no namespace reads as an entry with the loop's variables.
+#[test]
+fn a_loop_over_another_table_reads_as_an_entry() {
+    let mut entry = in_loop(context_entry(&[], "GreeterComponent", "Provider"));
+    entry.bounds = vec![("T", "Sized"), ("T", "TableOfTypes")];
+    for caret in ["T", "Provider"] {
+        let found = classify(vec![entry.clone()], caret).expect("the key skips the variables");
+        assert_eq!(found.parameters, ["T", "Provider"]);
+        assert_eq!(found.used, ParameterUse::Value);
+    }
+}
+
 // Property: the mistake says what uses the parameters: a provider, with its lifetimes erased,
 //   another part of the value, or nothing.
 #[test]

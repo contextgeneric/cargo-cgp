@@ -106,7 +106,8 @@ pub trait CanListParamImpls {
 #[use_type(HasDefIdType.DefId, HasParamBoundType.ParamBound)]
 pub trait CanListParamBounds {
     /// The trait bounds of the impl `impl_did` that are on a type parameter itself, those that the
-    /// compiler adds, such as `Sized`, included.
+    /// compiler adds, such as `Sized`, included. They stand in the compiler's order, which is not
+    /// always the written one.
     fn param_bounds(&self, impl_did: DefId) -> Vec<ParamBound>;
 }
 
