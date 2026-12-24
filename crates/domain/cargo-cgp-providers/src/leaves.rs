@@ -47,8 +47,8 @@ pub struct ProviderForOtherArguments {
     /// The parameter whose argument no impl of the provider accepts: `None` for the context,
     /// or the provider trait's name for a component parameter, e.g. `Input`.
     pub param: Option<String>,
-    /// The arguments the provider's impls take for that parameter, as the impls write them and
-    /// in their order, e.g. `["Person"]`.
+    /// The arguments the provider's impls take for that parameter, in the order of the impls, e.g.
+    /// `["Person"]`. An impl's own type parameter reads as `_`, as in `Vec<_>`.
     pub provided: Vec<String>,
     /// The argument the wiring gives that parameter, e.g. `Robot`.
     pub required: String,

@@ -66,7 +66,8 @@ pub trait CanFindOtherArguments {
     /// holds a type that is not known.
     ///
     /// A type prints as the compiler prints it by default, except that CGP's type-level lists read
-    /// as the macros that write them, such as `Product![String, u8]`. The answer takes the trait
-    /// solver, so ask for it only where it decides something.
+    /// as the macros that write them, such as `Product![String, u8]`, and that an impl's own type
+    /// parameter reads as `_`. The answer takes the trait solver, so ask for it only where it
+    /// decides something.
     fn provider_for_other_arguments(&self, parent: TraitRef) -> Option<ProviderForOtherArguments>;
 }
