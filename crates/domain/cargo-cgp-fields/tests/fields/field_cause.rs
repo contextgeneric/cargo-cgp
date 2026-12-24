@@ -24,6 +24,7 @@ fn field_of(owner: TestTy, tag: TestTy) -> TestBound {
         ty: owner,
         trait_name: "HasField",
         arg: tag,
+        context: None,
     }
 }
 
@@ -32,6 +33,7 @@ const PARENT: TestBound = TestBound {
     ty: Named("App"),
     trait_name: "HasAge",
     arg: Named("App"),
+    context: None,
 };
 
 /// The cause that `cx` names for the field `name` of `owner`, below [`PARENT`].

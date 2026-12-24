@@ -1,12 +1,13 @@
 //! Choosing what a node of the dependency graph descends into, or the result it ends in.
 
+use cargo_cgp_fields::CanNameCopiedField as _;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::CanDecideHandWiring as _;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::cache::SubResult;
-use crate::resolve::classify::{copied_field_leaf, derive_applies};
+use crate::resolve::classify::derive_applies;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{data_derive, is_data_trait};
 use crate::resolve::query::{
@@ -116,7 +117,8 @@ pub fn select_children<'tcx>(
         .filter(|nested| !holds(tcx, *nested))
         .collect();
     // A bare owned `#[implicit]` read of a non-`Copy` field states its cause at `CopyField`'s impl.
-    if let Some(leaf) = copied_field_leaf(tcx, leaf_ref, &failing) {
+    if let Some(cause) = cx.copied_field_not_copy(leaf_ref, &failing) {
+        let leaf = Leaf::CopiedFieldNotCopy(cause);
         return NodeStep::Complete(cause_result(tcx, erased, context, leaf, self_fp));
     }
     // An impl the obligation's `Self` can never use. At the walk's root, the seed is itself the

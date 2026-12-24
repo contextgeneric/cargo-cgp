@@ -1,18 +1,23 @@
 //! A fact context that answers from lists, in place of the compiler.
 
+use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, FieldBound, FieldBoundReader, FieldBoundReaderComponent,
-    HasDefIdType, HasFieldBoundType, HasTraitRefType, HasTyType, OwnerImplFinder,
-    OwnerImplFinderComponent, ProjectionResolver, ProjectionResolverComponent, SimilarFieldFinder,
-    SimilarFieldFinderComponent, SymbolDecoder, SymbolDecoderComponent,
-    TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyTypeProviderComponent,
+    BorrowShapeReader, BorrowShapeReaderComponent, CanPrintTy, DefIdTypeProviderComponent,
+    FieldBound, FieldBoundReader, FieldBoundReaderComponent, HasDefIdType, HasFieldBoundType,
+    HasObligationType, HasTraitRefType, HasTyType, ObligationTypeProviderComponent,
+    OwnerImplFinder, OwnerImplFinderComponent, ProjectionResolver, ProjectionResolverComponent,
+    SimilarFieldFinder, SimilarFieldFinderComponent, SymbolDecoder, SymbolDecoderComponent,
+    TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
+    TyTypeProviderComponent,
 };
 use cargo_cgp_fields::{
-    CanReadFieldType, DeclaredFieldFinder, DeclaredFieldFinderComponent, DerefTargetReader,
-    DerefTargetReaderComponent, FieldOwnerFinder, FieldOwnerFinderComponent, FieldTypeReader,
-    FieldTypeReaderComponent, NamedFieldsRecognizer, NamedFieldsRecognizerComponent,
-    RequiredFieldTypeReader, RequiredFieldTypeReaderComponent, TupleIndexNamer,
-    TupleIndexNamerComponent,
+    CanReadFieldType, CloneChecker, CloneCheckerComponent, CopiedTypeReader,
+    CopiedTypeReaderComponent, DeclaredFieldFinder, DeclaredFieldFinderComponent,
+    DerefTargetReader, DerefTargetReaderComponent, FieldOwnerFinder, FieldOwnerFinderComponent,
+    FieldTypeReader, FieldTypeReaderComponent, HasOwnedReadType, NamedFieldsRecognizer,
+    NamedFieldsRecognizerComponent, OwnedGetter, OwnedRead, OwnedReadReader,
+    OwnedReadReaderComponent, RequiredFieldTypeReader, RequiredFieldTypeReaderComponent,
+    TupleIndexNamer, TupleIndexNamerComponent,
 };
 use cgp::prelude::*;
 
@@ -27,14 +32,18 @@ pub enum TestTy {
     Symbol(&'static str),
     /// The tag of a tuple's field.
     Index(usize),
+    /// The getter that reads a field by value.
+    Getter(OwnedGetter),
 }
 
-/// An obligation of a test's program: a type, a trait, and the first argument of the trait.
+/// An obligation of a test's program: a type, a trait, and an argument of the trait. The obligation
+/// of a getter has the type that it reads, and the tag for its argument.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TestBound {
     pub ty: TestTy,
     pub trait_name: &'static str,
     pub arg: TestTy,
+    pub context: Option<TestTy>,
 }
 
 /// A program, as lists.
@@ -57,6 +66,8 @@ pub struct TestFactCx {
     pub settled: Vec<(TestTy, TestTy)>,
     /// The types that a resolution leaves open.
     pub open: Vec<TestTy>,
+    /// The types that implement `Clone`.
+    pub cloneable: Vec<TestTy>,
 }
 
 /// Answers each fact from the values above.
@@ -238,8 +249,65 @@ impl ProjectionResolver {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasOwnedReadType.{open OwnedRead},
+)]
+impl OwnedReadReader {
+    fn owned_read(&self, obligation: TraitRef) -> Option<OwnedRead> {
+        let TestTy::Getter(getter) = obligation.ty else {
+            return None;
+        };
+        (obligation.trait_name == "ValueGetter").then_some(OwnedRead {
+            getter,
+            context: obligation.context?,
+            tag: obligation.arg,
+        })
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy}, HasObligationType.{Obligation = TestBound})]
+impl CopiedTypeReader {
+    fn copied_type(&self, #[implicit] open: &Vec<TestTy>, clause: Obligation) -> Option<Ty> {
+        (clause.trait_name == "Copy" && !open.contains(&clause.ty)).then_some(clause.ty)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl CloneChecker {
+    fn is_clone(&self, #[implicit] cloneable: &Vec<TestTy>, ty: Ty) -> bool {
+        cloneable.contains(&ty)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl BorrowShapeReader {
+    fn borrow_shape(&self, ty: Ty) -> BorrowShape {
+        if ty == TestTy::Named("String") {
+            BorrowShape::Str
+        } else {
+            BorrowShape::Ref
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[uses(CanPrintTy)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl TyRenderer {
+    fn render_ty(&self, ty: Ty) -> String {
+        self.print_ty(ty)
+    }
+}
+
 delegate_components! {
     TestFactCx {
+        ObligationTypeProviderComponent: UseType<TestBound>,
         DefIdTypeProviderComponent: UseType<&'static str>,
         TyTypeProviderComponent: UseType<TestTy>,
         TraitRefTypeProviderComponent: UseType<TestBound>,
@@ -257,6 +325,11 @@ delegate_components! {
             RequiredFieldTypeReaderComponent,
             SimilarFieldFinderComponent,
             ProjectionResolverComponent,
+            OwnedReadReaderComponent,
+            CopiedTypeReaderComponent,
+            CloneCheckerComponent,
+            BorrowShapeReaderComponent,
+            TyRendererComponent,
         ]: AnswerFromLists,
     }
 }

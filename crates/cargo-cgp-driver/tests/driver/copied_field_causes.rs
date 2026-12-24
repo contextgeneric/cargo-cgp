@@ -2,11 +2,14 @@
 //! built.
 
 use cargo_cgp_borrow_shape::BorrowShape;
-use cargo_cgp_driver::resolve::classify::copied_field_leaf;
-use cargo_cgp_fields::{CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch};
+use cargo_cgp_driver::resolve::RustcCx;
+use cargo_cgp_driver::resolve::cache::ResolveCache;
+use cargo_cgp_fields::{
+    CanNameCopiedField as _, CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch,
+};
 use cargo_cgp_leaf::Leaf;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
-use rustc_middle::ty::{self, Upcast as _};
+use rustc_middle::ty::{self, TyCtxt, Upcast as _};
 
 use crate::driver::causes::{Unmet, cause_of, obligation};
 use crate::driver::subject::{trait_named, with_subject};
@@ -31,6 +34,18 @@ const SHOP: &str = "use cgp::core::component::UseContext;\n\
 
 /// An owned read of the field `name` of `App`, as its getter's obligation.
 const READ: &str = "CopyField<UseContext>, App, Symbol!(\"name\")";
+
+/// The cause that the obligation `node` of a getter states, where the requirements `failing` fail.
+fn copied_field_leaf<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    node: ty::TraitRef<'tcx>,
+    failing: &[ty::PolyTraitClause<'tcx>],
+) -> Option<Leaf> {
+    let cache = ResolveCache::default();
+    let cx = RustcCx { tcx, cache: &cache };
+    let cause = cx.copied_field_not_copy(node, failing)?;
+    Some(Leaf::CopiedFieldNotCopy(cause))
+}
 
 /// The cause at the getter `getter`, an obligation of `ValueGetter`, where the obligations that
 /// `failing` lists fail, each a trait and its type.

@@ -12,8 +12,9 @@ use cargo_cgp_facts::{
     TyRendererComponent,
 };
 use cargo_cgp_fields::{
-    DeclaredFieldFinderComponent, DerefTargetReaderComponent, FieldOwnerFinderComponent,
-    FieldTypeReaderComponent, NamedFieldsRecognizerComponent, RequiredFieldTypeReaderComponent,
+    CloneCheckerComponent, CopiedTypeReaderComponent, DeclaredFieldFinderComponent,
+    DerefTargetReaderComponent, FieldOwnerFinderComponent, FieldTypeReaderComponent,
+    NamedFieldsRecognizerComponent, OwnedReadReaderComponent, RequiredFieldTypeReaderComponent,
     TupleIndexNamerComponent,
 };
 use cargo_cgp_partial::PartialReaderComponent;
@@ -32,14 +33,15 @@ use cargo_cgp_wiring::{
 use cgp::prelude::*;
 
 use crate::resolve::classify::{
-    AskWithProvider, CompareDeclaredNames, CompareKeyDefinitions, CompareWithoutLifetimes,
-    MatchOneArgument, NameTraitOfObligation, PrintFoldedBound, ReadAdaptingImpls, ReadBoundOfJoin,
-    ReadBuilderTarget, ReadConstraintOfImpl, ReadDelegateBound, ReadFieldDeclaration,
-    ReadHasFieldBound, ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound, ReadShapeOfTy,
-    ReadStructKind, ReadTuplePosition, ReadUnexpandedImpl, ReadUseDynObligation,
-    RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchAsDynImpl,
-    SearchDerefImpls, SearchDispatchedOwner, SearchEveryTrait, SearchNamedFields,
-    SearchProviderForImpls, SearchRegistrations, SpellPathCons,
+    AskSolverForClone, AskWithProvider, CompareDeclaredNames, CompareKeyDefinitions,
+    CompareWithoutLifetimes, MatchOneArgument, NameTraitOfObligation, PrintFoldedBound,
+    ReadAdaptingImpls, ReadBoundOfJoin, ReadBuilderTarget, ReadConstraintOfImpl, ReadCopyClause,
+    ReadDelegateBound, ReadFieldDeclaration, ReadHasFieldBound, ReadIsProviderFor,
+    ReadKnownObligation, ReadLookupOfBound, ReadOwnedGetter, ReadShapeOfTy, ReadStructKind,
+    ReadTuplePosition, ReadUnexpandedImpl, ReadUseDynObligation, RecognizeByDefinition,
+    RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchAsDynImpl, SearchDerefImpls,
+    SearchDispatchedOwner, SearchEveryTrait, SearchNamedFields, SearchProviderForImpls,
+    SearchRegistrations, SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
@@ -61,6 +63,9 @@ delegate_components! {
         FieldOwnerFinderComponent: ReadBuilderTarget,
         TupleIndexNamerComponent: ReadTuplePosition,
         RequiredFieldTypeReaderComponent: ReadConstraintOfImpl,
+        OwnedReadReaderComponent: ReadOwnedGetter,
+        CopiedTypeReaderComponent: ReadCopyClause,
+        CloneCheckerComponent: AskSolverForClone,
         TyRendererComponent: RenderTyWithMacros,
         PartialReaderComponent: ReadPresenceMarkers,
         OtherArgumentsFinderComponent: JudgeEachArgument,
@@ -105,6 +110,9 @@ check_components! {
         FieldOwnerFinderComponent,
         TupleIndexNamerComponent,
         RequiredFieldTypeReaderComponent,
+        OwnedReadReaderComponent,
+        CopiedTypeReaderComponent,
+        CloneCheckerComponent,
         TyRendererComponent,
         PartialReaderComponent,
         OtherArgumentsFinderComponent,

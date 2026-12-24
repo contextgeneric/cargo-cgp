@@ -4,16 +4,14 @@ use std::marker::PhantomData;
 
 use cargo_cgp_bounds::{CanNameAssocTypeMismatch as _, CanNameOrdinaryBound as _};
 use cargo_cgp_facts::{CanDecodeSymbol as _, CanReadFieldBound as _, ProjectionMismatch};
-use cargo_cgp_fields::CanNameFieldCause as _;
+use cargo_cgp_fields::{CanNameCopiedFieldMismatch as _, CanNameFieldCause as _};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::{CanNameUnmetLookup as _, CanReadUnmetLookup as _};
 use cargo_cgp_wiring::CanDecideNamespaceLookup as _;
 use cgp::core::field::impls::CanUpcast as _;
 use rustc_middle::ty::{self, Ty};
 
-use crate::resolve::classify::{
-    bound_shape_leaf, classify_data_leaf, copied_field_type_mismatch, unset_builder_field,
-};
+use crate::resolve::classify::{bound_shape_leaf, classify_data_leaf, unset_builder_field};
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::RustcFactTypes;
 
@@ -37,6 +35,8 @@ use crate::resolve::query::RustcFactTypes;
 /// [`bound_shape_leaf`]; any other bound becomes a [`Leaf::Bound`] restating it as `self: Trait`
 /// ([`ordinary_bound`]).
 ///
+/// [`copied_field_type_mismatch`]:
+///     cargo_cgp_fields::CanNameCopiedFieldMismatch::copied_field_type_mismatch
 /// [`delegate_leaf_shape`]: cargo_cgp_providers::CanDecideDelegateLeaf::delegate_leaf_shape
 /// [`field_cause`]: cargo_cgp_fields::CanNameFieldCause::field_cause
 /// [`ordinary_bound`]: cargo_cgp_bounds::CanNameOrdinaryBound::ordinary_bound
@@ -56,9 +56,9 @@ pub fn classify_leaf<'tcx>(
     // An owned `#[implicit]` read of a field of another type fails on its getter's `Value`. That
     // projection names the field, as a `HasField` projection does.
     if let Some(mismatch) = mismatch
-        && let Some(leaf) = copied_field_type_mismatch(tcx, mismatch)
+        && let Some(cause) = cx.copied_field_type_mismatch(&mismatch)
     {
-        return Some(leaf);
+        return Some(Leaf::FieldTypeMismatch(cause));
     }
     let field_bound = cx.field_bound(leaf_ref);
     // A projection mismatch on a trait that is *not* `HasField`, most often a CGP abstract type the

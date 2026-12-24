@@ -3,6 +3,7 @@
 #![warn(missing_docs)]
 
 mod code;
+mod copied_field;
 mod declared;
 mod describe;
 mod field_cause;
@@ -12,6 +13,7 @@ mod fix;
 mod groups;
 mod help;
 mod leaves;
+mod owned_read;
 mod reconcile;
 mod required_type;
 mod type_mismatch;
@@ -20,6 +22,7 @@ pub use code::{
     DEP_COPIED_FIELD_NOT_COPY, DEP_FIELD_TYPE_MISMATCH, DEP_MISSING_FIELD,
     DEP_UNIMPLEMENTED_ACCESSOR,
 };
+pub use copied_field::{CanNameCopiedField, CanNameCopiedFieldMismatch};
 pub use declared::{
     CanFindDeclaredField, CanFindFieldOwner, CanNameTupleIndex, CanReadDerefTarget,
     CanReadFieldType, CanRecognizeNamedFields, DeclaredFieldFinder, DeclaredFieldFinderComponent,
@@ -36,6 +39,11 @@ pub use find_issue::CanFindFieldIssue;
 pub use fix::{CopiedFieldFix, FieldFix};
 pub use help::{HelpCopiedFieldNotCopy, HelpField, HelpUnderivedFields};
 pub use leaves::{CopiedFieldNotCopy, Field, FieldLeaf, FieldTypeMismatch, UnderivedFields};
+pub use owned_read::{
+    CanCheckClone, CanReadCopiedType, CanReadOwnedRead, CloneChecker, CloneCheckerComponent,
+    CopiedTypeReader, CopiedTypeReaderComponent, HasOwnedReadType, OwnedGetter, OwnedRead,
+    OwnedReadReader, OwnedReadReaderComponent,
+};
 pub use reconcile::{ReconcileCopiedFieldNotCopy, ReconcileField};
 pub use required_type::{
     CanReadRequiredFieldType, RequiredFieldTypeReader, RequiredFieldTypeReaderComponent,
