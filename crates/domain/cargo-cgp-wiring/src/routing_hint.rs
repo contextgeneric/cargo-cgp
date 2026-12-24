@@ -1,5 +1,5 @@
 //! The statement a context's wiring lacks when no lookup reaches the entries it wires for a
-//! component, decided over facts the driver reads, so the decision is tested without a compiler.
+//! component, decided over plain facts.
 
 /// What a context joins, as a missing component's routing hint reads it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,7 +16,7 @@ pub enum JoinedNamespace {
     OtherBlanket,
 }
 
-/// What the driver reads about a component that a context does not wire, and the entries the
+/// What is known of a component that a context does not wire, and the entries the
 /// context wires instead.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RoutingFacts {

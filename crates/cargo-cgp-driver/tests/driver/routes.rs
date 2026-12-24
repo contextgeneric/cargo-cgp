@@ -1,7 +1,6 @@
 //! The statement that a table's wiring lacks for a component, over tables that the compiler built.
 
-use cargo_cgp_driver::resolve::classify::missing_route;
-use cargo_cgp_wiring::RoutingHint;
+use cargo_cgp_wiring::{CanDecideMissingRoute as _, RoutingHint};
 
 use crate::driver::subject::with_subject;
 
@@ -74,7 +73,7 @@ fn check_route(table: &str, component: &str, expected: Option<RoutingHint>) {
     with_subject(SHOP, &alias, |cx, tuple, _| {
         let types = tuple.tuple_fields();
         assert_eq!(
-            missing_route(cx.tcx, types[0], types[1]),
+            cx.missing_route(types[0], types[1]),
             expected,
             "`{component}` on `{table}`"
         );

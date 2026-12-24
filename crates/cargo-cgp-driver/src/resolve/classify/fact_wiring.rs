@@ -11,12 +11,15 @@ use cargo_cgp_providers::{
     BlanketDeadEndRecognizerComponent, DispatchLookupRecognizerComponent,
     OtherArgumentsFinderComponent,
 };
-use cargo_cgp_wiring::{PathRendererComponent, SegmentComparerComponent};
+use cargo_cgp_wiring::{
+    NamespaceJoinReaderComponent, PathRendererComponent, RegisteredPathFinderComponent,
+    SegmentComparerComponent,
+};
 use cgp::prelude::*;
 
 use crate::resolve::classify::{
-    CompareWithoutLifetimes, FindArgumentWithoutImpl, ReadShapeOfTy, RecognizeDeadEndByOwnImpl,
-    RecognizeTableInParent, SpellPathCons,
+    CompareWithoutLifetimes, FindArgumentWithoutImpl, ReadBoundOfJoin, ReadShapeOfTy,
+    RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchRegistrations, SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
@@ -34,6 +37,8 @@ delegate_components! {
         OtherArgumentsFinderComponent: FindArgumentWithoutImpl,
         PathRendererComponent: SpellPathCons,
         SegmentComparerComponent: CompareWithoutLifetimes,
+        NamespaceJoinReaderComponent: ReadBoundOfJoin,
+        RegisteredPathFinderComponent: SearchRegistrations,
     }
 }
 
@@ -49,5 +54,7 @@ check_components! {
         OtherArgumentsFinderComponent,
         PathRendererComponent,
         SegmentComparerComponent,
+        NamespaceJoinReaderComponent,
+        RegisteredPathFinderComponent,
     }
 }

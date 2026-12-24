@@ -10,9 +10,9 @@ use cargo_cgp_providers::{
     CanDecideDelegateLeaf as _, DelegateLeafShape, NotAProvider, NotAProviderFix, UnmetLookup,
 };
 use cargo_cgp_wiring::{
-    CanDecideMissingSegment as _, CanFindSimilarWiredKey as _, MissingDispatchEntry,
-    MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
-    NilPayloadFix,
+    CanDecideMissingRoute as _, CanDecideMissingSegment as _, CanFindSimilarWiredKey as _,
+    MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,
+    MissingWiringFix, NilPayloadFix,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -20,8 +20,8 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 use crate::resolve::classify::{
     bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
     core_provider_hint, dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type,
-    has_named_fields, missing_route, provided_components, required_field_type, similar_field,
-    tuple_index_tag, unset_builder_field, wrapping_adapters,
+    has_named_fields, provided_components, required_field_type, similar_field, tuple_index_tag,
+    unset_builder_field, wrapping_adapters,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::fold_empty_lists;
@@ -170,7 +170,7 @@ fn delegate_component_leaf<'tcx>(
             Leaf::MissingWiring(MissingWiring {
                 fix: MissingWiringFix {
                     similar: wired_near_miss(cx, self_ty, Some(component.clone())),
-                    routing: missing_route(tcx, self_ty, key),
+                    routing: cx.missing_route(self_ty, key),
                 },
                 component,
                 owner,

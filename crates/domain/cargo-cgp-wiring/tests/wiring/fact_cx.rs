@@ -2,12 +2,15 @@
 
 use cargo_cgp_facts::{
     ComponentParamsReader, ComponentParamsReaderComponent, DefIdTypeProviderComponent,
-    HasDefIdType, HasTyType, HasWiringEntryType, KeyDescriber, KeyDescriberComponent, PathSplitter,
-    PathSplitterComponent, TyTypeProviderComponent, WiringEntry, WiringEntryLister,
-    WiringEntryListerComponent,
+    HasDefIdType, HasTyType, HasWiringEntryType, JoinedDelegateReader,
+    JoinedDelegateReaderComponent, KeyDescriber, KeyDescriberComponent, PathSplitter,
+    PathSplitterComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent, WiringEntry,
+    WiringEntryLister, WiringEntryListerComponent,
 };
 use cargo_cgp_wiring::{
-    PathRenderer, PathRendererComponent, SegmentComparer, SegmentComparerComponent, WiredSegment,
+    NamespaceJoinReader, NamespaceJoinReaderComponent, PathRenderer, PathRendererComponent,
+    RegisteredPathFinder, RegisteredPathFinderComponent, SegmentComparer, SegmentComparerComponent,
+    WiredSegment,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -17,6 +20,8 @@ use cgp::prelude::*;
 pub enum TestTy {
     /// A struct, by its name. One whose name ends in `Component` is a component's key.
     Named(&'static str),
+    /// A primitive type.
+    Primitive(&'static str),
     /// A type parameter. As a key, it stands for every key.
     Param(&'static str),
     /// A path of the segments.
@@ -32,7 +37,7 @@ pub fn spell_path(segments: &[TestTy]) -> Option<String> {
         .iter()
         .map(|segment| match *segment {
             UNSPELLED | TestTy::Path(_) => None,
-            TestTy::Named(name) | TestTy::Param(name) => Some(name),
+            TestTy::Named(name) | TestTy::Primitive(name) | TestTy::Param(name) => Some(name),
         })
         .collect::<Option<_>>()?;
     Some(format!("@{}", names.join(".")))
@@ -47,6 +52,17 @@ pub struct TestFactCx {
 
 /// The component of the tests that takes parameters, `Style` and `Shape`.
 pub const DRAWER: TestTy = TestTy::Named("DrawerComponent");
+
+/// The component of the tests that registers a path in `DefaultNamespace`.
+pub const LOGGER: TestTy = TestTy::Named("LoggerComponent");
+/// The path that [`LOGGER`] registers.
+pub const LOGGER_PATH: &str = "@app.log.LoggerComponent";
+/// CGP's own namespace, which has an entry for no component that a test asks about.
+pub const DEFAULT_NAMESPACE: &str = "DefaultNamespace";
+/// A namespace that maps every component to a provider.
+pub const ROUTING_NAMESPACE: &str = "ChildNs";
+/// A table with arguments of its own, which a loop reads and no join does.
+pub const LOOPED_TABLE: &str = "DefaultImpls1";
 
 /// Answers each fact from the values above.
 pub struct AnswerFromLists;
@@ -81,7 +97,7 @@ impl KeyDescriber {
             TestTy::Named(name) if name.ends_with("Component") => {
                 WiringKey::Component(name.to_owned())
             }
-            TestTy::Named(name) => WiringKey::Type(name.to_owned()),
+            TestTy::Named(name) | TestTy::Primitive(name) => WiringKey::Type(name.to_owned()),
         })
     }
 }
@@ -132,6 +148,46 @@ impl SegmentComparer {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl TypeNamer {
+    fn type_name(&self, ty: Ty) -> Option<String> {
+        match ty {
+            TestTy::Named(name) => Some(name.to_owned()),
+            TestTy::Path(_) => Some("PathCons".to_owned()),
+            TestTy::Primitive(_) | TestTy::Param(_) => None,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl NamespaceJoinReader {
+    fn joined_namespace(&self, join_did: DefId, _join_key: Ty) -> Option<DefId> {
+        (join_did != LOOPED_TABLE).then_some(join_did)
+    }
+
+    fn is_default_namespace(&self, namespace: DefId) -> bool {
+        namespace == DEFAULT_NAMESPACE
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl JoinedDelegateReader {
+    fn joined_delegate(&self, join_did: DefId, _join_key: Ty, _key: Ty) -> Option<Ty> {
+        (join_did == ROUTING_NAMESPACE).then_some(TestTy::Named("Provider"))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl RegisteredPathFinder {
+    fn registered_path(&self, key: Ty) -> Option<String> {
+        (key == LOGGER).then(|| LOGGER_PATH.to_owned())
+    }
+}
+
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -143,6 +199,10 @@ delegate_components! {
             PathRendererComponent,
             ComponentParamsReaderComponent,
             SegmentComparerComponent,
+            TypeNamerComponent,
+            NamespaceJoinReaderComponent,
+            JoinedDelegateReaderComponent,
+            RegisteredPathFinderComponent,
         ]: AnswerFromLists,
     }
 }
