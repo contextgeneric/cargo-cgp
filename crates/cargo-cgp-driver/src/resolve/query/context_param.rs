@@ -1,14 +1,21 @@
 //! Reading the reserved `__Context__` parameter the CGP macros give their generated impls.
 
+use cargo_cgp_facts::{
+    ContextParamFinder, ContextParamFinderComponent, HasDefIdType, HasSpanType,
+    MacroImplRecognizer, MacroImplRecognizerComponent,
+};
 use cargo_cgp_item_names::{
     CGP_BUILDER_MACRO, CGP_FN_MACRO, CGP_IMPL_CONTEXT_PARAM, CGP_IMPL_MACRO, CGP_MODULE_MACRO,
 };
 use cargo_cgp_macro_names::invokes_macro;
+use cgp::prelude::*;
 use rustc_hir::{GenericParamKind, ItemKind, ParamName};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::hygiene::{ExpnKind, MacroKind};
+
+use crate::resolve::query::HasTcx;
 
 /// Whether the impl declares a type parameter named `__Context__`, the reserved context the CGP
 /// macros give their generated impls. Read from the HIR, so no query on the impl is forced.
@@ -68,4 +75,24 @@ pub fn is_cgp_builder_impl(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
             matches!(expansion.kind, ExpnKind::Macro(MacroKind::Attr, macro_name)
                 if invokes_macro(macro_name.as_str(), CGP_BUILDER_MACRO))
         })
+}
+
+/// Recognizes an impl by the macros that its tokens come from, as [`is_cgp_definition_impl`] does.
+#[cgp_impl(new RecognizeByExpansion)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> MacroImplRecognizer {
+    fn is_definition_impl(&self, impl_did: DefId) -> bool {
+        is_cgp_definition_impl(self.tcx(), impl_did)
+    }
+}
+
+/// Reads the parameter off a local impl's source, as [`context_param_span`] does.
+#[cgp_impl(new ReadContextParam)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasSpanType.{Span = Span})]
+impl<'tcx> ContextParamFinder {
+    fn context_param_span(&self, impl_did: DefId) -> Option<Span> {
+        context_param_span(self.tcx(), impl_did.as_local()?)
+    }
 }

@@ -10,6 +10,7 @@ mod dispatch_walk;
 mod item_name;
 mod key;
 mod local_type;
+mod macro_impl;
 mod namespace;
 mod owner_impl;
 mod path;
@@ -45,6 +46,10 @@ pub use key::{
     OwnNameKeyDescriber, OwnNameKeyDescriberComponent,
 };
 pub use local_type::{CanRecognizeLocalType, LocalTypeRecognizer, LocalTypeRecognizerComponent};
+pub use macro_impl::{
+    CanFindContextParam, CanRecognizeMacroImpl, ContextParamFinder, ContextParamFinderComponent,
+    MacroImplRecognizer, MacroImplRecognizerComponent,
+};
 pub use namespace::{CanRecognizeNamespace, NamespaceRecognizer, NamespaceRecognizerComponent};
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};
 pub use path::{CanSplitPath, PathSplitter, PathSplitterComponent};

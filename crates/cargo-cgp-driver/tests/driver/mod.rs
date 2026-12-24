@@ -18,6 +18,7 @@ pub mod help;
 pub mod keys;
 pub mod leaf_cx;
 pub mod local_types;
+pub mod macro_impls;
 pub mod namespaces;
 pub mod order;
 pub mod owner_impls;

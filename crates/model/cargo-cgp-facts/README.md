@@ -81,7 +81,8 @@ More questions have a trait each:
   words a key as well, with each type by its shortest path.
 - **Impls:** `CanFindOwnerImpl` asks whether a type implements a trait by an impl of its own.
   `CanCheckHolds` asks whether the impls satisfy a requirement, and `CanCheckHoldsUnder` whether
-  they do together with the bounds that a definition declares.
+  they do together with the bounds that a definition declares. `CanRecognizeMacroImpl` asks whether
+  one of CGP's macros wrote an impl, and `CanFindContextParam` where that macro was called.
 - **Extensible data:** `CanReadBuilderStep` asks what a builder step builds, and
   `CanNameBuilderStepMethod` which method runs the step. `CanReadDispatchWalk` asks which method a
   hidden trait runs on the variants of an enum, and `CanReadDispatchStep` which variant is next.
