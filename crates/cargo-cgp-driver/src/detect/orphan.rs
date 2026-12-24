@@ -4,8 +4,7 @@
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
-    CGP_COMPONENT_CRATE, CGP_MACRO_CRATE, CGP_MACRO_NAME_PREFIX, DELEGATE_COMPONENT_TRAIT,
-    NAMESPACE_TABLE_PARAM,
+    CGP_COMPONENT_CRATE, CGP_MACRO_NAME_PREFIX, DELEGATE_COMPONENT_TRAIT, NAMESPACE_TABLE_PARAM,
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizer, CgpMacroSpanRecognizerComponent, HasOrphanCandidateType,
@@ -18,7 +17,8 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::query::{
-    HasTcx, byte_range, is_cgp_item, is_namespace_lookup_trait, local_trait_impls,
+    HasTcx, byte_range, is_cgp_item, is_from_macro_of_cgp, is_namespace_lookup_trait,
+    local_trait_impls,
 };
 
 /// Lists the registrations by a scan of the crate's impls.
@@ -107,18 +107,9 @@ fn orphan_impls(tcx: TyCtxt<'_>) -> Vec<(DefId, DefId, Ty<'_>)> {
 }
 
 /// Whether `span` comes from a CGP macro's expansion. Every construct that registers into a
-/// namespace is a `cgp_`-named macro of CGP's proc-macro crate. Reading the macro's definition
-/// holds under a renaming import and rejects a program's own macro of a similar name.
+/// namespace is a `cgp_`-named macro of CGP's proc-macro crate.
 fn is_from_cgp_macro(tcx: TyCtxt<'_>, span: Span) -> bool {
-    span.macro_backtrace().any(|expansion| {
-        expansion.macro_def_id.is_some_and(|macro_did| {
-            tcx.crate_name(macro_did.krate).as_str() == CGP_MACRO_CRATE
-                && tcx
-                    .item_name(macro_did)
-                    .as_str()
-                    .starts_with(CGP_MACRO_NAME_PREFIX)
-        })
-    })
+    is_from_macro_of_cgp(tcx, span, |name| name.starts_with(CGP_MACRO_NAME_PREFIX))
 }
 
 /// Whether `ty` is a type this crate defines, through any references, which the orphan rule looks

@@ -9,8 +9,8 @@ use cargo_cgp_check_tables::{
 };
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
-    CGP_COMPONENT_CRATE, CGP_MACRO_CRATE, CHECK_COMPONENTS_MACRO,
-    DELEGATE_AND_CHECK_COMPONENTS_MACRO, IS_PROVIDER_FOR_TRAIT,
+    CGP_COMPONENT_CRATE, CHECK_COMPONENTS_MACRO, DELEGATE_AND_CHECK_COMPONENTS_MACRO,
+    IS_PROVIDER_FOR_TRAIT,
 };
 use cargo_cgp_macro_names::invokes_macro;
 use cgp::prelude::*;
@@ -25,7 +25,7 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 use crate::resolve::query::{
     HasTcx, RustcFactTypes, can_use_component_supertrait, check_impls_at, find_cgp_trait,
-    fresh_impl_ref, marker_to_consumer,
+    fresh_impl_ref, is_from_macro_of_cgp, marker_to_consumer,
 };
 
 /// Finds the impl by the span of its `Self` type, as [`check_impls_at`] does.
@@ -162,20 +162,15 @@ pub fn check_macro_at(span: Span) -> Option<CheckForm> {
     }
 }
 
-/// Whether one of CGP's check macros wrote `span`. The test reads the macro's definition, so an
-/// import under another name changes nothing, and a program's own macro of the same name does not
-/// count.
+/// Whether one of CGP's check macros wrote `span`, by the macro's definition.
 ///
 /// Precondition: name resolution is over, since the answer comes from a query. [`check_macro_at`]
 /// needs none.
 pub fn is_from_cgp_check_macro(tcx: TyCtxt<'_>, span: Span) -> bool {
-    span.macro_backtrace().any(|expansion| {
-        expansion.macro_def_id.is_some_and(|macro_did| {
-            tcx.crate_name(macro_did.krate).as_str() == CGP_MACRO_CRATE
-                && matches!(
-                    tcx.item_name(macro_did).as_str(),
-                    CHECK_COMPONENTS_MACRO | DELEGATE_AND_CHECK_COMPONENTS_MACRO
-                )
-        })
+    is_from_macro_of_cgp(tcx, span, |name| {
+        matches!(
+            name,
+            CHECK_COMPONENTS_MACRO | DELEGATE_AND_CHECK_COMPONENTS_MACRO
+        )
     })
 }
