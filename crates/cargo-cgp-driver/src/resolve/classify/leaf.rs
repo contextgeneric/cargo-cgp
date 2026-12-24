@@ -2,7 +2,7 @@
 
 use std::marker::PhantomData;
 
-use cargo_cgp_bounds::{AssocTypeMismatch, Bound};
+use cargo_cgp_bounds::{AssocTypeMismatch, CanNameOrdinaryBound as _};
 use cargo_cgp_facts::{CanRecognizeDeadEndLookup as _, ProjectionMismatch};
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue, FieldTypeMismatch};
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
@@ -10,16 +10,14 @@ use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::{CanNameUnmetLookup as _, CanReadUnmetLookup as _};
 use cargo_cgp_wiring::CanDecideNamespaceLookup as _;
 use cgp::core::field::impls::CanUpcast as _;
-use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::classify::{
     bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
-    dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type, has_named_fields,
-    required_field_type, similar_field, tuple_index_tag, unset_builder_field,
+    dispatch_mismatch_owner, field_issue, field_type, has_named_fields, required_field_type,
+    similar_field, tuple_index_tag, unset_builder_field,
 };
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
     RustcFactTypes, abstract_type_component_marker, decode_symbol, is_cgp_item, owner_has_impl_of,
     projected_type, type_name,
@@ -42,10 +40,10 @@ use crate::resolve::query::{
 /// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
 /// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; a `#[cgp_auto_dispatch]` walk's
 /// bound on a variant's payload becomes the [`bound_shape_leaf`]; any other bound becomes a
-/// [`Leaf::Bound`] restating it as `self: Trait`, with the [`dyn_bound_hint`] of a `UseDyn`
-/// component's bound on its field's value.
+/// [`Leaf::Bound`] restating it as `self: Trait` ([`ordinary_bound`]).
 ///
 /// [`delegate_leaf_shape`]: cargo_cgp_providers::CanDecideDelegateLeaf::delegate_leaf_shape
+/// [`ordinary_bound`]: cargo_cgp_bounds::CanNameOrdinaryBound::ordinary_bound
 pub fn classify_leaf<'tcx>(
     cx: RustcCx<'_, 'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
@@ -94,18 +92,7 @@ pub fn classify_leaf<'tcx>(
     if let Some(leaf) = bound_shape_leaf(tcx, leaf_ref, context, parent) {
         return Some(leaf);
     }
-    // A `UseDyn` component's bound on its field's value names what the field must hold.
-    let fix = dyn_bound_hint(tcx, leaf_ref, parent);
-    // An empty list in the bound reads as the `Product![]` the program wrote.
-    let leaf_ref = fold_empty_lists(tcx, leaf_ref);
-    Some(Leaf::Bound(Bound {
-        summary: format!(
-            "{}: {}",
-            leaf_ref.self_ty(),
-            leaf_ref.print_only_trait_path()
-        ),
-        fix,
-    }))
+    Some(Leaf::Bound(cx.ordinary_bound(leaf_ref, parent)))
 }
 
 /// Classify an unmet `HasField` for the field `name`: a field present with another type when the

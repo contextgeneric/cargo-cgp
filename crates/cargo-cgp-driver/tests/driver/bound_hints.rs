@@ -1,7 +1,6 @@
 //! What a `UseDyn` field must hold for a bound on it, over impls that the compiler collected.
 
-use cargo_cgp_bounds::BoundHint;
-use cargo_cgp_driver::resolve::classify::dyn_bound_hint;
+use cargo_cgp_bounds::{BoundHint, CanDecideDynBoundHint as _};
 use rustc_middle::ty;
 
 use crate::driver::subject::{trait_named, with_subject};
@@ -32,11 +31,11 @@ fn check_hint(bound: &str, provider: &str, parent: &str, value: &str, expected: 
         let leaf_ref = obligation(bound, types[0]);
         let parent_ref = obligation(parent, types[1]);
         assert_eq!(
-            dyn_bound_hint(cx.tcx, leaf_ref, Some(parent_ref)),
+            cx.dyn_bound_hint(leaf_ref, Some(parent_ref)),
             expected,
             "`{bound}` under `{provider}: {parent}`"
         );
-        assert_eq!(dyn_bound_hint(cx.tcx, leaf_ref, None), None, "no parent");
+        assert_eq!(cx.dyn_bound_hint(leaf_ref, None), None, "no parent");
     });
 }
 

@@ -2,6 +2,9 @@
 //! or the labels' and the extensible data's that it uses. The context's own module wires those that
 //! the `query` layer reads.
 
+use cargo_cgp_bounds::{
+    BoundPrinterComponent, DynProviderReaderComponent, DynTraitRecognizerComponent,
+};
 use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
     DeadEndLookupRecognizerComponent, TyRendererComponent,
@@ -23,10 +26,10 @@ use cgp::prelude::*;
 
 use crate::resolve::classify::{
     AskWithProvider, CompareKeyDefinitions, CompareWithoutLifetimes, MatchOneArgument,
-    NameTraitOfObligation, ReadAdaptingImpls, ReadBoundOfJoin, ReadDelegateBound,
+    NameTraitOfObligation, PrintFoldedBound, ReadAdaptingImpls, ReadBoundOfJoin, ReadDelegateBound,
     ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound, ReadShapeOfTy, ReadUnexpandedImpl,
-    RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchEveryTrait,
-    SearchProviderForImpls, SearchRegistrations, SpellPathCons,
+    ReadUseDynObligation, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
+    SearchAsDynImpl, SearchEveryTrait, SearchProviderForImpls, SearchRegistrations, SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
@@ -60,6 +63,9 @@ delegate_components! {
         NamespaceJoinReaderComponent: ReadBoundOfJoin,
         RegisteredPathFinderComponent: SearchRegistrations,
         NamespaceLookupReaderComponent: ReadLookupOfBound,
+        BoundPrinterComponent: PrintFoldedBound,
+        DynProviderReaderComponent: ReadUseDynObligation,
+        DynTraitRecognizerComponent: SearchAsDynImpl,
     }
 }
 
@@ -91,5 +97,8 @@ check_components! {
         NamespaceJoinReaderComponent,
         RegisteredPathFinderComponent,
         NamespaceLookupReaderComponent,
+        BoundPrinterComponent,
+        DynProviderReaderComponent,
+        DynTraitRecognizerComponent,
     }
 }

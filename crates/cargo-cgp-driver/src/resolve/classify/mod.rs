@@ -9,14 +9,14 @@
 //! the facts `dispatch_payload` reads about a dispatched payload and `error_kind` about a raiser's
 //! source.
 //!
-//! The crates of missing wiring and of provider problems decide their own leaves, and ask the
-//! compiler's context for what they need. `reportable` reads a lookup in a delegation table, with
-//! the shapes that tell a missing entry from a dead-end, `known` a provider obligation that is
-//! known well enough to confirm a fix against, and `namespace_lookup` a bound that looks a key up
-//! in a namespace. `fact_wiring` wires these answers on the context. The fix facts a leaf's `help`
-//! names are read in `fix`. The compiler queries these share with the walk and the detectors, such
-//! as the type an owner supplies for a projected associated type, live in the [query
-//! layer](crate::resolve::query).
+//! The crates of missing wiring, of provider problems, and of unmet bounds decide their own leaves,
+//! and ask the compiler's context for what they need. `reportable` reads a lookup in a delegation
+//! table, with the shapes that tell a missing entry from a dead-end, `known` a provider obligation
+//! that is known well enough to confirm a fix against, and `namespace_lookup` a bound that looks a
+//! key up in a namespace. `printed_bound` prints an ordinary bound. `fact_wiring` wires these
+//! answers on the context. The fix facts a leaf's `help` names are read in `fix`. The compiler
+//! queries these share with the walk and the detectors, such as the type an owner supplies for a
+//! projected associated type, live in the [query layer](crate::resolve::query).
 
 mod bound_leaf;
 mod copied_field;
@@ -29,6 +29,7 @@ mod fix;
 mod known;
 mod leaf;
 mod namespace_lookup;
+mod printed_bound;
 mod reportable;
 
 pub use bound_leaf::*;
@@ -41,4 +42,5 @@ pub use fix::*;
 pub use known::*;
 pub use leaf::*;
 pub use namespace_lookup::*;
+pub use printed_bound::*;
 pub use reportable::*;

@@ -1,63 +1,62 @@
-//! What a `UseDyn` component needs where its field's value lacks the generated dyn trait.
+//! What the decision on a `UseDyn` field's value asks of the compiler.
 
-use cargo_cgp_bounds::BoundHint;
+use cargo_cgp_bounds::{
+    DynProvider, DynProviderReader, DynProviderReaderComponent, DynTraitRecognizer,
+    DynTraitRecognizerComponent, HasDynProviderType,
+};
+use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
 use cargo_cgp_item_names::{AS_DYN_TYPE, CGP_COMPONENT_CRATE, USE_DYN_TYPE};
-use rustc_middle::ty::print::PrintTraitRefExt as _;
-use rustc_middle::ty::{self, TyCtxt};
+use cgp::prelude::*;
+use rustc_middle::ty::{self, Ty};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::data::{partial_value, read_partial};
-use crate::resolve::label::fold_empty_lists;
-use crate::resolve::query::{consumer_of_provider, decode_symbol, is_cgp_item};
+use crate::resolve::query::{HasTcx, is_cgp_item};
 
-/// The hint for the ordinary bound `leaf_ref` that the impl of `parent`, a provider-trait
-/// obligation on `UseDyn<Tag>`, puts on the value its field holds, or `None` for any other bound.
-///
-/// The bound's trait is the one that `#[derive_dyn]` generates, recognized by its impl for
-/// `AsDyn`. The impl's other bounds, such as the field value's `Deref`, get no hint, since the
-/// field's trait object is not their trait. The context is the provider trait's first type
-/// argument after the provider. On a partial value, the hint says that dyn providers are not
-/// supported there, since the field's trait object is over the struct rather than its builder.
-/// Otherwise it names the field and the generated trait the field must hold.
-pub fn dyn_bound_hint<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    leaf_ref: ty::TraitRef<'tcx>,
-    parent: Option<ty::TraitRef<'tcx>>,
-) -> Option<BoundHint> {
-    let parent = parent?;
-    let ty::Adt(provider, provider_args) = parent.self_ty().kind() else {
-        return None;
-    };
-    if !is_cgp_item(tcx, provider.did(), USE_DYN_TYPE, CGP_COMPONENT_CRATE)
-        || !is_generated_dyn_trait(tcx, leaf_ref.def_id)
-    {
-        return None;
+/// Recognizes `UseDyn` by its definition, and reads the obligation's arguments.
+#[cgp_impl(new ReadUseDynObligation)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasDynProviderType.{open DynProvider},
+)]
+impl<'tcx> DynProviderReader {
+    fn dyn_provider(&self, obligation: TraitRef) -> Option<DynProvider> {
+        let ty::Adt(provider, args) = obligation.self_ty().kind() else {
+            return None;
+        };
+        if !is_cgp_item(
+            self.tcx(),
+            provider.did(),
+            USE_DYN_TYPE,
+            CGP_COMPONENT_CRATE,
+        ) {
+            return None;
+        }
+        Some(DynProvider {
+            provider_trait: obligation.def_id,
+            tag: args.type_at(0),
+            // The context is the first type argument after `Self`: a component's lifetime
+            // parameters sort ahead of it.
+            context: obligation.args.types().nth(1)?,
+        })
     }
-    let context = parent.args.types().nth(1)?;
-    if let Some(partial) = read_partial(tcx, context) {
-        return Some(BoundHint::DynOnPartial {
-            context: partial_value(&partial),
-        });
-    }
-    let field = decode_symbol(tcx, provider_args.type_at(0))?;
-    let consumer = consumer_of_provider(tcx, parent.def_id, None)?;
-    Some(BoundHint::DynField {
-        field,
-        dyn_trait: fold_empty_lists(tcx, leaf_ref)
-            .print_only_trait_path()
-            .to_string(),
-        consumer: tcx.item_name(consumer).to_string(),
-    })
 }
 
-/// Whether `def_id` is a trait `#[derive_dyn]` generates: one with an impl for `cgp-component`'s
-/// `AsDyn<P>`, the value form of every provider.
-fn is_generated_dyn_trait(tcx: TyCtxt<'_>, def_id: DefId) -> bool {
-    tcx.is_trait(def_id)
-        && tcx.all_impls(def_id).any(|impl_did| {
+/// Looks for an impl of the trait for `cgp-component`'s `AsDyn<P>`, the value form of every
+/// provider.
+#[cgp_impl(new SearchAsDynImpl)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
+impl<'tcx> DynTraitRecognizer {
+    fn is_generated_dyn_trait(&self, bound: TraitRef) -> bool {
+        let tcx = self.tcx();
+        tcx.all_impls(bound.def_id).any(|impl_did| {
             match tcx.impl_trait_ref(impl_did).skip_binder().self_ty().kind() {
                 ty::Adt(def, _) => is_cgp_item(tcx, def.did(), AS_DYN_TYPE, CGP_COMPONENT_CRATE),
                 _ => false,
             }
         })
+    }
 }

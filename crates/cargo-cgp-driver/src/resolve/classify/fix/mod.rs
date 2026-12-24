@@ -1,8 +1,8 @@
 //! The fix facts a leaf's `help` names, read once the leaf is classified.
 //!
 //! [`required_type`] reads the type a requirement gives a missing field, [`near_miss`] finds a
-//! similar field or variant the program wrote, [`dyn_field`] names what a `UseDyn` component's
-//! field must hold, and [`dispatch_mismatch`] what gives a dispatched variant's associated type.
+//! similar field or variant the program wrote, and [`dispatch_mismatch`] names what gives a
+//! dispatched variant's associated type.
 //!
 //! The other modules answer the compiler's part of what a domain's crate decides.
 //!
@@ -15,6 +15,9 @@
 //! For `cargo-cgp-wiring`, `routing` serves the statement that a context's wiring lacks when no
 //! lookup reaches the entries it wires for a component, and `key_segment` the generic key that a
 //! near miss without a parameter's segment should be written as.
+//!
+//! For `cargo-cgp-bounds`, `dyn_field` recognizes a `UseDyn` component and the trait that
+//! `#[derive_dyn]` generates for it.
 
 mod adapter;
 mod core_provider;

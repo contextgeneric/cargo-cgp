@@ -46,8 +46,11 @@ assert_eq!(
 );
 ```
 
-Each kind of cause is a plain struct, and a context chooses the provider that words it. The compiler
-side of `cargo-cgp` finds the causes, and this crate never sees a compiler type.
+It also finds the first of these kinds. `CanNameOrdinaryBound` restates a bound that fails, and
+says what the field of a provider chosen at runtime must hold, where the bound is on that field. It
+asks its context for the facts about the program that it needs, such as the name of a field. The
+compiler side of `cargo-cgp` answers them, so this crate never sees a compiler type. Each kind of
+cause is a plain struct, and a context chooses the provider that words it.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

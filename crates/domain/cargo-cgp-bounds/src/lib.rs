@@ -4,12 +4,22 @@
 
 mod code;
 mod describe;
+mod dyn_field;
 mod fix;
 mod help;
 mod leaves;
+mod ordinary_bound;
 
 pub use code::{DEP_ASSOC_TYPE_MISMATCH, DEP_ORDINARY_BOUND, DEP_UNBOUNDED_PARAMETER};
 pub use describe::{DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter};
+pub use dyn_field::{
+    CanDecideDynBoundHint, CanReadDynProvider, CanRecognizeDynTrait, DynProvider,
+    DynProviderReader, DynProviderReaderComponent, DynTraitRecognizer, DynTraitRecognizerComponent,
+    HasDynProviderType,
+};
 pub use fix::{BoundHint, DispatchMismatchOwner};
 pub use help::{HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter};
 pub use leaves::{AssocTypeMismatch, Bound, BoundLeaf, UnboundedParameter};
+pub use ordinary_bound::{
+    BoundPrinter, BoundPrinterComponent, CanNameOrdinaryBound, CanPrintBound,
+};
