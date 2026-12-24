@@ -33,12 +33,15 @@ pub mod dispatched_owner_types {
 #[use_type(HasTraitRefType.TraitRef, HasDispatchedOwnerType.DispatchedOwner)]
 pub trait CanFindDispatchedOwner {
     /// What gives an associated type of `bound`, when the obligation `parent` above it is a step of
-    /// the walk that dispatches an enum to its variants. Where `bound` is on `UseContext`, it is
-    /// what the context's wiring reaches for the payload.
+    /// the walk that dispatches an enum to its variants. Where `bound` asks `UseContext` for a
+    /// provider trait, it is what the context's wiring reaches for the payload.
     ///
     /// `None` when `parent` is no such step, when the trait of `bound` is neither a provider trait
     /// nor one that `#[cgp_auto_dispatch]` dispatches, and when the wiring reaches no type of the
-    /// program's own that gives the associated type.
+    /// program's own that gives the associated type. The search in the wiring follows a fixed
+    /// number of impls, so it also ends where the wiring leads back to itself.
+    ///
+    /// Precondition: `bound` holds no lifetime that a `for<'a>` around it introduces.
     fn dispatched_owner(&self, bound: TraitRef, parent: TraitRef) -> Option<DispatchedOwner>;
 }
 

@@ -15,6 +15,9 @@ pub trait CanReadRaiserEntry {
     /// `ErrorRaiserComponent`: a raiser, a table, or a redirect. `None` for any other key, a
     /// program's own of that name included, and for the entry for every key that the join of a
     /// namespace is.
+    ///
+    /// The type is the one that the entry writes, so on a generic table it can hold a parameter of
+    /// the table.
     fn raiser_delegate(&self, entry: &WiringEntry) -> Option<Ty>;
 }
 
@@ -24,6 +27,10 @@ pub trait CanReadRaiserEntry {
 /// its path, also when `raiser` is that redirect itself. Where it names `raiser` as another
 /// provider, the route is the key with it. `None` where the entry names another provider, or a
 /// redirect whose path has no spelling, and where the context has no entry of the key.
+///
+/// The entries on every instance of a generic context count, as [`CanListWiringEntries`] lists
+/// them, so the first can be that of another instance. An entry whose provider holds a parameter of
+/// the context names no `raiser`, which has a type in its place.
 ///
 /// Precondition: the lifetimes of `raiser` are erased, and that of [`CanPrintTy`].
 ///

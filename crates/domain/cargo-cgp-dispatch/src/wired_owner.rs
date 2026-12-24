@@ -70,13 +70,13 @@ pub fn wired_owner(&self, bound: TraitRef) -> Option<DispatchedOwner> {
             .into_iter()
             .find(|&next| next != current && routes(parts(next).trait_did))?;
         let BoundParts { trait_did, owner } = parts(current);
-        let kind = if trait_did == provider_trait {
-            DispatchMismatchOwner::Provider
-        } else {
-            DispatchMismatchOwner::PayloadImpl
+        let kind = match (trait_did == provider_trait, owner == context) {
+            (true, false) => DispatchMismatchOwner::Provider,
+            (false, true) => DispatchMismatchOwner::PayloadImpl,
+            // The context's own delegation, or a consumer trait of another type.
+            _ => continue,
         };
-        let serves = (kind == DispatchMismatchOwner::PayloadImpl) == (owner == context);
-        if serves && self.is_local_type(owner) && self.owner_has_impl_of(trait_did, owner) {
+        if self.is_local_type(owner) && self.owner_has_impl_of(trait_did, owner) {
             return Some(DispatchedOwner {
                 owner,
                 kind,

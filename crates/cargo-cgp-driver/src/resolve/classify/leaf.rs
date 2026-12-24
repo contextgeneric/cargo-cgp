@@ -36,8 +36,8 @@ use crate::resolve::query::RustcFactTypes;
 /// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
 /// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; a `#[cgp_auto_dispatch]` walk's
 /// bound on a variant's payload becomes the [`payload_cause`], and a raiser's bound on the kind of
-/// its source the [`source_cause`]; any other bound becomes a
-/// [`Leaf::Bound`] restating it as `self: Trait` ([`ordinary_bound`]).
+/// its source the [`source_cause`]; any other bound becomes a [`Leaf::Bound`] restating it as
+/// `self: Trait` ([`ordinary_bound`]).
 ///
 /// [`copied_field_type_mismatch`]:
 ///     cargo_cgp_fields::CanNameCopiedFieldMismatch::copied_field_type_mismatch

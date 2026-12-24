@@ -18,7 +18,7 @@ pub mod raised_source_types {
         pub source: Ty,
         /// The provider that raises it, with its lifetimes erased.
         pub raiser: Ty,
-        /// The context that it is raised for.
+        /// The context that it is raised for, as the obligation has it.
         pub context: Ty,
     }
 }
@@ -40,7 +40,8 @@ pub trait CanReadRaisedSource {
 pub trait CanCheckFormat {
     /// Whether the impls of the program, of its dependencies, and of the compiler itself implement
     /// the trait `format` for `source`. A type parameter has no such impl, whatever bounds the
-    /// program declares on it.
+    /// program declares on it. Lifetimes are left out of the answer, so an impl for one lifetime
+    /// alone counts.
     ///
     /// Precondition: `source` holds no lifetime that a `for<'a>` around it introduces.
     fn is_formatted_by(&self, source: Ty, format: FormatTrait) -> bool;

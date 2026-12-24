@@ -23,8 +23,11 @@ use crate::{
 /// - The enum is named where `context` is an enum that declares the variant. A context that the
 ///   walk is reached from in another way, such as a provider's, is not.
 /// - `None` where `parent` is no step, where `bound` is on another type than the payload or on a
-///   trait that is not dispatched, and where an impl of the trait is written for the payload. Such
-///   an impl fails further down, so implementing the trait is not the fix.
+///   trait that is not dispatched, and where an impl of the trait is written for the kind of the
+///   payload. Such an impl fails further down, so implementing the trait is not the fix.
+///
+/// The step of any walk counts. One that `#[derive_dispatch]` generates asks for a provider, and
+/// not for a trait of the payload, so no bound below it is taken.
 ///
 /// Precondition: `bound` does not hold, and that of [`CanPrintTy`].
 #[cgp_fn(CanNamePayloadCause)]

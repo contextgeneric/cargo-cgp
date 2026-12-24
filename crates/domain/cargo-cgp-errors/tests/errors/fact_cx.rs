@@ -19,6 +19,8 @@ pub enum TestTy {
     Named(&'static str),
     /// A redirect to a path, or to one that has no spelling.
     Redirect(Option<&'static str>),
+    /// A list of one type, which a message writes as a macro and the compiler does not.
+    List(&'static str),
 }
 
 /// An obligation of a test's program: a type, a trait, and the context that the trait takes.
@@ -127,7 +129,7 @@ impl RedirectReader {
     fn redirect_path(&self, delegate: Ty) -> Option<String> {
         match delegate {
             TestTy::Redirect(path) => path.map(str::to_owned),
-            TestTy::Named(_) => None,
+            _ => None,
         }
     }
 }
@@ -140,11 +142,12 @@ impl LocalTypeRecognizer {
     }
 }
 
-/// The type `ty` as a message names it.
+/// The type `ty` as the compiler prints it.
 fn print(ty: TestTy) -> String {
     match ty {
         TestTy::Named(name) => name.to_owned(),
-        other => format!("{other:?}"),
+        TestTy::List(name) => format!("Cons<{name}, Nil>"),
+        TestTy::Redirect(_) => format!("{ty:?}"),
     }
 }
 
@@ -160,7 +163,10 @@ impl TyPrinter {
 #[use_type(HasTyType.{Ty = TestTy})]
 impl TyRenderer {
     fn render_ty(&self, ty: Ty) -> String {
-        print(ty)
+        match ty {
+            TestTy::List(name) => format!("Product![{name}]"),
+            _ => print(ty),
+        }
     }
 }
 

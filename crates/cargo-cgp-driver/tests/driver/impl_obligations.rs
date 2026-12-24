@@ -22,7 +22,7 @@ const SHOP: &str = "pub trait IsPriced {}\n\
                     where Vec<T>: IsSold, T: HasUnit + Iterator<Item = u8>, T::Unit: IsSold {}\n\
                     impl<T: IsSold> IsPriced for T {}\n\
                     pub trait IsLent<T> {}\n\
-                    impl<'a, T> IsLent<&'a T> for App where &'a T: IsSold {}\n\
+                    impl<'a, T: ?Sized> IsLent<&'a T> for App where &'a T: IsSold {}\n\
                     pub trait IsKept {}\n\
                     impl IsKept for App {}\n\
                     pub trait IsHeld {}\n\
@@ -76,7 +76,7 @@ fn a_bound_loses_its_lifetimes() {
     check_bounds(
         "IsLent",
         "App, &'static u8",
-        Some(&["u8: Sized", "&u8: IsSold"]),
+        Some(&["u8: MetaSized", "&u8: IsSold"]),
     );
     check_bounds("IsHeld", "App", Some(&["App: Sized", "App: IsLent<&str>"]));
     with_subject(SHOP, "Subject = (App,)", |cx, tuple, _| {
@@ -84,6 +84,11 @@ fn a_bound_loses_its_lifetimes() {
         let bounds = cx.impl_obligations(ty::Binder::dummy(held).upcast(cx.tcx));
         let lent = *bounds.expect("an impl").last().expect("a bound");
         assert_eq!(lent.bound_vars().len(), 1, "{lent:?}");
+        // The bound is generic over a lifetime itself, which the bounds of its impl do not keep.
+        let inner = cx.impl_obligations(lent).expect("an impl");
+        let sold = *inner.last().expect("a bound");
+        assert_eq!(sold.bound_vars().len(), 0, "{sold:?}");
+        assert_eq!(sold.def_id(), trait_named(cx.tcx, "IsSold"));
         let asked = cx.trait_ref_of(lent);
         assert_eq!(asked.def_id, trait_named(cx.tcx, "IsLent"));
         assert_eq!(asked.self_ty(), tuple.tuple_fields()[0]);

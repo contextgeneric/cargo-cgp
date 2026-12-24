@@ -65,10 +65,18 @@ fn a_programs_own_trait_of_the_name_raises_nothing() {
 }
 
 // Property: a source is formatted by each trait that the impls implement for it, those that the
-//   impl needs in turn included. A type parameter is not formatted by either.
+//   impl needs in turn included, whatever lifetime an impl asks for. A type parameter is not
+//   formatted by either.
 #[test]
 fn a_source_is_formatted_by_the_impls() {
-    let items = "#[derive(Debug)]\npub struct Dumped;\npub struct Mute;";
+    let items = "use core::fmt;\n\
+                 #[derive(Debug)]\n\
+                 pub struct Dumped;\n\
+                 pub struct Mute;\n\
+                 pub struct Lent<'a>(pub &'a str);\n\
+                 impl fmt::Display for Lent<'static> {\n\
+                     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(self.0) }\n\
+                 }";
     for (alias, display, debug) in [
         ("Subject = String", true, true),
         ("Subject = &'static str", true, true),
@@ -76,6 +84,7 @@ fn a_source_is_formatted_by_the_impls() {
         ("Subject = Vec<Mute>", false, false),
         ("Subject = Dumped", false, true),
         ("Subject = Mute", false, false),
+        ("Subject = Lent<'static>", true, false),
         ("Subject<T> = T", false, false),
     ] {
         with_subject(items, alias, |cx, ty, _| {
@@ -89,8 +98,8 @@ fn a_source_is_formatted_by_the_impls() {
 }
 
 // Property: an entry of CGP's key gives what it maps the key to, without its lifetimes, whichever
-//   form it has. An entry of another key gives nothing, one of the program's own key of the name
-//   and the join of a namespace included.
+//   form it has, with a parameter of a generic table. An entry of another key gives nothing, one of
+//   the program's own key of the name and the join of a namespace included.
 #[test]
 fn only_an_entry_of_the_raisers_key_gives_a_raiser() {
     let items = "use cgp::core::error::{ErrorRaiserComponent, ErrorTypeProviderComponent};\n\
@@ -99,6 +108,9 @@ fn only_an_entry_of_the_raisers_key_gives_a_raiser() {
                  pub struct Raise<'a>(pub PhantomData<&'a str>);\n\
                  pub struct Bare;\n\
                  delegate_components! { Bare { ErrorRaiserComponent: Raise<'static> } }\n\
+                 pub struct Kept<T>(pub T);\n\
+                 pub struct Shop<T>(pub T);\n\
+                 delegate_components! { <T> Shop<T> { ErrorRaiserComponent: Kept<T> } }\n\
                  pub struct Opened;\n\
                  delegate_components! { Opened { open ErrorRaiserComponent; } }\n\
                  pub struct Named;\n\
@@ -110,6 +122,7 @@ fn only_an_entry_of_the_raisers_key_gives_a_raiser() {
                  delegate_components! { Joined { namespace ShopNs; } }";
     for (table, expected) in [
         ("Bare", Some("Raise<'_>")),
+        ("Shop<u8>", Some("Kept<T>")),
         ("Opened", Some("RedirectLookup<")),
         ("Named", None),
         ("Typed", None),

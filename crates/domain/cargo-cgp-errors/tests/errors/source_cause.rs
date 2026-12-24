@@ -4,7 +4,7 @@
 use cargo_cgp_errors::FormatTrait::{Debug, Display};
 use cargo_cgp_errors::{CanNameSourceCause as _, ErrorKindFix, ErrorRoute, SourceWithoutErrorKind};
 
-use super::fact_cx::TestTy::{Named, Redirect};
+use super::fact_cx::TestTy::{List, Named, Redirect};
 use super::fact_cx::{TestBound, TestFactCx, TestTy};
 
 /// The bound that `source` has an error kind.
@@ -109,6 +109,34 @@ fn the_entry_of_the_key_gives_the_route() {
     }
     let both = [("App", KEY, redirect), ("App", KEY, raise)];
     check_route(&both, Some(path));
+}
+
+// Property: the source and the context read as a message writes them, with a list as its macro. The
+//   raiser keeps the compiler's form, which the text passes over the whole message rewrite.
+#[test]
+fn a_list_reads_as_its_macro_in_the_source_and_the_context() {
+    let cx = TestFactCx {
+        entries: vec![("App", KEY, Some(List("Raise")))],
+        ..TestFactCx::default()
+    };
+    let unmet = on_app(List("u8"), "ErrorImplKind");
+    let on = |context| TestBound {
+        context,
+        ..on_app(List("Raise"), "ErrorRaiser")
+    };
+    let route = ErrorRoute::BareKey {
+        component: KEY.to_owned(),
+        provider: "Cons<Raise, Nil>".to_owned(),
+    };
+    let fix = ErrorKindFix {
+        route: Some(route),
+        ..ErrorKindFix::default()
+    };
+    let found = cx.source_cause(unmet, Some(on(Named("App"))));
+    assert_eq!(found, no_kind("Product![u8]", fix));
+    let found = cx.source_cause(unmet, Some(on(List("App"))));
+    let context = found.map(|cause| cause.context);
+    assert_eq!(context.as_deref(), Some("Product![App]"));
 }
 
 // Concern: the obligation above a source can be that of the redirect itself, which the entry then

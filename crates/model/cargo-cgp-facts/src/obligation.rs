@@ -31,8 +31,9 @@ pub trait CanReadImplObligations {
     /// constraint on an associated type, such as `Item = u8`. They stand in the order that the
     /// program wrote them, except that a bound with such a constraint can come before one without.
     ///
-    /// Lifetimes are erased from the bounds. An associated type in one is resolved where the
-    /// program settles it. A parameter of the impl that neither `obligation` nor the bounds settle
-    /// stays open, as a type that no impl for a particular type fits.
+    /// Lifetimes are erased from the bounds, one that `obligation` is generic over included, and a
+    /// bound stays generic over those of its own `for<'a>`. An associated type in one is resolved
+    /// where the program settles it. A parameter of the impl that neither `obligation` nor the
+    /// bounds settle stays open, as a type that no impl for a particular type fits.
     fn impl_obligations(&self, obligation: Obligation) -> Option<Vec<Obligation>>;
 }
