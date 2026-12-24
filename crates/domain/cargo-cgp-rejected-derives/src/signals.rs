@@ -1,7 +1,7 @@
 //! The phrasing of `#[derive(CgpData)]`'s own error on a variant that it rejects.
 //!
-//! Each match only makes a diagnostic a candidate. The driver still confirms the mistake before it
-//! rewrites or drops anything.
+//! The match only makes the derive's error known. The driver still confirms what a later failure
+//! follows from before it drops that failure.
 
 /// Whether a main message is `#[derive(CgpData)]`'s rejection of a variant with named fields or
 /// several unnamed fields: "the variant `Rect` holds named fields, but a variant holds one unnamed

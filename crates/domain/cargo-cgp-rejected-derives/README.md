@@ -10,8 +10,8 @@ Context-Generic Programming (CGP) extends Rust with pluggable trait implementati
 `#[derive(CgpData)]` lets generic code take an enum apart by its variants. The derive accepts a
 variant that holds one unnamed field or none, and rejects any other with an error of its own. The
 enum then lacks the derived traits, so each use of them fails as well. `cargo-cgp` shows the
-derive's error and drops the ones that follow from it. This crate recognizes the derive's error by
-its message:
+derive's error and drops a failure that only restates it. This crate recognizes the derive's error
+by its message:
 
 ```rust
 use cargo_cgp_rejected_derives::is_rejected_variant_text;

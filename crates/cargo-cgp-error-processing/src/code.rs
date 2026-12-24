@@ -53,5 +53,5 @@ pub const BUILDER_STEP_UNIMPLEMENTED: &str = "CGP-E051";
 // which words the steps.
 
 // The codes of the root causes that a dependency chain ends at (`CGP-E110` onward) are in the
-// crates under `crates/domain/`, which word them. So are those of each class of mistake that has a
-// crate there.
+// crates under `crates/domain/`, which word them. So are those of the classes of mistake that the
+// emitter recognizes before the resolver runs.

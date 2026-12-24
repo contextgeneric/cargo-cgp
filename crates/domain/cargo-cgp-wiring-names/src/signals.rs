@@ -1,7 +1,8 @@
 //! The rustc phrasings about an unresolved name that only the reports on a wiring name read.
 //!
-//! Each match only makes a diagnostic a candidate. The driver still confirms the mistake before it
-//! rewrites or drops anything.
+//! `unresolved_type_in_module` only makes a diagnostic a candidate, whose place in the wiring the
+//! driver then reads. `is_missing_type_parameter_help_text` finds the advice to drop from a report
+//! that is already confirmed.
 
 /// Whether a message is rustc's "you might be missing a type parameter" suggestion, which an
 /// unresolved name gets when it could be a generic parameter of the item around it. A wiring

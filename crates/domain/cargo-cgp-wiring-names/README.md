@@ -8,11 +8,11 @@ CGP's error toolchain, reports them.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and a type
 chooses its implementations in a table called its wiring. Its entries name components and providers,
-and a name that does not resolve leaves the compiler without the context to help. `cargo-cgp` says
-what is wrong with the name, and gives the right one where it can. This crate holds those mistakes
-with their codes and messages. A key may name a trait in place of its component, a component that is
-not in scope, or none at all. A provider, or a type in a path, may never be declared. The header of
-a provider may also derive a component that its module lacks, or one whose name differs:
+and the compiler reports a wrong name without its place in the wiring. `cargo-cgp` says what is
+wrong with the name, and gives the right one where it can. This crate holds those mistakes with
+their codes and messages. A key may name a trait in place of its component, a component that is not
+in scope, or none at all. A provider, or a type in a path, may never be declared. The header of a
+provider may also derive a component that its module lacks, or one whose name differs:
 
 ```rust
 use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};

@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-wiring-conflicts"
-description  = "The classes of CGP error in conflicting wiring, with their wording, for cargo-cgp."
+description  = "The classes of CGP error in wiring that Rust's coherence rules reject, with their wording, for cargo-cgp."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }
