@@ -57,11 +57,16 @@ pub trait CanRecognizeDispatchLookup {
 #[cgp_component(OtherArgumentsFinder)]
 #[use_type(HasTraitRefType.TraitRef)]
 pub trait CanFindOtherArguments {
-    /// The one argument of `parent` that no impl of the provider accepts, with those that its impls
-    /// take there. `None` when the provider has no impl of the trait for its own type, when every
-    /// argument is accepted or several are not, and when `parent` holds a type that is not known.
+    /// The one type argument of `parent` that no impl of the provider accepts, with those that its
+    /// impls take there. Each argument is judged on its own, so one impl may accept the first and
+    /// another the second.
     ///
-    /// Each type prints as the compiler prints it by default. The answer takes the trait solver, so
-    /// ask for it only where it decides something.
+    /// `None` when the trait of `parent` is no provider trait, when the provider has no impl of it
+    /// for its own type, when every argument is accepted or several are not, and when `parent`
+    /// holds a type that is not known.
+    ///
+    /// A type prints as the compiler prints it by default, except that CGP's type-level lists read
+    /// as the macros that write them, such as `Product![String, u8]`. The answer takes the trait
+    /// solver, so ask for it only where it decides something.
     fn provider_for_other_arguments(&self, parent: TraitRef) -> Option<ProviderForOtherArguments>;
 }

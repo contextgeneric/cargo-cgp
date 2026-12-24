@@ -12,7 +12,8 @@ use rustc_middle::ty::{self, Ty};
 use crate::driver::subject::{trait_named, with_subject};
 
 /// A component with a parameter, and its providers: `ShowText` has two impls, both for `App`,
-/// `ShowAll` one for every context and value, and `Table` none.
+/// `ShowEach` one for each context with another value, `ShowList` and `Dispatch` one for `App`,
+/// `ShowAll` one for every context and value, and `Table` none. `Plain` is an ordinary trait.
 const SHOP: &str = "use std::marker::PhantomData;\n\
                     #[cgp_component(Shower)]\n\
                     pub trait CanShow<Value> { fn show(&self, value: Value); }\n\
@@ -24,6 +25,18 @@ const SHOP: &str = "use std::marker::PhantomData;\n\
                     impl Shower<String> for App { fn show(&self, _value: String) {} }\n\
                     #[cgp_impl(ShowText)]\n\
                     impl<T> Shower<Vec<T>> for App { fn show(&self, _value: Vec<T>) {} }\n\
+                    #[cgp_impl(new ShowEach)]\n\
+                    impl Shower<String> for App { fn show(&self, _value: String) {} }\n\
+                    #[cgp_impl(ShowEach)]\n\
+                    impl Shower<u8> for Other { fn show(&self, _value: u8) {} }\n\
+                    #[cgp_impl(new ShowList)]\n\
+                    impl Shower<Product![String, u8]> for App {\n\
+                        fn show(&self, _value: Product![String, u8]) {}\n\
+                    }\n\
+                    #[cgp_impl(Dispatch<T>)]\n\
+                    impl<T> Shower<String> for App { fn show(&self, _value: String) {} }\n\
+                    pub trait Plain<Value> {}\n\
+                    impl Plain<u8> for Table {}\n\
                     #[cgp_impl(new ShowAll)]\n\
                     impl<Value> Shower<Value> { fn show(&self, _value: Value) {} }";
 
@@ -94,6 +107,27 @@ fn an_argument_of_the_obligation_is_no_table_of_the_provider() {
     });
 }
 
+// Concern: the owner of a lookup comes with its lifetimes erased, and the obligation above it may
+//   keep its own.
+// Handled: both questions erase the obligation's before they compare.
+#[test]
+fn a_lifetime_of_the_obligation_does_not_hide_the_owner() {
+    let owner = "Dispatch<&'static u8>";
+    with_parent(
+        &format!("{owner}, {owner}, App, u8"),
+        |cx, types, parent| {
+            let erased = cx.tcx.erase_and_anonymize_regions(types[0]);
+            assert_ne!(erased, types[0], "the obligation keeps a lifetime");
+            assert!(cx.is_blanket_dead_end(erased, parent));
+        },
+    );
+    let types = format!("{owner}, Dispatch<{owner}>, App, u8");
+    with_parent(&types, |cx, types, parent| {
+        let erased = cx.tcx.erase_and_anonymize_regions(types[0]);
+        assert!(cx.is_dispatch_lookup(erased, parent));
+    });
+}
+
 /// Check the cause that the compiler's context finds for `parent`, as [`with_parent`] takes it.
 fn check_other_arguments(parent: &str, expected: Option<ProviderForOtherArguments>) {
     with_parent(parent, |cx, _, parent_ref| {
@@ -125,18 +159,43 @@ fn the_one_argument_without_an_impl_is_named() {
     check_other_arguments("ShowText, Other, String", cause(None, &["App"], "Other"));
 }
 
-// Property: nothing is named when several arguments lack an impl, when none does, or when the
-//   provider has no impl of the trait.
+// Property: a type-level list in the cause reads as the macro that writes it.
+#[test]
+fn a_list_reads_as_its_macro() {
+    let cause = ProviderForOtherArguments {
+        provider: "ShowList".to_owned(),
+        provider_trait: "Shower".to_owned(),
+        param: Some("Value".to_owned()),
+        provided: vec!["Product![String, u8]".to_owned()],
+        required: "Product![u8]".to_owned(),
+    };
+    check_other_arguments("ShowList, App, Product![u8]", Some(cause));
+}
+
+// Property: nothing is named when several arguments lack an impl, when none does, also where no one
+//   impl accepts them all, or when the provider has no impl of the trait.
 #[test]
 fn no_argument_is_named_when_one_does_not_explain_it() {
     for parent in [
         "ShowText, Other, u8",
         "ShowText, App, Vec<u8>",
         "ShowAll, Other, u8",
+        "ShowEach, Other, String",
         "Table, App, String",
     ] {
         check_other_arguments(parent, None);
     }
+}
+
+// Property: an obligation on an ordinary trait gives no cause, although its type has an impl for
+//   another argument.
+#[test]
+fn an_ordinary_trait_gives_no_cause() {
+    with_subject(SHOP, "Subject = (Table, String)", |cx, tuple, _| {
+        let plain = trait_named(cx.tcx, "Plain");
+        let parent = ty::TraitRef::new(cx.tcx, plain, tuple.tuple_fields().iter());
+        assert_eq!(cx.provider_for_other_arguments(parent), None);
+    });
 }
 
 // Concern: an obligation of a generic item holds a type that is not known, so an impl that does not
