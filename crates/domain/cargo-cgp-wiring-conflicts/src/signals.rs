@@ -1,7 +1,7 @@
 //! The rustc phrasing of an orphan-rule error on a CGP registration.
 //!
-//! Each match only makes a diagnostic a candidate. The driver still confirms the mistake before it
-//! rewrites or drops anything.
+//! The match only makes a diagnostic a candidate. The decision on the program's registrations still
+//! confirms the mistake before anything is rewritten.
 
 /// Whether a main message is the orphan-rule `E0210` naming a CGP machinery type parameter: "type
 /// parameter `__Components__` must be used as an argument to some local type". The

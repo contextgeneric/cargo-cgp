@@ -3,13 +3,12 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
 use cargo_cgp_facts::{CanDescribeKeyByOwnName, CanNameItem, CanReadByteRange, HasSpanType};
-use cargo_cgp_wiring_conflicts::OrphanConflict;
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
-use crate::detect::orphan_candidate::{
+use crate::{
     CanListOrphanCandidates, CanReadOrphanTrigger, CanRecognizeCgpMacroSpan,
-    HasOrphanCandidateType, OrphanCandidate,
+    HasOrphanCandidateType, OrphanCandidate, OrphanConflict,
 };
 
 /// The orphan-rule namespace registration that an `E0210` or an `E0117` at `caret` is about, or

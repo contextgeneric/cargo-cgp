@@ -49,10 +49,14 @@ assert_eq!(
 ```
 
 Of the entries that collide, only a redirected key has a help, and only when the program names its
-provider. The compiler already marks both entries of each collision. The crate also recognizes the
-compiler's message about the orphan rule by its text. Each class of mistake is a plain struct, and a
-context chooses the provider that words it. The compiler side of `cargo-cgp` recognizes the
-mistakes, and this crate never sees a compiler type.
+provider. The compiler already marks both entries of each collision. Each class of mistake is a plain
+struct, and a context chooses the provider that words it.
+
+For a registration that the orphan rule rejects, the crate also decides which one an error is about.
+`OrphanConflictStage` picks the error by its code and message. It then asks its context which
+registrations the program holds, and where. A test can answer that from a list, since neither the
+question nor the answer names a compiler type. The compiler side of `cargo-cgp` recognizes the
+entries that collide.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

@@ -7,17 +7,16 @@ use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_MACRO_CRATE, CGP_MACRO_NAME_PREFIX, DELEGATE_COMPONENT_TRAIT,
     NAMESPACE_TABLE_PARAM,
 };
-use cargo_cgp_wiring_conflicts::OrphanTrigger;
+use cargo_cgp_wiring_conflicts::{
+    CgpMacroSpanRecognizer, CgpMacroSpanRecognizerComponent, HasOrphanCandidateType,
+    OrphanCandidate, OrphanCandidateLister, OrphanCandidateListerComponent, OrphanTrigger,
+    OrphanTriggerReader, OrphanTriggerReaderComponent,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::detect::orphan_candidate::{
-    CgpMacroSpanRecognizer, CgpMacroSpanRecognizerComponent, HasOrphanCandidateType,
-    OrphanCandidate, OrphanCandidateLister, OrphanCandidateListerComponent, OrphanTriggerReader,
-    OrphanTriggerReaderComponent,
-};
 use crate::resolve::query::{
     HasTcx, byte_range, is_cgp_item, is_namespace_lookup_trait, local_trait_impls,
 };

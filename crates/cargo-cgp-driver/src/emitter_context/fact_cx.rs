@@ -2,13 +2,13 @@
 //! facts that the class detectors read. The resolver's module wires the others, beside the type.
 
 use cargo_cgp_stage::{FactCxBuilder, FactCxBuilderComponent};
+use cargo_cgp_wiring_conflicts::{
+    CgpMacroSpanRecognizerComponent, OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
-use crate::detect::{
-    CgpMacroSpanRecognizerComponent, ListOrphanImpls, OrphanCandidateListerComponent,
-    OrphanTriggerReaderComponent, ReadTriggerOfTableParam, RecognizeByMacroDefinition,
-};
+use crate::detect::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
 

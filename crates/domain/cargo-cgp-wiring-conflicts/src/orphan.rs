@@ -43,7 +43,7 @@ fn orphan_phrase(key: &WiringKey) -> String {
         WiringKey::Component(name) => format!("component `{name}`"),
         WiringKey::Type(name) => format!("type `{name}`"),
         WiringKey::Path(path) => format!("path `{path}`"),
-        // The driver reports no orphan conflict for a blanket forwarding, which joins a namespace
+        // The decision gives no orphan conflict for a blanket forwarding, which joins a namespace
         // and registers nothing, so no report reaches this arm.
         WiringKey::Blanket(name) => format!("`{name}`"),
     }

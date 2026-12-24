@@ -1,8 +1,9 @@
 //! What the decision on an orphan-rule error asks of the compiler.
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
-use cargo_cgp_wiring_conflicts::OrphanTrigger;
 use cgp::prelude::*;
+
+use crate::OrphanTrigger;
 
 /// The registration that an orphan-rule error may be about, over the context's types.
 #[cgp_module(HasOrphanCandidateType)]

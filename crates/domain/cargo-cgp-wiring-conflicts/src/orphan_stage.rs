@@ -7,10 +7,9 @@ use cargo_cgp_stage::{
     CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf, Stage,
     StageComponent,
 };
-use cargo_cgp_wiring_conflicts::{OrphanConflict, mentions_orphan_param_text};
 use cgp::prelude::*;
 
-use crate::detect::ClassifyOrphanConflict;
+use crate::{ClassifyOrphanConflict, OrphanConflict, mentions_orphan_param_text};
 
 /// Rewords the `E0210` (or its sibling `E0117`) of a crate registering wiring into a foreign
 /// namespace keyed on a foreign key. The raw error names the machinery parameter and frames a
