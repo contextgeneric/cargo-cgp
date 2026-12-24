@@ -8,13 +8,17 @@
 //! write instead. A missing component's routing hint asks the same of a context's join: whether the
 //! namespace it joins routes the component at all.
 
+use cargo_cgp_facts::{
+    HasDefIdType, HasTyType, JoinedDelegateReader, JoinedDelegateReaderComponent,
+};
 use cargo_cgp_item_names::DELEGATE_ASSOC;
+use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Unnormalized};
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::query::bounding_trait_ref;
+use crate::resolve::query::{HasTcx, bounding_trait_ref};
 
 /// What a blanket forwarding maps `concrete_key` to: its `Delegate` for that key, which a redirect
 /// makes a `RedirectLookup`. `blanket_impl_did` is the forwarding impl and `blanket_key` its
@@ -65,4 +69,14 @@ fn normalize<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<Ty<'tcx>> {
         return None;
     }
     Some(tcx.erase_and_anonymize_regions(normalized))
+}
+
+/// Has the trait solver resolve the forwarding for the key, as [`namespace_delegate`] does.
+#[cgp_impl(new ResolveForwarding)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> JoinedDelegateReader {
+    fn joined_delegate(&self, join_did: DefId, join_key: Ty, key: Ty) -> Option<Ty> {
+        namespace_delegate(self.tcx(), join_did, join_key, key)
+    }
 }

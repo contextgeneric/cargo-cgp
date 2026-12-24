@@ -17,13 +17,13 @@ use cargo_cgp_facts::{
     ComponentParamsReaderComponent, ConsumerTraitFinderComponent, ContextParamFinderComponent,
     DefIdTypeProviderComponent, DelegateReaderComponent, DispatchStepReaderComponent,
     DispatchWalkReaderComponent, HoldsCheckerComponent, HoldsUnderCheckerComponent,
-    ImportPathFinderComponent, ItemNamerComponent, KeyDescriberComponent,
-    KeyedTraitFinderComponent, LocalTypeRecognizerComponent, MacroImplRecognizerComponent,
-    NamespaceRecognizerComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
-    OwnerImplFinderComponent, PathSplitterComponent, ProjectionResolverComponent,
-    ProviderTraitFinderComponent, RedirectReaderComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
-    WiringEntryListerComponent,
+    ImportPathFinderComponent, ItemNamerComponent, JoinedDelegateReaderComponent,
+    KeyDescriberComponent, KeyedTraitFinderComponent, LocalTypeRecognizerComponent,
+    MacroImplRecognizerComponent, NamespaceRecognizerComponent, ObligationTypeProviderComponent,
+    OwnNameKeyDescriberComponent, OwnerImplFinderComponent, PathSplitterComponent,
+    ProjectionResolverComponent, ProviderTraitFinderComponent, RedirectReaderComponent,
+    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefTypeProviderComponent,
+    TyTypeProviderComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -39,8 +39,8 @@ use crate::resolve::query::{
     NormalizeProjection, ReadAbstractTypeImpls, ReadConsumerBlanket, ReadContextParam,
     ReadDelegateItem, ReadFirstVariant, ReadMarkerSupertrait, ReadProviderBlanket,
     ReadProviderGenerics, ReadRangeOfSpan, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
-    RecognizeNamespaceByImpls, RenderRedirectPath, SearchConsumerBlankets, SearchModules,
-    SearchProviderBlankets, SearchTraitsWithMethod, SplitPathCons,
+    RecognizeNamespaceByImpls, RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets,
+    SearchModules, SearchProviderBlankets, SearchTraitsWithMethod, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -86,6 +86,7 @@ delegate_components! {
         DispatchWalkReaderComponent: ReadWalkName,
         DispatchStepReaderComponent: ReadFirstVariant,
         DelegateReaderComponent: ReadDelegateItem,
+        JoinedDelegateReaderComponent: ResolveForwarding,
         RedirectReaderComponent: RenderRedirectPath,
         KeyDescriberComponent: DescribeKeyByShortestPath,
         MacroImplRecognizerComponent: RecognizeByExpansion,
@@ -133,6 +134,7 @@ check_components! {
         DispatchWalkReaderComponent,
         DispatchStepReaderComponent,
         DelegateReaderComponent,
+        JoinedDelegateReaderComponent,
         RedirectReaderComponent,
         KeyDescriberComponent,
         MacroImplRecognizerComponent,

@@ -1,7 +1,9 @@
-//! `CanReadDelegate` on the compiler's context, over the entries of a program.
+//! The questions on what an entry maps a key to, answered by the compiler's context.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_facts::{CanListWiringEntries as _, CanReadDelegate as _};
+use cargo_cgp_facts::{
+    CanListWiringEntries as _, CanReadDelegate as _, CanReadJoinedDelegate as _,
+};
 use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_span::def_id::DefId;
@@ -50,6 +52,61 @@ fn a_join_maps_every_key_to_a_parameter() {
         let delegate = cx.delegate_of(join.impl_did).expect("the delegate");
         assert!(matches!(delegate.kind(), ty::Param(_)), "`{delegate}`");
     });
+}
+
+/// Check what the join of `Joined` with a namespace maps the type of `key` to.
+fn check_joined(key: &str, expected: Option<&str>) {
+    let items = "#[cgp_component(Greeter)]\n\
+                 pub trait CanGreet { fn greet(&self); }\n\
+                 #[cgp_component(Pricer)]\n\
+                 pub trait CanPrice { fn price(&self); }\n\
+                 #[cgp_component(Mover)]\n\
+                 #[prefix(@app in BaseNs)]\n\
+                 pub trait CanMove { fn go(&self); }\n\
+                 pub struct Any<T>(pub T);\n\
+                 cgp_namespace! { new BaseNs { GreeterComponent: Any<u8> } }\n\
+                 cgp_namespace! { new ShopNs: BaseNs { String: Any<String> } }\n\
+                 pub struct Joined;\n\
+                 delegate_components! { Joined { namespace ShopNs; } }";
+    with_subject(items, &format!("Subject{key}"), |cx, key_ty, _| {
+        let joined = cx
+            .tcx
+            .hir_crate_items(())
+            .definitions()
+            .map(|local| local.to_def_id())
+            .find(|&did| {
+                cx.tcx
+                    .opt_item_name(did)
+                    .is_some_and(|name| name.as_str() == "Joined")
+            })
+            .expect("the source declares `Joined`");
+        let table = cx
+            .tcx
+            .type_of(joined)
+            .instantiate_identity()
+            .skip_norm_wip();
+        let entries = cx.wiring_entries(table);
+        let join = entries.first().expect("the join is an entry");
+        let delegate = cx.joined_delegate(join.impl_did, join.key, key_ty);
+        let shown = delegate.map(|ty| with_forced_trimmed_paths!(ty.to_string()));
+        assert_eq!(shown.as_deref(), expected, "the key `{key}`");
+    });
+}
+
+// Property: a join maps a key to what the namespace, or a parent of it, has for the key, a redirect
+//   included, and a key that neither has to nothing.
+#[test]
+fn a_join_maps_one_key_as_its_namespace_does() {
+    check_joined(" = String", Some("Any<String>"));
+    check_joined(" = GreeterComponent", Some("Any<u8>"));
+    check_joined(
+        " = MoverComponent",
+        Some(
+            "RedirectLookup<Joined, PathCons<Symbol<3, Chars<'a', Chars<'p', Chars<'p', Nil>>>>, PathCons<MoverComponent, Nil>>>",
+        ),
+    );
+    check_joined(" = PricerComponent", None);
+    check_joined("<T> = Vec<T>", None);
 }
 
 // Property: an impl that is no entry has none.

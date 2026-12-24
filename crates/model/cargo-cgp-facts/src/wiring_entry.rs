@@ -54,6 +54,19 @@ pub trait CanReadDelegate {
     fn delegate_of(&self, impl_did: DefId) -> Option<Ty>;
 }
 
+/// Reading what an entry for every key maps one key to.
+#[cgp_component(JoinedDelegateReader)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty)]
+pub trait CanReadJoinedDelegate {
+    /// The type that the entry of the impl `join_did` maps `key` to, where the entry covers every
+    /// key, as the join of a namespace, its inheritance from a parent, or a loop over a table does.
+    /// `join_key` is the key of that entry, a parameter of the impl.
+    ///
+    /// The answer is `None` when the namespace or the table has no entry for `key`, and when `key`
+    /// holds a type parameter. Lifetimes are erased from it.
+    fn joined_delegate(&self, join_did: DefId, join_key: Ty, key: Ty) -> Option<Ty>;
+}
+
 /// Reading the path that a wiring entry redirects to.
 #[cgp_component(RedirectReader)]
 #[use_type(HasTyType.Ty)]
