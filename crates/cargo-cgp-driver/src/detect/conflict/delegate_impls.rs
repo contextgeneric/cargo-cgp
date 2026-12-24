@@ -5,6 +5,8 @@ use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
+use crate::resolve::query::local_wiring_entries;
+
 /// The value of an impl's `Delegate` associated type, or `None` when the impl declares no
 /// `Delegate`. A wiring entry maps its key to that value, the entry being a `DelegateComponent`
 /// impl or a `cgp_namespace!` entry's namespace-trait impl.
@@ -37,31 +39,14 @@ pub struct DelegateImpl<'tcx> {
 /// Every local impl of the `DelegateComponent` trait, read into [`DelegateImpl`]s. Only local
 /// impls can be an entry the user wrote; library blanket impls sit in another crate and never
 /// match a caret in the user's source.
-pub fn local_delegate_impls<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    delegate_did: DefId,
-) -> Vec<DelegateImpl<'tcx>> {
-    let mut impls = Vec::new();
-    for impl_did in tcx.all_impls(delegate_did) {
-        if !impl_did.is_local() {
-            continue;
-        }
-        let self_ty = tcx.type_of(impl_did).instantiate_identity().skip_norm_wip();
-        // `DelegateComponent<Key>`: args are `[Self, Key]`.
-        let key = tcx
-            .impl_trait_ref(impl_did)
-            .instantiate_identity()
-            .skip_norm_wip()
-            .args
-            .type_at(1);
-        let delegate = impl_delegate_type(tcx, impl_did);
-        impls.push(DelegateImpl {
-            def_span: tcx.def_span(impl_did),
-            self_ty,
-            key,
-            delegate,
-            impl_did,
-        });
-    }
-    impls
+pub fn local_delegate_impls(tcx: TyCtxt<'_>) -> Vec<DelegateImpl<'_>> {
+    local_wiring_entries(tcx)
+        .map(|entry| DelegateImpl {
+            def_span: tcx.def_span(entry.impl_did),
+            self_ty: entry.table,
+            key: entry.key,
+            delegate: impl_delegate_type(tcx, entry.impl_did),
+            impl_did: entry.impl_did,
+        })
+        .collect()
 }

@@ -1,14 +1,14 @@
 //! Matching an `E0119` caret to the conflicting wiring impls and routing the pair.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_wiring_conflicts::WiringConflict;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::detect::conflict::{build_conflict, classify_namespace_conflict, local_delegate_impls};
-use crate::resolve::query::{find_cgp_trait, is_cgp_item, local_trait_impls, same_range};
+use crate::resolve::query::{is_cgp_item, local_trait_impls, same_range};
 
 /// Which trait an `E0119` conflict is about, read from the diagnostic's own message: the only
 /// thing that tells the `DelegateComponent` half of the pair from its `IsProviderFor` half, since
@@ -55,8 +55,7 @@ pub fn classify_wiring_conflict(
         return classify_namespace_conflict(tcx, primary_span, label_spans).map(Claim::Take);
     }
 
-    let delegate_did = find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)?;
-    let impls = local_delegate_impls(tcx, delegate_did);
+    let impls = local_delegate_impls(tcx);
 
     // The conflicting entry is the impl whose def-span the caret sits on. Its presence confirms
     // this `E0119` is a real `DelegateComponent` duplicate. Spans are matched by source range, not
