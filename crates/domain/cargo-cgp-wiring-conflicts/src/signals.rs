@@ -8,7 +8,7 @@
 /// double-underscore parameter (`__Components__` from a `#[default_impl]`/`#[prefix]` registration,
 /// `__Table__` from a `cgp_namespace!` re-open) is a reserved identifier the CGP macros emit, so
 /// its presence in this coherence error is the cheap pre-filter that makes the diagnostic a
-/// namespace-orphan candidate. It is a *signal*, not a classification: the typed classifier still
+/// namespace-orphan candidate. It is a *signal*, not a classification: the decision still
 /// confirms a foreign namespace trait is implemented for a foreign key before anything is
 /// rewritten.
 pub fn mentions_orphan_param_text(text: &str) -> bool {

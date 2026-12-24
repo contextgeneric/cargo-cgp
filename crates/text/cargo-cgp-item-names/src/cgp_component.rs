@@ -38,9 +38,9 @@ pub const COMPONENT_MARKER_SUFFIX: &str = "Component";
 pub const DELEGATE_ASSOC: &str = "Delegate";
 
 /// The name of the `RedirectLookup` provider type (defined by [`CGP_COMPONENT_CRATE`]). The
-/// conflict classifier recognizes a `DelegateComponent` entry whose `Delegate` is a
-/// `RedirectLookup<Table, Path>` as a *redirect* (from `open` or a namespace), reading its
-/// `Path` (the second argument) to tell the user which redirected key to set.
+/// decisions on wiring take an entry whose `Delegate` is a `RedirectLookup<Table, Path>` for a
+/// *redirect* (from `open` or a namespace), and its `Path` (the second argument) tells the user
+/// which redirected key to set.
 pub const REDIRECT_LOOKUP_TYPE: &str = "RedirectLookup";
 
 /// The dispatch provider a component wires per parameter value when it declares
