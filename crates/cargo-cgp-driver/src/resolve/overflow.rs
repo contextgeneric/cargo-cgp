@@ -1,6 +1,7 @@
 //! How a wiring overflow never resolves: a cycle in the wiring, or a lookup that grows.
 
 use cargo_cgp_error_processing::{Claim, WiringOverflow};
+use cargo_cgp_signals::required_trait_name;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
 
@@ -40,9 +41,7 @@ fn call_obligation<'tcx>(
     primary_span: Span,
     requirement: &str,
 ) -> Option<ty::PolyTraitClause<'tcx>> {
-    let (_, trait_ref) = requirement.split_once(": ")?;
-    let path = trait_ref.split('<').next()?;
-    let name = path.rsplit("::").next()?;
+    let name = required_trait_name(requirement)?;
     for call in method_calls_at(tcx, &[primary_span]) {
         let Some(context) = receiver_context(tcx, call.receiver) else {
             continue;

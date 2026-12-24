@@ -5,7 +5,9 @@
 mod names;
 mod phrasings;
 
-pub use names::{names_component, overflow_requirement_rest, unresolved_type_name};
+pub use names::{
+    names_component, overflow_requirement_rest, required_trait_name, unresolved_type_name,
+};
 pub use phrasings::{
     is_method_bounds_text, is_method_probe_advice_text, is_question_mark_cascade_text,
     is_unbounded_type_param_item_text, mentions_wiring_text,

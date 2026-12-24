@@ -9,6 +9,14 @@ pub fn overflow_requirement_rest(text: &str) -> Option<&str> {
     text.strip_prefix("overflow evaluating the requirement `")
 }
 
+/// The trait's own name in an overflow's requirement, `Context: Trait<…>`, without the trait's
+/// module or its arguments, or `None` for a requirement that is no trait bound.
+pub fn required_trait_name(requirement: &str) -> Option<&str> {
+    let (_, trait_ref) = requirement.split_once(": ")?;
+    let path = trait_ref.split('<').next()?;
+    path.rsplit("::").next()
+}
+
 /// The name an `E0425` ``cannot find type `Name` in this scope`` message names, or `None` for any
 /// other message.
 pub fn unresolved_type_name(text: &str) -> Option<&str> {

@@ -68,8 +68,8 @@ pub fn resolve_provider_check(
     first_resolved
 }
 
-/// The path that rustc gives the component marker `marker`, or `None` for a type that is no
-/// definition.
+/// The path that rustc gives the component marker `marker`, or `None` for a type that
+/// is no struct, enum, or union.
 fn marker_path(tcx: TyCtxt<'_>, marker: ty::Ty<'_>) -> Option<String> {
     marker.ty_adt_def().map(|def| tcx.def_path_str(def.did()))
 }

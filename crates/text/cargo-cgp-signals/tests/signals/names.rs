@@ -1,6 +1,8 @@
 //! Tests for the subjects read out of rustc's messages.
 
-use cargo_cgp_signals::{names_component, overflow_requirement_rest, unresolved_type_name};
+use cargo_cgp_signals::{
+    names_component, overflow_requirement_rest, required_trait_name, unresolved_type_name,
+};
 
 // Property: `overflow_requirement_rest` returns the text after rustc's overflow lead, the
 //   requirement with its closing backtick, and `None` for any other message (its doc).
@@ -11,6 +13,25 @@ fn reads_the_rest_of_an_overflow_message() {
         Some("Person: CanGreet`")
     );
     assert_eq!(overflow_requirement_rest("mismatched types"), None);
+}
+
+// Property: for all contexts `C`, module paths `m`, traits `T`, and arguments `A`, the trait of
+//   `C: m::T<A>` is `T`, and a requirement without a bound has none (`required_trait_name`'s doc).
+#[test]
+fn reads_the_trait_of_an_overflowing_requirement() {
+    for (requirement, name) in [
+        ("Person: CanGreet", Some("CanGreet")),
+        ("Person: greeting::CanGreet", Some("CanGreet")),
+        ("App: CanShow<u32>", Some("CanShow")),
+        // The paths of the context and of an argument are not the trait's.
+        (
+            "app::App: greeting::CanShow<shapes::Rectangle>",
+            Some("CanShow"),
+        ),
+        ("<App as HasScalarType>::Scalar", None),
+    ] {
+        assert_eq!(required_trait_name(requirement), name, "{requirement}");
+    }
 }
 
 // Property: `unresolved_type_name` returns the name of rustc's `cannot find type` message and
