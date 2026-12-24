@@ -25,11 +25,11 @@ use cargo_cgp_driver::emitter::{
     StageComponent, defer,
 };
 use cargo_cgp_driver::emitter_context::BuildMessageCx;
-use cargo_cgp_error_processing::SharedWordings;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::{ClassPlan, SpanPolicy};
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_strip_paths::AmbiguousNames;
+use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_data_structures::sync::set_dyn_thread_safe_mode;
 use rustc_errors::emitter::{Emitter, TimingEvent};

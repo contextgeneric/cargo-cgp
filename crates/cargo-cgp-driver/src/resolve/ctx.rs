@@ -10,8 +10,8 @@ use cargo_cgp_cause::{
     FixClearerComponent, LeafTypeProviderComponent, StepOmitterComponent,
     UnimplementedProviderRecognizerComponent,
 };
-use cargo_cgp_error_processing::SharedWordings;
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 

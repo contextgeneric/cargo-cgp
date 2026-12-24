@@ -24,11 +24,9 @@ path = "bin/cargo-cgp-driver.rs"
 [dependencies]
 # The components that the emitter's stages are written with.
 cgp = { workspace = true }
-# The rustc-free error-processing crate, for the message of a resolved failure and for the table
-# that chooses each wording. Keeping that logic there lets it be unit-tested without the driver's
+# The model crates that the driver calls itself, each of a single subject. Like the domain and the
+# text crates below, they are free of rustc, so their logic is unit-tested without the driver's
 # nightly `rustc_private` linkage.
-cargo-cgp-error-processing = { workspace = true }
-# The model crates that the driver calls itself, each of a single subject.
 cargo-cgp-borrow-shape = { workspace = true }
 cargo-cgp-cause = { workspace = true }
 cargo-cgp-claim = { workspace = true }
@@ -39,6 +37,7 @@ cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }
 cargo-cgp-wiring-overflow = { workspace = true }
+cargo-cgp-wording-wiring = { workspace = true }
 # The domain crates that the driver calls itself, each of a single subject.
 cargo-cgp-body-mistakes = { workspace = true }
 cargo-cgp-bounds = { workspace = true }
@@ -81,8 +80,8 @@ cargo-cgp-syntax = { workspace = true }
 cargo-cgp-text-pass = { workspace = true }
 # The rustc-free resugaring the expand mode drives: the driver prints the expanded crate with the
 # compiler's own printer and hands the text here to have its CGP constructs folded back to the
-# surface macros. Kept out of this crate for the same reason as the error processing, so it builds
-# and its tests run without the `rustc_private` linkage.
+# surface macros. Kept out of this crate for the same reason as the crates above, so it builds and
+# its tests run without the `rustc_private` linkage.
 cargo-cgp-expand = { workspace = true }
 
 [lints]

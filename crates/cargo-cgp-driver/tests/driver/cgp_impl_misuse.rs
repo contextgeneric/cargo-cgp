@@ -13,11 +13,11 @@ use cargo_cgp_driver::emitter::{
     DiagnosticTypeProviderComponent, MessageSearcherComponent, ReadDiagInner, Reshape,
     RestatesCgpImplMisuse, SpanTypeProviderComponent, StageComponent,
 };
-use cargo_cgp_error_processing::SharedWordings;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_providers::{NotAProvider, NotAProviderFix};
 use cargo_cgp_trait_misuse::{CgpImplMisuse, ConsumerTraitInProviderImpl};
+use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_errors::codes::{E0277, E0308};
 use rustc_errors::{DiagInner, ErrCode, Level, MultiSpan};

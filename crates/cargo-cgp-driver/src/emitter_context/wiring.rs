@@ -7,10 +7,10 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
-use cargo_cgp_error_processing::SharedWordings;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
+use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::Span;

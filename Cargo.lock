@@ -188,7 +188,6 @@ dependencies = [
  "cargo-cgp-dispatch",
  "cargo-cgp-dispatch-overlaps",
  "cargo-cgp-entry-generics",
- "cargo-cgp-error-processing",
  "cargo-cgp-errors",
  "cargo-cgp-expand",
  "cargo-cgp-explain-footer",
@@ -221,6 +220,7 @@ dependencies = [
  "cargo-cgp-wiring-key",
  "cargo-cgp-wiring-names",
  "cargo-cgp-wiring-overflow",
+ "cargo-cgp-wording-wiring",
  "cgp",
 ]
 
@@ -230,39 +230,6 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
- "cgp",
-]
-
-[[package]]
-name = "cargo-cgp-error-processing"
-version = "0.1.0"
-dependencies = [
- "cargo-cgp-body-mistakes",
- "cargo-cgp-borrow-shape",
- "cargo-cgp-bounds",
- "cargo-cgp-builder-mistakes",
- "cargo-cgp-cause",
- "cargo-cgp-check-tables",
- "cargo-cgp-data",
- "cargo-cgp-diagnosis-plan",
- "cargo-cgp-dispatch",
- "cargo-cgp-dispatch-overlaps",
- "cargo-cgp-entry-generics",
- "cargo-cgp-errors",
- "cargo-cgp-fields",
- "cargo-cgp-getters",
- "cargo-cgp-graph",
- "cargo-cgp-leaf",
- "cargo-cgp-partial",
- "cargo-cgp-plan",
- "cargo-cgp-providers",
- "cargo-cgp-rewrite",
- "cargo-cgp-trait-misuse",
- "cargo-cgp-undeclared-requirements",
- "cargo-cgp-undeclared-traits",
- "cargo-cgp-wiring",
- "cargo-cgp-wiring-conflicts",
- "cargo-cgp-wiring-names",
  "cgp",
 ]
 
@@ -550,6 +517,39 @@ dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-rewrite",
  "cargo-cgp-signals",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-wording-wiring"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-body-mistakes",
+ "cargo-cgp-borrow-shape",
+ "cargo-cgp-bounds",
+ "cargo-cgp-builder-mistakes",
+ "cargo-cgp-cause",
+ "cargo-cgp-check-tables",
+ "cargo-cgp-data",
+ "cargo-cgp-diagnosis-plan",
+ "cargo-cgp-dispatch",
+ "cargo-cgp-dispatch-overlaps",
+ "cargo-cgp-entry-generics",
+ "cargo-cgp-errors",
+ "cargo-cgp-fields",
+ "cargo-cgp-getters",
+ "cargo-cgp-graph",
+ "cargo-cgp-leaf",
+ "cargo-cgp-partial",
+ "cargo-cgp-plan",
+ "cargo-cgp-providers",
+ "cargo-cgp-rewrite",
+ "cargo-cgp-trait-misuse",
+ "cargo-cgp-undeclared-requirements",
+ "cargo-cgp-undeclared-traits",
+ "cargo-cgp-wiring",
+ "cargo-cgp-wiring-conflicts",
+ "cargo-cgp-wiring-names",
  "cgp",
 ]
 
