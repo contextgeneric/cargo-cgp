@@ -145,3 +145,31 @@ fn a_resolved_failure_drops_a_declined_one_of_its_class() {
         assert!(messages.is_empty(), "{messages:?}");
     });
 }
+
+// Property: a declined failure waits for the flush, to be dropped if a resolved one recorded its
+//   headline, exactly when the text rewrite reworded it and its headline carries a class's code.
+#[test]
+fn only_a_reworded_class_headline_waits_for_the_flush() {
+    const CLASS: &str = "[CGP-E002] the provider trait `Greeter` is not implemented";
+    const CHAIN_STEP: &str = "[CGP-E110] missing field `name` on `App`";
+    source::with_source(SOURCE, |_, span| {
+        for (message, rewritten, waits) in [
+            (CLASS, true, true),
+            (CLASS, false, false),
+            (CHAIN_STEP, true, false),
+            (FAILURE, true, false),
+        ] {
+            let mut core = EmitterCore::<CoreOnly>::new(Unreached, None, "the issue tracker");
+            finish(&mut core, message, span(CALL), rewritten);
+            let buffer = std::mem::take(&mut core.output().buffer);
+            let [entry] = buffer.as_slice() else {
+                panic!("one diagnostic is buffered for {message:?}");
+            };
+            assert_eq!(
+                matches!(entry, BufEntry::Pending(_)),
+                waits,
+                "{message:?}, rewritten: {rewritten}"
+            );
+        }
+    });
+}

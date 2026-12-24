@@ -74,6 +74,17 @@ fn a_kept_rustc_header_is_never_a_dedup_key() {
     assert!(!ledger.check_and_record(None, || "another body".to_owned(), &[rustc_header]));
 }
 
+// Property: a headline with the code of a chain's step, `[CGP-E1xx]`, is never a key, since only a
+//   class's code opens with `[CGP-E0` (`DedupLedger::check_and_record`'s doc).
+#[test]
+fn a_chain_step_headline_is_never_a_dedup_key() {
+    let mut ledger = DedupLedger::new();
+    let step = "[CGP-E110] missing field `name` on `App`";
+    assert!(!ledger.check_and_record(Some("cause"), no_text, &[step]));
+    assert!(!ledger.records_header(step));
+    assert!(!ledger.check_and_record(None, || "another body".to_owned(), &[step]));
+}
+
 // Property: the header key works one way, so a resolved report is kept even when a declined report
 //   recorded its header first (`DedupLedger::check_and_record`'s doc).
 #[test]
