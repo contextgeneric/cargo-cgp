@@ -8,7 +8,7 @@
 //! detector here confirms one mistake from the items at the error's caret and fills its rustc-free
 //! model, which the emitter words as a
 //! [`CheckMistake`](cargo_cgp_check_tables::CheckMistake) or an
-//! [`EntryMistake`](cargo_cgp_error_processing::EntryMistake).
+//! [`EntryMistake`](cargo_cgp_entry_generics::EntryMistake).
 
 mod default_impl;
 mod duplicate_check;

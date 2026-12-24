@@ -140,6 +140,7 @@ dependencies = [
  "cargo-cgp-data",
  "cargo-cgp-dedup",
  "cargo-cgp-dispatch",
+ "cargo-cgp-entry-generics",
  "cargo-cgp-error-processing",
  "cargo-cgp-errors",
  "cargo-cgp-expand",
@@ -170,6 +171,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-entry-generics"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-phrase",
+ "cargo-cgp-plan",
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
@@ -180,6 +190,7 @@ dependencies = [
  "cargo-cgp-coded-header",
  "cargo-cgp-data",
  "cargo-cgp-dispatch",
+ "cargo-cgp-entry-generics",
  "cargo-cgp-errors",
  "cargo-cgp-fields",
  "cargo-cgp-graph",

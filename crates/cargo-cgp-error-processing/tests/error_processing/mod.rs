@@ -7,7 +7,6 @@ pub mod clear_fix;
 pub mod coalesce;
 pub mod diagnosis;
 pub mod domain_leaves;
-pub mod entry_generics;
 pub mod getter_copy;
 pub mod group;
 pub mod leaf_operations;

@@ -28,6 +28,10 @@ use cargo_cgp_dispatch::{
     DescribeFieldlessVariant, DescribePayloadWithoutTrait, FieldlessVariant, HelpFieldlessVariant,
     HelpPayloadWithoutTrait, PayloadWithoutTrait, ReconcilePayloadWithoutTrait,
 };
+use cargo_cgp_entry_generics::{
+    EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, LoopKeyWithoutVariable,
+    PlanEntryParametersNotInKey, PlanGenericDefaultImpl, PlanLoopKeyWithoutVariable,
+};
 use cargo_cgp_errors::{
     DescribeSourceWithoutErrorKind, HelpSourceWithoutErrorKind, ReconcileSourceWithoutErrorKind,
     SourceWithoutErrorKind,
@@ -65,10 +69,6 @@ use crate::diagnosis::body_mistake::{
 use crate::diagnosis::cgp_impl_misuse::{
     CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,
     PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
-};
-use crate::diagnosis::entry_generics::{
-    EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, LoopKeyWithoutVariable,
-    PlanEntryParametersNotInKey, PlanGenericDefaultImpl, PlanLoopKeyWithoutVariable,
 };
 use crate::diagnosis::getter_copy::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use crate::diagnosis::leaf::Leaf;

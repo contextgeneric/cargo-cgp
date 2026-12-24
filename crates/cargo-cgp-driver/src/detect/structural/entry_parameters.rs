@@ -1,6 +1,6 @@
 //! A wiring entry whose generic parameters its key does not use.
 
-use cargo_cgp_error_processing::{EntryParametersNotInKey, EntryTable, ParameterUse};
+use cargo_cgp_entry_generics::{EntryParametersNotInKey, EntryTable, ParameterUse};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, REDIRECT_LOOKUP_TYPE};
 use cargo_cgp_wiring_key::WiringKey;
 use rustc_data_structures::fx::FxHashSet;

@@ -4,7 +4,7 @@
 //! over hand-built mistakes; the driver fills the same models in from the generated items an error
 //! lands on.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_entry_generics::{
     EntryParametersNotInKey, EntryTable, GenericDefaultImpl, LoopKeyWithoutVariable, ParameterUse,
     entry_parameters_not_in_key_help, generic_default_impl_help, loop_key_without_variable_help,
     plan_entry_parameters_not_in_key, plan_generic_default_impl, plan_loop_key_without_variable,

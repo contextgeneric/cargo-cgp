@@ -1,6 +1,6 @@
 //! A `for` loop in a wiring table whose key does not use the loop's key variable.
 
-use cargo_cgp_error_processing::LoopKeyWithoutVariable;
+use cargo_cgp_entry_generics::LoopKeyWithoutVariable;
 use cargo_cgp_wiring_key::WiringKey;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, TyCtxt};

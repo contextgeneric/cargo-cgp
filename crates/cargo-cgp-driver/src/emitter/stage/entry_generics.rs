@@ -2,7 +2,7 @@
 //! reported.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::EntryMistake;
+use cargo_cgp_entry_generics::EntryMistake;
 use cargo_cgp_plan::CanPlanClass;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
