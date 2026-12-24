@@ -3,7 +3,7 @@
 use cargo_cgp_cause::{FieldlessVariantNamer, FieldlessVariantNamerComponent};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::MissingRedirectWiring;
+use crate::MissingRedirectWiring;
 
 /// Names the variant on a missing path that ends in `Nil`.
 #[cgp_impl(new NameNilPayloadVariant)]

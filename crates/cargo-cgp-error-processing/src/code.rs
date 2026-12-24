@@ -225,7 +225,8 @@ pub const LOG_FIELD_NOT_LOG_VALUE: &str = "CGP-E083";
 // The codes of the steps of a dependency chain (`CGP-E101` to `CGP-E109`) are in `cargo-cgp-cause`,
 // which words the steps.
 
-// The root causes a dependency chain ends at (`CGP-E110` onward).
+// The root causes a dependency chain ends at (`CGP-E110` onward), apart from those of the domains
+// that have a crate under `crates/domain/`, which words them.
 
 /// `CGP-E110`: a field the wiring reads is absent, `missing field \`f\` on \`T\``.
 pub const DEP_MISSING_FIELD: &str = "CGP-E110";
@@ -235,14 +236,6 @@ pub const DEP_UNIMPLEMENTED_ACCESSOR: &str = "CGP-E111";
 
 /// `CGP-E112`: a field present with the wrong type, the tree's face of [`FIELD_TYPE_MISMATCH`].
 pub const DEP_FIELD_TYPE_MISMATCH: &str = "CGP-E112";
-
-/// `CGP-E113`: the context wires no provider for a component, or terminates no redirect path.
-pub const DEP_MISSING_DELEGATE_ENTRY: &str = "CGP-E113";
-
-/// `CGP-E114`: a provider's own delegation table (an aggregate provider, or a `UseDelegate` or
-/// `UseInputDelegate` dispatch table) has no entry for a key it is asked to resolve. Distinct from
-/// [`DEP_MISSING_DELEGATE_ENTRY`], whose table is the context.
-pub const DEP_MISSING_DISPATCH_ENTRY: &str = "CGP-E114";
 
 /// `CGP-E115`: a type wired where a provider was expected does not implement the provider trait at
 /// all, so the fix is to wire an actual provider, not to add an entry.

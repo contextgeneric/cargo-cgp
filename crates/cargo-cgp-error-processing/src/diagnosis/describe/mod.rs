@@ -1,4 +1,5 @@
-//! The provider that words each cause, in a module for each domain of causes.
+//! The provider that words each cause, in a module for each domain of causes that has no crate of
+//! its own under `crates/domain/`.
 //!
 //! A cause has one sentence and one code, wherever it appears: the headline of a block with this
 //! one cause, the `root cause:` line, and the tree's last entry (see
@@ -11,7 +12,6 @@ mod dispatch;
 mod errors;
 mod fields;
 mod providers;
-mod wiring;
 
 pub use bounds::*;
 pub use data::*;
@@ -19,4 +19,3 @@ pub use dispatch::*;
 pub use errors::*;
 pub use fields::*;
 pub use providers::*;
-pub use wiring::*;

@@ -20,9 +20,9 @@ pub enum ProviderLeaf {
 /// A type wired where a *provider* was expected that does not implement the provider trait at all.
 /// A higher-order provider's inner slot (or any wiring position that expects a provider) is filled
 /// with a type that has no impl of the provider trait, such as a request type wired where a handler
-/// provider belongs. Distinct from [`MissingDispatchEntry`](super::MissingDispatchEntry): the owner
-/// is not a delegation table missing one key, it is simply not a provider, so the fix is to use an
-/// actual provider (e.g. wrap it in the endpoint handler), not to add a wiring entry.
+/// provider belongs. Distinct from `MissingDispatchEntry`: the owner is not a delegation table
+/// missing one key, it is simply not a provider, so the fix is to use an actual provider (e.g. wrap
+/// it in the endpoint handler), not to add a wiring entry.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct NotAProvider {
     /// The type wired where a provider was expected, e.g. `QueryBalanceRequest`.

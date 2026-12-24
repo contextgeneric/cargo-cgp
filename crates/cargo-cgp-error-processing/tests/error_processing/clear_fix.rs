@@ -5,12 +5,15 @@ use cargo_cgp_error_processing::{
     Adapter, AssocTypeMismatch, Bound, BoundHint, CopiedFieldFix, CopiedFieldNotCopy,
     CoreProviderHint, DataTraitUnimplemented, DispatchMismatchOwner, ErrorKindFix, ErrorRoute,
     Field, FieldAlreadySet, FieldFix, FieldIssue, FieldNotOptional, FieldSteps, FieldsNotSet,
-    FormatTrait, KeySegment, Leaf, MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant,
-    MissingWiring, MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix,
-    PartialLacksDataTrait, PayloadFix, PayloadWithoutTrait, ProvidedComponent, RoutingHint,
-    SourceWithoutErrorKind, StepsFix, SuggestedCall, WiringWithoutProviderFor,
+    FormatTrait, Leaf, MissingVariant, NotAProvider, NotAProviderFix, PartialLacksDataTrait,
+    PayloadFix, PayloadWithoutTrait, ProvidedComponent, SourceWithoutErrorKind, StepsFix,
+    SuggestedCall, WiringWithoutProviderFor,
 };
 use cargo_cgp_partial::PartialKind;
+use cargo_cgp_wiring::{
+    KeySegment, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
+    NilPayloadFix, RoutingHint,
+};
 
 use super::support::{cause_code, describe_cause, identity};
 

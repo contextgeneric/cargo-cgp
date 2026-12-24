@@ -8,13 +8,15 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_error_processing::{
     Adapter, CopiedFieldFix, CoreProviderHint, ErrorKindFix, ErrorRoute, FieldFix,
-    FieldTypeMismatch, FieldlessVariant, FormatTrait, KeySegment, Leaf, MissingDispatchEntry,
-    MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix, NotAProviderFix,
-    PartialLacksDataTrait, ProvidedComponent, ProviderForOtherArguments, RoutingHint,
-    SuggestedCall, UnboundedParameter, UnderivedFields, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted,
+    FieldTypeMismatch, FieldlessVariant, FormatTrait, Leaf, NotAProviderFix, PartialLacksDataTrait,
+    ProvidedComponent, ProviderForOtherArguments, SuggestedCall, UnboundedParameter,
+    UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 use cargo_cgp_partial::PartialKind;
+use cargo_cgp_wiring::{
+    KeySegment, MissingDispatchEntry, MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix,
+    RoutingHint,
+};
 use cgp::core::field::traits::{HasFields, StaticString};
 use cgp::core::field::types::{Either, Field, Void};
 

@@ -23,9 +23,8 @@ use cargo_cgp_error_processing::{
     CoalescedHeadline as _, ConsumerFailure, ConsumerHeader as _, CopiedFieldNotCopy,
     DataOperationFailure, DataTraitUnimplemented, DiagnosisPlan, Field, FieldAlreadySet,
     FieldIssue, FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
-    MergedCause as _, MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix,
-    MissingVariant, MissingWiring, MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix,
-    PartialLacksDataTrait, PayloadWithoutTrait, PendingNote, PlanResolved as _, ProviderFailure,
+    MergedCause as _, MissingVariant, NotAProvider, NotAProviderFix, PartialLacksDataTrait,
+    PayloadWithoutTrait, PendingNote, PlanResolved as _, ProviderFailure,
     ProviderForOtherArguments, RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind,
     UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
     WiringWithoutProviderFor, WrapperFailure,
@@ -33,6 +32,10 @@ use cargo_cgp_error_processing::{
 use cargo_cgp_graph::CanDrawGraph as _;
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
+use cargo_cgp_wiring::{
+    MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,
+    MissingWiringFix,
+};
 
 use super::support::{
     self, Cause, ChainNode, LeafCx, NamesCx, cause_code, cause_notes, causes_of,

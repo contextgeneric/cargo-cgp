@@ -11,36 +11,6 @@ pub fn missing_field_lead(owner: &str, name: &str) -> Grouped {
     }
 }
 
-/// The component or path `key` that the context `owner` does not wire.
-pub fn missing_wiring_lead(owner: &str, key: &str) -> Grouped {
-    Grouped {
-        group: Group::new("missing-wiring", owner),
-        item: Some(key.to_owned()),
-        word: |group, keys| {
-            format!(
-                "missing wiring for {} on `{}`",
-                capped_list(keys),
-                group.owner
-            )
-        },
-    }
-}
-
-/// The entry for `key` that the table of the provider `table` lacks.
-pub fn missing_entry_lead(table: &str, key: &str) -> Grouped {
-    Grouped {
-        group: Group::new("missing-entries", table),
-        item: Some(key.to_owned()),
-        word: |group, keys| {
-            format!(
-                "missing entries for {} in provider `{}`",
-                capped_list(keys),
-                group.owner
-            )
-        },
-    }
-}
-
 /// The data trait `trait_name` that the type `owner` does not implement.
 pub fn data_trait_lead(owner: &str, trait_name: &str) -> Grouped {
     Grouped {

@@ -4,7 +4,7 @@ use cargo_cgp_cause::{CauseDescriber, CauseDescriberComponent};
 use cgp::prelude::*;
 
 use crate::code::{DEP_MISSING_DELEGATE_ENTRY, DEP_MISSING_DISPATCH_ENTRY};
-use crate::diagnosis::leaf::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring};
+use crate::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring};
 
 /// The statement that a context wires nothing for a key: a component marker for a plain missing
 /// wiring, or a redirect path for an unterminated namespace lookup.

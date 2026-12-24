@@ -3,8 +3,6 @@
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_partial::PartialValue;
 
-use crate::diagnosis::leaf::{KeySegment, RoutingHint};
-
 /// What a missing field's `help`s can name. It rides on a
 /// [`Leaf::Field`](crate::diagnosis::Leaf::Field) but is not part of the leaf's identity, which
 /// [`CauseIdentity`](cargo_cgp_cause::CauseIdentity) gives without it. So one missing field
@@ -26,35 +24,6 @@ pub struct FieldFix {
     /// The `Index<N>` tag of the tuple field the missing field's name is the position of, when the
     /// struct is a tuple struct and the tag was written as `Symbol!("N")`.
     pub index_tag: Option<String>,
-}
-
-/// What a `help` names for a [`Leaf::MissingWiring`](crate::diagnosis::Leaf::MissingWiring). Like
-/// [`FieldFix`], it is carried for the `help` and is not part of the leaf's identity.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct MissingWiringFix {
-    /// A key the context wires that is a likely slip of the missing one
-    /// (`similar_key`).
-    pub similar: Option<String>,
-    /// The statement the context's wiring lacks when no lookup reaches the entries it wires for the
-    /// component ([`routing_hint`](crate::diagnosis::routing_hint)).
-    pub routing: Option<RoutingHint>,
-}
-
-/// What a `help` names for a
-/// [`Leaf::MissingRedirectWiring`](crate::diagnosis::Leaf::MissingRedirectWiring). Like
-/// [`FieldFix`], it is carried for the `help` and is not part of the leaf's identity.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct MissingRedirectWiringFix {
-    /// A key the context wires that is a likely slip of the missing path
-    /// (`similar_key`), such as `@App.GreeterComponent` for
-    /// `@app.GreeterComponent`.
-    pub similar: Option<String>,
-    /// The generic key the near miss should be written as, when it lacks a segment for one of its
-    /// component's parameters ([`key_segment_fix`](crate::diagnosis::key_segment_fix)), for a
-    /// `help` in place of the near miss's.
-    pub segment: Option<KeySegment>,
-    /// The fieldless variant whose `Nil` payload a dispatch step looks up at the path.
-    pub nil_payload: NilPayloadFix,
 }
 
 /// What a `help` names for a [`Leaf::NotAProvider`](crate::diagnosis::Leaf::NotAProvider). Like
@@ -271,14 +240,4 @@ pub enum DispatchMismatchOwner {
     Provider,
     /// The payload's own impl of the trait, under `#[cgp_auto_dispatch]`.
     PayloadImpl,
-}
-
-/// The fieldless variant whose payload a dispatch step looks up at a missing redirect path that
-/// ends in `Nil`, for the `help` of a [`MissingRedirectWiringFix`].
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct NilPayloadFix {
-    /// Whether the path's last segment is `Nil`, read when the leaf is classified.
-    pub nil_key: bool,
-    /// The fieldless variant whose dispatch step the path is below, e.g. `Empty`.
-    pub variant: Option<String>,
 }

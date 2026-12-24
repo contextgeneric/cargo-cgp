@@ -4,7 +4,7 @@
 //! two parameters, each near miss that drops one segment of the missing path or changes one, and
 //! each set of concretely wired positions, so the property is checked over every combination.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_wiring::{
     KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
 };
 

@@ -1,11 +1,15 @@
 //! Causes in a context's wiring or in a provider's table: an entry that is missing.
 
+// `CgpData` generates an enum with the variants of `WiringLeaf`, which the crate does not publish,
+// so Clippy asks to shorten them. Each has the name of its struct.
+#![expect(clippy::enum_variant_names)]
+
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{MissingRedirectWiringFix, MissingWiringFix};
+use crate::{MissingRedirectWiringFix, MissingWiringFix};
 
-/// A cause in a context's wiring or in a provider's table. Each variant has the name it has in
-/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+/// A cause in a context's wiring or in a provider's table. Each variant has the name of its struct,
+/// as in the enum that holds every domain's causes, so this one widens into that one.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
 pub enum WiringLeaf {
     /// A component that the context does not wire.

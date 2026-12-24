@@ -1,9 +1,9 @@
 //! Reading the facts of a near miss that lacks a segment for one of its component's parameters.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
+use cargo_cgp_wiring::{
     KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
 };
-use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::query::{component_params, find_cgp_trait, path_cons_parts, render_path};

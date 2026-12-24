@@ -90,7 +90,8 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
 - Keep the front-end free of compiler linkage; only the driver links the compiler internals.
 - Keep the two binaries in the same directory, since the front-end locates the driver as its sibling.
 - Keep logic out of the `rustc_private` linkage, in a rustc-free crate: one of the small crates
-  under `crates/text/` or `crates/model/`, `cargo-cgp-error-processing`, or `cargo-cgp-expand`.
+  under `crates/text/`, `crates/model/`, or `crates/domain/`, `cargo-cgp-error-processing`, or
+  `cargo-cgp-expand`.
 - Give a new crate one subject, private modules, and a `lib.rs` that lists each name it publishes.
 - Add no environment variable, Cargo feature, `cfg`, or flag that exists only for a test.
 - Keep tests out of `src/`; every test lives in the crate's `tests/` directory.

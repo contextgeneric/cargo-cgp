@@ -4,9 +4,7 @@
 //! The specification is `routing_hint`'s postcondition. The domain is two booleans and four
 //! kinds of join, so the property is checked over every combination.
 
-use cargo_cgp_error_processing::{
-    JoinedNamespace, RoutingFacts, RoutingHint, is_under_path, routing_hint,
-};
+use cargo_cgp_wiring::{JoinedNamespace, RoutingFacts, RoutingHint, is_under_path, routing_hint};
 
 const BOOLS: [bool; 2] = [false, true];
 

@@ -8,10 +8,16 @@ use cargo_cgp_cause::{
     UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_plan::ClassPlannerComponent;
+use cargo_cgp_wiring::{
+    DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
+    HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingWiring, MissingDispatchEntry,
+    MissingRedirectWiring, MissingWiring, NameNilPayloadVariant, ReconcileMissingRedirectWiring,
+    ReconcileMissingWiring,
+};
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::diagnosis::answer::{NameNilPayloadVariant, OmitUnsetFieldStep, RecognizeNotAProvider};
+use crate::diagnosis::answer::{OmitUnsetFieldStep, RecognizeNotAProvider};
 use crate::diagnosis::auto_dispatch_overlap::{AutoDispatchOverlap, PlanAutoDispatchOverlap};
 use crate::diagnosis::body_mistake::{
     LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError, PlanUntypedRaise,
@@ -29,8 +35,7 @@ use crate::diagnosis::describe::{
     DescribeAssocTypeMismatch, DescribeBound, DescribeCopiedFieldNotCopy,
     DescribeDataTraitUnimplemented, DescribeField, DescribeFieldAlreadySet,
     DescribeFieldNotOptional, DescribeFieldTypeMismatch, DescribeFieldlessVariant,
-    DescribeFieldsNotSet, DescribeMissingDispatchEntry, DescribeMissingRedirectWiring,
-    DescribeMissingVariant, DescribeMissingWiring, DescribeNotAProvider,
+    DescribeFieldsNotSet, DescribeMissingVariant, DescribeNotAProvider,
     DescribePartialLacksDataTrait, DescribePayloadWithoutTrait, DescribeProviderForOtherArguments,
     DescribeSourceWithoutErrorKind, DescribeUnboundedParameter, DescribeUnderivedFields,
     DescribeVariantAlreadyExtracted, DescribeVariantTypeMismatch, DescribeVariantsNotExtracted,
@@ -44,18 +49,16 @@ use crate::diagnosis::getter_copy::{GetterReturnsNonCopy, PlanGetterReturnsNonCo
 use crate::diagnosis::help::{
     HelpAssocTypeMismatch, HelpBound, HelpCopiedFieldNotCopy, HelpDataTraitUnimplemented,
     HelpField, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldlessVariant, HelpFieldsNotSet,
-    HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingVariant, HelpMissingWiring,
-    HelpNotAProvider, HelpPartialLacksDataTrait, HelpPayloadWithoutTrait,
+    HelpMissingVariant, HelpNotAProvider, HelpPartialLacksDataTrait, HelpPayloadWithoutTrait,
     HelpSourceWithoutErrorKind, HelpUnboundedParameter, HelpUnderivedFields,
     HelpWiringWithoutProviderFor,
 };
 use crate::diagnosis::leaf::{
     AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet,
-    FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
-    MissingDispatchEntry, MissingRedirectWiring, MissingVariant, MissingWiring, NotAProvider,
-    PartialLacksDataTrait, PayloadWithoutTrait, ProviderForOtherArguments, SourceWithoutErrorKind,
-    UnboundedParameter, UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch,
-    VariantsNotExtracted, WiringWithoutProviderFor,
+    FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf, MissingVariant,
+    NotAProvider, PartialLacksDataTrait, PayloadWithoutTrait, ProviderForOtherArguments,
+    SourceWithoutErrorKind, UnboundedParameter, UnderivedFields, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted, WiringWithoutProviderFor,
 };
 use crate::diagnosis::macro_less_provider::{
     PlanProviderImplWithoutMacro, ProviderImplWithoutMacro,
@@ -64,9 +67,8 @@ use crate::diagnosis::missing_use_provider::{MissingUseProvider, PlanMissingUseP
 use crate::diagnosis::orphan::{OrphanConflict, PlanOrphanConflict};
 use crate::diagnosis::provider_trait_in_uses::{PlanProviderTraitInUses, ProviderTraitInUses};
 use crate::diagnosis::reconcile::{
-    ReconcileCopiedFieldNotCopy, ReconcileField, ReconcileMissingRedirectWiring,
-    ReconcileMissingWiring, ReconcileNotAProvider, ReconcilePayloadWithoutTrait,
-    ReconcileSourceWithoutErrorKind,
+    ReconcileCopiedFieldNotCopy, ReconcileField, ReconcileNotAProvider,
+    ReconcilePayloadWithoutTrait, ReconcileSourceWithoutErrorKind,
 };
 use crate::diagnosis::requirement::{PlanUndeclaredRequirement, UndeclaredRequirement};
 use crate::diagnosis::resolved::{

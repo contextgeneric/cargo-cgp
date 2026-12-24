@@ -1,11 +1,9 @@
 //! Reading the routes a context's wiring takes to a component it does not wire.
 
-use cargo_cgp_error_processing::{
-    JoinedNamespace, RoutingFacts, RoutingHint, is_under_path, routing_hint,
-};
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, DEFAULT_NAMESPACE_TRAIT, DELEGATE_ASSOC, DELEGATE_COMPONENT_TRAIT,
 };
+use cargo_cgp_wiring::{JoinedNamespace, RoutingFacts, RoutingHint, is_under_path, routing_hint};
 use cargo_cgp_wiring_key::WiringKey;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;

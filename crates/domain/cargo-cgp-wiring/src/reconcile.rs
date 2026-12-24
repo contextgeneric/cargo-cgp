@@ -5,7 +5,7 @@ use cargo_cgp_cause::{
 };
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{MissingRedirectWiring, MissingWiring};
+use crate::{MissingRedirectWiring, MissingWiring};
 
 /// Keeps what two routes to a missing wiring agree on.
 #[cgp_impl(new ReconcileMissingWiring)]

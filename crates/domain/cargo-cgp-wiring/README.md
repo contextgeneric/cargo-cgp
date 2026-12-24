@@ -1,0 +1,59 @@
+[![Crates.io](https://img.shields.io/crates/v/cargo-cgp-wiring.svg)](https://crates.io/crates/cargo-cgp-wiring)
+[![Docs.rs](https://docs.rs/cargo-cgp-wiring/badge.svg)](https://docs.rs/cargo-cgp-wiring)
+
+# cargo-cgp-wiring
+
+**The causes of a CGP error that lie in the wiring, as
+[`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain, words them.**
+
+Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and a type
+chooses its implementations in a table called its wiring. A trait does not work on a type whose
+wiring lacks an entry that the trait needs. `cargo-cgp` then states the missing entry and says what
+to write. This crate holds those causes with their sentences, codes, and suggested fixes:
+
+```rust
+use cargo_cgp_cause::{
+    CanDescribeCause, CanHelpCause, CauseDescriberComponent, CauseHelperComponent, merge_helps,
+};
+use cargo_cgp_wiring::{DescribeMissingWiring, HelpMissingWiring, MissingWiring, MissingWiringFix};
+use cgp::prelude::*;
+
+/// A context that words this one kind of cause.
+struct App;
+
+delegate_components! {
+    App {
+        CauseDescriberComponent: DescribeMissingWiring,
+        CauseHelperComponent: HelpMissingWiring,
+    }
+}
+
+let cause = MissingWiring {
+    component: "GreeterComponent".to_owned(),
+    owner: "Person".to_owned(),
+    fix: MissingWiringFix::default(),
+};
+
+assert_eq!(App.cause_code(&cause), "CGP-E113");
+assert_eq!(
+    App.describe_cause(&cause),
+    "missing wiring for `GreeterComponent` on `Person`",
+);
+assert_eq!(
+    merge_helps([App.cause_helps(&cause)]),
+    ["wire `GreeterComponent` to a provider in the wiring of `Person`"],
+);
+```
+
+It also decides, from plain facts, which statement would route a lookup to entries that nothing
+reaches, and how a key should be written that lacks a segment for one of its parameters. Each kind
+of cause is a plain struct, and a context chooses the provider that words it. The compiler side of
+`cargo-cgp` finds the causes, and this crate never sees a compiler type.
+
+The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
+that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
+in any release. To read CGP's errors this way, install `cargo-cgp` instead.
+
+The [CGP website](https://contextgeneric.dev/) explains how to
+[read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output), and
+teaches CGP itself.

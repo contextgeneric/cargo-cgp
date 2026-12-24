@@ -4,12 +4,8 @@ use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cargo_cgp_wiring_key::is_typeable_key;
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{
-    KeySegment, MissingDispatchEntry, MissingRedirectWiring, MissingWiring, RoutingHint,
-};
-use crate::diagnosis::wording::{
-    add_entry_help, missing_entry_lead, missing_wiring_lead, wire_help,
-};
+use crate::groups::{add_entry_help, missing_entry_lead, missing_wiring_lead, wire_help};
+use crate::{KeySegment, MissingDispatchEntry, MissingRedirectWiring, MissingWiring, RoutingHint};
 
 /// Helps with a component that the context does not wire.
 #[cgp_impl(new HelpMissingWiring)]
@@ -101,7 +97,7 @@ fn routing_help(context: &str, component: &str, hint: &RoutingHint) -> String {
 /// the parameter, and the generic key to write in its place.
 ///
 /// Precondition: `near`'s first segment names the component, as it does for every near miss that
-/// [`key_segment_fix`](crate::diagnosis::key_segment_fix) gives a key, since the near miss keeps
+/// [`key_segment_fix`](fn@crate::key_segment_fix) gives a key, since the near miss keeps
 /// the missing path's first segment.
 fn key_segment_help(near: &str, segment: &KeySegment) -> String {
     let component = near

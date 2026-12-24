@@ -1,0 +1,29 @@
+#![doc = include_str!("../README.md")]
+// Every public item carries a doc line, which the crate's clippy and doc runs hold.
+#![warn(missing_docs)]
+
+mod answer;
+mod code;
+mod describe;
+mod fix;
+mod groups;
+mod help;
+mod key_segment_fix;
+mod leaves;
+mod reconcile;
+mod routing_hint;
+
+pub use answer::NameNilPayloadVariant;
+pub use code::{DEP_MISSING_DELEGATE_ENTRY, DEP_MISSING_DISPATCH_ENTRY};
+pub use describe::{
+    DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
+    missing_wiring,
+};
+pub use fix::{MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix};
+pub use help::{HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingWiring};
+pub use key_segment_fix::{
+    KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
+};
+pub use leaves::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring, WiringLeaf};
+pub use reconcile::{ReconcileMissingRedirectWiring, ReconcileMissingWiring};
+pub use routing_hint::{JoinedNamespace, RoutingFacts, RoutingHint, is_under_path, routing_hint};

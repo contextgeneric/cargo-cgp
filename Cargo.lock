@@ -117,6 +117,7 @@ dependencies = [
  "cargo-cgp-strip-paths",
  "cargo-cgp-syntax",
  "cargo-cgp-text-pass",
+ "cargo-cgp-wiring",
  "cargo-cgp-wiring-key",
  "cargo-cgp-wiring-overflow",
  "cgp",
@@ -135,6 +136,7 @@ dependencies = [
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
  "cargo-cgp-rewrite",
+ "cargo-cgp-wiring",
  "cargo-cgp-wiring-key",
  "cgp",
 ]
@@ -298,6 +300,16 @@ name = "cargo-cgp-ui-tests"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "cargo-cgp-wiring"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-cause",
+ "cargo-cgp-phrase",
+ "cargo-cgp-wiring-key",
+ "cgp",
 ]
 
 [[package]]

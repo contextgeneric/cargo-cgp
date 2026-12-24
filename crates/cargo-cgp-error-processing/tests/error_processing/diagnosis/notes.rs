@@ -14,14 +14,6 @@ fn dependency_tree_leaf_codes_every_root_cause() {
         "[CGP-E110] missing field `name` on `App`"
     );
     assert_eq!(
-        dependency_tree_leaf(&Leaf::MissingWiring(MissingWiring {
-            component: "BarProviderComponent".to_owned(),
-            owner: "App".to_owned(),
-            fix: MissingWiringFix::default(),
-        })),
-        "[CGP-E113] missing wiring for `BarProviderComponent` on `App`"
-    );
-    assert_eq!(
         dependency_tree_leaf(&field_leaf("name", "Person", FieldIssue::Present)),
         "[CGP-E111] `HasField` not derived for field `name` of `Person`"
     );
@@ -34,13 +26,6 @@ fn dependency_tree_leaf_codes_every_root_cause() {
             actual: "i32".to_owned(),
         })),
         "[CGP-E112] field `height` on `Rectangle` has type `i32`, but `f64` is required"
-    );
-    assert_eq!(
-        dependency_tree_leaf(&Leaf::MissingDispatchEntry(MissingDispatchEntry {
-            key: "Tagged<Bytes>".to_owned(),
-            table: "SinkHandlers".to_owned(),
-        })),
-        "[CGP-E114] missing entry for `Tagged<Bytes>` in provider `SinkHandlers`"
     );
     assert_eq!(
         dependency_tree_leaf(&Leaf::NotAProvider(NotAProvider {
