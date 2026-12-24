@@ -8,10 +8,10 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
-    BlanketDeadEndRecognizerComponent, DispatchLookupRecognizerComponent, ImplMatcherComponent,
-    JudgeEachArgument, KeyMatcherComponent, OtherArgumentsFinderComponent,
+    AdapterReaderComponent, BlanketDeadEndRecognizerComponent, DispatchLookupRecognizerComponent,
+    ImplMatcherComponent, JudgeEachArgument, KeyMatcherComponent, OtherArgumentsFinderComponent,
     ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
-    ProviderSlotReaderComponent, WrittenDelegateReaderComponent,
+    ProviderSlotReaderComponent, SlotCheckerComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_wiring::{
     NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
@@ -20,10 +20,10 @@ use cargo_cgp_wiring::{
 use cgp::prelude::*;
 
 use crate::resolve::classify::{
-    CompareKeyDefinitions, CompareWithoutLifetimes, MatchOneArgument, ReadBoundOfJoin,
-    ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound, ReadShapeOfTy, ReadUnexpandedImpl,
-    RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchProviderForImpls, SearchRegistrations,
-    SpellPathCons,
+    AskWithProvider, CompareKeyDefinitions, CompareWithoutLifetimes, MatchOneArgument,
+    ReadAdaptingImpls, ReadBoundOfJoin, ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound,
+    ReadShapeOfTy, ReadUnexpandedImpl, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
+    SearchProviderForImpls, SearchRegistrations, SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
@@ -45,6 +45,8 @@ delegate_components! {
         WrittenDelegateReaderComponent: ReadUnexpandedImpl,
         ImplMatcherComponent: MatchOneArgument,
         ProviderSlotReaderComponent: ReadKnownObligation,
+        AdapterReaderComponent: ReadAdaptingImpls,
+        SlotCheckerComponent: AskWithProvider,
         PathRendererComponent: SpellPathCons,
         SegmentComparerComponent: CompareWithoutLifetimes,
         NamespaceJoinReaderComponent: ReadBoundOfJoin,
@@ -69,6 +71,8 @@ check_components! {
         WrittenDelegateReaderComponent,
         ImplMatcherComponent,
         ProviderSlotReaderComponent,
+        AdapterReaderComponent,
+        SlotCheckerComponent,
         PathRendererComponent,
         SegmentComparerComponent,
         NamespaceJoinReaderComponent,

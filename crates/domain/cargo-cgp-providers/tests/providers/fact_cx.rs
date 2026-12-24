@@ -8,10 +8,11 @@ use cargo_cgp_facts::{
     WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
-    HasProviderSlotType, ImplMatcher, ImplMatcherComponent, JudgeEachArgument, KeyMatcher,
-    KeyMatcherComponent, OtherArgumentsFinderComponent, ProviderForImplFinder,
-    ProviderForImplFinderComponent, ProviderRequirementReader, ProviderRequirementReaderComponent,
-    ProviderSlot, ProviderSlotReader, ProviderSlotReaderComponent, WrittenDelegateReader,
+    AdapterReader, AdapterReaderComponent, HasProviderSlotType, ImplMatcher, ImplMatcherComponent,
+    JudgeEachArgument, KeyMatcher, KeyMatcherComponent, OtherArgumentsFinderComponent,
+    ProviderForImplFinder, ProviderForImplFinderComponent, ProviderRequirementReader,
+    ProviderRequirementReaderComponent, ProviderSlot, ProviderSlotReader,
+    ProviderSlotReaderComponent, SlotChecker, SlotCheckerComponent, WrittenDelegateReader,
     WrittenDelegateReaderComponent,
 };
 use cgp::prelude::*;
@@ -21,6 +22,8 @@ use cgp::prelude::*;
 pub enum TestTy {
     /// A struct, by its name.
     Named(&'static str),
+    /// The struct of the first name with the struct of the second as its argument.
+    Applied(&'static str, &'static str),
     /// A type parameter. As a key, it stands for every key, and an argument that is one in an impl
     /// is any type.
     Param,
@@ -70,6 +73,8 @@ pub struct TestFactCx {
     pub components: Vec<TestComponent>,
     /// The impls of the traits, each with a name and what it implements.
     pub impls: Vec<(&'static str, TestBound)>,
+    /// The adapters to each provider trait, one for each impl that makes one.
+    pub adapters: Vec<(&'static str, &'static str)>,
 }
 
 impl TestFactCx {
@@ -77,6 +82,20 @@ impl TestFactCx {
     fn impl_named(&self, impl_did: &str) -> TestBound {
         let found = self.impls.iter().find(|(name, _)| *name == impl_did);
         found.expect("the program has the impl").1
+    }
+
+    /// Whether an impl makes `ty` implement the trait `trait_name` for `args`.
+    fn implements(&self, ty: TestTy, trait_name: &str, args: &[TestTy]) -> bool {
+        self.impls.iter().any(|(_, bound)| {
+            bound.trait_name == trait_name
+                && takes(bound.ty, ty)
+                && bound.args.len() == args.len()
+                && bound
+                    .args
+                    .iter()
+                    .zip(args)
+                    .all(|(&written, &arg)| takes(written, arg))
+        })
     }
 
     /// The component whose provider trait is `provider_trait`.
@@ -90,6 +109,7 @@ impl TestFactCx {
 fn render(ty: TestTy) -> String {
     match ty {
         TestTy::Named(name) => name.to_owned(),
+        TestTy::Applied(name, arg) => format!("{name}<{arg}>"),
         TestTy::Param => "_".to_owned(),
         TestTy::Lifetime => "'_".to_owned(),
     }
@@ -98,6 +118,14 @@ fn render(ty: TestTy) -> String {
 /// Whether an impl for `key` covers `component`.
 fn covers(key: TestTy, component: TestTy) -> bool {
     key == component || key == TestTy::Param
+}
+
+/// The adapter of the tests that CGP's prelude exports.
+pub const PRELUDE_ADAPTER: &str = "InPrelude";
+
+/// Whether an impl that takes `written` accepts `ty` there.
+fn takes(written: TestTy, ty: TestTy) -> bool {
+    written == ty || written == TestTy::Param
 }
 
 /// Answers each fact from the values above.
@@ -256,7 +284,7 @@ impl ImplMatcher for TestFactCx {
             0 => bound.ty,
             _ => bound.args[position - 1],
         };
-        written == ty || written == TestTy::Param
+        takes(written, ty)
     }
 
     fn written_argument(&self, impl_did: DefId, position: usize) -> String {
@@ -266,6 +294,50 @@ impl ImplMatcher for TestFactCx {
     fn parameter_name(&self, trait_did: DefId, position: usize) -> String {
         let component = self.component(trait_did);
         component.expect("the trait is a component's").params[position - 1].to_owned()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl AdapterReader {
+    fn adapters_to(
+        &self,
+        #[implicit] adapters: &Vec<(&'static str, &'static str)>,
+        provider_trait: DefId,
+    ) -> Vec<DefId> {
+        adapters
+            .iter()
+            .filter(|(trait_name, _)| *trait_name == provider_trait)
+            .map(|(_, adapter)| *adapter)
+            .collect()
+    }
+
+    fn is_adapted_by(&self, ty: Ty, adapter: DefId) -> bool {
+        matches!(ty, TestTy::Named(name) | TestTy::Applied(name, _) if name == adapter)
+    }
+
+    fn adapted(&self, adapter: DefId, provider: Ty) -> Ty {
+        match provider {
+            TestTy::Named(name) => TestTy::Applied(adapter, name),
+            other => panic!("no test wraps {other:?}"),
+        }
+    }
+
+    fn adapter_import(&self, adapter: DefId) -> Option<String> {
+        (adapter != PRELUDE_ADAPTER).then(|| format!("crate::{adapter}"))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasProviderSlotType.{open ProviderSlot},
+)]
+impl SlotChecker for TestFactCx {
+    fn serves(&self, slot: &ProviderSlot, provider: Ty) -> bool {
+        self.implements(provider, slot.provider_trait, slot.obligation.args)
     }
 }
 
@@ -287,6 +359,8 @@ delegate_components! {
             ComponentKeyReaderComponent,
             ProviderSlotReaderComponent,
             ImplMatcherComponent,
+            AdapterReaderComponent,
+            SlotCheckerComponent,
         ]: AnswerFromLists,
     }
 }

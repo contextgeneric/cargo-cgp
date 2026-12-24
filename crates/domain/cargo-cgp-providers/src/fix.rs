@@ -15,9 +15,9 @@ pub struct NotAProviderFix {
     pub core: Option<CoreProviderHint>,
 }
 
-/// An adapter type applied to a wired type, with the `use` path its name needs when the prelude
-/// does not export it (`Promote` comes from `cgp::extra::handler`, `WithProvider` from the
-/// prelude).
+/// An adapter type applied to a wired type, with the `use` path that its name needs when the
+/// prelude does not export it. `Promote` comes from `cgp::extra::handler`, and `WithProvider` from
+/// `cgp::core::component`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Adapter {
     /// The adapter applied to the wired type, e.g. `Promote<Double>`.

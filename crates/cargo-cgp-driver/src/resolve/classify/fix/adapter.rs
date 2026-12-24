@@ -1,75 +1,66 @@
-//! The adapter types that make a wired type a provider of the trait its slot needs.
+//! What the decision on the adapters of a wired type asks of the compiler.
 
+use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
 use cargo_cgp_item_names::CGP_PRELUDE_PATH;
-use cargo_cgp_providers::Adapter;
+use cargo_cgp_providers::{
+    AdapterReader, AdapterReaderComponent, HasProviderSlotType, ProviderSlot, SlotChecker,
+    SlotCheckerComponent,
+};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::classify::known_obligation;
-use crate::resolve::label::render_ty;
-use crate::resolve::query::{holds, import_path, is_provider_trait};
+use crate::resolve::query::{HasTcx, holds, import_path};
 
-/// How many adapters a `help` names at most.
-const MAX_ADAPTERS: usize = 3;
+/// Reads the adapters off the impls of the provider trait.
+#[cgp_impl(new ReadAdaptingImpls)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> AdapterReader {
+    fn adapters_to(&self, provider_trait: DefId) -> Vec<DefId> {
+        let tcx = self.tcx();
+        tcx.all_impls(provider_trait)
+            .filter_map(|impl_did| adapter_of(tcx, impl_did))
+            .collect()
+    }
 
-/// The adapter types that make the provider of `parent`, a provider-trait obligation
-/// `Provider: Trait<Context, …>` the wiring cannot meet, a provider of the trait: for each impl of
-/// the trait whose `Self` is an ADT over one bare type parameter that the impl bounds by a trait
-/// (`WithProvider<P>` where `P: FieldGetter`, `Promote<P>` where `P: Computer`), the ADT applied to
-/// `Provider`, kept when the solver confirms it implements the trait for the same arguments. An ADT
-/// that merely carries its parameter as a type (`UseType<T>`) bounds it by nothing, so it adapts no
-/// provider and is never named. A fix is named only when the solver confirms it for the slot, never
-/// by an adapter's name.
-///
-/// Empty when `parent` is not fully known (it holds an inference variable, a placeholder, a
-/// parameter, or a projection), so no adapter is confirmed against a guess.
-pub fn wrapping_adapters<'tcx>(tcx: TyCtxt<'tcx>, parent: ty::TraitRef<'tcx>) -> Vec<Adapter> {
-    if !is_provider_trait(tcx, parent.def_id) {
-        return Vec::new();
+    fn is_adapted_by(&self, ty: Ty, adapter: DefId) -> bool {
+        ty.ty_adt_def().is_some_and(|def| def.did() == adapter)
     }
-    let Some(parent) = known_obligation(tcx, parent) else {
-        return Vec::new();
-    };
-    let provider = parent.self_ty();
-    let mut adapters: Vec<Adapter> = Vec::new();
-    for impl_did in tcx.all_impls(parent.def_id) {
-        if adapters.len() == MAX_ADAPTERS {
-            break;
-        }
-        let impl_self = tcx.impl_trait_ref(impl_did).skip_binder().self_ty();
-        let Some(candidate) = adapt(tcx, impl_did, impl_self, provider) else {
-            continue;
-        };
-        let mut args = parent.args.iter().collect::<Vec<_>>();
-        args[0] = candidate.into();
-        let applied = ty::TraitRef::new_from_args(tcx, parent.def_id, tcx.mk_args(&args));
-        if !holds(tcx, ty::Binder::dummy(applied).upcast(tcx)) {
-            continue;
-        }
-        let ty = render_ty(tcx, candidate);
-        if adapters.iter().any(|adapter| adapter.ty == ty) {
-            continue;
-        }
-        let import = match candidate.kind() {
-            ty::Adt(def, _) => {
-                import_path(tcx, def.did()).filter(|path| !path.starts_with(CGP_PRELUDE_PATH))
-            }
-            _ => None,
-        };
-        adapters.push(Adapter { ty, import });
+
+    fn adapted(&self, adapter: DefId, provider: Ty) -> Ty {
+        let tcx = self.tcx();
+        Ty::new_adt(tcx, tcx.adt_def(adapter), tcx.mk_args(&[provider.into()]))
     }
-    adapters
+
+    fn adapter_import(&self, adapter: DefId) -> Option<String> {
+        import_path(self.tcx(), adapter).filter(|path| !path.starts_with(CGP_PRELUDE_PATH))
+    }
 }
 
-/// The adapter ADT of `impl_self` applied to `provider`, when `impl_self` is an ADT whose only
-/// generic argument is one type parameter that `impl_did` bounds by a trait, and the ADT is not the
-/// provider's own.
-fn adapt<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    impl_did: DefId,
-    impl_self: Ty<'tcx>,
-    provider: Ty<'tcx>,
-) -> Option<Ty<'tcx>> {
+/// Asks the trait solver about the obligation with the other provider in it.
+#[cgp_impl(new AskWithProvider)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasProviderSlotType.{open ProviderSlot},
+)]
+impl<'tcx> SlotChecker {
+    fn serves(&self, slot: &ProviderSlot, provider: Ty) -> bool {
+        let tcx = self.tcx();
+        let mut args = slot.obligation.args.iter().collect::<Vec<_>>();
+        args[0] = provider.into();
+        let applied = ty::TraitRef::new_from_args(tcx, slot.provider_trait, tcx.mk_args(&args));
+        holds(tcx, ty::Binder::dummy(applied).upcast(tcx))
+    }
+}
+
+/// The adapter that the impl `impl_did` is for: the ADT of its `Self`, when the only generic
+/// argument of that type is a type parameter that the impl bounds by a trait.
+fn adapter_of(tcx: TyCtxt<'_>, impl_did: DefId) -> Option<DefId> {
+    let impl_self = tcx.impl_trait_ref(impl_did).skip_binder().self_ty();
     let ty::Adt(adapter, args) = impl_self.kind() else {
         return None;
     };
@@ -88,11 +79,5 @@ fn adapt<'tcx>(
             bound.self_ty() == param && Some(bound.def_id()) != sized
         })
     });
-    if !bounded {
-        return None;
-    }
-    if matches!(provider.kind(), ty::Adt(own, _) if own.did() == adapter.did()) {
-        return None;
-    }
-    Some(Ty::new_adt(tcx, adapter, tcx.mk_args(&[provider.into()])))
+    bounded.then(|| adapter.did())
 }

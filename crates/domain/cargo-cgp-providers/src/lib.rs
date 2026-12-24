@@ -2,6 +2,7 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
+mod adapters;
 mod answer;
 mod code;
 mod delegate_leaf_shape;
@@ -15,6 +16,10 @@ mod provider_slot;
 mod reconcile;
 mod unmet_lookup;
 
+pub use adapters::{
+    AdapterReader, AdapterReaderComponent, CanCheckSlot, CanFindWrappingAdapters, CanReadAdapters,
+    SlotChecker, SlotCheckerComponent,
+};
 pub use answer::RecognizeNotAProvider;
 pub use code::{
     DEP_NOT_A_PROVIDER, DEP_PROVIDER_FOR_OTHER_ARGUMENTS, DEP_WIRING_WITHOUT_PROVIDER_FOR,

@@ -9,7 +9,8 @@ use cargo_cgp_item_names::{
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::{
-    CanDecideDelegateLeaf as _, DelegateLeafShape, NotAProvider, NotAProviderFix, UnmetLookup,
+    CanDecideDelegateLeaf as _, CanFindWrappingAdapters as _, DelegateLeafShape, NotAProvider,
+    NotAProviderFix, UnmetLookup,
 };
 use cargo_cgp_wiring::{
     CanDecideNamespaceLookup as _, CanNameMissingComponent as _, CanNameMissingEntry as _,
@@ -23,7 +24,7 @@ use crate::resolve::classify::{
     bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
     core_provider_hint, dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type,
     has_named_fields, provided_components, required_field_type, similar_field, tuple_index_tag,
-    unset_builder_field, wrapping_adapters,
+    unset_builder_field,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::fold_empty_lists;
@@ -164,7 +165,7 @@ fn delegate_component_leaf<'tcx>(
                 provider: self_ty.to_string(),
                 provider_trait: tcx.item_name(parent.def_id).to_string(),
                 fix: NotAProviderFix {
-                    adapters: wrapping_adapters(tcx, parent),
+                    adapters: cx.wrapping_adapters(parent),
                     provides: provided_components(tcx, parent),
                     core: core_provider_hint(tcx, parent),
                 },

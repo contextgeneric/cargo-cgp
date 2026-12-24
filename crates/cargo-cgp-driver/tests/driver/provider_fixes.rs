@@ -1,11 +1,10 @@
 //! What serves a slot whose wired type is no provider, over impls that the compiler collected.
 
-use cargo_cgp_driver::resolve::classify::{
-    core_provider_hint, provided_components, wrapping_adapters,
-};
-use cargo_cgp_providers::{Adapter, ProvidedComponent};
+use cargo_cgp_driver::resolve::RustcCx;
+use cargo_cgp_driver::resolve::classify::{core_provider_hint, provided_components};
+use cargo_cgp_providers::{Adapter, CanFindWrappingAdapters as _, ProvidedComponent};
+use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
-use rustc_middle::ty::{self, TyCtxt};
 
 use crate::driver::subject::{trait_named, with_subject};
 
@@ -69,7 +68,7 @@ fn with_obligation(
     items: &str,
     name: &str,
     types: &str,
-    check: impl for<'tcx> FnOnce(TyCtxt<'tcx>, ty::TraitRef<'tcx>) + Send,
+    check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, ty::TraitRef<'tcx>) + Send,
 ) {
     // A type `Unknown` in the list is a parameter of the alias.
     let params = if types.contains("Unknown") {
@@ -83,14 +82,14 @@ fn with_obligation(
         |cx, tuple, _| {
             let trait_did = trait_named(cx.tcx, name);
             let parent = ty::TraitRef::new(cx.tcx, trait_did, tuple.tuple_fields().iter());
-            check(cx.tcx, parent);
+            check(cx, parent);
         },
     );
 }
 
 /// Check the adapters that make the first of `types` implement the trait `name` for the others.
 fn check_adapters(name: &str, types: &str, expected: &[&str]) {
-    with_obligation(ADAPTERS, name, types, |tcx, parent| {
+    with_obligation(ADAPTERS, name, types, |cx, parent| {
         let expected: Vec<_> = expected
             .iter()
             .map(|&ty| Adapter {
@@ -98,7 +97,7 @@ fn check_adapters(name: &str, types: &str, expected: &[&str]) {
                 import: ty.split_once('<').map(|(name, _)| format!("crate::{name}")),
             })
             .collect();
-        let found = wrapping_adapters(tcx, parent);
+        let found = cx.wrapping_adapters(parent);
         assert_eq!(found, expected, "`{name}` for `{types}`");
     });
 }
@@ -171,7 +170,7 @@ const COMPONENTS: &str = "#[cgp_component(Greeter)]\n\
 
 /// Check the components that the first of `types` provides beside the trait `name`.
 fn check_components(name: &str, types: &str, expected: &[&str]) {
-    with_obligation(COMPONENTS, name, types, |tcx, parent| {
+    with_obligation(COMPONENTS, name, types, |cx, parent| {
         let expected: Vec<_> = expected
             .iter()
             .map(|&provider_trait| ProvidedComponent {
@@ -179,7 +178,7 @@ fn check_components(name: &str, types: &str, expected: &[&str]) {
                 component: format!("{provider_trait}Component"),
             })
             .collect();
-        let found = with_forced_trimmed_paths!(provided_components(tcx, parent));
+        let found = with_forced_trimmed_paths!(provided_components(cx.tcx, parent));
         assert_eq!(found, expected, "`{name}` for `{types}`");
     });
 }
@@ -218,9 +217,9 @@ const CORE: &str = "use cgp::core::component::{RedirectLookup, UseDispatch};\n\
 
 /// Check that no core provider's fix serves the first of `types` where the trait `name` is needed.
 fn check_no_hint(name: &str, types: &str) {
-    with_obligation(CORE, name, types, |tcx, parent| {
+    with_obligation(CORE, name, types, |cx, parent| {
         assert_eq!(
-            core_provider_hint(tcx, parent),
+            core_provider_hint(cx.tcx, parent),
             None,
             "`{name}` for `{types}`"
         );

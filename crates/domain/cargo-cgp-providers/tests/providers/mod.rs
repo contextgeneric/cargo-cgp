@@ -1,3 +1,4 @@
+pub mod adapters;
 pub mod delegate_leaf_shape;
 pub mod describe;
 pub mod fact_cx;
