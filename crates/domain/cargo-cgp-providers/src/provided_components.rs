@@ -19,7 +19,8 @@ pub trait CanFindProvidedTraits {
     fn traits_with_one_parameter(&self) -> Vec<DefId>;
 
     /// Whether the impls of the program and its dependencies satisfy `provider: Trait<context>`,
-    /// for the trait `trait_did`.
+    /// for the trait `trait_did`. Lifetimes are left out of the answer, as
+    /// [`CanCheckHolds`](cargo_cgp_facts::CanCheckHolds) leaves them out.
     ///
     /// Precondition: the one parameter of `trait_did` is a type.
     fn provides(&self, provider: Ty, trait_did: DefId, context: Ty) -> bool;

@@ -20,8 +20,8 @@ use crate::{
 /// The cause that `wired`, a type that the obligation `parent` needs as a provider, is none, with
 /// what its `help`s name.
 ///
-/// Precondition: `wired` has no impl of the trait of `parent`, as that of [`core_provider_hint`]
-/// asks.
+/// Precondition: `parent` is on `wired`, since each fix is found for the type that `parent` is on,
+/// and `wired` has no impl of its trait, as [`core_provider_hint`] asks.
 ///
 /// [`core_provider_hint`]: CanDecideCoreProviderHint::core_provider_hint
 #[cgp_fn(CanNameNotAProvider)]
@@ -51,7 +51,12 @@ pub fn not_a_provider(&self, wired: Ty, parent: TraitRef) -> NotAProvider {
 /// owner and the key of `lookup`. The table of the context lacks a component or a path, that of a
 /// provider an entry, and any other owner is a provider for other arguments or no provider.
 ///
+/// A table without any entry that is neither the context nor part of the provider above it, such as
+/// one that the context names by an associated type, reads as no provider too. That misses the
+/// precondition of [`not_a_provider`], so its cause can name a fix of the provider above it.
+///
 /// [`delegate_leaf_shape`]: CanDecideDelegateLeaf::delegate_leaf_shape
+/// [`not_a_provider`]: CanNameNotAProvider::not_a_provider
 #[cgp_fn(CanNameUnmetLookup)]
 #[uses(
     CanDecideDelegateLeaf,
@@ -81,7 +86,7 @@ where
         DelegateLeafShape::OtherArguments(cause) => {
             ProviderLeaf::ProviderForOtherArguments(cause).upcast(leaf)
         }
-        // Only a lookup under a parent has this shape.
+        // The shape is decided only under a parent.
         DelegateLeafShape::NotAProvider => {
             ProviderLeaf::NotAProvider(self.not_a_provider(owner, lookup.parent?)).upcast(leaf)
         }

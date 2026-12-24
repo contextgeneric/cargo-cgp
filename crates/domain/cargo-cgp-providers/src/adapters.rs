@@ -12,18 +12,19 @@ const MAX_ADAPTERS: usize = 3;
 #[cgp_component(AdapterReader)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanReadAdapters {
-    /// The structs that adapt another provider to the trait `provider_trait`, one for each impl of
+    /// The types that adapt another provider to the trait `provider_trait`, one for each impl of
     /// the trait that makes one, in the order of the impls.
     ///
-    /// Such an impl is for a struct whose only argument is a type parameter, and bounds that
-    /// parameter by a trait, as those for `Promote<P>` bound `P` by the trait to promote. `Sized`
-    /// does not count. So a struct that only carries a type, such as `UseType<T>`, is no adapter.
+    /// Such an impl is for a struct, enum, or union whose only argument is a type parameter, and
+    /// bounds that parameter by a trait, as those for `Promote<P>` bound `P` by the trait to
+    /// promote. `Sized` does not count. So a type that only carries another, such as `UseType<T>`,
+    /// is no adapter.
     fn adapters_to(&self, provider_trait: DefId) -> Vec<DefId>;
 
-    /// Whether `ty` is the struct `adapter`, whatever its arguments are.
+    /// Whether `ty` is the type `adapter`, whatever its arguments are.
     fn is_adapted_by(&self, ty: Ty, adapter: DefId) -> bool;
 
-    /// The struct `adapter` with `provider` as its argument.
+    /// The type `adapter` with `provider` as its argument.
     ///
     /// Precondition: `adapter` comes from [`adapters_to`](Self::adapters_to).
     fn adapted(&self, adapter: DefId, provider: Ty) -> Ty;
@@ -38,7 +39,9 @@ pub trait CanReadAdapters {
 #[use_type(HasTyType.Ty, HasProviderSlotType.ProviderSlot)]
 pub trait CanCheckSlot {
     /// Whether the impls of the program and its dependencies satisfy the slot's obligation once
-    /// `provider` stands in place of the wired type, with every other argument as it is.
+    /// `provider` stands in place of the wired type, with every other argument as it is. Lifetimes
+    /// are left out of the answer, as [`CanCheckHolds`](cargo_cgp_facts::CanCheckHolds) leaves them
+    /// out.
     fn serves(&self, slot: &ProviderSlot, provider: Ty) -> bool;
 }
 
@@ -46,7 +49,7 @@ pub trait CanCheckSlot {
 ///
 /// Postcondition: each is confirmed for the place that `parent` is about, and never by its name.
 /// At most three are named, each once, in the order of the trait's impls. A type is not wrapped in
-/// its own struct. None is named when the trait of `parent` is no provider trait, and when `parent`
+/// itself. None is named when the trait of `parent` is no provider trait, and when `parent`
 /// holds a type that is not known.
 ///
 /// Precondition: that of [`CanRenderTy`].

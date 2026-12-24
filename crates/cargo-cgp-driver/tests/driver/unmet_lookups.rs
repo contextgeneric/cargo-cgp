@@ -13,7 +13,8 @@ use crate::driver::subject::{trait_named, with_subject};
 
 /// A component with a parameter, and its providers: `ShowText` has two impls, both for `App`,
 /// `ShowEach` one for each context with another value, `ShowList` and `Dispatch` one for `App`,
-/// `ShowAll` one for every context and value, and `Table` none. `Plain` is an ordinary trait.
+/// `ShowAll` one for every context and value, and `Table` none. `ShowOwn` has one for the value
+/// that `App` names. `Plain` is an ordinary trait.
 const SHOP: &str = "use std::marker::PhantomData;\n\
                     #[cgp_component(Shower)]\n\
                     pub trait CanShow<Value> { fn show(&self, value: Value); }\n\
@@ -35,6 +36,12 @@ const SHOP: &str = "use std::marker::PhantomData;\n\
                     }\n\
                     #[cgp_impl(Dispatch<T>)]\n\
                     impl<T> Shower<String> for App { fn show(&self, _value: String) {} }\n\
+                    pub trait HasValue { type Value; }\n\
+                    impl HasValue for App { type Value = String; }\n\
+                    #[cgp_impl(new ShowOwn)]\n\
+                    impl Shower<<App as HasValue>::Value> for App {\n\
+                        fn show(&self, _value: <App as HasValue>::Value) {}\n\
+                    }\n\
                     pub trait Plain<Value> {}\n\
                     impl Plain<u8> for Table {}\n\
                     #[cgp_impl(new ShowAll)]\n\
@@ -185,6 +192,21 @@ fn no_argument_is_named_when_one_does_not_explain_it() {
     ] {
         check_other_arguments(parent, None);
     }
+}
+
+// Property (assumed from the code): an impl that names an associated type accepts any type there,
+//   so a value that the impl does not take is not named. The context is still judged.
+#[test]
+fn an_associated_type_in_an_impl_accepts_any_type() {
+    check_other_arguments("ShowOwn, App, u8", None);
+    let cause = ProviderForOtherArguments {
+        provider: "ShowOwn".to_owned(),
+        provider_trait: "Shower".to_owned(),
+        param: None,
+        provided: vec!["App".to_owned()],
+        required: "Other".to_owned(),
+    };
+    check_other_arguments("ShowOwn, Other, u8", Some(cause));
 }
 
 // Property: an obligation on an ordinary trait gives no cause, although its type has an impl for

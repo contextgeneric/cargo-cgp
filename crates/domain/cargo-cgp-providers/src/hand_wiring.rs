@@ -32,8 +32,8 @@ pub trait CanFindProviderForImpl {
 #[use_type(HasTyType.Ty)]
 pub trait CanMatchKey {
     /// Whether an impl for the key `key` covers `component`, the key of a component: `key` is the
-    /// same struct, whatever its arguments are, or a type parameter, which stands for every key.
-    /// Nothing covers a `component` that is no struct.
+    /// same struct, enum, or union, whatever its arguments are, or a type parameter, which stands
+    /// for every key. Nothing covers a `component` of another kind.
     fn key_covers(&self, key: Ty, component: Ty) -> bool;
 }
 

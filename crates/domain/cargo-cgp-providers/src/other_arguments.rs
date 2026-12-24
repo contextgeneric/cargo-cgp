@@ -27,7 +27,7 @@ pub trait CanMatchImpls {
 
     /// Whether the impl `impl_did` takes `ty` at `position`, with any type for each of its own
     /// parameters. Neither its bounds nor its other arguments count, so each position is judged on
-    /// its own.
+    /// its own. An impl that names an associated type there takes any type.
     fn accepts(&self, impl_did: DefId, position: usize, ty: Ty) -> bool;
 
     /// What the impl `impl_did` takes at `position`, as [`CanRenderTy`] writes it, with `_` for

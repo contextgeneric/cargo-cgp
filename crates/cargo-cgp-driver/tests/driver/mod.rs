@@ -37,6 +37,7 @@ pub mod placement;
 pub mod postprocess;
 pub mod projections;
 pub mod provider_fixes;
+pub mod provider_slots;
 pub mod redirects;
 pub mod registry;
 pub mod rendered_types;
