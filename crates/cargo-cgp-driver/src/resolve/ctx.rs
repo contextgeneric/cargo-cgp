@@ -1,4 +1,4 @@
-//! The values every anchor and walk step takes together: the compiler handle and the cache.
+//! The compiler's context: the handle and the cache, with the wiring of what they answer.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/architecture.md`. A `TyCtxt` exists only
 //! inside the emitter's `ty::tls::with_opt` closure, while the cache lives on the emitter for the
@@ -10,17 +10,25 @@ use cargo_cgp_cause::{
     FixClearerComponent, LeafTypeProviderComponent, StepOmitterComponent,
     UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_facts::{
+    DefIdTypeProviderComponent, ObligationTypeProviderComponent, SpanTypeProviderComponent,
+    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
+};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
-use rustc_middle::ty::TyCtxt;
+use rustc_middle::ty::{self, TyCtxt};
+use rustc_span::Span;
+use rustc_span::def_id::DefId;
 
 use crate::resolve::cache::ResolveCache;
+use crate::resolve::query::DecodeSymbolFromTy;
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
-/// anchors and the walk, and the context that merges the causes they find. A detector that never
-/// reads the cache takes the `TyCtxt` alone.
-#[derive(Clone, Copy)]
+/// anchors and the walk. As a context, it merges the causes they find, and answers the facts of
+/// `cargo-cgp-facts` from the compiler. A detector that never reads the cache takes the `TyCtxt`
+/// alone.
+#[derive(Clone, Copy, HasField)]
 pub struct RustcCx<'a, 'tcx> {
     /// The compiler handle, valid only inside the emitter's `ty::tls::with_opt` closure.
     pub tcx: TyCtxt<'tcx>,
@@ -30,6 +38,12 @@ pub struct RustcCx<'a, 'tcx> {
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
+        TyTypeProviderComponent: UseType<ty::Ty<'tcx>>,
+        DefIdTypeProviderComponent: UseType<DefId>,
+        SpanTypeProviderComponent: UseType<Span>,
+        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
+        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        SymbolDecoderComponent: DecodeSymbolFromTy,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -44,6 +58,12 @@ delegate_components! {
 
 check_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
+        TyTypeProviderComponent,
+        DefIdTypeProviderComponent,
+        SpanTypeProviderComponent,
+        TraitRefTypeProviderComponent,
+        ObligationTypeProviderComponent,
+        SymbolDecoderComponent,
         [
             CauseReconcilerComponent,
             DataStateRecognizerComponent,

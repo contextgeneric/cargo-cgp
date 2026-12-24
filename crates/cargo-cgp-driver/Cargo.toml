@@ -86,7 +86,7 @@ cargo-cgp-text-pass = { workspace = true }
 cargo-cgp-expand = { workspace = true }
 
 [dev-dependencies]
-# The source map that the tests build spans over.
+# The source map that the tests build spans over, and the compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
 
 [lints]

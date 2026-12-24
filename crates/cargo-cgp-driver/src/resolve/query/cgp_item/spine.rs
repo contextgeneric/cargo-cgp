@@ -1,12 +1,14 @@
 //! Reading CGP's type-level spines: paths, the `Nil` terminator, symbols, and indices.
 
+use cargo_cgp_facts::{HasTyType, SymbolDecoder, SymbolDecoderComponent};
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CHARS_TYPE, INDEX_TYPE, NIL_TYPE, PATH_CONS_TYPE,
     SYMBOL_TYPE,
 };
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
-use crate::resolve::query::is_cgp_item;
+use crate::resolve::query::{HasTcx, is_cgp_item};
 
 /// Whether `ty` is CGP's type-level path spine `PathCons<…>`: an `open`/namespace redirect key,
 /// as opposed to a bare component marker. Anchored by `DefId` to [`CGP_BASE_TYPES_CRATE`].
@@ -111,6 +113,16 @@ pub fn decode_symbol(tcx: TyCtxt<'_>, ty: Ty<'_>) -> Option<String> {
         current = args.type_at(1);
     }
     (u64::try_from(name.len()).ok()? == len).then_some(name)
+}
+
+/// Decodes a symbol by reading the compiler's type, as [`decode_symbol`] does.
+#[cgp_impl(new DecodeSymbolFromTy)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> SymbolDecoder {
+    fn decode_symbol(&self, ty: Ty) -> Option<String> {
+        decode_symbol(self.tcx(), ty)
+    }
 }
 
 /// Decode a CGP `Index<N>` type, the position tag of a tuple field, into its `N`. Anchored to
