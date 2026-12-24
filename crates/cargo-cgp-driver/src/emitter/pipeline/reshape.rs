@@ -1,8 +1,7 @@
 //! The edits a reshaping stage makes to a diagnostic, as values over the context's span type.
 
+use cargo_cgp_facts::HasSpanType;
 use cgp::prelude::*;
-
-use crate::emitter::pipeline::HasSpanType;
 
 /// The edits of a reshaping stage.
 #[cgp_module(HasReshapeType)]

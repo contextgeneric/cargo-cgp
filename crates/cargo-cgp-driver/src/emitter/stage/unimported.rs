@@ -2,6 +2,7 @@
 //! does not declare, which share the record of the types already reported.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_signals::unresolved_type_name;
@@ -14,7 +15,7 @@ use rustc_span::def_id::DefId;
 use crate::detect::{self, DetectedUndeclaredRequirement, DetectedUnimportedAbstractType};
 use crate::emitter::pipeline::{
     CanEditBuffer, CanReadArgument, CanReadDiagnostic, HasDiagnosticType, HasReshapeType,
-    HasSpanType, ReshapeOf, Stage, StageComponent,
+    ReshapeOf, Stage, StageComponent,
 };
 
 /// An abstract type reported as used but not imported: the trait declaring it, the generated item

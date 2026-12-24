@@ -12,13 +12,6 @@ pub trait HasDiagnosticType {
     type Diagnostic;
 }
 
-/// The type of a source position.
-#[cgp_type]
-pub trait HasSpanType {
-    /// A source position.
-    type Span: Copy;
-}
-
 /// One stage: a class of mistake, or a consequence of one, over a compiler handle such as
 /// `TyCtxt<'tcx>`. A stage is a type without state. What it remembers between diagnostics lives in
 /// the context, behind an accessor trait of its own.

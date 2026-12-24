@@ -1,6 +1,7 @@
 //! The stage for a provider header whose derived component lacks the parameters its key takes.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_wiring_names::DerivedComponentName;
 use cgp::prelude::*;
@@ -9,8 +10,8 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeBesideFix, ReshapeOf,
-    Stage, StageComponent, Suggestion,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeBesideFix, ReshapeOf, Stage,
+    StageComponent, Suggestion,
 };
 
 /// Rewords the `E0107` a `#[cgp_impl]` or `#[cgp_provider]` header gives when its component's key

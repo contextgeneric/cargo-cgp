@@ -1,6 +1,7 @@
 //! The stage for an orphan-rule namespace registration.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_wiring_conflicts::{OrphanConflict, mentions_orphan_param_text};
 use cgp::prelude::*;
@@ -9,8 +10,7 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
-    StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
 };
 
 /// Rewords the `E0210` (or its sibling `E0117`) of a crate registering wiring into a foreign

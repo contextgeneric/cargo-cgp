@@ -1,6 +1,7 @@
 //! The stage for a provider trait named in `#[uses(…)]`.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_trait_misuse::ProviderTraitInUses;
 use cgp::prelude::*;
@@ -9,8 +10,7 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
-    StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
 };
 
 /// Rewords the `E0107` that `#[uses(AreaCalculator)]` produces, where a dependency names the

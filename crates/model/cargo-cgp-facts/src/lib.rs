@@ -7,7 +7,8 @@ mod types;
 
 pub use symbol::{CanDecodeSymbol, SymbolDecoder, SymbolDecoderComponent};
 pub use types::{
-    DefIdTypeProvider, DefIdTypeProviderComponent, HasDefIdType, HasObligationType,
+    DefIdTypeProvider, DefIdTypeProviderComponent, HasDefIdType, HasObligationType, HasSpanType,
     HasTraitRefType, HasTyType, ObligationTypeProvider, ObligationTypeProviderComponent,
-    TraitRefTypeProvider, TraitRefTypeProviderComponent, TyTypeProvider, TyTypeProviderComponent,
+    SpanTypeProvider, SpanTypeProviderComponent, TraitRefTypeProvider,
+    TraitRefTypeProviderComponent, TyTypeProvider, TyTypeProviderComponent,
 };

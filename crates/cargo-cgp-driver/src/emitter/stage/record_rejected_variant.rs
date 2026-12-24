@@ -1,12 +1,13 @@
 //! The stage that records a `#[derive(CgpData)]`'s rejection of a variant.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_rejected_derives::is_rejected_variant_text;
 use cgp::prelude::*;
 use rustc_span::Span;
 
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, Stage, StageComponent,
 };
 
 /// The primary spans of the variants that `#[derive(CgpData)]` rejected this compilation, so a

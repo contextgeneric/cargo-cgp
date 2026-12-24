@@ -20,11 +20,11 @@ use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_driver::emitter::{
     CanFlush, CanTransform, CheckEntryPreferrer, CheckEntryPreferrerComponent, CrateFactReader,
     CrateFactReaderComponent, DeferringEmitter, DiagnosticResolver, DiagnosticResolverComponent,
-    DiagnosticTypeProviderComponent, EmitterCore, HasDiagnosticType, HasReshapeType, HasSpanType,
-    InnerEmitterTypeProviderComponent, Resolution, SpanTypeProviderComponent, Stage,
-    StageComponent, defer,
+    DiagnosticTypeProviderComponent, EmitterCore, HasDiagnosticType, HasReshapeType,
+    InnerEmitterTypeProviderComponent, Resolution, Stage, StageComponent, defer,
 };
 use cargo_cgp_driver::emitter_context::BuildMessageCx;
+use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::{ClassPlan, SpanPolicy};
 use cargo_cgp_postprocess::MessageCxBuilderComponent;

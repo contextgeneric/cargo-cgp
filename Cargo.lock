@@ -191,6 +191,7 @@ dependencies = [
  "cargo-cgp-errors",
  "cargo-cgp-expand",
  "cargo-cgp-explain-footer",
+ "cargo-cgp-facts",
  "cargo-cgp-fields",
  "cargo-cgp-getters",
  "cargo-cgp-graph",

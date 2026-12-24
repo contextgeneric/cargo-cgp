@@ -1,6 +1,7 @@
 //! The stage for a duplicate-key wiring conflict.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_item_names::{DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_wiring_conflicts::WiringConflict;
@@ -10,8 +11,8 @@ use rustc_span::Span;
 
 use crate::detect::{self, ConflictTrait};
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf,
-    Stage, StageComponent,
+    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage,
+    StageComponent,
 };
 
 /// Handles the `E0119` a duplicate `delegate_components!` or `cgp_namespace!` entry produces as one

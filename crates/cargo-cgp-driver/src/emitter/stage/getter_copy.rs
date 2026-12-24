@@ -1,6 +1,7 @@
 //! The stage for a getter's owned return that is not `Copy`.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_getters::{GetterReturnsNonCopy, is_copy_bound_text};
 use cargo_cgp_plan::CanPlanClass;
 use cgp::prelude::*;
@@ -9,8 +10,7 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
-    StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
 };
 
 /// Rewords the `E0277` of a getter macro's `copy_value` call on a getter's owned return. The

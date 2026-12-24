@@ -7,6 +7,7 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
+use cargo_cgp_facts::SpanTypeProviderComponent;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
@@ -25,8 +26,8 @@ use crate::emitter::{
     LogFieldNotLogValueStage, LoopKeyStage, MessageSearcherComponent, MissingUseProviderStage,
     OrphanConflictStage, ProviderTraitInUsesStage, QuestionMarkCascade,
     QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,
-    RecordRejectedVariant, ReportMacrolessProvider, SpanReaderComponent, SpanTypeProviderComponent,
-    StageComponent, UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
+    RecordRejectedVariant, ReportMacrolessProvider, SpanReaderComponent, StageComponent,
+    UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
     UnprovableRequirementReaderComponent, UnresolvedWiringOverflowStage, UntypedRaiseStage,
     WiringConflictStage, WrapForeignErrorStage,
 };

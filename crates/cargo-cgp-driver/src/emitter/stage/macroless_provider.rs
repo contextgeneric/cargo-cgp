@@ -2,6 +2,7 @@
 //! leaves behind.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_trait_misuse::ProviderImplWithoutMacro;
@@ -11,8 +12,7 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
-    StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
 };
 
 /// The provider structs reported as written without `#[cgp_provider]`, so a later failure on one is

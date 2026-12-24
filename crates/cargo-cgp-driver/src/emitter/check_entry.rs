@@ -1,9 +1,8 @@
 //! Which diagnostics of the analysis's queue go ahead of the others.
 
+use cargo_cgp_facts::HasSpanType;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
-
-use crate::emitter::pipeline::HasSpanType;
 
 /// Telling the diagnostics at a `check_components!` entry, over a compiler handle such as
 /// `TyCtxt<'tcx>`. Of the reports of one mistake, the one there is shown, since the check is where

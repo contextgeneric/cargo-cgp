@@ -2,6 +2,7 @@
 
 use cargo_cgp_check_tables::CheckMistake;
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -9,8 +10,8 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadArgument, CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType,
-    HasSpanType, ReshapeOf, Stage, StageComponent,
+    CanReadArgument, CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, ReshapeOf,
+    Stage, StageComponent,
 };
 use crate::emitter::stage::report_once::report_once;
 

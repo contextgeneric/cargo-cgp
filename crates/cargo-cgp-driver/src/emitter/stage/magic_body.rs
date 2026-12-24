@@ -11,6 +11,7 @@ use cargo_cgp_body_mistakes::{
     is_log_value_bound_text, is_question_mark_conversion_text, is_untyped_raise_bound_text,
 };
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -18,8 +19,7 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
-    StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
 };
 
 /// Reports a `.wrap_error()` on a foreign error (`[CGP-E082]`).

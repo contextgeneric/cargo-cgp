@@ -1,5 +1,6 @@
 //! The transform of one diagnostic.
 
+use cargo_cgp_facts::HasSpanType;
 use cgp::prelude::*;
 
 use crate::emitter::buffer::BufEntry;
@@ -9,7 +10,7 @@ use crate::emitter::edit::{bound_candidate_lists, push_suggestion};
 use crate::emitter::emitter_core::{EmitterCore, HasEmitterCore, HasEmitterCoreType};
 use crate::emitter::fallback::transform_or_original;
 use crate::emitter::pipeline::{
-    CanRunStage, HasDiagnosticType, HasReshapeType, HasSpanType, Reshape, apply_reshape,
+    CanRunStage, HasDiagnosticType, HasReshapeType, Reshape, apply_reshape,
 };
 use crate::emitter::stage::Resolution;
 

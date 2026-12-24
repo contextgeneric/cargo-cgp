@@ -1,6 +1,7 @@
 //! The stage for a consumer trait written as a wiring key.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_wiring_names::ConsumerTraitAsKey;
 use cgp::prelude::*;
@@ -9,8 +10,7 @@ use rustc_span::Span;
 
 use crate::detect;
 use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, HasSpanType, ReshapeOf, Stage,
-    StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
 };
 
 /// Rewords the `E0782` a consumer trait as a wiring key produces. rustc reports a trait where a

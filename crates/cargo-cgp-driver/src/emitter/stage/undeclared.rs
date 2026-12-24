@@ -2,6 +2,7 @@
 //! inner provider used without `#[use_provider]`.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_signals::{is_method_bounds_text, is_unbounded_type_param_item_text};
 use cargo_cgp_undeclared_traits::{MissingUseProvider, UndeclaredTrait};
@@ -12,7 +13,7 @@ use rustc_span::Span;
 use crate::detect;
 use crate::emitter::pipeline::{
     CanReadDiagnostic, CanReadSpans, CanSearchMessages, HasDiagnosticType, HasReshapeType,
-    HasSpanType, ReshapeOf, Stage, StageComponent,
+    ReshapeOf, Stage, StageComponent,
 };
 
 /// Rewords the vague `E0599` a trait called in a `#[cgp_fn]` or `#[cgp_impl]` body without

@@ -1,5 +1,6 @@
 //! The providers of what a stage does with the diagnostics that the emitter's core holds.
 
+use cargo_cgp_facts::HasSpanType;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::Span;
@@ -7,7 +8,7 @@ use rustc_span::Span;
 use crate::emitter::buffer::BufEntry;
 use crate::emitter::emitter_core::{EmitterCore, HasEmitterCoreType};
 use crate::emitter::pipeline::{
-    BufferEditor, BufferEditorComponent, HasDiagnosticType, HasReshapeType, HasSpanType, Reshape,
+    BufferEditor, BufferEditorComponent, HasDiagnosticType, HasReshapeType, Reshape,
     UnprovableRequirementReader, UnprovableRequirementReaderComponent, apply_reshape,
 };
 

@@ -8,6 +8,7 @@ use cargo_cgp_cause::{
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
+use cargo_cgp_facts::SpanTypeProviderComponent;
 use cargo_cgp_leaf::{Leaf, ResolvedClass};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
@@ -21,7 +22,7 @@ use crate::emitter::{
     ArgumentReaderComponent, BufferEditorComponent, CanFlush, CheckEntryPreferrerComponent,
     CrateFactReaderComponent, DiagnosticReaderComponent, DiagnosticResolverComponent,
     DiagnosticTypeProviderComponent, EmitterCore, InnerEmitterTypeProviderComponent,
-    MessageSearcherComponent, SpanReaderComponent, SpanTypeProviderComponent, StageComponent,
+    MessageSearcherComponent, SpanReaderComponent, StageComponent,
     UnprovableRequirementReaderComponent,
 };
 use crate::emitter_context::{EmitterMemory, SharedEmitterComponents};

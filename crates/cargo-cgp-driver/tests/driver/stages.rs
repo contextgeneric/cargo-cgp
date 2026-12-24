@@ -7,9 +7,10 @@
 
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_driver::emitter::{
-    DiagnosticTypeProviderComponent, HasDiagnosticType, HasReshapeType, Reshape,
-    SpanTypeProviderComponent, Stage, StageComponent,
+    DiagnosticTypeProviderComponent, HasDiagnosticType, HasReshapeType, Reshape, Stage,
+    StageComponent,
 };
+use cargo_cgp_facts::SpanTypeProviderComponent;
 use cargo_cgp_plan::{ClassPlan, SpanPolicy};
 use cgp::prelude::*;
 
