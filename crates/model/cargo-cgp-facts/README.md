@@ -62,7 +62,8 @@ traits of this form, for a definition, a place in the source, a trait with its a
 requirement that such a trait holds.
 
 More questions have a trait each. `CanNameItem` asks for the name of a definition, and
-`CanReadByteRange` for the bytes that a place in the source covers. `CanListWiringEntries` asks which
+`CanReadByteRange` for the bytes that a place in the source covers. `CanFindOwnerImpl` asks whether
+a type implements a trait by an impl of its own. `CanListWiringEntries` asks which
 entries a program's wiring holds, and `CanDescribeKeyByOwnName` how the program wrote the key of one.
 An entry comes back as a `WiringEntry`, with the impl behind it, its table, and its key. A key can be
 a path of several segments, and `CanSplitPath` asks for the first of them. In `cargo-cgp` itself, the

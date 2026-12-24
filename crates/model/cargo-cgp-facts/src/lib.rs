@@ -5,6 +5,7 @@
 mod byte_range;
 mod item_name;
 mod key;
+mod owner_impl;
 mod path;
 mod symbol;
 mod types;
@@ -13,6 +14,7 @@ mod wiring_entry;
 pub use byte_range::{ByteRangeReader, ByteRangeReaderComponent, CanReadByteRange};
 pub use item_name::{CanNameItem, ItemNamer, ItemNamerComponent};
 pub use key::{CanDescribeKeyByOwnName, OwnNameKeyDescriber, OwnNameKeyDescriberComponent};
+pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};
 pub use path::{CanSplitPath, PathSplitter, PathSplitterComponent};
 pub use symbol::{CanDecodeSymbol, SymbolDecoder, SymbolDecoderComponent};
 pub use types::{

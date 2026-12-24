@@ -1,7 +1,11 @@
 //! Whether a type is the concrete `Self` of some impl of a trait.
 
+use cargo_cgp_facts::{HasDefIdType, HasTyType, OwnerImplFinder, OwnerImplFinderComponent};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
+
+use crate::resolve::query::HasTcx;
 
 /// Whether `owner`'s ADT appears as the concrete `Self` of any impl of `trait_did`: whether the
 /// type implements the trait itself, as opposed to reaching it only through a blanket. The resolver
@@ -22,4 +26,14 @@ pub fn owner_has_impl_of(tcx: TyCtxt<'_>, trait_did: DefId, owner: Ty<'_>) -> bo
             ty::Adt(def, _) if def.did() == owner_def.did()
         )
     })
+}
+
+/// Finds the impl by a scan of the trait's impls, as [`owner_has_impl_of`] does.
+#[cgp_impl(new FindOwnerAmongImpls)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> OwnerImplFinder {
+    fn owner_has_impl_of(&self, trait_did: DefId, owner: Ty) -> bool {
+        owner_has_impl_of(self.tcx(), trait_did, owner)
+    }
 }
