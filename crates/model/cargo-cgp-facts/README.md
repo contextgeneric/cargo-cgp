@@ -77,7 +77,7 @@ More questions have a trait each:
   a `WiringEntry`, with the impl behind it, its table, and its key. `CanDescribeKeyByOwnName` asks
   how the program wrote a key, and `CanSplitPath` for the first segment of a key that is a path.
   `CanRecognizeNamespace` asks whether a trait is a namespace. `CanReadDelegate` asks what an entry
-  maps its key to.
+  maps its key to. `CanReadRedirect` asks which path an entry redirects a key to.
 - **Impls:** `CanFindOwnerImpl` asks whether a type implements a trait by an impl of its own.
   `CanCheckHolds` asks whether the impls satisfy a requirement, and `CanCheckHoldsUnder` whether
   they do together with the bounds that a definition declares.

@@ -27,6 +27,7 @@ pub mod pipeline;
 pub mod placement;
 pub mod postprocess;
 pub mod projections;
+pub mod redirects;
 pub mod registry;
 pub mod repeats;
 pub mod rewrite_diagnostic;

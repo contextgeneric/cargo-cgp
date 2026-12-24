@@ -1,6 +1,9 @@
 //! Rendering a conflicting entry's key, provider, and redirect path to their surface forms.
 
-use cargo_cgp_facts::{HasDefIdType, HasTyType, OwnNameKeyDescriber, OwnNameKeyDescriberComponent};
+use cargo_cgp_facts::{
+    HasDefIdType, HasTyType, OwnNameKeyDescriber, OwnNameKeyDescriberComponent, RedirectReader,
+    RedirectReaderComponent,
+};
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, NIL_TYPE, PATH_CONS_TYPE, REDIRECT_LOOKUP_TYPE,
     WILDCARD_PARAM,
@@ -196,4 +199,14 @@ pub fn bounding_trait_ref<'tcx>(
         }
     }
     None
+}
+
+/// Reads the path off a `RedirectLookup`, as [`redirect_path`] does.
+#[cgp_impl(new RenderRedirectPath)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> RedirectReader {
+    fn redirect_path(&self, delegate: Ty) -> Option<String> {
+        redirect_path(self.tcx(), delegate)
+    }
 }

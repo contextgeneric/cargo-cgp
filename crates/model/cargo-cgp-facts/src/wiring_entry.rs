@@ -53,3 +53,20 @@ pub trait CanReadDelegate {
     /// join writes names a parameter of its impl here, which stands for another type at each key.
     fn delegate_of(&self, impl_did: DefId) -> Option<Ty>;
 }
+
+/// Reading the path that a wiring entry redirects to.
+#[cgp_component(RedirectReader)]
+#[use_type(HasTyType.Ty)]
+pub trait CanReadRedirect {
+    /// The path that `delegate`, what an entry maps its key to, looks the key up under, such as
+    /// `@app.GreeterComponent`. `None` when `delegate` is a provider and no redirect, and when the
+    /// path has no spelling in a program.
+    ///
+    /// A type in the path prints as in the compiler's own messages, by its shortest path. A
+    /// parameter in the path prints by its name, except for the one that a macro adds at the end,
+    /// which is left out.
+    ///
+    /// Precondition: the error that the decision is on names a type, so the compiler has worked out
+    /// its shortest paths.
+    fn redirect_path(&self, delegate: Ty) -> Option<String>;
+}

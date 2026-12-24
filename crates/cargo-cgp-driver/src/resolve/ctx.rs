@@ -19,9 +19,9 @@ use cargo_cgp_facts::{
     HoldsUnderCheckerComponent, ItemNamerComponent, KeyedTraitFinderComponent,
     LocalTypeRecognizerComponent, NamespaceRecognizerComponent, ObligationTypeProviderComponent,
     OwnNameKeyDescriberComponent, OwnerImplFinderComponent, PathSplitterComponent,
-    ProjectionResolverComponent, ProviderTraitFinderComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
-    WiringEntryListerComponent,
+    ProjectionResolverComponent, ProviderTraitFinderComponent, RedirectReaderComponent,
+    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefTypeProviderComponent,
+    TyTypeProviderComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -36,8 +36,8 @@ use crate::resolve::query::{
     ListEntriesFromImpls, NameItemByDefId, NameMethodOfStep, NormalizeProjection,
     ReadAbstractTypeImpls, ReadConsumerBlanket, ReadDelegateItem, ReadFirstVariant,
     ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics, ReadRangeOfSpan, ReadWalkName,
-    RecognizeLocalAdt, RecognizeNamespaceByImpls, SearchConsumerBlankets, SearchProviderBlankets,
-    SplitPathCons,
+    RecognizeLocalAdt, RecognizeNamespaceByImpls, RenderRedirectPath, SearchConsumerBlankets,
+    SearchProviderBlankets, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -83,6 +83,7 @@ delegate_components! {
         DispatchWalkReaderComponent: ReadWalkName,
         DispatchStepReaderComponent: ReadFirstVariant,
         DelegateReaderComponent: ReadDelegateItem,
+        RedirectReaderComponent: RenderRedirectPath,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -124,6 +125,7 @@ check_components! {
         DispatchWalkReaderComponent,
         DispatchStepReaderComponent,
         DelegateReaderComponent,
+        RedirectReaderComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,
