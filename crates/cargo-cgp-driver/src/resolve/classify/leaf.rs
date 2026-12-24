@@ -4,7 +4,7 @@ use cargo_cgp_error_processing::{
     AssocTypeMismatch, Bound, DelegateLeafFacts, DelegateLeafShape, Field, FieldFix, FieldIssue,
     FieldTypeMismatch, Leaf, MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix,
     MissingWiring, MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix,
-    delegate_leaf_shape,
+    ProviderForOtherArguments, delegate_leaf_shape,
 };
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT, HAS_FIELD_TRAIT,
@@ -169,7 +169,7 @@ fn delegate_component_leaf<'tcx>(
                 owner,
             })
         }
-        DelegateLeafShape::OtherArguments(leaf) => leaf,
+        DelegateLeafShape::OtherArguments(cause) => Leaf::ProviderForOtherArguments(cause),
         // The key is named in full, since it may be a path or a dispatched-on type.
         DelegateLeafShape::DispatchEntry => Leaf::MissingDispatchEntry(MissingDispatchEntry {
             key: tcx.erase_and_anonymize_regions(key).to_string(),
@@ -224,7 +224,7 @@ impl DelegateLeafFacts for RustcDelegateLeafFacts<'_> {
     }
 
     /// [`provider_for_other_arguments`], the solver query, on the parent.
-    fn other_arguments(&self) -> Option<Leaf> {
+    fn other_arguments(&self) -> Option<ProviderForOtherArguments> {
         provider_for_other_arguments(self.tcx, self.parent?)
     }
 

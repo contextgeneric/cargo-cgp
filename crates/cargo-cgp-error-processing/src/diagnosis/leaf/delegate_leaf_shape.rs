@@ -1,7 +1,7 @@
 //! The shape of an unmet `DelegateComponent<Key>` leaf, decided over facts the driver reads from
 //! the compiler, so the decision is tested without one.
 
-use super::Leaf;
+use super::ProviderForOtherArguments;
 
 /// The facts [`delegate_leaf_shape`] reads about an unmet `DelegateComponent<Key>` leaf. Each is a
 /// method, so the driver computes only the facts the decision reaches;
@@ -20,9 +20,9 @@ pub trait DelegateLeafFacts {
     /// parent's trait. Read only when [`has_parent`](Self::has_parent) holds.
     fn blanket_dead_end(&self) -> bool;
 
-    /// The leaf naming the arguments the owner implements the parent's trait for instead, when one
+    /// The cause naming the arguments the owner implements the parent's trait for instead, when one
     /// argument explains the mismatch. Read only on a blanket dead-end.
-    fn other_arguments(&self) -> Option<Leaf>;
+    fn other_arguments(&self) -> Option<ProviderForOtherArguments>;
 
     /// Whether the lookup is a dispatch into a separate table. Read only under a parent.
     fn dispatch_lookup(&self) -> bool;
@@ -38,8 +38,8 @@ pub enum DelegateLeafShape {
     RedirectWiring,
     /// A component the context does not wire.
     Wiring,
-    /// A provider that implements the parent's trait for other arguments, with its leaf.
-    OtherArguments(Leaf),
+    /// A provider that implements the parent's trait for other arguments, with its cause.
+    OtherArguments(ProviderForOtherArguments),
     /// An entry missing from a delegation table other than the context.
     DispatchEntry,
     /// A type wired where a provider was expected.

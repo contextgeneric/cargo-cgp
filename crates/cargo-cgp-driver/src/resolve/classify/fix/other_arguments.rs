@@ -1,6 +1,6 @@
 //! A provider that implements its provider trait, but for other arguments than the wiring gives it.
 
-use cargo_cgp_error_processing::{Leaf, ProviderForOtherArguments};
+use cargo_cgp_error_processing::ProviderForOtherArguments;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode};
 use rustc_span::def_id::DefId;
@@ -10,7 +10,7 @@ use crate::resolve::classify::known_obligation;
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{fresh_impl_ref, is_provider_trait};
 
-/// The [`Leaf::ProviderForOtherArguments`] behind `parent`, a provider-trait obligation the walk
+/// The [`ProviderForOtherArguments`] behind `parent`, a provider-trait obligation the walk
 /// followed into the delegation blanket because no impl of the provider itself matches it: the one
 /// argument no concrete impl of the provider accepts, with the arguments those impls take there.
 ///
@@ -21,7 +21,7 @@ use crate::resolve::query::{fresh_impl_ref, is_provider_trait};
 pub fn provider_for_other_arguments<'tcx>(
     tcx: TyCtxt<'tcx>,
     parent: ty::TraitRef<'tcx>,
-) -> Option<Leaf> {
+) -> Option<ProviderForOtherArguments> {
     if !is_provider_trait(tcx, parent.def_id) {
         return None;
     }
@@ -85,13 +85,13 @@ pub fn provider_for_other_arguments<'tcx>(
             provided.push(written);
         }
     }
-    Some(Leaf::ProviderForOtherArguments(ProviderForOtherArguments {
+    Some(ProviderForOtherArguments {
         provider: render_ty(tcx, provider),
         provider_trait: tcx.item_name(parent.def_id).to_string(),
         param,
         provided,
         required: render_ty(tcx, required),
-    }))
+    })
 }
 
 /// Whether the impl `impl_did` takes `required` as the type argument at `index` of its trait

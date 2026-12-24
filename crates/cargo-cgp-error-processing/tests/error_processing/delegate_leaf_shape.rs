@@ -7,7 +7,7 @@
 use std::cell::Cell;
 
 use cargo_cgp_error_processing::{
-    Bound, DelegateLeafFacts, DelegateLeafShape, Leaf, delegate_leaf_shape,
+    DelegateLeafFacts, DelegateLeafShape, ProviderForOtherArguments, delegate_leaf_shape,
 };
 
 /// A stand-in for the compiler: each fact is a field, and the solver-backed finder counts its reads.
@@ -16,7 +16,7 @@ struct Facts {
     key_is_path: bool,
     has_parent: bool,
     blanket_dead_end: bool,
-    other_arguments: Option<Leaf>,
+    other_arguments: Option<ProviderForOtherArguments>,
     dispatch_lookup: bool,
     owner_wires_other_key: bool,
     other_arguments_reads: Cell<usize>,
@@ -39,7 +39,7 @@ impl DelegateLeafFacts for Facts {
         self.blanket_dead_end
     }
 
-    fn other_arguments(&self) -> Option<Leaf> {
+    fn other_arguments(&self) -> Option<ProviderForOtherArguments> {
         self.other_arguments_reads
             .set(self.other_arguments_reads.get() + 1);
         self.other_arguments.clone()
@@ -54,18 +54,21 @@ impl DelegateLeafFacts for Facts {
     }
 }
 
-/// A leaf the other-arguments finder could return; the decision passes it through unread.
-fn other_arguments_leaf() -> Leaf {
-    Leaf::Bound(Bound {
-        summary: "GreetPerson: Greeter<App>".to_owned(),
-        fix: None,
-    })
+/// A cause the other-arguments finder could return; the decision passes it through unread.
+fn other_arguments_cause() -> ProviderForOtherArguments {
+    ProviderForOtherArguments {
+        provider: "GreetPerson".to_owned(),
+        provider_trait: "Greeter".to_owned(),
+        param: None,
+        provided: vec!["Person".to_owned()],
+        required: "App".to_owned(),
+    }
 }
 
-/// Every combination of the six booleans and of a found or absent other-arguments leaf.
+/// Every combination of the six booleans and of a found or absent other-arguments cause.
 fn all_facts() -> impl Iterator<Item = Facts> {
     (0u8..64).flat_map(|bits| {
-        [None, Some(other_arguments_leaf())].map(move |other_arguments| Facts {
+        [None, Some(other_arguments_cause())].map(move |other_arguments| Facts {
             on_context: bits & 1 != 0,
             key_is_path: bits & 2 != 0,
             has_parent: bits & 4 != 0,
@@ -102,7 +105,7 @@ fn off_the_context_without_a_parent_is_a_dead_end() {
 
 // Property: for all facts off the context, under a parent, on a blanket dead-end, the shape is
 // `None` when no other arguments explain the mismatch, a `DispatchEntry` for a path key, and the
-// other-arguments leaf otherwise, whatever the table facts say.
+// other-arguments cause otherwise, whatever the table facts say.
 #[test]
 fn a_blanket_dead_end_names_the_other_arguments() {
     for facts in
