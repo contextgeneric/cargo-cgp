@@ -36,8 +36,8 @@ pub fn with_tcx(source: &str, check: impl FnOnce(TyCtxt<'_>) + Send) {
             "--edition=2024",
             "--emit=metadata",
             "--cap-lints=allow",
-            // The compiler fixes once for the process whether it runs on threads, as a user's check
-            // does by default. A test that needs its thread-safe mode can then share the process.
+            // The compiler fixes once for the process whether it runs on threads. With two, a test
+            // that sets the thread-safe mode can share the process.
             "-Zthreads=2",
         ]
         .map(str::to_owned),

@@ -10,7 +10,13 @@ use rustc_hir::def::DefKind;
 ///
 /// `items` are the source's other items.
 fn check_decoded(items: &str, ty: &str, expected: Option<&str>) {
-    let source = format!("use cgp::prelude::*;\n{items}\npub type Subject = {ty};\n");
+    check_alias(items, &format!("Subject = {ty}"), expected);
+}
+
+/// Check that the compiler's context decodes the type of `alias` to `expected`, where `alias` is
+/// the rest of a `pub type` item that is named `Subject`.
+fn check_alias(items: &str, alias: &str, expected: Option<&str>) {
+    let source = format!("use cgp::prelude::*;\n{items}\npub type {alias};\n");
     with_tcx(&source, |tcx| {
         let subject = tcx
             .hir_free_items()
@@ -22,7 +28,11 @@ fn check_decoded(items: &str, ty: &str, expected: Option<&str>) {
         let ty = tcx.type_of(subject).instantiate_identity().skip_norm_wip();
         let cache = ResolveCache::default();
         let cx = RustcCx { tcx, cache: &cache };
-        assert_eq!(cx.decode_symbol(ty).as_deref(), expected, "decoding `{ty}`");
+        assert_eq!(
+            cx.decode_symbol(ty).as_deref(),
+            expected,
+            "decoding `{alias}`"
+        );
     });
 }
 
@@ -53,6 +63,18 @@ fn a_symbol_that_the_macro_does_not_write_does_not_decode() {
     check_decoded(items, "Symbol<1, Chars<'a', Nil>>", Some("a"));
     check_decoded(items, "Symbol<2, Chars<'a', Nil>>", None);
     check_decoded(items, "Symbol<1, Chars<'a', u8>>", None);
+    check_decoded(items, "Symbol<1, Chars<'a', String>>", None);
+}
+
+// Concern: a generic impl names a symbol whose characters are not known yet.
+// Handled: a character or a length that is a parameter has no value to read.
+#[test]
+fn a_symbol_with_a_parameter_does_not_decode() {
+    let items = "use cgp::core::field::types::{Chars, Nil, Symbol};";
+    let character = "Subject<const CHAR: char> = Symbol<1, Chars<CHAR, Nil>>";
+    check_alias(items, character, None);
+    let length = "Subject<const LEN: usize> = Symbol<LEN, Chars<'a', Nil>>";
+    check_alias(items, length, None);
 }
 
 // Concern: a program can have a `Symbol` of its own with the same parameters.

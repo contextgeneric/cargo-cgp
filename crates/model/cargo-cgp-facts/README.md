@@ -8,12 +8,13 @@ the compiler about a program.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 explains the compiler errors that a mistake in wiring them gives. To find the mistake, it reads the
-program's types and impls from the compiler. Each such answer is a fact, and this crate gives each
-kind of fact a trait of its own. The code that decides what went wrong names only those traits, so a
-test can answer them without running a compiler.
+program's types and impls from the compiler. Each such answer is a fact. This crate lets the code
+that decides what went wrong ask for a fact through a trait, so that a test can answer it without
+running a compiler.
 
-CGP writes a field's name as a type, for example, and `CanDecodeSymbol` asks which name a type
-spells. Here a test's context answers from a list, with a number in place of each compiler type:
+Its first trait is `CanDecodeSymbol`. CGP writes a name, such as a field's, as a type, and the trait
+asks which name a type spells. Here a test's context answers from a list, with a number in place of
+each compiler type:
 
 ```rust
 use cargo_cgp_facts::{
@@ -56,9 +57,10 @@ assert_eq!(cx.missing_field(0).as_deref(), Some("missing field `height`"));
 assert_eq!(cx.missing_field(1), None);
 ```
 
-`HasTyType` keeps the compiler's own type out of the decision's signature. The crate has a trait of
-this form for each kind of value that a decision passes from one fact to another. In `cargo-cgp`
-itself, the context holds the compiler's handle, and its providers read the answers from there.
+`HasTyType` keeps the compiler's own type out of the decision's signature. The crate has four more
+traits of this form, for a definition, a place in the source, a trait with its arguments, and a
+requirement that such a trait holds. In `cargo-cgp` itself, the context holds the compiler's handle,
+and a provider reads the answer from there.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

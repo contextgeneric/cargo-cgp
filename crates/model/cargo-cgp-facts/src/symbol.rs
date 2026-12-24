@@ -4,7 +4,7 @@ use cgp::prelude::*;
 
 use crate::HasTyType;
 
-/// Decoding a type-level string, the tag of a named field.
+/// Decoding a type-level string, such as the tag of a named field or a segment of a path.
 #[cgp_component(SymbolDecoder)]
 #[use_type(HasTyType.Ty)]
 pub trait CanDecodeSymbol {

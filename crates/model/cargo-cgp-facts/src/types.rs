@@ -16,7 +16,7 @@ pub trait HasDefIdType {
     type DefId: Copy + Eq;
 }
 
-/// The type of a source position.
+/// The type of a source position: `Span` on the compiler's context.
 #[cgp_type]
 pub trait HasSpanType {
     /// A source position.

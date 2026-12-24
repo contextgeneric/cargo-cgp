@@ -1,6 +1,7 @@
 //! `with_tcx`: what its check sees, and when a call fails.
 
 use cargo_cgp_rustc_testing::with_tcx;
+use rustc_data_structures::sync::set_dyn_thread_safe_mode;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::TyCtxt;
 
@@ -32,6 +33,17 @@ fn each_check_sees_its_own_source() {
     });
     with_tcx("pub trait Second {}", |tcx| {
         assert_eq!(local_traits(tcx), ["Second"]);
+    });
+}
+
+// Concern: rustc panics when a process asks for another thread mode than it has set, and a test of
+// the driver's registry sets the thread-safe one.
+// Handled: a compilation runs on threads, which asks for that mode too.
+#[test]
+fn a_test_in_the_thread_safe_mode_can_compile() {
+    set_dyn_thread_safe_mode(true);
+    with_tcx("pub trait First {}", |tcx| {
+        assert_eq!(local_traits(tcx), ["First"]);
     });
 }
 
