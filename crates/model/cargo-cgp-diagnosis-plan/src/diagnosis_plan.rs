@@ -1,4 +1,9 @@
 //! The plan the emitter applies, and the function that builds it.
+//!
+//! [`PlanResolved::plan_resolved`] is the rustc-free heart of the typed-resolution transform. From
+//! the recovered [`Resolved`] and the diagnostic's kind and main-message text, it decides the main
+//! message and the replacement sub-messages. The driver's emitter takes those inputs from the live
+//! `DiagInner` and turns the strings of the [`DiagnosisPlan`] into `rustc` sub-diagnostics.
 
 use cargo_cgp_cause::{CanHelpCause, merge_helps};
 use cargo_cgp_coded_header::split_code;
@@ -7,9 +12,9 @@ use cargo_cgp_plan::DiagKind;
 use cargo_cgp_rewrite::parse_trait_bound;
 use cgp::prelude::*;
 
-use crate::diagnosis::plan::PendingNote;
-use crate::diagnosis::plan::categorized_header::{CategorizedHeader, Header, bound_leaf};
-use crate::diagnosis::wording::CauseHeadline;
+use crate::categorized_header::{CategorizedHeader, Header, bound_leaf};
+use crate::headline::CauseHeadline;
+use crate::pending_note::PendingNote;
 
 /// The plan for transforming a resolved wiring failure's diagnostic: the replacement main
 /// message (or `None` to keep rustc's own), the `help` sub-messages, and the `note` sub-messages.

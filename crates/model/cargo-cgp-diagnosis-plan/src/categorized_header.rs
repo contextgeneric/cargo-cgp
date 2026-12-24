@@ -9,9 +9,8 @@ use cargo_cgp_rewrite::{ParsedTraitBound, RewriteTraitBound, parse_trait_bound};
 use cgp::prelude::*;
 
 use crate::code::{ABSTRACT_TYPE_MISMATCH, FIELD_TYPE_MISMATCH};
-use crate::diagnosis::wording::{
-    CanWordFailureClass, ConsumerHeader, assoc_mismatch_leaf, mismatch_leaf, variant_mismatch_leaf,
-};
+use crate::failure_class::{CanWordFailureClass, ConsumerHeader};
+use crate::mismatch_leaf::{assoc_mismatch_leaf, mismatch_leaf, variant_mismatch_leaf};
 
 /// What [`CategorizedHeader::categorized_header`] decided: the main message to show, and the leaf
 /// it states.

@@ -4,7 +4,7 @@ use cargo_cgp_cause::{CanDescribeCause, CanHelpCause, Cause, Grouped};
 use cargo_cgp_leaf::{Leaf, RealLeaf, Resolved, ResolvedClass};
 use cgp::prelude::*;
 
-use crate::diagnosis::wording::CanWordFailureClass;
+use crate::failure_class::CanWordFailureClass;
 
 /// The headline a resolved block displays, after its class `code`. One cause is stated as itself;
 /// several causes of one kind on one owner are stated together ([`MergedCause::merged_cause`]);

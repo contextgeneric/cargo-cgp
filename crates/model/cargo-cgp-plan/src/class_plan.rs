@@ -6,7 +6,7 @@
 //! gathers one class's wording into one value, so the emitter writes every reshape the same way.
 //! The provider of a class sits beside its wording functions, which own the text and its tests, and
 //! only composes them. The typed resolver's wording has a plan of its own, `DiagnosisPlan` in
-//! `cargo-cgp-error-processing`, since its note is rendered at the flush rather than when the
+//! `cargo-cgp-diagnosis-plan`, since its note is rendered at the flush rather than when the
 //! diagnostic arrives.
 
 use cgp::prelude::*;

@@ -6,9 +6,10 @@ use cargo_cgp_cause::{
     CauseReconcilerComponent, Causes, DataStateRecognizerComponent, FixClearerComponent,
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_driver::emitter::EMPTY_AMBIGUOUS_NAMES;
 use cargo_cgp_driver::emitter_context::MessageCx;
-use cargo_cgp_error_processing::{FailureClassWorderComponent, SharedWordings};
+use cargo_cgp_error_processing::SharedWordings;
 use cargo_cgp_leaf::{Leaf, RealLeaf};
 use cargo_cgp_postprocess::{MessageCxBuilder, MessageCxBuilderComponent};
 use cargo_cgp_text_pass::Origin;

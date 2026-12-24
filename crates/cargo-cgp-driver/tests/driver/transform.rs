@@ -16,6 +16,7 @@ use cargo_cgp_cause::{
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_claim::Claim;
+use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_driver::emitter::{
     CanFlush, CanTransform, CheckEntryPreferrer, CheckEntryPreferrerComponent, CrateFactReader,
     CrateFactReaderComponent, DeferringEmitter, DiagnosticResolver, DiagnosticResolverComponent,
@@ -24,7 +25,7 @@ use cargo_cgp_driver::emitter::{
     StageComponent, defer,
 };
 use cargo_cgp_driver::emitter_context::BuildMessageCx;
-use cargo_cgp_error_processing::{FailureClassWorderComponent, SharedWordings};
+use cargo_cgp_error_processing::SharedWordings;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::{ClassPlan, SpanPolicy};
 use cargo_cgp_postprocess::MessageCxBuilderComponent;

@@ -132,6 +132,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-diagnosis-plan"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-bounds",
+ "cargo-cgp-cause",
+ "cargo-cgp-coded-header",
+ "cargo-cgp-fields",
+ "cargo-cgp-graph",
+ "cargo-cgp-item-names",
+ "cargo-cgp-leaf",
+ "cargo-cgp-partial",
+ "cargo-cgp-phrase",
+ "cargo-cgp-plan",
+ "cargo-cgp-rewrite",
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-dispatch"
 version = "0.1.0"
 dependencies = [
@@ -166,6 +184,7 @@ dependencies = [
  "cargo-cgp-coded-header",
  "cargo-cgp-data",
  "cargo-cgp-dedup",
+ "cargo-cgp-diagnosis-plan",
  "cargo-cgp-dispatch",
  "cargo-cgp-dispatch-overlaps",
  "cargo-cgp-entry-generics",
@@ -224,8 +243,8 @@ dependencies = [
  "cargo-cgp-builder-mistakes",
  "cargo-cgp-cause",
  "cargo-cgp-check-tables",
- "cargo-cgp-coded-header",
  "cargo-cgp-data",
+ "cargo-cgp-diagnosis-plan",
  "cargo-cgp-dispatch",
  "cargo-cgp-dispatch-overlaps",
  "cargo-cgp-entry-generics",
@@ -233,10 +252,8 @@ dependencies = [
  "cargo-cgp-fields",
  "cargo-cgp-getters",
  "cargo-cgp-graph",
- "cargo-cgp-item-names",
  "cargo-cgp-leaf",
  "cargo-cgp-partial",
- "cargo-cgp-phrase",
  "cargo-cgp-plan",
  "cargo-cgp-providers",
  "cargo-cgp-rewrite",

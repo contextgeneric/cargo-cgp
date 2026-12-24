@@ -22,18 +22,17 @@ use cargo_cgp_data::{
     DataTraitUnimplemented, FieldNotOptional, MissingVariant, PartialLacksDataTrait,
     VariantTypeMismatch,
 };
-use cargo_cgp_dispatch::{FieldlessVariant, PayloadWithoutTrait};
-use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf};
-use cargo_cgp_error_processing::{
-    CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _, ConsumerHeader as _,
-    DiagnosisPlan, MergedCause as _, PendingNote, PlanResolved as _, RenderNote as _,
+use cargo_cgp_diagnosis_plan::{
+    CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _, DiagnosisPlan,
+    MergedCause as _, PendingNote, PlanResolved as _, RenderNote as _, assoc_mismatch_leaf,
+    mismatch_leaf,
 };
+use cargo_cgp_dispatch::{FieldlessVariant, PayloadWithoutTrait};
 use cargo_cgp_errors::SourceWithoutErrorKind;
 use cargo_cgp_fields::{Field, FieldIssue, FieldTypeMismatch};
 use cargo_cgp_graph::CanDrawGraph as _;
 use cargo_cgp_leaf::{
-    BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, ProviderFailure, Resolved,
-    ResolvedClass, WrapperFailure,
+    ConsumerFailure, DataOperationFailure, Leaf, ProviderFailure, Resolved, ResolvedClass,
 };
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_providers::{
@@ -64,11 +63,6 @@ fn plan_resolved(
     names: &ComponentNameMap,
 ) -> DiagnosisPlan {
     NamesCx { names }.plan_resolved(kind, main_message, resolved)
-}
-
-/// The class headline of a resolved failure, on the shipped wordings.
-fn consumer_header(resolved: &Resolved) -> String {
-    LeafCx.consumer_header(resolved)
 }
 
 /// The signature of a resolved failure, on the shipped wordings.

@@ -1,6 +1,6 @@
 //! The diagnostics the emitter holds until its flush.
 
-use cargo_cgp_error_processing::PendingNote;
+use cargo_cgp_diagnosis_plan::PendingNote;
 use cargo_cgp_leaf::Resolved;
 use rustc_errors::{DiagInner, Sublevel};
 use rustc_span::Span;

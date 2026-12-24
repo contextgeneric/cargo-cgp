@@ -1,8 +1,4 @@
-//! The CGP error codes stamped on rewritten main messages and dependency-tree entries.
-//!
-//! Register a new code in the catalog in the same change that adds its constant here. See
-//! `cgp-knowledge-base/cargo-cgp/error-code.md` for the scheme, the family blocks, and what each
-//! code means.
+//! The codes of a resolved failure's class. See `cgp-knowledge-base/cargo-cgp/error-code.md`.
 
 // A trait the context cannot use (`CGP-E001` to `CGP-E009`). `CGP-E002` is in `cargo-cgp-rewrite`,
 // which words it too.
@@ -33,9 +29,6 @@ pub const FIELD_TYPE_MISMATCH: &str = "CGP-E004";
 /// [`FIELD_TYPE_MISMATCH`].
 pub const ABSTRACT_TYPE_MISMATCH: &str = "CGP-E005";
 
-// The codes of an endless lookup, `CGP-E020` and `CGP-E021`, are in `cargo-cgp-wiring-overflow`,
-// which words them.
-
 // Extensible data (`CGP-E050` to `CGP-E059`).
 
 /// `CGP-E050`: an extensible-data operation (a builder, an extractor, or a cast, such as
@@ -48,10 +41,3 @@ pub const DATA_OPERATION_UNIMPLEMENTED: &str = "CGP-E050";
 /// cannot run on the value of its call. The headline states the cause. The Rust code stays
 /// whatever rustc assigned.
 pub const BUILDER_STEP_UNIMPLEMENTED: &str = "CGP-E051";
-
-// The codes of the steps of a dependency chain (`CGP-E101` to `CGP-E109`) are in `cargo-cgp-cause`,
-// which words the steps.
-
-// The codes of the root causes that a dependency chain ends at (`CGP-E110` onward) are in the
-// crates under `crates/domain/`, which word them. So are those of the classes of mistake that the
-// emitter recognizes before the resolver runs.

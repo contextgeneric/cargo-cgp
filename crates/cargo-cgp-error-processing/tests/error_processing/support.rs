@@ -12,11 +12,10 @@ use cargo_cgp_cause::{
     FieldlessVariantNamerComponent, FixClearerComponent, Grouped, Help, LeafTypeProviderComponent,
     StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
 };
-use cargo_cgp_error_processing::{
-    CauseNotes as _, FailureClassWorderComponent, GroupBySharedCause as _, SharedWordings,
-};
+use cargo_cgp_diagnosis_plan::{CauseNotes as _, FailureClassWorderComponent};
+use cargo_cgp_error_processing::SharedWordings;
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
-use cargo_cgp_leaf::{Leaf, RealLeaf, Resolved};
+use cargo_cgp_leaf::{Leaf, RealLeaf};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_rewrite::ComponentNameMap;
 use cgp::core::field::traits::HasField;
@@ -102,11 +101,6 @@ pub fn dependency_tree_leaf(leaf: &Leaf) -> String {
 /// The identity of `leaf`, without the facts for its `help`s.
 pub fn identity(leaf: &Leaf) -> Leaf {
     LeafCx.cause_identity(leaf)
-}
-
-/// The groups of the failures in `resolveds` that share a root cause.
-pub fn group_by_shared_cause(resolveds: &[&Resolved]) -> Vec<Vec<usize>> {
-    LeafCx.group_by_shared_cause(resolveds)
 }
 
 /// The `help`s of `leaf`.

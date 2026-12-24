@@ -6,7 +6,7 @@
 //! emitter's final tail post-processes, de-duplicates, and buffers the result.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{CauseSignature, PendingNote, PlanResolved};
+use cargo_cgp_diagnosis_plan::{CauseSignature, PendingNote, PlanResolved};
 use cargo_cgp_item_names::{
     CHECK_COMPONENTS_TRAIT_PREFIX, DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX,
 };

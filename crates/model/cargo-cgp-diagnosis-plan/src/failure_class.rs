@@ -149,7 +149,7 @@ fn unimplemented_sentence(kind: &str, subject: &FailedSubject<'_>) -> String {
 /// The class headline of a resolved failure: its class's code and sentence. It is the internal
 /// headline that matches a re-report the resolver declined (whose text rewrite produces the same
 /// sentence), and the displayed one only when the causes are too mixed to state at once (see
-/// [`cause_headline`](super::CauseHeadline::cause_headline)).
+/// [`cause_headline`](crate::CauseHeadline::cause_headline)).
 #[cgp_fn]
 #[uses(CanWordFailureClass<ResolvedClass>)]
 pub fn consumer_header(&self, resolved: &Resolved) -> String {

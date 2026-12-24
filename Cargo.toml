@@ -55,6 +55,7 @@ members  = [
     "crates/domain/cargo-cgp-dispatch-overlaps",
     "crates/domain/cargo-cgp-body-mistakes",
     "crates/model/cargo-cgp-leaf",
+    "crates/model/cargo-cgp-diagnosis-plan",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -232,6 +233,9 @@ cargo-cgp-body-mistakes = { version = "0.1.0", path = "crates/domain/cargo-cgp-b
 # The model of a resolved failure: the enum of every root cause, and the failure with its class and
 # its causes.
 cargo-cgp-leaf = { version = "0.1.0", path = "crates/model/cargo-cgp-leaf" }
+# The message of a resolved failure: its headline, its fixes, and the note on its causes, and which
+# failures share a cause.
+cargo-cgp-diagnosis-plan = { version = "0.1.0", path = "crates/model/cargo-cgp-diagnosis-plan" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

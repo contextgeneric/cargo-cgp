@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use cargo_cgp_error_processing::GroupBySharedCause;
+use cargo_cgp_diagnosis_plan::GroupBySharedCause;
 use cargo_cgp_leaf::Resolved;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;

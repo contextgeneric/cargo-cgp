@@ -6,7 +6,8 @@ use cargo_cgp_cause::{
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_claim::FirstTake;
-use cargo_cgp_error_processing::{FailureClassWorderComponent, SharedWordings};
+use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
+use cargo_cgp_error_processing::SharedWordings;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;

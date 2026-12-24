@@ -29,6 +29,10 @@ use cargo_cgp_data::{
     HelpMissingVariant, HelpPartialLacksDataTrait, MissingVariant, OmitUnsetFieldStep,
     PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
+use cargo_cgp_diagnosis_plan::{
+    FailureClassWorderComponent, WordBuilderStepFailure, WordConsumerFailure,
+    WordDataOperationFailure, WordProviderFailure, WordWrapperFailure,
+};
 use cargo_cgp_dispatch::{
     DescribeFieldlessVariant, DescribePayloadWithoutTrait, FieldlessVariant, HelpFieldlessVariant,
     HelpPayloadWithoutTrait, PayloadWithoutTrait, ReconcilePayloadWithoutTrait,
@@ -91,11 +95,6 @@ use cargo_cgp_wiring_names::{
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
-
-use crate::diagnosis::wording::{
-    FailureClassWorderComponent, WordBuilderStepFailure, WordConsumerFailure,
-    WordDataOperationFailure, WordProviderFailure, WordWrapperFailure,
-};
 
 /// Answers each question about a cause through a provider for the cause's struct, and for a
 /// [`Leaf`] through the one for the struct it holds. It words each class of mistake, and each class
