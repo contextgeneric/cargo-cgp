@@ -7,7 +7,7 @@
 //! rustc's spans stay. Each test builds its diagnostic over one in-memory source file.
 
 use cargo_cgp_driver::emitter::apply_reshape;
-use cargo_cgp_error_processing::{ClassPlan, SpanPolicy};
+use cargo_cgp_plan::{ClassPlan, SpanPolicy};
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag,
     Sublevel, SuggestionStyle, Suggestions,

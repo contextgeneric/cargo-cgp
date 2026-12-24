@@ -21,10 +21,11 @@ use cargo_cgp_driver::emitter::{
 };
 use cargo_cgp_driver::emitter_context::BuildMessageCx;
 use cargo_cgp_error_processing::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, ClassPlan,
+    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
     FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
-    SharedWordings, SpanPolicy, UnimplementedProviderRecognizerComponent,
+    SharedWordings, UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_plan::{ClassPlan, SpanPolicy};
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cgp::prelude::*;

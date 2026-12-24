@@ -1,6 +1,6 @@
 //! Span edits: the carets and labels a reshaped or merged diagnostic shows.
 
-use cargo_cgp_error_processing::COALESCED_SITE_LABEL;
+use cargo_cgp_plan::COALESCED_SITE_LABEL;
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan};
 use rustc_span::Span;
 

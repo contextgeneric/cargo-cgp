@@ -2,7 +2,8 @@
 //! inner provider used without `#[use_provider]`.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{CanPlanClass, MissingUseProvider, UndeclaredTrait};
+use cargo_cgp_error_processing::{MissingUseProvider, UndeclaredTrait};
+use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_signals::{is_method_bounds_text, is_unbounded_type_param_item_text};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;

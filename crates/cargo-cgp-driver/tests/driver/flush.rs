@@ -10,9 +10,10 @@ use cargo_cgp_driver::emitter::{
     MergedDiag as _, RenderBlocks as _, ResolvedEntry,
 };
 use cargo_cgp_error_processing::{
-    COALESCED_SITE_LABEL, Cause, ChainNode, ConsumerFailure, DepNode, Field, FieldFix, FieldIssue,
-    Leaf, PendingNote, RealLeaf, Resolved, ResolvedClass, Subject,
+    Cause, ChainNode, ConsumerFailure, DepNode, Field, FieldFix, FieldIssue, Leaf, PendingNote,
+    RealLeaf, Resolved, ResolvedClass, Subject,
 };
+use cargo_cgp_plan::COALESCED_SITE_LABEL;
 use rustc_errors::codes::E0277;
 use rustc_errors::{
     DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag, Sublevel, Suggestions,

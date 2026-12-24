@@ -1,7 +1,8 @@
 //! The stage for a getter's owned return that is not `Copy`.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{CanPlanClass, GetterReturnsNonCopy, is_copy_bound_text};
+use cargo_cgp_error_processing::{GetterReturnsNonCopy, is_copy_bound_text};
+use cargo_cgp_plan::CanPlanClass;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

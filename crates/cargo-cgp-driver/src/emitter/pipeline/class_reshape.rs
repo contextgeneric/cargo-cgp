@@ -1,6 +1,6 @@
 //! The reshape of a class of mistake, worded by the context.
 
-use cargo_cgp_error_processing::{CanPlanClass, ClassPlanner, PlanBesideFix};
+use cargo_cgp_plan::{CanPlanClass, ClassPlanner, PlanBesideFix};
 use cgp::prelude::*;
 
 use crate::emitter::pipeline::{HasReshapeType, Suggestion};

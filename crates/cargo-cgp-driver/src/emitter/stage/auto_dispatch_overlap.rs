@@ -1,7 +1,8 @@
 //! The stage for an impl beside a `#[cgp_auto_dispatch]` trait's blanket impl.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{AutoDispatchOverlap, CanPlanClass};
+use cargo_cgp_error_processing::AutoDispatchOverlap;
+use cargo_cgp_plan::CanPlanClass;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

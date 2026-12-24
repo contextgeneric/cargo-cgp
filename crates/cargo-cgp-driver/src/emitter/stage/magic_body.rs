@@ -8,9 +8,10 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_error_processing::{
-    CanPlanClass, LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
+    LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
     is_log_value_bound_text, is_question_mark_conversion_text, is_untyped_raise_bound_text,
 };
+use cargo_cgp_plan::CanPlanClass;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

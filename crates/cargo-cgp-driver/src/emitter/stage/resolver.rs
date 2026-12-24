@@ -7,12 +7,13 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_error_processing::{
-    CauseSignature, DiagKind, PendingNote, PlanResolved, Resolved, RewriteWiringOverflow,
-    WiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
+    CauseSignature, PendingNote, PlanResolved, Resolved, RewriteWiringOverflow, WiringOverflow,
+    is_recursion_limit_help_text, wiring_overflow_help,
 };
 use cargo_cgp_item_names::{
     CHECK_COMPONENTS_TRAIT_PREFIX, DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX,
 };
+use cargo_cgp_plan::DiagKind;
 use cargo_cgp_rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_rest};
 use cgp::prelude::*;

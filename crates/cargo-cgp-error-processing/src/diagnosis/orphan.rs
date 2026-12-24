@@ -3,11 +3,10 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
+use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cgp::prelude::*;
 
 use crate::code::ORPHAN_FOREIGN_NAMESPACE;
-use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
-use crate::diagnosis::span_policy::SpanPolicy;
 use crate::diagnosis::wiring::WiringKey;
 
 /// Which construct registered the wiring the orphan rule rejected: the two differ only in the

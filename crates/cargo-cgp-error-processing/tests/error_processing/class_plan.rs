@@ -1,5 +1,4 @@
-//! Tests for the [`ClassPlan`] of the classes that may lack a note or a help, and for the plan
-//! beside a fix.
+//! Tests for the [`ClassPlan`] of the classes that may lack a note or a help.
 //!
 //! Each class's planner composes the class's wording functions, whose text the class's own test
 //! module pins. Most classes always have the same number of notes and helps. The classes here have
@@ -14,12 +13,13 @@
 //!   `cgp_impl_misuse.rs`, `wiring_name.rs`, and `body_mistake.rs`, which pin the text itself.
 
 use cargo_cgp_error_processing::{
-    ClassPlan, ClassPlanner, DerivedComponentName, LogFieldForm, LogFieldNotLogValue,
-    MissingUseProvider, PathTypeNotDeclared, PlanBesideFix, ProviderNotDeclared, RedirectCollision,
-    UndeclaredTrait, UnresolvedWiringName, WiringConflict, WiringKey,
+    DerivedComponentName, LogFieldForm, LogFieldNotLogValue, MissingUseProvider,
+    PathTypeNotDeclared, ProviderNotDeclared, RedirectCollision, UndeclaredTrait,
+    UnresolvedWiringName, WiringConflict, WiringKey,
 };
+use cargo_cgp_plan::ClassPlan;
 
-use super::support::{LeafCx, plan_class};
+use super::support::plan_class;
 
 /// Check `plan`, the row named `case`, against the property above: its header carries `code`, and
 /// it holds `notes` notes and `helps` helps, none empty and none a coded header.
@@ -231,21 +231,4 @@ fn a_class_plan_holds_an_entry_only_for_a_note_or_fix_it_states() {
     ] {
         check_plan(case, &plan, code, notes, helps);
     }
-}
-
-// Property: the plan beside a fix is the class's plan without its helps, since the fix carries what
-//   the help names. The header and the notes stay.
-// Reaches: the name has a note and a help of its own.
-#[test]
-fn the_plan_beside_a_fix_drops_the_helps_alone() {
-    let name = derived_name("P");
-    let plan = plan_class(&name);
-    assert!(!plan.notes.is_empty() && !plan.helps.is_empty(), "{plan:?}");
-    assert_eq!(
-        <PlanBesideFix as ClassPlanner<LeafCx, _>>::plan_class(&LeafCx, &name),
-        ClassPlan {
-            helps: Vec::new(),
-            ..plan
-        }
-    );
 }

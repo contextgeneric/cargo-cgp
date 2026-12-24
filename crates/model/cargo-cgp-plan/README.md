@@ -1,0 +1,59 @@
+[![Crates.io](https://img.shields.io/crates/v/cargo-cgp-plan.svg)](https://crates.io/crates/cargo-cgp-plan)
+[![Docs.rs](https://docs.rs/cargo-cgp-plan/badge.svg)](https://docs.rs/cargo-cgp-plan)
+
+# cargo-cgp-plan
+
+**What [`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain, writes in place of
+a compiler error.**
+
+Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
+replaces the compiler errors that a mistake in wiring them gives. It sorts such errors into classes,
+one for each kind of mistake. This crate gives a class its plan: the header, notes, and helps of the
+new message, and which of the places that the compiler marked stay marked. A provider plans each
+class, and a context picks the provider:
+
+```rust
+use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cgp::prelude::*;
+
+/// One key wired twice.
+struct DuplicateKey {
+    key: String,
+}
+
+#[cgp_impl(new PlanDuplicateKey)]
+impl ClassPlanner<DuplicateKey> {
+    fn plan_class(&self, class: &DuplicateKey) -> ClassPlan {
+        ClassPlan {
+            header: format!("`{}` is wired twice", class.key),
+            notes: Vec::new(),
+            helps: vec!["remove one of the entries".to_owned()],
+        }
+    }
+
+    // The compiler already marks both entries.
+    fn span_policy(&self, _class: &DuplicateKey) -> SpanPolicy {
+        SpanPolicy::Keep
+    }
+}
+
+struct App;
+
+delegate_components! {
+    App {
+        ClassPlannerComponent: PlanDuplicateKey,
+    }
+}
+
+let mistake = DuplicateKey { key: "GreeterComponent".to_owned() };
+assert_eq!(App.plan_class(&mistake).header, "`GreeterComponent` is wired twice");
+assert_eq!(App.span_policy(&mistake), SpanPolicy::Keep);
+```
+
+The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
+that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
+in any release. To read CGP's errors this way, install `cargo-cgp` instead.
+
+The [CGP website](https://contextgeneric.dev/) explains how to
+[read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output), and
+teaches CGP itself.

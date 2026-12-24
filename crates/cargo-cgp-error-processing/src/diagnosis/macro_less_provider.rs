@@ -8,11 +8,10 @@
 //! [`plan_provider_impl_without_macro`] words the coded header with
 //! [`provider_impl_without_macro_help`] carrying the fix.
 
+use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cgp::prelude::*;
 
 use crate::code::PROVIDER_IMPL_WITHOUT_MACRO;
-use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
-use crate::diagnosis::span_policy::SpanPolicy;
 
 /// A provider-trait impl on a provider struct that has no `IsProviderFor` impl for the trait's
 /// component.

@@ -3,14 +3,13 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
+use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cgp::prelude::*;
 
 use crate::code::{
     LOG_FIELD_NOT_LOG_VALUE, QUESTION_MARK_ON_FOREIGN_ERROR, UNTYPED_RAISE_ERROR,
     WRAP_ERROR_ON_FOREIGN_ERROR,
 };
-use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
-use crate::diagnosis::span_policy::SpanPolicy;
 
 /// The rustc error a body mistake arrives as, read from the diagnostic's code and message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

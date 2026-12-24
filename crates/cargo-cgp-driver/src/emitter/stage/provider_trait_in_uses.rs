@@ -1,7 +1,8 @@
 //! The stage for a provider trait named in `#[uses(…)]`.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{CanPlanClass, ProviderTraitInUses};
+use cargo_cgp_error_processing::ProviderTraitInUses;
+use cargo_cgp_plan::CanPlanClass;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

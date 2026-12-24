@@ -1,6 +1,7 @@
 //! How every shipped context answers the questions about a cause, and words each class of mistake
 //! and of resolved failure.
 
+use cargo_cgp_plan::ClassPlannerComponent;
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
@@ -24,7 +25,6 @@ use crate::diagnosis::check_tables::{
     CheckAtUnitParameters, CheckMistake, DuplicateCheck, DuplicateCheckTrait,
     PlanCheckAtUnitParameters, PlanDuplicateCheck, PlanDuplicateCheckTrait,
 };
-use crate::diagnosis::class_plan::ClassPlannerComponent;
 use crate::diagnosis::describe::{
     DescribeAssocTypeMismatch, DescribeBound, DescribeCopiedFieldNotCopy,
     DescribeDataTraitUnimplemented, DescribeField, DescribeFieldAlreadySet,

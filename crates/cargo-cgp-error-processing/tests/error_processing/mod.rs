@@ -15,7 +15,6 @@ pub mod error_kind_fix;
 pub mod getter_copy;
 pub mod graph;
 pub mod group;
-pub mod internal_error;
 pub mod key_segment_fix;
 pub mod leaf_operations;
 pub mod macro_less_provider;

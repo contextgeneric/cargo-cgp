@@ -4,7 +4,7 @@
 //! lines, and checks which blocks survive and how the first one is labelled.
 
 use cargo_cgp_driver::emitter::merge_repeats;
-use cargo_cgp_error_processing::COALESCED_SITE_LABEL;
+use cargo_cgp_plan::COALESCED_SITE_LABEL;
 use rustc_errors::codes::{E0277, E0308};
 use rustc_errors::{DiagInner, DiagMessage, ErrCode, Level, MultiSpan};
 use rustc_span::source_map::{FilePathMapping, SourceMap};

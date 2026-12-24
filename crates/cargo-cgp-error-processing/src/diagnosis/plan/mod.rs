@@ -9,10 +9,8 @@
 //! unit-tested without a compiler, and the emitter is left with only `DiagInner` manipulation.
 
 mod categorized_header;
-mod diag_kind;
 mod diagnosis_plan;
 mod pending_note;
 
-pub use diag_kind::*;
 pub use diagnosis_plan::*;
 pub use pending_note::*;

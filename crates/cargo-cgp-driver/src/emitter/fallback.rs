@@ -5,7 +5,7 @@
 //! fallback is tested without a switch in the shipped code. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/emitter/containment.md`.
 
-use cargo_cgp_error_processing::internal_error_note;
+use cargo_cgp_plan::internal_error_note;
 use rustc_errors::{DiagInner, Sublevel};
 
 use crate::emitter::containment::contain;

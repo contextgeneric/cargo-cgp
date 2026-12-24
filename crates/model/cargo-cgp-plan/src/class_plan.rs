@@ -5,13 +5,13 @@
 //! functions with their own return shapes (a `String`, an `Option`, or a `Vec`). A [`ClassPlan`]
 //! gathers one class's wording into one value, so the emitter writes every reshape the same way.
 //! The provider of a class sits beside its wording functions, which own the text and its tests, and
-//! only composes them. The typed resolver's wording keeps its own
-//! [`DiagnosisPlan`](crate::DiagnosisPlan), since its note is rendered at the flush rather than
-//! when the diagnostic arrives.
+//! only composes them. The typed resolver's wording has a plan of its own, `DiagnosisPlan` in
+//! `cargo-cgp-error-processing`, since its note is rendered at the flush rather than when the
+//! diagnostic arrives.
 
 use cgp::prelude::*;
 
-use crate::diagnosis::span_policy::SpanPolicy;
+use crate::span_policy::SpanPolicy;
 
 /// The wording of one reshaped diagnostic: the coded header that replaces rustc's message, the
 /// notes that say why the program fails, and the `help`s that name the fix. A class with no note,

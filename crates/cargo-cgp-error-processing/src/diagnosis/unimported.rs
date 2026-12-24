@@ -2,11 +2,10 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
+use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cgp::prelude::*;
 
 use crate::code::ABSTRACT_TYPE_NOT_IMPORTED;
-use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
-use crate::diagnosis::span_policy::SpanPolicy;
 
 /// An abstract type a CGP definition uses without importing it.
 #[derive(Debug, Clone, PartialEq, Eq)]

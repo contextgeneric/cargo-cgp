@@ -10,7 +10,7 @@ use cargo_cgp_driver::emitter::{
     DiagnosticTypeProviderComponent, HasDiagnosticType, HasReshapeType, Reshape,
     SpanTypeProviderComponent, Stage, StageComponent,
 };
-use cargo_cgp_error_processing::{ClassPlan, SpanPolicy};
+use cargo_cgp_plan::{ClassPlan, SpanPolicy};
 use cgp::prelude::*;
 
 /// A context that records the stages run on it, by number.

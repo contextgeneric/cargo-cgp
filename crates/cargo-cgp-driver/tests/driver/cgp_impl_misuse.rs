@@ -13,10 +13,10 @@ use cargo_cgp_driver::emitter::{
     RestatesCgpImplMisuse, SpanTypeProviderComponent, StageComponent,
 };
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, CgpImplMisuse, ChainNode, ClassPlannerComponent, ConsumerFailure,
-    ConsumerTraitInProviderImpl, Leaf, NotAProvider, NotAProviderFix, RealLeaf, Resolved,
-    ResolvedClass, SharedWordings,
+    CanMergeCauses as _, CgpImplMisuse, ChainNode, ConsumerFailure, ConsumerTraitInProviderImpl,
+    Leaf, NotAProvider, NotAProviderFix, RealLeaf, Resolved, ResolvedClass, SharedWordings,
 };
+use cargo_cgp_plan::ClassPlannerComponent;
 use cgp::prelude::*;
 use rustc_errors::codes::{E0277, E0308};
 use rustc_errors::{DiagInner, ErrCode, Level, MultiSpan};

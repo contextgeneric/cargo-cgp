@@ -8,7 +8,7 @@ use crate::emitter::pipeline::HasSpanType;
 #[cgp_module(HasReshapeType)]
 #[use_type(HasSpanType.Span)]
 pub mod reshape_types {
-    use cargo_cgp_error_processing::{ClassPlan, SpanPolicy};
+    use cargo_cgp_plan::{ClassPlan, SpanPolicy};
 
     use super::HasSpanType;
 

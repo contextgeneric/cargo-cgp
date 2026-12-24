@@ -3,10 +3,11 @@
 
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_error_processing::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, ClassPlannerComponent,
+    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
     FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
     SharedWordings, UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;

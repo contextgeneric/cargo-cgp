@@ -4,11 +4,10 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
 use cargo_cgp_phrase::quoted_list;
+use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cgp::prelude::*;
 
 use crate::code::UNDECLARED_REQUIREMENT;
-use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
-use crate::diagnosis::span_policy::SpanPolicy;
 
 /// The requirements a provider trait places on the context that a provider does not declare.
 #[derive(Debug, Clone, PartialEq, Eq)]

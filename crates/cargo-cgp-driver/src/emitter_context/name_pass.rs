@@ -4,7 +4,8 @@
 //! output buffered ([`with_registered_buffer`](crate::emitter::with_registered_buffer)). So the
 //! pass words them through a context of its own, with the same planners as the emitter's contexts.
 
-use cargo_cgp_error_processing::{ClassPlannerComponent, SharedWordings, UnresolvedWiringName};
+use cargo_cgp_error_processing::{SharedWordings, UnresolvedWiringName};
+use cargo_cgp_plan::ClassPlannerComponent;
 use cgp::prelude::*;
 
 /// Words the names that do not resolve as the emitter's contexts word their classes.

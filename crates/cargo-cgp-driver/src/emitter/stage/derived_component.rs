@@ -1,7 +1,8 @@
 //! The stage for a provider header whose derived component lacks the parameters its key takes.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{CanPlanClass, DerivedComponentName};
+use cargo_cgp_error_processing::DerivedComponentName;
+use cargo_cgp_plan::CanPlanClass;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

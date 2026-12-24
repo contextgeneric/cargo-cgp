@@ -5,13 +5,12 @@
 //! to `CGP-E034` entries of `cgp-knowledge-base/cargo-cgp/error-code.md`.
 
 use cargo_cgp_phrase::with_arguments;
+use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cgp::prelude::*;
 
 use crate::code::{
     CONSUMER_TRAIT_IN_PROVIDER_BOUND, CONSUMER_TRAIT_IN_PROVIDER_IMPL, NON_CGP_TRAIT_IN_CGP_IMPL,
 };
-use crate::diagnosis::class_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent};
-use crate::diagnosis::span_policy::SpanPolicy;
 
 /// A trait named where a `#[cgp_impl]` provider trait belongs: in the impl header, or in a
 /// higher-order provider's inner-provider bound.

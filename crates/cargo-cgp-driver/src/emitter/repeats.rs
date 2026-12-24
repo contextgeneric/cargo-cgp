@@ -9,7 +9,7 @@
 //! such as the whole call around its method name, adds nothing; one elsewhere on the line is kept
 //! as a secondary caret labelled [`COALESCED_SITE_LABEL`], so no location is lost.
 
-use cargo_cgp_error_processing::COALESCED_SITE_LABEL;
+use cargo_cgp_plan::COALESCED_SITE_LABEL;
 use rustc_errors::{DiagInner, DiagMessage};
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;

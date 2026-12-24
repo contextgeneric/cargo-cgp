@@ -1,6 +1,6 @@
 //! Tests for the note on a diagnostic shown untransformed after an internal error.
 
-use cargo_cgp_error_processing::internal_error_note;
+use cargo_cgp_plan::internal_error_note;
 
 #[test]
 fn names_the_panic_and_where_to_report_it() {
