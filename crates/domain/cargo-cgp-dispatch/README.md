@@ -50,12 +50,13 @@ assert_eq!(
 );
 ```
 
-It also finds which implementation gives the associated type of a dispatched variant, where that is
-another type than the program requires. The provider `SearchDispatchedOwner` follows the wiring of a
-context from the enum to that implementation. It asks its context for the facts about the program
-that it needs, such as what an impl requires. The compiler side of `cargo-cgp` answers them and
-finds the causes, so this crate never sees a compiler type. Each kind of cause is a plain struct,
-and a context chooses the provider that words it.
+It also finds these causes. `CanNamePayloadCause` names the variant whose payload lacks the trait,
+and tells whether the program can implement the trait for that payload. Where an associated type of
+a dispatched variant is another type than the program requires, the provider `SearchDispatchedOwner`
+finds the implementation that gives it, through the wiring of a context if need be. Each asks its
+context for the facts about the program that it needs, such as what an impl requires. The compiler
+side of `cargo-cgp` answers them, so this crate never sees a compiler type. Each kind of cause is a
+plain struct, and a context chooses the provider that words it.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

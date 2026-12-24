@@ -11,8 +11,9 @@ mod fix;
 mod groups;
 mod help;
 mod leaves;
+mod payload;
+mod payload_cause;
 mod reconcile;
-mod step;
 mod wired_owner;
 
 pub use bound_parts::{
@@ -30,6 +31,11 @@ pub use dispatched_trait::{
 pub use fix::PayloadFix;
 pub use help::{HelpFieldlessVariant, HelpPayloadWithoutTrait};
 pub use leaves::{DispatchLeaf, FieldlessVariant, PayloadWithoutTrait};
+pub use payload::{
+    CanCheckVariant, CanFindPayloadImpl, CanRecognizeLocalPayload, LocalPayloadRecognizer,
+    LocalPayloadRecognizerComponent, PayloadImplFinder, PayloadImplFinderComponent, VariantChecker,
+    VariantCheckerComponent,
+};
+pub use payload_cause::CanNamePayloadCause;
 pub use reconcile::ReconcilePayloadWithoutTrait;
-pub use step::{DispatchPayload, DispatchStep};
 pub use wired_owner::{CanReadProviderBound, ProviderBoundReader, ProviderBoundReaderComponent};

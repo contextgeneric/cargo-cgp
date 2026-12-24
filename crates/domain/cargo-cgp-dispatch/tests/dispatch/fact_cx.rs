@@ -3,18 +3,21 @@
 use cargo_cgp_bounds::DispatchedOwnerFinderComponent;
 use cargo_cgp_dispatch::{
     AutoDispatchRecognizer, AutoDispatchRecognizerComponent, BoundParts, BoundPartsReader,
-    BoundPartsReaderComponent, HasBoundPartsType, ProviderBoundReader,
-    ProviderBoundReaderComponent, SearchDispatchedOwner, UseContextRecognizer,
-    UseContextRecognizerComponent,
+    BoundPartsReaderComponent, HasBoundPartsType, LocalPayloadRecognizer,
+    LocalPayloadRecognizerComponent, PayloadImplFinder, PayloadImplFinderComponent,
+    ProviderBoundReader, ProviderBoundReaderComponent, SearchDispatchedOwner, UseContextRecognizer,
+    UseContextRecognizerComponent, VariantChecker, VariantCheckerComponent,
 };
 use cargo_cgp_facts::{
     ComponentKeyReader, ComponentKeyReaderComponent, ConsumerTraitFinder,
-    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, DispatchWalkReader,
-    DispatchWalkReaderComponent, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
-    ImplObligationReader, ImplObligationReaderComponent, LocalTypeRecognizer,
-    LocalTypeRecognizerComponent, ObligationTypeProviderComponent, OwnerImplFinder,
-    OwnerImplFinderComponent, TraitRefReader, TraitRefReaderComponent,
-    TraitRefTypeProviderComponent, TyTypeProviderComponent,
+    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, DispatchStepReader,
+    DispatchStepReaderComponent, DispatchWalkReader, DispatchWalkReaderComponent, HasDefIdType,
+    HasObligationType, HasTraitRefType, HasTyType, ImplObligationReader,
+    ImplObligationReaderComponent, ItemNamer, ItemNamerComponent, LocalTypeRecognizer,
+    LocalTypeRecognizerComponent, NilRecognizer, NilRecognizerComponent,
+    ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent, TraitRefReader,
+    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
+    TyTypeProviderComponent,
 };
 use cgp::prelude::*;
 
@@ -25,6 +28,9 @@ pub enum TestTy {
     Named(&'static str),
     /// `UseContext`.
     UseContext,
+    /// The variants that a walk has left, by the first of them and its payload, which is `Nil` for
+    /// a variant without a field.
+    Variants(&'static str, &'static str),
 }
 
 /// A bound of a test's program, which is an obligation too: a type, a trait, and the context that a
@@ -68,6 +74,8 @@ pub struct TestFactCx {
     pub local: Vec<&'static str>,
     /// The impls that are written for a type: the trait and the type.
     pub impls: Vec<(&'static str, &'static str)>,
+    /// The variants of the enums: the enum and the variant.
+    pub variants: Vec<(&'static str, &'static str)>,
 }
 
 /// Answers each fact from the values above.
@@ -212,6 +220,82 @@ impl OwnerImplFinder {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl DispatchStepReader {
+    fn dispatch_step_payload(&self, ty: Ty) -> Option<(String, Ty)> {
+        match ty {
+            TestTy::Variants(variant, payload) => {
+                Some((variant.to_owned(), TestTy::Named(payload)))
+            }
+            _ => None,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl PayloadImplFinder {
+    fn payload_has_impl_of(
+        &self,
+        #[implicit] impls: &Vec<(&'static str, &'static str)>,
+        trait_did: DefId,
+        payload: Ty,
+    ) -> bool {
+        let mut impls = impls.iter();
+        impls.any(|(found, ty)| *found == trait_did && payload == TestTy::Named(ty))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl VariantChecker {
+    fn declares_variant(
+        &self,
+        #[implicit] variants: &Vec<(&'static str, &'static str)>,
+        ty: Ty,
+        variant: &str,
+    ) -> bool {
+        let mut variants = variants.iter();
+        variants.any(|(owner, name)| ty == TestTy::Named(owner) && *name == variant)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl LocalPayloadRecognizer {
+    fn is_local_payload(&self, #[implicit] local: &Vec<&'static str>, payload: Ty) -> bool {
+        local.iter().any(|name| payload == TestTy::Named(name))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl NilRecognizer {
+    fn is_nil(&self, ty: Ty) -> bool {
+        ty == TestTy::Named("Nil")
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ItemNamer {
+    fn item_name(&self, item: DefId) -> String {
+        item.to_owned()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl TyPrinter {
+    fn print_ty(&self, ty: Ty) -> String {
+        match ty {
+            TestTy::Named(name) => name.to_owned(),
+            other => format!("{other:?}"),
+        }
+    }
+}
+
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -231,6 +315,13 @@ delegate_components! {
             ImplObligationReaderComponent,
             LocalTypeRecognizerComponent,
             OwnerImplFinderComponent,
+            DispatchStepReaderComponent,
+            PayloadImplFinderComponent,
+            VariantCheckerComponent,
+            LocalPayloadRecognizerComponent,
+            NilRecognizerComponent,
+            ItemNamerComponent,
+            TyPrinterComponent,
         ]: AnswerFromLists,
     }
 }

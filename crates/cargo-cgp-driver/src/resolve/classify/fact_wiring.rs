@@ -12,8 +12,9 @@ use cargo_cgp_data::{
     RequiredStateReaderComponent, SimilarVariantFinderComponent,
 };
 use cargo_cgp_dispatch::{
-    AutoDispatchRecognizerComponent, BoundPartsReaderComponent, ProviderBoundReaderComponent,
-    SearchDispatchedOwner, UseContextRecognizerComponent,
+    AutoDispatchRecognizerComponent, BoundPartsReaderComponent, LocalPayloadRecognizerComponent,
+    PayloadImplFinderComponent, ProviderBoundReaderComponent, SearchDispatchedOwner,
+    UseContextRecognizerComponent, VariantCheckerComponent,
 };
 use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
@@ -44,12 +45,13 @@ use cgp::prelude::*;
 use crate::resolve::classify::{
     AskSolverForClone, AskWithProvider, CompareDeclaredNames, CompareKeyDefinitions,
     CompareVariantNames, CompareWithoutLifetimes, DecodeTag, FindToOptional, LookUpCounterpart,
-    MatchOneArgument, NameTraitOfObligation, PrintFoldedBound, ReadAdaptingImpls, ReadBoundOfJoin,
-    ReadBoundParts, ReadBuilderTarget, ReadConstraintOfImpl, ReadContextArgument, ReadCopyClause,
-    ReadDataTraitBound, ReadDeclaredKind, ReadDelegateBound, ReadFieldDeclaration,
-    ReadHasFieldBound, ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound, ReadOwnedGetter,
-    ReadRequiredMapper, ReadShapeOfTy, ReadStructKind, ReadTuplePosition, ReadUnexpandedImpl,
-    ReadUseDynObligation, RecognizeByDefinition, RecognizeByWalkImpl, RecognizeDeadEndByOwnImpl,
+    LookUpImplsOfKind, MatchOneArgument, NameTraitOfObligation, PrintFoldedBound,
+    ReadAdaptingImpls, ReadBoundOfJoin, ReadBoundParts, ReadBuilderTarget, ReadConstraintOfImpl,
+    ReadContextArgument, ReadCopyClause, ReadDataTraitBound, ReadDeclaredKind, ReadDelegateBound,
+    ReadFieldDeclaration, ReadHasFieldBound, ReadIsProviderFor, ReadKnownObligation,
+    ReadLookupOfBound, ReadOwnedGetter, ReadRequiredMapper, ReadShapeOfTy, ReadStructKind,
+    ReadTuplePosition, ReadUnexpandedImpl, ReadUseDynObligation, ReadVariantNames,
+    RecognizeByDefinition, RecognizeByWalkImpl, RecognizeDeadEndByOwnImpl, RecognizeFundamental,
     RecognizeTableInParent, RecognizeUseContextByDefId, SearchAsDynImpl, SearchBuilderSteps,
     SearchDerefImpls, SearchEveryTrait, SearchNamedFields, SearchProviderForImpls,
     SearchRegistrations, SearchTraitItems, SpellPathCons,
@@ -115,6 +117,9 @@ delegate_components! {
         AutoDispatchRecognizerComponent: RecognizeByWalkImpl,
         UseContextRecognizerComponent: RecognizeUseContextByDefId,
         ProviderBoundReaderComponent: ReadContextArgument,
+        PayloadImplFinderComponent: LookUpImplsOfKind,
+        VariantCheckerComponent: ReadVariantNames,
+        LocalPayloadRecognizerComponent: RecognizeFundamental,
     }
 }
 
@@ -175,5 +180,8 @@ check_components! {
         AutoDispatchRecognizerComponent,
         UseContextRecognizerComponent,
         ProviderBoundReaderComponent,
+        PayloadImplFinderComponent,
+        VariantCheckerComponent,
+        LocalPayloadRecognizerComponent,
     }
 }

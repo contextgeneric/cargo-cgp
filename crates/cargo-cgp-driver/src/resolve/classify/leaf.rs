@@ -4,6 +4,7 @@ use std::marker::PhantomData;
 
 use cargo_cgp_bounds::{CanNameAssocTypeMismatch as _, CanNameOrdinaryBound as _};
 use cargo_cgp_data::{CanNameDataCause as _, CanNameUnknownField as _, CanNameUnsetRead as _};
+use cargo_cgp_dispatch::CanNamePayloadCause as _;
 use cargo_cgp_facts::{CanReadFieldBound as _, ProjectionMismatch};
 use cargo_cgp_fields::{CanNameCopiedFieldMismatch as _, CanNameFieldCause as _};
 use cargo_cgp_leaf::Leaf;
@@ -12,7 +13,7 @@ use cargo_cgp_wiring::CanDecideNamespaceLookup as _;
 use cgp::core::field::impls::CanUpcast as _;
 use rustc_middle::ty::{self, Ty};
 
-use crate::resolve::classify::bound_shape_leaf;
+use crate::resolve::classify::{error_kind_under_raiser, source_without_error_kind_leaf};
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::RustcFactTypes;
 
@@ -34,7 +35,8 @@ use crate::resolve::query::RustcFactTypes;
 /// `cgp_namespace!` trait), a `RedirectLookup` whose path the table does not terminate, becomes a
 /// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
 /// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; a `#[cgp_auto_dispatch]` walk's
-/// bound on a variant's payload becomes the [`bound_shape_leaf`]; any other bound becomes a
+/// bound on a variant's payload becomes the [`payload_cause`], and a raiser's bound on the kind of
+/// its source a [`Leaf::SourceWithoutErrorKind`]; any other bound becomes a
 /// [`Leaf::Bound`] restating it as `self: Trait` ([`ordinary_bound`]).
 ///
 /// [`copied_field_type_mismatch`]:
@@ -43,6 +45,7 @@ use crate::resolve::query::RustcFactTypes;
 /// [`delegate_leaf_shape`]: cargo_cgp_providers::CanDecideDelegateLeaf::delegate_leaf_shape
 /// [`field_cause`]: cargo_cgp_fields::CanNameFieldCause::field_cause
 /// [`ordinary_bound`]: cargo_cgp_bounds::CanNameOrdinaryBound::ordinary_bound
+/// [`payload_cause`]: cargo_cgp_dispatch::CanNamePayloadCause::payload_cause
 pub fn classify_leaf<'tcx>(
     cx: RustcCx<'_, 'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
@@ -94,9 +97,13 @@ pub fn classify_leaf<'tcx>(
     if let Some(leaf) = cx.field_cause(leaf_ref, parent, mismatch.as_ref()) {
         return Some(leaf.upcast(PhantomData::<Leaf>));
     }
-    // An ordinary bound whose facts give it a shape of its own, such as a `#[cgp_auto_dispatch]`
-    // walk's payload without the trait, takes that shape's leaf.
-    if let Some(leaf) = bound_shape_leaf(tcx, leaf_ref, context, parent) {
+    // Two bounds that look like ordinary ones have a cause of their own, by the obligation above.
+    if let Some(leaf) = cx.payload_cause(leaf_ref, context, parent) {
+        return Some(leaf.upcast(PhantomData::<Leaf>));
+    }
+    if error_kind_under_raiser(tcx, leaf_ref, parent)
+        && let Some(leaf) = source_without_error_kind_leaf(tcx, leaf_ref, parent?)
+    {
         return Some(leaf);
     }
     Some(Leaf::Bound(cx.ordinary_bound(leaf_ref, parent)))

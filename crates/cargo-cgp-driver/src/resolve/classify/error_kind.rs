@@ -15,9 +15,8 @@ use crate::resolve::query::{
 };
 
 /// Whether the ordinary bound `leaf_ref` is a source error's `ErrorImplKind` below `parent`, an
-/// `ErrorRaiser` obligation: the fact
-/// [`bound_leaf_shape`](cargo_cgp_leaf::bound_leaf_shape) reads after the dispatch
-/// fact. A program's own bound on the trait, below any other provider, keeps the ordinary bound.
+/// `ErrorRaiser` obligation. A program's own bound on the trait, below any other provider, keeps
+/// the ordinary bound.
 pub fn error_kind_under_raiser<'tcx>(
     tcx: TyCtxt<'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
