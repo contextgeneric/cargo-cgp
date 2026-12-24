@@ -46,10 +46,12 @@ assert_eq!(
 );
 ```
 
-It also decides, from plain facts, which statement would route a lookup to entries that nothing
-reaches, and how a key should be written that lacks a segment for one of its parameters. Each kind
-of cause is a plain struct, and a context chooses the provider that words it. The compiler side of
-`cargo-cgp` finds the causes, and this crate never sees a compiler type.
+It also finds what a suggested fix names: a similar key that the program wrote, the statement that
+would route a lookup to entries that nothing reaches, and the form of a key that lacks a segment for
+one of its parameters. For that, it asks a context about the program, through the traits of
+[`cargo-cgp-facts`](https://crates.io/crates/cargo-cgp-facts) and a few of its own. The compiler
+side of `cargo-cgp` answers there, so this crate never sees a compiler type. Each kind of cause is a
+plain struct, and a context chooses the provider that words it.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

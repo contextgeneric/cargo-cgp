@@ -10,8 +10,10 @@ mod groups;
 mod help;
 mod key_segment_fix;
 mod leaves;
+mod missing_entry;
 mod missing_route;
 mod missing_segment;
+mod namespace_lookup;
 mod path;
 mod reconcile;
 mod routing_hint;
@@ -28,6 +30,10 @@ pub use key_segment_fix::{
     KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
 };
 pub use leaves::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring, WiringLeaf};
+pub use missing_entry::{
+    CanFindSimilarPath, CanNameMissingComponent, CanNameMissingEntry, CanNameMissingPath,
+    CanNameUnreachedPath,
+};
 pub use missing_route::{
     CanDecideMissingRoute, CanFindRegisteredPath, CanReadJoinForComponent, CanReadNamespaceJoin,
     NamespaceJoinReader, NamespaceJoinReaderComponent, RegisteredPathFinder,
@@ -35,6 +41,10 @@ pub use missing_route::{
 };
 pub use missing_segment::{
     CanCompareSegments, CanDecideMissingSegment, SegmentComparer, SegmentComparerComponent,
+};
+pub use namespace_lookup::{
+    CanDecideNamespaceLookup, CanReadNamespaceLookup, HasNamespaceLookupType, NamespaceLookup,
+    NamespaceLookupReader, NamespaceLookupReaderComponent,
 };
 pub use path::{CanListPathSegments, CanRenderPath, PathRenderer, PathRendererComponent};
 pub use reconcile::{ReconcileMissingRedirectWiring, ReconcileMissingWiring};

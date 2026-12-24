@@ -1,5 +1,7 @@
 //! Turning a terminal predicate into the rustc-free [`Leaf`] the emitter words.
 
+use std::marker::PhantomData;
+
 use cargo_cgp_bounds::{AssocTypeMismatch, Bound};
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue, FieldTypeMismatch};
 use cargo_cgp_item_names::{
@@ -10,10 +12,10 @@ use cargo_cgp_providers::{
     CanDecideDelegateLeaf as _, DelegateLeafShape, NotAProvider, NotAProviderFix, UnmetLookup,
 };
 use cargo_cgp_wiring::{
-    CanDecideMissingRoute as _, CanDecideMissingSegment as _, CanFindSimilarWiredKey as _,
-    MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,
-    MissingWiringFix, NilPayloadFix,
+    CanDecideNamespaceLookup as _, CanNameMissingComponent as _, CanNameMissingEntry as _,
+    CanNameMissingPath as _,
 };
+use cgp::core::field::impls::CanUpcast as _;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
@@ -27,8 +29,7 @@ use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
     ProjectionMismatch, abstract_type_component_marker, decode_symbol, is_cgp_item,
-    is_namespace_lookup_trait, is_nil, owner_has_impl_of, path_cons_parts, projected_type,
-    render_path,
+    owner_has_impl_of, projected_type, type_name,
 };
 
 /// Classify the terminal predicate a dependency chain bottoms out on, or `None` when it is a
@@ -92,8 +93,8 @@ pub fn classify_leaf<'tcx>(
     if is_delegate_component {
         return delegate_component_leaf(cx, leaf_ref, context, parent);
     }
-    if is_namespace_lookup_trait(tcx, leaf_ref.def_id) {
-        return Some(namespace_lookup_leaf(cx, leaf_ref, context));
+    if let Some(leaf) = cx.unmet_namespace_lookup(leaf_ref, context) {
+        return Some(leaf.upcast(PhantomData::<Leaf>));
     }
     if is_cgp_item(tcx, leaf_ref.def_id, HAS_FIELD_TRAIT, CGP_FIELD_CRATE)
         && let Some(name) = decode_symbol(tcx, leaf_ref.args.type_at(1))
@@ -143,52 +144,24 @@ fn delegate_component_leaf<'tcx>(
         context,
         parent,
     };
-    let owner = self_ty.to_string();
     Some(match cx.delegate_leaf_shape(&lookup)? {
-        // A `PathCons` key is a redirect *path* an `open` statement or a namespace routed the
-        // lookup along, so the leaf names the whole path, which resugars to `@…` when the note is
-        // post-processed; its ADT item name alone would flatten it to `PathCons`.
+        // A path is one that an `open` statement or a namespace routed the lookup along. The cause
+        // names it whole, and the post-processing of the note resugars it to `@…`.
         DelegateLeafShape::RedirectWiring => {
-            let similar = wired_near_miss(cx, self_ty, render_path(tcx, key));
-            let segment = similar
-                .as_deref()
-                .and_then(|near| cx.near_miss_segment(self_ty, key, near));
-            Leaf::MissingRedirectWiring(MissingRedirectWiring {
-                path: tcx.erase_and_anonymize_regions(key).to_string(),
-                context: owner,
-                fix: MissingRedirectWiringFix {
-                    similar,
-                    segment,
-                    nil_payload: nil_payload_fix(tcx, key),
-                },
-            })
+            Leaf::MissingRedirectWiring(cx.missing_path(self_ty, key))
         }
-        DelegateLeafShape::Wiring => {
-            // The programmer fixes it by writing the marker's own item name
-            // (`BarProviderComponent`), so the leaf names it.
-            let component = component_marker_name(tcx, key);
-            Leaf::MissingWiring(MissingWiring {
-                fix: MissingWiringFix {
-                    similar: wired_near_miss(cx, self_ty, Some(component.clone())),
-                    routing: cx.missing_route(self_ty, key),
-                },
-                component,
-                owner,
-            })
-        }
+        DelegateLeafShape::Wiring => Leaf::MissingWiring(cx.missing_component(self_ty, key)),
         DelegateLeafShape::OtherArguments(cause) => Leaf::ProviderForOtherArguments(cause),
-        // The key is named in full, since it may be a path or a dispatched-on type.
-        DelegateLeafShape::DispatchEntry => Leaf::MissingDispatchEntry(MissingDispatchEntry {
-            key: tcx.erase_and_anonymize_regions(key).to_string(),
-            table: owner,
-        }),
+        DelegateLeafShape::DispatchEntry => {
+            Leaf::MissingDispatchEntry(cx.missing_entry(self_ty, key))
+        }
         DelegateLeafShape::NotAProvider => {
             // The shape is decided only under a parent obligation `owner: ProviderTrait<Ctx>`,
             // whose blanket produced this leaf, so `parent` is present; it names the provider
             // trait.
             let parent = parent?;
             Leaf::NotAProvider(NotAProvider {
-                provider: owner,
+                provider: self_ty.to_string(),
                 provider_trait: tcx.item_name(parent.def_id).to_string(),
                 fix: NotAProviderFix {
                     adapters: wrapping_adapters(tcx, parent),
@@ -198,73 +171,6 @@ fn delegate_component_leaf<'tcx>(
             })
         }
     })
-}
-
-/// Classify an unmet namespace lookup (`Path: DefaultNamespace<Table>` or a user `cgp_namespace!`
-/// trait): the redirect path missing from the context's wiring, or from an aggregate provider's
-/// table when the table is another type.
-fn namespace_lookup_leaf<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
-    leaf_ref: ty::TraitRef<'tcx>,
-    context: Ty<'tcx>,
-) -> Leaf {
-    let tcx = cx.tcx;
-    // A namespace lookup trait (`DefaultNamespace`, a user `cgp_namespace!` trait, …) unmet at
-    // the terminal: a `RedirectLookup` forwarded the lookup to this path inside a table's
-    // wiring, but nothing terminates it. The `Self` type is the redirect path (its `PathCons`
-    // spine resugars to `Path!(@…)` when the note is post-processed) and the trait's last type
-    // argument is the table that carries no entry for it.
-    let path = tcx
-        .erase_and_anonymize_regions(leaf_ref.self_ty())
-        .to_string();
-    let table = leaf_ref
-        .args
-        .types()
-        .last()
-        .map(|table| tcx.erase_and_anonymize_regions(table));
-    // A table other than the context is an aggregate provider that joins the namespace itself,
-    // so the leaf names that provider table, as for a path missing from its own `open` table.
-    if let Some(table) = table
-        && table != context
-    {
-        return Leaf::MissingDispatchEntry(MissingDispatchEntry {
-            key: path,
-            table: table.to_string(),
-        });
-    }
-    let similar = wired_near_miss(
-        cx,
-        table.unwrap_or(context),
-        render_path(tcx, leaf_ref.self_ty()),
-    );
-    let context = table
-        .map(|table| table.to_string())
-        .unwrap_or_else(|| path.clone());
-    Leaf::MissingRedirectWiring(MissingRedirectWiring {
-        path,
-        context,
-        fix: MissingRedirectWiringFix {
-            similar,
-            segment: None,
-            nil_payload: nil_payload_fix(tcx, leaf_ref.self_ty()),
-        },
-    })
-}
-
-/// The fact behind a fieldless variant's `help` for a missing redirect path: whether the path's
-/// last segment is `Nil`, the payload a dispatch step looks up for a fieldless variant. The walk
-/// names the variant when the path is below such a step.
-fn nil_payload_fix<'tcx>(tcx: TyCtxt<'tcx>, path: Ty<'tcx>) -> NilPayloadFix {
-    let mut last = None;
-    let mut rest = path;
-    while let Some((head, tail)) = path_cons_parts(tcx, rest) {
-        last = Some(head);
-        rest = tail;
-    }
-    NilPayloadFix {
-        nil_key: last.is_some_and(|segment| is_nil(tcx, segment)),
-        variant: None,
-    }
 }
 
 /// Classify an unmet `HasField` for the field `name`: a field present with another type when the
@@ -381,19 +287,5 @@ fn assoc_type_mismatch<'tcx>(
 /// the left of a `delegate_components!` entry. Falls back to the marker's printed form when it is
 /// not an ADT (which a real component marker always is).
 fn component_marker_name<'tcx>(tcx: TyCtxt<'tcx>, marker: Ty<'tcx>) -> String {
-    match marker.kind() {
-        ty::Adt(def, _) => tcx.item_name(def.did()).to_string(),
-        _ => marker.to_string(),
-    }
-}
-
-/// The near miss for a key missing from `context`'s wiring: a key the context wires that is a
-/// likely slip of `target`, the missing key rendered as an entry writes it (`None` when it has no
-/// such rendering).
-fn wired_near_miss<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
-    context: Ty<'tcx>,
-    target: Option<String>,
-) -> Option<String> {
-    target.and_then(|target| cx.similar_wired_key(context, &target))
+    type_name(tcx, marker).unwrap_or_else(|| marker.to_string())
 }

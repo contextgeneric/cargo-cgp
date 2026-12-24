@@ -2,13 +2,15 @@
 
 use cargo_cgp_facts::{
     ComponentParamsReader, ComponentParamsReaderComponent, DefIdTypeProviderComponent,
-    HasDefIdType, HasTyType, HasWiringEntryType, JoinedDelegateReader,
-    JoinedDelegateReaderComponent, KeyDescriber, KeyDescriberComponent, PathSplitter,
-    PathSplitterComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent, WiringEntry,
-    WiringEntryLister, WiringEntryListerComponent,
+    HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType, JoinedDelegateReader,
+    JoinedDelegateReaderComponent, KeyDescriber, KeyDescriberComponent, NilRecognizer,
+    NilRecognizerComponent, PathSplitter, PathSplitterComponent, TraitRefTypeProviderComponent,
+    TyPrinter, TyPrinterComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
+    WiringEntry, WiringEntryLister, WiringEntryListerComponent,
 };
 use cargo_cgp_wiring::{
-    NamespaceJoinReader, NamespaceJoinReaderComponent, PathRenderer, PathRendererComponent,
+    HasNamespaceLookupType, NamespaceJoinReader, NamespaceJoinReaderComponent, NamespaceLookup,
+    NamespaceLookupReader, NamespaceLookupReaderComponent, PathRenderer, PathRendererComponent,
     RegisteredPathFinder, RegisteredPathFinderComponent, SegmentComparer, SegmentComparerComponent,
     WiredSegment,
 };
@@ -28,6 +30,18 @@ pub enum TestTy {
     Path(&'static [TestTy]),
 }
 
+/// A bound that a test's program does not meet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TestBound {
+    /// A lookup of the key in a namespace, for the table.
+    Lookup(TestTy, TestTy),
+    /// A bound on another trait.
+    Ordinary,
+}
+
+/// The empty list, the payload of a variant without a field.
+pub const NIL: TestTy = TestTy::Named("Nil");
+
 /// A segment without a spelling, so a path with it has none either.
 pub const UNSPELLED: TestTy = TestTy::Named("?");
 
@@ -41,6 +55,17 @@ pub fn spell_path(segments: &[TestTy]) -> Option<String> {
         })
         .collect::<Option<_>>()?;
     Some(format!("@{}", names.join(".")))
+}
+
+/// The type `ty` as the compiler prints it, with a path by its constructor.
+fn print(ty: TestTy) -> String {
+    match ty {
+        TestTy::Named(name) | TestTy::Primitive(name) | TestTy::Param(name) => name.to_owned(),
+        TestTy::Path(segments) => {
+            let segments: Vec<String> = segments.iter().map(|&segment| print(segment)).collect();
+            format!("PathCons<{}>", segments.join(", "))
+        }
+    }
 }
 
 /// A program with `entries` as its wiring. The impl of an entry for every key is named after the
@@ -188,10 +213,42 @@ impl RegisteredPathFinder {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl TyPrinter {
+    fn print_ty(&self, ty: Ty) -> String {
+        print(ty)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl NilRecognizer {
+    fn is_nil(&self, ty: Ty) -> bool {
+        ty == NIL
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasNamespaceLookupType.{open NamespaceLookup},
+)]
+impl NamespaceLookupReader {
+    fn namespace_lookup(&self, bound: TraitRef) -> Option<NamespaceLookup> {
+        match bound {
+            TestBound::Lookup(key, table) => Some(NamespaceLookup { key, table }),
+            TestBound::Ordinary => None,
+        }
+    }
+}
+
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
         TyTypeProviderComponent: UseType<TestTy>,
+        TraitRefTypeProviderComponent: UseType<TestBound>,
         [
             WiringEntryListerComponent,
             KeyDescriberComponent,
@@ -203,6 +260,9 @@ delegate_components! {
             NamespaceJoinReaderComponent,
             JoinedDelegateReaderComponent,
             RegisteredPathFinderComponent,
+            TyPrinterComponent,
+            NilRecognizerComponent,
+            NamespaceLookupReaderComponent,
         ]: AnswerFromLists,
     }
 }
