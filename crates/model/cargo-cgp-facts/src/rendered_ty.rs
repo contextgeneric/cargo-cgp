@@ -1,4 +1,4 @@
-//! The question of how a type reads in a message.
+//! The questions of how a type reads in a message.
 
 use cgp::prelude::*;
 
@@ -23,4 +23,17 @@ pub trait CanRenderTy {
     /// Precondition: the error that the decision is on names a type, so the compiler has worked out
     /// its shortest paths.
     fn render_ty(&self, ty: Ty) -> String;
+}
+
+/// Printing a type as the compiler does.
+#[cgp_component(TyPrinter)]
+#[use_type(HasTyType.Ty)]
+pub trait CanPrintTy {
+    /// The type `ty` as the compiler's own messages print it, by its shortest path and with its
+    /// lifetimes erased, such as `UseType<String>` for the provider of an entry. A list of types
+    /// keeps the compiler's form, which [`CanRenderTy`] writes as its macro.
+    ///
+    /// Precondition: the error that the decision is on names a type, so the compiler has worked out
+    /// its shortest paths.
+    fn print_ty(&self, ty: Ty) -> String;
 }

@@ -63,7 +63,9 @@ pub use path::{
     CanRecognizeNil, CanSplitPath, NilRecognizer, NilRecognizerComponent, PathSplitter,
     PathSplitterComponent,
 };
-pub use rendered_ty::{CanRenderTy, TyRenderer, TyRendererComponent};
+pub use rendered_ty::{
+    CanPrintTy, CanRenderTy, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
+};
 pub use solver::{
     CanCheckHolds, CanCheckHoldsUnder, CanResolveProjection, HoldsChecker, HoldsCheckerComponent,
     HoldsUnderChecker, HoldsUnderCheckerComponent, ProjectionResolver, ProjectionResolverComponent,

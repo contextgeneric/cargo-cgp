@@ -23,7 +23,8 @@ use cargo_cgp_facts::{
     ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnerImplFinderComponent,
     PathSplitterComponent, ProjectionResolverComponent, ProviderTraitFinderComponent,
     RedirectReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
-    TraitRefTypeProviderComponent, TyTypeProviderComponent, WiringEntryListerComponent,
+    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -36,12 +37,12 @@ use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, DecodeSymbolFromTy, DescribeKeyByShortestPath, DescribeKeyTrimmed,
     FindOwnerAmongImpls, ListEntriesFromImpls, NameItemByDefId, NameMethodOfStep,
-    NormalizeProjection, ReadAbstractTypeImpls, ReadConsumerBlanket, ReadContextParam,
-    ReadDelegateItem, ReadFirstVariant, ReadMarkerSupertrait, ReadProviderBlanket,
-    ReadProviderGenerics, ReadRangeOfSpan, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
-    RecognizeNamespaceByImpls, RecognizeNilByDefId, RenderRedirectPath, ResolveForwarding,
-    SearchConsumerBlankets, SearchModules, SearchProviderBlankets, SearchTraitsWithMethod,
-    SplitPathCons,
+    NormalizeProjection, PrintErasedTy, ReadAbstractTypeImpls, ReadConsumerBlanket,
+    ReadContextParam, ReadDelegateItem, ReadFirstVariant, ReadMarkerSupertrait,
+    ReadProviderBlanket, ReadProviderGenerics, ReadRangeOfSpan, ReadWalkName, RecognizeByExpansion,
+    RecognizeLocalAdt, RecognizeNamespaceByImpls, RecognizeNilByDefId, RenderRedirectPath,
+    ResolveForwarding, SearchConsumerBlankets, SearchModules, SearchProviderBlankets,
+    SearchTraitsWithMethod, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -90,6 +91,7 @@ delegate_components! {
         DelegateReaderComponent: ReadDelegateItem,
         JoinedDelegateReaderComponent: ResolveForwarding,
         RedirectReaderComponent: RenderRedirectPath,
+        TyPrinterComponent: PrintErasedTy,
         KeyDescriberComponent: DescribeKeyByShortestPath,
         MacroImplRecognizerComponent: RecognizeByExpansion,
         ContextParamFinderComponent: ReadContextParam,
@@ -139,6 +141,7 @@ check_components! {
         DelegateReaderComponent,
         JoinedDelegateReaderComponent,
         RedirectReaderComponent,
+        TyPrinterComponent,
         KeyDescriberComponent,
         MacroImplRecognizerComponent,
         ContextParamFinderComponent,

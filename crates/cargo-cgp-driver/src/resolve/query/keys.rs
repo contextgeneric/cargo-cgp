@@ -2,7 +2,8 @@
 
 use cargo_cgp_facts::{
     HasDefIdType, HasTyType, KeyDescriber, KeyDescriberComponent, OwnNameKeyDescriber,
-    OwnNameKeyDescriberComponent, RedirectReader, RedirectReaderComponent,
+    OwnNameKeyDescriberComponent, RedirectReader, RedirectReaderComponent, TyPrinter,
+    TyPrinterComponent,
 };
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, NIL_TYPE, PATH_CONS_TYPE, REDIRECT_LOOKUP_TYPE,
@@ -169,6 +170,16 @@ pub fn redirect_path<'tcx>(tcx: TyCtxt<'tcx>, delegate: Ty<'tcx>) -> Option<Stri
 /// except where they tell two items apart.
 pub fn render_provider<'tcx>(tcx: TyCtxt<'tcx>, delegate: Ty<'tcx>) -> String {
     tcx.erase_and_anonymize_regions(delegate).to_string()
+}
+
+/// Prints a type with its lifetimes erased, as [`render_provider`] does.
+#[cgp_impl(new PrintErasedTy)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> TyPrinter {
+    fn print_ty(&self, ty: Ty) -> String {
+        render_provider(self.tcx(), ty)
+    }
 }
 
 /// The name of the namespace/table trait that keys a blanket `DelegateComponent<Key>` impl (e.g.

@@ -1,6 +1,6 @@
-//! `CanRenderTy` on the compiler's context, over types that the compiler built.
+//! `CanRenderTy` and `CanPrintTy` on the compiler's context, over types that the compiler built.
 
-use cargo_cgp_facts::CanRenderTy as _;
+use cargo_cgp_facts::{CanPrintTy as _, CanRenderTy as _};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty};
 
@@ -66,4 +66,23 @@ fn an_open_type_reads_as_an_underscore() {
         let pair = Ty::new_tup(cx.tcx, &[open, list]);
         assert_eq!(cx.render_ty(pair), "(_, Product![u8])");
     });
+}
+
+// Property: a type prints as the compiler prints it, a list included, without its lifetimes.
+#[test]
+fn a_printed_type_keeps_the_compilers_form() {
+    for (ty, expected) in [
+        ("UseType<Coin>", "UseType<Coin>"),
+        ("Product![Coin]", "Cons<Coin, Nil>"),
+        ("&'static Coin", "&Coin"),
+    ] {
+        with_subject(
+            "pub struct Coin;",
+            &format!("Subject = {ty}"),
+            |cx, subject, _| {
+                let printed = with_forced_trimmed_paths!(cx.print_ty(subject));
+                assert_eq!(printed, expected, "printing `{ty}`");
+            },
+        );
+    }
 }
