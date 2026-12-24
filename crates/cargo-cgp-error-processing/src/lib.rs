@@ -2,12 +2,10 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
-pub mod claim;
 pub mod code;
 pub mod diagnosis;
 pub mod signals;
 
-pub use claim::Claim;
 pub use diagnosis::{
     Adapter, AnswerNo, AssocTypeMismatch, AutoDispatchOverlap, BodyMistakeFacts, BodyMistakeKind,
     BodySignal, BorrowShape, Bound, BoundHint, BoundLeaf, BoundLeafFacts, BoundLeafShape,

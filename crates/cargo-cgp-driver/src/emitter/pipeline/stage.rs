@@ -1,6 +1,6 @@
 //! The component of one stage, over an abstract diagnostic and compiler handle.
 
-use cargo_cgp_error_processing::Claim;
+use cargo_cgp_claim::Claim;
 use cgp::prelude::*;
 
 use crate::emitter::pipeline::HasReshapeType;

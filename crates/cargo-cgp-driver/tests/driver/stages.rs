@@ -5,11 +5,12 @@
 //! error two stages would claim, such as
 //! `tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`.
 
+use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_driver::emitter::{
-    DiagnosticTypeProviderComponent, FirstTake, HasDiagnosticType, HasReshapeType, Reshape,
+    DiagnosticTypeProviderComponent, HasDiagnosticType, HasReshapeType, Reshape,
     SpanTypeProviderComponent, Stage, StageComponent,
 };
-use cargo_cgp_error_processing::{Claim, ClassPlan, SpanPolicy};
+use cargo_cgp_error_processing::{ClassPlan, SpanPolicy};
 use cgp::prelude::*;
 
 /// A context that records the stages run on it, by number.

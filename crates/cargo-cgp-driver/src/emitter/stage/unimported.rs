@@ -1,9 +1,8 @@
 //! The stages for an abstract type used without `#[use_type]`, and for a requirement a provider
 //! does not declare, which share the record of the types already reported.
 
-use cargo_cgp_error_processing::{
-    CanPlanClass, Claim, UndeclaredRequirement, UnimportedAbstractType,
-};
+use cargo_cgp_claim::Claim;
+use cargo_cgp_error_processing::{CanPlanClass, UndeclaredRequirement, UnimportedAbstractType};
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_signals::unresolved_type_name;
 use cgp::prelude::*;

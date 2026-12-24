@@ -4,8 +4,9 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
+use cargo_cgp_claim::Claim;
 use cargo_cgp_error_processing::{
-    CanPlanClass, Claim, ClassPlan, ClassPlanner, PlanBesideFix, UnresolvedWiringName,
+    CanPlanClass, ClassPlan, ClassPlanner, PlanBesideFix, UnresolvedWiringName,
     is_missing_type_parameter_help_text, unresolved_type_in_module,
 };
 use cargo_cgp_signals::{overflow_requirement_rest, unresolved_type_name};

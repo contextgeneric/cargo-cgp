@@ -27,6 +27,8 @@ cgp = { workspace = true }
 # The rustc-free error-processing crate, for the diagnosis model and its wording. Keeping that logic
 # there lets it be unit-tested without the driver's nightly `rustc_private` linkage.
 cargo-cgp-error-processing = { workspace = true }
+# The model crates that the driver calls itself, each of a single subject.
+cargo-cgp-claim = { workspace = true }
 # The text crates that the driver calls itself, each of a single subject.
 cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-candidate-list = { workspace = true }

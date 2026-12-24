@@ -1,7 +1,8 @@
 //! The stages for the mistakes in an entry's generic parameters, which share a memory of those
 //! reported.
 
-use cargo_cgp_error_processing::{CanPlanClass, Claim, EntryMistake};
+use cargo_cgp_claim::Claim;
+use cargo_cgp_error_processing::{CanPlanClass, EntryMistake};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

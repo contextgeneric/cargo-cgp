@@ -1,6 +1,7 @@
 //! The wiring that the contexts share: the types of their diagnostics, the providers of what the
 //! emitter asks, and the stages in the order they run.
 
+use cargo_cgp_claim::FirstTake;
 use cargo_cgp_error_processing::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, ClassPlannerComponent,
     FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
@@ -17,7 +18,7 @@ use crate::emitter::{
     ConsumerTraitAsKeyStage, CrateFactReaderComponent, DerivedComponentWithoutArgsStage,
     DiagnosticReaderComponent, DiagnosticResolverComponent, DiagnosticTypeProviderComponent,
     DropMacrolessConsequence, DuplicateCheckStage, DuplicateCheckTraitStage, EditBufferInCore,
-    EntryParametersStage, FirstTake, GenericDefaultImplStage, GetterReturnsNonCopyStage,
+    EntryParametersStage, GenericDefaultImplStage, GetterReturnsNonCopyStage,
     LogFieldNotLogValueStage, LoopKeyStage, MessageSearcherComponent, MissingUseProviderStage,
     OrphanConflictStage, ProviderTraitInUsesStage, QuestionMarkCascade,
     QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,

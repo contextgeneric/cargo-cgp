@@ -1,6 +1,6 @@
 //! The stage for a `?`-operator cascade of a CGP failure already reported.
 
-use cargo_cgp_error_processing::Claim;
+use cargo_cgp_claim::Claim;
 use cargo_cgp_signals::is_question_mark_cascade_text;
 use cgp::prelude::*;
 use rustc_span::Span;

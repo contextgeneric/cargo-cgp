@@ -1,6 +1,7 @@
 //! The stage for a consumer trait written as a wiring key.
 
-use cargo_cgp_error_processing::{CanPlanClass, Claim, ConsumerTraitAsKey};
+use cargo_cgp_claim::Claim;
+use cargo_cgp_error_processing::{CanPlanClass, ConsumerTraitAsKey};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

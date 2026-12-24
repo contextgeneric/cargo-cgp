@@ -7,9 +7,8 @@
 //! the compiler and reshapes the `E0107` whose caret is on the misused trait name, dropping the
 //! rest of the burst.
 
-use cargo_cgp_error_processing::{
-    CanPlanClass, CgpImplMisuse, Claim, Leaf, NotAProvider, Resolved,
-};
+use cargo_cgp_claim::Claim;
+use cargo_cgp_error_processing::{CanPlanClass, CgpImplMisuse, Leaf, NotAProvider, Resolved};
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;

@@ -2,7 +2,7 @@
 //! or each parameter of an entry, are unconstrained in the entry and in its `IsProviderFor` twin,
 //! and a check entry listed three times conflicts twice.
 
-use cargo_cgp_error_processing::Claim;
+use cargo_cgp_claim::Claim;
 
 /// The claim on `mistake`: `reshape` when `reported` does not hold the mistake yet, which it then
 /// does, or a `Claim::Drop` for a repeat.

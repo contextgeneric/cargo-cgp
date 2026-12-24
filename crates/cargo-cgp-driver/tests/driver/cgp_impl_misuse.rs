@@ -5,6 +5,7 @@
 //! reports for it. These tests cover the inputs that no fixture reaches, over a mistake built by
 //! hand (`cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md`).
 
+use cargo_cgp_claim::Claim;
 use cargo_cgp_driver::detect::DetectedCgpImplMisuse;
 use cargo_cgp_driver::emitter::{
     CanEditBuffer, CanRunStage, CgpImplMisuseStage, DiagnosticReaderComponent,
@@ -12,7 +13,7 @@ use cargo_cgp_driver::emitter::{
     RestatesCgpImplMisuse, SpanTypeProviderComponent, StageComponent,
 };
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, CgpImplMisuse, ChainNode, Claim, ClassPlannerComponent, ConsumerFailure,
+    CanMergeCauses as _, CgpImplMisuse, ChainNode, ClassPlannerComponent, ConsumerFailure,
     ConsumerTraitInProviderImpl, Leaf, NotAProvider, NotAProviderFix, RealLeaf, Resolved,
     ResolvedClass, SharedWordings,
 };

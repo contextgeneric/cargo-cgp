@@ -11,6 +11,7 @@
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use cargo_cgp_claim::Claim;
 use cargo_cgp_driver::emitter::{
     CanFlush, CanTransform, CheckEntryPreferrer, CheckEntryPreferrerComponent, CrateFactReader,
     CrateFactReaderComponent, DeferringEmitter, DiagnosticResolver, DiagnosticResolverComponent,
@@ -20,7 +21,7 @@ use cargo_cgp_driver::emitter::{
 };
 use cargo_cgp_driver::emitter_context::BuildMessageCx;
 use cargo_cgp_error_processing::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, Claim, ClassPlan,
+    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, ClassPlan,
     FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
     SharedWordings, SpanPolicy, UnimplementedProviderRecognizerComponent,
 };

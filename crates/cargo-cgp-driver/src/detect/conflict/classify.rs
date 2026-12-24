@@ -1,6 +1,7 @@
 //! Matching an `E0119` caret to the conflicting wiring impls and routing the pair.
 
-use cargo_cgp_error_processing::{Claim, WiringConflict};
+use cargo_cgp_claim::Claim;
+use cargo_cgp_error_processing::WiringConflict;
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

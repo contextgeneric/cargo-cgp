@@ -1,6 +1,7 @@
 //! The stages for the mistakes in a check table, which share a memory of those reported.
 
-use cargo_cgp_error_processing::{CanPlanClass, CheckMistake, Claim};
+use cargo_cgp_claim::Claim;
+use cargo_cgp_error_processing::{CanPlanClass, CheckMistake};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

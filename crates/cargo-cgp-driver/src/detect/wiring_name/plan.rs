@@ -1,9 +1,9 @@
 //! Planning what to do with the name-resolution errors of the wiring entries and `#[cgp_impl]`
 //! headers.
 
+use cargo_cgp_claim::Claim;
 use cargo_cgp_error_processing::{
-    CgpImplProviderNotDeclared, Claim, PathTypeNotDeclared, ProviderNotDeclared,
-    UnresolvedWiringName,
+    CgpImplProviderNotDeclared, PathTypeNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
 };
 use cargo_cgp_similar::similar_name;
 use rustc_middle::ty::TyCtxt;

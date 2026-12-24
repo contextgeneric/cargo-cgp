@@ -5,8 +5,9 @@
 //! declines, the wiring-message rename and the overflow rewrite run as the fallback. Either way the
 //! emitter's final tail post-processes, de-duplicates, and buffers the result.
 
+use cargo_cgp_claim::Claim;
 use cargo_cgp_error_processing::{
-    CauseSignature, Claim, DiagKind, PendingNote, PlanResolved, Resolved, RewriteWiringOverflow,
+    CauseSignature, DiagKind, PendingNote, PlanResolved, Resolved, RewriteWiringOverflow,
     WiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
 };
 use cargo_cgp_item_names::{

@@ -1,6 +1,6 @@
 //! The stage for an overflow that follows from a wiring value that does not resolve.
 
-use cargo_cgp_error_processing::Claim;
+use cargo_cgp_claim::Claim;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_errors::codes::E0275;

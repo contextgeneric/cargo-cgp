@@ -27,6 +27,7 @@ members  = [
     "crates/text/cargo-cgp-postprocess",
     "crates/text/cargo-cgp-rewrite",
     "crates/text/cargo-cgp-text-pass",
+    "crates/model/cargo-cgp-claim",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -131,6 +132,8 @@ cargo-cgp-rewrite = { version = "0.1.0", path = "crates/text/cargo-cgp-rewrite" 
 # The component of one step over a message's text, the list that runs several in order, and who built
 # the message.
 cargo-cgp-text-pass = { version = "0.1.0", path = "crates/text/cargo-cgp-text-pass" }
+# What a handler makes of an input that is its own, and the list that tries handlers in order.
+cargo-cgp-claim = { version = "0.1.0", path = "crates/model/cargo-cgp-claim" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

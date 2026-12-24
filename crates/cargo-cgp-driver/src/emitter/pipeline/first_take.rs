@@ -1,16 +1,13 @@
-//! The composition of a type-level list of stages.
+//! The impls of [`FirstTake`] for a type-level list of stages.
+//!
+//! Property: for all lists, `run_stage` returns the first claim in the order of the list and runs
+//!   no stage after the one that claims, and `collect_stage` runs every stage's, in that order.
 
-use cargo_cgp_error_processing::Claim;
+use cargo_cgp_claim::{Claim, FirstTake};
 use cgp::core::field::types::{Cons, Nil};
 use cgp::prelude::*;
 
 use crate::emitter::pipeline::{HasDiagnosticType, HasReshapeType, Stage, StageComponent};
-
-/// The provider that tries each provider of a type-level list in order.
-///
-/// Property: for all lists, `run_stage` returns the first claim in the order of the list and runs
-///   no stage after the one that claims, and `collect_stage` runs every stage's, in that order.
-pub struct FirstTake<Providers>(pub PhantomData<Providers>);
 
 #[cgp_impl(FirstTake<Nil>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]

@@ -1,6 +1,7 @@
 //! How a wiring overflow never resolves: a cycle in the wiring, or a lookup that grows.
 
-use cargo_cgp_error_processing::{Claim, WiringOverflow};
+use cargo_cgp_claim::Claim;
+use cargo_cgp_error_processing::WiringOverflow;
 use cargo_cgp_signals::required_trait_name;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
