@@ -28,26 +28,23 @@ pub fn resolve_forwarding_entry(cx: RustcCx<'_, '_>, primary: &[Span]) -> Option
     let tcx = cx.tcx;
     for entry in local_wiring_entries(tcx) {
         let (context, key) = (entry.table, entry.key);
-        let forwards_at_caret =
-            tcx.clauses_of(entry.impl_did)
-                .clauses
-                .iter()
-                .any(|&(clause, span)| {
-                    let Some(bound) = clause.as_trait_clause() else {
-                        return false;
-                    };
-                    let bound = bound.skip_binder().trait_ref;
-                    is_cgp_item(
-                        tcx,
-                        bound.def_id,
-                        DELEGATE_COMPONENT_TRAIT,
-                        CGP_COMPONENT_CRATE,
-                    ) && bound.args.type_at(1) == key
-                        && bound.self_ty() != context
-                        && primary
-                            .iter()
-                            .any(|&caret| byte_range(caret).contains(byte_range(span)))
-                });
+        let bounds = tcx.clauses_of(entry.impl_did).clauses;
+        let forwards_at_caret = bounds.iter().any(|&(clause, span)| {
+            let Some(bound) = clause.as_trait_clause() else {
+                return false;
+            };
+            let bound = bound.skip_binder().trait_ref;
+            is_cgp_item(
+                tcx,
+                bound.def_id,
+                DELEGATE_COMPONENT_TRAIT,
+                CGP_COMPONENT_CRATE,
+            ) && bound.args.type_at(1) == key
+                && bound.self_ty() != context
+                && primary
+                    .iter()
+                    .any(|&caret| byte_range(caret).contains(byte_range(span)))
+        });
         if !forwards_at_caret {
             continue;
         }

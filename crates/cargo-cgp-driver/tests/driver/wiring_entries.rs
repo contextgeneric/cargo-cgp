@@ -6,8 +6,9 @@ use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::driver::subject::with_subject;
 
-/// Two components, a provider of both, and three tables: two of the struct `Store`, and `Other`.
-/// `Store` has an entry that the program wrote as an impl, and one for every key.
+/// Two components, and four tables: `Store<u16>`, `Store<u8>`, `Other`, and one that CGP defines.
+/// `Store<u16>` has an entry from the macro and one that the program wrote as an impl, and
+/// `Store<u8>` has one for every key. Every entry of this crate delegates to `Any`.
 const SHOP: &str = "use std::marker::PhantomData;\n\
                     use cgp::core::component::DelegateComponent;\n\
                     use cgp::extra::handler::PromoteComputer;\n\

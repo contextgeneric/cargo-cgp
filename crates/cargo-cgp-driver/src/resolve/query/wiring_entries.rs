@@ -1,4 +1,6 @@
 //! Listing the entries of a wiring table: the impls of `DelegateComponent`.
+//!
+//! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/recognizers.md`.
 
 use std::marker::PhantomData;
 

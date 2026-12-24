@@ -28,12 +28,12 @@ pub mod wiring_entry_types {
 #[cgp_component(WiringEntryLister)]
 #[use_type(HasTyType.Ty, HasWiringEntryType.WiringEntry)]
 pub trait CanListWiringEntries {
-    /// The entries on the struct or enum of `table`, whatever arguments an entry gives it, and
-    /// whether a macro or the program wrote the impl. So the entries of `Store<u16>` are listed for
-    /// `Store<u8>` too, and a decision on one instance compares each entry's own table.
+    /// The entries on the struct, enum, or union of `table`, whatever arguments an entry gives it,
+    /// and whether a macro or the program wrote the impl. So the entries of `Store<u16>` are listed
+    /// for `Store<u8>` too, and a decision on one instance compares each entry's own table.
     ///
-    /// Entries that another crate wrote come first, and then this crate's in written order. The
-    /// list is empty for a type that is no struct, enum, or union.
+    /// Entries that another crate wrote come first, and then this crate's in written order. A type
+    /// of another kind has none.
     fn wiring_entries(&self, table: Ty) -> Vec<WiringEntry>;
 
     /// The entries that this crate wrote, on any table. Those of one table stand together, in
