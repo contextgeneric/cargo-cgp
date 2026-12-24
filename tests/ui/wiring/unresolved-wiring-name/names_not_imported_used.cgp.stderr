@@ -1,0 +1,45 @@
+error[E0425]: cannot find type `GreetHello` in this scope
+  --> src/main.rs:42:27
+   |
+42 |         GreeterComponent: GreetHello,
+   |                           ^^^^^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+13 + use crate::parts::GreetHello;
+   |
+
+error[E0425]: [CGP-E041] the component `FarewellComponent` is not in scope
+  --> src/main.rs:50:34
+   |
+50 |         GreeterComponent => @app.FarewellComponent,
+   |                                  ^^^^^^^^^^^^^^^^^
+   |
+help: import the component
+   |
+13 + use crate::parts::FarewellComponent;
+   |
+
+error[E0425]: cannot find type `Square` in this scope
+  --> src/main.rs:59:34
+   |
+59 |         GreeterComponent => @app.Square,
+   |                                  ^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+13 + use crate::parts::Square;
+   |
+
+error[E0425]: cannot find type `Square` in this scope
+  --> src/main.rs:60:14
+   |
+60 |         @app.Square: parts::GreetHello,
+   |              ^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+13 + use crate::parts::Square;
+   |
+
+For more information about this error, try `rustc --explain E0425`.

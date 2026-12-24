@@ -2,9 +2,9 @@
 //! Names that are not declared in the entries of a namespace.
 //!
 //! A `cgp_namespace!` entry is an impl of the namespace's own trait, and the tool reads the
-//! position of a name from the entries of a context alone. The value `GreetHi`, the key
-//! `MissingComponent`, and the path segment `Missing` therefore keep rustc's `E0425`, which offers
-//! the provider trait `Greeter` for the value.
+//! position of a name from the entries of `delegate_components!` alone. The value `GreetHi`, the
+//! key `MissingComponent`, and the path segment `Missing` therefore keep rustc's `E0425`, which
+//! offers the provider trait `Greeter` for the value.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 //!
