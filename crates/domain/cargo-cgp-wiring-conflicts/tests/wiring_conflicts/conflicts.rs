@@ -1,9 +1,9 @@
 //! Tests for the duplicate-key wiring-conflict wording.
 //!
 //! Each shape's header is a pure function over its rustc-free model, so it is driven directly over
-//! hand-built conflicts, with no compiler, no diagnostic wrapper. The driver fills the same models
-//! in from the live `TyCtxt`. Each shape carries its own `[CGP-E0xx]` code, and an `@`-path renders
-//! in bare notation (no `Path!(…)` wrapper).
+//! hand-built conflicts, with no compiler, no diagnostic wrapper. The decision fills the same
+//! models in from the facts of a program. Each shape carries its own `[CGP-E0xx]` code, and an
+//! `@`-path renders in bare notation (no `Path!(…)` wrapper).
 
 use cargo_cgp_wiring_conflicts::{
     DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring, RedirectCollision,

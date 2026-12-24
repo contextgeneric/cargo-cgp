@@ -23,7 +23,6 @@ mod resolver;
 mod undeclared;
 mod unimported;
 mod unresolved_overflow;
-mod wiring_conflict;
 
 pub use auto_dispatch_overlap::*;
 pub use cgp_impl_misuse::*;
@@ -43,4 +42,3 @@ pub use resolver::*;
 pub use undeclared::*;
 pub use unimported::*;
 pub use unresolved_overflow::*;
-pub use wiring_conflict::*;

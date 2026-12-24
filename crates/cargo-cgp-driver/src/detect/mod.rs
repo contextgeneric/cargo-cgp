@@ -30,7 +30,10 @@ pub use body_mistake::{
     detect_wrap_foreign_error,
 };
 pub use cgp_impl_misuse::{DetectedCgpImplMisuse, detect_cgp_impl_misuses};
-pub use conflict::*;
+pub use conflict::{
+    CompareKeysByUnifying, DescribeLookupTrait, ListImplsBySpan, RecognizeIsProviderFor,
+    RecognizeParamByKind,
+};
 pub use getter_copy::detect_getter_returns_non_copy;
 pub use macro_less_provider::detect_provider_impl_without_macro;
 pub use missing_use_provider::detect_missing_use_provider;

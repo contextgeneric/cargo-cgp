@@ -3,6 +3,10 @@
 #![warn(missing_docs)]
 
 mod code;
+mod conflict_decision;
+mod conflict_facts;
+mod conflict_relation;
+mod conflict_stage;
 mod orphan;
 mod orphan_candidate;
 mod orphan_decision;
@@ -14,6 +18,21 @@ pub use code::{
     DUPLICATE_REDIRECT, DUPLICATE_WIRING, MULTIPLE_NAMESPACES, ORPHAN_FOREIGN_NAMESPACE,
     OVERLAPPING_WIRING, REDIRECT_COLLISION,
 };
+pub use conflict_decision::{
+    CanClassifyNamespaceConflict, CanClassifyTableConflict, CanConfirmTwinConflict,
+    ClassifyWiringConflict, ConflictTrait, conflict_trait_of,
+};
+pub use conflict_facts::{
+    CanCompareKeys, CanDescribeNamespace, CanListLocalImpls, CanRecognizeParam,
+    CanRecognizeProviderMarker, ConflictSide, HasConflictSideType, HasLocalImplType, KeyComparer,
+    KeyComparerComponent, LocalImpl, LocalImplLister, LocalImplListerComponent, NamespaceDescriber,
+    NamespaceDescriberComponent, ParamRecognizer, ParamRecognizerComponent,
+    ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
+};
+pub use conflict_relation::{
+    CanReadEntryTarget, CanRelateDirectEntries, CanRelateRedirects, EntryTarget,
+};
+pub use conflict_stage::WiringConflictStage;
 pub use orphan::{
     OrphanConflict, OrphanTrigger, PlanOrphanConflict, orphan_conflict_help, plan_orphan_conflict,
 };

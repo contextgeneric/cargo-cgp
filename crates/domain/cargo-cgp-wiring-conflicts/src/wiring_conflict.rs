@@ -42,7 +42,7 @@ fn source_phrase(key: &WiringKey) -> String {
     }
 }
 
-/// A recognized duplicate-key wiring conflict, in the five shapes the driver tells apart. Every
+/// A recognized duplicate-key wiring conflict, in the five shapes the decision tells apart. Every
 /// shape carries the `context` it is wired on; the wording (and the `[CGP-E0xx]` code) differs by
 /// how the two entries relate.
 ///

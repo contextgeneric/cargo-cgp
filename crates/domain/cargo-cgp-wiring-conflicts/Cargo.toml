@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-wiring-conflicts"
-description  = "The classes of CGP error in wiring that Rust's coherence rules reject, with their wording and the stage of an orphan registration, for cargo-cgp."
+description  = "The classes of CGP error in wiring that Rust's coherence rules reject, with their wording, their decisions, and their stages, for cargo-cgp."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }
@@ -15,6 +15,7 @@ categories   = { workspace = true }
 cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-claim = { workspace = true }
 cargo-cgp-facts = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-stage = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }

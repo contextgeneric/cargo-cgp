@@ -3,16 +3,17 @@
 
 use cargo_cgp_stage::{FactCxBuilder, FactCxBuilderComponent};
 use cargo_cgp_wiring_conflicts::{
-    CgpMacroSpanRecognizerComponent, OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
+    CgpMacroSpanRecognizerComponent, KeyComparerComponent, LocalImplListerComponent,
+    NamespaceDescriberComponent, OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
+    ParamRecognizerComponent, ProviderMarkerRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    CompareKeysByUnifying, DescribeLookupTrait, KeyComparerComponent, ListImplsBySpan,
-    ListOrphanImpls, LocalImplListerComponent, NamespaceDescriberComponent,
-    ParamRecognizerComponent, ProviderMarkerRecognizerComponent, ReadTriggerOfTableParam,
-    RecognizeByMacroDefinition, RecognizeIsProviderFor, RecognizeParamByKind,
+    CompareKeysByUnifying, DescribeLookupTrait, ListImplsBySpan, ListOrphanImpls,
+    ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
+    RecognizeParamByKind,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;

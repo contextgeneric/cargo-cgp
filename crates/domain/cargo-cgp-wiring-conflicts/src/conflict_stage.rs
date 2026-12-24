@@ -7,10 +7,9 @@ use cargo_cgp_stage::{
     CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
     Stage, StageComponent,
 };
-use cargo_cgp_wiring_conflicts::WiringConflict;
 use cgp::prelude::*;
 
-use crate::detect::{ClassifyWiringConflict, conflict_trait_of};
+use crate::{ClassifyWiringConflict, WiringConflict, conflict_trait_of};
 
 /// Handles the `E0119` a duplicate `delegate_components!` or `cgp_namespace!` entry produces as one
 /// logical error. The redundant `IsProviderFor` half of the pair is dropped, and the

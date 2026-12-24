@@ -1,8 +1,16 @@
 //! Reading from the compiler what the decision on conflicting impls asks.
+//!
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_wiring_conflicts::{
+    ConflictSide, HasConflictSideType, HasLocalImplType, KeyComparer, KeyComparerComponent,
+    LocalImpl, LocalImplLister, LocalImplListerComponent, NamespaceDescriber,
+    NamespaceDescriberComponent, ParamRecognizer, ParamRecognizerComponent,
+    ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
+};
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode};
@@ -10,12 +18,6 @@ use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::detect::conflict::{
-    ConflictSide, HasConflictSideType, HasLocalImplType, KeyComparer, KeyComparerComponent,
-    LocalImpl, LocalImplLister, LocalImplListerComponent, NamespaceDescriber,
-    NamespaceDescriberComponent, ParamRecognizer, ParamRecognizerComponent,
-    ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
-};
 use crate::resolve::query::{
     HasTcx, RustcFactTypes, byte_range, is_cgp_item, local_trait_impls, render_lookup_trait,
 };

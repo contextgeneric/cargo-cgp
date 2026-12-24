@@ -9,13 +9,13 @@ use cargo_cgp_facts::{
     HasDefIdType, HasSpanType, HasTyType, HasWiringEntryType, WiringEntry,
 };
 use cargo_cgp_item_names::{DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
-use cargo_cgp_wiring_conflicts::{MultipleNamespaces, WiringConflict};
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
-use crate::detect::conflict::{
+use crate::{
     CanDescribeNamespace, CanListLocalImpls, CanRecognizeProviderMarker, CanRelateDirectEntries,
     CanRelateRedirects, ConflictSide, HasConflictSideType, HasLocalImplType, LocalImpl,
+    MultipleNamespaces, WiringConflict,
 };
 
 /// The trait whose impls an `E0119` says conflict.
