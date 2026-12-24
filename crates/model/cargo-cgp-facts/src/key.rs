@@ -1,0 +1,19 @@
+//! The question of how a program wrote the key of a wiring entry.
+
+use cargo_cgp_wiring_key::WiringKey;
+use cgp::prelude::*;
+
+use crate::{HasDefIdType, HasTyType};
+
+/// Describing the key of a wiring entry, with each type in it by its own name.
+#[cgp_component(OwnNameKeyDescriber)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty)]
+pub trait CanDescribeKeyByOwnName {
+    /// The key `key` of the entry that the impl `impl_did` stands for, or `None` when it has no
+    /// wording as a key, such as one that holds a type parameter.
+    ///
+    /// A type prints without its path, also before any diagnostic printed one. The compiler works
+    /// out which paths it can shorten at the first such print, which takes the lock that the
+    /// emitter holds, so a decision on an error whose message names no type asks here.
+    fn describe_key_by_own_name(&self, key: Ty, impl_did: DefId) -> Option<WiringKey>;
+}

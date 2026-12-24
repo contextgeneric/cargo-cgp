@@ -12,7 +12,7 @@ program's types and impls from the compiler. Each such answer is a fact. This cr
 that decides what went wrong ask for a fact through a trait, so that a test can answer it without
 running a compiler.
 
-Its first trait is `CanDecodeSymbol`. CGP writes a name, such as a field's, as a type, and the trait
+One such trait is `CanDecodeSymbol`. CGP writes a name, such as a field's, as a type, and the trait
 asks which name a type spells. Here a test's context answers from a list, with a number in place of
 each compiler type:
 
@@ -59,8 +59,12 @@ assert_eq!(cx.missing_field(1), None);
 
 `HasTyType` keeps the compiler's own type out of the decision's signature. The crate has four more
 traits of this form, for a definition, a place in the source, a trait with its arguments, and a
-requirement that such a trait holds. In `cargo-cgp` itself, the context holds the compiler's handle,
-and a provider reads the answer from there.
+requirement that such a trait holds.
+
+Three more questions have a trait each. `CanNameItem` asks for the name of a definition, and
+`CanReadByteRange` for the bytes that a place in the source covers. `CanDescribeKeyByOwnName` asks
+how the program wrote the key of an entry in its wiring. In `cargo-cgp` itself, the context holds the
+compiler's handle, and a provider reads the answer from there.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

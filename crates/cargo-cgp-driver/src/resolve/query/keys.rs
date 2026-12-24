@@ -1,15 +1,18 @@
 //! Rendering a conflicting entry's key, provider, and redirect path to their surface forms.
 
+use cargo_cgp_facts::{HasDefIdType, HasTyType, OwnNameKeyDescriber, OwnNameKeyDescriberComponent};
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, NIL_TYPE, PATH_CONS_TYPE, REDIRECT_LOOKUP_TYPE,
     WILDCARD_PARAM,
 };
 use cargo_cgp_syntax::{is_ident, is_primitive_type};
 use cargo_cgp_wiring_key::WiringKey;
+use cgp::prelude::*;
+use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{decode_symbol, is_cgp_item, is_component_marker};
+use crate::resolve::query::{HasTcx, decode_symbol, is_cgp_item, is_component_marker};
 
 /// The surface form of a wiring key: a `DelegateComponent` key, or the `Self` of a namespace
 /// lookup-trait entry: a bare component marker, an ordinary type, an `@`-path, or a blanket
@@ -32,6 +35,17 @@ pub fn describe_key<'tcx>(tcx: TyCtxt<'tcx>, key: Ty<'tcx>, impl_did: DefId) -> 
         _ => Some(WiringKey::Type(
             tcx.erase_and_anonymize_regions(key).to_string(),
         )),
+    }
+}
+
+/// Describes a key as [`describe_key`] does, under `with_forced_trimmed_paths!`, which prints a
+/// type by its own name without the map that takes the diagnostic context's lock.
+#[cgp_impl(new DescribeKeyTrimmed)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> OwnNameKeyDescriber {
+    fn describe_key_by_own_name(&self, key: Ty, impl_did: DefId) -> Option<WiringKey> {
+        with_forced_trimmed_paths!(describe_key(self.tcx(), key, impl_did))
     }
 }
 

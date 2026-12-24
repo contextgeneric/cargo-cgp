@@ -11,7 +11,8 @@ use cargo_cgp_cause::{
     UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, ObligationTypeProviderComponent, SpanTypeProviderComponent,
+    ByteRangeReaderComponent, DefIdTypeProviderComponent, ItemNamerComponent,
+    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, SpanTypeProviderComponent,
     SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_leaf::Leaf;
@@ -22,7 +23,9 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::cache::ResolveCache;
-use crate::resolve::query::DecodeSymbolFromTy;
+use crate::resolve::query::{
+    DecodeSymbolFromTy, DescribeKeyTrimmed, NameItemByDefId, ReadRangeOfSpan,
+};
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
 /// anchors and the walk. As a context, it merges the causes they find, and answers the facts of
@@ -44,6 +47,9 @@ delegate_components! {
         TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         SymbolDecoderComponent: DecodeSymbolFromTy,
+        ByteRangeReaderComponent: ReadRangeOfSpan,
+        ItemNamerComponent: NameItemByDefId,
+        OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -64,6 +70,9 @@ check_components! {
         TraitRefTypeProviderComponent,
         ObligationTypeProviderComponent,
         SymbolDecoderComponent,
+        ByteRangeReaderComponent,
+        ItemNamerComponent,
+        OwnNameKeyDescriberComponent,
         [
             CauseReconcilerComponent,
             DataStateRecognizerComponent,

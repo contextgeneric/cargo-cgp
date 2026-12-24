@@ -2,9 +2,15 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
+mod byte_range;
+mod item_name;
+mod key;
 mod symbol;
 mod types;
 
+pub use byte_range::{ByteRangeReader, ByteRangeReaderComponent, CanReadByteRange};
+pub use item_name::{CanNameItem, ItemNamer, ItemNamerComponent};
+pub use key::{CanDescribeKeyByOwnName, OwnNameKeyDescriber, OwnNameKeyDescriberComponent};
 pub use symbol::{CanDecodeSymbol, SymbolDecoder, SymbolDecoderComponent};
 pub use types::{
     DefIdTypeProvider, DefIdTypeProviderComponent, HasDefIdType, HasObligationType, HasSpanType,

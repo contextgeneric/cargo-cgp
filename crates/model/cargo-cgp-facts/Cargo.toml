@@ -12,6 +12,8 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
+cargo-cgp-byte-range = { workspace = true }
+cargo-cgp-wiring-key = { workspace = true }
 cgp = { workspace = true }
 
 [lints]

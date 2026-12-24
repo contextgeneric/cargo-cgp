@@ -1,10 +1,8 @@
 //! `CanDecodeSymbol` on the compiler's context, over types that the compiler built.
 
-use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::ResolveCache;
 use cargo_cgp_facts::CanDecodeSymbol as _;
-use cargo_cgp_rustc_testing::with_tcx;
-use rustc_hir::def::DefKind;
+
+use crate::driver::subject::with_subject;
 
 /// Check that the compiler's context decodes `ty`, a type as a source writes it, to `expected`.
 ///
@@ -16,18 +14,7 @@ fn check_decoded(items: &str, ty: &str, expected: Option<&str>) {
 /// Check that the compiler's context decodes the type of `alias` to `expected`, where `alias` is
 /// the rest of a `pub type` item that is named `Subject`.
 fn check_alias(items: &str, alias: &str, expected: Option<&str>) {
-    let source = format!("use cgp::prelude::*;\n{items}\npub type {alias};\n");
-    with_tcx(&source, |tcx| {
-        let subject = tcx
-            .hir_free_items()
-            .map(|item| item.owner_id.to_def_id())
-            .find(|&item| {
-                tcx.def_kind(item) == DefKind::TyAlias && tcx.item_name(item).as_str() == "Subject"
-            })
-            .expect("the source declares the alias `Subject`");
-        let ty = tcx.type_of(subject).instantiate_identity().skip_norm_wip();
-        let cache = ResolveCache::default();
-        let cx = RustcCx { tcx, cache: &cache };
+    with_subject(items, alias, |cx, ty, _| {
         assert_eq!(
             cx.decode_symbol(ty).as_deref(),
             expected,
