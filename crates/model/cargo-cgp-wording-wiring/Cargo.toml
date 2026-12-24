@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-wording-wiring"
-description  = "The table that chooses the wording of every CGP root cause and class of mistake, for cargo-cgp."
+description  = "The table that chooses the wording of CGP's root causes and classes of mistake, for cargo-cgp."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }

@@ -1,4 +1,4 @@
-//! The classes of a failed operation of extensible data, and the headline that states its causes.
+//! The class of a failed operation of extensible data, and the headline that states its causes.
 
 use super::*;
 

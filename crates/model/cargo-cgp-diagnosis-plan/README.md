@@ -44,10 +44,11 @@ assert_eq!(
 
 The headline states the causes in place of this sentence when one sentence can hold them all.
 Otherwise it keeps the sentence and counts the causes. A field or an associated type of the wrong
-type is a class without such a sentence, since the cause is its headline. Where the compiler's own
-headline already states a bound that is the cause, the plan keeps it, and changes only how an empty
-list is written. The crate also finds which failures share a cause, so that `cargo-cgp` can report
-them in one block. It never sees a compiler type.
+type is a class without such a sentence, since the cause is its headline. The plan keeps the
+compiler's own headline in two cases: it already states a bound that is the cause, where only an
+empty list is written differently, or it is not about an unmet bound, a type mismatch, or a failed
+method call. The crate also finds which failures share a cause, so that `cargo-cgp` can report them
+in one block. It never sees a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

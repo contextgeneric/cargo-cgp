@@ -1,4 +1,5 @@
-//! The headline a plan chooses: consumer, provider, and wrapper forms, and which lead it keeps.
+//! The headline a plan chooses: the class that the anchor decides, or rustc's own, and which lead
+//! the note keeps.
 
 use super::*;
 

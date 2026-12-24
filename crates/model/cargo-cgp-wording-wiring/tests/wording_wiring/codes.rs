@@ -142,7 +142,8 @@ const ENTRY_CODES: &[&str] = &[
     DEP_SOURCE_WITHOUT_ERROR_KIND,
 ];
 
-// Property: no two constants give one code, so each code has one entry in the catalog.
+// Property: no two constants give one code (the catalog's scheme, in which a code names one class
+//   or one entry of the tree).
 #[test]
 fn every_code_is_unique() {
     let mut seen = BTreeSet::new();
