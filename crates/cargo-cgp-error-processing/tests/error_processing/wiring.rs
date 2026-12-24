@@ -210,3 +210,70 @@ fn duplicate_redirect_to_same_path() {
         "[CGP-E014] conflicting wiring: `Person` redirects component `GreeterComponent` twice, both times to `@GreeterComponent`",
     );
 }
+
+/// Each kind of key.
+fn keys() -> [WiringKey; 4] {
+    [
+        WiringKey::Component("GreeterComponent".to_owned()),
+        WiringKey::Type("String".to_owned()),
+        WiringKey::Path("@app.greeter".to_owned()),
+        WiringKey::Blanket("AppNamespace".to_owned()),
+    ]
+}
+
+// Property: a key wired twice is worded by its kind: a component and a type with their noun, a path
+//   by its notation alone, and a blanket forwarding as every key that it covers (`WiringKey`'s
+//   doc).
+#[test]
+fn a_key_wired_twice_is_worded_by_its_kind() {
+    let headers = keys().map(|key| {
+        plan_duplicate_wiring(&DuplicateWiring {
+            context: "App".to_owned(),
+            key,
+        })
+    });
+    let wired = |key: &str| format!("[CGP-E010] conflicting wiring: `App` wires {key} twice");
+    assert_eq!(
+        headers,
+        [
+            wired("component `GreeterComponent`"),
+            wired("type `String`"),
+            wired("`@app.greeter`"),
+            wired("every key forwarded through `AppNamespace`"),
+        ]
+    );
+}
+
+// Property: for all pairs of overlapping keys, the entry that collides and the entry that covers it
+//   are each worded by the kind of their own key. A blanket forwarding collides at one key that
+//   goes through it, and covers as the namespace itself.
+#[test]
+fn each_overlapping_key_is_worded_by_its_own_kind() {
+    let conflicting = [
+        "component `GreeterComponent`",
+        "type `String`",
+        "`@app.greeter`",
+        "a key through `AppNamespace`",
+    ];
+    let first = [
+        "component `GreeterComponent`",
+        "type `String`",
+        "`@app.greeter`",
+        "`AppNamespace`",
+    ];
+    for (key, collides) in keys().into_iter().zip(conflicting) {
+        for (other, covers) in keys().into_iter().zip(first) {
+            assert_eq!(
+                plan_overlapping_wiring(&OverlappingWiring {
+                    context: "App".to_owned(),
+                    conflicting: key.clone(),
+                    first: other,
+                }),
+                format!(
+                    "[CGP-E011] conflicting wiring: `App` wires {collides}, which {covers} already \
+                     covers"
+                )
+            );
+        }
+    }
+}
