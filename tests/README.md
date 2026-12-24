@@ -57,7 +57,9 @@ Three more directories hold fixtures that belong to no error class:
   the tool must render exactly as plain `cargo check` does.
 - [`ui/robustness/`](ui/robustness): how the tool degrades when the compilation fails under it, such
   as a compiler crash or a fatal error while it holds diagnostics, which must still print every
-  error. A panic in the tool's own emitter is pinned by the driver's unit tests instead.
+  error. The driver's unit tests pin how it recovers from a panic in its own emitter. A program that
+  makes the emitter panic is a defect, so its fixture is under its error class, as
+  [`enum_context_field.rs`](ui/checks/check-trait-failure/fields/enum_context_field.rs) is.
 
 Every fixture name is unique across the tree, so `find tests/ui -name '<name>.rs'` locates any
 fixture.
