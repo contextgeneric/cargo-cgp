@@ -1,13 +1,15 @@
 //! Rendering a type to its dependency-tree form, resugaring CGP's type-level spines.
 
+use cargo_cgp_facts::{HasTyType, TyRenderer, TyRendererComponent};
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CONS_TYPE, EITHER_TYPE, FIELD_TYPE, NIL_TYPE, VOID_TYPE,
 };
 use cargo_cgp_shape::{ShapeTag, render_enum_shape, render_struct_shape};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::label::fold_empty_lists;
-use crate::resolve::query::{decode_index, decode_symbol, is_cgp_item, is_nil};
+use crate::resolve::query::{HasTcx, decode_index, decode_symbol, is_cgp_item, is_nil};
 
 /// Render a type to its dependency-tree form, resugaring CGP's list and sum spines, anchored by
 /// `DefId`, to `Product!`, `Sum!`, `Struct!`, or `Enum!`, with a standalone empty list written by
@@ -159,5 +161,15 @@ fn cgp_spine<'tcx>(
             // A tail that is neither a further cell nor the terminator: not a closed CGP list.
             return None;
         }
+    }
+}
+
+/// Writes the compiler's type, as [`render_ty`] does.
+#[cgp_impl(new RenderTyWithMacros)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> TyRenderer {
+    fn render_ty(&self, ty: Ty) -> String {
+        render_ty(self.tcx(), ty)
     }
 }

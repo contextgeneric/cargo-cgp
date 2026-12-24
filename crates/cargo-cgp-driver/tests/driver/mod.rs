@@ -33,6 +33,7 @@ pub mod postprocess;
 pub mod projections;
 pub mod redirects;
 pub mod registry;
+pub mod rendered_types;
 pub mod repeats;
 pub mod rewrite_diagnostic;
 pub mod run;

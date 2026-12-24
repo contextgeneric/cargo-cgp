@@ -4,6 +4,7 @@
 
 use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
+    TyRendererComponent,
 };
 use cargo_cgp_providers::{
     BlanketDeadEndRecognizerComponent, DispatchLookupRecognizerComponent,
@@ -16,6 +17,7 @@ use crate::resolve::classify::{
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, RecognizeByFieldCrates};
+use crate::resolve::label::RenderTyWithMacros;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
@@ -24,6 +26,7 @@ delegate_components! {
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
         BorrowShapeReaderComponent: ReadShapeOfTy,
+        TyRendererComponent: RenderTyWithMacros,
         OtherArgumentsFinderComponent: FindArgumentWithoutImpl,
     }
 }
@@ -35,6 +38,7 @@ check_components! {
         DataTraitRecognizerComponent,
         DataDeriveNamerComponent,
         BorrowShapeReaderComponent,
+        TyRendererComponent,
         OtherArgumentsFinderComponent,
     }
 }
