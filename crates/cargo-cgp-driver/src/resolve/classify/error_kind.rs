@@ -2,8 +2,8 @@
 
 use cargo_cgp_errors::{ErrorKindFacts, RaiserEntryFacts, SourceWithoutErrorKind, error_kind_fix};
 use cargo_cgp_item_names::{
-    CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, CGP_ERROR_CRATE, DELEGATE_COMPONENT_TRAIT,
-    ERROR_IMPL_KIND_TRAIT, ERROR_RAISER_COMPONENT, ERROR_RAISER_TRAIT,
+    CGP_BASE_TYPES_CRATE, CGP_ERROR_CRATE, ERROR_IMPL_KIND_TRAIT, ERROR_RAISER_COMPONENT,
+    ERROR_RAISER_TRAIT,
 };
 use cargo_cgp_leaf::Leaf;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
@@ -11,7 +11,7 @@ use rustc_span::{Symbol, sym};
 
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{
-    find_cgp_trait, holds, is_cgp_item, is_local_adt, redirect_path, render_provider,
+    holds, is_cgp_item, is_local_adt, redirect_path, render_provider, wiring_entries,
 };
 
 /// Whether the ordinary bound `leaf_ref` is a source error's `ErrorImplKind` below `parent`, an
@@ -70,7 +70,7 @@ fn implements<'tcx>(tcx: TyCtxt<'tcx>, name: Symbol, ty: Ty<'tcx>) -> bool {
 
 /// The facts of `context`'s own `DelegateComponent<ErrorRaiserComponent>` entry, or `None` without
 /// an entry of that concrete key, as under a namespace's blanket join. Coherence allows at most one
-/// such entry.
+/// such entry for each instance of a context, and the first is read.
 ///
 /// Postcondition (assumed from how `open` and a `=> @path` entry lower, as the probe of a
 /// redirected key's applied help shows): a redirect's path, followed by the source type as its
@@ -80,33 +80,22 @@ fn raiser_entry<'tcx>(
     context: Ty<'tcx>,
     raiser: Ty<'tcx>,
 ) -> Option<RaiserEntryFacts> {
-    let ty::Adt(context_def, _) = context.kind() else {
-        return None;
-    };
-    let delegate_component = find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)?;
-    let (key, delegate) = tcx.all_impls(delegate_component).find_map(|impl_did| {
-        let impl_ref = tcx.impl_trait_ref(impl_did).skip_binder();
-        let ty::Adt(self_def, _) = impl_ref.self_ty().kind() else {
+    let (key, delegate) = wiring_entries(tcx, context).find_map(|entry| {
+        let ty::Adt(key_def, _) = entry.key.kind() else {
             return None;
         };
-        let key = impl_ref.args.type_at(1);
-        let ty::Adt(key_def, _) = key.kind() else {
-            return None;
-        };
-        if self_def.did() != context_def.did()
-            || !is_cgp_item(tcx, key_def.did(), ERROR_RAISER_COMPONENT, CGP_ERROR_CRATE)
-        {
+        if !is_cgp_item(tcx, key_def.did(), ERROR_RAISER_COMPONENT, CGP_ERROR_CRATE) {
             return None;
         }
         let delegate = tcx
-            .associated_items(impl_did)
+            .associated_items(entry.impl_did)
             .in_definition_order()
             .find(|item| matches!(item.kind, ty::AssocKind::Type { .. }))?;
         let delegate = tcx
             .type_of(delegate.def_id)
             .instantiate_identity()
             .skip_norm_wip();
-        Some((key, tcx.erase_and_anonymize_regions(delegate)))
+        Some((entry.key, tcx.erase_and_anonymize_regions(delegate)))
     })?;
     Some(RaiserEntryFacts {
         component: render_provider(tcx, key),
