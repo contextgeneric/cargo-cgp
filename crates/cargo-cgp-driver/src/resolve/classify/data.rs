@@ -90,7 +90,7 @@ fn update_field_leaf<'tcx>(
         // Adding the field to the struct is not offered: the operation then builds it, but a
         // field the struct needs from elsewhere may still be unset, as when a merged source
         // carries a renamed field.
-        (None, _) if partial.marker_of(&name).is_none() => Some(Leaf::Field(Field {
+        (None, _) if partial.members.marker_of(&name).is_none() => Some(Leaf::Field(Field {
             fix: FieldFix {
                 confirmed: false,
                 ty: None,
@@ -101,7 +101,10 @@ fn update_field_leaf<'tcx>(
             owner,
             issue: FieldIssue::Missing,
         })),
-        (_, Some(mapper)) => match (marker(tcx, mapper.expected), partial.marker_of(&name)?) {
+        (_, Some(mapper)) => match (
+            marker(tcx, mapper.expected),
+            partial.members.marker_of(&name)?,
+        ) {
             (Marker::Nothing, Marker::Present) => Some(Leaf::FieldAlreadySet(FieldAlreadySet {
                 steps: field_steps(tcx, partial.target, std::slice::from_ref(&name), None),
                 name,
@@ -135,6 +138,7 @@ fn finalize_build_leaf<'tcx>(
     let partial = builder(tcx, self_ty)?;
     let names: Vec<String> = partial
         .members
+        .0
         .iter()
         .filter(|(_, marker)| *marker != Marker::Present)
         .map(|(name, _)| name.clone())
@@ -153,7 +157,7 @@ fn finalize_build_leaf<'tcx>(
 /// holds fails only on its type, which the mismatch leaf words.
 pub fn unset_builder_field<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>, name: &str) -> Option<Leaf> {
     let partial = builder(tcx, owner)?;
-    if partial.marker_of(name)? != Marker::Nothing {
+    if partial.members.marker_of(name)? != Marker::Nothing {
         return None;
     }
     let names = vec![name.to_owned()];
@@ -199,7 +203,7 @@ fn extract_field_leaf<'tcx>(
     let partial = extractor(tcx, self_ty)?;
     let name = tag_name(tcx, leaf_ref.args.type_at(1))?;
     let owner = partial.target.to_string();
-    match partial.marker_of(&name) {
+    match partial.members.marker_of(&name) {
         None => Some(Leaf::MissingVariant(MissingVariant {
             similar: similar_variant(partial.target, &name),
             name,
@@ -217,7 +221,7 @@ fn extract_field_leaf<'tcx>(
 /// extracted.
 fn finalize_extract_leaf<'tcx>(tcx: TyCtxt<'tcx>, self_ty: Ty<'tcx>) -> Option<Leaf> {
     let partial = extractor(tcx, self_ty)?;
-    let names = partial.with_marker(Marker::Present);
+    let names = partial.members.with_marker(Marker::Present);
     (!names.is_empty()).then(|| {
         Leaf::VariantsNotExtracted(VariantsNotExtracted {
             names,

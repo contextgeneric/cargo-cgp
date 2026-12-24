@@ -6,7 +6,7 @@ use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::data::read_partial;
+use crate::resolve::data::{partial_value, read_partial};
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{consumer_of_provider, decode_symbol, is_cgp_item};
 
@@ -36,7 +36,7 @@ pub fn dyn_bound_hint<'tcx>(
     let context = parent.args.types().nth(1)?;
     if let Some(partial) = read_partial(tcx, context) {
         return Some(BoundHint::DynOnPartial {
-            context: partial.value(),
+            context: partial_value(&partial),
         });
     }
     let field = decode_symbol(tcx, provider_args.type_at(0))?;

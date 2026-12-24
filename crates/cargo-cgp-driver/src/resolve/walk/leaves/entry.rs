@@ -9,7 +9,7 @@ use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::data::{is_data_operation, read_partial};
+use crate::resolve::data::{is_data_operation, partial_value, read_partial};
 use crate::resolve::label::{render_ty, trait_generics};
 use crate::resolve::query::{
     builder_step_marker, builder_step_method, carries_wiring, is_consumer_trait,
@@ -49,7 +49,7 @@ pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> See
             carries(),
         )
     } else if builder_step_marker(tcx, trait_ref.def_id).is_some() {
-        let value = read_partial(tcx, trait_ref.self_ty()).map(|partial| partial.value());
+        let value = read_partial(tcx, trait_ref.self_ty()).map(|partial| partial_value(&partial));
         (
             ResolvedClass::BuilderStep(BuilderStepFailure { value }),
             carries(),

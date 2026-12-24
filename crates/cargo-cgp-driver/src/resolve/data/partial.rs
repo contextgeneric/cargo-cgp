@@ -24,21 +24,14 @@ pub enum Marker {
     Other,
 }
 
-/// A partial value read back: what it is, the struct or enum it builds or matches, and the state of
-/// each field (a builder) or variant (an extractor) in declaration order.
-pub struct PartialRead<'tcx> {
-    /// The kind of partial value: a builder, or an extractor of owned, shared, or mutable payloads.
-    pub kind: PartialKind,
-    /// The struct or enum the value builds or matches.
-    pub target: Ty<'tcx>,
-    /// Each field's or variant's name with its marker, in declaration order.
-    pub members: Vec<(String, Marker)>,
-}
+/// The fields or variants of a partial value, each with the state that its marker records.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PartialMembers(pub Vec<(String, Marker)>);
 
-impl PartialRead<'_> {
+impl PartialMembers {
     /// The members whose marker is `marker`, in declaration order.
     pub fn with_marker(&self, marker: Marker) -> Vec<String> {
-        self.members
+        self.0
             .iter()
             .filter(|(_, member)| *member == marker)
             .map(|(name, _)| name.clone())
@@ -47,28 +40,47 @@ impl PartialRead<'_> {
 
     /// The marker of the member named `name`, or `None` when the target has no such member.
     pub fn marker_of(&self, name: &str) -> Option<Marker> {
-        self.members
+        self.0
             .iter()
             .find(|(member, _)| member == name)
             .map(|&(_, marker)| marker)
     }
 
-    /// The value in the rustc-free form a chain hop names it by.
-    pub fn value(&self) -> PartialValue {
-        let marked = match self.kind {
+    /// The partial value of `kind` with these members, over the struct or enum that prints as
+    /// `target`, in the form that a chain names it by.
+    pub fn value(&self, kind: PartialKind, target: String) -> PartialValue {
+        let marked = match kind {
             PartialKind::Builder => Marker::Present,
             _ => Marker::Void,
         };
         PartialValue {
-            kind: self.kind,
-            target: self.target.to_string(),
+            kind,
+            target,
             marked: self.with_marker(marked),
-            optional: match self.kind {
+            optional: match kind {
                 PartialKind::Builder => self.with_marker(Marker::Optional),
                 _ => Vec::new(),
             },
         }
     }
+}
+
+/// A partial value read back: what it is, the struct or enum it builds or matches, and the state of
+/// each field (a builder) or variant (an extractor) in declaration order.
+pub struct PartialRead<'tcx> {
+    /// The kind of partial value: a builder, or an extractor of owned, shared, or mutable payloads.
+    pub kind: PartialKind,
+    /// The struct or enum the value builds or matches.
+    pub target: Ty<'tcx>,
+    /// Each field's or variant's name with its marker, in declaration order.
+    pub members: PartialMembers,
+}
+
+/// The value in the rustc-free form a chain hop names it by.
+pub fn partial_value(partial: &PartialRead<'_>) -> PartialValue {
+    partial
+        .members
+        .value(partial.kind, partial.target.to_string())
 }
 
 /// Read `ty` as a partial value, when it is one: an ADT implementing `PartialData` (the impl a data
@@ -140,7 +152,7 @@ pub fn read_partial<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<PartialRead
     Some(PartialRead {
         kind,
         target,
-        members,
+        members: PartialMembers(members),
     })
 }
 
