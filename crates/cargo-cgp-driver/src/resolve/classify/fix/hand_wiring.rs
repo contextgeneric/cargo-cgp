@@ -1,7 +1,7 @@
 //! A component wired by a hand-written `DelegateComponent` impl, with no `IsProviderFor` beside it.
 
-use cargo_cgp_error_processing::Leaf;
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::WiringWithoutProviderFor;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;

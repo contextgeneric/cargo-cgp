@@ -3,7 +3,7 @@
 use cargo_cgp_dispatch::{
     DispatchPayload, DispatchStep, FieldlessVariant, PayloadFix, PayloadWithoutTrait,
 };
-use cargo_cgp_error_processing::Leaf;
+use cargo_cgp_leaf::Leaf;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::query::{
@@ -11,7 +11,7 @@ use crate::resolve::query::{
 };
 
 /// The dispatch step whose own bound the ordinary bound `leaf_ref` is, the fact
-/// [`bound_leaf_shape`](cargo_cgp_error_processing::bound_leaf_shape) reads first, or `None` for
+/// [`bound_leaf_shape`](cargo_cgp_leaf::bound_leaf_shape) reads first, or `None` for
 /// any other bound.
 ///
 /// The fact holds when `parent` is a step of a dispatch walk, `leaf_ref`'s trait is a

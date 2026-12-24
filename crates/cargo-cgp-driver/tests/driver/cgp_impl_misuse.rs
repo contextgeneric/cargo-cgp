@@ -13,9 +13,8 @@ use cargo_cgp_driver::emitter::{
     DiagnosticTypeProviderComponent, MessageSearcherComponent, ReadDiagInner, Reshape,
     RestatesCgpImplMisuse, SpanTypeProviderComponent, StageComponent,
 };
-use cargo_cgp_error_processing::{
-    ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, SharedWordings,
-};
+use cargo_cgp_error_processing::SharedWordings;
+use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_providers::{NotAProvider, NotAProviderFix};
 use cargo_cgp_trait_misuse::{CgpImplMisuse, ConsumerTraitInProviderImpl};

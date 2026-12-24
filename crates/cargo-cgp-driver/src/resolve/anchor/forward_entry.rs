@@ -1,7 +1,7 @@
 //! The forwarding-entry anchor: a `Key -> Table` wiring entry whose table lacks the key.
 
-use cargo_cgp_error_processing::Resolved;
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
+use cargo_cgp_leaf::Resolved;
 use rustc_middle::ty::TypeVisitableExt as _;
 use rustc_span::Span;
 

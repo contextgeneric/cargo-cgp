@@ -1,7 +1,7 @@
 //! The walk's entry points, and the fold of the root node's sub-result into a `Resolved`.
 
 use cargo_cgp_cause::{CanMergeCauses as _, CanOmitStepOfCauses as _};
-use cargo_cgp_error_processing::{
+use cargo_cgp_leaf::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, Resolved,
     ResolvedClass, WrapperFailure,
 };

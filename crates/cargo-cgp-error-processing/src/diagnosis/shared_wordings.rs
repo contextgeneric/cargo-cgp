@@ -48,6 +48,10 @@ use cargo_cgp_fields::{
     HelpUnderivedFields, ReconcileCopiedFieldNotCopy, ReconcileField, UnderivedFields,
 };
 use cargo_cgp_getters::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
+use cargo_cgp_leaf::{
+    BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, ProviderFailure,
+    ResolvedClass, WrapperFailure,
+};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_providers::{
     DescribeNotAProvider, DescribeProviderForOtherArguments, DescribeWiringWithoutProviderFor,
@@ -88,11 +92,6 @@ use cargo_cgp_wiring_names::{
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::Leaf;
-use crate::diagnosis::resolved::{
-    BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, ResolvedClass,
-    WrapperFailure,
-};
 use crate::diagnosis::wording::{
     FailureClassWorderComponent, WordBuilderStepFailure, WordConsumerFailure,
     WordDataOperationFailure, WordProviderFailure, WordWrapperFailure,

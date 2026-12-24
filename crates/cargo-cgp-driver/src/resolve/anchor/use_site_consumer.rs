@@ -1,6 +1,6 @@
 //! The by-consumer and by-blanket-trait use-site anchors: walking a trait the diagnostic names.
 
-use cargo_cgp_error_processing::Resolved;
+use cargo_cgp_leaf::Resolved;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

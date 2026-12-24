@@ -1,7 +1,6 @@
 //! Finding the leaf a mismatch headline states.
 
-use crate::diagnosis::leaf::Leaf;
-use crate::diagnosis::resolved::Resolved;
+use cargo_cgp_leaf::{Leaf, Resolved};
 
 /// The first field-type-mismatch cause of a resolution, if any: the leaf `[CGP-E004]` is
 /// worded from.

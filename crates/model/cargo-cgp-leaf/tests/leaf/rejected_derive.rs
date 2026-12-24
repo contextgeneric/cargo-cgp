@@ -9,9 +9,9 @@
 
 use cargo_cgp_bounds::Bound;
 use cargo_cgp_data::DataTraitUnimplemented;
-use cargo_cgp_error_processing::{Leaf, follows_rejected_derive};
+use cargo_cgp_leaf::{Leaf, follows_rejected_derive};
 
-use super::support::{Cause, Causes, causes_of};
+use super::support::Cause;
 
 /// A missing `trait_name` on `owner`, the leaf a failed derive leaves behind.
 fn missing(owner: &str, trait_name: &str) -> Leaf {
@@ -23,11 +23,12 @@ fn missing(owner: &str, trait_name: &str) -> Leaf {
 }
 
 /// The causes of `leaves`, each reached by an empty path.
-fn causes(leaves: Vec<Leaf>) -> Causes {
-    causes_of(leaves.into_iter().map(|leaf| Cause {
+fn causes(leaves: Vec<Leaf>) -> Vec<Cause> {
+    let cause = |leaf| Cause {
         leaf,
         paths: Vec::new(),
-    }))
+    };
+    leaves.into_iter().map(cause).collect()
 }
 
 fn rejected() -> Vec<String> {

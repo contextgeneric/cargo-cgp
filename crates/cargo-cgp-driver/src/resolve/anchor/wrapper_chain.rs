@@ -1,9 +1,7 @@
 //! The foreign-wrapper anchor: descending a `where`-clause chain to a CGP consumer.
 
 use cargo_cgp_cause::{CanMergeCauses as _, Causes, ChainNode, DepNode, Subject};
-use cargo_cgp_error_processing::{
-    ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, WrapperFailure,
-};
+use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, WrapperFailure};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};

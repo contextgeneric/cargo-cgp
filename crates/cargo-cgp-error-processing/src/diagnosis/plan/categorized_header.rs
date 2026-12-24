@@ -3,13 +3,12 @@
 use cargo_cgp_bounds::Bound;
 use cargo_cgp_cause::CanDescribeCause;
 use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT, NIL_TYPE, VOID_TYPE};
+use cargo_cgp_leaf::{Leaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_rewrite::{ParsedTraitBound, RewriteTraitBound, parse_trait_bound};
 use cgp::prelude::*;
 
 use crate::code::{ABSTRACT_TYPE_MISMATCH, FIELD_TYPE_MISMATCH};
-use crate::diagnosis::leaf::Leaf;
-use crate::diagnosis::resolved::{Resolved, ResolvedClass};
 use crate::diagnosis::wording::{
     CanWordFailureClass, ConsumerHeader, assoc_mismatch_leaf, mismatch_leaf, variant_mismatch_leaf,
 };

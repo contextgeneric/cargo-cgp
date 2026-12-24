@@ -2,15 +2,13 @@
 
 use cargo_cgp_cause::{CanHelpCause, merge_helps};
 use cargo_cgp_coded_header::split_code;
+use cargo_cgp_leaf::{Leaf, Resolved, coalesce_underived_fields};
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_rewrite::parse_trait_bound;
 use cgp::prelude::*;
 
-use crate::diagnosis::coalesce::coalesce_underived_fields;
-use crate::diagnosis::leaf::Leaf;
 use crate::diagnosis::plan::PendingNote;
 use crate::diagnosis::plan::categorized_header::{CategorizedHeader, Header, bound_leaf};
-use crate::diagnosis::resolved::Resolved;
 use crate::diagnosis::wording::CauseHeadline;
 
 /// The plan for transforming a resolved wiring failure's diagnostic: the replacement main

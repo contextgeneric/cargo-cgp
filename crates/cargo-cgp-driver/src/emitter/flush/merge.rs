@@ -3,9 +3,8 @@
 use cargo_cgp_cause::{
     CanHelpCause, CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType, merge_helps,
 };
-use cargo_cgp_error_processing::{
-    CoalescedHeadline, Leaf, PendingNote, RenderNote, Resolved, coalesce_underived_fields,
-};
+use cargo_cgp_error_processing::{CoalescedHeadline, PendingNote, RenderNote};
+use cargo_cgp_leaf::{Leaf, Resolved, coalesce_underived_fields};
 use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};

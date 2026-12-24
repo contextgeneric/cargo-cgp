@@ -6,10 +6,11 @@
 //! emitter's final tail post-processes, de-duplicates, and buffers the result.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{CauseSignature, PendingNote, PlanResolved, Resolved};
+use cargo_cgp_error_processing::{CauseSignature, PendingNote, PlanResolved};
 use cargo_cgp_item_names::{
     CHECK_COMPONENTS_TRAIT_PREFIX, DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX,
 };
+use cargo_cgp_leaf::Resolved;
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_rest};

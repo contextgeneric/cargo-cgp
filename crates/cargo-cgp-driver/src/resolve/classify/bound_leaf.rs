@@ -1,6 +1,6 @@
 //! Choosing the leaf an ordinary unmet bound is, over the facts the driver reads about it.
 
-use cargo_cgp_error_processing::{BoundLeafFacts, BoundLeafShape, Leaf, bound_leaf_shape};
+use cargo_cgp_leaf::{BoundLeafFacts, BoundLeafShape, Leaf, bound_leaf_shape};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::classify::{

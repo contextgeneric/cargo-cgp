@@ -1,7 +1,7 @@
 //! Turning a resolved wiring failure into a plan for the emitter to apply.
 //!
 //! [`PlanResolved::plan_resolved`] is the rustc-free heart of the typed-resolution transform:
-//! given the recovered [`Resolved`](crate::diagnosis::Resolved) and the diagnostic's kind and
+//! given the recovered [`Resolved`](cargo_cgp_leaf::Resolved) and the diagnostic's kind and
 //! main-message text, it decides the rewritten main message (when the diagnostic is an identified
 //! CGP class) and the replacement sub-messages (the fix `help`s and the `root cause:` note). The
 //! driver's emitter feeds it those inputs from the live `DiagInner` and turns the returned

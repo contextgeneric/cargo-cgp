@@ -4,9 +4,8 @@ use std::collections::HashSet;
 
 use cargo_cgp_cause::{Cause, ChainNode, DependencyTreeLeaf, HasChainTypes, HasLeafType};
 use cargo_cgp_graph::CanDrawGraph;
+use cargo_cgp_leaf::{Leaf, RealLeaf};
 use cgp::prelude::*;
-
-use crate::diagnosis::leaf::{Leaf, RealLeaf};
 
 /// The `root cause:` note(s) for a resolved failure. Every path of every cause is folded into one
 /// [dependency graph](cargo_cgp_graph::DependencyGraph), which merges the nodes they share and

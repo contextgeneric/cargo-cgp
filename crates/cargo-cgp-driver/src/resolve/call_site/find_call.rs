@@ -1,7 +1,7 @@
 //! Locating the failing call and the consumer traits it could resolve through.
 
 use cargo_cgp_caret::Operand;
-use cargo_cgp_error_processing::Resolved;
+use cargo_cgp_leaf::Resolved;
 use rustc_hir::{Expr, ExprKind, HirId};
 use rustc_middle::ty::{TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;

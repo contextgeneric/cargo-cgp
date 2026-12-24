@@ -24,7 +24,8 @@ use cargo_cgp_driver::emitter::{
     StageComponent, defer,
 };
 use cargo_cgp_driver::emitter_context::BuildMessageCx;
-use cargo_cgp_error_processing::{FailureClassWorderComponent, Leaf, SharedWordings};
+use cargo_cgp_error_processing::{FailureClassWorderComponent, SharedWordings};
+use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::{ClassPlan, SpanPolicy};
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_strip_paths::AmbiguousNames;

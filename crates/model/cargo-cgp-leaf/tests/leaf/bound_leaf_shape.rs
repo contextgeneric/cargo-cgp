@@ -5,7 +5,7 @@
 //! is checked over every combination.
 
 use cargo_cgp_dispatch::{DispatchPayload, DispatchStep};
-use cargo_cgp_error_processing::{BoundLeafFacts, BoundLeafShape, bound_leaf_shape};
+use cargo_cgp_leaf::{BoundLeafFacts, BoundLeafShape, bound_leaf_shape};
 
 /// Every combination of the facts: no dispatch step, and a step to each of two variants with each
 /// kind of payload, each with and without an error kind under a raiser.

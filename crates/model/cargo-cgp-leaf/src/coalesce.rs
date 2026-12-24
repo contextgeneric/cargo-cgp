@@ -3,7 +3,7 @@
 use cargo_cgp_cause::Cause;
 use cargo_cgp_fields::{Field, FieldIssue, UnderivedFields};
 
-use crate::diagnosis::leaf::{Leaf, RealLeaf};
+use crate::{Leaf, RealLeaf};
 
 /// Coalesce causes that are each a *present-but-underived* field on the same struct into one
 /// [`Leaf::UnderivedFields`] cause, keeping every field's path.

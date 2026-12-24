@@ -1,14 +1,14 @@
 //! The recovered root cause(s) of a check failure, in owned rustc-free form.
 //!
-//! The driver's typed resolver builds these from live compiler state and hands them to the
-//! [wording](super::wording) and [plan](super::plan) here; keeping the model rustc-free
-//! lets the whole diagnosis-to-text layer be unit-tested without a `TyCtxt`.
+//! The driver's typed resolver builds these from live compiler state, and other crates word them.
+//! Keeping the model rustc-free lets the whole diagnosis-to-text layer be unit-tested without a
+//! `TyCtxt`.
 
 use cargo_cgp_cause::Causes;
 use cargo_cgp_partial::PartialValue;
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::RealLeaf;
+use crate::RealLeaf;
 
 /// A provider that fails to implement a provider trait: a `#[check_providers]` entry, or a
 /// provider's own method called directly (`CGP-E002`). [`Resolved::consumers`] names the provider

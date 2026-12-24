@@ -3,10 +3,12 @@
 //! the invariant itself, over a leaf of their own.
 
 use cargo_cgp_cause::{CanMergeCauses as _, DepNode, Subject};
-use cargo_cgp_error_processing::{Leaf, coalesce_underived_fields};
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
+use cargo_cgp_leaf::{Leaf, coalesce_underived_fields};
 
-use super::support::{Cause, ChainNode, LeafCx, causes_of, describe_cause, field_leaf, identity};
+use super::support::{
+    Cause, ChainNode, LeafCx, causes_of, describe_cause, field_leaf, fix_help_messages, identity,
+};
 
 /// A cause reaching `owner`'s `name` field through the named consumer: the shape one member of a
 /// coalesced block contributes, each member reaching the shared cause down its own chain.
@@ -31,6 +33,25 @@ fn wrapper_hop() -> DepNode {
         trait_ref: "CanGreetChecked".to_owned(),
         subject: Subject::Type("App".to_owned()),
     }
+}
+
+// Property: for all sets of underived fields on one struct, the cause they coalesce into has one
+//   lead naming every field and one derive `help` (the error-code catalog's `CGP-E111`).
+#[test]
+fn two_underived_fields_read_as_one_lead_and_one_help() {
+    let coalesced = coalesce_underived_fields(&[
+        field_cause_via("CanDescribe", "height", "Rectangle", FieldIssue::Present),
+        field_cause_via("CanDescribe", "width", "Rectangle", FieldIssue::Present),
+    ]);
+    // One lead, listing both fields; one derive help, naming the one fix.
+    assert_eq!(
+        describe_cause(&coalesced[0].leaf),
+        "`HasField` not derived for fields `height` and `width` of `Rectangle`"
+    );
+    assert_eq!(
+        fix_help_messages(&coalesced),
+        vec!["add `#[derive(HasField)]` to `Rectangle`".to_owned()]
+    );
 }
 
 /// The invariant exists for this: a duplicate-leaf list makes a downstream reader count one mistake

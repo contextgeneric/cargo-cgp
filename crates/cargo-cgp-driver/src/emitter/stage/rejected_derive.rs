@@ -1,6 +1,6 @@
 //! The drop of a failure that only restates a rejected `#[derive(CgpData)]`'s error.
 
-use cargo_cgp_error_processing::{Resolved, follows_rejected_derive};
+use cargo_cgp_leaf::{Resolved, follows_rejected_derive};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 

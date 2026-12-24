@@ -1,6 +1,6 @@
 //! Anchoring a failing call to a provider trait's method, made through the provider's own path.
 
-use cargo_cgp_error_processing::Resolved;
+use cargo_cgp_leaf::Resolved;
 use rustc_hir::{Expr, ExprKind, HirId, QPath};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;

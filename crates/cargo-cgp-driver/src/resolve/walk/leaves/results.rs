@@ -1,7 +1,7 @@
 //! Building the sub-result of a node that ends a path: a terminal leaf, a cause, or a projection
 //! mismatch.
 
-use cargo_cgp_error_processing::Leaf;
+use cargo_cgp_leaf::Leaf;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
 

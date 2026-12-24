@@ -5,7 +5,7 @@ use cargo_cgp_bounds::Bound;
 use cargo_cgp_cause::{CanMergeCauses as _, ChainNode};
 use cargo_cgp_data::{FieldAlreadySet, StepsFix};
 use cargo_cgp_driver::resolve::{ANCHORS, AcceptDataCall as _, AnchorInput, AnchorKind};
-use cargo_cgp_error_processing::{DataOperationFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
+use cargo_cgp_leaf::{DataOperationFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};
 use rustc_span::DUMMY_SP;

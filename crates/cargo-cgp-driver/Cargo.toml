@@ -33,6 +33,7 @@ cargo-cgp-borrow-shape = { workspace = true }
 cargo-cgp-cause = { workspace = true }
 cargo-cgp-claim = { workspace = true }
 cargo-cgp-graph = { workspace = true }
+cargo-cgp-leaf = { workspace = true }
 cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }

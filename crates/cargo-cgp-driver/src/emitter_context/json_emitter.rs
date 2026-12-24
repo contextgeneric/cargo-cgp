@@ -7,7 +7,8 @@ use cargo_cgp_cause::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
-use cargo_cgp_error_processing::{FailureClassWorderComponent, Leaf, ResolvedClass};
+use cargo_cgp_error_processing::FailureClassWorderComponent;
+use cargo_cgp_leaf::{Leaf, ResolvedClass};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cgp::core::field::types::Life;

@@ -3,9 +3,9 @@
 use std::collections::HashSet;
 
 use cargo_cgp_cause::{Cause, ChainNode, HasChainTypes, HasLeafType};
+use cargo_cgp_leaf::{Leaf, RealLeaf};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{Leaf, RealLeaf};
 use crate::diagnosis::wording::CauseNotes;
 
 /// The `root cause:` note as the inputs it renders from, rather than as text.

@@ -9,10 +9,9 @@ use cargo_cgp_driver::emitter::{
     BufEntry, CanGroupCoalescible as _, ChainNodeSet, CoalescedGroups, InsertNote as _,
     MergedDiag as _, RenderBlocks as _, ResolvedEntry,
 };
-use cargo_cgp_error_processing::{
-    ConsumerFailure, Leaf, PendingNote, RealLeaf, Resolved, ResolvedClass,
-};
+use cargo_cgp_error_processing::PendingNote;
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
+use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
 use rustc_errors::codes::E0277;
 use rustc_errors::{

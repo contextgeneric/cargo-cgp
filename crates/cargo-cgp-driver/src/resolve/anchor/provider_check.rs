@@ -1,7 +1,7 @@
 //! The `#[check_providers]` anchor: matching the failing provider entry by span.
 
-use cargo_cgp_error_processing::Resolved;
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_leaf::Resolved;
 use cargo_cgp_signals::names_component;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;

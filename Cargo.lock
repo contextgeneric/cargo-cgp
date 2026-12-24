@@ -177,6 +177,7 @@ dependencies = [
  "cargo-cgp-getters",
  "cargo-cgp-graph",
  "cargo-cgp-item-names",
+ "cargo-cgp-leaf",
  "cargo-cgp-macro-names",
  "cargo-cgp-missing-field",
  "cargo-cgp-order",
@@ -233,6 +234,7 @@ dependencies = [
  "cargo-cgp-getters",
  "cargo-cgp-graph",
  "cargo-cgp-item-names",
+ "cargo-cgp-leaf",
  "cargo-cgp-partial",
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
@@ -311,6 +313,22 @@ dependencies = [
 [[package]]
 name = "cargo-cgp-item-names"
 version = "0.1.0"
+
+[[package]]
+name = "cargo-cgp-leaf"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-bounds",
+ "cargo-cgp-cause",
+ "cargo-cgp-data",
+ "cargo-cgp-dispatch",
+ "cargo-cgp-errors",
+ "cargo-cgp-fields",
+ "cargo-cgp-partial",
+ "cargo-cgp-providers",
+ "cargo-cgp-wiring",
+ "cgp",
+]
 
 [[package]]
 name = "cargo-cgp-macro-names"

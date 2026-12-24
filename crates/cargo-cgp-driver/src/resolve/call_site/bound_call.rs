@@ -1,6 +1,6 @@
 //! Anchoring a failing bound of a generic function at the call that instantiates it.
 
-use cargo_cgp_error_processing::Resolved;
+use cargo_cgp_leaf::Resolved;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{Expr, ExprKind, QPath};
 use rustc_infer::infer::TyCtxtInferExt as _;

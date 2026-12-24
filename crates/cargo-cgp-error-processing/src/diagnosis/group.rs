@@ -3,10 +3,8 @@
 use std::collections::HashMap;
 
 use cargo_cgp_cause::{CauseIdentity, HasLeafType};
+use cargo_cgp_leaf::{Leaf, Resolved};
 use cgp::prelude::*;
-
-use crate::diagnosis::leaf::Leaf;
-use crate::diagnosis::resolved::Resolved;
 
 /// Partition failures into groups that **share a root cause**, transitively, so the emitter can
 /// coalesce each group into one block. Returns one `Vec` of indices into `resolveds` per group,

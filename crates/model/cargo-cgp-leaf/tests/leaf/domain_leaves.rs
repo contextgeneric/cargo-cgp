@@ -3,9 +3,9 @@
 use cargo_cgp_bounds::{Bound, BoundLeaf};
 use cargo_cgp_data::{DataLeaf, VariantAlreadyExtracted};
 use cargo_cgp_dispatch::{DispatchLeaf, FieldlessVariant};
-use cargo_cgp_error_processing::Leaf;
 use cargo_cgp_errors::{ErrorKindFix, ErrorLeaf, SourceWithoutErrorKind};
 use cargo_cgp_fields::{FieldLeaf, UnderivedFields};
+use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::{NotAProvider, NotAProviderFix, ProviderLeaf};
 use cargo_cgp_wiring::{MissingDispatchEntry, WiringLeaf};
 use cgp::core::field::impls::{CanDowncast, CanDowncastFields, CanUpcast};

@@ -25,14 +25,16 @@ use cargo_cgp_data::{
 use cargo_cgp_dispatch::{FieldlessVariant, PayloadWithoutTrait};
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf};
 use cargo_cgp_error_processing::{
-    BuilderStepFailure, CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _,
-    ConsumerFailure, ConsumerHeader as _, DataOperationFailure, DiagnosisPlan, Leaf,
-    MergedCause as _, PendingNote, PlanResolved as _, ProviderFailure, RenderNote as _, Resolved,
-    ResolvedClass, WrapperFailure,
+    CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _, ConsumerHeader as _,
+    DiagnosisPlan, MergedCause as _, PendingNote, PlanResolved as _, RenderNote as _,
 };
 use cargo_cgp_errors::SourceWithoutErrorKind;
 use cargo_cgp_fields::{Field, FieldIssue, FieldTypeMismatch};
 use cargo_cgp_graph::CanDrawGraph as _;
+use cargo_cgp_leaf::{
+    BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, ProviderFailure, Resolved,
+    ResolvedClass, WrapperFailure,
+};
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_providers::{
     NotAProvider, NotAProviderFix, ProviderForOtherArguments, WiringWithoutProviderFor,

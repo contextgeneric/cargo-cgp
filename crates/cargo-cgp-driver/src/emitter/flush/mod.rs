@@ -14,7 +14,7 @@ mod render;
 use std::collections::HashSet;
 
 use cargo_cgp_cause::ChainNode;
-use cargo_cgp_error_processing::RealLeaf;
+use cargo_cgp_leaf::RealLeaf;
 pub use footers::*;
 pub use merge::*;
 pub use note::*;

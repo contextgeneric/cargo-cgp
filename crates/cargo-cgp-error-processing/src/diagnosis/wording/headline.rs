@@ -1,10 +1,9 @@
 //! The displayed headline of a resolved failure: its cause, after the class code.
 
 use cargo_cgp_cause::{CanDescribeCause, CanHelpCause, Cause, Grouped};
+use cargo_cgp_leaf::{Leaf, RealLeaf, Resolved, ResolvedClass};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{Leaf, RealLeaf};
-use crate::diagnosis::resolved::{Resolved, ResolvedClass};
 use crate::diagnosis::wording::CanWordFailureClass;
 
 /// The headline a resolved block displays, after its class `code`. One cause is stated as itself;

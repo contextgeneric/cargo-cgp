@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use cargo_cgp_cause::{ChainNode, DepNode};
-use cargo_cgp_error_processing::{Leaf, RealLeaf};
+use cargo_cgp_leaf::{Leaf, RealLeaf};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_data_structures::fx::FxHashSet;

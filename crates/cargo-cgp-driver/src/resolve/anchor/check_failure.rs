@@ -1,6 +1,6 @@
 //! The `check_components!` anchor: matching the failing entry by span.
 
-use cargo_cgp_error_processing::Resolved;
+use cargo_cgp_leaf::Resolved;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 

@@ -2,12 +2,12 @@
 //! is not `Copy`, and a field of another type than the argument's.
 
 use cargo_cgp_borrow_shape::BorrowShape;
-use cargo_cgp_error_processing::Leaf;
 use cargo_cgp_fields::{CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch};
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, CLONE_FIELD_TYPE, COPY_FIELD_TYPE, USE_CONTEXT_TYPE,
     VALUE_GETTER_TRAIT,
 };
+use cargo_cgp_leaf::Leaf;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
 use rustc_span::sym;
 

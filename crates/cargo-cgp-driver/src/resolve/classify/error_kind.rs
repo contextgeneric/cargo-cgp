@@ -1,11 +1,11 @@
 //! Reading an ordinary bound on a source error's `ErrorImplKind` that an error raiser puts on it.
 
-use cargo_cgp_error_processing::Leaf;
 use cargo_cgp_errors::{ErrorKindFacts, RaiserEntryFacts, SourceWithoutErrorKind, error_kind_fix};
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, CGP_ERROR_CRATE, DELEGATE_COMPONENT_TRAIT,
     ERROR_IMPL_KIND_TRAIT, ERROR_RAISER_COMPONENT, ERROR_RAISER_TRAIT,
 };
+use cargo_cgp_leaf::Leaf;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::{Symbol, sym};
 
@@ -16,7 +16,7 @@ use crate::resolve::query::{
 
 /// Whether the ordinary bound `leaf_ref` is a source error's `ErrorImplKind` below `parent`, an
 /// `ErrorRaiser` obligation: the fact
-/// [`bound_leaf_shape`](cargo_cgp_error_processing::bound_leaf_shape) reads after the dispatch
+/// [`bound_leaf_shape`](cargo_cgp_leaf::bound_leaf_shape) reads after the dispatch
 /// fact. A program's own bound on the trait, below any other provider, keeps the ordinary bound.
 pub fn error_kind_under_raiser<'tcx>(
     tcx: TyCtxt<'tcx>,

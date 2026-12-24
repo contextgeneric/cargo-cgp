@@ -1,5 +1,5 @@
 //! Typed root-cause resolution for CGP check-trait failures, into the rustc-free
-//! [`Resolved`](cargo_cgp_error_processing::Resolved) the emitter words through
+//! [`Resolved`](cargo_cgp_leaf::Resolved) the emitter words through
 //! [`plan_resolved`](cargo_cgp_error_processing::PlanResolved::plan_resolved). See
 //! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md`.
 //!

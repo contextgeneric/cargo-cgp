@@ -1,9 +1,9 @@
 //! Coalescing underived-field causes, over hand-built `Cause` values.
 
-use cargo_cgp_error_processing::{Leaf, coalesce_underived_fields};
 use cargo_cgp_fields::{Field, FieldIssue, UnderivedFields};
+use cargo_cgp_leaf::{Leaf, coalesce_underived_fields};
 
-use super::support::{Cause, ChainNode, describe_cause, field_leaf, fix_help_messages, trait_hop};
+use super::support::{Cause, ChainNode, field_leaf, trait_hop};
 
 /// A cause whose single path is `HasFields` hop → the field leaf, with the given issue.
 fn field_cause(name: &str, owner: &str, issue: FieldIssue) -> Cause {
@@ -18,8 +18,7 @@ fn field_cause(name: &str, owner: &str, issue: FieldIssue) -> Cause {
 }
 
 // Property: for all sets of underived fields on one struct, `coalesce_underived_fields` merges them
-//   into one cause that keeps every field's path, with one lead naming every field and one derive
-//   `help` (its doc).
+//   into one cause that names every field and keeps every field's path (its doc).
 #[test]
 fn two_underived_fields_on_one_struct_become_one_cause() {
     let causes = vec![
@@ -41,15 +40,6 @@ fn two_underived_fields_on_one_struct_become_one_cause() {
     // The merged cause keeps every field's path, so the graph still branches to each per-field
     // leaf.
     assert_eq!(coalesced[0].paths.len(), 2);
-    // One lead, listing both fields; one derive help, naming the one fix.
-    assert_eq!(
-        describe_cause(&coalesced[0].leaf),
-        "`HasField` not derived for fields `height` and `width` of `Rectangle`"
-    );
-    assert_eq!(
-        fix_help_messages(&coalesced),
-        vec!["add `#[derive(HasField)]` to `Rectangle`".to_owned()]
-    );
 }
 
 // Property: a lone underived field is left as it is, keeping its single-field wording

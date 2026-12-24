@@ -2,7 +2,7 @@
 
 use cargo_cgp_cause::HasLeafType;
 
-use crate::diagnosis::leaf::Leaf;
+use crate::Leaf;
 
 /// Names the real leaf where no context is at hand, as in `Causes<RealLeaf>`. It only fixes the
 /// type, and wires no component.

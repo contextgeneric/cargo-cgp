@@ -7,9 +7,9 @@ use cargo_cgp_data::{
     MissingVariant, PartialLacksDataTrait, StepsFix, SuggestedCall,
 };
 use cargo_cgp_dispatch::{PayloadFix, PayloadWithoutTrait};
-use cargo_cgp_error_processing::Leaf;
 use cargo_cgp_errors::{ErrorKindFix, ErrorRoute, FormatTrait, SourceWithoutErrorKind};
 use cargo_cgp_fields::{CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue};
+use cargo_cgp_leaf::Leaf;
 use cargo_cgp_partial::PartialKind;
 use cargo_cgp_providers::{
     Adapter, CoreProviderHint, NotAProvider, NotAProviderFix, ProvidedComponent,
