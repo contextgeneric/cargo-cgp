@@ -5,10 +5,9 @@
 use cargo_cgp_facts::{
     CanFindProviderTrait, CanNameItem, CanNameType, CanReadComponentKey, HasDefIdType, HasSpanType,
 };
-use cargo_cgp_wiring_names::ConsumerTraitAsKey;
 use cgp::prelude::*;
 
-use crate::detect::wiring_name::{CanListNameSlots, HasNameSlotType, NameSlot};
+use crate::{CanListNameSlots, ConsumerTraitAsKey, HasNameSlotType, NameSlot};
 
 /// The place in the wiring of the name at `span`, or `None` when it has none.
 ///

@@ -9,13 +9,13 @@
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, PATH_CONS_TYPE,
 };
+use cargo_cgp_wiring_names::{EntryKey, NameSlot};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{GenericArg, ImplItemKind, ItemKind, QPath, TyKind};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::detect::wiring_name::{EntryKey, NameSlot};
 use crate::resolve::query::{
     RustcFactTypes, has_context_param, is_cgp_item, local_trait_impls, same_range,
 };

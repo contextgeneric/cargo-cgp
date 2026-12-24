@@ -10,17 +10,15 @@ use cargo_cgp_facts::{
 use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, COMPONENT_MARKER_SUFFIX};
 use cargo_cgp_similar::similar_name;
 use cargo_cgp_stage::{HasReshapeType, Suggestion};
-use cargo_cgp_wiring_names::{
-    CgpImplProviderNotDeclared, ComponentNotImported, KeyNamesNoComponent, PathTypeNotDeclared,
-    ProviderNotDeclared, UnresolvedWiringName,
-};
 use cgp::prelude::*;
 
-use crate::detect::wiring_name::{
+use crate::{
     CanFindKeyedConsumer, CanFindNamedDefinitions, CanFindProviderHeader, CanListComponents,
-    CanListProviderNames, CanNameComponentOfConsumer, CanPrintRequirement, Component,
-    DerivedComponentFix, EntryKey, HasComponentType, HasNameSlotType, HasProviderHeaderType,
-    HeaderComponentMistake, ImportFix, NameSlot, NameSlotAt, ProviderHeader,
+    CanListProviderNames, CanNameComponentOfConsumer, CanPrintRequirement,
+    CgpImplProviderNotDeclared, Component, ComponentNotImported, DerivedComponentFix, EntryKey,
+    HasComponentType, HasNameSlotType, HasProviderHeaderType, HeaderComponentMistake, ImportFix,
+    KeyNamesNoComponent, NameSlot, NameSlotAt, PathTypeNotDeclared, ProviderHeader,
+    ProviderNotDeclared, UnresolvedWiringName,
 };
 
 /// A name that does not resolve, and what to do with the error on it, over the context's types.

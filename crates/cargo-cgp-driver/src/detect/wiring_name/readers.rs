@@ -3,18 +3,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
-use cgp::prelude::*;
-use rustc_hir::ItemKind;
-use rustc_hir::def::DefKind;
-use rustc_middle::ty::{self, GenericParamDefKind};
-use rustc_span::def_id::DefId;
-use rustc_span::{BytePos, Span};
-
-use crate::detect::wiring_name::provider_header::provider_header_at;
-use crate::detect::wiring_name::scope::module_imports;
-use crate::detect::wiring_name::slot::name_slots_at;
-use crate::detect::wiring_name::use_place::use_place;
-use crate::detect::wiring_name::{
+use cargo_cgp_wiring_names::{
     AttributePlace, AttributeReader, AttributeReaderComponent, AttributeSource, Component,
     ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
     EditablePlaceRecognizerComponent, HasComponentType, HasNameSlotType, HasProviderHeaderType,
@@ -26,6 +15,17 @@ use crate::detect::wiring_name::{
     RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
     UsePlaceFinderComponent,
 };
+use cgp::prelude::*;
+use rustc_hir::ItemKind;
+use rustc_hir::def::DefKind;
+use rustc_middle::ty::{self, GenericParamDefKind};
+use rustc_span::def_id::DefId;
+use rustc_span::{BytePos, Span};
+
+use crate::detect::wiring_name::provider_header::provider_header_at;
+use crate::detect::wiring_name::scope::module_imports;
+use crate::detect::wiring_name::slot::name_slots_at;
+use crate::detect::wiring_name::use_place::use_place;
 use crate::resolve::query::{
     HasTcx, has_one_import_path, impl_self_ty_span, is_consumer_trait, marker_to_consumer,
     provider_blanket_marker, public_dependency_path,

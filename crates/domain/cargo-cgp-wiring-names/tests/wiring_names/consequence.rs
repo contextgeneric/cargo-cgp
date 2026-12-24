@@ -6,7 +6,7 @@
 //! overflow on it, with whatever parameters the component takes, as the entry's consequence
 //! (`cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`).
 
-use cargo_cgp_driver::detect::is_unresolved_wiring_overflow;
+use cargo_cgp_wiring_names::is_unresolved_wiring_overflow;
 
 /// The requirements recorded for one unresolved value: the consumer trait for a call, and the
 /// check form for a check.

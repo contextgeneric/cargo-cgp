@@ -9,13 +9,11 @@
 
 use cargo_cgp_facts::{CanReadByteRange, CanReadSourceText, HasDefIdType, HasSpanType};
 use cargo_cgp_stage::{HasReshapeType, Suggestion};
-use cargo_cgp_wiring_names::{
-    COMPONENT_IMPORT_FIX_MESSAGE, ComponentNotImported, component_import_line,
-};
 use cgp::prelude::*;
 
-use crate::detect::wiring_name::{
-    CanCountImportPaths, CanFindUsePlace, CanRecognizeEditablePlace, HasUsePlaceType, UsePlace,
+use crate::{
+    COMPONENT_IMPORT_FIX_MESSAGE, CanCountImportPaths, CanFindUsePlace, CanRecognizeEditablePlace,
+    ComponentNotImported, HasUsePlaceType, UsePlace, component_import_line,
 };
 
 /// The fix worded `message` that makes `edits` and keeps the name at `name_span` unchanged, as a

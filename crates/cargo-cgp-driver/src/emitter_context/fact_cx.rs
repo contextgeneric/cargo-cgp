@@ -16,22 +16,25 @@ use cargo_cgp_wiring_conflicts::{
     NamespaceDescriberComponent, OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
     ProviderMarkerRecognizerComponent,
 };
+use cargo_cgp_wiring_names::{
+    AttributeReaderComponent, ComponentListerComponent, EditablePlaceRecognizerComponent,
+    ImportPathCounterComponent, KeyedConsumerFinderComponent, NameSlotListerComponent,
+    NamedDefinitionFinderComponent, ParamNameListerComponent, ProviderHeaderFinderComponent,
+    ProviderNameListerComponent, RequirementPrinterComponent, ScopeReaderComponent,
+    UsePlaceFinderComponent,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    AttributeReaderComponent, CompareKeysByUnifying, CompareSourceFiles, ComponentListerComponent,
-    CountConsumerGenerics, CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed,
-    EditablePlaceRecognizerComponent, EraseRegions, FindCheckImplBySelfTy, FindConsumerOfMarker,
-    FindFirstUse, ImportPathCounterComponent, InstantiateParam, KeyedConsumerFinderComponent,
-    ListImplementors, ListImplsBySpan, ListImplsDeclaringParam, ListOrphanImpls,
-    MatchProviderImpls, NameSlotListerComponent, NamedDefinitionFinderComponent,
-    ParamNameListerComponent, PrintAsCompiler, ProviderHeaderFinderComponent,
-    ProviderNameListerComponent, ReadHeaderFromHir, ReadImplGenerics, ReadOwnGenerics,
-    ReadParamBounds, ReadSlotsFromHir, ReadTextBeforeImpl, ReadTriggerOfTableParam, ReadUseItems,
-    RecognizeByMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
-    RecognizeRedirectLookup, RequirementPrinterComponent, ScopeReaderComponent, SearchDefinitions,
-    SearchProviderTraits, UsePlaceFinderComponent, WalkForParams,
+    CompareKeysByUnifying, CompareSourceFiles, CountConsumerGenerics, CountPathsInModules,
+    DescribeLookupTrait, DescribeLookupTraitTrimmed, EraseRegions, FindCheckImplBySelfTy,
+    FindConsumerOfMarker, FindFirstUse, InstantiateParam, ListImplementors, ListImplsBySpan,
+    ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, PrintAsCompiler,
+    ReadHeaderFromHir, ReadImplGenerics, ReadOwnGenerics, ReadParamBounds, ReadSlotsFromHir,
+    ReadTextBeforeImpl, ReadTriggerOfTableParam, ReadUseItems, RecognizeByMacroDefinition,
+    RecognizeEntryTraits, RecognizeIsProviderFor, RecognizeRedirectLookup, SearchDefinitions,
+    SearchProviderTraits, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;

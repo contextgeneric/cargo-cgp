@@ -3,7 +3,7 @@
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cgp::prelude::*;
 
-use crate::detect::wiring_name::{AttributePlace, AttributeSource};
+use crate::{AttributePlace, AttributeSource};
 
 /// Where a name sits in the wiring, over the context's types.
 #[cgp_module(HasNameSlotType)]

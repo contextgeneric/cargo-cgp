@@ -12,16 +12,13 @@
 use cargo_cgp_facts::{CanFindImportPath, CanNameItem, HasSpanType};
 use cargo_cgp_item_names::COMPONENT_MARKER_SUFFIX;
 use cargo_cgp_stage::{HasReshapeType, Suggestion};
-use cargo_cgp_wiring_names::{
-    ComponentNotImported, ComponentNotInModule, DerivedComponentName, UnresolvedWiringName,
-    derived_component_name_fix_message,
-};
 use cgp::prelude::*;
 
-use crate::detect::wiring_name::{
+use crate::{
     CanCountImportPaths, CanFindProviderHeader, CanListParamNames, CanReadAttribute, CanReadScope,
-    HasProviderHeaderType, ImportEdit, NameFix, ProviderHeader, attribute_naming,
-    is_missing_generics_text,
+    ComponentNotImported, ComponentNotInModule, DerivedComponentName, HasProviderHeaderType,
+    ImportEdit, NameFix, ProviderHeader, UnresolvedWiringName, attribute_naming,
+    derived_component_name_fix_message, is_missing_generics_text,
 };
 
 /// The component that a header derives from the trait's name `written`.

@@ -1,11 +1,11 @@
 //! Finding the header of a provider's impl by its trait's name.
 
+use cargo_cgp_wiring_names::ProviderHeader;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{GenericArg, ItemKind};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
-use crate::detect::wiring_name::ProviderHeader;
 use crate::resolve::query::{
     RustcFactTypes, local_trait_impls, provider_blanket_marker, same_range,
 };

@@ -46,9 +46,17 @@ assert_eq!(
 
 A wired provider that is not declared has a help only when a similar provider exists, and a type in
 a path only when it is a segment by itself. The crate also words the fixes that an editor can apply,
-such as the line that imports a component, and recognizes two of the compiler's messages about such
-a name. Each class of mistake is a plain struct, and a context chooses the provider that words it.
-The compiler side of `cargo-cgp` recognizes the mistakes, and this crate never sees a compiler type.
+such as the line that imports a component. Each class of mistake is a plain struct, and a context
+chooses the provider that words it.
+
+The crate also decides which of these mistakes a compiler error is about. Most wrong names fail
+while the compiler resolves names, so `PlanUnresolvedNames` takes those errors together, and says
+what to do with each one: reword it, add a fix, or drop it as the result of another. Stages take the
+errors that come later. `ConsumerTraitAsKeyStage` and `DerivedComponentWithoutArgsStage` each
+recognize a mistake, and `UnresolvedWiringOverflowStage` drops an error that follows from a wrong
+name. A decision asks about the program: where in the wiring the name is, which components exist,
+and what a module imports. A test can answer that from lists, since neither the questions nor the
+answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

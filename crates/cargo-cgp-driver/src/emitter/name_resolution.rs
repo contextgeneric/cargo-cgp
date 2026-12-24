@@ -10,16 +10,15 @@ use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlanner, PlanBesideFix};
 use cargo_cgp_signals::unresolved_type_name;
 use cargo_cgp_stage::{HasReshapeType, Suggestion};
 use cargo_cgp_wiring_names::{
-    UnresolvedWiringName, is_missing_type_parameter_help_text, unresolved_type_in_module,
+    HasNamesPlanType, NameAction, PlanUnresolvedNames, UnresolvedNameCandidate,
+    UnresolvedNamesPlan, UnresolvedWiringName, is_missing_type_parameter_help_text,
+    unresolved_type_in_module,
 };
 use cgp::prelude::*;
 use rustc_errors::codes::E0425;
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};
 use rustc_span::Span;
 
-use crate::detect::{
-    HasNamesPlanType, NameAction, PlanUnresolvedNames, UnresolvedNameCandidate, UnresolvedNamesPlan,
-};
 use crate::emitter::buffer::BufEntry;
 use crate::emitter::buffer_pass::buffer_pass;
 use crate::emitter::edit::{main_message_text, push_suggestion, retain_suggestions, subdiag};
