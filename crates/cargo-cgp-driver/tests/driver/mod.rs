@@ -25,3 +25,4 @@ pub mod subject;
 pub mod symbols;
 pub mod transform;
 pub mod unresolved_overflow;
+pub mod wiring_entries;

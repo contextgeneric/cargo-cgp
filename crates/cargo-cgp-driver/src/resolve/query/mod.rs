@@ -36,6 +36,7 @@ mod trait_items_named;
 mod traits_with_method;
 mod unify_call_inputs;
 mod unknowns;
+mod wiring_entries;
 mod written_order;
 
 pub use argument_ty::*;
@@ -67,4 +68,5 @@ pub use trait_items_named::*;
 pub use traits_with_method::*;
 pub use unify_call_inputs::*;
 pub use unknowns::*;
+pub use wiring_entries::*;
 pub use written_order::*;

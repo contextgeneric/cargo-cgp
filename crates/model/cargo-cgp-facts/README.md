@@ -61,10 +61,12 @@ assert_eq!(cx.missing_field(1), None);
 traits of this form, for a definition, a place in the source, a trait with its arguments, and a
 requirement that such a trait holds.
 
-Three more questions have a trait each. `CanNameItem` asks for the name of a definition, and
-`CanReadByteRange` for the bytes that a place in the source covers. `CanDescribeKeyByOwnName` asks
-how the program wrote the key of an entry in its wiring. In `cargo-cgp` itself, the context holds the
-compiler's handle, and a provider reads the answer from there.
+More questions have a trait each. `CanNameItem` asks for the name of a definition, and
+`CanReadByteRange` for the bytes that a place in the source covers. `CanListWiringEntries` asks which
+entries a program's wiring holds, and `CanDescribeKeyByOwnName` how the program wrote the key of one.
+An entry comes back as a `WiringEntry`, with the impl behind it, its table, and its key. In
+`cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
+there.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

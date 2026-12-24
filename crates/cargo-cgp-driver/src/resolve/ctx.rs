@@ -14,6 +14,7 @@ use cargo_cgp_facts::{
     ByteRangeReaderComponent, DefIdTypeProviderComponent, ItemNamerComponent,
     ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, SpanTypeProviderComponent,
     SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -24,7 +25,7 @@ use rustc_span::def_id::DefId;
 
 use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
-    DecodeSymbolFromTy, DescribeKeyTrimmed, NameItemByDefId, ReadRangeOfSpan,
+    DecodeSymbolFromTy, DescribeKeyTrimmed, ListEntriesFromImpls, NameItemByDefId, ReadRangeOfSpan,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -50,6 +51,7 @@ delegate_components! {
         ByteRangeReaderComponent: ReadRangeOfSpan,
         ItemNamerComponent: NameItemByDefId,
         OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
+        WiringEntryListerComponent: ListEntriesFromImpls,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -73,6 +75,7 @@ check_components! {
         ByteRangeReaderComponent,
         ItemNamerComponent,
         OwnNameKeyDescriberComponent,
+        WiringEntryListerComponent,
         [
             CauseReconcilerComponent,
             DataStateRecognizerComponent,
