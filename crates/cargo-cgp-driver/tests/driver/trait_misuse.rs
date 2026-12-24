@@ -64,14 +64,15 @@ fn read_trait<'a, 'tcx>(
 
 // Property: an impl of `#[cgp_impl]` has the trait of its header and each of its bounds, with the
 //   arguments in the written order, the context after the lifetimes, and the associated items last.
-//   A bound is told by what it is on.
+//   A bound is told by what it is on, and one whose trait does not resolve is left out. The bounds
+//   beside the parameters come before those of the `where` clause.
 #[test]
 fn an_impl_is_read_as_its_source_writes_it() {
     let items = format!(
         "{IMPORTS}
         pub trait Sized2<T, const N: usize> {{}}
         #[cgp_impl(new ReadThrough<Inner>)]
-        #[uses(Reader<'static, u8>, Iterator<Item = u8>, Sized2<u8, 3>)]
+        #[uses(Reader<'static, u8>, Unknown<u8>, Iterator<Item = u8>, Sized2<_, 3>)]
         #[use_provider(Inner: CanRead<'a, T>)]
         impl<'a, Inner: Clone, T> Reader<'a, T>
         where
@@ -100,7 +101,7 @@ fn an_impl_is_read_as_its_source_writes_it() {
             )
         );
         assert_eq!(header.trait_did, definition(cx, "shop::Reader"));
-        let mut bounds: Vec<_> = found
+        let bounds: Vec<_> = found
             .bounds
             .iter()
             .map(|bound| {
@@ -108,24 +109,9 @@ fn an_impl_is_read_as_its_source_writes_it() {
                 (bound.bounded, name, arguments)
             })
             .collect();
-        bounds.sort_by_key(|(_, name, _)| name.clone());
         let expected = [
-            (
-                BoundedType::Param,
-                "CanRead",
-                vec![
-                    own(ArgumentKind::Lifetime, "'a"),
-                    context(),
-                    own(ArgumentKind::Type, "T"),
-                ],
-            ),
             (BoundedType::Param, "Clone", vec![]),
             (BoundedType::Other, "Clone", vec![]),
-            (
-                BoundedType::Context,
-                "Iterator",
-                vec![own(ArgumentKind::AssociatedItem, "Item = u8")],
-            ),
             (
                 BoundedType::Context,
                 "Reader",
@@ -136,8 +122,22 @@ fn an_impl_is_read_as_its_source_writes_it() {
             ),
             (
                 BoundedType::Context,
+                "Iterator",
+                vec![own(ArgumentKind::AssociatedItem, "Item = u8")],
+            ),
+            (
+                BoundedType::Context,
                 "Sized2",
-                vec![own(ArgumentKind::Type, "u8"), own(ArgumentKind::Other, "3")],
+                vec![own(ArgumentKind::Other, "_"), own(ArgumentKind::Other, "3")],
+            ),
+            (
+                BoundedType::Param,
+                "CanRead",
+                vec![
+                    own(ArgumentKind::Lifetime, "'a"),
+                    context(),
+                    own(ArgumentKind::Type, "T"),
+                ],
             ),
         ]
         .map(|(bounded, name, arguments)| (bounded, name.to_owned(), arguments));
@@ -347,7 +347,8 @@ fn the_type_parameters_of_a_trait_are_counted() {
 }
 
 // Property: a provider lacks its marker exactly when no `IsProviderFor` impl is for it and the
-//   component, whatever arguments or contexts such an impl is for.
+//   component, whatever arguments or contexts such an impl is for. One for every type counts for
+//   none.
 #[test]
 fn a_marker_is_looked_for_by_provider_and_component() {
     let items = format!(
@@ -358,7 +359,9 @@ fn a_marker_is_looked_for_by_provider_and_component() {
         pub struct ForOther;
         impl<'a, T, Context> IsProviderFor<ReaderComponent<'a, T>, Context, ()> for ForOther {{}}
         pub struct ForOne<T>(pub T);
-        impl IsProviderFor<GreeterComponent, u8, ()> for ForOne<u8> {{}}"
+        impl IsProviderFor<GreeterComponent, u8, ()> for ForOne<u8> {{}}
+        pub struct AnyKey;
+        impl<Provider> IsProviderFor<AnyKey, u8, ()> for Provider {{}}"
     );
     with_names(&items, |cx, _| {
         let key_of = |name: &str| {
@@ -366,6 +369,8 @@ fn a_marker_is_looked_for_by_provider_and_component() {
             key.expect("a provider trait has a key")
         };
         let (greeter, reader) = (key_of("shop::Greeter"), key_of("shop::Reader"));
+        // Its one impl is for every type.
+        let any_key = cx.tcx.type_of(definition(cx, "AnyKey")).skip_binder();
         for (provider, key, expected) in [
             ("shop::GreetHello", greeter, false),
             ("shop::GreetHello", reader, true),
@@ -373,6 +378,7 @@ fn a_marker_is_looked_for_by_provider_and_component() {
             ("ForOther", greeter, true),
             ("ForOther", reader, false),
             ("ForOne", greeter, false),
+            ("ByHand", any_key, true),
             ("ByHand", cx.tcx.types.u8, false),
         ] {
             let provider_did = definition(cx, provider);

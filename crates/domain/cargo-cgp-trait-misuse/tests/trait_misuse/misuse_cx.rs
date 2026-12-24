@@ -76,7 +76,7 @@ pub fn shop() -> ProgramCx {
     }
 }
 
-/// The place where the test impls start.
+/// The place of each test impl.
 pub const IMPL: At = At {
     range: ByteRange { lo: 100, hi: 200 },
     text: None,

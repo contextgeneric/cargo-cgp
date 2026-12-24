@@ -52,14 +52,14 @@ Each class of mistake is a plain struct, and a context chooses the provider that
 The crate also decides which of these mistakes a compiler error is about. `CgpImplMisuseStage` takes
 the errors on a wrong trait in a provider's header or in a bound on an inner provider,
 `ProviderTraitInUsesStage` those on a provider trait in a dependency, and `ReportMacrolessProvider`
-those on a provider without its macro. Each reads the code of an error, and then asks about the
+those on a provider without its macro. Each reads the error itself first, and then asks about the
 program: which impls the macros wrote, which traits the source of an impl names, and which component
 a trait belongs to. A test can answer that from lists, since neither the questions nor the answers
 name a compiler type.
 
 One mistake often gives several errors. `CgpImplMisuseStage` drops those in the same impl that
-follow from the wrong trait, and `DropMacrolessConsequence` those on a provider that is already
-reported.
+follow from the wrong trait, and `DropMacrolessConsequence` those that only repeat that a provider
+lacks its macro.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

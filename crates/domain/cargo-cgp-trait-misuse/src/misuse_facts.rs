@@ -99,8 +99,8 @@ pub mod written_impl_types {
         /// of CGP or of the program wrote. The trait of a `#[cgp_fn]` stands on the function's
         /// name, so it counts.
         pub is_header_written: bool,
-        /// The trait bounds, in the order of the impl's generics. A bound whose trait does not
-        /// resolve is left out.
+        /// The trait bounds of the expanded impl: those beside its parameters, and then those of
+        /// its `where` clause. A bound whose trait does not resolve is left out.
         pub bounds: Vec<WrittenBound>,
     }
 
@@ -120,9 +120,9 @@ pub mod written_impl_types {
 #[cgp_component(ContextImplLister)]
 #[use_type(HasWrittenImplTypes.ContextImpl)]
 pub trait CanListContextImpls {
-    /// The trait impls of this crate that have a type parameter named `__Context__`. A
-    /// `#[cgp_impl]` whose header names no context, a `#[cgp_fn]`, a `#[cgp_module]`, and a
-    /// component's own blanket impls have one.
+    /// The trait impls of this crate that have a type parameter named `__Context__`, in the order
+    /// of the crate's items. A `#[cgp_impl]` whose header names no context, a `#[cgp_fn]`, a
+    /// `#[cgp_module]`, and a component's own blanket impls have one.
     ///
     /// The answer reads the source of the impls and what their paths resolve to. It works out no
     /// impl, so a decision can ask while the compiler does.
@@ -153,7 +153,8 @@ pub trait CanCountTypeParams {
 pub trait CanRecognizeMissingMarker {
     /// Whether no impl of `IsProviderFor` is for the type `provider` and the component `key`. One
     /// for some contexts alone, or for some arguments of the type or the key, is such an impl too.
+    /// One for a type parameter is not.
     ///
-    /// `false` when `key` is no struct, enum, or union.
+    /// `false` when `key` is no struct, enum, or union, and in a program without `IsProviderFor`.
     fn lacks_marker(&self, provider: DefId, key: Ty) -> bool;
 }
