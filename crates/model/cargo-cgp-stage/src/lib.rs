@@ -4,6 +4,7 @@
 
 mod buffered;
 mod class_reshape;
+mod fact_cx;
 mod first_take;
 mod read;
 mod report_once;
@@ -15,6 +16,7 @@ pub use buffered::{
     UnprovableRequirementReader, UnprovableRequirementReaderComponent,
 };
 pub use class_reshape::{ReshapeBesideFix, ReshapeOf};
+pub use fact_cx::{FactCxBuilder, FactCxBuilderComponent, HasFactCx};
 pub use read::{
     ArgumentReader, ArgumentReaderComponent, CanReadArgument, CanReadDiagnostic, CanReadSpans,
     CanSearchMessages, DiagnosticReader, DiagnosticReaderComponent, MessageSearcher,

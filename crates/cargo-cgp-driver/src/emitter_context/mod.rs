@@ -7,6 +7,7 @@
 
 mod check_entry;
 mod crate_facts;
+mod fact_cx;
 mod human_emitter;
 mod install;
 mod json_emitter;
@@ -18,6 +19,7 @@ mod wiring;
 
 pub use check_entry::*;
 pub use crate_facts::*;
+pub use fact_cx::*;
 pub use human_emitter::*;
 pub use install::install;
 pub use json_emitter::*;

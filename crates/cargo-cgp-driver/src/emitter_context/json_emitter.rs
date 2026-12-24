@@ -14,8 +14,8 @@ use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_stage::{
     ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
-    DiagnosticTypeProviderComponent, MessageSearcherComponent, SpanReaderComponent, StageComponent,
-    UnprovableRequirementReaderComponent,
+    DiagnosticTypeProviderComponent, FactCxBuilderComponent, MessageSearcherComponent,
+    SpanReaderComponent, StageComponent, UnprovableRequirementReaderComponent,
 };
 use cgp::core::field::types::Life;
 use cgp::prelude::*;
@@ -91,6 +91,7 @@ delegate_components! {
             UnprovableRequirementReaderComponent,
             CrateFactReaderComponent,
             MessageCxBuilderComponent,
+            FactCxBuilderComponent,
             CheckEntryPreferrerComponent,
             DiagnosticResolverComponent,
             StageComponent,
@@ -114,6 +115,7 @@ check_components! {
             CrateFactReaderComponent,
         ],
         MessageCxBuilderComponent: Life<'a>,
+        FactCxBuilderComponent: (Life<'a>, TyCtxt<'tcx>),
         [CheckEntryPreferrerComponent, DiagnosticResolverComponent, StageComponent]: TyCtxt<'tcx>,
         [
             CauseDescriberComponent,

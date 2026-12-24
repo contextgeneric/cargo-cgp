@@ -13,8 +13,8 @@ use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_stage::{
     ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
-    DiagnosticTypeProviderComponent, MessageSearcherComponent, SpanReaderComponent, StageComponent,
-    UnprovableRequirementReaderComponent,
+    DiagnosticTypeProviderComponent, FactCxBuilderComponent, MessageSearcherComponent,
+    SpanReaderComponent, StageComponent, UnprovableRequirementReaderComponent,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -34,7 +34,8 @@ use crate::emitter::{
     UnresolvedWiringOverflowStage, UntypedRaiseStage, WiringConflictStage, WrapForeignErrorStage,
 };
 use crate::emitter_context::{
-    BuildMessageCx, PreferEntryWithObligation, ReadCrateFactsFromTls, ResolveThroughAnchors,
+    BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,
+    ResolveThroughAnchors,
 };
 
 /// What every context wires alike. A context delegates each component here, and fixes the type of
@@ -55,6 +56,7 @@ delegate_components! {
         UnprovableRequirementReaderComponent: ReadRequirementsFromCore,
         CrateFactReaderComponent: ReadCrateFactsFromTls,
         MessageCxBuilderComponent: BuildMessageCx,
+        FactCxBuilderComponent: BuildRustcCx,
         CheckEntryPreferrerComponent: PreferEntryWithObligation,
         DiagnosticResolverComponent: ResolveThroughAnchors,
         LeafTypeProviderComponent: UseType<Leaf>,
