@@ -1,0 +1,64 @@
+//! `CanFindCallTraits` on the compiler's context, over the traits of a program and of CGP.
+
+use cargo_cgp_facts::{CallTrait, CanFindCallTraits as _};
+
+use crate::driver::subject::with_subject;
+
+/// Traits that declare a method `serve`: a blanket trait before two components, a provider trait
+/// with each component, an ordinary trait with an impl for every type, and a component whose
+/// `serve` takes no receiver.
+const SHOP: &str = "#[cgp_fn(CanRunAll)]\n\
+                    #[uses(CanRunOne)]\n\
+                    pub fn serve(&self) {}\n\
+                    #[cgp_component(OneRunner)]\n\
+                    pub trait CanRunOne { fn serve(&self); }\n\
+                    #[cgp_component(OtherRunner)]\n\
+                    pub trait CanRunOther { fn serve(&self, other: u8); }\n\
+                    #[cgp_component(StaticRunner)]\n\
+                    pub trait CanRunStatic { fn serve(); }\n\
+                    pub trait Plain { fn serve(&self); }\n\
+                    impl<T: Clone> Plain for T { fn serve(&self) {} }";
+
+/// Check the traits that the compiler's context finds for a call of `method`, in their order.
+fn check_traits(method: &str, expected: &[(&str, CallTrait)]) {
+    with_subject(SHOP, "Subject = u8", |cx, _, _| {
+        let found = cx.call_traits(method);
+        for &(trait_did, method_did, _) in &found {
+            assert_eq!(cx.tcx.parent(method_did), trait_did);
+            assert_eq!(cx.tcx.item_name(method_did).as_str(), method);
+        }
+        let names: Vec<_> = found
+            .iter()
+            .map(|&(trait_did, _, kind)| (cx.tcx.item_name(trait_did).to_string(), kind))
+            .collect();
+        let expected: Vec<_> = expected
+            .iter()
+            .map(|&(name, kind)| (name.to_owned(), kind))
+            .collect();
+        assert_eq!(names, expected, "the traits of `{method}`");
+    });
+}
+
+// Property: every component with such a method comes before every blanket trait, and a trait that
+//   is neither, or whose function takes no receiver, is left out.
+#[test]
+fn components_come_before_blanket_traits() {
+    check_traits(
+        "serve",
+        &[
+            ("CanRunOne", CallTrait::Consumer),
+            ("CanRunOther", CallTrait::Consumer),
+            ("CanRunAll", CallTrait::Blanket),
+        ],
+    );
+}
+
+// Property: a method of an ordinary trait, of a blanket trait of CGP's own, or of no trait has
+//   none, and a component of CGP's has its method.
+#[test]
+fn only_a_trait_of_cgp_counts() {
+    check_traits("into", &[]);
+    check_traits("upcast", &[]);
+    check_traits("no_such_method", &[]);
+    check_traits("compute", &[("CanCompute", CallTrait::Consumer)]);
+}

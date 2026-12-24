@@ -1,6 +1,7 @@
 pub mod anchors;
 pub mod args;
 pub mod builder_steps;
+pub mod call_traits;
 pub mod cgp_impl_misuse;
 pub mod components;
 pub mod containment;

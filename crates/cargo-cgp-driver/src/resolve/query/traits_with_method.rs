@@ -1,11 +1,12 @@
 //! The traits a method call by a given name could resolve through.
 
-use cargo_cgp_facts::CallTrait;
+use cargo_cgp_facts::{CallTrait, CallTraitFinder, CallTraitFinderComponent, HasDefIdType};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Symbol;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{is_blanket_trait, is_consumer_trait, trait_items_named};
+use crate::resolve::query::{HasTcx, is_blanket_trait, is_consumer_trait, trait_items_named};
 
 /// Every trait declaring a `self`-receiver associated fn named `method` that a call by that name
 /// could resolve through (the candidates
@@ -45,4 +46,14 @@ pub fn traits_with_method(tcx: TyCtxt<'_>, method: Symbol) -> Vec<(DefId, DefId,
     // A stable sort keeps each kind in the order the traits were listed.
     found.sort_by_key(|&(_, _, kind)| kind as u8);
     found
+}
+
+/// Searches every trait for the method, as [`traits_with_method`] does.
+#[cgp_impl(new SearchTraitsWithMethod)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> CallTraitFinder {
+    fn call_traits(&self, method: &str) -> Vec<(DefId, DefId, CallTrait)> {
+        traits_with_method(self.tcx(), Symbol::intern(method))
+    }
 }

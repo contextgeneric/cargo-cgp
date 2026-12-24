@@ -13,16 +13,16 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_facts::{
     AbstractTypeReaderComponent, BuilderStepMethodNamerComponent, BuilderStepReaderComponent,
-    ByteRangeReaderComponent, ComponentKeyReaderComponent, ComponentParamsReaderComponent,
-    ConsumerTraitFinderComponent, ContextParamFinderComponent, DefIdTypeProviderComponent,
-    DelegateReaderComponent, DispatchStepReaderComponent, DispatchWalkReaderComponent,
-    HoldsCheckerComponent, HoldsUnderCheckerComponent, ItemNamerComponent, KeyDescriberComponent,
-    KeyedTraitFinderComponent, LocalTypeRecognizerComponent, MacroImplRecognizerComponent,
-    NamespaceRecognizerComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
-    OwnerImplFinderComponent, PathSplitterComponent, ProjectionResolverComponent,
-    ProviderTraitFinderComponent, RedirectReaderComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
-    WiringEntryListerComponent,
+    ByteRangeReaderComponent, CallTraitFinderComponent, ComponentKeyReaderComponent,
+    ComponentParamsReaderComponent, ConsumerTraitFinderComponent, ContextParamFinderComponent,
+    DefIdTypeProviderComponent, DelegateReaderComponent, DispatchStepReaderComponent,
+    DispatchWalkReaderComponent, HoldsCheckerComponent, HoldsUnderCheckerComponent,
+    ItemNamerComponent, KeyDescriberComponent, KeyedTraitFinderComponent,
+    LocalTypeRecognizerComponent, MacroImplRecognizerComponent, NamespaceRecognizerComponent,
+    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnerImplFinderComponent,
+    PathSplitterComponent, ProjectionResolverComponent, ProviderTraitFinderComponent,
+    RedirectReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
+    TraitRefTypeProviderComponent, TyTypeProviderComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -39,7 +39,7 @@ use crate::resolve::query::{
     ReadDelegateItem, ReadFirstVariant, ReadMarkerSupertrait, ReadProviderBlanket,
     ReadProviderGenerics, ReadRangeOfSpan, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
     RecognizeNamespaceByImpls, RenderRedirectPath, SearchConsumerBlankets, SearchProviderBlankets,
-    SplitPathCons,
+    SearchTraitsWithMethod, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -89,6 +89,7 @@ delegate_components! {
         KeyDescriberComponent: DescribeKeyByShortestPath,
         MacroImplRecognizerComponent: RecognizeByExpansion,
         ContextParamFinderComponent: ReadContextParam,
+        CallTraitFinderComponent: SearchTraitsWithMethod,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -134,6 +135,7 @@ check_components! {
         KeyDescriberComponent,
         MacroImplRecognizerComponent,
         ContextParamFinderComponent,
+        CallTraitFinderComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,
