@@ -5,6 +5,7 @@ pub mod cgp_impl_misuse;
 pub mod components;
 pub mod containment;
 pub mod crate_facts;
+pub mod data_traits;
 pub mod deferred;
 pub mod dispatch_walks;
 pub mod emitter_core;

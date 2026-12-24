@@ -83,6 +83,8 @@ More questions have a trait each:
 - **Extensible data:** `CanReadBuilderStep` asks what a builder step builds, and
   `CanNameBuilderStepMethod` which method runs the step. `CanReadDispatchWalk` asks which method a
   hidden trait runs on the variants of an enum, and `CanReadDispatchStep` which variant is next.
+  `CanRecognizeDataTrait` asks whether a trait belongs to CGP's extensible data, and
+  `CanNameDataDerive` which derive implements it.
 
 In `cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
 there.

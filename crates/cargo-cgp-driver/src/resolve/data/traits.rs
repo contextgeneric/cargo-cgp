@@ -1,13 +1,18 @@
 //! Which traits are CGP's extensible-data traits, and which of their obligations are plumbing.
 
+use cargo_cgp_facts::{
+    DataDeriveNamer, DataDeriveNamerComponent, DataTraitRecognizer, DataTraitRecognizerComponent,
+    HasDefIdType,
+};
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CGP_FIELD_EXTRA_CRATE, CONS_TYPE, DATA_DERIVES,
     EITHER_TYPE, FIELD_ACCESS_TRAITS, NIL_TYPE, VOID_TYPE,
 };
+use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::is_cgp_item;
+use crate::resolve::query::{HasTcx, is_cgp_item};
 
 /// Whether `did` is one of CGP's extensible-data traits: a trait the `cgp-field` or
 /// `cgp-field-extra` crate defines (the builders, extractors, casts, and their optional and
@@ -59,4 +64,24 @@ pub fn data_derive(tcx: TyCtxt<'_>, did: DefId) -> Option<&'static str> {
         .iter()
         .find(|(trait_name, _)| is_cgp_item(tcx, did, trait_name, CGP_FIELD_CRATE))
         .map(|&(_, derive)| derive)
+}
+
+/// Recognizes a trait by the crate that defines it, as [`is_data_trait`] does.
+#[cgp_impl(new RecognizeByFieldCrates)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> DataTraitRecognizer {
+    fn is_data_trait(&self, trait_did: DefId) -> bool {
+        is_data_trait(self.tcx(), trait_did)
+    }
+}
+
+/// Looks the trait up in the list of what each derive implements, as [`data_derive`] does.
+#[cgp_impl(new LookUpDerive)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> DataDeriveNamer {
+    fn data_derive(&self, trait_did: DefId) -> Option<&'static str> {
+        data_derive(self.tcx(), trait_did)
+    }
 }

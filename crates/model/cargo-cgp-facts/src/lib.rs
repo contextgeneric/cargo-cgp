@@ -5,6 +5,7 @@
 mod builder_step;
 mod byte_range;
 mod component;
+mod data_trait;
 mod dispatch_walk;
 mod item_name;
 mod key;
@@ -29,6 +30,10 @@ pub use component::{
     ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
     ComponentParamsReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
     KeyedTraitFinder, KeyedTraitFinderComponent, ProviderTraitFinder, ProviderTraitFinderComponent,
+};
+pub use data_trait::{
+    CanNameDataDerive, CanRecognizeDataTrait, DataDeriveNamer, DataDeriveNamerComponent,
+    DataTraitRecognizer, DataTraitRecognizerComponent,
 };
 pub use dispatch_walk::{
     CanReadDispatchStep, CanReadDispatchWalk, DispatchStepReader, DispatchStepReaderComponent,
