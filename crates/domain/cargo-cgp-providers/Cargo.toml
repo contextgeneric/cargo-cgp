@@ -14,10 +14,12 @@ categories   = { workspace = true }
 [dependencies]
 cargo-cgp-cause = { workspace = true }
 cargo-cgp-facts = { workspace = true }
+cargo-cgp-wiring = { workspace = true }
 cgp = { workspace = true }
 
 [dev-dependencies]
 cargo-cgp-partial = { workspace = true }
+cargo-cgp-wiring-key = { workspace = true }
 
 [lints]
 workspace = true

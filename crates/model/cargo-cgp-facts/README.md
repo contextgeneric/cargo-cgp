@@ -84,6 +84,7 @@ More questions have a trait each:
   maps its key to, and `CanReadJoinedDelegate` what an entry for every key, such as the join of a
   namespace, maps one key to. `CanReadRedirect` asks which path an entry redirects a key to.
   `CanDescribeKey` words a key as well, with each type by its shortest path.
+  `CanRecognizeDeadEndLookup` asks whether a failed lookup only follows from another failure.
 - **Impls:** `CanFindOwnerImpl` asks whether a type implements a trait by an impl of its own.
   `CanCheckHolds` asks whether the impls satisfy a requirement, and `CanCheckHoldsUnder` whether
   they do together with the bounds that a definition declares. `CanRecognizeMacroImpl` asks whether

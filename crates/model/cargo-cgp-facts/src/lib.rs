@@ -8,6 +8,7 @@ mod byte_range;
 mod call_trait;
 mod component;
 mod data_trait;
+mod dead_end_lookup;
 mod dispatch_walk;
 mod import_path;
 mod item_name;
@@ -41,6 +42,9 @@ pub use component::{
 pub use data_trait::{
     CanNameDataDerive, CanRecognizeDataTrait, DataDeriveNamer, DataDeriveNamerComponent,
     DataTraitRecognizer, DataTraitRecognizerComponent,
+};
+pub use dead_end_lookup::{
+    CanRecognizeDeadEndLookup, DeadEndLookupRecognizer, DeadEndLookupRecognizerComponent,
 };
 pub use dispatch_walk::{
     CanReadDispatchStep, CanReadDispatchWalk, DispatchStepReader, DispatchStepReaderComponent,

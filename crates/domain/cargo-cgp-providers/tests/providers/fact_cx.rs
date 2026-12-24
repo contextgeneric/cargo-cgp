@@ -1,21 +1,33 @@
 //! A fact context that answers from lists, in place of the compiler.
 
+use cargo_cgp_cause::LeafTypeProviderComponent;
 use cargo_cgp_facts::{
     ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
     ComponentParamsReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
-    DefIdTypeProviderComponent, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
-    HasWiringEntryType, ItemNamer, ItemNamerComponent, ObligationTypeProviderComponent,
-    TraitRefTypeProviderComponent, TyRenderer, TyRendererComponent, TyTypeProviderComponent,
-    WiringEntry, WiringEntryLister, WiringEntryListerComponent,
+    DeadEndLookupRecognizerComponent, DefIdTypeProviderComponent, HasDefIdType, HasObligationType,
+    HasTraitRefType, HasTyType, HasWiringEntryType, ItemNamer, ItemNamerComponent,
+    JoinedDelegateReaderComponent, KeyDescriberComponent, NilRecognizerComponent,
+    ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent,
+    PathSplitterComponent, TraitRefTypeProviderComponent, TyPrinterComponent, TyRenderer,
+    TyRendererComponent, TyTypeProviderComponent, TypeNamerComponent, WiringEntry,
+    WiringEntryLister, WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
-    AdapterReader, AdapterReaderComponent, CoreProvider, CoreProviderReader,
-    CoreProviderReaderComponent, HasProviderSlotType, ImplMatcher, ImplMatcherComponent,
-    JudgeEachArgument, KeyMatcher, KeyMatcherComponent, OtherArgumentsFinderComponent,
+    AdapterReader, AdapterReaderComponent, BlanketDeadEndRecognizer,
+    BlanketDeadEndRecognizerComponent, CoreProvider, CoreProviderReader,
+    CoreProviderReaderComponent, DispatchLookupRecognizer, DispatchLookupRecognizerComponent,
+    HasProviderSlotType, HasUnmetLookupType, ImplMatcher, ImplMatcherComponent, JudgeEachArgument,
+    KeyMatcher, KeyMatcherComponent, NotAProvider, OtherArgumentsFinderComponent,
     ProvidedTraitFinder, ProvidedTraitFinderComponent, ProviderForImplFinder,
-    ProviderForImplFinderComponent, ProviderRequirementReader, ProviderRequirementReaderComponent,
-    ProviderSlot, ProviderSlotReader, ProviderSlotReaderComponent, SlotChecker,
-    SlotCheckerComponent, WrittenDelegateReader, WrittenDelegateReaderComponent,
+    ProviderForImplFinderComponent, ProviderForOtherArguments, ProviderRequirementReader,
+    ProviderRequirementReaderComponent, ProviderSlot, ProviderSlotReader,
+    ProviderSlotReaderComponent, RecognizeLookupWithoutShape, SlotChecker, SlotCheckerComponent,
+    TraitNamer, TraitNamerComponent, UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
+    WiringWithoutProviderFor, WrittenDelegateReader, WrittenDelegateReaderComponent,
+};
+use cargo_cgp_wiring::{
+    MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NamespaceJoinReaderComponent,
+    PathRendererComponent, RegisteredPathFinderComponent, SegmentComparerComponent,
 };
 use cgp::prelude::*;
 
@@ -26,6 +38,8 @@ pub enum TestTy {
     Named(&'static str),
     /// The struct of the first name with the struct of the second as its argument.
     Applied(&'static str, &'static str),
+    /// A path of one segment.
+    Path(&'static str),
     /// A type parameter. As a key, it stands for every key, and an argument that is one in an impl
     /// is any type.
     Param,
@@ -61,6 +75,20 @@ pub struct TestComponent {
     /// The names of the parameters of the provider trait after the provider, the context included.
     pub params: &'static [&'static str],
 }
+
+/// The causes that a lookup can be, those of `cargo-cgp-wiring` and of this crate.
+#[derive(Debug, Clone, PartialEq, Eq, CgpData)]
+pub enum TestLeaf {
+    MissingWiring(MissingWiring),
+    MissingRedirectWiring(MissingRedirectWiring),
+    MissingDispatchEntry(MissingDispatchEntry),
+    NotAProvider(NotAProvider),
+    ProviderForOtherArguments(ProviderForOtherArguments),
+    WiringWithoutProviderFor(WiringWithoutProviderFor),
+}
+
+/// The trait of a lookup in a wiring table.
+pub const LOOKUP_TRAIT: &str = "DelegateComponent";
 
 /// The impl of an entry that a macro wrote. Any other is named after the provider that it maps its
 /// key to, and the program wrote it.
@@ -118,10 +146,11 @@ impl TestFactCx {
 }
 
 /// The type `ty` as a message names it.
-fn render(ty: TestTy) -> String {
+pub fn render(ty: TestTy) -> String {
     match ty {
         TestTy::Named(name) => name.to_owned(),
         TestTy::Applied(name, arg) => format!("{name}<{arg}>"),
+        TestTy::Path(segment) => format!("PathCons<{segment}>"),
         TestTy::Param => "_".to_owned(),
         TestTy::Lifetime => "'_".to_owned(),
     }
@@ -417,6 +446,66 @@ impl ConsumerTraitFinder for TestFactCx {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl OwnerImplFinder for TestFactCx {
+    fn owner_has_impl_of(&self, trait_did: DefId, owner: Ty) -> bool {
+        assert_eq!(
+            trait_did, LOOKUP_TRAIT,
+            "the entries of a table are asked for alone"
+        );
+        self.entries.iter().any(|entry| entry.table == owner)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy}, HasTraitRefType.{TraitRef = TestBound})]
+impl BlanketDeadEndRecognizer for TestFactCx {
+    fn is_blanket_dead_end(&self, owner: Ty, parent: TraitRef) -> bool {
+        parent.ty == owner && self.has_impl(owner, parent.trait_name)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy}, HasTraitRefType.{TraitRef = TestBound})]
+impl DispatchLookupRecognizer {
+    fn is_dispatch_lookup(&self, owner: Ty, parent: TraitRef) -> bool {
+        matches!(parent.ty, TestTy::Applied(_, table) if TestTy::Named(table) == owner)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasUnmetLookupType.{open UnmetLookup},
+)]
+impl UnmetLookupReader {
+    fn unmet_lookup(
+        &self,
+        bound: TraitRef,
+        context: Ty,
+        parent: Option<TraitRef>,
+    ) -> Option<UnmetLookup> {
+        (bound.trait_name == LOOKUP_TRAIT).then(|| UnmetLookup {
+            lookup_trait: bound.trait_name,
+            owner: bound.ty,
+            key: bound.args[0],
+            context,
+            parent,
+        })
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTraitRefType.{TraitRef = TestBound})]
+impl TraitNamer {
+    fn trait_name(&self, obligation: TraitRef) -> String {
+        obligation.trait_name.to_owned()
+    }
+}
+
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -424,6 +513,8 @@ delegate_components! {
         ObligationTypeProviderComponent: UseType<TestRequirement>,
         TraitRefTypeProviderComponent: UseType<TestBound>,
         OtherArgumentsFinderComponent: JudgeEachArgument,
+        DeadEndLookupRecognizerComponent: RecognizeLookupWithoutShape,
+        LeafTypeProviderComponent: UseType<TestLeaf>,
         [
             WiringEntryListerComponent,
             TyRendererComponent,
@@ -441,6 +532,21 @@ delegate_components! {
             CoreProviderReaderComponent,
             ComponentParamsReaderComponent,
             ConsumerTraitFinderComponent,
+            OwnerImplFinderComponent,
+            BlanketDeadEndRecognizerComponent,
+            DispatchLookupRecognizerComponent,
+            UnmetLookupReaderComponent,
+            TraitNamerComponent,
+            KeyDescriberComponent,
+            PathSplitterComponent,
+            PathRendererComponent,
+            SegmentComparerComponent,
+            TypeNamerComponent,
+            TyPrinterComponent,
+            NilRecognizerComponent,
+            NamespaceJoinReaderComponent,
+            JoinedDelegateReaderComponent,
+            RegisteredPathFinderComponent,
         ]: AnswerFromLists,
     }
 }

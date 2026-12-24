@@ -17,6 +17,7 @@ mod provided_components;
 mod provider_slot;
 mod reconcile;
 mod unmet_lookup;
+mod unmet_lookup_cause;
 
 pub use adapters::{
     AdapterReader, AdapterReaderComponent, CanCheckSlot, CanFindWrappingAdapters, CanReadAdapters,
@@ -55,7 +56,11 @@ pub use provider_slot::{
 pub use reconcile::ReconcileNotAProvider;
 pub use unmet_lookup::{
     BlanketDeadEndRecognizer, BlanketDeadEndRecognizerComponent, CanFindOtherArguments,
-    CanRecognizeBlanketDeadEnd, CanRecognizeDispatchLookup, DispatchLookupRecognizer,
-    DispatchLookupRecognizerComponent, HasUnmetLookupType, OtherArgumentsFinder,
-    OtherArgumentsFinderComponent, UnmetLookup,
+    CanNameTrait, CanReadUnmetLookup, CanRecognizeBlanketDeadEnd, CanRecognizeDispatchLookup,
+    DispatchLookupRecognizer, DispatchLookupRecognizerComponent, HasUnmetLookupType,
+    OtherArgumentsFinder, OtherArgumentsFinderComponent, TraitNamer, TraitNamerComponent,
+    UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
+};
+pub use unmet_lookup_cause::{
+    CanNameNotAProvider, CanNameUnmetLookup, RecognizeLookupWithoutShape,
 };

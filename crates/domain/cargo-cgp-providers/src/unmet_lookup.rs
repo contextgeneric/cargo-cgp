@@ -28,6 +28,31 @@ pub mod unmet_lookup_types {
     }
 }
 
+/// Reading a bound as a lookup in a wiring table.
+#[cgp_component(UnmetLookupReader)]
+#[use_type(HasTraitRefType.TraitRef, HasTyType.Ty, HasUnmetLookupType.UnmetLookup)]
+pub trait CanReadUnmetLookup {
+    /// The lookup that `bound` makes when its trait is `DelegateComponent`, for a failure that is
+    /// about `context` and under the obligation `parent`. `None` for any other trait.
+    ///
+    /// Precondition: the lifetimes of `context` are erased.
+    fn unmet_lookup(
+        &self,
+        bound: TraitRef,
+        context: Ty,
+        parent: Option<TraitRef>,
+    ) -> Option<UnmetLookup>;
+}
+
+/// Naming the trait of an obligation.
+#[cgp_component(TraitNamer)]
+#[use_type(HasTraitRefType.TraitRef)]
+pub trait CanNameTrait {
+    /// The name of the trait of `obligation` as its declaration writes it, without its path and its
+    /// arguments, also where `obligation` holds a type that is not known.
+    fn trait_name(&self, obligation: TraitRef) -> String;
+}
+
 /// Recognizing a lookup that the compiler tried only because a provider's own impl did not match.
 #[cgp_component(BlanketDeadEndRecognizer)]
 #[use_type(HasTyType.Ty, HasTraitRefType.TraitRef)]

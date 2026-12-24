@@ -3,19 +3,12 @@
 use std::marker::PhantomData;
 
 use cargo_cgp_bounds::{AssocTypeMismatch, Bound};
+use cargo_cgp_facts::CanRecognizeDeadEndLookup as _;
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue, FieldTypeMismatch};
-use cargo_cgp_item_names::{
-    CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT, HAS_FIELD_TRAIT,
-};
+use cargo_cgp_item_names::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
 use cargo_cgp_leaf::Leaf;
-use cargo_cgp_providers::{
-    CanDecideCoreProviderHint as _, CanDecideDelegateLeaf as _, CanFindProvidedComponents as _,
-    CanFindWrappingAdapters as _, DelegateLeafShape, NotAProvider, NotAProviderFix, UnmetLookup,
-};
-use cargo_cgp_wiring::{
-    CanDecideNamespaceLookup as _, CanNameMissingComponent as _, CanNameMissingEntry as _,
-    CanNameMissingPath as _,
-};
+use cargo_cgp_providers::{CanNameUnmetLookup as _, CanReadUnmetLookup as _};
+use cargo_cgp_wiring::CanDecideNamespaceLookup as _;
 use cgp::core::field::impls::CanUpcast as _;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -33,7 +26,7 @@ use crate::resolve::query::{
 };
 
 /// Classify the terminal predicate a dependency chain bottoms out on, or `None` when it is a
-/// `DelegateComponent` routing dead-end rather than a root cause (`delegate_component_leaf`). The
+/// `DelegateComponent` routing dead-end rather than a root cause ([`delegate_leaf_shape`]). The
 /// walk never hands it an unmet `CanUseComponent` or `IsProviderFor`, which it drops as plumbing
 /// before descending. A `HasField` whose branch carried an unmet projection (`mismatch` is `Some`)
 /// becomes a [`Leaf::FieldTypeMismatch`], its actual field type queried from the struct, and so
@@ -51,6 +44,8 @@ use crate::resolve::query::{
 /// bound on a variant's payload becomes the [`bound_shape_leaf`]; any other bound becomes a
 /// [`Leaf::Bound`] restating it as `self: Trait`, with the [`dyn_bound_hint`] of a `UseDyn`
 /// component's bound on its field's value.
+///
+/// [`delegate_leaf_shape`]: cargo_cgp_providers::CanDecideDelegateLeaf::delegate_leaf_shape
 pub fn classify_leaf<'tcx>(
     cx: RustcCx<'_, 'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
@@ -64,12 +59,6 @@ pub fn classify_leaf<'tcx>(
     if let Some(leaf) = classify_data_leaf(tcx, leaf_ref, parent, mismatch) {
         return Some(leaf);
     }
-    let is_delegate_component = is_cgp_item(
-        tcx,
-        leaf_ref.def_id,
-        DELEGATE_COMPONENT_TRAIT,
-        CGP_COMPONENT_CRATE,
-    );
     // An owned `#[implicit]` read of a field of another type fails on its getter's `Value`. That
     // projection names the field, as a `HasField` projection does.
     if let Some(mismatch) = mismatch
@@ -84,14 +73,13 @@ pub fn classify_leaf<'tcx>(
         && !is_cgp_item(tcx, leaf_ref.def_id, HAS_FIELD_TRAIT, CGP_FIELD_CRATE)
     {
         // A `DelegateComponent` projection is reported only where an unmet lookup would be.
-        if is_delegate_component && delegate_component_leaf(cx, leaf_ref, context, parent).is_none()
-        {
+        if cx.is_dead_end_lookup(leaf_ref, context, parent) {
             return None;
         }
         return Some(assoc_type_mismatch(tcx, mismatch, parent));
     }
-    if is_delegate_component {
-        return delegate_component_leaf(cx, leaf_ref, context, parent);
+    if let Some(lookup) = cx.unmet_lookup(leaf_ref, context, parent) {
+        return cx.unmet_lookup_cause(&lookup);
     }
     if let Some(leaf) = cx.unmet_namespace_lookup(leaf_ref, context) {
         return Some(leaf.upcast(PhantomData::<Leaf>));
@@ -118,59 +106,6 @@ pub fn classify_leaf<'tcx>(
         ),
         fix,
     }))
-}
-
-/// Classify an unmet `DelegateComponent<Key>`, or `None` when it is a routing dead-end rather than
-/// a root cause. [`delegate_leaf_shape`] decides which leaf it is, over the facts that the context
-/// answers from the compiler, and its doc lists the cases; this function names each shape from the
-/// compiler's types.
-///
-/// `parent` is the obligation one hop above the leaf, which only the walk's root lacks.
-///
-/// [`delegate_leaf_shape`]: cargo_cgp_providers::CanDecideDelegateLeaf::delegate_leaf_shape
-fn delegate_component_leaf<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
-    leaf_ref: ty::TraitRef<'tcx>,
-    context: Ty<'tcx>,
-    parent: Option<ty::TraitRef<'tcx>>,
-) -> Option<Leaf> {
-    let tcx = cx.tcx;
-    let key = leaf_ref.args.type_at(1);
-    let self_ty = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
-    let lookup = UnmetLookup::<RustcCx<'_, 'tcx>> {
-        lookup_trait: leaf_ref.def_id,
-        owner: self_ty,
-        key,
-        context,
-        parent,
-    };
-    Some(match cx.delegate_leaf_shape(&lookup)? {
-        // A path is one that an `open` statement or a namespace routed the lookup along. The cause
-        // names it whole, and the post-processing of the note resugars it to `@…`.
-        DelegateLeafShape::RedirectWiring => {
-            Leaf::MissingRedirectWiring(cx.missing_path(self_ty, key))
-        }
-        DelegateLeafShape::Wiring => Leaf::MissingWiring(cx.missing_component(self_ty, key)),
-        DelegateLeafShape::OtherArguments(cause) => Leaf::ProviderForOtherArguments(cause),
-        DelegateLeafShape::DispatchEntry => {
-            Leaf::MissingDispatchEntry(cx.missing_entry(self_ty, key))
-        }
-        DelegateLeafShape::NotAProvider => {
-            // The shape is decided only under a parent obligation `owner: ProviderTrait<Ctx>`,
-            // whose blanket produced this leaf, so `parent` is present; it names the provider
-            // trait.
-            let parent = parent?;
-            Leaf::NotAProvider(NotAProvider {
-                provider: self_ty.to_string(),
-                provider_trait: tcx.item_name(parent.def_id).to_string(),
-                fix: NotAProviderFix {
-                    adapters: cx.wrapping_adapters(parent),
-                    provides: cx.provided_components(parent),
-                    core: cx.core_provider_hint(parent),
-                },
-            })
-        }
-    })
 }
 
 /// Classify an unmet `HasField` for the field `name`: a field present with another type when the

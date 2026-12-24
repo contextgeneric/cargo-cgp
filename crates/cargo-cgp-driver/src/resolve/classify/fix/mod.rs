@@ -1,17 +1,20 @@
 //! The fix facts a leaf's `help` names, read once the leaf is classified.
 //!
 //! [`required_type`] reads the type a requirement gives a missing field, [`near_miss`] finds a
-//! similar field or variant the program wrote, [`other_arguments`] names the argument a provider
-//! does not implement its provider trait for, [`hand_wiring`] recognizes a component wired by a
-//! hand-written `DelegateComponent` impl without its `IsProviderFor`, and the hints for a type
-//! wired where a provider belongs: [`adapter`] names the adapter that makes it one,
-//! [`provided_components`] the other components it provides, and
-//! [`core_provider`] the `cgp` construct that serves where a misused core provider cannot.
-//! [`dyn_field`] names what a `UseDyn` component's field must hold, and [`dispatch_mismatch`] what
-//! gives a dispatched variant's associated type. Two modules answer the compiler's part of what
-//! `cargo-cgp-wiring` decides: `routing` for the statement that a context's wiring lacks when no
-//! lookup reaches the entries it wires for a component, and `key_segment` for the generic key that
-//! a near miss without a parameter's segment should be written as.
+//! similar field or variant the program wrote, [`dyn_field`] names what a `UseDyn` component's
+//! field must hold, and [`dispatch_mismatch`] what gives a dispatched variant's associated type.
+//!
+//! The other modules answer the compiler's part of what a domain's crate decides.
+//!
+//! For `cargo-cgp-providers`, [`other_arguments`] matches a provider's impls one argument at a
+//! time, and [`hand_wiring`] reads the impls beside a hand-written `DelegateComponent` impl. Three
+//! modules serve the hints for a type wired where a provider belongs: [`adapter`] for the adapters
+//! that make it one, [`provided_components`] for the other components it provides, and
+//! [`core_provider`] for a misused core provider.
+//!
+//! For `cargo-cgp-wiring`, `routing` serves the statement that a context's wiring lacks when no
+//! lookup reaches the entries it wires for a component, and `key_segment` the generic key that a
+//! near miss without a parameter's segment should be written as.
 
 mod adapter;
 mod core_provider;

@@ -387,6 +387,8 @@ dependencies = [
  "cargo-cgp-cause",
  "cargo-cgp-facts",
  "cargo-cgp-partial",
+ "cargo-cgp-wiring",
+ "cargo-cgp-wiring-key",
  "cgp",
 ]
 

@@ -3,14 +3,17 @@
 //! Once the [walk](crate::resolve::walk) reaches a terminal predicate, this module turns it into
 //! the rustc-free [`Leaf`](cargo_cgp_leaf::Leaf) the emitter words. `leaf` performs the
 //! classification, dropping a terminal that is a routing dead-end rather than a root cause, `data`
-//! reads an extensible-data terminal off its presence markers, `reportable` holds the shapes that
-//! tell a delegation table's missing entry from such a dead-end, `field` inspects the actual struct
-//! a `HasField` bound lands on (and its `Deref` chain) so a genuinely missing field is told apart
-//! from one present but underived, and `known` says whether a provider obligation is known well
-//! enough to confirm a fix against. `bound_leaf` chooses the leaf an ordinary bound is, with the
-//! facts `dispatch_payload` reads about a dispatched payload and `error_kind` about a raiser's
-//! source, and `namespace_lookup` reads a bound that looks a key up in a namespace. `fact_wiring`
-//! wires on the compiler's context what a decision on a leaf asks. The fix facts a leaf's `help`
+//! reads an extensible-data terminal off its presence markers, and `field` inspects the actual
+//! struct a `HasField` bound lands on (and its `Deref` chain) so a genuinely missing field is told
+//! apart from one present but underived. `bound_leaf` chooses the leaf an ordinary bound is, with
+//! the facts `dispatch_payload` reads about a dispatched payload and `error_kind` about a raiser's
+//! source.
+//!
+//! The crates of missing wiring and of provider problems decide their own leaves, and ask the
+//! compiler's context for what they need. `reportable` reads a lookup in a delegation table, with
+//! the shapes that tell a missing entry from a dead-end, `known` a provider obligation that is
+//! known well enough to confirm a fix against, and `namespace_lookup` a bound that looks a key up
+//! in a namespace. `fact_wiring` wires these answers on the context. The fix facts a leaf's `help`
 //! names are read in `fix`. The compiler queries these share with the walk and the detectors, such
 //! as the type an owner supplies for a projected associated type, live in the [query
 //! layer](crate::resolve::query).

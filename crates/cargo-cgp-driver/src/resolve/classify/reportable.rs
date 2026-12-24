@@ -1,14 +1,62 @@
-//! The shapes that tell an unmet `DelegateComponent` on a delegation table from a routing dead-end.
+//! Reading an unmet `DelegateComponent`, and the shapes that tell one on a delegation table from a
+//! routing dead-end.
 
-use cargo_cgp_facts::{HasTraitRefType, HasTyType};
+use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use cargo_cgp_providers::{
     BlanketDeadEndRecognizer, BlanketDeadEndRecognizerComponent, DispatchLookupRecognizer,
-    DispatchLookupRecognizerComponent,
+    DispatchLookupRecognizerComponent, HasUnmetLookupType, TraitNamer, TraitNamerComponent,
+    UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{HasTcx, owner_has_impl_of};
+use crate::resolve::query::{HasTcx, is_cgp_item, owner_has_impl_of};
+
+/// Reads the table and the key off a bound on `DelegateComponent`.
+#[cgp_impl(new ReadDelegateBound)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasUnmetLookupType.{open UnmetLookup},
+)]
+impl<'tcx> UnmetLookupReader {
+    fn unmet_lookup(
+        &self,
+        bound: TraitRef,
+        context: Ty,
+        parent: Option<TraitRef>,
+    ) -> Option<UnmetLookup> {
+        let tcx = self.tcx();
+        is_cgp_item(
+            tcx,
+            bound.def_id,
+            DELEGATE_COMPONENT_TRAIT,
+            CGP_COMPONENT_CRATE,
+        )
+        .then(|| UnmetLookup {
+            lookup_trait: bound.def_id,
+            owner: tcx.erase_and_anonymize_regions(bound.self_ty()),
+            // `DelegateComponent<Key>`: the arguments are `[Self, Key]`.
+            key: bound.args.type_at(1),
+            context,
+            parent,
+        })
+    }
+}
+
+/// Asks the compiler for the name of the obligation's trait.
+#[cgp_impl(new NameTraitOfObligation)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
+impl<'tcx> TraitNamer {
+    fn trait_name(&self, obligation: TraitRef) -> String {
+        self.tcx().item_name(obligation.def_id).to_string()
+    }
+}
 
 /// Compares the parent's type with the owner, and looks for the owner's impl, as
 /// [`is_blanket_dead_end`] does.
