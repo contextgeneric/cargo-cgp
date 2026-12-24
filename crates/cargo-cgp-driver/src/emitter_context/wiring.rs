@@ -10,6 +10,7 @@ use cargo_cgp_check_tables::{
 };
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
+use cargo_cgp_entry_generics::{EntryParametersStage, GenericDefaultImplStage, LoopKeyStage};
 use cargo_cgp_facts::SpanTypeProviderComponent;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::ClassPlannerComponent;
@@ -30,12 +31,12 @@ use crate::emitter::{
     AutoDispatchOverlapStage, CgpImplMisuseStage, CheckEntryPreferrerComponent,
     CompositeStepOutOfOrderStage, ConsumerTraitAsKeyStage, CrateFactReaderComponent,
     DerivedComponentWithoutArgsStage, DiagnosticResolverComponent, DropMacrolessConsequence,
-    DuplicateCheckStage, EditBufferInCore, EntryParametersStage, GenericDefaultImplStage,
-    GetterReturnsNonCopyStage, LogFieldNotLogValueStage, LoopKeyStage, MissingUseProviderStage,
-    ProviderTraitInUsesStage, QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner,
-    ReadRequirementsFromCore, RecordRejectedVariant, ReportMacrolessProvider,
-    UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
-    UnresolvedWiringOverflowStage, UntypedRaiseStage, WrapForeignErrorStage,
+    DuplicateCheckStage, EditBufferInCore, GetterReturnsNonCopyStage, LogFieldNotLogValueStage,
+    MissingUseProviderStage, ProviderTraitInUsesStage, QuestionMarkCascade,
+    QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,
+    RecordRejectedVariant, ReportMacrolessProvider, UndeclaredRequirementStage,
+    UndeclaredTraitStage, UnimportedAbstractTypeStage, UnresolvedWiringOverflowStage,
+    UntypedRaiseStage, WrapForeignErrorStage,
 };
 use crate::emitter_context::{
     BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,

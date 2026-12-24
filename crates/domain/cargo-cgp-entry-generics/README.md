@@ -46,8 +46,14 @@ assert_eq!(
 );
 ```
 
-Each class of mistake is a plain struct, and a context chooses the provider that words it. The
-compiler side of `cargo-cgp` recognizes the mistakes, and this crate never sees a compiler type.
+Each class of mistake is a plain struct, and a context chooses the provider that words it.
+
+The crate also decides which of these mistakes a compiler error is about. `LoopKeyStage`,
+`GenericDefaultImplStage`, and `EntryParametersStage` each take the errors on a parameter that
+nothing determines, and the first of them that recognizes its mistake reports it. A stage reads the
+code of an error, and then asks about the program: which generated code declares the parameter,
+which parameters the key names, and what the entry maps its key to. A test can answer that from
+lists, since neither the questions nor the answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

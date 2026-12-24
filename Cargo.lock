@@ -239,8 +239,13 @@ dependencies = [
 name = "cargo-cgp-entry-generics"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-byte-range",
+ "cargo-cgp-claim",
+ "cargo-cgp-facts",
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
+ "cargo-cgp-stage",
+ "cargo-cgp-wiring-key",
  "cgp",
 ]
 

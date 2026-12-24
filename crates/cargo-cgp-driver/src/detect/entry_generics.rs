@@ -2,6 +2,14 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/entry-generics.md`.
 
+use cargo_cgp_entry_generics::{
+    EntryTrait, EntryTraitReader, EntryTraitReaderComponent, HasParamBoundType, HasParamImplType,
+    ImplParam, ImplParamLister, ImplParamListerComponent, LifetimeEraser, LifetimeEraserComponent,
+    NamedParamLister, NamedParamListerComponent, OwnNameNamespaceDescriber,
+    OwnNameNamespaceDescriberComponent, ParamBinding, ParamBound, ParamBoundLister,
+    ParamBoundListerComponent, ParamImpl, ParamImplLister, ParamImplListerComponent, ParamKind,
+    ParamReplacer, ParamReplacerComponent, RedirectRecognizer, RedirectRecognizerComponent,
+};
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT, REDIRECT_LOOKUP_TYPE,
@@ -12,14 +20,6 @@ use rustc_middle::ty::{self, GenericArg, GenericArgKind, GenericParamDefKind, Ty
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::detect::{
-    EntryTrait, EntryTraitReader, EntryTraitReaderComponent, HasParamBoundType, HasParamImplType,
-    ImplParam, ImplParamLister, ImplParamListerComponent, LifetimeEraser, LifetimeEraserComponent,
-    NamedParamLister, NamedParamListerComponent, OwnNameNamespaceDescriber,
-    OwnNameNamespaceDescriberComponent, ParamBinding, ParamBound, ParamBoundLister,
-    ParamBoundListerComponent, ParamImpl, ParamImplLister, ParamImplListerComponent, ParamKind,
-    ParamReplacer, ParamReplacerComponent, RedirectRecognizer, RedirectRecognizerComponent,
-};
 use crate::resolve::query::{
     HasTcx, byte_range, impls_declaring_param_at, is_cgp_item, render_lookup_trait,
 };

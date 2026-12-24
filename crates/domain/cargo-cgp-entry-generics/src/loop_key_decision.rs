@@ -2,15 +2,15 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/entry-generics.md`.
 
-use cargo_cgp_entry_generics::LoopKeyWithoutVariable;
 use cargo_cgp_facts::{
     CanDescribeKeyByOwnName, CanPrintTyByOwnName, CanRecognizeNamespace, HasSpanType,
 };
 use cgp::prelude::*;
 
-use crate::detect::{
+use crate::{
     CanListNamedParams, CanListParamBounds, CanListParamImpls, CanReadEntryTrait,
-    HasParamBoundType, HasParamImplType, ParamBound, ParamImpl, written_key,
+    HasParamBoundType, HasParamImplType, LoopKeyWithoutVariable, ParamBound, ParamImpl,
+    written_key,
 };
 
 /// The `for` loop that an `E0207` at `caret` is about, when the parameter there belongs to an entry

@@ -5,6 +5,11 @@ use cargo_cgp_check_tables::{
     CheckImplFinderComponent, ParameterizedComponentRecognizerComponent,
     PassingParamsListerComponent, SourceTextReaderComponent,
 };
+use cargo_cgp_entry_generics::{
+    EntryTraitReaderComponent, ImplParamListerComponent, LifetimeEraserComponent,
+    NamedParamListerComponent, OwnNameNamespaceDescriberComponent, ParamBoundListerComponent,
+    ParamImplListerComponent, ParamReplacerComponent, RedirectRecognizerComponent,
+};
 use cargo_cgp_stage::{FactCxBuilder, FactCxBuilderComponent};
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, KeyComparerComponent, LocalImplListerComponent,
@@ -16,13 +21,10 @@ use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
     CompareKeysByUnifying, CountConsumerGenerics, DescribeLookupTrait, DescribeLookupTraitTrimmed,
-    EntryTraitReaderComponent, EraseRegions, FindCheckImplBySelfTy, ImplParamListerComponent,
-    InstantiateParam, LifetimeEraserComponent, ListImplsBySpan, ListImplsDeclaringParam,
-    ListOrphanImpls, MatchProviderImpls, NamedParamListerComponent,
-    OwnNameNamespaceDescriberComponent, ParamBoundListerComponent, ParamImplListerComponent,
-    ParamReplacerComponent, ReadImplGenerics, ReadParamBounds, ReadSourceMap,
-    ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeEntryTraits,
-    RecognizeIsProviderFor, RecognizeRedirectLookup, RedirectRecognizerComponent, WalkForParams,
+    EraseRegions, FindCheckImplBySelfTy, InstantiateParam, ListImplsBySpan,
+    ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, ReadImplGenerics,
+    ReadParamBounds, ReadSourceMap, ReadTriggerOfTableParam, RecognizeByMacroDefinition,
+    RecognizeEntryTraits, RecognizeIsProviderFor, RecognizeRedirectLookup, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;

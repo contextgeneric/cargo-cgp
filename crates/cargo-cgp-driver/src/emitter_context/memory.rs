@@ -40,7 +40,7 @@ pub struct EmitterMemory {
     /// [`HasReportedCheckMistakes`](cargo_cgp_check_tables::HasReportedCheckMistakes).
     reported_check_mistakes: Vec<CheckMistake>,
     /// The memory behind
-    /// [`HasReportedEntryMistakes`](crate::emitter::HasReportedEntryMistakes).
+    /// [`HasReportedEntryMistakes`](cargo_cgp_entry_generics::HasReportedEntryMistakes).
     reported_entry_mistakes: Vec<EntryMistake>,
     /// The memory behind [`HasMacrolessProviders`](crate::emitter::HasMacrolessProviders).
     macroless_providers: Vec<String>,

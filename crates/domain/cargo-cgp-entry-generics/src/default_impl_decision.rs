@@ -2,7 +2,6 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/entry-generics.md`.
 
-use cargo_cgp_entry_generics::GenericDefaultImpl;
 use cargo_cgp_facts::{
     CanDescribeKeyByOwnName, CanNameType, CanPrintTyByOwnName, CanReadDelegate,
     CanRecognizeNamespace, CanRecognizeParam, HasSpanType,
@@ -10,9 +9,9 @@ use cargo_cgp_facts::{
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
-use crate::detect::{
+use crate::{
     CanListNamedParams, CanListParamImpls, CanReadEntryTrait, CanReplaceParam, EntryTrait,
-    HasParamImplType, ParamImpl, ParamKind,
+    GenericDefaultImpl, HasParamImplType, ParamImpl, ParamKind,
 };
 
 /// The `#[default_impl]` that an `E0207` at `caret` is about, or `None` when no registration

@@ -39,7 +39,11 @@ pub use check_tables::{
 pub use conflict::{
     CompareKeysByUnifying, DescribeLookupTrait, ListImplsBySpan, RecognizeIsProviderFor,
 };
-pub use entry_generics::*;
+pub use entry_generics::{
+    DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
+    ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, RecognizeRedirectLookup,
+    WalkForParams,
+};
 pub use getter_copy::detect_getter_returns_non_copy;
 pub use macro_less_provider::detect_provider_impl_without_macro;
 pub use missing_use_provider::detect_missing_use_provider;

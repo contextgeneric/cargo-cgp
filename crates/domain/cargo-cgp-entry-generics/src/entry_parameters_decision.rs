@@ -2,18 +2,17 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/entry-generics.md`.
 
-use cargo_cgp_entry_generics::{EntryParametersNotInKey, EntryTable, ParameterUse};
 use cargo_cgp_facts::{
     CanDescribeKeyByOwnName, CanNameType, CanPrintTyByOwnName, CanReadByteRange, CanReadDelegate,
     CanRecognizeNamespace, HasDefIdType, HasSpanType, HasTyType,
 };
 use cgp::prelude::*;
 
-use crate::detect::{
+use crate::{
     CanDescribeNamespaceByOwnName, CanEraseLifetimes, CanListImplParams, CanListNamedParams,
-    CanListParamBounds, CanListParamImpls, CanReadEntryTrait, CanRecognizeRedirect, EntryTrait,
-    HasParamBoundType, HasParamImplType, ImplParam, ParamBound, ParamImpl, unbound_params,
-    written_key,
+    CanListParamBounds, CanListParamImpls, CanReadEntryTrait, CanRecognizeRedirect,
+    EntryParametersNotInKey, EntryTable, EntryTrait, HasParamBoundType, HasParamImplType,
+    ImplParam, ParamBound, ParamImpl, ParameterUse, unbound_params, written_key,
 };
 
 /// The wiring entry that an `E0207` at `caret` is about, when its key leaves out a parameter that

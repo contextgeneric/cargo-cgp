@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use crate::detect::{ImplParam, ParamBinding, ParamKind};
+use crate::{ImplParam, ParamBinding, ParamKind};
 
 /// The type and const parameters among `params`, those that an impl declares, that nothing binds,
 /// in the same order. `header` names the parameters of the impl's trait reference, and `bindings`
