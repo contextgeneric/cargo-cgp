@@ -3,9 +3,7 @@
 use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{
-    AssocTypeMismatch, Bound, BoundHint, DispatchMismatchOwner, UnboundedParameter,
-};
+use crate::{AssocTypeMismatch, Bound, BoundHint, DispatchMismatchOwner, UnboundedParameter};
 
 /// Helps with a type parameter that lacks the bound a call needs.
 #[cgp_impl(new HelpUnboundedParameter)]

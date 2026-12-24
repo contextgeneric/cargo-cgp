@@ -7,7 +7,8 @@
 //! The cases take one input per class: the follow-on itself, an empty list, a mixed list, an owner
 //! outside r, a generic owner, and an owner printed with its path.
 
-use cargo_cgp_error_processing::{Bound, DataTraitUnimplemented, Leaf, follows_rejected_derive};
+use cargo_cgp_bounds::Bound;
+use cargo_cgp_error_processing::{DataTraitUnimplemented, Leaf, follows_rejected_derive};
 
 use super::support::{Cause, Causes, causes_of};
 

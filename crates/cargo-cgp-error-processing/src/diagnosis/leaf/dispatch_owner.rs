@@ -1,7 +1,7 @@
 //! Which implementation gives a dispatched variant's associated type, decided over facts the
 //! driver reads, so the decision is tested without a compiler.
 
-use super::DispatchMismatchOwner;
+use cargo_cgp_bounds::DispatchMismatchOwner;
 
 /// What the driver reads about a projection mismatch directly below a dispatch walk's step.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

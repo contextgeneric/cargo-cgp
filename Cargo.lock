@@ -47,6 +47,16 @@ name = "cargo-cgp-borrow-shape"
 version = "0.1.0"
 
 [[package]]
+name = "cargo-cgp-bounds"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-cause",
+ "cargo-cgp-partial",
+ "cargo-cgp-phrase",
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-byte-range"
 version = "0.1.0"
 
@@ -91,6 +101,7 @@ name = "cargo-cgp-driver"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-borrow-shape",
+ "cargo-cgp-bounds",
  "cargo-cgp-byte-range",
  "cargo-cgp-candidate-list",
  "cargo-cgp-caret",
@@ -129,6 +140,7 @@ name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-borrow-shape",
+ "cargo-cgp-bounds",
  "cargo-cgp-cause",
  "cargo-cgp-coded-header",
  "cargo-cgp-graph",

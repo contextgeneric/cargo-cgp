@@ -1,8 +1,9 @@
 //! The enum of each domain of causes, and `Leaf`, which holds every domain's.
 
+use cargo_cgp_bounds::{Bound, BoundLeaf};
 use cargo_cgp_error_processing::{
-    Bound, BoundLeaf, DataLeaf, DispatchLeaf, ErrorKindFix, ErrorLeaf, FieldLeaf, FieldlessVariant,
-    Leaf, SourceWithoutErrorKind, UnderivedFields, VariantAlreadyExtracted,
+    DataLeaf, DispatchLeaf, ErrorKindFix, ErrorLeaf, FieldLeaf, FieldlessVariant, Leaf,
+    SourceWithoutErrorKind, UnderivedFields, VariantAlreadyExtracted,
 };
 use cargo_cgp_providers::{NotAProvider, NotAProviderFix, ProviderLeaf};
 use cargo_cgp_wiring::{MissingDispatchEntry, WiringLeaf};

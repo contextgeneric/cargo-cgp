@@ -1,9 +1,9 @@
 //! Clearing a leaf of the facts it carries for its `help`s alone, which leaves its identity.
 
 use cargo_cgp_borrow_shape::BorrowShape;
+use cargo_cgp_bounds::{AssocTypeMismatch, Bound, BoundHint, DispatchMismatchOwner};
 use cargo_cgp_error_processing::{
-    AssocTypeMismatch, Bound, BoundHint, CopiedFieldFix, CopiedFieldNotCopy,
-    DataTraitUnimplemented, DispatchMismatchOwner, ErrorKindFix, ErrorRoute, Field,
+    CopiedFieldFix, CopiedFieldNotCopy, DataTraitUnimplemented, ErrorKindFix, ErrorRoute, Field,
     FieldAlreadySet, FieldFix, FieldIssue, FieldNotOptional, FieldSteps, FieldsNotSet, FormatTrait,
     Leaf, MissingVariant, PartialLacksDataTrait, PayloadFix, PayloadWithoutTrait,
     SourceWithoutErrorKind, StepsFix, SuggestedCall,

@@ -1,9 +1,8 @@
 //! A consumer method called on a type parameter its generic item does not bound by the consumer.
 
+use cargo_cgp_bounds::UnboundedParameter;
 use cargo_cgp_cause::{CanMergeCauses as _, ChainNode};
-use cargo_cgp_error_processing::{
-    ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, UnboundedParameter,
-};
+use cargo_cgp_error_processing::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, QPath};
 use rustc_middle::ty::{self, Upcast as _};

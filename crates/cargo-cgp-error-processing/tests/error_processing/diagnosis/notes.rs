@@ -3,9 +3,8 @@
 
 use super::*;
 
-// Property: every root-cause leaf carries its own tree code, an ordinary bound keeps the compiler's
-//   phrasing, and the `root cause:` lead repeats its leaf's code (the error-code catalog's tree
-//   codes).
+// Property: every root-cause leaf carries its own tree code, and the `root cause:` lead repeats its
+//   leaf's code (the error-code catalog's tree codes).
 #[test]
 fn dependency_tree_leaf_codes_every_root_cause() {
     // Each root-cause leaf carries its own `CGP-E1xx` code as a tree entry.
@@ -27,39 +26,11 @@ fn dependency_tree_leaf_codes_every_root_cause() {
         })),
         "[CGP-E112] field `height` on `Rectangle` has type `i32`, but `f64` is required"
     );
-    assert_eq!(
-        dependency_tree_leaf(&Leaf::AssocTypeMismatch(AssocTypeMismatch {
-            assoc: "Error".to_owned(),
-            trait_name: "HasErrorType".to_owned(),
-            owner: "App".to_owned(),
-            expected: "AppError".to_owned(),
-            expected_normalized: None,
-            actual: "String".to_owned(),
-            component: Some("ErrorTypeProviderComponent".to_owned()),
-            dispatch: None,
-        })),
-        "[CGP-E116] abstract type `Error` of `HasErrorType` on `App` is `String`, but `AppError` is required"
-    );
-    // An ordinary bound keeps the compiler's phrasing, under its own code.
-    assert_eq!(
-        dependency_tree_leaf(&Leaf::Bound(Bound {
-            summary: "f64: Eq".to_owned(),
-            fix: None,
-        })),
-        "[CGP-E117] the trait bound `f64: Eq` is not satisfied"
-    );
 
     // The `root cause:` lead carries the same code as the leaf it names.
     assert_eq!(
         cause_code(&field_leaf("name", "App", FieldIssue::Missing)),
         "CGP-E110"
-    );
-    assert_eq!(
-        cause_code(&Leaf::Bound(Bound {
-            summary: "f64: Eq".to_owned(),
-            fix: None,
-        })),
-        "CGP-E117"
     );
 }
 

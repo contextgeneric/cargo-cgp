@@ -237,14 +237,6 @@ pub const DEP_UNIMPLEMENTED_ACCESSOR: &str = "CGP-E111";
 /// `CGP-E112`: a field present with the wrong type, the tree's face of [`FIELD_TYPE_MISMATCH`].
 pub const DEP_FIELD_TYPE_MISMATCH: &str = "CGP-E112";
 
-/// `CGP-E116`: an associated type the owner supplies differs from the one required, the tree's face
-/// of [`ABSTRACT_TYPE_MISMATCH`].
-pub const DEP_ASSOC_TYPE_MISMATCH: &str = "CGP-E116";
-
-/// `CGP-E117`: an ordinary trait bound that does not hold, worded as the compiler words it
-/// (`the trait bound \`f64: Eq\` is not satisfied`).
-pub const DEP_ORDINARY_BOUND: &str = "CGP-E117";
-
 /// `CGP-E118`: a field a record builder already holds, set again,
 /// `field \`f\` of \`T\` is already set`.
 pub const DEP_FIELD_ALREADY_SET: &str = "CGP-E118";
@@ -280,10 +272,6 @@ pub const DEP_FIELD_NOT_OPTIONAL: &str = "CGP-E125";
 /// `CGP-E126`: a builder or an extractor given to an operation that needs a trait only the struct
 /// or enum itself implements, `an extractor of \`T\` does not implement \`HasExtractor\``.
 pub const DEP_PARTIAL_LACKS_DATA_TRAIT: &str = "CGP-E126";
-
-/// `CGP-E129`: a consumer-trait method called on a type parameter its generic item does not bound
-/// by the consumer trait, `the type parameter \`T\` of \`f\` is not bounded by \`Trait\``.
-pub const DEP_UNBOUNDED_PARAMETER: &str = "CGP-E129";
 
 /// `CGP-E130`: a payload of an enum's variant, or a fieldless variant, without the trait a
 /// `#[cgp_auto_dispatch]` trait's walk dispatches to it,

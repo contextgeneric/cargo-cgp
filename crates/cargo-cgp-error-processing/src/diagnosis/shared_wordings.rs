@@ -1,6 +1,10 @@
 //! How every shipped context answers the questions about a cause, and words each class of mistake
 //! and of resolved failure.
 
+use cargo_cgp_bounds::{
+    AssocTypeMismatch, Bound, DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter,
+    HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter, UnboundedParameter,
+};
 use cargo_cgp_cause::{
     AnswerNo, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
     DataStateRecognizerComponent, FieldlessVariantNamerComponent, FixClearerComponent, IsDataState,
@@ -37,11 +41,10 @@ use crate::diagnosis::check_tables::{
     PlanCheckAtUnitParameters, PlanDuplicateCheck, PlanDuplicateCheckTrait,
 };
 use crate::diagnosis::describe::{
-    DescribeAssocTypeMismatch, DescribeBound, DescribeCopiedFieldNotCopy,
-    DescribeDataTraitUnimplemented, DescribeField, DescribeFieldAlreadySet,
-    DescribeFieldNotOptional, DescribeFieldTypeMismatch, DescribeFieldlessVariant,
-    DescribeFieldsNotSet, DescribeMissingVariant, DescribePartialLacksDataTrait,
-    DescribePayloadWithoutTrait, DescribeSourceWithoutErrorKind, DescribeUnboundedParameter,
+    DescribeCopiedFieldNotCopy, DescribeDataTraitUnimplemented, DescribeField,
+    DescribeFieldAlreadySet, DescribeFieldNotOptional, DescribeFieldTypeMismatch,
+    DescribeFieldlessVariant, DescribeFieldsNotSet, DescribeMissingVariant,
+    DescribePartialLacksDataTrait, DescribePayloadWithoutTrait, DescribeSourceWithoutErrorKind,
     DescribeUnderivedFields, DescribeVariantAlreadyExtracted, DescribeVariantTypeMismatch,
     DescribeVariantsNotExtracted,
 };
@@ -51,16 +54,16 @@ use crate::diagnosis::entry_generics::{
 };
 use crate::diagnosis::getter_copy::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use crate::diagnosis::help::{
-    HelpAssocTypeMismatch, HelpBound, HelpCopiedFieldNotCopy, HelpDataTraitUnimplemented,
-    HelpField, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldlessVariant, HelpFieldsNotSet,
-    HelpMissingVariant, HelpPartialLacksDataTrait, HelpPayloadWithoutTrait,
-    HelpSourceWithoutErrorKind, HelpUnboundedParameter, HelpUnderivedFields,
+    HelpCopiedFieldNotCopy, HelpDataTraitUnimplemented, HelpField, HelpFieldAlreadySet,
+    HelpFieldNotOptional, HelpFieldlessVariant, HelpFieldsNotSet, HelpMissingVariant,
+    HelpPartialLacksDataTrait, HelpPayloadWithoutTrait, HelpSourceWithoutErrorKind,
+    HelpUnderivedFields,
 };
 use crate::diagnosis::leaf::{
-    AssocTypeMismatch, Bound, CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet,
-    FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf, MissingVariant,
-    PartialLacksDataTrait, PayloadWithoutTrait, SourceWithoutErrorKind, UnboundedParameter,
-    UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet, FieldNotOptional,
+    FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf, MissingVariant, PartialLacksDataTrait,
+    PayloadWithoutTrait, SourceWithoutErrorKind, UnderivedFields, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted,
 };
 use crate::diagnosis::macro_less_provider::{
     PlanProviderImplWithoutMacro, ProviderImplWithoutMacro,

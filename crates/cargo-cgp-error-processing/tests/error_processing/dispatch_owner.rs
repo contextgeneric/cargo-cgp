@@ -3,8 +3,9 @@
 //! The specifications are the postconditions of `dispatch_mismatch_shape` and `wiring_hop`. Each
 //! domain is a few booleans, so each property is checked over every combination.
 
+use cargo_cgp_bounds::DispatchMismatchOwner;
 use cargo_cgp_error_processing::{
-    DispatchMismatchFacts, DispatchMismatchOwner, DispatchMismatchShape, WiringHop, WiringHopFacts,
+    DispatchMismatchFacts, DispatchMismatchShape, WiringHop, WiringHopFacts,
     dispatch_mismatch_shape, wiring_hop,
 };
 

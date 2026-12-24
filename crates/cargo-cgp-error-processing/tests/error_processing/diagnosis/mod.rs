@@ -16,17 +16,17 @@ mod plan;
 
 use std::collections::{HashMap, HashSet};
 
+use cargo_cgp_bounds::{AssocTypeMismatch, Bound};
 use cargo_cgp_cause::{CanMergeCauses as _, DepNode, Subject};
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf};
 use cargo_cgp_error_processing::{
-    AssocTypeMismatch, Bound, BuilderStepFailure, CauseHeadline as _, CauseSignature as _,
-    CoalescedHeadline as _, ConsumerFailure, ConsumerHeader as _, CopiedFieldNotCopy,
-    DataOperationFailure, DataTraitUnimplemented, DiagnosisPlan, Field, FieldAlreadySet,
-    FieldIssue, FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
-    MergedCause as _, MissingVariant, PartialLacksDataTrait, PayloadWithoutTrait, PendingNote,
-    PlanResolved as _, ProviderFailure, RenderNote as _, Resolved, ResolvedClass,
-    SourceWithoutErrorKind, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,
-    VariantsNotExtracted, WrapperFailure,
+    BuilderStepFailure, CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _,
+    ConsumerFailure, ConsumerHeader as _, CopiedFieldNotCopy, DataOperationFailure,
+    DataTraitUnimplemented, DiagnosisPlan, Field, FieldAlreadySet, FieldIssue, FieldNotOptional,
+    FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf, MergedCause as _, MissingVariant,
+    PartialLacksDataTrait, PayloadWithoutTrait, PendingNote, PlanResolved as _, ProviderFailure,
+    RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted, WrapperFailure,
 };
 use cargo_cgp_graph::CanDrawGraph as _;
 use cargo_cgp_plan::DiagKind;

@@ -2,13 +2,14 @@
 //! of two routes keeps, and the kinds that an operation leaves alone.
 
 use cargo_cgp_borrow_shape::BorrowShape;
+use cargo_cgp_bounds::UnboundedParameter;
 use cargo_cgp_cause::{
     CanClearFix as _, CanOmitStep as _, CanRecognizeUnimplementedProvider as _,
     CanReconcileCause as _,
 };
 use cargo_cgp_error_processing::{
     CopiedFieldFix, ErrorKindFix, ErrorRoute, FieldFix, FieldTypeMismatch, FieldlessVariant,
-    FormatTrait, Leaf, PartialLacksDataTrait, SuggestedCall, UnboundedParameter, UnderivedFields,
+    FormatTrait, Leaf, PartialLacksDataTrait, SuggestedCall, UnderivedFields,
     VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 use cargo_cgp_partial::PartialKind;

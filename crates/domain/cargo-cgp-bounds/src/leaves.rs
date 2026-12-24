@@ -3,10 +3,10 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{BoundHint, DispatchMismatchOwner};
+use crate::{BoundHint, DispatchMismatchOwner};
 
-/// A cause in a bound. Each variant has the name it has in
-/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+/// A cause in a bound. Each variant has the name of its struct, as in the enum that holds every
+/// domain's causes, so this one widens into that one.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
 pub enum BoundLeaf {
     /// A type parameter without the bound that a call needs.
@@ -31,7 +31,7 @@ pub struct UnboundedParameter {
 }
 
 /// An associated type the wiring projects through that carries a different type from the one a
-/// provider requires. Like [`FieldTypeMismatch`](super::FieldTypeMismatch), the trait bound itself
+/// provider requires. As for a field of the wrong type, the trait bound itself
 /// holds and only the `<owner as Trait>::Assoc == expected` projection fails; unlike it, the
 /// projection is *not* `HasField`'s `Value`. The archetype is a CGP [abstract
 /// type](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/concepts/abstract-types.md):
@@ -50,13 +50,13 @@ pub struct AssocTypeMismatch {
     /// The type the wiring requires, taken from the failing projection's right-hand side, e.g.
     /// `AppError`.
     pub expected: String,
-    /// What `expected` normalizes to, when normalizing changes it and reduces to a concrete
-    /// type: `Some("Tx<Postgres>")` for `Tx<<App as HasDbType>::Db>`, and `None` for an
-    /// `expected` that is already concrete or does not reduce. A pin whose right-hand side
-    /// projects through another abstract type (the `{HashedPassword = Password}` unification
-    /// form, or `{Transaction = Tx<Db>}`) produces exactly such a requirement, and naming only
-    /// the projection would say where it comes from without saying what it resolves to. Mirrors
-    /// [`FieldTypeMismatch::expected_normalized`](super::FieldTypeMismatch::expected_normalized).
+    /// What `expected` normalizes to, when normalizing changes it and reduces to a concrete type:
+    /// `Some("Tx<Postgres>")` for `Tx<<App as HasDbType>::Db>`, and `None` for an `expected` that
+    /// is already concrete or does not reduce. A pin whose right-hand side projects through another
+    /// abstract type (the `{HashedPassword = Password}` unification form, or
+    /// `{Transaction = Tx<Db>}`) produces exactly such a requirement, and naming only the
+    /// projection would say where it comes from without saying what it resolves to. A field of the
+    /// wrong type carries the same two forms.
     pub expected_normalized: Option<String>,
     /// The type the owner actually supplies, read by normalizing the projection, e.g. `String`.
     pub actual: String,
