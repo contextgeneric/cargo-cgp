@@ -10,10 +10,10 @@ use cargo_cgp_facts::{
 use cargo_cgp_providers::{
     AdapterReader, AdapterReaderComponent, HasProviderSlotType, ImplMatcher, ImplMatcherComponent,
     JudgeEachArgument, KeyMatcher, KeyMatcherComponent, OtherArgumentsFinderComponent,
-    ProviderForImplFinder, ProviderForImplFinderComponent, ProviderRequirementReader,
-    ProviderRequirementReaderComponent, ProviderSlot, ProviderSlotReader,
-    ProviderSlotReaderComponent, SlotChecker, SlotCheckerComponent, WrittenDelegateReader,
-    WrittenDelegateReaderComponent,
+    ProvidedTraitFinder, ProvidedTraitFinderComponent, ProviderForImplFinder,
+    ProviderForImplFinderComponent, ProviderRequirementReader, ProviderRequirementReaderComponent,
+    ProviderSlot, ProviderSlotReader, ProviderSlotReaderComponent, SlotChecker,
+    SlotCheckerComponent, WrittenDelegateReader, WrittenDelegateReaderComponent,
 };
 use cgp::prelude::*;
 
@@ -75,6 +75,8 @@ pub struct TestFactCx {
     pub impls: Vec<(&'static str, TestBound)>,
     /// The adapters to each provider trait, one for each impl that makes one.
     pub adapters: Vec<(&'static str, &'static str)>,
+    /// The ordinary traits that take one parameter.
+    pub ordinary_traits: Vec<&'static str>,
 }
 
 impl TestFactCx {
@@ -341,6 +343,23 @@ impl SlotChecker for TestFactCx {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl ProvidedTraitFinder for TestFactCx {
+    fn traits_with_one_parameter(&self) -> Vec<DefId> {
+        let components = self.components.iter();
+        let of_components = components
+            .filter(|component| component.params.len() == 1)
+            .map(|component| component.provider_trait);
+        let ordinary = self.ordinary_traits.iter().copied();
+        ordinary.chain(of_components).collect()
+    }
+
+    fn provides(&self, provider: Ty, trait_did: DefId, context: Ty) -> bool {
+        self.implements(provider, trait_did, &[context])
+    }
+}
+
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -361,6 +380,7 @@ delegate_components! {
             ImplMatcherComponent,
             AdapterReaderComponent,
             SlotCheckerComponent,
+            ProvidedTraitFinderComponent,
         ]: AnswerFromLists,
     }
 }

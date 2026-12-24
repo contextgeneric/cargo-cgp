@@ -12,6 +12,7 @@ mod hand_wiring;
 mod help;
 mod leaves;
 mod other_arguments;
+mod provided_components;
 mod provider_slot;
 mod reconcile;
 mod unmet_lookup;
@@ -38,6 +39,10 @@ pub use hand_wiring::{
 pub use help::{HelpNotAProvider, HelpWiringWithoutProviderFor};
 pub use leaves::{NotAProvider, ProviderForOtherArguments, ProviderLeaf, WiringWithoutProviderFor};
 pub use other_arguments::{CanMatchImpls, ImplMatcher, ImplMatcherComponent, JudgeEachArgument};
+pub use provided_components::{
+    CanFindProvidedComponents, CanFindProvidedTraits, ProvidedTraitFinder,
+    ProvidedTraitFinderComponent,
+};
 pub use provider_slot::{
     CanReadProviderSlot, HasProviderSlotType, ProviderSlot, ProviderSlotReader,
     ProviderSlotReaderComponent,

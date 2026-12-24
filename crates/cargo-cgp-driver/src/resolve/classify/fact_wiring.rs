@@ -10,8 +10,9 @@ use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
     AdapterReaderComponent, BlanketDeadEndRecognizerComponent, DispatchLookupRecognizerComponent,
     ImplMatcherComponent, JudgeEachArgument, KeyMatcherComponent, OtherArgumentsFinderComponent,
-    ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
-    ProviderSlotReaderComponent, SlotCheckerComponent, WrittenDelegateReaderComponent,
+    ProvidedTraitFinderComponent, ProviderForImplFinderComponent,
+    ProviderRequirementReaderComponent, ProviderSlotReaderComponent, SlotCheckerComponent,
+    WrittenDelegateReaderComponent,
 };
 use cargo_cgp_wiring::{
     NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
@@ -23,7 +24,7 @@ use crate::resolve::classify::{
     AskWithProvider, CompareKeyDefinitions, CompareWithoutLifetimes, MatchOneArgument,
     ReadAdaptingImpls, ReadBoundOfJoin, ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound,
     ReadShapeOfTy, ReadUnexpandedImpl, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
-    SearchProviderForImpls, SearchRegistrations, SpellPathCons,
+    SearchEveryTrait, SearchProviderForImpls, SearchRegistrations, SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
@@ -47,6 +48,7 @@ delegate_components! {
         ProviderSlotReaderComponent: ReadKnownObligation,
         AdapterReaderComponent: ReadAdaptingImpls,
         SlotCheckerComponent: AskWithProvider,
+        ProvidedTraitFinderComponent: SearchEveryTrait,
         PathRendererComponent: SpellPathCons,
         SegmentComparerComponent: CompareWithoutLifetimes,
         NamespaceJoinReaderComponent: ReadBoundOfJoin,
@@ -73,6 +75,7 @@ check_components! {
         ProviderSlotReaderComponent,
         AdapterReaderComponent,
         SlotCheckerComponent,
+        ProvidedTraitFinderComponent,
         PathRendererComponent,
         SegmentComparerComponent,
         NamespaceJoinReaderComponent,

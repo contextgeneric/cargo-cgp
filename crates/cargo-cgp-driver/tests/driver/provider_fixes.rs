@@ -1,8 +1,10 @@
 //! What serves a slot whose wired type is no provider, over impls that the compiler collected.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::classify::{core_provider_hint, provided_components};
-use cargo_cgp_providers::{Adapter, CanFindWrappingAdapters as _, ProvidedComponent};
+use cargo_cgp_driver::resolve::classify::core_provider_hint;
+use cargo_cgp_providers::{
+    Adapter, CanFindProvidedComponents as _, CanFindWrappingAdapters as _, ProvidedComponent,
+};
 use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
@@ -178,7 +180,7 @@ fn check_components(name: &str, types: &str, expected: &[&str]) {
                 component: format!("{provider_trait}Component"),
             })
             .collect();
-        let found = with_forced_trimmed_paths!(provided_components(cx.tcx, parent));
+        let found = with_forced_trimmed_paths!(cx.provided_components(parent));
         assert_eq!(found, expected, "`{name}` for `{types}`");
     });
 }

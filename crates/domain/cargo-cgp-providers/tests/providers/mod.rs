@@ -6,4 +6,5 @@ pub mod hand_wiring;
 pub mod helps;
 pub mod hops;
 pub mod other_arguments;
+pub mod provided_components;
 pub mod support;

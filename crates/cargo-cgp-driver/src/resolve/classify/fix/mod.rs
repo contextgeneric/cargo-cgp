@@ -5,7 +5,7 @@
 //! does not implement its provider trait for, [`hand_wiring`] recognizes a component wired by a
 //! hand-written `DelegateComponent` impl without its `IsProviderFor`, and the hints for a type
 //! wired where a provider belongs: [`adapter`] names the adapter that makes it one,
-//! [`provided_components`](mod@provided_components) the other components it provides, and
+//! [`provided_components`] the other components it provides, and
 //! [`core_provider`] the `cgp` construct that serves where a misused core provider cannot.
 //! [`dyn_field`] names what a `UseDyn` component's field must hold, and [`dispatch_mismatch`] what
 //! gives a dispatched variant's associated type. Two modules answer the compiler's part of what

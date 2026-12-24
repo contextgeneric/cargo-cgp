@@ -1,53 +1,29 @@
-//! The other components a wired provider is a provider of.
+//! What the decision on the components that a wired type provides asks of the compiler.
 
-use cargo_cgp_providers::ProvidedComponent;
-use rustc_middle::ty::{self, TyCtxt, Upcast as _};
+use cargo_cgp_facts::{HasDefIdType, HasTyType};
+use cargo_cgp_providers::{ProvidedTraitFinder, ProvidedTraitFinderComponent};
+use cgp::prelude::*;
+use rustc_middle::ty::{self, Ty, Upcast as _};
+use rustc_span::def_id::DefId;
 
-use crate::resolve::classify::known_obligation;
-use crate::resolve::label::render_ty;
-use crate::resolve::query::{holds, provider_blanket_marker};
+use crate::resolve::query::{HasTcx, holds};
 
-/// How many components a `help` names at most.
-const MAX_COMPONENTS: usize = 3;
-
-/// The other components the provider of `parent` is a provider of, for the same context: a provider
-/// wired under the wrong key. For each provider trait with no parameter beyond `Self` and the
-/// context, other than `parent`'s own, the component whose marker its delegation blanket keys on is
-/// named when the solver confirms `Provider: Trait<Context>`.
-///
-/// Empty when `parent` is not fully known.
-pub fn provided_components<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    parent: ty::TraitRef<'tcx>,
-) -> Vec<ProvidedComponent> {
-    let Some(parent) = known_obligation(tcx, parent) else {
-        return Vec::new();
-    };
-    // The context is the first type argument after `Self`: a component's lifetime parameters sort
-    // ahead of it.
-    let provider = parent.self_ty();
-    let Some(context) = parent.args.types().nth(1) else {
-        return Vec::new();
-    };
-    let mut provided: Vec<ProvidedComponent> = Vec::new();
-    for trait_did in tcx.all_traits_including_private() {
-        if provided.len() == MAX_COMPONENTS {
-            break;
-        }
-        if trait_did == parent.def_id || tcx.generics_of(trait_did).own_params.len() != 2 {
-            continue;
-        }
-        let Some(marker) = provider_blanket_marker(tcx, trait_did) else {
-            continue;
-        };
-        let applied = ty::TraitRef::new(tcx, trait_did, [provider, context]);
-        if !holds(tcx, ty::Binder::dummy(applied).upcast(tcx)) {
-            continue;
-        }
-        provided.push(ProvidedComponent {
-            provider_trait: tcx.item_name(trait_did).to_string(),
-            component: render_ty(tcx, marker),
-        });
+/// Searches every trait, and asks the trait solver about one.
+#[cgp_impl(new SearchEveryTrait)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> ProvidedTraitFinder {
+    fn traits_with_one_parameter(&self) -> Vec<DefId> {
+        let tcx = self.tcx();
+        // `Self` is a parameter of the trait too.
+        tcx.all_traits_including_private()
+            .filter(|&trait_did| tcx.generics_of(trait_did).own_params.len() == 2)
+            .collect()
     }
-    provided
+
+    fn provides(&self, provider: Ty, trait_did: DefId, context: Ty) -> bool {
+        let tcx = self.tcx();
+        let applied = ty::TraitRef::new(tcx, trait_did, [provider, context]);
+        holds(tcx, ty::Binder::dummy(applied).upcast(tcx))
+    }
 }
