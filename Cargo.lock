@@ -564,6 +564,7 @@ version = "0.1.0"
 name = "cargo-cgp-wiring-names"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-byte-range",
  "cargo-cgp-claim",
  "cargo-cgp-facts",
  "cargo-cgp-item-names",

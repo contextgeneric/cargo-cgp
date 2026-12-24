@@ -68,3 +68,4 @@ pub mod transform;
 pub mod type_names;
 pub mod unmet_lookups;
 pub mod wiring_entries;
+pub mod wiring_names;

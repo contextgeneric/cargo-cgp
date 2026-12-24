@@ -21,5 +21,8 @@ cargo-cgp-similar = { workspace = true }
 cargo-cgp-stage = { workspace = true }
 cgp = { workspace = true }
 
+[dev-dependencies]
+cargo-cgp-byte-range = { workspace = true }
+
 [lints]
 workspace = true

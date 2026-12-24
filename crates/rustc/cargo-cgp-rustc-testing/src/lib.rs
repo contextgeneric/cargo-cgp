@@ -13,5 +13,5 @@ mod cgp_flags;
 mod compile;
 mod source;
 
-pub use compile::with_tcx;
+pub use compile::{with_expanded_tcx, with_tcx};
 pub use source::with_source;

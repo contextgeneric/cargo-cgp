@@ -123,9 +123,10 @@ pub trait CanListNameSlots {
     /// compiler lists the impls. An entry's key comes before its value, and both before the types
     /// in their paths.
     ///
-    /// Several impls share a place when one macro of the program writes them. A type in an
-    /// argument that is no path, such as a provider's own, has no place, and neither has one in a
-    /// tuple.
+    /// Several impls share a place when one macro writes them: a `#[cgp_impl]` writes two, which
+    /// both give the place of its provider, and a macro of the program can write several entries.
+    /// A type in an argument that is no path, such as a provider's own, has no place, and neither
+    /// has one in a tuple.
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot>;
 }
 
