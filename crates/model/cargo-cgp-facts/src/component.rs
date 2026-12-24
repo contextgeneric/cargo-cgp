@@ -45,3 +45,15 @@ pub trait CanFindKeyedTrait {
     /// `None` when `key` is no component's key, as a path or a type of a dispatch table is not.
     fn provider_trait_keyed_by(&self, key: Ty) -> Option<DefId>;
 }
+
+/// Listing the type parameters of a component.
+#[cgp_component(ComponentParamsReader)]
+#[use_type(HasTyType.Ty)]
+pub trait CanReadComponentParams {
+    /// The names of the type parameters of the component whose key is `key`, in the order that the
+    /// component declares them. A lookup that is redirected to a path appends one segment for each.
+    ///
+    /// A component without a type parameter has none, and neither has a type that is no component's
+    /// key.
+    fn component_params(&self, key: Ty) -> Vec<String>;
+}

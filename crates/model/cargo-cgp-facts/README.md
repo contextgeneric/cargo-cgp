@@ -68,7 +68,8 @@ More questions have a trait each:
 - **Types:** `CanDecodeSymbol` asks which name a type spells, as above.
 - **Components:** `CanFindProviderTrait` and `CanFindConsumerTrait` ask which of a component's two
   traits belongs to the other. `CanReadComponentKey` asks which key wires a provider trait, and
-  `CanFindKeyedTrait` which provider trait a key wires.
+  `CanFindKeyedTrait` which provider trait a key wires. `CanReadComponentParams` asks for the names
+  of a component's type parameters.
 - **Wiring:** `CanListWiringEntries` asks which entries a program's wiring holds. Each comes back as
   a `WiringEntry`, with the impl behind it, its table, and its key. `CanDescribeKeyByOwnName` asks
   how the program wrote a key, and `CanSplitPath` for the first segment of a key that is a path.

@@ -2,9 +2,10 @@
 //! and the wiring traits an entry implements on its context, by name.
 
 use cargo_cgp_facts::{
-    ComponentKeyReader, ComponentKeyReaderComponent, ConsumerTraitFinder,
-    ConsumerTraitFinderComponent, HasDefIdType, HasTyType, KeyedTraitFinder,
-    KeyedTraitFinderComponent, ProviderTraitFinder, ProviderTraitFinderComponent,
+    ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
+    ComponentParamsReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
+    HasDefIdType, HasTyType, KeyedTraitFinder, KeyedTraitFinderComponent, ProviderTraitFinder,
+    ProviderTraitFinderComponent,
 };
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_TYPE_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
@@ -234,5 +235,15 @@ impl<'tcx> ComponentKeyReader {
 impl<'tcx> KeyedTraitFinder {
     fn provider_trait_keyed_by(&self, key: Ty) -> Option<DefId> {
         marker_provider_trait(self.tcx(), key)
+    }
+}
+
+/// Reads the parameters off the provider trait, as [`component_params`] does.
+#[cgp_impl(new ReadProviderGenerics)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> ComponentParamsReader {
+    fn component_params(&self, key: Ty) -> Vec<String> {
+        component_params(self.tcx(), key)
     }
 }

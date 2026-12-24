@@ -3,7 +3,7 @@
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::{
     CanFindConsumerTrait as _, CanFindKeyedTrait as _, CanFindProviderTrait as _,
-    CanReadComponentKey as _,
+    CanReadComponentKey as _, CanReadComponentParams as _,
 };
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_span::def_id::DefId;
@@ -106,6 +106,31 @@ fn a_key_leads_to_its_provider_trait() {
         with_subject(SHOP, &format!("Subject = {key}"), |cx, ty, _| {
             let found = cx.provider_trait_keyed_by(ty);
             assert_eq!(name(cx, found).as_deref(), expected, "the trait of `{key}`");
+        });
+    }
+}
+
+// Property: the parameters are the component's own type parameters in written order, without its
+//   lifetimes, and a type that is no key has none.
+#[test]
+fn the_parameters_are_those_that_the_component_declares() {
+    let items = "#[cgp_component(Mover)]\n\
+                 pub trait CanMove<'a, Item, Place> {\n\
+                 fn move_to(&self, item: &'a Item, place: Place);\n\
+                 }\n\
+                 #[cgp_component(Greeter)]\n\
+                 pub trait CanGreet { fn greet(&self); }";
+    for (key, expected) in [
+        ("MoverComponent", &["Item", "Place"][..]),
+        ("GreeterComponent", &[]),
+        ("String", &[]),
+    ] {
+        with_subject(items, &format!("Subject = {key}"), |cx, ty, _| {
+            assert_eq!(
+                cx.component_params(ty),
+                expected,
+                "the parameters of `{key}`"
+            );
         });
     }
 }

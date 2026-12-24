@@ -12,12 +12,12 @@ use cargo_cgp_cause::{
     UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_facts::{
-    ByteRangeReaderComponent, ComponentKeyReaderComponent, ConsumerTraitFinderComponent,
-    DefIdTypeProviderComponent, ItemNamerComponent, KeyedTraitFinderComponent,
-    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnerImplFinderComponent,
-    PathSplitterComponent, ProviderTraitFinderComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
-    WiringEntryListerComponent,
+    ByteRangeReaderComponent, ComponentKeyReaderComponent, ComponentParamsReaderComponent,
+    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, ItemNamerComponent,
+    KeyedTraitFinderComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
+    OwnerImplFinderComponent, PathSplitterComponent, ProviderTraitFinderComponent,
+    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefTypeProviderComponent,
+    TyTypeProviderComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -29,8 +29,8 @@ use rustc_span::def_id::DefId;
 use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     DecodeSymbolFromTy, DescribeKeyTrimmed, FindOwnerAmongImpls, ListEntriesFromImpls,
-    NameItemByDefId, ReadConsumerBlanket, ReadProviderBlanket, ReadRangeOfSpan,
-    SearchConsumerBlankets, SearchProviderBlankets, SplitPathCons,
+    NameItemByDefId, ReadConsumerBlanket, ReadProviderBlanket, ReadProviderGenerics,
+    ReadRangeOfSpan, SearchConsumerBlankets, SearchProviderBlankets, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -64,6 +64,7 @@ delegate_components! {
         ConsumerTraitFinderComponent: SearchConsumerBlankets,
         ComponentKeyReaderComponent: ReadProviderBlanket,
         KeyedTraitFinderComponent: SearchProviderBlankets,
+        ComponentParamsReaderComponent: ReadProviderGenerics,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -93,6 +94,7 @@ check_components! {
         ConsumerTraitFinderComponent,
         ComponentKeyReaderComponent,
         KeyedTraitFinderComponent,
+        ComponentParamsReaderComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,
