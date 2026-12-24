@@ -34,7 +34,7 @@ pub use body_mistake::{
 pub use cgp_impl_misuse::{DetectedCgpImplMisuse, detect_cgp_impl_misuses};
 pub use check_tables::{
     CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckMacroOfExpansion,
-    ReadSourceMap, check_macro_at,
+    check_macro_at,
 };
 pub use conflict::{
     CompareKeysByUnifying, DescribeLookupTrait, ListImplsBySpan, RecognizeIsProviderFor,

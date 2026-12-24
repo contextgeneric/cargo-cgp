@@ -2,11 +2,11 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
 
-use cargo_cgp_facts::{CanPrintTyByOwnName, HasSpanType};
+use cargo_cgp_facts::{CanPrintTyByOwnName, CanReadSourceText, HasSpanType};
 use cgp::prelude::*;
 
 use crate::{
-    CanFindCheckImpls, CanListPassingParams, CanReadSourceText, CanRecognizeParameterizedComponent,
+    CanFindCheckImpls, CanListPassingParams, CanRecognizeParameterizedComponent,
     CheckAtUnitParameters, CheckForm, CheckImpl, HasCheckImplType,
 };
 

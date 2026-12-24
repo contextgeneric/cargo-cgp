@@ -6,7 +6,6 @@ use cargo_cgp_check_tables::{
     CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckMacroReader,
     CheckMacroReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
     ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
-    SourceTextReader, SourceTextReaderComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
@@ -132,16 +131,6 @@ fn passing_params<'tcx>(
         }
     }
     passing
-}
-
-/// Reads the text from the compiler's source map.
-#[cgp_impl(new ReadSourceMap)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(HasSpanType.{Span = Span})]
-impl<'tcx> SourceTextReader {
-    fn source_text(&self, span: Span) -> Option<String> {
-        self.tcx().sess.source_map().span_to_snippet(span).ok()
-    }
 }
 
 /// Reads the macro from the expansion that the span holds, as [`check_macro_at`] does.

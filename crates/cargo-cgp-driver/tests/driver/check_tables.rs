@@ -4,13 +4,13 @@
 //! in these programs, since a provider serves `()` beside other parameters.
 
 use cargo_cgp_check_tables::{
-    CanFindCheckImpls as _, CanListPassingParams as _, CanReadSourceText as _,
-    CanRecognizeParameterizedComponent as _, CheckForm, CheckImpl,
+    CanFindCheckImpls as _, CanListPassingParams as _, CanRecognizeParameterizedComponent as _,
+    CheckForm, CheckImpl,
 };
 use cargo_cgp_driver::detect::check_macro_at;
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::query::impl_self_ty_span;
-use cargo_cgp_facts::CanPrintTyByOwnName as _;
+use cargo_cgp_facts::{CanPrintTyByOwnName as _, CanReadSourceText as _};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 

@@ -72,14 +72,6 @@ pub trait CanListPassingParams {
     fn passing_params(&self, check: &CheckImpl) -> Vec<Ty>;
 }
 
-/// Reading the text of the program.
-#[cgp_component(SourceTextReader)]
-#[use_type(HasSpanType.Span)]
-pub trait CanReadSourceText {
-    /// The text that the program has at `span`, or `None` when the source is not at hand.
-    fn source_text(&self, span: Span) -> Option<String>;
-}
-
 /// Telling which check macro wrote a part of the program.
 ///
 /// A stage asks this of its own context too, since name resolution reports the repeated name of a

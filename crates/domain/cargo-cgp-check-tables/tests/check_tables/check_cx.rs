@@ -3,11 +3,12 @@
 use cargo_cgp_check_tables::{
     CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, HasCheckImplType,
     ParameterizedComponentRecognizer, ParameterizedComponentRecognizerComponent,
-    PassingParamsLister, PassingParamsListerComponent, SourceTextReader, SourceTextReaderComponent,
+    PassingParamsLister, PassingParamsListerComponent,
 };
 use cargo_cgp_facts::{
     DefIdTypeProviderComponent, HasSpanType, HasTyType, OwnNameTyPrinter,
-    OwnNameTyPrinterComponent, SpanTypeProviderComponent, TyTypeProviderComponent,
+    OwnNameTyPrinterComponent, SourceTextReader, SourceTextReaderComponent,
+    SpanTypeProviderComponent, TyTypeProviderComponent,
 };
 use cgp::prelude::*;
 

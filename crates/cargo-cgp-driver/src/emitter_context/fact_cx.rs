@@ -3,7 +3,7 @@
 
 use cargo_cgp_check_tables::{
     CheckImplFinderComponent, ParameterizedComponentRecognizerComponent,
-    PassingParamsListerComponent, SourceTextReaderComponent,
+    PassingParamsListerComponent,
 };
 use cargo_cgp_entry_generics::{
     EntryTraitReaderComponent, ImplParamListerComponent, LifetimeEraserComponent,
@@ -23,8 +23,8 @@ use crate::detect::{
     CompareKeysByUnifying, CountConsumerGenerics, DescribeLookupTrait, DescribeLookupTraitTrimmed,
     EraseRegions, FindCheckImplBySelfTy, InstantiateParam, ListImplsBySpan,
     ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, ReadImplGenerics,
-    ReadParamBounds, ReadSourceMap, ReadTriggerOfTableParam, RecognizeByMacroDefinition,
-    RecognizeEntryTraits, RecognizeIsProviderFor, RecognizeRedirectLookup, WalkForParams,
+    ReadParamBounds, ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeEntryTraits,
+    RecognizeIsProviderFor, RecognizeRedirectLookup, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -58,7 +58,6 @@ delegate_components! {
         CheckImplFinderComponent: FindCheckImplBySelfTy,
         ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
         PassingParamsListerComponent: MatchProviderImpls,
-        SourceTextReaderComponent: ReadSourceMap,
         ParamImplListerComponent: ListImplsDeclaringParam,
         ParamBoundListerComponent: ReadParamBounds,
         ImplParamListerComponent: ReadImplGenerics,
@@ -83,7 +82,6 @@ check_components! {
         CheckImplFinderComponent,
         ParameterizedComponentRecognizerComponent,
         PassingParamsListerComponent,
-        SourceTextReaderComponent,
         ParamImplListerComponent,
         ParamBoundListerComponent,
         ImplParamListerComponent,

@@ -23,9 +23,9 @@ use cargo_cgp_facts::{
     NilRecognizerComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
     OwnNameTyPrinterComponent, OwnerImplFinderComponent, ParamRecognizerComponent,
     PathSplitterComponent, ProjectionResolverComponent, ProviderTraitFinderComponent,
-    RedirectReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
-    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
-    TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
+    RedirectReaderComponent, SourceTextReaderComponent, SpanTypeProviderComponent,
+    SymbolDecoderComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
+    TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -41,7 +41,7 @@ use crate::resolve::query::{
     NameTypeByDefinition, NormalizeProjection, PrintErasedTy, PrintTyTrimmed,
     ReadAbstractTypeImpls, ReadConsumerBlanket, ReadContextParam, ReadDelegateItem,
     ReadFirstVariant, ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics,
-    ReadRangeOfSpan, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
+    ReadRangeOfSpan, ReadSourceMap, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
     RecognizeNamespaceByImpls, RecognizeNilByDefId, RecognizeParamByKind, RenderRedirectPath,
     ResolveForwarding, SearchConsumerBlankets, SearchModules, SearchProviderBlankets,
     SearchTraitsWithMethod, SkipObligationBinder, SplitPathCons,
@@ -72,6 +72,7 @@ delegate_components! {
         NilRecognizerComponent: RecognizeNilByDefId,
         ParamRecognizerComponent: RecognizeParamByKind,
         ByteRangeReaderComponent: ReadRangeOfSpan,
+        SourceTextReaderComponent: ReadSourceMap,
         ItemNamerComponent: NameItemByDefId,
         OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
         OwnerImplFinderComponent: FindOwnerAmongImpls,
@@ -128,6 +129,7 @@ check_components! {
         NilRecognizerComponent,
         ParamRecognizerComponent,
         ByteRangeReaderComponent,
+        SourceTextReaderComponent,
         ItemNamerComponent,
         OwnNameKeyDescriberComponent,
         OwnerImplFinderComponent,

@@ -12,11 +12,10 @@ mod unit_parameters_decision;
 mod unit_parameters_stage;
 
 pub use check_facts::{
-    CanFindCheckImpls, CanListPassingParams, CanReadCheckMacro, CanReadSourceText,
-    CanRecognizeParameterizedComponent, CheckImpl, CheckImplFinder, CheckImplFinderComponent,
-    CheckMacroReader, CheckMacroReaderComponent, HasCheckImplType,
-    ParameterizedComponentRecognizer, ParameterizedComponentRecognizerComponent,
-    PassingParamsLister, PassingParamsListerComponent, SourceTextReader, SourceTextReaderComponent,
+    CanFindCheckImpls, CanListPassingParams, CanReadCheckMacro, CanRecognizeParameterizedComponent,
+    CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckMacroReader,
+    CheckMacroReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
+    ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
 };
 pub use check_tables::{
     CheckAtUnitParameters, CheckForm, CheckMistake, CheckTraitName, DuplicateCheck,

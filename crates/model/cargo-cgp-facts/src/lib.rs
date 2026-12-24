@@ -24,6 +24,7 @@ mod path;
 mod projection_mismatch;
 mod rendered_ty;
 mod solver;
+mod source_text;
 mod symbol;
 mod types;
 mod wiring_entry;
@@ -92,6 +93,7 @@ pub use solver::{
     CanCheckHolds, CanCheckHoldsUnder, CanResolveProjection, HoldsChecker, HoldsCheckerComponent,
     HoldsUnderChecker, HoldsUnderCheckerComponent, ProjectionResolver, ProjectionResolverComponent,
 };
+pub use source_text::{CanReadSourceText, SourceTextReader, SourceTextReaderComponent};
 pub use symbol::{CanDecodeSymbol, SymbolDecoder, SymbolDecoderComponent};
 pub use types::{
     DefIdTypeProvider, DefIdTypeProviderComponent, HasDefIdType, HasObligationType, HasSpanType,
