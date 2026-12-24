@@ -550,6 +550,7 @@ dependencies = [
  "cargo-cgp-wiring",
  "cargo-cgp-wiring-conflicts",
  "cargo-cgp-wiring-names",
+ "cargo-cgp-wiring-overflow",
  "cgp",
 ]
 

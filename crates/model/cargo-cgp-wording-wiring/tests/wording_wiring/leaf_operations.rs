@@ -112,7 +112,7 @@ impl<Tag: StaticString, Payload, Rest: VariantNames> VariantNames
 /// One leaf of each kind, with every fact that it can carry for a `help`. A kind that `Leaf` gains
 /// fails here until it joins the leaves with facts or those without, so its author has to say
 /// which it is.
-fn every_leaf() -> Vec<Leaf> {
+pub fn every_leaf() -> Vec<Leaf> {
     let with_facts = leaves_with_facts().into_iter().map(|(leaf, _)| leaf);
     let every: Vec<Leaf> = with_facts.chain(leaves_without_facts()).collect();
     let mut declared = <Leaf as HasFields>::Fields::variant_names();
