@@ -10,7 +10,6 @@
 mod auto_dispatch_overlap;
 mod body_mistake;
 mod cgp_impl_misuse;
-mod check_tables;
 mod coalesce;
 mod entry_generics;
 mod getter_copy;
@@ -33,7 +32,6 @@ mod wording;
 pub use auto_dispatch_overlap::*;
 pub use body_mistake::*;
 pub use cgp_impl_misuse::*;
-pub use check_tables::*;
 pub use coalesce::*;
 pub use entry_generics::*;
 pub use getter_copy::*;

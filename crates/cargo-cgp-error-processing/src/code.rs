@@ -35,15 +35,6 @@ pub const ABSTRACT_TYPE_MISMATCH: &str = "CGP-E005";
 
 // Structural mistakes in the wiring and its checks (`CGP-E015` to `CGP-E019`).
 
-/// `CGP-E015`: one `check_components!` table checks the same entry twice. Stamped on the `E0119`
-/// between the two identical check impls the table generates.
-pub const DUPLICATE_CHECK: &str = "CGP-E015";
-
-/// `CGP-E016`: two check tables in one module, written with `check_components!` or
-/// `delegate_and_check_components!`, generate check traits of one name.
-/// Stamped on the `E0428` the second definition produces.
-pub const DUPLICATE_CHECK_TRAIT: &str = "CGP-E016";
-
 /// `CGP-E017`: a `for` loop in a wiring table whose key does not use the loop's key variable.
 /// Stamped on the `E0207` the unconstrained variable produces.
 pub const LOOP_KEY_WITHOUT_VARIABLE: &str = "CGP-E017";
@@ -146,17 +137,6 @@ pub const DATA_OPERATION_UNIMPLEMENTED: &str = "CGP-E050";
 /// cannot run on the value of its call. The headline states the cause. The Rust code stays
 /// whatever rustc assigned.
 pub const BUILDER_STEP_UNIMPLEMENTED: &str = "CGP-E051";
-
-// Structural mistakes (`CGP-E060` to `CGP-E069`): the family outgrew `CGP-E015` to
-// `CGP-E019`, and `CGP-E050` to `CGP-E059` holds extensible data.
-
-/// `CGP-E060`: a check entry names no parameters for a component that takes some, so it checks the
-/// component at the unit parameters `()`. The Rust code stays `E0277`.
-pub const CHECK_AT_UNIT_PARAMETERS: &str = "CGP-E060";
-
-// `CGP-E061` is reserved and unused: `#[cgp_auto_dispatch]` names each method's walk after its
-// trait and the method, so two dispatch traits in one module may share a method name. Do not
-// reuse the code.
 
 // More macro input mistakes (`CGP-E070` to `CGP-E079`): `CGP-E030` to
 // `CGP-E039` are all taken.

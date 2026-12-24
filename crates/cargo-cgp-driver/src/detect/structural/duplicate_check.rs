@@ -1,7 +1,7 @@
 //! A check table that checks one entry twice.
 
+use cargo_cgp_check_tables::{CheckForm, DuplicateCheck};
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{CheckForm, DuplicateCheck};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 

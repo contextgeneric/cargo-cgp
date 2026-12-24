@@ -39,6 +39,7 @@ cargo-cgp-wiring-key = { workspace = true }
 cargo-cgp-wiring-overflow = { workspace = true }
 # The domain crates that the driver calls itself, each of a single subject.
 cargo-cgp-bounds = { workspace = true }
+cargo-cgp-check-tables = { workspace = true }
 cargo-cgp-data = { workspace = true }
 cargo-cgp-dispatch = { workspace = true }
 cargo-cgp-errors = { workspace = true }

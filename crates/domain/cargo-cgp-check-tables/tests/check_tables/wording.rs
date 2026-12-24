@@ -4,7 +4,7 @@
 //! over hand-built mistakes; the driver fills the same models in from the generated items an error
 //! lands on.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_check_tables::{
     CheckAtUnitParameters, CheckForm, CheckTraitName, DuplicateCheck, DuplicateCheckTrait,
     check_at_unit_parameters_help, duplicate_check_help, duplicate_check_trait_help,
     plan_check_at_unit_parameters, plan_duplicate_check, plan_duplicate_check_trait,

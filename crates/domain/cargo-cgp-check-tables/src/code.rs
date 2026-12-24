@@ -1,0 +1,18 @@
+//! The codes of the mistakes in a check table. See `cgp-knowledge-base/cargo-cgp/error-code.md`.
+
+/// `CGP-E015`: one `check_components!` table checks the same entry twice. Stamped on the `E0119`
+/// between the two identical check impls the table generates.
+pub const DUPLICATE_CHECK: &str = "CGP-E015";
+
+/// `CGP-E016`: two check tables in one module, written with `check_components!` or
+/// `delegate_and_check_components!`, generate check traits of one name.
+/// Stamped on the `E0428` the second definition produces.
+pub const DUPLICATE_CHECK_TRAIT: &str = "CGP-E016";
+
+/// `CGP-E060`: a check entry names no parameters for a component that takes some, so it checks the
+/// component at the unit parameters `()`. The Rust code stays `E0277`.
+pub const CHECK_AT_UNIT_PARAMETERS: &str = "CGP-E060";
+
+// `CGP-E061` is reserved and unused: `#[cgp_auto_dispatch]` names each method's walk after its
+// trait and the method, so two dispatch traits in one module may share a method name. Do not
+// reuse the code.

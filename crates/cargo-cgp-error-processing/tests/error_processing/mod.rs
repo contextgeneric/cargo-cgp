@@ -2,7 +2,6 @@ pub mod body_mistake;
 pub mod bound_leaf_shape;
 pub mod causes;
 pub mod cgp_impl_misuse;
-pub mod check_tables;
 pub mod class_plan;
 pub mod clear_fix;
 pub mod coalesce;

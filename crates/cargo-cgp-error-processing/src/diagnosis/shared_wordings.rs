@@ -11,6 +11,10 @@ use cargo_cgp_cause::{
     KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
     UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_check_tables::{
+    CheckAtUnitParameters, CheckMistake, DuplicateCheck, DuplicateCheckTrait,
+    PlanCheckAtUnitParameters, PlanDuplicateCheck, PlanDuplicateCheckTrait,
+};
 use cargo_cgp_data::{
     DataTraitUnimplemented, DescribeDataTraitUnimplemented, DescribeFieldAlreadySet,
     DescribeFieldNotOptional, DescribeFieldsNotSet, DescribeMissingVariant,
@@ -61,10 +65,6 @@ use crate::diagnosis::body_mistake::{
 use crate::diagnosis::cgp_impl_misuse::{
     CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,
     PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
-};
-use crate::diagnosis::check_tables::{
-    CheckAtUnitParameters, CheckMistake, DuplicateCheck, DuplicateCheckTrait,
-    PlanCheckAtUnitParameters, PlanDuplicateCheck, PlanDuplicateCheckTrait,
 };
 use crate::diagnosis::entry_generics::{
     EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, LoopKeyWithoutVariable,

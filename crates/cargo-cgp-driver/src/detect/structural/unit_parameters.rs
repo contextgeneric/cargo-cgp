@@ -7,7 +7,7 @@
 //! provider written for particular parameters does not serve, so the check fails with an `E0277` on
 //! `Provider: IsProviderFor<Marker, Context>` that reads like a broken provider.
 
-use cargo_cgp_error_processing::{CheckAtUnitParameters, CheckForm};
+use cargo_cgp_check_tables::{CheckAtUnitParameters, CheckForm};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_infer::traits::Obligation;

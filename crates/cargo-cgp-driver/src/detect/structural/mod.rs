@@ -7,7 +7,7 @@
 //! generated impl unable to bind it; either way the compiler names only the generated items. Each
 //! detector here confirms one mistake from the items at the error's caret and fills its rustc-free
 //! model, which the emitter words as a
-//! [`CheckMistake`](cargo_cgp_error_processing::CheckMistake) or an
+//! [`CheckMistake`](cargo_cgp_check_tables::CheckMistake) or an
 //! [`EntryMistake`](cargo_cgp_error_processing::EntryMistake).
 
 mod default_impl;

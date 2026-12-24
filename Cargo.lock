@@ -82,6 +82,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-check-tables"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-plan",
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-claim"
 version = "0.1.0"
 
@@ -126,6 +134,7 @@ dependencies = [
  "cargo-cgp-candidate-list",
  "cargo-cgp-caret",
  "cargo-cgp-cause",
+ "cargo-cgp-check-tables",
  "cargo-cgp-claim",
  "cargo-cgp-coded-header",
  "cargo-cgp-data",
@@ -167,6 +176,7 @@ dependencies = [
  "cargo-cgp-borrow-shape",
  "cargo-cgp-bounds",
  "cargo-cgp-cause",
+ "cargo-cgp-check-tables",
  "cargo-cgp-coded-header",
  "cargo-cgp-data",
  "cargo-cgp-dispatch",

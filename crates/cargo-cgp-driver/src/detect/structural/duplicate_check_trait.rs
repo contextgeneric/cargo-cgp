@@ -1,6 +1,6 @@
 //! Two check tables in one module whose check traits share a name.
 
-use cargo_cgp_error_processing::{CheckForm, CheckTraitName, DuplicateCheckTrait};
+use cargo_cgp_check_tables::{CheckForm, CheckTraitName, DuplicateCheckTrait};
 use cargo_cgp_item_names::{
     CHECK_COMPONENTS_MACRO, CHECK_COMPONENTS_TRAIT_PREFIX, DELEGATE_AND_CHECK_COMPONENTS_MACRO,
     DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX,
