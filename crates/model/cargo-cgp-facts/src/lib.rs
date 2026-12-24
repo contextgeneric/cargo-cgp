@@ -2,6 +2,7 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
+mod builder_step;
 mod byte_range;
 mod component;
 mod item_name;
@@ -15,6 +16,11 @@ mod symbol;
 mod types;
 mod wiring_entry;
 
+pub use builder_step::{
+    BuilderStepMarker, BuilderStepMethodNamer, BuilderStepMethodNamerComponent, BuilderStepReader,
+    BuilderStepReaderComponent, CanNameBuilderStepMethod, CanReadBuilderStep,
+    HasBuilderStepMarkerType,
+};
 pub use byte_range::{ByteRangeReader, ByteRangeReaderComponent, CanReadByteRange};
 pub use component::{
     AbstractTypeReader, AbstractTypeReaderComponent, CanFindConsumerTrait, CanFindKeyedTrait,

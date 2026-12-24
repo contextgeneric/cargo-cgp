@@ -12,14 +12,15 @@ use cargo_cgp_cause::{
     UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_facts::{
-    AbstractTypeReaderComponent, ByteRangeReaderComponent, ComponentKeyReaderComponent,
-    ComponentParamsReaderComponent, ConsumerTraitFinderComponent, DefIdTypeProviderComponent,
-    HoldsCheckerComponent, HoldsUnderCheckerComponent, ItemNamerComponent,
-    KeyedTraitFinderComponent, LocalTypeRecognizerComponent, NamespaceRecognizerComponent,
-    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnerImplFinderComponent,
-    PathSplitterComponent, ProjectionResolverComponent, ProviderTraitFinderComponent,
-    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefTypeProviderComponent,
-    TyTypeProviderComponent, WiringEntryListerComponent,
+    AbstractTypeReaderComponent, BuilderStepMethodNamerComponent, BuilderStepReaderComponent,
+    ByteRangeReaderComponent, ComponentKeyReaderComponent, ComponentParamsReaderComponent,
+    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, HoldsCheckerComponent,
+    HoldsUnderCheckerComponent, ItemNamerComponent, KeyedTraitFinderComponent,
+    LocalTypeRecognizerComponent, NamespaceRecognizerComponent, ObligationTypeProviderComponent,
+    OwnNameKeyDescriberComponent, OwnerImplFinderComponent, PathSplitterComponent,
+    ProjectionResolverComponent, ProviderTraitFinderComponent, SpanTypeProviderComponent,
+    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -31,10 +32,10 @@ use rustc_span::def_id::DefId;
 use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, DecodeSymbolFromTy, DescribeKeyTrimmed, FindOwnerAmongImpls,
-    ListEntriesFromImpls, NameItemByDefId, NormalizeProjection, ReadAbstractTypeImpls,
-    ReadConsumerBlanket, ReadProviderBlanket, ReadProviderGenerics, ReadRangeOfSpan,
-    RecognizeLocalAdt, RecognizeNamespaceByImpls, SearchConsumerBlankets, SearchProviderBlankets,
-    SplitPathCons,
+    ListEntriesFromImpls, NameItemByDefId, NameMethodOfStep, NormalizeProjection,
+    ReadAbstractTypeImpls, ReadConsumerBlanket, ReadMarkerSupertrait, ReadProviderBlanket,
+    ReadProviderGenerics, ReadRangeOfSpan, RecognizeLocalAdt, RecognizeNamespaceByImpls,
+    SearchConsumerBlankets, SearchProviderBlankets, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -75,6 +76,8 @@ delegate_components! {
         HoldsCheckerComponent: AskSolver,
         HoldsUnderCheckerComponent: AskSolverUnder,
         ProjectionResolverComponent: NormalizeProjection,
+        BuilderStepReaderComponent: ReadMarkerSupertrait,
+        BuilderStepMethodNamerComponent: NameMethodOfStep,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -111,6 +114,8 @@ check_components! {
         HoldsCheckerComponent,
         HoldsUnderCheckerComponent,
         ProjectionResolverComponent,
+        BuilderStepReaderComponent,
+        BuilderStepMethodNamerComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,

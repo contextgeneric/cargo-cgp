@@ -1,26 +1,20 @@
 //! Recognizing the builder steps that `#[builder]` and `#[cgp_builder]` generate, by their marker
 //! supertraits.
 
+use cargo_cgp_facts::{
+    BuilderStepMarker, BuilderStepMethodNamer, BuilderStepMethodNamerComponent, BuilderStepReader,
+    BuilderStepReaderComponent, HasBuilderStepMarkerType, HasDefIdType, HasTyType,
+};
 use cargo_cgp_item_names::{
     BUILD_FIELD_TRAIT, CGP_FIELD_CRATE, IS_COMPOSITE_BUILDER_STEP_TRAIT,
     IS_FIELD_BUILDER_STEP_TRAIT, IS_RECORD_BUILDER_STEP_TRAIT, VALUE_ASSOC,
 };
+use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{decode_symbol, is_cgp_item};
-
-/// The marker a builder step's trait carries, with what the step builds.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BuilderStepMarker<'tcx> {
-    /// A field step's `IsFieldBuilderStep<Tag>`, with the field's tag.
-    Field(Ty<'tcx>),
-    /// A record step's `IsRecordBuilderStep<Record>`, with the record it inserts.
-    Record(Ty<'tcx>),
-    /// A composite's `IsCompositeBuilderStep`, which does not name a field.
-    Composite,
-}
+use crate::resolve::query::{HasTcx, RustcFactTypes, decode_symbol, is_cgp_item};
 
 /// The marker of the builder step that `def_id` names, or `None` for any other trait. A builder
 /// step's trait has one of `cgp-field`'s three builder-step markers among its supertraits. The
@@ -35,7 +29,10 @@ pub enum BuilderStepMarker<'tcx> {
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/recognizers.md` for what
 /// counts as a builder step, and `cgp-knowledge-base/cgp/reference/attributes/builder.md` for the
 /// markers.
-pub fn builder_step_marker(tcx: TyCtxt<'_>, def_id: DefId) -> Option<BuilderStepMarker<'_>> {
+pub fn builder_step_marker(
+    tcx: TyCtxt<'_>,
+    def_id: DefId,
+) -> Option<BuilderStepMarker<RustcFactTypes<'_>>> {
     if !tcx.is_trait(def_id) {
         return None;
     }
@@ -47,11 +44,15 @@ pub fn builder_step_marker(tcx: TyCtxt<'_>, def_id: DefId) -> Option<BuilderStep
             let trait_ref = clause.skip_binder().trait_ref;
             let marker = |name| is_cgp_item(tcx, trait_ref.def_id, name, CGP_FIELD_CRATE);
             if marker(IS_FIELD_BUILDER_STEP_TRAIT) {
-                Some(BuilderStepMarker::Field(trait_ref.args.type_at(1)))
+                Some(BuilderStepMarker::<RustcFactTypes<'_>>::Field(
+                    trait_ref.args.type_at(1),
+                ))
             } else if marker(IS_RECORD_BUILDER_STEP_TRAIT) {
-                Some(BuilderStepMarker::Record(trait_ref.args.type_at(1)))
+                Some(BuilderStepMarker::<RustcFactTypes<'_>>::Record(
+                    trait_ref.args.type_at(1),
+                ))
             } else if marker(IS_COMPOSITE_BUILDER_STEP_TRAIT) {
-                Some(BuilderStepMarker::Composite)
+                Some(BuilderStepMarker::<RustcFactTypes<'_>>::Composite)
             } else {
                 None
             }
@@ -98,14 +99,16 @@ pub fn builder_steps_setting<'tcx>(
         .map(|local| local.to_def_id())
         .filter(|&did| matches!(tcx.def_kind(did), DefKind::Trait))
         .filter(|&did| match builder_step_marker(tcx, did) {
-            Some(BuilderStepMarker::Field(tag)) => {
+            Some(BuilderStepMarker::<RustcFactTypes<'_>>::Field(tag)) => {
                 decode_symbol(tcx, tag).as_deref() == Some(field)
                     && field_step_value(tcx, did)
                         .is_none_or(|value| same_or_generic(tcx, value, field_ty))
             }
-            Some(BuilderStepMarker::Record(record)) => struct_field_ty(tcx, record, field)
-                .is_some_and(|record_ty| same_or_generic(tcx, record_ty, field_ty)),
-            Some(BuilderStepMarker::Composite) | None => false,
+            Some(BuilderStepMarker::<RustcFactTypes<'_>>::Record(record)) => {
+                struct_field_ty(tcx, record, field)
+                    .is_some_and(|record_ty| same_or_generic(tcx, record_ty, field_ty))
+            }
+            Some(BuilderStepMarker::<RustcFactTypes<'_>>::Composite) | None => false,
         })
         .filter(|&did| step_takes_self(tcx, did))
         .filter_map(|did| builder_step_method(tcx, did))
@@ -159,4 +162,28 @@ fn field_step_value(tcx: TyCtxt<'_>, step: DefId) -> Option<Ty<'_>> {
 /// Whether `ty` is `field_ty`, or holds a type parameter, so the two cannot be compared.
 fn same_or_generic<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, field_ty: Ty<'tcx>) -> bool {
     ty.has_param() || tcx.erase_and_anonymize_regions(ty) == field_ty
+}
+
+/// Reads the marker off the trait's supertraits, as [`builder_step_marker`] does.
+#[cgp_impl(new ReadMarkerSupertrait)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasBuilderStepMarkerType.{open BuilderStepMarker},
+)]
+impl<'tcx> BuilderStepReader {
+    fn builder_step_marker(&self, trait_did: DefId) -> Option<BuilderStepMarker> {
+        builder_step_marker(self.tcx(), trait_did)
+    }
+}
+
+/// Names the one method that the step's trait declares, as [`builder_step_method`] does.
+#[cgp_impl(new NameMethodOfStep)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> BuilderStepMethodNamer {
+    fn builder_step_method(&self, trait_did: DefId) -> Option<String> {
+        builder_step_method(self.tcx(), trait_did)
+    }
 }
