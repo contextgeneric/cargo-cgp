@@ -1,0 +1,83 @@
+//! Tests for the wording of an impl that overlaps a `#[cgp_auto_dispatch]` trait's blanket impl
+//! (`[CGP-E023]`).
+//!
+//! The header, the note, and the help are pure functions over the rustc-free
+//! [`AutoDispatchOverlap`] model, driven here over hand-built values. The driver fills the model in
+//! from the two impls that the compiler reports.
+
+use cargo_cgp_dispatch_overlaps::{
+    AutoDispatchOverlap, OverlapTarget, auto_dispatch_overlap_help, auto_dispatch_overlap_note,
+    plan_auto_dispatch_overlap,
+};
+
+/// An impl of `HasArea` for `self_ty`, which is `target`.
+fn overlap(self_ty: &str, target: OverlapTarget) -> AutoDispatchOverlap {
+    AutoDispatchOverlap {
+        trait_name: "HasArea".to_owned(),
+        self_ty: self_ty.to_owned(),
+        target,
+    }
+}
+
+// Property: for all targets, the header names the trait and the impl's type in one form (the
+//   error-code catalog's `CGP-E023`).
+#[test]
+fn the_header_names_the_trait_and_the_type() {
+    for (self_ty, target) in [
+        ("Nil", OverlapTarget::Nil),
+        ("String", OverlapTarget::Foreign),
+        ("Shape", OverlapTarget::Extensible),
+    ] {
+        assert_eq!(
+            plan_auto_dispatch_overlap(&overlap(self_ty, target)),
+            format!(
+                "[CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, \
+                 so the impl for `{self_ty}` overlaps it"
+            ),
+        );
+    }
+}
+
+// Property: a type of another crate overlaps because its crate may make it extensible, and the
+//   help moves the impl to a local payload struct, one for each fieldless variant when the type is
+//   `Nil` (the catalog's note and fix for `CGP-E023`).
+#[test]
+fn a_type_of_another_crate_moves_into_a_local_payload() {
+    let nil = overlap("Nil", OverlapTarget::Nil);
+    assert_eq!(
+        auto_dispatch_overlap_note(&nil),
+        "`Nil` belongs to another crate, which may make it an extensible type in a later version",
+    );
+    assert_eq!(
+        auto_dispatch_overlap_help(&nil),
+        "give each fieldless variant a local payload struct, and implement `HasArea` for that \
+         struct, or dispatch the enum with `#[derive_dispatch]`",
+    );
+    let foreign = overlap("String", OverlapTarget::Foreign);
+    assert_eq!(
+        auto_dispatch_overlap_note(&foreign),
+        "`String` belongs to another crate, which may make it an extensible type in a later version",
+    );
+    assert_eq!(
+        auto_dispatch_overlap_help(&foreign),
+        "hold `String` in a local payload struct, and implement `HasArea` for that struct, or \
+         dispatch the enum with `#[derive_dispatch]`",
+    );
+}
+
+// Property: an extensible type overlaps because the macro already covers it, and the help removes
+//   the impl (the catalog's note and fix for `CGP-E023`).
+#[test]
+fn an_extensible_type_needs_no_impl() {
+    let extensible = overlap("Shape", OverlapTarget::Extensible);
+    assert_eq!(
+        auto_dispatch_overlap_note(&extensible),
+        "`Shape` is an extensible type, so the macro already implements `HasArea` for it by calling \
+         each variant's payload",
+    );
+    assert_eq!(
+        auto_dispatch_overlap_help(&extensible),
+        "remove the impl for `Shape`, or use `#[derive_dispatch]` on a component for an enum whose \
+         behavior differs from its payloads'",
+    );
+}
