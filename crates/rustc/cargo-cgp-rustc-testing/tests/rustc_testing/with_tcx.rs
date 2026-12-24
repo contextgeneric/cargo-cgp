@@ -1,4 +1,4 @@
-//! `with_tcx`: what its check sees, and the two ways in which a call fails.
+//! `with_tcx`: what its check sees, and when a call fails.
 
 use cargo_cgp_rustc_testing::with_tcx;
 use rustc_hir::def::DefKind;
@@ -35,8 +35,8 @@ fn each_check_sees_its_own_source() {
     });
 }
 
-// Concern: the compiler ends before the check for a source that has an error, and a test whose
-// check never ran would pass.
+// Concern: a check does not run on a source that has an error, and a test whose check never ran
+// would pass.
 // Handled: the call panics unless the check ran.
 #[test]
 #[should_panic(expected = "the source does not compile")]
@@ -44,9 +44,22 @@ fn a_source_with_a_type_error_fails_the_test() {
     with_tcx("pub fn size() -> u8 { \"two\" }", |_| {});
 }
 
-// Concern: the check runs inside the compiler, which catches its own fatal errors, so a failed
-// assertion could be lost there.
-// Handled: only the compiler's own panics are caught.
+// Concern: the compiler reaches the end of the analysis in spite of a privacy error, so a check
+// could run on a source that does not compile.
+// Handled: the check runs only when no error was reported.
+#[test]
+#[should_panic(expected = "the source does not compile")]
+fn a_check_does_not_run_on_a_source_with_a_privacy_error() {
+    with_tcx(
+        "mod shapes { pub struct Square { side: u8 } }\n\
+         pub fn square() -> shapes::Square { shapes::Square { side: 1 } }\n",
+        |_| panic!("the check ran"),
+    );
+}
+
+// Concern: the compiler ends on an error by a panic of its own, which the call catches, so a failed
+// assertion of the check could be lost with it.
+// Handled: the call catches the panic of a fatal error alone.
 #[test]
 #[should_panic(expected = "the check failed")]
 fn a_failed_check_fails_the_test() {

@@ -24,8 +24,8 @@ static ONE_RUN: Mutex<()> = Mutex::new(());
 ///
 /// # Panics
 ///
-/// Panics when `source` does not compile, since the analysis then ends before `check` runs. A panic
-/// of `check` passes on to the caller.
+/// Panics when `source` does not compile, and `check` does not run then. A panic of `check` passes
+/// on to the caller.
 pub fn with_tcx(source: &str, check: impl FnOnce(TyCtxt<'_>) + Send) {
     let cgp_flags = cgp_flags();
     let mut args = vec!["rustc".to_owned(), FILE_NAME.to_owned()];
@@ -57,7 +57,7 @@ pub fn with_tcx(source: &str, check: impl FnOnce(TyCtxt<'_>) + Send) {
     );
 }
 
-/// Gives the compiler its source, and runs the check once the analysis has found no error.
+/// Gives the compiler its source, and runs the check when the analysis has found no error.
 struct AfterAnalysis<F> {
     source: String,
     check: Option<F>,
@@ -72,7 +72,11 @@ impl<F: FnOnce(TyCtxt<'_>) + Send> Callbacks for AfterAnalysis<F> {
     }
 
     fn after_analysis(&mut self, _compiler: &Compiler, tcx: TyCtxt<'_>) -> Compilation {
-        if let Some(check) = self.check.take() {
+        // The compiler ends the analysis early for most errors, and not for one of its last checks,
+        // such as the use of a private field.
+        if tcx.dcx().has_errors().is_none()
+            && let Some(check) = self.check.take()
+        {
             check(tcx);
         }
         Compilation::Stop

@@ -2,7 +2,7 @@
 #![feature(rustc_private)]
 #![warn(missing_docs)]
 
-// Every crate that links the compiler takes it from this one library, which holds the others.
+// The compiler's internal libraries come from the sysroot through `rustc_private`.
 extern crate rustc_driver;
 extern crate rustc_interface;
 extern crate rustc_middle;

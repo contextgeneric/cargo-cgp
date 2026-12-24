@@ -71,7 +71,7 @@ The driver links the compiler, so it builds only on the nightly the repository p
   `rustc-dev` and `llvm-tools`.
 - Gate each crate that links the compiler, and its test target, with `#![feature(rustc_private)]`.
 - Run the tool against a project using the same pinned nightly, through `RUSTUP_TOOLCHAIN` when needed.
-- Bump the pin deliberately, and fix the driver against the new `rustc_driver` API.
+- Bump the pin deliberately, and fix the crates that link the compiler against its new API.
 
 ## Code organization
 
