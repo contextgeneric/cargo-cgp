@@ -1,6 +1,8 @@
-//! `CanDescribeKeyByOwnName` on the compiler's context, over types that the compiler built.
+//! The descriptions of a key on the compiler's context, over types that the compiler built.
 
-use cargo_cgp_facts::CanDescribeKeyByOwnName as _;
+use cargo_cgp_facts::{
+    CanDescribeKey as _, CanDescribeKeyByOwnName as _, CanListWiringEntries as _,
+};
 use cargo_cgp_wiring_key::WiringKey;
 
 use crate::driver::subject::with_subject;
@@ -45,4 +47,55 @@ fn a_key_reads_as_its_entry_writes_it() {
 #[test]
 fn a_key_with_a_parameter_has_no_wording() {
     check_key("Subject<T> = Vec<T>", None);
+}
+
+// Property: the description by shortest paths differs from the one by own names in how a type
+//   prints alone. A test's compilation shortens no path, so the type prints with its whole path
+//   here.
+#[test]
+fn a_key_by_shortest_path_keeps_what_tells_a_type_apart() {
+    for (alias, expected) in [
+        (
+            "Subject = shop::PricerComponent",
+            Some(WiringKey::Component("PricerComponent".to_owned())),
+        ),
+        (
+            "Subject = Path!(@app.shop::Coin)",
+            Some(WiringKey::Path("@app.shop::Coin".to_owned())),
+        ),
+        (
+            "Subject = shop::Coin",
+            Some(WiringKey::Type("shop::Coin".to_owned())),
+        ),
+        ("Subject<T> = Vec<T>", None),
+    ] {
+        with_subject(SHOP, alias, |cx, key, alias_did| {
+            assert_eq!(
+                cx.describe_key(key, alias_did),
+                expected,
+                "the key of `{alias}`"
+            );
+        });
+    }
+}
+
+// Property: a key that covers every key is named by the trait that bounds it, by both descriptions.
+#[test]
+fn a_key_for_every_key_is_named_by_its_table() {
+    let items = "#[cgp_component(Greeter)]\n\
+                 pub trait CanGreet { fn greet(&self); }\n\
+                 pub struct Any;\n\
+                 cgp_namespace! { new ShopNs { GreeterComponent: Any } }\n\
+                 pub struct App;\n\
+                 delegate_components! { App { namespace ShopNs; } }";
+    with_subject(items, "Subject = App", |cx, app, _| {
+        let entries = cx.wiring_entries(app);
+        let join = entries.first().expect("the join is an entry");
+        let expected = Some(WiringKey::Blanket("ShopNs".to_owned()));
+        assert_eq!(cx.describe_key(join.key, join.impl_did), expected);
+        assert_eq!(
+            cx.describe_key_by_own_name(join.key, join.impl_did),
+            expected
+        );
+    });
 }

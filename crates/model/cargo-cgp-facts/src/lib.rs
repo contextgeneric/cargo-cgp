@@ -40,7 +40,10 @@ pub use dispatch_walk::{
     DispatchWalkReader, DispatchWalkReaderComponent,
 };
 pub use item_name::{CanNameItem, ItemNamer, ItemNamerComponent};
-pub use key::{CanDescribeKeyByOwnName, OwnNameKeyDescriber, OwnNameKeyDescriberComponent};
+pub use key::{
+    CanDescribeKey, CanDescribeKeyByOwnName, KeyDescriber, KeyDescriberComponent,
+    OwnNameKeyDescriber, OwnNameKeyDescriberComponent,
+};
 pub use local_type::{CanRecognizeLocalType, LocalTypeRecognizer, LocalTypeRecognizerComponent};
 pub use namespace::{CanRecognizeNamespace, NamespaceRecognizer, NamespaceRecognizerComponent};
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};

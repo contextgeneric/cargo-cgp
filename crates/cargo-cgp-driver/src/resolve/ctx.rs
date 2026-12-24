@@ -16,12 +16,12 @@ use cargo_cgp_facts::{
     ByteRangeReaderComponent, ComponentKeyReaderComponent, ComponentParamsReaderComponent,
     ConsumerTraitFinderComponent, DefIdTypeProviderComponent, DelegateReaderComponent,
     DispatchStepReaderComponent, DispatchWalkReaderComponent, HoldsCheckerComponent,
-    HoldsUnderCheckerComponent, ItemNamerComponent, KeyedTraitFinderComponent,
-    LocalTypeRecognizerComponent, NamespaceRecognizerComponent, ObligationTypeProviderComponent,
-    OwnNameKeyDescriberComponent, OwnerImplFinderComponent, PathSplitterComponent,
-    ProjectionResolverComponent, ProviderTraitFinderComponent, RedirectReaderComponent,
-    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefTypeProviderComponent,
-    TyTypeProviderComponent, WiringEntryListerComponent,
+    HoldsUnderCheckerComponent, ItemNamerComponent, KeyDescriberComponent,
+    KeyedTraitFinderComponent, LocalTypeRecognizerComponent, NamespaceRecognizerComponent,
+    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnerImplFinderComponent,
+    PathSplitterComponent, ProjectionResolverComponent, ProviderTraitFinderComponent,
+    RedirectReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
+    TraitRefTypeProviderComponent, TyTypeProviderComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -32,12 +32,12 @@ use rustc_span::def_id::DefId;
 
 use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
-    AskSolver, AskSolverUnder, DecodeSymbolFromTy, DescribeKeyTrimmed, FindOwnerAmongImpls,
-    ListEntriesFromImpls, NameItemByDefId, NameMethodOfStep, NormalizeProjection,
-    ReadAbstractTypeImpls, ReadConsumerBlanket, ReadDelegateItem, ReadFirstVariant,
-    ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics, ReadRangeOfSpan, ReadWalkName,
-    RecognizeLocalAdt, RecognizeNamespaceByImpls, RenderRedirectPath, SearchConsumerBlankets,
-    SearchProviderBlankets, SplitPathCons,
+    AskSolver, AskSolverUnder, DecodeSymbolFromTy, DescribeKeyByShortestPath, DescribeKeyTrimmed,
+    FindOwnerAmongImpls, ListEntriesFromImpls, NameItemByDefId, NameMethodOfStep,
+    NormalizeProjection, ReadAbstractTypeImpls, ReadConsumerBlanket, ReadDelegateItem,
+    ReadFirstVariant, ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics,
+    ReadRangeOfSpan, ReadWalkName, RecognizeLocalAdt, RecognizeNamespaceByImpls,
+    RenderRedirectPath, SearchConsumerBlankets, SearchProviderBlankets, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -84,6 +84,7 @@ delegate_components! {
         DispatchStepReaderComponent: ReadFirstVariant,
         DelegateReaderComponent: ReadDelegateItem,
         RedirectReaderComponent: RenderRedirectPath,
+        KeyDescriberComponent: DescribeKeyByShortestPath,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -126,6 +127,7 @@ check_components! {
         DispatchStepReaderComponent,
         DelegateReaderComponent,
         RedirectReaderComponent,
+        KeyDescriberComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,

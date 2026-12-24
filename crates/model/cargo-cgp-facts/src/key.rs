@@ -17,3 +17,17 @@ pub trait CanDescribeKeyByOwnName {
     /// emitter holds, so a decision on an error whose message names no type asks here.
     fn describe_key_by_own_name(&self, key: Ty, impl_did: DefId) -> Option<WiringKey>;
 }
+
+/// Describing the key of a wiring entry, with each type in it as the compiler's messages name it.
+#[cgp_component(KeyDescriber)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty)]
+pub trait CanDescribeKey {
+    /// The key `key` of the entry that the impl `impl_did` stands for, or `None` when it has no
+    /// wording as a key, as [`CanDescribeKeyByOwnName`] has it.
+    ///
+    /// A type prints by its shortest path, so two types of one name read apart.
+    ///
+    /// Precondition: the error that the decision is on names a type, so the compiler has worked out
+    /// its shortest paths. A decision on another error asks [`CanDescribeKeyByOwnName`].
+    fn describe_key(&self, key: Ty, impl_did: DefId) -> Option<WiringKey>;
+}

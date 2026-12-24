@@ -1,8 +1,8 @@
 //! Rendering a conflicting entry's key, provider, and redirect path to their surface forms.
 
 use cargo_cgp_facts::{
-    HasDefIdType, HasTyType, OwnNameKeyDescriber, OwnNameKeyDescriberComponent, RedirectReader,
-    RedirectReaderComponent,
+    HasDefIdType, HasTyType, KeyDescriber, KeyDescriberComponent, OwnNameKeyDescriber,
+    OwnNameKeyDescriberComponent, RedirectReader, RedirectReaderComponent,
 };
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, NIL_TYPE, PATH_CONS_TYPE, REDIRECT_LOOKUP_TYPE,
@@ -208,5 +208,15 @@ pub fn bounding_trait_ref<'tcx>(
 impl<'tcx> RedirectReader {
     fn redirect_path(&self, delegate: Ty) -> Option<String> {
         redirect_path(self.tcx(), delegate)
+    }
+}
+
+/// Describes a key as [`describe_key`] does, by the compiler's own printing.
+#[cgp_impl(new DescribeKeyByShortestPath)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> KeyDescriber {
+    fn describe_key(&self, key: Ty, impl_did: DefId) -> Option<WiringKey> {
+        describe_key(self.tcx(), key, impl_did)
     }
 }
