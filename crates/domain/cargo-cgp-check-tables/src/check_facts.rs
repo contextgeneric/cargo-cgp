@@ -61,13 +61,14 @@ pub trait CanRecognizeParameterizedComponent {
 #[use_type(HasTyType.Ty, HasCheckImplType.CheckImpl)]
 pub trait CanListPassingParams {
     /// The parameters that the context of `check` can use its component at, each as the one type
-    /// that an entry writes, a tuple for several. The answer can rely on the bounds that the
-    /// impl of `check` declares.
+    /// that an entry writes, a tuple for several. The answer can rely on the bounds that the impl
+    /// of `check` declares. Lifetimes are left out of it, so a check can still fail on one.
     ///
-    /// Each comes from the impl of a provider, whether the context wires that provider or not, in
-    /// the compiler's order. So two impls can give the same ones. An impl that leaves a part of its
-    /// parameters open gives none, also when that part is a lifetime, and neither does one for the
-    /// unit parameters.
+    /// Each comes from the impl of a provider, whether the context wires that provider or not, and
+    /// also where a macro wrote the impl, in the compiler's order. So two impls can give the same
+    /// ones. An impl gives none when the component and the context leave a part of its parameters
+    /// open, also when that part is a lifetime. One for every `I` still gives the `I` of a key such
+    /// as `FooKeyComponent<I>`. An impl for the unit parameters gives none.
     fn passing_params(&self, check: &CheckImpl) -> Vec<Ty>;
 }
 

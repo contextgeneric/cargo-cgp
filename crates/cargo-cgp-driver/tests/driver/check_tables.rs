@@ -135,8 +135,8 @@ fn no_check_is_found_elsewhere() {
     });
 }
 
-// Property: a component takes parameters when its trait has one of any kind, whatever its key
-//   takes, and a type that is no key takes none.
+// Property: a component takes parameters when its trait has one of any kind, also where its key has
+//   it too, and a type that is no key takes none.
 #[test]
 fn a_component_takes_the_parameters_of_its_trait() {
     let items = "#[cgp_component(Greeter)]\n\
@@ -145,11 +145,14 @@ fn a_component_takes_the_parameters_of_its_trait() {
                  pub trait CanShow<T> { fn show(&self, value: &T); }\n\
                  #[cgp_component(Reader)]\n\
                  pub trait CanRead<'a> { fn read(&self, text: &'a str); }\n\
+                 #[cgp_component { name: KeyedComponent<I>, provider: Keyed }]\n\
+                 pub trait CanKey<I> { fn key(&self, value: &I); }\n\
                  pub struct Coin<T>(pub T);";
     for (key, expected) in [
         ("GreeterComponent", false),
         ("ShowerComponent", true),
         ("ReaderComponent", true),
+        ("KeyedComponent<u8>", true),
         ("Coin<u8>", false),
         ("u8", false),
     ] {
@@ -204,7 +207,7 @@ fn a_check_would_pass_at_what_its_provider_serves() {
     check_passing(&one_lifetime, table, "__CheckApp", &["&u8"]);
 }
 
-// Property: only the impls of the check's own component and context count.
+// Property: only the impls of the check's own component and context count, each on its own.
 // Concern: the check would pass at every type here, since a provider serves each. A parameter of an
 //   unrelated impl would then hold too, and be offered.
 // Handled: the impl has to match the component and the context first.
@@ -226,6 +229,30 @@ fn an_impl_for_another_check_gives_no_parameter() {
     check_passing(another_context, table, "__CheckApp", &[]);
     let own_context = another_context.replace("Mall", "App");
     check_passing(&own_context, table, "__CheckApp", &["bool"]);
+    let twice = format!(
+        "{own_context}\n{}",
+        own_context.replace("ShowBool", "ShowFlag")
+    );
+    check_passing(&twice, table, "__CheckApp", &["bool", "bool"]);
+}
+
+// Property: a provider for every parameter gives the one that the key of the entry holds.
+// Concern: the component's macro writes two more such providers, `UseContext` and `RedirectLookup`,
+//   so one parameter comes back three times.
+// Handled: the decision offers each parameter once.
+#[test]
+fn a_key_settles_the_parameters_that_it_holds() {
+    // The impl for `()` lets the check pass here. A program that writes none gets the error.
+    let items = "#[cgp_component { name: KeyedComponent<I>, provider: Keyed }]\n\
+                 pub trait CanKey<I> { fn key(&self, value: &I); }\n\
+                 #[cgp_impl(new KeyAny: KeyedComponent<I>)]\n\
+                 impl<I> Keyed<I> { fn key(&self, _value: &I) {} }\n\
+                 impl<Context> cgp::core::component::IsProviderFor<KeyedComponent<u8>, Context, ()>\n\
+                 for KeyAny {}\n\
+                 pub struct App;\n\
+                 delegate_components! { App { <I> KeyedComponent<I>: KeyAny } }";
+    let table = "check_components! { App { KeyedComponent<u8> } }";
+    check_passing(items, table, "__CheckApp", &["u8"; 3]);
 }
 
 // Property: the bounds that the check declares count.

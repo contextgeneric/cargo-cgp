@@ -19,9 +19,10 @@ use crate::{
 /// reads as if the provider were broken.
 ///
 /// Postcondition: the mistake offers one or more parameters, and the context passes the check at
-/// each. They are listed once each, by how they read, in the order that the compiler gives their
-/// impls. Without any, the parameters are not known to be what the entry lacks, so the answer is
-/// `None`. A check trait that no macro wrote is read as one of `check_components!`.
+/// each, lifetimes apart. They are listed once each, by how they read, in the order that the
+/// compiler gives their impls. Without any, the parameters are not known to be what the entry
+/// lacks, so the answer is `None`. A check trait that no macro wrote is read as one of
+/// `check_components!`.
 #[cgp_fn]
 #[uses(
     CanFindCheckImpls,
