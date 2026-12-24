@@ -1,6 +1,8 @@
 //! The rustc phrasings about a name that does not resolve.
 
-use cargo_cgp_wiring_names::{is_missing_type_parameter_help_text, unresolved_type_in_module};
+use cargo_cgp_wiring_names::{
+    is_missing_generics_text, is_missing_type_parameter_help_text, unresolved_type_in_module,
+};
 
 // Property: `is_missing_type_parameter_help_text` holds for that suggestion and not for rustc's
 //   other help on an unresolved name (its doc).
@@ -29,4 +31,20 @@ fn unresolved_type_in_module_reads_the_qualified_form() {
         unresolved_type_in_module("cannot find type `GreeterComponent` in this scope"),
         None,
     );
+}
+
+// Property: `is_missing_generics_text` holds for rustc's message on the struct of the name alone,
+//   and not for another struct, for a trait, or for arguments of a wrong number.
+#[test]
+fn the_missing_generics_signal_matches_only_that_struct() {
+    let matches = |text| is_missing_generics_text(text, "GreeterComponent");
+    assert!(matches("missing generics for struct `GreeterComponent`"));
+    for other in [
+        "missing generics for struct `ReaderComponent`",
+        "missing generics for struct `shop::GreeterComponent`",
+        "missing generics for trait `GreeterComponent`",
+        "struct takes 1 generic argument but 0 generic arguments were supplied",
+    ] {
+        assert!(!matches(other), "{other}");
+    }
 }

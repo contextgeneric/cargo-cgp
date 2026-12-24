@@ -19,7 +19,7 @@ pub use code::{
     CGP_IMPL_PROVIDER_NOT_DECLARED, COMPONENT_NOT_IMPORTED, CONSUMER_TRAIT_AS_KEY,
     DERIVED_COMPONENT_NAME, KEY_NAMES_NO_COMPONENT, PATH_TYPE_NOT_DECLARED, PROVIDER_NOT_DECLARED,
 };
-pub use consequence::{is_missing_generics_text, is_unresolved_wiring_overflow};
+pub use consequence::is_unresolved_wiring_overflow;
 pub use header_decision::{
     ClassifyDerivedComponentWithoutArgs, DerivedComponentFix, HeaderArgs, HeaderComponentMistake,
     WordDerivedComponentName, derived_component,
@@ -49,7 +49,9 @@ pub use names_plan::{
     PlanUnresolvedNames, PlanValueName, RepeatsEarlierName, UnprovableRequirements,
     UnresolvedNameCandidate, UnresolvedNamesPlan,
 };
-pub use signals::{is_missing_type_parameter_help_text, unresolved_type_in_module};
+pub use signals::{
+    is_missing_generics_text, is_missing_type_parameter_help_text, unresolved_type_in_module,
+};
 pub use wiring_name::{
     COMPONENT_IMPORT_FIX_MESSAGE, CgpImplProviderNotDeclared, ComponentNotImported,
     ComponentNotInModule, ConsumerTraitAsKey, DerivedComponentName, KeyNamesNoComponent,
