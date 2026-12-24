@@ -69,10 +69,10 @@ pub fn resolve_node<'tcx>(
     // A `HasField` completes a path directly: a terminal leaf, not cached (its classification can
     // read its parent, which lies outside a leaf-rooted subtree, and it is cheap to re-derive).
     if is_has_field(tcx, erased) {
-        return terminal_result(tcx, erased, leaf_ref, parent, context, self_fp);
+        return terminal_result(cx, erased, leaf_ref, parent, context, self_fp);
     }
 
-    match select_children(tcx, erased, parent, context, self_fp) {
+    match select_children(cx, erased, parent, context, self_fp) {
         NodeStep::Terminal(result) => result,
         NodeStep::Complete(result) => {
             cache_if_complete(cx.cache, key, with_own_dispatch_hop(tcx, erased, result))

@@ -5,6 +5,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::cache::SubResult;
 use crate::resolve::classify::{copied_field_leaf, derive_applies, wiring_without_provider_for};
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{data_derive, is_data_trait};
 use crate::resolve::query::{
     holds, impl_where_obligations, misdirected_impl_clauses, projection_mismatch, unmet_projection,
@@ -50,12 +51,13 @@ pub enum NodeStep<'tcx> {
 /// ([`needs_underivable_data_trait`]). The obligation then ends as the leaf, or with no cause at
 /// the walk's root. A data operation's obligation keeps its impl.
 pub fn select_children<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     parent: Option<ty::TraitRef<'tcx>>,
     context: Ty<'tcx>,
     self_fp: Fingerprint,
 ) -> NodeStep<'tcx> {
+    let tcx = cx.tcx;
     let leaf_ref = erased.skip_binder().trait_ref;
 
     let mut delegated = Vec::new();
@@ -63,7 +65,7 @@ pub fn select_children<'tcx>(
         delegated = delegated_table_lookups(tcx, erased, context);
         if delegated.is_empty() {
             return NodeStep::Terminal(terminal_result(
-                tcx,
+                cx,
                 missing,
                 missing.skip_binder().trait_ref,
                 parent,
@@ -89,7 +91,7 @@ pub fn select_children<'tcx>(
             && let Some(mismatch) = unmet_projection(tcx, clauses)
         {
             return NodeStep::Complete(projection_result(
-                tcx, erased, leaf_ref, context, mismatch, self_fp,
+                cx, erased, leaf_ref, context, mismatch, self_fp,
             ));
         }
     }
@@ -103,7 +105,7 @@ pub fn select_children<'tcx>(
     }) else {
         // No impl satisfies `pred` at all: `pred` is itself the terminal root-cause bound.
         return NodeStep::Terminal(terminal_result(
-            tcx, erased, leaf_ref, parent, context, self_fp,
+            cx, erased, leaf_ref, parent, context, self_fp,
         ));
     };
 
@@ -125,17 +127,17 @@ pub fn select_children<'tcx>(
         return match parent {
             None => NodeStep::Complete(SubResult::empty(self_fp)),
             Some(_) => NodeStep::Terminal(terminal_result(
-                tcx, erased, leaf_ref, parent, context, self_fp,
+                cx, erased, leaf_ref, parent, context, self_fp,
             )),
         };
     }
     let unmet = unmet_clauses(tcx, &failing);
 
     if !descendable {
-        followable_children(tcx, erased, parent, context, self_fp, unmet)
+        followable_children(cx, erased, parent, context, self_fp, unmet)
     } else if unmet.is_empty() {
         NodeStep::Complete(result_without_unmet_clause(
-            tcx, erased, context, &failing, self_fp,
+            cx, erased, context, &failing, self_fp,
         ))
     } else {
         NodeStep::Descend(unmet)
@@ -192,13 +194,14 @@ pub fn unmet_clauses<'tcx>(
 /// missing its own impl of the dispatched trait is the cause, not the enum-matching blanket
 /// its type cannot use.
 pub fn followable_children<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     parent: Option<ty::TraitRef<'tcx>>,
     context: Ty<'tcx>,
     self_fp: Fingerprint,
     unmet: Vec<ty::PolyTraitClause<'tcx>>,
 ) -> NodeStep<'tcx> {
+    let tcx = cx.tcx;
     let this_trait = erased.def_id();
     let followable: Vec<_> = unmet
         .into_iter()
@@ -211,7 +214,7 @@ pub fn followable_children<'tcx>(
     if followable.is_empty() {
         let leaf_ref = erased.skip_binder().trait_ref;
         return NodeStep::Terminal(terminal_result(
-            tcx, erased, leaf_ref, parent, context, self_fp,
+            cx, erased, leaf_ref, parent, context, self_fp,
         ));
     }
     NodeStep::Descend(followable)
@@ -220,12 +223,13 @@ pub fn followable_children<'tcx>(
 /// The result of a node that matched an impl whose trait clauses left nothing to walk. `failing` is
 /// every clause that does not hold, all of them scaffolding.
 pub fn result_without_unmet_clause<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
     failing: &[ty::PolyTraitClause<'tcx>],
     self_fp: Fingerprint,
 ) -> SubResult {
+    let tcx = cx.tcx;
     // Only scaffolding fails: the context's own `IsProviderFor` beside its delegate, which a
     // hand-written `DelegateComponent` impl leaves out.
     if let Some(leaf) = wiring_without_provider_for(tcx, failing, context) {
@@ -238,7 +242,7 @@ pub fn result_without_unmet_clause<'tcx>(
     // complete non-terminal and is cached.
     let leaf_ref = erased.skip_binder().trait_ref;
     match projection_mismatch(tcx, erased) {
-        Some(mismatch) => projection_result(tcx, erased, leaf_ref, context, mismatch, self_fp),
+        Some(mismatch) => projection_result(cx, erased, leaf_ref, context, mismatch, self_fp),
         None => SubResult::empty(self_fp),
     }
 }

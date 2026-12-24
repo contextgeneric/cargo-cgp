@@ -7,6 +7,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
 
 use crate::resolve::cache::{SubResult, pred_fingerprint};
 use crate::resolve::classify::classify_leaf;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::label_for;
 use crate::resolve::query::ProjectionMismatch;
 
@@ -15,13 +16,14 @@ use crate::resolve::query::ProjectionMismatch;
 /// unknowable `_: Send`) and a non-reportable plumbing dead-end, in both cases as a complete
 /// no-cause result. Not cached: the classification reads `parent`, which lies outside the leaf.
 pub fn terminal_result<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
     parent: Option<ty::TraitRef<'tcx>>,
     context: Ty<'tcx>,
     self_fp: Fingerprint,
 ) -> SubResult {
+    let tcx = cx.tcx;
     // A leaf still carrying one of the seed's unknown-parameter placeholders (the call-site
     // anchor's stand-in for a call's inferred input) is a bound on a type the recovery could not
     // know, so it is dropped rather than reported as a fabricated `_: Send`.
@@ -29,7 +31,7 @@ pub fn terminal_result<'tcx>(
         return SubResult::empty(self_fp);
     }
     // A path that bottoms out on pure wiring plumbing (a routing dead-end) is not a root cause.
-    let Some(leaf) = classify_leaf(tcx, leaf_ref, context, parent, None) else {
+    let Some(leaf) = classify_leaf(cx, leaf_ref, context, parent, None) else {
         return SubResult::empty(self_fp);
     };
     // A seed that is itself the cause (a data operation with no impl at all, such as a finalize on
@@ -59,19 +61,20 @@ pub fn cause_result<'tcx>(
 /// becomes a chain hop (its label) and the projection's own trait ref is the terminal leaf,
 /// carrying the mismatch. `parent_ref` (the node's own trait) is that leaf's parent.
 pub fn projection_result<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     parent_ref: ty::TraitRef<'tcx>,
     context: Ty<'tcx>,
     mismatch: ProjectionMismatch<'tcx>,
     self_fp: Fingerprint,
 ) -> SubResult {
+    let tcx = cx.tcx;
     let leaf_ref = mismatch.trait_ref;
     let leaf_poly: ty::PolyTraitClause<'tcx> = ty::Binder::dummy(leaf_ref).upcast(tcx);
     if leaf_poly.has_placeholders() || leaf_poly.references_error() {
         return SubResult::empty(self_fp);
     }
-    let Some(leaf) = classify_leaf(tcx, leaf_ref, context, Some(parent_ref), Some(mismatch)) else {
+    let Some(leaf) = classify_leaf(cx, leaf_ref, context, Some(parent_ref), Some(mismatch)) else {
         return SubResult::empty(self_fp);
     };
     // The leaf's own obligation is covered too, so a reuse of this node is checked against it.

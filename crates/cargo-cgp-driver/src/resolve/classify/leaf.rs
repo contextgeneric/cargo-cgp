@@ -24,6 +24,7 @@ use crate::resolve::classify::{
     provided_components, provider_for_other_arguments, required_field_type, similar_field,
     similar_wired_key, tuple_index_tag, unset_builder_field, wrapping_adapters,
 };
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
     ProjectionMismatch, abstract_type_component_marker, decode_symbol, is_cgp_item,
@@ -51,12 +52,13 @@ use crate::resolve::query::{
 /// [`Leaf::Bound`] restating it as `self: Trait`, with the [`dyn_bound_hint`] of a `UseDyn`
 /// component's bound on its field's value.
 pub fn classify_leaf<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
     context: Ty<'tcx>,
     parent: Option<ty::TraitRef<'tcx>>,
     mismatch: Option<ProjectionMismatch<'tcx>>,
 ) -> Option<Leaf> {
+    let tcx = cx.tcx;
     // An extensible-data operation's bound names the field or variant whose state its partial value
     // records, read off the presence markers before the generic shapes below claim it.
     if let Some(leaf) = classify_data_leaf(tcx, leaf_ref, parent, mismatch) {
@@ -82,15 +84,14 @@ pub fn classify_leaf<'tcx>(
         && !is_cgp_item(tcx, leaf_ref.def_id, HAS_FIELD_TRAIT, CGP_FIELD_CRATE)
     {
         // A `DelegateComponent` projection is reported only where an unmet lookup would be.
-        if is_delegate_component
-            && delegate_component_leaf(tcx, leaf_ref, context, parent).is_none()
+        if is_delegate_component && delegate_component_leaf(cx, leaf_ref, context, parent).is_none()
         {
             return None;
         }
         return Some(assoc_type_mismatch(tcx, mismatch, parent));
     }
     if is_delegate_component {
-        return delegate_component_leaf(tcx, leaf_ref, context, parent);
+        return delegate_component_leaf(cx, leaf_ref, context, parent);
     }
     if is_namespace_lookup_trait(tcx, leaf_ref.def_id) {
         return Some(namespace_lookup_leaf(tcx, leaf_ref, context));
@@ -126,11 +127,12 @@ pub fn classify_leaf<'tcx>(
 ///
 /// `parent` is the obligation one hop above the leaf, which only the walk's root lacks.
 fn delegate_component_leaf<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
     context: Ty<'tcx>,
     parent: Option<ty::TraitRef<'tcx>>,
 ) -> Option<Leaf> {
+    let tcx = cx.tcx;
     let key = leaf_ref.args.type_at(1);
     let self_ty = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
     let facts = RustcDelegateLeafFacts {
