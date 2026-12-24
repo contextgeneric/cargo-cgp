@@ -33,9 +33,7 @@ pub use check_tables::{
     CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckMacroOfExpansion,
     check_macro_at, is_from_cgp_check_macro,
 };
-pub use conflict::{
-    CompareKeysByUnifying, DescribeLookupTrait, ListImplsBySpan, RecognizeIsProviderFor,
-};
+pub use conflict::{CompareKeysByUnifying, DescribeLookupTrait, RecognizeIsProviderFor};
 pub use entry_generics::{
     DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
     ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, RecognizeRedirectLookup,

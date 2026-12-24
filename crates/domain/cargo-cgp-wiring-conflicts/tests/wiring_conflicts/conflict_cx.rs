@@ -4,16 +4,16 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, ComponentParamsReader,
     ComponentParamsReaderComponent, DefIdTypeProviderComponent, DelegateReader,
-    DelegateReaderComponent, HasDefIdType, HasSpanType, HasTyType, HasWiringEntryType,
-    JoinedDelegateReader, JoinedDelegateReaderComponent, KeyDescriber, KeyDescriberComponent,
+    DelegateReaderComponent, HasDefIdType, HasLocalImplType, HasSpanType, HasTyType,
+    HasWiringEntryType, JoinedDelegateReader, JoinedDelegateReaderComponent, KeyDescriber,
+    KeyDescriberComponent, LocalImpl, LocalImplLister, LocalImplListerComponent,
     NamespaceRecognizer, NamespaceRecognizerComponent, ParamRecognizer, ParamRecognizerComponent,
     RedirectReader, RedirectReaderComponent, SpanTypeProviderComponent, TyPrinter,
     TyPrinterComponent, TyTypeProviderComponent, WiringEntry, WiringEntryLister,
     WiringEntryListerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
-    ConflictSide, HasConflictSideType, HasLocalImplType, KeyComparer, KeyComparerComponent,
-    LocalImpl, LocalImplLister, LocalImplListerComponent, NamespaceDescriber,
+    ConflictSide, HasConflictSideType, KeyComparer, KeyComparerComponent, NamespaceDescriber,
     NamespaceDescriberComponent, ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
 };
 use cargo_cgp_wiring_key::WiringKey;

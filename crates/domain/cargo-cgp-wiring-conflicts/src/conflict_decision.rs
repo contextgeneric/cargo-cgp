@@ -5,17 +5,17 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
-    CanDescribeKey, CanListWiringEntries, CanPrintTy, CanReadByteRange, CanRecognizeNamespace,
-    HasSpanType, HasWiringEntryType, WiringEntry,
+    CanDescribeKey, CanListLocalImpls, CanListWiringEntries, CanPrintTy, CanReadByteRange,
+    CanRecognizeNamespace, HasLocalImplType, HasSpanType, HasWiringEntryType, LocalImpl,
+    WiringEntry,
 };
 use cargo_cgp_item_names::{DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
 use crate::{
-    CanDescribeNamespace, CanListLocalImpls, CanRecognizeProviderMarker, CanRelateDirectEntries,
-    CanRelateRedirects, ConflictSide, HasConflictSideType, HasLocalImplType, LocalImpl,
-    MultipleNamespaces, WiringConflict,
+    CanDescribeNamespace, CanRecognizeProviderMarker, CanRelateDirectEntries, CanRelateRedirects,
+    ConflictSide, HasConflictSideType, MultipleNamespaces, WiringConflict,
 };
 
 /// The trait whose impls an `E0119` says conflict.

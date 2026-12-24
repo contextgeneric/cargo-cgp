@@ -1,26 +1,7 @@
 //! What the decision on conflicting impls asks of the compiler.
 
-use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
 use cgp::prelude::*;
-
-/// An impl that a conflict may be about, over the context's types.
-#[cgp_module(HasLocalImplType)]
-#[use_type(HasDefIdType.DefId, HasTyType.Ty)]
-pub mod local_impl_types {
-    use super::{HasDefIdType, HasTyType};
-
-    /// One trait impl that this crate holds.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub struct LocalImpl {
-        /// The impl.
-        pub impl_did: DefId,
-        /// The trait that it implements.
-        pub trait_did: DefId,
-        /// The type that it implements the trait for.
-        pub self_ty: Ty,
-    }
-}
 
 /// One of two entries that conflict, over the context's types.
 #[cgp_module(HasConflictSideType)]
@@ -36,20 +17,6 @@ pub mod conflict_side_types {
         /// The key that the entry maps, a type parameter of the impl where it covers every key.
         pub key: Ty,
     }
-}
-
-/// Listing the impls at a place in the source.
-#[cgp_component(LocalImplLister)]
-#[use_type(HasLocalImplType.LocalImpl)]
-pub trait CanListLocalImpls {
-    /// Every trait impl of this crate that is spanned on exactly the bytes `range`, whether a macro
-    /// or the program wrote it. Of the impls that one attribute site gives, an earlier attribute's
-    /// comes first.
-    ///
-    /// A conflict's carets are the spans of the two impls. A macro spans each impl of an entry on
-    /// the entry's key, so one place can hold several, and their expansions differ, which the bytes
-    /// leave out.
-    fn local_impls_at(&self, range: ByteRange) -> Vec<LocalImpl>;
 }
 
 /// Recognizing the trait whose impls stand beside those of every entry and provider.

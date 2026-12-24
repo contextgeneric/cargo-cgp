@@ -14,6 +14,7 @@ mod field;
 mod import_path;
 mod item_name;
 mod key;
+mod local_impl;
 mod local_type;
 mod macro_impl;
 mod misused_dependency;
@@ -68,6 +69,9 @@ pub use item_name::{
 pub use key::{
     CanDescribeKey, CanDescribeKeyByOwnName, KeyDescriber, KeyDescriberComponent,
     OwnNameKeyDescriber, OwnNameKeyDescriberComponent,
+};
+pub use local_impl::{
+    CanListLocalImpls, HasLocalImplType, LocalImpl, LocalImplLister, LocalImplListerComponent,
 };
 pub use local_type::{CanRecognizeLocalType, LocalTypeRecognizer, LocalTypeRecognizerComponent};
 pub use macro_impl::{

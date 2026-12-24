@@ -19,13 +19,14 @@ use cargo_cgp_facts::{
     DispatchWalkReaderComponent, HoldsCheckerComponent, HoldsUnderCheckerComponent,
     ImplObligationReaderComponent, ImportPathFinderComponent, ItemNamerComponent,
     JoinedDelegateReaderComponent, KeyDescriberComponent, KeyedTraitFinderComponent,
-    LocalTypeRecognizerComponent, MacroImplRecognizerComponent, NamespaceRecognizerComponent,
-    NilRecognizerComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
-    OwnNameTyPrinterComponent, OwnerImplFinderComponent, ParamRecognizerComponent,
-    PathSplitterComponent, ProjectionResolverComponent, ProviderTraitFinderComponent,
-    RedirectReaderComponent, SourceTextReaderComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
-    TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
+    LocalImplListerComponent, LocalTypeRecognizerComponent, MacroImplRecognizerComponent,
+    NamespaceRecognizerComponent, NilRecognizerComponent, ObligationTypeProviderComponent,
+    OwnNameKeyDescriberComponent, OwnNameTyPrinterComponent, OwnerImplFinderComponent,
+    ParamRecognizerComponent, PathSplitterComponent, ProjectionResolverComponent,
+    ProviderTraitFinderComponent, RedirectReaderComponent, SourceTextReaderComponent,
+    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefReaderComponent,
+    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -37,8 +38,8 @@ use rustc_span::def_id::DefId;
 use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, DecodeSymbolFromTy, DescribeKeyByShortestPath, DescribeKeyTrimmed,
-    FindOwnerAmongImpls, ListEntriesFromImpls, MatchImplHeader, NameItemByDefId, NameMethodOfStep,
-    NameTypeByDefinition, NormalizeProjection, PrintErasedTy, PrintTyTrimmed,
+    FindOwnerAmongImpls, ListEntriesFromImpls, ListImplsBySpan, MatchImplHeader, NameItemByDefId,
+    NameMethodOfStep, NameTypeByDefinition, NormalizeProjection, PrintErasedTy, PrintTyTrimmed,
     ReadAbstractTypeImpls, ReadConsumerBlanket, ReadContextParam, ReadDelegateItem,
     ReadFirstVariant, ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics,
     ReadRangeOfSpan, ReadSourceMap, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
@@ -84,6 +85,7 @@ delegate_components! {
         ComponentParamsReaderComponent: ReadProviderGenerics,
         AbstractTypeReaderComponent: ReadAbstractTypeImpls,
         NamespaceRecognizerComponent: RecognizeNamespaceByImpls,
+        LocalImplListerComponent: ListImplsBySpan,
         LocalTypeRecognizerComponent: RecognizeLocalAdt,
         HoldsCheckerComponent: AskSolver,
         HoldsUnderCheckerComponent: AskSolverUnder,
@@ -140,6 +142,7 @@ check_components! {
         ComponentParamsReaderComponent,
         AbstractTypeReaderComponent,
         NamespaceRecognizerComponent,
+        LocalImplListerComponent,
         LocalTypeRecognizerComponent,
         HoldsCheckerComponent,
         HoldsUnderCheckerComponent,

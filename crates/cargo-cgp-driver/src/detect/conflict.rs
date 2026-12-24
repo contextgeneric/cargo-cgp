@@ -2,12 +2,10 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
-use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_wiring_conflicts::{
-    ConflictSide, HasConflictSideType, HasLocalImplType, KeyComparer, KeyComparerComponent,
-    LocalImpl, LocalImplLister, LocalImplListerComponent, NamespaceDescriber,
+    ConflictSide, HasConflictSideType, KeyComparer, KeyComparerComponent, NamespaceDescriber,
     NamespaceDescriberComponent, ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
 };
 use cgp::prelude::*;
@@ -17,38 +15,7 @@ use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::query::{
-    HasTcx, RustcFactTypes, byte_range, is_cgp_item, local_trait_impls, render_lookup_trait,
-};
-
-/// Lists the impls by a scan of the crate's, comparing each one's span.
-#[cgp_impl(new ListImplsBySpan)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(
-    HasDefIdType.{DefId = DefId},
-    HasTyType.{Ty = Ty<'tcx>},
-    HasLocalImplType.{open LocalImpl},
-)]
-impl<'tcx> LocalImplLister {
-    fn local_impls_at(&self, range: ByteRange) -> Vec<LocalImpl> {
-        let tcx = self.tcx();
-        local_trait_impls(tcx)
-            .map(|local| local.to_def_id())
-            .filter(|&impl_did| byte_range(tcx.def_span(impl_did)) == range)
-            .map(|impl_did| {
-                let trait_ref = tcx
-                    .impl_trait_ref(impl_did)
-                    .instantiate_identity()
-                    .skip_norm_wip();
-                LocalImpl {
-                    impl_did,
-                    trait_did: trait_ref.def_id,
-                    self_ty: trait_ref.self_ty(),
-                }
-            })
-            .collect()
-    }
-}
+use crate::resolve::query::{HasTcx, RustcFactTypes, is_cgp_item, render_lookup_trait};
 
 /// Compares the trait's name and the crate that defines it.
 #[cgp_impl(new RecognizeIsProviderFor)]

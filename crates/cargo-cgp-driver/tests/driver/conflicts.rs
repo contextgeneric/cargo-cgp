@@ -5,10 +5,11 @@
 
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::query::byte_range;
-use cargo_cgp_facts::{CanDescribeKeyByOwnName as _, CanListWiringEntries as _};
+use cargo_cgp_facts::{
+    CanDescribeKeyByOwnName as _, CanListLocalImpls as _, CanListWiringEntries as _,
+};
 use cargo_cgp_wiring_conflicts::{
-    CanCompareKeys as _, CanDescribeNamespace as _, CanListLocalImpls as _,
-    CanRecognizeProviderMarker as _, ConflictSide,
+    CanCompareKeys as _, CanDescribeNamespace as _, CanRecognizeProviderMarker as _, ConflictSide,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use rustc_middle::ty::print::with_forced_trimmed_paths;

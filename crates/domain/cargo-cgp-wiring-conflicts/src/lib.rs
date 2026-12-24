@@ -23,9 +23,8 @@ pub use conflict_decision::{
     ClassifyWiringConflict, ConflictTrait, conflict_trait_of,
 };
 pub use conflict_facts::{
-    CanCompareKeys, CanDescribeNamespace, CanListLocalImpls, CanRecognizeProviderMarker,
-    ConflictSide, HasConflictSideType, HasLocalImplType, KeyComparer, KeyComparerComponent,
-    LocalImpl, LocalImplLister, LocalImplListerComponent, NamespaceDescriber,
+    CanCompareKeys, CanDescribeNamespace, CanRecognizeProviderMarker, ConflictSide,
+    HasConflictSideType, KeyComparer, KeyComparerComponent, NamespaceDescriber,
     NamespaceDescriberComponent, ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
 };
 pub use conflict_relation::{

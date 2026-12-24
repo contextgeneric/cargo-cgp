@@ -17,8 +17,8 @@ use cargo_cgp_trait_misuse::{
     TypeParamCounterComponent,
 };
 use cargo_cgp_wiring_conflicts::{
-    CgpMacroSpanRecognizerComponent, KeyComparerComponent, LocalImplListerComponent,
-    NamespaceDescriberComponent, OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
+    CgpMacroSpanRecognizerComponent, KeyComparerComponent, NamespaceDescriberComponent,
+    OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
     ProviderMarkerRecognizerComponent,
 };
 use cargo_cgp_wiring_names::{
@@ -35,7 +35,7 @@ use crate::detect::{
     CompareKeysByUnifying, CompareSourceFiles, CountConsumerGenerics, CountOwnTypeParams,
     CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed, EraseRegions,
     FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam, ListImplementors,
-    ListImplsBySpan, ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, PrintAsCompiler,
+    ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, PrintAsCompiler,
     ReadContextImpls, ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadMisusedDependency,
     ReadOwnGenerics, ReadParamBounds, ReadSlotsFromHir, ReadTextBeforeImpl,
     ReadTriggerOfTableParam, ReadUseItems, RecognizeByMacroDefinition, RecognizeEntryTraits,
@@ -67,7 +67,6 @@ delegate_components! {
         OrphanCandidateListerComponent: ListOrphanImpls,
         OrphanTriggerReaderComponent: ReadTriggerOfTableParam,
         CgpMacroSpanRecognizerComponent: RecognizeByMacroDefinition,
-        LocalImplListerComponent: ListImplsBySpan,
         ProviderMarkerRecognizerComponent: RecognizeIsProviderFor,
         NamespaceDescriberComponent: DescribeLookupTrait,
         KeyComparerComponent: CompareKeysByUnifying,
@@ -109,7 +108,6 @@ check_components! {
         OrphanCandidateListerComponent,
         OrphanTriggerReaderComponent,
         CgpMacroSpanRecognizerComponent,
-        LocalImplListerComponent,
         ProviderMarkerRecognizerComponent,
         NamespaceDescriberComponent,
         KeyComparerComponent,
