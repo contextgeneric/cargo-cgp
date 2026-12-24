@@ -3,7 +3,7 @@
 use cgp::core::field::traits::{HasField, HasFieldMut};
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::{HasLeafType, HoldsCause};
+use crate::{HasLeafType, HoldsCause};
 
 /// Folding the `help` facts of one cause that several routes reach. A `help` that rests on one
 /// route's fact would not fix the other route. A context that wires an enum of causes to

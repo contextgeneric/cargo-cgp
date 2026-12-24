@@ -1,12 +1,12 @@
 //! The headline a resolved failure's class calls for: its type-mismatch or bound-text decision.
 
+use cargo_cgp_cause::CanDescribeCause;
 use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT, NIL_TYPE, VOID_TYPE};
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_rewrite::{ParsedTraitBound, RewriteTraitBound, parse_trait_bound};
 use cgp::prelude::*;
 
 use crate::code::{ABSTRACT_TYPE_MISMATCH, FIELD_TYPE_MISMATCH};
-use crate::diagnosis::cause::CanDescribeCause;
 use crate::diagnosis::leaf::{Bound, Leaf};
 use crate::diagnosis::resolved::{Resolved, ResolvedClass};
 use crate::diagnosis::wording::{

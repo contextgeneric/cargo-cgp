@@ -1,8 +1,8 @@
 //! Grouping coalescible failures by the root causes they share, over hand-built `Resolved` values.
 
+use cargo_cgp_cause::{CanMergeCauses as _, DepNode, Subject};
 use cargo_cgp_error_processing::{
-    Bound, CanMergeCauses as _, ConsumerFailure, DepNode, Field, FieldFix, FieldIssue, Leaf,
-    Resolved, ResolvedClass, Subject,
+    Bound, ConsumerFailure, Field, FieldFix, FieldIssue, Leaf, Resolved, ResolvedClass,
 };
 
 use super::support::{Cause, ChainNode, LeafCx, causes_of, field_leaf, group_by_shared_cause};

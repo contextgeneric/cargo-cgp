@@ -1,10 +1,10 @@
 //! Merging two routes to a cause in a source error.
 
-use cgp::prelude::*;
-
-use crate::diagnosis::cause::{
+use cargo_cgp_cause::{
     CauseReconciler, CauseReconcilerComponent, HasLeafType, HoldsCause, keep_agreed,
 };
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::SourceWithoutErrorKind;
 
 /// Keeps what two routes to a source without an error kind agree on. The type is local only when

@@ -1,5 +1,6 @@
 //! Wording the causes in a struct's field.
 
+use cargo_cgp_cause::{CauseDescriber, CauseDescriberComponent};
 use cargo_cgp_phrase::{quoted_list, required_type};
 use cgp::prelude::*;
 
@@ -7,7 +8,6 @@ use crate::code::{
     DEP_COPIED_FIELD_NOT_COPY, DEP_FIELD_TYPE_MISMATCH, DEP_MISSING_FIELD,
     DEP_UNIMPLEMENTED_ACCESSOR,
 };
-use crate::diagnosis::cause::{CauseDescriber, CauseDescriberComponent};
 use crate::diagnosis::leaf::{
     CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, UnderivedFields,
 };

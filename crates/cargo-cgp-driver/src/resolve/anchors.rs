@@ -4,7 +4,8 @@
 //! wins, so the order is part of the behaviour. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 
-use cargo_cgp_error_processing::{CanRecognizeDataState, Leaf, Resolved};
+use cargo_cgp_cause::CanRecognizeDataState;
+use cargo_cgp_error_processing::{Leaf, Resolved};
 use cgp::prelude::*;
 use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};

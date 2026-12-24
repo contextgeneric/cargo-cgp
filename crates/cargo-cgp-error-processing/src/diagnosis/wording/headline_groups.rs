@@ -1,11 +1,6 @@
 //! The groups of causes that one headline states, each with its wording.
 
-use cargo_cgp_phrase::quoted_list;
-
-use crate::diagnosis::wording::{Group, Grouped};
-
-/// The most items a merged headline names before it counts the rest.
-pub const MERGED_CAUSE_NAMES: usize = 3;
+use cargo_cgp_cause::{Group, Grouped, capped_list};
 
 /// The field `name` that the struct `owner` lacks.
 pub fn missing_field_lead(owner: &str, name: &str) -> Grouped {
@@ -89,22 +84,4 @@ pub fn fieldless_variant_lead(trait_name: &str, variant: &str) -> Grouped {
             )
         },
     }
-}
-
-/// A [`quoted_list`](fn@quoted_list) of `items`, or its first [`MERGED_CAUSE_NAMES`] items and a
-/// count of the rest when the list is longer. A list one item past the cap is named in full, since
-/// its count would take as much room as the item.
-fn capped_list(items: &[String]) -> String {
-    if items.len() <= MERGED_CAUSE_NAMES + 1 {
-        return quoted_list(items);
-    }
-    let named: Vec<String> = items[..MERGED_CAUSE_NAMES]
-        .iter()
-        .map(|item| format!("`{item}`"))
-        .collect();
-    format!(
-        "{}, and {} more",
-        named.join(", "),
-        items.len() - MERGED_CAUSE_NAMES
-    )
 }

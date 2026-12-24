@@ -5,14 +5,16 @@
 
 use std::collections::HashSet;
 
+use cargo_cgp_cause::{
+    CanDescribeCause as _, CanHelpCause as _, CanMergeCauses as _, CanNameFieldlessVariant as _,
+    CanRecognizeDataState as _, CauseDescriberComponent, CauseHelperComponent, CauseIdentity as _,
+    CauseReconcilerComponent, DataStateRecognizerComponent, DepNode, DependencyTreeLeaf as _,
+    FieldlessVariantNamerComponent, FixClearerComponent, Grouped, Help, LeafTypeProviderComponent,
+    StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
+};
 use cargo_cgp_error_processing::{
-    self as ep, CanDescribeCause as _, CanHelpCause as _, CanMergeCauses as _,
-    CanNameFieldlessVariant as _, CanRecognizeDataState as _, CauseDescriberComponent,
-    CauseHelperComponent, CauseIdentity as _, CauseNotes as _, CauseReconcilerComponent,
-    DataStateRecognizerComponent, DepNode, DependencyTreeLeaf as _, FailureClassWorderComponent,
-    Field, FieldFix, FieldIssue, FieldlessVariantNamerComponent, FixClearerComponent,
-    GroupBySharedCause as _, Grouped, Help, Leaf, LeafTypeProviderComponent, RealLeaf, Resolved,
-    SharedWordings, StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
+    CauseNotes as _, FailureClassWorderComponent, Field, FieldFix, FieldIssue,
+    GroupBySharedCause as _, Leaf, RealLeaf, Resolved, SharedWordings,
 };
 use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlannerComponent};
 use cargo_cgp_rewrite::ComponentNameMap;
@@ -64,13 +66,13 @@ delegate_components! {
 }
 
 /// A node of a chain that ends at a shipped leaf.
-pub type ChainNode = ep::ChainNode<RealLeaf>;
+pub type ChainNode = cargo_cgp_cause::ChainNode<RealLeaf>;
 
 /// A cause over the shipped leaf.
-pub type Cause = ep::Cause<RealLeaf>;
+pub type Cause = cargo_cgp_cause::Cause<RealLeaf>;
 
 /// The causes of a failure over the shipped leaf.
-pub type Causes = ep::Causes<RealLeaf>;
+pub type Causes = cargo_cgp_cause::Causes<RealLeaf>;
 
 /// `causes` folded into one set, one at a time.
 pub fn causes_of(causes: impl IntoIterator<Item = Cause>) -> Causes {
@@ -113,12 +115,12 @@ pub fn cause_helps(leaf: &Leaf) -> Vec<Help> {
 
 /// The `help` messages of a block with `causes`.
 pub fn fix_help_messages(causes: &[Cause]) -> Vec<String> {
-    ep::merge_helps(causes.iter().map(|cause| cause_helps(&cause.leaf)))
+    cargo_cgp_cause::merge_helps(causes.iter().map(|cause| cause_helps(&cause.leaf)))
 }
 
 /// The `help` messages of `leaf` alone.
 pub fn help_messages(leaf: &Leaf) -> Vec<String> {
-    ep::merge_helps([cause_helps(leaf)])
+    cargo_cgp_cause::merge_helps([cause_helps(leaf)])
 }
 
 /// The group in which a headline states `leaf` together with others.

@@ -1,10 +1,10 @@
 //! Merging two routes to a cause in a context's wiring.
 
-use cgp::prelude::*;
-
-use crate::diagnosis::cause::{
+use cargo_cgp_cause::{
     CauseReconciler, CauseReconcilerComponent, HasLeafType, HoldsCause, keep_agreed,
 };
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::{MissingRedirectWiring, MissingWiring};
 
 /// Keeps what two routes to a missing wiring agree on.

@@ -1,6 +1,6 @@
 //! The `help` messages a resolved failure carries: the fixes its causes call for, merged.
 
-use crate::diagnosis::wording::{Group, Grouped, Help, WordGroup};
+use crate::{Group, Grouped, Help, WordGroup};
 
 /// A help of the merged list.
 enum Merged {

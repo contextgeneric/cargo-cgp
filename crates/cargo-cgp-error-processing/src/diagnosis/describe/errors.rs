@@ -1,9 +1,9 @@
 //! Wording the causes in a source error.
 
+use cargo_cgp_cause::{CauseDescriber, CauseDescriberComponent};
 use cgp::prelude::*;
 
 use crate::code::DEP_SOURCE_WITHOUT_ERROR_KIND;
-use crate::diagnosis::cause::{CauseDescriber, CauseDescriberComponent};
 use crate::diagnosis::leaf::SourceWithoutErrorKind;
 
 /// Words a source error without an error kind.

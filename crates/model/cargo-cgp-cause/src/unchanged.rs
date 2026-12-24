@@ -2,7 +2,7 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::{
+use crate::{
     CauseReconciler, CauseReconcilerComponent, FieldlessVariantNamer,
     FieldlessVariantNamerComponent, FixClearer, FixClearerComponent, HasLeafType, StepOmitter,
     StepOmitterComponent,

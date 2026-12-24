@@ -1,8 +1,8 @@
 //! Naming the fieldless variant whose payload a missing path looks up.
 
+use cargo_cgp_cause::{FieldlessVariantNamer, FieldlessVariantNamerComponent};
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::{FieldlessVariantNamer, FieldlessVariantNamerComponent};
 use crate::diagnosis::leaf::MissingRedirectWiring;
 
 /// Names the variant on a missing path that ends in `Nil`.

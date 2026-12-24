@@ -1,12 +1,10 @@
 //! Helping with the causes in the payload of a dispatched variant.
 
+use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::{CauseHelper, CauseHelperComponent};
 use crate::diagnosis::leaf::{FieldlessVariant, PayloadWithoutTrait};
-use crate::diagnosis::wording::{
-    Grouped, Help, fieldless_variant_lead, implement_for_payload_help, payload_lead,
-};
+use crate::diagnosis::wording::{fieldless_variant_lead, implement_for_payload_help, payload_lead};
 
 /// Helps with a payload without the dispatched trait.
 #[cgp_impl(new HelpPayloadWithoutTrait)]

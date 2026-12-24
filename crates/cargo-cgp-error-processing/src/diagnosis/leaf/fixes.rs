@@ -7,9 +7,9 @@ use crate::diagnosis::leaf::{KeySegment, RoutingHint};
 
 /// What a missing field's `help`s can name. It rides on a
 /// [`Leaf::Field`](crate::diagnosis::Leaf::Field) but is not part of the leaf's identity, which
-/// [`CauseIdentity`](crate::diagnosis::CauseIdentity) gives without it. So one missing field
+/// [`CauseIdentity`](cargo_cgp_cause::CauseIdentity) gives without it. So one missing field
 /// reached through requirements that state its type differently stays one cause, and
-/// [`CanReconcileCause`](crate::diagnosis::CanReconcileCause) keeps only what every route
+/// [`CanReconcileCause`](cargo_cgp_cause::CanReconcileCause) keeps only what every route
 /// agrees on.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct FieldFix {

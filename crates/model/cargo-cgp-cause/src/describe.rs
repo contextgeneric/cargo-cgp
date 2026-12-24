@@ -2,7 +2,7 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::HasLeafType;
+use crate::HasLeafType;
 
 /// Wording a cause in one sentence. A context that wires an enum of causes to
 /// [`UseDispatch`](cgp::core::component::UseDispatch) words it as the payload of its variant.

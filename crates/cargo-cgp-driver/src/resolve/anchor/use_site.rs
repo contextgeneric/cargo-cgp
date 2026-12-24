@@ -1,8 +1,7 @@
 //! The by-component use-site anchor: re-checking every component the context wires.
 
-use cargo_cgp_error_processing::{
-    CanMergeCauses as _, Causes, ConsumerFailure, RealLeaf, Resolved, ResolvedClass,
-};
+use cargo_cgp_cause::{CanMergeCauses as _, Causes};
+use cargo_cgp_error_processing::{ConsumerFailure, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;

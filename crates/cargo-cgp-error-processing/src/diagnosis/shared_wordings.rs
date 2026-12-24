@@ -1,6 +1,12 @@
 //! How every shipped context answers the questions about a cause, and words each class of mistake
 //! and of resolved failure.
 
+use cargo_cgp_cause::{
+    AnswerNo, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
+    DataStateRecognizerComponent, FieldlessVariantNamerComponent, FixClearerComponent, IsDataState,
+    KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
+    UnimplementedProviderRecognizerComponent,
+};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -10,12 +16,6 @@ use crate::diagnosis::auto_dispatch_overlap::{AutoDispatchOverlap, PlanAutoDispa
 use crate::diagnosis::body_mistake::{
     LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError, PlanUntypedRaise,
     PlanWrapForeignError, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
-};
-use crate::diagnosis::cause::{
-    AnswerNo, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
-    DataStateRecognizerComponent, FieldlessVariantNamerComponent, FixClearerComponent, IsDataState,
-    KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
-    UnimplementedProviderRecognizerComponent,
 };
 use crate::diagnosis::cgp_impl_misuse::{
     CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,

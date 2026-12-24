@@ -1,8 +1,9 @@
 //! The walk's entry points, and the fold of the root node's sub-result into a `Resolved`.
 
+use cargo_cgp_cause::{CanMergeCauses as _, CanOmitStepOfCauses as _};
 use cargo_cgp_error_processing::{
-    BuilderStepFailure, CanMergeCauses as _, CanOmitStepOfCauses as _, ConsumerFailure,
-    DataOperationFailure, ProviderFailure, Resolved, ResolvedClass, WiringOverflow, WrapperFailure,
+    BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, Resolved,
+    ResolvedClass, WiringOverflow, WrapperFailure,
 };
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
@@ -134,7 +135,7 @@ pub fn walk_overflow<'tcx>(
 }
 
 /// Fold the root node's owned sub-causes into a [`Resolved`]: group by leaf into one
-/// [`Cause`](cargo_cgp_error_processing::Cause) per distinct root cause, each holding every path
+/// [`Cause`](cargo_cgp_cause::Cause) per distinct root cause, each holding every path
 /// that reaches it (so a shared trait's diamond survives to the renderer). Merging happens in the
 /// rustc-free [dependency graph](cargo_cgp_error_processing::DependencyGraph) at render time, not
 /// here. `top` is already region-erased and `context` is its self type. `None` for a seed holding a

@@ -1,14 +1,14 @@
 //! A context over the shipped leaf, which merges causes, renders notes, and post-processes them as
 //! the emitter's do.
 
+use cargo_cgp_cause::{
+    CanMergeCauses as _, Cause, CauseDescriberComponent, CauseHelperComponent,
+    CauseReconcilerComponent, Causes, DataStateRecognizerComponent, FixClearerComponent,
+    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
+};
 use cargo_cgp_driver::emitter::EMPTY_AMBIGUOUS_NAMES;
 use cargo_cgp_driver::emitter_context::MessageCx;
-use cargo_cgp_error_processing::{
-    CanMergeCauses as _, Cause, CauseDescriberComponent, CauseHelperComponent,
-    CauseReconcilerComponent, Causes, DataStateRecognizerComponent, FailureClassWorderComponent,
-    FixClearerComponent, Leaf, LeafTypeProviderComponent, RealLeaf, SharedWordings,
-    UnimplementedProviderRecognizerComponent,
-};
+use cargo_cgp_error_processing::{FailureClassWorderComponent, Leaf, RealLeaf, SharedWordings};
 use cargo_cgp_postprocess::{MessageCxBuilder, MessageCxBuilderComponent};
 use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;

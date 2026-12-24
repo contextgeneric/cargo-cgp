@@ -1,8 +1,8 @@
 //! The impl-site anchor: a wiring failure surfaced inside a hand-written `impl Trait for Context`.
 
+use cargo_cgp_cause::{CanMergeCauses as _, Causes, DepNode, Subject};
 use cargo_cgp_error_processing::{
-    CanMergeCauses as _, Causes, ConsumerFailure, DepNode, RealLeaf, Resolved, ResolvedClass,
-    Subject, WrapperFailure,
+    ConsumerFailure, RealLeaf, Resolved, ResolvedClass, WrapperFailure,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Upcast as _};

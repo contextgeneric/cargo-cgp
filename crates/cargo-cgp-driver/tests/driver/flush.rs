@@ -5,13 +5,14 @@
 //! check what the flush decides: which entries become one block, where it sits, and what it
 //! carries.
 
+use cargo_cgp_cause::{Cause, ChainNode, DepNode, Subject};
 use cargo_cgp_driver::emitter::{
     BufEntry, CanGroupCoalescible as _, ChainNodeSet, CoalescedGroups, InsertNote as _,
     MergedDiag as _, RenderBlocks as _, ResolvedEntry,
 };
 use cargo_cgp_error_processing::{
-    Cause, ChainNode, ConsumerFailure, DepNode, Field, FieldFix, FieldIssue, Leaf, PendingNote,
-    RealLeaf, Resolved, ResolvedClass, Subject,
+    ConsumerFailure, Field, FieldFix, FieldIssue, Leaf, PendingNote, RealLeaf, Resolved,
+    ResolvedClass,
 };
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
 use rustc_errors::codes::E0277;

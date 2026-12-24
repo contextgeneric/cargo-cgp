@@ -5,11 +5,12 @@
 //! whole compilation, so the context is built per diagnostic inside that closure and borrows the
 //! cache rather than owning it.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_cause::{
     CauseReconcilerComponent, DataStateRecognizerComponent, FieldlessVariantNamerComponent,
-    FixClearerComponent, Leaf, LeafTypeProviderComponent, SharedWordings, StepOmitterComponent,
+    FixClearerComponent, LeafTypeProviderComponent, StepOmitterComponent,
     UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_error_processing::{Leaf, SharedWordings};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 

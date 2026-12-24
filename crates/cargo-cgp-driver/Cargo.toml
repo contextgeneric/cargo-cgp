@@ -29,6 +29,7 @@ cgp = { workspace = true }
 cargo-cgp-error-processing = { workspace = true }
 # The model crates that the driver calls itself, each of a single subject.
 cargo-cgp-borrow-shape = { workspace = true }
+cargo-cgp-cause = { workspace = true }
 cargo-cgp-claim = { workspace = true }
 cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }

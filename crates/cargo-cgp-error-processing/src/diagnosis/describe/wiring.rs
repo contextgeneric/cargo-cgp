@@ -1,9 +1,9 @@
 //! Wording the causes in a context's wiring or a provider's table.
 
+use cargo_cgp_cause::{CauseDescriber, CauseDescriberComponent};
 use cgp::prelude::*;
 
 use crate::code::{DEP_MISSING_DELEGATE_ENTRY, DEP_MISSING_DISPATCH_ENTRY};
-use crate::diagnosis::cause::{CauseDescriber, CauseDescriberComponent};
 use crate::diagnosis::leaf::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring};
 
 /// The statement that a context wires nothing for a key: a component marker for a plain missing

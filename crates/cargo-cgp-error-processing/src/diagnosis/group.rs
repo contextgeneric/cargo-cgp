@@ -2,9 +2,9 @@
 
 use std::collections::HashMap;
 
+use cargo_cgp_cause::{CauseIdentity, HasLeafType};
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::{CauseIdentity, HasLeafType};
 use crate::diagnosis::leaf::Leaf;
 use crate::diagnosis::resolved::Resolved;
 

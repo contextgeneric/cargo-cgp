@@ -1,6 +1,6 @@
 //! The human-readable label each dependency-path predicate renders as.
 
-use cargo_cgp_error_processing::{DepNode, Subject};
+use cargo_cgp_cause::{DepNode, Subject};
 use cargo_cgp_item_names::{
     CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
     REDIRECT_LOOKUP_TYPE,

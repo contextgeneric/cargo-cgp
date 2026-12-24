@@ -4,9 +4,8 @@
 
 use std::collections::HashSet;
 
-use cargo_cgp_error_processing::{
-    AssocTypeMismatch, Bound, CanDrawGraph as _, DepNode, Leaf, Subject,
-};
+use cargo_cgp_cause::{DepNode, Subject};
+use cargo_cgp_error_processing::{AssocTypeMismatch, Bound, CanDrawGraph as _, Leaf};
 
 use super::support::{self, ChainNode, LeafCx, trait_hop};
 

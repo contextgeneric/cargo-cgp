@@ -1,8 +1,8 @@
 //! Merging two routes to a cause in the payload of a dispatched variant.
 
+use cargo_cgp_cause::{CauseReconciler, CauseReconcilerComponent, HasLeafType, HoldsCause};
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::{CauseReconciler, CauseReconcilerComponent, HasLeafType, HoldsCause};
 use crate::diagnosis::leaf::PayloadWithoutTrait;
 
 /// Takes a payload as local only when both routes confirm it.

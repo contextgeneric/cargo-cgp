@@ -1,12 +1,12 @@
 //! The wiring that the contexts share: the types of their diagnostics, the providers of what the
 //! emitter asks, and the stages in the order they run.
 
-use cargo_cgp_claim::FirstTake;
-use cargo_cgp_error_processing::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
-    FailureClassWorderComponent, FixClearerComponent, Leaf, LeafTypeProviderComponent,
-    SharedWordings, UnimplementedProviderRecognizerComponent,
+use cargo_cgp_cause::{
+    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
+    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_claim::FirstTake;
+use cargo_cgp_error_processing::{FailureClassWorderComponent, Leaf, SharedWordings};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cgp::prelude::*;

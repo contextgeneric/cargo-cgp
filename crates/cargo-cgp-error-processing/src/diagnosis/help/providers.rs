@@ -1,12 +1,11 @@
 //! Helping with the causes in what a component is wired to.
 
+use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::{CauseHelper, CauseHelperComponent};
 use crate::diagnosis::leaf::{
     Adapter, CoreProviderHint, NotAProvider, ProvidedComponent, WiringWithoutProviderFor,
 };
-use crate::diagnosis::wording::{Grouped, Help};
 
 /// Helps with a type wired where a provider was expected.
 #[cgp_impl(new HelpNotAProvider)]

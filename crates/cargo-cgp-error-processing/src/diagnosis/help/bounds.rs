@@ -1,12 +1,11 @@
 //! Helping with the causes in a bound.
 
+use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::{CauseHelper, CauseHelperComponent};
 use crate::diagnosis::leaf::{
     AssocTypeMismatch, Bound, BoundHint, DispatchMismatchOwner, UnboundedParameter,
 };
-use crate::diagnosis::wording::{Grouped, Help};
 
 /// Helps with a type parameter that lacks the bound a call needs.
 #[cgp_impl(new HelpUnboundedParameter)]

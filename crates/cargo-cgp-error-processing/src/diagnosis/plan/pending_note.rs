@@ -2,12 +2,10 @@
 
 use std::collections::HashSet;
 
+use cargo_cgp_cause::{Cause, ChainNode, HasChainTypes, HasLeafType};
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::HasLeafType;
 use crate::diagnosis::leaf::{Leaf, RealLeaf};
-use crate::diagnosis::node::{ChainNode, HasChainTypes};
-use crate::diagnosis::resolved::Cause;
 use crate::diagnosis::wording::CauseNotes;
 
 /// The `root cause:` note as the inputs it renders from, rather than as text.

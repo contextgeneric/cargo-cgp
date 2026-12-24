@@ -1,8 +1,7 @@
 //! Resolving one node of the dependency graph, memoized at every node.
 
-use cargo_cgp_error_processing::{
-    CanNameFieldlessVariant as _, ChainNode, RealLeaf, WiringOverflow,
-};
+use cargo_cgp_cause::{CanNameFieldlessVariant as _, ChainNode};
+use cargo_cgp_error_processing::{RealLeaf, WiringOverflow};
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_data_structures::fx::FxHashSet;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt};

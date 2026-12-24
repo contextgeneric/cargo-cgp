@@ -1,10 +1,10 @@
 //! Merging two routes to a cause in what a component is wired to.
 
-use cgp::prelude::*;
-
-use crate::diagnosis::cause::{
+use cargo_cgp_cause::{
     CauseReconciler, CauseReconcilerComponent, HasLeafType, HoldsCause, keep_agreed,
 };
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::NotAProvider;
 
 /// Keeps what two routes to a type that is no provider agree on.

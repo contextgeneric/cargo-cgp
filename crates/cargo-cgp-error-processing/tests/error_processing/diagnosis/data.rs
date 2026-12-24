@@ -1,7 +1,8 @@
 //! The extensible-data causes: their sentences and codes, how several merge, the derive and method
 //! `help`s, and the data class headline.
 
-use cargo_cgp_error_processing::{CanOmitStepOfCauses as _, FieldSteps, StepsFix, SuggestedCall};
+use cargo_cgp_cause::CanOmitStepOfCauses as _;
+use cargo_cgp_error_processing::{FieldSteps, StepsFix, SuggestedCall};
 use cargo_cgp_partial::{PartialKind, PartialValue};
 
 use super::*;

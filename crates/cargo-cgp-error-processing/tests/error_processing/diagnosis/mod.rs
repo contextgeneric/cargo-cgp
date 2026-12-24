@@ -16,19 +16,19 @@ mod plan;
 
 use std::collections::{HashMap, HashSet};
 
+use cargo_cgp_cause::{CanMergeCauses as _, DepNode, Subject};
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf};
 use cargo_cgp_error_processing::{
-    AssocTypeMismatch, Bound, BuilderStepFailure, CanDrawGraph as _, CanMergeCauses as _,
-    CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _, ConsumerFailure,
-    ConsumerHeader as _, CopiedFieldNotCopy, DataOperationFailure, DataTraitUnimplemented, DepNode,
-    DiagnosisPlan, Field, FieldAlreadySet, FieldIssue, FieldNotOptional, FieldTypeMismatch,
-    FieldlessVariant, FieldsNotSet, Leaf, MergedCause as _, MissingDispatchEntry,
-    MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant, MissingWiring,
-    MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix, PartialLacksDataTrait,
-    PayloadWithoutTrait, PendingNote, PlanResolved as _, ProviderFailure,
-    ProviderForOtherArguments, RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind,
-    Subject, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,
-    VariantsNotExtracted, WiringWithoutProviderFor, WrapperFailure,
+    AssocTypeMismatch, Bound, BuilderStepFailure, CanDrawGraph as _, CauseHeadline as _,
+    CauseSignature as _, CoalescedHeadline as _, ConsumerFailure, ConsumerHeader as _,
+    CopiedFieldNotCopy, DataOperationFailure, DataTraitUnimplemented, DiagnosisPlan, Field,
+    FieldAlreadySet, FieldIssue, FieldNotOptional, FieldTypeMismatch, FieldlessVariant,
+    FieldsNotSet, Leaf, MergedCause as _, MissingDispatchEntry, MissingRedirectWiring,
+    MissingRedirectWiringFix, MissingVariant, MissingWiring, MissingWiringFix, NilPayloadFix,
+    NotAProvider, NotAProviderFix, PartialLacksDataTrait, PayloadWithoutTrait, PendingNote,
+    PlanResolved as _, ProviderFailure, ProviderForOtherArguments, RenderNote as _, Resolved,
+    ResolvedClass, SourceWithoutErrorKind, UnboundedParameter, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted, WiringWithoutProviderFor, WrapperFailure,
 };
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};

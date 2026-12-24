@@ -1,10 +1,10 @@
 //! Merging two routes to a cause in a struct's field.
 
-use cgp::prelude::*;
-
-use crate::diagnosis::cause::{
+use cargo_cgp_cause::{
     CauseReconciler, CauseReconcilerComponent, HasLeafType, HoldsCause, keep_agreed,
 };
+use cgp::prelude::*;
+
 use crate::diagnosis::leaf::{CopiedFieldNotCopy, Field};
 
 /// Keeps what two routes to a missing field agree on. Adding the field is confirmed only when both

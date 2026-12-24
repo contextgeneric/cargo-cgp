@@ -1,11 +1,11 @@
 //! Wording the causes in what a component is wired to.
 
+use cargo_cgp_cause::{CauseDescriber, CauseDescriberComponent};
 use cgp::prelude::*;
 
 use crate::code::{
     DEP_NOT_A_PROVIDER, DEP_PROVIDER_FOR_OTHER_ARGUMENTS, DEP_WIRING_WITHOUT_PROVIDER_FOR,
 };
-use crate::diagnosis::cause::{CauseDescriber, CauseDescriberComponent};
 use crate::diagnosis::leaf::{NotAProvider, ProviderForOtherArguments, WiringWithoutProviderFor};
 
 /// Words a type wired where a provider was expected.

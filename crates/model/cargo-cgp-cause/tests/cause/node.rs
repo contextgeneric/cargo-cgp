@@ -1,6 +1,6 @@
 //! The label of each kind of hop, and the hops below a dispatch step to a fieldless variant.
 
-use cargo_cgp_error_processing::{DepNode, Subject};
+use cargo_cgp_cause::{DepNode, Subject};
 use cargo_cgp_partial::{PartialKind, PartialValue};
 
 /// The builder of `target` with `host` set.

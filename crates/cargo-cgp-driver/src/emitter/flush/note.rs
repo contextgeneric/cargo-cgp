@@ -1,8 +1,7 @@
 //! Rendering a resolution's deferred `root cause:` note into its diagnostic.
 
-use cargo_cgp_error_processing::{
-    ChainNode, HasChainTypes, HasLeafType, Leaf, PendingNote, RenderNote,
-};
+use cargo_cgp_cause::{ChainNode, HasChainTypes, HasLeafType};
+use cargo_cgp_error_processing::{Leaf, PendingNote, RenderNote};
 use cargo_cgp_postprocess::{HasMessageCx, PostprocessText};
 use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;

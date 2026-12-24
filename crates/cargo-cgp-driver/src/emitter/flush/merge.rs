@@ -1,8 +1,10 @@
 //! The one block a group of failures sharing a root cause is emitted as.
 
+use cargo_cgp_cause::{
+    CanHelpCause, CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType, merge_helps,
+};
 use cargo_cgp_error_processing::{
-    CanHelpCause, CanMergeCauses, Causes, ChainNode, CoalescedHeadline, HasChainTypes, HasLeafType,
-    Leaf, PendingNote, RenderNote, Resolved, coalesce_underived_fields, merge_helps,
+    CoalescedHeadline, Leaf, PendingNote, RenderNote, Resolved, coalesce_underived_fields,
 };
 use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;

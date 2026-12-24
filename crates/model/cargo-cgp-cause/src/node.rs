@@ -1,10 +1,10 @@
 //! Structured dependency-graph nodes and their rendering.
 //!
-//! A dependency chain is a sequence of these nodes rather than pre-rendered strings, so the
-//! [graph](super::graph) can compare nodes for identity (merging a hop or leaf several paths reach
-//! in common). Each [`DepNode`] variant is one `CGP-E1xx` chain-hop class carrying the names that
-//! class needs; the terminal root cause is the context's leaf, and a [`ChainNode`] is one or the
-//! other. Each node renders to the label template of its code.
+//! A dependency chain is a sequence of these nodes rather than pre-rendered strings, so the graph
+//! that `cargo-cgp-graph` draws can compare nodes for identity (merging a hop or leaf several paths
+//! reach in common). Each [`DepNode`] variant is one `CGP-E1xx` chain-hop class carrying the names
+//! that class needs; the terminal root cause is the context's leaf, and a [`ChainNode`] is one or
+//! the other. Each node renders to the label template of its code.
 
 use cargo_cgp_item_names::NIL_TYPE;
 use cargo_cgp_partial::PartialValue;
@@ -14,7 +14,7 @@ use crate::code::{
     DEP_CONSUMER_TRAIT_IMPL, DEP_DISPATCH_STEP, DEP_PROVIDER_TRAIT_IMPL, DEP_REDIRECT_LOOKUP,
     DEP_TRAIT_IMPL,
 };
-use crate::diagnosis::cause::{DependencyTreeLeaf, HasLeafType};
+use crate::{DependencyTreeLeaf, HasLeafType};
 
 /// One interior hop of a dependency chain (a wiring step the walk descended), tagged by the
 /// `CGP-E1xx` rendering template it takes. The trait-bearing variants keep the trait reference

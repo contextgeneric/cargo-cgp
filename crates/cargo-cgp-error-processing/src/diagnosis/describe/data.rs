@@ -1,5 +1,6 @@
 //! Wording the causes in extensible data.
 
+use cargo_cgp_cause::{CauseDescriber, CauseDescriberComponent};
 use cargo_cgp_phrase::quoted_list;
 use cgp::prelude::*;
 
@@ -8,7 +9,6 @@ use crate::code::{
     DEP_FIELDS_NOT_SET, DEP_MISSING_VARIANT, DEP_PARTIAL_LACKS_DATA_TRAIT,
     DEP_VARIANT_ALREADY_EXTRACTED, DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED,
 };
-use crate::diagnosis::cause::{CauseDescriber, CauseDescriberComponent};
 use crate::diagnosis::leaf::{
     DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsNotSet, MissingVariant,
     PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,

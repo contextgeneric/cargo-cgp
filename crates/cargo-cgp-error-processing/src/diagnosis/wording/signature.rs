@@ -1,8 +1,8 @@
 //! The span-independent signature that identifies one wiring failure across its re-reports.
 
+use cargo_cgp_cause::CanDescribeCause;
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::CanDescribeCause;
 use crate::diagnosis::leaf::Leaf;
 use crate::diagnosis::resolved::Resolved;
 

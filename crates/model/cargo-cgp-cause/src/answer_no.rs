@@ -2,7 +2,7 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::{
+use crate::{
     DataStateRecognizer, DataStateRecognizerComponent, UnimplementedProviderRecognizer,
     UnimplementedProviderRecognizerComponent,
 };

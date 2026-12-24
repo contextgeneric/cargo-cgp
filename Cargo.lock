@@ -62,6 +62,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-cause"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-item-names",
+ "cargo-cgp-partial",
+ "cargo-cgp-phrase",
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-claim"
 version = "0.1.0"
 
@@ -84,6 +94,7 @@ dependencies = [
  "cargo-cgp-byte-range",
  "cargo-cgp-candidate-list",
  "cargo-cgp-caret",
+ "cargo-cgp-cause",
  "cargo-cgp-claim",
  "cargo-cgp-coded-header",
  "cargo-cgp-dedup",
@@ -114,6 +125,7 @@ name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-borrow-shape",
+ "cargo-cgp-cause",
  "cargo-cgp-coded-header",
  "cargo-cgp-item-names",
  "cargo-cgp-partial",

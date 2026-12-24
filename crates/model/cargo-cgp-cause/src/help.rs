@@ -2,7 +2,7 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::wording::{Grouped, Help};
+use crate::{Grouped, Help};
 
 /// What a block says of a cause beside its sentence: the fixes it calls for, and how a headline
 /// states it together with others. A context that wires an enum of causes to

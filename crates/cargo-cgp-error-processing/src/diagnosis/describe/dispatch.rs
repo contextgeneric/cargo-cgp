@@ -1,9 +1,9 @@
 //! Wording the causes in the payload of a dispatched variant.
 
+use cargo_cgp_cause::{CauseDescriber, CauseDescriberComponent};
 use cgp::prelude::*;
 
 use crate::code::DEP_PAYLOAD_WITHOUT_TRAIT;
-use crate::diagnosis::cause::{CauseDescriber, CauseDescriberComponent};
 use crate::diagnosis::leaf::{FieldlessVariant, PayloadWithoutTrait};
 
 /// Words a payload without the dispatched trait.

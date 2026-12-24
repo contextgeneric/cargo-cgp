@@ -1,13 +1,13 @@
 //! Helping with the causes in extensible data.
 
+use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::{CauseHelper, CauseHelperComponent};
 use crate::diagnosis::leaf::{
     DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsNotSet, MissingVariant,
     PartialLacksDataTrait, StepsFix, SuggestedCall,
 };
-use crate::diagnosis::wording::{Grouped, Help, data_trait_lead, derive_data_help};
+use crate::diagnosis::wording::{data_trait_lead, derive_data_help};
 
 /// Helps with a builder's field that is set twice.
 #[cgp_impl(new HelpFieldAlreadySet)]

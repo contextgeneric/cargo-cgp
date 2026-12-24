@@ -1,12 +1,12 @@
 //! The dependency graph: a DAG assembled from root→leaf paths, rendered `cargo tree`-style.
 //!
-//! The resolver produces one path of [`ChainNode`](super::ChainNode)s per way a root cause is
-//! reached. This module folds a set of such paths into a directed acyclic graph, merging every node
-//! several paths reach in common by structural identity, and renders it. A node reached again is
-//! drawn once and referenced with `(*)` (the convention `cargo tree` uses), so a shared dependency,
-//! a diamond, a super-root, and independent chains converging on one leaf all render correctly. The
-//! functions read the structured nodes and the context's wording of a leaf, and nothing else, so
-//! every shape is unit-tested without a compiler.
+//! The resolver produces one path of [`ChainNode`](cargo_cgp_cause::ChainNode)s per way a root
+//! cause is reached. This module folds a set of such paths into a directed acyclic graph, merging
+//! every node several paths reach in common by structural identity, and renders it. A node reached
+//! again is drawn once and referenced with `(*)` (the convention `cargo tree` uses), so a shared
+//! dependency, a diamond, a super-root, and independent chains converging on one leaf all render
+//! correctly. The functions read the structured nodes and the context's wording of a leaf, and
+//! nothing else, so every shape is unit-tested without a compiler.
 
 use cgp::prelude::*;
 
@@ -18,10 +18,8 @@ pub mod draw_graph {
     use std::collections::{HashMap, HashSet};
     use std::hash::Hash;
 
+    use cargo_cgp_cause::{ChainNode, HasChainTypes, HasLeafType, RenderNode};
     use cargo_cgp_tree::{DependencyTree, render_dependency_forest};
-
-    use crate::diagnosis::cause::HasLeafType;
-    use crate::diagnosis::node::{ChainNode, HasChainTypes, RenderNode};
 
     /// A dependency DAG built from root→leaf paths. Nodes are deduplicated by structural identity,
     /// so a hop or leaf several paths share is one node with several parents and/or children; edges

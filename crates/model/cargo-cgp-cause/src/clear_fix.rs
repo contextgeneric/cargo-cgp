@@ -3,7 +3,7 @@
 use cgp::core::field::traits::{HasField, HasFieldMut};
 use cgp::prelude::*;
 
-use crate::diagnosis::cause::HasLeafType;
+use crate::HasLeafType;
 
 /// Resetting the facts that a cause carries for its `help`s alone. What is left is the cause's
 /// identity: two causes are the same cause exactly when their cleared forms are equal. A context
