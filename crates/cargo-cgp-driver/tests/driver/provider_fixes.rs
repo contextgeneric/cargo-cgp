@@ -45,7 +45,7 @@ const ADAPTERS: &str = "use std::marker::PhantomData;\n\
                         #[cgp_impl(Pair<P, P>)]\n\
                         impl<P: Named> Greeter { fn greet(&self) {} }\n\
                         #[cgp_impl(Fixed<Ada>)]\n\
-                        impl Greeter { fn greet(&self) {} }\n\
+                        impl Greeter where Ada: Named { fn greet(&self) {} }\n\
                         #[cgp_impl(Count<N>)]\n\
                         impl<const N: usize> Greeter { fn greet(&self) {} }\n\
                         #[cgp_impl(Wrap<P>)]\n\

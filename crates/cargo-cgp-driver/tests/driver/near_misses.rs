@@ -1,13 +1,14 @@
 //! The near miss of a missing key, and its missing segment, over tables that the compiler built.
 
 use cargo_cgp_driver::resolve::classify::{near_miss_segment, similar_wired_key};
+use cargo_cgp_driver::resolve::query::render_path;
 use cargo_cgp_wiring::KeySegment;
 
 use crate::driver::subject::with_subject;
 
 /// `Keyed` has an entry for a component and one for a type, `Pathed` one for a path, and `Joined`
 /// joins a namespace. `Loose<u8>` and `Tight` each lack the style's segment in one key, beside
-/// other keys.
+/// other keys. `Lent` has a key with a style and a shape that holds a lifetime.
 const SHOP: &str = "use std::marker::PhantomData;\n\
                     #[cgp_component(HTTPClient)]\n\
                     pub trait CanSend { fn send(&self); }\n\
@@ -44,6 +45,12 @@ const SHOP: &str = "use std::marker::PhantomData;\n\
                         open DrawerComponent;\n\
                         @DrawerComponent.Circle: Any,\n\
                         @DrawerComponent.Bold.Circle: Any,\n\
+                    } }\n\
+                    pub type Lend<'a> = &'a str;\n\
+                    pub struct Lent;\n\
+                    delegate_components! { Lent {\n\
+                        open DrawerComponent;\n\
+                        @DrawerComponent.Bold.Lend<'static>: Any,\n\
                     } }";
 
 /// Check the near miss of `target` among the keys of `table`.
@@ -122,4 +129,21 @@ fn no_key_is_written_where_it_would_overlap() {
         "@DrawerComponent.Thin.Square",
         None,
     );
+}
+
+// Concern: the missing path can hold another lifetime than the key that the table writes, so the
+//   two would differ at one place more.
+// Handled: the lifetimes of both are erased before they compare, so the key counts as a concrete
+//   style of the same shape.
+#[test]
+fn a_lifetime_does_not_hide_a_concrete_style() {
+    let alias = "Subject<'a> = (Lent, Keyed, Path!(@DrawerComponent.Thin.Lend<'a>))";
+    with_subject(SHOP, alias, |cx, tuple, _| {
+        let types = tuple.tuple_fields();
+        let missing = render_path(cx.tcx, types[2]).expect("the path renders");
+        let similar = missing.replace("Thin.", "");
+        let segment = |table| near_miss_segment(cx.tcx, table, types[2], &similar);
+        assert_eq!(segment(types[0]), None, "beside the key with a style");
+        assert!(segment(types[1]).is_some(), "without such a key");
+    });
 }
