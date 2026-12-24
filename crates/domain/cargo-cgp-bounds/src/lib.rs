@@ -9,9 +9,7 @@ mod help;
 mod leaves;
 
 pub use code::{DEP_ASSOC_TYPE_MISMATCH, DEP_ORDINARY_BOUND, DEP_UNBOUNDED_PARAMETER};
-pub use describe::{
-    DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter, assoc_type_noun,
-};
+pub use describe::{DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter};
 pub use fix::{BoundHint, DispatchMismatchOwner};
 pub use help::{HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter};
 pub use leaves::{AssocTypeMismatch, Bound, BoundLeaf, UnboundedParameter};

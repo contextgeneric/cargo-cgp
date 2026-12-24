@@ -17,7 +17,6 @@ pub use answer::NameNilPayloadVariant;
 pub use code::{DEP_MISSING_DELEGATE_ENTRY, DEP_MISSING_DISPATCH_ENTRY};
 pub use describe::{
     DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
-    missing_wiring,
 };
 pub use fix::{MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix};
 pub use help::{HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingWiring};
