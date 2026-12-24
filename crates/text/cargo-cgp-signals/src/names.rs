@@ -1,5 +1,7 @@
 //! The messages whose subject the tool reads.
 
+use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
+
 /// The text after the lead of an `E0275`'s ``overflow evaluating the requirement `…` `` message:
 /// the requirement and its closing backtick, or `None` for any other message. Each caller reads the
 /// requirement off the rest itself.
@@ -12,4 +14,27 @@ pub fn overflow_requirement_rest(text: &str) -> Option<&str> {
 pub fn unresolved_type_name(text: &str) -> Option<&str> {
     text.strip_prefix("cannot find type `")?
         .strip_suffix("` in this scope")
+}
+
+/// Whether `message` names the component `marker` in an `IsProviderFor<…>` bound, which is how an
+/// `E0277` on a `#[check_providers]` entry reports the component it is about. `marker` is the path
+/// that rustc gives the component's marker.
+///
+/// Postcondition: a name in the bound counts when it is the whole path or its last segments, so a
+/// component whose name merely extends another's does not stand in for it.
+pub fn names_component(message: &str, marker: &str) -> bool {
+    message
+        .split(&format!("{IS_PROVIDER_FOR_TRAIT}<"))
+        .skip(1)
+        .map(bound_component)
+        .any(|named| marker == named || marker.ends_with(&format!("::{named}")))
+}
+
+/// The component name at the head of a rendered `IsProviderFor<…>` argument list: everything up to
+/// the first `,`, `>`, `<`, or space.
+fn bound_component(rendered: &str) -> &str {
+    let end = rendered
+        .find([',', '>', '<', ' '])
+        .unwrap_or(rendered.len());
+    &rendered[..end]
 }

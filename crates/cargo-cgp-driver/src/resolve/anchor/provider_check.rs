@@ -2,6 +2,7 @@
 
 use cargo_cgp_error_processing::Resolved;
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_signals::names_component;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
@@ -57,7 +58,9 @@ pub fn resolve_provider_check(
         let Some(resolved) = resolve_provider_leaves(cx, top, context) else {
             continue;
         };
-        if message.is_some_and(|message| names_component(tcx, marker, message)) {
+        if let Some(message) = message
+            && marker_path(tcx, marker).is_some_and(|path| names_component(message, &path))
+        {
             return Some(resolved);
         }
         first_resolved.get_or_insert(resolved);
@@ -65,30 +68,10 @@ pub fn resolve_provider_check(
     first_resolved
 }
 
-/// Whether `message` names `marker` as the component of an `IsProviderFor<…>` bound, which is how
-/// an `E0277` on a `#[check_providers]` entry reports the one it is about. The rendered name is
-/// compared whole, so a component whose name merely extends another cannot stand in for it, and a
-/// marker inside a module is accepted under the qualified spelling rustc prints there.
-fn names_component(tcx: TyCtxt<'_>, marker: ty::Ty<'_>, message: &str) -> bool {
-    let Some(marker_did) = marker.ty_adt_def().map(|def| def.did()) else {
-        return false;
-    };
-    let path = tcx.def_path_str(marker_did);
-    let leaf = path.rsplit("::").next().unwrap_or(&path);
-    message
-        .split(&format!("{IS_PROVIDER_FOR_TRAIT}<"))
-        .skip(1)
-        .map(bound_component)
-        .any(|named| named == leaf || named == path || path.ends_with(&format!("::{named}")))
-}
-
-/// The component name at the head of a rendered `IsProviderFor<…>` argument list: everything up to
-/// the first `,`, `>`, `<`, or space.
-fn bound_component(rendered: &str) -> &str {
-    let end = rendered
-        .find([',', '>', '<', ' '])
-        .unwrap_or(rendered.len());
-    &rendered[..end]
+/// The path that rustc gives the component marker `marker`, or `None` for a type that is no
+/// definition.
+fn marker_path(tcx: TyCtxt<'_>, marker: ty::Ty<'_>) -> Option<String> {
+    marker.ty_adt_def().map(|def| tcx.def_path_str(def.did()))
 }
 
 /// The `IsProviderFor<..>` supertrait clause of `trait_did` when it is a provider check trait: one
