@@ -31,6 +31,7 @@ cargo-cgp-error-processing = { workspace = true }
 cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-candidate-list = { workspace = true }
 cargo-cgp-caret = { workspace = true }
+cargo-cgp-coded-header = { workspace = true }
 cargo-cgp-dedup = { workspace = true }
 cargo-cgp-explain-footer = { workspace = true }
 cargo-cgp-item-names = { workspace = true }

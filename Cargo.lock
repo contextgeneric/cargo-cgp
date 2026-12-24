@@ -64,6 +64,9 @@ version = "0.1.0"
 [[package]]
 name = "cargo-cgp-dedup"
 version = "0.1.0"
+dependencies = [
+ "cargo-cgp-coded-header",
+]
 
 [[package]]
 name = "cargo-cgp-driver"
@@ -72,6 +75,7 @@ dependencies = [
  "cargo-cgp-byte-range",
  "cargo-cgp-candidate-list",
  "cargo-cgp-caret",
+ "cargo-cgp-coded-header",
  "cargo-cgp-dedup",
  "cargo-cgp-error-processing",
  "cargo-cgp-expand",

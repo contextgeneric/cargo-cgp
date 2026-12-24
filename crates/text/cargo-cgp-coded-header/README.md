@@ -8,10 +8,11 @@
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 rewrites the compiler errors that a mistake in wiring them gives. A headline that it writes starts
 with a code in brackets, which names the class of the mistake. This crate takes such a headline
-apart, and tells it from one that the tool did not write:
+apart, and tells it from one that the tool did not write. It also tells the code of a class from the
+codes that the tool gives to the steps of a dependency chain:
 
 ```rust
-use cargo_cgp_coded_header::split_code;
+use cargo_cgp_coded_header::{carries_class_code, split_code};
 
 let headline = "[CGP-E001] the consumer trait `CanGreet` is not implemented for context `App`";
 let (code, sentence) = split_code(headline).unwrap();
@@ -19,6 +20,9 @@ assert_eq!(code, "CGP-E001");
 assert!(sentence.starts_with("the consumer trait `CanGreet`"));
 
 assert_eq!(split_code("the trait bound `f64: Eq` is not satisfied"), None);
+
+assert!(carries_class_code(headline));
+assert!(!carries_class_code("[CGP-E110] missing field `name` on `App`"));
 ```
 
 The [error codes page](https://contextgeneric.dev/docs/tooling/cargo-cgp/error-codes) says what each

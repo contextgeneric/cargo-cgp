@@ -9,6 +9,8 @@
 
 use std::collections::HashSet;
 
+use cargo_cgp_coded_header::carries_class_code;
+
 /// The ledger of CGP diagnostics already emitted this compilation, keyed by span-independent
 /// signature.
 #[derive(Debug, Default)]
@@ -42,7 +44,7 @@ impl DedupLedger {
     ) -> bool {
         let headers: Vec<String> = headers
             .iter()
-            .filter(|header| header.starts_with("[CGP-E0"))
+            .filter(|header| carries_class_code(header))
             .map(|header| format!("header\u{1f}{header}"))
             .collect();
         match cause_signature {

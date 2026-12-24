@@ -2,6 +2,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use cargo_cgp_coded_header::carries_class_code;
 use cargo_cgp_dedup::DedupLedger;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
@@ -167,7 +168,7 @@ impl<InnerEmitter> __EmitterCore<InnerEmitter> {
         // A declined failure the text rewrite reworded restates a resolved failure that records its
         // coded headline; one that arrives later records it after this check, so the flush decides.
         let declined_headers = main_message_text(&diag)
-            .filter(|header| rewritten && cause_sig.is_none() && header.starts_with("[CGP-E0"))
+            .filter(|header| rewritten && cause_sig.is_none() && carries_class_code(header))
             .map(str::to_owned)
             .into_iter()
             .collect();
