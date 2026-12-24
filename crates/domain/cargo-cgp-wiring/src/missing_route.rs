@@ -15,9 +15,12 @@ use crate::{JoinedNamespace, RoutingFacts, RoutingHint, is_under_path, routing_h
 pub trait CanReadNamespaceJoin {
     /// The namespace that the entry of the impl `join_did` joins, where the entry covers every key,
     /// and `join_key`, its key, is a parameter of the impl. `None` when the entry is a loop over a
-    /// table that takes arguments of its own, such as `DefaultImpls1<EncoderComponent>`.
+    /// table that takes arguments of its own, such as `DefaultImpls1<EncoderComponent>`, and when
+    /// no trait bounds the key.
     ///
-    /// A loop over every key of a namespace writes the same impl as a join, so it counts as one.
+    /// The bound alone decides. A loop over every key of a namespace writes the same impl as a
+    /// join, so it counts as one, and so does a hand-written impl whose key is bounded by any trait
+    /// with one argument.
     fn joined_namespace(&self, join_did: DefId, join_key: Ty) -> Option<DefId>;
 
     /// Whether `namespace` is CGP's own `DefaultNamespace`, in which `#[prefix]` registers a
@@ -31,7 +34,7 @@ pub trait CanReadNamespaceJoin {
 pub trait CanFindRegisteredPath {
     /// The path under which `DefaultNamespace` looks up the component whose key is `key`, whatever
     /// arguments the key has, such as `@cgp.core.log.filter.LogFilterComponent`. `None` when the
-    /// component registers no path there.
+    /// component registers no path there, and when the path has no spelling in a program.
     ///
     /// Precondition: the error that the decision is on names a type, so the compiler has worked out
     /// its shortest paths, by which a type in the path prints.

@@ -49,8 +49,8 @@ fn entries_under_the_registered_path_lack_the_namespace() {
     }
 }
 
-// Concern: what a join maps the component to can be unknown, as beside two entries that collide,
-//   and `DefaultNamespace` cannot inherit itself.
+// Concern: what a join maps a component to can be unknown, as for a key that holds a type
+//   parameter, and `DefaultNamespace` cannot inherit itself.
 // Handled: the join of `DefaultNamespace` routes each component, whatever it maps the key to.
 #[test]
 fn the_default_namespace_always_routes() {
