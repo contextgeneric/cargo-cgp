@@ -43,15 +43,6 @@ pub const AUTO_DISPATCH_OVERLAP: &str = "CGP-E023";
 
 // Macro input mistakes (`CGP-E030` to `CGP-E039`).
 
-/// `CGP-E030`: a CGP trait's method is called in a `#[cgp_fn]` or `#[cgp_impl]` body, but the
-/// trait is not declared as a dependency with `#[uses(…)]`. The Rust code stays `E0599`.
-pub const UNDECLARED_TRAIT: &str = "CGP-E030";
-
-/// `CGP-E031`: a higher-order provider calls an inner provider (`Inner::method(self)`) that it
-/// never imported with `#[use_provider]`. The sibling of [`UNDECLARED_TRAIT`] for an inner
-/// provider. The Rust code stays `E0599`.
-pub const INNER_PROVIDER_NOT_IMPORTED: &str = "CGP-E031";
-
 /// `CGP-E035`: an abstract type is used in a CGP definition (`Self::Error`, or a bare `Error`) that
 /// does not import it with `#[use_type(…)]`, so the generated context carries no bound declaring
 /// it. The Rust code stays `E0220` (or `E0425` for the bare name).

@@ -2,7 +2,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md`.
 
-use cargo_cgp_error_processing::MissingUseProvider;
+use cargo_cgp_undeclared_traits::MissingUseProvider;
 use rustc_hir::def::DefKind;
 use rustc_hir::{Expr, QPath, TyKind};
 use rustc_middle::ty::print::with_forced_trimmed_paths;

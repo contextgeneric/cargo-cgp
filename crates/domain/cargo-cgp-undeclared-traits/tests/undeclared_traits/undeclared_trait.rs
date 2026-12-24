@@ -5,7 +5,7 @@
 //! the model in from the live `TyCtxt` when a `#[cgp_fn]` or `#[cgp_impl]` body calls a trait its
 //! `#[uses(…)]` list omits.
 
-use cargo_cgp_error_processing::{UndeclaredTrait, plan_undeclared_trait, undeclared_trait_help};
+use cargo_cgp_undeclared_traits::{UndeclaredTrait, plan_undeclared_trait, undeclared_trait_help};
 
 fn undeclared(trait_name: &str, bound: Option<&str>, unresolved: &[&str]) -> UndeclaredTrait {
     UndeclaredTrait {

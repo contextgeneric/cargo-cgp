@@ -7,7 +7,7 @@
 
 use cargo_cgp_builder_mistakes::CompositeStepOutOfOrder;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::UndeclaredTrait;
+use cargo_cgp_undeclared_traits::UndeclaredTrait;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, Expr, HirId, QPath};
 use rustc_middle::ty::print::{PrintTraitRefExt as _, with_forced_trimmed_paths};

@@ -48,6 +48,7 @@ cargo-cgp-errors = { workspace = true }
 cargo-cgp-fields = { workspace = true }
 cargo-cgp-providers = { workspace = true }
 cargo-cgp-trait-misuse = { workspace = true }
+cargo-cgp-undeclared-traits = { workspace = true }
 cargo-cgp-wiring = { workspace = true }
 cargo-cgp-wiring-conflicts = { workspace = true }
 cargo-cgp-wiring-names = { workspace = true }

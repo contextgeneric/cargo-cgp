@@ -1,7 +1,7 @@
 //! Tests for the wording of an inner provider that a higher-order provider never imported
 //! (`[CGP-E031]`).
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_undeclared_traits::{
     MissingUseProvider, missing_use_provider_help, plan_missing_use_provider,
 };
 

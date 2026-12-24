@@ -11,9 +11,7 @@
 //!   that is not itself a coded header.
 //! Relies on: the wording tests of these classes, which pin the text itself.
 
-use cargo_cgp_error_processing::{
-    LogFieldForm, LogFieldNotLogValue, MissingUseProvider, UndeclaredTrait,
-};
+use cargo_cgp_error_processing::{LogFieldForm, LogFieldNotLogValue};
 use cargo_cgp_plan::ClassPlan;
 
 use super::support::plan_class;
@@ -46,24 +44,6 @@ fn check_plan(case: &str, plan: &ClassPlan, code: &str, notes: usize, helps: usi
     }
 }
 
-/// An undeclared trait whose bound the tool writes as `bound`.
-fn undeclared(bound: Option<&str>) -> UndeclaredTrait {
-    UndeclaredTrait {
-        trait_name: "CanPrice".to_owned(),
-        bound: bound.map(str::to_owned),
-        unresolved: Vec::new(),
-    }
-}
-
-/// An inner provider without its import, whose provider trait the tool writes as `provider_trait`.
-fn missing(provider_trait: Option<&str>) -> MissingUseProvider {
-    MissingUseProvider {
-        inner: "InnerPricer".to_owned(),
-        provider_trait: provider_trait.map(str::to_owned),
-        unresolved: Vec::new(),
-    }
-}
-
 /// A log field of a concrete type, which implements `Debug` or no formatting trait.
 fn log_field(debug: bool) -> LogFieldNotLogValue {
     LogFieldNotLogValue {
@@ -82,34 +62,6 @@ fn log_field(debug: bool) -> LogFieldNotLogValue {
 #[test]
 fn a_class_plan_holds_an_entry_only_for_a_note_or_fix_it_states() {
     for (case, plan, code, notes, helps) in [
-        (
-            "an undeclared trait with a writable bound",
-            plan_class(&undeclared(Some("CanPrice"))),
-            "CGP-E030",
-            0,
-            1,
-        ),
-        (
-            "an undeclared trait without a writable bound",
-            plan_class(&undeclared(None)),
-            "CGP-E030",
-            0,
-            0,
-        ),
-        (
-            "a missing use_provider with a writable trait",
-            plan_class(&missing(Some("Pricer"))),
-            "CGP-E031",
-            0,
-            1,
-        ),
-        (
-            "a missing use_provider without a writable trait",
-            plan_class(&missing(None)),
-            "CGP-E031",
-            0,
-            0,
-        ),
         // The catalog gives `CGP-E083` a help only for a type that a shorthand logs.
         (
             "a log field that a shorthand logs",
