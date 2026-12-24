@@ -5,8 +5,8 @@ use cargo_cgp_facts::CanRecognizeNamespace as _;
 use crate::driver::subject::{trait_named, with_subject};
 
 /// Namespaces with an entry for a component, with one for a path, with a parent alone, with
-/// neither, with an entry for another type alone, and with an empty parent, and two ordinary
-/// traits: one of the same form, and one with a method too.
+/// neither, with a parent of CGP's, with an entry for another type alone, and with an empty parent,
+/// and two ordinary traits: one of the same form, and one with a method too.
 const SHOP: &str = "#[cgp_component(Greeter)]\n\
                     pub trait CanGreet { fn greet(&self); }\n\
                     pub struct Any;\n\
@@ -14,6 +14,7 @@ const SHOP: &str = "#[cgp_component(Greeter)]\n\
                     cgp_namespace! { new PathNs { @shop.GreeterComponent: Any } }\n\
                     cgp_namespace! { new ChildNs: KeyedNs {} }\n\
                     cgp_namespace! { new EmptyNs {} }\n\
+                    cgp_namespace! { new PresetNs: DefaultNamespace {} }\n\
                     cgp_namespace! { new TypeNs { String: Any } }\n\
                     cgp_namespace! { new OrphanNs: EmptyNs {} }\n\
                     pub trait Agent { type Delegate; }\n\
@@ -40,6 +41,7 @@ fn a_namespace_is_known_by_its_entries_or_its_parent() {
         "KeyedNs",
         "PathNs",
         "ChildNs",
+        "PresetNs",
     ];
     check_namespaces(&namespaces, true);
 }

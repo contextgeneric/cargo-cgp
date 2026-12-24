@@ -1,4 +1,4 @@
-//! The question of which entries a program's wiring holds.
+//! The questions of which entries a program's wiring holds, and of what an entry maps its key to.
 
 use cgp::prelude::*;
 
