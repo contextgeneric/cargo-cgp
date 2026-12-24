@@ -9,6 +9,7 @@ mod ambiguous_names;
 mod auto_dispatch_overlap;
 mod body_mistake;
 mod cgp_impl_misuse;
+mod check_tables;
 mod conflict;
 mod getter_copy;
 mod macro_less_provider;
@@ -30,6 +31,7 @@ pub use body_mistake::{
     detect_wrap_foreign_error,
 };
 pub use cgp_impl_misuse::{DetectedCgpImplMisuse, detect_cgp_impl_misuses};
+pub use check_tables::*;
 pub use conflict::{
     CompareKeysByUnifying, DescribeLookupTrait, ListImplsBySpan, RecognizeIsProviderFor,
     RecognizeParamByKind,
@@ -41,8 +43,7 @@ pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefin
 pub use rejected_derive::rejected_derive_enums;
 pub use requirement::{DetectedUndeclaredRequirement, detect_undeclared_requirement};
 pub use structural::{
-    detect_check_at_unit_parameters, detect_duplicate_check, detect_duplicate_check_trait,
-    detect_entry_parameters_not_in_key, detect_generic_default_impl,
+    detect_duplicate_check, detect_entry_parameters_not_in_key, detect_generic_default_impl,
     detect_loop_key_without_variable,
 };
 pub use undeclared::{detect_composite_step_out_of_order, detect_undeclared_trait};

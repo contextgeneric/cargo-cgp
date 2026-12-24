@@ -22,6 +22,7 @@ use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::Span;
 
+use crate::detect::{CheckMacroReaderComponent, ReadCheckMacroOfExpansion};
 use crate::emitter::{
     AutoDispatchOverlapStage, CgpImplMisuseStage, CheckAtUnitParametersStage,
     CheckEntryPreferrerComponent, CompositeStepOutOfOrderStage, ConsumerTraitAsKeyStage,
@@ -56,6 +57,7 @@ delegate_components! {
         BufferEditorComponent: EditBufferInCore,
         UnprovableRequirementReaderComponent: ReadRequirementsFromCore,
         CrateFactReaderComponent: ReadCrateFactsFromTls,
+        CheckMacroReaderComponent: ReadCheckMacroOfExpansion,
         MessageCxBuilderComponent: BuildMessageCx,
         FactCxBuilderComponent: BuildRustcCx,
         CheckEntryPreferrerComponent: PreferEntryWithObligation,

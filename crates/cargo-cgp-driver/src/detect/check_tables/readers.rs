@@ -1,0 +1,175 @@
+//! Reading from the compiler what the decisions on a check table ask.
+//!
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
+
+use cargo_cgp_check_tables::CheckForm;
+use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
+use cargo_cgp_item_names::{
+    CGP_COMPONENT_CRATE, CHECK_COMPONENTS_MACRO, DELEGATE_AND_CHECK_COMPONENTS_MACRO,
+    IS_PROVIDER_FOR_TRAIT,
+};
+use cargo_cgp_macro_names::invokes_macro;
+use cgp::prelude::*;
+use rustc_infer::infer::TyCtxtInferExt as _;
+use rustc_infer::traits::Obligation;
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode};
+use rustc_span::Span;
+use rustc_span::def_id::DefId;
+use rustc_span::hygiene::{ExpnKind, MacroKind};
+use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
+use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
+
+use super::{
+    CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckMacroReader,
+    CheckMacroReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
+    ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
+    SourceTextReader, SourceTextReaderComponent,
+};
+use crate::resolve::query::{
+    HasTcx, RustcFactTypes, can_use_component_supertrait, check_impls_at, find_cgp_trait,
+    fresh_impl_ref, marker_to_consumer,
+};
+
+/// Finds the impl by the span of its `Self` type, as [`check_impls_at`] does.
+#[cgp_impl(new FindCheckImplBySelfTy)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasSpanType.{Span = Span},
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasCheckImplType.{open CheckImpl},
+)]
+impl<'tcx> CheckImplFinder {
+    fn check_impl_at(&self, span: Span) -> Option<CheckImpl> {
+        let tcx = self.tcx();
+        let check = check_impls_at(tcx, span, can_use_component_supertrait).next()?;
+        let can_use = check.asserted.as_trait_clause()?.skip_binder().trait_ref;
+        // `CanUseComponent<Marker, Params>`, with args `[Context, Marker, Params]`.
+        let params = can_use.args.type_at(2);
+        Some(CheckImpl {
+            impl_did: check.impl_did,
+            context: can_use.self_ty(),
+            component: can_use.args.type_at(1),
+            params: (!params.is_unit()).then_some(params),
+            form: check_macro_at(tcx.def_span(check.trait_did)),
+        })
+    }
+}
+
+/// Counts the generics of the consumer trait, whose first is the context.
+#[cgp_impl(new CountConsumerGenerics)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> ParameterizedComponentRecognizer {
+    fn takes_params(&self, key: Ty) -> bool {
+        let tcx = self.tcx();
+        marker_to_consumer(tcx, key)
+            .is_some_and(|(consumer_did, _)| tcx.generics_of(consumer_did).own_params.len() > 1)
+    }
+}
+
+/// Matches the check against each provider's impl, and asks the solver.
+#[cgp_impl(new MatchProviderImpls)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasCheckImplType.{open CheckImpl},
+)]
+impl<'tcx> PassingParamsLister {
+    fn passing_params(&self, check: &CheckImpl) -> Vec<Ty> {
+        passing_params(self.tcx(), check)
+    }
+}
+
+/// The `Params` of each `IsProviderFor` impl whose component and context unify with the check's,
+/// fully resolved (a provider generic over every parameter offers none), and kept only when
+/// `Context: CanUseComponent<Marker, Params>` holds in the check impl's environment.
+fn passing_params<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    check: &CheckImpl<RustcFactTypes<'tcx>>,
+) -> Vec<Ty<'tcx>> {
+    let check_trait = tcx.impl_trait_id(check.impl_did);
+    let Some(can_use) =
+        can_use_component_supertrait(tcx, check_trait).and_then(|clause| clause.as_trait_clause())
+    else {
+        return Vec::new();
+    };
+    let Some(is_provider_for) = find_cgp_trait(tcx, IS_PROVIDER_FOR_TRAIT, CGP_COMPONENT_CRATE)
+    else {
+        return Vec::new();
+    };
+    let param_env = tcx.param_env(check.impl_did);
+    let cause = ObligationCause::dummy();
+    let mut passing = Vec::new();
+    for impl_did in tcx.all_impls(is_provider_for) {
+        let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+        let ocx = ObligationCtxt::new(&infcx);
+        let (_, impl_ref) = fresh_impl_ref(&infcx, impl_did);
+        // `IsProviderFor<Component, Context, Params>`, with args `[Provider, Component, Context,
+        // Params]`.
+        if ocx
+            .eq(&cause, param_env, impl_ref.args.type_at(1), check.component)
+            .is_err()
+            || ocx
+                .eq(&cause, param_env, impl_ref.args.type_at(2), check.context)
+                .is_err()
+        {
+            continue;
+        }
+        let params = infcx.deeply_resolve_ignoring_regions(impl_ref.args.type_at(3));
+        if params.has_infer() || params.is_unit() {
+            continue;
+        }
+        let at_params = ty::TraitRef::new(
+            tcx,
+            can_use.def_id(),
+            [check.context, check.component, params],
+        );
+        let obligation = Obligation::new(tcx, cause.clone(), param_env, at_params);
+        let check_infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+        if check_infcx.predicate_must_hold_modulo_regions(&obligation) {
+            passing.push(params);
+        }
+    }
+    passing
+}
+
+/// Reads the text from the compiler's source map.
+#[cgp_impl(new ReadSourceMap)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasSpanType.{Span = Span})]
+impl<'tcx> SourceTextReader {
+    fn source_text(&self, span: Span) -> Option<String> {
+        self.tcx().sess.source_map().span_to_snippet(span).ok()
+    }
+}
+
+/// Reads the macro from the expansion that the span holds, as [`check_macro_at`] does.
+#[cgp_impl(new ReadCheckMacroOfExpansion)]
+#[use_type(HasSpanType.{Span = Span})]
+impl CheckMacroReader {
+    fn check_macro_at(&self, span: Span) -> Option<CheckForm> {
+        check_macro_at(span)
+    }
+}
+
+/// The check macro whose expansion `span` comes from, or `None` for a span no check macro wrote.
+/// `delegate_and_check_components!` is looked for first, in case its expansion passes through
+/// `check_components!`. The test reads the span's expansion data alone: an `E0428` comes from name
+/// resolution, before any query that reads the HIR or the crate list is safe to run.
+pub fn check_macro_at(span: Span) -> Option<CheckForm> {
+    let from = |macro_name: &str| {
+        span.macro_backtrace().any(|expansion| {
+            matches!(expansion.kind, ExpnKind::Macro(MacroKind::Bang, name)
+                if invokes_macro(name.as_str(), macro_name))
+        })
+    };
+    if from(DELEGATE_AND_CHECK_COMPONENTS_MACRO) {
+        Some(CheckForm::DelegateAndCheckComponents)
+    } else if from(CHECK_COMPONENTS_MACRO) {
+        Some(CheckForm::CheckComponents)
+    } else {
+        None
+    }
+}

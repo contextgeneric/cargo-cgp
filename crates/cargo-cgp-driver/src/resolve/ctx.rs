@@ -21,10 +21,11 @@ use cargo_cgp_facts::{
     JoinedDelegateReaderComponent, KeyDescriberComponent, KeyedTraitFinderComponent,
     LocalTypeRecognizerComponent, MacroImplRecognizerComponent, NamespaceRecognizerComponent,
     NilRecognizerComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
-    OwnerImplFinderComponent, PathSplitterComponent, ProjectionResolverComponent,
-    ProviderTraitFinderComponent, RedirectReaderComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
-    TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
+    OwnNameTyPrinterComponent, OwnerImplFinderComponent, PathSplitterComponent,
+    ProjectionResolverComponent, ProviderTraitFinderComponent, RedirectReaderComponent,
+    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefReaderComponent,
+    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -37,12 +38,13 @@ use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, DecodeSymbolFromTy, DescribeKeyByShortestPath, DescribeKeyTrimmed,
     FindOwnerAmongImpls, ListEntriesFromImpls, MatchImplHeader, NameItemByDefId, NameMethodOfStep,
-    NameTypeByDefinition, NormalizeProjection, PrintErasedTy, ReadAbstractTypeImpls,
-    ReadConsumerBlanket, ReadContextParam, ReadDelegateItem, ReadFirstVariant,
-    ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics, ReadRangeOfSpan, ReadWalkName,
-    RecognizeByExpansion, RecognizeLocalAdt, RecognizeNamespaceByImpls, RecognizeNilByDefId,
-    RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets, SearchModules,
-    SearchProviderBlankets, SearchTraitsWithMethod, SkipObligationBinder, SplitPathCons,
+    NameTypeByDefinition, NormalizeProjection, PrintErasedTy, PrintTyTrimmed,
+    ReadAbstractTypeImpls, ReadConsumerBlanket, ReadContextParam, ReadDelegateItem,
+    ReadFirstVariant, ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics,
+    ReadRangeOfSpan, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
+    RecognizeNamespaceByImpls, RecognizeNilByDefId, RenderRedirectPath, ResolveForwarding,
+    SearchConsumerBlankets, SearchModules, SearchProviderBlankets, SearchTraitsWithMethod,
+    SkipObligationBinder, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -94,6 +96,7 @@ delegate_components! {
         JoinedDelegateReaderComponent: ResolveForwarding,
         RedirectReaderComponent: RenderRedirectPath,
         TyPrinterComponent: PrintErasedTy,
+        OwnNameTyPrinterComponent: PrintTyTrimmed,
         TypeNamerComponent: NameTypeByDefinition,
         KeyDescriberComponent: DescribeKeyByShortestPath,
         MacroImplRecognizerComponent: RecognizeByExpansion,
@@ -147,6 +150,7 @@ check_components! {
         JoinedDelegateReaderComponent,
         RedirectReaderComponent,
         TyPrinterComponent,
+        OwnNameTyPrinterComponent,
         TypeNamerComponent,
         KeyDescriberComponent,
         MacroImplRecognizerComponent,

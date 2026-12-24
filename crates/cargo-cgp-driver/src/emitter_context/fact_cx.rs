@@ -11,9 +11,11 @@ use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    CompareKeysByUnifying, DescribeLookupTrait, ListImplsBySpan, ListOrphanImpls,
+    CheckImplFinderComponent, CompareKeysByUnifying, CountConsumerGenerics, DescribeLookupTrait,
+    FindCheckImplBySelfTy, ListImplsBySpan, ListOrphanImpls, MatchProviderImpls,
+    ParameterizedComponentRecognizerComponent, PassingParamsListerComponent, ReadSourceMap,
     ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
-    RecognizeParamByKind,
+    RecognizeParamByKind, SourceTextReaderComponent,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -45,6 +47,10 @@ delegate_components! {
         NamespaceDescriberComponent: DescribeLookupTrait,
         ParamRecognizerComponent: RecognizeParamByKind,
         KeyComparerComponent: CompareKeysByUnifying,
+        CheckImplFinderComponent: FindCheckImplBySelfTy,
+        ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
+        PassingParamsListerComponent: MatchProviderImpls,
+        SourceTextReaderComponent: ReadSourceMap,
     }
 }
 
@@ -58,5 +64,9 @@ check_components! {
         NamespaceDescriberComponent,
         ParamRecognizerComponent,
         KeyComparerComponent,
+        CheckImplFinderComponent,
+        ParameterizedComponentRecognizerComponent,
+        PassingParamsListerComponent,
+        SourceTextReaderComponent,
     }
 }

@@ -5,7 +5,7 @@ use cargo_cgp_claim::Claim;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
-use super::check_macro_at;
+use crate::detect::check_macro_at;
 use crate::resolve::query::{can_use_component_supertrait, local_trait_impls, same_range};
 
 /// The duplicate check entry an `E0119` at `primary_span` is about: a local impl of a check trait

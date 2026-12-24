@@ -37,3 +37,16 @@ pub trait CanPrintTy {
     /// its shortest paths.
     fn print_ty(&self, ty: Ty) -> String;
 }
+
+/// Printing a type before the compiler has worked out its shortest paths.
+#[cgp_component(OwnNameTyPrinter)]
+#[use_type(HasTyType.Ty)]
+pub trait CanPrintTyByOwnName {
+    /// The type `ty` as the compiler prints it, but with each type in it by its own name, without a
+    /// path, so two types of one name read alike. Its lifetimes stay, unlike those that
+    /// [`CanPrintTy`] erases.
+    ///
+    /// The answer needs none of the compiler's shortest paths, so a decision on an error of any
+    /// phase can ask it.
+    fn print_ty_by_own_name(&self, ty: Ty) -> String;
+}

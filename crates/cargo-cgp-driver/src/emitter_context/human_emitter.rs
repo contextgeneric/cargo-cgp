@@ -23,6 +23,7 @@ use rustc_errors::annotate_snippet_emitter_writer::AnnotateSnippetEmitter;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::source_map::SourceMap;
 
+use crate::detect::CheckMacroReaderComponent;
 use crate::emitter::{
     CanFlush, CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
     EmitterCore, InnerEmitterTypeProviderComponent,
@@ -90,6 +91,7 @@ delegate_components! {
             BufferEditorComponent,
             UnprovableRequirementReaderComponent,
             CrateFactReaderComponent,
+            CheckMacroReaderComponent,
             MessageCxBuilderComponent,
             FactCxBuilderComponent,
             CheckEntryPreferrerComponent,
@@ -113,6 +115,7 @@ check_components! {
             BufferEditorComponent,
             UnprovableRequirementReaderComponent,
             CrateFactReaderComponent,
+            CheckMacroReaderComponent,
         ],
         MessageCxBuilderComponent: Life<'a>,
         FactCxBuilderComponent: (Life<'a>, TyCtxt<'tcx>),

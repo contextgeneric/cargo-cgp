@@ -70,9 +70,10 @@ More questions have a trait each:
   whether the program defines a type itself. `CanResolveProjection` asks which type an associated
   type stands for. `CanReadBorrowShape` asks how a field of a type is borrowed. `CanRenderTy` asks
   how a message names a type, with a list of types as its macro, and `CanPrintTy` how the compiler
-  prints it. `CanNameType` asks for the name of its declaration alone. `CanRecognizeNil` asks
-  whether a type is the empty list. A `ProjectionMismatch` is a requirement on an associated
-  type that does not hold, with the associated type, its owner, and the type that is required.
+  prints it. `CanPrintTyByOwnName` prints it too, with each type by its name alone. `CanNameType`
+  asks for the name of its declaration alone. `CanRecognizeNil` asks whether a type is the empty
+  list. A `ProjectionMismatch` is a requirement on an associated type that does not hold, with the
+  associated type, its owner, and the type that is required.
 - **Fields:** `CanReadFieldBound` asks which type a requirement on a field is on, and which field it
   names. `CanFindSimilarField` asks which field of a struct a program meant by a name that no field
   has.

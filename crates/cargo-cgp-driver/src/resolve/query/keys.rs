@@ -2,8 +2,8 @@
 
 use cargo_cgp_facts::{
     HasDefIdType, HasTyType, KeyDescriber, KeyDescriberComponent, OwnNameKeyDescriber,
-    OwnNameKeyDescriberComponent, RedirectReader, RedirectReaderComponent, TyPrinter,
-    TyPrinterComponent,
+    OwnNameKeyDescriberComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent, RedirectReader,
+    RedirectReaderComponent, TyPrinter, TyPrinterComponent,
 };
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, NIL_TYPE, PATH_CONS_TYPE, REDIRECT_LOOKUP_TYPE,
@@ -179,6 +179,16 @@ pub fn render_provider<'tcx>(tcx: TyCtxt<'tcx>, delegate: Ty<'tcx>) -> String {
 impl<'tcx> TyPrinter {
     fn print_ty(&self, ty: Ty) -> String {
         render_provider(self.tcx(), ty)
+    }
+}
+
+/// Prints a type under `with_forced_trimmed_paths!`, which prints each type by its own name and
+/// needs no map of the shortest paths.
+#[cgp_impl(new PrintTyTrimmed)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> OwnNameTyPrinter {
+    fn print_ty_by_own_name(&self, ty: Ty) -> String {
+        with_forced_trimmed_paths!(ty.to_string())
     }
 }
 

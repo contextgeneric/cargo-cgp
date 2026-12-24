@@ -1,18 +1,20 @@
 //! The stages for the mistakes in a check table, which share a memory of those reported.
 
-use cargo_cgp_check_tables::CheckMistake;
+use cargo_cgp_check_tables::{CheckMistake, DuplicateCheckTrait};
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_stage::{
-    CanReadArgument, CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, ReshapeOf,
-    Stage, StageComponent, report_once,
+    CanReadArgument, CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasFactCx, HasReshapeType,
+    ReshapeOf, Stage, StageComponent, report_once,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
-use crate::detect;
+use crate::detect::{
+    CanReadCheckMacro, ClassifyCheckAtUnitParameters, check_trait_name, detect_duplicate_check,
+};
 
 /// The mistakes in check tables already reported.
 #[cgp_auto_getter]
@@ -36,7 +38,7 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         if Self::code(diag) != Some(119) {
             return None;
         }
-        match detect::detect_duplicate_check(tcx?, Self::primary_span(diag)?)? {
+        match detect_duplicate_check(tcx?, Self::primary_span(diag)?)? {
             Claim::Drop => Some(Claim::Drop),
             Claim::Take(mistake) => {
                 Some(self.report_check_mistake(CheckMistake::DuplicateCheck(mistake)))
@@ -46,21 +48,34 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
 }
 
 /// Reports two check tables whose check traits share a name, from the `E0428` on the later trait.
-/// Name resolution reports it, so the stage queries nothing. The name is an argument of rustc's
-/// message, and the one secondary label is the earlier definition.
+/// Name resolution reports it, so the stage builds no fact context, and asks its own context alone
+/// which macro wrote each definition. The name is an argument of rustc's message, and the one
+/// secondary label is the earlier definition. A check trait is the only item that a check macro
+/// spans on its own code, so a definition from its expansion is one. A trait of the program's own,
+/// and the struct of a nested table, which is spanned on the name that the program writes, keep
+/// rustc's error.
 #[cgp_impl(new DuplicateCheckTraitStage)]
-#[uses(ReportCheckMistake, CanReadDiagnostic, CanReadArgument, CanReadSpans)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
+#[uses(
+    ReportCheckMistake,
+    CanReadDiagnostic,
+    CanReadArgument,
+    CanReadSpans,
+    CanReadCheckMacro
+)]
+#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle> {
     fn run_stage(&mut self, _handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         if Self::code(diag) != Some(428) {
             return None;
         }
-        let mistake = detect::detect_duplicate_check_trait(
-            Self::argument(diag, "name")?,
-            Self::secondary_span(diag)?,
-            Self::primary_span(diag)?,
-        )?;
+        let name = Self::argument(diag, "name")?;
+        let first = self.check_macro_at(Self::secondary_span(diag)?)?;
+        let second = self.check_macro_at(Self::primary_span(diag)?)?;
+        let mistake = DuplicateCheckTrait {
+            name: check_trait_name(name, &first, &second),
+            first,
+            second,
+        };
         Some(self.report_check_mistake(CheckMistake::DuplicateCheckTrait(mistake)))
     }
 }
@@ -69,17 +84,23 @@ impl<Handle> Stage<Handle> {
 /// of the check at the unit parameters.
 #[cgp_impl(new CheckAtUnitParametersStage)]
 #[uses(ReportCheckMistake, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
-impl<'tcx> Stage<TyCtxt<'tcx>> {
-    fn run_stage(
-        &mut self,
-        tcx: Option<TyCtxt<'tcx>>,
-        diag: &Diagnostic,
-    ) -> Option<Claim<Reshape>> {
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
+impl<Handle> Stage<Handle>
+where
+    Self: for<'a> HasFactCx<
+            'a,
+            Handle,
+            FactCx: ClassifyCheckAtUnitParameters + HasSpanType<Span = Span>,
+        >,
+{
+    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         if Self::code(diag) != Some(277) {
             return None;
         }
-        let mistake = detect::detect_check_at_unit_parameters(tcx?, Self::primary_span(diag)?)?;
+        let caret = Self::primary_span(diag)?;
+        let mistake = self
+            .fact_cx(handle?)
+            .classify_check_at_unit_parameters(caret)?;
         Some(self.report_check_mistake(CheckMistake::CheckAtUnitParameters(mistake)))
     }
 }
