@@ -2,12 +2,28 @@
 
 use std::collections::HashMap;
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
+use cargo_cgp_wiring_overflow::{
     OverflowStep, RewriteWiringOverflow as _, WiringOverflow, wiring_overflow_help,
 };
-use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
+use cgp::core::field::traits::HasField;
+use cgp::prelude::*;
 
-use super::support::NamesCx;
+/// A context that holds a name map alone. It borrows the map, so a test can use one map for several
+/// calls.
+struct NamesCx<'a> {
+    /// The traits behind each component marker.
+    names: &'a ComponentNameMap,
+}
+
+// The derive would give the borrow itself as the field's type, where the rewrite asks for the map.
+impl HasField<Symbol!("names")> for NamesCx<'_> {
+    type Value = ComponentNameMap;
+
+    fn get_field(&self, _tag: PhantomData<Symbol!("names")>) -> &ComponentNameMap {
+        self.names
+    }
+}
 
 /// The fixed map these tests look names up in.
 fn names() -> HashMap<String, ComponentTraitNames> {

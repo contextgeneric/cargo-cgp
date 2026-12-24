@@ -1,6 +1,6 @@
 //! Naming why a walk was cut: the provider step and the lookup that grows.
 
-use cargo_cgp_error_processing::{OverflowStep, WiringOverflow};
+use cargo_cgp_wiring_overflow::{OverflowStep, WiringOverflow};
 use rustc_middle::ty::{self, TyCtxt};
 
 use crate::resolve::label::{redirect_lookup_args, trait_generics};

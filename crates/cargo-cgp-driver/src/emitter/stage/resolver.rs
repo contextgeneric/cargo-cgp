@@ -6,16 +6,16 @@
 //! emitter's final tail post-processes, de-duplicates, and buffers the result.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{
-    CauseSignature, PendingNote, PlanResolved, Resolved, RewriteWiringOverflow, WiringOverflow,
-    is_recursion_limit_help_text, wiring_overflow_help,
-};
+use cargo_cgp_error_processing::{CauseSignature, PendingNote, PlanResolved, Resolved};
 use cargo_cgp_item_names::{
     CHECK_COMPONENTS_TRAIT_PREFIX, DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX,
 };
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_rest};
+use cargo_cgp_wiring_overflow::{
+    RewriteWiringOverflow, WiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
+};
 use cgp::prelude::*;
 use rustc_errors::codes::{E0271, E0275, E0277, E0308, E0599};
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style, Sublevel, Suggestions};

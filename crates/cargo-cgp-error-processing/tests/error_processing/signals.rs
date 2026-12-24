@@ -5,8 +5,8 @@
 use cargo_cgp_error_processing::signals::is_rejected_variant_text;
 use cargo_cgp_error_processing::{
     is_copy_bound_text, is_log_value_bound_text, is_missing_type_parameter_help_text,
-    is_recursion_limit_help_text, is_untyped_raise_bound_text, mentions_orphan_param_text,
-    unresolved_assoc_type, unresolved_type_in_module,
+    is_untyped_raise_bound_text, mentions_orphan_param_text, unresolved_assoc_type,
+    unresolved_type_in_module,
 };
 
 // Property: `is_copy_bound_text` holds for an unmet `Copy` bound's message, and not for another
@@ -40,18 +40,6 @@ fn orphan_signal_needs_both_the_phrase_and_a_reserved_marker() {
     // The reserved marker alone, in an unrelated message, is not the orphan shape either.
     assert!(!mentions_orphan_param_text(
         "cannot find type `__Table__` in this scope"
-    ));
-}
-
-// Property: `is_recursion_limit_help_text` holds for rustc's recursion-limit advice and not for
-//   another message (its doc).
-#[test]
-fn recognizes_the_recursion_limit_help() {
-    assert!(is_recursion_limit_help_text(
-        "consider increasing the recursion limit by adding a `#![recursion_limit = \"256\"]` attribute to your crate (`ui`)"
-    ));
-    assert!(!is_recursion_limit_help_text(
-        "the trait `Foo` is not implemented for `Bar`"
     ));
 }
 

@@ -35,6 +35,7 @@ cargo-cgp-graph = { workspace = true }
 cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }
+cargo-cgp-wiring-overflow = { workspace = true }
 # The text crates that the driver calls itself, each of a single subject.
 cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-candidate-list = { workspace = true }

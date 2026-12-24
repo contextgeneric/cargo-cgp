@@ -79,17 +79,8 @@ pub const GENERIC_DEFAULT_IMPL: &str = "CGP-E018";
 /// the `E0207` each parameter produces in the impls the entry lowers to.
 pub const ENTRY_PARAMETERS_NOT_IN_KEY: &str = "CGP-E019";
 
-// Endless lookups and coherence (`CGP-E020` to `CGP-E029`).
-
-/// `CGP-E020`: resolving a component's wiring leads back to itself. Stamped on an `E0275` overflow
-/// at a check entry (on a `CanUseComponent` bound) or a consumer-method call (on the consumer
-/// trait) whose wiring walk meets an obligation again.
-pub const WIRING_CYCLE: &str = "CGP-E020";
-
-/// `CGP-E021`: resolving a component's wiring grows without end, each step requiring the consumer
-/// trait for a larger type. Stamped on an `E0275` overflow at a check entry or a consumer-method
-/// call whose wiring walk reaches its depth limit without a repeat.
-pub const GROWING_LOOKUP: &str = "CGP-E021";
+// Endless lookups and coherence (`CGP-E020` to `CGP-E029`). `CGP-E020` and `CGP-E021` are in
+// `cargo-cgp-wiring-overflow`, which words them.
 
 /// `CGP-E022`: a namespace registration the orphan rule rejects. Stamped on an `E0210` (or its
 /// sibling `E0117`) whose generated impl is a foreign namespace trait implemented for a foreign

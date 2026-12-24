@@ -19,7 +19,7 @@ use crate::text::{last_segment, split_generics, split_top_level};
 /// recognized CGP wiring form: the obligation-chain notes ([`RewriteRequiredFor`]) and the
 /// primary `the trait bound … is not satisfied` header ([`RewriteTraitBound`]). The
 /// `overflow evaluating the requirement …` header has an entry point of its own in
-/// `cargo-cgp-error-processing`, since its wording depends on why the lookup never resolves.
+/// `cargo-cgp-wiring-overflow`, since its wording depends on why the lookup never resolves.
 #[cgp_fn]
 #[uses(RewriteRequiredFor, RewriteTraitBound)]
 pub fn rewrite_message(&self, message: &str) -> Option<String> {

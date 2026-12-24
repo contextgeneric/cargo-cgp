@@ -3,8 +3,9 @@
 use cargo_cgp_cause::{CanMergeCauses as _, CanOmitStepOfCauses as _};
 use cargo_cgp_error_processing::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, Resolved,
-    ResolvedClass, WiringOverflow, WrapperFailure,
+    ResolvedClass, WrapperFailure,
 };
+use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
 use crate::resolve::ctx::ResolveCtx;
