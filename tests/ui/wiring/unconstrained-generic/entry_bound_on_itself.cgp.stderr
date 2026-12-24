@@ -1,0 +1,15 @@
+error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:25:9
+   |
+25 | impl<T, U> DelegateComponent<GreeterComponent> for Kiosk<T>
+   |         ^ unconstrained type parameter
+   |
+help: use the type parameter `U` in the `Kiosk` type and use it in the type definition
+   |
+22 ~ pub struct Kiosk<T, U>(pub T);
+23 |
+24 | // MISTAKE: the bound asks the entry for its own provider.
+25 ~ impl<T, U> DelegateComponent<GreeterComponent> for Kiosk<T, U>
+   |
+
+For more information about this error, try `rustc --explain E0207`.

@@ -18,6 +18,7 @@ pub struct Second;
 cgp_namespace! {
     new Base {
         String: First,
+        // A path key, which tells the tool that `Base` is a namespace.
         @app.String: First,
     }
 }
