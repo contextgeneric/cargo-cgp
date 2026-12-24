@@ -1,7 +1,6 @@
 //! The by-component use-site anchor: re-checking every component the context wires.
 
 use cargo_cgp_cause::{CanMergeCauses as _, Causes};
-use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use cargo_cgp_leaf::{ConsumerFailure, RealLeaf, Resolved, ResolvedClass};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
@@ -9,8 +8,8 @@ use rustc_span::Span;
 use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
-    component_params, find_cgp_trait, holds, is_nil, is_path_cons, marker_to_consumer,
-    path_cons_parts,
+    component_params, holds, is_nil, is_path_cons, marker_to_consumer, path_cons_parts,
+    wiring_entries,
 };
 use crate::resolve::walk::resolve_leaves;
 
@@ -95,28 +94,12 @@ fn delegated_check_targets<'tcx>(
     tcx: TyCtxt<'tcx>,
     context: Ty<'tcx>,
 ) -> Vec<(Ty<'tcx>, Ty<'tcx>)> {
-    let Some(delegate_did) = find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)
-    else {
-        return Vec::new();
-    };
     let context = tcx.erase_and_anonymize_regions(context);
 
-    let keys: Vec<Ty<'tcx>> = tcx
-        .all_impls(delegate_did)
-        .filter(|&impl_did| {
-            let impl_self = tcx.type_of(impl_did).instantiate_identity().skip_norm_wip();
-            tcx.erase_and_anonymize_regions(impl_self) == context
-        })
-        // `DelegateComponent<Key>`: args are `[Self, Key]`.
-        .map(|impl_did| {
-            let key = tcx
-                .impl_trait_ref(impl_did)
-                .instantiate_identity()
-                .skip_norm_wip()
-                .args
-                .type_at(1);
-            tcx.erase_and_anonymize_regions(key)
-        })
+    // The entries of another instance of a generic context are not this context's.
+    let keys: Vec<Ty<'tcx>> = wiring_entries(tcx, context)
+        .filter(|entry| tcx.erase_and_anonymize_regions(entry.table) == context)
+        .map(|entry| tcx.erase_and_anonymize_regions(entry.key))
         .collect();
 
     // The components reached through an `open`-dispatch redirect, so a bare marker for one of them
