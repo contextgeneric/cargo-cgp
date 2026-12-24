@@ -12,7 +12,9 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
+cargo-cgp-facts = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
+cgp = { workspace = true }
 
 [lints]
 workspace = true

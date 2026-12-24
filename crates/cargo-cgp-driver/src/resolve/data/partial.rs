@@ -1,27 +1,23 @@
 //! Reading a partial value's presence markers back into the fields or variants they track.
 
+use cargo_cgp_facts::HasTyType;
 use cargo_cgp_item_names::{
     CGP_FIELD_CRATE, IS_MUT_TYPE, IS_NOTHING_TYPE, IS_OPTIONAL_TYPE, IS_PRESENT_TYPE, IS_REF_TYPE,
     IS_VOID_TYPE, MAP_TYPE_TRAIT, PARTIAL_DATA_TARGET, PARTIAL_DATA_TRAIT,
 };
-use cargo_cgp_partial::{Marker, PartialKind, PartialMembers, PartialValue};
+use cargo_cgp_partial::{
+    HasPartialReadType, Marker, PartialKind, PartialMembers, PartialRead, PartialReader,
+    PartialReaderComponent, PartialValue,
+};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::resolve::query::{find_cgp_trait, is_cgp_item, owner_has_impl_of, projected_type};
-
-/// A partial value read back: what it is, the struct or enum it builds or matches, and the state of
-/// each field (a builder) or variant (an extractor) in declaration order.
-pub struct PartialRead<'tcx> {
-    /// The kind of partial value: a builder, or an extractor of owned, shared, or mutable payloads.
-    pub kind: PartialKind,
-    /// The struct or enum the value builds or matches.
-    pub target: Ty<'tcx>,
-    /// Each field's or variant's name with its marker, in declaration order.
-    pub members: PartialMembers,
-}
+use crate::resolve::query::{
+    HasTcx, RustcFactTypes, find_cgp_trait, is_cgp_item, owner_has_impl_of, projected_type,
+};
 
 /// The value in the rustc-free form a chain hop names it by.
-pub fn partial_value(partial: &PartialRead<'_>) -> PartialValue {
+pub fn partial_value(partial: &PartialRead<RustcFactTypes<'_>>) -> PartialValue {
     partial
         .members
         .value(partial.kind, partial.target.to_string())
@@ -33,7 +29,10 @@ pub fn partial_value(partial: &PartialRead<'_>) -> PartialValue {
 /// enum, is stored as `<M as MapType>::Map<…>` for one of the ADT's marker parameters, so the ADT's
 /// own definition pairs every marker with the field or variant it tracks, and `ty`'s arguments give
 /// each marker's state. `None` for any other type.
-pub fn read_partial<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<PartialRead<'tcx>> {
+pub fn read_partial<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    ty: Ty<'tcx>,
+) -> Option<PartialRead<RustcFactTypes<'tcx>>> {
     let ty = tcx.erase_and_anonymize_regions(ty);
     let ty::Adt(adt, args) = ty.kind() else {
         return None;
@@ -93,7 +92,7 @@ pub fn read_partial<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<PartialRead
     } else {
         PartialKind::Extractor
     };
-    Some(PartialRead {
+    Some(PartialRead::<RustcFactTypes<'_>> {
         kind,
         target,
         members: PartialMembers(members),
@@ -136,4 +135,14 @@ pub fn marker<'tcx>(tcx: TyCtxt<'tcx>, arg: Ty<'tcx>) -> Marker {
 /// Whether `ty` is the `cgp-field` marker type named `name`.
 fn is_marker(tcx: TyCtxt<'_>, ty: Ty<'_>, name: &str) -> bool {
     matches!(ty.kind(), ty::Adt(def, _) if is_cgp_item(tcx, def.did(), name, CGP_FIELD_CRATE))
+}
+
+/// Reads the markers off the generated type, as [`read_partial`] does.
+#[cgp_impl(new ReadPresenceMarkers)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>}, HasPartialReadType.{open PartialRead})]
+impl<'tcx> PartialReader {
+    fn read_partial(&self, ty: Ty) -> Option<PartialRead> {
+        read_partial(self.tcx(), ty)
+    }
 }

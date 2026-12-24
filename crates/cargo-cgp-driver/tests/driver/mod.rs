@@ -25,6 +25,7 @@ pub mod macro_impls;
 pub mod namespaces;
 pub mod order;
 pub mod owner_impls;
+pub mod partial_reads;
 pub mod paths;
 pub mod pending;
 pub mod pipeline;

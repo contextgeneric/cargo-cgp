@@ -6,6 +6,7 @@ use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
     TyRendererComponent,
 };
+use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
     BlanketDeadEndRecognizerComponent, DispatchLookupRecognizerComponent,
     OtherArgumentsFinderComponent,
@@ -16,7 +17,7 @@ use crate::resolve::classify::{
     FindArgumentWithoutImpl, ReadShapeOfTy, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
 };
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::data::{LookUpDerive, RecognizeByFieldCrates};
+use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
 use crate::resolve::label::RenderTyWithMacros;
 
 delegate_components! {
@@ -27,6 +28,7 @@ delegate_components! {
         DataDeriveNamerComponent: LookUpDerive,
         BorrowShapeReaderComponent: ReadShapeOfTy,
         TyRendererComponent: RenderTyWithMacros,
+        PartialReaderComponent: ReadPresenceMarkers,
         OtherArgumentsFinderComponent: FindArgumentWithoutImpl,
     }
 }
@@ -39,6 +41,7 @@ check_components! {
         DataDeriveNamerComponent,
         BorrowShapeReaderComponent,
         TyRendererComponent,
+        PartialReaderComponent,
         OtherArgumentsFinderComponent,
     }
 }

@@ -13,15 +13,15 @@ use cargo_cgp_item_names::{
     UPDATE_FIELD_TRAIT, VALUE_ASSOC,
 };
 use cargo_cgp_leaf::Leaf;
-use cargo_cgp_partial::{Marker, PartialKind};
+use cargo_cgp_partial::{Marker, PartialKind, PartialRead};
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
 
 use crate::resolve::classify::{similar_field, similar_variant};
-use crate::resolve::data::{PartialRead, data_derive, is_data_trait, marker, read_partial};
+use crate::resolve::data::{data_derive, is_data_trait, marker, read_partial};
 use crate::resolve::query::{
-    ProjectionMismatch, builder_steps_setting, decode_index, decode_symbol, find_cgp_trait, holds,
-    import_path, is_cgp_item, owner_has_impl_of, projected_type,
+    ProjectionMismatch, RustcFactTypes, builder_steps_setting, decode_index, decode_symbol,
+    find_cgp_trait, holds, import_path, is_cgp_item, owner_has_impl_of, projected_type,
 };
 
 /// The data leaf for an unmet obligation of one of CGP's extensible-data traits, or `None` when the
@@ -360,12 +360,12 @@ fn only_method(tcx: TyCtxt<'_>, trait_did: DefId) -> Option<String> {
 }
 
 /// `ty` read as a record builder.
-fn builder<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<PartialRead<'tcx>> {
+fn builder<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<PartialRead<RustcFactTypes<'tcx>>> {
     read_partial(tcx, ty).filter(|partial| partial.kind == PartialKind::Builder)
 }
 
 /// `ty` read as an enum extractor, owning or borrowing its payloads.
-fn extractor<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<PartialRead<'tcx>> {
+fn extractor<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<PartialRead<RustcFactTypes<'tcx>>> {
     read_partial(tcx, ty).filter(|partial| partial.kind != PartialKind::Builder)
 }
 

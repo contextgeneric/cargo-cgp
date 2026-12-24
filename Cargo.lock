@@ -353,7 +353,9 @@ dependencies = [
 name = "cargo-cgp-partial"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-facts",
  "cargo-cgp-phrase",
+ "cgp",
 ]
 
 [[package]]

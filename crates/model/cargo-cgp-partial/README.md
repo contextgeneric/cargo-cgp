@@ -31,6 +31,10 @@ let extractor = PartialValue {
 assert_eq!(extractor.describe(), "the extractor of `Shape` with `Circle` ruled out");
 ```
 
+The markers in the generated type say which fields are set, and a decision asks for them through the
+trait `CanReadPartial`. The answer lists each field or variant with its `Marker`, and `PartialMembers`
+turns such a list into the `PartialValue` above.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.
