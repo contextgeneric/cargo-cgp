@@ -1,5 +1,6 @@
 //! Helping with the causes in a context's wiring or a provider's table.
 
+use cargo_cgp_wiring_key::is_typeable_key;
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::{CauseHelper, CauseHelperComponent};
@@ -7,8 +8,7 @@ use crate::diagnosis::leaf::{
     KeySegment, MissingDispatchEntry, MissingRedirectWiring, MissingWiring, RoutingHint,
 };
 use crate::diagnosis::wording::{
-    Grouped, Help, add_entry_help, is_typeable_key, missing_entry_lead, missing_wiring_lead,
-    wire_help,
+    Grouped, Help, add_entry_help, missing_entry_lead, missing_wiring_lead, wire_help,
 };
 
 /// Helps with a component that the context does not wire.

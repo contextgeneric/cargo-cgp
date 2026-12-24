@@ -2,8 +2,8 @@
 
 use cargo_cgp_error_processing::{
     DuplicateRedirect, DuplicateWiring, MultipleNamespaces, RedirectCollision, WiringConflict,
-    WiringKey,
 };
+use cargo_cgp_wiring_key::WiringKey;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::conflict::{

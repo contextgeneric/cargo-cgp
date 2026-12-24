@@ -99,6 +99,7 @@ dependencies = [
  "cargo-cgp-strip-paths",
  "cargo-cgp-syntax",
  "cargo-cgp-text-pass",
+ "cargo-cgp-wiring-key",
  "cgp",
 ]
 
@@ -113,6 +114,7 @@ dependencies = [
  "cargo-cgp-rewrite",
  "cargo-cgp-signals",
  "cargo-cgp-tree",
+ "cargo-cgp-wiring-key",
  "cgp",
  "insta",
 ]
@@ -260,6 +262,10 @@ version = "0.1.0"
 dependencies = [
  "serde_json",
 ]
+
+[[package]]
+name = "cargo-cgp-wiring-key"
+version = "0.1.0"
 
 [[package]]
 name = "cc"

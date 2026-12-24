@@ -7,9 +7,10 @@
 
 use cargo_cgp_error_processing::{
     DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring, RedirectCollision,
-    WiringKey, plan_duplicate_redirect, plan_duplicate_wiring, plan_multiple_namespaces,
+    plan_duplicate_redirect, plan_duplicate_wiring, plan_multiple_namespaces,
     plan_overlapping_wiring, plan_redirect_collision, redirect_collision_help,
 };
+use cargo_cgp_wiring_key::WiringKey;
 
 #[test]
 fn duplicate_component_key() {

@@ -3,32 +3,13 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
 use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
 use crate::code::{
     DUPLICATE_REDIRECT, DUPLICATE_WIRING, MULTIPLE_NAMESPACES, OVERLAPPING_WIRING,
     REDIRECT_COLLISION,
 };
-
-/// One key of a conflicting `delegate_components!` entry, rendered in the surface form the
-/// programmer wrote it. The driver decides which variant a key is by inspecting the impl the
-/// conflict lands on.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum WiringKey {
-    /// A bare component marker, e.g. `GreeterComponent`.
-    Component(String),
-    /// An ordinary type used as a wiring key, e.g. the `String` of a per-type default or the
-    /// `u64` of a dispatch table: a key that names no component.
-    Type(String),
-    /// An `@`-path key, in bare surface notation as its entry wrote it (`@a.b`,
-    /// `@ComputerComponent.Code.u64`): a generic segment keeps its parameter name, and the
-    /// wildcard tail the macros append is left out.
-    Path(String),
-    /// A blanket forwarding that covers *every* key, tagged by the namespace or table trait
-    /// that keys it (e.g. `DefaultNamespace`): the shape a `namespace …;` join or a bare-key
-    /// `for` loop lowers to.
-    Blanket(String),
-}
 
 /// `key` as the object of "wires … twice" or "redirects … twice".
 fn key_noun(key: &WiringKey) -> String {

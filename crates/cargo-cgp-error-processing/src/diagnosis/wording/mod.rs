@@ -21,7 +21,6 @@ mod help_groups;
 mod mismatch_leaf;
 mod note;
 mod signature;
-mod typeable_key;
 
 pub use grouped::*;
 pub use header::*;
@@ -32,4 +31,3 @@ pub use help_groups::*;
 pub use mismatch_leaf::*;
 pub use note::*;
 pub use signature::*;
-pub use typeable_key::*;

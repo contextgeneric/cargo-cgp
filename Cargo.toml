@@ -29,6 +29,7 @@ members  = [
     "crates/text/cargo-cgp-text-pass",
     "crates/model/cargo-cgp-claim",
     "crates/model/cargo-cgp-plan",
+    "crates/model/cargo-cgp-wiring-key",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -138,6 +139,8 @@ cargo-cgp-claim = { version = "0.1.0", path = "crates/model/cargo-cgp-claim" }
 # The plan of a reshaped diagnostic: its header, notes, and helps, which of rustc's spans stay, and
 # the component that asks for it.
 cargo-cgp-plan = { version = "0.1.0", path = "crates/model/cargo-cgp-plan" }
+# The key of a wiring entry, and whether a rendered key can be pasted as one.
+cargo-cgp-wiring-key = { version = "0.1.0", path = "crates/model/cargo-cgp-wiring-key" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

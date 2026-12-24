@@ -8,8 +8,9 @@
 //! `cgp_namespace!` re-open. A path key renders in bare `@…` notation (no `Path!(…)` wrapper).
 
 use cargo_cgp_error_processing::{
-    OrphanConflict, OrphanTrigger, WiringKey, orphan_conflict_help, plan_orphan_conflict,
+    OrphanConflict, OrphanTrigger, orphan_conflict_help, plan_orphan_conflict,
 };
+use cargo_cgp_wiring_key::WiringKey;
 
 #[test]
 fn register_component_key() {

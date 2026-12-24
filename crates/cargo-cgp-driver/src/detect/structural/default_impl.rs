@@ -1,7 +1,8 @@
 //! A `#[default_impl]` on a provider impl that is generic over a parameter.
 
-use cargo_cgp_error_processing::{GenericDefaultImpl, WiringKey};
+use cargo_cgp_error_processing::GenericDefaultImpl;
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
+use cargo_cgp_wiring_key::WiringKey;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;

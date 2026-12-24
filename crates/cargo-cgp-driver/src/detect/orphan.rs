@@ -2,11 +2,12 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
-use cargo_cgp_error_processing::{OrphanConflict, OrphanTrigger, WiringKey};
+use cargo_cgp_error_processing::{OrphanConflict, OrphanTrigger};
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_MACRO_CRATE, CGP_MACRO_NAME_PREFIX, DELEGATE_COMPONENT_TRAIT,
     NAMESPACE_TABLE_PARAM,
 };
+use cargo_cgp_wiring_key::WiringKey;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::Span;

@@ -15,9 +15,10 @@
 use cargo_cgp_error_processing::{
     DerivedComponentName, LogFieldForm, LogFieldNotLogValue, MissingUseProvider,
     PathTypeNotDeclared, ProviderNotDeclared, RedirectCollision, UndeclaredTrait,
-    UnresolvedWiringName, WiringConflict, WiringKey,
+    UnresolvedWiringName, WiringConflict,
 };
 use cargo_cgp_plan::ClassPlan;
+use cargo_cgp_wiring_key::WiringKey;
 
 use super::support::plan_class;
 
