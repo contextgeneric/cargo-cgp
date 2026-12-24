@@ -1,6 +1,25 @@
-//! The rustc phrasings of an unmet raise bound and of an unmet `LogValue` bound.
+//! The rustc phrasings of a `?` that cannot convert its error, of an unmet raise bound, and of an
+//! unmet `LogValue` bound.
 
-use cargo_cgp_body_mistakes::{is_log_value_bound_text, is_untyped_raise_bound_text};
+use cargo_cgp_body_mistakes::{
+    is_log_value_bound_text, is_question_mark_conversion_text, is_untyped_raise_bound_text,
+};
+
+// Property: `is_question_mark_conversion_text` holds for a `?` whose error has no `From`
+//   conversion, whatever type it converts into, and not for rustc's other error about a `?` (its
+//   doc).
+#[test]
+fn question_mark_signal_matches_only_a_failed_conversion() {
+    assert!(is_question_mark_conversion_text(
+        "`?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`"
+    ));
+    assert!(is_question_mark_conversion_text(
+        "`?` couldn't convert the error to `String`"
+    ));
+    assert!(!is_question_mark_conversion_text(
+        "the `?` operator can only be applied to values that implement `Try`"
+    ));
+}
 
 // Property: `is_untyped_raise_bound_text` holds for an unmet raise bound whose source is `_`, with
 //   the trait named bare or by its path, and not for a raise bound with a source type or another
