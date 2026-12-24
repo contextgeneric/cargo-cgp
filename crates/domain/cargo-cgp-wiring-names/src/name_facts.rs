@@ -14,9 +14,9 @@ pub mod name_slot_types {
     /// The key of a wiring entry, as the program writes it.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub struct EntryKey {
-        /// The definition that the key names as a plain path, such as a component's key or a
-        /// struct. `None` for a key of another form, such as an `@`-path to a type of its own, and
-        /// for one that names nothing or a type without a definition, such as `u32`.
+        /// The definition that the key names, such as a component's key or a struct. An `@`-path
+        /// names the type that the macro writes it as. `None` for a key of another form, such as a
+        /// tuple, and for one that names nothing or a type without a definition, such as `u32`.
         pub item: Option<DefId>,
         /// The trait that the key names, where a type belongs.
         pub trait_did: Option<DefId>,

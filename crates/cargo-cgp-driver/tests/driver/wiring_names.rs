@@ -151,6 +151,34 @@ fn a_name_is_found_as_the_key_or_the_value_of_an_entry() {
     );
 }
 
+// Property: a key names the definition of its type, which for an `@`-path is the type that the
+//   macro writes it as, and a tuple names none.
+#[test]
+fn a_key_names_the_definition_of_its_type() {
+    let items = "use cgp::prelude::*;
+        pub struct Text;
+        pub struct Person;
+        delegate_components! { Person {
+            Text: GreetText,
+            @app.Text: GreetPath,
+            (Text, u8): GreetPair,
+        } }";
+    with_names(items, |cx, source| {
+        for (value, expected) in [
+            ("GreetText", Some("Text")),
+            ("GreetPath", Some("PathCons")),
+            ("GreetPair", None),
+        ] {
+            let slots = cx.name_slots_at(place(cx, source, value));
+            let [NameSlot::<RustcCx<'_, '_>>::Value { key, .. }] = slots[..] else {
+                panic!("`{value}` is the value of one entry");
+            };
+            let item = key.item.map(|item| cx.item_name(item));
+            assert_eq!(item.as_deref(), expected, "`{value}`");
+        }
+    });
+}
+
 // Property: a type in an `@`-path is found when it resolves to nothing, with the side of the entry
 //   and whether it is a segment by itself. One in a tuple has no place.
 #[test]
