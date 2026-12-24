@@ -7,6 +7,7 @@ pub mod containment;
 pub mod crate_facts;
 pub mod data_traits;
 pub mod deferred;
+pub mod delegates;
 pub mod dispatch_walks;
 pub mod emitter_core;
 pub mod expand;

@@ -40,3 +40,16 @@ pub trait CanListWiringEntries {
     /// written order.
     fn local_wiring_entries(&self) -> Vec<WiringEntry>;
 }
+
+/// Reading what a wiring entry maps its key to.
+#[cgp_component(DelegateReader)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty)]
+pub trait CanReadDelegate {
+    /// The type that the entry of the impl `impl_did` maps its key to, as the entry writes it, or
+    /// `None` when the impl names no `Delegate`. The entry is one of a wiring table or of a
+    /// namespace.
+    ///
+    /// The type is a provider, or a redirect to a path. The entry for every key that a namespace
+    /// join writes names a parameter of its impl here, which stands for another type at each key.
+    fn delegate_of(&self, impl_did: DefId) -> Option<Ty>;
+}

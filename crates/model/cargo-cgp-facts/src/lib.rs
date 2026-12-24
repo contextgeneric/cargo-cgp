@@ -57,6 +57,6 @@ pub use types::{
     TraitRefTypeProviderComponent, TyTypeProvider, TyTypeProviderComponent,
 };
 pub use wiring_entry::{
-    CanListWiringEntries, HasWiringEntryType, WiringEntry, WiringEntryLister,
-    WiringEntryListerComponent,
+    CanListWiringEntries, CanReadDelegate, DelegateReader, DelegateReaderComponent,
+    HasWiringEntryType, WiringEntry, WiringEntryLister, WiringEntryListerComponent,
 };
