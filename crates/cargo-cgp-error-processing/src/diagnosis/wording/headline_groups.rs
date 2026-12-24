@@ -2,21 +2,6 @@
 
 use cargo_cgp_cause::{Group, Grouped, capped_list};
 
-/// The data trait `trait_name` that the type `owner` does not implement.
-pub fn data_trait_lead(owner: &str, trait_name: &str) -> Grouped {
-    Grouped {
-        group: Group::new("data-traits", owner),
-        item: Some(trait_name.to_owned()),
-        word: |group, traits| {
-            format!(
-                "`{}` does not implement {}",
-                group.owner,
-                capped_list(traits)
-            )
-        },
-    }
-}
-
 /// The dispatched payload `payload` that does not implement `trait_name`.
 pub fn payload_lead(trait_name: &str, payload: &str) -> Grouped {
     Grouped {

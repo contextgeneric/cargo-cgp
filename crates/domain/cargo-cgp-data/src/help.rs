@@ -3,11 +3,11 @@
 use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{
+use crate::groups::{data_trait_lead, derive_data_help};
+use crate::{
     DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsNotSet, MissingVariant,
     PartialLacksDataTrait, StepsFix, SuggestedCall,
 };
-use crate::diagnosis::wording::{data_trait_lead, derive_data_help};
 
 /// Helps with a builder's field that is set twice.
 #[cgp_impl(new HelpFieldAlreadySet)]

@@ -6,10 +6,8 @@
 //! `cgp-knowledge-base/cargo-cgp/error-code.md`). [`SharedWordings`](super::SharedWordings) wires
 //! each provider to its cause.
 
-mod data;
 mod dispatch;
 mod errors;
 
-pub use data::*;
 pub use dispatch::*;
 pub use errors::*;

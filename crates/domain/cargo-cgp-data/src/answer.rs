@@ -3,7 +3,7 @@
 use cargo_cgp_cause::{StepOmitter, StepOmitterComponent};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::FieldsNotSet;
+use crate::FieldsNotSet;
 
 /// Leaves the step out of the steps that set each field a builder does not hold yet.
 #[cgp_impl(new OmitUnsetFieldStep)]

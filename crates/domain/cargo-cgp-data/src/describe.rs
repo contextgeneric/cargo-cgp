@@ -9,7 +9,7 @@ use crate::code::{
     DEP_FIELDS_NOT_SET, DEP_MISSING_VARIANT, DEP_PARTIAL_LACKS_DATA_TRAIT,
     DEP_VARIANT_ALREADY_EXTRACTED, DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED,
 };
-use crate::diagnosis::leaf::{
+use crate::{
     DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsNotSet, MissingVariant,
     PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };

@@ -7,12 +7,9 @@ use cargo_cgp_cause::{
     CanClearFix as _, CanOmitStep as _, CanRecognizeUnimplementedProvider as _,
     CanReconcileCause as _,
 };
-use cargo_cgp_error_processing::{
-    ErrorKindFix, ErrorRoute, FieldlessVariant, FormatTrait, Leaf, PartialLacksDataTrait,
-    SuggestedCall, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
-};
+use cargo_cgp_data::{VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted};
+use cargo_cgp_error_processing::{ErrorKindFix, ErrorRoute, FieldlessVariant, FormatTrait, Leaf};
 use cargo_cgp_fields::{CopiedFieldFix, FieldFix, FieldTypeMismatch, UnderivedFields};
-use cargo_cgp_partial::PartialKind;
 use cargo_cgp_providers::{
     Adapter, CoreProviderHint, NotAProviderFix, ProvidedComponent, ProviderForOtherArguments,
 };
@@ -497,23 +494,6 @@ fn these_kinds_of_cause_share_a_headline() {
             "PayloadWithoutTrait",
         ]
     );
-}
-
-// Property (assumed from the code): a method that replaces no other gets no `help` on a partial
-//   value, since the `help` names the call to replace.
-#[test]
-fn a_partial_value_gets_no_help_for_a_method_that_replaces_none() {
-    let leaf = Leaf::PartialLacksDataTrait(PartialLacksDataTrait {
-        kind: PartialKind::Extractor,
-        target: owned("Shape"),
-        trait_name: owned("HasExtractor"),
-        replacement: Some(SuggestedCall {
-            method: owned("downcast_fields"),
-            replaces: None,
-            trait_path: None,
-        }),
-    });
-    assert!(cause_helps(&leaf).is_empty());
 }
 
 // Property: a type that is no provider lists its `help`s in one order: the component it provides,

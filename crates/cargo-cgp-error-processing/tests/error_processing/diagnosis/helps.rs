@@ -1,9 +1,8 @@
 //! The `help` lines a plan attaches: the fix each kind of cause calls for, merged per owner.
 
 use cargo_cgp_bounds::DispatchMismatchOwner;
-use cargo_cgp_error_processing::{
-    ErrorKindFix, ErrorRoute, FormatTrait, PayloadFix, SuggestedCall,
-};
+use cargo_cgp_data::SuggestedCall;
+use cargo_cgp_error_processing::{ErrorKindFix, ErrorRoute, FormatTrait, PayloadFix};
 use cargo_cgp_fields::FieldFix;
 use cargo_cgp_partial::PartialKind;
 use cargo_cgp_providers::{Adapter, CoreProviderHint, ProvidedComponent};

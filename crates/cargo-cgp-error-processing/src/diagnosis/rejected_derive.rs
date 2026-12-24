@@ -3,8 +3,9 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/rejected-derives.md`.
 
 use cargo_cgp_cause::Cause;
+use cargo_cgp_data::DataTraitUnimplemented;
 
-use crate::diagnosis::{DataTraitUnimplemented, Leaf, RealLeaf};
+use crate::diagnosis::{Leaf, RealLeaf};
 
 /// Whether every cause of a failure is an extensible-data trait that one of `rejected` lacks.
 /// `rejected` names the enums whose own `#[derive(CgpData)]` failed on a variant, so such a

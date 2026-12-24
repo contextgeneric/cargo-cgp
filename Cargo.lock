@@ -90,6 +90,16 @@ name = "cargo-cgp-coded-header"
 version = "0.1.0"
 
 [[package]]
+name = "cargo-cgp-data"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-cause",
+ "cargo-cgp-partial",
+ "cargo-cgp-phrase",
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-dedup"
 version = "0.1.0"
 dependencies = [
@@ -108,6 +118,7 @@ dependencies = [
  "cargo-cgp-cause",
  "cargo-cgp-claim",
  "cargo-cgp-coded-header",
+ "cargo-cgp-data",
  "cargo-cgp-dedup",
  "cargo-cgp-error-processing",
  "cargo-cgp-expand",
@@ -144,6 +155,7 @@ dependencies = [
  "cargo-cgp-bounds",
  "cargo-cgp-cause",
  "cargo-cgp-coded-header",
+ "cargo-cgp-data",
  "cargo-cgp-fields",
  "cargo-cgp-graph",
  "cargo-cgp-item-names",

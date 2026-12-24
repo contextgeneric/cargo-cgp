@@ -11,6 +11,15 @@ use cargo_cgp_cause::{
     KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
     UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_data::{
+    DataTraitUnimplemented, DescribeDataTraitUnimplemented, DescribeFieldAlreadySet,
+    DescribeFieldNotOptional, DescribeFieldsNotSet, DescribeMissingVariant,
+    DescribePartialLacksDataTrait, DescribeVariantAlreadyExtracted, DescribeVariantTypeMismatch,
+    DescribeVariantsNotExtracted, FieldAlreadySet, FieldNotOptional, FieldsNotSet,
+    HelpDataTraitUnimplemented, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldsNotSet,
+    HelpMissingVariant, HelpPartialLacksDataTrait, MissingVariant, OmitUnsetFieldStep,
+    PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+};
 use cargo_cgp_fields::{
     CopiedFieldNotCopy, DescribeCopiedFieldNotCopy, DescribeField, DescribeFieldTypeMismatch,
     DescribeUnderivedFields, Field, FieldTypeMismatch, HelpCopiedFieldNotCopy, HelpField,
@@ -31,7 +40,6 @@ use cargo_cgp_wiring::{
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::diagnosis::answer::OmitUnsetFieldStep;
 use crate::diagnosis::auto_dispatch_overlap::{AutoDispatchOverlap, PlanAutoDispatchOverlap};
 use crate::diagnosis::body_mistake::{
     LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError, PlanUntypedRaise,
@@ -46,10 +54,7 @@ use crate::diagnosis::check_tables::{
     PlanCheckAtUnitParameters, PlanDuplicateCheck, PlanDuplicateCheckTrait,
 };
 use crate::diagnosis::describe::{
-    DescribeDataTraitUnimplemented, DescribeFieldAlreadySet, DescribeFieldNotOptional,
-    DescribeFieldlessVariant, DescribeFieldsNotSet, DescribeMissingVariant,
-    DescribePartialLacksDataTrait, DescribePayloadWithoutTrait, DescribeSourceWithoutErrorKind,
-    DescribeVariantAlreadyExtracted, DescribeVariantTypeMismatch, DescribeVariantsNotExtracted,
+    DescribeFieldlessVariant, DescribePayloadWithoutTrait, DescribeSourceWithoutErrorKind,
 };
 use crate::diagnosis::entry_generics::{
     EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, LoopKeyWithoutVariable,
@@ -57,15 +62,9 @@ use crate::diagnosis::entry_generics::{
 };
 use crate::diagnosis::getter_copy::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use crate::diagnosis::help::{
-    HelpDataTraitUnimplemented, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldlessVariant,
-    HelpFieldsNotSet, HelpMissingVariant, HelpPartialLacksDataTrait, HelpPayloadWithoutTrait,
-    HelpSourceWithoutErrorKind,
+    HelpFieldlessVariant, HelpPayloadWithoutTrait, HelpSourceWithoutErrorKind,
 };
-use crate::diagnosis::leaf::{
-    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldlessVariant, FieldsNotSet,
-    Leaf, MissingVariant, PartialLacksDataTrait, PayloadWithoutTrait, SourceWithoutErrorKind,
-    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
-};
+use crate::diagnosis::leaf::{FieldlessVariant, Leaf, PayloadWithoutTrait, SourceWithoutErrorKind};
 use crate::diagnosis::macro_less_provider::{
     PlanProviderImplWithoutMacro, ProviderImplWithoutMacro,
 };

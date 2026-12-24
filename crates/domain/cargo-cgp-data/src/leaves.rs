@@ -4,10 +4,10 @@
 use cargo_cgp_partial::PartialKind;
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{StepsFix, SuggestedCall};
+use crate::{StepsFix, SuggestedCall};
 
-/// A cause in extensible data. Each variant has the name it has in
-/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+/// A cause in extensible data. Each variant has the name of its struct, as in the enum that holds
+/// every domain's causes, so this one widens into that one.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
 pub enum DataLeaf {
     /// A builder's field that is set twice.
