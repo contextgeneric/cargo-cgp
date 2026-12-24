@@ -32,8 +32,12 @@ pub mod orphan_candidate_types {
 #[use_type(HasOrphanCandidateType.OrphanCandidate)]
 pub trait CanListOrphanCandidates {
     /// Every local impl of a foreign namespace-lookup trait for a foreign key, with no local type
-    /// among the trait's arguments. These are exactly the impls the orphan rule rejects for a
-    /// namespace registration, whichever construct generated them.
+    /// among the trait's arguments, whether a macro generated the impl or the program wrote it. An
+    /// impl for a bare type parameter registers no key, so it is left out.
+    ///
+    /// A type counts as local when this crate defines it, also behind references. The orphan rule
+    /// counts more: a `Box` or a `Pin` of a local type, and the object of a local trait. So the
+    /// list can hold a legal impl for such a key.
     fn orphan_candidates(&self) -> Vec<OrphanCandidate>;
 }
 

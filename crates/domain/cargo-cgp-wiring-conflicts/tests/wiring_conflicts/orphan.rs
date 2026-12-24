@@ -2,10 +2,11 @@
 //!
 //! `plan_orphan_conflict` and `orphan_conflict_help` are pure functions over the rustc-free
 //! [`OrphanConflict`] model, so they are driven directly over hand-built conflicts, with no
-//! compiler, no diagnostic wrapper. The driver fills the same model in from the live `TyCtxt`. The
-//! header is one `[CGP-E022]` shape for both triggers (the violation is identical); only the
-//! `help`'s fix differs by whether the registration was a `#[default_impl]`/`#[prefix]` or a
-//! `cgp_namespace!` re-open. A path key renders in bare `@…` notation (no `Path!(…)` wrapper).
+//! compiler, no diagnostic wrapper. The decision, which `orphan_decision.rs` tests, fills the same
+//! model from facts. The header is one `[CGP-E022]` shape for both triggers (the violation is
+//! identical); only the `help`'s fix differs by whether the registration was a
+//! `#[default_impl]`/`#[prefix]` or a `cgp_namespace!` re-open. A path key renders in bare `@…`
+//! notation (no `Path!(…)` wrapper).
 
 use cargo_cgp_wiring_conflicts::{
     OrphanConflict, OrphanTrigger, orphan_conflict_help, plan_orphan_conflict,

@@ -28,9 +28,9 @@ use crate::resolve::query::{
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
-/// anchors and the walk. As a context, it merges the causes they find, and answers the facts of
-/// `cargo-cgp-facts` from the compiler. A detector that never reads the cache takes the `TyCtxt`
-/// alone.
+/// anchors and the walk. As a context, it merges the causes they find, and answers from the
+/// compiler the facts that a decision asks for. Those that only one domain asks are wired beside
+/// the emitter's contexts. A detector that never reads the cache takes the `TyCtxt` alone.
 #[derive(Clone, Copy, HasField)]
 pub struct RustcCx<'a, 'tcx> {
     /// The compiler handle, valid only inside the emitter's `ty::tls::with_opt` closure.

@@ -15,7 +15,8 @@ use crate::code::ORPHAN_FOREIGN_NAMESPACE;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OrphanTrigger {
     /// A `#[default_impl(... in Namespace)]` or `#[prefix(... in Namespace)]` registering a
-    /// component (or per-type default) into the namespace under a component or path key.
+    /// component (or per-type default) into the namespace under a component or path key. An impl
+    /// that the program wrote by hand counts as one too.
     Register,
     /// A `cgp_namespace! { ForeignNamespace { … } }` block *without* `new`, re-opening a foreign
     /// namespace to add an entry.
@@ -50,8 +51,9 @@ fn orphan_phrase(key: &WiringKey) -> String {
 }
 
 /// Word an [`OrphanConflict`] into the `[CGP-E022]` header that replaces the raw `E0210`/`E0117`
-/// message, naming the foreign namespace and key rather than the machinery parameter. The kept
-/// caret (which the emitter leaves pointing at the offending macro) says *where*; this says *what*.
+/// message. It names the foreign namespace and key, where an `E0210` names the machinery parameter
+/// and an `E0117` neither. The kept caret, on the offending macro or on an impl written by hand,
+/// says *where*; this says *what*.
 pub fn plan_orphan_conflict(conflict: &OrphanConflict) -> String {
     format!(
         "[{ORPHAN_FOREIGN_NAMESPACE}] cannot register the foreign {} into the foreign namespace \

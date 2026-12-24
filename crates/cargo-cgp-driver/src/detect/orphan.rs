@@ -64,9 +64,9 @@ impl<'tcx> OrphanTriggerReader {
     }
 }
 
-/// Every local impl of a foreign namespace-lookup trait for a foreign key. These are exactly the
-/// impls the orphan rule rejects for a namespace registration, whichever construct generated them.
-/// Each is given with its trait and its key.
+/// Every local impl of a foreign namespace-lookup trait for a foreign key, given with its trait and
+/// its key. The orphan rule rejects each, apart from one for a key that [`is_local_type`] does not
+/// count as local but the rule does.
 fn orphan_impls(tcx: TyCtxt<'_>) -> Vec<(DefId, DefId, Ty<'_>)> {
     let mut impls = Vec::new();
     for local in local_trait_impls(tcx) {
@@ -121,8 +121,9 @@ fn is_from_cgp_macro(tcx: TyCtxt<'_>, span: Span) -> bool {
     })
 }
 
-/// Whether the orphan rule counts `ty` as local: a type this crate defines, through any references,
-/// which the rule looks through. The other fundamental types, `Box` and `Pin`, are not read.
+/// Whether `ty` is a type this crate defines, through any references, which the orphan rule looks
+/// through. The rule also looks through `Box` and `Pin`, and counts the object of a local trait as
+/// local. Those are not read, so a legal registration for such a key is listed as a rejected one.
 fn is_local_type(ty: Ty<'_>) -> bool {
     match ty.kind() {
         ty::Adt(def, _) => def.did().is_local(),

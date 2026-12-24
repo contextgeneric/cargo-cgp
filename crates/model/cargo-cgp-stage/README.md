@@ -84,6 +84,10 @@ error decides it. The crate also has the traits through which a stage reads more
 through which it edits the errors that wait to be shown. In `cargo-cgp` itself, a context answers
 them over the compiler's own error type.
 
+The text of an error is often not enough to tell which mistake caused it. A stage can then ask about
+the program, through a second context that `HasFactCx` builds from the handle. A test can build one
+that answers without a compiler.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.
