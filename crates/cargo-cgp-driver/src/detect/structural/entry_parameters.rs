@@ -9,10 +9,9 @@ use rustc_middle::ty::{self, GenericArg, GenericArgKind, GenericParamDefKind, Ty
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::detect::conflict::impl_delegate_type;
 use crate::resolve::query::{
-    describe_key, impls_declaring_param_at, is_cgp_item, is_namespace_lookup_trait,
-    is_wiring_entry_trait, render_lookup_trait, same_range,
+    describe_key, impl_delegate_type, impls_declaring_param_at, is_cgp_item,
+    is_namespace_lookup_trait, is_wiring_entry_trait, render_lookup_trait, same_range,
 };
 
 /// The wiring entry an `E0207` at `primary_span` is about, when the unconstrained parameter there

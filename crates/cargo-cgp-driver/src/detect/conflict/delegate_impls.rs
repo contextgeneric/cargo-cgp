@@ -1,25 +1,10 @@
 //! Reading the local `DelegateComponent` impls a conflict can land on.
 
-use cargo_cgp_item_names::DELEGATE_ASSOC;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::local_wiring_entries;
-
-/// The value of an impl's `Delegate` associated type, or `None` when the impl declares no
-/// `Delegate`. A wiring entry maps its key to that value, the entry being a `DelegateComponent`
-/// impl or a `cgp_namespace!` entry's namespace-trait impl.
-pub fn impl_delegate_type<'tcx>(tcx: TyCtxt<'tcx>, impl_did: DefId) -> Option<Ty<'tcx>> {
-    tcx.associated_items(impl_did)
-        .in_definition_order()
-        .find(|item| item.name().as_str() == DELEGATE_ASSOC)
-        .map(|item| {
-            tcx.type_of(item.def_id)
-                .instantiate_identity()
-                .skip_norm_wip()
-        })
-}
+use crate::resolve::query::{impl_delegate_type, local_wiring_entries};
 
 /// One local `DelegateComponent` impl, read off the compiler: where it was written, the context
 /// it wires, the key it maps, and its `Delegate` (the provider or redirect it maps to).

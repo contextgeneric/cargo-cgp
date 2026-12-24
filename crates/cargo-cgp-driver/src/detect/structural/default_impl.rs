@@ -7,9 +7,9 @@ use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
 
-use crate::detect::conflict::impl_delegate_type;
 use crate::resolve::query::{
-    describe_key, impls_declaring_param_at, is_cgp_item, is_namespace_lookup_trait,
+    describe_key, impl_delegate_type, impls_declaring_param_at, is_cgp_item,
+    is_namespace_lookup_trait,
 };
 
 /// The `#[default_impl]` an `E0207` at `primary_span` is about. The registration it generates,
