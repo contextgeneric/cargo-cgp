@@ -45,12 +45,16 @@ assert_eq!(
 
 Each class of mistake is a plain struct, and a context chooses the provider that words it.
 
-The crate also decides about two of these mistakes whether a compiler error is about one.
-`DuplicateCheckTraitStage` takes the errors on a repeated name, and `CheckAtUnitParametersStage`
-those on a requirement that does not hold. Each reads the code of an error, and then asks about the
-program: which macro wrote a definition, which entry failed its check, and at which parameters the
-check would pass. A test can answer that from lists, since neither the questions nor the answers
-name a compiler type. Another part of `cargo-cgp` recognizes the entry that is checked twice.
+The crate also decides which of these mistakes a compiler error is about. `DuplicateCheckStage`
+takes the errors on conflicting impls, `DuplicateCheckTraitStage` those on a repeated name, and
+`CheckAtUnitParametersStage` those on a requirement that does not hold. Each reads the code of an
+error, and then asks about the program: which macro wrote a definition, which check stands at the
+place of an error, and at which parameters the check would pass. A test can answer that from lists,
+since neither the questions nor the answers name a compiler type.
+
+An entry checked twice in a `delegate_and_check_components!` table is also wired twice. Its
+conflicting checks only repeat that mistake, so `DuplicateCheckStage` drops the error on them. It
+leaves a conflict between checks that the program writes itself, since no table is at fault there.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

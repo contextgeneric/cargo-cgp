@@ -6,16 +6,21 @@ mod check_facts;
 mod check_tables;
 mod check_trait_name;
 mod code;
+mod duplicate_check_decision;
+mod duplicate_check_stage;
 mod duplicate_check_trait_stage;
 mod reported;
 mod unit_parameters_decision;
 mod unit_parameters_stage;
 
 pub use check_facts::{
-    CanFindCheckImpls, CanListPassingParams, CanReadCheckMacro, CanRecognizeParameterizedComponent,
-    CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckMacroReader,
-    CheckMacroReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
+    CanFindCheckImpls, CanListPassingParams, CanPrintTyWithLifetimes, CanReadCheckImpl,
+    CanReadCheckMacro, CanRecognizeParameterizedComponent, CanRecognizeTableCheck, CheckImpl,
+    CheckImplFinder, CheckImplFinderComponent, CheckImplReader, CheckImplReaderComponent,
+    CheckMacroReader, CheckMacroReaderComponent, HasCheckImplType, LifetimeTyPrinter,
+    LifetimeTyPrinterComponent, ParameterizedComponentRecognizer,
     ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
+    TableCheckRecognizer, TableCheckRecognizerComponent,
 };
 pub use check_tables::{
     CheckAtUnitParameters, CheckForm, CheckMistake, CheckTraitName, DuplicateCheck,
@@ -25,6 +30,8 @@ pub use check_tables::{
 };
 pub use check_trait_name::check_trait_name;
 pub use code::{CHECK_AT_UNIT_PARAMETERS, DUPLICATE_CHECK, DUPLICATE_CHECK_TRAIT};
+pub use duplicate_check_decision::ClassifyDuplicateCheck;
+pub use duplicate_check_stage::DuplicateCheckStage;
 pub use duplicate_check_trait_stage::DuplicateCheckTraitStage;
 pub use reported::{HasReportedCheckMistakes, ReportCheckMistake};
 pub use unit_parameters_decision::ClassifyCheckAtUnitParameters;

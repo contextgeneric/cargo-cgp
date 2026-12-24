@@ -2,14 +2,16 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
 
-use cargo_cgp_check_tables::{CheckForm, CheckImpl, DuplicateCheck, HasCheckImplType};
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     CanListLocalImpls, CanReadByteRange, HasLocalImplType, HasSpanType, LocalImpl,
 };
 use cgp::prelude::*;
 
-use crate::detect::{CanPrintTyWithLifetimes, CanReadCheckImpl, CanRecognizeTableCheck};
+use crate::{
+    CanPrintTyWithLifetimes, CanReadCheckImpl, CanRecognizeTableCheck, CheckForm, CheckImpl,
+    DuplicateCheck, HasCheckImplType,
+};
 
 /// What to make of an `E0119` whose later impl stands at `caret`, when that impl is a check of a
 /// context. `None` leaves the diagnostic to the later stages.

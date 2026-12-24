@@ -3,9 +3,11 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
 
 use cargo_cgp_check_tables::{
-    CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckMacroReader,
-    CheckMacroReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
+    CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
+    CheckImplReaderComponent, CheckMacroReader, CheckMacroReaderComponent, HasCheckImplType,
+    LifetimeTyPrinter, LifetimeTyPrinterComponent, ParameterizedComponentRecognizer,
     ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
+    TableCheckRecognizer, TableCheckRecognizerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
@@ -23,10 +25,6 @@ use rustc_span::hygiene::{ExpnKind, MacroKind};
 use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::detect::{
-    CheckImplReader, CheckImplReaderComponent, LifetimeTyPrinter, LifetimeTyPrinterComponent,
-    TableCheckRecognizer, TableCheckRecognizerComponent,
-};
 use crate::resolve::query::{
     HasTcx, RustcFactTypes, can_use_component_supertrait, check_impls_at, find_cgp_trait,
     fresh_impl_ref, is_from_macro_of_cgp, marker_to_consumer,

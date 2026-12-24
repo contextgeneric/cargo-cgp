@@ -2,8 +2,9 @@
 //! facts that the class detectors read. The resolver's modules wire the others.
 
 use cargo_cgp_check_tables::{
-    CheckImplFinderComponent, ParameterizedComponentRecognizerComponent,
-    PassingParamsListerComponent,
+    CheckImplFinderComponent, CheckImplReaderComponent, LifetimeTyPrinterComponent,
+    ParameterizedComponentRecognizerComponent, PassingParamsListerComponent,
+    TableCheckRecognizerComponent,
 };
 use cargo_cgp_entry_generics::{
     EntryTraitReaderComponent, ImplParamListerComponent, LifetimeEraserComponent,
@@ -32,16 +33,16 @@ use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    CheckImplReaderComponent, CompareKeysByUnifying, CompareSourceFiles, CountConsumerGenerics,
-    CountOwnTypeParams, CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed,
-    EraseRegions, FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam,
-    LifetimeTyPrinterComponent, ListImplementors, ListImplsDeclaringParam, ListOrphanImpls,
-    MatchProviderImpls, PrintAsCompiler, PrintTyUnerased, ReadCheckSupertrait, ReadContextImpls,
-    ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadMisusedDependency, ReadOwnGenerics,
-    ReadParamBounds, ReadSlotsFromHir, ReadTextBeforeImpl, ReadTriggerOfTableParam, ReadUseItems,
-    RecognizeByMacroDefinition, RecognizeCheckMacroDefinition, RecognizeEntryTraits,
-    RecognizeIsProviderFor, RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls,
-    SearchProviderTraits, TableCheckRecognizerComponent, WalkForParams,
+    CompareKeysByUnifying, CompareSourceFiles, CountConsumerGenerics, CountOwnTypeParams,
+    CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed, EraseRegions,
+    FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam, ListImplementors,
+    ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, PrintAsCompiler, PrintTyUnerased,
+    ReadCheckSupertrait, ReadContextImpls, ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType,
+    ReadMisusedDependency, ReadOwnGenerics, ReadParamBounds, ReadSlotsFromHir, ReadTextBeforeImpl,
+    ReadTriggerOfTableParam, ReadUseItems, RecognizeByMacroDefinition,
+    RecognizeCheckMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
+    RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls, SearchProviderTraits,
+    WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;

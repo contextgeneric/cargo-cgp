@@ -6,7 +6,6 @@
 //! resolver's step, which follows the list, is here too.
 
 mod auto_dispatch_overlap;
-mod check_tables;
 mod composite_step;
 mod getter_copy;
 mod magic_body;
@@ -18,7 +17,6 @@ mod undeclared;
 mod unimported;
 
 pub use auto_dispatch_overlap::*;
-pub use check_tables::*;
 pub use composite_step::*;
 pub use getter_copy::*;
 pub use magic_body::*;

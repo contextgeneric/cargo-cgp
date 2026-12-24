@@ -6,7 +6,8 @@ use cargo_cgp_cause::{
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_check_tables::{
-    CheckAtUnitParametersStage, CheckMacroReaderComponent, DuplicateCheckTraitStage,
+    CheckAtUnitParametersStage, CheckMacroReaderComponent, DuplicateCheckStage,
+    DuplicateCheckTraitStage,
 };
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
@@ -35,7 +36,7 @@ use rustc_span::Span;
 use crate::detect::ReadCheckMacroOfExpansion;
 use crate::emitter::{
     AutoDispatchOverlapStage, CheckEntryPreferrerComponent, CompositeStepOutOfOrderStage,
-    CrateFactReaderComponent, DiagnosticResolverComponent, DuplicateCheckStage, EditBufferInCore,
+    CrateFactReaderComponent, DiagnosticResolverComponent, EditBufferInCore,
     GetterReturnsNonCopyStage, LogFieldNotLogValueStage, MissingUseProviderStage,
     QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,
     RecordRejectedVariant, UndeclaredRequirementStage, UndeclaredTraitStage,

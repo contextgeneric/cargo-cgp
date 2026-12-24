@@ -1,6 +1,5 @@
 //! The stage for an entry that a check table lists twice.
 
-use cargo_cgp_check_tables::{CheckMistake, ReportCheckMistake};
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_stage::{
@@ -8,7 +7,7 @@ use cargo_cgp_stage::{
 };
 use cgp::prelude::*;
 
-use crate::detect::ClassifyDuplicateCheck;
+use crate::{CheckMistake, ClassifyDuplicateCheck, ReportCheckMistake};
 
 /// Reports a check table that lists one entry twice, from the `E0119` between its two identical
 /// check impls. One that `delegate_and_check_components!` wrote is dropped, since the wiring
