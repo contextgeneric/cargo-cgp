@@ -28,6 +28,7 @@ cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 # The domain crates that were parts of this one, each of a single subject.
 cargo-cgp-bounds = { workspace = true }
+cargo-cgp-builder-mistakes = { workspace = true }
 cargo-cgp-check-tables = { workspace = true }
 cargo-cgp-data = { workspace = true }
 cargo-cgp-dispatch = { workspace = true }

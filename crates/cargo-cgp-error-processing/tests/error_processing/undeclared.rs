@@ -1,16 +1,11 @@
-//! Tests for the undeclared-trait wording (`[CGP-E030]`) and the out-of-order composite step's
-//! (`[CGP-E072]`).
+//! Tests for the undeclared-trait wording (`[CGP-E030]`).
 //!
 //! `plan_undeclared_trait` and `undeclared_trait_help` are pure functions over the rustc-free
 //! [`UndeclaredTrait`] model, so they are driven directly over hand-built values. The driver fills
 //! the model in from the live `TyCtxt` when a `#[cgp_fn]` or `#[cgp_impl]` body calls a trait its
-//! `#[uses(…)]` list omits. The `[CGP-E072]` wording is driven the same way over a hand-built
-//! [`CompositeStepOutOfOrder`].
+//! `#[uses(…)]` list omits.
 
-use cargo_cgp_error_processing::{
-    CompositeStepOutOfOrder, UndeclaredTrait, composite_step_out_of_order_help,
-    plan_composite_step_out_of_order, plan_undeclared_trait, undeclared_trait_help,
-};
+use cargo_cgp_error_processing::{UndeclaredTrait, plan_undeclared_trait, undeclared_trait_help};
 
 fn undeclared(trait_name: &str, bound: Option<&str>, unresolved: &[&str]) -> UndeclaredTrait {
     UndeclaredTrait {
@@ -80,26 +75,5 @@ fn no_help_is_given_when_the_bound_cannot_be_written() {
     assert_eq!(
         undeclared_trait_help(&undeclared("HasReference", None, &[])),
         None
-    );
-}
-
-// Property: for all m: CompositeStepOutOfOrder, the header names m.step, m.input, and m.producer
-//   each once and in that role, and the help names m.producer as the step to call first.
-// The input and the producer differ from the step in every role, so a swapped field shows.
-#[test]
-fn the_out_of_order_step_names_its_input_and_the_step_that_produces_it() {
-    let model = CompositeStepOutOfOrder {
-        step: "build_database".to_owned(),
-        input: "WithConfig".to_owned(),
-        producer: "build_config".to_owned(),
-    };
-    assert_eq!(
-        plan_composite_step_out_of_order(&model),
-        "[CGP-E072] the builder step `build_database` runs on `WithConfig`, the output of \
-         `build_config` in the chain that `#[use_builder]` declares",
-    );
-    assert_eq!(
-        composite_step_out_of_order_help(&model),
-        "call `build_config` first, as the chain declares",
     );
 }

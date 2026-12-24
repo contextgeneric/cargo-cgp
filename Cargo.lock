@@ -57,6 +57,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-builder-mistakes"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-plan",
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-byte-range"
 version = "0.1.0"
 
@@ -130,6 +138,7 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-borrow-shape",
  "cargo-cgp-bounds",
+ "cargo-cgp-builder-mistakes",
  "cargo-cgp-byte-range",
  "cargo-cgp-candidate-list",
  "cargo-cgp-caret",
@@ -187,6 +196,7 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-borrow-shape",
  "cargo-cgp-bounds",
+ "cargo-cgp-builder-mistakes",
  "cargo-cgp-cause",
  "cargo-cgp-check-tables",
  "cargo-cgp-coded-header",

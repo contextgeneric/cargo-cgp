@@ -78,10 +78,6 @@ pub const BUILDER_STEP_UNIMPLEMENTED: &str = "CGP-E051";
 // More macro input mistakes (`CGP-E070` to `CGP-E079`): `CGP-E030` to
 // `CGP-E039` are all taken.
 
-/// `CGP-E072`: a `#[cgp_builder]` body calls a builder step too early, on the output of an earlier
-/// step in its `#[use_builder]` chain, before that step runs. The Rust code stays `E0599`.
-pub const COMPOSITE_STEP_OUT_OF_ORDER: &str = "CGP-E072";
-
 /// `CGP-E071`: a `#[cgp_auto_getter]` or `#[cgp_getter]` method returns a field by value whose type
 /// is not `Copy`. The macro's `copy_value` call requires `Copy`. The Rust code stays `E0277`.
 pub const GETTER_RETURNS_NON_COPY: &str = "CGP-E071";

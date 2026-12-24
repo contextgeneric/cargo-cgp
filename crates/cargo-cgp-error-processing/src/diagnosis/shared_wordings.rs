@@ -5,6 +5,7 @@ use cargo_cgp_bounds::{
     AssocTypeMismatch, Bound, DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter,
     HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter, UnboundedParameter,
 };
+use cargo_cgp_builder_mistakes::{CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder};
 use cargo_cgp_cause::{
     AnswerNo, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
     DataStateRecognizerComponent, FieldlessVariantNamerComponent, FixClearerComponent, IsDataState,
@@ -87,9 +88,7 @@ use crate::diagnosis::resolved::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, ResolvedClass,
     WrapperFailure,
 };
-use crate::diagnosis::undeclared::{
-    CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, PlanUndeclaredTrait, UndeclaredTrait,
-};
+use crate::diagnosis::undeclared::{PlanUndeclaredTrait, UndeclaredTrait};
 use crate::diagnosis::unimported::{PlanUnimportedAbstractType, UnimportedAbstractType};
 use crate::diagnosis::wording::{
     FailureClassWorderComponent, WordBuilderStepFailure, WordConsumerFailure,
