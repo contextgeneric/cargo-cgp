@@ -5,8 +5,8 @@ use std::cell::Cell;
 
 use cargo_cgp_check_tables::{
     CheckAtUnitParameters, CheckAtUnitParametersStage, CheckForm, CheckMacroReader,
-    CheckMacroReaderComponent, CheckMistake, DuplicateCheck, DuplicateCheckTrait,
-    DuplicateCheckTraitStage, PlanCheckAtUnitParameters, PlanDuplicateCheck,
+    CheckMacroReaderComponent, CheckMistake, DuplicateCheck, DuplicateCheckStage,
+    DuplicateCheckTrait, DuplicateCheckTraitStage, PlanCheckAtUnitParameters, PlanDuplicateCheck,
     PlanDuplicateCheckTrait,
 };
 use cargo_cgp_claim::{Claim, FirstTake};
@@ -20,7 +20,7 @@ use cargo_cgp_stage::{
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::check_tables::check_cx::{CheckCx, ENTRY, unit_check};
+use crate::check_tables::check_cx::{CONFLICT, CheckCx, ENTRY, table_check, unit_check};
 use crate::check_tables::diag::{ReadTestDiag, TestDiag};
 
 /// The place of a definition that `check_components!` wrote.
@@ -32,18 +32,26 @@ const WIRED: &str = "delegate_and_check_components!";
 /// builds.
 #[derive(HasField)]
 struct TestEmitter {
+    /// The macro whose table lists an entry twice.
+    repeated_in: CheckForm,
     reported_check_mistakes: Vec<CheckMistake>,
     built: Cell<usize>,
 }
 
-/// Gives a program with one check without parameters, over a handle that stands for the compiler's.
+/// Gives a program with one check without parameters and with an entry that a table lists twice,
+/// over a handle that stands for the compiler's.
 #[cgp_impl(new CountCheckCx)]
 impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
     type FactCx = CheckCx;
 
     fn fact_cx(&'a self, _handle: ()) -> CheckCx {
         self.built.set(self.built.get() + 1);
-        unit_check(&["String"])
+        let mut later = table_check("later", "App", "GreeterComponent", None);
+        later.check.as_mut().expect("a check").form = Some(self.repeated_in.clone());
+        CheckCx {
+            placed: vec![later],
+            ..unit_check(&["String"])
+        }
     }
 }
 
@@ -73,7 +81,11 @@ delegate_components! {
         ]: ReadTestDiag,
         FactCxBuilderComponent: CountCheckCx,
         CheckMacroReaderComponent: ReadMacroOfPlace,
-        StageComponent: FirstTake<Product![DuplicateCheckTraitStage, CheckAtUnitParametersStage]>,
+        StageComponent: FirstTake<Product![
+            DuplicateCheckStage,
+            DuplicateCheckTraitStage,
+            CheckAtUnitParametersStage,
+        ]>,
 
         @ClassPlannerComponent.DuplicateCheck: PlanDuplicateCheck,
         @ClassPlannerComponent.DuplicateCheckTrait: PlanDuplicateCheckTrait,
@@ -85,6 +97,7 @@ delegate_components! {
 /// An emitter that has reported nothing.
 fn emitter() -> TestEmitter {
     TestEmitter {
+        repeated_in: CheckForm::CheckComponents,
         reported_check_mistakes: Vec::new(),
         built: Cell::new(0),
     }
@@ -120,6 +133,36 @@ fn failed_check() -> TestDiag {
         label: None,
         name: None,
     }
+}
+
+/// The `E0119` on the two impls of an entry that a table lists twice.
+fn repeated_entry() -> TestDiag {
+    TestDiag {
+        code: Some(119),
+        caret: Some(CONFLICT),
+        label: Some(CHECKED),
+        name: None,
+    }
+}
+
+// Property: a repeated entry is reported, and the compiler's carets stay. The error on one in a
+//   table that wires it too is dropped, and that is no report of the mistake.
+// Relies on: the decision's tests in `duplicate_check_decision.rs`, and the wording's in
+//   `wording.rs`.
+#[test]
+fn a_repeated_entry_is_reported_or_dropped_by_its_macro() {
+    let claim = emitter().run_stage(Some(()), &repeated_entry());
+    let (header, span) = reshaped(claim).expect("the stage reshapes the error");
+    assert_eq!(
+        header,
+        "[CGP-E015] `check_components!` checks `GreeterComponent` twice for `App`"
+    );
+    assert_eq!(span, SpanPolicy::Keep);
+    let mut wiring = emitter();
+    wiring.repeated_in = CheckForm::DelegateAndCheckComponents;
+    let claim = wiring.run_stage(Some(()), &repeated_entry());
+    assert_eq!(claim, Some(Claim::Drop));
+    assert_eq!(wiring.reported_check_mistakes, []);
 }
 
 // Property: a name that two check tables share is reported on both, the labelled one first, without
@@ -238,6 +281,34 @@ fn a_failure_outside_the_gate_asks_no_fact() {
         (
             handle,
             TestDiag {
+                code: Some(120),
+                ..repeated_entry()
+            },
+            0,
+            "another code on conflicting impls",
+        ),
+        (
+            handle,
+            TestDiag {
+                caret: None,
+                ..repeated_entry()
+            },
+            0,
+            "no caret on conflicting impls",
+        ),
+        (None, repeated_entry(), 0, "no handle for conflicting impls"),
+        (
+            handle,
+            TestDiag {
+                caret: Some("a wiring entry"),
+                ..repeated_entry()
+            },
+            1,
+            "no check among conflicting impls",
+        ),
+        (
+            handle,
+            TestDiag {
                 code: Some(599),
                 ..failed_check()
             },
@@ -284,7 +355,7 @@ fn a_failure_outside_the_gate_asks_no_fact() {
 #[test]
 fn a_repeated_mistake_is_dropped() {
     let mut emitter = emitter();
-    for diag in [failed_check(), repeated_name()] {
+    for diag in [failed_check(), repeated_name(), repeated_entry()] {
         assert!(reshaped(emitter.run_stage(Some(()), &diag)).is_some());
         assert_eq!(emitter.run_stage(Some(()), &diag), Some(Claim::Drop));
     }

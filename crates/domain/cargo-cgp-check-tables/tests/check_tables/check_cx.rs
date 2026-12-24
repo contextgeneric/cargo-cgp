@@ -1,22 +1,39 @@
 //! A program with check tables, given as lists, in place of the compiler.
 
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_check_tables::{
-    CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, HasCheckImplType,
+    CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
+    CheckImplReaderComponent, HasCheckImplType, LifetimeTyPrinter, LifetimeTyPrinterComponent,
     ParameterizedComponentRecognizer, ParameterizedComponentRecognizerComponent,
-    PassingParamsLister, PassingParamsListerComponent,
+    PassingParamsLister, PassingParamsListerComponent, TableCheckRecognizer,
+    TableCheckRecognizerComponent,
 };
 use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, HasSpanType, HasTyType, OwnNameTyPrinter,
-    OwnNameTyPrinterComponent, SourceTextReader, SourceTextReaderComponent,
+    ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
+    HasLocalImplType, HasSpanType, HasTyType, LocalImpl, LocalImplLister, LocalImplListerComponent,
+    OwnNameTyPrinter, OwnNameTyPrinterComponent, SourceTextReader, SourceTextReaderComponent,
     SpanTypeProviderComponent, TyTypeProviderComponent,
 };
 use cgp::prelude::*;
 
-/// The place of the one check in a program.
+/// The place of the one check that fails in a program.
 pub const ENTRY: &str = "the entry";
+/// The place of an impl that conflicts with an earlier one.
+pub const CONFLICT: &str = "the later impl";
 
-/// What the compiler says of a program with one check. A definition and a place are their own
-/// names, and a type is the path that it is written by.
+/// An impl that stands at [`CONFLICT`].
+#[derive(Clone)]
+pub struct PlacedImpl {
+    /// The name of the impl.
+    pub impl_did: &'static str,
+    /// The check that it stands for, when it is one.
+    pub check: Option<CheckImpl<CheckCx>>,
+    /// Whether a check macro of CGP's wrote it.
+    pub is_of_table: bool,
+}
+
+/// What the compiler says of a program with one check that fails, and with conflicting impls. A
+/// definition and a place are their own names, and a type is the path that it is written by.
 #[derive(Clone, HasField)]
 pub struct CheckCx {
     /// The impl of the check, which stands at [`ENTRY`].
@@ -27,6 +44,29 @@ pub struct CheckCx {
     pub passing: Vec<&'static str>,
     /// The text at [`ENTRY`].
     pub entry_text: Option<&'static str>,
+    /// The impls at [`CONFLICT`], in the order of the program.
+    pub placed: Vec<PlacedImpl>,
+}
+
+/// The check of `component` at `params` on `context`, by an impl of the name `impl_did` that a
+/// `check_components!` table gives.
+pub fn table_check(
+    impl_did: &'static str,
+    context: &'static str,
+    component: &'static str,
+    params: Option<&'static str>,
+) -> PlacedImpl {
+    PlacedImpl {
+        impl_did,
+        check: Some(CheckImpl::<CheckCx> {
+            impl_did,
+            context,
+            component,
+            params,
+            form: Some(CheckForm::CheckComponents),
+        }),
+        is_of_table: true,
+    }
 }
 
 /// A program that checks `shop::ShowerComponent`, a component with a parameter, on `shop::App`
@@ -43,6 +83,7 @@ pub fn unit_check(passing: &[&'static str]) -> CheckCx {
         parameterized: vec!["shop::ShowerComponent"],
         passing: passing.to_vec(),
         entry_text: Some("ShowerComponent"),
+        placed: Vec::new(),
     }
 }
 
@@ -98,6 +139,77 @@ impl SourceTextReader {
     }
 }
 
+/// The bytes of [`CONFLICT`] are its own, and every other place shares another range.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasSpanType.{Span = &'static str})]
+impl ByteRangeReader {
+    fn byte_range(span: Span) -> ByteRange {
+        match span {
+            CONFLICT => ByteRange { lo: 10, hi: 20 },
+            _ => ByteRange { lo: 30, hi: 40 },
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = &'static str},
+    HasLocalImplType.{open LocalImpl},
+)]
+impl LocalImplLister {
+    fn local_impls_at(
+        &self,
+        #[implicit] placed: &Vec<PlacedImpl>,
+        range: ByteRange,
+    ) -> Vec<LocalImpl> {
+        let is_there = range == ByteRange { lo: 10, hi: 20 };
+        let there = placed.iter().filter(|_| is_there);
+        there
+            .map(|found| LocalImpl {
+                impl_did: found.impl_did,
+                trait_did: "a trait",
+                self_ty: "a type",
+            })
+            .collect()
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = &'static str},
+    HasCheckImplType.{open CheckImpl},
+)]
+impl CheckImplReader {
+    fn check_impl_of(
+        &self,
+        #[implicit] placed: &Vec<PlacedImpl>,
+        impl_did: DefId,
+    ) -> Option<CheckImpl> {
+        let mut named = placed.iter().filter(|found| found.impl_did == impl_did);
+        named.next()?.check.clone()
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl TableCheckRecognizer {
+    fn is_table_check(&self, #[implicit] placed: &Vec<PlacedImpl>, impl_did: DefId) -> bool {
+        let mut named = placed.iter().filter(|found| found.impl_did == impl_did);
+        named.any(|found| found.is_of_table)
+    }
+}
+
+/// Prints the whole path, which the other printer leaves out.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl LifetimeTyPrinter {
+    fn print_ty_with_lifetimes(&self, ty: Ty) -> String {
+        ty.to_owned()
+    }
+}
+
 delegate_components! {
     CheckCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -109,6 +221,11 @@ delegate_components! {
             PassingParamsListerComponent,
             OwnNameTyPrinterComponent,
             SourceTextReaderComponent,
+            ByteRangeReaderComponent,
+            LocalImplListerComponent,
+            CheckImplReaderComponent,
+            TableCheckRecognizerComponent,
+            LifetimeTyPrinterComponent,
         ]: AnswerFromProgram,
     }
 }
