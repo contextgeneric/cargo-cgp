@@ -1,8 +1,8 @@
-//! The questions of which traits belong to CGP's extensible data.
+//! The questions of which traits belong to CGP's extensible data, and of which types can gain one.
 
 use cgp::prelude::*;
 
-use crate::HasDefIdType;
+use crate::{HasDefIdType, HasTyType};
 
 /// Telling a trait of CGP's extensible data from any other.
 #[cgp_component(DataTraitRecognizer)]
@@ -22,4 +22,18 @@ pub trait CanNameDataDerive {
     /// `trait_did` is none of the data traits that a derive alone implements. A type that does not
     /// implement such a trait lacks this derive.
     fn data_derive(&self, trait_did: DefId) -> Option<&'static str>;
+}
+
+/// Checking whether a type can gain a derive.
+#[cgp_component(DeriveChecker)]
+#[use_type(HasTyType.Ty)]
+pub trait CanCheckDerive {
+    /// Whether the program can add `derive` to the declaration of `ty`: the crate being compiled
+    /// declares `ty` itself, and the derive accepts its kind. `ExtractField` and `FromVariant`
+    /// accept an enum, `BuildField` a struct, and `HasFields` either.
+    ///
+    /// None fits a union or a type without a declaration, such as a primitive or a reference.
+    ///
+    /// Precondition: `derive` is one that [`CanNameDataDerive`] names.
+    fn derive_applies(&self, ty: Ty, derive: &str) -> bool;
 }

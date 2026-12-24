@@ -120,6 +120,8 @@ name = "cargo-cgp-data"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-cause",
+ "cargo-cgp-facts",
+ "cargo-cgp-fields",
  "cargo-cgp-partial",
  "cargo-cgp-phrase",
  "cgp",

@@ -6,10 +6,15 @@ use cargo_cgp_bounds::{
     BoundPrinterComponent, DispatchedOwnerFinderComponent, DynProviderReaderComponent,
     DynTraitRecognizerComponent,
 };
+use cargo_cgp_data::{
+    DataBoundReaderComponent, FieldStepListerComponent, MemberNamerComponent,
+    OnlyMethodNamerComponent, OptionalConversionFinderComponent, PartialCounterpartFinderComponent,
+    RequiredStateReaderComponent, SimilarVariantFinderComponent,
+};
 use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
-    DeadEndLookupRecognizerComponent, FieldBoundReaderComponent, SimilarFieldFinderComponent,
-    TyRendererComponent,
+    DeadEndLookupRecognizerComponent, DeriveCheckerComponent, FieldBoundReaderComponent,
+    SimilarFieldFinderComponent, TyRendererComponent,
 };
 use cargo_cgp_fields::{
     CloneCheckerComponent, CopiedTypeReaderComponent, DeclaredFieldFinderComponent,
@@ -34,14 +39,16 @@ use cgp::prelude::*;
 
 use crate::resolve::classify::{
     AskSolverForClone, AskWithProvider, CompareDeclaredNames, CompareKeyDefinitions,
-    CompareWithoutLifetimes, MatchOneArgument, NameTraitOfObligation, PrintFoldedBound,
-    ReadAdaptingImpls, ReadBoundOfJoin, ReadBuilderTarget, ReadConstraintOfImpl, ReadCopyClause,
+    CompareVariantNames, CompareWithoutLifetimes, DecodeTag, FindToOptional, LookUpCounterpart,
+    MatchOneArgument, NameTraitOfObligation, PrintFoldedBound, ReadAdaptingImpls, ReadBoundOfJoin,
+    ReadBuilderTarget, ReadConstraintOfImpl, ReadCopyClause, ReadDataTraitBound, ReadDeclaredKind,
     ReadDelegateBound, ReadFieldDeclaration, ReadHasFieldBound, ReadIsProviderFor,
-    ReadKnownObligation, ReadLookupOfBound, ReadOwnedGetter, ReadShapeOfTy, ReadStructKind,
-    ReadTuplePosition, ReadUnexpandedImpl, ReadUseDynObligation, RecognizeByDefinition,
-    RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchAsDynImpl, SearchDerefImpls,
-    SearchDispatchedOwner, SearchEveryTrait, SearchNamedFields, SearchProviderForImpls,
-    SearchRegistrations, SpellPathCons,
+    ReadKnownObligation, ReadLookupOfBound, ReadOwnedGetter, ReadRequiredMapper, ReadShapeOfTy,
+    ReadStructKind, ReadTuplePosition, ReadUnexpandedImpl, ReadUseDynObligation,
+    RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchAsDynImpl,
+    SearchBuilderSteps, SearchDerefImpls, SearchDispatchedOwner, SearchEveryTrait,
+    SearchNamedFields, SearchProviderForImpls, SearchRegistrations, SearchTraitItems,
+    SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
@@ -53,6 +60,15 @@ delegate_components! {
         DispatchLookupRecognizerComponent: RecognizeTableInParent,
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
+        DeriveCheckerComponent: ReadDeclaredKind,
+        DataBoundReaderComponent: ReadDataTraitBound,
+        MemberNamerComponent: DecodeTag,
+        RequiredStateReaderComponent: ReadRequiredMapper,
+        FieldStepListerComponent: SearchBuilderSteps,
+        SimilarVariantFinderComponent: CompareVariantNames,
+        OnlyMethodNamerComponent: SearchTraitItems,
+        OptionalConversionFinderComponent: FindToOptional,
+        PartialCounterpartFinderComponent: LookUpCounterpart,
         BorrowShapeReaderComponent: ReadShapeOfTy,
         FieldBoundReaderComponent: ReadHasFieldBound,
         SimilarFieldFinderComponent: CompareDeclaredNames,
@@ -100,6 +116,15 @@ check_components! {
         DispatchLookupRecognizerComponent,
         DataTraitRecognizerComponent,
         DataDeriveNamerComponent,
+        DeriveCheckerComponent,
+        DataBoundReaderComponent,
+        MemberNamerComponent,
+        RequiredStateReaderComponent,
+        FieldStepListerComponent,
+        SimilarVariantFinderComponent,
+        OnlyMethodNamerComponent,
+        OptionalConversionFinderComponent,
+        PartialCounterpartFinderComponent,
         BorrowShapeReaderComponent,
         FieldBoundReaderComponent,
         SimilarFieldFinderComponent,

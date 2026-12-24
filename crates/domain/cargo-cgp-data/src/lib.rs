@@ -3,19 +3,39 @@
 #![warn(missing_docs)]
 
 mod answer;
+mod builder_cause;
 mod code;
+mod data_bound;
+mod data_call;
+mod data_cause;
 mod describe;
 mod fix;
 mod groups;
 mod help;
 mod leaves;
+mod member;
+mod missing_trait;
+mod partial_kind;
+mod steps;
+mod variant_cause;
 
 pub use answer::OmitUnsetFieldStep;
+pub use builder_cause::CanNameUnknownField;
 pub use code::{
     DEP_DATA_TRAIT_UNIMPLEMENTED, DEP_FIELD_ALREADY_SET, DEP_FIELD_NOT_OPTIONAL,
     DEP_FIELDS_NOT_SET, DEP_MISSING_VARIANT, DEP_PARTIAL_LACKS_DATA_TRAIT,
     DEP_VARIANT_ALREADY_EXTRACTED, DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED,
 };
+pub use data_bound::{
+    CanReadDataBound, DataBound, DataBoundReader, DataBoundReaderComponent, DataOperation,
+    HasDataBoundType,
+};
+pub use data_call::{
+    CanFindOptionalConversion, CanFindPartialCounterpart, CanNameOnlyMethod, DataCall,
+    HasDataCallType, OnlyMethodNamer, OnlyMethodNamerComponent, OptionalConversionFinder,
+    OptionalConversionFinderComponent, PartialCounterpartFinder, PartialCounterpartFinderComponent,
+};
+pub use data_cause::CanNameDataCause;
 pub use describe::{
     DescribeDataTraitUnimplemented, DescribeFieldAlreadySet, DescribeFieldNotOptional,
     DescribeFieldsNotSet, DescribeMissingVariant, DescribePartialLacksDataTrait,
@@ -31,3 +51,9 @@ pub use leaves::{
     MissingVariant, PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch,
     VariantsNotExtracted,
 };
+pub use member::{
+    CanFindSimilarVariant, CanNameMember, CanReadRequiredState, MemberNamer, MemberNamerComponent,
+    RequiredStateReader, RequiredStateReaderComponent, SimilarVariantFinder,
+    SimilarVariantFinderComponent,
+};
+pub use steps::{CanListFieldSteps, FieldStepLister, FieldStepListerComponent};

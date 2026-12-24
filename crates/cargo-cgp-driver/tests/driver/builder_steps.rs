@@ -1,7 +1,7 @@
 //! The questions on a builder step, answered by the compiler's context.
 
+use cargo_cgp_data::CanListFieldSteps as _;
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::query::builder_steps_setting;
 use cargo_cgp_facts::{BuilderStepMarker, CanNameBuilderStepMethod as _, CanReadBuilderStep as _};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
@@ -75,7 +75,7 @@ fn another_trait_is_no_step() {
 /// Check the steps that set the field `field` of `target`, over the program `items`.
 fn check_setting(items: &str, target: &str, field: &str, expected: &[&str]) {
     with_subject(items, &format!("Subject = {target}"), |cx, ty, _| {
-        let found = builder_steps_setting(cx.tcx, ty, field);
+        let found = cx.field_steps(ty, field);
         assert_eq!(found, expected, "`{field}` of `{target}`");
     });
 }

@@ -42,8 +42,9 @@ pub use component::{
     KeyedTraitFinder, KeyedTraitFinderComponent, ProviderTraitFinder, ProviderTraitFinderComponent,
 };
 pub use data_trait::{
-    CanNameDataDerive, CanRecognizeDataTrait, DataDeriveNamer, DataDeriveNamerComponent,
-    DataTraitRecognizer, DataTraitRecognizerComponent,
+    CanCheckDerive, CanNameDataDerive, CanRecognizeDataTrait, DataDeriveNamer,
+    DataDeriveNamerComponent, DataTraitRecognizer, DataTraitRecognizerComponent, DeriveChecker,
+    DeriveCheckerComponent,
 };
 pub use dead_end_lookup::{
     CanRecognizeDeadEndLookup, DeadEndLookupRecognizer, DeadEndLookupRecognizerComponent,

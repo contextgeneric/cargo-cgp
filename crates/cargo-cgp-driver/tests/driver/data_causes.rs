@@ -6,7 +6,7 @@ use cargo_cgp_data::{
     MissingVariant, PartialLacksDataTrait, StepsFix, SuggestedCall, VariantAlreadyExtracted,
     VariantTypeMismatch, VariantsNotExtracted,
 };
-use cargo_cgp_driver::resolve::classify::derive_applies;
+use cargo_cgp_facts::CanCheckDerive as _;
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_partial::PartialKind;
@@ -401,7 +401,7 @@ fn a_derive_applies_to_its_kinds() {
         ("Option<u8>", false, false, false),
         ("&'static Plain", false, false, false),
     ] {
-        with_subject(SHOP, &format!("Subject = {ty}"), |_, subject, _| {
+        with_subject(SHOP, &format!("Subject = {ty}"), |cx, subject, _| {
             for (derive, expected) in [
                 ("HasFields", fields),
                 ("BuildField", builds),
@@ -409,7 +409,7 @@ fn a_derive_applies_to_its_kinds() {
                 ("FromVariant", extracts),
             ] {
                 assert_eq!(
-                    derive_applies(subject, derive),
+                    cx.derive_applies(subject, derive),
                     expected,
                     "`{derive}` on `{ty}`"
                 );

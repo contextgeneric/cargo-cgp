@@ -3,6 +3,7 @@
 use std::marker::PhantomData;
 
 use cargo_cgp_bounds::{CanNameAssocTypeMismatch as _, CanNameOrdinaryBound as _};
+use cargo_cgp_data::{CanNameDataCause as _, CanNameUnknownField as _};
 use cargo_cgp_facts::{CanDecodeSymbol as _, CanReadFieldBound as _, ProjectionMismatch};
 use cargo_cgp_fields::{CanNameCopiedFieldMismatch as _, CanNameFieldCause as _};
 use cargo_cgp_leaf::Leaf;
@@ -11,24 +12,25 @@ use cargo_cgp_wiring::CanDecideNamespaceLookup as _;
 use cgp::core::field::impls::CanUpcast as _;
 use rustc_middle::ty::{self, Ty};
 
-use crate::resolve::classify::{bound_shape_leaf, classify_data_leaf, unset_builder_field};
+use crate::resolve::classify::{bound_shape_leaf, unset_builder_field};
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::RustcFactTypes;
 
 /// Classify the terminal predicate a dependency chain bottoms out on, or `None` when it is a
 /// `DelegateComponent` routing dead-end rather than a root cause ([`delegate_leaf_shape`]). The
 /// walk never hands it an unmet `CanUseComponent` or `IsProviderFor`, which it drops as plumbing
-/// before descending. A `HasField` whose tag spells a name becomes the [`field_cause`], a
-/// [`Leaf::FieldTypeMismatch`] when its branch carried an unmet projection (`mismatch` is `Some`)
-/// and otherwise a [`Leaf::Field`], or a [`Leaf::FieldsNotSet`] on a builder that does not hold the
-/// field; one whose tag spells none, such as an `Index`, goes on as any other bound, with an unmet
-/// projection too; an owned `#[implicit]` read's `ValueGetter` projection is a
-/// [`Leaf::FieldTypeMismatch`] as well ([`copied_field_type_mismatch`]); a branch whose unmet
-/// projection is on the associated type of any *other* trait becomes a [`Leaf::AssocTypeMismatch`];
-/// an unmet `DelegateComponent<Marker>`, a component the context does not wire, becomes a
-/// [`Leaf::MissingWiring`] naming that component marker (or, for a redirect path, a
-/// [`Leaf::MissingRedirectWiring`] on the context and a [`Leaf::MissingDispatchEntry`] on an
-/// aggregate provider); an unmet namespace lookup (`Path: DefaultNamespace<Table>` or a user
+/// before descending. A requirement on extensible data becomes its [`data_cause`], or a
+/// [`Leaf::Field`] for the update of a field that the struct lacks. A `HasField` whose tag spells a
+/// name becomes the [`field_cause`], a [`Leaf::FieldTypeMismatch`] when its branch carried an unmet
+/// projection (`mismatch` is `Some`) and otherwise a [`Leaf::Field`], or a [`Leaf::FieldsNotSet`]
+/// on a builder that does not hold the field; one whose tag spells none, such as an `Index`, goes
+/// on as any other bound, with an unmet projection too; an owned `#[implicit]` read's `ValueGetter`
+/// projection is a [`Leaf::FieldTypeMismatch`] as well ([`copied_field_type_mismatch`]); a branch
+/// whose unmet projection is on the associated type of any *other* trait becomes a
+/// [`Leaf::AssocTypeMismatch`]; an unmet `DelegateComponent<Marker>`, a component the context does
+/// not wire, becomes a [`Leaf::MissingWiring`] naming that component marker (or, for a redirect
+/// path, a [`Leaf::MissingRedirectWiring`] on the context and a [`Leaf::MissingDispatchEntry`] on
+/// an aggregate provider); an unmet namespace lookup (`Path: DefaultNamespace<Table>` or a user
 /// `cgp_namespace!` trait), a `RedirectLookup` whose path the table does not terminate, becomes a
 /// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
 /// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; a `#[cgp_auto_dispatch]` walk's
@@ -37,6 +39,7 @@ use crate::resolve::query::RustcFactTypes;
 ///
 /// [`copied_field_type_mismatch`]:
 ///     cargo_cgp_fields::CanNameCopiedFieldMismatch::copied_field_type_mismatch
+/// [`data_cause`]: cargo_cgp_data::CanNameDataCause::data_cause
 /// [`delegate_leaf_shape`]: cargo_cgp_providers::CanDecideDelegateLeaf::delegate_leaf_shape
 /// [`field_cause`]: cargo_cgp_fields::CanNameFieldCause::field_cause
 /// [`ordinary_bound`]: cargo_cgp_bounds::CanNameOrdinaryBound::ordinary_bound
@@ -49,9 +52,15 @@ pub fn classify_leaf<'tcx>(
 ) -> Option<Leaf> {
     let tcx = cx.tcx;
     // An extensible-data operation's bound names the field or variant whose state its partial value
-    // records, read off the presence markers before the generic shapes below claim it.
-    if let Some(leaf) = classify_data_leaf(tcx, leaf_ref, parent, mismatch) {
-        return Some(leaf);
+    // records, read off the presence markers before the generic shapes below claim it. An update of
+    // a field that the struct lacks is the field's cause.
+    if mismatch.is_none()
+        && let Some(field) = cx.unknown_field_update(leaf_ref)
+    {
+        return Some(Leaf::Field(field));
+    }
+    if let Some(leaf) = cx.data_cause(leaf_ref, parent, mismatch.as_ref()) {
+        return Some(leaf.upcast(PhantomData::<Leaf>));
     }
     // An owned `#[implicit]` read of a field of another type fails on its getter's `Value`. That
     // projection names the field, as a `HasField` projection does.

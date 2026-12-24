@@ -98,7 +98,8 @@ More questions have a trait each:
   `CanNameBuilderStepMethod` which method runs the step. `CanReadDispatchWalk` asks which method a
   hidden trait runs on the variants of an enum, and `CanReadDispatchStep` which variant is next.
   `CanRecognizeDataTrait` asks whether a trait belongs to CGP's extensible data, and
-  `CanNameDataDerive` which derive implements it.
+  `CanNameDataDerive` which derive implements it. `CanCheckDerive` asks whether the program can add
+  such a derive to a type.
 
 In `cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
 there.

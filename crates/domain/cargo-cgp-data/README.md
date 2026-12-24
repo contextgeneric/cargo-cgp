@@ -46,8 +46,14 @@ assert_eq!(
 );
 ```
 
-Each kind of cause is a plain struct, and a context chooses the provider that words it. The compiler
-side of `cargo-cgp` finds the causes, and this crate never sees a compiler type.
+It also finds the cause in a requirement on extensible data. The type of a half-built struct or a
+half-matched enum records which fields are set and which variants are left. `CanNameDataCause` reads
+these states and names the field or the variant that an operation finds in the wrong one, or the
+derive that a type lacks. `CanNameUnknownField` names a field that a builder step sets and the struct
+does not have. Each asks its context for the facts about the program that it needs, such as which
+builder steps set a field. The compiler side of `cargo-cgp` answers them, so this crate never sees a
+compiler type. Each kind of cause is a plain struct, and a context chooses the provider that words
+it.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
