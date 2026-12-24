@@ -71,7 +71,8 @@ More questions have a trait each:
   type stands for. `CanReadBorrowShape` asks how a field of a type is borrowed. `CanRenderTy` asks
   how a message names a type, with a list of types as its macro, and `CanPrintTy` how the compiler
   prints it. `CanNameType` asks for the name of its declaration alone. `CanRecognizeNil` asks
-  whether a type is the empty list.
+  whether a type is the empty list. A `ProjectionMismatch` is a requirement on an associated
+  type that does not hold, with the associated type, its owner, and the type that is required.
 - **Components:** `CanFindProviderTrait` and `CanFindConsumerTrait` ask which of a component's two
   traits belongs to the other. `CanReadComponentKey` asks which key wires a provider trait, and
   `CanFindKeyedTrait` which provider trait a key wires. `CanReadComponentParams` asks for the names

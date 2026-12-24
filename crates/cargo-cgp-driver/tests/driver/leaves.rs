@@ -2,7 +2,8 @@
 
 use cargo_cgp_bounds::AssocTypeMismatch;
 use cargo_cgp_driver::resolve::classify::classify_leaf;
-use cargo_cgp_driver::resolve::query::ProjectionMismatch;
+use cargo_cgp_driver::resolve::query::RustcFactTypes;
+use cargo_cgp_facts::ProjectionMismatch;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wiring::{MissingDispatchEntry, MissingWiring, MissingWiringFix};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
@@ -80,8 +81,10 @@ fn an_associated_type_without_an_impl_reads_as_unknown() {
             .expect("`HasUnit` has an item")
             .def_id;
         let trait_ref = ty::TraitRef::new(cx.tcx, trait_did, [context]);
-        let mismatch = ProjectionMismatch {
+        let mismatch = ProjectionMismatch::<RustcFactTypes<'_>> {
             trait_ref,
+            trait_did,
+            owner: context,
             assoc_did,
             alias: Ty::new_projection(cx.tcx, ty::IsRigid::No, assoc_did, [context]),
             expected,

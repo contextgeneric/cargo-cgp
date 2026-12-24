@@ -1,33 +1,21 @@
 //! Surfacing an associated-type mismatch the trait-clause walk cannot see.
 
+use cargo_cgp_facts::ProjectionMismatch;
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode};
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCtxt;
 
-use crate::resolve::query::{holds_projection, impls_concrete_first, is_cgp_item, match_impl};
-
-/// An unmet associated-type projection carried by the impl that would satisfy an obligation:
-/// `<Ctx as HasField<Symbol!("height")>>::Value == f64`, or `<Ctx as HasErrorType>::Error ==
-/// AppError`. The trait bound itself holds, so the walk reaches it only through the branch where
-/// every trait-clause dependency held.
-#[derive(Clone, Copy)]
-pub struct ProjectionMismatch<'tcx> {
-    /// The trait ref the projection is taken on (`Ctx: HasErrorType`): the terminal the tree shows.
-    pub trait_ref: ty::TraitRef<'tcx>,
-    /// The associated item being projected (`Error`), so the leaf can name it.
-    pub assoc_did: DefId,
-    /// The projected type `<Ctx as HasErrorType>::Error` as a non-rigid alias, region-erased and
-    /// free of inference variables, so the leaf can normalize it to the type the owner supplies.
-    pub alias: Ty<'tcx>,
-    /// The type the projection is required to equal (`AppError`).
-    pub expected: Ty<'tcx>,
-}
+use crate::resolve::query::{
+    RustcFactTypes, holds_projection, impls_concrete_first, is_cgp_item, match_impl,
+};
 
 /// When the impl that satisfies `pred`'s trait obligation carries an unmet associated-type
-/// projection, return it. This covers two shapes of the same failure: a `HasField` value type (a
-/// field present with the wrong type) and any other associated type, most often a CGP [abstract
+/// projection, return it. The trait bound itself holds then, so the walk reaches the failure only
+/// through the branch where every trait-clause dependency held. This covers two shapes of the same
+/// failure: a `HasField` value type (a field present with the wrong type) and any other associated
+/// type, most often a CGP [abstract
 /// type](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/concepts/abstract-types.md)
 /// a provider pinned with the `#[use_type(Trait.{Assoc = Concrete})]` equality form while the
 /// context bound it to something else. `None` when the impl carries no unmet projection.
@@ -42,7 +30,7 @@ pub struct ProjectionMismatch<'tcx> {
 pub fn projection_mismatch<'tcx>(
     tcx: TyCtxt<'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
-) -> Option<ProjectionMismatch<'tcx>> {
+) -> Option<ProjectionMismatch<RustcFactTypes<'tcx>>> {
     // Prefer a concrete-`Self` impl, falling back to a blanket, exactly as
     // `impl_where_obligations` does. For a provider trait both the concrete provider impl (which
     // carries the projection) and the delegation blanket (`impl<.., P> Provider<..> for P`, which
@@ -65,7 +53,7 @@ fn impl_projection_mismatch<'tcx>(
     tcx: TyCtxt<'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
     impl_did: DefId,
-) -> Option<Option<ProjectionMismatch<'tcx>>> {
+) -> Option<Option<ProjectionMismatch<RustcFactTypes<'tcx>>>> {
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
     let ocx = ObligationCtxt::new(&infcx);
     let impl_args = match_impl(&ocx, pred.map_bound(|p| p.trait_ref), impl_did)?;
@@ -88,8 +76,8 @@ fn impl_projection_mismatch<'tcx>(
 pub fn unmet_projection<'tcx>(
     tcx: TyCtxt<'tcx>,
     clauses: impl IntoIterator<Item = ty::Clause<'tcx>>,
-) -> Option<ProjectionMismatch<'tcx>> {
-    let mut fallback: Option<ProjectionMismatch<'tcx>> = None;
+) -> Option<ProjectionMismatch<RustcFactTypes<'tcx>>> {
+    let mut fallback: Option<ProjectionMismatch<RustcFactTypes<'tcx>>> = None;
     for clause in clauses {
         // An unconstrained impl parameter leaves inference vars behind; such a projection
         // cannot be re-checked in a fresh context, so skip it (regions are erased below).
@@ -116,8 +104,11 @@ pub fn unmet_projection<'tcx>(
         if holds_projection(tcx, proj) {
             continue;
         }
-        let mismatch = ProjectionMismatch {
-            trait_ref: projection.trait_ref(tcx),
+        let trait_ref = projection.trait_ref(tcx);
+        let mismatch = ProjectionMismatch::<RustcFactTypes<'_>> {
+            trait_ref,
+            trait_did: trait_ref.def_id,
+            owner: trait_ref.self_ty(),
             assoc_did: projection.expect_projection_def_id(),
             // Built non-rigid so the leaf's normalization is allowed to reduce it; a rigid alias
             // would come back unchanged under the next-generation solver the driver runs.
@@ -126,12 +117,7 @@ pub fn unmet_projection<'tcx>(
         };
         // A `HasField` value type is the more specific classification, so it wins outright; any
         // other associated type is remembered and reported only if no `HasField` one turns up.
-        if is_cgp_item(
-            tcx,
-            mismatch.trait_ref.def_id,
-            HAS_FIELD_TRAIT,
-            CGP_FIELD_CRATE,
-        ) {
+        if is_cgp_item(tcx, mismatch.trait_did, HAS_FIELD_TRAIT, CGP_FIELD_CRATE) {
             return Some(mismatch);
         }
         fallback.get_or_insert(mismatch);

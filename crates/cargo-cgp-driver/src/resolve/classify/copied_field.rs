@@ -2,7 +2,9 @@
 //! is not `Copy`, and a field of another type than the argument's.
 
 use cargo_cgp_borrow_shape::BorrowShape;
-use cargo_cgp_facts::{BorrowShapeReader, BorrowShapeReaderComponent, HasTyType};
+use cargo_cgp_facts::{
+    BorrowShapeReader, BorrowShapeReaderComponent, HasTyType, ProjectionMismatch,
+};
 use cargo_cgp_fields::{CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch};
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, CLONE_FIELD_TYPE, COPY_FIELD_TYPE, USE_CONTEXT_TYPE,
@@ -16,7 +18,7 @@ use rustc_span::sym;
 use crate::resolve::classify::{builder_target, field_type};
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{
-    HasTcx, ProjectionMismatch, decode_symbol, holds, is_cgp_item, projected_type,
+    HasTcx, RustcFactTypes, decode_symbol, holds, is_cgp_item, projected_type,
 };
 
 /// The cause that the obligation `node` states itself for a bare owned `#[implicit]` read of a
@@ -92,7 +94,7 @@ pub fn copied_field_leaf<'tcx>(
 /// - the struct declares a field of that name, whose type the leaf names.
 pub fn copied_field_type_mismatch<'tcx>(
     tcx: TyCtxt<'tcx>,
-    mismatch: ProjectionMismatch<'tcx>,
+    mismatch: ProjectionMismatch<RustcFactTypes<'tcx>>,
 ) -> Option<Leaf> {
     let (name, context) = owned_read(
         tcx,

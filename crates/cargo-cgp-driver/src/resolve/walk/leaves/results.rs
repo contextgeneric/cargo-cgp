@@ -1,6 +1,7 @@
 //! Building the sub-result of a node that ends a path: a terminal leaf, a cause, or a projection
 //! mismatch.
 
+use cargo_cgp_facts::ProjectionMismatch;
 use cargo_cgp_leaf::Leaf;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
@@ -9,7 +10,7 @@ use crate::resolve::cache::{SubResult, pred_fingerprint};
 use crate::resolve::classify::classify_leaf;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::label_for;
-use crate::resolve::query::ProjectionMismatch;
+use crate::resolve::query::RustcFactTypes;
 
 /// Build the sub-result for a terminal leaf `leaf_ref` (a `HasField`, an impl-less bound, or a
 /// foreign bound with nothing to follow). Drops a leaf still carrying a call-site placeholder (an
@@ -65,7 +66,7 @@ pub fn projection_result<'tcx>(
     erased: ty::PolyTraitClause<'tcx>,
     parent_ref: ty::TraitRef<'tcx>,
     context: Ty<'tcx>,
-    mismatch: ProjectionMismatch<'tcx>,
+    mismatch: ProjectionMismatch<RustcFactTypes<'tcx>>,
     self_fp: Fingerprint,
 ) -> SubResult {
     let tcx = cx.tcx;

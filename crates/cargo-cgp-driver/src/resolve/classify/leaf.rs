@@ -3,7 +3,7 @@
 use std::marker::PhantomData;
 
 use cargo_cgp_bounds::{AssocTypeMismatch, Bound};
-use cargo_cgp_facts::CanRecognizeDeadEndLookup as _;
+use cargo_cgp_facts::{CanRecognizeDeadEndLookup as _, ProjectionMismatch};
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue, FieldTypeMismatch};
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
 use cargo_cgp_leaf::Leaf;
@@ -21,8 +21,8 @@ use crate::resolve::classify::{
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
-    ProjectionMismatch, abstract_type_component_marker, decode_symbol, is_cgp_item,
-    owner_has_impl_of, projected_type, type_name,
+    RustcFactTypes, abstract_type_component_marker, decode_symbol, is_cgp_item, owner_has_impl_of,
+    projected_type, type_name,
 };
 
 /// Classify the terminal predicate a dependency chain bottoms out on, or `None` when it is a
@@ -51,7 +51,7 @@ pub fn classify_leaf<'tcx>(
     leaf_ref: ty::TraitRef<'tcx>,
     context: Ty<'tcx>,
     parent: Option<ty::TraitRef<'tcx>>,
-    mismatch: Option<ProjectionMismatch<'tcx>>,
+    mismatch: Option<ProjectionMismatch<RustcFactTypes<'tcx>>>,
 ) -> Option<Leaf> {
     let tcx = cx.tcx;
     // An extensible-data operation's bound names the field or variant whose state its partial value
@@ -117,7 +117,7 @@ fn field_leaf<'tcx>(
     leaf_ref: ty::TraitRef<'tcx>,
     name: String,
     parent: Option<ty::TraitRef<'tcx>>,
-    mismatch: Option<ProjectionMismatch<'tcx>>,
+    mismatch: Option<ProjectionMismatch<RustcFactTypes<'tcx>>>,
 ) -> Leaf {
     let owner = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
     if mismatch.is_none()
@@ -180,16 +180,16 @@ fn field_leaf<'tcx>(
 /// walk's step, the owner is the [`dispatch_mismatch_owner`], which gives the type.
 fn assoc_type_mismatch<'tcx>(
     tcx: TyCtxt<'tcx>,
-    mismatch: ProjectionMismatch<'tcx>,
+    mismatch: ProjectionMismatch<RustcFactTypes<'tcx>>,
     parent: Option<ty::TraitRef<'tcx>>,
 ) -> Leaf {
-    let trait_did = mismatch.trait_ref.def_id;
+    let trait_did = mismatch.trait_did;
     // Below a dispatch walk's step, the owner is what gives the variant's type, and the help says
     // that it must give the first variant's.
     let dispatched = dispatch_mismatch_owner(tcx, mismatch.trait_ref, parent);
     let owner = match dispatched {
         Some(dispatched) => dispatched.owner,
-        None => tcx.erase_and_anonymize_regions(mismatch.trait_ref.self_ty()),
+        None => mismatch.owner,
     };
     let named_trait = dispatched.map_or(trait_did, |dispatched| dispatched.trait_did);
     let actual = projected_type(tcx, mismatch.alias)

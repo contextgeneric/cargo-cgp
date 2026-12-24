@@ -18,6 +18,7 @@ mod macro_impl;
 mod namespace;
 mod owner_impl;
 mod path;
+mod projection_mismatch;
 mod rendered_ty;
 mod solver;
 mod symbol;
@@ -69,6 +70,7 @@ pub use path::{
     CanRecognizeNil, CanSplitPath, NilRecognizer, NilRecognizerComponent, PathSplitter,
     PathSplitterComponent,
 };
+pub use projection_mismatch::{HasProjectionMismatchType, ProjectionMismatch};
 pub use rendered_ty::{
     CanPrintTy, CanRenderTy, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
 };
