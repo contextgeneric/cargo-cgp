@@ -74,15 +74,20 @@ fn a_kept_rustc_header_is_never_a_dedup_key() {
     assert!(!ledger.check_and_record(None, || "another body".to_owned(), &[rustc_header]));
 }
 
-// Property: a headline with the code of a chain's step, `[CGP-E1xx]`, is never a key, since only a
-//   class's code opens with `[CGP-E0` (`DedupLedger::check_and_record`'s doc).
+// Property: a headline with a code from `CGP-E100` on, which names a step of a chain or its root
+//   cause, is never a key, since only a class's code opens with `[CGP-E0`
+//   (`DedupLedger::check_and_record`'s doc).
 #[test]
-fn a_chain_step_headline_is_never_a_dedup_key() {
-    let mut ledger = DedupLedger::new();
-    let step = "[CGP-E110] missing field `name` on `App`";
-    assert!(!ledger.check_and_record(Some("cause"), no_text, &[step]));
-    assert!(!ledger.records_header(step));
-    assert!(!ledger.check_and_record(None, || "another body".to_owned(), &[step]));
+fn a_chain_headline_is_never_a_dedup_key() {
+    for headline in [
+        "[CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetHello`",
+        "[CGP-E110] missing field `name` on `App`",
+    ] {
+        let mut ledger = DedupLedger::new();
+        assert!(!ledger.check_and_record(Some("cause"), no_text, &[headline]));
+        assert!(!ledger.records_header(headline));
+        assert!(!ledger.check_and_record(None, || "another body".to_owned(), &[headline]));
+    }
 }
 
 // Property: the header key works one way, so a resolved report is kept even when a declined report

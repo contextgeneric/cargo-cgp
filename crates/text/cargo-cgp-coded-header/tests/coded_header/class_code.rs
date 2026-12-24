@@ -11,7 +11,10 @@ fn only_a_leading_code_below_100_is_a_class_code() {
             "[CGP-E001] the consumer trait `CanGreet` is not implemented",
             true,
         ),
-        ("[CGP-E083] the log field `user` has no value", true),
+        (
+            "[CGP-E083] the log field `token` has the type `Token`, which is not a `LogValue`",
+            true,
+        ),
         // A step of a chain, and a root cause.
         ("[CGP-E101] consumer trait impl `CanGreet`", false),
         ("[CGP-E110] missing field `name` on `App`", false),

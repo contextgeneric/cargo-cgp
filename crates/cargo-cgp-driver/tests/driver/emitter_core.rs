@@ -151,12 +151,12 @@ fn a_resolved_failure_drops_a_declined_one_of_its_class() {
 #[test]
 fn only_a_reworded_class_headline_waits_for_the_flush() {
     const CLASS: &str = "[CGP-E002] the provider trait `Greeter` is not implemented";
-    const CHAIN_STEP: &str = "[CGP-E110] missing field `name` on `App`";
+    const ROOT_CAUSE: &str = "[CGP-E110] missing field `name` on `App`";
     source::with_source(SOURCE, |_, span| {
         for (message, rewritten, waits) in [
             (CLASS, true, true),
             (CLASS, false, false),
-            (CHAIN_STEP, true, false),
+            (ROOT_CAUSE, true, false),
             (FAILURE, true, false),
         ] {
             let mut core = EmitterCore::<CoreOnly>::new(Unreached, None, "the issue tracker");

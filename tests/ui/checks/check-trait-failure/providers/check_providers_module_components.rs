@@ -1,6 +1,6 @@
 //! `#[check_providers(GreetAndBye)]` over two components whose markers rustc names by their module.
 //!
-//! `legacy` declares two other markers with the same names, so rustc writes the checked ones as
+//! `legacy` declares two other types with the same names, so rustc writes the checked markers as
 //! `greeting::GreeterComponent` and `greeting::FarewellComponent`. Both errors share the caret on
 //! `GreetAndBye`. The tool reads each error's component from its message, in that longer spelling,
 //! and gives each its own `[CGP-E002]` block: `Greeter` needs `name`, and `Farewell` needs `title`.

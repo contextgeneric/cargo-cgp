@@ -9,7 +9,7 @@ Context-Generic Programming (CGP) extends Rust with pluggable trait implementati
 rewrites the compiler errors that a mistake in wiring them gives. A headline that it writes starts
 with a code in brackets, which names the class of the mistake. This crate takes such a headline
 apart, and tells it from one that the tool did not write. It also tells the code of a class from the
-codes that the tool gives to the steps of a dependency chain:
+codes that the tool gives to the steps of a dependency chain and to its root cause:
 
 ```rust
 use cargo_cgp_coded_header::{carries_class_code, split_code};
