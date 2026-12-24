@@ -1,5 +1,5 @@
-//! The unit tests of the mistakes in colliding wiring entries: their wording and their plans, and
-//! the signal, the decision, and the stage of an orphan error.
+//! The unit tests of the mistakes in colliding wiring entries and in orphan registrations: their
+//! wording and their plans, and their signals, their decisions, and their stages.
 //!
 //! One test target per crate, with a module per subject, keeps the crate to a single test binary.
 

@@ -1,4 +1,8 @@
+pub mod conflict_cx;
+pub mod conflict_decision;
+pub mod conflict_stage;
 pub mod conflicts;
+pub mod diag;
 pub mod fact_cx;
 pub mod orphan;
 pub mod orphan_decision;

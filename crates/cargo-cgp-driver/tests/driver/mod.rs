@@ -7,6 +7,7 @@ pub mod call_traits;
 pub mod causes;
 pub mod cgp_impl_misuse;
 pub mod components;
+pub mod conflicts;
 pub mod containment;
 pub mod copied_field_causes;
 pub mod crate_facts;

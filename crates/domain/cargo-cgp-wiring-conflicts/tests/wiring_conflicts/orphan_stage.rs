@@ -4,49 +4,26 @@
 use std::cell::Cell;
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
+use cargo_cgp_facts::SpanTypeProviderComponent;
 use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
-    CanRunStage, DiagnosticReader, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
-    FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, Reshape, StageComponent,
+    CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
+    FactCxBuilderComponent, Reshape, StageComponent,
 };
 use cargo_cgp_wiring_conflicts::{OrphanConflictStage, PlanOrphanConflict};
 use cgp::prelude::*;
 
+use crate::wiring_conflicts::diag::{ReadTestDiag, TestDiag};
 use crate::wiring_conflicts::fact_cx::{TestFactCx, TestSpan, bytes, registration};
 
 /// rustc's message of the `E0210` on a registration.
 const ORPHAN_PARAM: &str =
     "type parameter `__Components__` must be used as an argument to some local type";
 
-/// What the stage reads of a diagnostic.
-struct TestDiag {
-    code: Option<u32>,
-    message: &'static str,
-    caret: Option<TestSpan>,
-}
-
 /// A context that runs the stage alone, and counts the fact contexts that it builds.
 struct TestEmitter {
     facts: TestFactCx,
     built: Cell<usize>,
-}
-
-/// Reads a [`TestDiag`].
-#[cgp_impl(new ReadTestDiag)]
-#[use_type(HasDiagnosticType.{Diagnostic = TestDiag}, HasSpanType.{Span = TestSpan})]
-impl DiagnosticReader {
-    fn code(diag: &Diagnostic) -> Option<u32> {
-        diag.code
-    }
-
-    fn main_message(diag: &Diagnostic) -> Option<&str> {
-        Some(diag.message)
-    }
-
-    fn primary_span(diag: &Diagnostic) -> Option<Span> {
-        diag.caret
-    }
 }
 
 /// Gives the test's facts, over a handle that stands for the compiler's.
@@ -88,11 +65,12 @@ fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape<TestEmitter
 fn error(code: u32, message: &'static str, lo: u32, hi: u32) -> TestDiag {
     TestDiag {
         code: Some(code),
-        message,
+        message: Some(message),
         caret: Some(TestSpan {
             range: bytes(lo, hi),
             from_cgp_macro: false,
         }),
+        labels: Vec::new(),
     }
 }
 
