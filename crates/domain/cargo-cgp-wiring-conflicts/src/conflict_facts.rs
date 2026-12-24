@@ -76,18 +76,6 @@ pub trait CanDescribeNamespace {
     fn describe_namespace(&self, impl_did: DefId) -> String;
 }
 
-/// Telling whether a type is, or holds, a parameter of its impl.
-#[cgp_component(ParamRecognizer)]
-#[use_type(HasTyType.Ty)]
-pub trait CanRecognizeParam {
-    /// Whether `ty` is a type parameter itself, as the key of an entry for every key is.
-    fn is_type_param(&self, ty: Ty) -> bool;
-
-    /// Whether `ty` is or holds a parameter of the impl that names it: a type, a lifetime, or a
-    /// constant.
-    fn holds_param(&self, ty: Ty) -> bool;
-}
-
 /// Comparing the keys of two entries, each of which may hold parameters of its impl.
 #[cgp_component(KeyComparer)]
 #[use_type(HasTyType.Ty, HasConflictSideType.ConflictSide)]

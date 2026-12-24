@@ -72,8 +72,9 @@ More questions have a trait each:
   how a message names a type, with a list of types as its macro, and `CanPrintTy` how the compiler
   prints it. `CanPrintTyByOwnName` prints it too, with each type by its name alone. `CanNameType`
   asks for the name of its declaration alone. `CanRecognizeNil` asks whether a type is the empty
-  list. A `ProjectionMismatch` is a requirement on an associated type that does not hold, with the
-  associated type, its owner, and the type that is required.
+  list, and `CanRecognizeParam` whether it is or holds a generic parameter. A `ProjectionMismatch`
+  is a requirement on an associated type that does not hold, with the associated type, its owner,
+  and the type that is required.
 - **Fields:** `CanReadFieldBound` asks which type a requirement on a field is on, and which field it
   names. `CanFindSimilarField` asks which field of a struct a program meant by a name that no field
   has.

@@ -6,15 +6,15 @@ use cargo_cgp_facts::{
     ComponentParamsReaderComponent, DefIdTypeProviderComponent, DelegateReader,
     DelegateReaderComponent, HasDefIdType, HasSpanType, HasTyType, HasWiringEntryType,
     JoinedDelegateReader, JoinedDelegateReaderComponent, KeyDescriber, KeyDescriberComponent,
-    NamespaceRecognizer, NamespaceRecognizerComponent, RedirectReader, RedirectReaderComponent,
-    SpanTypeProviderComponent, TyPrinter, TyPrinterComponent, TyTypeProviderComponent, WiringEntry,
-    WiringEntryLister, WiringEntryListerComponent,
+    NamespaceRecognizer, NamespaceRecognizerComponent, ParamRecognizer, ParamRecognizerComponent,
+    RedirectReader, RedirectReaderComponent, SpanTypeProviderComponent, TyPrinter,
+    TyPrinterComponent, TyTypeProviderComponent, WiringEntry, WiringEntryLister,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
     ConflictSide, HasConflictSideType, HasLocalImplType, KeyComparer, KeyComparerComponent,
     LocalImpl, LocalImplLister, LocalImplListerComponent, NamespaceDescriber,
-    NamespaceDescriberComponent, ParamRecognizer, ParamRecognizerComponent,
-    ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
+    NamespaceDescriberComponent, ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;

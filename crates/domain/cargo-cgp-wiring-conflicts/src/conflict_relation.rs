@@ -2,14 +2,14 @@
 
 use cargo_cgp_facts::{
     CanDescribeKey, CanPrintTy, CanReadComponentParams, CanReadDelegate, CanReadJoinedDelegate,
-    CanReadRedirect, HasTyType,
+    CanReadRedirect, CanRecognizeParam, HasTyType,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
 use crate::{
-    CanCompareKeys, CanRecognizeParam, ConflictSide, DuplicateRedirect, DuplicateWiring,
-    HasConflictSideType, OverlappingWiring, RedirectCollision, WiringConflict,
+    CanCompareKeys, ConflictSide, DuplicateRedirect, DuplicateWiring, HasConflictSideType,
+    OverlappingWiring, RedirectCollision, WiringConflict,
 };
 
 /// What an entry maps a key to.

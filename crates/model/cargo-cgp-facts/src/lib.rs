@@ -19,6 +19,7 @@ mod macro_impl;
 mod namespace;
 mod obligation;
 mod owner_impl;
+mod param;
 mod path;
 mod projection_mismatch;
 mod rendered_ty;
@@ -77,6 +78,7 @@ pub use obligation::{
     TraitRefReader, TraitRefReaderComponent,
 };
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};
+pub use param::{CanRecognizeParam, ParamRecognizer, ParamRecognizerComponent};
 pub use path::{
     CanRecognizeNil, CanSplitPath, NilRecognizer, NilRecognizerComponent, PathSplitter,
     PathSplitterComponent,

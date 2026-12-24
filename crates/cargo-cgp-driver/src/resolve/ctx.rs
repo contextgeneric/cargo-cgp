@@ -21,11 +21,11 @@ use cargo_cgp_facts::{
     JoinedDelegateReaderComponent, KeyDescriberComponent, KeyedTraitFinderComponent,
     LocalTypeRecognizerComponent, MacroImplRecognizerComponent, NamespaceRecognizerComponent,
     NilRecognizerComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
-    OwnNameTyPrinterComponent, OwnerImplFinderComponent, PathSplitterComponent,
-    ProjectionResolverComponent, ProviderTraitFinderComponent, RedirectReaderComponent,
-    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefReaderComponent,
-    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent,
-    WiringEntryListerComponent,
+    OwnNameTyPrinterComponent, OwnerImplFinderComponent, ParamRecognizerComponent,
+    PathSplitterComponent, ProjectionResolverComponent, ProviderTraitFinderComponent,
+    RedirectReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
+    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
+    TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -42,9 +42,9 @@ use crate::resolve::query::{
     ReadAbstractTypeImpls, ReadConsumerBlanket, ReadContextParam, ReadDelegateItem,
     ReadFirstVariant, ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics,
     ReadRangeOfSpan, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
-    RecognizeNamespaceByImpls, RecognizeNilByDefId, RenderRedirectPath, ResolveForwarding,
-    SearchConsumerBlankets, SearchModules, SearchProviderBlankets, SearchTraitsWithMethod,
-    SkipObligationBinder, SplitPathCons,
+    RecognizeNamespaceByImpls, RecognizeNilByDefId, RecognizeParamByKind, RenderRedirectPath,
+    ResolveForwarding, SearchConsumerBlankets, SearchModules, SearchProviderBlankets,
+    SearchTraitsWithMethod, SkipObligationBinder, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -70,6 +70,7 @@ delegate_components! {
         SymbolDecoderComponent: DecodeSymbolFromTy,
         PathSplitterComponent: SplitPathCons,
         NilRecognizerComponent: RecognizeNilByDefId,
+        ParamRecognizerComponent: RecognizeParamByKind,
         ByteRangeReaderComponent: ReadRangeOfSpan,
         ItemNamerComponent: NameItemByDefId,
         OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
@@ -125,6 +126,7 @@ check_components! {
         SymbolDecoderComponent,
         PathSplitterComponent,
         NilRecognizerComponent,
+        ParamRecognizerComponent,
         ByteRangeReaderComponent,
         ItemNamerComponent,
         OwnNameKeyDescriberComponent,

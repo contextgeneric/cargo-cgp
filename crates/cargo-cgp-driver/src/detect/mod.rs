@@ -37,7 +37,6 @@ pub use check_tables::{
 };
 pub use conflict::{
     CompareKeysByUnifying, DescribeLookupTrait, ListImplsBySpan, RecognizeIsProviderFor,
-    RecognizeParamByKind,
 };
 pub use getter_copy::detect_getter_returns_non_copy;
 pub use macro_less_provider::detect_provider_impl_without_macro;

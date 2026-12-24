@@ -9,7 +9,7 @@ use cargo_cgp_stage::{FactCxBuilder, FactCxBuilderComponent};
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, KeyComparerComponent, LocalImplListerComponent,
     NamespaceDescriberComponent, OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
-    ParamRecognizerComponent, ProviderMarkerRecognizerComponent,
+    ProviderMarkerRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -17,7 +17,7 @@ use rustc_middle::ty::TyCtxt;
 use crate::detect::{
     CompareKeysByUnifying, CountConsumerGenerics, DescribeLookupTrait, FindCheckImplBySelfTy,
     ListImplsBySpan, ListOrphanImpls, MatchProviderImpls, ReadSourceMap, ReadTriggerOfTableParam,
-    RecognizeByMacroDefinition, RecognizeIsProviderFor, RecognizeParamByKind,
+    RecognizeByMacroDefinition, RecognizeIsProviderFor,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -47,7 +47,6 @@ delegate_components! {
         LocalImplListerComponent: ListImplsBySpan,
         ProviderMarkerRecognizerComponent: RecognizeIsProviderFor,
         NamespaceDescriberComponent: DescribeLookupTrait,
-        ParamRecognizerComponent: RecognizeParamByKind,
         KeyComparerComponent: CompareKeysByUnifying,
         CheckImplFinderComponent: FindCheckImplBySelfTy,
         ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
@@ -64,7 +63,6 @@ check_components! {
         LocalImplListerComponent,
         ProviderMarkerRecognizerComponent,
         NamespaceDescriberComponent,
-        ParamRecognizerComponent,
         KeyComparerComponent,
         CheckImplFinderComponent,
         ParameterizedComponentRecognizerComponent,

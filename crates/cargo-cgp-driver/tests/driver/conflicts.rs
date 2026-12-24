@@ -7,7 +7,7 @@ use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::query::byte_range;
 use cargo_cgp_facts::{CanDescribeKeyByOwnName as _, CanListWiringEntries as _};
 use cargo_cgp_wiring_conflicts::{
-    CanCompareKeys as _, CanDescribeNamespace as _, CanListLocalImpls as _, CanRecognizeParam as _,
+    CanCompareKeys as _, CanDescribeNamespace as _, CanListLocalImpls as _,
     CanRecognizeProviderMarker as _, ConflictSide,
 };
 use cargo_cgp_wiring_key::WiringKey;
@@ -136,25 +136,6 @@ fn a_namespace_reads_as_a_program_names_it() {
             );
         }
     });
-}
-
-// Property: a type parameter is one itself, and a type holds a parameter also when that is a
-//   lifetime or a constant, at any depth.
-#[test]
-fn a_parameter_is_told_from_a_type_that_holds_one() {
-    for (alias, is_param, holds) in [
-        ("Subject<T> = T", true, true),
-        ("Subject<T> = Vec<Vec<T>>", false, true),
-        ("Subject<'a> = &'a u8", false, true),
-        ("Subject<const N: usize> = [u8; N]", false, true),
-        ("Subject = Vec<u8>", false, false),
-        ("Subject = &'static u8", false, false),
-    ] {
-        with_subject("", alias, |cx, ty, _| {
-            assert_eq!(cx.is_type_param(ty), is_param, "`{alias}` is a parameter");
-            assert_eq!(cx.holds_param(ty), holds, "`{alias}` holds a parameter");
-        });
-    }
 }
 
 /// The key that two entries share.

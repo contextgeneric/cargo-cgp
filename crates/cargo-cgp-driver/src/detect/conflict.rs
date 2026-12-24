@@ -8,12 +8,11 @@ use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_wiring_conflicts::{
     ConflictSide, HasConflictSideType, HasLocalImplType, KeyComparer, KeyComparerComponent,
     LocalImpl, LocalImplLister, LocalImplListerComponent, NamespaceDescriber,
-    NamespaceDescriberComponent, ParamRecognizer, ParamRecognizerComponent,
-    ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
+    NamespaceDescriberComponent, ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode};
+use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode};
 use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
@@ -73,19 +72,6 @@ impl<'tcx> ProviderMarkerRecognizer {
 impl<'tcx> NamespaceDescriber {
     fn describe_namespace(&self, impl_did: DefId) -> String {
         render_lookup_trait(self.tcx(), impl_did)
-    }
-}
-
-/// Reads the kind and the flags of the compiler's type.
-#[cgp_impl(new RecognizeParamByKind)]
-#[use_type(HasTyType.{Ty = Ty<'tcx>})]
-impl<'tcx> ParamRecognizer {
-    fn is_type_param(&self, ty: Ty) -> bool {
-        matches!(ty.kind(), ty::Param(_))
-    }
-
-    fn holds_param(&self, ty: Ty) -> bool {
-        ty.has_param()
     }
 }
 
