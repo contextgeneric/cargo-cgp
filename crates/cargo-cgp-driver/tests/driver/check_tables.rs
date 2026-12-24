@@ -1,0 +1,247 @@
+//! The questions on a check table, answered by the compiler's context.
+//!
+//! The harness compiles each source, so no check fails here. A check at the unit parameters passes
+//! in these programs, since a provider serves `()` beside other parameters.
+
+use cargo_cgp_check_tables::{
+    CanFindCheckImpls as _, CanListPassingParams as _, CanReadSourceText as _,
+    CanRecognizeParameterizedComponent as _, CheckForm, CheckImpl,
+};
+use cargo_cgp_driver::detect::check_macro_at;
+use cargo_cgp_driver::resolve::RustcCx;
+use cargo_cgp_driver::resolve::query::impl_self_ty_span;
+use cargo_cgp_facts::CanPrintTyByOwnName as _;
+use rustc_span::Span;
+use rustc_span::def_id::DefId;
+
+use crate::driver::subject::{trait_named, with_subject};
+
+/// A component with a type parameter, and a provider that serves `()` alone so far.
+const SHOWER: &str = "#[cgp_component(Shower)]\n\
+                      pub trait CanShow<T> { fn show(&self, value: &T); }\n\
+                      pub struct ShowSome;\n\
+                      #[cgp_impl(ShowSome)]\n\
+                      impl Shower<()> { fn show(&self, _value: &()) {} }\n";
+
+/// The place of the first impl of the trait `check_trait`, and the impl.
+fn place_of(cx: RustcCx<'_, '_>, check_trait: &str) -> (Span, DefId) {
+    let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, check_trait));
+    let impl_did = impls.next().expect("the check has an impl");
+    let span = impl_self_ty_span(cx.tcx, impl_did).expect("the impl is local");
+    (span, impl_did)
+}
+
+/// The check that the one entry of the trait `check_trait` stands for.
+fn check_of<'a, 'tcx>(cx: RustcCx<'a, 'tcx>, check_trait: &str) -> CheckImpl<RustcCx<'a, 'tcx>> {
+    let (span, _) = place_of(cx, check_trait);
+    cx.check_impl_at(span).expect("a check is at the entry")
+}
+
+// Property: at the place of an entry is its check, with the context, the key, and the parameters
+//   that the entry names, and the macro of its table. An entry that lists several gives a check
+//   at each one's place.
+#[test]
+fn a_check_is_found_at_its_entry() {
+    let wired = format!(
+        "{SHOWER}\
+         #[cgp_impl(ShowSome)]\n\
+         impl Shower<u8> {{ fn show(&self, _value: &u8) {{}} }}\n\
+         #[cgp_impl(ShowSome)]\n\
+         impl Shower<String> {{ fn show(&self, _value: &String) {{}} }}\n\
+         pub struct App;\n\
+         pub struct Mall;\n\
+         delegate_components! {{ App {{ ShowerComponent: ShowSome }} }}\n"
+    );
+    for (table, check_trait, entry, context, params, form) in [
+        (
+            "check_components! { App { ShowerComponent } }",
+            "__CheckApp",
+            "ShowerComponent",
+            "App",
+            None,
+            Some(CheckForm::CheckComponents),
+        ),
+        (
+            "check_components! { App { ShowerComponent: u8 } }",
+            "__CheckApp",
+            "ShowerComponent",
+            "App",
+            Some("u8"),
+            Some(CheckForm::CheckComponents),
+        ),
+        (
+            "check_components! { App { ShowerComponent: [u8, String] } }",
+            "__CheckApp",
+            "u8",
+            "App",
+            Some("u8"),
+            Some(CheckForm::CheckComponents),
+        ),
+        (
+            "delegate_and_check_components! { Mall { ShowerComponent: ShowSome } }",
+            "__CanUseMall",
+            "ShowerComponent",
+            "Mall",
+            None,
+            Some(CheckForm::DelegateAndCheckComponents),
+        ),
+        (
+            "pub trait Own: cgp::core::component::CanUseComponent<ShowerComponent, u8> {}\n\
+             impl Own for App {}",
+            "Own",
+            "App",
+            "App",
+            Some("u8"),
+            None,
+        ),
+    ] {
+        with_subject(&format!("{wired}{table}"), "Subject = App", |cx, _, _| {
+            let (span, impl_did) = place_of(cx, check_trait);
+            assert_eq!(cx.source_text(span).as_deref(), Some(entry), "`{table}`");
+            let check = cx.check_impl_at(span).expect("the check is at its entry");
+            assert_eq!(check.impl_did, impl_did, "`{table}`");
+            assert_eq!(cx.print_ty_by_own_name(check.context), context, "`{table}`");
+            assert_eq!(cx.print_ty_by_own_name(check.component), "ShowerComponent");
+            let named = check.params.map(|params| cx.print_ty_by_own_name(params));
+            assert_eq!(named.as_deref(), params, "`{table}`");
+            assert_eq!(check.form, form, "`{table}`");
+        });
+    }
+}
+
+// Property: the place has to be the entry's exactly. The span of the impl itself, which covers the
+//   entry too, holds no check, and neither does the entry of a table that checks providers.
+#[test]
+fn no_check_is_found_elsewhere() {
+    let items = format!(
+        "{SHOWER}\
+         pub struct App;\n\
+         delegate_components! {{ App {{ ShowerComponent: ShowSome }} }}\n\
+         check_components! {{ App {{ ShowerComponent }} }}\n\
+         check_components! {{\n\
+             #[check_trait(CheckSome)]\n\
+             #[check_providers(ShowSome)]\n\
+             App {{ ShowerComponent }}\n\
+         }}"
+    );
+    with_subject(&items, "Subject = App", |cx, _, _| {
+        let (span, impl_did) = place_of(cx, "__CheckApp");
+        assert!(cx.check_impl_at(span).is_some());
+        let whole = cx.tcx.def_span(impl_did);
+        assert!(whole.contains(span) && whole != span);
+        assert_eq!(cx.check_impl_at(whole), None, "the span of the impl");
+        let (of_provider, _) = place_of(cx, "CheckSome");
+        assert_eq!(cx.check_impl_at(of_provider), None, "a provider's check");
+    });
+}
+
+// Property: a component takes parameters when its trait has one of any kind, whatever its key
+//   takes, and a type that is no key takes none.
+#[test]
+fn a_component_takes_the_parameters_of_its_trait() {
+    let items = "#[cgp_component(Greeter)]\n\
+                 pub trait CanGreet { fn greet(&self); }\n\
+                 #[cgp_component(Shower)]\n\
+                 pub trait CanShow<T> { fn show(&self, value: &T); }\n\
+                 #[cgp_component(Reader)]\n\
+                 pub trait CanRead<'a> { fn read(&self, text: &'a str); }\n\
+                 pub struct Coin<T>(pub T);";
+    for (key, expected) in [
+        ("GreeterComponent", false),
+        ("ShowerComponent", true),
+        ("ReaderComponent", true),
+        ("Coin<u8>", false),
+        ("u8", false),
+    ] {
+        with_subject(items, &format!("Subject = {key}"), |cx, ty, _| {
+            assert_eq!(cx.takes_params(ty), expected, "`{key}`");
+        });
+    }
+}
+
+/// Check the parameters at which the one check of a program with `items` and `table` would pass.
+fn check_passing(items: &str, table: &str, check_trait: &str, expected: &[&str]) {
+    let source = format!("{SHOWER}{items}\n{table}");
+    with_subject(&source, "Subject = ShowSome", |cx, _, _| {
+        let check = check_of(cx, check_trait);
+        let mut passing: Vec<String> = cx
+            .passing_params(&check)
+            .into_iter()
+            .map(|params| cx.print_ty_by_own_name(params))
+            .collect();
+        passing.sort();
+        assert_eq!(passing, expected, "`{items}`");
+    });
+}
+
+// Property: the parameters are those of a provider's impl that the context passes the check at. The
+//   unit parameters, those of a provider that the context does not wire, and those that an impl
+//   leaves open are left out.
+#[test]
+fn a_check_would_pass_at_what_its_provider_serves() {
+    let table = "pub struct App;\n\
+                 delegate_components! { App { ShowerComponent: ShowSome } }\n\
+                 check_components! { App { ShowerComponent } }";
+    let serve = |params: &str| {
+        format!(
+            "#[cgp_impl(ShowSome)]\n\
+             impl Shower<{params}> {{ fn show(&self, _value: &{params}) {{}} }}\n"
+        )
+    };
+    check_passing("", table, "__CheckApp", &[]);
+    let two = format!("{}{}", serve("u8"), serve("String"));
+    check_passing(&two, table, "__CheckApp", &["String", "u8"]);
+    let unwired = "#[cgp_impl(new ShowBool)]\n\
+                   impl Shower<bool> { fn show(&self, _value: &bool) {} }";
+    check_passing(unwired, table, "__CheckApp", &[]);
+    let open = "#[cgp_impl(ShowSome)]\n\
+                impl<T> Shower<Vec<T>> { fn show(&self, _value: &Vec<T>) {} }";
+    check_passing(open, table, "__CheckApp", &[]);
+    let any_lifetime = "#[cgp_impl(ShowSome)]\n\
+                        impl<'a> Shower<&'a u8> { fn show(&self, _value: &&'a u8) {} }";
+    check_passing(any_lifetime, table, "__CheckApp", &[]);
+    let one_lifetime = serve("&'static u8");
+    check_passing(&one_lifetime, table, "__CheckApp", &["&u8"]);
+}
+
+// Property: the bounds that the check declares count.
+#[test]
+fn a_check_relies_on_the_bounds_that_it_declares() {
+    let items = "pub struct App<T>(pub T);\n\
+                 #[cgp_impl(ShowSome)]\n\
+                 impl<T: Clone> Shower<u8> for App<T> { fn show(&self, _value: &u8) {} }\n\
+                 delegate_components! { <T> App<T> { ShowerComponent: ShowSome } }";
+    for (bounds, expected) in [("T: Clone", &["u8"][..]), ("T", &[])] {
+        let table = format!("check_components! {{ <{bounds}> App<T> {{ ShowerComponent }} }}");
+        check_passing(items, &table, "__CheckApp", expected);
+    }
+}
+
+// Property: a definition is a check macro's when the macro spans it on its own code, also when the
+//   program calls the macro by its path. The struct of a nested table is on the name that the
+//   program writes, so it is the program's.
+#[test]
+fn a_check_macro_is_known_by_its_own_code() {
+    let items = format!(
+        "{SHOWER}\
+         pub struct App;\n\
+         pub struct Mall;\n\
+         pub struct Shop;\n\
+         delegate_components! {{ Shop {{ ShowerComponent: ShowSome }} }}\n\
+         delegate_and_check_components! {{ App {{ ShowerComponent: ShowSome }} }}\n\
+         cgp::prelude::check_components! {{ Shop {{ ShowerComponent }} }}"
+    );
+    with_subject(&items, "Subject = App", |cx, app, _| {
+        let macro_of = |did| check_macro_at(cx.tcx.def_span(did));
+        for (name, expected) in [
+            ("__CanUseApp", Some(CheckForm::DelegateAndCheckComponents)),
+            ("__CheckShop", Some(CheckForm::CheckComponents)),
+            ("CanShow", None),
+            ("Shower", None),
+        ] {
+            assert_eq!(macro_of(trait_named(cx.tcx, name)), expected, "`{name}`");
+        }
+        let app_did = app.ty_adt_def().expect("`App` is a struct").did();
+        assert_eq!(macro_of(app_did), None, "`App`");
+    });
+}

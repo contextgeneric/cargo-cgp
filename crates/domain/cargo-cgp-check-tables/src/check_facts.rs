@@ -33,9 +33,14 @@ pub mod check_impl_types {
 #[cgp_component(CheckImplFinder)]
 #[use_type(HasSpanType.Span, HasCheckImplType.CheckImpl)]
 pub trait CanFindCheckImpls {
-    /// The first check impl whose context is written at exactly `span`, the expansion included. A
-    /// check macro spans the context on the entry, so the caret of a failed check is that span. In
-    /// a check impl that the program writes, it is on the context itself.
+    /// The first check impl whose context stands at exactly `span`. A check macro puts the context
+    /// on the key that the entry names, or on each parameter of an entry that lists more parameters
+    /// than keys, so the caret of a failed check is that span. In a check impl that the program
+    /// writes, the context stands where it is written.
+    ///
+    /// Several checks can stand at one place, as the two of `ShowerComponent` in the entry
+    /// `[ShowerComponent, ReaderComponent]: [u8, String]` do. Each check of an entry that names no
+    /// parameters stands alone at its key.
     ///
     /// A table with `#[check_providers]` checks its providers and not a context, so its impls are
     /// left out.

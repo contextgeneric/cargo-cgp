@@ -43,8 +43,8 @@ pub trait CanPrintTy {
 #[use_type(HasTyType.Ty)]
 pub trait CanPrintTyByOwnName {
     /// The type `ty` as the compiler prints it, but with each type in it by its own name, without a
-    /// path, so two types of one name read alike. Its lifetimes stay, unlike those that
-    /// [`CanPrintTy`] erases.
+    /// path, so two types of one name read alike. A reference prints without its lifetime.
+    /// Any other lifetime stays, as in `Life<'static>`, which [`CanPrintTy`] erases.
     ///
     /// The answer needs none of the compiler's shortest paths, so a decision on an error of any
     /// phase can ask it.
