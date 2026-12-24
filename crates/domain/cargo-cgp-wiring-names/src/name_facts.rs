@@ -16,7 +16,8 @@ pub mod name_slot_types {
     pub struct EntryKey {
         /// The definition that the key names, such as a component's key or a struct. An `@`-path
         /// names the type that the macro writes it as. `None` for a key of another form, such as a
-        /// tuple, and for one that names nothing or a type without a definition, such as `u32`.
+        /// tuple, for one that names nothing or a type without a definition, such as `u32`, and for
+        /// a trait, which `trait_did` holds.
         pub item: Option<DefId>,
         /// The trait that the key names, where a type belongs.
         pub trait_did: Option<DefId>,
@@ -126,7 +127,7 @@ pub trait CanListNameSlots {
     /// Several impls share a place when one macro writes them: a `#[cgp_impl]` writes two, which
     /// both give the place of its provider, and a macro of the program can write several entries.
     /// A type in an argument that is no path, such as a provider's own, has no place, and neither
-    /// has one in a tuple.
+    /// has one in a tuple, nor the provider of an impl that names its context.
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot>;
 }
 
@@ -171,7 +172,8 @@ pub trait CanFindNamedDefinitions {
 
     /// Whether a type named `name` is declared where this crate could import it from: in any
     /// module of the crate, or public in a crate that it depends on directly, under the name that
-    /// the crate exports.
+    /// the crate exports. A type is a struct, an enum, a union, or an alias. The search of a
+    /// dependency goes six modules deep, the crate included.
     ///
     /// The answer walks the crate and its dependencies, so a decision asks once for each name.
     fn is_type_declared(&self, name: &str) -> bool;
@@ -181,12 +183,18 @@ pub trait CanFindNamedDefinitions {
 #[cgp_component(ProviderNameLister)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanListProviderNames {
-    /// The names of the types that implement the provider trait `provider_trait`, once for each
-    /// impl. A blanket impl gives none.
+    /// The names of the structs, enums, and unions that implement the provider trait
+    /// `provider_trait`, once for each impl. An impl for a type of another kind gives none, and
+    /// neither does a blanket impl.
     fn provider_names(&self, provider_trait: DefId) -> Vec<String>;
 }
 
-/// Writing the parts of a requirement as the compiler's messages do.
+/// Writing the parts of a requirement as the compiler's messages do, each path in its shortest
+/// form.
+///
+/// The compiler works out which paths it can shorten at the first such print, which takes the lock
+/// that the emitter holds. A decision therefore asks only while no diagnostic is being emitted, as
+/// the plan after name resolution does.
 #[cgp_component(RequirementPrinter)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanPrintRequirement {
@@ -226,7 +234,8 @@ pub trait CanReadScope {
 pub trait CanCountImportPaths {
     /// Whether exactly one path imports `item` into the module that holds `owner`, so that an
     /// import leaves nothing to choose. The paths are those through the crate's own modules that
-    /// the module can see, and the public ones of the crates that this one depends on directly.
+    /// the module can see, and the public ones of the crates that this one depends on directly, six
+    /// modules deep, without those through the module that CGP's macros import from.
     fn has_one_import_path(&self, item: DefId, owner: DefId) -> bool;
 }
 
@@ -234,8 +243,9 @@ pub trait CanCountImportPaths {
 #[cgp_component(UsePlaceFinder)]
 #[use_type(HasDefIdType.DefId, HasUsePlaceType.UsePlace)]
 pub trait CanFindUsePlace {
-    /// Where a `use` line goes in the module that holds `owner`: before its first `use` that has no
-    /// attribute, or else before its first item. `None` when a macro wrote that place.
+    /// Where a `use` line goes in the module that holds `owner`: before the first `use` that the
+    /// program wrote there without an attribute, or else before the module's first item. `None`
+    /// when a macro wrote that place.
     ///
     /// The line takes the start of the line that it goes before, with the same indentation. When
     /// other code precedes the item on its line, the place is the item's own, without one.
@@ -246,7 +256,8 @@ pub trait CanFindUsePlace {
 #[cgp_component(EditablePlaceRecognizer)]
 #[use_type(HasSpanType.Span)]
 pub trait CanRecognizeEditablePlace {
-    /// Whether an editor can offer a fix on the name at `span`: the program wrote it itself.
+    /// Whether an editor can offer a fix on the name at `span`: no macro wrote it, or a derive did
+    /// and the name points at a part of the program inside the derive's input.
     fn can_offer_fix(&self, span: Span) -> bool;
 
     /// Whether a fix of the name at `name` can edit the place `edit`: no macro wrote it, and it is

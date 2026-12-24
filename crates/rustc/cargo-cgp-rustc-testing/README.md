@@ -39,10 +39,10 @@ The call panics when the source does not compile, so a check cannot be skipped u
 names that do not resolve calls `with_expanded_tcx`, which stops once the compiler has resolved the
 names, and hands over the `TyCtxt` whether or not it reported some.
 
-One
-compilation runs at a time in a process, on two threads. rustc fixes once for the process whether it
-runs on threads, so a test that sets its thread-safe mode can share the process, and a test that
-needs the other mode cannot. The first compilation has cargo build `cgp`, unless an earlier run did.
+One compilation runs at a time in a process, on two threads. rustc fixes once for the process
+whether it runs on threads, so a test that sets its thread-safe mode can share the process, and a
+test that needs the other mode cannot. The first compilation has cargo build `cgp`, unless an
+earlier run did.
 
 The crate links the compiler, so it builds only with the nightly that the repository pins, and a
 test that uses it needs `#![feature(rustc_private)]`. It serves this repository's tests alone and is

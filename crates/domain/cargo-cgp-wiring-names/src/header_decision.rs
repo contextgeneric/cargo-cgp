@@ -75,7 +75,8 @@ pub fn header_component_mistake(
 
 /// The mistake of `header`, which derives a name that is not its component's: the trait is imported
 /// under another name, or the component's `name:` renames its key or gives it parameters. `None`
-/// when the header's source is not at hand.
+/// when the header's source is not at hand, or no attribute opens before the provider that one has
+/// to hold.
 #[cgp_fn]
 #[uses(
     CanNameItem,
@@ -114,7 +115,8 @@ pub fn word_derived_component_name(&self, header: &ProviderHeader) -> Option<Der
 ///
 /// Postcondition: the fix is machine-applicable when the header writes an argument for each of the
 /// key's parameters, and one path alone imports a key that the fix imports. `None` when the
-/// attribute is not found where the source can be edited.
+/// attribute is not found, when the program cannot edit it or the name, and when a key that is not
+/// in scope has no import path.
 #[cgp_fn]
 #[uses(
     CanNameItem,

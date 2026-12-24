@@ -17,6 +17,8 @@ use cargo_cgp_wiring_names::{
 use rustc_span::def_id::DefId;
 use rustc_span::{BytePos, Span};
 
+use crate::driver::subject::trait_named;
+
 /// A module with a component, a provider of it, and a component with parameters.
 const SHOP: &str = "pub mod shop {
     use cgp::prelude::*;
@@ -347,13 +349,18 @@ fn the_providers_of_a_component_are_listed() {
     let items = "use cgp::prelude::*;
         use shop::{Greeter, GreeterComponent};
         #[cgp_impl(new GreetLoudly<T>)]
-        impl<T> Greeter { fn greet(&self) {} }";
+        impl<T> Greeter { fn greet(&self) {} }
+        #[cgp_provider]
+        impl<Context> Greeter<Context> for (u8, u8) { fn greet(_context: &Context) {} }";
     with_names(items, |cx, _| {
         let names = cx.provider_names(definition(cx, "shop::Greeter"));
         for name in ["GreetHello", "GreetLoudly"] {
             assert!(names.iter().any(|known| known == name), "{names:?}");
         }
         assert!(!names.iter().any(|known| known == "Reader"), "{names:?}");
+        let impls = cx.tcx.trait_impls_of(definition(cx, "shop::Greeter"));
+        let listed = impls.non_blanket_impls().values().flatten().count();
+        assert_eq!(listed - names.len(), 1, "the tuple alone has no name");
     });
 }
 
@@ -446,8 +453,9 @@ fn an_item_has_one_import_path_or_more() {
     }
 }
 
-// Property: a `use` line goes before the first `use` without an attribute, or else before the first
-//   item, at the start of the line with its indentation. Behind other code it goes at the item.
+// Property: a `use` line goes before the first `use` that the program wrote without an attribute,
+//   or else before the first item, at the start of the line with its indentation. Behind other code
+//   it goes at the item.
 #[test]
 fn a_use_line_goes_before_the_first_use_or_item() {
     for (body, before, indent, before_use) in [
@@ -464,6 +472,12 @@ fn a_use_line_goes_before_the_first_use_or_item() {
             true,
         ),
         (
+            "\n    generate! {}\n    use std::io;\n    pub struct Owner;\n",
+            "    use std::io;",
+            "    ",
+            true,
+        ),
+        (
             "\n  pub struct Owner;\n",
             "  pub struct Owner;",
             "  ",
@@ -471,14 +485,18 @@ fn a_use_line_goes_before_the_first_use_or_item() {
         ),
         (" pub struct Owner; ", "pub struct Owner;", "", false),
     ] {
-        with_names(&format!("pub mod user {{{body}}}"), |cx, source| {
-            let owner = definition(cx, "user::Owner");
-            let found = cx.use_place(owner).expect("the module has a place");
-            let expected = place(cx, source, before).shrink_to_lo();
-            assert_eq!(found.span.lo(), expected.lo(), "{body}");
-            assert!(found.span.is_empty(), "{body}");
-            assert_eq!((&*found.indent, found.before_use), (indent, before_use));
-        });
+        let generate = "macro_rules! generate { () => { use std::fmt; } }";
+        with_names(
+            &format!("{generate}\npub mod user {{{body}}}"),
+            |cx, source| {
+                let owner = definition(cx, "user::Owner");
+                let found = cx.use_place(owner).expect("the module has a place");
+                let expected = place(cx, source, before).shrink_to_lo();
+                assert_eq!(found.span.lo(), expected.lo(), "{body}");
+                assert!(found.span.is_empty(), "{body}");
+                assert_eq!((&*found.indent, found.before_use), (indent, before_use));
+            },
+        );
     }
 }
 
@@ -540,5 +558,14 @@ fn the_source_of_an_attribute_ends_at_its_provider_or_its_impl() {
             found.map(|span| (span.lo(), span.hi())),
             Some((expected, expected))
         );
+
+        // An impl of another crate has neither.
+        let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, "HasErrorType"));
+        let foreign = impls.find(|impl_did| !impl_did.is_local());
+        let foreign = foreign.expect("`cgp` implements the trait");
+        assert_eq!(cx.attribute_source(foreign), None);
+        for place in [AttributePlace::AfterProvider, AttributePlace::BeforeImpl(1)] {
+            assert!(cx.attribute_place(foreign, place).is_none(), "{place:?}");
+        }
     });
 }

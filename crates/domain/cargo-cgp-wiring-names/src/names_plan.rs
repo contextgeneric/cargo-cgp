@@ -52,6 +52,15 @@ pub mod names_plan_types {
         RewordHeader(UnresolvedWiringName),
     }
 
+    /// The action that rewords a diagnostic into `mistake`, with `fix` in place of its help, or
+    /// with its help when there is no fix.
+    pub fn new_name_action(mistake: UnresolvedWiringName, fix: Option<Suggestion>) -> NameAction {
+        match fix {
+            Some(fix) => NameAction::Fix(mistake, fix),
+            None => NameAction::Reword(mistake),
+        }
+    }
+
     /// What to do with the name-resolution diagnostics of the wiring entries, and the overflows to
     /// expect from them.
     #[derive(Debug, Clone, PartialEq, Eq)]
@@ -236,16 +245,14 @@ pub fn plan_header_name(
         }
         _ => None,
     };
-    Some(Claim::Take(match fix {
-        Some(fix) => NameAction::Fix(mistake, fix),
-        None => NameAction::Reword(mistake),
-    }))
+    Some(Claim::Take(Self::new_name_action(mistake, fix)))
 }
 
 /// The action for a name that is the key of the wiring entry `impl_did`, at `span`: the one
 /// component of that name elsewhere, which needs an import, or, when the name is a consumer trait's
 /// with `Component` appended, that trait's component, named differently. `None` when several
-/// components or consumer traits have the name, or none has.
+/// components or consumer traits have the name, when none has, and when the one component has no
+/// import path.
 #[cgp_fn]
 #[uses(
     CanListComponents,
@@ -319,10 +326,7 @@ pub fn plan_missing_import(
     };
     let fix: Option<Suggestion> = self.import_fix(impl_did, marker, &not_imported, span);
     let mistake = UnresolvedWiringName::ComponentNotImported(not_imported);
-    Some(match fix {
-        Some(fix) => NameAction::Fix(mistake, fix),
-        None => NameAction::Reword(mistake),
-    })
+    Some(Self::new_name_action(mistake, fix))
 }
 
 /// The action for a name that is the value of the wiring entry `impl_did`, whose key is `key`.

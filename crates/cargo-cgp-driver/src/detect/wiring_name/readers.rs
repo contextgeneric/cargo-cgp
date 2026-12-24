@@ -264,6 +264,7 @@ impl<'tcx> AttributeReader {
             AttributePlace::AfterProvider => {
                 impl_self_ty_span(tcx, impl_did).map(Span::shrink_to_hi)
             }
+            AttributePlace::BeforeImpl(_) if !impl_did.is_local() => None,
             AttributePlace::BeforeImpl(back) => {
                 let impl_span = tcx.def_span(impl_did);
                 let at = impl_span.lo() - BytePos(back);

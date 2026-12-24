@@ -38,8 +38,8 @@ fn with_params(key_params: &[&'static str], trait_params: &[&'static str]) -> Na
     }
 }
 
-/// The mistake of a header that names the trait as `Hello`, which the program imports under that
-/// name, for a component whose key is `component`.
+/// The mistake of a header that writes the trait's name as `written`, for a component whose key is
+/// declared as `component`, with `attribute` as the header's attribute naming it.
 fn derived(written: &str, component: &str, attribute: &str) -> DerivedComponentName {
     DerivedComponentName {
         derived: format!("{written}Component"),
