@@ -51,7 +51,8 @@ pub trait CanFindDispatchedOwner {
 /// - the owner and the trait are those of the mismatch, or below a step of a dispatch those of what
 ///   gives the variant's type;
 /// - the type that the owner gives reads as `_` where the program does not settle it;
-/// - the required type has its resolved form beside it exactly when that one prints otherwise;
+/// - the required type has the type that it resolves to beside it exactly where the program settles
+///   one, and that one prints otherwise;
 /// - the component is the key by which a context chooses the type, where the trait of the mismatch
 ///   declares an abstract type.
 ///

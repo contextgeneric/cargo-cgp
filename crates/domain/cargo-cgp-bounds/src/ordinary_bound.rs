@@ -10,7 +10,9 @@ use crate::{Bound, CanDecideDynBoundHint};
 #[use_type(HasTraitRefType.TraitRef)]
 pub trait CanPrintBound {
     /// The bound `bound` as the compiler's own messages print it, by the shortest paths, such as
-    /// `f64: Eq`. An empty list of types reads as `Product![]` or `Sum![]` at any depth.
+    /// `f64: Eq`. An empty list of types reads as `Product![]` or `Sum![]` at any depth. A list
+    /// with elements keeps the compiler's form, which the text passes over the whole message
+    /// rewrite.
     ///
     /// Precondition: the error that the decision is on names a type, so the compiler has worked out
     /// its shortest paths.
