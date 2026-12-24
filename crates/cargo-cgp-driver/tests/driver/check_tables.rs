@@ -7,7 +7,10 @@ use cargo_cgp_check_tables::{
     CanFindCheckImpls as _, CanListPassingParams as _, CanRecognizeParameterizedComponent as _,
     CheckForm, CheckImpl,
 };
-use cargo_cgp_driver::detect::check_macro_at;
+use cargo_cgp_driver::detect::{
+    CanPrintTyWithLifetimes as _, CanReadCheckImpl as _, CanRecognizeTableCheck as _,
+    check_macro_at,
+};
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::query::impl_self_ty_span;
 use cargo_cgp_facts::{CanPrintTyByOwnName as _, CanReadSourceText as _};
@@ -295,4 +298,134 @@ fn a_check_macro_is_known_by_its_own_code() {
         let app_did = app.ty_adt_def().expect("`App` is a struct").did();
         assert_eq!(macro_of(app_did), None, "`App`");
     });
+}
+
+/// The first impl of the trait `trait_name` in the program.
+fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str) -> DefId {
+    let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, trait_name));
+    let local = impls.find(|impl_did| impl_did.is_local());
+    local.expect("the program has an impl of the trait")
+}
+
+// Property: the check of an impl is the one that is found at its entry. An impl of a trait without
+//   `CanUseComponent` among its own supertraits stands for none.
+// Concern: a trait whose supertrait is a check trait makes the same demand of the context.
+// Handled: only the supertraits that the trait's declaration lists count.
+#[test]
+fn a_check_is_read_off_its_impl() {
+    let items = format!(
+        "use cgp::core::component::CanUseComponent;\n\
+         {SHOWER}\
+         #[cgp_impl(ShowSome)]\n\
+         impl Shower<u8> {{ fn show(&self, _value: &u8) {{}} }}\n\
+         #[cgp_component(Greeter)]\n\
+         pub trait CanGreet {{ fn greet(&self); }}\n\
+         #[cgp_impl(new GreetHello)]\n\
+         impl Greeter {{ fn greet(&self) {{}} }}\n\
+         pub struct App;\n\
+         delegate_components! {{ App {{ ShowerComponent: ShowSome, GreeterComponent: GreetHello }} }}\n\
+         check_components! {{ App {{ ShowerComponent: u8 }} }}\n\
+         check_components! {{\n\
+             #[check_trait(CheckSome)]\n\
+             #[check_providers(ShowSome)]\n\
+             App {{ ShowerComponent: u8 }}\n\
+         }}\n\
+         pub trait Bare: CanUseComponent<GreeterComponent> {{}}\n\
+         impl Bare for App {{}}\n\
+         pub trait Both: CanUseComponent<ShowerComponent, u8> + CanUseComponent<GreeterComponent> {{}}\n\
+         impl Both for App {{}}\n\
+         pub trait Above: Bare {{}}\n\
+         impl Above for App {{}}"
+    );
+    with_subject(&items, "Subject = App", |cx, _, _| {
+        let entry = impl_of(cx, "__CheckApp");
+        let (span, _) = place_of(cx, "__CheckApp");
+        let check = cx.check_impl_of(entry);
+        assert_eq!(check, cx.check_impl_at(span));
+        assert_eq!(check.expect("a check").impl_did, entry);
+        for (name, component, params) in [
+            ("Bare", "GreeterComponent", None),
+            ("Both", "ShowerComponent", Some("u8")),
+        ] {
+            let check = cx.check_impl_of(impl_of(cx, name)).expect("a check");
+            assert_eq!(cx.print_ty_by_own_name(check.context), "App", "`{name}`");
+            assert_eq!(cx.print_ty_by_own_name(check.component), component);
+            let named = check.params.map(|params| cx.print_ty_by_own_name(params));
+            assert_eq!(named.as_deref(), params, "`{name}`");
+            assert_eq!(check.form, None, "`{name}`");
+        }
+        for name in ["CheckSome", "Above", "DelegateComponent"] {
+            assert_eq!(cx.check_impl_of(impl_of(cx, name)), None, "`{name}`");
+        }
+    });
+}
+
+// Property: an impl is a table's check exactly when a check macro of CGP's wrote it, whatever name
+//   the program calls the macro by, and also through a macro of its own.
+// Concern: a program can write a check trait and its impl, or name a macro of its own
+//   `check_components!`.
+// Handled: the macro is known by its definition.
+#[test]
+fn a_check_of_a_table_is_known_by_its_macro() {
+    let items = format!(
+        "use cgp::prelude::{{\n\
+             check_components as confirm, delegate_and_check_components as wire_and_confirm,\n\
+         }};\n\
+         {SHOWER}\
+         pub struct App;\n\
+         pub struct Mall;\n\
+         pub struct Shop;\n\
+         pub struct Stall;\n\
+         pub struct Kiosk;\n\
+         delegate_and_check_components! {{ App {{ ShowerComponent: ShowSome }} }}\n\
+         check_components! {{ App {{ ShowerComponent }} }}\n\
+         wire_and_confirm! {{ Mall {{ ShowerComponent: ShowSome }} }}\n\
+         confirm! {{ Mall {{ ShowerComponent }} }}\n\
+         macro_rules! check_all {{ ($($context:ident)*) => {{ $(\n\
+             delegate_components! {{ $context {{ ShowerComponent: ShowSome }} }}\n\
+             check_components! {{ $context {{ ShowerComponent }} }}\n\
+         )* }} }}\n\
+         check_all! {{ Shop }}\n\
+         delegate_components! {{ Stall {{ ShowerComponent: ShowSome }} }}\n\
+         delegate_components! {{ Kiosk {{ ShowerComponent: ShowSome }} }}\n\
+         pub trait ByHand: cgp::core::component::CanUseComponent<ShowerComponent> {{}}\n\
+         impl ByHand for Stall {{}}\n\
+         pub mod own {{\n\
+             pub trait ByOwnMacro: cgp::core::component::CanUseComponent<super::ShowerComponent> {{}}\n\
+             macro_rules! check_components {{ ($context:ty) => {{ impl ByOwnMacro for $context {{}} }} }}\n\
+             check_components! {{ super::Kiosk }}\n\
+         }}"
+    );
+    with_subject(&items, "Subject = App", |cx, _, _| {
+        for (name, expected) in [
+            ("__CanUseApp", true),
+            ("__CheckApp", true),
+            ("__CanUseMall", true),
+            ("__CheckMall", true),
+            ("__CheckShop", true),
+            ("ByHand", false),
+            ("ByOwnMacro", false),
+        ] {
+            let impl_did = impl_of(cx, name);
+            assert!(cx.check_impl_of(impl_did).is_some(), "`{name}`");
+            assert_eq!(cx.is_table_check(impl_did), expected, "`{name}`");
+        }
+        assert!(!cx.is_table_check(impl_of(cx, "DelegateComponent")));
+    });
+}
+
+// Property: a type prints with each of its lifetimes, that of a reference included, at any depth.
+#[test]
+fn a_type_prints_with_its_lifetimes() {
+    let items = "pub struct Borrowed<'a>(pub &'a str);";
+    for ty in [
+        "&'static str",
+        "Borrowed<'static>",
+        "(Borrowed<'static>, &'static u8)",
+        "u8",
+    ] {
+        with_subject(items, &format!("Subject = {ty}"), |cx, found, _| {
+            assert_eq!(cx.print_ty_with_lifetimes(found), ty);
+        });
+    }
 }

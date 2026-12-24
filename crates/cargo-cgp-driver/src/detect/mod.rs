@@ -30,8 +30,8 @@ pub use body_mistake::{
     detect_wrap_foreign_error,
 };
 pub use check_tables::{
-    CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckMacroOfExpansion,
-    check_macro_at, is_from_cgp_check_macro,
+    CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, PrintTyUnerased,
+    ReadCheckMacroOfExpansion, ReadCheckSupertrait, RecognizeCheckMacroDefinition, check_macro_at,
 };
 pub use conflict::{CompareKeysByUnifying, DescribeLookupTrait, RecognizeIsProviderFor};
 pub use entry_generics::{
@@ -44,7 +44,7 @@ pub use missing_use_provider::detect_missing_use_provider;
 pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
 pub use rejected_derive::rejected_derive_enums;
 pub use requirement::{DetectedUndeclaredRequirement, detect_undeclared_requirement};
-pub use structural::detect_duplicate_check;
+pub use structural::*;
 pub use trait_misuse::*;
 pub use undeclared::{detect_composite_step_out_of_order, detect_undeclared_trait};
 pub use unimported::{DetectedUnimportedAbstractType, detect_unimported_abstract_type};

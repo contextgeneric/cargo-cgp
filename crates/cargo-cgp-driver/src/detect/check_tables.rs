@@ -23,6 +23,10 @@ use rustc_span::hygiene::{ExpnKind, MacroKind};
 use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
+use crate::detect::{
+    CheckImplReader, CheckImplReaderComponent, LifetimeTyPrinter, LifetimeTyPrinterComponent,
+    TableCheckRecognizer, TableCheckRecognizerComponent,
+};
 use crate::resolve::query::{
     HasTcx, RustcFactTypes, can_use_component_supertrait, check_impls_at, find_cgp_trait,
     fresh_impl_ref, is_from_macro_of_cgp, marker_to_consumer,
@@ -41,16 +45,73 @@ impl<'tcx> CheckImplFinder {
     fn check_impl_at(&self, span: Span) -> Option<CheckImpl> {
         let tcx = self.tcx();
         let check = check_impls_at(tcx, span, can_use_component_supertrait).next()?;
-        let can_use = check.asserted.as_trait_clause()?.skip_binder().trait_ref;
-        // `CanUseComponent<Marker, Params>`, with args `[Context, Marker, Params]`.
-        let params = can_use.args.type_at(2);
-        Some(CheckImpl {
-            impl_did: check.impl_did,
-            context: can_use.self_ty(),
-            component: can_use.args.type_at(1),
-            params: (!params.is_unit()).then_some(params),
-            form: check_macro_at(tcx.def_span(check.trait_did)),
+        read_check(tcx, check.impl_did, check.asserted)
+    }
+}
+
+/// Reads the check off the supertrait of the impl's trait that [`can_use_component_supertrait`]
+/// finds.
+#[cgp_impl(new ReadCheckSupertrait)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasCheckImplType.{open CheckImpl},
+)]
+impl<'tcx> CheckImplReader {
+    fn check_impl_of(&self, impl_did: DefId) -> Option<CheckImpl> {
+        let tcx = self.tcx();
+        let trait_ref = tcx
+            .impl_trait_ref(impl_did)
+            .instantiate_identity()
+            .skip_norm_wip();
+        let supertrait = can_use_component_supertrait(tcx, trait_ref.def_id)?;
+        let asserted = supertrait.instantiate_supertrait(tcx, ty::Binder::dummy(trait_ref));
+        read_check(tcx, impl_did, asserted)
+    }
+}
+
+/// The check of the impl `impl_did`, whose trait has the supertrait `asserted`,
+/// `Context: CanUseComponent<Component, Params>`.
+fn read_check<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    impl_did: DefId,
+    asserted: ty::Clause<'tcx>,
+) -> Option<CheckImpl<RustcFactTypes<'tcx>>> {
+    let can_use = asserted.as_trait_clause()?.skip_binder().trait_ref;
+    // The args are `[Context, Component, Params]`.
+    let params = can_use.args.type_at(2);
+    Some(CheckImpl::<RustcFactTypes<'tcx>> {
+        impl_did,
+        context: can_use.self_ty(),
+        component: can_use.args.type_at(1),
+        params: (!params.is_unit()).then_some(params),
+        form: check_macro_at(tcx.def_span(tcx.impl_trait_id(impl_did))),
+    })
+}
+
+/// Reads the definition of each macro that the span of the impl comes from.
+#[cgp_impl(new RecognizeCheckMacroDefinition)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> TableCheckRecognizer {
+    fn is_table_check(&self, impl_did: DefId) -> bool {
+        let tcx = self.tcx();
+        is_from_macro_of_cgp(tcx, tcx.def_span(impl_did), |name| {
+            matches!(
+                name,
+                CHECK_COMPONENTS_MACRO | DELEGATE_AND_CHECK_COMPONENTS_MACRO
+            )
         })
+    }
+}
+
+/// Prints the type as it stands.
+#[cgp_impl(new PrintTyUnerased)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> LifetimeTyPrinter {
+    fn print_ty_with_lifetimes(&self, ty: Ty) -> String {
+        ty.to_string()
     }
 }
 
@@ -160,17 +221,4 @@ pub fn check_macro_at(span: Span) -> Option<CheckForm> {
     } else {
         None
     }
-}
-
-/// Whether one of CGP's check macros wrote `span`, by the macro's definition.
-///
-/// Precondition: name resolution is over, since the answer comes from a query. [`check_macro_at`]
-/// needs none.
-pub fn is_from_cgp_check_macro(tcx: TyCtxt<'_>, span: Span) -> bool {
-    is_from_macro_of_cgp(tcx, span, |name| {
-        matches!(
-            name,
-            CHECK_COMPONENTS_MACRO | DELEGATE_AND_CHECK_COMPONENTS_MACRO
-        )
-    })
 }

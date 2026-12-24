@@ -32,15 +32,16 @@ use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    CompareKeysByUnifying, CompareSourceFiles, CountConsumerGenerics, CountOwnTypeParams,
-    CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed, EraseRegions,
-    FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam, ListImplementors,
-    ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, PrintAsCompiler,
-    ReadContextImpls, ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadMisusedDependency,
-    ReadOwnGenerics, ReadParamBounds, ReadSlotsFromHir, ReadTextBeforeImpl,
-    ReadTriggerOfTableParam, ReadUseItems, RecognizeByMacroDefinition, RecognizeEntryTraits,
+    CheckImplReaderComponent, CompareKeysByUnifying, CompareSourceFiles, CountConsumerGenerics,
+    CountOwnTypeParams, CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed,
+    EraseRegions, FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam,
+    LifetimeTyPrinterComponent, ListImplementors, ListImplsDeclaringParam, ListOrphanImpls,
+    MatchProviderImpls, PrintAsCompiler, PrintTyUnerased, ReadCheckSupertrait, ReadContextImpls,
+    ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadMisusedDependency, ReadOwnGenerics,
+    ReadParamBounds, ReadSlotsFromHir, ReadTextBeforeImpl, ReadTriggerOfTableParam, ReadUseItems,
+    RecognizeByMacroDefinition, RecognizeCheckMacroDefinition, RecognizeEntryTraits,
     RecognizeIsProviderFor, RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls,
-    SearchProviderTraits, WalkForParams,
+    SearchProviderTraits, TableCheckRecognizerComponent, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -73,6 +74,9 @@ delegate_components! {
         CheckImplFinderComponent: FindCheckImplBySelfTy,
         ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
         PassingParamsListerComponent: MatchProviderImpls,
+        CheckImplReaderComponent: ReadCheckSupertrait,
+        TableCheckRecognizerComponent: RecognizeCheckMacroDefinition,
+        LifetimeTyPrinterComponent: PrintTyUnerased,
         ParamImplListerComponent: ListImplsDeclaringParam,
         ParamBoundListerComponent: ReadParamBounds,
         ImplParamListerComponent: ReadImplGenerics,
@@ -114,6 +118,9 @@ check_components! {
         CheckImplFinderComponent,
         ParameterizedComponentRecognizerComponent,
         PassingParamsListerComponent,
+        CheckImplReaderComponent,
+        TableCheckRecognizerComponent,
+        LifetimeTyPrinterComponent,
         ParamImplListerComponent,
         ParamBoundListerComponent,
         ImplParamListerComponent,
