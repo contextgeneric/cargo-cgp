@@ -1,13 +1,18 @@
 //! Recognizing the variant walk that `#[derive_dispatch]` and `#[cgp_auto_dispatch]` generate.
 
+use cargo_cgp_facts::{
+    DispatchStepReader, DispatchStepReaderComponent, DispatchWalkReader,
+    DispatchWalkReaderComponent, HasDefIdType, HasTyType,
+};
 use cargo_cgp_item_names::{
     CGP_FIELD_CRATE, DISPATCH_WALK_PREFIX, EITHER_TYPE, FIELD_TYPE, VOID_TYPE,
 };
 use cargo_cgp_macro_names::dispatch_walk_name;
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{decode_symbol, is_cgp_item};
+use crate::resolve::query::{HasTcx, decode_symbol, is_cgp_item};
 
 /// The method a dispatch walk dispatches, when `def_id` is one: a trait named
 /// `__CgpDispatchWalk__{Trait}__{method}` with an impl for `cgp-field`'s `Either` and one for its
@@ -86,4 +91,24 @@ pub fn is_auto_dispatch_trait(tcx: TyCtxt<'_>, def_id: DefId) -> bool {
                     .filter_map(|(clause, _)| clause.skip_norm_wip().as_trait_clause())
                     .any(|clause| dispatch_walk_method(tcx, clause.def_id()).is_some())
             })
+}
+
+/// Reads the method off the walk's name and checks its impls, as [`dispatch_walk_method`] does.
+#[cgp_impl(new ReadWalkName)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> DispatchWalkReader {
+    fn dispatch_walk_method(&self, trait_did: DefId) -> Option<String> {
+        dispatch_walk_method(self.tcx(), trait_did)
+    }
+}
+
+/// Reads the first of the variants that the type lists, as [`dispatch_step_payload`] does.
+#[cgp_impl(new ReadFirstVariant)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> DispatchStepReader {
+    fn dispatch_step_payload(&self, ty: Ty) -> Option<(String, Ty)> {
+        dispatch_step_payload(self.tcx(), ty)
+    }
 }

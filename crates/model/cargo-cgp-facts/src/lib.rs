@@ -5,6 +5,7 @@
 mod builder_step;
 mod byte_range;
 mod component;
+mod dispatch_walk;
 mod item_name;
 mod key;
 mod local_type;
@@ -28,6 +29,10 @@ pub use component::{
     ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
     ComponentParamsReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
     KeyedTraitFinder, KeyedTraitFinderComponent, ProviderTraitFinder, ProviderTraitFinderComponent,
+};
+pub use dispatch_walk::{
+    CanReadDispatchStep, CanReadDispatchWalk, DispatchStepReader, DispatchStepReaderComponent,
+    DispatchWalkReader, DispatchWalkReaderComponent,
 };
 pub use item_name::{CanNameItem, ItemNamer, ItemNamerComponent};
 pub use key::{CanDescribeKeyByOwnName, OwnNameKeyDescriber, OwnNameKeyDescriberComponent};

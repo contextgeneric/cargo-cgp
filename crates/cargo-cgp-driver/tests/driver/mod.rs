@@ -6,6 +6,7 @@ pub mod components;
 pub mod containment;
 pub mod crate_facts;
 pub mod deferred;
+pub mod dispatch_walks;
 pub mod emitter_core;
 pub mod expand;
 pub mod flush;

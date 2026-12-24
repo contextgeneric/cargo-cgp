@@ -81,7 +81,8 @@ More questions have a trait each:
   `CanCheckHolds` asks whether the impls satisfy a requirement, and `CanCheckHoldsUnder` whether
   they do together with the bounds that a definition declares.
 - **Extensible data:** `CanReadBuilderStep` asks what a builder step builds, and
-  `CanNameBuilderStepMethod` which method runs the step.
+  `CanNameBuilderStepMethod` which method runs the step. `CanReadDispatchWalk` asks which method a
+  hidden trait runs on the variants of an enum, and `CanReadDispatchStep` which variant is next.
 
 In `cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
 there.
