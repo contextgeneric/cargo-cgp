@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-partial"
-description  = "A partially built record or partially matched enum of CGP, named in words, for cargo-cgp."
+description  = "What a partially built record or partially matched enum of CGP holds, and its name in words, for cargo-cgp."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }

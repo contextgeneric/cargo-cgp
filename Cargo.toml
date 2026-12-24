@@ -175,7 +175,8 @@ cargo-cgp-facts = { version = "0.1.0", path = "crates/model/cargo-cgp-facts" }
 # The step that recognizes one class of mistake and reshapes its diagnostic, what it reads and edits
 # through its context, and the list that runs several in order.
 cargo-cgp-stage = { version = "0.1.0", path = "crates/model/cargo-cgp-stage" }
-# A partial value of extensible data, a builder or an extractor, named in words.
+# A partial value of extensible data, a builder or an extractor: what it holds, as a question to the
+# compiler, and its name in words.
 cargo-cgp-partial = { version = "0.1.0", path = "crates/model/cargo-cgp-partial" }
 # The causes of a failure with the chains that lead to them, and the components that a context
 # answers about a cause.
