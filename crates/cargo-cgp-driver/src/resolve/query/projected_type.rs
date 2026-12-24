@@ -26,8 +26,8 @@ use crate::resolve::query::HasTcx;
 /// render one side of a message. An ambiguous normalization leaves an inference variable behind and
 /// so is rejected by the concreteness check above, which is the guard that matters here.
 ///
-/// The normalization runs in its own throwaway `InferCtxt`, and nothing crosses back out of it but
-/// the owned rendered type, so it cannot leak a variable into the walk's contexts (the
+/// The normalization runs in its own throwaway `InferCtxt`, and only a type without an inference
+/// variable crosses back out of it, so it cannot leak one into the walk's contexts (the
 /// cross-context contamination hazard in
 /// `cgp-knowledge-base/cargo-cgp/implementation/panic-hazards.md`).
 pub fn projected_type<'tcx>(tcx: TyCtxt<'tcx>, alias: Ty<'tcx>) -> Option<Ty<'tcx>> {

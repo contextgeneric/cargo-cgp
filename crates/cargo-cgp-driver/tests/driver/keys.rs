@@ -7,11 +7,14 @@ use cargo_cgp_wiring_key::WiringKey;
 
 use crate::driver::subject::with_subject;
 
-/// A component whose key is `shop::PricerComponent`, and a type beside it.
+/// A component whose key is `shop::PricerComponent`, one whose key takes a parameter, and a type
+/// beside them.
 const SHOP: &str = "pub mod shop {\n\
                     use cgp::prelude::*;\n\
                     #[cgp_component(Pricer)]\n\
                     pub trait CanPrice { fn price(&self) -> u64; }\n\
+                    #[cgp_component { name: MoveKey<Item>, provider: Mover }]\n\
+                    pub trait CanMove<Item> { fn move_item(&self, item: Item); }\n\
                     pub struct Coin;\n\
                     }";
 
@@ -43,10 +46,15 @@ fn a_key_reads_as_its_entry_writes_it() {
     }
 }
 
-// Property: a key that holds a type parameter has no wording.
+// Property: an ordinary type with a type parameter inside it has no wording. A path has one, with
+//   the parameter's name, and so has a component's key, without its arguments.
 #[test]
-fn a_key_with_a_parameter_has_no_wording() {
+fn only_an_ordinary_type_has_no_wording_with_a_parameter() {
     check_key("Subject<T> = Vec<T>", None);
+    let path = WiringKey::Path("@app.Item".to_owned());
+    check_key("Subject<Item> = Path!(@app.Item)", Some(path));
+    let component = WiringKey::Component("MoveKey".to_owned());
+    check_key("Subject<Item> = shop::MoveKey<Item>", Some(component));
 }
 
 // Property: the description by shortest paths differs from the one by own names in how a type

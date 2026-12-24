@@ -7,8 +7,8 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::query::{find_cgp_trait, is_provider_trait, owner_has_impl_of};
 
-/// Whether `ty` is a struct or enum defined in the crate being compiled. A context may also come
-/// from another crate ([`is_context_adt`]).
+/// Whether `ty` is a struct, enum, or union defined in the crate being compiled. A context may also
+/// come from another crate ([`is_context_adt`]).
 pub fn is_local_adt(ty: Ty<'_>) -> bool {
     matches!(ty.kind(), ty::Adt(def, _) if def.did().is_local())
 }

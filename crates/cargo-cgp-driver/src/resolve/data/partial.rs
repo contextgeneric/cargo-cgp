@@ -28,7 +28,8 @@ pub fn partial_value(partial: &PartialRead<RustcFactTypes<'_>>) -> PartialValue 
 /// builds or matches. Each field of a partial record, and the payload of each variant of a partial
 /// enum, is stored as `<M as MapType>::Map<…>` for one of the ADT's marker parameters, so the ADT's
 /// own definition pairs every marker with the field or variant it tracks, and `ty`'s arguments give
-/// each marker's state. `None` for any other type.
+/// each marker's state. `None` for any other type, and for the partial value of a struct without
+/// fields or an enum without variants, whose type has no marker parameter.
 pub fn read_partial<'tcx>(
     tcx: TyCtxt<'tcx>,
     ty: Ty<'tcx>,

@@ -16,6 +16,10 @@ const SHOP: &str = "use cgp::core::field::traits::{\n\
                     pub struct Person<T> { pub name: String, pub tag: T }\n\
                     #[derive(CgpData)]\n\
                     pub enum Shape { Circle(u8), Square(String) }\n\
+                    #[derive(CgpData)]\n\
+                    pub struct Bare {}\n\
+                    #[derive(CgpData)]\n\
+                    pub enum Never {}\n\
                     pub type Empty = <Person<u8> as HasBuilder>::Builder;\n\
                     pub type Full = <Person<u8> as IntoBuilder>::Builder;\n\
                     pub type Whole = <Shape as HasExtractor>::Extractor;\n\
@@ -103,4 +107,11 @@ fn a_whole_value_is_no_partial_one() {
     for ty in ["Person<u8>", "Shape", "Vec<Empty>", "u8"] {
         check_read(ty, None);
     }
+}
+
+// Property: a partial value without a member reads as none, since its type has no marker.
+#[test]
+fn a_partial_value_without_members_reads_as_none() {
+    check_read("<Bare as HasBuilder>::Builder", None);
+    check_read("<Never as HasExtractor>::Extractor", None);
 }

@@ -19,7 +19,7 @@ pub trait CanFindProviderTrait {
 #[use_type(HasDefIdType.DefId)]
 pub trait CanFindConsumerTrait {
     /// The consumer trait of the component whose provider trait is `provider_did`, or `None` when
-    /// `provider_did` is no provider trait.
+    /// `provider_did` is no provider trait, or when the consumer trait is `skip`.
     ///
     /// The search reads the impls of every trait but `skip`. A decision on an error that the
     /// compiler reports while it reads the impl of a trait has to skip that trait, since the
@@ -65,7 +65,7 @@ pub trait CanReadAbstractType {
     /// The key of the abstract type that the consumer trait `trait_did` declares, or `None` when it
     /// declares none. A context chooses the type by an entry of that key with `UseType`.
     ///
-    /// A component with more than the one associated type is no abstract type, and neither is one
-    /// whose provider trait `UseType` does not implement.
+    /// A component that declares anything beside one associated type is no abstract type, and
+    /// neither is one whose provider trait `UseType` does not implement.
     fn abstract_type_key(&self, trait_did: DefId) -> Option<Ty>;
 }
