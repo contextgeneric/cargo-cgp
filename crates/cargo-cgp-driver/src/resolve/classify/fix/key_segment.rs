@@ -1,12 +1,11 @@
 //! Reading the facts of a near miss that lacks a segment for one of its component's parameters.
 
-use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use cargo_cgp_wiring::{
     KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
 };
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::resolve::query::{component_params, find_cgp_trait, path_cons_parts, render_path};
+use crate::resolve::query::{component_params, path_cons_parts, render_path, wiring_entries};
 
 /// The generic key that `similar`, the near miss of the redirect path `missing` that `context`
 /// wires, should be written as, when it lacks a segment for one of the component's parameters.
@@ -34,24 +33,9 @@ fn concrete_positions<'tcx>(
     context: Ty<'tcx>,
     missing: &[Ty<'tcx>],
 ) -> Vec<usize> {
-    let (ty::Adt(context_def, _), Some(delegate_component)) = (
-        context.kind(),
-        find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE),
-    ) else {
-        return Vec::new();
-    };
-    let mut positions: Vec<usize> = tcx
-        .all_impls(delegate_component)
-        .filter_map(|impl_did| {
-            let trait_ref = tcx
-                .impl_trait_ref(impl_did)
-                .instantiate_identity()
-                .skip_norm_wip();
-            match trait_ref.self_ty().kind() {
-                ty::Adt(def, _) if def.did() == context_def.did() => {}
-                _ => return None,
-            }
-            let wired = path_segments(tcx, trait_ref.args.type_at(1))?;
+    let mut positions: Vec<usize> = wiring_entries(tcx, context)
+        .filter_map(|entry| {
+            let wired = path_segments(tcx, entry.key)?;
             if wired.len() != missing.len() {
                 return None;
             }
