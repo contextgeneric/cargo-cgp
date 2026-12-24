@@ -3,16 +3,16 @@
 use std::collections::HashSet;
 
 use cargo_cgp_cause::{Cause, ChainNode, DependencyTreeLeaf, HasChainTypes, HasLeafType};
+use cargo_cgp_graph::CanDrawGraph;
 use cgp::prelude::*;
 
-use crate::diagnosis::graph::CanDrawGraph;
 use crate::diagnosis::leaf::{Leaf, RealLeaf};
 
 /// The `root cause:` note(s) for a resolved failure. Every path of every cause is folded into one
-/// [dependency graph](crate::DependencyGraph), which merges the nodes they share and renders the
-/// whole as a `cargo tree`-style diagram; the heading then names the distinct root cause(s) above
-/// it. The result is a single note (or none, for no causes), since the graph already fuses what
-/// separate per-root blocks would keep apart.
+/// [dependency graph](cargo_cgp_graph::DependencyGraph), which merges the nodes they share and
+/// renders the whole as a `cargo tree`-style diagram; the heading then names the distinct root
+/// cause(s) above it. The result is a single note (or none, for no causes), since the graph already
+/// fuses what separate per-root blocks would keep apart.
 ///
 /// `header_leaf` is the leaf the diagnostic's main message already states in full, if any: its lead
 /// is then dropped so the note does not repeat the header. A caller that rewords the header itself,

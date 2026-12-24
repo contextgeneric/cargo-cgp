@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-error-processing"
-description  = "The root causes of a CGP error, their wording, and the dependency graph, for the cargo-cgp driver."
+description  = "The root causes of a CGP error and their wording, for the cargo-cgp driver."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }
@@ -17,16 +17,13 @@ categories   = { workspace = true }
 # and its tests run on any toolchain, without the driver's compiler linkage. See
 # `cgp-knowledge-base/cargo-cgp/implementation/architecture.md`.
 
-# The dependency-graph rendering tests pin each rendered tree as an inline snapshot with `insta`.
-[dev-dependencies]
-insta = { workspace = true }
-
 [dependencies]
 # The library that the providers are written with, which word the causes, the classes, and a failure.
 cgp = { workspace = true }
 # The model crates that were parts of this one, each of a single subject.
 cargo-cgp-borrow-shape = { workspace = true }
 cargo-cgp-cause = { workspace = true }
+cargo-cgp-graph = { workspace = true }
 cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }
@@ -36,7 +33,6 @@ cargo-cgp-item-names = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
 cargo-cgp-rewrite = { workspace = true }
 cargo-cgp-signals = { workspace = true }
-cargo-cgp-tree = { workspace = true }
 
 [lints]
 workspace = true

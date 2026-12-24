@@ -5,22 +5,19 @@
 use std::collections::HashSet;
 
 use cargo_cgp_cause::{DepNode, Subject};
-use cargo_cgp_error_processing::{AssocTypeMismatch, Bound, CanDrawGraph as _, Leaf};
+use cargo_cgp_graph::CanDrawGraph as _;
 
-use super::support::{self, ChainNode, LeafCx, trait_hop};
+use super::support::{self, ChainNode, Leaf, LeafCx, trait_hop};
 
 /// An interior `trait impl` hop labeled `name` (self type fixed to `Ctx`).
 fn hop(name: &str) -> ChainNode {
     trait_hop(name, "Ctx")
 }
 
-/// A terminal ordinary-bound leaf, rendered as
+/// A terminal unmet-bound leaf, rendered as
 /// `[CGP-E117] the trait bound \`name\` is not satisfied`.
 fn leaf(name: &str) -> ChainNode {
-    ChainNode::Leaf(Leaf::Bound(Bound {
-        summary: name.to_owned(),
-        fix: None,
-    }))
+    ChainNode::Leaf(Leaf::Bound(name.to_owned()))
 }
 
 /// A redirect-lookup hop along `route` dispatching `key` (identity carries the key; render does
@@ -428,16 +425,9 @@ fn a_leaf_neither_joins_the_drawn_nodes_nor_elides() {
 /// A leaf whose required component is part of its identity and not of its sentence, so two of them
 /// read alike and stay apart.
 fn mismatch(component: &str) -> ChainNode {
-    ChainNode::Leaf(Leaf::AssocTypeMismatch(AssocTypeMismatch {
-        assoc: "Error".to_owned(),
-        trait_name: "HasErrorType".to_owned(),
-        owner: "App".to_owned(),
-        expected: "AppError".to_owned(),
-        expected_normalized: None,
-        actual: "String".to_owned(),
-        component: Some(component.to_owned()),
-        dispatch: None,
-    }))
+    ChainNode::Leaf(Leaf::Mismatch {
+        component: component.to_owned(),
+    })
 }
 
 // Shows: below a subtree that an earlier graph drew, each distinct root cause is listed once, in

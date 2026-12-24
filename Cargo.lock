@@ -101,6 +101,7 @@ dependencies = [
  "cargo-cgp-error-processing",
  "cargo-cgp-expand",
  "cargo-cgp-explain-footer",
+ "cargo-cgp-graph",
  "cargo-cgp-item-names",
  "cargo-cgp-macro-names",
  "cargo-cgp-missing-field",
@@ -127,16 +128,15 @@ dependencies = [
  "cargo-cgp-borrow-shape",
  "cargo-cgp-cause",
  "cargo-cgp-coded-header",
+ "cargo-cgp-graph",
  "cargo-cgp-item-names",
  "cargo-cgp-partial",
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
  "cargo-cgp-rewrite",
  "cargo-cgp-signals",
- "cargo-cgp-tree",
  "cargo-cgp-wiring-key",
  "cgp",
- "insta",
 ]
 
 [[package]]
@@ -160,6 +160,16 @@ dependencies = [
 [[package]]
 name = "cargo-cgp-explain-footer"
 version = "0.1.0"
+
+[[package]]
+name = "cargo-cgp-graph"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-cause",
+ "cargo-cgp-tree",
+ "cgp",
+ "insta",
+]
 
 [[package]]
 name = "cargo-cgp-item-names"

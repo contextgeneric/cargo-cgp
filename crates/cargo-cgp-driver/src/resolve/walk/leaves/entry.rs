@@ -137,7 +137,7 @@ pub fn walk_overflow<'tcx>(
 /// Fold the root node's owned sub-causes into a [`Resolved`]: group by leaf into one
 /// [`Cause`](cargo_cgp_cause::Cause) per distinct root cause, each holding every path
 /// that reaches it (so a shared trait's diamond survives to the renderer). Merging happens in the
-/// rustc-free [dependency graph](cargo_cgp_error_processing::DependencyGraph) at render time, not
+/// rustc-free [dependency graph](cargo_cgp_graph::DependencyGraph) at render time, not
 /// here. `top` is already region-erased and `context` is its self type. `None` for a seed holding a
 /// type parameter, as well as for a walk that reaches no resolvable leaf.
 pub fn compute_leaves<'tcx>(
