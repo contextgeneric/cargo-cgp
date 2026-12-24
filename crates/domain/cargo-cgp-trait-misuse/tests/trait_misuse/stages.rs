@@ -1,0 +1,397 @@
+//! Tests for the stages of the misused traits: their gates, what they make of the decisions, and
+//! what they remember, over a diagnostic, a buffer, and a fact context of the test's own.
+
+use std::cell::Cell;
+
+use cargo_cgp_claim::{Claim, FirstTake};
+use cargo_cgp_facts::{ByteRangeReaderComponent, SpanTypeProviderComponent};
+use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_stage::{
+    CanEditBuffer, CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
+    FactCxBuilder, FactCxBuilderComponent, MessageSearcherComponent, Reshape, StageComponent,
+};
+use cargo_cgp_trait_misuse::{
+    ArgumentKind, BoundedType, CgpImplMisuse, CgpImplMisuseStage, CgpImplMisuses,
+    ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, DropMacrolessConsequence,
+    ImplForType, IsMisusedProvider as _, NonCgpTraitInCgpImpl, PlanConsumerTraitInProviderBound,
+    PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl, PlanProviderImplWithoutMacro,
+    PlanProviderTraitInUses, ProviderImplWithoutMacro, ProviderTraitInUses,
+    ProviderTraitInUsesStage, ReportMacrolessProvider, SelfType,
+};
+use cgp::core::component::UseDispatch;
+use cgp::prelude::*;
+
+use crate::trait_misuse::diag::{ReadTestDiag, TestDiag, error};
+use crate::trait_misuse::misuse_cx::{
+    At, CALL, ProgramCx, ReadRangeOfAt, at, bound, provider_impl, shop, written,
+};
+
+/// The name of the consumer trait in the header of the test program.
+const HEADER: (u32, u32) = (105, 113);
+/// The name of the provider trait in its dependency.
+const USED: (u32, u32) = (150, 157);
+/// The type of its provider impl by hand.
+const BY_HAND: (u32, u32) = (300, 306);
+
+/// The message on a provider without its marker.
+const NO_MARKER: &str = "the trait bound `ByHand: IsProviderFor<GreeterComponent, C>` is not \
+                         satisfied";
+
+/// The place of the bytes of `range`.
+fn place(range: (u32, u32)) -> At {
+    at(range.0, range.1)
+}
+
+/// A program with an impl whose header names a consumer trait and which depends on a provider
+/// trait, and with a provider impl by hand.
+fn misused_shop() -> ProgramCx {
+    let header = written("shop::CanGreet", place(HEADER), &[]);
+    let used = written("shop::Reader", place(USED), &[(ArgumentKind::Type, "u8")]);
+    let mut program = shop();
+    program.context_impls = vec![provider_impl(
+        header,
+        vec![bound(BoundedType::Context, used)],
+    )];
+    let by_hand = ImplForType::<ProgramCx> {
+        self_type: SelfType::<ProgramCx>::Provider("shop::ByHand"),
+        trait_did: Some("shop::Greeter"),
+        is_header_from_macro: false,
+    };
+    program.type_impls = vec![(place(BY_HAND), by_hand)];
+    program
+}
+
+/// A context that runs the stages, holds the buffered diagnostics, and counts the fact contexts
+/// that it builds.
+#[derive(HasField)]
+struct TestEmitter {
+    cgp_impl_misuses: CgpImplMisuses,
+    macroless_providers: Vec<String>,
+    buffered: Vec<TestDiag>,
+    built: Cell<usize>,
+}
+
+/// Gives the program of the tests, over a handle that stands for the compiler's.
+#[cgp_impl(new CountProgramCx)]
+impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
+    type FactCx = ProgramCx;
+
+    fn fact_cx(&'a self, _handle: ()) -> ProgramCx {
+        self.built.set(self.built.get() + 1);
+        misused_shop()
+    }
+}
+
+delegate_components! {
+    TestEmitter {
+        open { ClassPlannerComponent };
+
+        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        SpanTypeProviderComponent: UseType<At>,
+        ByteRangeReaderComponent: ReadRangeOfAt,
+        [DiagnosticReaderComponent, MessageSearcherComponent]: ReadTestDiag,
+        FactCxBuilderComponent: CountProgramCx,
+        StageComponent: FirstTake<Product![
+            CgpImplMisuseStage,
+            ProviderTraitInUsesStage,
+            ReportMacrolessProvider,
+            DropMacrolessConsequence,
+        ]>,
+
+        @ClassPlannerComponent.CgpImplMisuse: UseDispatch,
+        @ClassPlannerComponent.ConsumerTraitInProviderImpl: PlanConsumerTraitInProviderImpl,
+        @ClassPlannerComponent.NonCgpTraitInCgpImpl: PlanNonCgpTraitInCgpImpl,
+        @ClassPlannerComponent.ConsumerTraitInProviderBound: PlanConsumerTraitInProviderBound,
+        @ClassPlannerComponent.ProviderTraitInUses: PlanProviderTraitInUses,
+        @ClassPlannerComponent.ProviderImplWithoutMacro: PlanProviderImplWithoutMacro,
+    }
+}
+
+impl CanEditBuffer for TestEmitter {
+    fn drop_where(&mut self, is_sibling: &dyn Fn(&TestDiag) -> bool) {
+        self.buffered.retain(|diag| !is_sibling(diag));
+    }
+
+    fn reshape_first(
+        &mut self,
+        _is_use: &dyn Fn(&TestDiag) -> bool,
+        _reshape: Reshape<Self>,
+    ) -> Option<At> {
+        unreachable!("no stage here reshapes a buffered diagnostic");
+    }
+}
+
+/// An emitter that has seen nothing.
+fn emitter() -> TestEmitter {
+    TestEmitter {
+        cgp_impl_misuses: None,
+        macroless_providers: Vec::new(),
+        buffered: Vec::new(),
+        built: Cell::new(0),
+    }
+}
+
+/// The header of the reshape that `claim` holds, or `None` for another claim.
+fn reshaped(claim: Option<Claim<Reshape<TestEmitter>>>) -> Option<String> {
+    let Some(Claim::Take(reshape)) = claim else {
+        return None;
+    };
+    assert_eq!(reshape.fix, None);
+    assert_eq!(reshape.span, SpanPolicy::Primary);
+    Some(reshape.plan.header)
+}
+
+/// The `E0107` on the misused name of the header.
+fn misused_header() -> TestDiag {
+    error(107, "trait takes 0 generic arguments", place(HEADER))
+}
+
+/// An emitter that has reported the misused header.
+fn reported() -> TestEmitter {
+    let mut emitter = emitter();
+    let claim = emitter.run_stage(Some(()), &misused_header());
+    assert!(reshaped(claim).is_some());
+    emitter
+}
+
+/// Errors that follow from the misused header, and others at the same places or elsewhere, each
+/// with whether it follows.
+fn siblings() -> Vec<(TestDiag, bool, &'static str)> {
+    let body = at(150, 151);
+    let mut noted = error(308, "mismatched types", body);
+    noted.note = Some("expected `&__Context__`");
+    let mut labelled = error(308, "mismatched types", body);
+    labelled.label = Some("expected `&__Context__`");
+    let mut placeless = error(425, "cannot find type", body);
+    placeless.caret = None;
+    let mut codeless = error(425, "cannot find type", body);
+    codeless.code = None;
+    vec![
+        (error(425, "cannot find type", CALL), true, "at the call"),
+        (error(425, "cannot find type", body), true, "in the impl"),
+        (error(186, "`&self` declaration", body), true, "`E0186`"),
+        (error(207, "unconstrained", CALL), true, "`E0207`"),
+        (
+            error(425, "cannot find type", at(95, 100)),
+            false,
+            "between them",
+        ),
+        (
+            error(425, "cannot find type", at(200, 210)),
+            false,
+            "after the impl",
+        ),
+        (
+            error(308, "found `__Context__`", body),
+            true,
+            "named in the message",
+        ),
+        (noted, true, "named in a note"),
+        (labelled, false, "named in a label alone"),
+        (
+            error(308, "mismatched types", body),
+            false,
+            "a mismatch of the program's own",
+        ),
+        (error(599, "no method named", body), false, "another code"),
+        (
+            error(107, "takes 1 generic argument", at(180, 185)),
+            false,
+            "an arity mistake",
+        ),
+        (placeless, false, "no caret"),
+        (codeless, false, "no code"),
+    ]
+}
+
+// Property: the error on a misused name is reshaped, and the buffered errors that follow from it
+//   are dropped. An error that follows later is dropped as it arrives. Each other one is left.
+// Concern: a type error of the program's own in the same impl would be dropped with the mistake.
+// Handled: a mismatch counts only when a message of it names the generated context.
+#[test]
+fn the_errors_that_follow_from_a_misused_header_are_dropped() {
+    let mut emitter = emitter();
+    emitter.buffered = siblings().into_iter().map(|(diag, _, _)| diag).collect();
+    let claim = emitter.run_stage(Some(()), &misused_header());
+    assert_eq!(
+        reshaped(claim).as_deref(),
+        Some(
+            "[CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement \
+             its provider trait `Greeter`"
+        )
+    );
+    let kept = siblings().into_iter().filter(|(_, follows, _)| !follows);
+    let kept: Vec<_> = kept.map(|(diag, _, _)| diag).collect();
+    assert_eq!(emitter.buffered, kept);
+    for (diag, follows, why) in siblings() {
+        let claim = emitter.run_stage(Some(()), &diag);
+        assert_eq!(claim, follows.then_some(Claim::Drop), "{why}");
+    }
+}
+
+// Property: the mistakes are looked for once, at the first `E0107` with a handle, and no other
+//   error leads to a look.
+// Concern: the `E0425` of the same mistake arrives during name resolution, when a query to the
+//   compiler panics or blocks.
+// Handled: the stage builds the fact context for an `E0107` alone. One without a handle leaves the
+//   look to the next.
+#[test]
+fn only_an_arity_error_starts_the_look() {
+    let mut emitter = emitter();
+    for code in [425, 186, 207, 308] {
+        let early = error(code, "found `__Context__`", at(150, 151));
+        assert_eq!(emitter.run_stage(Some(()), &early), None, "`E0{code}`");
+    }
+    assert_eq!(emitter.run_stage(None, &misused_header()), None);
+    assert_eq!(emitter.built.get(), 0);
+    assert_eq!(emitter.cgp_impl_misuses, None, "nothing was looked for");
+    assert!(reshaped(emitter.run_stage(Some(()), &misused_header())).is_some());
+    assert_eq!(emitter.built.get(), 1);
+    assert!(reshaped(emitter.run_stage(Some(()), &misused_header())).is_some());
+    assert_eq!(emitter.built.get(), 1, "the mistakes are remembered");
+}
+
+// Property: a provider is a misused one exactly when a header that names a consumer trait is its
+//   own and should name the trait asked about. Nothing is before the look.
+#[test]
+fn a_misused_provider_is_known_by_its_name_and_its_trait() {
+    assert!(!emitter().is_misused_provider("Unit", "Greeter"));
+    let mut emitter = reported();
+    assert!(emitter.is_misused_provider("Unit", "Greeter"));
+    assert!(!emitter.is_misused_provider("Unit", "Reader"));
+    assert!(!emitter.is_misused_provider("Other", "Greeter"));
+    let misuses = emitter.cgp_impl_misuses.as_mut().expect("the look");
+    misuses[0].misuse = CgpImplMisuse::ConsumerTraitInProviderBound(ConsumerTraitInProviderBound {
+        consumer: "CanGreet".to_owned(),
+        provider: "Greeter".to_owned(),
+        arguments: Vec::new(),
+    });
+    assert!(!emitter.is_misused_provider("Unit", "Greeter"), "a bound's");
+}
+
+// Property: an `E0107` on a provider trait in a dependency is reshaped, and one elsewhere, of
+//   another code, without a caret, or without a handle is not.
+// Relies on: the decision's tests in `uses_decision.rs`.
+#[test]
+fn a_provider_trait_in_uses_is_reshaped() {
+    let used = error(107, "missing generics", place(USED));
+    let claim = emitter().run_stage(Some(()), &used);
+    assert_eq!(
+        reshaped(claim).as_deref(),
+        Some(
+            "[CGP-E037] `Reader` is a provider trait and cannot be a `#[uses]` dependency; a \
+             dependency names its consumer trait `CanRead`"
+        )
+    );
+    let mut placeless = used;
+    placeless.caret = None;
+    for (handle, diag, why) in [
+        (None, used, "no handle"),
+        (Some(()), placeless, "no caret"),
+        (
+            Some(()),
+            error(107, "missing generics", at(0, 1)),
+            "elsewhere",
+        ),
+        (
+            Some(()),
+            error(782, "missing generics", place(USED)),
+            "another code",
+        ),
+    ] {
+        assert_eq!(emitter().run_stage(handle, &diag), None, "{why}");
+    }
+}
+
+// Property: the `E0277` on a provider's missing marker is reshaped, and the provider is remembered
+//   once, whether the diagnostic was collected first or not.
+// Relies on: the decision's tests in `provider_impl_decision.rs`.
+#[test]
+fn a_provider_without_its_macro_is_reported_and_remembered() {
+    let diag = error(277, NO_MARKER, place(BY_HAND));
+    for collected in [0, 1, 2] {
+        let mut emitter = emitter();
+        for _ in 0..collected {
+            emitter.collect_stage(Some(()), &diag);
+            assert_eq!(emitter.macroless_providers, ["ByHand"]);
+        }
+        assert_eq!(
+            reshaped(emitter.run_stage(Some(()), &diag)).as_deref(),
+            Some(
+                "[CGP-E039] the impl of `Greeter` for `ByHand` is written without `#[cgp_provider]`"
+            )
+        );
+        assert_eq!(emitter.macroless_providers, ["ByHand"]);
+    }
+}
+
+// Property: a diagnostic without the code, the marker in its message, a caret, or a handle is left
+//   and not collected, and no fact is asked about it.
+// Concern: a fact may query the compiler, which panics or blocks while an early diagnostic is
+//   emitted.
+// Handled: the stage builds the fact context after its gate.
+#[test]
+fn a_failure_outside_the_gate_asks_no_fact() {
+    let diag = error(277, NO_MARKER, place(BY_HAND));
+    let without = |change: fn(&mut TestDiag)| {
+        let mut diag = diag;
+        change(&mut diag);
+        diag
+    };
+    for (handle, diag, why) in [
+        (None, diag, "no handle"),
+        (
+            Some(()),
+            without(|diag| diag.code = Some(599)),
+            "another code",
+        ),
+        (Some(()), without(|diag| diag.code = None), "no code"),
+        (Some(()), without(|diag| diag.message = None), "no message"),
+        (
+            Some(()),
+            without(|diag| diag.message = Some("`ByHand: Clone` is not satisfied")),
+            "another trait",
+        ),
+        (Some(()), without(|diag| diag.caret = None), "no caret"),
+    ] {
+        let mut emitter = emitter();
+        emitter.collect_stage(handle, &diag);
+        assert_eq!(emitter.run_stage(handle, &diag), None, "{why}");
+        assert_eq!(emitter.built.get(), 0, "{why}");
+        assert_eq!(emitter.macroless_providers, [""; 0], "{why}");
+    }
+}
+
+// Property: once a provider without its macro is remembered, an `E0277` elsewhere on its marker is
+//   dropped. One on another provider, and one on the provider with arguments, stay, as does another
+//   code.
+#[test]
+fn a_failure_that_restates_a_provider_without_its_macro_is_dropped() {
+    let check = error(277, NO_MARKER, at(400, 410));
+    assert_eq!(emitter().run_stage(Some(()), &check), None, "nothing known");
+    let mut emitter = emitter();
+    emitter.collect_stage(Some(()), &error(277, NO_MARKER, place(BY_HAND)));
+    for (code, message, drops) in [
+        (277, NO_MARKER, true),
+        (599, NO_MARKER, false),
+        (
+            277,
+            "`Other: IsProviderFor<GreeterComponent, C>` fails",
+            false,
+        ),
+        (
+            277,
+            "`MyByHand: IsProviderFor<GreeterComponent, C>` fails",
+            false,
+        ),
+        (
+            277,
+            "`ByHand<u8>: IsProviderFor<GreeterComponent, C>` fails",
+            false,
+        ),
+        (277, "`ByHand: Greeter<C>` fails", false),
+    ] {
+        let claim = emitter.run_stage(Some(()), &error(code, message, at(400, 410)));
+        assert_eq!(claim, drops.then_some(Claim::Drop), "`E0{code}` {message}");
+    }
+}
