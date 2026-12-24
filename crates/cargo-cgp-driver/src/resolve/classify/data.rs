@@ -3,11 +3,11 @@
 
 use cargo_cgp_data::{
     DataBound, DataBoundReader, DataBoundReaderComponent, DataCall, DataOperation, FieldStepLister,
-    FieldStepListerComponent, FieldSteps, FieldsNotSet, HasDataBoundType, HasDataCallType,
-    MemberNamer, MemberNamerComponent, OnlyMethodNamer, OnlyMethodNamerComponent,
-    OptionalConversionFinder, OptionalConversionFinderComponent, PartialCounterpartFinder,
-    PartialCounterpartFinderComponent, RequiredStateReader, RequiredStateReaderComponent,
-    SimilarVariantFinder, SimilarVariantFinderComponent, StepsFix,
+    FieldStepListerComponent, HasDataBoundType, HasDataCallType, MemberNamer, MemberNamerComponent,
+    OnlyMethodNamer, OnlyMethodNamerComponent, OptionalConversionFinder,
+    OptionalConversionFinderComponent, PartialCounterpartFinder, PartialCounterpartFinderComponent,
+    RequiredStateReader, RequiredStateReaderComponent, SimilarVariantFinder,
+    SimilarVariantFinderComponent,
 };
 use cargo_cgp_facts::{
     DeriveChecker, DeriveCheckerComponent, HasDefIdType, HasObligationType,
@@ -19,8 +19,7 @@ use cargo_cgp_item_names::{
     FROM_VARIANT_TRAIT, MAPPER_ASSOC, PARTIAL_VALUE_OPERATIONS, TO_OPTIONAL_TRAIT,
     UPDATE_FIELD_TRAIT,
 };
-use cargo_cgp_leaf::Leaf;
-use cargo_cgp_partial::{Marker, PartialKind, PartialRead};
+use cargo_cgp_partial::{Marker, PartialKind};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -28,8 +27,7 @@ use rustc_span::def_id::DefId;
 use crate::resolve::classify::similar_variant;
 use crate::resolve::data::{is_data_trait, marker, read_partial};
 use crate::resolve::query::{
-    HasTcx, RustcFactTypes, builder_steps_setting, decode_index, decode_symbol, find_cgp_trait,
-    is_cgp_item,
+    HasTcx, builder_steps_setting, decode_index, decode_symbol, find_cgp_trait, is_cgp_item,
 };
 
 /// Recognizes each operation's trait by its definition, and reads the bound's arguments.
@@ -182,50 +180,10 @@ impl<'tcx> MemberNamer {
     }
 }
 
-/// The leaf for a field read through `HasField` on a builder that does not hold it: the field of
-/// the target struct is not set. `None` for any other owner or field state. A field the builder
-/// holds fails only on its type, which the mismatch leaf words.
-pub fn unset_builder_field<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>, name: &str) -> Option<Leaf> {
-    let partial = builder(tcx, owner)?;
-    if partial.members.marker_of(name)? != Marker::Nothing {
-        return None;
-    }
-    let names = vec![name.to_owned()];
-    Some(Leaf::FieldsNotSet(FieldsNotSet {
-        steps: field_steps(tcx, partial.target, &names, None),
-        owner: partial.target.to_string(),
-        names,
-    }))
-}
-
-/// The builder steps that set each of `names` on the struct `target`, for a `help`, with the
-/// operation `before` that needs them.
-fn field_steps<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    target: Ty<'tcx>,
-    names: &[String],
-    before: Option<String>,
-) -> StepsFix {
-    StepsFix {
-        fields: names
-            .iter()
-            .map(|name| FieldSteps {
-                field: name.clone(),
-                steps: builder_steps_setting(tcx, target, name),
-            })
-            .collect(),
-        before,
-    }
-}
-
 /// The struct a builder `owner` builds, or `None` when `owner` is not a builder.
 pub fn builder_target<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>) -> Option<Ty<'tcx>> {
-    builder(tcx, owner).map(|partial| partial.target)
-}
-
-/// `ty` read as a record builder.
-fn builder<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<PartialRead<RustcFactTypes<'tcx>>> {
-    read_partial(tcx, ty).filter(|partial| partial.kind == PartialKind::Builder)
+    let partial = read_partial(tcx, owner)?;
+    (partial.kind == PartialKind::Builder).then_some(partial.target)
 }
 
 /// Whether `derive` can be added to `ty`: a struct or enum the crate defines, of the kind the

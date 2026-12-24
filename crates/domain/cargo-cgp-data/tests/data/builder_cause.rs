@@ -1,8 +1,8 @@
 //! The causes that the state of a builder is, over a program given as lists.
 
 use cargo_cgp_data::{
-    CanNameDataCause as _, CanNameUnknownField as _, DataLeaf, FieldAlreadySet, FieldNotOptional,
-    FieldSteps, FieldsNotSet, StepsFix, SuggestedCall,
+    CanNameDataCause as _, CanNameUnknownField as _, CanNameUnsetRead as _, DataLeaf,
+    FieldAlreadySet, FieldNotOptional, FieldSteps, FieldsNotSet, StepsFix, SuggestedCall,
 };
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_partial::Marker::{self, Nothing, Optional, Other, Present, Void};
@@ -192,5 +192,39 @@ fn a_finalize_names_the_fields_that_are_not_set() {
     for owner in [Named("App"), Partial(Extractor, "App")] {
         let other = bound(owner, "FinalizeBuild", owner);
         assert_eq!(cx.data_cause(other, None, None), None, "{owner:?}");
+    }
+}
+
+// Property: the read of a field on a builder is a field that is not set exactly when the builder
+//   does not hold it in any form. The cause has the steps that set the field.
+#[test]
+fn a_read_of_a_field_that_is_not_set_names_it() {
+    let read = bound(BUILDER, "HasField", Symbol("name"));
+    for state in STATES {
+        let expected = (state == Nothing).then(|| FieldsNotSet {
+            names: vec!["name".to_owned()],
+            owner: "App".to_owned(),
+            steps: steps(&[("name", &["build_name"])], None),
+        });
+        let found = program(state).unset_field_read(read);
+        assert_eq!(found, expected, "a field that is {state:?}");
+    }
+}
+
+// Property: a read has no cause here for a field that the struct lacks, for a tag by position, on a
+//   type that is no builder, and for another trait.
+#[test]
+fn another_read_is_passed_on() {
+    let mut cx = program(Nothing);
+    cx.members.push(("1", Nothing));
+    for (owner, trait_name, tag) in [
+        (BUILDER, "HasField", Symbol("port")),
+        (BUILDER, "HasField", Index(1)),
+        (Named("App"), "HasField", Symbol("name")),
+        (Partial(Extractor, "App"), "HasField", Symbol("name")),
+        (BUILDER, "HasFieldMut", Symbol("name")),
+    ] {
+        let read = bound(owner, trait_name, tag);
+        assert_eq!(cx.unset_field_read(read), None, "{read:?}");
     }
 }

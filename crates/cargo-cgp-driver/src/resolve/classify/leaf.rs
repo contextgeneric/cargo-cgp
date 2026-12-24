@@ -3,8 +3,8 @@
 use std::marker::PhantomData;
 
 use cargo_cgp_bounds::{CanNameAssocTypeMismatch as _, CanNameOrdinaryBound as _};
-use cargo_cgp_data::{CanNameDataCause as _, CanNameUnknownField as _};
-use cargo_cgp_facts::{CanDecodeSymbol as _, CanReadFieldBound as _, ProjectionMismatch};
+use cargo_cgp_data::{CanNameDataCause as _, CanNameUnknownField as _, CanNameUnsetRead as _};
+use cargo_cgp_facts::{CanReadFieldBound as _, ProjectionMismatch};
 use cargo_cgp_fields::{CanNameCopiedFieldMismatch as _, CanNameFieldCause as _};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::{CanNameUnmetLookup as _, CanReadUnmetLookup as _};
@@ -12,7 +12,7 @@ use cargo_cgp_wiring::CanDecideNamespaceLookup as _;
 use cgp::core::field::impls::CanUpcast as _;
 use rustc_middle::ty::{self, Ty};
 
-use crate::resolve::classify::{bound_shape_leaf, unset_builder_field};
+use crate::resolve::classify::bound_shape_leaf;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::RustcFactTypes;
 
@@ -69,12 +69,11 @@ pub fn classify_leaf<'tcx>(
     {
         return Some(Leaf::FieldTypeMismatch(cause));
     }
-    let field_bound = cx.field_bound(leaf_ref);
     // A projection mismatch on a trait that is *not* `HasField`, most often a CGP abstract type the
     // context binds one way and a provider pins another. Classified before the trait-keyed branches
     // below, since the leaf is about the projected type rather than the trait bound (which holds).
     if let Some(mismatch) = mismatch
-        && field_bound.is_none()
+        && cx.field_bound(leaf_ref).is_none()
     {
         return cx
             .assoc_type_mismatch(&mismatch, context, parent)
@@ -88,11 +87,9 @@ pub fn classify_leaf<'tcx>(
     }
     // A field that a builder does not hold is not set yet, although the struct declares it.
     if mismatch.is_none()
-        && let Some(bound) = field_bound
-        && let Some(name) = cx.decode_symbol(bound.tag)
-        && let Some(leaf) = unset_builder_field(tcx, bound.owner, &name)
+        && let Some(cause) = cx.unset_field_read(leaf_ref)
     {
-        return Some(leaf);
+        return Some(Leaf::FieldsNotSet(cause));
     }
     if let Some(leaf) = cx.field_cause(leaf_ref, parent, mismatch.as_ref()) {
         return Some(leaf.upcast(PhantomData::<Leaf>));

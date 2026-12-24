@@ -1,8 +1,8 @@
 //! Naming the causes that the state of a builder is.
 
 use cargo_cgp_facts::{
-    CanFindSimilarField, CanPrintTy, HasDefIdType, HasProjectionMismatchType, HasTraitRefType,
-    HasTyType, ProjectionMismatch,
+    CanDecodeSymbol, CanFindSimilarField, CanPrintTy, CanReadFieldBound, FieldBound, HasDefIdType,
+    HasFieldBoundType, HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
 };
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_partial::{HasPartialReadType, Marker, PartialRead};
@@ -150,5 +150,41 @@ pub fn unset_fields_cause(&self, owner: Ty, finalize: DefId) -> Option<FieldsNot
         steps: self.steps_fix(builder.target, &names, self.only_method(finalize)),
         owner: self.print_ty(builder.target),
         names,
+    })
+}
+
+/// The cause that the read `bound` of a builder's field is, where the builder does not hold the
+/// field.
+///
+/// Postcondition: `Some` exactly when `bound` is a requirement on a field that its tag names, on a
+/// builder whose field of that name is not set. A field that the builder holds in any other state
+/// is judged on its own type, and one that the struct lacks is missing, as on any other type.
+///
+/// Precondition: `bound` does not hold, and not only for its `Value`. Beside it, that of
+/// [`CanPrintTy`].
+#[cgp_fn(CanNameUnsetRead)]
+#[uses(
+    CanReadFieldBound,
+    CanDecodeSymbol,
+    CanReadBuilder,
+    CanGatherSteps,
+    CanPrintTy
+)]
+#[use_type(
+    HasTraitRefType.TraitRef,
+    HasFieldBoundType.{open FieldBound},
+    HasPartialReadType.{open PartialRead},
+)]
+pub fn unset_field_read(&self, bound: TraitRef) -> Option<FieldsNotSet> {
+    let bound: FieldBound = self.field_bound(bound)?;
+    let name = self.decode_symbol(bound.tag)?;
+    let builder: PartialRead = self.read_builder(bound.owner)?;
+    if builder.members.marker_of(&name)? != Marker::Nothing {
+        return None;
+    }
+    Some(FieldsNotSet {
+        steps: self.steps_fix(builder.target, std::slice::from_ref(&name), None),
+        owner: self.print_ty(builder.target),
+        names: vec![name],
     })
 }

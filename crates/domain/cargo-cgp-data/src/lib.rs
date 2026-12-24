@@ -20,7 +20,7 @@ mod steps;
 mod variant_cause;
 
 pub use answer::OmitUnsetFieldStep;
-pub use builder_cause::CanNameUnknownField;
+pub use builder_cause::{CanNameUnknownField, CanNameUnsetRead};
 pub use code::{
     DEP_DATA_TRAIT_UNIMPLEMENTED, DEP_FIELD_ALREADY_SET, DEP_FIELD_NOT_OPTIONAL,
     DEP_FIELDS_NOT_SET, DEP_MISSING_VARIANT, DEP_PARTIAL_LACKS_DATA_TRAIT,

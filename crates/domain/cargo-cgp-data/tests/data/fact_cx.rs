@@ -10,11 +10,12 @@ use cargo_cgp_data::{
 };
 use cargo_cgp_facts::{
     DataDeriveNamer, DataDeriveNamerComponent, DefIdTypeProviderComponent, DeriveChecker,
-    DeriveCheckerComponent, HasDefIdType, HasObligationType, HasProjectionMismatchType,
-    HasTraitRefType, HasTyType, HoldsChecker, HoldsCheckerComponent, ImportPathFinder,
-    ImportPathFinderComponent, ItemNamer, ItemNamerComponent, ObligationTypeProviderComponent,
-    OwnerImplFinder, OwnerImplFinderComponent, ProjectionMismatch, ProjectionResolver,
-    ProjectionResolverComponent, SimilarFieldFinder, SimilarFieldFinderComponent,
+    DeriveCheckerComponent, FieldBound, FieldBoundReader, FieldBoundReaderComponent, HasDefIdType,
+    HasFieldBoundType, HasObligationType, HasProjectionMismatchType, HasTraitRefType, HasTyType,
+    HoldsChecker, HoldsCheckerComponent, ImportPathFinder, ImportPathFinderComponent, ItemNamer,
+    ItemNamerComponent, ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent,
+    ProjectionMismatch, ProjectionResolver, ProjectionResolverComponent, SimilarFieldFinder,
+    SimilarFieldFinderComponent, SymbolDecoder, SymbolDecoderComponent,
     TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_partial::{
@@ -138,6 +139,34 @@ impl PartialReader {
             target: TestTy::Named(target),
             members: PartialMembers(members.collect()),
         })
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasFieldBoundType.{open FieldBound},
+)]
+impl FieldBoundReader {
+    fn field_bound(&self, bound: TraitRef) -> Option<FieldBound> {
+        (bound.trait_name == "HasField").then_some(FieldBound {
+            trait_did: bound.trait_name,
+            owner: bound.ty,
+            tag: bound.arg,
+        })
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl SymbolDecoder {
+    fn decode_symbol(&self, ty: Ty) -> Option<String> {
+        match ty {
+            TestTy::Symbol(name) => Some(name.to_owned()),
+            _ => None,
+        }
     }
 }
 
@@ -372,6 +401,8 @@ delegate_components! {
         ObligationTypeProviderComponent: UseType<TestBound>,
         [
             DataBoundReaderComponent,
+            FieldBoundReaderComponent,
+            SymbolDecoderComponent,
             PartialReaderComponent,
             MemberNamerComponent,
             RequiredStateReaderComponent,
