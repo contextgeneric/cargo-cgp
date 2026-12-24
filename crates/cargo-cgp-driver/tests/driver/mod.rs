@@ -1,5 +1,6 @@
 pub mod anchors;
 pub mod args;
+pub mod borrow_shapes;
 pub mod builder_steps;
 pub mod call_traits;
 pub mod cgp_impl_misuse;

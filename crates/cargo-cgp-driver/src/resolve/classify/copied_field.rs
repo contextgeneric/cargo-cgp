@@ -2,19 +2,21 @@
 //! is not `Copy`, and a field of another type than the argument's.
 
 use cargo_cgp_borrow_shape::BorrowShape;
+use cargo_cgp_facts::{BorrowShapeReader, BorrowShapeReaderComponent, HasTyType};
 use cargo_cgp_fields::{CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch};
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, CLONE_FIELD_TYPE, COPY_FIELD_TYPE, USE_CONTEXT_TYPE,
     VALUE_GETTER_TRAIT,
 };
 use cargo_cgp_leaf::Leaf;
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
 use rustc_span::sym;
 
 use crate::resolve::classify::{builder_target, field_type};
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{
-    ProjectionMismatch, decode_symbol, holds, is_cgp_item, projected_type,
+    HasTcx, ProjectionMismatch, decode_symbol, holds, is_cgp_item, projected_type,
 };
 
 /// The cause that the obligation `node` states itself for a bare owned `#[implicit]` read of a
@@ -167,5 +169,15 @@ pub fn borrow_shape<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> BorrowShape {
             BorrowShape::OptionStr
         }
         _ => BorrowShape::Ref,
+    }
+}
+
+/// Reads the form off the compiler's type, as [`borrow_shape`] does.
+#[cgp_impl(new ReadShapeOfTy)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> BorrowShapeReader {
+    fn borrow_shape(&self, ty: Ty) -> BorrowShape {
+        borrow_shape(self.tcx(), ty)
     }
 }

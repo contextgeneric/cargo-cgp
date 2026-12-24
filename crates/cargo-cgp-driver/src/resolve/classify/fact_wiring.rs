@@ -2,7 +2,9 @@
 //! or the labels' and the extensible data's that it uses. The context's own module wires those that
 //! the `query` layer reads.
 
-use cargo_cgp_facts::{DataDeriveNamerComponent, DataTraitRecognizerComponent};
+use cargo_cgp_facts::{
+    BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
+};
 use cargo_cgp_providers::{
     BlanketDeadEndRecognizerComponent, DispatchLookupRecognizerComponent,
     OtherArgumentsFinderComponent,
@@ -10,7 +12,7 @@ use cargo_cgp_providers::{
 use cgp::prelude::*;
 
 use crate::resolve::classify::{
-    FindArgumentWithoutImpl, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
+    FindArgumentWithoutImpl, ReadShapeOfTy, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, RecognizeByFieldCrates};
@@ -21,6 +23,7 @@ delegate_components! {
         DispatchLookupRecognizerComponent: RecognizeTableInParent,
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
+        BorrowShapeReaderComponent: ReadShapeOfTy,
         OtherArgumentsFinderComponent: FindArgumentWithoutImpl,
     }
 }
@@ -31,6 +34,7 @@ check_components! {
         DispatchLookupRecognizerComponent,
         DataTraitRecognizerComponent,
         DataDeriveNamerComponent,
+        BorrowShapeReaderComponent,
         OtherArgumentsFinderComponent,
     }
 }

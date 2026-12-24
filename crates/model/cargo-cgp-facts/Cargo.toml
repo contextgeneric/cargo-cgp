@@ -12,6 +12,7 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
+cargo-cgp-borrow-shape = { workspace = true }
 cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }
 cgp = { workspace = true }
