@@ -40,7 +40,7 @@ pub fn name_fix(
     }
     let mut parts = edits;
     parts.push((name_span, self.source_text(name_span)?));
-    parts.sort_by_key(|(span, _)| self.byte_range(*span).lo);
+    parts.sort_by_key(|(span, _)| Self::byte_range(*span).lo);
     Some(Suggestion {
         message: message.to_owned(),
         parts,

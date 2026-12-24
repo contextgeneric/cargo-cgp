@@ -67,10 +67,10 @@ pub fn classify_wiring_conflict(
     caret: Span,
     labels: &[Span],
 ) -> Option<Claim<WiringConflict>> {
-    let caret = self.byte_range(caret);
+    let caret = Self::byte_range(caret);
     let others: Vec<ByteRange> = labels
         .iter()
-        .map(|&label| self.byte_range(label))
+        .map(|&label| Self::byte_range(label))
         .filter(|&label| label != caret)
         .collect();
     match conflict_trait {

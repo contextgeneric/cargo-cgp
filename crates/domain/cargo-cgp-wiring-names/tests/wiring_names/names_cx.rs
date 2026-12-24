@@ -321,7 +321,7 @@ impl SourceTextReader {
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasSpanType.{Span = At})]
 impl ByteRangeReader {
-    fn byte_range(&self, span: Span) -> ByteRange {
+    fn byte_range(span: Span) -> ByteRange {
         let len = u32::try_from(span.1.len()).expect("a short text");
         ByteRange {
             lo: span.0,

@@ -49,7 +49,7 @@ use crate::{
 #[use_type(HasSpanType.Span, HasParamImplType.{open ParamImpl})]
 pub fn classify_entry_parameters_not_in_key(&self, caret: Span) -> Option<EntryParametersNotInKey> {
     let impls: Vec<ParamImpl> = self.impls_with_param_at(caret);
-    let place = self.byte_range(caret);
+    let place = Self::byte_range(caret);
     for found in &impls {
         // The trait of a wiring table has the form of a namespace too, so it is told apart first.
         let in_context = self.entry_trait(found.trait_did) == Some(EntryTrait::Table);

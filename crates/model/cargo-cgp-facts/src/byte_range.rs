@@ -11,5 +11,8 @@ use crate::HasSpanType;
 pub trait CanReadByteRange {
     /// The bytes that `span` covers, whichever macro expansion it comes from. So a caret and the
     /// span of a generated impl compare by their place in the source alone.
-    fn byte_range(&self, span: Span) -> ByteRange;
+    ///
+    /// Postcondition: the answer comes from `span` alone and asks the compiler nothing, so a stage
+    /// can ask at any time.
+    fn byte_range(span: Span) -> ByteRange;
 }

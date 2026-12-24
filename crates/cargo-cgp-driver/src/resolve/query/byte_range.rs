@@ -17,7 +17,7 @@ pub fn byte_range(span: Span) -> ByteRange {
 #[cgp_impl(new ReadRangeOfSpan)]
 #[use_type(HasSpanType.{Span = Span})]
 impl ByteRangeReader {
-    fn byte_range(&self, span: Span) -> ByteRange {
+    fn byte_range(span: Span) -> ByteRange {
         byte_range(span)
     }
 }

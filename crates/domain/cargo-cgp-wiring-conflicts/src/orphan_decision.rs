@@ -29,7 +29,7 @@ use crate::{
 #[use_type(HasSpanType.Span, HasOrphanCandidateType.{open OrphanCandidate})]
 pub fn classify_orphan_conflict(&self, caret: Span) -> Option<OrphanConflict> {
     let candidates = self.orphan_candidates();
-    let caret_range = self.byte_range(caret);
+    let caret_range = Self::byte_range(caret);
 
     // The offending impl is the one the caret sits on, matched by source range (the macro re-spans
     // its generated impl onto the invocation, whose range the coherence caret shares). When the

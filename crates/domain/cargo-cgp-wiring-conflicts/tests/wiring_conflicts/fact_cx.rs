@@ -57,7 +57,7 @@ impl OrphanCandidateLister {
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasSpanType.{Span = TestSpan})]
 impl ByteRangeReader {
-    fn byte_range(&self, span: Span) -> ByteRange {
+    fn byte_range(span: Span) -> ByteRange {
         span.range
     }
 }
