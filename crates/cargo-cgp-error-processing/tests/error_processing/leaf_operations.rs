@@ -1,14 +1,15 @@
 //! What each operation on a cause changes, checked over every kind of cause: the facts that a merge
 //! of two routes keeps, and the kinds that an operation leaves alone.
 
+use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_error_processing::{
-    Adapter, BorrowShape, CanClearFix as _, CanOmitStep as _,
-    CanRecognizeUnimplementedProvider as _, CanReconcileCause as _, CopiedFieldFix,
-    CoreProviderHint, ErrorKindFix, ErrorRoute, FieldFix, FieldTypeMismatch, FieldlessVariant,
-    FormatTrait, KeySegment, Leaf, MissingDispatchEntry, MissingRedirectWiringFix,
-    MissingWiringFix, NilPayloadFix, NotAProviderFix, PartialKind, PartialLacksDataTrait,
-    ProvidedComponent, ProviderForOtherArguments, RoutingHint, SuggestedCall, UnboundedParameter,
-    UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    Adapter, CanClearFix as _, CanOmitStep as _, CanRecognizeUnimplementedProvider as _,
+    CanReconcileCause as _, CopiedFieldFix, CoreProviderHint, ErrorKindFix, ErrorRoute, FieldFix,
+    FieldTypeMismatch, FieldlessVariant, FormatTrait, KeySegment, Leaf, MissingDispatchEntry,
+    MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix, NotAProviderFix, PartialKind,
+    PartialLacksDataTrait, ProvidedComponent, ProviderForOtherArguments, RoutingHint,
+    SuggestedCall, UnboundedParameter, UnderivedFields, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted,
 };
 use cgp::core::field::traits::{HasFields, StaticString};
 use cgp::core::field::types::{Either, Field, Void};

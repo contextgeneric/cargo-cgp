@@ -1,9 +1,8 @@
 //! The causes an owned `#[implicit]` read states at its getter's `ValueGetter` impl: a field that
 //! is not `Copy`, and a field of another type than the argument's.
 
-use cargo_cgp_error_processing::{
-    BorrowShape, CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch, Leaf,
-};
+use cargo_cgp_borrow_shape::BorrowShape;
+use cargo_cgp_error_processing::{CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch, Leaf};
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, CLONE_FIELD_TYPE, COPY_FIELD_TYPE, USE_CONTEXT_TYPE,
     VALUE_GETTER_TRAIT,

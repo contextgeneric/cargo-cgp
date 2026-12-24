@@ -3,12 +3,12 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/getters.md`.
 
+use cargo_cgp_borrow_shape::{BorrowShape, borrowed_type};
 use cargo_cgp_phrase::quoted_list;
 use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cgp::prelude::*;
 
 use crate::code::GETTER_RETURNS_NON_COPY;
-use crate::diagnosis::leaf::{BorrowShape, borrowed_type};
 
 /// The getters of one `#[cgp_auto_getter]` or `#[cgp_getter]` trait whose owned returns are not
 /// `Copy`. The macro copies an owned return through `copy_value`, which requires `Copy`.

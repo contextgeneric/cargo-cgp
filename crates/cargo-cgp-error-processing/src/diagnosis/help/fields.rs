@@ -1,10 +1,11 @@
 //! Helping with the causes in a struct's field.
 
+use cargo_cgp_borrow_shape::borrowed_type;
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::{CauseHelper, CauseHelperComponent};
 use crate::diagnosis::leaf::{
-    CopiedFieldFix, CopiedFieldNotCopy, Field, FieldIssue, UnderivedFields, borrowed_type,
+    CopiedFieldFix, CopiedFieldNotCopy, Field, FieldIssue, UnderivedFields,
 };
 use crate::diagnosis::wording::{
     Grouped, Help, add_field_help, derive_has_field_help, missing_field_lead,

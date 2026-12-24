@@ -26,6 +26,7 @@ insta = { workspace = true }
 # types.
 cgp = { workspace = true }
 # The model crates that were parts of this one, each of a single subject.
+cargo-cgp-borrow-shape = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }
 # The text crates that were parts of this one, each of a single subject.

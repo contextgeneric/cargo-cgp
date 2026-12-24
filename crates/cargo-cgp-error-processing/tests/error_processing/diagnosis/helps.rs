@@ -1,9 +1,10 @@
 //! The `help` lines a plan attaches: the fix each kind of cause calls for, merged per owner.
 
+use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_error_processing::{
-    Adapter, BorrowShape, CopiedFieldFix, CoreProviderHint, DispatchMismatchOwner, ErrorKindFix,
-    ErrorRoute, FieldFix, FormatTrait, KeySegment, PartialKind, PayloadFix, ProvidedComponent,
-    RoutingHint, SuggestedCall, borrowed_type,
+    Adapter, CopiedFieldFix, CoreProviderHint, DispatchMismatchOwner, ErrorKindFix, ErrorRoute,
+    FieldFix, FormatTrait, KeySegment, PartialKind, PayloadFix, ProvidedComponent, RoutingHint,
+    SuggestedCall,
 };
 
 use super::super::support::below_fieldless_variant;
@@ -724,17 +725,6 @@ fn a_copied_field_names_the_borrow_and_the_clone_when_it_is_clone() {
         fix_help_messages(&[app_cause(unclonable)]),
         vec!["borrow the field, as `handle: &Handle`".to_owned()]
     );
-}
-
-// Property: the postcondition of borrowed_type, one case per shape.
-#[test]
-fn a_borrow_takes_the_form_of_its_field_type() {
-    assert_eq!(borrowed_type(BorrowShape::Str, "String"), "&str");
-    assert_eq!(
-        borrowed_type(BorrowShape::OptionStr, "Option<String>"),
-        "Option<&str>"
-    );
-    assert_eq!(borrowed_type(BorrowShape::Ref, "Config"), "&Config");
 }
 
 // Property: one copied field reached by two routes keeps `CloneField` in its `help` only when

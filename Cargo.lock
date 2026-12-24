@@ -43,6 +43,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-borrow-shape"
+version = "0.1.0"
+
+[[package]]
 name = "cargo-cgp-byte-range"
 version = "0.1.0"
 
@@ -76,6 +80,7 @@ dependencies = [
 name = "cargo-cgp-driver"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-borrow-shape",
  "cargo-cgp-byte-range",
  "cargo-cgp-candidate-list",
  "cargo-cgp-caret",
@@ -107,6 +112,7 @@ dependencies = [
 name = "cargo-cgp-error-processing"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-borrow-shape",
  "cargo-cgp-coded-header",
  "cargo-cgp-item-names",
  "cargo-cgp-phrase",

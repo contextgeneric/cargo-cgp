@@ -28,6 +28,7 @@ cgp = { workspace = true }
 # there lets it be unit-tested without the driver's nightly `rustc_private` linkage.
 cargo-cgp-error-processing = { workspace = true }
 # The model crates that the driver calls itself, each of a single subject.
+cargo-cgp-borrow-shape = { workspace = true }
 cargo-cgp-claim = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }
