@@ -133,10 +133,7 @@ fn a_missing_field_gets_no_type_that_the_program_could_not_write() {
     check_age(Some(("HasOne", "App")), None);
     check_age(Some(("HasLoose", "App")), None);
     check_age(Some(("HasAny", "App, Unknown")), None);
-    check_age(
-        Some(("HasAny", "App, <Unknown as HasUnitType>::Unit")),
-        None,
-    );
+    check_age(Some(("HasAny", "App, <Pair as HasUnitType>::Unit")), None);
 }
 
 // Concern: the walk takes the obligation above out of its binder, so it can hold a bound lifetime,

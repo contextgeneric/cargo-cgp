@@ -17,8 +17,8 @@ use crate::driver::subject::with_subject;
 /// `App` is a record with a step for each field, and `Shape` an enum, each with the types of its
 /// partial values. `Empty`, `Named`, and `Full` are builders without a field, with the first, and
 /// with both. `Loose` holds each field as optional, and `Mixed` the second alone. `Whole`, `Rest`,
-/// and `Done` are extractors with both variants, with the second, and with none. `Plain`, `Side`,
-/// and `Bits` derive nothing.
+/// and `Done` are extractors with both variants, with the second, and with none, and `Small` is one
+/// of another enum. `Plain`, `Side`, and `Bits` derive nothing.
 const SHOP: &str = "use cgp::core::field::traits::{\n\
                     BuildField, ExtractField, HasBuilder, HasExtractor, IntoBuilder, UpdateField,\n\
                     };\n\
@@ -48,6 +48,7 @@ const SHOP: &str = "use cgp::core::field::traits::{\n\
                     pub type Done = <Rest as ExtractField<Symbol!(\"Square\")>>::Remainder;\n\
                     #[derive(CgpData)]\n\
                     pub enum Round { Circle(u8) }\n\
+                    pub type Small = <Round as HasExtractor>::Extractor;\n\
                     #[derive(CgpData)]\n\
                     pub enum Other { Circle(String) }\n\
                     pub struct Plain { pub name: String }\n\
@@ -462,13 +463,17 @@ fn a_downcast_on_an_extractor_gets_the_call_for_one() {
     for (above, types, replaced) in [
         ("CanDowncast", "Whole, Round", true),
         ("CanDowncast", "Whole, Other", false),
-        ("CanDowncast", "Rest, Round", false),
+        ("CanDowncast", "Small, Round", false),
         ("CanUpcast", "Whole, Round", false),
     ] {
         let unmet = Unmet::bound("HasExtractor", "Whole").below(above, types);
         let expected = partial(PartialKind::Extractor, "Shape", "HasExtractor", replaced);
         assert_eq!(cause(unmet), expected, "below `{above}` for `{types}`");
     }
+    // The downcast on the other value holds with the other call, so only the value rules it out.
+    let unmet = Unmet::bound("HasExtractor", "Small").below("CanDowncast", "Small, Round");
+    let expected = partial(PartialKind::Extractor, "Round", "HasExtractor", true);
+    assert_eq!(cause(unmet), expected, "on the value itself");
 }
 
 // Property: an associated type of a data trait that is met is no missing trait.
