@@ -16,6 +16,7 @@ pub mod flush;
 pub mod footers;
 pub mod generated_names;
 pub mod help;
+pub mod import_paths;
 pub mod keys;
 pub mod leaf_cx;
 pub mod local_types;

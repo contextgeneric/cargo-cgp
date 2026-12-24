@@ -8,6 +8,7 @@ mod call_trait;
 mod component;
 mod data_trait;
 mod dispatch_walk;
+mod import_path;
 mod item_name;
 mod key;
 mod local_type;
@@ -42,6 +43,7 @@ pub use dispatch_walk::{
     CanReadDispatchStep, CanReadDispatchWalk, DispatchStepReader, DispatchStepReaderComponent,
     DispatchWalkReader, DispatchWalkReaderComponent,
 };
+pub use import_path::{CanFindImportPath, ImportPathFinder, ImportPathFinderComponent};
 pub use item_name::{CanNameItem, ItemNamer, ItemNamerComponent};
 pub use key::{
     CanDescribeKey, CanDescribeKeyByOwnName, KeyDescriber, KeyDescriberComponent,
