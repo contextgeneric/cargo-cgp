@@ -47,7 +47,9 @@ pub use dispatch_walk::{
     DispatchWalkReader, DispatchWalkReaderComponent,
 };
 pub use import_path::{CanFindImportPath, ImportPathFinder, ImportPathFinderComponent};
-pub use item_name::{CanNameItem, ItemNamer, ItemNamerComponent};
+pub use item_name::{
+    CanNameItem, CanNameType, ItemNamer, ItemNamerComponent, TypeNamer, TypeNamerComponent,
+};
 pub use key::{
     CanDescribeKey, CanDescribeKeyByOwnName, KeyDescriber, KeyDescriberComponent,
     OwnNameKeyDescriber, OwnNameKeyDescriberComponent,

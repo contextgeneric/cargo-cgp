@@ -70,7 +70,8 @@ More questions have a trait each:
   whether the program defines a type itself. `CanResolveProjection` asks which type an associated
   type stands for. `CanReadBorrowShape` asks how a field of a type is borrowed. `CanRenderTy` asks
   how a message names a type, with a list of types as its macro, and `CanPrintTy` how the compiler
-  prints it. `CanRecognizeNil` asks whether a type is the empty list.
+  prints it. `CanNameType` asks for the name of its declaration alone. `CanRecognizeNil` asks
+  whether a type is the empty list.
 - **Components:** `CanFindProviderTrait` and `CanFindConsumerTrait` ask which of a component's two
   traits belongs to the other. `CanReadComponentKey` asks which key wires a provider trait, and
   `CanFindKeyedTrait` which provider trait a key wires. `CanReadComponentParams` asks for the names
