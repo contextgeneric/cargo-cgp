@@ -1,5 +1,5 @@
 //! The context over which a stage's decision asks the compiler: its provider, and the wiring of the
-//! facts that the class detectors read. The resolver's module wires the others, beside the type.
+//! facts that the class detectors read. The resolver's modules wire the others.
 
 use cargo_cgp_stage::{FactCxBuilder, FactCxBuilderComponent};
 use cargo_cgp_wiring_conflicts::{

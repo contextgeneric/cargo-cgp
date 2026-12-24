@@ -1,9 +1,10 @@
 //! The compiler's context: the handle and the cache, with the wiring of what they answer.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/architecture.md`. A `TyCtxt` exists only
-//! inside the emitter's `ty::tls::with_opt` closure, while the cache lives on the emitter for the
-//! whole compilation, so the context is built per diagnostic inside that closure and borrows the
-//! cache rather than owning it.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/architecture.md`. The emitter reaches a
+//! `TyCtxt` only inside a `ty::tls::with_opt` closure, while it keeps the cache for the whole
+//! compilation. So it builds the context per diagnostic inside that closure, and the context
+//! borrows the cache rather than owning it. The passes after expansion get the `TyCtxt` from the
+//! compiler's callback, and build one context over a cache of their own.
 
 use cargo_cgp_cause::{
     CauseReconcilerComponent, DataStateRecognizerComponent, FieldlessVariantNamerComponent,
@@ -32,12 +33,13 @@ use crate::resolve::query::{
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
 /// anchors and the walk. As a context, it merges the causes they find, and answers from the
 /// compiler the facts that a decision asks for. Those that only one domain asks are wired beside
-/// the emitter's contexts. A detector that never reads the cache takes the `TyCtxt` alone.
+/// the leaf classifier for a cause, and beside the emitter's contexts for a class. A detector that
+/// never reads the cache takes the `TyCtxt` alone.
 #[derive(Clone, Copy, HasField)]
 pub struct RustcCx<'a, 'tcx> {
-    /// The compiler handle, valid only inside the emitter's `ty::tls::with_opt` closure.
+    /// The compiler handle, valid only inside the closure or the callback that gave it.
     pub tcx: TyCtxt<'tcx>,
-    /// The cache the emitter keeps for the whole compilation.
+    /// The resolver's cache, which the emitter keeps for the whole compilation.
     pub cache: &'a ResolveCache,
 }
 
