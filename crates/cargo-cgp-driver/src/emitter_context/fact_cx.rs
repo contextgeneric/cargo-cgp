@@ -1,6 +1,10 @@
 //! The context over which a stage's decision asks the compiler: its provider, and the wiring of the
 //! facts that the class detectors read. The resolver's modules wire the others.
 
+use cargo_cgp_check_tables::{
+    CheckImplFinderComponent, ParameterizedComponentRecognizerComponent,
+    PassingParamsListerComponent, SourceTextReaderComponent,
+};
 use cargo_cgp_stage::{FactCxBuilder, FactCxBuilderComponent};
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, KeyComparerComponent, LocalImplListerComponent,
@@ -11,11 +15,9 @@ use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    CheckImplFinderComponent, CompareKeysByUnifying, CountConsumerGenerics, DescribeLookupTrait,
-    FindCheckImplBySelfTy, ListImplsBySpan, ListOrphanImpls, MatchProviderImpls,
-    ParameterizedComponentRecognizerComponent, PassingParamsListerComponent, ReadSourceMap,
-    ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
-    RecognizeParamByKind, SourceTextReaderComponent,
+    CompareKeysByUnifying, CountConsumerGenerics, DescribeLookupTrait, FindCheckImplBySelfTy,
+    ListImplsBySpan, ListOrphanImpls, MatchProviderImpls, ReadSourceMap, ReadTriggerOfTableParam,
+    RecognizeByMacroDefinition, RecognizeIsProviderFor, RecognizeParamByKind,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;

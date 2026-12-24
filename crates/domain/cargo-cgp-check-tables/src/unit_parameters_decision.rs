@@ -2,13 +2,12 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
 
-use cargo_cgp_check_tables::{CheckAtUnitParameters, CheckForm};
 use cargo_cgp_facts::{CanPrintTyByOwnName, HasSpanType};
 use cgp::prelude::*;
 
-use crate::detect::{
+use crate::{
     CanFindCheckImpls, CanListPassingParams, CanReadSourceText, CanRecognizeParameterizedComponent,
-    CheckImpl, HasCheckImplType,
+    CheckAtUnitParameters, CheckForm, CheckImpl, HasCheckImplType,
 };
 
 /// The check entry at `caret` that names no parameters for a component that takes some, or `None`

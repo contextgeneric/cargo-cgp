@@ -5,6 +5,9 @@ use cargo_cgp_cause::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_check_tables::{
+    CheckAtUnitParametersStage, CheckMacroReaderComponent, DuplicateCheckTraitStage,
+};
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_facts::SpanTypeProviderComponent;
@@ -22,18 +25,17 @@ use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::Span;
 
-use crate::detect::{CheckMacroReaderComponent, ReadCheckMacroOfExpansion};
+use crate::detect::ReadCheckMacroOfExpansion;
 use crate::emitter::{
-    AutoDispatchOverlapStage, CgpImplMisuseStage, CheckAtUnitParametersStage,
-    CheckEntryPreferrerComponent, CompositeStepOutOfOrderStage, ConsumerTraitAsKeyStage,
-    CrateFactReaderComponent, DerivedComponentWithoutArgsStage, DiagnosticResolverComponent,
-    DropMacrolessConsequence, DuplicateCheckStage, DuplicateCheckTraitStage, EditBufferInCore,
-    EntryParametersStage, GenericDefaultImplStage, GetterReturnsNonCopyStage,
-    LogFieldNotLogValueStage, LoopKeyStage, MissingUseProviderStage, ProviderTraitInUsesStage,
-    QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,
-    RecordRejectedVariant, ReportMacrolessProvider, UndeclaredRequirementStage,
-    UndeclaredTraitStage, UnimportedAbstractTypeStage, UnresolvedWiringOverflowStage,
-    UntypedRaiseStage, WrapForeignErrorStage,
+    AutoDispatchOverlapStage, CgpImplMisuseStage, CheckEntryPreferrerComponent,
+    CompositeStepOutOfOrderStage, ConsumerTraitAsKeyStage, CrateFactReaderComponent,
+    DerivedComponentWithoutArgsStage, DiagnosticResolverComponent, DropMacrolessConsequence,
+    DuplicateCheckStage, EditBufferInCore, EntryParametersStage, GenericDefaultImplStage,
+    GetterReturnsNonCopyStage, LogFieldNotLogValueStage, LoopKeyStage, MissingUseProviderStage,
+    ProviderTraitInUsesStage, QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner,
+    ReadRequirementsFromCore, RecordRejectedVariant, ReportMacrolessProvider,
+    UndeclaredRequirementStage, UndeclaredTraitStage, UnimportedAbstractTypeStage,
+    UnresolvedWiringOverflowStage, UntypedRaiseStage, WrapForeignErrorStage,
 };
 use crate::emitter_context::{
     BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,

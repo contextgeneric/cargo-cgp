@@ -37,7 +37,7 @@ pub struct EmitterMemory {
     /// resolver's step reads to drop a check re-report of a mistake.
     cgp_impl_misuses: CgpImplMisuses,
     /// The memory behind
-    /// [`HasReportedCheckMistakes`](crate::emitter::HasReportedCheckMistakes).
+    /// [`HasReportedCheckMistakes`](cargo_cgp_check_tables::HasReportedCheckMistakes).
     reported_check_mistakes: Vec<CheckMistake>,
     /// The memory behind
     /// [`HasReportedEntryMistakes`](crate::emitter::HasReportedEntryMistakes).

@@ -103,7 +103,11 @@ dependencies = [
 name = "cargo-cgp-check-tables"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-claim",
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
  "cargo-cgp-plan",
+ "cargo-cgp-stage",
  "cgp",
 ]
 

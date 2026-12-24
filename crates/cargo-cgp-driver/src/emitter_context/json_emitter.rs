@@ -7,6 +7,7 @@ use cargo_cgp_cause::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_check_tables::CheckMacroReaderComponent;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_facts::SpanTypeProviderComponent;
 use cargo_cgp_leaf::{Leaf, ResolvedClass};
@@ -23,7 +24,6 @@ use rustc_errors::json::JsonEmitter;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::source_map::SourceMap;
 
-use crate::detect::CheckMacroReaderComponent;
 use crate::emitter::{
     CanFlush, CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
     EmitterCore, InnerEmitterTypeProviderComponent,

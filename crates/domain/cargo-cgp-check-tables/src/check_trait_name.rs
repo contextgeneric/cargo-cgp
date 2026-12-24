@@ -1,9 +1,10 @@
 //! Telling the name that a check macro derives from one that the program gives.
 
-use cargo_cgp_check_tables::{CheckForm, CheckTraitName};
 use cargo_cgp_item_names::{
     CHECK_COMPONENTS_TRAIT_PREFIX, DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX,
 };
+
+use crate::{CheckForm, CheckTraitName};
 
 /// Where `name`, the name of the check traits of two tables that `first` and `second` wrote, comes
 /// from.

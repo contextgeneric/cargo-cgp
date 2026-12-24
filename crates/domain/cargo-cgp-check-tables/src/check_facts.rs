@@ -1,8 +1,9 @@
 //! What the decisions on a check table ask of the compiler.
 
-use cargo_cgp_check_tables::CheckForm;
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cgp::prelude::*;
+
+use crate::CheckForm;
 
 /// The impl that an entry of a check table stands for, over the context's types.
 #[cgp_module(HasCheckImplType)]
