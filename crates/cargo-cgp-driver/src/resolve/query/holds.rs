@@ -3,6 +3,7 @@
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_infer::traits::Obligation;
 use rustc_middle::ty::{self, TyCtxt, TypingMode};
+use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCause;
 use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 
@@ -12,6 +13,19 @@ use crate::resolve::query::placeholders_to_infer;
 pub fn holds<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitClause<'tcx>) -> bool {
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
     let obligation = Obligation::new(tcx, ObligationCause::dummy(), ty::ParamEnv::empty(), pred);
+    infcx.predicate_must_hold_modulo_regions(&obligation)
+}
+
+/// Whether `pred` holds under the bounds that `definition` declares, those of the item around it
+/// included.
+pub fn holds_under<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    pred: ty::PolyTraitClause<'tcx>,
+    definition: DefId,
+) -> bool {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let param_env = tcx.param_env(definition);
+    let obligation = Obligation::new(tcx, ObligationCause::dummy(), param_env, pred);
     infcx.predicate_must_hold_modulo_regions(&obligation)
 }
 

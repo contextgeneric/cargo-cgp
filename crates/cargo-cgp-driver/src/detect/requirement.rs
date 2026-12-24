@@ -4,17 +4,14 @@
 
 use cargo_cgp_undeclared_requirements::{Requirement, UndeclaredRequirement};
 use rustc_hir::{ImplItemKind, ItemKind};
-use rustc_infer::infer::TyCtxtInferExt as _;
-use rustc_infer::traits::Obligation;
 use rustc_middle::ty::print::{PrintTraitRefExt as _, with_forced_trimmed_paths};
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeFoldable as _, TypingMode};
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeFoldable as _};
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::{Span, kw};
-use rustc_trait_selection::traits::ObligationCause;
-use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 
 use crate::resolve::query::{
-    abstract_type_component_marker, context_param_span, is_provider_trait, local_trait_impls,
+    abstract_type_component_marker, context_param_span, holds_under, is_provider_trait,
+    local_trait_impls,
 };
 
 /// A component requirement a provider does not declare, with the impl and the traits that tie a
@@ -71,7 +68,6 @@ pub fn detect_undeclared_requirement(
         if !matches!(context.kind(), ty::Param(_)) {
             continue;
         }
-        let param_env = tcx.param_env(impl_did);
         let mut requirements = Vec::new();
         let mut traits = Vec::new();
         for (clause, _) in tcx
@@ -83,7 +79,7 @@ pub fn detect_undeclared_requirement(
                 continue;
             };
             let bound_ref = bound.skip_binder().trait_ref;
-            if bound_ref.self_ty() != context || holds_in(tcx, param_env, clause) {
+            if bound_ref.self_ty() != context || holds_under(tcx, bound, impl_did) {
                 continue;
             }
             let import_type = abstract_type_import(tcx, bound_ref.def_id);
@@ -146,17 +142,6 @@ fn in_method_body(tcx: TyCtxt<'_>, impl_did: LocalDefId, span: Span) -> bool {
             ImplItemKind::Fn(_, body) => tcx.hir_body(body).value.span.contains(span),
             _ => false,
         })
-}
-
-/// Whether `clause` holds under `param_env`, the impl's own declarations.
-fn holds_in<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    param_env: ty::ParamEnv<'tcx>,
-    clause: ty::Clause<'tcx>,
-) -> bool {
-    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-    let obligation = Obligation::new(tcx, ObligationCause::dummy(), param_env, clause);
-    infcx.predicate_must_hold_modulo_regions(&obligation)
 }
 
 /// The associated type an abstract-type component declares, which `#[use_type(Trait.Type)]`

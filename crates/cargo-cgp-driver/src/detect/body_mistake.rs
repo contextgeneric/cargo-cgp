@@ -18,16 +18,14 @@ use rustc_ast::LitKind;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, Expr, ExprKind, GenericArg, MatchSource, Node, QPath};
 use rustc_infer::infer::TyCtxtInferExt as _;
-use rustc_infer::traits::Obligation;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, sym};
-use rustc_trait_selection::traits::ObligationCause;
-use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{
-    ExprTyper, enclosing_trait_impl, holds, is_cgp_definition_impl, is_cgp_item, local_body_exprs,
+    ExprTyper, enclosing_trait_impl, holds, holds_under, is_cgp_definition_impl, is_cgp_item,
+    local_body_exprs,
 };
 
 /// Recognize the `E0277` of a `?` on a foreign error in a host's body, with its caret on the `?` at
@@ -298,14 +296,8 @@ fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, method: DefId, value: &Expr<'tcx>) ->
 
 /// Whether `ty` implements the trait `trait_did` in the environment of `method`.
 fn implements<'tcx>(tcx: TyCtxt<'tcx>, method: DefId, trait_did: DefId, ty: Ty<'tcx>) -> bool {
-    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-    let obligation = Obligation::new(
-        tcx,
-        ObligationCause::dummy(),
-        tcx.param_env(method),
-        ty::TraitRef::new(tcx, trait_did, [ty]),
-    );
-    infcx.predicate_must_hold_modulo_regions(&obligation)
+    let bound = ty::Binder::dummy(ty::TraitRef::new(tcx, trait_did, [ty]));
+    holds_under(tcx, bound.upcast(tcx), method)
 }
 
 /// Whether `ty` implements the standard trait that the diagnostic item `name` names, such as
