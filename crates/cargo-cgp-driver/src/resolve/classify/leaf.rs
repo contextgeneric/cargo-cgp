@@ -3,9 +3,10 @@
 use std::marker::PhantomData;
 
 use cargo_cgp_bounds::{CanNameAssocTypeMismatch as _, CanNameOrdinaryBound as _};
-use cargo_cgp_facts::ProjectionMismatch;
+use cargo_cgp_facts::{
+    CanDecodeSymbol as _, CanReadFieldBound as _, FieldBound, ProjectionMismatch,
+};
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue, FieldTypeMismatch};
-use cargo_cgp_item_names::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::{CanNameUnmetLookup as _, CanReadUnmetLookup as _};
 use cargo_cgp_wiring::CanDecideNamespaceLookup as _;
@@ -18,9 +19,7 @@ use crate::resolve::classify::{
     unset_builder_field,
 };
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::query::{
-    RustcFactTypes, decode_symbol, is_cgp_item, owner_has_impl_of, projected_type,
-};
+use crate::resolve::query::{RustcFactTypes, owner_has_impl_of, projected_type};
 
 /// Classify the terminal predicate a dependency chain bottoms out on, or `None` when it is a
 /// `DelegateComponent` routing dead-end rather than a root cause ([`delegate_leaf_shape`]). The
@@ -63,11 +62,12 @@ pub fn classify_leaf<'tcx>(
     {
         return Some(leaf);
     }
+    let field_bound = cx.field_bound(leaf_ref);
     // A projection mismatch on a trait that is *not* `HasField`, most often a CGP abstract type the
     // context binds one way and a provider pins another. Classified before the trait-keyed branches
     // below, since the leaf is about the projected type rather than the trait bound (which holds).
     if let Some(mismatch) = mismatch
-        && !is_cgp_item(tcx, leaf_ref.def_id, HAS_FIELD_TRAIT, CGP_FIELD_CRATE)
+        && field_bound.is_none()
     {
         return cx
             .assoc_type_mismatch(&mismatch, context, parent)
@@ -79,10 +79,10 @@ pub fn classify_leaf<'tcx>(
     if let Some(leaf) = cx.unmet_namespace_lookup(leaf_ref, context) {
         return Some(leaf.upcast(PhantomData::<Leaf>));
     }
-    if is_cgp_item(tcx, leaf_ref.def_id, HAS_FIELD_TRAIT, CGP_FIELD_CRATE)
-        && let Some(name) = decode_symbol(tcx, leaf_ref.args.type_at(1))
+    if let Some(bound) = field_bound
+        && let Some(name) = cx.decode_symbol(bound.tag)
     {
-        return Some(field_leaf(tcx, leaf_ref, name, parent, mismatch));
+        return Some(field_leaf(tcx, bound, leaf_ref, name, parent, mismatch));
     }
     // An ordinary bound whose facts give it a shape of its own, such as a `#[cgp_auto_dispatch]`
     // walk's payload without the trait, takes that shape's leaf.
@@ -98,12 +98,13 @@ pub fn classify_leaf<'tcx>(
 /// it holds with another type is named on the struct it builds.
 fn field_leaf<'tcx>(
     tcx: TyCtxt<'tcx>,
+    bound: FieldBound<RustcFactTypes<'tcx>>,
     leaf_ref: ty::TraitRef<'tcx>,
     name: String,
     parent: Option<ty::TraitRef<'tcx>>,
     mismatch: Option<ProjectionMismatch<RustcFactTypes<'tcx>>>,
 ) -> Leaf {
-    let owner = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
+    let owner = bound.owner;
     if mismatch.is_none()
         && let Some(leaf) = unset_builder_field(tcx, owner, &name)
     {
@@ -139,7 +140,7 @@ fn field_leaf<'tcx>(
     // a similar field the struct carries, a likely typo.
     let fix = match issue {
         FieldIssue::Missing => FieldFix {
-            confirmed: has_named_fields(owner) && owner_has_impl_of(tcx, leaf_ref.def_id, owner),
+            confirmed: has_named_fields(owner) && owner_has_impl_of(tcx, bound.trait_did, owner),
             ty: parent.and_then(|parent| required_field_type(tcx, parent, leaf_ref)),
             similar: similar_field(owner, &name),
             index_tag: tuple_index_tag(owner, &name),

@@ -8,7 +8,8 @@ use cargo_cgp_bounds::{
 };
 use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
-    DeadEndLookupRecognizerComponent, TyRendererComponent,
+    DeadEndLookupRecognizerComponent, FieldBoundReaderComponent, SimilarFieldFinderComponent,
+    TyRendererComponent,
 };
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
@@ -26,12 +27,13 @@ use cargo_cgp_wiring::{
 use cgp::prelude::*;
 
 use crate::resolve::classify::{
-    AskWithProvider, CompareKeyDefinitions, CompareWithoutLifetimes, MatchOneArgument,
-    NameTraitOfObligation, PrintFoldedBound, ReadAdaptingImpls, ReadBoundOfJoin, ReadDelegateBound,
-    ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound, ReadShapeOfTy, ReadUnexpandedImpl,
-    ReadUseDynObligation, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
-    SearchAsDynImpl, SearchDispatchedOwner, SearchEveryTrait, SearchProviderForImpls,
-    SearchRegistrations, SpellPathCons,
+    AskWithProvider, CompareDeclaredNames, CompareKeyDefinitions, CompareWithoutLifetimes,
+    MatchOneArgument, NameTraitOfObligation, PrintFoldedBound, ReadAdaptingImpls, ReadBoundOfJoin,
+    ReadDelegateBound, ReadHasFieldBound, ReadIsProviderFor, ReadKnownObligation,
+    ReadLookupOfBound, ReadShapeOfTy, ReadUnexpandedImpl, ReadUseDynObligation,
+    RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchAsDynImpl,
+    SearchDispatchedOwner, SearchEveryTrait, SearchProviderForImpls, SearchRegistrations,
+    SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
@@ -44,6 +46,8 @@ delegate_components! {
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
         BorrowShapeReaderComponent: ReadShapeOfTy,
+        FieldBoundReaderComponent: ReadHasFieldBound,
+        SimilarFieldFinderComponent: CompareDeclaredNames,
         TyRendererComponent: RenderTyWithMacros,
         PartialReaderComponent: ReadPresenceMarkers,
         OtherArgumentsFinderComponent: JudgeEachArgument,
@@ -79,6 +83,8 @@ check_components! {
         DataTraitRecognizerComponent,
         DataDeriveNamerComponent,
         BorrowShapeReaderComponent,
+        FieldBoundReaderComponent,
+        SimilarFieldFinderComponent,
         TyRendererComponent,
         PartialReaderComponent,
         OtherArgumentsFinderComponent,

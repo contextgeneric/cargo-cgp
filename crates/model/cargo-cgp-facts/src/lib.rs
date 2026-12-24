@@ -10,6 +10,7 @@ mod component;
 mod data_trait;
 mod dead_end_lookup;
 mod dispatch_walk;
+mod field;
 mod import_path;
 mod item_name;
 mod key;
@@ -50,6 +51,10 @@ pub use dead_end_lookup::{
 pub use dispatch_walk::{
     CanReadDispatchStep, CanReadDispatchWalk, DispatchStepReader, DispatchStepReaderComponent,
     DispatchWalkReader, DispatchWalkReaderComponent,
+};
+pub use field::{
+    CanFindSimilarField, CanReadFieldBound, FieldBound, FieldBoundReader,
+    FieldBoundReaderComponent, HasFieldBoundType, SimilarFieldFinder, SimilarFieldFinderComponent,
 };
 pub use import_path::{CanFindImportPath, ImportPathFinder, ImportPathFinderComponent};
 pub use item_name::{

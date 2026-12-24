@@ -20,6 +20,7 @@ pub mod emitter_core;
 pub mod error_causes;
 pub mod expand;
 pub mod field_causes;
+pub mod field_facts;
 pub mod flush;
 pub mod footers;
 pub mod generated_names;

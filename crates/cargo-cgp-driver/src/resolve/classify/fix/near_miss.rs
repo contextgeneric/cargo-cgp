@@ -1,7 +1,9 @@
 //! Finding a near miss for a missing field or variant: a similar name the program wrote.
 
+use cargo_cgp_facts::{HasTyType, SimilarFieldFinder, SimilarFieldFinderComponent};
 use cargo_cgp_item_names::INDEX_TYPE;
 use cargo_cgp_similar::similar_name;
+use cgp::prelude::*;
 use rustc_hir::def::CtorKind;
 use rustc_middle::ty::{self, Ty};
 
@@ -23,6 +25,15 @@ pub fn similar_field(owner: Ty<'_>, field: &str) -> Option<String> {
         .map(|field| field.name.to_string())
         .collect();
     similar_name(field, names.iter().map(String::as_str)).map(str::to_owned)
+}
+
+/// Compares the name with those that the struct declares, as [`similar_field`] does.
+#[cgp_impl(new CompareDeclaredNames)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> SimilarFieldFinder {
+    fn similar_field(&self, owner: Ty, name: &str) -> Option<String> {
+        similar_field(owner, name)
+    }
 }
 
 /// The `Index<N>` tag of the tuple-struct field of `owner` whose position `field` spells, such as

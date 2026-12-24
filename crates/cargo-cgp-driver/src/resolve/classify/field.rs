@@ -1,11 +1,41 @@
 //! Inspecting the struct a `HasField` bound lands on, and its `Deref` chain.
 
+use cargo_cgp_facts::{
+    FieldBound, FieldBoundReader, FieldBoundReaderComponent, HasDefIdType, HasFieldBoundType,
+    HasTraitRefType, HasTyType,
+};
 use cargo_cgp_fields::FieldIssue;
+use cargo_cgp_item_names::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_span::def_id::DefId;
+
+use crate::resolve::query::{HasTcx, is_cgp_item};
 
 /// Bound on how far the `Deref` chain is followed when looking for a field, so a cyclic `Deref`
 /// (`A: Deref<Target = B>`, `B: Deref<Target = A>`) cannot make the search loop.
 const MAX_DEREF: u32 = 16;
+
+/// Recognizes `HasField` by its definition, and reads the bound's arguments.
+#[cgp_impl(new ReadHasFieldBound)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasFieldBoundType.{open FieldBound},
+)]
+impl<'tcx> FieldBoundReader {
+    fn field_bound(&self, bound: TraitRef) -> Option<FieldBound> {
+        let tcx = self.tcx();
+        is_cgp_item(tcx, bound.def_id, HAS_FIELD_TRAIT, CGP_FIELD_CRATE).then(|| FieldBound {
+            trait_did: bound.def_id,
+            owner: tcx.erase_and_anonymize_regions(bound.self_ty()),
+            // `HasField<Tag>`: the arguments are `[Self, Tag]`.
+            tag: bound.args.type_at(1),
+        })
+    }
+}
 
 /// Classify why the `HasField` bound on `owner` for `field` is unmet: whether `owner` genuinely
 /// lacks the field, carries it directly (so only the `HasField` impl or its type is at fault), or
