@@ -225,9 +225,5 @@ pub const LOG_FIELD_NOT_LOG_VALUE: &str = "CGP-E083";
 // The codes of the steps of a dependency chain (`CGP-E101` to `CGP-E109`) are in `cargo-cgp-cause`,
 // which words the steps.
 
-// The root causes a dependency chain ends at (`CGP-E110` onward), apart from those of the domains
-// that have a crate under `crates/domain/`, which words them.
-
-/// `CGP-E132`: a source error that an error raiser dispatches on its `ErrorImplKind`, which the
-/// type lacks, `\`ConfigError\` has no error kind: it does not implement \`core::error::Error\``.
-pub const DEP_SOURCE_WITHOUT_ERROR_KIND: &str = "CGP-E132";
+// The codes of the root causes that a dependency chain ends at (`CGP-E110` onward) are in the
+// crates under `crates/domain/`, which word them.

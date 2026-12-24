@@ -28,8 +28,9 @@ use cargo_cgp_error_processing::{
     BuilderStepFailure, CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _,
     ConsumerFailure, ConsumerHeader as _, DataOperationFailure, DiagnosisPlan, Leaf,
     MergedCause as _, PendingNote, PlanResolved as _, ProviderFailure, RenderNote as _, Resolved,
-    ResolvedClass, SourceWithoutErrorKind, WrapperFailure,
+    ResolvedClass, WrapperFailure,
 };
+use cargo_cgp_errors::SourceWithoutErrorKind;
 use cargo_cgp_fields::{Field, FieldIssue, FieldTypeMismatch};
 use cargo_cgp_graph::CanDrawGraph as _;
 use cargo_cgp_plan::DiagKind;

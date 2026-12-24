@@ -5,7 +5,7 @@ use cargo_cgp_cause::{
 };
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::SourceWithoutErrorKind;
+use crate::SourceWithoutErrorKind;
 
 /// Keeps what two routes to a source without an error kind agree on. The type is local only when
 /// both confirm it.

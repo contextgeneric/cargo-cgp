@@ -1,7 +1,7 @@
 //! What the helps of a source error without an error kind name, decided over facts the driver
 //! reads, so the decision is tested without a compiler.
 
-use super::{ErrorKindFix, ErrorRoute, FormatTrait};
+use crate::{ErrorKindFix, ErrorRoute, FormatTrait};
 
 /// What the driver reads about the context's own `DelegateComponent` entry for its error raiser's
 /// component.

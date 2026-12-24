@@ -1,10 +1,9 @@
-//! The facts a leaf carries for its `help`s alone, which are not part of its identity.
+//! The facts that causes in a source error carry for their `help`s alone, which are not part of a
+//! cause's identity.
 
-/// What a `help` names for a
-/// [`Leaf::SourceWithoutErrorKind`](crate::diagnosis::Leaf::SourceWithoutErrorKind): whether the
+/// What a `help` names for a [`SourceWithoutErrorKind`](crate::SourceWithoutErrorKind): whether the
 /// program owns the source type, the formatting trait it implements, and how the context's wiring
-/// routes its raiser. It is carried for the `help` and is not part of the leaf's
-/// identity.
+/// routes its raiser. It is carried for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct ErrorKindFix {
     /// Whether the source type is a type of the checked crate, which may implement

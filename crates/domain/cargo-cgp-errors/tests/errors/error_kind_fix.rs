@@ -3,9 +3,7 @@
 //! The specification is `error_kind_fix`'s postcondition. The domain is three booleans and five
 //! kinds of entry, so the property is checked over every combination.
 
-use cargo_cgp_error_processing::{
-    ErrorKindFacts, ErrorRoute, FormatTrait, RaiserEntryFacts, error_kind_fix,
-};
+use cargo_cgp_errors::{ErrorKindFacts, ErrorRoute, FormatTrait, RaiserEntryFacts, error_kind_fix};
 
 const BOOLS: [bool; 2] = [false, true];
 

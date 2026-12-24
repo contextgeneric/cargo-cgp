@@ -1,0 +1,20 @@
+[package]
+name         = "cargo-cgp-errors"
+description  = "The causes of a CGP error in the source error that a program raises, with their wording, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-cause = { workspace = true }
+cargo-cgp-wiring-key = { workspace = true }
+cgp = { workspace = true }
+
+[lints]
+workspace = true

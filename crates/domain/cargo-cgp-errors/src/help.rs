@@ -4,7 +4,7 @@ use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cargo_cgp_wiring_key::is_typeable_key;
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{ErrorKindFix, ErrorRoute, SourceWithoutErrorKind};
+use crate::{ErrorKindFix, ErrorRoute, SourceWithoutErrorKind};
 
 /// Helps with a source error without an error kind.
 #[cgp_impl(new HelpSourceWithoutErrorKind)]

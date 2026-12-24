@@ -9,8 +9,9 @@ toolchain.**
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and a mistake
 in wiring them reaches you as an error about the code its macros generate. `cargo-cgp-driver`
 gathers what the compiler knows about such an error, and this crate turns it into the message the
-reader sees: the `[CGP-Exxx]` codes, the root-cause wording, and the dependency chain drawn as a
-tree. When a `Rectangle` context lacks the `height` field its area provider reads, this crate writes
+reader sees: the `[CGP-Exxx]` headline, each root cause, and the dependency chain drawn as a tree.
+Each kind of root cause has its sentence and its fix in a crate of its own, such as
+`cargo-cgp-wiring`. When a `Rectangle` context lacks the `height` field its area provider reads, this crate writes
 the note:
 
 ```text

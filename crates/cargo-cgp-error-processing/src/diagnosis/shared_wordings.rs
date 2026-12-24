@@ -24,6 +24,10 @@ use cargo_cgp_dispatch::{
     DescribeFieldlessVariant, DescribePayloadWithoutTrait, FieldlessVariant, HelpFieldlessVariant,
     HelpPayloadWithoutTrait, PayloadWithoutTrait, ReconcilePayloadWithoutTrait,
 };
+use cargo_cgp_errors::{
+    DescribeSourceWithoutErrorKind, HelpSourceWithoutErrorKind, ReconcileSourceWithoutErrorKind,
+    SourceWithoutErrorKind,
+};
 use cargo_cgp_fields::{
     CopiedFieldNotCopy, DescribeCopiedFieldNotCopy, DescribeField, DescribeFieldTypeMismatch,
     DescribeUnderivedFields, Field, FieldTypeMismatch, HelpCopiedFieldNotCopy, HelpField,
@@ -57,21 +61,18 @@ use crate::diagnosis::check_tables::{
     CheckAtUnitParameters, CheckMistake, DuplicateCheck, DuplicateCheckTrait,
     PlanCheckAtUnitParameters, PlanDuplicateCheck, PlanDuplicateCheckTrait,
 };
-use crate::diagnosis::describe::DescribeSourceWithoutErrorKind;
 use crate::diagnosis::entry_generics::{
     EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, LoopKeyWithoutVariable,
     PlanEntryParametersNotInKey, PlanGenericDefaultImpl, PlanLoopKeyWithoutVariable,
 };
 use crate::diagnosis::getter_copy::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
-use crate::diagnosis::help::HelpSourceWithoutErrorKind;
-use crate::diagnosis::leaf::{Leaf, SourceWithoutErrorKind};
+use crate::diagnosis::leaf::Leaf;
 use crate::diagnosis::macro_less_provider::{
     PlanProviderImplWithoutMacro, ProviderImplWithoutMacro,
 };
 use crate::diagnosis::missing_use_provider::{MissingUseProvider, PlanMissingUseProvider};
 use crate::diagnosis::orphan::{OrphanConflict, PlanOrphanConflict};
 use crate::diagnosis::provider_trait_in_uses::{PlanProviderTraitInUses, ProviderTraitInUses};
-use crate::diagnosis::reconcile::ReconcileSourceWithoutErrorKind;
 use crate::diagnosis::requirement::{PlanUndeclaredRequirement, UndeclaredRequirement};
 use crate::diagnosis::resolved::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, ResolvedClass,

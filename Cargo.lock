@@ -132,6 +132,7 @@ dependencies = [
  "cargo-cgp-dedup",
  "cargo-cgp-dispatch",
  "cargo-cgp-error-processing",
+ "cargo-cgp-errors",
  "cargo-cgp-expand",
  "cargo-cgp-explain-footer",
  "cargo-cgp-fields",
@@ -168,6 +169,7 @@ dependencies = [
  "cargo-cgp-coded-header",
  "cargo-cgp-data",
  "cargo-cgp-dispatch",
+ "cargo-cgp-errors",
  "cargo-cgp-fields",
  "cargo-cgp-graph",
  "cargo-cgp-item-names",
@@ -177,6 +179,15 @@ dependencies = [
  "cargo-cgp-providers",
  "cargo-cgp-rewrite",
  "cargo-cgp-wiring",
+ "cargo-cgp-wiring-key",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-errors"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-cause",
  "cargo-cgp-wiring-key",
  "cgp",
 ]

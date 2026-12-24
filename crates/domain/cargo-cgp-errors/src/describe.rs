@@ -3,8 +3,8 @@
 use cargo_cgp_cause::{CauseDescriber, CauseDescriberComponent};
 use cgp::prelude::*;
 
+use crate::SourceWithoutErrorKind;
 use crate::code::DEP_SOURCE_WITHOUT_ERROR_KIND;
-use crate::diagnosis::leaf::SourceWithoutErrorKind;
 
 /// Words a source error without an error kind.
 #[cgp_impl(new DescribeSourceWithoutErrorKind)]

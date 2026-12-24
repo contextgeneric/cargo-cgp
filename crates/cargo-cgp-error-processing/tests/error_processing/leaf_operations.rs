@@ -9,7 +9,8 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_data::{VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted};
 use cargo_cgp_dispatch::FieldlessVariant;
-use cargo_cgp_error_processing::{ErrorKindFix, ErrorRoute, FormatTrait, Leaf};
+use cargo_cgp_error_processing::Leaf;
+use cargo_cgp_errors::{ErrorKindFix, ErrorRoute, FormatTrait};
 use cargo_cgp_fields::{CopiedFieldFix, FieldFix, FieldTypeMismatch, UnderivedFields};
 use cargo_cgp_providers::{
     Adapter, CoreProviderHint, NotAProviderFix, ProvidedComponent, ProviderForOtherArguments,

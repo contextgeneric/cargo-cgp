@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-error-processing"
-description  = "The root causes of a CGP error and their wording, for the cargo-cgp driver."
+description  = "The message of a CGP error, composed from its root causes, for the cargo-cgp driver."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }
@@ -31,6 +31,7 @@ cargo-cgp-wiring-key = { workspace = true }
 cargo-cgp-bounds = { workspace = true }
 cargo-cgp-data = { workspace = true }
 cargo-cgp-dispatch = { workspace = true }
+cargo-cgp-errors = { workspace = true }
 cargo-cgp-fields = { workspace = true }
 cargo-cgp-providers = { workspace = true }
 cargo-cgp-wiring = { workspace = true }
