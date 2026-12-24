@@ -1,9 +1,14 @@
-//! The provider of the context over which a stage's decision asks the compiler.
+//! The context over which a stage's decision asks the compiler: its provider, and the wiring of the
+//! facts that the class detectors read. The resolver's module wires the others, beside the type.
 
 use cargo_cgp_stage::{FactCxBuilder, FactCxBuilderComponent};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
+use crate::detect::{
+    CgpMacroSpanRecognizerComponent, ListOrphanImpls, OrphanCandidateListerComponent,
+    OrphanTriggerReaderComponent, ReadTriggerOfTableParam, RecognizeByMacroDefinition,
+};
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
 
@@ -21,5 +26,21 @@ impl<'a, 'tcx> FactCxBuilder<'a, TyCtxt<'tcx>> {
             tcx,
             cache: resolve_cache,
         }
+    }
+}
+
+delegate_components! {
+    <'a, 'tcx> RustcCx<'a, 'tcx> {
+        OrphanCandidateListerComponent: ListOrphanImpls,
+        OrphanTriggerReaderComponent: ReadTriggerOfTableParam,
+        CgpMacroSpanRecognizerComponent: RecognizeByMacroDefinition,
+    }
+}
+
+check_components! {
+    <'a, 'tcx> RustcCx<'a, 'tcx> {
+        OrphanCandidateListerComponent,
+        OrphanTriggerReaderComponent,
+        CgpMacroSpanRecognizerComponent,
     }
 }

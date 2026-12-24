@@ -1,78 +1,74 @@
-//! Recognizing an orphan-rule namespace registration and recovering what it registered.
+//! Reading from the compiler what the decision on an orphan-rule error asks.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
+use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_MACRO_CRATE, CGP_MACRO_NAME_PREFIX, DELEGATE_COMPONENT_TRAIT,
     NAMESPACE_TABLE_PARAM,
 };
-use cargo_cgp_wiring_conflicts::{OrphanConflict, OrphanTrigger};
-use cargo_cgp_wiring_key::WiringKey;
-use rustc_middle::ty::print::with_forced_trimmed_paths;
+use cargo_cgp_wiring_conflicts::OrphanTrigger;
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
+use crate::detect::orphan_candidate::{
+    CgpMacroSpanRecognizer, CgpMacroSpanRecognizerComponent, HasOrphanCandidateType,
+    OrphanCandidate, OrphanCandidateLister, OrphanCandidateListerComponent, OrphanTriggerReader,
+    OrphanTriggerReaderComponent,
+};
 use crate::resolve::query::{
-    byte_range, describe_key, is_cgp_item, is_namespace_lookup_trait, local_trait_impls,
+    HasTcx, byte_range, is_cgp_item, is_namespace_lookup_trait, local_trait_impls,
 };
 
-/// One local impl of a foreign namespace-lookup trait for a foreign key: a candidate orphan
-/// registration.
-struct OrphanImpl<'tcx> {
-    impl_did: DefId,
-    def_span: Span,
-    trait_did: DefId,
-    key: Ty<'tcx>,
+/// Lists the registrations by a scan of the crate's impls.
+#[cgp_impl(new ListOrphanImpls)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasOrphanCandidateType.{open OrphanCandidate},
+)]
+impl<'tcx> OrphanCandidateLister {
+    fn orphan_candidates(&self) -> Vec<OrphanCandidate> {
+        let tcx = self.tcx();
+        orphan_impls(tcx)
+            .into_iter()
+            .map(|(impl_did, trait_did, key)| OrphanCandidate {
+                impl_did,
+                trait_did,
+                key,
+                range: byte_range(tcx.def_span(impl_did)),
+            })
+            .collect()
+    }
 }
 
-/// Classify an `E0210`/`E0117` at `primary_span` as an orphan-rule namespace registration, or
-/// `None` when no such impl sits at the caret (so the caller leaves the diagnostic to the ordinary
-/// fallback). The recovered impl is a *foreign* namespace-lookup trait implemented locally for a
-/// *foreign* key; the trigger is read from the impl's own machinery parameter name so the fix can
-/// be worded for the construct the programmer wrote.
-pub fn classify_orphan_conflict(tcx: TyCtxt<'_>, primary_span: Span) -> Option<OrphanConflict> {
-    let candidates = orphan_impls(tcx);
-
-    // The offending impl is the one the caret sits on, matched by source range (the macro re-spans
-    // its generated impl onto the invocation, whose range the coherence caret shares). When the
-    // caret lands on none of them, as for a `#[default_impl]`, whose caret is the `#[cgp_impl]`
-    // attribute and whose impl is spanned on its key, a lone candidate is still unambiguous, so
-    // fall back to it; more than one leaves the choice ambiguous and declines. The fallback needs a
-    // caret a CGP macro generated: an `E0117` names no machinery parameter, so a plain Rust orphan
-    // beside a registration reaches this scan too, its caret on an impl the program or its own
-    // macro wrote.
-    let orphan = candidates
-        .iter()
-        .find(|candidate| {
-            byte_range(candidate.def_span).overlaps_or_adjacent(byte_range(primary_span))
-        })
-        .or(match candidates.as_slice() {
-            [only] if is_from_cgp_macro(tcx, primary_span) => Some(only),
-            _ => None,
-        })?;
-
-    let namespace = tcx.item_name(orphan.trait_did).to_string();
-    // An `E0210` carries no type in its message, so nothing has printed one with trimmed paths yet,
-    // and the first such print takes the diagnostic context's lock, which the emitter holds. So a
-    // type the key spells prints by its own name.
-    let key = with_forced_trimmed_paths!(describe_key(tcx, orphan.key, orphan.impl_did))?;
-    // A blanket key is a namespace *join*, not a registration, so decline it rather than word a
-    // nonsensical fix.
-    if matches!(key, WiringKey::Blanket(_)) {
-        return None;
+/// Reads the definition of each macro that a span comes from.
+#[cgp_impl(new RecognizeByMacroDefinition)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasSpanType.{Span = Span})]
+impl<'tcx> CgpMacroSpanRecognizer {
+    fn is_from_cgp_macro(&self, span: Span) -> bool {
+        is_from_cgp_macro(self.tcx(), span)
     }
+}
 
-    Some(OrphanConflict {
-        namespace,
-        key,
-        trigger: orphan_trigger(tcx, orphan.impl_did),
-    })
+/// Reads the construct off the name of the table parameter that it generated.
+#[cgp_impl(new ReadTriggerOfTableParam)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> OrphanTriggerReader {
+    fn orphan_trigger(&self, impl_did: DefId) -> OrphanTrigger {
+        orphan_trigger(self.tcx(), impl_did)
+    }
 }
 
 /// Every local impl of a foreign namespace-lookup trait for a foreign key. These are exactly the
 /// impls the orphan rule rejects for a namespace registration, whichever construct generated them.
-fn orphan_impls(tcx: TyCtxt<'_>) -> Vec<OrphanImpl<'_>> {
+/// Each is given with its trait and its key.
+fn orphan_impls(tcx: TyCtxt<'_>) -> Vec<(DefId, DefId, Ty<'_>)> {
     let mut impls = Vec::new();
     for local in local_trait_impls(tcx) {
         let impl_did = local.to_def_id();
@@ -106,12 +102,7 @@ fn orphan_impls(tcx: TyCtxt<'_>) -> Vec<OrphanImpl<'_>> {
         if trait_ref.args.types().skip(1).any(is_local_type) {
             continue;
         }
-        impls.push(OrphanImpl {
-            impl_did,
-            def_span: tcx.def_span(impl_did),
-            trait_did,
-            key,
-        });
+        impls.push((impl_did, trait_did, key));
     }
     impls
 }

@@ -14,6 +14,8 @@ mod getter_copy;
 mod macro_less_provider;
 mod missing_use_provider;
 mod orphan;
+mod orphan_candidate;
+mod orphan_decision;
 mod rejected_derive;
 mod requirement;
 mod structural;
@@ -34,7 +36,14 @@ pub use conflict::{ConflictTrait, classify_wiring_conflict};
 pub use getter_copy::detect_getter_returns_non_copy;
 pub use macro_less_provider::detect_provider_impl_without_macro;
 pub use missing_use_provider::detect_missing_use_provider;
-pub use orphan::classify_orphan_conflict;
+pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
+pub use orphan_candidate::{
+    CanListOrphanCandidates, CanReadOrphanTrigger, CanRecognizeCgpMacroSpan,
+    CgpMacroSpanRecognizer, CgpMacroSpanRecognizerComponent, HasOrphanCandidateType,
+    OrphanCandidate, OrphanCandidateLister, OrphanCandidateListerComponent, OrphanTriggerReader,
+    OrphanTriggerReaderComponent,
+};
+pub use orphan_decision::ClassifyOrphanConflict;
 pub use rejected_derive::rejected_derive_enums;
 pub use requirement::{DetectedUndeclaredRequirement, detect_undeclared_requirement};
 pub use structural::{
