@@ -493,8 +493,13 @@ dependencies = [
 name = "cargo-cgp-trait-misuse"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-byte-range",
+ "cargo-cgp-claim",
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
+ "cargo-cgp-stage",
  "cgp",
 ]
 

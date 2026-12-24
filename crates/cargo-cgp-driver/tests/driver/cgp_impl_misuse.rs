@@ -7,8 +7,7 @@
 
 use cargo_cgp_cause::{CanMergeCauses as _, ChainNode};
 use cargo_cgp_claim::Claim;
-use cargo_cgp_driver::detect::DetectedCgpImplMisuse;
-use cargo_cgp_driver::emitter::{CgpImplMisuseStage, ReadDiagInner, RestatesCgpImplMisuse};
+use cargo_cgp_driver::emitter::{ReadDiagInner, RestatesCgpImplMisuse};
 use cargo_cgp_driver::emitter_context::BuildRustcCx;
 use cargo_cgp_driver::resolve::cache::ResolveCache;
 use cargo_cgp_driver::resolve::query::{ReadRangeOfSpan, byte_range};
@@ -21,7 +20,9 @@ use cargo_cgp_stage::{
     CanEditBuffer, CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
     FactCxBuilderComponent, MessageSearcherComponent, Reshape, StageComponent,
 };
-use cargo_cgp_trait_misuse::{CgpImplMisuse, ConsumerTraitInProviderImpl};
+use cargo_cgp_trait_misuse::{
+    CgpImplMisuse, CgpImplMisuseStage, ConsumerTraitInProviderImpl, DetectedCgpImplMisuse,
+};
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_errors::codes::{E0277, E0308};

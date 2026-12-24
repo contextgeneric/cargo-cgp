@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-trait-misuse"
-description  = "The classes of CGP error in a trait used in the wrong place, with their wording, for cargo-cgp."
+description  = "The classes of CGP error in a trait used in the wrong place, with their wording, their decisions, and their stages, for cargo-cgp."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }
@@ -12,8 +12,13 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
+cargo-cgp-byte-range = { workspace = true }
+cargo-cgp-claim = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
 cargo-cgp-plan = { workspace = true }
+cargo-cgp-stage = { workspace = true }
 cgp = { workspace = true }
 
 [lints]

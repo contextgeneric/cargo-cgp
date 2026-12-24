@@ -6,13 +6,10 @@
 //! resolver's step, which follows the list, is here too.
 
 mod auto_dispatch_overlap;
-mod cgp_impl_misuse;
 mod check_tables;
 mod composite_step;
 mod getter_copy;
-mod macroless_provider;
 mod magic_body;
-mod provider_trait_in_uses;
 mod question_mark;
 mod record_rejected_variant;
 mod rejected_derive;
@@ -21,13 +18,10 @@ mod undeclared;
 mod unimported;
 
 pub use auto_dispatch_overlap::*;
-pub use cgp_impl_misuse::*;
 pub use check_tables::*;
 pub use composite_step::*;
 pub use getter_copy::*;
-pub use macroless_provider::*;
 pub use magic_body::*;
-pub use provider_trait_in_uses::*;
 pub use question_mark::*;
 pub use record_rejected_variant::*;
 pub use rejected_derive::*;

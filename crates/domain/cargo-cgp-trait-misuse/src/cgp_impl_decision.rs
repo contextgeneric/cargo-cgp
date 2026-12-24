@@ -8,13 +8,11 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
     CanFindProviderTrait, CanNameItem, CanReadByteRange, CanReadComponentKey, CanReadSourceText,
 };
-use cargo_cgp_trait_misuse::{
-    CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,
-};
 use cgp::prelude::*;
 
-use crate::detect::{
-    ArgumentKind, BoundedType, CanListContextImpls, ContextImpl, HasWrittenImplTypes, SelfType,
+use crate::{
+    ArgumentKind, BoundedType, CanListContextImpls, CgpImplMisuse, ConsumerTraitInProviderBound,
+    ConsumerTraitInProviderImpl, ContextImpl, HasWrittenImplTypes, NonCgpTraitInCgpImpl, SelfType,
     WrittenBound, WrittenTrait,
 };
 

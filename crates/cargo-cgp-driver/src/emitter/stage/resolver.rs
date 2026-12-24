@@ -15,6 +15,7 @@ use cargo_cgp_plan::DiagKind;
 use cargo_cgp_providers::NotAProvider;
 use cargo_cgp_rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_rest};
+use cargo_cgp_trait_misuse::IsMisusedProvider;
 use cargo_cgp_wiring_overflow::{
     RewriteWiringOverflow, WiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
 };
@@ -23,7 +24,6 @@ use rustc_errors::codes::{E0271, E0275, E0277, E0308, E0599};
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style, Sublevel, Suggestions};
 use rustc_span::Span;
 
-use crate::emitter::IsMisusedProvider;
 use crate::emitter::edit::{
     diag_kind, diagnostic_spans, is_no_matching_item, is_question_mark_cascade, main_message_text,
     mentions_wiring, rewrite_messages, strip_method_probe_advice, subdiag,

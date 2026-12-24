@@ -5,12 +5,11 @@
 use cargo_cgp_facts::{
     CanFindConsumerTrait, CanNameItem, CanReadByteRange, CanReadComponentKey, HasSpanType,
 };
-use cargo_cgp_trait_misuse::ProviderTraitInUses;
 use cgp::prelude::*;
 
-use crate::detect::{
+use crate::{
     BoundedType, CanCountTypeParams, CanListContextImpls, ContextImpl, HasWrittenImplTypes,
-    WrittenArguments, WrittenTrait,
+    ProviderTraitInUses, WrittenArguments, WrittenTrait,
 };
 
 /// The provider trait that `#[uses(…)]` names at `caret`, where an `E0107` is reported: the caret

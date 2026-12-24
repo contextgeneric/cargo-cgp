@@ -16,10 +16,9 @@ use cargo_cgp_stage::{
     CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx,
     HasReshapeType, ReshapeOf, Stage, StageComponent,
 };
-use cargo_cgp_trait_misuse::CgpImplMisuse;
 use cgp::prelude::*;
 
-use crate::detect::{DetectCgpImplMisuses, DetectedCgpImplMisuse};
+use crate::{CgpImplMisuse, DetectCgpImplMisuses, DetectedCgpImplMisuse};
 
 /// The `#[cgp_impl]` header mistakes found, or `None` until a compiler handle was in scope to look.
 /// The macro-lowering errors that trigger detection can arrive before trait solving puts one there,

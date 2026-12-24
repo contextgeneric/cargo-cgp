@@ -4,6 +4,12 @@
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, CGP_IMPL_CONTEXT_PARAM, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_trait_misuse::{
+    ArgumentKind, BoundedType, ContextImpl, ContextImplLister, ContextImplListerComponent,
+    HasWrittenImplTypes, ImplForType, MissingMarkerRecognizer, MissingMarkerRecognizerComponent,
+    SelfType, TypeImplLister, TypeImplListerComponent, TypeParamCounter, TypeParamCounterComponent,
+    WrittenArgument, WrittenBound, WrittenTrait, lacks_only_the_context,
+};
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{
@@ -13,12 +19,6 @@ use rustc_middle::ty::{GenericParamDefKind, Ty, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::detect::{
-    ArgumentKind, BoundedType, ContextImpl, ContextImplLister, ContextImplListerComponent,
-    HasWrittenImplTypes, ImplForType, MissingMarkerRecognizer, MissingMarkerRecognizerComponent,
-    SelfType, TypeImplLister, TypeImplListerComponent, TypeParamCounter, TypeParamCounterComponent,
-    WrittenArgument, WrittenBound, WrittenTrait, lacks_only_the_context,
-};
 use crate::resolve::query::{
     HasTcx, RustcFactTypes, context_param_span, find_cgp_trait, local_trait_impls, same_range,
 };
@@ -121,7 +121,8 @@ impl<'tcx> MissingMarkerRecognizer {
 }
 
 /// Whether the local impl `impl_did` bounds its context by the provider trait `provider_did` in the
-/// shape that [`ClassifyProviderTraitInUses`](crate::detect::ClassifyProviderTraitInUses) takes,
+/// shape that
+/// [`ClassifyProviderTraitInUses`](cargo_cgp_trait_misuse::ClassifyProviderTraitInUses) takes,
 /// without its context. A call of the paired consumer trait's method in that impl then fails as a
 /// consequence of that one mistake.
 pub fn names_provider_trait_in_uses(tcx: TyCtxt<'_>, impl_did: DefId, provider_did: DefId) -> bool {

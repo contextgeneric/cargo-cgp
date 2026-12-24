@@ -20,6 +20,9 @@ use cargo_cgp_stage::{
     DiagnosticTypeProviderComponent, FactCxBuilderComponent, MessageSearcherComponent,
     SpanReaderComponent, StageComponent, UnprovableRequirementReaderComponent,
 };
+use cargo_cgp_trait_misuse::{
+    CgpImplMisuseStage, DropMacrolessConsequence, ProviderTraitInUsesStage, ReportMacrolessProvider,
+};
 use cargo_cgp_wiring_conflicts::{OrphanConflictStage, WiringConflictStage};
 use cargo_cgp_wiring_names::{
     ConsumerTraitAsKeyStage, DerivedComponentWithoutArgsStage, UnresolvedWiringOverflowStage,
@@ -31,13 +34,12 @@ use rustc_span::Span;
 
 use crate::detect::ReadCheckMacroOfExpansion;
 use crate::emitter::{
-    AutoDispatchOverlapStage, CgpImplMisuseStage, CheckEntryPreferrerComponent,
-    CompositeStepOutOfOrderStage, CrateFactReaderComponent, DiagnosticResolverComponent,
-    DropMacrolessConsequence, DuplicateCheckStage, EditBufferInCore, GetterReturnsNonCopyStage,
-    LogFieldNotLogValueStage, MissingUseProviderStage, ProviderTraitInUsesStage,
+    AutoDispatchOverlapStage, CheckEntryPreferrerComponent, CompositeStepOutOfOrderStage,
+    CrateFactReaderComponent, DiagnosticResolverComponent, DuplicateCheckStage, EditBufferInCore,
+    GetterReturnsNonCopyStage, LogFieldNotLogValueStage, MissingUseProviderStage,
     QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,
-    RecordRejectedVariant, ReportMacrolessProvider, UndeclaredRequirementStage,
-    UndeclaredTraitStage, UnimportedAbstractTypeStage, UntypedRaiseStage, WrapForeignErrorStage,
+    RecordRejectedVariant, UndeclaredRequirementStage, UndeclaredTraitStage,
+    UnimportedAbstractTypeStage, UntypedRaiseStage, WrapForeignErrorStage,
 };
 use crate::emitter_context::{
     BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,

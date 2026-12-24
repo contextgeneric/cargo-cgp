@@ -7,11 +7,11 @@
 //! `Self` type.
 
 use cargo_cgp_facts::{CanNameItem, CanNameType, CanReadComponentKey, HasSpanType};
-use cargo_cgp_trait_misuse::ProviderImplWithoutMacro;
 use cgp::prelude::*;
 
-use crate::detect::{
-    CanListTypeImpls, CanRecognizeMissingMarker, HasWrittenImplTypes, ImplForType, SelfType,
+use crate::{
+    CanListTypeImpls, CanRecognizeMissingMarker, HasWrittenImplTypes, ImplForType,
+    ProviderImplWithoutMacro, SelfType,
 };
 
 /// The provider-trait impl without its macro whose `Self` type stands at `caret`, where the `E0277`

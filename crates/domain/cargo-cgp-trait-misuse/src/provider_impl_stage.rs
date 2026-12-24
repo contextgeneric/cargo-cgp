@@ -9,10 +9,9 @@ use cargo_cgp_stage::{
     CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf, Stage,
     StageComponent,
 };
-use cargo_cgp_trait_misuse::ProviderImplWithoutMacro;
 use cgp::prelude::*;
 
-use crate::detect::ClassifyProviderImplWithoutMacro;
+use crate::{ClassifyProviderImplWithoutMacro, ProviderImplWithoutMacro};
 
 /// The provider structs reported as written without `#[cgp_provider]`, so a later failure on one is
 /// that report's consequence.

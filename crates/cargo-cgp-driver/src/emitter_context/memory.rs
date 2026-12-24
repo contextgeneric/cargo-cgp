@@ -3,11 +3,12 @@
 use cargo_cgp_check_tables::CheckMistake;
 use cargo_cgp_entry_generics::EntryMistake;
 use cargo_cgp_rewrite::ComponentNameMap;
+use cargo_cgp_trait_misuse::CgpImplMisuses;
 use cgp::prelude::*;
 use rustc_span::Span;
 
 use crate::component_map::build_name_map_from_tls;
-use crate::emitter::{CgpImplMisuses, UnimportedMemory};
+use crate::emitter::UnimportedMemory;
 use crate::resolve::cache::ResolveCache;
 
 /// What the resolver and the stages remember between diagnostics, beside the emitter's core. Each
@@ -33,8 +34,8 @@ pub struct EmitterMemory {
     /// The memory behind
     /// [`HasRejectedVariantSpans`](crate::emitter::HasRejectedVariantSpans).
     rejected_variant_spans: Vec<Span>,
-    /// The memory behind [`HasCgpImplMisuses`](crate::emitter::HasCgpImplMisuses), which the
-    /// resolver's step reads to drop a check re-report of a mistake.
+    /// The memory behind [`HasCgpImplMisuses`](cargo_cgp_trait_misuse::HasCgpImplMisuses), which
+    /// the resolver's step reads to drop a check re-report of a mistake.
     cgp_impl_misuses: CgpImplMisuses,
     /// The memory behind
     /// [`HasReportedCheckMistakes`](cargo_cgp_check_tables::HasReportedCheckMistakes).
@@ -42,7 +43,8 @@ pub struct EmitterMemory {
     /// The memory behind
     /// [`HasReportedEntryMistakes`](cargo_cgp_entry_generics::HasReportedEntryMistakes).
     reported_entry_mistakes: Vec<EntryMistake>,
-    /// The memory behind [`HasMacrolessProviders`](crate::emitter::HasMacrolessProviders).
+    /// The memory behind
+    /// [`HasMacrolessProviders`](cargo_cgp_trait_misuse::HasMacrolessProviders).
     macroless_providers: Vec<String>,
     /// The memory behind [`HasUnimportedMemory`](crate::emitter::HasUnimportedMemory).
     unimported_memory: UnimportedMemory,

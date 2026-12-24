@@ -11,6 +11,10 @@ use cargo_cgp_entry_generics::{
     ParamImplListerComponent, ParamReplacerComponent, RedirectRecognizerComponent,
 };
 use cargo_cgp_stage::{FactCxBuilder, FactCxBuilderComponent};
+use cargo_cgp_trait_misuse::{
+    ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
+    TypeParamCounterComponent,
+};
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, KeyComparerComponent, LocalImplListerComponent,
     NamespaceDescriberComponent, OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
@@ -27,16 +31,15 @@ use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    CompareKeysByUnifying, CompareSourceFiles, ContextImplListerComponent, CountConsumerGenerics,
-    CountOwnTypeParams, CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed,
-    EraseRegions, FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam,
-    ListImplementors, ListImplsBySpan, ListImplsDeclaringParam, ListOrphanImpls,
-    MatchProviderImpls, MissingMarkerRecognizerComponent, PrintAsCompiler, ReadContextImpls,
-    ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadOwnGenerics, ReadParamBounds,
-    ReadSlotsFromHir, ReadTextBeforeImpl, ReadTriggerOfTableParam, ReadUseItems,
+    CompareKeysByUnifying, CompareSourceFiles, CountConsumerGenerics, CountOwnTypeParams,
+    CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed, EraseRegions,
+    FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam, ListImplementors,
+    ListImplsBySpan, ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, PrintAsCompiler,
+    ReadContextImpls, ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadOwnGenerics,
+    ReadParamBounds, ReadSlotsFromHir, ReadTextBeforeImpl, ReadTriggerOfTableParam, ReadUseItems,
     RecognizeByMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
     RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls, SearchProviderTraits,
-    TypeImplListerComponent, TypeParamCounterComponent, WalkForParams,
+    WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;

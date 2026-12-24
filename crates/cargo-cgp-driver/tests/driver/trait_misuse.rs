@@ -3,13 +3,13 @@
 //! The harness stops after name resolution here, since the compiler rejects the impls that the
 //! decisions are about.
 
-use cargo_cgp_driver::detect::{
+use cargo_cgp_driver::resolve::RustcCx;
+use cargo_cgp_facts::{CanNameItem as _, CanReadComponentKey as _, CanReadSourceText as _};
+use cargo_cgp_trait_misuse::{
     ArgumentKind, BoundedType, CanCountTypeParams as _, CanListContextImpls as _,
     CanListTypeImpls as _, CanRecognizeMissingMarker as _, ContextImpl, ImplForType, SelfType,
     WrittenTrait,
 };
-use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_facts::{CanNameItem as _, CanReadComponentKey as _, CanReadSourceText as _};
 use rustc_span::Span;
 
 use crate::driver::subject::trait_named;

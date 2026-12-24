@@ -7,10 +7,9 @@ use cargo_cgp_stage::{
     CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf, Stage,
     StageComponent,
 };
-use cargo_cgp_trait_misuse::ProviderTraitInUses;
 use cgp::prelude::*;
 
-use crate::detect::ClassifyProviderTraitInUses;
+use crate::{ClassifyProviderTraitInUses, ProviderTraitInUses};
 
 /// Rewords the `E0107` that `#[uses(AreaCalculator)]` produces, where a dependency names the
 /// provider trait in place of its consumer trait. rustc reports the provider trait one argument
