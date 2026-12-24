@@ -1,18 +1,14 @@
-//! Classifying a duplicate-key wiring conflict by querying the trait solver: the redundant
-//! `IsProviderFor` half is dropped and the `DelegateComponent` half names the colliding keys.
+//! Deciding which wiring conflict an `E0119` is about, over facts, and reading those facts from the
+//! compiler.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
-mod build;
-mod classify;
-mod delegate_impls;
-mod namespace;
-mod overlap;
-mod target;
+mod conflict_decision;
+mod conflict_facts;
+mod conflict_relation;
+mod readers;
 
-pub use build::*;
-pub use classify::*;
-pub use delegate_impls::*;
-pub use namespace::*;
-pub use overlap::*;
-pub use target::*;
+pub use conflict_decision::*;
+pub use conflict_facts::*;
+pub use conflict_relation::*;
+pub use readers::*;

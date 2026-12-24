@@ -8,7 +8,12 @@ use cargo_cgp_wiring_conflicts::{
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
-use crate::detect::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
+use crate::detect::{
+    CompareKeysByUnifying, DescribeLookupTrait, KeyComparerComponent, ListImplsBySpan,
+    ListOrphanImpls, LocalImplListerComponent, NamespaceDescriberComponent,
+    ParamRecognizerComponent, ProviderMarkerRecognizerComponent, ReadTriggerOfTableParam,
+    RecognizeByMacroDefinition, RecognizeIsProviderFor, RecognizeParamByKind,
+};
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
 
@@ -34,6 +39,11 @@ delegate_components! {
         OrphanCandidateListerComponent: ListOrphanImpls,
         OrphanTriggerReaderComponent: ReadTriggerOfTableParam,
         CgpMacroSpanRecognizerComponent: RecognizeByMacroDefinition,
+        LocalImplListerComponent: ListImplsBySpan,
+        ProviderMarkerRecognizerComponent: RecognizeIsProviderFor,
+        NamespaceDescriberComponent: DescribeLookupTrait,
+        ParamRecognizerComponent: RecognizeParamByKind,
+        KeyComparerComponent: CompareKeysByUnifying,
     }
 }
 
@@ -42,5 +52,10 @@ check_components! {
         OrphanCandidateListerComponent,
         OrphanTriggerReaderComponent,
         CgpMacroSpanRecognizerComponent,
+        LocalImplListerComponent,
+        ProviderMarkerRecognizerComponent,
+        NamespaceDescriberComponent,
+        ParamRecognizerComponent,
+        KeyComparerComponent,
     }
 }
