@@ -2,8 +2,6 @@
 //! in a module for each domain without a crate of its own.
 //! [`SharedWordings`](super::SharedWordings) wires each to its cause.
 
-mod dispatch;
 mod errors;
 
-pub use dispatch::*;
 pub use errors::*;

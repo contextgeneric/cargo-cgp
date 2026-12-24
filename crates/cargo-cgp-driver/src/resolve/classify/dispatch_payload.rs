@@ -1,8 +1,9 @@
 //! Reading an ordinary bound that a `#[cgp_auto_dispatch]` walk's step puts on a variant's payload.
 
-use cargo_cgp_error_processing::{
-    DispatchPayload, DispatchStep, FieldlessVariant, Leaf, PayloadFix, PayloadWithoutTrait,
+use cargo_cgp_dispatch::{
+    DispatchPayload, DispatchStep, FieldlessVariant, PayloadFix, PayloadWithoutTrait,
 };
+use cargo_cgp_error_processing::Leaf;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::query::{

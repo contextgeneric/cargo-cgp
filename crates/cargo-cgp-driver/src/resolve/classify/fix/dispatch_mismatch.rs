@@ -1,7 +1,7 @@
 //! What gives the associated type of a variant that a dispatch walk's step reaches.
 
 use cargo_cgp_bounds::DispatchMismatchOwner;
-use cargo_cgp_error_processing::{
+use cargo_cgp_dispatch::{
     DispatchMismatchFacts, DispatchMismatchShape, WiringHop, WiringHopFacts,
     dispatch_mismatch_shape, wiring_hop,
 };

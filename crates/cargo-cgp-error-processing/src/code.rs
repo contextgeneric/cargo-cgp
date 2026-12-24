@@ -228,11 +228,6 @@ pub const LOG_FIELD_NOT_LOG_VALUE: &str = "CGP-E083";
 // The root causes a dependency chain ends at (`CGP-E110` onward), apart from those of the domains
 // that have a crate under `crates/domain/`, which words them.
 
-/// `CGP-E130`: a payload of an enum's variant, or a fieldless variant, without the trait a
-/// `#[cgp_auto_dispatch]` trait's walk dispatches to it,
-/// `the payload \`Square\` of the variant \`Square\` does not implement \`HasArea\``.
-pub const DEP_PAYLOAD_WITHOUT_TRAIT: &str = "CGP-E130";
-
 /// `CGP-E132`: a source error that an error raiser dispatches on its `ErrorImplKind`, which the
 /// type lacks, `\`ConfigError\` has no error kind: it does not implement \`core::error::Error\``.
 pub const DEP_SOURCE_WITHOUT_ERROR_KIND: &str = "CGP-E132";

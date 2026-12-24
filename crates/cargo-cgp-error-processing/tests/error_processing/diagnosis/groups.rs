@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cargo_cgp_cause::{Group, Grouped, Help};
-use cargo_cgp_error_processing::PayloadFix;
+use cargo_cgp_dispatch::PayloadFix;
 
 use super::super::support::{cause_helps, shared_lead};
 use super::*;

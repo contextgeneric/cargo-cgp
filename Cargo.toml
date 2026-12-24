@@ -40,6 +40,7 @@ members  = [
     "crates/domain/cargo-cgp-bounds",
     "crates/domain/cargo-cgp-fields",
     "crates/domain/cargo-cgp-data",
+    "crates/domain/cargo-cgp-dispatch",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -177,6 +178,9 @@ cargo-cgp-fields = { version = "0.1.0", path = "crates/domain/cargo-cgp-fields" 
 # The causes in extensible data: the state of a builder or an extractor, the variants of an enum, or
 # a missing data trait.
 cargo-cgp-data = { version = "0.1.0", path = "crates/domain/cargo-cgp-data" }
+# The causes in the payload of a dispatched variant: one without the dispatched trait, or a variant
+# that holds none.
+cargo-cgp-dispatch = { version = "0.1.0", path = "crates/domain/cargo-cgp-dispatch" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

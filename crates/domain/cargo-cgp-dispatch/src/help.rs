@@ -3,8 +3,8 @@
 use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{FieldlessVariant, PayloadWithoutTrait};
-use crate::diagnosis::wording::{fieldless_variant_lead, implement_for_payload_help, payload_lead};
+use crate::groups::{fieldless_variant_lead, implement_for_payload_help, payload_lead};
+use crate::{FieldlessVariant, PayloadWithoutTrait};
 
 /// Helps with a payload without the dispatched trait.
 #[cgp_impl(new HelpPayloadWithoutTrait)]

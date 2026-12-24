@@ -22,12 +22,13 @@ use cargo_cgp_data::{
     DataTraitUnimplemented, FieldNotOptional, MissingVariant, PartialLacksDataTrait,
     VariantTypeMismatch,
 };
+use cargo_cgp_dispatch::{FieldlessVariant, PayloadWithoutTrait};
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf};
 use cargo_cgp_error_processing::{
     BuilderStepFailure, CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _,
-    ConsumerFailure, ConsumerHeader as _, DataOperationFailure, DiagnosisPlan, FieldlessVariant,
-    Leaf, MergedCause as _, PayloadWithoutTrait, PendingNote, PlanResolved as _, ProviderFailure,
-    RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind, WrapperFailure,
+    ConsumerFailure, ConsumerHeader as _, DataOperationFailure, DiagnosisPlan, Leaf,
+    MergedCause as _, PendingNote, PlanResolved as _, ProviderFailure, RenderNote as _, Resolved,
+    ResolvedClass, SourceWithoutErrorKind, WrapperFailure,
 };
 use cargo_cgp_fields::{Field, FieldIssue, FieldTypeMismatch};
 use cargo_cgp_graph::CanDrawGraph as _;

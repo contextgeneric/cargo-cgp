@@ -3,8 +3,6 @@
 //! whose one fact names a fix takes [`KeepAgreedField`](cargo_cgp_cause::KeepAgreedField).
 //! [`SharedWordings`](super::SharedWordings) wires each to its cause.
 
-mod dispatch;
 mod errors;
 
-pub use dispatch::*;
 pub use errors::*;

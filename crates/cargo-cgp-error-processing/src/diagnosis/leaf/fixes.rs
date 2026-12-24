@@ -1,16 +1,6 @@
 //! The facts a leaf carries for its `help`s alone, which are not part of its identity.
 
 /// What a `help` names for a
-/// [`Leaf::PayloadWithoutTrait`](crate::diagnosis::Leaf::PayloadWithoutTrait). It is carried for
-/// the `help` and is not part of the leaf's identity.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct PayloadFix {
-    /// Whether the payload is a type of the checked crate, through `#[fundamental]` wrappers such
-    /// as `Box`, so an impl of the trait for it does not conflict with the macro's blanket impl.
-    pub local: bool,
-}
-
-/// What a `help` names for a
 /// [`Leaf::SourceWithoutErrorKind`](crate::diagnosis::Leaf::SourceWithoutErrorKind): whether the
 /// program owns the source type, the formatting trait it implements, and how the context's wiring
 /// routes its raiser. It is carried for the `help` and is not part of the leaf's

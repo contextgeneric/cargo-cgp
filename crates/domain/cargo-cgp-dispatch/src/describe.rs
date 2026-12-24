@@ -4,7 +4,7 @@ use cargo_cgp_cause::{CauseDescriber, CauseDescriberComponent};
 use cgp::prelude::*;
 
 use crate::code::DEP_PAYLOAD_WITHOUT_TRAIT;
-use crate::diagnosis::leaf::{FieldlessVariant, PayloadWithoutTrait};
+use crate::{FieldlessVariant, PayloadWithoutTrait};
 
 /// Words a payload without the dispatched trait.
 #[cgp_impl(new DescribePayloadWithoutTrait)]

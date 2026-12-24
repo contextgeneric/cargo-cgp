@@ -2,10 +2,10 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::PayloadFix;
+use crate::PayloadFix;
 
-/// A cause in the payload of a dispatched variant. Each variant has the name it has in
-/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+/// A cause in the payload of a dispatched variant. Each variant has the name of its struct, as in
+/// the enum that holds every domain's causes, so this one widens into that one.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
 pub enum DispatchLeaf {
     /// A variant's payload without the dispatched trait.

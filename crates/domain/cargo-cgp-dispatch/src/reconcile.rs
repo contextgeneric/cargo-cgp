@@ -3,7 +3,7 @@
 use cargo_cgp_cause::{CauseReconciler, CauseReconcilerComponent, HasLeafType, HoldsCause};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::PayloadWithoutTrait;
+use crate::PayloadWithoutTrait;
 
 /// Takes a payload as local only when both routes confirm it.
 #[cgp_impl(new ReconcilePayloadWithoutTrait)]

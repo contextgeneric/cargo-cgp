@@ -6,9 +6,9 @@ use cargo_cgp_data::{
     DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldSteps, FieldsNotSet,
     MissingVariant, PartialLacksDataTrait, StepsFix, SuggestedCall,
 };
+use cargo_cgp_dispatch::{PayloadFix, PayloadWithoutTrait};
 use cargo_cgp_error_processing::{
-    ErrorKindFix, ErrorRoute, FormatTrait, Leaf, PayloadFix, PayloadWithoutTrait,
-    SourceWithoutErrorKind,
+    ErrorKindFix, ErrorRoute, FormatTrait, Leaf, SourceWithoutErrorKind,
 };
 use cargo_cgp_fields::{CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue};
 use cargo_cgp_partial::PartialKind;

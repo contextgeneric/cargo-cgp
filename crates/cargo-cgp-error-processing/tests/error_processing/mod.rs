@@ -7,7 +7,6 @@ pub mod class_plan;
 pub mod clear_fix;
 pub mod coalesce;
 pub mod diagnosis;
-pub mod dispatch_owner;
 pub mod domain_leaves;
 pub mod entry_generics;
 pub mod error_kind_fix;

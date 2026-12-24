@@ -5,12 +5,13 @@ use cargo_cgp_data::{
     DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsNotSet, MissingVariant,
     PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
+use cargo_cgp_dispatch::{FieldlessVariant, PayloadWithoutTrait};
 use cargo_cgp_fields::{CopiedFieldNotCopy, Field, FieldTypeMismatch, UnderivedFields};
 use cargo_cgp_providers::{NotAProvider, ProviderForOtherArguments, WiringWithoutProviderFor};
 use cargo_cgp_wiring::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{FieldlessVariant, PayloadWithoutTrait, SourceWithoutErrorKind};
+use crate::diagnosis::leaf::SourceWithoutErrorKind;
 
 /// What a resolved dependency chain bottoms out on: the actual root cause the tree leads to.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]

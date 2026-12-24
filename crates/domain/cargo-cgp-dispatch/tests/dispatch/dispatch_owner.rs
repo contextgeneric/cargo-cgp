@@ -4,7 +4,7 @@
 //! domain is a few booleans, so each property is checked over every combination.
 
 use cargo_cgp_bounds::DispatchMismatchOwner;
-use cargo_cgp_error_processing::{
+use cargo_cgp_dispatch::{
     DispatchMismatchFacts, DispatchMismatchShape, WiringHop, WiringHopFacts,
     dispatch_mismatch_shape, wiring_hop,
 };

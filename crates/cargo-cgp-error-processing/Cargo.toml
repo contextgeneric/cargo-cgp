@@ -30,6 +30,7 @@ cargo-cgp-wiring-key = { workspace = true }
 # The domain crates that were parts of this one, each of a single subject.
 cargo-cgp-bounds = { workspace = true }
 cargo-cgp-data = { workspace = true }
+cargo-cgp-dispatch = { workspace = true }
 cargo-cgp-fields = { workspace = true }
 cargo-cgp-providers = { workspace = true }
 cargo-cgp-wiring = { workspace = true }

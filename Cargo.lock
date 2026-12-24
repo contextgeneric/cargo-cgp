@@ -107,6 +107,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-dispatch"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-bounds",
+ "cargo-cgp-cause",
+ "cargo-cgp-phrase",
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-driver"
 version = "0.1.0"
 dependencies = [
@@ -120,6 +130,7 @@ dependencies = [
  "cargo-cgp-coded-header",
  "cargo-cgp-data",
  "cargo-cgp-dedup",
+ "cargo-cgp-dispatch",
  "cargo-cgp-error-processing",
  "cargo-cgp-expand",
  "cargo-cgp-explain-footer",
@@ -156,6 +167,7 @@ dependencies = [
  "cargo-cgp-cause",
  "cargo-cgp-coded-header",
  "cargo-cgp-data",
+ "cargo-cgp-dispatch",
  "cargo-cgp-fields",
  "cargo-cgp-graph",
  "cargo-cgp-item-names",
