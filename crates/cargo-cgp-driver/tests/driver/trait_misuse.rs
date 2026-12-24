@@ -4,7 +4,10 @@
 //! decisions are about.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_facts::{CanNameItem as _, CanReadComponentKey as _, CanReadSourceText as _};
+use cargo_cgp_facts::{
+    CanNameItem as _, CanReadComponentKey as _, CanReadSourceText as _,
+    CanRecognizeMisusedDependency as _,
+};
 use cargo_cgp_trait_misuse::{
     ArgumentKind, BoundedType, CanCountTypeParams as _, CanListContextImpls as _,
     CanListTypeImpls as _, CanRecognizeMissingMarker as _, ContextImpl, ImplForType, SelfType,
@@ -376,5 +379,53 @@ fn a_marker_is_looked_for_by_provider_and_component() {
             let lacks = cx.lacks_marker(provider_did, key);
             assert_eq!(lacks, expected, "`{provider}` for `{key}`");
         }
+    });
+}
+
+// Property: an impl misuses a dependency exactly when a bound on its context names the provider
+//   trait without the type that is its context. Each other bound on the trait is another mistake or
+//   none, and so is one by another provider trait.
+#[test]
+fn a_misused_dependency_is_told_from_another_bound() {
+    let items = format!(
+        "{IMPORTS}
+        #[cgp_fn]
+        #[uses(Greeter)]
+        pub fn greet_bare(&self) {{}}
+        #[cgp_fn]
+        #[uses(Reader<'static, u8>)]
+        pub fn read_short(&self) {{}}
+        #[cgp_fn]
+        #[uses(Reader<'static>)]
+        pub fn read_bare(&self) {{}}
+        #[cgp_fn]
+        #[uses(Reader<'static, Self, u8>)]
+        pub fn read_full(&self) {{}}
+        #[cgp_fn]
+        #[uses(CanGreet)]
+        pub fn greet_right(&self) {{}}
+        #[cgp_fn]
+        #[impl_generics(Inner: Greeter)]
+        pub fn greet_inner(&self, #[implicit] inner: &Inner) {{}}"
+    );
+    with_names(&items, |cx, _| {
+        for (own, provider_trait, expected) in [
+            ("GreetBare", "shop::Greeter", true),
+            ("GreetBare", "shop::Reader", false),
+            ("ReadShort", "shop::Reader", true),
+            ("ReadBare", "shop::Reader", true),
+            ("ReadFull", "shop::Reader", false),
+            ("GreetRight", "shop::Greeter", false),
+            ("GreetInner", "shop::Greeter", false),
+        ] {
+            let mut impls = cx.tcx.all_impls(definition(cx, own));
+            let impl_did = impls.next().expect("the function has an impl");
+            let provider_did = definition(cx, provider_trait);
+            let found = cx.names_provider_trait_in_uses(impl_did, provider_did);
+            assert_eq!(found, expected, "`{own}` by `{provider_trait}`");
+        }
+        let foreign = cx.tcx.all_impls(trait_named(cx.tcx, "Clone")).next();
+        let foreign = foreign.expect("an impl of `Clone`");
+        assert!(!cx.names_provider_trait_in_uses(foreign, definition(cx, "shop::Greeter")));
     });
 }

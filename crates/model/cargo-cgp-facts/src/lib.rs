@@ -16,6 +16,7 @@ mod item_name;
 mod key;
 mod local_type;
 mod macro_impl;
+mod misused_dependency;
 mod namespace;
 mod obligation;
 mod owner_impl;
@@ -72,6 +73,10 @@ pub use local_type::{CanRecognizeLocalType, LocalTypeRecognizer, LocalTypeRecogn
 pub use macro_impl::{
     CanFindContextParam, CanRecognizeMacroImpl, ContextParamFinder, ContextParamFinderComponent,
     MacroImplRecognizer, MacroImplRecognizerComponent,
+};
+pub use misused_dependency::{
+    CanRecognizeMisusedDependency, MisusedDependencyRecognizer,
+    MisusedDependencyRecognizerComponent,
 };
 pub use namespace::{CanRecognizeNamespace, NamespaceRecognizer, NamespaceRecognizerComponent};
 pub use obligation::{

@@ -10,6 +10,7 @@ use cargo_cgp_entry_generics::{
     NamedParamListerComponent, OwnNameNamespaceDescriberComponent, ParamBoundListerComponent,
     ParamImplListerComponent, ParamReplacerComponent, RedirectRecognizerComponent,
 };
+use cargo_cgp_facts::MisusedDependencyRecognizerComponent;
 use cargo_cgp_stage::{FactCxBuilder, FactCxBuilderComponent};
 use cargo_cgp_trait_misuse::{
     ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
@@ -35,11 +36,11 @@ use crate::detect::{
     CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed, EraseRegions,
     FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam, ListImplementors,
     ListImplsBySpan, ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, PrintAsCompiler,
-    ReadContextImpls, ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadOwnGenerics,
-    ReadParamBounds, ReadSlotsFromHir, ReadTextBeforeImpl, ReadTriggerOfTableParam, ReadUseItems,
-    RecognizeByMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
-    RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls, SearchProviderTraits,
-    WalkForParams,
+    ReadContextImpls, ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadMisusedDependency,
+    ReadOwnGenerics, ReadParamBounds, ReadSlotsFromHir, ReadTextBeforeImpl,
+    ReadTriggerOfTableParam, ReadUseItems, RecognizeByMacroDefinition, RecognizeEntryTraits,
+    RecognizeIsProviderFor, RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls,
+    SearchProviderTraits, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -99,6 +100,7 @@ delegate_components! {
         TypeImplListerComponent: ReadImplsForType,
         TypeParamCounterComponent: CountOwnTypeParams,
         MissingMarkerRecognizerComponent: SearchMarkerImpls,
+        MisusedDependencyRecognizerComponent: ReadMisusedDependency,
     }
 }
 
@@ -140,5 +142,6 @@ check_components! {
         TypeImplListerComponent,
         TypeParamCounterComponent,
         MissingMarkerRecognizerComponent,
+        MisusedDependencyRecognizerComponent,
     }
 }

@@ -2,7 +2,10 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md`.
 
-use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
+use cargo_cgp_facts::{
+    HasDefIdType, HasSpanType, HasTyType, MisusedDependencyRecognizer,
+    MisusedDependencyRecognizerComponent,
+};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, CGP_IMPL_CONTEXT_PARAM, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_trait_misuse::{
     ArgumentKind, BoundedType, ContextImpl, ContextImplLister, ContextImplListerComponent,
@@ -117,6 +120,16 @@ impl<'tcx> MissingMarkerRecognizer {
                     && is_type(impl_ref.args.type_at(1), marker.did())
             })
         })
+    }
+}
+
+/// Reads the bounds of a local impl from the HIR, as [`names_provider_trait_in_uses`] does.
+#[cgp_impl(new ReadMisusedDependency)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> MisusedDependencyRecognizer {
+    fn names_provider_trait_in_uses(&self, impl_did: DefId, provider_did: DefId) -> bool {
+        names_provider_trait_in_uses(self.tcx(), impl_did, provider_did)
     }
 }
 
