@@ -1,6 +1,6 @@
 //! The other components a wired provider is a provider of.
 
-use cargo_cgp_error_processing::ProvidedComponent;
+use cargo_cgp_providers::ProvidedComponent;
 use rustc_middle::ty::{self, TyCtxt, Upcast as _};
 
 use crate::resolve::classify::known_obligation;

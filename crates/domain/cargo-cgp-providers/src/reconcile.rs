@@ -5,7 +5,7 @@ use cargo_cgp_cause::{
 };
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::NotAProvider;
+use crate::NotAProvider;
 
 /// Keeps what two routes to a type that is no provider agree on.
 #[cgp_impl(new ReconcileNotAProvider)]

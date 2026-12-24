@@ -2,9 +2,9 @@
 
 use cargo_cgp_error_processing::{
     Bound, BoundLeaf, DataLeaf, DispatchLeaf, ErrorKindFix, ErrorLeaf, FieldLeaf, FieldlessVariant,
-    Leaf, NotAProvider, NotAProviderFix, ProviderLeaf, SourceWithoutErrorKind, UnderivedFields,
-    VariantAlreadyExtracted,
+    Leaf, SourceWithoutErrorKind, UnderivedFields, VariantAlreadyExtracted,
 };
+use cargo_cgp_providers::{NotAProvider, NotAProviderFix, ProviderLeaf};
 use cargo_cgp_wiring::{MissingDispatchEntry, WiringLeaf};
 use cgp::core::field::impls::{CanDowncast, CanDowncastFields, CanUpcast};
 use cgp::core::field::traits::FinalizeExtractResult;

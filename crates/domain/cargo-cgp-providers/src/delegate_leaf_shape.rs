@@ -1,7 +1,7 @@
 //! The shape of an unmet `DelegateComponent<Key>` leaf, decided over facts the driver reads from
 //! the compiler, so the decision is tested without one.
 
-use super::ProviderForOtherArguments;
+use crate::ProviderForOtherArguments;
 
 /// The facts [`delegate_leaf_shape`] reads about an unmet `DelegateComponent<Key>` leaf. Each is a
 /// method, so the driver computes only the facts the decision reaches;

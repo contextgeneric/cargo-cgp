@@ -4,7 +4,5 @@
 //! [`LeaveUnchanged`](cargo_cgp_cause::LeaveUnchanged) or [`AnswerNo`](cargo_cgp_cause::AnswerNo).
 
 mod data;
-mod providers;
 
 pub use data::*;
-pub use providers::*;

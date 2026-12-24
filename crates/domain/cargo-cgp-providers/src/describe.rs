@@ -6,7 +6,7 @@ use cgp::prelude::*;
 use crate::code::{
     DEP_NOT_A_PROVIDER, DEP_PROVIDER_FOR_OTHER_ARGUMENTS, DEP_WIRING_WITHOUT_PROVIDER_FOR,
 };
-use crate::diagnosis::leaf::{NotAProvider, ProviderForOtherArguments, WiringWithoutProviderFor};
+use crate::{NotAProvider, ProviderForOtherArguments, WiringWithoutProviderFor};
 
 /// Words a type wired where a provider was expected.
 #[cgp_impl(new DescribeNotAProvider)]

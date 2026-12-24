@@ -109,6 +109,7 @@ dependencies = [
  "cargo-cgp-partial",
  "cargo-cgp-plan",
  "cargo-cgp-postprocess",
+ "cargo-cgp-providers",
  "cargo-cgp-resugar-text",
  "cargo-cgp-rewrite",
  "cargo-cgp-shape",
@@ -135,6 +136,7 @@ dependencies = [
  "cargo-cgp-partial",
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
+ "cargo-cgp-providers",
  "cargo-cgp-rewrite",
  "cargo-cgp-wiring",
  "cargo-cgp-wiring-key",
@@ -225,6 +227,15 @@ dependencies = [
  "cargo-cgp-resugar-text",
  "cargo-cgp-strip-paths",
  "cargo-cgp-text-pass",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-providers"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-cause",
+ "cargo-cgp-partial",
  "cgp",
 ]
 

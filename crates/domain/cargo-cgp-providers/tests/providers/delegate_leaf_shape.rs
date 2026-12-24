@@ -1,12 +1,11 @@
 //! The shape of an unmet `DelegateComponent` leaf, decided over a stand-in for the compiler's facts.
 //!
-//! The specification is the case list on `delegate_leaf_shape`, the decision the driver's
-//! `delegate_component_leaf` made before it moved here. The domain is six booleans and an optional
-//! finding, so each property is checked over every combination its precondition admits.
+//! The specification is the case list on `delegate_leaf_shape`. The domain is six booleans and an
+//! optional finding, so each property is checked over every combination its precondition admits.
 
 use std::cell::Cell;
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_providers::{
     DelegateLeafFacts, DelegateLeafShape, ProviderForOtherArguments, delegate_leaf_shape,
 };
 

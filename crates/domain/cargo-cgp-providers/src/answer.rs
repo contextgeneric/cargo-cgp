@@ -3,7 +3,7 @@
 use cargo_cgp_cause::{UnimplementedProviderRecognizer, UnimplementedProviderRecognizerComponent};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::NotAProvider;
+use crate::NotAProvider;
 
 /// Recognizes a type wired where a provider was expected by its name.
 #[cgp_impl(new RecognizeNotAProvider)]

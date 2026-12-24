@@ -1,6 +1,6 @@
 //! A provider that implements its provider trait, but for other arguments than the wiring gives it.
 
-use cargo_cgp_error_processing::ProviderForOtherArguments;
+use cargo_cgp_providers::ProviderForOtherArguments;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode};
 use rustc_span::def_id::DefId;

@@ -1,12 +1,14 @@
 //! Turning a terminal predicate into the rustc-free [`Leaf`] the emitter words.
 
 use cargo_cgp_error_processing::{
-    AssocTypeMismatch, Bound, DelegateLeafFacts, DelegateLeafShape, Field, FieldFix, FieldIssue,
-    FieldTypeMismatch, Leaf, NotAProvider, NotAProviderFix, ProviderForOtherArguments,
-    delegate_leaf_shape,
+    AssocTypeMismatch, Bound, Field, FieldFix, FieldIssue, FieldTypeMismatch, Leaf,
 };
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT, HAS_FIELD_TRAIT,
+};
+use cargo_cgp_providers::{
+    DelegateLeafFacts, DelegateLeafShape, NotAProvider, NotAProviderFix, ProviderForOtherArguments,
+    delegate_leaf_shape,
 };
 use cargo_cgp_wiring::{
     MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,

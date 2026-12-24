@@ -6,9 +6,7 @@
 mod dispatch;
 mod errors;
 mod fields;
-mod providers;
 
 pub use dispatch::*;
 pub use errors::*;
 pub use fields::*;
-pub use providers::*;

@@ -3,9 +3,7 @@
 use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{
-    Adapter, CoreProviderHint, NotAProvider, ProvidedComponent, WiringWithoutProviderFor,
-};
+use crate::{Adapter, CoreProviderHint, NotAProvider, ProvidedComponent, WiringWithoutProviderFor};
 
 /// Helps with a type wired where a provider was expected.
 #[cgp_impl(new HelpNotAProvider)]

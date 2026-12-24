@@ -23,14 +23,16 @@ use cargo_cgp_error_processing::{
     CoalescedHeadline as _, ConsumerFailure, ConsumerHeader as _, CopiedFieldNotCopy,
     DataOperationFailure, DataTraitUnimplemented, DiagnosisPlan, Field, FieldAlreadySet,
     FieldIssue, FieldNotOptional, FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf,
-    MergedCause as _, MissingVariant, NotAProvider, NotAProviderFix, PartialLacksDataTrait,
-    PayloadWithoutTrait, PendingNote, PlanResolved as _, ProviderFailure,
-    ProviderForOtherArguments, RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind,
-    UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
-    WiringWithoutProviderFor, WrapperFailure,
+    MergedCause as _, MissingVariant, PartialLacksDataTrait, PayloadWithoutTrait, PendingNote,
+    PlanResolved as _, ProviderFailure, RenderNote as _, Resolved, ResolvedClass,
+    SourceWithoutErrorKind, UnboundedParameter, VariantAlreadyExtracted, VariantTypeMismatch,
+    VariantsNotExtracted, WrapperFailure,
 };
 use cargo_cgp_graph::CanDrawGraph as _;
 use cargo_cgp_plan::DiagKind;
+use cargo_cgp_providers::{
+    NotAProvider, NotAProviderFix, ProviderForOtherArguments, WiringWithoutProviderFor,
+};
 use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_wiring::{
     MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,

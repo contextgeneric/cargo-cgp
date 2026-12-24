@@ -1,10 +1,10 @@
 //! What serves a slot a misused CGP core provider cannot.
 
-use cargo_cgp_error_processing::CoreProviderHint;
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, REDIRECT_LOOKUP_TYPE, USE_DELEGATE_TYPE,
     USE_DISPATCH_TYPE, USE_DYN_TYPE, USE_FIELD_TYPE, USE_FIELDS_TYPE,
 };
+use cargo_cgp_providers::CoreProviderHint;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 
 use crate::resolve::classify::known_obligation;

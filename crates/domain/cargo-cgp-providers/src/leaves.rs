@@ -3,10 +3,10 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::NotAProviderFix;
+use crate::NotAProviderFix;
 
-/// A cause in what a component is wired to. Each variant has the name it has in
-/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+/// A cause in what a component is wired to. Each variant has the name of its struct, as in the enum
+/// that holds every domain's causes, so this one widens into that one.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
 pub enum ProviderLeaf {
     /// A type wired where a provider was expected.

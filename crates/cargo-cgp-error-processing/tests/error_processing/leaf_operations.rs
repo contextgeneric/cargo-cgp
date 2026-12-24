@@ -7,12 +7,14 @@ use cargo_cgp_cause::{
     CanReconcileCause as _,
 };
 use cargo_cgp_error_processing::{
-    Adapter, CopiedFieldFix, CoreProviderHint, ErrorKindFix, ErrorRoute, FieldFix,
-    FieldTypeMismatch, FieldlessVariant, FormatTrait, Leaf, NotAProviderFix, PartialLacksDataTrait,
-    ProvidedComponent, ProviderForOtherArguments, SuggestedCall, UnboundedParameter,
-    UnderivedFields, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    CopiedFieldFix, ErrorKindFix, ErrorRoute, FieldFix, FieldTypeMismatch, FieldlessVariant,
+    FormatTrait, Leaf, PartialLacksDataTrait, SuggestedCall, UnboundedParameter, UnderivedFields,
+    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 use cargo_cgp_partial::PartialKind;
+use cargo_cgp_providers::{
+    Adapter, CoreProviderHint, NotAProviderFix, ProvidedComponent, ProviderForOtherArguments,
+};
 use cargo_cgp_wiring::{
     KeySegment, MissingDispatchEntry, MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix,
     RoutingHint,

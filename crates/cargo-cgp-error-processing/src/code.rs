@@ -237,10 +237,6 @@ pub const DEP_UNIMPLEMENTED_ACCESSOR: &str = "CGP-E111";
 /// `CGP-E112`: a field present with the wrong type, the tree's face of [`FIELD_TYPE_MISMATCH`].
 pub const DEP_FIELD_TYPE_MISMATCH: &str = "CGP-E112";
 
-/// `CGP-E115`: a type wired where a provider was expected does not implement the provider trait at
-/// all, so the fix is to wire an actual provider, not to add an entry.
-pub const DEP_NOT_A_PROVIDER: &str = "CGP-E115";
-
 /// `CGP-E116`: an associated type the owner supplies differs from the one required, the tree's face
 /// of [`ABSTRACT_TYPE_MISMATCH`].
 pub const DEP_ASSOC_TYPE_MISMATCH: &str = "CGP-E116";
@@ -284,14 +280,6 @@ pub const DEP_FIELD_NOT_OPTIONAL: &str = "CGP-E125";
 /// `CGP-E126`: a builder or an extractor given to an operation that needs a trait only the struct
 /// or enum itself implements, `an extractor of \`T\` does not implement \`HasExtractor\``.
 pub const DEP_PARTIAL_LACKS_DATA_TRAIT: &str = "CGP-E126";
-
-/// `CGP-E127`: a provider that implements the provider trait for other arguments than the wiring
-/// gives it, `\`P\` implements \`Trait\` only for \`A\`, not \`B\``.
-pub const DEP_PROVIDER_FOR_OTHER_ARGUMENTS: &str = "CGP-E127";
-
-/// `CGP-E128`: a component the context wires through a hand-written `DelegateComponent` impl with
-/// no `IsProviderFor` impl beside it, `the wiring of \`C\` on \`X\` has no \`IsProviderFor\` impl`.
-pub const DEP_WIRING_WITHOUT_PROVIDER_FOR: &str = "CGP-E128";
 
 /// `CGP-E129`: a consumer-trait method called on a type parameter its generic item does not bound
 /// by the consumer trait, `the type parameter \`T\` of \`f\` is not bounded by \`Trait\``.
