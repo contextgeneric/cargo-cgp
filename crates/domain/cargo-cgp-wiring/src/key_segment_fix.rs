@@ -1,7 +1,7 @@
 //! The generic key a near miss names when it lacks a segment for one of its component's
-//! parameters, decided over facts the driver reads, so the decision is tested without a compiler.
+//! parameters, decided over plain facts.
 
-/// What the driver reads about a missing redirect path and the near miss the context wires.
+/// What is known of a missing redirect path and of the near miss the context wires.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeySegmentFacts {
     /// The missing path, e.g. `@ComputerComponent.Area.Shape`.

@@ -1,9 +1,13 @@
 //! A fact context that answers from lists, in place of the compiler.
 
 use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, HasDefIdType, HasTyType, HasWiringEntryType, KeyDescriber,
-    KeyDescriberComponent, TyTypeProviderComponent, WiringEntry, WiringEntryLister,
+    ComponentParamsReader, ComponentParamsReaderComponent, DefIdTypeProviderComponent,
+    HasDefIdType, HasTyType, HasWiringEntryType, KeyDescriber, KeyDescriberComponent, PathSplitter,
+    PathSplitterComponent, TyTypeProviderComponent, WiringEntry, WiringEntryLister,
     WiringEntryListerComponent,
+};
+use cargo_cgp_wiring::{
+    PathRenderer, PathRendererComponent, SegmentComparer, SegmentComparerComponent, WiredSegment,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -40,6 +44,9 @@ pub fn spell_path(segments: &[TestTy]) -> Option<String> {
 pub struct TestFactCx {
     pub entries: Vec<WiringEntry<TestFactCx>>,
 }
+
+/// The component of the tests that takes parameters, `Style` and `Shape`.
+pub const DRAWER: TestTy = TestTy::Named("DrawerComponent");
 
 /// Answers each fact from the values above.
 pub struct AnswerFromLists;
@@ -79,6 +86,52 @@ impl KeyDescriber {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl PathSplitter {
+    fn split_path(&self, ty: Ty) -> Option<(Ty, Ty)> {
+        match ty {
+            TestTy::Path([first, rest @ ..]) => Some((*first, TestTy::Path(rest))),
+            _ => None,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl PathRenderer {
+    fn render_path(&self, path: Ty) -> Option<String> {
+        match path {
+            TestTy::Path(segments) => spell_path(segments),
+            _ => None,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl ComponentParamsReader {
+    fn component_params(&self, key: Ty) -> Vec<String> {
+        if key == DRAWER {
+            vec!["Style".to_owned(), "Shape".to_owned()]
+        } else {
+            Vec::new()
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl SegmentComparer {
+    fn compare_segments(&self, wired: Ty, missing: Ty) -> WiredSegment {
+        match wired {
+            TestTy::Param(_) => WiredSegment::Generic,
+            _ if wired == missing => WiredSegment::Same,
+            _ => WiredSegment::Other,
+        }
+    }
+}
+
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -86,6 +139,10 @@ delegate_components! {
         [
             WiringEntryListerComponent,
             KeyDescriberComponent,
+            PathSplitterComponent,
+            PathRendererComponent,
+            ComponentParamsReaderComponent,
+            SegmentComparerComponent,
         ]: AnswerFromLists,
     }
 }

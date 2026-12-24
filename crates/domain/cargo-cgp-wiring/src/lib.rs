@@ -10,6 +10,8 @@ mod groups;
 mod help;
 mod key_segment_fix;
 mod leaves;
+mod missing_segment;
+mod path;
 mod reconcile;
 mod routing_hint;
 mod similar_wired_key;
@@ -25,6 +27,10 @@ pub use key_segment_fix::{
     KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
 };
 pub use leaves::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring, WiringLeaf};
+pub use missing_segment::{
+    CanCompareSegments, CanDecideMissingSegment, SegmentComparer, SegmentComparerComponent,
+};
+pub use path::{CanListPathSegments, CanRenderPath, PathRenderer, PathRendererComponent};
 pub use reconcile::{ReconcileMissingRedirectWiring, ReconcileMissingWiring};
 pub use routing_hint::{JoinedNamespace, RoutingFacts, RoutingHint, is_under_path, routing_hint};
 pub use similar_wired_key::CanFindSimilarWiredKey;

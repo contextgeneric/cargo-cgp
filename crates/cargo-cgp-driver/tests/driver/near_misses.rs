@@ -1,8 +1,10 @@
 //! The near miss of a missing key, and its missing segment, over tables that the compiler built.
 
-use cargo_cgp_driver::resolve::classify::near_miss_segment;
 use cargo_cgp_driver::resolve::query::render_path;
-use cargo_cgp_wiring::{CanFindSimilarWiredKey as _, KeySegment};
+use cargo_cgp_wiring::{
+    CanCompareSegments as _, CanDecideMissingSegment as _, CanFindSimilarWiredKey as _, KeySegment,
+    WiredSegment,
+};
 
 use crate::driver::subject::with_subject;
 
@@ -93,7 +95,7 @@ fn check_segment(table: &str, missing: &str, similar: &str, expected: Option<(&s
             key: key.to_owned(),
         });
         assert_eq!(
-            near_miss_segment(cx.tcx, types[0], types[1], similar),
+            cx.near_miss_segment(types[0], types[1], similar),
             expected,
             "`{missing}` on `{table}`"
         );
@@ -142,8 +144,22 @@ fn a_lifetime_does_not_hide_a_concrete_style() {
         let types = tuple.tuple_fields();
         let missing = render_path(cx.tcx, types[2]).expect("the path renders");
         let similar = missing.replace("Thin.", "");
-        let segment = |table| near_miss_segment(cx.tcx, table, types[2], &similar);
+        let segment = |table| cx.near_miss_segment(table, types[2], &similar);
         assert_eq!(segment(types[0]), None, "beside the key with a style");
         assert!(segment(types[1]).is_some(), "without such a key");
+    });
+}
+
+// Property: a wired segment is generic exactly when it is a type parameter itself. One that only
+//   holds a parameter is another type than each that a lookup asks for.
+#[test]
+fn only_a_bare_parameter_is_a_generic_segment() {
+    with_subject("", "Subject<T> = (T, Vec<T>, Vec<u8>)", |cx, tuple, _| {
+        let [bare, held, asked] = tuple.tuple_fields()[..] else {
+            panic!("the alias has three types");
+        };
+        assert_eq!(cx.compare_segments(bare, asked), WiredSegment::Generic);
+        assert_eq!(cx.compare_segments(held, asked), WiredSegment::Other);
+        assert_eq!(cx.compare_segments(asked, asked), WiredSegment::Same);
     });
 }

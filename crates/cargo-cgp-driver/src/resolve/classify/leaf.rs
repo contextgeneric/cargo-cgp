@@ -10,8 +10,9 @@ use cargo_cgp_providers::{
     CanDecideDelegateLeaf as _, DelegateLeafShape, NotAProvider, NotAProviderFix, UnmetLookup,
 };
 use cargo_cgp_wiring::{
-    CanFindSimilarWiredKey as _, MissingDispatchEntry, MissingRedirectWiring,
-    MissingRedirectWiringFix, MissingWiring, MissingWiringFix, NilPayloadFix,
+    CanDecideMissingSegment as _, CanFindSimilarWiredKey as _, MissingDispatchEntry,
+    MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
+    NilPayloadFix,
 };
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -19,8 +20,8 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 use crate::resolve::classify::{
     bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
     core_provider_hint, dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type,
-    has_named_fields, missing_route, near_miss_segment, provided_components, required_field_type,
-    similar_field, tuple_index_tag, unset_builder_field, wrapping_adapters,
+    has_named_fields, missing_route, provided_components, required_field_type, similar_field,
+    tuple_index_tag, unset_builder_field, wrapping_adapters,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::fold_empty_lists;
@@ -151,7 +152,7 @@ fn delegate_component_leaf<'tcx>(
             let similar = wired_near_miss(cx, self_ty, render_path(tcx, key));
             let segment = similar
                 .as_deref()
-                .and_then(|near| near_miss_segment(tcx, self_ty, key, near));
+                .and_then(|near| cx.near_miss_segment(self_ty, key, near));
             Leaf::MissingRedirectWiring(MissingRedirectWiring {
                 path: tcx.erase_and_anonymize_regions(key).to_string(),
                 context: owner,
