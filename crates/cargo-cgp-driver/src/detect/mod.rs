@@ -55,8 +55,4 @@ pub use undeclared::{detect_composite_step_out_of_order, detect_undeclared_trait
 pub use unimported::{DetectedUnimportedAbstractType, detect_unimported_abstract_type};
 pub use use_type_misspelling::detect_use_type_misspelling;
 pub use uses_misuse::detect_provider_trait_in_uses;
-pub use wiring_name::{
-    FixCx, NameAction, UnresolvedNameCandidate, UnresolvedNamesPlan, derived_component_fix,
-    derived_component_name, detect_consumer_trait_as_key, plan_unresolved_names,
-    provider_header_at,
-};
+pub use wiring_name::*;

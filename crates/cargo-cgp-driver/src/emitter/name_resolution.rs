@@ -5,54 +5,39 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlanner, PlanBesideFix};
-use cargo_cgp_signals::{overflow_requirement_rest, unresolved_type_name};
+use cargo_cgp_signals::unresolved_type_name;
+use cargo_cgp_stage::{HasReshapeType, Suggestion};
 use cargo_cgp_wiring_names::{
     UnresolvedWiringName, is_missing_type_parameter_help_text, unresolved_type_in_module,
 };
 use cgp::prelude::*;
-use rustc_errors::codes::{E0275, E0425};
+use rustc_errors::codes::E0425;
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};
 use rustc_span::Span;
 
-use crate::detect::{self, NameAction, UnresolvedNameCandidate};
+use crate::detect::{
+    HasNamesPlanType, NameAction, PlanUnresolvedNames, UnresolvedNameCandidate, UnresolvedNamesPlan,
+};
 use crate::emitter::buffer::BufEntry;
 use crate::emitter::buffer_pass::buffer_pass;
 use crate::emitter::edit::{main_message_text, push_suggestion, retain_suggestions, subdiag};
 use crate::emitter::output::record_unprovable_requirements;
 use crate::emitter::pipeline::apply_reshape;
-use crate::resolve::query::HasTcx;
-
-/// Whether `diag` is an `E0275` overflow on one of the `unprovable` requirements a wiring entry
-/// with an unresolved value left (`overflow evaluating the requirement `Person: CanGreet``), the
-/// consequence of the entry's own error. A recorded requirement stops before the component's
-/// parameters, so the overflow's may go on with a consumer trait's arguments (`<`) or the rest of a
-/// check's (`>`, `,`).
-pub fn is_unresolved_wiring_overflow(diag: &DiagInner, unprovable: &[String]) -> bool {
-    if diag.code != Some(E0275) {
-        return false;
-    }
-    let Some(requirement) = main_message_text(diag)
-        .and_then(overflow_requirement_rest)
-        .and_then(|text| text.strip_suffix('`'))
-    else {
-        return false;
-    };
-    unprovable.iter().any(|unprovable| {
-        requirement
-            .strip_prefix(unprovable.as_str())
-            .is_some_and(|rest| rest.is_empty() || rest.starts_with(['<', '>', ',']))
-    })
-}
 
 /// Reshape the buffered name-resolution `E0425`s that a wiring entry or a provider header produced,
 /// and record in the output the requirements the entries with an unresolved value leave unprovable.
 /// Call once name resolution is over. A panic in the planning leaves every diagnostic as rustc
 /// wrote it.
 #[cgp_fn]
-#[uses(HasTcx<'tcx>, CanPlanClass<UnresolvedWiringName>)]
-pub fn reshape_name_resolution_errors<'tcx>(&self) {
-    let tcx = self.tcx();
+#[uses(PlanUnresolvedNames, CanPlanClass<UnresolvedWiringName>)]
+#[use_type(
+    HasSpanType.{Span = Span},
+    HasReshapeType.{open Suggestion},
+    HasNamesPlanType.{open UnresolvedNameCandidate, open NameAction, open UnresolvedNamesPlan},
+)]
+pub fn reshape_name_resolution_errors(&self) {
     buffer_pass(
         unresolved_names,
         |candidates| {
@@ -64,7 +49,7 @@ pub fn reshape_name_resolution_errors<'tcx>(&self) {
                     module: module.clone(),
                 })
                 .collect();
-            let plan = detect::plan_unresolved_names(tcx, &names);
+            let plan = self.plan_unresolved_names(&names);
             record_unprovable_requirements(plan.overflow_requirements);
             plan.actions
         },

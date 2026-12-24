@@ -9,47 +9,23 @@
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, PATH_CONS_TYPE,
 };
-use rustc_hir::def::Res;
-use rustc_hir::def_id::LocalDefId;
+use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{GenericArg, ImplItemKind, ItemKind, QPath, TyKind};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
+use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{has_context_param, is_cgp_item, local_trait_impls, same_range};
+use crate::detect::wiring_name::{EntryKey, NameSlot};
+use crate::resolve::query::{
+    RustcFactTypes, has_context_param, is_cgp_item, local_trait_impls, same_range,
+};
 
-/// Where a name at a span sits.
-pub enum NameSlot<'tcx> {
-    /// The key of a wiring entry, as the HIR type the impl's trait reference carries, with the
-    /// entry's impl.
-    Key {
-        key: &'tcx rustc_hir::Ty<'tcx>,
-        impl_did: LocalDefId,
-    },
-    /// The value of a wiring entry, with the entry's key as written and the entry's impl.
-    Value {
-        key: &'tcx rustc_hir::Ty<'tcx>,
-        impl_did: LocalDefId,
-    },
-    /// The provider a `#[cgp_impl]` header names, the generated impl's `Self` type.
-    CgpImplProvider,
-    /// An undeclared type inside the `@`-path of a key or value (`@app.Missing`), found in the
-    /// generated path spine: the entry's key as written, the entry's impl, whether the type sits in
-    /// the value, and whether it is a whole segment of the path rather than nested in one.
-    Inside {
-        key: &'tcx rustc_hir::Ty<'tcx>,
-        impl_did: LocalDefId,
-        in_value: bool,
-        whole_segment: bool,
-    },
-}
-
-/// The wiring entry or `#[cgp_impl]` header whose key, value, or provider is exactly the type at
-/// `span`: a `DelegateComponent` impl (by `DefId`, from the `cgp-component` crate) whose trait
-/// argument or `Delegate` type is that type, or an impl declaring the reserved `__Context__`
-/// parameter whose unresolved `Self` type is. A name inside a larger key or value, such as a path
-/// segment of an `@`-path, is [`NameSlot::Inside`].
-pub fn name_slot_at(tcx: TyCtxt<'_>, span: Span) -> Option<NameSlot<'_>> {
-    let mut inside = None;
+/// The places in the wiring entries and the `#[cgp_impl]` headers that are exactly the type at
+/// `span`: the trait argument or the `Delegate` type of a `DelegateComponent` impl (by `DefId`,
+/// from the `cgp-component` crate), a type inside the `@`-path of either, or the unresolved `Self`
+/// type of an impl declaring the reserved `__Context__` parameter.
+pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcFactTypes<'tcx>>> {
+    let mut slots: Vec<NameSlot<RustcFactTypes<'tcx>>> = Vec::new();
     for local in local_trait_impls(tcx) {
         let ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
             continue;
@@ -57,6 +33,7 @@ pub fn name_slot_at(tcx: TyCtxt<'_>, span: Span) -> Option<NameSlot<'_>> {
         let Some(header) = imp.of_trait else {
             continue;
         };
+        let impl_did = local.to_def_id();
         let trait_path = header.trait_ref.path;
         let is_wiring = trait_path.res.opt_def_id().is_some_and(|trait_did| {
             is_cgp_item(
@@ -67,7 +44,7 @@ pub fn name_slot_at(tcx: TyCtxt<'_>, span: Span) -> Option<NameSlot<'_>> {
             )
         });
         if is_wiring {
-            let Some(key) = trait_path
+            let Some(key_ty) = trait_path
                 .segments
                 .last()
                 .and_then(|segment| segment.args)
@@ -80,39 +57,27 @@ pub fn name_slot_at(tcx: TyCtxt<'_>, span: Span) -> Option<NameSlot<'_>> {
             else {
                 continue;
             };
-            if same_range(key.span, span) {
-                return Some(NameSlot::Key {
-                    key,
-                    impl_did: local,
-                });
+            let key = entry_key(key_ty);
+            if same_range(key_ty.span, span) {
+                slots.push(NameSlot::<RustcFactTypes<'tcx>>::Key { key, impl_did });
             }
-            let value_at = imp.items.iter().any(|&item_id| {
-                let item = tcx.hir_impl_item(item_id);
-                matches!(item.kind, ImplItemKind::Type(value) if same_range(value.span, span))
-            });
-            if value_at {
-                return Some(NameSlot::Value {
-                    key,
-                    impl_did: local,
-                });
+            let values =
+                imp.items
+                    .iter()
+                    .filter_map(|&item_id| match tcx.hir_impl_item(item_id).kind {
+                        ImplItemKind::Type(value) => Some(value),
+                        _ => None,
+                    });
+            if values.clone().any(|value| same_range(value.span, span)) {
+                slots.push(NameSlot::<RustcFactTypes<'tcx>>::Value { key, impl_did });
             }
-            if let Some(whole_segment) = path_segment_at(tcx, key, span, false) {
-                inside = Some(NameSlot::Inside {
-                    key,
-                    impl_did: local,
-                    in_value: false,
-                    whole_segment,
-                });
-            }
-            for &item_id in imp.items {
-                let item = tcx.hir_impl_item(item_id);
-                if let ImplItemKind::Type(value) = item.kind
-                    && let Some(whole_segment) = path_segment_at(tcx, value, span, false)
-                {
-                    inside = Some(NameSlot::Inside {
+            let paths = std::iter::once((key_ty, false)).chain(values.map(|value| (value, true)));
+            for (path, in_value) in paths {
+                if let Some(whole_segment) = path_segment_at(tcx, path, span, false) {
+                    slots.push(NameSlot::<RustcFactTypes<'tcx>>::Inside {
                         key,
-                        impl_did: local,
-                        in_value: true,
+                        impl_did,
+                        in_value,
                         whole_segment,
                     });
                 }
@@ -121,10 +86,31 @@ pub fn name_slot_at(tcx: TyCtxt<'_>, span: Span) -> Option<NameSlot<'_>> {
             && same_range(imp.self_ty.span, span)
             && matches!(imp.self_ty.kind, TyKind::Path(QPath::Resolved(None, path)) if path.res == Res::Err)
         {
-            return Some(NameSlot::CgpImplProvider);
+            slots.push(NameSlot::<RustcFactTypes<'tcx>>::CgpImplProvider);
         }
     }
-    inside
+    slots
+}
+
+/// The key `ty` of an entry, with what it names.
+fn entry_key<'tcx>(ty: &rustc_hir::Ty<'_>) -> EntryKey<RustcFactTypes<'tcx>> {
+    // A bare trait in a type position lowers to a trait object, or to a path in an edition that
+    // still accepts one.
+    let res = match ty.kind {
+        TyKind::TraitObject([bound], _) => Some(bound.trait_ref.path.res),
+        TyKind::Path(QPath::Resolved(None, path)) => Some(path.res),
+        _ => None,
+    };
+    let (item, trait_did): (Option<DefId>, Option<DefId>) = match res {
+        Some(Res::Def(DefKind::Trait, did)) => (None, Some(did)),
+        Some(Res::Def(_, did)) => (Some(did), None),
+        _ => (None, None),
+    };
+    EntryKey::<RustcFactTypes<'tcx>> {
+        item,
+        trait_did,
+        span: ty.span,
+    }
 }
 
 /// Whether the unresolved type at `span` sits inside the path spine of `ty`, a `PathCons` chain

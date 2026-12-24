@@ -4,15 +4,13 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_stage::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeBesideFix, ReshapeOf, Stage,
-    StageComponent, Suggestion,
+    CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeBesideFix, ReshapeOf,
+    Stage, StageComponent, Suggestion,
 };
 use cargo_cgp_wiring_names::DerivedComponentName;
 use cgp::prelude::*;
-use rustc_middle::ty::TyCtxt;
-use rustc_span::Span;
 
-use crate::detect;
+use crate::detect::ClassifyDerivedComponentWithoutArgs;
 
 /// Rewords the `E0107` a `#[cgp_impl]` or `#[cgp_provider]` header gives when its component's key
 /// takes parameters, as `name: AreaCalculatorComponent<Shape>` declares, and the header derives the
@@ -24,36 +22,29 @@ use crate::detect;
 /// trait's component is the derived name with parameters of its own.
 #[cgp_impl(new DerivedComponentWithoutArgsStage)]
 #[uses(CanReadDiagnostic, CanPlanClass<DerivedComponentName>)]
-#[use_type(
-    HasDiagnosticType.Diagnostic,
-    HasSpanType.{Span = Span},
-    HasReshapeType.{Reshape, open Suggestion},
-)]
-impl<'tcx> Stage<TyCtxt<'tcx>> {
-    fn run_stage(
-        &mut self,
-        tcx: Option<TyCtxt<'tcx>>,
-        diag: &Diagnostic,
-    ) -> Option<Claim<Reshape>> {
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.{Reshape, open Suggestion})]
+impl<Handle> Stage<Handle>
+where
+    Self: for<'a> HasFactCx<
+            'a,
+            Handle,
+            FactCx: ClassifyDerivedComponentWithoutArgs
+                        + HasSpanType<Span = Span>
+                        + HasReshapeType<Suggestion = Suggestion>,
+        >,
+{
+    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         if Self::code(diag) != Some(107) {
             return None;
         }
-        let (tcx, primary_span) = (tcx?, Self::primary_span(diag)?);
-        let header = detect::provider_header_at(tcx, primary_span)?;
-        let derived = header.derived();
-        let names_derived = Self::main_message(diag)
-            .is_some_and(|text| text == format!("missing generics for struct `{derived}`"));
-        if !names_derived
-            || tcx.item_name(header.marker).as_str() != derived
-            || tcx.generics_of(header.marker).own_params.is_empty()
-        {
-            return None;
-        }
-        let name = detect::derived_component_name(tcx, &header)?;
-        let reshape = match detect::derived_component_fix(tcx, &header, primary_span) {
+        let caret = Self::primary_span(diag)?;
+        let message = Self::main_message(diag)?;
+        let (name, fix) = self
+            .fact_cx(handle?)
+            .classify_derived_component_without_args(caret, message)?;
+        Some(Claim::Take(match fix {
             Some(fix) => self.reshape_beside_fix(&name, fix),
             None => self.reshape_of(&name),
-        };
-        Some(Claim::Take(reshape))
+        }))
     }
 }

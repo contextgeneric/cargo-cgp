@@ -52,7 +52,7 @@ pub use fallback::*;
 pub use flush::*;
 pub use flush_diagnostics::*;
 pub use generated_names::{drop_generated_name_suggestions, drop_generated_names};
-pub use name_resolution::{ReshapeNameResolutionErrors, is_unresolved_wiring_overflow};
+pub use name_resolution::ReshapeNameResolutionErrors;
 pub use order::{order_key, sort_canonically};
 pub use output::*;
 pub use pipeline::*;

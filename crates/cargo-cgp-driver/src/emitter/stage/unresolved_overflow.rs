@@ -2,26 +2,27 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_stage::{
-    CanReadUnprovableRequirements, HasDiagnosticType, HasReshapeType, Stage, StageComponent,
+    CanReadDiagnostic, CanReadUnprovableRequirements, HasDiagnosticType, HasReshapeType, Stage,
+    StageComponent,
 };
 use cgp::prelude::*;
-use rustc_errors::DiagInner;
-use rustc_errors::codes::E0275;
 
-use crate::emitter::name_resolution::is_unresolved_wiring_overflow;
+use crate::detect::is_unresolved_wiring_overflow;
 
 /// Drops an `E0275` overflow on a requirement that a wiring entry with an unresolved value left
 /// unprovable, which the name-resolution pass recorded, since the entry's own error, already
 /// reported at the value, explains it.
 #[cgp_impl(new UnresolvedWiringOverflowStage)]
-#[uses(CanReadUnprovableRequirements)]
-#[use_type(HasDiagnosticType.{Diagnostic = DiagInner}, HasReshapeType.Reshape)]
+#[uses(CanReadDiagnostic, CanReadUnprovableRequirements)]
+#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle> {
     fn run_stage(&mut self, _handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         // The recorded requirements are copied out only for an overflow.
-        if diag.code != Some(E0275) {
+        if Self::code(diag) != Some(275) {
             return None;
         }
-        is_unresolved_wiring_overflow(diag, &self.unprovable_requirements()).then_some(Claim::Drop)
+        let message = Self::main_message(diag)?;
+        is_unresolved_wiring_overflow(message, &self.unprovable_requirements())
+            .then_some(Claim::Drop)
     }
 }

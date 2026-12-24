@@ -20,11 +20,18 @@ use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    CompareKeysByUnifying, CountConsumerGenerics, DescribeLookupTrait, DescribeLookupTraitTrimmed,
-    EraseRegions, FindCheckImplBySelfTy, InstantiateParam, ListImplsBySpan,
-    ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, ReadImplGenerics,
-    ReadParamBounds, ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeEntryTraits,
-    RecognizeIsProviderFor, RecognizeRedirectLookup, WalkForParams,
+    AttributeReaderComponent, CompareKeysByUnifying, CompareSourceFiles, ComponentListerComponent,
+    CountConsumerGenerics, CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed,
+    EditablePlaceRecognizerComponent, EraseRegions, FindCheckImplBySelfTy, FindConsumerOfMarker,
+    FindFirstUse, ImportPathCounterComponent, InstantiateParam, KeyedConsumerFinderComponent,
+    ListImplementors, ListImplsBySpan, ListImplsDeclaringParam, ListOrphanImpls,
+    MatchProviderImpls, NameSlotListerComponent, NamedDefinitionFinderComponent,
+    ParamNameListerComponent, PrintAsCompiler, ProviderHeaderFinderComponent,
+    ProviderNameListerComponent, ReadHeaderFromHir, ReadImplGenerics, ReadOwnGenerics,
+    ReadParamBounds, ReadSlotsFromHir, ReadTextBeforeImpl, ReadTriggerOfTableParam, ReadUseItems,
+    RecognizeByMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
+    RecognizeRedirectLookup, RequirementPrinterComponent, ScopeReaderComponent, SearchDefinitions,
+    SearchProviderTraits, UsePlaceFinderComponent, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -67,6 +74,19 @@ delegate_components! {
         RedirectRecognizerComponent: RecognizeRedirectLookup,
         OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
         LifetimeEraserComponent: EraseRegions,
+        NameSlotListerComponent: ReadSlotsFromHir,
+        ProviderHeaderFinderComponent: ReadHeaderFromHir,
+        ComponentListerComponent: SearchProviderTraits,
+        KeyedConsumerFinderComponent: FindConsumerOfMarker,
+        NamedDefinitionFinderComponent: SearchDefinitions,
+        ProviderNameListerComponent: ListImplementors,
+        RequirementPrinterComponent: PrintAsCompiler,
+        ParamNameListerComponent: ReadOwnGenerics,
+        ScopeReaderComponent: ReadUseItems,
+        ImportPathCounterComponent: CountPathsInModules,
+        UsePlaceFinderComponent: FindFirstUse,
+        EditablePlaceRecognizerComponent: CompareSourceFiles,
+        AttributeReaderComponent: ReadTextBeforeImpl,
     }
 }
 
@@ -91,5 +111,18 @@ check_components! {
         RedirectRecognizerComponent,
         OwnNameNamespaceDescriberComponent,
         LifetimeEraserComponent,
+        NameSlotListerComponent,
+        ProviderHeaderFinderComponent,
+        ComponentListerComponent,
+        KeyedConsumerFinderComponent,
+        NamedDefinitionFinderComponent,
+        ProviderNameListerComponent,
+        RequirementPrinterComponent,
+        ParamNameListerComponent,
+        ScopeReaderComponent,
+        ImportPathCounterComponent,
+        UsePlaceFinderComponent,
+        EditablePlaceRecognizerComponent,
+        AttributeReaderComponent,
     }
 }

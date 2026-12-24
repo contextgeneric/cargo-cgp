@@ -3,10 +3,12 @@
 use std::marker::PhantomData;
 
 use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
+    DefIdTypeProviderComponent, SpanTypeProviderComponent, TraitRefTypeProviderComponent,
+    TyTypeProviderComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 /// The types that the result of a fact holds, such as those of a
@@ -18,6 +20,7 @@ delegate_components! {
     <'tcx> RustcFactTypes<'tcx> {
         DefIdTypeProviderComponent: UseType<DefId>,
         TyTypeProviderComponent: UseType<Ty<'tcx>>,
+        SpanTypeProviderComponent: UseType<Span>,
         TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
     }
 }
