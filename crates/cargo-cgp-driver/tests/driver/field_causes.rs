@@ -10,9 +10,10 @@ use crate::driver::causes::{Unmet, cause_of, obligation};
 use crate::driver::subject::with_subject;
 
 /// `App` derives `HasField` and `Plain` does not. `Outer` reaches `Plain` through `Middle`, and
-/// `Left` and `Right` each reach the other. `Bag` reaches `Plain` for one type alone, and `Open`
-/// through an impl over its parameter. `Shelf` holds a generic field, and `Lent` one with a
-/// lifetime. `Pair` is a tuple struct, and `Side` an enum with a variant of a named field.
+/// `Left` and `Right` each reach the other. `Bag` reaches `Plain` for one type alone, `Open`
+/// through an impl over its parameter, and `Guard` through one over its lifetime. `Shelf` holds a
+/// generic field, and `Lent` one with a lifetime. `Pair` is a tuple struct, and `Side` an enum with
+/// a variant of a named field.
 const SHOP: &str = "use core::ops::Deref;\n\
                     use cgp::core::field::traits::HasField;\n\
                     #[derive(HasField)]\n\
@@ -30,6 +31,8 @@ const SHOP: &str = "use core::ops::Deref;\n\
                     impl Deref for Bag<u8> { type Target = Plain; fn deref(&self) -> &Plain { &self.0 } }\n\
                     pub struct Open<T>(pub Plain, pub T);\n\
                     impl<T> Deref for Open<T> { type Target = Plain; fn deref(&self) -> &Plain { &self.0 } }\n\
+                    pub struct Guard<'a>(pub &'a Plain);\n\
+                    impl<'a> Deref for Guard<'a> { type Target = Plain; fn deref(&self) -> &Plain { self.0 } }\n\
                     pub struct Shelf<T> { pub item: T }\n\
                     pub struct Lent<'a> { pub text: &'a str }\n\
                     #[derive(HasField)]\n\
@@ -42,6 +45,8 @@ const SHOP: &str = "use core::ops::Deref;\n\
                     impl<C: HasField<Symbol!(\"title\"), Value = u16> + HasField<Symbol!(\"age\"), Value = u32>> HasAge for C {}\n\
                     pub trait HasAny<T> {}\n\
                     impl<C: HasField<Symbol!(\"age\"), Value = T>, T> HasAny<T> for C {}\n\
+                    pub trait HasOpen {}\n\
+                    impl<C: HasField<Symbol!(\"age\"), Value = T>, T> HasOpen for C {}\n\
                     pub trait HasLoose {}\n\
                     impl<C: HasField<Symbol!(\"age\")>> HasLoose for C {}\n\
                     pub trait HasOne {}\n\
@@ -66,7 +71,9 @@ fn field(owner: &str, name: &str, issue: FieldIssue, fix: FieldFix) -> Option<Le
 fn check_title(owner: &str, issue: FieldIssue) {
     let types = field_of(owner, "title");
     let found = cause_of(SHOP, Unmet::bound("HasField", &types));
-    assert_eq!(found, field(owner, "title", issue, FieldFix::default()));
+    // A lifetime of the owner is erased.
+    let owner = owner.replace("'static", "'_");
+    assert_eq!(found, field(&owner, "title", issue, FieldFix::default()));
 }
 
 // Property: a field that the struct declares is there without its derive, and so is one that a
@@ -74,7 +81,7 @@ fn check_title(owner: &str, issue: FieldIssue) {
 #[test]
 fn a_declared_field_lacks_its_derive() {
     check_title("Plain", FieldIssue::Present);
-    for owner in ["Middle", "Outer", "Bag<u8>"] {
+    for owner in ["Middle", "Outer", "Bag<u8>", "Guard<'static>"] {
         let target = "Plain".to_owned();
         check_title(owner, FieldIssue::PresentViaDeref { target });
     }
@@ -126,12 +133,14 @@ fn a_missing_field_gets_the_type_that_is_required() {
 }
 
 // Property: the fix names no type without an obligation above, where no impl matches it, where its
-//   impl gives the field none, and where the type is a parameter or an associated type.
+//   impl gives the field none or leaves it open, and where the type is a parameter or an associated
+//   type.
 #[test]
 fn a_missing_field_gets_no_type_that_the_program_could_not_write() {
     check_age(None, None);
     check_age(Some(("HasOne", "App")), None);
     check_age(Some(("HasLoose", "App")), None);
+    check_age(Some(("HasOpen", "App")), None);
     check_age(Some(("HasAny", "App, Unknown")), None);
     check_age(Some(("HasAny", "App, <Pair as HasUnitType>::Unit")), None);
 }
@@ -199,14 +208,16 @@ fn a_position_of_a_tuple_struct_gets_its_index() {
     }
 }
 
-// Property: a field that an `Index` keys is an ordinary bound.
+// Property (assumed from the code): a field that an `Index` keys is an ordinary bound, also where
+//   the field is there with another type.
 #[test]
 fn a_field_by_position_is_an_ordinary_bound() {
-    let found = cause_of(
-        SHOP,
-        Unmet::bound("HasField", "Pair, cgp::core::field::types::Index<2>"),
-    );
-    assert!(matches!(found, Some(Leaf::Bound(_))), "{found:?}");
+    let absent = Unmet::bound("HasField", "Pair, cgp::core::field::types::Index<2>");
+    let other_type = Unmet::bound("HasField", "Pair, cgp::core::field::types::Index<0>");
+    for unmet in [absent, other_type.giving("Value", "String")] {
+        let found = cause_of(SHOP, unmet);
+        assert!(matches!(found, Some(Leaf::Bound(_))), "{found:?}");
+    }
 }
 
 /// Check the mismatch of the field `name` of `owner`, which has to be `expected`.

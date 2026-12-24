@@ -47,8 +47,8 @@ fn payload(payload: &str, owner: Option<&str>, local: bool) -> Option<Leaf> {
     }))
 }
 
-// Property: a payload without the trait names its variant and the enum. It is local when the crate
-//   may implement the trait for it: its own type, also in a `Box`.
+// Property: a payload without the trait names its variant and the enum. It counts as local when it
+//   is a type of the crate, also in a `Box`, and not behind a reference.
 #[test]
 fn a_payload_without_the_trait_names_its_variant() {
     for (ty, local) in [
@@ -59,9 +59,12 @@ fn a_payload_without_the_trait_names_its_variant() {
         ("Vec<Square>", false),
         ("String", false),
         ("u8", false),
+        ("&'static Square", false),
     ] {
         let found = below_step("Shape", "HasArea", ty, ty);
-        assert_eq!(found, payload(ty, Some("Shape"), local), "`{ty}`");
+        // The lifetime of a payload is erased.
+        let shown = ty.replace("&'static ", "&");
+        assert_eq!(found, payload(&shown, Some("Shape"), local), "`{ty}`");
     }
 }
 
@@ -157,14 +160,14 @@ const ITEMS: &str = "use cgp::core::component::UseContext;\n\
                      pub trait HasPlain { type Plain; }\n\
                      impl HasPlain for Pen { type Plain = u32; }";
 
-/// The walk of `CanSummarize` at the variant `Pen`, on any context.
+/// The walk of `CanSummarize` at the variant `Pen`, without the types that follow its variants.
 const SUMMARIZE: (&str, &str) = (
     "__CgpDispatchWalk__Summarizer__summarize",
     "Enum! { Pen(Pen) }",
 );
 
-/// What gives the associated type of the bound, a trait with its types, below the step that
-/// `above` gives. A walk takes types after its variants, which `rest` lists.
+/// The type, the kind, and the trait of what gives the associated type of `bound` below the step
+/// `above`, each a trait with its types.
 fn owner_of(
     bound: (&str, &str),
     above: (&str, &str),

@@ -98,8 +98,8 @@ fn a_field_that_is_not_declared_has_no_steps() {
     check_setting(SHOP, "u8", "width", &[]);
 }
 
-/// Steps for the field `size` that give a `u8`, a `String`, and a type of the call, and one
-/// for the fields of a record whose `size` is a `String`.
+/// Steps for the field `size` that give a `u8`, a `String`, and a type that each call chooses, and
+/// one for the fields of a record whose `size` is a `String`.
 const TYPED: &str = "#[derive(CgpData)]\n\
                      pub struct App { pub size: u8 }\n\
                      #[derive(CgpData)]\n\
