@@ -17,6 +17,7 @@ mod key;
 mod local_type;
 mod macro_impl;
 mod namespace;
+mod obligation;
 mod owner_impl;
 mod path;
 mod projection_mismatch;
@@ -71,6 +72,10 @@ pub use macro_impl::{
     MacroImplRecognizer, MacroImplRecognizerComponent,
 };
 pub use namespace::{CanRecognizeNamespace, NamespaceRecognizer, NamespaceRecognizerComponent};
+pub use obligation::{
+    CanReadImplObligations, CanReadTraitRef, ImplObligationReader, ImplObligationReaderComponent,
+    TraitRefReader, TraitRefReaderComponent,
+};
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};
 pub use path::{
     CanRecognizeNil, CanSplitPath, NilRecognizer, NilRecognizerComponent, PathSplitter,

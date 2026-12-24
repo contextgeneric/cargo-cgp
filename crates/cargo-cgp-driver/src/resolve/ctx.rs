@@ -17,14 +17,14 @@ use cargo_cgp_facts::{
     ComponentParamsReaderComponent, ConsumerTraitFinderComponent, ContextParamFinderComponent,
     DefIdTypeProviderComponent, DelegateReaderComponent, DispatchStepReaderComponent,
     DispatchWalkReaderComponent, HoldsCheckerComponent, HoldsUnderCheckerComponent,
-    ImportPathFinderComponent, ItemNamerComponent, JoinedDelegateReaderComponent,
-    KeyDescriberComponent, KeyedTraitFinderComponent, LocalTypeRecognizerComponent,
-    MacroImplRecognizerComponent, NamespaceRecognizerComponent, NilRecognizerComponent,
-    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnerImplFinderComponent,
-    PathSplitterComponent, ProjectionResolverComponent, ProviderTraitFinderComponent,
-    RedirectReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
-    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent,
-    WiringEntryListerComponent,
+    ImplObligationReaderComponent, ImportPathFinderComponent, ItemNamerComponent,
+    JoinedDelegateReaderComponent, KeyDescriberComponent, KeyedTraitFinderComponent,
+    LocalTypeRecognizerComponent, MacroImplRecognizerComponent, NamespaceRecognizerComponent,
+    NilRecognizerComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
+    OwnerImplFinderComponent, PathSplitterComponent, ProjectionResolverComponent,
+    ProviderTraitFinderComponent, RedirectReaderComponent, SpanTypeProviderComponent,
+    SymbolDecoderComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
+    TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -36,13 +36,13 @@ use rustc_span::def_id::DefId;
 use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, DecodeSymbolFromTy, DescribeKeyByShortestPath, DescribeKeyTrimmed,
-    FindOwnerAmongImpls, ListEntriesFromImpls, NameItemByDefId, NameMethodOfStep,
+    FindOwnerAmongImpls, ListEntriesFromImpls, MatchImplHeader, NameItemByDefId, NameMethodOfStep,
     NameTypeByDefinition, NormalizeProjection, PrintErasedTy, ReadAbstractTypeImpls,
     ReadConsumerBlanket, ReadContextParam, ReadDelegateItem, ReadFirstVariant,
     ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics, ReadRangeOfSpan, ReadWalkName,
     RecognizeByExpansion, RecognizeLocalAdt, RecognizeNamespaceByImpls, RecognizeNilByDefId,
     RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets, SearchModules,
-    SearchProviderBlankets, SearchTraitsWithMethod, SplitPathCons,
+    SearchProviderBlankets, SearchTraitsWithMethod, SkipObligationBinder, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -84,6 +84,8 @@ delegate_components! {
         HoldsCheckerComponent: AskSolver,
         HoldsUnderCheckerComponent: AskSolverUnder,
         ProjectionResolverComponent: NormalizeProjection,
+        TraitRefReaderComponent: SkipObligationBinder,
+        ImplObligationReaderComponent: MatchImplHeader,
         BuilderStepReaderComponent: ReadMarkerSupertrait,
         BuilderStepMethodNamerComponent: NameMethodOfStep,
         DispatchWalkReaderComponent: ReadWalkName,
@@ -135,6 +137,8 @@ check_components! {
         HoldsCheckerComponent,
         HoldsUnderCheckerComponent,
         ProjectionResolverComponent,
+        TraitRefReaderComponent,
+        ImplObligationReaderComponent,
         BuilderStepReaderComponent,
         BuilderStepMethodNamerComponent,
         DispatchWalkReaderComponent,

@@ -1,0 +1,236 @@
+//! A fact context that answers from lists, in place of the compiler.
+
+use cargo_cgp_bounds::DispatchedOwnerFinderComponent;
+use cargo_cgp_dispatch::{
+    AutoDispatchRecognizer, AutoDispatchRecognizerComponent, BoundParts, BoundPartsReader,
+    BoundPartsReaderComponent, HasBoundPartsType, ProviderBoundReader,
+    ProviderBoundReaderComponent, SearchDispatchedOwner, UseContextRecognizer,
+    UseContextRecognizerComponent,
+};
+use cargo_cgp_facts::{
+    ComponentKeyReader, ComponentKeyReaderComponent, ConsumerTraitFinder,
+    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, DispatchWalkReader,
+    DispatchWalkReaderComponent, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
+    ImplObligationReader, ImplObligationReaderComponent, LocalTypeRecognizer,
+    LocalTypeRecognizerComponent, ObligationTypeProviderComponent, OwnerImplFinder,
+    OwnerImplFinderComponent, TraitRefReader, TraitRefReaderComponent,
+    TraitRefTypeProviderComponent, TyTypeProviderComponent,
+};
+use cgp::prelude::*;
+
+/// A type of a test's program.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TestTy {
+    /// A type, by its name.
+    Named(&'static str),
+    /// `UseContext`.
+    UseContext,
+}
+
+/// A bound of a test's program, which is an obligation too: a type, a trait, and the context that a
+/// provider trait takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TestBound {
+    pub ty: TestTy,
+    pub trait_name: &'static str,
+    pub context: Option<TestTy>,
+}
+
+/// The bound that `ty` implements `trait_name`, a trait that takes no context.
+pub fn bound(ty: TestTy, trait_name: &'static str) -> TestBound {
+    TestBound {
+        ty,
+        trait_name,
+        context: None,
+    }
+}
+
+/// The bound that `ty` implements the provider trait `trait_name` for `context`.
+pub fn provides(ty: TestTy, trait_name: &'static str, context: TestTy) -> TestBound {
+    TestBound {
+        context: Some(context),
+        ..bound(ty, trait_name)
+    }
+}
+
+/// A program, as lists.
+#[derive(Default, HasField)]
+pub struct TestFactCx {
+    /// The walks that a dispatch macro generates.
+    pub walks: Vec<&'static str>,
+    /// The traits that `#[cgp_auto_dispatch]` dispatches.
+    pub auto_dispatched: Vec<&'static str>,
+    /// The provider trait of each component, with its consumer trait where it has one.
+    pub components: Vec<(&'static str, Option<&'static str>)>,
+    /// The obligations that an impl is for, each with the bounds of the impl.
+    pub impl_bounds: Vec<(TestBound, Vec<TestBound>)>,
+    /// The types that the program defines.
+    pub local: Vec<&'static str>,
+    /// The impls that are written for a type: the trait and the type.
+    pub impls: Vec<(&'static str, &'static str)>,
+}
+
+/// Answers each fact from the values above.
+pub struct AnswerFromLists;
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasBoundPartsType.{open BoundParts},
+)]
+impl BoundPartsReader {
+    fn bound_parts(&self, bound: TraitRef) -> BoundParts {
+        BoundParts {
+            trait_did: bound.trait_name,
+            owner: bound.ty,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl DispatchWalkReader {
+    fn dispatch_walk_method(
+        &self,
+        #[implicit] walks: &Vec<&'static str>,
+        trait_did: DefId,
+    ) -> Option<String> {
+        walks.contains(&trait_did).then(|| "area".to_owned())
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl AutoDispatchRecognizer {
+    fn is_auto_dispatch_trait(
+        &self,
+        #[implicit] auto_dispatched: &Vec<&'static str>,
+        trait_did: DefId,
+    ) -> bool {
+        auto_dispatched.contains(&trait_did)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl UseContextRecognizer {
+    fn is_use_context(&self, ty: Ty) -> bool {
+        ty == TestTy::UseContext
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl ComponentKeyReader {
+    fn component_key_of(
+        &self,
+        #[implicit] components: &Vec<(&'static str, Option<&'static str>)>,
+        trait_did: DefId,
+    ) -> Option<Ty> {
+        let mut components = components.iter();
+        components
+            .find(|(provider_trait, _)| *provider_trait == trait_did)
+            .map(|_| TestTy::Named("Key"))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ConsumerTraitFinder {
+    fn consumer_trait_of(
+        &self,
+        #[implicit] components: &Vec<(&'static str, Option<&'static str>)>,
+        provider_did: DefId,
+        _skip: Option<DefId>,
+    ) -> Option<DefId> {
+        let mut components = components.iter();
+        components
+            .find(|(provider_trait, _)| *provider_trait == provider_did)
+            .and_then(|&(_, consumer)| consumer)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasObligationType.{Obligation = TestBound},
+)]
+impl ProviderBoundReader {
+    fn provider_bound(&self, bound: TraitRef) -> Option<(Obligation, Ty)> {
+        Some((bound, bound.context?))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasTraitRefType.{TraitRef = TestBound},
+    HasObligationType.{Obligation = TestBound},
+)]
+impl TraitRefReader {
+    fn trait_ref_of(&self, obligation: Obligation) -> TraitRef {
+        obligation
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasObligationType.{Obligation = TestBound})]
+impl ImplObligationReader {
+    fn impl_obligations(
+        &self,
+        #[implicit] impl_bounds: &Vec<(TestBound, Vec<TestBound>)>,
+        obligation: Obligation,
+    ) -> Option<Vec<Obligation>> {
+        let mut impls = impl_bounds.iter();
+        impls
+            .find(|(header, _)| *header == obligation)
+            .map(|(_, bounds)| bounds.clone())
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl LocalTypeRecognizer {
+    fn is_local_type(&self, #[implicit] local: &Vec<&'static str>, ty: Ty) -> bool {
+        local.iter().any(|name| ty == TestTy::Named(name))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl OwnerImplFinder {
+    fn owner_has_impl_of(
+        &self,
+        #[implicit] impls: &Vec<(&'static str, &'static str)>,
+        trait_did: DefId,
+        owner: Ty,
+    ) -> bool {
+        let mut impls = impls.iter();
+        impls.any(|(found, ty)| *found == trait_did && owner == TestTy::Named(ty))
+    }
+}
+
+delegate_components! {
+    TestFactCx {
+        DefIdTypeProviderComponent: UseType<&'static str>,
+        TyTypeProviderComponent: UseType<TestTy>,
+        TraitRefTypeProviderComponent: UseType<TestBound>,
+        ObligationTypeProviderComponent: UseType<TestBound>,
+        DispatchedOwnerFinderComponent: SearchDispatchedOwner,
+        [
+            BoundPartsReaderComponent,
+            DispatchWalkReaderComponent,
+            AutoDispatchRecognizerComponent,
+            UseContextRecognizerComponent,
+            ComponentKeyReaderComponent,
+            ConsumerTraitFinderComponent,
+            ProviderBoundReaderComponent,
+            TraitRefReaderComponent,
+            ImplObligationReaderComponent,
+            LocalTypeRecognizerComponent,
+            OwnerImplFinderComponent,
+        ]: AnswerFromLists,
+    }
+}

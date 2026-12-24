@@ -11,6 +11,10 @@ use cargo_cgp_data::{
     OnlyMethodNamerComponent, OptionalConversionFinderComponent, PartialCounterpartFinderComponent,
     RequiredStateReaderComponent, SimilarVariantFinderComponent,
 };
+use cargo_cgp_dispatch::{
+    AutoDispatchRecognizerComponent, BoundPartsReaderComponent, ProviderBoundReaderComponent,
+    SearchDispatchedOwner, UseContextRecognizerComponent,
+};
 use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
     DeadEndLookupRecognizerComponent, DeriveCheckerComponent, FieldBoundReaderComponent,
@@ -41,14 +45,14 @@ use crate::resolve::classify::{
     AskSolverForClone, AskWithProvider, CompareDeclaredNames, CompareKeyDefinitions,
     CompareVariantNames, CompareWithoutLifetimes, DecodeTag, FindToOptional, LookUpCounterpart,
     MatchOneArgument, NameTraitOfObligation, PrintFoldedBound, ReadAdaptingImpls, ReadBoundOfJoin,
-    ReadBuilderTarget, ReadConstraintOfImpl, ReadCopyClause, ReadDataTraitBound, ReadDeclaredKind,
-    ReadDelegateBound, ReadFieldDeclaration, ReadHasFieldBound, ReadIsProviderFor,
-    ReadKnownObligation, ReadLookupOfBound, ReadOwnedGetter, ReadRequiredMapper, ReadShapeOfTy,
-    ReadStructKind, ReadTuplePosition, ReadUnexpandedImpl, ReadUseDynObligation,
-    RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchAsDynImpl,
-    SearchBuilderSteps, SearchDerefImpls, SearchDispatchedOwner, SearchEveryTrait,
-    SearchNamedFields, SearchProviderForImpls, SearchRegistrations, SearchTraitItems,
-    SpellPathCons,
+    ReadBoundParts, ReadBuilderTarget, ReadConstraintOfImpl, ReadContextArgument, ReadCopyClause,
+    ReadDataTraitBound, ReadDeclaredKind, ReadDelegateBound, ReadFieldDeclaration,
+    ReadHasFieldBound, ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound, ReadOwnedGetter,
+    ReadRequiredMapper, ReadShapeOfTy, ReadStructKind, ReadTuplePosition, ReadUnexpandedImpl,
+    ReadUseDynObligation, RecognizeByDefinition, RecognizeByWalkImpl, RecognizeDeadEndByOwnImpl,
+    RecognizeTableInParent, RecognizeUseContextByDefId, SearchAsDynImpl, SearchBuilderSteps,
+    SearchDerefImpls, SearchEveryTrait, SearchNamedFields, SearchProviderForImpls,
+    SearchRegistrations, SearchTraitItems, SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
@@ -107,6 +111,10 @@ delegate_components! {
         DynProviderReaderComponent: ReadUseDynObligation,
         DynTraitRecognizerComponent: SearchAsDynImpl,
         DispatchedOwnerFinderComponent: SearchDispatchedOwner,
+        BoundPartsReaderComponent: ReadBoundParts,
+        AutoDispatchRecognizerComponent: RecognizeByWalkImpl,
+        UseContextRecognizerComponent: RecognizeUseContextByDefId,
+        ProviderBoundReaderComponent: ReadContextArgument,
     }
 }
 
@@ -163,5 +171,9 @@ check_components! {
         DynProviderReaderComponent,
         DynTraitRecognizerComponent,
         DispatchedOwnerFinderComponent,
+        BoundPartsReaderComponent,
+        AutoDispatchRecognizerComponent,
+        UseContextRecognizerComponent,
+        ProviderBoundReaderComponent,
     }
 }

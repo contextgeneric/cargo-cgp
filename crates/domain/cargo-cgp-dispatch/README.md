@@ -50,9 +50,12 @@ assert_eq!(
 );
 ```
 
-It also decides, from plain facts, which implementation gives the associated type of a dispatched
-variant. Each kind of cause is a plain struct, and a context chooses the provider that words it. The
-compiler side of `cargo-cgp` finds the causes, and this crate never sees a compiler type.
+It also finds which implementation gives the associated type of a dispatched variant, where that is
+another type than the program requires. The provider `SearchDispatchedOwner` follows the wiring of a
+context from the enum to that implementation. It asks its context for the facts about the program
+that it needs, such as what an impl requires. The compiler side of `cargo-cgp` answers them and
+finds the causes, so this crate never sees a compiler type. Each kind of cause is a plain struct,
+and a context chooses the provider that words it.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

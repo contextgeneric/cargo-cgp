@@ -1,5 +1,10 @@
 //! Finding the impl that satisfies an obligation and reading its dependencies.
 
+use cargo_cgp_facts::{
+    HasObligationType, HasTraitRefType, ImplObligationReader, ImplObligationReaderComponent,
+    TraitRefReader, TraitRefReaderComponent,
+};
+use cgp::prelude::*;
 use rustc_infer::infer::{InferCtxt, TyCtxtInferExt};
 use rustc_infer::traits::Obligation;
 use rustc_middle::ty::{self, GenericArgs, TyCtxt, TypeVisitableExt, TypingMode, Unnormalized};
@@ -7,7 +12,9 @@ use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::query::{resolve_fixed_projections, unknowns_to_placeholders, written_order};
+use crate::resolve::query::{
+    HasTcx, resolve_fixed_projections, unknowns_to_placeholders, written_order,
+};
 
 /// The instantiated `where`-clause trait obligations of the impl that would satisfy `obligation`
 /// (its direct dependencies), or `None` when no impl matches at all (so the caller can treat the
@@ -213,4 +220,26 @@ pub fn impls_concrete_first(tcx: TyCtxt<'_>, trait_did: DefId) -> Vec<DefId> {
             )
         });
     concrete.into_iter().chain(blanket).collect()
+}
+
+/// Matches the impls of the trait in turn, as [`impl_where_obligations`] does.
+#[cgp_impl(new MatchImplHeader)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>})]
+impl<'tcx> ImplObligationReader {
+    fn impl_obligations(&self, obligation: Obligation) -> Option<Vec<Obligation>> {
+        impl_where_obligations(self.tcx(), obligation)
+    }
+}
+
+/// Takes the trait reference out of the obligation's binder.
+#[cgp_impl(new SkipObligationBinder)]
+#[use_type(
+    HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+)]
+impl<'tcx> TraitRefReader {
+    fn trait_ref_of(&self, obligation: Obligation) -> TraitRef {
+        obligation.skip_binder().trait_ref
+    }
 }

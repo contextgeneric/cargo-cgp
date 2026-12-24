@@ -91,9 +91,11 @@ More questions have a trait each:
   `CanRecognizeDeadEndLookup` asks whether a failed lookup only follows from another failure.
 - **Impls:** `CanFindOwnerImpl` asks whether a type implements a trait by an impl of its own.
   `CanCheckHolds` asks whether the impls satisfy a requirement, and `CanCheckHoldsUnder` whether
-  they do together with the bounds that a definition declares. `CanRecognizeMacroImpl` asks whether
-  one of CGP's macros wrote an impl, and `CanFindContextParam` where that macro was called.
-  `CanFindCallTraits` asks which traits a method call can resolve through.
+  they do together with the bounds that a definition declares. `CanReadTraitRef` asks which trait a
+  requirement is about, and `CanReadImplObligations` what the impl behind it requires in turn.
+  `CanRecognizeMacroImpl` asks whether one of CGP's macros wrote an impl, and `CanFindContextParam`
+  where that macro was called. `CanFindCallTraits` asks which traits a method call can resolve
+  through.
 - **Extensible data:** `CanReadBuilderStep` asks what a builder step builds, and
   `CanNameBuilderStepMethod` which method runs the step. `CanReadDispatchWalk` asks which method a
   hidden trait runs on the variants of an enum, and `CanReadDispatchStep` which variant is next.

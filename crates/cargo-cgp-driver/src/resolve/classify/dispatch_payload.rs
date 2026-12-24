@@ -1,14 +1,47 @@
 //! Reading an ordinary bound that a `#[cgp_auto_dispatch]` walk's step puts on a variant's payload.
 
 use cargo_cgp_dispatch::{
-    DispatchPayload, DispatchStep, FieldlessVariant, PayloadFix, PayloadWithoutTrait,
+    AutoDispatchRecognizer, AutoDispatchRecognizerComponent, BoundParts, BoundPartsReader,
+    BoundPartsReaderComponent, DispatchPayload, DispatchStep, FieldlessVariant, HasBoundPartsType,
+    PayloadFix, PayloadWithoutTrait,
 };
+use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
 use cargo_cgp_leaf::Leaf;
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_span::def_id::DefId;
 
 use crate::resolve::query::{
-    dispatch_step_payload, dispatch_walk_method, is_auto_dispatch_trait, is_nil,
+    HasTcx, dispatch_step_payload, dispatch_walk_method, is_auto_dispatch_trait, is_nil,
 };
+
+/// Reads the trait and the type off the bound.
+#[cgp_impl(new ReadBoundParts)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasBoundPartsType.{open BoundParts},
+)]
+impl<'tcx> BoundPartsReader {
+    fn bound_parts(&self, bound: TraitRef) -> BoundParts {
+        BoundParts {
+            trait_did: bound.def_id,
+            owner: self.tcx().erase_and_anonymize_regions(bound.self_ty()),
+        }
+    }
+}
+
+/// Recognizes the trait by its impls, as [`is_auto_dispatch_trait`] does.
+#[cgp_impl(new RecognizeByWalkImpl)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> AutoDispatchRecognizer {
+    fn is_auto_dispatch_trait(&self, trait_did: DefId) -> bool {
+        is_auto_dispatch_trait(self.tcx(), trait_did)
+    }
+}
 
 /// The dispatch step whose own bound the ordinary bound `leaf_ref` is, the fact
 /// [`bound_leaf_shape`](cargo_cgp_leaf::bound_leaf_shape) reads first, or `None` for

@@ -158,6 +158,7 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-bounds",
  "cargo-cgp-cause",
+ "cargo-cgp-facts",
  "cargo-cgp-phrase",
  "cgp",
 ]
