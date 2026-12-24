@@ -1,20 +1,21 @@
-//! Inspecting the struct a `HasField` bound lands on, and its `Deref` chain.
+//! Reading a `HasField` bound, the struct it lands on, and what that struct dereferences to.
 
 use cargo_cgp_facts::{
     FieldBound, FieldBoundReader, FieldBoundReaderComponent, HasDefIdType, HasFieldBoundType,
     HasTraitRefType, HasTyType,
 };
-use cargo_cgp_fields::FieldIssue;
+use cargo_cgp_fields::{
+    DeclaredFieldFinder, DeclaredFieldFinderComponent, DerefTargetReader,
+    DerefTargetReaderComponent, FieldOwnerFinder, FieldOwnerFinderComponent, FieldTypeReader,
+    FieldTypeReaderComponent, NamedFieldsRecognizer, NamedFieldsRecognizerComponent,
+};
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
+use crate::resolve::classify::builder_target;
 use crate::resolve::query::{HasTcx, is_cgp_item};
-
-/// Bound on how far the `Deref` chain is followed when looking for a field, so a cyclic `Deref`
-/// (`A: Deref<Target = B>`, `B: Deref<Target = A>`) cannot make the search loop.
-const MAX_DEREF: u32 = 16;
 
 /// Recognizes `HasField` by its definition, and reads the bound's arguments.
 #[cgp_impl(new ReadHasFieldBound)]
@@ -37,33 +38,11 @@ impl<'tcx> FieldBoundReader {
     }
 }
 
-/// Classify why the `HasField` bound on `owner` for `field` is unmet: whether `owner` genuinely
-/// lacks the field, carries it directly (so only the `HasField` impl or its type is at fault), or
-/// reaches it only through a `Deref` target the derive does not cross.
-pub fn field_issue<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>, field: &str) -> FieldIssue {
-    if adt_has_field(owner, field) {
-        return FieldIssue::Present;
-    }
-    let mut current = owner;
-    for _ in 0..MAX_DEREF {
-        let Some(target) = deref_target(tcx, current) else {
-            break;
-        };
-        if adt_has_field(target, field) {
-            return FieldIssue::PresentViaDeref {
-                target: target.to_string(),
-            };
-        }
-        current = target;
-    }
-    FieldIssue::Missing
-}
-
-/// The declared type of `ty`'s named field `field`, as a display string, or `None` when `ty` is
-/// not a struct or has no such field. Read from the struct's `DefId` with the type's own generic
+/// The declared type of `ty`'s field `field`, with its regions erased, or `None` when `ty` is not
+/// a struct or has no such field. Read from the struct's `DefId` with the type's own generic
 /// arguments substituted, so a same-named struct in another module is never queried and a generic
 /// context's field type is instantiated correctly.
-pub fn field_type<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, field: &str) -> Option<String> {
+pub fn field_type<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, field: &str) -> Option<Ty<'tcx>> {
     let ty::Adt(def, args) = ty.kind() else {
         return None;
     };
@@ -76,7 +55,17 @@ pub fn field_type<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, field: &str) -> Option<
         .iter()
         .find(|f| f.name.as_str() == field)?;
     let field_ty = field_def.ty(tcx, args).skip_norm_wip();
-    Some(tcx.erase_and_anonymize_regions(field_ty).to_string())
+    Some(tcx.erase_and_anonymize_regions(field_ty))
+}
+
+/// Reads the struct's declaration, as [`field_type`] does.
+#[cgp_impl(new ReadFieldDeclaration)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> FieldTypeReader {
+    fn field_type(&self, ty: Ty, name: &str) -> Option<Ty> {
+        field_type(self.tcx(), ty, name)
+    }
 }
 
 /// Whether `ty` is a struct with a named field called `field`. Only a struct with named fields can
@@ -93,6 +82,15 @@ fn adt_has_field(ty: Ty<'_>, field: &str) -> bool {
     }
 }
 
+/// Looks through the fields of a struct that names them.
+#[cgp_impl(new SearchNamedFields)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> DeclaredFieldFinder {
+    fn declares_field(&self, ty: Ty, name: &str) -> bool {
+        adt_has_field(ty, name)
+    }
+}
+
 /// Whether `ty` is a struct whose fields are named, the only shape whose fields a `Symbol!` tag can
 /// name and a named field can be added to: not an enum, a tuple or unit struct, or a non-ADT.
 pub fn has_named_fields(ty: Ty<'_>) -> bool {
@@ -100,6 +98,25 @@ pub fn has_named_fields(ty: Ty<'_>) -> bool {
         ty.kind(),
         ty::Adt(def, _) if def.is_struct() && def.non_enum_variant().ctor_kind().is_none()
     )
+}
+
+/// Reads the struct's kind, as [`has_named_fields`] does.
+#[cgp_impl(new ReadStructKind)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> NamedFieldsRecognizer {
+    fn has_named_fields(&self, ty: Ty) -> bool {
+        has_named_fields(ty)
+    }
+}
+
+/// Reads the struct off a builder's own type, as [`builder_target`] does.
+#[cgp_impl(new ReadBuilderTarget)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> FieldOwnerFinder {
+    fn field_owner(&self, ty: Ty) -> Ty {
+        builder_target(self.tcx(), ty).unwrap_or(ty)
+    }
 }
 
 /// The `Deref::Target` of `ty`, read straight from the concrete `impl Deref for ty` rather than by
@@ -127,4 +144,14 @@ fn deref_target<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<Ty<'tcx>> {
         }
     }
     None
+}
+
+/// Looks for the impl for the type among those of `Deref`.
+#[cgp_impl(new SearchDerefImpls)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> DerefTargetReader {
+    fn deref_target(&self, ty: Ty) -> Option<Ty> {
+        deref_target(self.tcx(), ty)
+    }
 }

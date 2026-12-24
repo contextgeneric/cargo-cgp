@@ -1,9 +1,9 @@
 //! The fix facts a leaf's `help` names, read once the leaf is classified.
 //!
-//! [`required_type`] reads the type a requirement gives a missing field, and [`near_miss`] finds
-//! a similar field or variant the program wrote.
+//! [`near_miss`] finds a similar field or variant the program wrote. The other modules answer the
+//! compiler's part of what a domain's crate decides.
 //!
-//! The other modules answer the compiler's part of what a domain's crate decides.
+//! For `cargo-cgp-fields`, [`required_type`] reads the type a requirement gives a missing field.
 //!
 //! For `cargo-cgp-providers`, [`other_arguments`] matches a provider's impls one argument at a
 //! time, and [`hand_wiring`] reads the impls beside a hand-written `DelegateComponent` impl. Three

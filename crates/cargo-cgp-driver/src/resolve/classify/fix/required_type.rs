@@ -1,10 +1,13 @@
 //! Reading the type a requirement gives a field, from the impl that requires it.
 
+use cargo_cgp_facts::{HasTraitRefType, HasTyType};
+use cargo_cgp_fields::{RequiredFieldTypeReader, RequiredFieldTypeReaderComponent};
+use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
-use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt, TypingMode};
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode};
 use rustc_trait_selection::traits::ObligationCtxt;
 
-use crate::resolve::query::{impls_concrete_first, match_impl, misdirected_impl_clauses};
+use crate::resolve::query::{HasTcx, impls_concrete_first, match_impl, misdirected_impl_clauses};
 
 /// The type the impl satisfying `parent` requires `leaf` (a `HasField` bound) to project, read off
 /// the associated-type constraint beside the bound (the `f64` of
@@ -17,7 +20,7 @@ pub fn required_field_type<'tcx>(
     tcx: TyCtxt<'tcx>,
     parent: ty::TraitRef<'tcx>,
     leaf: ty::TraitRef<'tcx>,
-) -> Option<String> {
+) -> Option<Ty<'tcx>> {
     if parent.has_escaping_bound_vars() || leaf.has_escaping_bound_vars() {
         return None;
     }
@@ -42,13 +45,23 @@ pub fn required_field_type<'tcx>(
     None
 }
 
+/// Matches the impl and reads its clauses, as [`required_field_type`] does.
+#[cgp_impl(new ReadConstraintOfImpl)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>}, HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
+impl<'tcx> RequiredFieldTypeReader {
+    fn required_field_type(&self, parent: TraitRef, bound: TraitRef) -> Option<Ty> {
+        required_field_type(self.tcx(), parent, bound)
+    }
+}
+
 /// The type the constraint among an impl's instantiated `clauses` requires the region-erased `leaf`
 /// to project, when that type is concrete.
 fn required_type_in<'tcx>(
     tcx: TyCtxt<'tcx>,
     clauses: impl IntoIterator<Item = ty::Clause<'tcx>>,
     leaf: ty::TraitRef<'tcx>,
-) -> Option<String> {
+) -> Option<Ty<'tcx>> {
     for clause in clauses {
         if clause.has_non_region_infer() {
             continue;
@@ -71,7 +84,7 @@ fn required_type_in<'tcx>(
         if required.has_param() || required.has_placeholders() || required.has_aliases() {
             return None;
         }
-        return Some(required.to_string());
+        return Some(required);
     }
     None
 }

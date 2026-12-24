@@ -105,7 +105,7 @@ pub fn copied_field_type_mismatch<'tcx>(
     // A builder stores the field as its marker's `Map` of the struct's own field type, so the
     // struct names the field and its type.
     let owner = builder_target(tcx, context).unwrap_or(context);
-    let actual = field_type(tcx, owner, &name)?;
+    let actual = field_type(tcx, owner, &name)?.to_string();
     let expected = mismatch.expected.to_string();
     // A required type that projects through the context's wiring keeps that form. What it reduces
     // to goes beside it, as for a `HasField` projection.

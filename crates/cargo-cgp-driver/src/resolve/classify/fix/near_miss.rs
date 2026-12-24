@@ -1,6 +1,7 @@
 //! Finding a near miss for a missing field or variant: a similar name the program wrote.
 
 use cargo_cgp_facts::{HasTyType, SimilarFieldFinder, SimilarFieldFinderComponent};
+use cargo_cgp_fields::{TupleIndexNamer, TupleIndexNamerComponent};
 use cargo_cgp_item_names::INDEX_TYPE;
 use cargo_cgp_similar::similar_name;
 use cgp::prelude::*;
@@ -50,6 +51,18 @@ pub fn tuple_index_tag(owner: Ty<'_>, field: &str) -> Option<String> {
     let position: usize = field.parse().ok()?;
     (position < variant.fields.len() && position.to_string() == field)
         .then(|| format!("{INDEX_TYPE}<{position}>"))
+}
+
+/// Reads the position off the struct's constructor, as [`tuple_index_tag`] does.
+///
+/// An enum makes the reader panic, where the question has the answer `None`. The emitter contains
+/// the panic, so a field that an enum lacks keeps rustc's own error.
+#[cgp_impl(new ReadTuplePosition)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> TupleIndexNamer {
+    fn tuple_index_tag(&self, ty: Ty, name: &str) -> Option<String> {
+        tuple_index_tag(ty, name)
+    }
 }
 
 /// A variant of `owner`'s enum whose name is a likely slip of the missing `variant`, such as

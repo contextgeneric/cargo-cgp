@@ -284,6 +284,7 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-borrow-shape",
  "cargo-cgp-cause",
+ "cargo-cgp-facts",
  "cargo-cgp-phrase",
  "cgp",
 ]

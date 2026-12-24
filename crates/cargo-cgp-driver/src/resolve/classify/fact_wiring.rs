@@ -11,6 +11,11 @@ use cargo_cgp_facts::{
     DeadEndLookupRecognizerComponent, FieldBoundReaderComponent, SimilarFieldFinderComponent,
     TyRendererComponent,
 };
+use cargo_cgp_fields::{
+    DeclaredFieldFinderComponent, DerefTargetReaderComponent, FieldOwnerFinderComponent,
+    FieldTypeReaderComponent, NamedFieldsRecognizerComponent, RequiredFieldTypeReaderComponent,
+    TupleIndexNamerComponent,
+};
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
     AdapterReaderComponent, BlanketDeadEndRecognizerComponent, CoreProviderReaderComponent,
@@ -29,11 +34,12 @@ use cgp::prelude::*;
 use crate::resolve::classify::{
     AskWithProvider, CompareDeclaredNames, CompareKeyDefinitions, CompareWithoutLifetimes,
     MatchOneArgument, NameTraitOfObligation, PrintFoldedBound, ReadAdaptingImpls, ReadBoundOfJoin,
-    ReadDelegateBound, ReadHasFieldBound, ReadIsProviderFor, ReadKnownObligation,
-    ReadLookupOfBound, ReadShapeOfTy, ReadUnexpandedImpl, ReadUseDynObligation,
+    ReadBuilderTarget, ReadConstraintOfImpl, ReadDelegateBound, ReadFieldDeclaration,
+    ReadHasFieldBound, ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound, ReadShapeOfTy,
+    ReadStructKind, ReadTuplePosition, ReadUnexpandedImpl, ReadUseDynObligation,
     RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent, SearchAsDynImpl,
-    SearchDispatchedOwner, SearchEveryTrait, SearchProviderForImpls, SearchRegistrations,
-    SpellPathCons,
+    SearchDerefImpls, SearchDispatchedOwner, SearchEveryTrait, SearchNamedFields,
+    SearchProviderForImpls, SearchRegistrations, SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
@@ -48,6 +54,13 @@ delegate_components! {
         BorrowShapeReaderComponent: ReadShapeOfTy,
         FieldBoundReaderComponent: ReadHasFieldBound,
         SimilarFieldFinderComponent: CompareDeclaredNames,
+        NamedFieldsRecognizerComponent: ReadStructKind,
+        DeclaredFieldFinderComponent: SearchNamedFields,
+        FieldTypeReaderComponent: ReadFieldDeclaration,
+        DerefTargetReaderComponent: SearchDerefImpls,
+        FieldOwnerFinderComponent: ReadBuilderTarget,
+        TupleIndexNamerComponent: ReadTuplePosition,
+        RequiredFieldTypeReaderComponent: ReadConstraintOfImpl,
         TyRendererComponent: RenderTyWithMacros,
         PartialReaderComponent: ReadPresenceMarkers,
         OtherArgumentsFinderComponent: JudgeEachArgument,
@@ -85,6 +98,13 @@ check_components! {
         BorrowShapeReaderComponent,
         FieldBoundReaderComponent,
         SimilarFieldFinderComponent,
+        NamedFieldsRecognizerComponent,
+        DeclaredFieldFinderComponent,
+        FieldTypeReaderComponent,
+        DerefTargetReaderComponent,
+        FieldOwnerFinderComponent,
+        TupleIndexNamerComponent,
+        RequiredFieldTypeReaderComponent,
         TyRendererComponent,
         PartialReaderComponent,
         OtherArgumentsFinderComponent,

@@ -3,44 +3,42 @@
 use std::marker::PhantomData;
 
 use cargo_cgp_bounds::{CanNameAssocTypeMismatch as _, CanNameOrdinaryBound as _};
-use cargo_cgp_facts::{
-    CanDecodeSymbol as _, CanReadFieldBound as _, FieldBound, ProjectionMismatch,
-};
-use cargo_cgp_fields::{Field, FieldFix, FieldIssue, FieldTypeMismatch};
+use cargo_cgp_facts::{CanDecodeSymbol as _, CanReadFieldBound as _, ProjectionMismatch};
+use cargo_cgp_fields::CanNameFieldCause as _;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::{CanNameUnmetLookup as _, CanReadUnmetLookup as _};
 use cargo_cgp_wiring::CanDecideNamespaceLookup as _;
 use cgp::core::field::impls::CanUpcast as _;
-use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_middle::ty::{self, Ty};
 
 use crate::resolve::classify::{
-    bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch, field_issue,
-    field_type, has_named_fields, required_field_type, similar_field, tuple_index_tag,
-    unset_builder_field,
+    bound_shape_leaf, classify_data_leaf, copied_field_type_mismatch, unset_builder_field,
 };
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::query::{RustcFactTypes, owner_has_impl_of, projected_type};
+use crate::resolve::query::RustcFactTypes;
 
 /// Classify the terminal predicate a dependency chain bottoms out on, or `None` when it is a
 /// `DelegateComponent` routing dead-end rather than a root cause ([`delegate_leaf_shape`]). The
 /// walk never hands it an unmet `CanUseComponent` or `IsProviderFor`, which it drops as plumbing
-/// before descending. A `HasField` whose branch carried an unmet projection (`mismatch` is `Some`)
-/// becomes a [`Leaf::FieldTypeMismatch`], its actual field type queried from the struct, and so
-/// does an owned `#[implicit]` read's `ValueGetter` projection ([`copied_field_type_mismatch`]); a
-/// plain `HasField` becomes a [`Leaf::Field`] (inspecting the struct so the emitter can tell
-/// missing from underived), or a [`Leaf::FieldsNotSet`] on a builder that does not hold the field;
-/// a branch whose unmet projection is on any *other* associated type becomes a
-/// [`Leaf::AssocTypeMismatch`]; an unmet `DelegateComponent<Marker>`, a component the context does
-/// not wire, becomes a [`Leaf::MissingWiring`] naming that component marker (or, for a redirect
-/// path, a [`Leaf::MissingRedirectWiring`] on the context and a [`Leaf::MissingDispatchEntry`] on
-/// an aggregate provider); an unmet namespace lookup (`Path: DefaultNamespace<Table>` or a user
-/// `cgp_namespace!` trait), a `RedirectLookup` whose path the table does not terminate, becomes a
-/// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
-/// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; a `#[cgp_auto_dispatch]` walk's
-/// bound on a variant's payload becomes the [`bound_shape_leaf`]; any other bound becomes a
-/// [`Leaf::Bound`] restating it as `self: Trait` ([`ordinary_bound`]).
+/// before descending. A `HasField` whose tag spells a name becomes the [`field_cause`], a
+/// [`Leaf::FieldTypeMismatch`] when its branch carried an unmet projection (`mismatch` is `Some`)
+/// and otherwise a [`Leaf::Field`], or a [`Leaf::FieldsNotSet`] on a builder that does not hold the
+/// field; one whose tag is an `Index` is an ordinary bound, with an unmet projection too; an owned
+/// `#[implicit]` read's `ValueGetter` projection is a [`Leaf::FieldTypeMismatch`] as well
+/// ([`copied_field_type_mismatch`]); a branch whose unmet projection is on the associated type of
+/// any *other* trait becomes a [`Leaf::AssocTypeMismatch`]; an unmet `DelegateComponent<Marker>`, a
+/// component the context does not wire, becomes a [`Leaf::MissingWiring`] naming that component
+/// marker (or, for a redirect path, a [`Leaf::MissingRedirectWiring`] on the context and a
+/// [`Leaf::MissingDispatchEntry`] on an aggregate provider); an unmet namespace lookup
+/// (`Path: DefaultNamespace<Table>` or a user `cgp_namespace!` trait), a `RedirectLookup` whose
+/// path the table does not terminate, becomes a [`Leaf::MissingRedirectWiring`] naming the path
+/// when the table is the context, and a [`Leaf::MissingDispatchEntry`] when it is an aggregate
+/// provider; a `#[cgp_auto_dispatch]` walk's bound on a variant's payload becomes the
+/// [`bound_shape_leaf`]; any other bound becomes a [`Leaf::Bound`] restating it as `self: Trait`
+/// ([`ordinary_bound`]).
 ///
 /// [`delegate_leaf_shape`]: cargo_cgp_providers::CanDecideDelegateLeaf::delegate_leaf_shape
+/// [`field_cause`]: cargo_cgp_fields::CanNameFieldCause::field_cause
 /// [`ordinary_bound`]: cargo_cgp_bounds::CanNameOrdinaryBound::ordinary_bound
 pub fn classify_leaf<'tcx>(
     cx: RustcCx<'_, 'tcx>,
@@ -79,10 +77,16 @@ pub fn classify_leaf<'tcx>(
     if let Some(leaf) = cx.unmet_namespace_lookup(leaf_ref, context) {
         return Some(leaf.upcast(PhantomData::<Leaf>));
     }
-    if let Some(bound) = field_bound
+    // A field that a builder does not hold is not set yet, although the struct declares it.
+    if mismatch.is_none()
+        && let Some(bound) = field_bound
         && let Some(name) = cx.decode_symbol(bound.tag)
+        && let Some(leaf) = unset_builder_field(tcx, bound.owner, &name)
     {
-        return Some(field_leaf(tcx, bound, leaf_ref, name, parent, mismatch));
+        return Some(leaf);
+    }
+    if let Some(leaf) = cx.field_cause(leaf_ref, parent, mismatch.as_ref()) {
+        return Some(leaf.upcast(PhantomData::<Leaf>));
     }
     // An ordinary bound whose facts give it a shape of its own, such as a `#[cgp_auto_dispatch]`
     // walk's payload without the trait, takes that shape's leaf.
@@ -90,67 +94,4 @@ pub fn classify_leaf<'tcx>(
         return Some(leaf);
     }
     Some(Leaf::Bound(cx.ordinary_bound(leaf_ref, parent)))
-}
-
-/// Classify an unmet `HasField` for the field `name`: a field present with another type when the
-/// branch carried an unmet projection, and otherwise a field missing or present but underived, with
-/// the facts its fix names. On a builder, a field that the builder lacks is not set. A field that
-/// it holds with another type is named on the struct it builds.
-fn field_leaf<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    bound: FieldBound<RustcFactTypes<'tcx>>,
-    leaf_ref: ty::TraitRef<'tcx>,
-    name: String,
-    parent: Option<ty::TraitRef<'tcx>>,
-    mismatch: Option<ProjectionMismatch<RustcFactTypes<'tcx>>>,
-) -> Leaf {
-    let owner = bound.owner;
-    if mismatch.is_none()
-        && let Some(leaf) = unset_builder_field(tcx, owner, &name)
-    {
-        return leaf;
-    }
-    if let Some(mismatch) = mismatch {
-        // A builder stores the field as its marker's `Map` of the struct's own field type, so the
-        // struct names the field and its type.
-        let owner = builder_target(tcx, owner).unwrap_or(owner);
-        let expected = mismatch.expected.to_string();
-
-        // A required type read off the projection may itself project through the context's own
-        // wiring, as `Pool<<App as HasDbType>::Db>` does when a provider reads a field whose
-        // type is expressed through an abstract type it imports. Keep that form, since it names
-        // where the requirement comes from, and carry what it reduces to alongside; a
-        // requirement that is already concrete normalizes to itself and gets nothing extra.
-        let expected_normalized = projected_type(tcx, mismatch.expected)
-            .map(|ty| ty.to_string())
-            .filter(|normalized| *normalized != expected);
-
-        return Leaf::FieldTypeMismatch(FieldTypeMismatch {
-            actual: field_type(tcx, owner, &name).unwrap_or_else(|| "_".to_owned()),
-            name,
-            owner: owner.to_string(),
-            expected,
-            expected_normalized,
-        });
-    }
-    let issue = field_issue(tcx, owner, &name);
-    // Adding a missing field fixes the cause only when the struct has named fields, which a
-    // tuple struct cannot gain one of, and derives `HasField`, which it shows by implementing
-    // it for another field; the fix then names the type the requirement gives the field, and
-    // a similar field the struct carries, a likely typo.
-    let fix = match issue {
-        FieldIssue::Missing => FieldFix {
-            confirmed: has_named_fields(owner) && owner_has_impl_of(tcx, bound.trait_did, owner),
-            ty: parent.and_then(|parent| required_field_type(tcx, parent, leaf_ref)),
-            similar: similar_field(owner, &name),
-            index_tag: tuple_index_tag(owner, &name),
-        },
-        _ => FieldFix::default(),
-    };
-    Leaf::Field(Field {
-        name,
-        owner: owner.to_string(),
-        issue,
-        fix,
-    })
 }
