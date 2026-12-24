@@ -1,8 +1,8 @@
 //! The step after the stages, as a component.
 
+use cargo_cgp_stage::HasDiagnosticType;
 use cgp::prelude::*;
 
-use crate::emitter::pipeline::HasDiagnosticType;
 use crate::emitter::stage::Resolution;
 
 /// Deciding a diagnostic that no stage claimed, over a compiler handle such as `TyCtxt<'tcx>`.

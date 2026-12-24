@@ -4,6 +4,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, TryLockError};
 
 use cargo_cgp_facts::HasSpanType;
+use cargo_cgp_stage::{CanRunStage, HasDiagnosticType};
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::DiagInner;
 use rustc_errors::emitter::{Emitter, TimingEvent};
@@ -21,7 +22,6 @@ use crate::emitter::emitter_core::{
     EmitterCore, HasEmitterCore, HasEmitterCoreType, HasEmitterType,
 };
 use crate::emitter::output::{Output, lock_output, register_output};
-use crate::emitter::pipeline::{CanRunStage, HasDiagnosticType};
 use crate::emitter::transform::CanTransform;
 
 impl<Context> DeferredTarget for Context

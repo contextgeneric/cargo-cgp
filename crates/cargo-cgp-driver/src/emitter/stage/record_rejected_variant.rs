@@ -3,12 +3,11 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_rejected_derives::is_rejected_variant_text;
-use cgp::prelude::*;
-use rustc_span::Span;
-
-use crate::emitter::pipeline::{
+use cargo_cgp_stage::{
     CanReadDiagnostic, HasDiagnosticType, HasReshapeType, Stage, StageComponent,
 };
+use cgp::prelude::*;
+use rustc_span::Span;
 
 /// The primary spans of the variants that `#[derive(CgpData)]` rejected this compilation, so a
 /// later failure that only restates the derive's error is dropped

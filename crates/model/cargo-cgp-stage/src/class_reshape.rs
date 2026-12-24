@@ -3,7 +3,7 @@
 use cargo_cgp_plan::{CanPlanClass, ClassPlanner, PlanBesideFix};
 use cgp::prelude::*;
 
-use crate::emitter::pipeline::{HasReshapeType, Suggestion};
+use crate::{HasReshapeType, Suggestion};
 
 /// The reshape of `class`: its plan, over the spans that stay for it, without a fix.
 #[cgp_fn]

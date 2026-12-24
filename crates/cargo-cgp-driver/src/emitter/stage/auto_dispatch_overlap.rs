@@ -4,15 +4,15 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_dispatch_overlaps::AutoDispatchOverlap;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_stage::{
+    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage,
+    StageComponent,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
-use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage,
-    StageComponent,
-};
 
 /// Rewords the `E0119` between a hand-written impl of a `#[cgp_auto_dispatch]` trait and the
 /// macro's blanket impl as `[CGP-E023]`, keeping rustc's two carets. rustc names neither the macro

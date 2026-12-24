@@ -5,15 +5,15 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_signals::is_unbounded_type_param_item_text;
+use cargo_cgp_stage::{
+    CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage,
+    StageComponent,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
-use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage,
-    StageComponent,
-};
 
 /// Rewords the `E0599` of a `#[cgp_builder]` body that calls a builder step too early. The body
 /// runs the step on an earlier step's output, as its `#[use_builder]` chain declares, before that

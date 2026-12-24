@@ -3,15 +3,15 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_stage::{
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
+};
 use cargo_cgp_trait_misuse::ProviderTraitInUses;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
-use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
-};
 
 /// Rewords the `E0107` that `#[uses(AreaCalculator)]` produces, where a dependency names the
 /// provider trait in place of its consumer trait. rustc reports the provider trait one argument

@@ -8,6 +8,7 @@
 //! by `DefId`, never by name: two components whose provider traits share a name stay distinct.
 
 use cargo_cgp_item_names::COMPONENT_MARKER_SUFFIX;
+use cargo_cgp_stage::Suggestion;
 use cargo_cgp_wiring_names::{
     ComponentNotImported, ComponentNotInModule, DerivedComponentName, UnresolvedWiringName,
     derived_component_name_fix_message,
@@ -19,7 +20,6 @@ use rustc_span::def_id::{DefId, LocalDefId, LocalModId};
 use rustc_span::{BytePos, Span};
 
 use crate::detect::wiring_name::{FixCx, import_edit, name_fix};
-use crate::emitter::Suggestion;
 use crate::resolve::query::{
     has_one_import_path, import_path, local_trait_impls, provider_blanket_marker, same_range,
 };

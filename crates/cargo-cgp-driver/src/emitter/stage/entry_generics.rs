@@ -5,15 +5,15 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_entry_generics::EntryMistake;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_stage::{
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
+    report_once,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
-use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
-};
-use crate::emitter::stage::report_once::report_once;
 
 /// The mistakes in entries' generic parameters already reported.
 #[cgp_auto_getter]

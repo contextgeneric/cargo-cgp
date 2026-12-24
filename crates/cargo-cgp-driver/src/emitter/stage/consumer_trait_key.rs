@@ -3,15 +3,15 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_stage::{
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
+};
 use cargo_cgp_wiring_names::ConsumerTraitAsKey;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
-use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
-};
 
 /// Rewords the `E0782` a consumer trait as a wiring key produces. rustc reports a trait where a
 /// type belongs and suggests `dyn`; the reshape names the component the key should be.

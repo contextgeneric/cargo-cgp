@@ -1,6 +1,6 @@
 //! The emitter's stages, one module for each subject.
 //!
-//! A stage is a provider of the [`Stage`](crate::emitter::pipeline::Stage) component, and the list
+//! A stage is a provider of the [`Stage`](cargo_cgp_stage::Stage) component, and the list
 //! in the wiring that the contexts share gives the order. What a stage remembers between
 //! diagnostics is a field of the context's memory, behind an accessor trait beside the stage. The
 //! resolver's step, which follows the list, is here too.
@@ -20,7 +20,6 @@ mod provider_trait_in_uses;
 mod question_mark;
 mod record_rejected_variant;
 mod rejected_derive;
-mod report_once;
 mod resolver;
 mod undeclared;
 mod unimported;

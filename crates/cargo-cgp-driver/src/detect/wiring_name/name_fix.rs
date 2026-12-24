@@ -9,6 +9,7 @@
 //! same `use` line ([`import_edit`]) when the key is not in scope there.
 
 use cargo_cgp_facts::SpanTypeProviderComponent;
+use cargo_cgp_stage::Suggestion;
 use cargo_cgp_wiring_names::{
     COMPONENT_IMPORT_FIX_MESSAGE, ComponentNotImported, component_import_line,
 };
@@ -18,7 +19,6 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::def_id::{DefId, LocalDefId, LocalModId};
 use rustc_span::{BytePos, Span};
 
-use crate::emitter::Suggestion;
 use crate::resolve::query::has_one_import_path;
 
 /// The context of a fix that a detector builds: rustc's spans, and nothing else.

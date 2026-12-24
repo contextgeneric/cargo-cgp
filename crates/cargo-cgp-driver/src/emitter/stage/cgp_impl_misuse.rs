@@ -13,16 +13,16 @@ use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_leaf::{Leaf, Resolved};
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_providers::NotAProvider;
+use cargo_cgp_stage::{
+    CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasReshapeType,
+    ReshapeOf, Stage, StageComponent,
+};
 use cargo_cgp_trait_misuse::CgpImplMisuse;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect::{self, DetectedCgpImplMisuse};
-use crate::emitter::pipeline::{
-    CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasReshapeType,
-    ReshapeOf, Stage, StageComponent,
-};
 
 /// The `#[cgp_impl]` header mistakes found, or `None` until a `TyCtxt` was in scope to look. The
 /// macro-lowering errors that trigger detection can arrive before trait solving puts one there, so

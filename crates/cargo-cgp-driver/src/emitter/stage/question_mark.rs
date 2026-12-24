@@ -3,13 +3,13 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_signals::is_question_mark_cascade_text;
+use cargo_cgp_stage::{
+    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, Stage, StageComponent,
+};
 use cgp::prelude::*;
 use rustc_span::Span;
 
 use crate::emitter::core_field::CoreField;
-use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasReshapeType, Stage, StageComponent,
-};
 
 /// Drops a `?`-operator error on an expression where a CGP wiring failure was already reported (a
 /// primary span overlapping one of the spans that the core recorded). A cascade that arrives before

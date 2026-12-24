@@ -1,13 +1,14 @@
 //! The provider that resolves a diagnostic through the typed resolver.
 
+use cargo_cgp_stage::HasDiagnosticType;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::emitter::{
-    DiagnosticResolver, DiagnosticResolverComponent, HasDiagnosticType, Resolution,
-    ResolveOrRewrite, restates_rejected_derive,
+    DiagnosticResolver, DiagnosticResolverComponent, Resolution, ResolveOrRewrite,
+    restates_rejected_derive,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;

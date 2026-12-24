@@ -3,16 +3,16 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_stage::{
+    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeBesideFix, ReshapeOf, Stage,
+    StageComponent, Suggestion,
+};
 use cargo_cgp_wiring_names::DerivedComponentName;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
-use crate::emitter::pipeline::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeBesideFix, ReshapeOf, Stage,
-    StageComponent, Suggestion,
-};
 
 /// Rewords the `E0107` a `#[cgp_impl]` or `#[cgp_provider]` header gives when its component's key
 /// takes parameters, as `name: AreaCalculatorComponent<Shape>` declares, and the header derives the

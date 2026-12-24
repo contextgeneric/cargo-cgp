@@ -5,16 +5,16 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_signals::{is_method_bounds_text, is_unbounded_type_param_item_text};
+use cargo_cgp_stage::{
+    CanReadDiagnostic, CanReadSpans, CanSearchMessages, HasDiagnosticType, HasReshapeType,
+    ReshapeOf, Stage, StageComponent,
+};
 use cargo_cgp_undeclared_traits::{MissingUseProvider, UndeclaredTrait};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::detect;
-use crate::emitter::pipeline::{
-    CanReadDiagnostic, CanReadSpans, CanSearchMessages, HasDiagnosticType, HasReshapeType,
-    ReshapeOf, Stage, StageComponent,
-};
 
 /// Rewords the vague `E0599` a trait called in a `#[cgp_fn]` or `#[cgp_impl]` body without
 /// `#[uses(…)]` produces, since its method cannot resolve on the generated `__Context__`. The

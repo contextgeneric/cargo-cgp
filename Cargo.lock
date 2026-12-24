@@ -211,6 +211,7 @@ dependencies = [
  "cargo-cgp-shape",
  "cargo-cgp-signals",
  "cargo-cgp-similar",
+ "cargo-cgp-stage",
  "cargo-cgp-strip-paths",
  "cargo-cgp-syntax",
  "cargo-cgp-text-pass",
@@ -434,6 +435,16 @@ name = "cargo-cgp-similar"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-syntax",
+]
+
+[[package]]
+name = "cargo-cgp-stage"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-claim",
+ "cargo-cgp-facts",
+ "cargo-cgp-plan",
+ "cgp",
 ]
 
 [[package]]

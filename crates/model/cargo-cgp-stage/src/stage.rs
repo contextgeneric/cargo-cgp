@@ -3,7 +3,7 @@
 use cargo_cgp_claim::Claim;
 use cgp::prelude::*;
 
-use crate::emitter::pipeline::HasReshapeType;
+use crate::HasReshapeType;
 
 /// The type of a diagnostic: rustc's `DiagInner` on the emitter.
 #[cgp_type]

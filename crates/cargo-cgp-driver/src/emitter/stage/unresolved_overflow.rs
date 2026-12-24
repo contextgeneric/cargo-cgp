@@ -1,14 +1,14 @@
 //! The stage for an overflow that follows from a wiring value that does not resolve.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_stage::{
+    CanReadUnprovableRequirements, HasDiagnosticType, HasReshapeType, Stage, StageComponent,
+};
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_errors::codes::E0275;
 
 use crate::emitter::name_resolution::is_unresolved_wiring_overflow;
-use crate::emitter::pipeline::{
-    CanReadUnprovableRequirements, HasDiagnosticType, HasReshapeType, Stage, StageComponent,
-};
 
 /// Drops an `E0275` overflow on a requirement that a wiring entry with an unresolved value left
 /// unprovable, which the name-resolution pass recorded, since the entry's own error, already

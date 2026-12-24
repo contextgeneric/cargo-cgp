@@ -6,12 +6,12 @@
 //! `tests/ui/lowering/provider-impl-without-macro/provider_impl_without_macro_unit_check.rs`.
 
 use cargo_cgp_claim::{Claim, FirstTake};
-use cargo_cgp_driver::emitter::{
+use cargo_cgp_facts::SpanTypeProviderComponent;
+use cargo_cgp_plan::{ClassPlan, SpanPolicy};
+use cargo_cgp_stage::{
     DiagnosticTypeProviderComponent, HasDiagnosticType, HasReshapeType, Reshape, Stage,
     StageComponent,
 };
-use cargo_cgp_facts::SpanTypeProviderComponent;
-use cargo_cgp_plan::{ClassPlan, SpanPolicy};
 use cgp::prelude::*;
 
 /// A context that records the stages run on it, by number.

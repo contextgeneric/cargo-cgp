@@ -3,6 +3,7 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_similar::similar_name;
+use cargo_cgp_stage::Suggestion;
 use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, PathTypeNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
 };
@@ -17,7 +18,6 @@ use crate::detect::wiring_name::{
     import_fix, named_marker, provider_header_at, providers_of_key, unprovable_requirements,
     unresolved_key,
 };
-use crate::emitter::Suggestion;
 
 /// What to do with the name-resolution diagnostics of the wiring entries, and the overflows to
 /// expect from them.

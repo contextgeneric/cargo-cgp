@@ -3,7 +3,7 @@
 use cargo_cgp_facts::HasSpanType;
 use cgp::prelude::*;
 
-use crate::emitter::pipeline::HasDiagnosticType;
+use crate::HasDiagnosticType;
 
 /// What nearly every stage's gate reads of a diagnostic.
 #[cgp_component(DiagnosticReader)]

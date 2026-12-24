@@ -7,7 +7,7 @@ use cargo_cgp_claim::{Claim, FirstTake};
 use cgp::core::field::types::{Cons, Nil};
 use cgp::prelude::*;
 
-use crate::emitter::pipeline::{HasDiagnosticType, HasReshapeType, Stage, StageComponent};
+use crate::{HasDiagnosticType, HasReshapeType, Stage, StageComponent};
 
 #[cgp_impl(FirstTake<Nil>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]

@@ -3,7 +3,7 @@
 use cargo_cgp_facts::HasSpanType;
 use cgp::prelude::*;
 
-use crate::emitter::pipeline::{HasDiagnosticType, HasReshapeType};
+use crate::{HasDiagnosticType, HasReshapeType};
 
 /// Changing the diagnostics already buffered.
 #[cgp_component(BufferEditor)]

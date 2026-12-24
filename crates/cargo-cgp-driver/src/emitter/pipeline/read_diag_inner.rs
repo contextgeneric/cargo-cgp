@@ -1,15 +1,15 @@
 //! The provider of a stage's readers over rustc's own diagnostic.
 
 use cargo_cgp_facts::HasSpanType;
+use cargo_cgp_stage::{
+    ArgumentReader, ArgumentReaderComponent, DiagnosticReader, DiagnosticReaderComponent,
+    HasDiagnosticType, MessageSearcher, MessageSearcherComponent, SpanReader, SpanReaderComponent,
+};
 use cgp::prelude::*;
 use rustc_errors::{DiagArgValue, DiagInner, DiagMessage, Style};
 use rustc_span::Span;
 
 use crate::emitter::edit::{diag_mentions, diagnostic_spans, main_message_text};
-use crate::emitter::pipeline::{
-    ArgumentReader, ArgumentReaderComponent, DiagnosticReader, DiagnosticReaderComponent,
-    HasDiagnosticType, MessageSearcher, MessageSearcherComponent, SpanReader, SpanReaderComponent,
-};
 
 /// Reads rustc's own diagnostic.
 pub struct ReadDiagInner;

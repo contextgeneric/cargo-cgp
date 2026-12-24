@@ -12,6 +12,11 @@ use cargo_cgp_facts::SpanTypeProviderComponent;
 use cargo_cgp_leaf::{Leaf, ResolvedClass};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
+use cargo_cgp_stage::{
+    ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
+    DiagnosticTypeProviderComponent, MessageSearcherComponent, SpanReaderComponent, StageComponent,
+    UnprovableRequirementReaderComponent,
+};
 use cgp::core::field::types::Life;
 use cgp::prelude::*;
 use rustc_errors::json::JsonEmitter;
@@ -19,11 +24,8 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::source_map::SourceMap;
 
 use crate::emitter::{
-    ArgumentReaderComponent, BufferEditorComponent, CanFlush, CheckEntryPreferrerComponent,
-    CrateFactReaderComponent, DiagnosticReaderComponent, DiagnosticResolverComponent,
-    DiagnosticTypeProviderComponent, EmitterCore, InnerEmitterTypeProviderComponent,
-    MessageSearcherComponent, SpanReaderComponent, StageComponent,
-    UnprovableRequirementReaderComponent,
+    CanFlush, CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
+    EmitterCore, InnerEmitterTypeProviderComponent,
 };
 use crate::emitter_context::{EmitterMemory, SharedEmitterComponents};
 

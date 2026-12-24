@@ -8,16 +8,16 @@
 use cargo_cgp_cause::{CanMergeCauses as _, ChainNode};
 use cargo_cgp_claim::Claim;
 use cargo_cgp_driver::detect::DetectedCgpImplMisuse;
-use cargo_cgp_driver::emitter::{
-    CanEditBuffer, CanRunStage, CgpImplMisuseStage, DiagnosticReaderComponent,
-    DiagnosticTypeProviderComponent, MessageSearcherComponent, ReadDiagInner, Reshape,
-    RestatesCgpImplMisuse, StageComponent,
-};
+use cargo_cgp_driver::emitter::{CgpImplMisuseStage, ReadDiagInner, RestatesCgpImplMisuse};
 use cargo_cgp_facts::SpanTypeProviderComponent;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_providers::{NotAProvider, NotAProviderFix};
 use cargo_cgp_rustc_testing::with_source;
+use cargo_cgp_stage::{
+    CanEditBuffer, CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
+    MessageSearcherComponent, Reshape, StageComponent,
+};
 use cargo_cgp_trait_misuse::{CgpImplMisuse, ConsumerTraitInProviderImpl};
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
