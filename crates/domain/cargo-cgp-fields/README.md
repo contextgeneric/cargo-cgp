@@ -1,0 +1,63 @@
+[![Crates.io](https://img.shields.io/crates/v/cargo-cgp-fields.svg)](https://crates.io/crates/cargo-cgp-fields)
+[![Docs.rs](https://docs.rs/cargo-cgp-fields/badge.svg)](https://docs.rs/cargo-cgp-fields)
+
+# cargo-cgp-fields
+
+**The causes of a CGP error that lie in a struct's field, as
+[`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain, words them.**
+
+Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and an
+implementation can read the fields that it needs from the type that it runs on. When the type lacks
+such a field, `cargo-cgp` names the field and the struct to add it to. This crate holds the causes
+that are a missing field, an underived one, one of the wrong type, or one that cannot be copied,
+with their sentences, codes, and suggested fixes:
+
+```rust
+use cargo_cgp_cause::{
+    CanDescribeCause, CanHelpCause, CauseDescriberComponent, CauseHelperComponent, merge_helps,
+};
+use cargo_cgp_fields::{DescribeField, Field, FieldFix, FieldIssue, HelpField};
+use cgp::prelude::*;
+
+/// A context that words this one kind of cause.
+struct App;
+
+delegate_components! {
+    App {
+        CauseDescriberComponent: DescribeField,
+        CauseHelperComponent: HelpField,
+    }
+}
+
+let cause = Field {
+    name: "height".to_owned(),
+    owner: "Rectangle".to_owned(),
+    issue: FieldIssue::Missing,
+    fix: FieldFix {
+        confirmed: true,
+        ty: Some("f64".to_owned()),
+        ..FieldFix::default()
+    },
+};
+
+assert_eq!(App.cause_code(&cause), "CGP-E110");
+assert_eq!(
+    App.describe_cause(&cause),
+    "missing field `height` on `Rectangle`",
+);
+assert_eq!(
+    merge_helps([App.cause_helps(&cause)]),
+    ["add the field `height: f64` to `Rectangle`"],
+);
+```
+
+Each kind of cause is a plain struct, and a context chooses the provider that words it. The compiler
+side of `cargo-cgp` finds the causes, and this crate never sees a compiler type.
+
+The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
+that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
+in any release. To read CGP's errors this way, install `cargo-cgp` instead.
+
+The [CGP website](https://contextgeneric.dev/) explains how to
+[read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output), and
+teaches CGP itself.

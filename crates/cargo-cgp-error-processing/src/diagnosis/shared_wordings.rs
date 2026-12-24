@@ -11,6 +11,11 @@ use cargo_cgp_cause::{
     KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
     UnimplementedProviderRecognizerComponent,
 };
+use cargo_cgp_fields::{
+    CopiedFieldNotCopy, DescribeCopiedFieldNotCopy, DescribeField, DescribeFieldTypeMismatch,
+    DescribeUnderivedFields, Field, FieldTypeMismatch, HelpCopiedFieldNotCopy, HelpField,
+    HelpUnderivedFields, ReconcileCopiedFieldNotCopy, ReconcileField, UnderivedFields,
+};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_providers::{
     DescribeNotAProvider, DescribeProviderForOtherArguments, DescribeWiringWithoutProviderFor,
@@ -41,12 +46,10 @@ use crate::diagnosis::check_tables::{
     PlanCheckAtUnitParameters, PlanDuplicateCheck, PlanDuplicateCheckTrait,
 };
 use crate::diagnosis::describe::{
-    DescribeCopiedFieldNotCopy, DescribeDataTraitUnimplemented, DescribeField,
-    DescribeFieldAlreadySet, DescribeFieldNotOptional, DescribeFieldTypeMismatch,
+    DescribeDataTraitUnimplemented, DescribeFieldAlreadySet, DescribeFieldNotOptional,
     DescribeFieldlessVariant, DescribeFieldsNotSet, DescribeMissingVariant,
     DescribePartialLacksDataTrait, DescribePayloadWithoutTrait, DescribeSourceWithoutErrorKind,
-    DescribeUnderivedFields, DescribeVariantAlreadyExtracted, DescribeVariantTypeMismatch,
-    DescribeVariantsNotExtracted,
+    DescribeVariantAlreadyExtracted, DescribeVariantTypeMismatch, DescribeVariantsNotExtracted,
 };
 use crate::diagnosis::entry_generics::{
     EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, LoopKeyWithoutVariable,
@@ -54,16 +57,14 @@ use crate::diagnosis::entry_generics::{
 };
 use crate::diagnosis::getter_copy::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use crate::diagnosis::help::{
-    HelpCopiedFieldNotCopy, HelpDataTraitUnimplemented, HelpField, HelpFieldAlreadySet,
-    HelpFieldNotOptional, HelpFieldlessVariant, HelpFieldsNotSet, HelpMissingVariant,
-    HelpPartialLacksDataTrait, HelpPayloadWithoutTrait, HelpSourceWithoutErrorKind,
-    HelpUnderivedFields,
+    HelpDataTraitUnimplemented, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldlessVariant,
+    HelpFieldsNotSet, HelpMissingVariant, HelpPartialLacksDataTrait, HelpPayloadWithoutTrait,
+    HelpSourceWithoutErrorKind,
 };
 use crate::diagnosis::leaf::{
-    CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet, FieldNotOptional,
-    FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf, MissingVariant, PartialLacksDataTrait,
-    PayloadWithoutTrait, SourceWithoutErrorKind, UnderivedFields, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted,
+    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldlessVariant, FieldsNotSet,
+    Leaf, MissingVariant, PartialLacksDataTrait, PayloadWithoutTrait, SourceWithoutErrorKind,
+    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 use crate::diagnosis::macro_less_provider::{
     PlanProviderImplWithoutMacro, ProviderImplWithoutMacro,
@@ -71,10 +72,7 @@ use crate::diagnosis::macro_less_provider::{
 use crate::diagnosis::missing_use_provider::{MissingUseProvider, PlanMissingUseProvider};
 use crate::diagnosis::orphan::{OrphanConflict, PlanOrphanConflict};
 use crate::diagnosis::provider_trait_in_uses::{PlanProviderTraitInUses, ProviderTraitInUses};
-use crate::diagnosis::reconcile::{
-    ReconcileCopiedFieldNotCopy, ReconcileField, ReconcilePayloadWithoutTrait,
-    ReconcileSourceWithoutErrorKind,
-};
+use crate::diagnosis::reconcile::{ReconcilePayloadWithoutTrait, ReconcileSourceWithoutErrorKind};
 use crate::diagnosis::requirement::{PlanUndeclaredRequirement, UndeclaredRequirement};
 use crate::diagnosis::resolved::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, ResolvedClass,

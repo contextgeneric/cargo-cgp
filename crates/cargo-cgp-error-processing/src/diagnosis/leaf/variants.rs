@@ -1,15 +1,15 @@
 //! The causes a dependency chain bottoms out on.
 
 use cargo_cgp_bounds::{AssocTypeMismatch, Bound, UnboundedParameter};
+use cargo_cgp_fields::{CopiedFieldNotCopy, Field, FieldTypeMismatch, UnderivedFields};
 use cargo_cgp_providers::{NotAProvider, ProviderForOtherArguments, WiringWithoutProviderFor};
 use cargo_cgp_wiring::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring};
 use cgp::prelude::*;
 
 use crate::diagnosis::leaf::{
-    CopiedFieldNotCopy, DataTraitUnimplemented, Field, FieldAlreadySet, FieldNotOptional,
-    FieldTypeMismatch, FieldlessVariant, FieldsNotSet, MissingVariant, PartialLacksDataTrait,
-    PayloadWithoutTrait, SourceWithoutErrorKind, UnderivedFields, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted,
+    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldlessVariant, FieldsNotSet,
+    MissingVariant, PartialLacksDataTrait, PayloadWithoutTrait, SourceWithoutErrorKind,
+    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 
 /// What a resolved dependency chain bottoms out on: the actual root cause the tree leads to.

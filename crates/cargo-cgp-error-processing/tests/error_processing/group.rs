@@ -2,9 +2,8 @@
 
 use cargo_cgp_bounds::Bound;
 use cargo_cgp_cause::{CanMergeCauses as _, DepNode, Subject};
-use cargo_cgp_error_processing::{
-    ConsumerFailure, Field, FieldFix, FieldIssue, Leaf, Resolved, ResolvedClass,
-};
+use cargo_cgp_error_processing::{ConsumerFailure, Leaf, Resolved, ResolvedClass};
+use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 
 use super::support::{Cause, ChainNode, LeafCx, causes_of, field_leaf, group_by_shared_cause};
 

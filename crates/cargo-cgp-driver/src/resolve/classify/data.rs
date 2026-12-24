@@ -1,10 +1,11 @@
 //! Classifying an unmet extensible-data obligation by the presence markers it reads.
 
 use cargo_cgp_error_processing::{
-    DataTraitUnimplemented, Field, FieldAlreadySet, FieldFix, FieldIssue, FieldNotOptional,
-    FieldSteps, FieldsNotSet, Leaf, MissingVariant, PartialLacksDataTrait, StepsFix, SuggestedCall,
-    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldSteps, FieldsNotSet, Leaf,
+    MissingVariant, PartialLacksDataTrait, StepsFix, SuggestedCall, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted,
 };
+use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_item_names::{
     BUILD_FIELD_DERIVE, CGP_FIELD_CRATE, CGP_FIELD_EXTRA_CRATE, EXTRACT_FIELD_DERIVE,
     EXTRACT_FIELD_TRAIT, FINALIZE_BUILD_TRAIT, FINALIZE_EXTRACT_TRAIT, FROM_VARIANT_DERIVE,

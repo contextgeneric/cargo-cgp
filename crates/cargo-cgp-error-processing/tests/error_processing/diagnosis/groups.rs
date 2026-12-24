@@ -15,13 +15,13 @@ fn leaves_with_groups() -> [Leaf; 9] {
             name: "name".to_owned(),
             owner: "App".to_owned(),
             issue: FieldIssue::Missing,
-            fix: cargo_cgp_error_processing::FieldFix {
+            fix: cargo_cgp_fields::FieldFix {
                 confirmed: true,
                 ..Default::default()
             },
         }),
         field_leaf("name", "App", FieldIssue::Present),
-        Leaf::UnderivedFields(cargo_cgp_error_processing::UnderivedFields {
+        Leaf::UnderivedFields(cargo_cgp_fields::UnderivedFields {
             names: vec!["name".to_owned(), "age".to_owned()],
             owner: "App".to_owned(),
         }),

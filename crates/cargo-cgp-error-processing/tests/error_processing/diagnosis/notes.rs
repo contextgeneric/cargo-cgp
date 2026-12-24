@@ -3,37 +3,6 @@
 
 use super::*;
 
-// Property: every root-cause leaf carries its own tree code, and the `root cause:` lead repeats its
-//   leaf's code (the error-code catalog's tree codes).
-#[test]
-fn dependency_tree_leaf_codes_every_root_cause() {
-    // Each root-cause leaf carries its own `CGP-E1xx` code as a tree entry.
-    assert_eq!(
-        dependency_tree_leaf(&field_leaf("name", "App", FieldIssue::Missing)),
-        "[CGP-E110] missing field `name` on `App`"
-    );
-    assert_eq!(
-        dependency_tree_leaf(&field_leaf("name", "Person", FieldIssue::Present)),
-        "[CGP-E111] `HasField` not derived for field `name` of `Person`"
-    );
-    assert_eq!(
-        dependency_tree_leaf(&Leaf::FieldTypeMismatch(FieldTypeMismatch {
-            name: "height".to_owned(),
-            owner: "Rectangle".to_owned(),
-            expected: "f64".to_owned(),
-            expected_normalized: None,
-            actual: "i32".to_owned(),
-        })),
-        "[CGP-E112] field `height` on `Rectangle` has type `i32`, but `f64` is required"
-    );
-
-    // The `root cause:` lead carries the same code as the leaf it names.
-    assert_eq!(
-        cause_code(&field_leaf("name", "App", FieldIssue::Missing)),
-        "CGP-E110"
-    );
-}
-
 // Property: for all failures, `cause_signature` is equal exactly when the context, the consumer
 //   traits, and each cause's lead are, whatever the dependency paths (its doc).
 #[test]

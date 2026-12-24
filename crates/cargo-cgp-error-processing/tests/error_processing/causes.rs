@@ -3,7 +3,8 @@
 //! the invariant itself, over a leaf of their own.
 
 use cargo_cgp_cause::{CanMergeCauses as _, DepNode, Subject};
-use cargo_cgp_error_processing::{Field, FieldFix, FieldIssue, Leaf, coalesce_underived_fields};
+use cargo_cgp_error_processing::{Leaf, coalesce_underived_fields};
+use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 
 use super::support::{Cause, ChainNode, LeafCx, causes_of, describe_cause, field_leaf, identity};
 

@@ -3,31 +3,6 @@
 use cargo_cgp_cause::{Group, Grouped};
 use cargo_cgp_phrase::quoted_list;
 
-/// Add the missing field `field` to the struct `owner`.
-pub fn add_field_help(owner: &str, field: &str) -> Grouped {
-    Grouped {
-        group: Group::new("add-fields", owner),
-        item: Some(field.to_owned()),
-        word: |group, fields| {
-            let noun = if fields.len() == 1 { "field" } else { "fields" };
-            format!(
-                "add the {noun} {} to `{}`",
-                quoted_list(fields),
-                group.owner
-            )
-        },
-    }
-}
-
-/// Derive `HasField` on the struct `owner`, which carries the fields.
-pub fn derive_has_field_help(owner: &str) -> Grouped {
-    Grouped {
-        group: Group::new("derive-has-field", owner),
-        item: None,
-        word: |group, _| format!("add `#[derive(HasField)]` to `{}`", group.owner),
-    }
-}
-
 /// Add the data derive `derive`, such as `HasFields`, to the struct or enum `owner`.
 pub fn derive_data_help(owner: &str, derive: &str) -> Grouped {
     Grouped {

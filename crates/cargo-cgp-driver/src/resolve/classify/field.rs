@@ -1,6 +1,6 @@
 //! Inspecting the struct a `HasField` bound lands on, and its `Deref` chain.
 
-use cargo_cgp_error_processing::FieldIssue;
+use cargo_cgp_fields::FieldIssue;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 /// Bound on how far the `Deref` chain is followed when looking for a field, so a cyclic `Deref`

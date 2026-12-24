@@ -13,9 +13,10 @@ use cargo_cgp_cause::{
     StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_error_processing::{
-    CauseNotes as _, FailureClassWorderComponent, Field, FieldFix, FieldIssue,
-    GroupBySharedCause as _, Leaf, RealLeaf, Resolved, SharedWordings,
+    CauseNotes as _, FailureClassWorderComponent, GroupBySharedCause as _, Leaf, RealLeaf,
+    Resolved, SharedWordings,
 };
+use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlannerComponent};
 use cargo_cgp_rewrite::ComponentNameMap;
 use cgp::core::field::traits::HasField;

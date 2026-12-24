@@ -1,10 +1,10 @@
 //! The `help` lines a plan attaches: the fix each kind of cause calls for, merged per owner.
 
-use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_bounds::DispatchMismatchOwner;
 use cargo_cgp_error_processing::{
-    CopiedFieldFix, ErrorKindFix, ErrorRoute, FieldFix, FormatTrait, PayloadFix, SuggestedCall,
+    ErrorKindFix, ErrorRoute, FormatTrait, PayloadFix, SuggestedCall,
 };
+use cargo_cgp_fields::FieldFix;
 use cargo_cgp_partial::PartialKind;
 use cargo_cgp_providers::{Adapter, CoreProviderHint, ProvidedComponent};
 use cargo_cgp_wiring::{KeySegment, RoutingHint};
@@ -87,36 +87,6 @@ fn a_deref_target_help_points_at_the_target() {
     );
 }
 
-// Property: a confirmed missing field's `help` names the type its requirement states
-//   (`FieldFix::ty`'s doc).
-#[test]
-fn a_missing_field_help_names_the_type_its_requirement_states() {
-    let causes = [app_cause(typed_missing_field("height", "App", Some("f64")))];
-    assert_eq!(
-        fix_help_messages(&causes),
-        vec!["add the field `height: f64` to `App`".to_owned()]
-    );
-}
-
-// Property: missing fields on one struct share one `help`, naming them in written order
-//   (`merge_helps`'s doc).
-#[test]
-fn missing_fields_on_one_struct_share_one_help_in_written_order() {
-    let causes = [
-        app_cause(typed_missing_field("alpha", "App", Some("u64"))),
-        app_cause(typed_missing_field("beta", "App", None)),
-        app_cause(typed_missing_field("gamma", "App", Some("String"))),
-        app_cause(typed_missing_field("delta", "Other", Some("u8"))),
-    ];
-    assert_eq!(
-        fix_help_messages(&causes),
-        vec![
-            "add the fields `alpha: u64`, `beta`, and `gamma: String` to `App`".to_owned(),
-            "add the field `delta: u8` to `Other`".to_owned(),
-        ]
-    );
-}
-
 // Property: mixed causes get one `help` per kind and owner, in the order the causes are listed, and
 //   an ordinary bound, a non-provider without a confirmed fix, and a provider for other arguments
 //   add none (`merge_helps`'s doc).
@@ -157,70 +127,6 @@ fn mixed_causes_get_one_help_per_kind_in_cause_order() {
             "add `#[derive(HasField)]` to `Rectangle`".to_owned(),
         ]
     );
-}
-
-// Property: a field is named with its type only when every route to it agrees on the type (the
-//   error-code catalog's `CGP-E110`;
-//   cgp-knowledge-base/cargo-cgp/implementation/causes/fields.md).
-#[test]
-fn a_field_reached_with_two_required_types_is_one_cause_named_without_a_type() {
-    // The required type is not part of the cause's identity, so the two routes stay one cause; they
-    // disagree on the type, so the help names the field alone.
-    let causes = LeafCx.from_sub_chains([
-        (
-            typed_missing_field("height", "App", Some("f64")),
-            vec![consumer("CanRun", "App")],
-        ),
-        (
-            typed_missing_field("height", "App", Some("u32")),
-            vec![consumer("CanWalk", "App")],
-        ),
-    ]);
-    assert_eq!(causes.len(), 1);
-    assert_eq!(
-        fix_help_messages(&causes),
-        vec!["add the field `height` to `App`".to_owned()]
-    );
-
-    // Routes that agree keep the type.
-    let causes = LeafCx.from_sub_chains([
-        (
-            typed_missing_field("height", "App", Some("f64")),
-            vec![consumer("CanRun", "App")],
-        ),
-        (
-            typed_missing_field("height", "App", Some("f64")),
-            vec![consumer("CanWalk", "App")],
-        ),
-    ]);
-    assert_eq!(
-        fix_help_messages(&causes),
-        vec!["add the field `height: f64` to `App`".to_owned()]
-    );
-}
-
-// Property: a missing field whose fix is not confirmed on every route gets no add-field `help`
-//   (`FieldFix::confirmed`'s doc).
-#[test]
-fn a_missing_field_whose_fix_is_unconfirmed_gets_no_help() {
-    // Its struct implements `HasField` for no field, so the derive may be missing as well.
-    let leaf = Leaf::Field(Field {
-        name: "name".to_owned(),
-        owner: "App".to_owned(),
-        issue: FieldIssue::Missing,
-        fix: FieldFix::default(),
-    });
-    assert!(fix_help_messages(&[app_cause(leaf.clone())]).is_empty());
-
-    // One route that cannot confirm the fix makes the merged cause unconfirmed.
-    let causes = LeafCx.from_sub_chains([
-        (
-            typed_missing_field("name", "App", Some("String")),
-            vec![consumer("CanRun", "App")],
-        ),
-        (leaf, vec![consumer("CanWalk", "App")]),
-    ]);
-    assert!(fix_help_messages(&causes).is_empty());
 }
 
 // Property: a near miss comes before its cause's fix (`CanHelpCause::cause_helps`'s doc). The
@@ -270,27 +176,6 @@ fn a_near_miss_is_named_before_the_fix() {
     );
 }
 
-// Property: a near miss is named even when its cause's own fix is not confirmed
-//   (`CanHelpCause::cause_helps`'s doc).
-#[test]
-fn a_near_miss_needs_no_confirmed_fix() {
-    // A struct that does not derive `HasField` gets no add-field help, but its similar field is
-    // still named.
-    let field = Leaf::Field(Field {
-        name: "widht".to_owned(),
-        owner: "Shape".to_owned(),
-        issue: FieldIssue::Missing,
-        fix: FieldFix {
-            similar: Some("width".to_owned()),
-            ..FieldFix::default()
-        },
-    });
-    assert_eq!(
-        fix_help_messages(&[app_cause(field)]),
-        vec!["a similar field exists on `Shape`: `width`".to_owned()]
-    );
-}
-
 fn not_a_provider(adapters: Vec<(&str, Option<&str>)>) -> Leaf {
     Leaf::NotAProvider(NotAProvider {
         provider: "Double".to_owned(),
@@ -317,75 +202,6 @@ fn core_hint(hint: CoreProviderHint) -> Leaf {
             ..NotAProviderFix::default()
         },
     })
-}
-
-// Property: a tuple-struct field written as a string tag gets the `Index` tag `help` alone, since a
-//   tuple struct cannot gain a named field (the error-code catalog's `CGP-E110`).
-#[test]
-fn a_tuple_field_tagged_by_a_string_names_its_index_tag() {
-    // A tuple struct cannot gain a named field, so only the `Index` tag is named.
-    let field = Leaf::Field(Field {
-        name: "0".to_owned(),
-        owner: "Pair".to_owned(),
-        issue: FieldIssue::Missing,
-        fix: FieldFix {
-            index_tag: Some("Index<0>".to_owned()),
-            ..FieldFix::default()
-        },
-    });
-    assert_eq!(
-        fix_help_messages(&[app_cause(field)]),
-        vec![
-            "a field of the tuple struct `Pair` is keyed by `Index<0>`, not by `Symbol!(\"0\")`"
-                .to_owned()
-        ]
-    );
-}
-
-/// A field `field` of `App`, of type `field_ty`, read by value through `CopyField`.
-fn copied_field(field: &str, field_ty: &str, borrow: BorrowShape, clone: bool) -> Leaf {
-    Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
-        field: field.to_owned(),
-        owner: "App".to_owned(),
-        field_ty: field_ty.to_owned(),
-        fix: CopiedFieldFix { borrow, clone },
-    })
-}
-
-// Property: a field read by value whose type is not `Copy` gets the `CGP-E131` lead and one
-//   `help`. The `help` borrows the field, and it offers `CloneField` with its `use` only for a type
-//   that is `Clone` (the error-code catalog's `CGP-E131`).
-#[test]
-fn a_copied_field_names_the_borrow_and_the_clone_when_it_is_clone() {
-    let clonable = copied_field("name", "String", BorrowShape::Str, true);
-    assert_eq!(
-        dependency_tree_leaf(&clonable),
-        "[CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy`"
-    );
-    assert_eq!(
-        fix_help_messages(&[app_cause(clonable)]),
-        vec![
-            "borrow the field, as `name: &str`, or clone it, as `#[implicit(CloneField)] name: \
-             String` with `use cgp::core::field::impls::CloneField;`"
-                .to_owned()
-        ]
-    );
-    let unclonable = copied_field("handle", "Handle", BorrowShape::Ref, false);
-    assert_eq!(
-        fix_help_messages(&[app_cause(unclonable)]),
-        vec!["borrow the field, as `handle: &Handle`".to_owned()]
-    );
-}
-
-// Property: one copied field reached by two routes keeps `CloneField` in its `help` only when
-//   both routes confirm `Clone`. The reconciled fix must hold for every route.
-#[test]
-fn a_copied_field_keeps_the_clone_only_when_every_route_confirms_it() {
-    let helps = helps_of_two_routes([
-        copied_field("name", "String", BorrowShape::Str, true),
-        copied_field("name", "String", BorrowShape::Str, false),
-    ]);
-    assert_eq!(helps, vec!["borrow the field, as `name: &str`".to_owned()]);
 }
 
 fn source_without_kind(

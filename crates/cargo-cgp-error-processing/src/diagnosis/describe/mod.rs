@@ -9,9 +9,7 @@
 mod data;
 mod dispatch;
 mod errors;
-mod fields;
 
 pub use data::*;
 pub use dispatch::*;
 pub use errors::*;
-pub use fields::*;

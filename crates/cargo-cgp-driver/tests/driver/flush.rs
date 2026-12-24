@@ -11,9 +11,9 @@ use cargo_cgp_driver::emitter::{
     MergedDiag as _, RenderBlocks as _, ResolvedEntry,
 };
 use cargo_cgp_error_processing::{
-    ConsumerFailure, Field, FieldFix, FieldIssue, Leaf, PendingNote, RealLeaf, Resolved,
-    ResolvedClass,
+    ConsumerFailure, Leaf, PendingNote, RealLeaf, Resolved, ResolvedClass,
 };
+use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
 use rustc_errors::codes::E0277;
 use rustc_errors::{

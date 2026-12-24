@@ -1,8 +1,7 @@
 //! Coalescing underived-field causes, over hand-built `Cause` values.
 
-use cargo_cgp_error_processing::{
-    Field, FieldIssue, Leaf, UnderivedFields, coalesce_underived_fields,
-};
+use cargo_cgp_error_processing::{Leaf, coalesce_underived_fields};
+use cargo_cgp_fields::{Field, FieldIssue, UnderivedFields};
 
 use super::support::{Cause, ChainNode, describe_cause, field_leaf, fix_help_messages, trait_hop};
 

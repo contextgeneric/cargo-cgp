@@ -5,7 +5,7 @@ use cargo_cgp_cause::{
 };
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{CopiedFieldNotCopy, Field};
+use crate::{CopiedFieldNotCopy, Field};
 
 /// Keeps what two routes to a missing field agree on. Adding the field is confirmed only when both
 /// confirm it.

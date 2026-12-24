@@ -1,8 +1,9 @@
 //! Coalescing root causes that share one fix into a single cause.
 
 use cargo_cgp_cause::Cause;
+use cargo_cgp_fields::{Field, FieldIssue, UnderivedFields};
 
-use crate::diagnosis::leaf::{Field, FieldIssue, Leaf, RealLeaf, UnderivedFields};
+use crate::diagnosis::leaf::{Leaf, RealLeaf};
 
 /// Coalesce causes that are each a *present-but-underived* field on the same struct into one
 /// [`Leaf::UnderivedFields`] cause, keeping every field's path.

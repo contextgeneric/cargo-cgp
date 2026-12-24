@@ -3,11 +3,11 @@
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_bounds::{AssocTypeMismatch, Bound, BoundHint, DispatchMismatchOwner};
 use cargo_cgp_error_processing::{
-    CopiedFieldFix, CopiedFieldNotCopy, DataTraitUnimplemented, ErrorKindFix, ErrorRoute, Field,
-    FieldAlreadySet, FieldFix, FieldIssue, FieldNotOptional, FieldSteps, FieldsNotSet, FormatTrait,
-    Leaf, MissingVariant, PartialLacksDataTrait, PayloadFix, PayloadWithoutTrait,
-    SourceWithoutErrorKind, StepsFix, SuggestedCall,
+    DataTraitUnimplemented, ErrorKindFix, ErrorRoute, FieldAlreadySet, FieldNotOptional,
+    FieldSteps, FieldsNotSet, FormatTrait, Leaf, MissingVariant, PartialLacksDataTrait, PayloadFix,
+    PayloadWithoutTrait, SourceWithoutErrorKind, StepsFix, SuggestedCall,
 };
+use cargo_cgp_fields::{CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue};
 use cargo_cgp_partial::PartialKind;
 use cargo_cgp_providers::{
     Adapter, CoreProviderHint, NotAProvider, NotAProviderFix, ProvidedComponent,

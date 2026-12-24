@@ -2,10 +2,10 @@
 
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{CopiedFieldFix, FieldFix, FieldIssue};
+use crate::{CopiedFieldFix, FieldFix, FieldIssue};
 
-/// A cause in a struct's field. Each variant has the name it has in
-/// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.
+/// A cause in a struct's field. Each variant has the name of its struct, as in the enum that holds
+/// every domain's causes, so this one widens into that one.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, CgpData)]
 pub enum FieldLeaf {
     /// A field that is missing, or that its struct does not derive.
@@ -60,14 +60,13 @@ pub struct FieldTypeMismatch {
     pub actual: String,
 }
 
-/// Several fields of one struct, each present but with no `HasField` implementation: the
-/// coalesced form of two or more [`Field`] causes whose issue is [`FieldIssue::Present`]
-/// on the same owner. `#[derive(HasField)]` derives an impl for *every* field, so several
-/// underived fields on one struct are one mistake with one fix (the missing derive), and
-/// reporting them as separate root causes would overstate the work. Built by
-/// [`coalesce_underived_fields`](crate::diagnosis::coalesce_underived_fields), never by the
-/// driver's classifier directly; the merged cause's tree still branches to the per-field
-/// leaves, so each field stays visible in the chain.
+/// Several fields of one struct, each present but with no `HasField` implementation: the coalesced
+/// form of two or more [`Field`] causes whose issue is [`FieldIssue::Present`] on the same owner.
+/// `#[derive(HasField)]` derives an impl for *every* field, so several underived fields on one
+/// struct are one mistake with one fix (the missing derive), and reporting them as separate root
+/// causes would overstate the work. Built by `coalesce_underived_fields`, once a failure's causes
+/// are known, never by the driver's classifier directly; the merged cause's tree still branches to
+/// the per-field leaves, so each field stays visible in the chain.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct UnderivedFields {
     /// The field names with no `HasField` impl, in first-seen order, e.g.

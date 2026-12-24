@@ -4,10 +4,8 @@ use cargo_cgp_borrow_shape::borrowed_type;
 use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cgp::prelude::*;
 
-use crate::diagnosis::leaf::{
-    CopiedFieldFix, CopiedFieldNotCopy, Field, FieldIssue, UnderivedFields,
-};
-use crate::diagnosis::wording::{add_field_help, derive_has_field_help, missing_field_lead};
+use crate::groups::{add_field_help, derive_has_field_help, missing_field_lead};
+use crate::{CopiedFieldFix, CopiedFieldNotCopy, Field, FieldIssue, UnderivedFields};
 
 /// Helps with a field that is missing or underived.
 #[cgp_impl(new HelpField)]

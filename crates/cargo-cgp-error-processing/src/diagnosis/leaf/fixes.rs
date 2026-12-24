@@ -1,30 +1,5 @@
 //! The facts a leaf carries for its `help`s alone, which are not part of its identity.
 
-use cargo_cgp_borrow_shape::BorrowShape;
-
-/// What a missing field's `help`s can name. It rides on a
-/// [`Leaf::Field`](crate::diagnosis::Leaf::Field) but is not part of the leaf's identity, which
-/// [`CauseIdentity`](cargo_cgp_cause::CauseIdentity) gives without it. So one missing field
-/// reached through requirements that state its type differently stays one cause, and
-/// [`CanReconcileCause`](cargo_cgp_cause::CanReconcileCause) keeps only what every route
-/// agrees on.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct FieldFix {
-    /// Whether adding the field is confirmed to fix the cause: its struct implements `HasField` for
-    /// another field, so it derives it. A struct with no `HasField` impl may lack the derive too.
-    pub confirmed: bool,
-    /// The type the requirement gives the field (the `f64` of
-    /// `HasField<Symbol!("height"), Value = f64>`), or `None` when no requirement states a concrete
-    /// one.
-    pub ty: Option<String>,
-    /// A field the struct carries whose name is a likely slip of the missing one
-    /// (`similar_name`), such as `first_name` for `frist_name`.
-    pub similar: Option<String>,
-    /// The `Index<N>` tag of the tuple field the missing field's name is the position of, when the
-    /// struct is a tuple struct and the tag was written as `Symbol!("N")`.
-    pub index_tag: Option<String>,
-}
-
 /// A method a `help` tells the reader to call: `to_optional` on a core builder before an optional
 /// one's `set`, or `downcast_fields` on an extractor in place of `downcast`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -40,7 +15,7 @@ pub struct SuggestedCall {
 
 /// The builder steps a `help` names for a field a builder lacks or holds twice: a
 /// [`Leaf::FieldsNotSet`](crate::diagnosis::Leaf::FieldsNotSet) or a
-/// [`Leaf::FieldAlreadySet`](crate::diagnosis::Leaf::FieldAlreadySet). Like [`FieldFix`], it is
+/// [`Leaf::FieldAlreadySet`](crate::diagnosis::Leaf::FieldAlreadySet). It is
 /// carried for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct StepsFix {
@@ -70,20 +45,8 @@ impl StepsFix {
 }
 
 /// What a `help` names for a
-/// [`Leaf::CopiedFieldNotCopy`](crate::diagnosis::Leaf::CopiedFieldNotCopy): the borrowed form of
-/// the field's type, and whether `CloneField` serves it. Like [`FieldFix`], it is carried for the
-/// `help` and is not part of the leaf's identity.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
-pub struct CopiedFieldFix {
-    /// The borrowed form of the field's type.
-    pub borrow: BorrowShape,
-    /// Whether the solver confirms that the field's type is `Clone`, so `CloneField` reads it.
-    pub clone: bool,
-}
-
-/// What a `help` names for a
-/// [`Leaf::PayloadWithoutTrait`](crate::diagnosis::Leaf::PayloadWithoutTrait). Like [`FieldFix`],
-/// it is carried for the `help` and is not part of the leaf's identity.
+/// [`Leaf::PayloadWithoutTrait`](crate::diagnosis::Leaf::PayloadWithoutTrait). It is carried for
+/// the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct PayloadFix {
     /// Whether the payload is a type of the checked crate, through `#[fundamental]` wrappers such
@@ -94,7 +57,7 @@ pub struct PayloadFix {
 /// What a `help` names for a
 /// [`Leaf::SourceWithoutErrorKind`](crate::diagnosis::Leaf::SourceWithoutErrorKind): whether the
 /// program owns the source type, the formatting trait it implements, and how the context's wiring
-/// routes its raiser. Like [`FieldFix`], it is carried for the `help` and is not part of the leaf's
+/// routes its raiser. It is carried for the `help` and is not part of the leaf's
 /// identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct ErrorKindFix {

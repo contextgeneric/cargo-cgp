@@ -228,15 +228,6 @@ pub const LOG_FIELD_NOT_LOG_VALUE: &str = "CGP-E083";
 // The root causes a dependency chain ends at (`CGP-E110` onward), apart from those of the domains
 // that have a crate under `crates/domain/`, which words them.
 
-/// `CGP-E110`: a field the wiring reads is absent, `missing field \`f\` on \`T\``.
-pub const DEP_MISSING_FIELD: &str = "CGP-E110";
-
-/// `CGP-E111`: a field the struct carries but has not derived `HasField` for.
-pub const DEP_UNIMPLEMENTED_ACCESSOR: &str = "CGP-E111";
-
-/// `CGP-E112`: a field present with the wrong type, the tree's face of [`FIELD_TYPE_MISMATCH`].
-pub const DEP_FIELD_TYPE_MISMATCH: &str = "CGP-E112";
-
 /// `CGP-E118`: a field a record builder already holds, set again,
 /// `field \`f\` of \`T\` is already set`.
 pub const DEP_FIELD_ALREADY_SET: &str = "CGP-E118";
@@ -277,11 +268,6 @@ pub const DEP_PARTIAL_LACKS_DATA_TRAIT: &str = "CGP-E126";
 /// `#[cgp_auto_dispatch]` trait's walk dispatches to it,
 /// `the payload \`Square\` of the variant \`Square\` does not implement \`HasArea\``.
 pub const DEP_PAYLOAD_WITHOUT_TRAIT: &str = "CGP-E130";
-
-/// `CGP-E131`: a field that a bare owned `#[implicit]` argument reads by value through `CopyField`,
-/// whose type is not `Copy`,
-/// `the field \`f\` of \`T\` is read by value, and \`String\` is not \`Copy\``.
-pub const DEP_COPIED_FIELD_NOT_COPY: &str = "CGP-E131";
 
 /// `CGP-E132`: a source error that an error raiser dispatches on its `ErrorImplKind`, which the
 /// type lacks, `\`ConfigError\` has no error kind: it does not implement \`core::error::Error\``.

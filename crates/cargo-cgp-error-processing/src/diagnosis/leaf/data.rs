@@ -95,7 +95,7 @@ pub struct VariantsNotExtracted {
 
 /// A variant whose payload is not the type an extensible-data operation requires: a cast
 /// between two enums whose variants of one name carry different payloads. The variant
-/// counterpart of [`FieldTypeMismatch`](super::FieldTypeMismatch).
+/// counterpart of a field of the wrong type.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct VariantTypeMismatch {
     /// The variant, e.g. `Foo`.

@@ -2,15 +2,6 @@
 
 use cargo_cgp_cause::{Group, Grouped, capped_list};
 
-/// The field `name` that the struct `owner` lacks.
-pub fn missing_field_lead(owner: &str, name: &str) -> Grouped {
-    Grouped {
-        group: Group::new("missing-fields", owner),
-        item: Some(name.to_owned()),
-        word: |group, names| format!("missing fields {} on `{}`", capped_list(names), group.owner),
-    }
-}
-
 /// The data trait `trait_name` that the type `owner` does not implement.
 pub fn data_trait_lead(owner: &str, trait_name: &str) -> Grouped {
     Grouped {

@@ -5,8 +5,6 @@
 
 mod dispatch;
 mod errors;
-mod fields;
 
 pub use dispatch::*;
 pub use errors::*;
-pub use fields::*;

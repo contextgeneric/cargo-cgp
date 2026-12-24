@@ -21,13 +21,14 @@ use cargo_cgp_cause::{CanMergeCauses as _, DepNode, Subject};
 use cargo_cgp_error_processing::diagnosis::{assoc_mismatch_leaf, mismatch_leaf};
 use cargo_cgp_error_processing::{
     BuilderStepFailure, CauseHeadline as _, CauseSignature as _, CoalescedHeadline as _,
-    ConsumerFailure, ConsumerHeader as _, CopiedFieldNotCopy, DataOperationFailure,
-    DataTraitUnimplemented, DiagnosisPlan, Field, FieldAlreadySet, FieldIssue, FieldNotOptional,
-    FieldTypeMismatch, FieldlessVariant, FieldsNotSet, Leaf, MergedCause as _, MissingVariant,
-    PartialLacksDataTrait, PayloadWithoutTrait, PendingNote, PlanResolved as _, ProviderFailure,
-    RenderNote as _, Resolved, ResolvedClass, SourceWithoutErrorKind, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted, WrapperFailure,
+    ConsumerFailure, ConsumerHeader as _, DataOperationFailure, DataTraitUnimplemented,
+    DiagnosisPlan, FieldAlreadySet, FieldNotOptional, FieldlessVariant, FieldsNotSet, Leaf,
+    MergedCause as _, MissingVariant, PartialLacksDataTrait, PayloadWithoutTrait, PendingNote,
+    PlanResolved as _, ProviderFailure, RenderNote as _, Resolved, ResolvedClass,
+    SourceWithoutErrorKind, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    WrapperFailure,
 };
+use cargo_cgp_fields::{Field, FieldIssue, FieldTypeMismatch};
 use cargo_cgp_graph::CanDrawGraph as _;
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_providers::{
@@ -40,8 +41,8 @@ use cargo_cgp_wiring::{
 };
 
 use super::support::{
-    self, Cause, ChainNode, LeafCx, NamesCx, cause_code, cause_notes, causes_of,
-    dependency_tree_leaf, field_leaf, fix_help_messages, trait_hop,
+    self, Cause, ChainNode, LeafCx, NamesCx, cause_notes, causes_of, dependency_tree_leaf,
+    field_leaf, fix_help_messages, trait_hop,
 };
 
 /// The plan's `root cause:` note as text. The plan carries the note unrendered so the emitter can

@@ -8,9 +8,7 @@ use crate::code::{
     DEP_COPIED_FIELD_NOT_COPY, DEP_FIELD_TYPE_MISMATCH, DEP_MISSING_FIELD,
     DEP_UNIMPLEMENTED_ACCESSOR,
 };
-use crate::diagnosis::leaf::{
-    CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, UnderivedFields,
-};
+use crate::{CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, UnderivedFields};
 
 /// Words a field that is missing or underived.
 #[cgp_impl(new DescribeField)]
