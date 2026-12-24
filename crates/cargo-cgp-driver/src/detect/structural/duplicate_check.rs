@@ -5,7 +5,7 @@ use cargo_cgp_claim::Claim;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
-use crate::detect::check_macro_at;
+use crate::detect::{check_macro_at, is_from_cgp_check_macro};
 use crate::resolve::query::{can_use_component_supertrait, local_trait_impls, same_range};
 
 /// The duplicate check entry an `E0119` at `primary_span` is about: a local impl of a check trait
@@ -14,7 +14,9 @@ use crate::resolve::query::{can_use_component_supertrait, local_trait_impls, sam
 /// off the one at the caret, and the macro that wrote it says whether the wiring repeats too. An
 /// entry of a `delegate_and_check_components!` table also wires its key twice, which the
 /// wiring-conflict stage reports as `[CGP-E010]`, so its check impls' conflict restates that
-/// mistake and is a `Claim::Drop`. `None` when no check impl is there.
+/// mistake and is a `Claim::Drop`. `None` when no check impl is there, or when none of CGP's check
+/// macros wrote it. No table is then at fault, and the program's own check trait can have any
+/// parameters, or none.
 pub fn detect_duplicate_check(
     tcx: TyCtxt<'_>,
     primary_span: Span,
@@ -31,11 +33,14 @@ pub fn detect_duplicate_check(
         if can_use_component_supertrait(tcx, trait_ref.def_id).is_none() {
             continue;
         }
+        if !is_from_cgp_check_macro(tcx, tcx.def_span(impl_did)) {
+            return None;
+        }
         if check_macro_at(tcx.def_span(impl_did)) == Some(CheckForm::DelegateAndCheckComponents) {
             return Some(Claim::Drop);
         }
-        // A check trait is `__Check{Context}<__Component__, __Params__>`, so its arguments are
-        // `[Context, Component, Params]`; a component without parameters is checked at `()`.
+        // A macro's check trait is `__Check{Context}<__Component__, __Params__>`, so its arguments
+        // are `[Context, Component, Params]`; a component without parameters is checked at `()`.
         let marker = trait_ref.args.type_at(1);
         let params = trait_ref.args.type_at(2);
         let entry = if params.is_unit() {

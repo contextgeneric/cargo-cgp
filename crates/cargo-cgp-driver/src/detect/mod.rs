@@ -31,7 +31,7 @@ pub use body_mistake::{
 };
 pub use check_tables::{
     CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckMacroOfExpansion,
-    check_macro_at,
+    check_macro_at, is_from_cgp_check_macro,
 };
 pub use conflict::{
     CompareKeysByUnifying, DescribeLookupTrait, ListImplsBySpan, RecognizeIsProviderFor,
