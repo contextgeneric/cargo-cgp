@@ -204,6 +204,30 @@ fn a_check_would_pass_at_what_its_provider_serves() {
     check_passing(&one_lifetime, table, "__CheckApp", &["&u8"]);
 }
 
+// Property: only the impls of the check's own component and context count.
+// Concern: the check would pass at every type here, since a provider serves each. A parameter of an
+//   unrelated impl would then hold too, and be offered.
+// Handled: the impl has to match the component and the context first.
+#[test]
+fn an_impl_for_another_check_gives_no_parameter() {
+    let table = "pub struct App;\n\
+                 pub struct Mall;\n\
+                 #[cgp_impl(new ShowAny)]\n\
+                 impl<T> Shower<T> { fn show(&self, _value: &T) {} }\n\
+                 delegate_components! { App { ShowerComponent: ShowAny } }\n\
+                 check_components! { App { ShowerComponent } }";
+    let another_component = "#[cgp_component(Pricer)]\n\
+                             pub trait CanPrice<T> { fn price(&self, value: &T); }\n\
+                             #[cgp_impl(new PriceBool)]\n\
+                             impl Pricer<bool> { fn price(&self, _value: &bool) {} }";
+    check_passing(another_component, table, "__CheckApp", &[]);
+    let another_context = "#[cgp_impl(new ShowBool)]\n\
+                           impl Shower<bool> for Mall { fn show(&self, _value: &bool) {} }";
+    check_passing(another_context, table, "__CheckApp", &[]);
+    let own_context = another_context.replace("Mall", "App");
+    check_passing(&own_context, table, "__CheckApp", &["bool"]);
+}
+
 // Property: the bounds that the check declares count.
 #[test]
 fn a_check_relies_on_the_bounds_that_it_declares() {
