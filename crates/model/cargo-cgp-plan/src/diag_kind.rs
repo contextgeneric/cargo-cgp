@@ -9,8 +9,7 @@ pub enum DiagKind {
     Check,
     /// An associated-type mismatch: rustc's `E0271`, traced to a failing projection: a field's
     /// value type, through `HasField` or an owned read's `ValueGetter` (the `[CGP-E004]` field
-    /// form), or any other associated type, most often a CGP
-    /// abstract type (the `[CGP-E005]` form).
+    /// form), or any other associated type, most often a CGP abstract type (the `[CGP-E005]` form).
     TypeMismatch,
     /// A consumer-method call failure recovered at the use site: rustc's `E0599`, or an `E0277`
     /// whose obligation the resolver re-read from the call expression itself.

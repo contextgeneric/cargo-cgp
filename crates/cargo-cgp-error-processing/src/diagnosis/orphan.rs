@@ -36,15 +36,15 @@ pub struct OrphanConflict {
     pub trigger: OrphanTrigger,
 }
 
-/// `key` as the object of "cannot register the foreign …": a bare component, a per-type
-/// key, or an `@`-path.
+/// `key` as the object of "cannot register the foreign …": a bare component, a per-type key, or an
+/// `@`-path.
 fn orphan_phrase(key: &WiringKey) -> String {
     match key {
         WiringKey::Component(name) => format!("component `{name}`"),
         WiringKey::Type(name) => format!("type `{name}`"),
         WiringKey::Path(path) => format!("path `{path}`"),
-        // The orphan classifier only ever recovers a component or path key; a blanket
-        // forwarding is not a registration, so this arm is unreachable in practice.
+        // The driver reports no orphan conflict for a blanket forwarding, which joins a namespace
+        // and registers nothing, so no report reaches this arm.
         WiringKey::Blanket(name) => format!("`{name}`"),
     }
 }

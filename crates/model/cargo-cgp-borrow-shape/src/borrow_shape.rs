@@ -1,8 +1,8 @@
 //! The borrowed form of a type.
 
-/// The borrowed form an implicit argument takes for a field's type, which the `#[implicit]`
-/// conversions accept: a `String` as `&str`, an `Option<String>` as `Option<&str>`, and any other
-/// `T` as `&T`.
+/// The borrowed form that an implicit argument or a getter's return takes for a field's type: a
+/// `String` as `&str`, an `Option<String>` as `Option<&str>`, and any other `T` as `&T`. CGP's
+/// macros convert the field to each of these forms.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub enum BorrowShape {
     /// A `String`, borrowed as `&str`.
@@ -14,7 +14,8 @@ pub enum BorrowShape {
     Ref,
 }
 
-/// The type an implicit argument writes to borrow a field of type `field_ty` in the form `shape`.
+/// The type that an implicit argument or a getter's return writes to borrow a field of type
+/// `field_ty` in the form `shape`.
 ///
 /// Postcondition: `"&str"` for `Str`, `"Option<&str>"` for `OptionStr`, and `&` followed by
 /// `field_ty` for `Ref`.

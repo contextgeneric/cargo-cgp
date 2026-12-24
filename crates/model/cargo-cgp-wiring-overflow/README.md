@@ -62,6 +62,8 @@ assert_eq!(
 );
 ```
 
+The crate also recognizes the compiler's advice to raise the limit, so `cargo-cgp` can leave it out.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.

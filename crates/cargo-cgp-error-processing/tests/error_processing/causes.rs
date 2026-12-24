@@ -1,4 +1,6 @@
-//! The `Causes` set and the *one cause per distinct leaf* invariant it enforces by construction.
+//! The `Causes` set over the shipped leaf: what the merge does with the `help` facts of a real
+//! cause and with a type that is no provider, and how a lead relies on one cause per distinct leaf.
+//! The tests of `cargo-cgp-cause` hold the invariant itself, over a leaf of their own.
 
 use cargo_cgp_cause::{CanMergeCauses as _, DepNode, RenderNode as _, Subject};
 use cargo_cgp_error_processing::{

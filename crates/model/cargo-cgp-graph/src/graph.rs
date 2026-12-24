@@ -143,11 +143,11 @@ pub mod draw_graph {
     pub fn render_graph(&self, graph: &DependencyGraph, seen: &mut HashSet<ChainNode>) -> String {
         let mut expanded = vec![false; graph.nodes.len()];
         // Nodes this render draws are collected apart and folded into `seen` only at the end, so
-        // within this render `seen` names *only* what earlier ones drew. That separation is
-        // load-bearing: `seen` is keyed by node value, while a label repeating within a single path
-        // is deliberately a distinct node (see `graph_from_paths`), so consulting a set this render
-        // is also filling would mark the second occurrence `(*)` and fold a linear descent into a
-        // false cycle. Within a render, only `expanded`, keyed by id, elides.
+        // within this render `seen` names *only* what earlier ones drew. `seen` is keyed by node
+        // value, while a label repeating within a single path is deliberately a distinct node (see
+        // `graph_from_paths`). Consulting a set that this render is also filling would therefore
+        // mark the second occurrence `(*)` and fold a linear descent into a false cycle. Within a
+        // render, only `expanded`, keyed by id, elides.
         let mut drawn: Vec<ChainNode> = Vec::new();
         let trees = self
             .roots(graph)

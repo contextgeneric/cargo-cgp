@@ -50,6 +50,11 @@ assert_eq!(App.plan_class(&mistake).header, "`GreeterComponent` is wired twice")
 assert_eq!(App.span_policy(&mistake), SpanPolicy::Keep);
 ```
 
+The crate also has smaller parts of a report. `internal_error_note` writes the note on an error that
+`cargo-cgp` shows as the compiler wrote it, because of a bug in the tool. `COALESCED_SITE_LABEL`
+marks the other places that one mistake breaks, and `DiagKind` says which kind of compiler error a
+report replaces.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.

@@ -8,8 +8,9 @@
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and a function
 can take its arguments from the fields of the type that it runs on. An argument that takes such a
-field by value needs a field that is `Copy`. For any other field, `cargo-cgp` suggests borrowing it
-instead, and this crate gives the type that the argument then has:
+field by value needs a field that is `Copy`, and so does a generated getter that returns one by
+value. For any other field, `cargo-cgp` suggests borrowing it instead, and this crate gives the type
+that the argument or the getter's return then has:
 
 ```rust
 use cargo_cgp_borrow_shape::{BorrowShape, borrowed_type};
