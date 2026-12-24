@@ -37,18 +37,16 @@ pub struct OrphanConflict {
     pub trigger: OrphanTrigger,
 }
 
-impl WiringKey {
-    /// The key as the object of "cannot register the foreign …": a bare component, a per-type
-    /// key, or an `@`-path.
-    fn orphan_phrase(&self) -> String {
-        match self {
-            WiringKey::Component(name) => format!("component `{name}`"),
-            WiringKey::Type(name) => format!("type `{name}`"),
-            WiringKey::Path(path) => format!("path `{path}`"),
-            // The orphan classifier only ever recovers a component or path key; a blanket
-            // forwarding is not a registration, so this arm is unreachable in practice.
-            WiringKey::Blanket(name) => format!("`{name}`"),
-        }
+/// `key` as the object of "cannot register the foreign …": a bare component, a per-type
+/// key, or an `@`-path.
+fn orphan_phrase(key: &WiringKey) -> String {
+    match key {
+        WiringKey::Component(name) => format!("component `{name}`"),
+        WiringKey::Type(name) => format!("type `{name}`"),
+        WiringKey::Path(path) => format!("path `{path}`"),
+        // The orphan classifier only ever recovers a component or path key; a blanket
+        // forwarding is not a registration, so this arm is unreachable in practice.
+        WiringKey::Blanket(name) => format!("`{name}`"),
     }
 }
 
@@ -59,7 +57,7 @@ pub fn plan_orphan_conflict(conflict: &OrphanConflict) -> String {
     format!(
         "[{ORPHAN_FOREIGN_NAMESPACE}] cannot register the foreign {} into the foreign namespace \
          `{}`",
-        conflict.key.orphan_phrase(),
+        orphan_phrase(&conflict.key),
         conflict.namespace,
     )
 }

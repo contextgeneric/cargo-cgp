@@ -31,36 +31,34 @@ pub enum WiringKey {
     Blanket(String),
 }
 
-impl WiringKey {
-    /// The key as the object of "wires … twice" or "redirects … twice".
-    fn noun(&self) -> String {
-        match self {
-            WiringKey::Component(name) => format!("component `{name}`"),
-            WiringKey::Type(name) => format!("type `{name}`"),
-            WiringKey::Path(path) => format!("`{path}`"),
-            WiringKey::Blanket(trait_name) => format!("every key forwarded through `{trait_name}`"),
-        }
+/// `key` as the object of "wires … twice" or "redirects … twice".
+fn key_noun(key: &WiringKey) -> String {
+    match key {
+        WiringKey::Component(name) => format!("component `{name}`"),
+        WiringKey::Type(name) => format!("type `{name}`"),
+        WiringKey::Path(path) => format!("`{path}`"),
+        WiringKey::Blanket(trait_name) => format!("every key forwarded through `{trait_name}`"),
     }
+}
 
-    /// The key as the object of "wires …, which … already covers": the entry that introduces the
-    /// overlap.
-    fn conflicting_phrase(&self) -> String {
-        match self {
-            WiringKey::Component(name) => format!("component `{name}`"),
-            WiringKey::Type(name) => format!("type `{name}`"),
-            WiringKey::Path(path) => format!("`{path}`"),
-            WiringKey::Blanket(trait_name) => format!("a key through `{trait_name}`"),
-        }
+/// `key` as the object of "wires …, which … already covers": the entry that introduces the
+/// overlap.
+fn conflicting_phrase(key: &WiringKey) -> String {
+    match key {
+        WiringKey::Component(name) => format!("component `{name}`"),
+        WiringKey::Type(name) => format!("type `{name}`"),
+        WiringKey::Path(path) => format!("`{path}`"),
+        WiringKey::Blanket(trait_name) => format!("a key through `{trait_name}`"),
     }
+}
 
-    /// The key as the subject of "which … already covers": the entry that already claims it.
-    fn source_phrase(&self) -> String {
-        match self {
-            WiringKey::Component(name) => format!("component `{name}`"),
-            WiringKey::Type(name) => format!("type `{name}`"),
-            WiringKey::Path(path) => format!("`{path}`"),
-            WiringKey::Blanket(trait_name) => format!("`{trait_name}`"),
-        }
+/// `key` as the subject of "which … already covers": the entry that already claims it.
+fn source_phrase(key: &WiringKey) -> String {
+    match key {
+        WiringKey::Component(name) => format!("component `{name}`"),
+        WiringKey::Type(name) => format!("type `{name}`"),
+        WiringKey::Path(path) => format!("`{path}`"),
+        WiringKey::Blanket(trait_name) => format!("`{trait_name}`"),
     }
 }
 
@@ -162,7 +160,7 @@ pub fn plan_duplicate_wiring(conflict: &DuplicateWiring) -> String {
     let DuplicateWiring { context, key } = conflict;
     format!(
         "[{DUPLICATE_WIRING}] conflicting wiring: `{context}` wires {} twice",
-        key.noun(),
+        key_noun(key),
     )
 }
 
@@ -175,8 +173,8 @@ pub fn plan_overlapping_wiring(conflict: &OverlappingWiring) -> String {
     } = conflict;
     format!(
         "[{OVERLAPPING_WIRING}] conflicting wiring: `{context}` wires {}, which {} already covers",
-        conflicting.conflicting_phrase(),
-        first.source_phrase(),
+        conflicting_phrase(conflicting),
+        source_phrase(first),
     )
 }
 
@@ -201,7 +199,7 @@ pub fn plan_redirect_collision(conflict: &RedirectCollision) -> String {
     format!(
         "[{REDIRECT_COLLISION}] conflicting wiring: `{context}` wires {} directly, but it is \
          redirected to `{path}`",
-        key.noun(),
+        key_noun(key),
     )
 }
 
@@ -241,13 +239,13 @@ pub fn plan_duplicate_redirect(conflict: &DuplicateRedirect) -> String {
         format!(
             "[{DUPLICATE_REDIRECT}] conflicting wiring: `{context}` redirects {} twice, both times \
              to `{first_path}`",
-            key.noun(),
+            key_noun(key),
         )
     } else {
         format!(
             "[{DUPLICATE_REDIRECT}] conflicting wiring: `{context}` redirects {} twice, to \
              `{first_path}` and to `{second_path}`",
-            key.noun(),
+            key_noun(key),
         )
     }
 }
