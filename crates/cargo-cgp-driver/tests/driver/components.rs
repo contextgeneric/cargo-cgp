@@ -3,7 +3,7 @@
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::{
     CanFindConsumerTrait as _, CanFindKeyedTrait as _, CanFindProviderTrait as _,
-    CanReadComponentKey as _, CanReadComponentParams as _,
+    CanReadAbstractType as _, CanReadComponentKey as _, CanReadComponentParams as _,
 };
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_span::def_id::DefId;
@@ -133,4 +133,29 @@ fn the_parameters_are_those_that_the_component_declares() {
             );
         });
     }
+}
+
+// Property: only the trait of a `#[cgp_type]` has a key as an abstract type. A component with a
+//   method, one whose only item is a type that `UseType` cannot give, and an ordinary trait with an
+//   associated type have none.
+#[test]
+fn only_an_abstract_type_has_its_key() {
+    let items = "#[cgp_type]\n\
+                 pub trait HasUnitType { type Unit; }\n\
+                 #[cgp_component(Pricer)]\n\
+                 pub trait CanPrice { type Price; fn price(&self) -> Self::Price; }\n\
+                 #[cgp_component(CoinProvider)]\n\
+                 pub trait HasCoin { type Coin; }\n\
+                 pub trait Plain { type Item; }";
+    with_subject(items, "Subject = u8", |cx, _, _| {
+        let key = |name| {
+            let key = cx.abstract_type_key(trait_named(cx.tcx, name));
+            key.map(|key| with_forced_trimmed_paths!(key.to_string()))
+        };
+        let expected = "UnitTypeProviderComponent";
+        assert_eq!(key("HasUnitType").as_deref(), Some(expected));
+        for other in ["CanPrice", "HasCoin", "Plain", "UnitTypeProvider"] {
+            assert_eq!(key(other), None, "the key of `{other}`");
+        }
+    });
 }

@@ -2,10 +2,10 @@
 //! and the wiring traits an entry implements on its context, by name.
 
 use cargo_cgp_facts::{
-    ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
-    ComponentParamsReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
-    HasDefIdType, HasTyType, KeyedTraitFinder, KeyedTraitFinderComponent, ProviderTraitFinder,
-    ProviderTraitFinderComponent,
+    AbstractTypeReader, AbstractTypeReaderComponent, ComponentKeyReader,
+    ComponentKeyReaderComponent, ComponentParamsReader, ComponentParamsReaderComponent,
+    ConsumerTraitFinder, ConsumerTraitFinderComponent, HasDefIdType, HasTyType, KeyedTraitFinder,
+    KeyedTraitFinderComponent, ProviderTraitFinder, ProviderTraitFinderComponent,
 };
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_TYPE_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
@@ -245,5 +245,16 @@ impl<'tcx> KeyedTraitFinder {
 impl<'tcx> ComponentParamsReader {
     fn component_params(&self, key: Ty) -> Vec<String> {
         component_params(self.tcx(), key)
+    }
+}
+
+/// Reads the key by the impls that `#[cgp_type]` writes, as [`abstract_type_component_marker`]
+/// does.
+#[cgp_impl(new ReadAbstractTypeImpls)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> AbstractTypeReader {
+    fn abstract_type_key(&self, trait_did: DefId) -> Option<Ty> {
+        abstract_type_component_marker(self.tcx(), trait_did)
     }
 }

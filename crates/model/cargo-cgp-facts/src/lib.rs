@@ -14,8 +14,9 @@ mod wiring_entry;
 
 pub use byte_range::{ByteRangeReader, ByteRangeReaderComponent, CanReadByteRange};
 pub use component::{
-    CanFindConsumerTrait, CanFindKeyedTrait, CanFindProviderTrait, CanReadComponentKey,
-    CanReadComponentParams, ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
+    AbstractTypeReader, AbstractTypeReaderComponent, CanFindConsumerTrait, CanFindKeyedTrait,
+    CanFindProviderTrait, CanReadAbstractType, CanReadComponentKey, CanReadComponentParams,
+    ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
     ComponentParamsReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
     KeyedTraitFinder, KeyedTraitFinderComponent, ProviderTraitFinder, ProviderTraitFinderComponent,
 };

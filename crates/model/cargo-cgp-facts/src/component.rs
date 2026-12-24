@@ -57,3 +57,15 @@ pub trait CanReadComponentParams {
     /// key.
     fn component_params(&self, key: Ty) -> Vec<String>;
 }
+
+/// Reading the key by which a context chooses an abstract type.
+#[cgp_component(AbstractTypeReader)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty)]
+pub trait CanReadAbstractType {
+    /// The key of the abstract type that the consumer trait `trait_did` declares, or `None` when it
+    /// declares none. A context chooses the type by an entry of that key with `UseType`.
+    ///
+    /// A component with more than the one associated type is no abstract type, and neither is one
+    /// whose provider trait `UseType` does not implement.
+    fn abstract_type_key(&self, trait_did: DefId) -> Option<Ty>;
+}
