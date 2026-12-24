@@ -15,7 +15,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
 
-use super::uses_misuse::names_provider_trait_in_uses;
+use crate::detect::names_provider_trait_in_uses;
 use crate::resolve::query::{
     CallAt, binding_let_annotation, builder_step_marker, builder_step_method, call_fixed_arguments,
     calls_at, consumer_provider_trait, enclosing_trait_impl, is_blanket_trait, is_cgp_builder_impl,

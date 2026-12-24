@@ -6,14 +6,13 @@ use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_stage::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
+    CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf, Stage,
+    StageComponent,
 };
 use cargo_cgp_trait_misuse::ProviderImplWithoutMacro;
 use cgp::prelude::*;
-use rustc_middle::ty::TyCtxt;
-use rustc_span::Span;
 
-use crate::detect;
+use crate::detect::ClassifyProviderImplWithoutMacro;
 
 /// The provider structs reported as written without `#[cgp_provider]`, so a later failure on one is
 /// that report's consequence.
@@ -32,21 +31,21 @@ pub trait HasMacrolessProviders {
 /// [`DropMacrolessConsequence`] drops a check that restates the mistake even when the check arrived
 /// first.
 #[cgp_impl(new ReportMacrolessProvider)]
-#[uses(HasMacrolessProviders, DetectMacrolessProvider, CanPlanClass<ProviderImplWithoutMacro>)]
+#[uses(
+    HasMacrolessProviders,
+    DetectMacrolessProvider<Handle>,
+    CanPlanClass<ProviderImplWithoutMacro>,
+)]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
-impl<'tcx> Stage<TyCtxt<'tcx>> {
-    fn collect_stage(&mut self, tcx: Option<TyCtxt<'tcx>>, diag: &Diagnostic) {
-        if let Some(mistake) = Self::detect_macroless_provider(tcx, diag) {
+impl<Handle> Stage<Handle> {
+    fn collect_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) {
+        if let Some(mistake) = self.detect_macroless_provider(handle, diag) {
             remember(self.macroless_providers(), mistake.provider);
         }
     }
 
-    fn run_stage(
-        &mut self,
-        tcx: Option<TyCtxt<'tcx>>,
-        diag: &Diagnostic,
-    ) -> Option<Claim<Reshape>> {
-        let mistake = Self::detect_macroless_provider(tcx, diag)?;
+    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
+        let mistake = self.detect_macroless_provider(handle, diag)?;
         let reshape = self.reshape_of(&mistake);
         remember(self.macroless_providers(), mistake.provider);
         Some(Claim::Take(reshape))
@@ -72,21 +71,30 @@ impl<Handle> Stage<Handle> {
 }
 
 /// The provider-trait impl written without `#[cgp_provider]` that `diag` reports: an `E0277` whose
-/// message names `IsProviderFor`, confirmed structurally by
-/// [`detect::detect_provider_impl_without_macro`].
+/// message names `IsProviderFor`, confirmed structurally by [`ClassifyProviderImplWithoutMacro`].
 #[cgp_fn]
 #[uses(CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
-pub fn detect_macroless_provider(
-    tcx: Option<TyCtxt<'_>>,
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span)]
+pub fn detect_macroless_provider<Handle>(
+    &self,
+    handle: Option<Handle>,
     diag: &Diagnostic,
-) -> Option<ProviderImplWithoutMacro> {
+) -> Option<ProviderImplWithoutMacro>
+where
+    Self: for<'a> HasFactCx<
+            'a,
+            Handle,
+            FactCx: ClassifyProviderImplWithoutMacro + HasSpanType<Span = Span>,
+        >,
+{
     if Self::code(diag) != Some(277)
         || !Self::main_message(diag).is_some_and(|text| text.contains(IS_PROVIDER_FOR_TRAIT))
     {
         return None;
     }
-    detect::detect_provider_impl_without_macro(tcx?, Self::primary_span(diag)?)
+    let caret = Self::primary_span(diag)?;
+    self.fact_cx(handle?)
+        .classify_provider_impl_without_macro(caret)
 }
 
 /// Record `provider` as reported, once.

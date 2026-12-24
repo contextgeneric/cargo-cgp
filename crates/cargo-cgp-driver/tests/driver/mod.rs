@@ -64,6 +64,7 @@ pub mod run;
 pub mod solver;
 pub mod subject;
 pub mod symbols;
+pub mod trait_misuse;
 pub mod transform;
 pub mod type_names;
 pub mod unmet_lookups;

@@ -27,14 +27,16 @@ use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    CompareKeysByUnifying, CompareSourceFiles, CountConsumerGenerics, CountPathsInModules,
-    DescribeLookupTrait, DescribeLookupTraitTrimmed, EraseRegions, FindCheckImplBySelfTy,
-    FindConsumerOfMarker, FindFirstUse, InstantiateParam, ListImplementors, ListImplsBySpan,
-    ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, PrintAsCompiler,
-    ReadHeaderFromHir, ReadImplGenerics, ReadOwnGenerics, ReadParamBounds, ReadSlotsFromHir,
-    ReadTextBeforeImpl, ReadTriggerOfTableParam, ReadUseItems, RecognizeByMacroDefinition,
-    RecognizeEntryTraits, RecognizeIsProviderFor, RecognizeRedirectLookup, SearchDefinitions,
-    SearchProviderTraits, WalkForParams,
+    CompareKeysByUnifying, CompareSourceFiles, ContextImplListerComponent, CountConsumerGenerics,
+    CountOwnTypeParams, CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed,
+    EraseRegions, FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam,
+    ListImplementors, ListImplsBySpan, ListImplsDeclaringParam, ListOrphanImpls,
+    MatchProviderImpls, MissingMarkerRecognizerComponent, PrintAsCompiler, ReadContextImpls,
+    ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadOwnGenerics, ReadParamBounds,
+    ReadSlotsFromHir, ReadTextBeforeImpl, ReadTriggerOfTableParam, ReadUseItems,
+    RecognizeByMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
+    RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls, SearchProviderTraits,
+    TypeImplListerComponent, TypeParamCounterComponent, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -90,6 +92,10 @@ delegate_components! {
         UsePlaceFinderComponent: FindFirstUse,
         EditablePlaceRecognizerComponent: CompareSourceFiles,
         AttributeReaderComponent: ReadTextBeforeImpl,
+        ContextImplListerComponent: ReadContextImpls,
+        TypeImplListerComponent: ReadImplsForType,
+        TypeParamCounterComponent: CountOwnTypeParams,
+        MissingMarkerRecognizerComponent: SearchMarkerImpls,
     }
 }
 
@@ -127,5 +133,9 @@ check_components! {
         UsePlaceFinderComponent,
         EditablePlaceRecognizerComponent,
         AttributeReaderComponent,
+        ContextImplListerComponent,
+        TypeImplListerComponent,
+        TypeParamCounterComponent,
+        MissingMarkerRecognizerComponent,
     }
 }

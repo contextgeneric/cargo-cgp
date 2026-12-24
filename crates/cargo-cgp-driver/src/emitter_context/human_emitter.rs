@@ -9,7 +9,7 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_check_tables::CheckMacroReaderComponent;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
-use cargo_cgp_facts::SpanTypeProviderComponent;
+use cargo_cgp_facts::{ByteRangeReaderComponent, SpanTypeProviderComponent};
 use cargo_cgp_leaf::{Leaf, ResolvedClass};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
@@ -88,6 +88,7 @@ delegate_components! {
             MessageSearcherComponent,
             SpanReaderComponent,
             ArgumentReaderComponent,
+            ByteRangeReaderComponent,
             BufferEditorComponent,
             UnprovableRequirementReaderComponent,
             CrateFactReaderComponent,
@@ -112,6 +113,7 @@ delegate_components! {
 check_components! {
     <'a, 'tcx> HumanCgpEmitter {
         [
+            ByteRangeReaderComponent,
             BufferEditorComponent,
             UnprovableRequirementReaderComponent,
             CrateFactReaderComponent,

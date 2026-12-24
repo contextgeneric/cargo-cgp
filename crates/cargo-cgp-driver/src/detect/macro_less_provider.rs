@@ -1,69 +1,61 @@
-//! Detecting a provider-trait impl written without `#[cgp_provider]`.
+//! Deciding whether a provider-trait impl is written without `#[cgp_provider]`.
 //!
 //! A provider trait has `IsProviderFor<Component, Context, Params>` as a supertrait, so the impl of
 //! the provider trait for a provider struct must come with an impl of `IsProviderFor` for the same
 //! struct and component, which `#[cgp_provider]` (and `#[cgp_impl]`, which lowers to it) writes. An
 //! impl written by hand has none, and the compiler rejects it on the supertrait bound at the impl's
-//! `Self` type. This module recognizes that shape off the compiler, never from error text: the
-//! failing span is the `Self` type of a local impl whose trait is a CGP provider trait the user
-//! named, whose `Self` is a struct, enum, or union, and for which no `IsProviderFor` impl of that
-//! `Self` and component exists.
+//! `Self` type.
 
-use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_facts::{CanNameItem, CanNameType, CanReadComponentKey, HasSpanType};
 use cargo_cgp_trait_misuse::ProviderImplWithoutMacro;
-use rustc_hir::def::DefKind;
-use rustc_hir::{ItemKind, QPath, TyKind};
-use rustc_middle::ty::{self, TyCtxt};
-use rustc_span::Span;
+use cgp::prelude::*;
 
-use crate::resolve::query::{
-    find_cgp_trait, local_trait_impls, provider_blanket_marker, same_range,
+use crate::detect::{
+    CanListTypeImpls, CanRecognizeMissingMarker, HasWrittenImplTypes, ImplForType, SelfType,
 };
 
-/// Recognize the `E0277` whose caret is `primary_span` as the missing `IsProviderFor` of a
-/// provider-trait impl written without its macro, or `None` when it is not one.
-pub fn detect_provider_impl_without_macro(
-    tcx: TyCtxt<'_>,
-    primary_span: Span,
+/// The provider-trait impl without its macro whose `Self` type stands at `caret`, where the `E0277`
+/// on its missing `IsProviderFor` is reported, or `None` when no such impl is there.
+///
+/// Postcondition: the impl is for a struct, an enum, or a union, the program wrote its trait, that
+/// trait is a provider trait, and the type has no `IsProviderFor` impl for the trait's component.
+///
+/// An impl at the caret that does not fit is passed, with these exceptions, which end the search:
+/// one whose trait does not resolve or is no provider trait, and one for a primitive.
+#[cgp_fn]
+#[uses(
+    CanListTypeImpls,
+    CanReadComponentKey,
+    CanNameType,
+    CanNameItem,
+    CanRecognizeMissingMarker
+)]
+#[use_type(HasSpanType.Span, HasWrittenImplTypes.{open ImplForType, open SelfType})]
+pub fn classify_provider_impl_without_macro(
+    &self,
+    caret: Span,
 ) -> Option<ProviderImplWithoutMacro> {
-    let is_provider_for = find_cgp_trait(tcx, IS_PROVIDER_FOR_TRAIT, CGP_COMPONENT_CRATE)?;
-    for local in local_trait_impls(tcx) {
-        let ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
-            continue;
-        };
-        if !same_range(imp.self_ty.span, primary_span) {
+    let impls: Vec<ImplForType> = self.impls_for_type_at(caret);
+    for found in impls {
+        if found.is_header_from_macro {
             continue;
         }
-        let header = imp.of_trait?;
-        if header.trait_ref.path.span.from_expansion() {
+        let trait_did = found.trait_did?;
+        let key = self.component_key_of(trait_did)?;
+        if self.type_name(key).is_none() {
             continue;
         }
-        let trait_did = header.trait_ref.path.res.opt_def_id()?;
-        let marker = provider_blanket_marker(tcx, trait_did)?;
-        let ty::Adt(marker_def, _) = marker.kind() else {
-            continue;
+        let provider = match found.self_type {
+            SelfType::Provider(provider) => provider,
+            SelfType::NoDefinition => return None,
+            SelfType::Other => continue,
         };
-        let TyKind::Path(QPath::Resolved(_, self_path)) = imp.self_ty.kind else {
-            continue;
-        };
-        let self_did = self_path.res.opt_def_id()?;
-        if !matches!(
-            tcx.def_kind(self_did),
-            DefKind::Struct | DefKind::Enum | DefKind::Union
-        ) {
-            continue;
-        }
-        let has_marker_impl = tcx.all_impls(is_provider_for).any(|impl_did| {
-            let impl_ref = tcx.impl_trait_ref(impl_did).skip_binder();
-            matches!(impl_ref.self_ty().kind(), ty::Adt(def, _) if def.did() == self_did)
-                && matches!(impl_ref.args.type_at(1).kind(), ty::Adt(def, _) if def.did() == marker_def.did())
-        });
-        if has_marker_impl {
+        if !self.lacks_marker(provider, key) {
             continue;
         }
         return Some(ProviderImplWithoutMacro {
-            provider: tcx.item_name(self_did).to_string(),
-            provider_trait: tcx.item_name(trait_did).to_string(),
+            provider: self.item_name(provider),
+            provider_trait: self.item_name(trait_did),
         });
     }
     None

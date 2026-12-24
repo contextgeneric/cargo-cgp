@@ -11,7 +11,7 @@ use cargo_cgp_check_tables::{
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_entry_generics::{EntryParametersStage, GenericDefaultImplStage, LoopKeyStage};
-use cargo_cgp_facts::SpanTypeProviderComponent;
+use cargo_cgp_facts::{ByteRangeReaderComponent, SpanTypeProviderComponent};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
@@ -43,6 +43,7 @@ use crate::emitter_context::{
     BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,
     ResolveThroughAnchors,
 };
+use crate::resolve::query::ReadRangeOfSpan;
 
 /// What every context wires alike. A context delegates each component here, and fixes the type of
 /// its inner emitter itself.
@@ -58,6 +59,7 @@ delegate_components! {
             SpanReaderComponent,
             ArgumentReaderComponent,
         ]: ReadDiagInner,
+        ByteRangeReaderComponent: ReadRangeOfSpan,
         BufferEditorComponent: EditBufferInCore,
         UnprovableRequirementReaderComponent: ReadRequirementsFromCore,
         CrateFactReaderComponent: ReadCrateFactsFromTls,

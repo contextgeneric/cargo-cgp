@@ -10,8 +10,9 @@ use cargo_cgp_diagnosis_plan::{CauseSignature, PendingNote, PlanResolved};
 use cargo_cgp_item_names::{
     CHECK_COMPONENTS_TRAIT_PREFIX, DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX,
 };
-use cargo_cgp_leaf::Resolved;
+use cargo_cgp_leaf::{Leaf, Resolved};
 use cargo_cgp_plan::DiagKind;
+use cargo_cgp_providers::NotAProvider;
 use cargo_cgp_rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_rest};
 use cargo_cgp_wiring_overflow::{
@@ -22,7 +23,7 @@ use rustc_errors::codes::{E0271, E0275, E0277, E0308, E0599};
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style, Sublevel, Suggestions};
 use rustc_span::Span;
 
-use crate::emitter::RestatesCgpImplMisuse;
+use crate::emitter::IsMisusedProvider;
 use crate::emitter::edit::{
     diag_kind, diagnostic_spans, is_no_matching_item, is_question_mark_cascade, main_message_text,
     mentions_wiring, rewrite_messages, strip_method_probe_advice, subdiag,
@@ -132,6 +133,24 @@ pub fn resolve_or_rewrite(&self, cx: Option<RustcCx<'_, '_>>, diag: &mut DiagInn
             .push(subdiag(Sublevel::Help, wiring_overflow_help(overflow)));
     }
     Resolution::Declined { rewritten }
+}
+
+/// Whether `resolved` is the downstream check re-report of a detected consumer-trait mistake:
+/// every cause a `NotAProvider` leaf naming that mistake's provider struct and the provider trait
+/// its header should have targeted. Such a failure is a consequence of the `[CGP-E032]` already
+/// shown. A requirement of that impl which fails on its own, such as a field the context lacks,
+/// resolves to its own cause through the impl as written, so a report carrying it is kept.
+#[cgp_fn]
+#[uses(IsMisusedProvider)]
+pub fn restates_cgp_impl_misuse(&self, resolved: &Resolved) -> bool {
+    !resolved.causes.is_empty()
+        && resolved.causes.iter().all(|cause| {
+            matches!(
+                &cause.leaf,
+                Leaf::NotAProvider(NotAProvider { provider, provider_trait, .. })
+                    if self.is_misused_provider(provider, provider_trait)
+            )
+        })
 }
 
 /// Resolve `diag`'s failure to its root-cause dependency tree(s), or `None` when the resolver

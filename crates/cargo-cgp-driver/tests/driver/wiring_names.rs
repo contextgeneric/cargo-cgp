@@ -34,7 +34,7 @@ const SHOP: &str = "pub mod shop {
 
 /// Resolve the names of `items`, after [`SHOP`], and run `check` with the compiler's context and
 /// the whole source.
-fn with_names(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
+pub fn with_names(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
     let source = format!("{SHOP}{items}\n");
     with_expanded_tcx(&source, |tcx| {
         let cache = ResolveCache::default();
@@ -43,7 +43,7 @@ fn with_names(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &
 }
 
 /// The place of the last `text` in `source`.
-fn place(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
+pub fn place(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
     let at = source.rfind(text).expect("the source holds the text");
     let start = cx.tcx.hir_root_module().spans.inner_span.lo();
     let offset = |bytes: usize| start + BytePos(u32::try_from(bytes).expect("a short source"));
@@ -53,7 +53,7 @@ fn place(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
 }
 
 /// The one definition of the program whose path is `path`.
-fn definition(cx: RustcCx<'_, '_>, path: &str) -> DefId {
+pub fn definition(cx: RustcCx<'_, '_>, path: &str) -> DefId {
     let mut found = cx.tcx.hir_crate_items(()).definitions().filter(|&local| {
         cx.tcx.opt_item_name(local.to_def_id()).is_some()
             && cx

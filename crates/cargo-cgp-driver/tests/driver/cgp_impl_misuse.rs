@@ -9,14 +9,17 @@ use cargo_cgp_cause::{CanMergeCauses as _, ChainNode};
 use cargo_cgp_claim::Claim;
 use cargo_cgp_driver::detect::DetectedCgpImplMisuse;
 use cargo_cgp_driver::emitter::{CgpImplMisuseStage, ReadDiagInner, RestatesCgpImplMisuse};
-use cargo_cgp_facts::SpanTypeProviderComponent;
+use cargo_cgp_driver::emitter_context::BuildRustcCx;
+use cargo_cgp_driver::resolve::cache::ResolveCache;
+use cargo_cgp_driver::resolve::query::{ReadRangeOfSpan, byte_range};
+use cargo_cgp_facts::{ByteRangeReaderComponent, SpanTypeProviderComponent};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_providers::{NotAProvider, NotAProviderFix};
 use cargo_cgp_rustc_testing::with_source;
 use cargo_cgp_stage::{
     CanEditBuffer, CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
-    MessageSearcherComponent, Reshape, StageComponent,
+    FactCxBuilderComponent, MessageSearcherComponent, Reshape, StageComponent,
 };
 use cargo_cgp_trait_misuse::{CgpImplMisuse, ConsumerTraitInProviderImpl};
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -40,6 +43,7 @@ const BODY: (u32, u32) = (43, 44);
 #[derive(HasField)]
 struct TestEmitter {
     cgp_impl_misuses: Option<Vec<DetectedCgpImplMisuse>>,
+    resolve_cache: ResolveCache,
 }
 
 delegate_components! {
@@ -47,6 +51,8 @@ delegate_components! {
         DiagnosticTypeProviderComponent: UseType<DiagInner>,
         SpanTypeProviderComponent: UseType<Span>,
         [DiagnosticReaderComponent, MessageSearcherComponent]: ReadDiagInner,
+        ByteRangeReaderComponent: ReadRangeOfSpan,
+        FactCxBuilderComponent: BuildRustcCx,
         ClassPlannerComponent: SharedWordings,
         StageComponent: CgpImplMisuseStage,
     }
@@ -84,10 +90,11 @@ fn detected(span: &dyn Fn((u32, u32)) -> Span) -> TestEmitter {
                 arguments: Vec::new(),
             }),
             self_ty: "Unit".to_owned(),
-            trait_ref_span: span(TRAIT_NAME),
-            impl_span: span(IMPL),
-            macro_span: span(ATTRIBUTE),
+            trait_name: byte_range(span(TRAIT_NAME)),
+            impl_block: byte_range(span(IMPL)),
+            macro_call: byte_range(span(ATTRIBUTE)),
         }]),
+        resolve_cache: ResolveCache::new(),
     }
 }
 

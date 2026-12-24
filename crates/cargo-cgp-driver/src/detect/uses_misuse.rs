@@ -1,136 +1,74 @@
-//! Detecting a provider trait named in `#[uses(…)]` (`[CGP-E037]`).
+//! Deciding whether `#[uses(…)]` names a provider trait (`[CGP-E037]`).
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md`.
 
-use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
+use cargo_cgp_facts::{
+    CanFindConsumerTrait, CanNameItem, CanReadByteRange, CanReadComponentKey, HasSpanType,
+};
 use cargo_cgp_trait_misuse::ProviderTraitInUses;
-use rustc_hir::def_id::DefId;
-use rustc_hir::{
-    GenericArg, GenericBound, Generics, ItemKind, Path, PathSegment, QPath, TyKind,
-    WherePredicateKind,
-};
-use rustc_middle::ty::{GenericParamDefKind, TyCtxt};
-use rustc_span::Span;
+use cgp::prelude::*;
 
-use super::cgp_impl_misuse::written_arguments;
-use crate::resolve::query::{
-    consumer_of_provider, has_context_param, is_provider_trait, local_trait_impls,
+use crate::detect::{
+    BoundedType, CanCountTypeParams, CanListContextImpls, ContextImpl, HasWrittenImplTypes,
+    WrittenArguments, WrittenTrait,
 };
 
-/// Recognize an `E0107` at `primary_span` as a provider trait named in `#[uses(…)]`: the caret is
-/// the trait name of a `where` bound on the context (`Self` or `__Context__`) of an impl a CGP
+/// The provider trait that `#[uses(…)]` names at `caret`, where an `E0107` is reported: the caret
+/// is the trait name of a `where` bound on the context (`Self` or `__Context__`) of an impl a CGP
 /// macro generated, the trait is a provider trait written without its context, and a consumer trait
 /// pairs with it. `None` otherwise.
-pub fn detect_provider_trait_in_uses(
-    tcx: TyCtxt<'_>,
-    primary_span: Span,
-) -> Option<ProviderTraitInUses> {
-    for local in local_trait_impls(tcx) {
-        if !has_context_param(tcx, local) {
-            continue;
-        }
-        let ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
-            continue;
-        };
-        let own_trait = imp
-            .of_trait
-            .and_then(|header| header.trait_ref.path.res.opt_def_id());
-        for path in context_trait_bounds(imp.generics) {
-            let Some(segment) = path.segments.last() else {
-                continue;
-            };
-            if !segment.ident.span.overlaps(primary_span) {
-                continue;
-            }
-            let Some(provider_did) = path.res.opt_def_id() else {
-                continue;
-            };
-            if !is_provider_trait(tcx, provider_did)
-                || !lacks_only_the_context(tcx, provider_did, segment)
+///
+/// The compiler reports the error while it lowers the `where` clause of the impl, so the search for
+/// the consumer trait leaves out the trait that the impl implements. A provider trait at the caret
+/// without a consumer trait ends the search.
+#[cgp_fn]
+#[uses(
+    CanListContextImpls,
+    CanReadByteRange,
+    CanReadComponentKey,
+    CanCountTypeParams,
+    CanFindConsumerTrait,
+    CanNameItem,
+    WrittenArguments
+)]
+#[use_type(HasSpanType.Span, HasWrittenImplTypes.{open ContextImpl, open WrittenTrait})]
+pub fn classify_provider_trait_in_uses(&self, caret: Span) -> Option<ProviderTraitInUses> {
+    let caret = Self::byte_range(caret);
+    let impls: Vec<ContextImpl> = self.context_impls();
+    for context_impl in &impls {
+        let own_trait = context_impl.header.as_ref().map(|header| header.trait_did);
+        for bound in &context_impl.bounds {
+            let written: &WrittenTrait = &bound.bound;
+            if bound.bounded != BoundedType::Context
+                || !Self::byte_range(written.name).overlaps(caret)
             {
                 continue;
             }
-            let consumer_did = consumer_of_provider(tcx, provider_did, own_trait)?;
+            let provider = written.trait_did;
+            let kinds = written.arguments.iter().map(|argument| argument.kind);
+            let written_types = kinds.filter(|kind| kind.is_type()).count();
+            if self.component_key_of(provider).is_none()
+                || !lacks_only_the_context(written_types, self.type_param_count(provider))
+            {
+                continue;
+            }
+            let consumer = self.consumer_trait_of(provider, own_trait)?;
             return Some(ProviderTraitInUses {
-                provider: tcx.item_name(provider_did).to_string(),
-                consumer: tcx.item_name(consumer_did).to_string(),
-                arguments: written_arguments(tcx, segment),
+                provider: self.item_name(provider),
+                consumer: self.item_name(consumer),
+                arguments: self.written_arguments(written),
             });
         }
     }
     None
 }
 
-/// Whether the local impl `impl_did` bounds its context by the provider trait `provider_did` in the
-/// shape [`detect_provider_trait_in_uses`] reshapes, without its context. A call of the paired
-/// consumer trait's method in that impl then fails as a consequence of that one mistake.
-pub fn names_provider_trait_in_uses(tcx: TyCtxt<'_>, impl_did: DefId, provider_did: DefId) -> bool {
-    let Some(local) = impl_did.as_local() else {
-        return false;
-    };
-    let ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
-        return false;
-    };
-    context_trait_bounds(imp.generics).any(|path| {
-        path.res.opt_def_id() == Some(provider_did)
-            && path
-                .segments
-                .last()
-                .is_some_and(|segment| lacks_only_the_context(tcx, provider_did, segment))
-    })
-}
-
-/// The trait paths of the `where` bounds on an impl's generated context, from the impl's
-/// `generics`.
-fn context_trait_bounds<'hir>(
-    generics: &'hir Generics<'hir>,
-) -> impl Iterator<Item = &'hir Path<'hir>> {
-    generics
-        .predicates
-        .iter()
-        .filter_map(|predicate| match predicate.kind {
-            WherePredicateKind::BoundPredicate(bound) if bounds_context(bound.bounded_ty) => {
-                Some(bound.bounds)
-            }
-            _ => None,
-        })
-        .flatten()
-        .filter_map(|generic_bound| match generic_bound {
-            GenericBound::Trait(poly) => Some(poly.trait_ref.path),
-            _ => None,
-        })
-}
-
-/// Whether the provider trait `provider_did` is written without the context `#[uses]` leaves out:
-/// with no type argument at all (rustc's missing generics), or with every type argument but the
-/// context (`AreaCalculator<Rectangle>` for a generic component). Lifetimes are not counted, since
-/// the context is a type. Any other count is the program's own arity mistake, or the full count a
-/// valid bound.
-fn lacks_only_the_context(tcx: TyCtxt<'_>, provider_did: DefId, segment: &PathSegment<'_>) -> bool {
-    let written = segment.args.map_or(0, |args| {
-        args.args
-            .iter()
-            .filter(|arg| matches!(arg, GenericArg::Type(_)))
-            .count()
-    });
-    // The trait's own type parameters, `Self` excluded: the context, then the component's.
-    let taken = tcx
-        .generics_of(provider_did)
-        .own_params
-        .iter()
-        .filter(|param| matches!(param.kind, GenericParamDefKind::Type { .. }))
-        .count()
-        .saturating_sub(1);
-    written == 0 || written + 1 == taken
-}
-
-/// Whether a `where` bound's bounded type is the generated context: `Self` in a `#[cgp_fn]` impl,
-/// or the `__Context__` `#[cgp_impl]` writes for it.
-fn bounds_context(bounded: &rustc_hir::Ty<'_>) -> bool {
-    let TyKind::Path(QPath::Resolved(None, path)) = bounded.kind else {
-        return false;
-    };
-    matches!(path.segments, [segment]
-        if segment.ident.name.as_str() == "Self"
-            || segment.ident.name.as_str() == CGP_IMPL_CONTEXT_PARAM)
+/// Whether a provider trait with `type_params` type parameters, the context among them, is written
+/// without the context `#[uses]` leaves out when `written` of its arguments are types: with no type
+/// argument at all (rustc's missing generics), or with every type argument but the context
+/// (`AreaCalculator<Rectangle>` for a generic component). Lifetimes are not counted, since the
+/// context is a type. Any other count is the program's own arity mistake, or the full count a valid
+/// bound.
+pub fn lacks_only_the_context(written: usize, type_params: usize) -> bool {
+    written == 0 || written + 1 == type_params
 }

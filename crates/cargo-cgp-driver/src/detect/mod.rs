@@ -15,10 +15,12 @@ mod entry_generics;
 mod getter_copy;
 mod macro_less_provider;
 mod missing_use_provider;
+mod misuse_facts;
 mod orphan;
 mod rejected_derive;
 mod requirement;
 mod structural;
+mod trait_misuse;
 mod undeclared;
 mod unimported;
 mod use_type_misspelling;
@@ -31,7 +33,7 @@ pub use body_mistake::{
     detect_log_field_not_log_value, detect_question_mark_on_foreign_error, detect_untyped_raise,
     detect_wrap_foreign_error,
 };
-pub use cgp_impl_misuse::{DetectedCgpImplMisuse, detect_cgp_impl_misuses};
+pub use cgp_impl_misuse::*;
 pub use check_tables::{
     CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckMacroOfExpansion,
     check_macro_at,
@@ -45,14 +47,16 @@ pub use entry_generics::{
     WalkForParams,
 };
 pub use getter_copy::detect_getter_returns_non_copy;
-pub use macro_less_provider::detect_provider_impl_without_macro;
+pub use macro_less_provider::*;
 pub use missing_use_provider::detect_missing_use_provider;
+pub use misuse_facts::*;
 pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
 pub use rejected_derive::rejected_derive_enums;
 pub use requirement::{DetectedUndeclaredRequirement, detect_undeclared_requirement};
 pub use structural::detect_duplicate_check;
+pub use trait_misuse::*;
 pub use undeclared::{detect_composite_step_out_of_order, detect_undeclared_trait};
 pub use unimported::{DetectedUnimportedAbstractType, detect_unimported_abstract_type};
 pub use use_type_misspelling::detect_use_type_misspelling;
-pub use uses_misuse::detect_provider_trait_in_uses;
+pub use uses_misuse::*;
 pub use wiring_name::*;

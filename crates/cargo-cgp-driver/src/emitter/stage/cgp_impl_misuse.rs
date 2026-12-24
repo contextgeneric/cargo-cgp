@@ -7,27 +7,24 @@
 //! the compiler and reshapes the `E0107` whose caret is on the misused trait name, dropping the
 //! rest of the burst.
 
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::HasSpanType;
+use cargo_cgp_facts::CanReadByteRange;
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
-use cargo_cgp_leaf::{Leaf, Resolved};
 use cargo_cgp_plan::CanPlanClass;
-use cargo_cgp_providers::NotAProvider;
 use cargo_cgp_stage::{
-    CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasReshapeType,
-    ReshapeOf, Stage, StageComponent,
+    CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx,
+    HasReshapeType, ReshapeOf, Stage, StageComponent,
 };
 use cargo_cgp_trait_misuse::CgpImplMisuse;
 use cgp::prelude::*;
-use rustc_middle::ty::TyCtxt;
-use rustc_span::Span;
 
-use crate::detect::{self, DetectedCgpImplMisuse};
+use crate::detect::{DetectCgpImplMisuses, DetectedCgpImplMisuse};
 
-/// The `#[cgp_impl]` header mistakes found, or `None` until a `TyCtxt` was in scope to look. The
-/// macro-lowering errors that trigger detection can arrive before trait solving puts one there, so
-/// detection is retried on a later diagnostic; an empty list means none was found. Owned names and
-/// `Copy` spans, so the memo outlives the `TyCtxt`.
+/// The `#[cgp_impl]` header mistakes found, or `None` until a compiler handle was in scope to look.
+/// The macro-lowering errors that trigger detection can arrive before trait solving puts one there,
+/// so detection is retried on a later diagnostic; an empty list means none was found. The names and
+/// the byte ranges are the memory's own, so it outlives the handle.
 pub type CgpImplMisuses = Option<Vec<DetectedCgpImplMisuse>>;
 
 /// The crate's `#[cgp_impl]` header mistakes, detected once.
@@ -43,17 +40,17 @@ pub trait HasCgpImplMisuses {
 #[uses(
     HasCgpImplMisuses,
     CanReadDiagnostic,
+    CanReadByteRange,
     CanEditBuffer,
     IsCgpImplSibling,
     CanPlanClass<CgpImplMisuse>,
 )]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
-impl<'tcx> Stage<TyCtxt<'tcx>> {
-    fn run_stage(
-        &mut self,
-        tcx: Option<TyCtxt<'tcx>>,
-        diag: &Diagnostic,
-    ) -> Option<Claim<Reshape>> {
+#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
+impl<Handle> Stage<Handle>
+where
+    Self: for<'a> HasFactCx<'a, Handle, FactCx: DetectCgpImplMisuses>,
+{
+    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         let code = Self::code(diag)?;
         if !matches!(code, 107 | 425 | 186 | 207 | 308) {
             return None;
@@ -63,74 +60,68 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
         // where the `E0425` lands, is mid-`hir_owner`). So only the `E0107`, a type-lowering-phase
         // error always present for this mistake, triggers it.
         if code == 107 && self.cgp_impl_misuses().is_none() {
-            *self.cgp_impl_misuses() = tcx.map(detect::detect_cgp_impl_misuses);
+            let found = handle.map(|handle| self.fact_cx(handle).detect_cgp_impl_misuses());
+            *self.cgp_impl_misuses() = found;
         }
         let misuses = self.cgp_impl_misuses().as_deref()?;
-        let primary = Self::primary_span(diag)?;
+        let caret = Self::byte_range(Self::primary_span(diag)?);
         if code == 107
             && let Some(misuse) = misuses
                 .iter()
-                .find(|misuse| misuse.trait_ref_span.overlaps(primary))
+                .find(|misuse| misuse.trait_name.overlaps(caret))
         {
-            let (impl_span, macro_span) = (misuse.impl_span, misuse.macro_span);
+            let (impl_block, macro_call) = (misuse.impl_block, misuse.macro_call);
             // A copy, since the context that plans the reshape holds the mistakes.
             let misuse = misuse.misuse.clone();
             let reshape = self.reshape_of(&misuse);
             // A sibling, notably the name-resolution `E0425`, can arrive before the `E0107`.
-            self.drop_where(&|diag| Self::is_cgp_impl_sibling(diag, impl_span, macro_span));
+            self.drop_where(&|diag| Self::is_cgp_impl_sibling(diag, impl_block, macro_call));
             return Some(Claim::Take(reshape));
         }
         misuses
             .iter()
-            .any(|misuse| Self::is_cgp_impl_sibling(diag, misuse.impl_span, misuse.macro_span))
+            .any(|misuse| Self::is_cgp_impl_sibling(diag, misuse.impl_block, misuse.macro_call))
             .then_some(Claim::Drop)
     }
 }
 
-/// Whether `resolved` is the downstream check re-report of a detected consumer-trait mistake:
-/// every cause a `NotAProvider` leaf naming that mistake's provider struct and the provider trait
-/// its header should have targeted. Such a failure is a consequence of the `[CGP-E032]` already
-/// shown. A requirement of that impl which fails on its own, such as a field the context lacks,
-/// resolves to its own cause through the impl as written, so a report carrying it is kept.
+/// Whether a detected mistake is that the header of `provider`'s impl names a consumer trait in the
+/// place of `provider_trait`. A provider is compared by its name alone, without its arguments.
 #[cgp_fn]
-pub fn restates_cgp_impl_misuse(
+pub fn is_misused_provider(
     &self,
     #[implicit] cgp_impl_misuses: &CgpImplMisuses,
-    resolved: &Resolved,
+    provider: &str,
+    provider_trait: &str,
 ) -> bool {
-    let Some(misuses) = cgp_impl_misuses.as_deref() else {
-        return false;
-    };
-    if misuses.is_empty() || resolved.causes.is_empty() {
-        return false;
-    }
-    resolved.causes.iter().all(|cause| {
+    cgp_impl_misuses.iter().flatten().any(|misuse| {
         matches!(
-            &cause.leaf,
-            Leaf::NotAProvider(NotAProvider { provider, provider_trait, .. })
-                if misuses.iter().any(|misuse| matches!(
-                    &misuse.misuse,
-                    CgpImplMisuse::ConsumerTraitInProviderImpl(header)
-                        if provider == &misuse.self_ty && provider_trait == &header.provider
-                ))
+            &misuse.misuse,
+            CgpImplMisuse::ConsumerTraitInProviderImpl(header)
+                if provider == misuse.self_ty && provider_trait == header.provider
         )
     })
 }
 
 /// Whether `diag` is a sibling macro-lowering error of a `#[cgp_impl]` mistake, landing in the impl
-/// body (`impl_span`) or at the macro call site the synthesized tokens share (`macro_span`, where
+/// body (`impl_block`) or at the macro call site the synthesized tokens share (`macro_call`, where
 /// the `E0425` and `E0207` sit). `E0425`, `E0186`, and `E0207` are always siblings when they land
 /// there; an `E0308` mismatch cascade (from a malformed inner-provider bound) is one only when it
 /// mentions the generated `__Context__`, so a type error of the program's own that names no
 /// generated type is kept. One that does, in the impl holding the mistake, is dropped with it.
 #[cgp_fn]
-#[uses(CanReadDiagnostic, CanSearchMessages)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span})]
-pub fn is_cgp_impl_sibling(diag: &Diagnostic, impl_span: Span, macro_span: Span) -> bool {
-    let Some(primary) = Self::primary_span(diag) else {
+#[uses(CanReadDiagnostic, CanReadByteRange, CanSearchMessages)]
+#[use_type(HasDiagnosticType.Diagnostic)]
+pub fn is_cgp_impl_sibling(
+    diag: &Diagnostic,
+    impl_block: ByteRange,
+    macro_call: ByteRange,
+) -> bool {
+    let Some(caret) = Self::primary_span(diag) else {
         return false;
     };
-    if !(impl_span.overlaps(primary) || macro_span.overlaps(primary)) {
+    let caret = Self::byte_range(caret);
+    if !(impl_block.overlaps(caret) || macro_call.overlaps(caret)) {
         return false;
     }
     match Self::code(diag) {
