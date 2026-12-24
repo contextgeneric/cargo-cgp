@@ -17,9 +17,9 @@ use cargo_cgp_facts::{
     HoldsCheckerComponent, HoldsUnderCheckerComponent, ItemNamerComponent,
     KeyedTraitFinderComponent, LocalTypeRecognizerComponent, NamespaceRecognizerComponent,
     ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnerImplFinderComponent,
-    PathSplitterComponent, ProviderTraitFinderComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
-    WiringEntryListerComponent,
+    PathSplitterComponent, ProjectionResolverComponent, ProviderTraitFinderComponent,
+    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefTypeProviderComponent,
+    TyTypeProviderComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -31,9 +31,10 @@ use rustc_span::def_id::DefId;
 use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, DecodeSymbolFromTy, DescribeKeyTrimmed, FindOwnerAmongImpls,
-    ListEntriesFromImpls, NameItemByDefId, ReadAbstractTypeImpls, ReadConsumerBlanket,
-    ReadProviderBlanket, ReadProviderGenerics, ReadRangeOfSpan, RecognizeLocalAdt,
-    RecognizeNamespaceByImpls, SearchConsumerBlankets, SearchProviderBlankets, SplitPathCons,
+    ListEntriesFromImpls, NameItemByDefId, NormalizeProjection, ReadAbstractTypeImpls,
+    ReadConsumerBlanket, ReadProviderBlanket, ReadProviderGenerics, ReadRangeOfSpan,
+    RecognizeLocalAdt, RecognizeNamespaceByImpls, SearchConsumerBlankets, SearchProviderBlankets,
+    SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -73,6 +74,7 @@ delegate_components! {
         LocalTypeRecognizerComponent: RecognizeLocalAdt,
         HoldsCheckerComponent: AskSolver,
         HoldsUnderCheckerComponent: AskSolverUnder,
+        ProjectionResolverComponent: NormalizeProjection,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -108,6 +110,7 @@ check_components! {
         LocalTypeRecognizerComponent,
         HoldsCheckerComponent,
         HoldsUnderCheckerComponent,
+        ProjectionResolverComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,

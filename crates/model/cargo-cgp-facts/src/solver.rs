@@ -1,8 +1,8 @@
-//! The questions of whether a requirement holds.
+//! The questions of whether a requirement holds, and of what an associated type stands for.
 
 use cgp::prelude::*;
 
-use crate::{HasDefIdType, HasObligationType};
+use crate::{HasDefIdType, HasObligationType, HasTyType};
 
 /// Checking a requirement where nothing is declared, as in a program's wiring.
 #[cgp_component(HoldsChecker)]
@@ -27,4 +27,17 @@ pub trait CanCheckHoldsUnder {
     ///
     /// Lifetimes are left out of the answer, as [`CanCheckHolds`] leaves them out.
     fn holds_under(&self, obligation: Obligation, definition: DefId) -> bool;
+}
+
+/// Resolving an associated type.
+#[cgp_component(ProjectionResolver)]
+#[use_type(HasTyType.Ty)]
+pub trait CanResolveProjection {
+    /// The type that the associated type `ty`, such as `<App as HasErrorType>::Error`, stands for,
+    /// or `None` when the program does not settle it, as for a type parameter or a type without an
+    /// impl of the trait. Lifetimes are erased from the answer.
+    ///
+    /// A type that is no associated type stands for itself, with each associated type inside it
+    /// resolved. It has no answer when the program does not settle one of those.
+    fn resolve_projection(&self, ty: Ty) -> Option<Ty>;
 }

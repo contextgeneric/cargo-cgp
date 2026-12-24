@@ -1,8 +1,12 @@
 //! Reading the type an owner actually supplies for a projected associated type.
 
+use cargo_cgp_facts::{HasTyType, ProjectionResolver, ProjectionResolverComponent};
+use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode, Unnormalized};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
+
+use crate::resolve::query::HasTcx;
 
 /// The concrete type `projection` resolves to (`String` for `<App as HasErrorType>::Error` on a
 /// context that wired `UseType<String>`), or `None` when it does not reduce to one. This is the
@@ -45,4 +49,14 @@ pub fn projected_type<'tcx>(tcx: TyCtxt<'tcx>, alias: Ty<'tcx>) -> Option<Ty<'tc
         return None;
     }
     Some(normalized)
+}
+
+/// Has the trait solver normalize the type, as [`projected_type`] does.
+#[cgp_impl(new NormalizeProjection)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> ProjectionResolver {
+    fn resolve_projection(&self, ty: Ty) -> Option<Ty> {
+        projected_type(self.tcx(), ty)
+    }
 }

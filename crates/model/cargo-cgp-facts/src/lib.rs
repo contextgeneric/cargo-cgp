@@ -30,8 +30,8 @@ pub use namespace::{CanRecognizeNamespace, NamespaceRecognizer, NamespaceRecogni
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};
 pub use path::{CanSplitPath, PathSplitter, PathSplitterComponent};
 pub use solver::{
-    CanCheckHolds, CanCheckHoldsUnder, HoldsChecker, HoldsCheckerComponent, HoldsUnderChecker,
-    HoldsUnderCheckerComponent,
+    CanCheckHolds, CanCheckHoldsUnder, CanResolveProjection, HoldsChecker, HoldsCheckerComponent,
+    HoldsUnderChecker, HoldsUnderCheckerComponent, ProjectionResolver, ProjectionResolverComponent,
 };
 pub use symbol::{CanDecodeSymbol, SymbolDecoder, SymbolDecoderComponent};
 pub use types::{
