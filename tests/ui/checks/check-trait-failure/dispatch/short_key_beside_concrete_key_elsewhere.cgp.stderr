@@ -1,0 +1,29 @@
+error[E0277]: [CGP-E001] missing wiring for `@DrawerComponent.Thin.Circle` on `App`
+  --> src/main.rs:74:9
+   |
+74 |         DrawerComponent: (Thin, Circle),
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@DrawerComponent.Thin.Circle` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanDraw<Thin, Circle>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@DrawerComponent` in `App`
+               └─ [CGP-E113] missing wiring for `@DrawerComponent.Thin.Circle` on `App`
+   = help: the key `@DrawerComponent.Circle` lacks a segment for the parameter `Style` of `DrawerComponent`; write it as `@DrawerComponent.<Style> Style.Circle`
+   = help: wire `@DrawerComponent.Thin.Circle` to a provider in the wiring of `App`
+
+error[E0277]: [CGP-E001] missing wiring for `@DrawerComponent.Thin.Circle` on `Canvas<u8>`
+  --> src/main.rs:80:9
+   |
+80 |         DrawerComponent: (Thin, Circle),
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@DrawerComponent.Thin.Circle` on `Canvas<u8>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanDraw<Thin, Circle>` for context `Canvas<u8>`
+             └─ [CGP-E103] redirect lookup to `@DrawerComponent` in `Canvas<u8>`
+               └─ [CGP-E113] missing wiring for `@DrawerComponent.Thin.Circle` on `Canvas<u8>`
+   = help: a similar key exists in the wiring of `Canvas<u8>`: `@DrawerComponent.Circle`
+   = help: wire `@DrawerComponent.Thin.Circle` to a provider in the wiring of `Canvas<u8>`
+
+For more information about this error, try `rustc --explain E0277`.

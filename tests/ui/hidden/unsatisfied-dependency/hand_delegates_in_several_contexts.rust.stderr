@@ -1,0 +1,127 @@
+error[E0599]: the method `greet` exists for struct `App`, but its trait bounds were not satisfied
+  --> src/main.rs:85:9
+   |
+58 | pub struct App;
+   | -------------- method `greet` not found for this struct because it doesn't satisfy `App: CanGreet` or `App: IsProviderFor<GreeterComponent, App>`
+...
+85 |     App.greet();
+   |         ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Greeter`
+  --> src/main.rs:23:5
+   |
+22 | pub trait CanGreet {
+23 |     fn greet(&self) -> String;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 | }
+   |
+note: trait bound `App: IsProviderFor<GreeterComponent, App>` was not satisfied
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanGreet` defines an item `greet`, perhaps you need to implement it
+  --> src/main.rs:22:1
+   |
+22 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+23 |     fn greet(&self) -> String;
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+85 -     App.greet();
+85 +     App::greet();
+   |
+
+error[E0599]: the method `greet` exists for struct `Service<u16>`, but its trait bounds were not satisfied
+  --> src/main.rs:86:33
+   |
+68 | pub struct Service<T>(pub PhantomData<T>);
+   | --------------------- method `greet` not found for this struct because it doesn't satisfy `Service<u16>: CanGreet` or `_: IsProviderFor<GreeterComponent, Service<u16>>`
+...
+86 |     Service::<u16>(PhantomData).greet();
+   |                                 ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Greeter`
+  --> src/main.rs:23:5
+   |
+22 | pub trait CanGreet {
+23 |     fn greet(&self) -> String;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 | }
+   |
+note: trait bound `Service<u16>: IsProviderFor<GreeterComponent, Service<u16>>` was not satisfied
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanGreet` defines an item `greet`, perhaps you need to implement it
+  --> src/main.rs:22:1
+   |
+22 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+23 |     fn greet(&self) -> String;
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+86 -     Service::<u16>(PhantomData).greet();
+86 +     Service::<u16>::greet();
+   |
+
+error[E0599]: the method `greet` exists for struct `Every`, but its trait bounds were not satisfied
+  --> src/main.rs:87:11
+   |
+78 | pub struct Every;
+   | ---------------- method `greet` not found for this struct because it doesn't satisfy `Every: CanGreet` or `Every: IsProviderFor<GreeterComponent, Every>`
+...
+87 |     Every.greet();
+   |           ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Greeter`
+  --> src/main.rs:23:5
+   |
+22 | pub trait CanGreet {
+23 |     fn greet(&self) -> String;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 | }
+   |
+note: trait bound `Every: IsProviderFor<GreeterComponent, Every>` was not satisfied
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanGreet` defines an item `greet`, perhaps you need to implement it
+  --> src/main.rs:22:1
+   |
+22 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+23 |     fn greet(&self) -> String;
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+87 -     Every.greet();
+87 +     Every::greet();
+   |
+
+For more information about this error, try `rustc --explain E0599`.
