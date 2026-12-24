@@ -9,24 +9,24 @@
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 rewrites the compiler errors that a mistake in wiring them gives. The compiler ends its output with
 the codes of its errors that `rustc --explain` knows. Since the tool merges errors and drops their
-repeats, it writes that footer again for the errors that are left. This crate reads and writes its
-lines:
+repeats, it writes that footer again for the errors that are left. This crate reads the footer's
+lines and decides what each becomes:
 
 ```rust
-use cargo_cgp_explain_footer::{explain_footer_codes, explain_list_text, explain_pointer_text};
+use cargo_cgp_explain_footer::rebuild_footer;
 
-let printed = "Some errors have detailed explanations: E0277, E0599.";
-let mut codes = explain_footer_codes(printed);
-assert_eq!(codes, ["E0277", "E0599"]);
-assert_eq!(explain_list_text(&codes), printed);
-
-// With one code left, the compiler's own line for a single code fits.
-codes.pop();
-assert_eq!(
-    explain_pointer_text(&codes[0], true),
-    "For more information about this error, try `rustc --explain E0277`."
-);
+let printed = [
+    "Some errors have detailed explanations: E0277, E0599.",
+    "For more information about an error, try `rustc --explain E0277`.",
+];
+// Only errors with the code E0599 are left, so the compiler's own line for a single code fits.
+let rebuilt = rebuild_footer(&printed, |code| code == "E0599").unwrap();
+let pointer = "For more information about this error, try `rustc --explain E0599`.";
+assert_eq!(rebuilt, [None, Some(pointer.to_owned())]);
 ```
+
+When a new version of the compiler words the footer in a way that the crate cannot read, the tool
+prints the footer unchanged.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
