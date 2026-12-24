@@ -1,6 +1,6 @@
 //! Wording the recovered conflicting impls into a [`WiringConflict`].
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_wiring_conflicts::{
     DuplicateRedirect, DuplicateWiring, MultipleNamespaces, RedirectCollision, WiringConflict,
 };
 use cargo_cgp_wiring_key::WiringKey;

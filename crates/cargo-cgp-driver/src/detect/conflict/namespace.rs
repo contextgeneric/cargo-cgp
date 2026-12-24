@@ -3,7 +3,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
-use cargo_cgp_error_processing::{DuplicateWiring, WiringConflict};
+use cargo_cgp_wiring_conflicts::{DuplicateWiring, WiringConflict};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 

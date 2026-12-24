@@ -9,16 +9,13 @@
 //!   code, and `notes` and `helps` hold one entry for each note and fix that the error-code catalog
 //!   (`cgp-knowledge-base/cargo-cgp/error-code.md`) says C states for m, each a non-empty sentence
 //!   that is not itself a coded header.
-//! Relies on: the wording tests of these classes, in `wiring.rs`, `undeclared.rs`,
-//!   `cgp_impl_misuse.rs`, `wiring_name.rs`, and `body_mistake.rs`, which pin the text itself.
+//! Relies on: the wording tests of these classes, which pin the text itself.
 
 use cargo_cgp_error_processing::{
     DerivedComponentName, LogFieldForm, LogFieldNotLogValue, MissingUseProvider,
-    PathTypeNotDeclared, ProviderNotDeclared, RedirectCollision, UndeclaredTrait,
-    UnresolvedWiringName, WiringConflict,
+    PathTypeNotDeclared, ProviderNotDeclared, UndeclaredTrait, UnresolvedWiringName,
 };
 use cargo_cgp_plan::ClassPlan;
-use cargo_cgp_wiring_key::WiringKey;
 
 use super::support::plan_class;
 
@@ -48,17 +45,6 @@ fn check_plan(case: &str, plan: &ClassPlan, code: &str, notes: usize, helps: usi
             "{case}: a note or help is a sentence of its own, not a header: {text:?}",
         );
     }
-}
-
-/// A key wired directly, to `provider` when a reader wrote it, that another entry redirects.
-fn redirect(provider: Option<&str>) -> WiringConflict {
-    WiringConflict::RedirectCollision(RedirectCollision {
-        context: "Shop".to_owned(),
-        key: WiringKey::Component("PricerComponent".to_owned()),
-        path: "@shop.PricerComponent".to_owned(),
-        provider: provider.map(str::to_owned),
-        params: Vec::new(),
-    })
 }
 
 /// An undeclared trait whose bound the tool writes as `bound`.
@@ -127,20 +113,6 @@ fn log_field(debug: bool) -> LogFieldNotLogValue {
 #[test]
 fn a_class_plan_holds_an_entry_only_for_a_note_or_fix_it_states() {
     for (case, plan, code, notes, helps) in [
-        (
-            "a redirect collision naming its provider",
-            plan_class(&redirect(Some("FixedPrice"))),
-            "CGP-E013",
-            0,
-            1,
-        ),
-        (
-            "a redirect collision naming no provider",
-            plan_class(&redirect(None)),
-            "CGP-E013",
-            0,
-            0,
-        ),
         (
             "an undeclared trait with a writable bound",
             plan_class(&undeclared(Some("CanPrice"))),

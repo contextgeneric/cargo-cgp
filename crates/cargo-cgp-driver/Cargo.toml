@@ -45,6 +45,7 @@ cargo-cgp-errors = { workspace = true }
 cargo-cgp-fields = { workspace = true }
 cargo-cgp-providers = { workspace = true }
 cargo-cgp-wiring = { workspace = true }
+cargo-cgp-wiring-conflicts = { workspace = true }
 # The text crates that the driver calls itself, each of a single subject.
 cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-candidate-list = { workspace = true }

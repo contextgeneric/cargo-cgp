@@ -7,7 +7,7 @@
 //! `help`'s fix differs by whether the registration was a `#[default_impl]`/`#[prefix]` or a
 //! `cgp_namespace!` re-open. A path key renders in bare `@…` notation (no `Path!(…)` wrapper).
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_wiring_conflicts::{
     OrphanConflict, OrphanTrigger, orphan_conflict_help, plan_orphan_conflict,
 };
 use cargo_cgp_wiring_key::WiringKey;

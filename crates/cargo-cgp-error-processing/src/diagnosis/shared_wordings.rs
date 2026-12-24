@@ -45,6 +45,11 @@ use cargo_cgp_wiring::{
     MissingRedirectWiring, MissingWiring, NameNilPayloadVariant, ReconcileMissingRedirectWiring,
     ReconcileMissingWiring,
 };
+use cargo_cgp_wiring_conflicts::{
+    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OrphanConflict, OverlappingWiring,
+    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOrphanConflict,
+    PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision, WiringConflict,
+};
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
@@ -71,7 +76,6 @@ use crate::diagnosis::macro_less_provider::{
     PlanProviderImplWithoutMacro, ProviderImplWithoutMacro,
 };
 use crate::diagnosis::missing_use_provider::{MissingUseProvider, PlanMissingUseProvider};
-use crate::diagnosis::orphan::{OrphanConflict, PlanOrphanConflict};
 use crate::diagnosis::provider_trait_in_uses::{PlanProviderTraitInUses, ProviderTraitInUses};
 use crate::diagnosis::requirement::{PlanUndeclaredRequirement, UndeclaredRequirement};
 use crate::diagnosis::resolved::{
@@ -82,11 +86,6 @@ use crate::diagnosis::undeclared::{
     CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, PlanUndeclaredTrait, UndeclaredTrait,
 };
 use crate::diagnosis::unimported::{PlanUnimportedAbstractType, UnimportedAbstractType};
-use crate::diagnosis::wiring::{
-    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring,
-    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOverlappingWiring,
-    PlanRedirectCollision, RedirectCollision, WiringConflict,
-};
 use crate::diagnosis::wiring_name::{
     CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ConsumerTraitAsKey,
     DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,

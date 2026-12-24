@@ -33,30 +33,7 @@ pub const FIELD_TYPE_MISMATCH: &str = "CGP-E004";
 /// [`FIELD_TYPE_MISMATCH`].
 pub const ABSTRACT_TYPE_MISMATCH: &str = "CGP-E005";
 
-// Conflicting wiring (`CGP-E010` to `CGP-E019`): the duplicate-key coherence conflict (`E0119`) a
-// `delegate_components!` or `cgp_namespace!` block produces. Each is stamped on the surviving half
-// of the conflict pair; they are separate codes because each has its own fix.
-
-/// `CGP-E010`: the same key is wired more than once directly.
-pub const DUPLICATE_WIRING: &str = "CGP-E010";
-
-/// `CGP-E011`: two entries wire overlapping but distinct keys, so one cannot claim what the other
-/// already covers: a generic entry over a specific one, a key over a namespace forwarding, or a
-/// path that covers another.
-pub const OVERLAPPING_WIRING: &str = "CGP-E011";
-
-/// `CGP-E012`: a context joins more than one namespace (or a bare-key `for` loop, which lowers the
-/// same way), so two blanket forwardings cover every key and overlap.
-pub const MULTIPLE_NAMESPACES: &str = "CGP-E012";
-
-/// `CGP-E013`: a direct wiring collides with an `open` or namespace redirect of the same key, so
-/// the direct entry never takes effect.
-pub const REDIRECT_COLLISION: &str = "CGP-E013";
-
-/// `CGP-E014`: the same key is redirected more than once.
-pub const DUPLICATE_REDIRECT: &str = "CGP-E014";
-
-// Structural mistakes in the wiring and its checks, in the same block (`CGP-E015` onward).
+// Structural mistakes in the wiring and its checks (`CGP-E015` to `CGP-E019`).
 
 /// `CGP-E015`: one `check_components!` table checks the same entry twice. Stamped on the `E0119`
 /// between the two identical check impls the table generates.
@@ -81,11 +58,6 @@ pub const ENTRY_PARAMETERS_NOT_IN_KEY: &str = "CGP-E019";
 
 // Endless lookups and coherence (`CGP-E020` to `CGP-E029`). `CGP-E020` and `CGP-E021` are in
 // `cargo-cgp-wiring-overflow`, which words them.
-
-/// `CGP-E022`: a namespace registration the orphan rule rejects. Stamped on an `E0210` (or its
-/// sibling `E0117`) whose generated impl is a foreign namespace trait implemented for a foreign
-/// key.
-pub const ORPHAN_FOREIGN_NAMESPACE: &str = "CGP-E022";
 
 /// `CGP-E023`: a hand-written impl of a `#[cgp_auto_dispatch]` trait overlaps the macro's blanket
 /// impl, as an impl for `Nil`, for a foreign payload, or for the extensible enum itself does.
@@ -226,4 +198,5 @@ pub const LOG_FIELD_NOT_LOG_VALUE: &str = "CGP-E083";
 // which words the steps.
 
 // The codes of the root causes that a dependency chain ends at (`CGP-E110` onward) are in the
-// crates under `crates/domain/`, which word them.
+// crates under `crates/domain/`, which word them. So are those of each class of mistake that has a
+// crate there.

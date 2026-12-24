@@ -1,6 +1,6 @@
 //! Wording two colliding entries whose keys differ: which key covers the other.
 
-use cargo_cgp_error_processing::{OverlappingWiring, WiringConflict};
+use cargo_cgp_wiring_conflicts::{OverlappingWiring, WiringConflict};
 use cargo_cgp_wiring_key::WiringKey;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode};

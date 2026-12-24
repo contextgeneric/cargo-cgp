@@ -1,8 +1,8 @@
 //! The stage for an orphan-rule namespace registration.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{OrphanConflict, mentions_orphan_param_text};
 use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_wiring_conflicts::{OrphanConflict, mentions_orphan_param_text};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

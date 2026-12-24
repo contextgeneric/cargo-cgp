@@ -154,6 +154,7 @@ dependencies = [
  "cargo-cgp-syntax",
  "cargo-cgp-text-pass",
  "cargo-cgp-wiring",
+ "cargo-cgp-wiring-conflicts",
  "cargo-cgp-wiring-key",
  "cargo-cgp-wiring-overflow",
  "cgp",
@@ -179,7 +180,7 @@ dependencies = [
  "cargo-cgp-providers",
  "cargo-cgp-rewrite",
  "cargo-cgp-wiring",
- "cargo-cgp-wiring-key",
+ "cargo-cgp-wiring-conflicts",
  "cgp",
 ]
 
@@ -378,6 +379,15 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-cause",
  "cargo-cgp-phrase",
+ "cargo-cgp-wiring-key",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-wiring-conflicts"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-plan",
  "cargo-cgp-wiring-key",
  "cgp",
 ]
