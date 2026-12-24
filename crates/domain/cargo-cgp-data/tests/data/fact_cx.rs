@@ -87,6 +87,8 @@ pub struct TestFactCx {
     pub impls: Vec<(&'static str, &'static str)>,
     /// The traits whose requirements hold.
     pub holding: Vec<&'static str>,
+    /// The traits that are not called by one method.
+    pub without_method: Vec<&'static str>,
     /// The payload of each variant, by its tag.
     pub payloads: Vec<(TestTy, TestTy)>,
 }
@@ -330,7 +332,14 @@ impl HoldsChecker {
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl OnlyMethodNamer {
-    fn only_method(&self, trait_did: DefId) -> Option<String> {
+    fn only_method(
+        &self,
+        #[implicit] without_method: &Vec<&'static str>,
+        trait_did: DefId,
+    ) -> Option<String> {
+        if without_method.contains(&trait_did) {
+            return None;
+        }
         let method = match trait_did {
             "FinalizeBuild" => "finalize_build",
             "ToOptional" => "to_optional",

@@ -83,8 +83,8 @@ fn a_programs_own_trait_of_the_name_is_not_read() {
     });
 }
 
-// Property: a tag names the string of its symbol or the position of its index, and another type
-//   names nothing.
+// Property: a tag names the string of its symbol or the position of its index. Another type names
+//   nothing, and neither does an index whose position is a parameter.
 #[test]
 fn a_tag_names_its_string_or_its_position() {
     for (tag, expected) in [
@@ -99,6 +99,9 @@ fn a_tag_names_its_string_or_its_position() {
             assert_eq!(cx.member_name(ty).as_deref(), expected, "`{tag}`");
         });
     }
+    with_subject(SHOP, "Subject<const N: usize> = Index<N>", |cx, ty, _| {
+        assert_eq!(cx.member_name(ty), None, "an open position");
+    });
 }
 
 // Property: the required state is that of the marker which the update's `Mapper` has to be. A type

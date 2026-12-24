@@ -73,6 +73,9 @@ pub fn unknown_field_update(&self, bound: TraitRef) -> Option<Field> {
 ///
 /// No other pair of states has a cause, and neither has a type that is no builder, or a tag that
 /// names no field of the struct.
+///
+/// Precondition: `mismatch` is on the update, and `owner` holds no lifetime that a `for<'a>` around
+/// it introduces. Beside them, that of [`CanPrintTy`].
 #[cgp_fn(CanNameFieldState)]
 #[uses(
     CanReadBuilder,

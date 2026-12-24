@@ -35,8 +35,8 @@ use crate::{
 /// [`unknown_field_update`](crate::CanNameUnknownField::unknown_field_update) names.
 ///
 /// Precondition: `bound` does not hold, or `mismatch` is the one on an associated type of it. No
-/// lifetime in `parent` is one that a `for<'a>` around it introduces. Beside them, that of
-/// [`CanPrintTy`](cargo_cgp_facts::CanPrintTy).
+/// lifetime in `bound` or `parent` is one that a `for<'a>` around it introduces. Beside them, that
+/// of [`CanPrintTy`](cargo_cgp_facts::CanPrintTy).
 #[cgp_fn(CanNameDataCause)]
 #[uses(
     CanReadDataBound,
@@ -65,7 +65,7 @@ pub fn data_cause(
         (DataOperation::UpdateField(tag), Some(mismatch)) => {
             self.field_state_cause(owner, tag, mismatch)
         }
-        // No derive gives a partial value the trait, so it is judged as any other missing trait.
+        // A partial value is no enum to build, so it goes on to the missing trait below.
         (DataOperation::FromVariant(tag), _) if self.read_partial(owner).is_none() => {
             self.built_variant_cause(bound, tag, parent, mismatch)
         }

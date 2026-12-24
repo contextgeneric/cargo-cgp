@@ -38,6 +38,8 @@ pub trait CanNameOnlyMethod {
 pub trait CanFindOptionalConversion {
     /// The call of CGP's `ToOptional` on a value of the type `builder`, or `None` when the program
     /// has no such trait. The requirement of the call need not hold.
+    ///
+    /// Precondition: `builder` holds no lifetime that a `for<'a>` around it introduces.
     fn optional_conversion(&self, builder: Ty) -> Option<DataCall>;
 }
 

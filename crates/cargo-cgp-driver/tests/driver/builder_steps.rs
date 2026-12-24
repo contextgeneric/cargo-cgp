@@ -129,3 +129,24 @@ fn a_step_sets_a_field_of_its_type() {
         &["build_text", "build_unit", "build_label"],
     );
 }
+
+// Concern: a step can give a type that holds a constant or a lifetime of its own, which no
+//   comparison with the field's type settles.
+// Handled: such a step counts as one that sets the field, as one over a type does, also where no
+//   lifetime could make the two types equal. A step of another plain type does not count.
+#[test]
+fn a_step_over_a_constant_or_a_lifetime_sets_the_field() {
+    let items = "#[derive(CgpData)]\n\
+                 pub struct App { pub row: [u8; 2], pub text: String }\n\
+                 #[cgp_fn]\n\
+                 #[builder(row => build_row)]\n\
+                 pub fn row<const N: usize>(&self) -> [u8; N] { [0; N] }\n\
+                 #[cgp_fn]\n\
+                 #[builder(row => build_three)]\n\
+                 pub fn three(&self) -> [u8; 3] { [0; 3] }\n\
+                 #[cgp_fn]\n\
+                 #[builder(text => build_text)]\n\
+                 pub fn text<'a>(&self) -> &'a str { \"\" }";
+    check_setting(items, "App", "row", &["build_row"]);
+    check_setting(items, "App", "text", &["build_text"]);
+}

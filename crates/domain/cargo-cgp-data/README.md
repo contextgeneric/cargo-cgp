@@ -49,9 +49,10 @@ assert_eq!(
 It also finds the cause in a requirement on extensible data. The type of a half-built struct or a
 half-matched enum records which fields are set and which variants are left. `CanNameDataCause` reads
 these states and names the field or the variant that an operation finds in the wrong one, or the
-derive that a type lacks. `CanNameUnknownField` names a field that a builder step sets and the struct
-does not have, and `CanNameUnsetRead` a field that is read before a step has set it. Each asks its context for the facts about the program that it needs, such as which
-builder steps set a field. The compiler side of `cargo-cgp` answers them, so this crate never sees a
+derive that a type lacks. `CanNameUnknownField` names a field that an operation sets or takes
+although the struct has none of that name. `CanNameUnsetRead` names a field that is read before it
+is set. Each asks its context for the facts about the program that it needs, such as which builder
+steps set a field. The compiler side of `cargo-cgp` answers them, so this crate never sees a
 compiler type. Each kind of cause is a plain struct, and a context chooses the provider that words
 it.
 

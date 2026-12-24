@@ -78,7 +78,7 @@ fn a_partial_value_is_named_by_its_kind() {
 }
 
 // Property: a partial value gets the call for one exactly when the obligation above is an operation
-//   on the same value that has such a call, and the call holds.
+//   on the same value that has such a call, the call holds, and both have a method to name.
 #[test]
 fn a_partial_value_gets_the_call_for_one() {
     let extractor = Partial(Extractor, "Shape");
@@ -92,6 +92,12 @@ fn a_partial_value_gets_the_call_for_one() {
         ..TestFactCx::default()
     };
     let failing = TestFactCx::default();
+    let without = |trait_name| TestFactCx {
+        holding: vec!["CanDowncastFields"],
+        without_method: vec![trait_name],
+        ..TestFactCx::default()
+    };
+    let [nameless, replacing_none] = ["CanDowncastFields", "CanDowncast"].map(without);
     let downcast = bound(extractor, "CanDowncast", Named("Round"));
     let on_another = bound(Partial(Extractor, "Round"), "CanDowncast", Named("Round"));
     let upcast = bound(extractor, "CanUpcast", Named("Round"));
@@ -99,6 +105,8 @@ fn a_partial_value_gets_the_call_for_one() {
     for (cx, parent, expected) in [
         (&holding, Some(downcast), Some(call)),
         (&failing, Some(downcast), None),
+        (&nameless, Some(downcast), None),
+        (&replacing_none, Some(downcast), None),
         (&holding, Some(on_another), None),
         (&holding, Some(upcast), None),
         (&holding, Some(clone), None),

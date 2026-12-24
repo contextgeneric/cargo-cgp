@@ -19,7 +19,7 @@ use crate::{
 ///
 /// - On a builder or an extractor, the cause is that the value was given where its struct or enum
 ///   belongs. It has the call that takes such a value, where `parent` is an operation on the same
-///   value that has one.
+///   value that has one, and the call holds for the value.
 /// - On any other type, the cause is that the type lacks the trait. It has the derive where the
 ///   program can add it to the type.
 /// - A trait that no derive implements has no cause.

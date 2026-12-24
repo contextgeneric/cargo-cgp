@@ -84,8 +84,8 @@ pub fn builder_step_method(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
 /// - **A program's own trait:** it lacks a marker.
 ///
 /// Postcondition: every listed method takes `self` and belongs to a local trait with a field or
-/// record marker. A step is also listed when its value or record field holds a type parameter, a
-/// type that cannot be compared.
+/// record marker. A step is also listed when its value or record field holds a parameter of any
+/// kind, since such a type cannot be compared.
 pub fn builder_steps_setting<'tcx>(
     tcx: TyCtxt<'tcx>,
     target: Ty<'tcx>,
@@ -159,7 +159,7 @@ fn field_step_value(tcx: TyCtxt<'_>, step: DefId) -> Option<Ty<'_>> {
         .and_then(|projection| projection.term.as_type())
 }
 
-/// Whether `ty` is `field_ty`, or holds a type parameter, so the two cannot be compared.
+/// Whether `ty` is `field_ty`, or holds a parameter, so the two cannot be compared.
 fn same_or_generic<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, field_ty: Ty<'tcx>) -> bool {
     ty.has_param() || tcx.erase_and_anonymize_regions(ty) == field_ty
 }
