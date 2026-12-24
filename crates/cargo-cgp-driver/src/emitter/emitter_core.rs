@@ -52,7 +52,7 @@ pub mod emitter_core_types {
         /// surfaces at many sites is shown once and its identical re-reports are suppressed (see
         /// [`finish`](Self::finish)). The keys (the recovered root cause for a resolved diagnostic,
         /// the rendered text for a declined-but-rewritten one, and the coded header) live with the
-        /// ledger in the rustc-free crate.
+        /// ledger in `cargo-cgp-dedup`.
         pub dedup: DedupLedger,
         /// The primary spans of every CGP wiring failure this emitter has recognized this
         /// compilation, written by the tails and read by the `?`-cascade stage

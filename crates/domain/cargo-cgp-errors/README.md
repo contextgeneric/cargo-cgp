@@ -9,8 +9,8 @@
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and it lets a
 type choose how it turns an error of another library into its own. Some ways need to know what kind
 of error the source is. A type outside Rust's `Error` trait says so only when its own crate declares
-its kind. When neither holds, `cargo-cgp` names the source and the ways to raise it. This crate
-holds that cause with its sentence, code, and suggested fixes:
+its kind. When neither holds, `cargo-cgp` names the source, and each way to raise it that it can
+confirm. This crate holds that cause with its sentence, code, and suggested fixes:
 
 ```rust
 use cargo_cgp_cause::{

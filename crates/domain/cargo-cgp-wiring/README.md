@@ -8,8 +8,9 @@
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and a type
 chooses its implementations in a table called its wiring. A trait does not work on a type whose
-wiring lacks an entry that the trait needs. `cargo-cgp` then states the missing entry and says what
-to write. This crate holds those causes with their sentences, codes, and suggested fixes:
+wiring lacks an entry that the trait needs. `cargo-cgp` then states the missing entry, and says what
+to write when the entry's key can be written out. This crate holds those causes with their
+sentences, codes, and suggested fixes:
 
 ```rust
 use cargo_cgp_cause::{

@@ -1,9 +1,8 @@
 //! Tests for the flush's coalescing.
 //!
 //! Each test builds its buffer by hand over one in-memory source file, so the carets fall on known
-//! positions. The wording of a block is the error-processing crate's and is pinned there; these
-//! check what the flush decides: which entries become one block, where it sits, and what it
-//! carries.
+//! positions. The rustc-free crates word a block, and their tests pin the wording; these check what
+//! the flush decides: which entries become one block, where it sits, and what it carries.
 
 use cargo_cgp_cause::{Cause, ChainNode, DepNode, Subject};
 use cargo_cgp_driver::emitter::{
