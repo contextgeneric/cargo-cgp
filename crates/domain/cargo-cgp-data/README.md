@@ -9,8 +9,8 @@
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and it can also
 build a struct field by field and match an enum variant by variant. An operation on such a value can
 fail because a field is not set yet, or because the enum lacks a variant. `cargo-cgp` then names the
-field or the variant. This crate holds those causes with their sentences, codes, and suggested
-fixes:
+field or the variant. This crate holds these and the other causes in the state of such a value, in
+an enum's variants, or in a missing derive, with their sentences, codes, and suggested fixes:
 
 ```rust
 use cargo_cgp_cause::{

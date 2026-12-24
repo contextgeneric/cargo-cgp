@@ -8,8 +8,9 @@
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, called
 providers, and the wiring of a type names the provider for each trait. The named type may be no
-provider of that trait, or a provider for other types than the wiring uses it with. `cargo-cgp` then
-says so and names what fits. This crate holds those causes with their sentences, codes, and
+provider of that trait, or a provider for other types than the wiring uses it with. An entry written
+by hand may also lack the second impl that CGP's macro writes beside it. `cargo-cgp` then says so,
+and names what to write where it can. This crate holds those causes with their sentences, codes, and
 suggested fixes:
 
 ```rust

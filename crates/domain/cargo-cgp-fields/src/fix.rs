@@ -17,8 +17,8 @@ pub struct FieldFix {
     /// `HasField<Symbol!("height"), Value = f64>`), or `None` when no requirement states a concrete
     /// one.
     pub ty: Option<String>,
-    /// A field the struct carries whose name is a likely slip of the missing one
-    /// (`similar_name`), such as `first_name` for `frist_name`.
+    /// A field the struct carries whose name is a likely slip of the missing one (`similar_name` in
+    /// `cargo-cgp-similar`), such as `first_name` for `frist_name`.
     pub similar: Option<String>,
     /// The `Index<N>` tag of the tuple field the missing field's name is the position of, when the
     /// struct is a tuple struct and the tag was written as `Symbol!("N")`.

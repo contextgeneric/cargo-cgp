@@ -115,7 +115,8 @@ fn key_segment_fix_declines_a_path_without_one_segment_per_parameter() {
     assert_eq!(key_segment_fix(facts), None);
 }
 
-// Property: the p23 case names the `Code` parameter and the generic key that p23b compiles.
+// Property: a handler's key that keys the input alone names the `Code` parameter, with the generic
+// key that supplies its segment.
 #[test]
 fn key_segment_fix_names_the_code_parameter_for_a_handler_key() {
     let facts = KeySegmentFacts {

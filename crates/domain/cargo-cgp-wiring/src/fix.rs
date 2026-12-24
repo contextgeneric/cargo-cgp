@@ -7,8 +7,8 @@ use crate::{KeySegment, RoutingHint};
 /// and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct MissingWiringFix {
-    /// A key the context wires that is a likely slip of the missing one
-    /// (`similar_key`).
+    /// A key the context wires that is a likely slip of the missing one (`similar_key` in
+    /// `cargo-cgp-similar`).
     pub similar: Option<String>,
     /// The statement the context's wiring lacks when no lookup reaches the entries it wires for the
     /// component ([`routing_hint`](fn@crate::routing_hint)).
@@ -19,9 +19,8 @@ pub struct MissingWiringFix {
 /// for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct MissingRedirectWiringFix {
-    /// A key the context wires that is a likely slip of the missing path
-    /// (`similar_key`), such as `@App.GreeterComponent` for
-    /// `@app.GreeterComponent`.
+    /// A key the context wires that is a likely slip of the missing path (`similar_key` in
+    /// `cargo-cgp-similar`), such as `@App.GreeterComponent` for `@app.GreeterComponent`.
     pub similar: Option<String>,
     /// The generic key the near miss should be written as, when it lacks a segment for one of its
     /// component's parameters ([`key_segment_fix`](fn@crate::key_segment_fix)), for a
