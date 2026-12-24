@@ -2,8 +2,9 @@
 
 use cargo_cgp_error_processing::{
     CanMergeCauses as _, DepNode, Field, FieldFix, FieldIssue, Leaf, NotAProvider, NotAProviderFix,
-    PartialKind, PartialValue, RenderNode as _, Subject, coalesce_underived_fields,
+    RenderNode as _, Subject, coalesce_underived_fields,
 };
+use cargo_cgp_partial::{PartialKind, PartialValue};
 
 use super::support::{Cause, ChainNode, LeafCx, causes_of, describe_cause, field_leaf, identity};
 

@@ -1,10 +1,10 @@
 //! Causes in extensible data: a builder's or an extractor's state, an enum's variants, or a missing
 //! data trait.
 
+use cargo_cgp_partial::PartialKind;
 use cgp::prelude::*;
 
 use crate::diagnosis::leaf::{StepsFix, SuggestedCall};
-use crate::diagnosis::node::PartialKind;
 
 /// A cause in extensible data. Each variant has the name it has in
 /// [`Leaf`](crate::diagnosis::Leaf), so the enum widens into that one.

@@ -94,6 +94,7 @@ dependencies = [
  "cargo-cgp-macro-names",
  "cargo-cgp-missing-field",
  "cargo-cgp-order",
+ "cargo-cgp-partial",
  "cargo-cgp-plan",
  "cargo-cgp-postprocess",
  "cargo-cgp-resugar-text",
@@ -115,6 +116,7 @@ dependencies = [
  "cargo-cgp-borrow-shape",
  "cargo-cgp-coded-header",
  "cargo-cgp-item-names",
+ "cargo-cgp-partial",
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
  "cargo-cgp-rewrite",
@@ -171,6 +173,13 @@ name = "cargo-cgp-order"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-byte-range",
+]
+
+[[package]]
+name = "cargo-cgp-partial"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-phrase",
 ]
 
 [[package]]

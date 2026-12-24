@@ -6,11 +6,12 @@ use cargo_cgp_error_processing::{
     Adapter, CanClearFix as _, CanOmitStep as _, CanRecognizeUnimplementedProvider as _,
     CanReconcileCause as _, CopiedFieldFix, CoreProviderHint, ErrorKindFix, ErrorRoute, FieldFix,
     FieldTypeMismatch, FieldlessVariant, FormatTrait, KeySegment, Leaf, MissingDispatchEntry,
-    MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix, NotAProviderFix, PartialKind,
+    MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix, NotAProviderFix,
     PartialLacksDataTrait, ProvidedComponent, ProviderForOtherArguments, RoutingHint,
     SuggestedCall, UnboundedParameter, UnderivedFields, VariantAlreadyExtracted,
     VariantTypeMismatch, VariantsNotExtracted,
 };
+use cargo_cgp_partial::PartialKind;
 use cgp::core::field::traits::{HasFields, StaticString};
 use cgp::core::field::types::{Either, Field, Void};
 

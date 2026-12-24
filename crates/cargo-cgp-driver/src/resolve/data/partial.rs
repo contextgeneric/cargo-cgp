@@ -1,10 +1,10 @@
 //! Reading a partial value's presence markers back into the fields or variants they track.
 
-use cargo_cgp_error_processing::{PartialKind, PartialValue};
 use cargo_cgp_item_names::{
     CGP_FIELD_CRATE, IS_MUT_TYPE, IS_NOTHING_TYPE, IS_OPTIONAL_TYPE, IS_PRESENT_TYPE, IS_REF_TYPE,
     IS_VOID_TYPE, MAP_TYPE_TRAIT, PARTIAL_DATA_TARGET, PARTIAL_DATA_TRAIT,
 };
+use cargo_cgp_partial::{PartialKind, PartialValue};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::query::{find_cgp_trait, is_cgp_item, owner_has_impl_of, projected_type};

@@ -1,9 +1,8 @@
 //! The extensible-data causes: their sentences and codes, how several merge, the derive and method
-//! `help`s, the data class headline, and the partial value a chain hop names in words.
+//! `help`s, and the data class headline.
 
-use cargo_cgp_error_processing::{
-    CanOmitStepOfCauses as _, FieldSteps, PartialKind, PartialValue, StepsFix, SuggestedCall,
-};
+use cargo_cgp_error_processing::{CanOmitStepOfCauses as _, FieldSteps, StepsFix, SuggestedCall};
+use cargo_cgp_partial::{PartialKind, PartialValue};
 
 use super::*;
 
@@ -353,48 +352,6 @@ fn a_variant_payload_mismatch_is_its_blocks_headline() {
         Some("[CGP-E050] variant `Foo` on `FooBarBaz` has type `u32`, but `u64` is required")
     );
     assert!(!notes(&plan)[0].contains("root cause:"));
-}
-
-// Property: a partial value is named in words by its target and the members it holds set, optional,
-//   or extracted, never by its generated type (`PartialValue::describe`'s doc).
-#[test]
-fn a_partial_value_is_named_in_words() {
-    let builder = |marked: &[&str], optional: &[&str]| PartialValue {
-        kind: PartialKind::Builder,
-        target: "Person".to_owned(),
-        marked: marked.iter().map(|name| (*name).to_owned()).collect(),
-        optional: optional.iter().map(|name| (*name).to_owned()).collect(),
-    };
-    assert_eq!(
-        builder(&[], &[]).describe(),
-        "the builder of `Person` with no field set"
-    );
-    assert_eq!(
-        builder(&["first_name"], &[]).describe(),
-        "the builder of `Person` with `first_name` set"
-    );
-    assert_eq!(
-        builder(&["first_name"], &["last_name"]).describe(),
-        "the builder of `Person` with `first_name` set and `last_name` optional"
-    );
-    let extractor = |kind, marked: &[&str]| PartialValue {
-        kind,
-        target: "Shape".to_owned(),
-        marked: marked.iter().map(|name| (*name).to_owned()).collect(),
-        optional: Vec::new(),
-    };
-    assert_eq!(
-        extractor(PartialKind::Extractor, &[]).describe(),
-        "the extractor of `Shape`"
-    );
-    assert_eq!(
-        extractor(PartialKind::Extractor, &["Circle"]).describe(),
-        "the extractor of `Shape` with `Circle` ruled out"
-    );
-    assert_eq!(
-        extractor(PartialKind::RefExtractor, &["Circle"]).describe(),
-        "the reference extractor of `Shape` with `Circle` ruled out"
-    );
 }
 
 /// The steps that set each field of `fields`, needed before `before`.

@@ -6,10 +6,11 @@ use cargo_cgp_error_processing::{
     CoreProviderHint, DataTraitUnimplemented, DispatchMismatchOwner, ErrorKindFix, ErrorRoute,
     Field, FieldAlreadySet, FieldFix, FieldIssue, FieldNotOptional, FieldSteps, FieldsNotSet,
     FormatTrait, KeySegment, Leaf, MissingRedirectWiring, MissingRedirectWiringFix, MissingVariant,
-    MissingWiring, MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix, PartialKind,
+    MissingWiring, MissingWiringFix, NilPayloadFix, NotAProvider, NotAProviderFix,
     PartialLacksDataTrait, PayloadFix, PayloadWithoutTrait, ProvidedComponent, RoutingHint,
     SourceWithoutErrorKind, StepsFix, SuggestedCall, WiringWithoutProviderFor,
 };
+use cargo_cgp_partial::PartialKind;
 
 use super::support::{cause_code, describe_cause, identity};
 

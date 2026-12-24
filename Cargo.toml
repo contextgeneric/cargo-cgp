@@ -31,6 +31,7 @@ members  = [
     "crates/model/cargo-cgp-plan",
     "crates/model/cargo-cgp-wiring-key",
     "crates/model/cargo-cgp-borrow-shape",
+    "crates/model/cargo-cgp-partial",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -144,6 +145,8 @@ cargo-cgp-plan = { version = "0.1.0", path = "crates/model/cargo-cgp-plan" }
 cargo-cgp-wiring-key = { version = "0.1.0", path = "crates/model/cargo-cgp-wiring-key" }
 # How a type is borrowed in place of a copy, for the helps on a field that is not `Copy`.
 cargo-cgp-borrow-shape = { version = "0.1.0", path = "crates/model/cargo-cgp-borrow-shape" }
+# A partial value of extensible data, a builder or an extractor, named in words.
+cargo-cgp-partial = { version = "0.1.0", path = "crates/model/cargo-cgp-partial" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

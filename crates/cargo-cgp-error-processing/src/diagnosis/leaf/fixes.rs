@@ -1,9 +1,9 @@
 //! The facts a leaf carries for its `help`s alone, which are not part of its identity.
 
 use cargo_cgp_borrow_shape::BorrowShape;
+use cargo_cgp_partial::PartialValue;
 
 use crate::diagnosis::leaf::{KeySegment, RoutingHint};
-use crate::diagnosis::node::PartialValue;
 
 /// What a missing field's `help`s can name. It rides on a
 /// [`Leaf::Field`](crate::diagnosis::Leaf::Field) but is not part of the leaf's identity, which

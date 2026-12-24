@@ -3,9 +3,9 @@
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_error_processing::{
     Adapter, CopiedFieldFix, CoreProviderHint, DispatchMismatchOwner, ErrorKindFix, ErrorRoute,
-    FieldFix, FormatTrait, KeySegment, PartialKind, PayloadFix, ProvidedComponent, RoutingHint,
-    SuggestedCall,
+    FieldFix, FormatTrait, KeySegment, PayloadFix, ProvidedComponent, RoutingHint, SuggestedCall,
 };
+use cargo_cgp_partial::PartialKind;
 
 use super::super::support::below_fieldless_variant;
 use super::*;
@@ -1302,7 +1302,8 @@ fn dyn_bound(hint: cargo_cgp_error_processing::BoundHint) -> Leaf {
 //   `CGP-E117`).
 #[test]
 fn a_use_dyn_field_bound_names_what_the_field_must_hold() {
-    use cargo_cgp_error_processing::{BoundHint, PartialValue};
+    use cargo_cgp_error_processing::BoundHint;
+    use cargo_cgp_partial::PartialValue;
     assert_eq!(
         fix_help_messages(&[app_cause(dyn_bound(BoundHint::DynField {
             field: "greeter".to_owned(),

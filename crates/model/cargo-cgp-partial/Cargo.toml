@@ -1,0 +1,18 @@
+[package]
+name         = "cargo-cgp-partial"
+description  = "A partially built record or partially matched enum of CGP, named in words, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-phrase = { workspace = true }
+
+[lints]
+workspace = true

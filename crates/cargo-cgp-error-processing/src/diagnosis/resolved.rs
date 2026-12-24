@@ -6,6 +6,7 @@
 
 use std::ops::Deref;
 
+use cargo_cgp_partial::PartialValue;
 use cgp::prelude::*;
 
 use crate::diagnosis::cause::{
@@ -13,9 +14,7 @@ use crate::diagnosis::cause::{
     HasLeafType,
 };
 use crate::diagnosis::leaf::RealLeaf;
-use crate::diagnosis::node::{
-    __ChainNode, ChainNode, DepNode, HasChainTypes, PartialValue, Subject,
-};
+use crate::diagnosis::node::{__ChainNode, ChainNode, DepNode, HasChainTypes, Subject};
 
 /// The causes of a failure, beside the functions that keep one cause for each distinct leaf.
 #[cgp_module(CanMergeCauses)]

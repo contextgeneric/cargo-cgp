@@ -2,8 +2,8 @@
 
 use cargo_cgp_error_processing::{
     DataTraitUnimplemented, Field, FieldAlreadySet, FieldFix, FieldIssue, FieldNotOptional,
-    FieldSteps, FieldsNotSet, Leaf, MissingVariant, PartialKind, PartialLacksDataTrait, StepsFix,
-    SuggestedCall, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    FieldSteps, FieldsNotSet, Leaf, MissingVariant, PartialLacksDataTrait, StepsFix, SuggestedCall,
+    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 use cargo_cgp_item_names::{
     BUILD_FIELD_DERIVE, CGP_FIELD_CRATE, CGP_FIELD_EXTRA_CRATE, EXTRACT_FIELD_DERIVE,
@@ -11,6 +11,7 @@ use cargo_cgp_item_names::{
     FROM_VARIANT_TRAIT, MAPPER_ASSOC, PARTIAL_VALUE_OPERATIONS, TO_OPTIONAL_TRAIT,
     UPDATE_FIELD_TRAIT, VALUE_ASSOC,
 };
+use cargo_cgp_partial::PartialKind;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
 
