@@ -1,0 +1,37 @@
+error[E0119]: conflicting implementations of trait `__CheckApp<ShowerComponent, &'static str>` for type `App`
+  --> src/main.rs:48:1
+   |
+48 | // check_components! {
+49 | ||     App {
+50 | ||         ShowerComponent: &'static str,
+   | ||_______________________- first implementation here
+51 | |          ShowerComponent: &'static str,
+   | |________________________^ conflicting implementation for `App`
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CheckShop<ShowerComponent, (BTreeMap<u8, u8>, Cons<u8, Cons<u16, Nil>>)>` for type `Shop`
+  --> src/main.rs:64:1
+   |
+64 | // check_components! {
+65 | ||     Shop {
+66 | ||         ShowerComponent: (std::collections::BTreeMap<u8, u8>, Product![u8, u16]),
+   | ||_______________________- first implementation here
+67 | |          ShowerComponent: (std::collections::BTreeMap<u8, u8>, Product![u8, u16]),
+   | |________________________^ conflicting implementation for `Shop`
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CheckBorrowed<ReaderComponent, (Life<'_>, u8)>` for type `Borrowed<'_>`
+  --> src/main.rs:80:1
+   |
+80 | // check_components! {
+81 | ||     <'a> Borrowed<'a> {
+82 | ||         ReaderComponent: (Life<'a>, u8),
+   | ||_______________________- first implementation here
+83 | |          ReaderComponent: (Life<'a>, u8),
+   | |________________________^ conflicting implementation for `Borrowed<'_>`
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.
