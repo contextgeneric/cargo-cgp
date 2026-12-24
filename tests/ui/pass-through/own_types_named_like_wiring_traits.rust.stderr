@@ -1,0 +1,27 @@
+warning: unused import: `cgp::prelude::*`
+ --> src/main.rs:9:5
+  |
+9 | use cgp::prelude::*;
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0119]: conflicting implementations of trait `Report` for type `IsProviderForReport`
+  --> src/main.rs:18:1
+   |
+15 | impl Report for IsProviderForReport {}
+   | ----------------------------------- first implementation here
+...
+18 | impl Report for IsProviderForReport {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `IsProviderForReport`
+
+error[E0119]: conflicting implementations of trait `Report` for type `DelegateComponentReport`
+  --> src/main.rs:25:1
+   |
+22 | impl Report for DelegateComponentReport {}
+   | --------------------------------------- first implementation here
+...
+25 | impl Report for DelegateComponentReport {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `DelegateComponentReport`
+
+For more information about this error, try `rustc --explain E0119`.

@@ -1,0 +1,9 @@
+error[E0207]: [CGP-E018] `#[default_impl]` cannot register `ShowWithDisplay` for `@app.ShowImplComponent`, because the provider's impl is generic over `T`
+  --> src/main.rs:27:6
+   |
+27 | impl<T: Display> ShowImpl<T> {
+   |      ^
+   |
+   = help: write `ShowWithDisplay`'s impl for `@app.ShowImplComponent` alone, in the concise `#[cgp_impl]` form without `T`
+
+For more information about this error, try `rustc --explain E0207`.

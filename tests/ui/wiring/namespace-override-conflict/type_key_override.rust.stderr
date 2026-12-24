@@ -1,0 +1,30 @@
+error[E0119]: conflicting implementations of trait `DelegateComponent<String>` for type `App`
+  --> src/main.rs:32:9
+   |
+30 |         namespace Base;
+   |                   ---- first implementation here
+31 |
+32 |         String: Second,
+   |         ^^^^^^ conflicting implementation for `App`
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<String, _, _>` for type `App`
+  --> src/main.rs:32:9
+   |
+30 |         namespace Base;
+   |                   ---- first implementation here
+31 |
+32 |         String: Second,
+   |         ^^^^^^ conflicting implementation for `App`
+   |
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<std::string::String, _, _>` for type `First`
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<std::string::String, _, _>` for type `Second`
+
+error[E0119]: conflicting implementations of trait `Child<_>` for type `String`
+  --> src/main.rs:39:9
+   |
+38 |     new Child: Base {
+   |                ---- first implementation here
+39 |         String: Second,
+   |         ^^^^^^ conflicting implementation for `String`
+
+For more information about this error, try `rustc --explain E0119`.

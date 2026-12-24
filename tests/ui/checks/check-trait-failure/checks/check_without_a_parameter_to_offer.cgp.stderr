@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] `ShowList` implements `Shower` only with `T = Vec<_>`, not `T = ()`
+  --> src/main.rs:37:9
+   |
+37 |         ShowerComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E127] `ShowList` implements `Shower` only with `T = Vec<_>`, not `T = ()`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<()>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<()>` with context `App` for provider `ShowList`
+               └─ [CGP-E127] `ShowList` implements `Shower` only with `T = Vec<_>`, not `T = ()`
+
+For more information about this error, try `rustc --explain E0277`.
