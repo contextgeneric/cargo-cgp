@@ -14,10 +14,11 @@ use cargo_cgp_cause::{
 use cargo_cgp_facts::{
     AbstractTypeReaderComponent, ByteRangeReaderComponent, ComponentKeyReaderComponent,
     ComponentParamsReaderComponent, ConsumerTraitFinderComponent, DefIdTypeProviderComponent,
-    ItemNamerComponent, KeyedTraitFinderComponent, ObligationTypeProviderComponent,
-    OwnNameKeyDescriberComponent, OwnerImplFinderComponent, PathSplitterComponent,
-    ProviderTraitFinderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
-    TraitRefTypeProviderComponent, TyTypeProviderComponent, WiringEntryListerComponent,
+    ItemNamerComponent, KeyedTraitFinderComponent, NamespaceRecognizerComponent,
+    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnerImplFinderComponent,
+    PathSplitterComponent, ProviderTraitFinderComponent, SpanTypeProviderComponent,
+    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -30,8 +31,8 @@ use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     DecodeSymbolFromTy, DescribeKeyTrimmed, FindOwnerAmongImpls, ListEntriesFromImpls,
     NameItemByDefId, ReadAbstractTypeImpls, ReadConsumerBlanket, ReadProviderBlanket,
-    ReadProviderGenerics, ReadRangeOfSpan, SearchConsumerBlankets, SearchProviderBlankets,
-    SplitPathCons,
+    ReadProviderGenerics, ReadRangeOfSpan, RecognizeNamespaceByImpls, SearchConsumerBlankets,
+    SearchProviderBlankets, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -67,6 +68,7 @@ delegate_components! {
         KeyedTraitFinderComponent: SearchProviderBlankets,
         ComponentParamsReaderComponent: ReadProviderGenerics,
         AbstractTypeReaderComponent: ReadAbstractTypeImpls,
+        NamespaceRecognizerComponent: RecognizeNamespaceByImpls,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -98,6 +100,7 @@ check_components! {
         KeyedTraitFinderComponent,
         ComponentParamsReaderComponent,
         AbstractTypeReaderComponent,
+        NamespaceRecognizerComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,

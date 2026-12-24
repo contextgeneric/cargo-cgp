@@ -74,6 +74,7 @@ More questions have a trait each:
 - **Wiring:** `CanListWiringEntries` asks which entries a program's wiring holds. Each comes back as
   a `WiringEntry`, with the impl behind it, its table, and its key. `CanDescribeKeyByOwnName` asks
   how the program wrote a key, and `CanSplitPath` for the first segment of a key that is a path.
+  `CanRecognizeNamespace` asks whether a trait is a namespace.
 - **Impls:** `CanFindOwnerImpl` asks whether a type implements a trait by an impl of its own.
 
 In `cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from

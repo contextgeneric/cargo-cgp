@@ -1,10 +1,12 @@
 //! Recognizing a namespace lookup trait by its shape and its evidence of CGP.
 
+use cargo_cgp_facts::{HasDefIdType, NamespaceRecognizer, NamespaceRecognizerComponent};
 use cargo_cgp_item_names::DELEGATE_ASSOC;
+use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{is_cgp_crate_trait, is_component_marker, is_path_cons};
+use crate::resolve::query::{HasTcx, is_cgp_crate_trait, is_component_marker, is_path_cons};
 
 /// Whether `def_id` is a **namespace lookup trait**: the fingerprint every `cgp_namespace!`
 /// (and the built-in `DefaultNamespace`/`DefaultImpls*`) generates: a trait whose *only*
@@ -66,4 +68,14 @@ pub fn namespace_has_cgp_evidence(tcx: TyCtxt<'_>, def_id: DefId, depth: u32) ->
                         && namespace_has_cgp_evidence(tcx, parent, depth + 1)
                 })
     })
+}
+
+/// Recognizes a namespace by its form and its impls, as [`is_namespace_lookup_trait`] does.
+#[cgp_impl(new RecognizeNamespaceByImpls)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> NamespaceRecognizer {
+    fn is_namespace(&self, trait_did: DefId) -> bool {
+        is_namespace_lookup_trait(self.tcx(), trait_did)
+    }
 }

@@ -13,6 +13,7 @@ pub mod generated_names;
 pub mod help;
 pub mod keys;
 pub mod leaf_cx;
+pub mod namespaces;
 pub mod order;
 pub mod owner_impls;
 pub mod paths;
