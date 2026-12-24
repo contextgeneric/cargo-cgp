@@ -24,6 +24,7 @@ fn program(traits: &[&'static str], impls: &[TestBound]) -> TestFactCx {
             .iter()
             .map(|&provider_trait| TestComponent {
                 provider_trait,
+                consumer_trait: None,
                 params: &["Context"],
             })
             .collect(),
@@ -84,6 +85,7 @@ fn an_ordinary_trait_or_a_parameter_names_nothing() {
     cx.ordinary_traits = vec!["Plain", "Plain", "Plain"];
     cx.components.push(TestComponent {
         provider_trait: "Shower",
+        consumer_trait: None,
         params: &["Context", "Value"],
     });
     assert_eq!(named(&cx, say_all("Greeter", &[APP])), ["Waver"]);

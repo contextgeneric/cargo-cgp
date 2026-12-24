@@ -9,8 +9,8 @@ use cargo_cgp_item_names::{
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::{
-    CanDecideDelegateLeaf as _, CanFindProvidedComponents as _, CanFindWrappingAdapters as _,
-    DelegateLeafShape, NotAProvider, NotAProviderFix, UnmetLookup,
+    CanDecideCoreProviderHint as _, CanDecideDelegateLeaf as _, CanFindProvidedComponents as _,
+    CanFindWrappingAdapters as _, DelegateLeafShape, NotAProvider, NotAProviderFix, UnmetLookup,
 };
 use cargo_cgp_wiring::{
     CanDecideNamespaceLookup as _, CanNameMissingComponent as _, CanNameMissingEntry as _,
@@ -22,8 +22,8 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::classify::{
     bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
-    core_provider_hint, dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type,
-    has_named_fields, required_field_type, similar_field, tuple_index_tag, unset_builder_field,
+    dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type, has_named_fields,
+    required_field_type, similar_field, tuple_index_tag, unset_builder_field,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::fold_empty_lists;
@@ -166,7 +166,7 @@ fn delegate_component_leaf<'tcx>(
                 fix: NotAProviderFix {
                     adapters: cx.wrapping_adapters(parent),
                     provides: cx.provided_components(parent),
-                    core: core_provider_hint(tcx, parent),
+                    core: cx.core_provider_hint(parent),
                 },
             })
         }

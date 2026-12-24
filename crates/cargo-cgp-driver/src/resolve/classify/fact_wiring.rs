@@ -8,11 +8,11 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
-    AdapterReaderComponent, BlanketDeadEndRecognizerComponent, DispatchLookupRecognizerComponent,
-    ImplMatcherComponent, JudgeEachArgument, KeyMatcherComponent, OtherArgumentsFinderComponent,
-    ProvidedTraitFinderComponent, ProviderForImplFinderComponent,
-    ProviderRequirementReaderComponent, ProviderSlotReaderComponent, SlotCheckerComponent,
-    WrittenDelegateReaderComponent,
+    AdapterReaderComponent, BlanketDeadEndRecognizerComponent, CoreProviderReaderComponent,
+    DispatchLookupRecognizerComponent, ImplMatcherComponent, JudgeEachArgument,
+    KeyMatcherComponent, OtherArgumentsFinderComponent, ProvidedTraitFinderComponent,
+    ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
+    ProviderSlotReaderComponent, SlotCheckerComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_wiring::{
     NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
@@ -23,8 +23,9 @@ use cgp::prelude::*;
 use crate::resolve::classify::{
     AskWithProvider, CompareKeyDefinitions, CompareWithoutLifetimes, MatchOneArgument,
     ReadAdaptingImpls, ReadBoundOfJoin, ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound,
-    ReadShapeOfTy, ReadUnexpandedImpl, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
-    SearchEveryTrait, SearchProviderForImpls, SearchRegistrations, SpellPathCons,
+    ReadShapeOfTy, ReadUnexpandedImpl, RecognizeByDefinition, RecognizeDeadEndByOwnImpl,
+    RecognizeTableInParent, SearchEveryTrait, SearchProviderForImpls, SearchRegistrations,
+    SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
@@ -49,6 +50,7 @@ delegate_components! {
         AdapterReaderComponent: ReadAdaptingImpls,
         SlotCheckerComponent: AskWithProvider,
         ProvidedTraitFinderComponent: SearchEveryTrait,
+        CoreProviderReaderComponent: RecognizeByDefinition,
         PathRendererComponent: SpellPathCons,
         SegmentComparerComponent: CompareWithoutLifetimes,
         NamespaceJoinReaderComponent: ReadBoundOfJoin,
@@ -76,6 +78,7 @@ check_components! {
         AdapterReaderComponent,
         SlotCheckerComponent,
         ProvidedTraitFinderComponent,
+        CoreProviderReaderComponent,
         PathRendererComponent,
         SegmentComparerComponent,
         NamespaceJoinReaderComponent,

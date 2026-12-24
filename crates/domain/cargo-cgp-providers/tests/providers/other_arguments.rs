@@ -15,6 +15,7 @@ const SHOW: TestTy = Named("Show");
 fn program(impls: &[(&'static str, &'static [TestTy; 3])]) -> TestFactCx {
     let shower = TestComponent {
         provider_trait: "Shower",
+        consumer_trait: None,
         params: &["'a", "Context", "Value"],
     };
     TestFactCx {

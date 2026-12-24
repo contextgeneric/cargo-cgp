@@ -5,6 +5,7 @@
 mod adapters;
 mod answer;
 mod code;
+mod core_provider;
 mod delegate_leaf_shape;
 mod describe;
 mod fix;
@@ -24,6 +25,10 @@ pub use adapters::{
 pub use answer::RecognizeNotAProvider;
 pub use code::{
     DEP_NOT_A_PROVIDER, DEP_PROVIDER_FOR_OTHER_ARGUMENTS, DEP_WIRING_WITHOUT_PROVIDER_FOR,
+};
+pub use core_provider::{
+    CanDecideCoreProviderHint, CanReadCoreProvider, CoreProvider, CoreProviderReader,
+    CoreProviderReaderComponent,
 };
 pub use delegate_leaf_shape::{CanDecideDelegateLeaf, DelegateLeafShape};
 pub use describe::{

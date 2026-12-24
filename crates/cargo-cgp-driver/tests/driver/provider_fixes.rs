@@ -1,9 +1,9 @@
 //! What serves a slot whose wired type is no provider, over impls that the compiler collected.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::classify::core_provider_hint;
 use cargo_cgp_providers::{
-    Adapter, CanFindProvidedComponents as _, CanFindWrappingAdapters as _, ProvidedComponent,
+    Adapter, CanDecideCoreProviderHint as _, CanFindProvidedComponents as _,
+    CanFindWrappingAdapters as _, ProvidedComponent,
 };
 use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
@@ -221,7 +221,7 @@ const CORE: &str = "use cgp::core::component::{RedirectLookup, UseDispatch};\n\
 fn check_no_hint(name: &str, types: &str) {
     with_obligation(CORE, name, types, |cx, parent| {
         assert_eq!(
-            core_provider_hint(cx.tcx, parent),
+            cx.core_provider_hint(parent),
             None,
             "`{name}` for `{types}`"
         );

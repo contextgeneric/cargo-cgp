@@ -1,14 +1,16 @@
 //! A fact context that answers from lists, in place of the compiler.
 
 use cargo_cgp_facts::{
-    ComponentKeyReader, ComponentKeyReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
-    HasObligationType, HasTraitRefType, HasTyType, HasWiringEntryType, ItemNamer,
-    ItemNamerComponent, ObligationTypeProviderComponent, TraitRefTypeProviderComponent, TyRenderer,
-    TyRendererComponent, TyTypeProviderComponent, WiringEntry, WiringEntryLister,
-    WiringEntryListerComponent,
+    ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
+    ComponentParamsReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
+    DefIdTypeProviderComponent, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
+    HasWiringEntryType, ItemNamer, ItemNamerComponent, ObligationTypeProviderComponent,
+    TraitRefTypeProviderComponent, TyRenderer, TyRendererComponent, TyTypeProviderComponent,
+    WiringEntry, WiringEntryLister, WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
-    AdapterReader, AdapterReaderComponent, HasProviderSlotType, ImplMatcher, ImplMatcherComponent,
+    AdapterReader, AdapterReaderComponent, CoreProvider, CoreProviderReader,
+    CoreProviderReaderComponent, HasProviderSlotType, ImplMatcher, ImplMatcherComponent,
     JudgeEachArgument, KeyMatcher, KeyMatcherComponent, OtherArgumentsFinderComponent,
     ProvidedTraitFinder, ProvidedTraitFinderComponent, ProviderForImplFinder,
     ProviderForImplFinderComponent, ProviderRequirementReader, ProviderRequirementReaderComponent,
@@ -54,6 +56,8 @@ pub struct TestBound {
 pub struct TestComponent {
     /// The provider trait.
     pub provider_trait: &'static str,
+    /// The consumer trait, which a provider trait that the program wrote by hand lacks.
+    pub consumer_trait: Option<&'static str>,
     /// The names of the parameters of the provider trait after the provider, the context included.
     pub params: &'static [&'static str],
 }
@@ -98,6 +102,12 @@ impl TestFactCx {
                     .zip(args)
                     .all(|(&written, &arg)| takes(written, arg))
         })
+    }
+
+    /// Whether an impl of the trait `trait_name` is written for `ty`, for any arguments.
+    fn has_impl(&self, ty: TestTy, trait_name: &str) -> bool {
+        let mut impls = self.impls.iter();
+        impls.any(|(_, bound)| bound.trait_name == trait_name && bound.ty == ty)
     }
 
     /// The component whose provider trait is `provider_trait`.
@@ -360,6 +370,53 @@ impl ProvidedTraitFinder for TestFactCx {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl CoreProviderReader for TestFactCx {
+    fn core_provider(&self, ty: Ty) -> Option<CoreProvider> {
+        match ty {
+            TestTy::Applied("UseField", _) => Some(CoreProvider::UseField),
+            TestTy::Applied("UseDelegate", _) => Some(CoreProvider::UseDelegate),
+            TestTy::Named("UseDispatch") => Some(CoreProvider::UseDispatch),
+            TestTy::Applied("UseDyn", _) => Some(CoreProvider::UseDyn),
+            _ => None,
+        }
+    }
+
+    fn use_fields_for(&self, provider_trait: DefId) -> Option<Ty> {
+        let use_fields = TestTy::Named("UseFields");
+        self.has_impl(use_fields, provider_trait)
+            .then_some(use_fields)
+    }
+
+    fn has_redirect_impl(&self, provider_trait: DefId) -> bool {
+        self.has_impl(TestTy::Named("RedirectLookup"), provider_trait)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl ComponentParamsReader for TestFactCx {
+    fn component_params(&self, key: Ty) -> Vec<String> {
+        let mut components = self.components.iter();
+        let component =
+            components.find(|component| TestTy::Named(key_name(component.provider_trait)) == key);
+        let params = component.map_or(&[] as &[&str], |component| component.params);
+        // The context comes first, after any lifetime.
+        let types = params.iter().filter(|param| !param.starts_with('\''));
+        types.skip(1).map(|&param| param.to_owned()).collect()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ConsumerTraitFinder for TestFactCx {
+    fn consumer_trait_of(&self, provider_did: DefId, skip: Option<DefId>) -> Option<DefId> {
+        let consumer = self.component(provider_did)?.consumer_trait;
+        consumer.filter(|&consumer| Some(consumer) != skip)
+    }
+}
+
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -381,6 +438,9 @@ delegate_components! {
             AdapterReaderComponent,
             SlotCheckerComponent,
             ProvidedTraitFinderComponent,
+            CoreProviderReaderComponent,
+            ComponentParamsReaderComponent,
+            ConsumerTraitFinderComponent,
         ]: AnswerFromLists,
     }
 }

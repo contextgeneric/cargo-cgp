@@ -19,6 +19,7 @@ fn greeter(ty: TestTy) -> TestBound {
 fn program(adapters: &[&'static str], serving: &[&'static str]) -> TestFactCx {
     let component = TestComponent {
         provider_trait: "Greeter",
+        consumer_trait: None,
         params: &["Context"],
     };
     TestFactCx {
