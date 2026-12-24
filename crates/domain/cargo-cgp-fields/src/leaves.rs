@@ -65,8 +65,8 @@ pub struct FieldTypeMismatch {
 /// `#[derive(HasField)]` derives an impl for *every* field, so several underived fields on one
 /// struct are one mistake with one fix (the missing derive), and reporting them as separate root
 /// causes would overstate the work. Built by `coalesce_underived_fields`, once a failure's causes
-/// are known, never by the driver's classifier directly; the merged cause's tree still branches to
-/// the per-field leaves, so each field stays visible in the chain.
+/// are known, never for one requirement alone; the merged cause's tree still branches to the
+/// per-field leaves, so each field stays visible in the chain.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct UnderivedFields {
     /// The field names with no `HasField` impl, in first-seen order, e.g.

@@ -113,7 +113,7 @@ fn an_open_type_is_a_copied_type() {
 }
 
 // Property: a type can be cloned by an impl of its own, by one of a dependency, and by the
-//   compiler's own, and not without one.
+//   compiler's own, and not without one. A type parameter has none.
 #[test]
 fn only_a_type_with_an_impl_can_be_cloned() {
     let items = "#[derive(Clone)] pub struct Coin;\n\
@@ -130,4 +130,9 @@ fn only_a_type_with_an_impl_can_be_cloned() {
             assert_eq!(cx.is_clone(subject), expected, "`{ty}`");
         });
     }
+    with_subject(items, "Subject<T> = (T, &'static T)", |cx, tuple, _| {
+        let types = tuple.tuple_fields();
+        assert!(!cx.is_clone(types[0]), "a type parameter");
+        assert!(cx.is_clone(types[1]), "a reference to one");
+    });
 }

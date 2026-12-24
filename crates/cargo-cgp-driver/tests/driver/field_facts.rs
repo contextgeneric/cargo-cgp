@@ -11,8 +11,8 @@ use cargo_cgp_fields::{
     CanReadDerefTarget as _, CanReadFieldType as _, CanReadRequiredFieldType as _,
     CanRecognizeNamedFields as _,
 };
+use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
-use rustc_middle::ty::{self};
 
 use crate::driver::causes::obligation;
 use crate::driver::subject::{trait_named, with_subject};
@@ -65,12 +65,14 @@ fn a_programs_own_trait_of_the_name_is_not_read() {
 //   of an enum's variant.
 #[test]
 fn only_a_named_field_of_a_struct_is_similar() {
-    let items = "pub struct App { pub names: u8, pub name: u8, pub nama: u8, pub size: u8 }\n\
+    let items = "pub struct App { pub names: u8, pub name: u8, pub nama: u8, pub size: u8,\n\
+                 pub usernam: u8, pub username: u8 }\n\
                  pub struct Pair(pub u8, pub u8);\n\
                  pub enum Side { Only { name: u8 } }";
     for (owner, name, expected) in [
         ("App", "NAME", Some("name")),
         ("App", "namee", Some("names")),
+        ("App", "userName", Some("username")),
         ("App", "size", None),
         ("App", "height", None),
         ("Pair", "2", None),
@@ -104,6 +106,8 @@ const KINDS: &str = "use core::ops::Deref;\n\
                      impl Deref for Unit { type Target = Lent<'static>; fn deref(&self) -> &Lent<'static> { &Lent { name: \"\" } } }\n\
                      impl Deref for Empty { type Target = <u8 as HasItem>::Item; fn deref(&self) -> &u16 { &0 } }\n\
                      impl<T> Deref for App<T> { type Target = T; fn deref(&self) -> &T { &self.name } }\n\
+                     pub struct Row<const N: usize>(pub Unit);\n\
+                     impl<const N: usize> Deref for Row<N> { type Target = Unit; fn deref(&self) -> &Unit { &self.0 } }\n\
                      impl<'a> Deref for Lent<'a> { type Target = Unit; fn deref(&self) -> &Unit { &Unit } }";
 
 // Property: only a struct declares a field by name, and only one with braces can gain another one.
@@ -155,7 +159,8 @@ fn a_field_has_the_type_that_its_struct_declares() {
 }
 
 // Property: a type dereferences to the target of the impl that is written for it, whatever its
-//   lifetimes are. An impl over a parameter gives none, and an associated type stays as written.
+//   lifetimes are. An impl over a type or a constant gives none, and an associated type stays as
+//   written.
 #[test]
 fn only_an_impl_for_the_type_gives_a_target() {
     for (ty, expected) in [
@@ -163,6 +168,7 @@ fn only_an_impl_for_the_type_gives_a_target() {
         ("Lent<'static>", Some("Unit")),
         ("Empty", Some("<u8 as HasItem>::Item")),
         ("App<Pair>", None),
+        ("Row<2>", None),
         ("Box<Pair>", None),
         ("Pair", None),
         ("u8", None),

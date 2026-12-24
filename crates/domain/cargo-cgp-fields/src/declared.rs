@@ -41,9 +41,9 @@ pub trait CanReadDerefTarget {
     /// The `Target` of the impl of `Deref` that is written for the type `ty` itself, with its
     /// lifetimes erased, or `None` when there is none.
     ///
-    /// The lifetimes of `ty` do not count. An impl over a type parameter gives no answer, although
-    /// `ty` can implement `Deref` through it, as `Box<App>` does. An associated type stays as the
-    /// impl writes it.
+    /// The lifetimes of `ty` do not count. An impl that is generic over a type or a constant gives
+    /// no answer, although `ty` can implement `Deref` through it, as `Box<App>` does. An associated
+    /// type stays as the impl writes it.
     fn deref_target(&self, ty: Ty) -> Option<Ty>;
 }
 

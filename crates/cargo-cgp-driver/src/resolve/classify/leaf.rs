@@ -21,19 +21,19 @@ use crate::resolve::query::RustcFactTypes;
 /// before descending. A `HasField` whose tag spells a name becomes the [`field_cause`], a
 /// [`Leaf::FieldTypeMismatch`] when its branch carried an unmet projection (`mismatch` is `Some`)
 /// and otherwise a [`Leaf::Field`], or a [`Leaf::FieldsNotSet`] on a builder that does not hold the
-/// field; one whose tag is an `Index` is an ordinary bound, with an unmet projection too; an owned
-/// `#[implicit]` read's `ValueGetter` projection is a [`Leaf::FieldTypeMismatch`] as well
-/// ([`copied_field_type_mismatch`]); a branch whose unmet projection is on the associated type of
-/// any *other* trait becomes a [`Leaf::AssocTypeMismatch`]; an unmet `DelegateComponent<Marker>`, a
-/// component the context does not wire, becomes a [`Leaf::MissingWiring`] naming that component
-/// marker (or, for a redirect path, a [`Leaf::MissingRedirectWiring`] on the context and a
-/// [`Leaf::MissingDispatchEntry`] on an aggregate provider); an unmet namespace lookup
-/// (`Path: DefaultNamespace<Table>` or a user `cgp_namespace!` trait), a `RedirectLookup` whose
-/// path the table does not terminate, becomes a [`Leaf::MissingRedirectWiring`] naming the path
-/// when the table is the context, and a [`Leaf::MissingDispatchEntry`] when it is an aggregate
-/// provider; a `#[cgp_auto_dispatch]` walk's bound on a variant's payload becomes the
-/// [`bound_shape_leaf`]; any other bound becomes a [`Leaf::Bound`] restating it as `self: Trait`
-/// ([`ordinary_bound`]).
+/// field; one whose tag spells none, such as an `Index`, goes on as any other bound, with an unmet
+/// projection too; an owned `#[implicit]` read's `ValueGetter` projection is a
+/// [`Leaf::FieldTypeMismatch`] as well ([`copied_field_type_mismatch`]); a branch whose unmet
+/// projection is on the associated type of any *other* trait becomes a [`Leaf::AssocTypeMismatch`];
+/// an unmet `DelegateComponent<Marker>`, a component the context does not wire, becomes a
+/// [`Leaf::MissingWiring`] naming that component marker (or, for a redirect path, a
+/// [`Leaf::MissingRedirectWiring`] on the context and a [`Leaf::MissingDispatchEntry`] on an
+/// aggregate provider); an unmet namespace lookup (`Path: DefaultNamespace<Table>` or a user
+/// `cgp_namespace!` trait), a `RedirectLookup` whose path the table does not terminate, becomes a
+/// [`Leaf::MissingRedirectWiring`] naming the path when the table is the context, and a
+/// [`Leaf::MissingDispatchEntry`] when it is an aggregate provider; a `#[cgp_auto_dispatch]` walk's
+/// bound on a variant's payload becomes the [`bound_shape_leaf`]; any other bound becomes a
+/// [`Leaf::Bound`] restating it as `self: Trait` ([`ordinary_bound`]).
 ///
 /// [`copied_field_type_mismatch`]:
 ///     cargo_cgp_fields::CanNameCopiedFieldMismatch::copied_field_type_mismatch

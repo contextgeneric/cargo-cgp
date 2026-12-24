@@ -55,6 +55,8 @@ pub trait CanReadCopiedType {
     /// program does not settle it. One inside another type, such as a `Vec`, stays as it is. There
     /// is no answer either when the type holds a type parameter. A type that a call leaves open is
     /// an answer.
+    ///
+    /// Precondition: the type of `clause` holds no lifetime that a `for<'a>` around it introduces.
     fn copied_type(&self, clause: Obligation) -> Option<Ty>;
 }
 
@@ -63,6 +65,7 @@ pub trait CanReadCopiedType {
 #[use_type(HasTyType.Ty)]
 pub trait CanCheckClone {
     /// Whether the impls of the program, of its dependencies, and of the compiler itself make `ty`
-    /// implement `Clone`.
+    /// implement `Clone`. A type parameter does not, since no bound counts. Lifetimes are left out
+    /// of the answer, as [`CanCheckHolds`](cargo_cgp_facts::CanCheckHolds) leaves them out.
     fn is_clone(&self, ty: Ty) -> bool;
 }
