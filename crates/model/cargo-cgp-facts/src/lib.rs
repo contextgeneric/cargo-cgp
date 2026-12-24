@@ -4,6 +4,7 @@
 
 mod builder_step;
 mod byte_range;
+mod call_trait;
 mod component;
 mod data_trait;
 mod dispatch_walk;
@@ -25,6 +26,7 @@ pub use builder_step::{
     HasBuilderStepMarkerType,
 };
 pub use byte_range::{ByteRangeReader, ByteRangeReaderComponent, CanReadByteRange};
+pub use call_trait::CallTrait;
 pub use component::{
     AbstractTypeReader, AbstractTypeReaderComponent, CanFindConsumerTrait, CanFindKeyedTrait,
     CanFindProviderTrait, CanReadAbstractType, CanReadComponentKey, CanReadComponentParams,

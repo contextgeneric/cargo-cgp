@@ -1,6 +1,7 @@
 //! How a wiring overflow never resolves: a cycle in the wiring, or a lookup that grows.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::CallTrait;
 use cargo_cgp_signals::required_trait_name;
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _};
@@ -9,7 +10,7 @@ use rustc_span::Span;
 use crate::resolve::anchor::check_entry_obligation;
 use crate::resolve::call_site::{CallForm, method_calls_at, receiver_context, seed_from_call};
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::query::{CallTrait, is_context_adt, traits_with_method};
+use crate::resolve::query::{is_context_adt, traits_with_method};
 use crate::resolve::walk::walk_overflow;
 
 /// Walk the consumer obligation at `primary_span`, the overflow's caret, and report how its lookup
