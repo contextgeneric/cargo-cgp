@@ -2,7 +2,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
-use cargo_cgp_error_processing::{Requirement, UndeclaredRequirement};
+use cargo_cgp_undeclared_requirements::{Requirement, UndeclaredRequirement};
 use rustc_hir::{ImplItemKind, ItemKind};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_infer::traits::Obligation;

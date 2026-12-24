@@ -49,6 +49,7 @@ members  = [
     "crates/domain/cargo-cgp-trait-misuse",
     "crates/domain/cargo-cgp-builder-mistakes",
     "crates/domain/cargo-cgp-undeclared-traits",
+    "crates/domain/cargo-cgp-undeclared-requirements",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -212,6 +213,9 @@ cargo-cgp-trait-misuse = { version = "0.1.0", path = "crates/domain/cargo-cgp-tr
 cargo-cgp-builder-mistakes = { version = "0.1.0", path = "crates/domain/cargo-cgp-builder-mistakes" }
 # The classes of mistake in a trait or an inner provider that a body uses without declaring it.
 cargo-cgp-undeclared-traits = { version = "0.1.0", path = "crates/domain/cargo-cgp-undeclared-traits" }
+# The classes of mistake in what a definition must declare: a requirement of its component, or an
+# abstract type that it uses.
+cargo-cgp-undeclared-requirements = { version = "0.1.0", path = "crates/domain/cargo-cgp-undeclared-requirements" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the
 # error-processing crate it links no compiler internals, so it builds and its tests run on any

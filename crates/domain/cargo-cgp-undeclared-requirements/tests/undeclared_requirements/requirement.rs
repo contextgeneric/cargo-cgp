@@ -4,7 +4,7 @@
 //! rustc-free [`UndeclaredRequirement`] model, driven here over hand-built values. The driver fills
 //! the model in when a `#[cgp_impl]` provider omits a bound its component requires of the context.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_undeclared_requirements::{
     Requirement, UndeclaredRequirement, plan_undeclared_requirement, undeclared_requirement_helps,
 };
 

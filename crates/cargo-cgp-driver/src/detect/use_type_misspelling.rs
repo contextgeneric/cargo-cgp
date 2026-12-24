@@ -6,8 +6,8 @@
 //! respells the alias, while the misspelling is in the import. This module confirms that the path
 //! came from such an import and finds the associated type the import meant.
 
-use cargo_cgp_error_processing::UseTypeMisspelling;
 use cargo_cgp_similar::similar_name;
+use cargo_cgp_undeclared_requirements::UseTypeMisspelling;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;

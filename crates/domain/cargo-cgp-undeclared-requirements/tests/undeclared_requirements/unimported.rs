@@ -4,7 +4,7 @@
 //! rustc-free [`UnimportedAbstractType`] model, driven here over hand-built values. The driver
 //! fills the model in when a CGP definition names an abstract type it never imports.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_undeclared_requirements::{
     UnimportedAbstractType, plan_unimported_abstract_type, unimported_abstract_type_help,
 };
 

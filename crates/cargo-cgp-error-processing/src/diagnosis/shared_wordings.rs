@@ -54,6 +54,10 @@ use cargo_cgp_trait_misuse::{
     PlanProviderImplWithoutMacro, PlanProviderTraitInUses, ProviderImplWithoutMacro,
     ProviderTraitInUses,
 };
+use cargo_cgp_undeclared_requirements::{
+    PlanUndeclaredRequirement, PlanUnimportedAbstractType, UndeclaredRequirement,
+    UnimportedAbstractType,
+};
 use cargo_cgp_undeclared_traits::{
     MissingUseProvider, PlanMissingUseProvider, PlanUndeclaredTrait, UndeclaredTrait,
 };
@@ -85,12 +89,10 @@ use crate::diagnosis::body_mistake::{
 };
 use crate::diagnosis::getter_copy::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use crate::diagnosis::leaf::Leaf;
-use crate::diagnosis::requirement::{PlanUndeclaredRequirement, UndeclaredRequirement};
 use crate::diagnosis::resolved::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, ResolvedClass,
     WrapperFailure,
 };
-use crate::diagnosis::unimported::{PlanUnimportedAbstractType, UnimportedAbstractType};
 use crate::diagnosis::wording::{
     FailureClassWorderComponent, WordBuilderStepFailure, WordConsumerFailure,
     WordDataOperationFailure, WordProviderFailure, WordWrapperFailure,

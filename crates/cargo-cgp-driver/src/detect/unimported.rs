@@ -4,8 +4,8 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
-use cargo_cgp_error_processing::UnimportedAbstractType;
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
+use cargo_cgp_undeclared_requirements::UnimportedAbstractType;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;

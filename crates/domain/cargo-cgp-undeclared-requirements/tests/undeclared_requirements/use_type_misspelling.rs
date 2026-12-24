@@ -1,6 +1,6 @@
 //! Tests for the help on a `#[use_type]` import that misspells its associated type.
 
-use cargo_cgp_error_processing::{UseTypeMisspelling, use_type_misspelling_help};
+use cargo_cgp_undeclared_requirements::{UseTypeMisspelling, use_type_misspelling_help};
 
 fn misspelling(alias_is_name: bool) -> UseTypeMisspelling {
     UseTypeMisspelling {

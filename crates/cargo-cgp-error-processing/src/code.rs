@@ -41,18 +41,6 @@ pub const ABSTRACT_TYPE_MISMATCH: &str = "CGP-E005";
 /// Stamped on the `E0119` between the two impls.
 pub const AUTO_DISPATCH_OVERLAP: &str = "CGP-E023";
 
-// Macro input mistakes (`CGP-E030` to `CGP-E039`).
-
-/// `CGP-E035`: an abstract type is used in a CGP definition (`Self::Error`, or a bare `Error`) that
-/// does not import it with `#[use_type(…)]`, so the generated context carries no bound declaring
-/// it. The Rust code stays `E0220` (or `E0425` for the bare name).
-pub const ABSTRACT_TYPE_NOT_IMPORTED: &str = "CGP-E035";
-
-/// `CGP-E036`: a `#[cgp_impl]` provider does not declare a bound its provider trait requires of
-/// the context (from the component's `#[extend(…)]` or `#[use_type(…)]`). The Rust code stays
-/// `E0277`.
-pub const UNDECLARED_REQUIREMENT: &str = "CGP-E036";
-
 // Extensible data (`CGP-E050` to `CGP-E059`).
 
 /// `CGP-E050`: an extensible-data operation (a builder, an extractor, or a cast, such as

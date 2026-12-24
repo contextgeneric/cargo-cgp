@@ -4,7 +4,7 @@
 
 use cargo_cgp_error_processing::signals::is_rejected_variant_text;
 use cargo_cgp_error_processing::{
-    is_copy_bound_text, is_log_value_bound_text, is_untyped_raise_bound_text, unresolved_assoc_type,
+    is_copy_bound_text, is_log_value_bound_text, is_untyped_raise_bound_text,
 };
 
 // Property: `is_copy_bound_text` holds for an unmet `Copy` bound's message, and not for another
@@ -20,20 +20,6 @@ fn copy_bound_signal_matches_only_a_copy_bound() {
     assert!(!is_copy_bound_text(
         "the trait bound `String: MyCopy` is not satisfied"
     ));
-}
-
-// Property: `unresolved_assoc_type` returns the associated type and the trait of rustc's
-//   `cannot find associated type` message and `None` for any other message (its doc).
-#[test]
-fn reads_the_names_an_unresolved_associated_type_message_names() {
-    assert_eq!(
-        unresolved_assoc_type("cannot find associated type `Eror` in trait `HasErrorType`"),
-        Some(("Eror", "HasErrorType"))
-    );
-    assert_eq!(
-        unresolved_assoc_type("cannot find type `Eror` in this scope"),
-        None
-    );
 }
 
 // Property: `is_rejected_variant_text` holds for `#[derive(CgpData)]`'s rejection of a variant, in

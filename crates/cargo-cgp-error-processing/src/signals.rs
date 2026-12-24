@@ -54,12 +54,3 @@ pub fn is_log_value_bound_text(text: &str) -> bool {
 pub fn is_rejected_variant_text(text: &str) -> bool {
     text.contains("but a variant holds one unnamed field or none")
 }
-
-/// The associated type and the trait an `E0576`
-/// ``cannot find associated type `Name` in trait `Trait` `` message names, or `None` for any other
-/// message.
-pub fn unresolved_assoc_type(text: &str) -> Option<(&str, &str)> {
-    text.strip_prefix("cannot find associated type `")?
-        .strip_suffix('`')?
-        .split_once("` in trait `")
-}

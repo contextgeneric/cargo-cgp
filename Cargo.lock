@@ -173,6 +173,7 @@ dependencies = [
  "cargo-cgp-syntax",
  "cargo-cgp-text-pass",
  "cargo-cgp-trait-misuse",
+ "cargo-cgp-undeclared-requirements",
  "cargo-cgp-undeclared-traits",
  "cargo-cgp-wiring",
  "cargo-cgp-wiring-conflicts",
@@ -214,6 +215,7 @@ dependencies = [
  "cargo-cgp-providers",
  "cargo-cgp-rewrite",
  "cargo-cgp-trait-misuse",
+ "cargo-cgp-undeclared-requirements",
  "cargo-cgp-undeclared-traits",
  "cargo-cgp-wiring",
  "cargo-cgp-wiring-conflicts",
@@ -417,6 +419,15 @@ name = "cargo-cgp-ui-tests"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "cargo-cgp-undeclared-requirements"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-phrase",
+ "cargo-cgp-plan",
+ "cgp",
 ]
 
 [[package]]

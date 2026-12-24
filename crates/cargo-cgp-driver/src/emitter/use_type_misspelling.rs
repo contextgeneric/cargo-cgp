@@ -4,7 +4,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
-use cargo_cgp_error_processing::{unresolved_assoc_type, use_type_misspelling_help};
+use cargo_cgp_undeclared_requirements::{unresolved_assoc_type, use_type_misspelling_help};
 use rustc_errors::codes::E0576;
 use rustc_errors::{CodeSuggestion, Sublevel};
 use rustc_middle::ty::TyCtxt;
