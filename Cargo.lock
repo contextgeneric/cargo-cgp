@@ -402,6 +402,10 @@ dependencies = [
 [[package]]
 name = "cargo-cgp-rustc-testing"
 version = "0.1.0"
+dependencies = [
+ "cgp",
+ "serde_json",
+]
 
 [[package]]
 name = "cargo-cgp-shape"

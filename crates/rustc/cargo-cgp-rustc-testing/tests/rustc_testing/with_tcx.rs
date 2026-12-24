@@ -1,0 +1,54 @@
+//! `with_tcx`: what its check sees, and the two ways in which a call fails.
+
+use cargo_cgp_rustc_testing::with_tcx;
+use rustc_hir::def::DefKind;
+use rustc_middle::ty::TyCtxt;
+
+/// The names of the source's own traits.
+fn local_traits(tcx: TyCtxt<'_>) -> Vec<String> {
+    tcx.hir_free_items()
+        .map(|item| item.owner_id.to_def_id())
+        .filter(|&item| tcx.def_kind(item) == DefKind::Trait)
+        .map(|item| tcx.item_name(item).to_string())
+        .collect()
+}
+
+// Property: the check sees the source after `cgp`'s macros expanded it, so the source finds the
+// library, its macros, and their dependencies.
+#[test]
+fn the_check_sees_what_a_macro_of_cgp_generates() {
+    with_tcx(
+        "use cgp::prelude::*;\n\
+         #[cgp_component(Greeter)] pub trait CanGreet { fn greet(&self); }\n",
+        |tcx| assert_eq!(local_traits(tcx), ["CanGreet", "Greeter"]),
+    );
+}
+
+// Property: one process compiles several sources, and each check sees its own alone.
+#[test]
+fn each_check_sees_its_own_source() {
+    with_tcx("pub trait First {}", |tcx| {
+        assert_eq!(local_traits(tcx), ["First"]);
+    });
+    with_tcx("pub trait Second {}", |tcx| {
+        assert_eq!(local_traits(tcx), ["Second"]);
+    });
+}
+
+// Concern: the compiler ends before the check for a source that has an error, and a test whose
+// check never ran would pass.
+// Handled: the call panics unless the check ran.
+#[test]
+#[should_panic(expected = "the source does not compile")]
+fn a_source_with_a_type_error_fails_the_test() {
+    with_tcx("pub fn size() -> u8 { \"two\" }", |_| {});
+}
+
+// Concern: the check runs inside the compiler, which catches its own fatal errors, so a failed
+// assertion could be lost there.
+// Handled: only the compiler's own panics are caught.
+#[test]
+#[should_panic(expected = "the check failed")]
+fn a_failed_check_fails_the_test() {
+    with_tcx("pub trait First {}", |_| panic!("the check failed"));
+}

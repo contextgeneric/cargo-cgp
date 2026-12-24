@@ -18,6 +18,27 @@ with_source("struct Rectangle;", |map, span| {
 });
 ```
 
+A reader of the compiler's own state, such as the definitions of a crate, needs a whole compilation.
+`with_tcx` compiles a source in the test's process, as a library that can use `cgp`, and hands over
+the `TyCtxt` once the source has type-checked:
+
+```rust
+#![feature(rustc_private)]
+
+use cargo_cgp_rustc_testing::with_tcx;
+
+with_tcx("use cgp::prelude::*; pub type Height = Symbol!(\"height\");", |tcx| {
+    let names: Vec<_> = tcx.hir_free_items().filter_map(|item| {
+        tcx.opt_item_name(item.owner_id.to_def_id())
+    }).collect();
+    assert!(names.iter().any(|name| name.as_str() == "Height"));
+});
+```
+
+The call panics when the source does not compile, so a check cannot be skipped unseen. One
+compilation runs at a time in a process, on one thread. The first one has cargo build `cgp`, unless
+an earlier run did.
+
 The crate links the compiler, so it builds only with the nightly that the repository pins, and a
 test that uses it needs `#![feature(rustc_private)]`. It serves this repository's tests alone and is
 not published.
