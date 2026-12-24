@@ -52,19 +52,6 @@ pub const UNDECLARED_TRAIT: &str = "CGP-E030";
 /// provider. The Rust code stays `E0599`.
 pub const INNER_PROVIDER_NOT_IMPORTED: &str = "CGP-E031";
 
-/// `CGP-E032`: a `#[cgp_impl]` header names the component's consumer trait where its provider
-/// trait belongs. The Rust code stays `E0107`.
-pub const CONSUMER_TRAIT_IN_PROVIDER_IMPL: &str = "CGP-E032";
-
-/// `CGP-E033`: `#[cgp_impl]` is applied to a trait that is not a CGP component at all, so there is
-/// no provider trait to implement. The Rust code stays `E0107`.
-pub const NON_CGP_TRAIT_IN_CGP_IMPL: &str = "CGP-E033";
-
-/// `CGP-E034`: a higher-order provider's inner-provider bound (usually written through
-/// `#[use_provider]`) names the component's consumer trait where its provider trait belongs. The
-/// Rust code stays `E0107`.
-pub const CONSUMER_TRAIT_IN_PROVIDER_BOUND: &str = "CGP-E034";
-
 /// `CGP-E035`: an abstract type is used in a CGP definition (`Self::Error`, or a bare `Error`) that
 /// does not import it with `#[use_type(…)]`, so the generated context carries no bound declaring
 /// it. The Rust code stays `E0220` (or `E0425` for the bare name).
@@ -74,15 +61,6 @@ pub const ABSTRACT_TYPE_NOT_IMPORTED: &str = "CGP-E035";
 /// the context (from the component's `#[extend(…)]` or `#[use_type(…)]`). The Rust code stays
 /// `E0277`.
 pub const UNDECLARED_REQUIREMENT: &str = "CGP-E036";
-
-/// `CGP-E037`: `#[uses(…)]` names a component's provider trait where a dependency names its
-/// consumer trait. The Rust code stays `E0107`.
-pub const PROVIDER_TRAIT_IN_USES: &str = "CGP-E037";
-
-/// `CGP-E039`: a provider trait is implemented for a provider struct by a plain `impl`, without
-/// `#[cgp_provider]` or `#[cgp_impl]`, so the provider has no `IsProviderFor` impl and fails the
-/// provider trait's own supertrait. The Rust code stays `E0277`.
-pub const PROVIDER_IMPL_WITHOUT_MACRO: &str = "CGP-E039";
 
 // Extensible data (`CGP-E050` to `CGP-E059`).
 

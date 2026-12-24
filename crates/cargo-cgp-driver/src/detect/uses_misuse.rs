@@ -2,8 +2,8 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md`.
 
-use cargo_cgp_error_processing::ProviderTraitInUses;
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
+use cargo_cgp_trait_misuse::ProviderTraitInUses;
 use rustc_hir::def_id::DefId;
 use rustc_hir::{
     GenericArg, GenericBound, Generics, ItemKind, Path, PathSegment, QPath, TyKind,

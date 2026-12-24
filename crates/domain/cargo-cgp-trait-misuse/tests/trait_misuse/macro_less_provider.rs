@@ -1,6 +1,6 @@
 //! Tests for the wording of a provider-trait impl written without `#[cgp_provider]` (`[CGP-E039]`).
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_trait_misuse::{
     ProviderImplWithoutMacro, plan_provider_impl_without_macro, provider_impl_without_macro_help,
 };
 

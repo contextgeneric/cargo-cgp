@@ -4,10 +4,10 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md` for the three
 //! conditions that select the user's impl and why the lower-level provider macros are not covered.
 
-use cargo_cgp_error_processing::{
+use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
+use cargo_cgp_trait_misuse::{
     CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,
 };
-use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{
     GenericArg, GenericBound, ItemKind, PathSegment, QPath, Ty, TyKind, WherePredicate,

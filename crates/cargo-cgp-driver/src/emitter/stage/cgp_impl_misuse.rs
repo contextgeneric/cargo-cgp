@@ -8,10 +8,11 @@
 //! rest of the burst.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::{CgpImplMisuse, Leaf, Resolved};
+use cargo_cgp_error_processing::{Leaf, Resolved};
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_providers::NotAProvider;
+use cargo_cgp_trait_misuse::CgpImplMisuse;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;

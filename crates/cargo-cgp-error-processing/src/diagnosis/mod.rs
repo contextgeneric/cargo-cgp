@@ -9,15 +9,12 @@
 
 mod auto_dispatch_overlap;
 mod body_mistake;
-mod cgp_impl_misuse;
 mod coalesce;
 mod getter_copy;
 mod group;
 mod leaf;
-mod macro_less_provider;
 mod missing_use_provider;
 mod plan;
-mod provider_trait_in_uses;
 mod rejected_derive;
 mod requirement;
 mod resolved;
@@ -29,15 +26,12 @@ mod wording;
 
 pub use auto_dispatch_overlap::*;
 pub use body_mistake::*;
-pub use cgp_impl_misuse::*;
 pub use coalesce::*;
 pub use getter_copy::*;
 pub use group::*;
 pub use leaf::*;
-pub use macro_less_provider::*;
 pub use missing_use_provider::*;
 pub use plan::*;
-pub use provider_trait_in_uses::*;
 pub use rejected_derive::*;
 pub use requirement::*;
 pub use resolved::*;

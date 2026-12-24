@@ -163,6 +163,7 @@ dependencies = [
  "cargo-cgp-strip-paths",
  "cargo-cgp-syntax",
  "cargo-cgp-text-pass",
+ "cargo-cgp-trait-misuse",
  "cargo-cgp-wiring",
  "cargo-cgp-wiring-conflicts",
  "cargo-cgp-wiring-key",
@@ -201,6 +202,7 @@ dependencies = [
  "cargo-cgp-plan",
  "cargo-cgp-providers",
  "cargo-cgp-rewrite",
+ "cargo-cgp-trait-misuse",
  "cargo-cgp-wiring",
  "cargo-cgp-wiring-conflicts",
  "cargo-cgp-wiring-names",
@@ -379,6 +381,15 @@ version = "0.1.0"
 name = "cargo-cgp-text-pass"
 version = "0.1.0"
 dependencies = [
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-trait-misuse"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-phrase",
+ "cargo-cgp-plan",
  "cgp",
 ]
 

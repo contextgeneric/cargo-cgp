@@ -1,7 +1,6 @@
 pub mod body_mistake;
 pub mod bound_leaf_shape;
 pub mod causes;
-pub mod cgp_impl_misuse;
 pub mod class_plan;
 pub mod clear_fix;
 pub mod coalesce;
@@ -10,7 +9,7 @@ pub mod domain_leaves;
 pub mod getter_copy;
 pub mod group;
 pub mod leaf_operations;
-pub mod macro_less_provider;
+pub mod missing_use_provider;
 pub mod rejected_derive;
 pub mod requirement;
 pub mod signals;

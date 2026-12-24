@@ -9,8 +9,8 @@
 //! named, whose `Self` is a struct, enum, or union, and for which no `IsProviderFor` impl of that
 //! `Self` and component exists.
 
-use cargo_cgp_error_processing::ProviderImplWithoutMacro;
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_trait_misuse::ProviderImplWithoutMacro;
 use rustc_hir::def::DefKind;
 use rustc_hir::{ItemKind, QPath, TyKind};
 use rustc_middle::ty::{self, TyCtxt};

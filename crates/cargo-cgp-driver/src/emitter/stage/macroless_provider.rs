@@ -2,9 +2,9 @@
 //! leaves behind.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_error_processing::ProviderImplWithoutMacro;
 use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
 use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_trait_misuse::ProviderImplWithoutMacro;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
