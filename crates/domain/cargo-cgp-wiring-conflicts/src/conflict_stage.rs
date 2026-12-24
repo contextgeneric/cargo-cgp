@@ -11,11 +11,11 @@ use cgp::prelude::*;
 
 use crate::{ClassifyWiringConflict, WiringConflict, conflict_trait_of};
 
-/// Handles the `E0119` a duplicate `delegate_components!` or `cgp_namespace!` entry produces as one
-/// logical error. The redundant `IsProviderFor` half of the pair is dropped, and the
-/// `DelegateComponent` half is reworded to name the colliding keys, keeping rustc's two carets. The
-/// message text routes the shape, and the decision verifies that genuine CGP impls sit at the caret
-/// before either fires.
+/// Handles the `E0119`s that two conflicting entries of `delegate_components!` or `cgp_namespace!`
+/// give as one logical error. The one on their `IsProviderFor` impls is dropped, and the one on the
+/// entries themselves is reworded to name the colliding keys, keeping rustc's two carets. The
+/// message tells which of the two an error is, and the decision verifies that genuine CGP impls sit
+/// at the caret before either is claimed.
 #[cgp_impl(new WiringConflictStage)]
 #[uses(CanReadDiagnostic, CanReadSpans, CanPlanClass<WiringConflict>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]

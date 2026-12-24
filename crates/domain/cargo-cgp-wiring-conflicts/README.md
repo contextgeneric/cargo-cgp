@@ -54,7 +54,7 @@ struct, and a context chooses the provider that words it.
 
 The crate also decides which of these mistakes a compiler error is about. `WiringConflictStage`
 takes the errors on conflicting impls, and `OrphanConflictStage` those of the orphan rule. Each
-picks its errors by their code and message, and then asks its context about the program: which
+reads the code and the message of an error, and then asks its context about the program: which
 entries or registrations are at the places that the error marks, and what each entry maps its key
 to. A test can answer that from lists, since neither the questions nor the answers name a compiler
 type.

@@ -6,7 +6,7 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     CanDescribeKey, CanListWiringEntries, CanPrintTy, CanReadByteRange, CanRecognizeNamespace,
-    HasDefIdType, HasSpanType, HasTyType, HasWiringEntryType, WiringEntry,
+    HasSpanType, HasWiringEntryType, WiringEntry,
 };
 use cargo_cgp_item_names::{DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_wiring_key::WiringKey;
@@ -34,6 +34,9 @@ pub enum ConflictTrait {
 }
 
 /// The trait that `message`, the main message of an `E0119`, is about.
+///
+/// Postcondition: a message that names both traits is about `IsProviderFor`. An error on
+/// `DelegateComponent` names the other one only when a type of the program has its name.
 pub fn conflict_trait_of(message: &str) -> ConflictTrait {
     if message.contains(IS_PROVIDER_FOR_TRAIT) {
         ConflictTrait::IsProviderFor
@@ -94,7 +97,7 @@ pub fn classify_wiring_conflict(
 /// provider's impl shares no other trait with it, so its error stays.
 #[cgp_fn(CanConfirmTwinConflict)]
 #[uses(CanListLocalImpls, CanRecognizeProviderMarker)]
-#[use_type(HasDefIdType.DefId, HasLocalImplType.{open LocalImpl})]
+#[use_type(HasLocalImplType.{open LocalImpl})]
 pub fn has_twin_conflict(&self, caret: ByteRange, others: &[ByteRange]) -> bool {
     let (markers, twins): (Vec<LocalImpl>, Vec<LocalImpl>) = self
         .local_impls_at(caret)
@@ -111,7 +114,8 @@ pub fn has_twin_conflict(&self, caret: ByteRange, others: &[ByteRange]) -> bool 
 }
 
 /// The conflict of the entry at `caret` with one at one of `others`, both of wiring tables, or
-/// `None` when either place holds no entry, or when a key has no wording.
+/// `None` when either place holds no entry, or when a key that the conflict would name has no
+/// wording.
 ///
 /// The compiler labels the earlier impl only when it is local. It names one of another crate, such
 /// as a join there, in a note alone, and the decision then cannot say what the key collides with.
@@ -129,8 +133,6 @@ pub fn has_twin_conflict(&self, caret: ByteRange, others: &[ByteRange]) -> bool 
     CanRelateDirectEntries
 )]
 #[use_type(
-    HasDefIdType.DefId,
-    HasTyType.Ty,
     HasLocalImplType.{open LocalImpl},
     HasWiringEntryType.{open WiringEntry},
     HasConflictSideType.{open ConflictSide},
@@ -176,7 +178,8 @@ pub fn classify_table_conflict(
 }
 
 /// The conflict of the entry at `caret` with one at one of `others`, both of one namespace, or
-/// `None` when no two such entries are there, or when a key has no wording.
+/// `None` when no two such entries are there, or when a key that the conflict would name, or that
+/// of the later entry, has no wording.
 ///
 /// Postcondition: of several entries at one place, the first counts. When none of `others` has an
 /// entry, the two are the first and the second at `caret`: two attributes of one site, such as two
@@ -191,12 +194,7 @@ pub fn classify_table_conflict(
     CanRelateRedirects,
     CanRelateDirectEntries
 )]
-#[use_type(
-    HasDefIdType.DefId,
-    HasTyType.Ty,
-    HasLocalImplType.{open LocalImpl},
-    HasConflictSideType.{open ConflictSide},
-)]
+#[use_type(HasLocalImplType.{open LocalImpl}, HasConflictSideType.{open ConflictSide})]
 pub fn classify_namespace_conflict(
     &self,
     caret: ByteRange,

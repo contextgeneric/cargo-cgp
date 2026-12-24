@@ -2,7 +2,7 @@
 
 use cargo_cgp_facts::{
     CanDescribeKey, CanPrintTy, CanReadComponentParams, CanReadDelegate, CanReadJoinedDelegate,
-    CanReadRedirect, HasDefIdType, HasTyType,
+    CanReadRedirect, HasTyType,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -22,7 +22,7 @@ pub enum EntryTarget {
     Provider(Option<String>),
 }
 
-/// What the entry `side` maps `key` to. An entry for every key maps each to another type, and any
+/// What the entry `side` maps `key` to. An entry for every key may map each to another type. Any
 /// other entry has one type, whatever `key` is.
 #[cgp_fn(CanReadEntryTarget)]
 #[uses(
@@ -32,7 +32,7 @@ pub enum EntryTarget {
     CanReadRedirect,
     CanPrintTy
 )]
-#[use_type(HasDefIdType.DefId, HasTyType.Ty, HasConflictSideType.{open ConflictSide})]
+#[use_type(HasTyType.Ty, HasConflictSideType.{open ConflictSide})]
 pub fn entry_target(&self, side: &ConflictSide, key: Ty) -> EntryTarget {
     let delegate = if self.is_type_param(side.key) {
         self.joined_delegate(side.impl_did, side.key, key)
@@ -67,7 +67,7 @@ pub fn entry_target(&self, side: &ConflictSide, key: Ty) -> EntryTarget {
     CanDescribeKey,
     CanReadComponentParams
 )]
-#[use_type(HasDefIdType.DefId, HasTyType.Ty, HasConflictSideType.{open ConflictSide})]
+#[use_type(HasConflictSideType.{open ConflictSide})]
 pub fn relate_redirects(
     &self,
     subject: &str,
@@ -116,18 +116,18 @@ pub fn relate_redirects(
 }
 
 /// The conflict of two entries on `subject` that wire their keys themselves, where `first_key` and
-/// `key` describe the keys of `first` and `conflicting`. `None` when the key that they share has no
-/// wording.
+/// `key` describe the keys of `first` and `conflicting`. `None` when the two share no key, or one
+/// without a wording.
 ///
 /// Postcondition: keys that read alike are one key wired twice. Otherwise one key is said to cover
 /// another, and it does match every key that the other matches: the later entry's covers the
 /// earlier one's, as `@C.<T> Wrap<T>` after `@C.Wrap<u64>` does, or else the earlier entry's covers
 /// what the two share. That is the later key whole when the earlier one covers it, and the part in
-/// common when neither covers the other, as `@C.Eval.u64` is for `@C.Eval` and `@C.<Code>
-/// Code.u64`.
+/// common when neither covers the other. For `@C.Eval` and a later `@C.<Code> Code.u64`, that part
+/// is `@C.Eval.u64`.
 #[cgp_fn(CanRelateDirectEntries)]
 #[uses(CanCompareKeys, CanDescribeKey)]
-#[use_type(HasDefIdType.DefId, HasTyType.Ty, HasConflictSideType.{open ConflictSide})]
+#[use_type(HasConflictSideType.{open ConflictSide})]
 pub fn relate_direct_entries(
     &self,
     subject: String,

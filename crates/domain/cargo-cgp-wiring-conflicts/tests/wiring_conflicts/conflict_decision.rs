@@ -91,13 +91,18 @@ fn path(path: &str) -> WiringKey {
 }
 
 // Property: a message on `IsProviderFor` or on `DelegateComponent` is about that trait, and any
-//   other message is about neither.
+//   other message is about neither. One that names both is about `IsProviderFor`.
 #[test]
 fn the_message_tells_the_trait_of_a_conflict() {
     for (message, expected) in [
         (
             "conflicting implementations of trait `IsProviderFor<GreeterComponent, _>` for type \
              `App`",
+            ConflictTrait::IsProviderFor,
+        ),
+        (
+            "conflicting implementations of trait `IsProviderFor<GreeterComponent, _>` for type \
+             `DelegateComponentTable`",
             ConflictTrait::IsProviderFor,
         ),
         (
@@ -302,6 +307,7 @@ fn an_entry_for_every_key_counts_at_the_other_key() {
     let one = (AREA, "RectangleArea");
     for (first, later, join) in [(every, one, "First"), (one, every, "Later")] {
         for (mut cx, conflict_trait, context) in pairs(first, later) {
+            cx.bounds = vec![(join, "BaseNs")];
             cx.joined = vec![(join, AREA, "@app.area")];
             assert_eq!(
                 conflict(&cx, conflict_trait),
@@ -333,35 +339,81 @@ fn a_provider_that_the_program_does_not_name_is_left_out() {
         cx.delegates.retain(|(entry, _)| *entry != "Later");
         assert_eq!(provider(&cx, conflict_trait), None, "no type");
     }
-    for (cx, conflict_trait, _) in pairs((EVERY_KEY, "T"), (GREETER, "@one")) {
+    for (mut cx, conflict_trait, _) in pairs((EVERY_KEY, "T"), (GREETER, "@one")) {
+        cx.bounds = vec![("First", "BaseNs")];
         assert_eq!(provider(&cx, conflict_trait), None, "no entry at the key");
     }
 }
 
-// Property: two entries for every key are two joins in a wiring table, also of one namespace, and
-//   entries like any other in a namespace.
+// Property: two entries for every key are two joins in a wiring table, also of one namespace. In a
+//   namespace they are entries like any other: one key twice, or two that overlap.
 #[test]
 fn two_entries_for_every_key_are_two_joins_of_a_table() {
     let every = (EVERY_KEY, "T");
-    let mut cx = table(every, every);
-    assert_eq!(
-        conflict(&cx, ConflictTrait::Delegate),
-        Some(WiringConflict::MultipleNamespaces(MultipleNamespaces {
-            context: "App".to_owned(),
-            first: "First".to_owned(),
-            second: "Later".to_owned(),
+    for second in ["BaseNs", "OtherNs"] {
+        let bounds = vec![("First", "BaseNs"), ("Later", second)];
+        let mut cx = table(every, every);
+        cx.bounds = bounds.clone();
+        assert_eq!(
+            conflict(&cx, ConflictTrait::Delegate),
+            Some(WiringConflict::MultipleNamespaces(MultipleNamespaces {
+                context: "App".to_owned(),
+                first: "BaseNs".to_owned(),
+                second: second.to_owned(),
+            }))
+        );
+
+        let mut cx = namespace(every, every);
+        cx.bounds = bounds;
+        cx.covering = vec![("Later", "First")];
+        let context = "AppNamespace".to_owned();
+        let blanket = |name: &str| WiringKey::Blanket(name.to_owned());
+        let expected = if second == "BaseNs" {
+            WiringConflict::DuplicateWiring(DuplicateWiring {
+                context,
+                key: blanket("BaseNs"),
+            })
+        } else {
+            WiringConflict::OverlappingWiring(OverlappingWiring {
+                context,
+                conflicting: blanket("BaseNs"),
+                first: blanket("OtherNs"),
+            })
+        };
+        assert_eq!(conflict(&cx, ConflictTrait::Other), Some(expected));
+    }
+}
+
+// Property: an entry for every key whose impl bounds the key by no trait maps nothing. So a
+//   redirect beside it collides without a provider, and a provider beside it leaves the error.
+// Concern: the key of such an entry has no wording, and the later entry of a namespace is asked for
+//   one before the two are related.
+// Handled: rustc labels such an impl as the earlier one in the fixture
+//   `hand_written_entry_for_every_key`. As the later one, it is a conflict in a table alone.
+#[test]
+fn an_entry_for_every_key_without_a_bound_gives_no_provider() {
+    let every = (EVERY_KEY, "GreetHello");
+    let redirect = (GREETER, "@one");
+    let collision = |context: &str| {
+        Some(WiringConflict::RedirectCollision(RedirectCollision {
+            context: context.to_owned(),
+            key: component(GREETER),
+            path: "@one".to_owned(),
+            provider: None,
+            params: Vec::new(),
         }))
-    );
-    cx = namespace(every, every);
-    cx.covering = vec![("Later", "First")];
-    assert_eq!(
-        conflict(&cx, ConflictTrait::Other),
-        Some(WiringConflict::OverlappingWiring(OverlappingWiring {
-            context: "AppNamespace".to_owned(),
-            conflicting: WiringKey::Blanket("First".to_owned()),
-            first: WiringKey::Blanket("Later".to_owned()),
-        }))
-    );
+    };
+    for (cx, conflict_trait, context) in pairs(every, redirect) {
+        assert_eq!(conflict(&cx, conflict_trait), collision(&context));
+    }
+    let later = |cx, conflict_trait| conflict(&cx, conflict_trait);
+    let in_table = later(table(redirect, every), ConflictTrait::Delegate);
+    assert_eq!(in_table, collision("App"));
+    let in_namespace = later(namespace(redirect, every), ConflictTrait::Other);
+    assert_eq!(in_namespace, None);
+    for (cx, conflict_trait, _) in pairs(every, (GREETER, "GreetBye")) {
+        assert_eq!(conflict(&cx, conflict_trait), None);
+    }
 }
 
 // Property: of two different keys, the one that covers the other is said to: the later entry's

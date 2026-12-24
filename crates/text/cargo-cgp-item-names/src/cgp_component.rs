@@ -22,7 +22,7 @@ pub const CAN_USE_COMPONENT_TRAIT: &str = "CanUseComponent";
 /// The item name of the wiring-table trait. The resolver recognizes it, anchored to
 /// [`CGP_COMPONENT_CRATE`], only to *drop* it from the rendered dependency chain: it is pure
 /// wiring plumbing that carries no information a reader of the tree needs. It is also the trait
-/// whose conflicting impls the duplicate-key conflict classifier reads.
+/// whose conflicting impls the decision on a wiring conflict is about.
 pub const DELEGATE_COMPONENT_TRAIT: &str = "DelegateComponent";
 
 /// The namespace (defined by [`CGP_COMPONENT_CRATE`]) where CGP's own components and most

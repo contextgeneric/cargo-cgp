@@ -13,8 +13,8 @@ pub trait CanDescribeKeyByOwnName {
     /// wording as a key.
     ///
     /// A key that is a type parameter itself stands for every key, and reads as the trait that
-    /// bounds it in the impl. A parameter in a path reads by its name. An ordinary type with one
-    /// inside it, such as `Vec<T>`, has no wording.
+    /// bounds it in the impl. It has no wording when no trait does. A parameter in a path reads by
+    /// its name. An ordinary type with one inside it, such as `Vec<T>`, has no wording.
     ///
     /// A type prints without its path, also before any diagnostic printed one. The compiler works
     /// out which paths it can shorten at the first such print, which takes the lock that the

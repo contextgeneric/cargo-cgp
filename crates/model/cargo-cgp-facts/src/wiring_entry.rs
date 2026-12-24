@@ -63,7 +63,8 @@ pub trait CanReadJoinedDelegate {
     /// `join_key` is the key of that entry, a parameter of the impl.
     ///
     /// The answer is `None` when the namespace or the table has no entry for `key`, and when `key`
-    /// holds a type parameter. Lifetimes are erased from it.
+    /// holds a type parameter. It is also `None` for an impl that the program wrote without a bound
+    /// on `join_key`, which names no namespace or table. Lifetimes are erased from the answer.
     fn joined_delegate(&self, join_did: DefId, join_key: Ty, key: Ty) -> Option<Ty>;
 }
 

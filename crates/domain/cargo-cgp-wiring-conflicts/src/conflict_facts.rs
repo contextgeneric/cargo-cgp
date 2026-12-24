@@ -68,14 +68,15 @@ pub trait CanDescribeNamespace {
     /// alone, such as `AppNamespace`, or with the arguments that come before the table, such as
     /// `DefaultImpls1<ShowImplComponent>`.
     ///
-    /// A type among the arguments prints as in the compiler's own messages, by its shortest path.
+    /// A type among the arguments prints as in the compiler's own messages, by its shortest path
+    /// and with its lifetimes erased.
     ///
     /// Precondition: the error that the decision is on names a type, so the compiler has worked out
     /// its shortest paths.
     fn describe_namespace(&self, impl_did: DefId) -> String;
 }
 
-/// Telling the types that stand for others.
+/// Telling whether a type is, or holds, a parameter of its impl.
 #[cgp_component(ParamRecognizer)]
 #[use_type(HasTyType.Ty)]
 pub trait CanRecognizeParam {

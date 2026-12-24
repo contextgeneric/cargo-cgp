@@ -21,7 +21,8 @@ use cgp::prelude::*;
 
 use crate::wiring_conflicts::fact_cx::TestSpan;
 
-/// The key of an entry for every key, a type parameter of its impl. It reads as the impl's name.
+/// The key of an entry for every key, a type parameter of its impl. It reads as the trait that
+/// bounds it, which [`ConflictCx::bounds`] gives.
 pub const EVERY_KEY: &str = "T";
 /// A key that has no wording.
 pub const GENERIC_KEY: &str = "Wrap<T>";
@@ -39,6 +40,8 @@ pub struct ConflictCx {
     pub entries: Vec<WiringEntry<ConflictCx>>,
     /// What each entry maps its key to, by its impl.
     pub delegates: Vec<(&'static str, &'static str)>,
+    /// The trait that bounds the key of each entry for every key, by its impl.
+    pub bounds: Vec<(&'static str, &'static str)>,
     /// What each entry for every key maps one key to, by its impl and the key.
     pub joined: Vec<(&'static str, &'static str, &'static str)>,
     /// The entries whose key covers another entry's, by the two impls, the covering one first.
@@ -168,9 +171,17 @@ impl NamespaceDescriber {
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
 impl KeyDescriber {
-    fn describe_key(&self, key: Ty, impl_did: DefId) -> Option<WiringKey> {
+    fn describe_key(
+        &self,
+        #[implicit] bounds: &Vec<(&'static str, &'static str)>,
+        key: Ty,
+        impl_did: DefId,
+    ) -> Option<WiringKey> {
         match key {
-            EVERY_KEY => Some(WiringKey::Blanket(impl_did.to_owned())),
+            EVERY_KEY => {
+                let bound = bounds.iter().find(|(entry, _)| *entry == impl_did);
+                bound.map(|(_, name)| WiringKey::Blanket((*name).to_owned()))
+            }
             GENERIC_KEY => None,
             _ if key.starts_with('@') => Some(WiringKey::Path(key.to_owned())),
             _ => Some(WiringKey::Component(key.to_owned())),
