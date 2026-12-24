@@ -65,7 +65,8 @@ More questions have a trait each:
 
 - **Definitions and places:** `CanNameItem` asks for the name of a definition, and
   `CanReadByteRange` for the bytes that a place in the source covers.
-- **Types:** `CanDecodeSymbol` asks which name a type spells, as above.
+- **Types:** `CanDecodeSymbol` asks which name a type spells, as above. `CanRecognizeLocalType` asks
+  whether the program defines a type itself.
 - **Components:** `CanFindProviderTrait` and `CanFindConsumerTrait` ask which of a component's two
   traits belongs to the other. `CanReadComponentKey` asks which key wires a provider trait, and
   `CanFindKeyedTrait` which provider trait a key wires. `CanReadComponentParams` asks for the names

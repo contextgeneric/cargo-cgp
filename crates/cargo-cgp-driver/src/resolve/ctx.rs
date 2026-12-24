@@ -14,11 +14,11 @@ use cargo_cgp_cause::{
 use cargo_cgp_facts::{
     AbstractTypeReaderComponent, ByteRangeReaderComponent, ComponentKeyReaderComponent,
     ComponentParamsReaderComponent, ConsumerTraitFinderComponent, DefIdTypeProviderComponent,
-    ItemNamerComponent, KeyedTraitFinderComponent, NamespaceRecognizerComponent,
-    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnerImplFinderComponent,
-    PathSplitterComponent, ProviderTraitFinderComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
-    WiringEntryListerComponent,
+    ItemNamerComponent, KeyedTraitFinderComponent, LocalTypeRecognizerComponent,
+    NamespaceRecognizerComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
+    OwnerImplFinderComponent, PathSplitterComponent, ProviderTraitFinderComponent,
+    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefTypeProviderComponent,
+    TyTypeProviderComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -31,8 +31,8 @@ use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     DecodeSymbolFromTy, DescribeKeyTrimmed, FindOwnerAmongImpls, ListEntriesFromImpls,
     NameItemByDefId, ReadAbstractTypeImpls, ReadConsumerBlanket, ReadProviderBlanket,
-    ReadProviderGenerics, ReadRangeOfSpan, RecognizeNamespaceByImpls, SearchConsumerBlankets,
-    SearchProviderBlankets, SplitPathCons,
+    ReadProviderGenerics, ReadRangeOfSpan, RecognizeLocalAdt, RecognizeNamespaceByImpls,
+    SearchConsumerBlankets, SearchProviderBlankets, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -69,6 +69,7 @@ delegate_components! {
         ComponentParamsReaderComponent: ReadProviderGenerics,
         AbstractTypeReaderComponent: ReadAbstractTypeImpls,
         NamespaceRecognizerComponent: RecognizeNamespaceByImpls,
+        LocalTypeRecognizerComponent: RecognizeLocalAdt,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -101,6 +102,7 @@ check_components! {
         ComponentParamsReaderComponent,
         AbstractTypeReaderComponent,
         NamespaceRecognizerComponent,
+        LocalTypeRecognizerComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,

@@ -6,6 +6,7 @@ mod byte_range;
 mod component;
 mod item_name;
 mod key;
+mod local_type;
 mod namespace;
 mod owner_impl;
 mod path;
@@ -23,6 +24,7 @@ pub use component::{
 };
 pub use item_name::{CanNameItem, ItemNamer, ItemNamerComponent};
 pub use key::{CanDescribeKeyByOwnName, OwnNameKeyDescriber, OwnNameKeyDescriberComponent};
+pub use local_type::{CanRecognizeLocalType, LocalTypeRecognizer, LocalTypeRecognizerComponent};
 pub use namespace::{CanRecognizeNamespace, NamespaceRecognizer, NamespaceRecognizerComponent};
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};
 pub use path::{CanSplitPath, PathSplitter, PathSplitterComponent};

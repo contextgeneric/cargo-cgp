@@ -1,6 +1,8 @@
 //! Telling a context from a provider struct and from an ordinary type.
 
+use cargo_cgp_facts::{HasTyType, LocalTypeRecognizer, LocalTypeRecognizerComponent};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::query::{find_cgp_trait, is_provider_trait, owner_has_impl_of};
@@ -51,4 +53,13 @@ pub fn is_provider_struct(tcx: TyCtxt<'_>, ty: Ty<'_>) -> bool {
                 ty::Adt(self_def, _) if self_def.did() == adt_did,
             )
         })
+}
+
+/// Recognizes a type by the crate of its definition, as [`is_local_adt`] does.
+#[cgp_impl(new RecognizeLocalAdt)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> LocalTypeRecognizer {
+    fn is_local_type(&self, ty: Ty) -> bool {
+        is_local_adt(ty)
+    }
 }
