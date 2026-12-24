@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasAge` of the context, but the provider `GreetHello` does not declare it
+  --> src/main.rs:30:1
+   |
+30 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasAge)]`
+
+For more information about this error, try `rustc --explain E0277`.
