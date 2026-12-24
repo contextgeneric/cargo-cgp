@@ -64,9 +64,9 @@ requirement that such a trait holds.
 More questions have a trait each. `CanNameItem` asks for the name of a definition, and
 `CanReadByteRange` for the bytes that a place in the source covers. `CanListWiringEntries` asks which
 entries a program's wiring holds, and `CanDescribeKeyByOwnName` how the program wrote the key of one.
-An entry comes back as a `WiringEntry`, with the impl behind it, its table, and its key. In
-`cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
-there.
+An entry comes back as a `WiringEntry`, with the impl behind it, its table, and its key. A key can be
+a path of several segments, and `CanSplitPath` asks for the first of them. In `cargo-cgp` itself, the
+context holds the compiler's handle, and a provider reads the answer from there.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

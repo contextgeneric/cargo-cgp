@@ -12,9 +12,9 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_facts::{
     ByteRangeReaderComponent, DefIdTypeProviderComponent, ItemNamerComponent,
-    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
-    WiringEntryListerComponent,
+    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, PathSplitterComponent,
+    SpanTypeProviderComponent, SymbolDecoderComponent, TraitRefTypeProviderComponent,
+    TyTypeProviderComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -26,6 +26,7 @@ use rustc_span::def_id::DefId;
 use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     DecodeSymbolFromTy, DescribeKeyTrimmed, ListEntriesFromImpls, NameItemByDefId, ReadRangeOfSpan,
+    SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -48,6 +49,7 @@ delegate_components! {
         TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         SymbolDecoderComponent: DecodeSymbolFromTy,
+        PathSplitterComponent: SplitPathCons,
         ByteRangeReaderComponent: ReadRangeOfSpan,
         ItemNamerComponent: NameItemByDefId,
         OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
@@ -72,6 +74,7 @@ check_components! {
         TraitRefTypeProviderComponent,
         ObligationTypeProviderComponent,
         SymbolDecoderComponent,
+        PathSplitterComponent,
         ByteRangeReaderComponent,
         ItemNamerComponent,
         OwnNameKeyDescriberComponent,

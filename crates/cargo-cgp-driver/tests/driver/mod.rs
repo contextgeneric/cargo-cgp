@@ -13,6 +13,7 @@ pub mod help;
 pub mod keys;
 pub mod leaf_cx;
 pub mod order;
+pub mod paths;
 pub mod pending;
 pub mod pipeline;
 pub mod placement;

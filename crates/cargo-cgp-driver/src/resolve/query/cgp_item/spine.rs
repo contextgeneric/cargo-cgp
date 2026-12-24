@@ -1,6 +1,8 @@
 //! Reading CGP's type-level spines: paths, the `Nil` terminator, symbols, and indices.
 
-use cargo_cgp_facts::{HasTyType, SymbolDecoder, SymbolDecoderComponent};
+use cargo_cgp_facts::{
+    HasTyType, PathSplitter, PathSplitterComponent, SymbolDecoder, SymbolDecoderComponent,
+};
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CHARS_TYPE, INDEX_TYPE, NIL_TYPE, PATH_CONS_TYPE,
     SYMBOL_TYPE,
@@ -23,6 +25,16 @@ pub fn path_cons_parts<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<(Ty<'tcx
             Some((args.type_at(0), args.type_at(1)))
         }
         _ => None,
+    }
+}
+
+/// Splits a path by reading the compiler's type, as [`path_cons_parts`] does.
+#[cgp_impl(new SplitPathCons)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> PathSplitter {
+    fn split_path(&self, ty: Ty) -> Option<(Ty, Ty)> {
+        path_cons_parts(self.tcx(), ty)
     }
 }
 
