@@ -1,0 +1,26 @@
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:31:10
+   |
+31 |         <T> GreeterComponent: Named<'static, T>,
+   |          ^ unconstrained type parameter
+   |
+help: use the type parameter `T` in the `Person` type and use it in the type definition
+   |
+27 ~ pub struct Person<'a, T>(pub &'a str);
+28 |
+29 | delegate_components! {
+30 ~     <'a> Person<'a, T> {
+   |
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:31:10
+   |
+29 | / delegate_components! {
+30 | |     <'a> Person<'a> {
+31 | |         <T> GreeterComponent: Named<'static, T>,
+   | |          ^ unconstrained type parameter
+32 | |     }
+33 | | }
+   | |_- help: remove the unused type parameter `T`
+
+For more information about this error, try `rustc --explain E0207`.
