@@ -1,0 +1,148 @@
+//! Deciding whether a wiring entry has generic parameters that its key skips.
+//!
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/entry-generics.md`.
+
+use cargo_cgp_entry_generics::{EntryParametersNotInKey, EntryTable, ParameterUse};
+use cargo_cgp_facts::{
+    CanDescribeKeyByOwnName, CanNameType, CanPrintTyByOwnName, CanReadByteRange, CanReadDelegate,
+    CanRecognizeNamespace, HasDefIdType, HasSpanType, HasTyType,
+};
+use cgp::prelude::*;
+
+use crate::detect::{
+    CanDescribeNamespaceByOwnName, CanEraseLifetimes, CanListImplParams, CanListNamedParams,
+    CanListParamBounds, CanListParamImpls, CanReadEntryTrait, CanRecognizeRedirect, EntryTrait,
+    HasParamBoundType, HasParamImplType, ImplParam, ParamBound, ParamImpl, unbound_params,
+    written_key,
+};
+
+/// The wiring entry that an `E0207` at `caret` is about, when its key leaves out a parameter that
+/// the entry declares there, or `None` when no such entry is there, which leaves the diagnostic to
+/// the later stages.
+///
+/// `<T> GreeterComponent: GreetWith<T>` in the wiring of `Person` lowers to
+/// `impl<T> DelegateComponent<GreeterComponent> for Person`, with an impl of `IsProviderFor`, and
+/// under `delegate_and_check_components!` with one of the check. The same entry of a
+/// `cgp_namespace!` lowers to an impl of the namespace for the key. Only the key and the table bind
+/// a parameter there, so the compiler reports each one that the key leaves out, once per impl.
+///
+/// Postcondition: the mistake names every such parameter, so each of those errors gives the same
+/// one. An entry of a `for` loop whose variable is unbound is none, and neither is a registration
+/// that a `#[default_impl]` writes.
+#[cgp_fn]
+#[uses(
+    CanListParamImpls,
+    CanReadEntryTrait,
+    CanListImplParams,
+    CanReadByteRange,
+    CanRecognizeNamespace,
+    CanConfirmRegistration,
+    CanBindLoopVariable,
+    CanReadDelegate,
+    CanReadParameterUse,
+    CanDescribeKeyByOwnName,
+    CanDescribeNamespaceByOwnName,
+    CanPrintTyByOwnName
+)]
+#[use_type(HasSpanType.Span, HasParamImplType.{open ParamImpl})]
+pub fn classify_entry_parameters_not_in_key(&self, caret: Span) -> Option<EntryParametersNotInKey> {
+    let impls: Vec<ParamImpl> = self.impls_with_param_at(caret);
+    for found in &impls {
+        // The trait of a wiring table has the form of a namespace too, so it is told apart first.
+        let in_context = self.entry_trait(found.trait_did) == Some(EntryTrait::Table);
+        if !in_context
+            && (!self.is_namespace(found.trait_did) || self.is_registration(found, &impls))
+        {
+            continue;
+        }
+        let unbound = unbound_params(
+            &found.header_params,
+            &self.param_bindings(found.impl_did),
+            self.impl_params(found.impl_did),
+        );
+        let place = self.byte_range(caret);
+        if !unbound.iter().any(|param| param.range == place)
+            || self.binds_loop_variable(found.impl_did, &unbound)
+        {
+            continue;
+        }
+        // A context's entry is an impl of `DelegateComponent<Key>` for the context, and a
+        // namespace's one of `Namespace<…>` for the key.
+        let key = if in_context {
+            found.first_arg?
+        } else {
+            found.self_ty
+        };
+        let key = written_key(self.describe_key_by_own_name(key, found.impl_did)?)?;
+        let table = if in_context {
+            EntryTable::Context(self.print_ty_by_own_name(found.self_ty))
+        } else {
+            EntryTable::Namespace(self.describe_namespace_by_own_name(found.impl_did))
+        };
+        let used = self.parameter_use(self.delegate_of(found.impl_did), &unbound);
+        return Some(EntryParametersNotInKey {
+            table,
+            key,
+            parameters: unbound.into_iter().map(|param| param.name).collect(),
+            used,
+        });
+    }
+    None
+}
+
+/// Whether `entry`, an impl of a namespace, is a registration that a `#[default_impl]` wrote, where
+/// `impls` are those that declare the parameter in question.
+///
+/// Postcondition: `true` exactly when another impl of `impls` is of neither a namespace nor a
+/// wiring entry. A registration copies the parameters of its provider's impl, which then declares
+/// the same one, while an entry that the program wrote declares its own.
+#[cgp_fn(CanConfirmRegistration)]
+#[uses(CanReadEntryTrait, CanRecognizeNamespace)]
+#[use_type(HasParamImplType.{open ParamImpl})]
+pub fn is_registration(&self, entry: &ParamImpl, impls: &[ParamImpl]) -> bool {
+    impls.iter().any(|other| {
+        other.impl_did != entry.impl_did
+            && self.entry_trait(other.trait_did).is_none()
+            && !self.is_namespace(other.trait_did)
+    })
+}
+
+/// Whether one of the parameters `unbound` of the impl `impl_did` is the variable of a `for` loop,
+/// which `[CGP-E017]` is about. The table that the loop runs over bounds its variable.
+#[cgp_fn(CanBindLoopVariable)]
+#[uses(CanListParamBounds, CanRecognizeNamespace)]
+#[use_type(HasDefIdType.DefId, HasParamBoundType.{open ParamBound})]
+pub fn binds_loop_variable(&self, impl_did: DefId, unbound: &[ImplParam]) -> bool {
+    let bounds: Vec<ParamBound> = self.param_bounds(impl_did);
+    bounds.iter().any(|bound| {
+        unbound.iter().any(|param| param.index == bound.param) && self.is_namespace(bound.trait_did)
+    })
+}
+
+/// What in an entry uses the parameters `unbound`, where the entry maps its key to `delegate`: the
+/// provider when it names one of them, another part of the value, such as the table that a `->`
+/// entry forwards to or the path of a redirect, when that does, and nothing otherwise.
+#[cgp_fn(CanReadParameterUse)]
+#[uses(
+    CanListNamedParams,
+    CanNameType,
+    CanRecognizeRedirect,
+    CanEraseLifetimes,
+    CanPrintTyByOwnName
+)]
+#[use_type(HasTyType.Ty)]
+pub fn parameter_use(&self, delegate: Option<Ty>, unbound: &[ImplParam]) -> ParameterUse {
+    let Some(delegate) = delegate else {
+        return ParameterUse::Unused;
+    };
+    let named = self.params_named_in(delegate);
+    if !unbound.iter().any(|param| named.contains(&param.index)) {
+        return ParameterUse::Unused;
+    }
+    // A provider is a struct, and so is a redirect, which a program does not write by its name.
+    if self.type_name(delegate).is_some() && !self.is_redirect(delegate) {
+        ParameterUse::Provider(self.print_ty_by_own_name(self.erase_lifetimes(delegate)))
+    } else {
+        ParameterUse::Value
+    }
+}

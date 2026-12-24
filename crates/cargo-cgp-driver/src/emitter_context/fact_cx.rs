@@ -15,9 +15,14 @@ use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    CompareKeysByUnifying, CountConsumerGenerics, DescribeLookupTrait, FindCheckImplBySelfTy,
-    ListImplsBySpan, ListOrphanImpls, MatchProviderImpls, ReadSourceMap, ReadTriggerOfTableParam,
-    RecognizeByMacroDefinition, RecognizeIsProviderFor,
+    CompareKeysByUnifying, CountConsumerGenerics, DescribeLookupTrait, DescribeLookupTraitTrimmed,
+    EntryTraitReaderComponent, EraseRegions, FindCheckImplBySelfTy, ImplParamListerComponent,
+    InstantiateParam, LifetimeEraserComponent, ListImplsBySpan, ListImplsDeclaringParam,
+    ListOrphanImpls, MatchProviderImpls, NamedParamListerComponent,
+    OwnNameNamespaceDescriberComponent, ParamBoundListerComponent, ParamImplListerComponent,
+    ParamReplacerComponent, ReadImplGenerics, ReadParamBounds, ReadSourceMap,
+    ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeEntryTraits,
+    RecognizeIsProviderFor, RecognizeRedirectLookup, RedirectRecognizerComponent, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -52,6 +57,15 @@ delegate_components! {
         ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
         PassingParamsListerComponent: MatchProviderImpls,
         SourceTextReaderComponent: ReadSourceMap,
+        ParamImplListerComponent: ListImplsDeclaringParam,
+        ParamBoundListerComponent: ReadParamBounds,
+        ImplParamListerComponent: ReadImplGenerics,
+        NamedParamListerComponent: WalkForParams,
+        ParamReplacerComponent: InstantiateParam,
+        EntryTraitReaderComponent: RecognizeEntryTraits,
+        RedirectRecognizerComponent: RecognizeRedirectLookup,
+        OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
+        LifetimeEraserComponent: EraseRegions,
     }
 }
 
@@ -68,5 +82,14 @@ check_components! {
         ParameterizedComponentRecognizerComponent,
         PassingParamsListerComponent,
         SourceTextReaderComponent,
+        ParamImplListerComponent,
+        ParamBoundListerComponent,
+        ImplParamListerComponent,
+        NamedParamListerComponent,
+        ParamReplacerComponent,
+        EntryTraitReaderComponent,
+        RedirectRecognizerComponent,
+        OwnNameNamespaceDescriberComponent,
+        LifetimeEraserComponent,
     }
 }

@@ -6,14 +6,14 @@ use cargo_cgp_entry_generics::EntryMistake;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_stage::{
-    CanReadDiagnostic, HasDiagnosticType, HasReshapeType, ReshapeOf, Stage, StageComponent,
-    report_once,
+    CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf, Stage,
+    StageComponent, report_once,
 };
 use cgp::prelude::*;
-use rustc_middle::ty::TyCtxt;
-use rustc_span::Span;
 
-use crate::detect;
+use crate::detect::{
+    ClassifyEntryParametersNotInKey, ClassifyGenericDefaultImpl, ClassifyLoopKeyWithoutVariable,
+};
 
 /// The mistakes in entries' generic parameters already reported.
 #[cgp_auto_getter]
@@ -25,17 +25,23 @@ pub trait HasReportedEntryMistakes {
 /// Reports a `for` loop in a wiring whose key does not use its variable, from the `E0207` on it.
 #[cgp_impl(new LoopKeyStage)]
 #[uses(ReportEntryMistake, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
-impl<'tcx> Stage<TyCtxt<'tcx>> {
-    fn run_stage(
-        &mut self,
-        tcx: Option<TyCtxt<'tcx>>,
-        diag: &Diagnostic,
-    ) -> Option<Claim<Reshape>> {
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
+impl<Handle> Stage<Handle>
+where
+    Self: for<'a> HasFactCx<
+            'a,
+            Handle,
+            FactCx: ClassifyLoopKeyWithoutVariable + HasSpanType<Span = Span>,
+        >,
+{
+    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         if Self::code(diag) != Some(207) {
             return None;
         }
-        let mistake = detect::detect_loop_key_without_variable(tcx?, Self::primary_span(diag)?)?;
+        let caret = Self::primary_span(diag)?;
+        let mistake = self
+            .fact_cx(handle?)
+            .classify_loop_key_without_variable(caret)?;
         Some(self.report_entry_mistake(EntryMistake::LoopKeyWithoutVariable(mistake)))
     }
 }
@@ -44,17 +50,17 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
 /// parameter.
 #[cgp_impl(new GenericDefaultImplStage)]
 #[uses(ReportEntryMistake, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
-impl<'tcx> Stage<TyCtxt<'tcx>> {
-    fn run_stage(
-        &mut self,
-        tcx: Option<TyCtxt<'tcx>>,
-        diag: &Diagnostic,
-    ) -> Option<Claim<Reshape>> {
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
+impl<Handle> Stage<Handle>
+where
+    Self: for<'a> HasFactCx<'a, Handle, FactCx: ClassifyGenericDefaultImpl + HasSpanType<Span = Span>>,
+{
+    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         if Self::code(diag) != Some(207) {
             return None;
         }
-        let mistake = detect::detect_generic_default_impl(tcx?, Self::primary_span(diag)?)?;
+        let caret = Self::primary_span(diag)?;
+        let mistake = self.fact_cx(handle?).classify_generic_default_impl(caret)?;
         Some(self.report_entry_mistake(EntryMistake::GenericDefaultImpl(mistake)))
     }
 }
@@ -62,17 +68,23 @@ impl<'tcx> Stage<TyCtxt<'tcx>> {
 /// Reports a wiring entry whose key does not use its generic parameters, from the `E0207` on one.
 #[cgp_impl(new EntryParametersStage)]
 #[uses(ReportEntryMistake, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
-impl<'tcx> Stage<TyCtxt<'tcx>> {
-    fn run_stage(
-        &mut self,
-        tcx: Option<TyCtxt<'tcx>>,
-        diag: &Diagnostic,
-    ) -> Option<Claim<Reshape>> {
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
+impl<Handle> Stage<Handle>
+where
+    Self: for<'a> HasFactCx<
+            'a,
+            Handle,
+            FactCx: ClassifyEntryParametersNotInKey + HasSpanType<Span = Span>,
+        >,
+{
+    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         if Self::code(diag) != Some(207) {
             return None;
         }
-        let mistake = detect::detect_entry_parameters_not_in_key(tcx?, Self::primary_span(diag)?)?;
+        let caret = Self::primary_span(diag)?;
+        let mistake = self
+            .fact_cx(handle?)
+            .classify_entry_parameters_not_in_key(caret)?;
         Some(self.report_entry_mistake(EntryMistake::EntryParametersNotInKey(mistake)))
     }
 }

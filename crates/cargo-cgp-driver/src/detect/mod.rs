@@ -11,6 +11,7 @@ mod body_mistake;
 mod cgp_impl_misuse;
 mod check_tables;
 mod conflict;
+mod entry_generics;
 mod getter_copy;
 mod macro_less_provider;
 mod missing_use_provider;
@@ -38,16 +39,14 @@ pub use check_tables::{
 pub use conflict::{
     CompareKeysByUnifying, DescribeLookupTrait, ListImplsBySpan, RecognizeIsProviderFor,
 };
+pub use entry_generics::*;
 pub use getter_copy::detect_getter_returns_non_copy;
 pub use macro_less_provider::detect_provider_impl_without_macro;
 pub use missing_use_provider::detect_missing_use_provider;
 pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
 pub use rejected_derive::rejected_derive_enums;
 pub use requirement::{DetectedUndeclaredRequirement, detect_undeclared_requirement};
-pub use structural::{
-    detect_duplicate_check, detect_entry_parameters_not_in_key, detect_generic_default_impl,
-    detect_loop_key_without_variable,
-};
+pub use structural::detect_duplicate_check;
 pub use undeclared::{detect_composite_step_out_of_order, detect_undeclared_trait};
 pub use unimported::{DetectedUnimportedAbstractType, detect_unimported_abstract_type};
 pub use use_type_misspelling::detect_use_type_misspelling;
