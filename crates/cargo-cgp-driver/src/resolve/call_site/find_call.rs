@@ -8,7 +8,7 @@ use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
 
 use crate::resolve::call_site::{CallForm, receiver_context, seed_from_call, unbounded_receiver};
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     byte_range, holds, is_auto_dispatch_trait, is_context_adt, local_body_exprs, traits_with_method,
 };
@@ -20,7 +20,7 @@ use crate::resolve::walk::{class_for, resolve_leaves};
 /// recoverable, or no placeholder-free root cause is found. Tried after the span-matching anchors.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/call-site.md`.
-pub fn resolve_call_site(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+pub fn resolve_call_site(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
     resolve_call_site_through(cx, spans, |_, _| true)
 }
 
@@ -28,13 +28,13 @@ pub fn resolve_call_site(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resol
 /// method named" `E0599` rustc gives when the trait's blanket impl fails on the enum's own bounds,
 /// such as a missing data derive. Only such a trait is tried, so a misspelled method never reaches
 /// another trait of that name.
-pub fn resolve_dispatch_call_site(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+pub fn resolve_dispatch_call_site(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
     resolve_call_site_through(cx, spans, is_auto_dispatch_trait)
 }
 
 /// [`resolve_call_site`] through the traits that `admits` accepts.
 pub fn resolve_call_site_through(
-    cx: ResolveCtx<'_, '_>,
+    cx: RustcCx<'_, '_>,
     spans: &[Span],
     admits: fn(TyCtxt<'_>, DefId) -> bool,
 ) -> Option<Resolved> {

@@ -8,7 +8,7 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::{enclosing_trait_impls, is_about_impl};
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     can_use_component_supertrait, consumer_provider_trait, holds, is_blanket_trait, is_context_adt,
     is_provider_trait,
@@ -23,7 +23,7 @@ use crate::resolve::walk::resolve_leaves;
 /// `spans` are the diagnostic's primary spans, and an impl counts only when one of them is about
 /// the impl itself (`is_about_impl`). See
 /// `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
-pub fn resolve_impl_site(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+pub fn resolve_impl_site(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
     let tcx = cx.tcx;
     for impl_did in enclosing_trait_impls(tcx, spans) {
         // Safe because `enclosing_trait_impls` keeps only `of_trait` impls.
@@ -95,7 +95,7 @@ pub fn resolve_impl_site(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resol
 /// the caret. A normal provider's dependencies bind the *generic* context (`Ctx: HasName`, `Self` a
 /// type parameter), which is no context ADT, so this fires only on a concrete one.
 fn where_bound_on_context<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     impl_did: DefId,
     spans: &[Span],
 ) -> Option<Resolved> {
@@ -130,7 +130,7 @@ fn where_bound_on_context<'tcx>(
 /// header wording), and the causes, or `None` when no CGP consumer supertrait is unmet, so a plain
 /// bound like `Send` is skipped rather than mis-recovered.
 fn wrapper_consumer_causes<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     obligation: ty::PolyTraitClause<'tcx>,
     context: ty::Ty<'tcx>,
 ) -> Option<(ResolvedClass, Causes<RealLeaf>)> {

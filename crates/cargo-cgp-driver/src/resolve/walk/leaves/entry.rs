@@ -8,7 +8,7 @@ use cargo_cgp_leaf::{
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{is_data_operation, read_partial};
 use crate::resolve::label::{render_ty, trait_generics};
 use crate::resolve::query::{
@@ -76,7 +76,7 @@ pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> See
 /// diamond reached from several parents, so each distinct obligation is resolved once and reused.
 /// See `cgp-knowledge-base/cargo-cgp/implementation/cached-dependency-resolution.md`.
 pub fn resolve_leaves<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     top: ty::PolyTraitClause<'tcx>,
 ) -> Option<Resolved> {
     let tcx = cx.tcx;
@@ -96,7 +96,7 @@ pub fn resolve_leaves<'tcx>(
 /// without the provider and the context), and its class holds that provider. `None` when no branch
 /// reaches a resolvable leaf.
 pub fn resolve_provider_leaves<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     top: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
 ) -> Option<Resolved> {
@@ -121,7 +121,7 @@ pub fn resolve_provider_leaves<'tcx>(
 /// ran to its leaves, as it does through a type the compiler could not resolve, and for a seed
 /// holding a type parameter.
 pub fn walk_overflow<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     top: ty::PolyTraitClause<'tcx>,
 ) -> Option<WiringOverflow> {
     let tcx = cx.tcx;
@@ -142,7 +142,7 @@ pub fn walk_overflow<'tcx>(
 /// here. `top` is already region-erased and `context` is its self type. `None` for a seed holding a
 /// type parameter, as well as for a walk that reaches no resolvable leaf.
 pub fn compute_leaves<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     top: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
 ) -> Option<Resolved> {

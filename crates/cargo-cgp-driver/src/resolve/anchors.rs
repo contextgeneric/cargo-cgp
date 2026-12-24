@@ -11,7 +11,7 @@ use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};
 use rustc_span::Span;
 
-use crate::resolve::ResolveCtx;
+use crate::resolve::RustcCx;
 use crate::resolve::anchor::{
     resolve_check_failure, resolve_forwarding_entry, resolve_impl_site, resolve_provider_check,
     resolve_use_site, resolve_use_site_blanket_trait, resolve_use_site_consumer,
@@ -80,9 +80,9 @@ pub struct Anchor {
     /// Whether the anchor may read this diagnostic.
     pub gate: fn(&AnchorInput<'_>) -> bool,
     /// The anchor itself, given the part of the input it reads.
-    pub run: fn(ResolveCtx<'_, '_>, &AnchorInput<'_>) -> Option<Resolved>,
+    pub run: fn(RustcCx<'_, '_>, &AnchorInput<'_>) -> Option<Resolved>,
     /// Whether this resolution explains the diagnostic.
-    pub accept: fn(ResolveCtx<'_, '_>, &AnchorInput<'_>, &Resolved) -> bool,
+    pub accept: fn(RustcCx<'_, '_>, &AnchorInput<'_>, &Resolved) -> bool,
     /// Whether the resolution plans as a use-site failure whatever its rustc code: set by the
     /// anchors at a call expression, and by the forwarding-entry anchor, whose wiring entry fails
     /// as the consumer it wires.
@@ -106,7 +106,7 @@ fn called_function_bound(input: &AnchorInput<'_>) -> bool {
 }
 
 /// Any resolution explains its diagnostic.
-fn accept_any(_: ResolveCtx<'_, '_>, _: &AnchorInput<'_>, _: &Resolved) -> bool {
+fn accept_any(_: RustcCx<'_, '_>, _: &AnchorInput<'_>, _: &Resolved) -> bool {
     true
 }
 
@@ -256,7 +256,7 @@ pub static ANCHORS: [Anchor; 13] = [
 
 /// Try the anchors in order, and return the first resolution an entry accepts, with that entry's
 /// [`at_call`](Anchor::at_call).
-pub fn resolve(cx: ResolveCtx<'_, '_>, input: &AnchorInput<'_>) -> Option<(Resolved, bool)> {
+pub fn resolve(cx: RustcCx<'_, '_>, input: &AnchorInput<'_>) -> Option<(Resolved, bool)> {
     ANCHORS
         .iter()
         .filter(|anchor| (anchor.gate)(input))

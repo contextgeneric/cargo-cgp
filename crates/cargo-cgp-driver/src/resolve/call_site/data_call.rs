@@ -7,7 +7,7 @@ use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
 
 use crate::resolve::call_site::{CallForm, is_about_call, receiver_context, seed_from_call};
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::is_data_operation;
 use crate::resolve::query::{
     holds, local_body_exprs, lower_hir_ty, peel_hir_refs, trait_items_named,
@@ -24,7 +24,7 @@ use crate::resolve::walk::{class_for, resolve_leaves};
 /// operation. The result heads the diagnostic as `[CGP-E050]`. `None` when no
 /// data call sits at the diagnostic's primary spans, its subject cannot be typed, or no root cause
 /// is found.
-pub fn resolve_data_call(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+pub fn resolve_data_call(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
     let tcx = cx.tcx;
     for call in data_calls_at(tcx, spans) {
         let Some(subject) = call.subject else {

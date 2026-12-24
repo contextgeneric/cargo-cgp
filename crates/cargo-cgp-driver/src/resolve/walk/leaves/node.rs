@@ -8,7 +8,7 @@ use rustc_data_structures::fx::FxHashSet;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt};
 
 use crate::resolve::cache::{NodeKey, ResolveCache, SubCause, SubResult, pred_fingerprint};
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::read_partial;
 use crate::resolve::label::{dispatch_hop, dispatch_step_hop, label_for};
 use crate::resolve::query::{
@@ -38,7 +38,7 @@ pub const MAX_DEPTH: u32 = 256;
 /// `where`-obligations of the impl that would satisfy it. Only complete (untainted) non-terminal
 /// nodes are cached.
 pub fn resolve_node<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
     parent: Option<ty::TraitRef<'tcx>>,
     context: Ty<'tcx>,
@@ -177,7 +177,7 @@ pub fn is_forwarded_to_target<'tcx>(
 /// fully-explored subtree; reuse it only when no current ancestor lies inside it, since otherwise
 /// splicing it would keep a branch a fresh walk's cycle guard would cut here.
 pub fn reusable_cached<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     key: &NodeKey,
     prefix: &[ty::PolyTraitClause<'tcx>],
 ) -> Option<SubResult> {
@@ -194,7 +194,7 @@ pub fn reusable_cached<'tcx>(
 
 /// Merge the children's subtrees, prepending this node's hop to each sub-path.
 pub fn merge_children<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
     prefix: &[ty::PolyTraitClause<'tcx>],
@@ -271,7 +271,7 @@ fn fieldless_step_variant<'tcx>(
 /// empty lists written as the `Nil` payload, and the variant named on a leaf whose path ends in
 /// `Nil`. The variant is a fact for a `help`, so the leaf that ends the sub-cause's path goes
 /// without it: the merge of causes clears that leaf of such facts.
-fn below_fieldless_variant(cx: ResolveCtx<'_, '_>, cause: &mut SubCause, variant: &str) {
+fn below_fieldless_variant(cx: RustcCx<'_, '_>, cause: &mut SubCause, variant: &str) {
     cx.name_fieldless_variant(&mut cause.leaf, variant);
     for node in &mut cause.path {
         if let ChainNode::<RealLeaf>::Hop(hop) = node {

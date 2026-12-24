@@ -8,7 +8,7 @@ use rustc_hir::{self as hir, QPath};
 use rustc_middle::ty::{self, Upcast as _};
 
 use crate::resolve::call_site::MethodCall;
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::{label_for, render_ty};
 use crate::resolve::query::{
     CallTrait, declared_binding_ty, local_binding, peel_hir_refs, traits_with_method,
@@ -25,7 +25,7 @@ use crate::resolve::query::{
 /// the trait takes parameters besides `Self` (the bound to add would need arguments the call does
 /// not show), or when the item already declares the bound.
 pub fn unbounded_receiver<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     call: &MethodCall<'tcx>,
 ) -> Option<Resolved> {
     let tcx = cx.tcx;

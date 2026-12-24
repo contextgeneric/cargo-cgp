@@ -6,7 +6,7 @@ use rustc_middle::ty::TypeVisitableExt as _;
 use rustc_span::Span;
 
 use crate::resolve::anchor::consumer_obligation;
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     byte_range, component_params, find_cgp_trait, holds, is_cgp_item, marker_to_consumer,
 };
@@ -24,7 +24,7 @@ use crate::resolve::walk::resolve_leaves;
 /// `None` when no local entry's forwarding bound sits at the caret, when the key is not a bare
 /// component marker without parameters (its consumer obligation needs values the entry does not
 /// name), or when the consumer obligation holds or walks to no cause.
-pub fn resolve_forwarding_entry(cx: ResolveCtx<'_, '_>, primary: &[Span]) -> Option<Resolved> {
+pub fn resolve_forwarding_entry(cx: RustcCx<'_, '_>, primary: &[Span]) -> Option<Resolved> {
     let tcx = cx.tcx;
     let delegate_did = find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)?;
     for impl_did in tcx.all_impls(delegate_did).filter(|did| did.is_local()) {

@@ -5,7 +5,7 @@ use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 
 use crate::resolve::anchor::consumer_obligation;
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{can_use_component_supertrait, check_impls_at, marker_to_consumer};
 use crate::resolve::walk::resolve_leaves;
 
@@ -17,7 +17,7 @@ use crate::resolve::walk::resolve_leaves;
 /// this reads to learn *which* component the entry checks, but it then walks the real consumer
 /// obligation `Ctx: ConsumerTrait<Params…>` that marker stands for, never the `CanUseComponent` /
 /// `IsProviderFor` scaffolding, so the resolution does not depend on `IsProviderFor`.
-pub fn resolve_check_failure(cx: ResolveCtx<'_, '_>, primary_span: Span) -> Option<Resolved> {
+pub fn resolve_check_failure(cx: RustcCx<'_, '_>, primary_span: Span) -> Option<Resolved> {
     let tcx = cx.tcx;
     // The entry the error is about is the check impl whose `Self` type carries the caret's span.
     for check in check_impls_at(tcx, primary_span, can_use_component_supertrait) {

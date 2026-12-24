@@ -21,7 +21,7 @@ use crate::resolve::cache::ResolveCache;
 /// anchors and the walk, and the context that merges the causes they find. A detector that never
 /// reads the cache takes the `TyCtxt` alone.
 #[derive(Clone, Copy)]
-pub struct ResolveCtx<'a, 'tcx> {
+pub struct RustcCx<'a, 'tcx> {
     /// The compiler handle, valid only inside the emitter's `ty::tls::with_opt` closure.
     pub tcx: TyCtxt<'tcx>,
     /// The cache the emitter keeps for the whole compilation.
@@ -29,7 +29,7 @@ pub struct ResolveCtx<'a, 'tcx> {
 }
 
 delegate_components! {
-    <'a, 'tcx> ResolveCtx<'a, 'tcx> {
+    <'a, 'tcx> RustcCx<'a, 'tcx> {
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -43,7 +43,7 @@ delegate_components! {
 }
 
 check_components! {
-    <'a, 'tcx> ResolveCtx<'a, 'tcx> {
+    <'a, 'tcx> RustcCx<'a, 'tcx> {
         [
             CauseReconcilerComponent,
             DataStateRecognizerComponent,

@@ -10,7 +10,7 @@ use rustc_span::{DUMMY_SP, Span};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 use crate::resolve::call_site::is_about_call;
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     ExprTyper, WrittenArg, holds, is_blanket_trait, is_consumer_trait, is_context_adt,
     local_body_exprs, unify_call_inputs, unknowns_to_placeholders, written_args,
@@ -25,7 +25,7 @@ use crate::resolve::walk::{class_for, resolve_leaves};
 /// seeded and walked as a call through the trait would be. A consumer trait heads the block as
 /// `[CGP-E001]`, a blanket trait as `[CGP-E003]`. `None` when no such call sits at the
 /// diagnostic's primary spans, or no bound on a context fails resolvably.
-pub fn resolve_bound_call(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+pub fn resolve_bound_call(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
     let tcx = cx.tcx;
     for call in generic_calls_at(tcx, spans) {
         for top in failing_context_bounds(tcx, &call) {

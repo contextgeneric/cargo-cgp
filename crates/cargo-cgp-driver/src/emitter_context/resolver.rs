@@ -9,7 +9,7 @@ use crate::emitter::{
     DiagnosticResolver, DiagnosticResolverComponent, HasDiagnosticType, Resolution,
     ResolveOrRewrite, restates_rejected_derive,
 };
-use crate::resolve::ResolveCtx;
+use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
 
 /// Asks the resolver's anchors ([`ResolveOrRewrite::resolve_or_rewrite`]), and drops a failure that
@@ -25,7 +25,7 @@ impl<'tcx> DiagnosticResolver<TyCtxt<'tcx>> {
         tcx: Option<TyCtxt<'tcx>>,
         diag: &mut DiagInner,
     ) -> Resolution {
-        let cx = tcx.map(|tcx| ResolveCtx {
+        let cx = tcx.map(|tcx| RustcCx {
             tcx,
             cache: resolve_cache,
         });

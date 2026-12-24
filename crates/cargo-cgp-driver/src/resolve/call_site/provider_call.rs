@@ -7,7 +7,7 @@ use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
 
 use crate::resolve::call_site::{CallForm, is_about_call, seed_from_call};
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     carries_wiring, holds, is_provider_trait, local_body_exprs, lower_hir_ty, peel_hir_refs,
     trait_items_named,
@@ -23,7 +23,7 @@ use crate::resolve::walk::resolve_provider_leaves;
 /// trait. Only a provider trait in scope at the call is a candidate, as the compiler's own lookup
 /// considers only those. `None` when no such call sits at the diagnostic's primary spans, its
 /// provider or context cannot be typed, or no root cause is found.
-pub fn resolve_provider_call(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+pub fn resolve_provider_call(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
     let tcx = cx.tcx;
     for call in provider_calls_at(tcx, spans) {
         let Some(provider) = call.provider else {

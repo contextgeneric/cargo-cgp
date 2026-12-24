@@ -8,7 +8,7 @@ use rustc_span::Span;
 
 use crate::resolve::anchor::check_entry_obligation;
 use crate::resolve::call_site::{CallForm, method_calls_at, receiver_context, seed_from_call};
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{CallTrait, is_context_adt, traits_with_method};
 use crate::resolve::walk::walk_overflow;
 
@@ -23,7 +23,7 @@ use crate::resolve::walk::walk_overflow;
 ///   the wiring, such as a type the compiler could not resolve.
 /// - `Claim::Take`: the walk met an obligation again, or reached its depth cap, as the reason says.
 pub fn overflow_walk(
-    cx: ResolveCtx<'_, '_>,
+    cx: RustcCx<'_, '_>,
     primary_span: Span,
     requirement: &str,
 ) -> Option<Claim<WiringOverflow>> {

@@ -27,7 +27,7 @@ use crate::emitter::edit::{
     diag_kind, diagnostic_spans, is_no_matching_item, is_question_mark_cascade, main_message_text,
     mentions_wiring, rewrite_messages, strip_method_probe_advice, subdiag,
 };
-use crate::resolve::{self, AnchorInput, ResolveCtx};
+use crate::resolve::{self, AnchorInput, RustcCx};
 
 /// What the resolver's step made of a diagnostic that no stage claimed.
 pub enum Resolution {
@@ -77,11 +77,7 @@ pub struct TransformedResolution {
     RewriteWiringOverflow,
     TransformResolved
 )]
-pub fn resolve_or_rewrite(
-    &self,
-    cx: Option<ResolveCtx<'_, '_>>,
-    diag: &mut DiagInner,
-) -> Resolution {
+pub fn resolve_or_rewrite(&self, cx: Option<RustcCx<'_, '_>>, diag: &mut DiagInner) -> Resolution {
     if let Some((resolved, span, at_call)) = try_resolve(cx, diag) {
         // The downstream check re-report of a `#[cgp_impl]` consumer-trait mistake (its provider
         // struct failing `NotAProvider` because its impl targets the wrong trait) is dropped. A
@@ -149,7 +145,7 @@ pub fn resolve_or_rewrite(
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md` for the gate.
 pub fn try_resolve(
-    cx: Option<ResolveCtx<'_, '_>>,
+    cx: Option<RustcCx<'_, '_>>,
     diag: &DiagInner,
 ) -> Option<(Resolved, Span, bool)> {
     // A method-bounds `E0599` (not a resolution-class one) is the `E0599` the anchors handle,
@@ -249,7 +245,7 @@ pub fn transform_resolved(
 /// ([`resolve::overflow_walk`]). `None` for any other diagnostic, and for an overflow the walk
 /// does not explain (one that follows from an unresolved type, say), which keeps rustc's
 /// wording.
-pub fn wiring_overflow(cx: Option<ResolveCtx<'_, '_>>, diag: &DiagInner) -> Option<WiringOverflow> {
+pub fn wiring_overflow(cx: Option<RustcCx<'_, '_>>, diag: &DiagInner) -> Option<WiringOverflow> {
     if diag.code != Some(E0275) {
         return None;
     }

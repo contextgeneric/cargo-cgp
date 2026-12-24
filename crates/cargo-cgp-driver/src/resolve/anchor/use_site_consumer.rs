@@ -8,7 +8,7 @@ use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
 use crate::resolve::call_site::contexts_at_spans;
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     builder_step_marker, consumer_provider_trait, holds, is_blanket_trait, is_local_adt,
 };
@@ -20,7 +20,7 @@ use crate::resolve::walk::{class_for, resolve_leaves};
 /// names no such trait, or no candidate context fails one resolvably.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
-pub fn resolve_use_site_consumer(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+pub fn resolve_use_site_consumer(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
     resolve_from_named_trait(cx, spans, TraitKind::CgpConsumer)
 }
 
@@ -30,7 +30,7 @@ pub fn resolve_use_site_consumer(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Opti
 /// context fails one resolvably.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
-pub fn resolve_use_site_blanket_trait(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+pub fn resolve_use_site_blanket_trait(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
     resolve_from_named_trait(cx, spans, TraitKind::Blanket)
 }
 
@@ -48,7 +48,7 @@ enum TraitKind {
 /// `Ctx: Trait`, and walk it: the shared body of the two anchors above. A [`TraitKind::Blanket`]
 /// result has the wrapper class, since such a trait is not a CGP component.
 fn resolve_from_named_trait(
-    cx: ResolveCtx<'_, '_>,
+    cx: RustcCx<'_, '_>,
     spans: &[Span],
     kind: TraitKind,
 ) -> Option<Resolved> {

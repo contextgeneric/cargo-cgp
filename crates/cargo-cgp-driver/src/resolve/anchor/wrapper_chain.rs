@@ -9,7 +9,7 @@ use rustc_span::Span;
 use rustc_trait_selection::traits::ObligationCtxt;
 
 use crate::resolve::anchor::{enclosing_trait_impls, is_about_impl};
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     consumer_provider_trait, holds, is_context_adt, is_provider_trait, match_impl,
 };
@@ -22,7 +22,7 @@ use crate::resolve::walk::resolve_leaves;
 ///
 /// `spans` are the diagnostic's primary spans, gated by `is_about_impl` as the impl-site anchor's
 /// are. See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
-pub fn resolve_wrapper_chain(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+pub fn resolve_wrapper_chain(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
     let tcx = cx.tcx;
     for impl_did in enclosing_trait_impls(tcx, spans) {
         let trait_ref = tcx
@@ -113,7 +113,7 @@ const MAX_WRAPPER_DEPTH: u32 = 32;
 /// within [`MAX_WRAPPER_DEPTH`], contributes nothing: only a genuine CGP consumer is ever reported,
 /// so a wandering descent cannot fabricate a cause.
 fn collect_wrapper_chain_causes<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     obligation: ty::PolyTraitClause<'tcx>,
     chain: &[DepNode],
     depth: u32,
@@ -168,7 +168,7 @@ fn collect_wrapper_chain_causes<'tcx>(
 /// consumer node. `None` when `obligation`'s `Self` is not a context ADT or its trait is not a CGP
 /// consumer, so the descent keeps walking rather than stopping on an ordinary bound.
 fn consumer_handoff_causes<'tcx>(
-    cx: ResolveCtx<'_, 'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     obligation: ty::PolyTraitClause<'tcx>,
 ) -> Option<Causes<RealLeaf>> {
     let tcx = cx.tcx;

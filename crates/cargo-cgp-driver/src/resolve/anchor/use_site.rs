@@ -7,7 +7,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
 
 use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     component_params, find_cgp_trait, holds, is_nil, is_path_cons, marker_to_consumer,
     path_cons_parts,
@@ -21,7 +21,7 @@ use crate::resolve::walk::resolve_leaves;
 /// and every component that context wires (through its `DelegateComponent` impls) is re-checked;
 /// each one that cannot be used contributes its dependency tree. `None` when no context is found
 /// or no wired component fails resolvably.
-pub fn resolve_use_site(cx: ResolveCtx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
+pub fn resolve_use_site(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
     let tcx = cx.tcx;
     // A diagnostic span can land on a provider struct as well as the real context (both are local
     // ADTs), so try each candidate and keep the first that actually wires a failing component.

@@ -8,7 +8,7 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::provider_obligation;
-use crate::resolve::ctx::ResolveCtx;
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{check_impls_at, is_cgp_item, marker_to_consumer};
 use crate::resolve::walk::resolve_provider_leaves;
 
@@ -30,7 +30,7 @@ use crate::resolve::walk::resolve_provider_leaves;
 /// `P: ProviderTrait<Context, Params…>`, so the tree starts at the provider the entry lists rather
 /// than at the context's own wiring, which may not wire that provider at all.
 pub fn resolve_provider_check(
-    cx: ResolveCtx<'_, '_>,
+    cx: RustcCx<'_, '_>,
     primary_span: Span,
     message: Option<&str>,
 ) -> Option<Resolved> {
