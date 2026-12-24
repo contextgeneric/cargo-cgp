@@ -12,10 +12,12 @@ use cargo_cgp_cause::{
     UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_facts::{
-    ByteRangeReaderComponent, DefIdTypeProviderComponent, ItemNamerComponent,
+    ByteRangeReaderComponent, ComponentKeyReaderComponent, ConsumerTraitFinderComponent,
+    DefIdTypeProviderComponent, ItemNamerComponent, KeyedTraitFinderComponent,
     ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnerImplFinderComponent,
-    PathSplitterComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
-    TraitRefTypeProviderComponent, TyTypeProviderComponent, WiringEntryListerComponent,
+    PathSplitterComponent, ProviderTraitFinderComponent, SpanTypeProviderComponent,
+    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -27,7 +29,8 @@ use rustc_span::def_id::DefId;
 use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     DecodeSymbolFromTy, DescribeKeyTrimmed, FindOwnerAmongImpls, ListEntriesFromImpls,
-    NameItemByDefId, ReadRangeOfSpan, SplitPathCons,
+    NameItemByDefId, ReadConsumerBlanket, ReadProviderBlanket, ReadRangeOfSpan,
+    SearchConsumerBlankets, SearchProviderBlankets, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -57,6 +60,10 @@ delegate_components! {
         OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
         OwnerImplFinderComponent: FindOwnerAmongImpls,
         WiringEntryListerComponent: ListEntriesFromImpls,
+        ProviderTraitFinderComponent: ReadConsumerBlanket,
+        ConsumerTraitFinderComponent: SearchConsumerBlankets,
+        ComponentKeyReaderComponent: ReadProviderBlanket,
+        KeyedTraitFinderComponent: SearchProviderBlankets,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -82,6 +89,10 @@ check_components! {
         ItemNamerComponent,
         OwnNameKeyDescriberComponent,
         OwnerImplFinderComponent,
+        ProviderTraitFinderComponent,
+        ConsumerTraitFinderComponent,
+        ComponentKeyReaderComponent,
+        KeyedTraitFinderComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,

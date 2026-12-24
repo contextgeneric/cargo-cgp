@@ -61,13 +61,21 @@ assert_eq!(cx.missing_field(1), None);
 traits of this form, for a definition, a place in the source, a trait with its arguments, and a
 requirement that such a trait holds.
 
-More questions have a trait each. `CanNameItem` asks for the name of a definition, and
-`CanReadByteRange` for the bytes that a place in the source covers. `CanFindOwnerImpl` asks whether
-a type implements a trait by an impl of its own. `CanListWiringEntries` asks which
-entries a program's wiring holds, and `CanDescribeKeyByOwnName` how the program wrote the key of one.
-An entry comes back as a `WiringEntry`, with the impl behind it, its table, and its key. A key can be
-a path of several segments, and `CanSplitPath` asks for the first of them. In `cargo-cgp` itself, the
-context holds the compiler's handle, and a provider reads the answer from there.
+More questions have a trait each:
+
+- **Definitions and places:** `CanNameItem` asks for the name of a definition, and
+  `CanReadByteRange` for the bytes that a place in the source covers.
+- **Types:** `CanDecodeSymbol` asks which name a type spells, as above.
+- **Components:** `CanFindProviderTrait` and `CanFindConsumerTrait` ask which of a component's two
+  traits belongs to the other. `CanReadComponentKey` asks which key wires a provider trait, and
+  `CanFindKeyedTrait` which provider trait a key wires.
+- **Wiring:** `CanListWiringEntries` asks which entries a program's wiring holds. Each comes back as
+  a `WiringEntry`, with the impl behind it, its table, and its key. `CanDescribeKeyByOwnName` asks
+  how the program wrote a key, and `CanSplitPath` for the first segment of a key that is a path.
+- **Impls:** `CanFindOwnerImpl` asks whether a type implements a trait by an impl of its own.
+
+In `cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
+there.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

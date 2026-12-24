@@ -3,6 +3,7 @@
 #![warn(missing_docs)]
 
 mod byte_range;
+mod component;
 mod item_name;
 mod key;
 mod owner_impl;
@@ -12,6 +13,12 @@ mod types;
 mod wiring_entry;
 
 pub use byte_range::{ByteRangeReader, ByteRangeReaderComponent, CanReadByteRange};
+pub use component::{
+    CanFindConsumerTrait, CanFindKeyedTrait, CanFindProviderTrait, CanReadComponentKey,
+    ComponentKeyReader, ComponentKeyReaderComponent, ConsumerTraitFinder,
+    ConsumerTraitFinderComponent, KeyedTraitFinder, KeyedTraitFinderComponent, ProviderTraitFinder,
+    ProviderTraitFinderComponent,
+};
 pub use item_name::{CanNameItem, ItemNamer, ItemNamerComponent};
 pub use key::{CanDescribeKeyByOwnName, OwnNameKeyDescriber, OwnNameKeyDescriberComponent};
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};

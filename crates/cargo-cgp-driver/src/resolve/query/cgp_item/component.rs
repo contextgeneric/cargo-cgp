@@ -1,14 +1,20 @@
 //! Recognizing a component's traits and marker by the blanket impls `#[cgp_component]` generates,
 //! and the wiring traits an entry implements on its context, by name.
 
+use cargo_cgp_facts::{
+    ComponentKeyReader, ComponentKeyReaderComponent, ConsumerTraitFinder,
+    ConsumerTraitFinderComponent, HasDefIdType, HasTyType, KeyedTraitFinder,
+    KeyedTraitFinderComponent, ProviderTraitFinder, ProviderTraitFinderComponent,
+};
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_TYPE_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
     USE_TYPE_TYPE,
 };
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::is_cgp_item;
+use crate::resolve::query::{HasTcx, is_cgp_item};
 
 /// Whether `def_id` is a CGP *provider* trait, recognized **structurally**: by the provider
 /// blanket impl `#[cgp_component]` generates, `impl<Ctx, P> ProviderTrait<Ctx> for P where P:
@@ -188,4 +194,45 @@ pub fn component_params(tcx: TyCtxt<'_>, key: Ty<'_>) -> Vec<String> {
         .skip(2)
         .map(|param| param.name.to_string())
         .collect()
+}
+
+/// Reads the provider trait off the consumer trait's blanket impl, as [`consumer_provider_trait`]
+/// does.
+#[cgp_impl(new ReadConsumerBlanket)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> ProviderTraitFinder {
+    fn provider_trait_of(&self, trait_did: DefId) -> Option<DefId> {
+        consumer_provider_trait(self.tcx(), trait_did)
+    }
+}
+
+/// Finds the consumer trait among every trait, as [`consumer_of_provider`] does.
+#[cgp_impl(new SearchConsumerBlankets)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> ConsumerTraitFinder {
+    fn consumer_trait_of(&self, provider_did: DefId, skip: Option<DefId>) -> Option<DefId> {
+        consumer_of_provider(self.tcx(), provider_did, skip)
+    }
+}
+
+/// Reads the key off the provider trait's blanket impl, as [`provider_blanket_marker`] does.
+#[cgp_impl(new ReadProviderBlanket)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> ComponentKeyReader {
+    fn component_key_of(&self, trait_did: DefId) -> Option<Ty> {
+        provider_blanket_marker(self.tcx(), trait_did)
+    }
+}
+
+/// Finds the provider trait among every trait, as [`marker_provider_trait`] does.
+#[cgp_impl(new SearchProviderBlankets)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> KeyedTraitFinder {
+    fn provider_trait_keyed_by(&self, key: Ty) -> Option<DefId> {
+        marker_provider_trait(self.tcx(), key)
+    }
 }
