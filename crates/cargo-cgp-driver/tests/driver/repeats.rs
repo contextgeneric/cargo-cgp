@@ -5,12 +5,11 @@
 
 use cargo_cgp_driver::emitter::merge_repeats;
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
+use cargo_cgp_rustc_testing::with_source;
 use rustc_errors::codes::{E0277, E0308};
 use rustc_errors::{DiagInner, DiagMessage, ErrCode, Level, MultiSpan};
 use rustc_span::source_map::{FilePathMapping, SourceMap};
 use rustc_span::{BytePos, FileName, Span, create_default_session_globals_then};
-
-use crate::driver::source;
 
 /// The source the carets point into. On the first line, `Shape` is bytes 8 to 13, `from_tag` 15
 /// to 23, the whole call 8 to 36, and `Circle` 29 to 35; `other` is bytes 46 to 51, on the second.
@@ -48,7 +47,7 @@ fn also_required(diag: &DiagInner) -> Vec<Span> {
 //   earlier block does not cover becomes a secondary caret labelled `COALESCED_SITE_LABEL`.
 #[test]
 fn a_repeat_at_another_caret_on_the_line_is_merged_and_labelled() {
-    source::with_source(SOURCE, |map, span| {
+    with_source(SOURCE, |map, span| {
         let diags = vec![
             error(Some(E0277), MESSAGE, span(SHAPE)),
             error(Some(E0277), MESSAGE, span(CIRCLE)),
@@ -67,7 +66,7 @@ fn a_repeat_at_another_caret_on_the_line_is_merged_and_labelled() {
 //   the whole call around an earlier caret on its method name.
 #[test]
 fn a_repeat_at_a_caret_the_first_block_covers_adds_no_label() {
-    source::with_source(SOURCE, |map, span| {
+    with_source(SOURCE, |map, span| {
         for (first, repeat) in [(SHAPE, SHAPE), (FROM_TAG, CALL)] {
             let diags = vec![
                 error(Some(E0277), MESSAGE, span(first)),
@@ -85,7 +84,7 @@ fn a_repeat_at_a_caret_the_first_block_covers_adds_no_label() {
 // Property: the same error with its caret on another line is not a repeat, so both are kept.
 #[test]
 fn the_same_error_on_another_line_is_kept() {
-    source::with_source(SOURCE, |map, span| {
+    with_source(SOURCE, |map, span| {
         let diags = vec![
             error(Some(E0277), MESSAGE, span(SHAPE)),
             error(Some(E0277), MESSAGE, span(OTHER)),
@@ -99,7 +98,7 @@ fn the_same_error_on_another_line_is_kept() {
 //   or its level is not a repeat, so both are kept.
 #[test]
 fn an_error_that_differs_in_its_code_its_message_or_its_level_is_kept() {
-    source::with_source(SOURCE, |map, span| {
+    with_source(SOURCE, |map, span| {
         let mut warning = DiagInner::new(Level::Warning(None), MESSAGE.to_owned());
         warning.code = Some(E0277);
         warning.span = MultiSpan::from_span(span(CIRCLE));
@@ -119,7 +118,7 @@ fn an_error_that_differs_in_its_code_its_message_or_its_level_is_kept() {
 //   are never merged, even when they repeat on one line.
 #[test]
 fn an_error_without_a_code_is_kept() {
-    source::with_source(SOURCE, |map, span| {
+    with_source(SOURCE, |map, span| {
         let diags = vec![
             error(None, MESSAGE, span(SHAPE)),
             error(None, MESSAGE, span(CIRCLE)),
@@ -133,7 +132,7 @@ fn an_error_without_a_code_is_kept() {
 //   merged, since the merge compares plain-string messages only.
 #[test]
 fn an_error_with_an_inline_message_is_kept() {
-    source::with_source(SOURCE, |map, span| {
+    with_source(SOURCE, |map, span| {
         let inline = |caret| {
             let mut diag = DiagInner::new(Level::Error, DiagMessage::Inline(MESSAGE.into()));
             diag.code = Some(E0277);
@@ -188,7 +187,7 @@ fn with_notes(mut diag: DiagInner, notes: usize) -> DiagInner {
 //   block keeps the larger count and labels the other block's caret.
 #[test]
 fn a_merged_repeat_keeps_the_fuller_notes_in_either_order() {
-    source::with_source(SOURCE, |map, span| {
+    with_source(SOURCE, |map, span| {
         let fuller = || with_notes(error(Some(E0277), MESSAGE, span(SHAPE)), 2);
         let sparser = || with_notes(error(Some(E0277), MESSAGE, span(CIRCLE)), 0);
         for diags in [vec![fuller(), sparser()], vec![sparser(), fuller()]] {
@@ -204,7 +203,7 @@ fn a_merged_repeat_keeps_the_fuller_notes_in_either_order() {
 // Property: for a repeat pair with equal note counts, the earlier block is the merged one.
 #[test]
 fn a_merged_repeat_with_equal_notes_keeps_the_earlier_block() {
-    source::with_source(SOURCE, |map, span| {
+    with_source(SOURCE, |map, span| {
         let diags = vec![
             with_notes(error(Some(E0277), MESSAGE, span(SHAPE)), 1),
             with_notes(error(Some(E0277), MESSAGE, span(CIRCLE)), 1),
@@ -223,7 +222,7 @@ fn a_merged_repeat_with_equal_notes_keeps_the_earlier_block() {
 //   labelled secondary caret.
 #[test]
 fn a_fuller_late_repeat_keeps_the_carets_merged_before_it() {
-    source::with_source(SOURCE, |map, span| {
+    with_source(SOURCE, |map, span| {
         let diags = vec![
             with_notes(error(Some(E0277), MESSAGE, span(SHAPE)), 0),
             with_notes(error(Some(E0277), MESSAGE, span(CIRCLE)), 0),

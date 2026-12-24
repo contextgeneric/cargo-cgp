@@ -4,12 +4,12 @@
 use cargo_cgp_driver::emitter::{PostprocessDiag as _, PostprocessMultispan as _};
 use cargo_cgp_driver::emitter_context::MessageCx;
 use cargo_cgp_postprocess::PostprocessText as _;
+use cargo_cgp_rustc_testing::with_source;
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cargo_cgp_text_pass::Origin;
 use rustc_errors::{DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag, Sublevel};
 
 use crate::driver::leaf_cx::LeafCx;
-use crate::driver::source::with_source;
 
 /// The source the spans point into: the label sits on `width`, bytes 29 to 34, and the unlabelled
 /// context line rustc shows above it is the `fn` at bytes 0 to 2.

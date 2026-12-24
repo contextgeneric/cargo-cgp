@@ -84,5 +84,9 @@ cargo-cgp-text-pass = { workspace = true }
 # its tests run without the `rustc_private` linkage.
 cargo-cgp-expand = { workspace = true }
 
+[dev-dependencies]
+# The source map that the tests build spans over.
+cargo-cgp-rustc-testing = { workspace = true }
+
 [lints]
 workspace = true

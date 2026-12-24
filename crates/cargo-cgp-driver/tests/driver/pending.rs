@@ -2,10 +2,9 @@
 //! ([`cargo_cgp_driver::emitter::settle_pending`]), in either arrival order.
 
 use cargo_cgp_driver::emitter::{BufEntry, PendingEntry, PendingKind, settle_pending};
+use cargo_cgp_rustc_testing::with_source;
 use rustc_errors::{DiagInner, Level, MultiSpan};
 use rustc_span::Span;
-
-use crate::driver::source;
 
 /// On the one line, the call `make()` is bytes 8 to 14, the `make()?` around it 8 to 15, and
 /// `other` 16 to 21.
@@ -60,7 +59,7 @@ fn message(diag: &DiagInner) -> String {
 //   entries keep their order.
 #[test]
 fn drops_a_cascade_on_either_side_of_its_failure() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let failure = || plain("the failing call", span(CALL));
         let cascade = || pending("the `?` cascade", span(TRY), PendingKind::Cascade);
         for buffer in [vec![cascade(), failure()], vec![failure(), cascade()]] {
@@ -74,7 +73,7 @@ fn drops_a_cascade_on_either_side_of_its_failure() {
 //   is kept as a plain entry at its position.
 #[test]
 fn keeps_a_cascade_with_no_failure_on_its_expression() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let buffer = vec![
             pending("the `?` cascade", span(TRY), PendingKind::Cascade),
             plain("another error", span(OTHER)),
@@ -95,7 +94,7 @@ fn keeps_a_cascade_with_no_failure_on_its_expression() {
 //   as a plain entry otherwise.
 #[test]
 fn drops_a_declined_report_only_when_its_headline_was_resolved() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let buffer = || {
             vec![
                 pending(HEADER, span(CALL), declined()),

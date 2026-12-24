@@ -28,6 +28,7 @@ use cargo_cgp_driver::emitter_context::BuildMessageCx;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::{ClassPlan, SpanPolicy};
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
+use cargo_cgp_rustc_testing::with_source;
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -37,8 +38,6 @@ use rustc_errors::timings::{TimingRecord, TimingSection};
 use rustc_errors::{DiagInner, Level, MultiSpan};
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
-
-use crate::driver::source;
 
 /// The calls `make()` and `take()` are bytes 8 to 14 and 24 to 30, each followed by its `?`.
 const SOURCE: &str = "let _ = make()?;let _ = take()?;";
@@ -219,7 +218,7 @@ fn error(message: &str, caret: Span) -> DiagInner {
 /// What the inner emitter is given once a context that transformed `diagnostics` is dropped.
 fn emitted(diagnostics: &[(&str, (u32, u32))]) -> Vec<String> {
     let seen = Arc::new(Mutex::new(Vec::new()));
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let mut emitter = recording_into(&seen);
         for &(message, caret) in diagnostics {
             emitter.emit_now(error(message, span(caret)));
@@ -265,7 +264,7 @@ fn a_panic_in_a_stage_keeps_the_diagnostic() {
 fn a_diagnostic_still_queued_is_emitted_when_the_session_ends() {
     let _session = start_session();
     let seen = Arc::new(Mutex::new(Vec::new()));
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let mut session = DeferringEmitter::new(recording_into(&seen));
         session.emit_diagnostic(error(MISTAKE, span(CALL)));
         defer(error(MISTAKE, span(OTHER_CALL)));

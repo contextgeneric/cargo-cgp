@@ -6,14 +6,13 @@
 
 use cargo_cgp_driver::emitter::drop_generated_names;
 use cargo_cgp_macro_names::ELIDED_LIFETIME_HELP;
+use cargo_cgp_rustc_testing::with_source;
 use rustc_errors::codes::{E0106, E0277};
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, ErrCode, Level, Substitution,
     SubstitutionPart, SuggestionStyle, Suggestions,
 };
 use rustc_span::Span;
-
-use crate::driver::source::with_source;
 
 /// The method whose return type hides its lifetime; `INSERT` is the empty range before `str`.
 const SOURCE: &str = "fn name(&self) -> Cow<str>;\n";

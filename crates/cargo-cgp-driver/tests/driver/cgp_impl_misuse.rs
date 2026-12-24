@@ -16,6 +16,7 @@ use cargo_cgp_driver::emitter::{
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_providers::{NotAProvider, NotAProviderFix};
+use cargo_cgp_rustc_testing::with_source;
 use cargo_cgp_trait_misuse::{CgpImplMisuse, ConsumerTraitInProviderImpl};
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -25,7 +26,6 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
 use crate::driver::leaf_cx::LeafCx;
-use crate::driver::source::with_source;
 
 /// The source the spans point into: the attribute, the impl, its header's trait name, and the `x`
 /// of its body.

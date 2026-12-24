@@ -56,6 +56,7 @@ members  = [
     "crates/model/cargo-cgp-leaf",
     "crates/model/cargo-cgp-diagnosis-plan",
     "crates/model/cargo-cgp-wording-wiring",
+    "crates/rustc/cargo-cgp-rustc-testing",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -236,6 +237,9 @@ cargo-cgp-diagnosis-plan = { version = "0.1.0", path = "crates/model/cargo-cgp-d
 # The table that chooses the provider of each root cause, each class of mistake, and each class of
 # failure.
 cargo-cgp-wording-wiring = { version = "0.1.0", path = "crates/model/cargo-cgp-wording-wiring" }
+# What the tests of the crates that link the compiler share. It is not published, so its line has no
+# version: cargo then leaves the dev-dependency out of the manifest of a crate that it packages.
+cargo-cgp-rustc-testing = { path = "crates/rustc/cargo-cgp-rustc-testing" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

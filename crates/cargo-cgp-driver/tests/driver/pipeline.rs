@@ -8,13 +8,12 @@
 
 use cargo_cgp_driver::emitter::apply_reshape;
 use cargo_cgp_plan::{ClassPlan, SpanPolicy};
+use cargo_cgp_rustc_testing::with_source;
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag,
     Sublevel, SuggestionStyle, Suggestions,
 };
 use rustc_span::Span;
-
-use crate::driver::source::with_source;
 
 /// The source the spans point into: `first` is bytes 3 to 8 and `second` bytes 17 to 23.
 const SOURCE: &str = "fn first() {}\nfn second() {}\n";

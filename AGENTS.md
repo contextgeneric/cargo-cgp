@@ -69,7 +69,7 @@ The driver links the compiler, so it builds only on the nightly the repository p
 
 - Build with the pinned nightly in [rust-toolchain.toml](rust-toolchain.toml), which carries
   `rustc-dev` and `llvm-tools`.
-- Gate the driver's binary crate and its library with `#![feature(rustc_private)]`.
+- Gate each crate that links the compiler, and its test target, with `#![feature(rustc_private)]`.
 - Run the tool against a project using the same pinned nightly, through `RUSTUP_TOOLCHAIN` when needed.
 - Bump the pin deliberately, and fix the driver against the new `rustc_driver` API.
 
@@ -87,7 +87,8 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
 - Prefer pure functions that take their inputs as parameters and return data.
 - Use a newtype, a small enum, or a function-pointer seam rather than dragging a compiler type into
   code that does not need it.
-- Keep the front-end free of compiler linkage; only the driver links the compiler internals.
+- Keep the front-end free of compiler linkage; only the driver and the crates under `crates/rustc/`
+  link the compiler internals.
 - Keep the two binaries in the same directory, since the front-end locates the driver as its sibling.
 - Keep logic out of the `rustc_private` linkage, in a rustc-free crate: one of the small crates
   under `crates/text/`, `crates/model/`, or `crates/domain/`, or `cargo-cgp-expand`.

@@ -13,6 +13,7 @@ use cargo_cgp_driver::emitter::{
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
+use cargo_cgp_rustc_testing::with_source;
 use rustc_errors::codes::E0277;
 use rustc_errors::{
     DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag, Sublevel, Suggestions,
@@ -20,7 +21,6 @@ use rustc_errors::{
 use rustc_span::Span;
 
 use crate::driver::leaf_cx::{LeafCx, causes_of};
-use crate::driver::source;
 
 /// The source the carets point into: `first` is bytes 8 to 13, `second` 25 to 31, `third` 43 to 48.
 const SOURCE: &str = "let a = first();\nlet b = second();\nlet c = third();\n";
@@ -127,7 +127,7 @@ fn blocks(buffer: &[BufEntry]) -> Vec<DiagInner> {
 // never coalesces belong to no group, even when it shares a cause.
 #[test]
 fn only_coalescible_resolutions_are_grouped() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let caret = span(FIRST);
         let buffer = [
             plain("an unrelated error", caret),
@@ -151,7 +151,7 @@ fn only_coalescible_resolutions_are_grouped() {
 // every other entry keeps its place in the buffer's order.
 #[test]
 fn a_group_is_one_block_at_its_first_members_position() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let buffer = [
             plain("before", span(FIRST)),
             resolution("CanFoo", &["name"], span(SECOND), true),
@@ -174,7 +174,7 @@ fn a_group_is_one_block_at_its_first_members_position() {
 // their note rendered ahead of their `help`s.
 #[test]
 fn a_block_of_its_own_keeps_its_header_with_the_note_before_the_help() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let buffer = [
             resolution("CanFoo", &["name"], span(FIRST), true),
             resolution("CanKept", &["name"], span(SECOND), false),
@@ -199,7 +199,7 @@ fn a_block_of_its_own_keeps_its_header_with_the_note_before_the_help() {
 // order, and every other member's site is labelled `COALESCED_SITE_LABEL`.
 #[test]
 fn a_merged_block_points_at_the_site_written_first() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let buffer = [
             resolution("CanBar", &["name"], span(THIRD), true),
             resolution("CanFoo", &["name"], span(FIRST), true),
@@ -228,7 +228,7 @@ fn a_merged_block_points_at_the_site_written_first() {
 // member's consumer, followed by the fix; rustc's own children and suggestions go.
 #[test]
 fn a_merged_block_states_the_cause_once_and_names_every_consumer() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let first = failure(
             "CanFoo",
             &["name"],
@@ -286,7 +286,7 @@ fn a_merged_block_states_the_cause_once_and_names_every_consumer() {
 // one `help`, also when its members reach different fields (`coalesce_underived_fields`'s doc).
 #[test]
 fn a_merged_block_states_underived_fields_as_one_fix() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let underived = |consumer: &str, fields: &[&str]| {
             let mut resolved = failure(consumer, fields, ResolvedClass::Consumer(ConsumerFailure));
             let causes = resolved.causes.iter().cloned().map(|mut cause| {
@@ -361,7 +361,7 @@ fn through_shared(consumer: &str, shared: &str, caret: Span, coalescible: bool) 
 // so a later block `(*)`-elides a subtree an earlier one showed.
 #[test]
 fn a_later_block_elides_what_an_earlier_one_drew() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let buffer = [
             through_shared("CanFoo", "CanShared", span(FIRST), false),
             through_shared("CanBar", "CanShared", span(SECOND), false),
@@ -385,7 +385,7 @@ fn a_later_block_elides_what_an_earlier_one_drew() {
 // of them in full.
 #[test]
 fn a_coalescible_block_elides_what_an_earlier_one_drew() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let earlier = || through_shared("CanFoo", "CanShared", span(FIRST), false);
         let lone = [
             earlier(),
@@ -416,7 +416,7 @@ fn a_coalescible_block_elides_what_an_earlier_one_drew() {
 // when there is none, and leaves every other child in order.
 #[test]
 fn a_note_goes_ahead_of_the_first_help() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let resolved = failure(
             "CanFoo",
             &["name"],

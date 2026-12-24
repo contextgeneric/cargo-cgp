@@ -20,7 +20,6 @@ pub mod registry;
 pub mod repeats;
 pub mod rewrite_diagnostic;
 pub mod run;
-pub mod source;
 pub mod stages;
 pub mod transform;
 pub mod unresolved_overflow;

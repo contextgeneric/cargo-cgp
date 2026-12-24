@@ -8,12 +8,11 @@
 use cargo_cgp_driver::emitter::{
     BufEntry, EmitterCore, HasEmitterType, Resolution, settle_pending,
 };
+use cargo_cgp_rustc_testing::with_source;
 use rustc_errors::emitter::Emitter;
 use rustc_errors::{DiagInner, Level, MultiSpan};
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
-
-use crate::driver::source;
 
 /// The calls `make()` and `take()` are bytes 8 to 14 and 24 to 30, each followed by its `?`.
 const SOURCE: &str = "let _ = make()?;let _ = take()?;";
@@ -77,7 +76,7 @@ fn printed(run: impl FnOnce(&mut EmitterCore<CoreOnly>)) -> Vec<String> {
 //   whichever of the two is finished first.
 #[test]
 fn a_reshaped_error_drops_its_cascade() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         for cascade_first in [true, false] {
             let messages = printed(|core| {
                 if cascade_first {
@@ -97,7 +96,7 @@ fn a_reshaped_error_drops_its_cascade() {
 //   `?`-operator error on its own expression.
 #[test]
 fn a_repeated_failure_still_drops_its_cascade() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let messages = printed(|core| {
             finish(core, FAILURE, span(CALL), true);
             finish(core, FAILURE, span(OTHER_CALL), true);
@@ -110,7 +109,7 @@ fn a_repeated_failure_still_drops_its_cascade() {
 // Property: an error that the tool left as rustc wrote it drops no `?`-operator error.
 #[test]
 fn an_untouched_error_keeps_the_question_mark_error() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let messages = printed(|core| {
             finish(core, FAILURE, span(CALL), false);
             finish(core, CASCADE, span(TRY), false);
@@ -124,7 +123,7 @@ fn an_untouched_error_keeps_the_question_mark_error() {
 // Handled: `finish` records no span for a `?`-operator error.
 #[test]
 fn a_reworded_question_mark_error_does_not_drop_itself() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let messages = printed(|core| finish(core, CASCADE, span(TRY), true));
         assert_eq!(messages, [CASCADE]);
     });
@@ -134,7 +133,7 @@ fn a_reworded_question_mark_error_does_not_drop_itself() {
 //   resolved one shows its cause in place of the class's headline.
 #[test]
 fn a_resolved_failure_drops_a_declined_one_of_its_class() {
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         let class_header = "[CGP-E001] `App` cannot implement `CanGreet`";
         let messages = printed(|core| {
             let resolved = error("[CGP-E101] missing field `name`", span(CALL));
@@ -152,7 +151,7 @@ fn a_resolved_failure_drops_a_declined_one_of_its_class() {
 fn only_a_reworded_class_headline_waits_for_the_flush() {
     const CLASS: &str = "[CGP-E002] the provider trait `Greeter` is not implemented";
     const ROOT_CAUSE: &str = "[CGP-E110] missing field `name` on `App`";
-    source::with_source(SOURCE, |_, span| {
+    with_source(SOURCE, |_, span| {
         for (message, rewritten, waits) in [
             (CLASS, true, true),
             (CLASS, false, false),
