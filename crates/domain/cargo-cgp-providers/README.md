@@ -56,10 +56,11 @@ assert_eq!(
 );
 ```
 
-It also decides, from plain facts, what a lookup that finds no entry shows: a missing entry, a
-provider for other arguments, a type that is no provider, or no cause at all. Each kind of cause is
-a plain struct, and a context chooses the provider that words it. The compiler side of `cargo-cgp`
-finds the causes, and this crate never sees a compiler type.
+It also decides what a lookup that finds no entry shows: a missing entry, a provider for other
+arguments, a type that is no provider, or no cause at all. `CanDecideDelegateLeaf` makes that choice,
+and asks its context for each fact about the program that it needs. Each kind of cause is a plain
+struct, and a context chooses the provider that words it. The compiler side of `cargo-cgp` answers
+the questions and finds the causes, and this crate never sees a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

@@ -13,6 +13,7 @@ categories   = { workspace = true }
 
 [dependencies]
 cargo-cgp-cause = { workspace = true }
+cargo-cgp-facts = { workspace = true }
 cgp = { workspace = true }
 
 [dev-dependencies]

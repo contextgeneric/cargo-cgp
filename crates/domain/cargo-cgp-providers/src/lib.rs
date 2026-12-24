@@ -10,12 +10,13 @@ mod fix;
 mod help;
 mod leaves;
 mod reconcile;
+mod unmet_lookup;
 
 pub use answer::RecognizeNotAProvider;
 pub use code::{
     DEP_NOT_A_PROVIDER, DEP_PROVIDER_FOR_OTHER_ARGUMENTS, DEP_WIRING_WITHOUT_PROVIDER_FOR,
 };
-pub use delegate_leaf_shape::{DelegateLeafFacts, DelegateLeafShape, delegate_leaf_shape};
+pub use delegate_leaf_shape::{CanDecideDelegateLeaf, DelegateLeafShape};
 pub use describe::{
     DescribeNotAProvider, DescribeProviderForOtherArguments, DescribeWiringWithoutProviderFor,
 };
@@ -23,3 +24,9 @@ pub use fix::{Adapter, CoreProviderHint, NotAProviderFix, ProvidedComponent};
 pub use help::{HelpNotAProvider, HelpWiringWithoutProviderFor};
 pub use leaves::{NotAProvider, ProviderForOtherArguments, ProviderLeaf, WiringWithoutProviderFor};
 pub use reconcile::ReconcileNotAProvider;
+pub use unmet_lookup::{
+    BlanketDeadEndRecognizer, BlanketDeadEndRecognizerComponent, CanFindOtherArguments,
+    CanRecognizeBlanketDeadEnd, CanRecognizeDispatchLookup, DispatchLookupRecognizer,
+    DispatchLookupRecognizerComponent, HasUnmetLookupType, OtherArgumentsFinder,
+    OtherArgumentsFinderComponent, UnmetLookup,
+};

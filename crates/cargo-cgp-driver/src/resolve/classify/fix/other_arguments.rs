@@ -1,6 +1,10 @@
 //! A provider that implements its provider trait, but for other arguments than the wiring gives it.
 
-use cargo_cgp_providers::ProviderForOtherArguments;
+use cargo_cgp_facts::HasTraitRefType;
+use cargo_cgp_providers::{
+    OtherArgumentsFinder, OtherArgumentsFinderComponent, ProviderForOtherArguments,
+};
+use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode};
 use rustc_span::def_id::DefId;
@@ -8,7 +12,17 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 use crate::resolve::classify::known_obligation;
 use crate::resolve::label::render_ty;
-use crate::resolve::query::{fresh_impl_ref, is_provider_trait};
+use crate::resolve::query::{HasTcx, fresh_impl_ref, is_provider_trait};
+
+/// Finds the argument by matching the provider's impls, as [`provider_for_other_arguments`] does.
+#[cgp_impl(new FindArgumentWithoutImpl)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
+impl<'tcx> OtherArgumentsFinder {
+    fn provider_for_other_arguments(&self, parent: TraitRef) -> Option<ProviderForOtherArguments> {
+        provider_for_other_arguments(self.tcx(), parent)
+    }
+}
 
 /// The [`ProviderForOtherArguments`] behind `parent`, a provider-trait obligation the walk
 /// followed into the delegation blanket because no impl of the provider itself matches it: the one

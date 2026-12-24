@@ -5,9 +5,18 @@
 
 use std::cell::Cell;
 
+use cargo_cgp_facts::{CanFindOwnerImpl, CanSplitPath, HasDefIdType, HasTraitRefType, HasTyType};
 use cargo_cgp_providers::{
-    DelegateLeafFacts, DelegateLeafShape, ProviderForOtherArguments, delegate_leaf_shape,
+    CanDecideDelegateLeaf as _, CanFindOtherArguments, CanRecognizeBlanketDeadEnd,
+    CanRecognizeDispatchLookup, DelegateLeafShape, ProviderForOtherArguments, UnmetLookup,
 };
+
+/// The types, the definition, and the obligation that every lookup of the tests is about.
+const CONTEXT: &str = "App";
+const OWNER: &str = "GreetPerson";
+const KEY: &str = "GreeterComponent";
+const LOOKUP_TRAIT: &str = "DelegateComponent";
+const PARENT: &str = "GreetPerson: Greeter<App>";
 
 /// A stand-in for the compiler: each fact is a field, and the solver-backed finder counts its reads.
 struct Facts {
@@ -21,36 +30,67 @@ struct Facts {
     other_arguments_reads: Cell<usize>,
 }
 
-impl DelegateLeafFacts for Facts {
-    fn on_context(&self) -> bool {
-        self.on_context
-    }
+impl HasTyType for Facts {
+    type Ty = &'static str;
+}
 
-    fn key_is_path(&self) -> bool {
-        self.key_is_path
-    }
+impl HasDefIdType for Facts {
+    type DefId = &'static str;
+}
 
-    fn has_parent(&self) -> bool {
-        self.has_parent
-    }
+impl HasTraitRefType for Facts {
+    type TraitRef = &'static str;
+}
 
-    fn blanket_dead_end(&self) -> bool {
+impl CanSplitPath for Facts {
+    fn split_path(&self, ty: &'static str) -> Option<(&'static str, &'static str)> {
+        assert_eq!(ty, KEY, "the key alone may be a path");
+        self.key_is_path.then_some(("Greeter", "Nil"))
+    }
+}
+
+impl CanRecognizeBlanketDeadEnd for Facts {
+    fn is_blanket_dead_end(&self, owner: &'static str, parent: &'static str) -> bool {
+        assert_eq!((owner, parent), (OWNER, PARENT));
         self.blanket_dead_end
     }
+}
 
-    fn other_arguments(&self) -> Option<ProviderForOtherArguments> {
+impl CanFindOtherArguments for Facts {
+    fn provider_for_other_arguments(
+        &self,
+        parent: &'static str,
+    ) -> Option<ProviderForOtherArguments> {
+        assert_eq!(parent, PARENT);
         self.other_arguments_reads
             .set(self.other_arguments_reads.get() + 1);
         self.other_arguments.clone()
     }
+}
 
-    fn dispatch_lookup(&self) -> bool {
+impl CanRecognizeDispatchLookup for Facts {
+    fn is_dispatch_lookup(&self, owner: &'static str, parent: &'static str) -> bool {
+        assert_eq!((owner, parent), (OWNER, PARENT));
         self.dispatch_lookup
     }
+}
 
-    fn owner_wires_other_key(&self) -> bool {
+impl CanFindOwnerImpl for Facts {
+    fn owner_has_impl_of(&self, trait_did: &'static str, owner: &'static str) -> bool {
+        assert_eq!((trait_did, owner), (LOOKUP_TRAIT, OWNER));
         self.owner_wires_other_key
     }
+}
+
+/// The shape of the lookup that `facts` describe.
+fn delegate_leaf_shape(facts: &Facts) -> Option<DelegateLeafShape> {
+    facts.delegate_leaf_shape(&UnmetLookup::<Facts> {
+        lookup_trait: LOOKUP_TRAIT,
+        owner: if facts.on_context { CONTEXT } else { OWNER },
+        key: KEY,
+        context: CONTEXT,
+        parent: facts.has_parent.then_some(PARENT),
+    })
 }
 
 /// A cause the other-arguments finder could return; the decision passes it through unread.

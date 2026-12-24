@@ -7,8 +7,7 @@ use cargo_cgp_item_names::{
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::{
-    DelegateLeafFacts, DelegateLeafShape, NotAProvider, NotAProviderFix, ProviderForOtherArguments,
-    delegate_leaf_shape,
+    CanDecideDelegateLeaf as _, DelegateLeafShape, NotAProvider, NotAProviderFix, UnmetLookup,
 };
 use cargo_cgp_wiring::{
     MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,
@@ -20,16 +19,15 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 use crate::resolve::classify::{
     bound_shape_leaf, builder_target, classify_data_leaf, copied_field_type_mismatch,
     core_provider_hint, dispatch_mismatch_owner, dyn_bound_hint, field_issue, field_type,
-    has_named_fields, is_blanket_dead_end, is_dispatch_lookup, missing_route, near_miss_segment,
-    provided_components, provider_for_other_arguments, required_field_type, similar_field,
-    similar_wired_key, tuple_index_tag, unset_builder_field, wrapping_adapters,
+    has_named_fields, missing_route, near_miss_segment, provided_components, required_field_type,
+    similar_field, similar_wired_key, tuple_index_tag, unset_builder_field, wrapping_adapters,
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::fold_empty_lists;
 use crate::resolve::query::{
     ProjectionMismatch, abstract_type_component_marker, decode_symbol, is_cgp_item,
-    is_namespace_lookup_trait, is_nil, is_path_cons, owner_has_impl_of, path_cons_parts,
-    projected_type, render_path,
+    is_namespace_lookup_trait, is_nil, owner_has_impl_of, path_cons_parts, projected_type,
+    render_path,
 };
 
 /// Classify the terminal predicate a dependency chain bottoms out on, or `None` when it is a
@@ -121,11 +119,13 @@ pub fn classify_leaf<'tcx>(
 }
 
 /// Classify an unmet `DelegateComponent<Key>`, or `None` when it is a routing dead-end rather than
-/// a root cause. [`delegate_leaf_shape`] decides which leaf it is, over the facts
-/// [`RustcDelegateLeafFacts`] reads from the compiler, and its doc lists the cases; this function
-/// names each shape from the compiler's types.
+/// a root cause. [`delegate_leaf_shape`] decides which leaf it is, over the facts that the context
+/// answers from the compiler, and its doc lists the cases; this function names each shape from the
+/// compiler's types.
 ///
 /// `parent` is the obligation one hop above the leaf, which only the walk's root lacks.
+///
+/// [`delegate_leaf_shape`]: cargo_cgp_providers::CanDecideDelegateLeaf::delegate_leaf_shape
 fn delegate_component_leaf<'tcx>(
     cx: RustcCx<'_, 'tcx>,
     leaf_ref: ty::TraitRef<'tcx>,
@@ -135,16 +135,15 @@ fn delegate_component_leaf<'tcx>(
     let tcx = cx.tcx;
     let key = leaf_ref.args.type_at(1);
     let self_ty = tcx.erase_and_anonymize_regions(leaf_ref.self_ty());
-    let facts = RustcDelegateLeafFacts {
-        tcx,
-        leaf_ref,
+    let lookup = UnmetLookup::<RustcCx<'_, 'tcx>> {
+        lookup_trait: leaf_ref.def_id,
+        owner: self_ty,
+        key,
         context,
         parent,
-        key,
-        self_ty,
     };
     let owner = self_ty.to_string();
-    Some(match delegate_leaf_shape(&facts)? {
+    Some(match cx.delegate_leaf_shape(&lookup)? {
         // A `PathCons` key is a redirect *path* an `open` statement or a namespace routed the
         // lookup along, so the leaf names the whole path, which resugars to `@…` when the note is
         // post-processed; its ADT item name alone would flatten it to `PathCons`.
@@ -198,53 +197,6 @@ fn delegate_component_leaf<'tcx>(
             })
         }
     })
-}
-
-/// The compiler reads behind [`delegate_leaf_shape`]'s facts about one unmet
-/// `DelegateComponent<Key>` leaf. Private, since `key` and `self_ty` are read from `leaf_ref`.
-struct RustcDelegateLeafFacts<'tcx> {
-    tcx: TyCtxt<'tcx>,
-    leaf_ref: ty::TraitRef<'tcx>,
-    context: Ty<'tcx>,
-    parent: Option<ty::TraitRef<'tcx>>,
-    key: Ty<'tcx>,
-    self_ty: Ty<'tcx>,
-}
-
-impl DelegateLeafFacts for RustcDelegateLeafFacts<'_> {
-    fn on_context(&self) -> bool {
-        self.self_ty == self.context
-    }
-
-    fn key_is_path(&self) -> bool {
-        is_path_cons(self.tcx, self.key)
-    }
-
-    fn has_parent(&self) -> bool {
-        self.parent.is_some()
-    }
-
-    /// [`is_blanket_dead_end`] on the parent.
-    fn blanket_dead_end(&self) -> bool {
-        self.parent
-            .is_some_and(|parent| is_blanket_dead_end(self.tcx, self.self_ty, parent))
-    }
-
-    /// [`provider_for_other_arguments`], the solver query, on the parent.
-    fn other_arguments(&self) -> Option<ProviderForOtherArguments> {
-        provider_for_other_arguments(self.tcx, self.parent?)
-    }
-
-    /// [`is_dispatch_lookup`], which reaches even an empty table.
-    fn dispatch_lookup(&self) -> bool {
-        self.parent
-            .is_some_and(|parent| is_dispatch_lookup(self.tcx, self.self_ty, parent.self_ty()))
-    }
-
-    /// [`owner_has_impl_of`] for `DelegateComponent`.
-    fn owner_wires_other_key(&self) -> bool {
-        owner_has_impl_of(self.tcx, self.leaf_ref.def_id, self.self_ty)
-    }
 }
 
 /// Classify an unmet namespace lookup (`Path: DefaultNamespace<Table>` or a user `cgp_namespace!`

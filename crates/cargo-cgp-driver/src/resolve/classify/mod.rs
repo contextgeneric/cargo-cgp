@@ -9,7 +9,8 @@
 //! from one present but underived, and `known` says whether a provider obligation is known well
 //! enough to confirm a fix against. `bound_leaf` chooses the leaf an ordinary bound is, with the
 //! facts `dispatch_payload` reads about a dispatched payload and `error_kind` about a raiser's
-//! source. The fix facts a leaf's `help` names are read in `fix`. The compiler queries these share
+//! source. `fact_wiring` wires on the compiler's context what a decision on a leaf asks. The fix
+//! facts a leaf's `help` names are read in `fix`. The compiler queries these share
 //! with the walk and the detectors, such as the type an owner supplies for a projected associated
 //! type, live in the [query layer](crate::resolve::query).
 
@@ -18,6 +19,7 @@ mod copied_field;
 mod data;
 mod dispatch_payload;
 mod error_kind;
+mod fact_wiring;
 mod field;
 mod fix;
 mod known;

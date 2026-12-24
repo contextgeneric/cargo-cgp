@@ -382,6 +382,7 @@ name = "cargo-cgp-providers"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-cause",
+ "cargo-cgp-facts",
  "cargo-cgp-partial",
  "cgp",
 ]

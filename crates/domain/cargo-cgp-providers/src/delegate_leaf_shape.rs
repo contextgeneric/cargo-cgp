@@ -1,35 +1,14 @@
-//! The shape of an unmet `DelegateComponent<Key>` leaf, decided over facts the driver reads from
-//! the compiler, so the decision is tested without one.
+//! Deciding what an unmet `DelegateComponent<Key>` leaf shows.
+//!
+//! See `cgp-knowledge-base/cargo-cgp/implementation/causes/providers.md`.
 
-use crate::ProviderForOtherArguments;
+use cargo_cgp_facts::{CanFindOwnerImpl, CanSplitPath};
+use cgp::prelude::*;
 
-/// The facts [`delegate_leaf_shape`] reads about an unmet `DelegateComponent<Key>` leaf. Each is a
-/// method, so the driver computes only the facts the decision reaches;
-/// [`other_arguments`](Self::other_arguments) runs a solver query.
-pub trait DelegateLeafFacts {
-    /// Whether the leaf's `Self` is the context the walk resolves.
-    fn on_context(&self) -> bool;
-
-    /// Whether the key is a `PathCons` redirect path rather than a component marker.
-    fn key_is_path(&self) -> bool;
-
-    /// Whether the leaf has a parent obligation; only the walk's root has none.
-    fn has_parent(&self) -> bool;
-
-    /// Whether the owner was reached through its own delegation blanket although it implements the
-    /// parent's trait. Read only when [`has_parent`](Self::has_parent) holds.
-    fn blanket_dead_end(&self) -> bool;
-
-    /// The cause naming the arguments the owner implements the parent's trait for instead, when one
-    /// argument explains the mismatch. Read only on a blanket dead-end.
-    fn other_arguments(&self) -> Option<ProviderForOtherArguments>;
-
-    /// Whether the lookup is a dispatch into a separate table. Read only under a parent.
-    fn dispatch_lookup(&self) -> bool;
-
-    /// Whether the owner wires some other key, so it is a delegation table. Read only under a parent.
-    fn owner_wires_other_key(&self) -> bool;
-}
+use crate::{
+    CanFindOtherArguments, CanRecognizeBlanketDeadEnd, CanRecognizeDispatchLookup,
+    HasUnmetLookupType, ProviderForOtherArguments, UnmetLookup,
+};
 
 /// Which leaf an unmet `DelegateComponent<Key>` is.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -63,28 +42,42 @@ pub enum DelegateLeafShape {
 ///   owner that wires some other key: the entry the table lacks;
 /// - on **any other type**: a type wired where a provider was expected.
 ///
-/// Postcondition: [`other_arguments`](DelegateLeafFacts::other_arguments), the solver-backed fact,
-/// is read at most once, and only on a blanket dead-end under a parent off the context.
-pub fn delegate_leaf_shape(facts: &impl DelegateLeafFacts) -> Option<DelegateLeafShape> {
-    if facts.on_context() {
-        return Some(if facts.key_is_path() {
+/// Postcondition: [`provider_for_other_arguments`], which takes the solver, is asked for at most
+/// once, and only on a blanket dead-end under a parent off the context.
+///
+/// [`provider_for_other_arguments`]: CanFindOtherArguments::provider_for_other_arguments
+#[cgp_fn(CanDecideDelegateLeaf)]
+#[uses(
+    CanSplitPath,
+    CanFindOwnerImpl,
+    CanRecognizeBlanketDeadEnd,
+    CanRecognizeDispatchLookup,
+    CanFindOtherArguments
+)]
+#[use_type(HasUnmetLookupType.{open UnmetLookup})]
+pub fn delegate_leaf_shape(&self, lookup: &UnmetLookup) -> Option<DelegateLeafShape> {
+    let owner = lookup.owner;
+    let key_is_path = self.split_path(lookup.key).is_some();
+    if owner == lookup.context {
+        return Some(if key_is_path {
             DelegateLeafShape::RedirectWiring
         } else {
             DelegateLeafShape::Wiring
         });
     }
-    if !facts.has_parent() {
-        return None;
-    }
-    if facts.blanket_dead_end() {
-        let other_arguments = facts.other_arguments()?;
-        return Some(if facts.key_is_path() {
+    let parent = lookup.parent?;
+    if self.is_blanket_dead_end(owner, parent) {
+        let other_arguments = self.provider_for_other_arguments(parent)?;
+        return Some(if key_is_path {
             DelegateLeafShape::DispatchEntry
         } else {
             DelegateLeafShape::OtherArguments(other_arguments)
         });
     }
-    if facts.key_is_path() || facts.dispatch_lookup() || facts.owner_wires_other_key() {
+    if key_is_path
+        || self.is_dispatch_lookup(owner, parent)
+        || self.owner_has_impl_of(lookup.lookup_trait, owner)
+    {
         return Some(DelegateLeafShape::DispatchEntry);
     }
     Some(DelegateLeafShape::NotAProvider)

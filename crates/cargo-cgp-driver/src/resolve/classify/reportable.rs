@@ -1,8 +1,35 @@
 //! The shapes that tell an unmet `DelegateComponent` on a delegation table from a routing dead-end.
 
+use cargo_cgp_facts::{HasTraitRefType, HasTyType};
+use cargo_cgp_providers::{
+    BlanketDeadEndRecognizer, BlanketDeadEndRecognizerComponent, DispatchLookupRecognizer,
+    DispatchLookupRecognizerComponent,
+};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::resolve::query::owner_has_impl_of;
+use crate::resolve::query::{HasTcx, owner_has_impl_of};
+
+/// Compares the parent's type with the owner, and looks for the owner's impl, as
+/// [`is_blanket_dead_end`] does.
+#[cgp_impl(new RecognizeDeadEndByOwnImpl)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>}, HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
+impl<'tcx> BlanketDeadEndRecognizer {
+    fn is_blanket_dead_end(&self, owner: Ty, parent: TraitRef) -> bool {
+        is_blanket_dead_end(self.tcx(), owner, parent)
+    }
+}
+
+/// Looks for the owner among the parts of the parent's type, as [`is_dispatch_lookup`] does.
+#[cgp_impl(new RecognizeTableInParent)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>}, HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
+impl<'tcx> DispatchLookupRecognizer {
+    fn is_dispatch_lookup(&self, owner: Ty, parent: TraitRef) -> bool {
+        is_dispatch_lookup(self.tcx(), owner, parent.self_ty())
+    }
+}
 
 /// Whether an unmet `DelegateComponent` on `owner` was reached through the delegation blanket of
 /// `parent`, an obligation on `owner` itself, although `owner` has a concrete impl of `parent`'s

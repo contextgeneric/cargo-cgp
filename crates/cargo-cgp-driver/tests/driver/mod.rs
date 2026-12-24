@@ -26,5 +26,6 @@ pub mod run;
 pub mod subject;
 pub mod symbols;
 pub mod transform;
+pub mod unmet_lookups;
 pub mod unresolved_overflow;
 pub mod wiring_entries;
