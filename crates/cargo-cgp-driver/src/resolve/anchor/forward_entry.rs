@@ -8,7 +8,7 @@ use rustc_span::Span;
 use crate::resolve::anchor::consumer_obligation;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
-    byte_range, component_params, find_cgp_trait, holds, is_cgp_item, marker_to_consumer,
+    byte_range, component_params, holds, is_cgp_item, local_wiring_entries, marker_to_consumer,
 };
 use crate::resolve::walk::resolve_leaves;
 
@@ -26,34 +26,28 @@ use crate::resolve::walk::resolve_leaves;
 /// name), or when the consumer obligation holds or walks to no cause.
 pub fn resolve_forwarding_entry(cx: RustcCx<'_, '_>, primary: &[Span]) -> Option<Resolved> {
     let tcx = cx.tcx;
-    let delegate_did = find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)?;
-    for impl_did in tcx.all_impls(delegate_did).filter(|did| did.is_local()) {
-        let impl_ref = tcx
-            .impl_trait_ref(impl_did)
-            .instantiate_identity()
-            .skip_norm_wip();
-        let context = impl_ref.self_ty();
-        let key = impl_ref.args.type_at(1);
-        let forwards_at_caret = tcx
-            .clauses_of(impl_did)
-            .clauses
-            .iter()
-            .any(|&(clause, span)| {
-                let Some(bound) = clause.as_trait_clause() else {
-                    return false;
-                };
-                let bound = bound.skip_binder().trait_ref;
-                is_cgp_item(
-                    tcx,
-                    bound.def_id,
-                    DELEGATE_COMPONENT_TRAIT,
-                    CGP_COMPONENT_CRATE,
-                ) && bound.args.type_at(1) == key
-                    && bound.self_ty() != context
-                    && primary
-                        .iter()
-                        .any(|&caret| byte_range(caret).contains(byte_range(span)))
-            });
+    for entry in local_wiring_entries(tcx) {
+        let (context, key) = (entry.table, entry.key);
+        let forwards_at_caret =
+            tcx.clauses_of(entry.impl_did)
+                .clauses
+                .iter()
+                .any(|&(clause, span)| {
+                    let Some(bound) = clause.as_trait_clause() else {
+                        return false;
+                    };
+                    let bound = bound.skip_binder().trait_ref;
+                    is_cgp_item(
+                        tcx,
+                        bound.def_id,
+                        DELEGATE_COMPONENT_TRAIT,
+                        CGP_COMPONENT_CRATE,
+                    ) && bound.args.type_at(1) == key
+                        && bound.self_ty() != context
+                        && primary
+                            .iter()
+                            .any(|&caret| byte_range(caret).contains(byte_range(span)))
+                });
         if !forwards_at_caret {
             continue;
         }
