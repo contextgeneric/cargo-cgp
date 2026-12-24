@@ -1,0 +1,69 @@
+[![Crates.io](https://img.shields.io/crates/v/cargo-cgp-facts.svg)](https://crates.io/crates/cargo-cgp-facts)
+[![Docs.rs](https://docs.rs/cargo-cgp-facts/badge.svg)](https://docs.rs/cargo-cgp-facts)
+
+# cargo-cgp-facts
+
+**The questions that [`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain, asks
+the compiler about a program.**
+
+Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
+explains the compiler errors that a mistake in wiring them gives. To find the mistake, it reads the
+program's types and impls from the compiler. Each such answer is a fact, and this crate gives each
+kind of fact a trait of its own. The code that decides what went wrong names only those traits, so a
+test can answer them without running a compiler.
+
+CGP writes a field's name as a type, for example, and `CanDecodeSymbol` asks which name a type
+spells. Here a test's context answers from a list, with a number in place of each compiler type:
+
+```rust
+use cargo_cgp_facts::{
+    CanDecodeSymbol, HasTyType, SymbolDecoder, SymbolDecoderComponent, TyTypeProviderComponent,
+};
+use cgp::prelude::*;
+
+/// Words a missing field, when `tag` is the name of one.
+#[cgp_fn]
+#[uses(CanDecodeSymbol)]
+#[use_type(HasTyType.Ty)]
+fn missing_field(&self, tag: Ty) -> Option<String> {
+    let name = self.decode_symbol(tag)?;
+    Some(format!("missing field `{name}`"))
+}
+
+/// Decodes the type `n` to the name at place `n` of the context's list.
+#[cgp_impl(new DecodeFromList)]
+#[use_type(HasTyType.{Ty = usize})]
+impl SymbolDecoder {
+    fn decode_symbol(&self, #[implicit] names: &Vec<String>, ty: Ty) -> Option<String> {
+        names.get(ty).cloned()
+    }
+}
+
+#[derive(HasField)]
+struct TestCx {
+    names: Vec<String>,
+}
+
+delegate_components! {
+    TestCx {
+        TyTypeProviderComponent: UseType<usize>,
+        SymbolDecoderComponent: DecodeFromList,
+    }
+}
+
+let cx = TestCx { names: vec!["height".to_owned()] };
+assert_eq!(cx.missing_field(0).as_deref(), Some("missing field `height`"));
+assert_eq!(cx.missing_field(1), None);
+```
+
+`HasTyType` keeps the compiler's own type out of the decision's signature. The crate has a trait of
+this form for each kind of value that a decision passes from one fact to another. In `cargo-cgp`
+itself, the context holds the compiler's handle, and its providers read the answers from there.
+
+The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
+that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
+in any release. To read CGP's errors this way, install `cargo-cgp` instead.
+
+The [CGP website](https://contextgeneric.dev/) explains how to
+[read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output), and
+teaches CGP itself.

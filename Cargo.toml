@@ -30,6 +30,7 @@ members  = [
     "crates/model/cargo-cgp-plan",
     "crates/model/cargo-cgp-wiring-key",
     "crates/model/cargo-cgp-borrow-shape",
+    "crates/model/cargo-cgp-facts",
     "crates/model/cargo-cgp-partial",
     "crates/model/cargo-cgp-cause",
     "crates/model/cargo-cgp-graph",
@@ -167,6 +168,9 @@ cargo-cgp-plan = { version = "0.1.0", path = "crates/model/cargo-cgp-plan" }
 cargo-cgp-wiring-key = { version = "0.1.0", path = "crates/model/cargo-cgp-wiring-key" }
 # How a type is borrowed in place of a copy, for the helps on a field that is not `Copy`.
 cargo-cgp-borrow-shape = { version = "0.1.0", path = "crates/model/cargo-cgp-borrow-shape" }
+# What a decision asks of the compiler: the abstract types of the compiler's values, and a component
+# for each question that several domains ask.
+cargo-cgp-facts = { version = "0.1.0", path = "crates/model/cargo-cgp-facts" }
 # A partial value of extensible data, a builder or an extractor, named in words.
 cargo-cgp-partial = { version = "0.1.0", path = "crates/model/cargo-cgp-partial" }
 # The causes of a failure with the chains that lead to them, and the components that a context

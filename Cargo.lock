@@ -266,6 +266,13 @@ name = "cargo-cgp-explain-footer"
 version = "0.1.0"
 
 [[package]]
+name = "cargo-cgp-facts"
+version = "0.1.0"
+dependencies = [
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-fields"
 version = "0.1.0"
 dependencies = [
