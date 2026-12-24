@@ -2,7 +2,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/getters.md`.
 
-use cargo_cgp_error_processing::{GetterReturnsNonCopy, OwnedGetter};
+use cargo_cgp_getters::{GetterReturnsNonCopy, OwnedGetter};
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, COPY_VALUE_FN};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{ExprKind, QPath};

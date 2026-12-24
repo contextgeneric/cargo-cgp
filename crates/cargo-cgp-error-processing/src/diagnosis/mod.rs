@@ -10,7 +10,6 @@
 mod auto_dispatch_overlap;
 mod body_mistake;
 mod coalesce;
-mod getter_copy;
 mod group;
 mod leaf;
 mod plan;
@@ -22,7 +21,6 @@ mod wording;
 pub use auto_dispatch_overlap::*;
 pub use body_mistake::*;
 pub use coalesce::*;
-pub use getter_copy::*;
 pub use group::*;
 pub use leaf::*;
 pub use plan::*;

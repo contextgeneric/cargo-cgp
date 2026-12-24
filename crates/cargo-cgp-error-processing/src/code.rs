@@ -54,13 +54,6 @@ pub const DATA_OPERATION_UNIMPLEMENTED: &str = "CGP-E050";
 /// whatever rustc assigned.
 pub const BUILDER_STEP_UNIMPLEMENTED: &str = "CGP-E051";
 
-// More macro input mistakes (`CGP-E070` to `CGP-E079`): `CGP-E030` to
-// `CGP-E039` are all taken.
-
-/// `CGP-E071`: a `#[cgp_auto_getter]` or `#[cgp_getter]` method returns a field by value whose type
-/// is not `Copy`. The macro's `copy_value` call requires `Copy`. The Rust code stays `E0277`.
-pub const GETTER_RETURNS_NON_COPY: &str = "CGP-E071";
-
 // Bodies that `#[handle_error]` and `#[handle_log]` rewrite (`CGP-E080` to `CGP-E089`).
 
 /// `CGP-E080`: a `?` in a body that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]` lowered

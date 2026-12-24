@@ -42,6 +42,7 @@ use cargo_cgp_fields::{
     DescribeUnderivedFields, Field, FieldTypeMismatch, HelpCopiedFieldNotCopy, HelpField,
     HelpUnderivedFields, ReconcileCopiedFieldNotCopy, ReconcileField, UnderivedFields,
 };
+use cargo_cgp_getters::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_providers::{
     DescribeNotAProvider, DescribeProviderForOtherArguments, DescribeWiringWithoutProviderFor,
@@ -87,7 +88,6 @@ use crate::diagnosis::body_mistake::{
     LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError, PlanUntypedRaise,
     PlanWrapForeignError, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
 };
-use crate::diagnosis::getter_copy::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use crate::diagnosis::leaf::Leaf;
 use crate::diagnosis::resolved::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, ResolvedClass,

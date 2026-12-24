@@ -3,24 +3,7 @@
 //! matches and, as importantly, the near-misses it must not.
 
 use cargo_cgp_error_processing::signals::is_rejected_variant_text;
-use cargo_cgp_error_processing::{
-    is_copy_bound_text, is_log_value_bound_text, is_untyped_raise_bound_text,
-};
-
-// Property: `is_copy_bound_text` holds for an unmet `Copy` bound's message, and not for another
-//   bound's or a bound whose trait only ends in `Copy` (its doc).
-#[test]
-fn copy_bound_signal_matches_only_a_copy_bound() {
-    assert!(is_copy_bound_text(
-        "the trait bound `String: Copy` is not satisfied"
-    ));
-    assert!(!is_copy_bound_text(
-        "the trait bound `String: Clone` is not satisfied"
-    ));
-    assert!(!is_copy_bound_text(
-        "the trait bound `String: MyCopy` is not satisfied"
-    ));
-}
+use cargo_cgp_error_processing::{is_log_value_bound_text, is_untyped_raise_bound_text};
 
 // Property: `is_rejected_variant_text` holds for `#[derive(CgpData)]`'s rejection of a variant, in
 //   both of its shapes, and not for a message that only starts like one (its doc).

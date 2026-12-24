@@ -5,7 +5,7 @@
 //! driver fills the model in when a getter macro's `copy_value` call fails.
 
 use cargo_cgp_borrow_shape::BorrowShape;
-use cargo_cgp_error_processing::{
+use cargo_cgp_getters::{
     GetterReturnsNonCopy, OwnedGetter, getter_returns_non_copy_helps, plan_getter_returns_non_copy,
 };
 

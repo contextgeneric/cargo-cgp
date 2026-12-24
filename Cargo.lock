@@ -155,6 +155,7 @@ dependencies = [
  "cargo-cgp-expand",
  "cargo-cgp-explain-footer",
  "cargo-cgp-fields",
+ "cargo-cgp-getters",
  "cargo-cgp-graph",
  "cargo-cgp-item-names",
  "cargo-cgp-macro-names",
@@ -207,6 +208,7 @@ dependencies = [
  "cargo-cgp-entry-generics",
  "cargo-cgp-errors",
  "cargo-cgp-fields",
+ "cargo-cgp-getters",
  "cargo-cgp-graph",
  "cargo-cgp-item-names",
  "cargo-cgp-partial",
@@ -261,6 +263,16 @@ dependencies = [
  "cargo-cgp-borrow-shape",
  "cargo-cgp-cause",
  "cargo-cgp-phrase",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-getters"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-borrow-shape",
+ "cargo-cgp-phrase",
+ "cargo-cgp-plan",
  "cgp",
 ]
 

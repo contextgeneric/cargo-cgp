@@ -10,13 +10,6 @@
 
 use cargo_cgp_item_names::{LOG_VALUE_TRAIT, RAISE_TRAITS};
 
-/// Whether a message is an unmet `Copy` bound's `E0277`, as "the trait bound `String: Copy` is not
-/// satisfied". A getter macro's `copy_value` call fails with this message, so the getter stage
-/// walks the crate's bodies only for such a diagnostic.
-pub fn is_copy_bound_text(text: &str) -> bool {
-    text.starts_with("the trait bound `") && text.ends_with(": Copy` is not satisfied")
-}
-
 /// Whether a message is the `E0277` of a `?` whose error has no `From` conversion into the
 /// function's error type, as "`?` couldn't convert the error to `<__Context__ as
 /// HasErrorType>::Error`". Its body-mistake stage then looks for the `?` at the caret.
