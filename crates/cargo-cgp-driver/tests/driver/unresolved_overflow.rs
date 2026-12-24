@@ -88,3 +88,23 @@ fn nothing_recorded_drops_nothing() {
         );
     });
 }
+
+// Property: only a message that quotes its requirement whole, as rustc's overflow does, is the
+//   entry's consequence.
+// Concern: the requirement is cut at the closing backtick, so another text around it could match.
+// Handled: the message must open with rustc's phrase and end with the backtick.
+#[test]
+fn a_message_of_another_form_is_kept() {
+    for message in [
+        "overflow evaluating the requirement `Person: CanGreet` again",
+        "overflow evaluating whether `Person: CanGreet`",
+        "`Person: CanGreet`",
+    ] {
+        let kept = create_default_session_globals_then(|| {
+            let mut diag = DiagInner::new(Level::Error, message.to_owned());
+            diag.code = Some(E0275);
+            !is_unresolved_wiring_overflow(&diag, &recorded())
+        });
+        assert!(kept, "{message}");
+    }
+}

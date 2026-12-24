@@ -5,6 +5,9 @@
 //! either provider trait without its key reaches the key only through these public paths:
 //! `cgp_test_component_library::direct::WaverComponent` and
 //! `cgp_test_component_library::core::GreeterComponent`.
+//!
+//! `Sealer` is re-exported from the private module `sealed` without its key, so no path reaches the
+//! key of that component.
 
 pub use cgp_test_crate_a as core;
 
@@ -18,3 +21,15 @@ pub mod direct {
         fn wave(&self) -> String;
     }
 }
+
+mod sealed {
+    use cgp::prelude::*;
+
+    /// Seals, as a component whose key no public path reaches.
+    #[cgp_component(Sealer)]
+    pub trait CanSeal {
+        fn seal(&self);
+    }
+}
+
+pub use sealed::Sealer;

@@ -1,0 +1,43 @@
+error[E0425]: cannot find type `DoBoth` in this scope
+  --> src/main.rs:41:48
+   |
+41 |         [GreeterComponent, FarewellComponent]: DoBoth,
+   |                                                ^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `IntegerArea` in this scope
+  --> src/main.rs:50:18
+   |
+50 |             u32: IntegerArea,
+   |                  ^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `SquareArea` in this scope
+  --> src/main.rs:51:21
+   |
+51 |             Square: SquareArea,
+   |                     ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `GreetHi` in this scope
+  --> src/main.rs:58:47
+   |
+58 | delegate_components! { Pathed { @app.greeter: GreetHi } }
+   |                                               ^^^^^^^ not found in this scope
+   |
+note: similarly named trait `Greeter` defined here
+  --> src/main.rs:20:1
+   |
+20 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+help: a trait with a similar name exists
+   |
+58 - delegate_components! { Pathed { @app.greeter: GreetHi } }
+58 + delegate_components! { Pathed { @app.greeter: Greeter } }
+   |
+
+error[E0275]: overflow evaluating the requirement `App: CanCalculateArea<Square>`
+  --> src/main.rs:61:9
+   |
+61 |     App.area(&Square);
+   |         ^^^^
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

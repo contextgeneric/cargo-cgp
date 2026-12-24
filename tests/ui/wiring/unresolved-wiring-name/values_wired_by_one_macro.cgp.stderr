@@ -1,0 +1,19 @@
+error[E0425]: [CGP-E043] the provider `GreetHi` wired for `GreeterComponent` is not declared
+  --> src/main.rs:25:35
+   |
+21 | macro_rules! wire_value {
+...
+25 |                 GreeterComponent: GreetHi,
+   |                                   ^^^^^^^
+...
+33 | wire_value!(App);
+   | ---------------- in this macro invocation
+
+error[E0275]: overflow evaluating the requirement `Shop: CanGreet`
+  --> src/main.rs:41:10
+   |
+41 |     Shop.greet();
+   |          ^^^^^
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.
