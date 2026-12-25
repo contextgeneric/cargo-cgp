@@ -1,0 +1,37 @@
+[package]
+name         = "cargo-cgp-rustc-overflow"
+description  = "Finds why a lookup in the wiring never resolves, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-claim = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-rustc-call-seeds = { workspace = true }
+cargo-cgp-rustc-check-anchors = { workspace = true }
+cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-method-calls = { workspace = true }
+cargo-cgp-rustc-method-traits = { workspace = true }
+cargo-cgp-rustc-walk = { workspace = true }
+cargo-cgp-rustc-wired-types = { workspace = true }
+cargo-cgp-signals = { workspace = true }
+cargo-cgp-wiring-overflow = { workspace = true }
+
+[dev-dependencies]
+# The compilation that a test of a reader runs.
+cargo-cgp-cause = { workspace = true }
+cargo-cgp-leaf = { workspace = true }
+cargo-cgp-rustc-check-impls = { workspace = true }
+cargo-cgp-rustc-testing = { workspace = true }
+cargo-cgp-walk = { workspace = true }
+
+[lints]
+workspace = true

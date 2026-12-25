@@ -84,7 +84,8 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
   other well-known strings in its `config`. Pass them into the functions that use them.
 - Do not put logic in a `bin` target; implement it as a library function and wrap it thinly.
 - Split a function past about 80 lines, but keep a long `match` with one arm per variant whole.
-- Keep the resolver's imports one-directional: `classify`, `walk`, then the anchors.
+- Keep the crates of the walk and of the anchors, and what they use, free of the emitter, the
+  stages, and the edits of a diagnostic.
 - Prefer pure functions that take their inputs as parameters and return data.
 - Use a newtype, a small enum, or a function-pointer seam rather than dragging a compiler type into
   code that does not need it.

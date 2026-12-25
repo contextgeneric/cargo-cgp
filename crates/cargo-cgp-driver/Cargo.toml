@@ -69,7 +69,6 @@ cargo-cgp-rustc-borrow-shape = { workspace = true }
 cargo-cgp-rustc-bounds = { workspace = true }
 cargo-cgp-rustc-builder-steps = { workspace = true }
 cargo-cgp-rustc-call-anchors = { workspace = true }
-cargo-cgp-rustc-call-seeds = { workspace = true }
 cargo-cgp-rustc-check-anchors = { workspace = true }
 cargo-cgp-rustc-check-impls = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
@@ -87,10 +86,10 @@ cargo-cgp-rustc-import-paths = { workspace = true }
 cargo-cgp-rustc-keys = { workspace = true }
 cargo-cgp-rustc-labels = { workspace = true }
 cargo-cgp-rustc-macro-impls = { workspace = true }
-cargo-cgp-rustc-method-calls = { workspace = true }
 cargo-cgp-rustc-method-traits = { workspace = true }
 cargo-cgp-rustc-misdirected-impls = { workspace = true }
 cargo-cgp-rustc-namespaces = { workspace = true }
+cargo-cgp-rustc-overflow = { workspace = true }
 cargo-cgp-rustc-partial = { workspace = true }
 cargo-cgp-rustc-providers = { workspace = true }
 cargo-cgp-rustc-render = { workspace = true }

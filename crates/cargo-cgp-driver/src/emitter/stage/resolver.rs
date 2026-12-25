@@ -15,6 +15,7 @@ use cargo_cgp_plan::DiagKind;
 use cargo_cgp_providers::NotAProvider;
 use cargo_cgp_rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_rustc_anchors::{AnchorInput, CanResolveFailure};
+use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_rest};
 use cargo_cgp_trait_misuse::IsMisusedProvider;
 use cargo_cgp_wiring_overflow::{
@@ -29,7 +30,6 @@ use crate::emitter::edit::{
     diag_kind, diagnostic_spans, is_no_matching_item, is_question_mark_cascade, main_message_text,
     mentions_wiring, rewrite_messages, strip_method_probe_advice, subdiag,
 };
-use crate::resolve::CanExplainOverflow;
 
 /// What the resolver's step made of a diagnostic that no stage claimed.
 pub enum Resolution {

@@ -240,7 +240,6 @@ dependencies = [
  "cargo-cgp-rustc-bounds",
  "cargo-cgp-rustc-builder-steps",
  "cargo-cgp-rustc-call-anchors",
- "cargo-cgp-rustc-call-seeds",
  "cargo-cgp-rustc-check-anchors",
  "cargo-cgp-rustc-check-impls",
  "cargo-cgp-rustc-components",
@@ -258,10 +257,10 @@ dependencies = [
  "cargo-cgp-rustc-keys",
  "cargo-cgp-rustc-labels",
  "cargo-cgp-rustc-macro-impls",
- "cargo-cgp-rustc-method-calls",
  "cargo-cgp-rustc-method-traits",
  "cargo-cgp-rustc-misdirected-impls",
  "cargo-cgp-rustc-namespaces",
+ "cargo-cgp-rustc-overflow",
  "cargo-cgp-rustc-partial",
  "cargo-cgp-rustc-providers",
  "cargo-cgp-rustc-render",
@@ -915,6 +914,29 @@ dependencies = [
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-overflow"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-cause",
+ "cargo-cgp-claim",
+ "cargo-cgp-facts",
+ "cargo-cgp-leaf",
+ "cargo-cgp-rustc-call-seeds",
+ "cargo-cgp-rustc-check-anchors",
+ "cargo-cgp-rustc-check-impls",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-method-calls",
+ "cargo-cgp-rustc-method-traits",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-walk",
+ "cargo-cgp-rustc-wired-types",
+ "cargo-cgp-signals",
+ "cargo-cgp-walk",
+ "cargo-cgp-wiring-overflow",
  "cgp",
 ]
 

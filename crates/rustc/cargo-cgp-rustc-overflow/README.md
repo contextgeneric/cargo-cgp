@@ -1,0 +1,88 @@
+[![Crates.io](https://img.shields.io/crates/v/cargo-cgp-rustc-overflow.svg)](https://crates.io/crates/cargo-cgp-rustc-overflow)
+[![Docs.rs](https://docs.rs/cargo-cgp-rustc-overflow/badge.svg)](https://docs.rs/cargo-cgp-rustc-overflow)
+
+# cargo-cgp-rustc-overflow
+
+**How [`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain, finds why the
+compiler gave up on a requirement.**
+
+Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
+explains the compiler errors that a mistake in wiring them gives. Wiring can need itself again, or a
+larger type each time, and the compiler then reports only that it stopped. This crate finds the
+requirement at the caret and walks from it until the reason shows:
+
+```rust
+#![feature(rustc_private)]
+
+extern crate rustc_data_structures;
+extern crate rustc_middle;
+
+use cargo_cgp_cause::LeafTypeProviderComponent;
+use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::{ObligationTypeProviderComponent, TyTypeProviderComponent};
+use cargo_cgp_leaf::Leaf;
+use cargo_cgp_rustc_check_impls::impl_self_ty_span;
+use cargo_cgp_rustc_overflow::{
+    CanExplainOverflow as _, OverflowExplainerComponent, WalkFromCaret,
+};
+use cargo_cgp_rustc_testing::{trait_named, with_tcx};
+use cargo_cgp_rustc_walk::WalkOverflow;
+use cargo_cgp_walk::FingerprintTypeProviderComponent;
+use cargo_cgp_wiring_overflow::WiringOverflow;
+use cgp::prelude::*;
+use rustc_data_structures::fingerprint::Fingerprint;
+use rustc_middle::ty::{PolyTraitClause, Ty, TyCtxt};
+
+/// A context whose walk always comes back to where it started.
+#[derive(HasField)]
+struct Loops<'tcx> {
+    tcx: TyCtxt<'tcx>,
+}
+
+delegate_components! {
+    <'tcx> Loops<'tcx> {
+        TyTypeProviderComponent: UseType<Ty<'tcx>>,
+        ObligationTypeProviderComponent: UseType<PolyTraitClause<'tcx>>,
+        LeafTypeProviderComponent: UseType<Leaf>,
+        FingerprintTypeProviderComponent: UseType<Fingerprint>,
+        OverflowExplainerComponent: WalkFromCaret,
+    }
+}
+
+impl<'tcx> WalkOverflow<'tcx> for Loops<'tcx> {
+    fn walk_overflow(&self, _from: PolyTraitClause<'tcx>) -> Option<WiringOverflow> {
+        Some(WiringOverflow::Cycle { closing: None })
+    }
+}
+
+let program = "
+    use cgp::prelude::*;
+    #[cgp_component(Greeter)]
+    pub trait CanGreet { fn greet(&self); }
+    #[cgp_impl(new GreetHello)]
+    impl Greeter { fn greet(&self) {} }
+    pub struct App;
+    delegate_components! { App { GreeterComponent: GreetHello } }
+    check_components! { App { GreeterComponent } }
+";
+
+with_tcx(program, |tcx| {
+    let check = tcx.all_impls(trait_named(tcx, "__CheckApp")).next().expect("the entry's impl");
+    let entry = impl_self_ty_span(tcx, check).expect("the place of the entry");
+    let reason = Loops { tcx }.explain_overflow(entry, "App: CanGreet");
+    assert_eq!(reason, Some(Claim::Take(WiringOverflow::Cycle { closing: None })));
+});
+```
+
+The requirement is that of a check's entry, or that of a method call whose trait the compiler's
+message names. A walk that comes to an end shows that the wiring is not the reason.
+
+The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
+`cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
+`cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This
+crate is published so that the tool's other crates can depend on it. Its API serves those crates
+alone, so it may change in any release. To read CGP's errors this way, install `cargo-cgp` instead.
+
+The [CGP website](https://contextgeneric.dev/) explains how to
+[read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output), and
+teaches CGP itself.

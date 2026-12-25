@@ -4,19 +4,15 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md`.
 //!
 //! A resolver module imports only modules earlier in this order: `cache` and `ctx`; `classify` and
-//! `walk_wiring`; `overflow`; and `anchor_list`, the ordered list of the [`Anchors`]. Below all of
-//! them are the crates under `crates/rustc/`, which import nothing of the driver, and which the
-//! readers in [`detect`](crate::detect) share.
+//! `walk_wiring`; and `anchor_list`, the ordered list of the [`Anchors`]. Below all of them are the
+//! crates under `crates/rustc/`, which import nothing of the driver, and which the readers in
+//! [`detect`](crate::detect) share.
 
 mod anchor_list;
 pub mod cache;
 pub mod classify;
 mod ctx;
-mod overflow;
 mod walk_wiring;
 
 pub use anchor_list::Anchors;
 pub use ctx::RustcCx;
-pub use overflow::{
-    CanExplainOverflow, OverflowExplainer, OverflowExplainerComponent, WalkFromCaret,
-};

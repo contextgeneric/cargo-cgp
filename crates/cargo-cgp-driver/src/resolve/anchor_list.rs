@@ -7,11 +7,11 @@ use cargo_cgp_rustc_anchors::{FailureResolverComponent, GatedAnchors};
 use cargo_cgp_rustc_call_anchors::{BoundCall, CallSite, DataCall, DispatchCall, ProviderCall};
 use cargo_cgp_rustc_check_anchors::{CheckEntry, ForwardingEntry, ProviderCheck};
 use cargo_cgp_rustc_impl_anchors::{ImplSite, WrapperChain};
+use cargo_cgp_rustc_overflow::{OverflowExplainerComponent, WalkFromCaret};
 use cargo_cgp_rustc_use_site_anchors::{UseSite, UseSiteBlanketTrait, UseSiteConsumer};
 use cgp::prelude::*;
 
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::overflow::{OverflowExplainerComponent, WalkFromCaret};
 
 /// The anchors, in the order they are tried.
 pub type Anchors = Product![
