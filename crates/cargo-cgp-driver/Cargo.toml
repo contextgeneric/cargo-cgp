@@ -62,6 +62,7 @@ cargo-cgp-wiring-names = { workspace = true }
 # The crates that read the compiler for the driver, each of a single subject. They link it as the
 # driver does.
 cargo-cgp-rustc-ambiguous-names = { workspace = true }
+cargo-cgp-rustc-anchors = { workspace = true }
 cargo-cgp-rustc-blanket-traits = { workspace = true }
 cargo-cgp-rustc-bodies = { workspace = true }
 cargo-cgp-rustc-borrow-shape = { workspace = true }

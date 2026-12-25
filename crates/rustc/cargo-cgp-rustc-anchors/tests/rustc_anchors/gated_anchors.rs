@@ -1,17 +1,16 @@
 //! Tests for the type-level list of anchors that finds the failure behind a diagnostic.
 //!
 //! The list decides by gates and by order, so the tests run a list of anchors of their own, over a
-//! diagnostic whose message says what each of them makes of it. The order and the gates of the
-//! shipped anchors are held by `anchors.rs`.
+//! diagnostic whose message says what each of them makes of it.
 
 use std::cell::RefCell;
 
 use cargo_cgp_cause::Causes;
-use cargo_cgp_driver::resolve::{
+use cargo_cgp_leaf::{ConsumerFailure, RealLeaf, Resolved, ResolvedClass};
+use cargo_cgp_rustc_anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, FailureResolver,
     GatedAnchors, HasAnchorRule,
 };
-use cargo_cgp_leaf::{ConsumerFailure, RealLeaf, Resolved, ResolvedClass};
 use cgp::prelude::*;
 use rustc_span::DUMMY_SP;
 

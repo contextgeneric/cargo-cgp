@@ -1,6 +1,10 @@
 //! The consumer traits that a failing method call could resolve through.
 
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    unmet_obligation,
+};
 use cargo_cgp_rustc_dispatch_walks::is_auto_dispatch_trait;
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_method_traits::traits_with_method;
@@ -13,10 +17,6 @@ use rustc_middle::ty::TypeVisitableExt as _;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::anchors::{
-    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
-    unmet_obligation,
-};
 use crate::resolve::call_site::{
     CallForm, UnboundedReceiver, method_calls_at, receiver_context, seed_from_call,
 };

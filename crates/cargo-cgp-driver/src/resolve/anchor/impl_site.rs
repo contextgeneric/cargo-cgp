@@ -4,6 +4,10 @@ use cargo_cgp_cause::{
     CanMergeCauses, Causes, ChainNode, DepNode, HasChainTypes, HasLeafType, Subject,
 };
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, WrapperFailure};
+use cargo_cgp_rustc_anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    unmet_obligation,
+};
 use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
 use cargo_cgp_rustc_check_impls::can_use_component_supertrait;
 use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
@@ -18,10 +22,6 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::{enclosing_trait_impls, is_about_impl};
-use crate::resolve::anchors::{
-    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
-    unmet_obligation,
-};
 
 /// The impl-site anchor: resolves the root cause(s) of a CGP wiring failure reported *inside a
 /// hand-written `impl` block*. A bound of the impl's own `where` clause at the caret comes first,

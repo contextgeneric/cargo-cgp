@@ -14,6 +14,7 @@ use cargo_cgp_leaf::{Leaf, Resolved};
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_providers::NotAProvider;
 use cargo_cgp_rewrite::{RewriteMessage, RewriteRequiredFor};
+use cargo_cgp_rustc_anchors::{AnchorInput, CanResolveFailure};
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_rest};
 use cargo_cgp_trait_misuse::IsMisusedProvider;
 use cargo_cgp_wiring_overflow::{
@@ -28,7 +29,7 @@ use crate::emitter::edit::{
     diag_kind, diagnostic_spans, is_no_matching_item, is_question_mark_cascade, main_message_text,
     mentions_wiring, rewrite_messages, strip_method_probe_advice, subdiag,
 };
-use crate::resolve::{AnchorInput, CanExplainOverflow, CanResolveFailure};
+use crate::resolve::CanExplainOverflow;
 
 /// What the resolver's step made of a diagnostic that no stage claimed.
 pub enum Resolution {
@@ -215,10 +216,10 @@ pub fn try_resolve(
 /// [`PlanResolved::plan_resolved`]: replace the main message when the plan carries a coded header
 /// (re-aiming the caret at the failing entry), then replace the sub-messages with the plan's fix
 /// `help`s, dropping rustc's own suggestions; the `root cause:` note is returned for the flush to
-/// render. A resolution whose anchor sets [`at_call`](crate::resolve::AnchorRule::at_call) plans as
-/// a use-site failure whatever its rustc code, so its class is the consumer the call or the wiring
-/// entry needs, except a genuine field-type mismatch, whose `E0271` class is the more specific
-/// `[CGP-E004]`.
+/// render. A resolution whose anchor sets [`at_call`](cargo_cgp_rustc_anchors::AnchorRule::at_call)
+/// plans as a use-site failure whatever its rustc code, so its class is the consumer the call or
+/// the wiring entry needs, except a genuine field-type mismatch, whose `E0271` class is the more
+/// specific `[CGP-E004]`.
 #[cgp_fn]
 #[uses(PlanResolved)]
 pub fn transform_resolved(

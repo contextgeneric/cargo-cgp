@@ -94,6 +94,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-errors",
     "crates/rustc/cargo-cgp-rustc-labels",
     "crates/rustc/cargo-cgp-rustc-walk",
+    "crates/rustc/cargo-cgp-rustc-anchors",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -364,6 +365,9 @@ cargo-cgp-rustc-errors = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rus
 cargo-cgp-rustc-labels = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-labels" }
 # The start of the walk to a failure's root causes, and what it alone asks of the compiler.
 cargo-cgp-rustc-walk = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-walk" }
+# What a part that recovers a failed requirement from a diagnostic reads and states, and how a list
+# of them is tried.
+cargo-cgp-rustc-anchors = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-anchors" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

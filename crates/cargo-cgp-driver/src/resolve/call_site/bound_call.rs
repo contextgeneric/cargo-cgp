@@ -1,6 +1,9 @@
 //! Anchoring a failing bound of a generic function at the call that instantiates it.
 
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+};
 use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_components::is_consumer_trait;
@@ -19,9 +22,6 @@ use rustc_span::def_id::DefId;
 use rustc_span::{DUMMY_SP, Span};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::anchors::{
-    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
-};
 use crate::resolve::call_site::is_about_call;
 
 /// The bound-call anchor: resolves a failing `where` bound of a generic function at a call that

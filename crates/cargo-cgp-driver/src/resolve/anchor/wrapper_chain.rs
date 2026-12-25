@@ -4,6 +4,10 @@ use cargo_cgp_cause::{
     CanMergeCauses, Causes, ChainNode, DepNode, HasChainTypes, HasLeafType, Subject,
 };
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, WrapperFailure};
+use cargo_cgp_rustc_anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    unmet_obligation,
+};
 use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_solver::{holds, match_impl};
@@ -16,10 +20,6 @@ use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast a
 use rustc_trait_selection::traits::ObligationCtxt;
 
 use crate::resolve::anchor::{enclosing_trait_impls, is_about_impl};
-use crate::resolve::anchors::{
-    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
-    unmet_obligation,
-};
 
 /// The foreign-wrapper anchor: resolves the root cause(s) of a CGP wiring failure reported inside a
 /// hand-written impl whose `Self` is a foreign type holding the context, by descending the impl's

@@ -2,6 +2,10 @@
 
 use cargo_cgp_cause::{CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, Resolved, ResolvedClass};
+use cargo_cgp_rustc_anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    unmet_obligation,
+};
 use cargo_cgp_rustc_components::{component_params, marker_to_consumer};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_solver::holds;
@@ -12,10 +16,6 @@ use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
 use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
-use crate::resolve::anchors::{
-    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
-    unmet_obligation,
-};
 
 /// The by-component use-site anchor: resolves the root cause(s) of a CGP wiring failure reported at
 /// a *use site* rather than a `check_components!` entry: a consumer-method call (`E0599`) or any

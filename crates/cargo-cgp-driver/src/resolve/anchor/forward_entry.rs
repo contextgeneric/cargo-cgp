@@ -2,6 +2,10 @@
 
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    trait_bound,
+};
 use cargo_cgp_rustc_components::{component_params, marker_to_consumer};
 use cargo_cgp_rustc_handle::{HasTcx, byte_range, is_cgp_item};
 use cargo_cgp_rustc_solver::holds;
@@ -11,10 +15,6 @@ use cgp::prelude::*;
 use rustc_middle::ty::TypeVisitableExt as _;
 
 use crate::resolve::anchor::consumer_obligation;
-use crate::resolve::anchors::{
-    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
-    trait_bound,
-};
 
 /// The forwarding-entry anchor: resolves an error the compiler raises on a `Key -> Table` entry of
 /// `delegate_components!`. The entry lowers to

@@ -2,6 +2,10 @@
 
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    unmet_obligation,
+};
 use cargo_cgp_rustc_check_impls::check_impls_at;
 use cargo_cgp_rustc_components::marker_to_consumer;
 use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
@@ -12,10 +16,6 @@ use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::provider_obligation;
-use crate::resolve::anchors::{
-    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
-    unmet_obligation,
-};
 
 /// The `#[check_providers]` anchor: resolves the root cause(s) of the entry that the caret is on,
 /// or `None` if no such entry is there, or if the walk finds no cause behind any.

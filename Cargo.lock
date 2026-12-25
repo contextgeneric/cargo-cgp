@@ -234,6 +234,7 @@ dependencies = [
  "cargo-cgp-resugar-text",
  "cargo-cgp-rewrite",
  "cargo-cgp-rustc-ambiguous-names",
+ "cargo-cgp-rustc-anchors",
  "cargo-cgp-rustc-blanket-traits",
  "cargo-cgp-rustc-bodies",
  "cargo-cgp-rustc-borrow-shape",
@@ -512,6 +513,15 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-rustc-testing",
  "cargo-cgp-strip-paths",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-anchors"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-cause",
+ "cargo-cgp-leaf",
+ "cgp",
 ]
 
 [[package]]

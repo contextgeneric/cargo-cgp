@@ -20,7 +20,6 @@ pub mod expand;
 pub mod field_causes;
 pub mod flush;
 pub mod footers;
-pub mod gated_anchors;
 pub mod generated_names;
 pub mod getter_copies;
 pub mod help;

@@ -2,6 +2,9 @@
 
 use cargo_cgp_cause::CanRecognizeDataState;
 use cargo_cgp_leaf::{Leaf, Resolved};
+use cargo_cgp_rustc_anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+};
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_data_traits::is_data_operation;
 use cargo_cgp_rustc_exprs::{lower_hir_ty, peel_hir_refs};
@@ -16,9 +19,6 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
 
-use crate::resolve::anchors::{
-    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
-};
 use crate::resolve::call_site::{CallForm, is_about_call, receiver_context, seed_from_call};
 
 /// The data-call anchor: a call to one of CGP's extensible-data operations. A mismatched argument

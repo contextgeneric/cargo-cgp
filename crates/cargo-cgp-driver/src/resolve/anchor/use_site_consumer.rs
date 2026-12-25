@@ -1,6 +1,10 @@
 //! The by-consumer and by-blanket-trait use-site anchors: walking a trait the diagnostic names.
 
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    trait_bound, unmet_obligation,
+};
 use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
 use cargo_cgp_rustc_builder_steps::builder_step_marker;
 use cargo_cgp_rustc_components::consumer_provider_trait;
@@ -15,10 +19,6 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
-use crate::resolve::anchors::{
-    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
-    trait_bound, unmet_obligation,
-};
 use crate::resolve::call_site::contexts_at_spans;
 
 /// The by-consumer use-site anchor: resolves a use-site failure from the **consumer trait** the
