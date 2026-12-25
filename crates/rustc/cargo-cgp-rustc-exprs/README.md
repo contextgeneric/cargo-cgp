@@ -38,7 +38,9 @@ The typer reads variables, literals, tuples, references, and calls, among others
 for an expression that it cannot read, such as a number without a suffix, and leaves a part of a
 type open where the program does not write it. `unify_call_inputs` compares the arguments of a call
 with the signature that it calls, and `call_fixed_arguments` tells what the call then says of the
-trait's parameters. `lower_hir_ty` reads a type that the program writes.
+trait's parameters, apart from a type that has a lifetime. `lower_hir_ty` reads a type that the
+program writes: a path with its arguments, a tuple, a reference, or a slice. It declines any other,
+such as an array or a function pointer.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
