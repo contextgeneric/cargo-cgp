@@ -8,12 +8,10 @@ use cargo_cgp_entry_generics::{
     NamedParamLister, NamedParamListerComponent, OwnNameNamespaceDescriber,
     OwnNameNamespaceDescriberComponent, ParamBinding, ParamBound, ParamBoundLister,
     ParamBoundListerComponent, ParamImpl, ParamImplLister, ParamImplListerComponent, ParamKind,
-    ParamReplacer, ParamReplacerComponent, RedirectRecognizer, RedirectRecognizerComponent,
+    ParamReplacer, ParamReplacerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
-use cargo_cgp_item_names::{
-    CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT, REDIRECT_LOOKUP_TYPE,
-};
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use cgp::prelude::*;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, GenericArg, GenericArgKind, GenericParamDefKind, Ty, TyCtxt};
@@ -151,23 +149,6 @@ impl<'tcx> EntryTraitReader {
         } else {
             None
         }
-    }
-}
-
-/// Compares the type's name and the crate that defines it with those of `RedirectLookup`.
-#[cgp_impl(new RecognizeRedirectLookup)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(HasTyType.{Ty = Ty<'tcx>})]
-impl<'tcx> RedirectRecognizer {
-    fn is_redirect(&self, delegate: Ty) -> bool {
-        delegate.ty_adt_def().is_some_and(|def| {
-            is_cgp_item(
-                self.tcx(),
-                def.did(),
-                REDIRECT_LOOKUP_TYPE,
-                CGP_COMPONENT_CRATE,
-            )
-        })
     }
 }
 

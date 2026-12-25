@@ -21,10 +21,9 @@ pub use identity::{
 };
 pub use label::{CanLabelObligation, ObligationLabeler, ObligationLabelerComponent};
 pub use machinery::{
-    CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeRedirectLookup,
-    CanRecognizeTableLookup, FieldAccessRecognizer, FieldAccessRecognizerComponent,
-    ProviderCheckRecognizer, ProviderCheckRecognizerComponent, RedirectLookupRecognizer,
-    RedirectLookupRecognizerComponent, TableLookupRecognizer, TableLookupRecognizerComponent,
+    CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup,
+    FieldAccessRecognizer, FieldAccessRecognizerComponent, ProviderCheckRecognizer,
+    ProviderCheckRecognizerComponent, TableLookupRecognizer, TableLookupRecognizerComponent,
 };
 pub use misdirected_impl::{
     CanReadMisdirectedImpl, MisdirectedImplReader, MisdirectedImplReaderComponent,

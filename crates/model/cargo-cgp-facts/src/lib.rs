@@ -139,8 +139,9 @@ pub use types::{
     TraitRefTypeProviderComponent, TyTypeProvider, TyTypeProviderComponent,
 };
 pub use wiring_entry::{
-    CanListWiringEntries, CanReadDelegate, CanReadJoinedDelegate, CanReadRedirect, DelegateReader,
-    DelegateReaderComponent, HasWiringEntryType, JoinedDelegateReader,
-    JoinedDelegateReaderComponent, RedirectReader, RedirectReaderComponent, WiringEntry,
-    WiringEntryLister, WiringEntryListerComponent,
+    CanListWiringEntries, CanReadDelegate, CanReadJoinedDelegate, CanReadRedirect,
+    CanRecognizeRedirect, DelegateReader, DelegateReaderComponent, HasWiringEntryType,
+    JoinedDelegateReader, JoinedDelegateReaderComponent, RedirectReader, RedirectReaderComponent,
+    RedirectRecognizer, RedirectRecognizerComponent, WiringEntry, WiringEntryLister,
+    WiringEntryListerComponent,
 };

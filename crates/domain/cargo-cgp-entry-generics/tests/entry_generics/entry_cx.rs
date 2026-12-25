@@ -7,14 +7,15 @@ use cargo_cgp_entry_generics::{
     NamedParamLister, NamedParamListerComponent, OwnNameNamespaceDescriber,
     OwnNameNamespaceDescriberComponent, ParamBinding, ParamBound, ParamBoundLister,
     ParamBoundListerComponent, ParamImpl, ParamImplLister, ParamImplListerComponent, ParamKind,
-    ParamReplacer, ParamReplacerComponent, RedirectRecognizer, RedirectRecognizerComponent,
+    ParamReplacer, ParamReplacerComponent,
 };
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, DelegateReader,
     DelegateReaderComponent, HasDefIdType, HasSpanType, HasTyType, NamespaceRecognizer,
     NamespaceRecognizerComponent, OwnNameKeyDescriber, OwnNameKeyDescriberComponent,
     OwnNameTyPrinter, OwnNameTyPrinterComponent, ParamRecognizer, ParamRecognizerComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
+    RedirectRecognizer, RedirectRecognizerComponent, SpanTypeProviderComponent,
+    TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;

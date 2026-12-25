@@ -4,7 +4,7 @@ use cargo_cgp_facts::{
     HasDefIdType, HasTyType, KeyDescriber, KeyDescriberComponent, LifetimeTyPrinter,
     LifetimeTyPrinterComponent, OwnNameKeyDescriber, OwnNameKeyDescriberComponent,
     OwnNameTyPrinter, OwnNameTyPrinterComponent, RedirectReader, RedirectReaderComponent,
-    TyPrinter, TyPrinterComponent,
+    RedirectRecognizer, RedirectRecognizerComponent, TyPrinter, TyPrinterComponent,
 };
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, NIL_TYPE, PATH_CONS_TYPE, REDIRECT_LOOKUP_TYPE,
@@ -230,6 +230,23 @@ pub fn bounding_trait_ref<'tcx>(
         }
     }
     None
+}
+
+/// Compares the type's name and the crate that defines it with those of `RedirectLookup`.
+#[cgp_impl(new RecognizeRedirectLookup)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> RedirectRecognizer {
+    fn is_redirect(&self, delegate: Ty) -> bool {
+        delegate.ty_adt_def().is_some_and(|def| {
+            is_cgp_item(
+                self.tcx(),
+                def.did(),
+                REDIRECT_LOOKUP_TYPE,
+                CGP_COMPONENT_CRATE,
+            )
+        })
+    }
 }
 
 /// Reads the path off a `RedirectLookup`, as [`redirect_path`] does.

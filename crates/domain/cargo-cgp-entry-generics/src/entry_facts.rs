@@ -151,14 +151,6 @@ pub trait CanReadEntryTrait {
     fn entry_trait(&self, trait_did: DefId) -> Option<EntryTrait>;
 }
 
-/// Telling a redirect from a provider.
-#[cgp_component(RedirectRecognizer)]
-#[use_type(HasTyType.Ty)]
-pub trait CanRecognizeRedirect {
-    /// Whether `delegate`, what an entry maps its key to, is a redirect to a path.
-    fn is_redirect(&self, delegate: Ty) -> bool;
-}
-
 /// Describing the namespace that an entry is in, with each type in it by its own name.
 #[cgp_component(OwnNameNamespaceDescriber)]
 #[use_type(HasDefIdType.DefId)]

@@ -68,6 +68,15 @@ pub trait CanReadJoinedDelegate {
     fn joined_delegate(&self, join_did: DefId, join_key: Ty, key: Ty) -> Option<Ty>;
 }
 
+/// Telling a redirect from a provider.
+#[cgp_component(RedirectRecognizer)]
+#[use_type(HasTyType.Ty)]
+pub trait CanRecognizeRedirect {
+    /// Whether `delegate`, what an entry maps its key to, is a redirect to a path: CGP's
+    /// `RedirectLookup`, and not a type of the program with that name.
+    fn is_redirect(&self, delegate: Ty) -> bool;
+}
+
 /// Reading the path that a wiring entry redirects to.
 #[cgp_component(RedirectReader)]
 #[use_type(HasTyType.Ty)]

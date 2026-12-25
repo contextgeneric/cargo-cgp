@@ -1,6 +1,6 @@
-//! `CanReadRedirect` on the compiler's context, over types that the compiler built.
+//! What the compiler's context answers about redirects, over types that the compiler built.
 
-use cargo_cgp_facts::CanReadRedirect as _;
+use cargo_cgp_facts::{CanReadRedirect as _, CanRecognizeRedirect as _};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::driver::subject::with_subject;
@@ -39,4 +39,23 @@ fn another_type_has_no_path() {
     check_path("Subject = App", None);
     check_path("Subject = Path!(@app.String)", None);
     check_path("Subject = RedirectLookup<App, String>", None);
+}
+
+// Property: exactly the `RedirectLookup` of CGP is a redirect.
+#[test]
+fn only_the_redirect_lookup_of_cgp_is_a_redirect() {
+    let items = "use cgp::core::component::RedirectLookup;\n\
+                 pub mod own { pub struct RedirectLookup<A, B>(pub A, pub B); }\n\
+                 pub struct App;\n\
+                 pub type Route = Path!(@shop);";
+    for (ty, expected) in [
+        ("RedirectLookup<App, Route>", true),
+        ("own::RedirectLookup<App, Route>", false),
+        ("&'static RedirectLookup<App, Route>", false),
+        ("App", false),
+    ] {
+        with_subject(items, &format!("Subject = {ty}"), |cx, ty, _| {
+            assert_eq!(cx.is_redirect(ty), expected, "`{ty}`");
+        });
+    }
 }

@@ -5,8 +5,8 @@ use cargo_cgp_walk::{
     LifetimeEraserComponent, MisdirectedImplReaderComponent, NodeKeyBuilderComponent,
     NodeKeyTypeProviderComponent, ObligationFingerprinterComponent, ObligationLabelerComponent,
     OpenLookupTrimmerComponent, OpenTypeRecognizerComponent, ProjectionMismatchFinderComponent,
-    ProviderCheckRecognizerComponent, RedirectLookupRecognizerComponent,
-    TableLookupRecognizerComponent, TraitRendererComponent, TypeErrorRecognizerComponent,
+    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TraitRendererComponent,
+    TypeErrorRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
@@ -17,7 +17,7 @@ use crate::resolve::label::{LabelByTrait, RenderTraitGenerics};
 use crate::resolve::query::{CheckProjectionsOfImpl, ReadMisdirectedClauses, RecognizeContextAdt};
 use crate::resolve::walk::{
     EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, RecognizeCheckTraits,
-    RecognizeDelegateComponent, RecognizeHasField, RecognizeRedirectLookup, TrimUnknownTail,
+    RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
 };
 
 delegate_components! {
@@ -37,7 +37,6 @@ delegate_components! {
         OpenLookupTrimmerComponent: TrimUnknownTail,
         ProjectionMismatchFinderComponent: CheckProjectionsOfImpl,
         MisdirectedImplReaderComponent: ReadMisdirectedClauses,
-        RedirectLookupRecognizerComponent: RecognizeRedirectLookup,
         TraitRendererComponent: RenderTraitGenerics,
     }
 }
@@ -59,7 +58,6 @@ check_components! {
         OpenLookupTrimmerComponent,
         ProjectionMismatchFinderComponent,
         MisdirectedImplReaderComponent,
-        RedirectLookupRecognizerComponent,
         TraitRendererComponent,
     }
 }

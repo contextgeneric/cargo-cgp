@@ -17,7 +17,7 @@ use cargo_cgp_dispatch_overlaps::WalkBoundRecognizerComponent;
 use cargo_cgp_entry_generics::{
     EntryTraitReaderComponent, ImplParamListerComponent, LifetimeEraserComponent,
     NamedParamListerComponent, OwnNameNamespaceDescriberComponent, ParamBoundListerComponent,
-    ParamImplListerComponent, ParamReplacerComponent, RedirectRecognizerComponent,
+    ParamImplListerComponent, ParamReplacerComponent,
 };
 use cargo_cgp_facts::MisusedDependencyRecognizerComponent;
 use cargo_cgp_getters::{CopiedReturnListerComponent, CopyCheckerComponent};
@@ -66,8 +66,8 @@ use crate::detect::{
     ReadTextBeforeImpl, ReadTraitClauses, ReadTriggerOfTableParam, ReadTryDesugarings,
     ReadUseItems, ReadWalkClauses, RecognizeBlanketByImpls, RecognizeBuilderExpansion,
     RecognizeByMacroDefinition, RecognizeCheckMacroDefinition, RecognizeEntryTraits,
-    RecognizeErrorTraitByCrate, RecognizeIsProviderFor, RecognizeRedirectLookup, ScanLocalEnums,
-    SearchDefinitions, SearchMarkerImpls, SearchProviderTraits, SearchTraitFunctions, SearchTraits,
+    RecognizeErrorTraitByCrate, RecognizeIsProviderFor, ScanLocalEnums, SearchDefinitions,
+    SearchMarkerImpls, SearchProviderTraits, SearchTraitFunctions, SearchTraits,
     UnifyCallWithSignature, WalkForParams,
 };
 use crate::resolve::RustcCx;
@@ -109,7 +109,6 @@ delegate_components! {
         NamedParamListerComponent: WalkForParams,
         ParamReplacerComponent: InstantiateParam,
         EntryTraitReaderComponent: RecognizeEntryTraits,
-        RedirectRecognizerComponent: RecognizeRedirectLookup,
         OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
         LifetimeEraserComponent: EraseRegions,
         NameSlotListerComponent: ReadSlotsFromHir,
@@ -183,7 +182,6 @@ check_components! {
         NamedParamListerComponent,
         ParamReplacerComponent,
         EntryTraitReaderComponent,
-        RedirectRecognizerComponent,
         OwnNameNamespaceDescriberComponent,
         LifetimeEraserComponent,
         NameSlotListerComponent,

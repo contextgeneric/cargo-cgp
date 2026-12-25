@@ -33,8 +33,7 @@ pub use conflict::{CompareKeysByUnifying, DescribeLookupTrait, RecognizeIsProvid
 pub use definition::*;
 pub use entry_generics::{
     DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
-    ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, RecognizeRedirectLookup,
-    WalkForParams,
+    ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
 pub use getter_copy::{AskSolverForCopy, ReadCopyCallsFromHir};
 pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};

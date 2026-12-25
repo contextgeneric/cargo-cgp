@@ -2,9 +2,9 @@
 
 use cargo_cgp_facts::{
     CanPrintTy as _, CanReadBoundParts as _, CanReadComponentKey as _, CanReadProviderContext as _,
-    CanReadTraitRef as _,
+    CanReadTraitRef as _, CanRecognizeRedirect as _,
 };
-use cargo_cgp_walk::{CanRecognizeRedirectLookup as _, CanRenderTrait as _};
+use cargo_cgp_walk::CanRenderTrait as _;
 use cargo_cgp_wiring_overflow::{OverflowStep, WiringOverflow};
 use rustc_middle::ty;
 
@@ -33,7 +33,7 @@ pub fn provider_step<'tcx>(
     }
     let routing = asked_parts(cx, grandparent?);
     let chosen_by_entry = routing.trait_did == provider.trait_did
-        && (routing.owner == context || cx.is_redirect_lookup(routing.owner));
+        && (routing.owner == context || cx.is_redirect(routing.owner));
     if !chosen_by_entry {
         return None;
     }

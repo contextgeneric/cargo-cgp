@@ -26,10 +26,10 @@ use cargo_cgp_facts::{
     ObligationBuilderComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
     OwnNameTyPrinterComponent, OwnerImplFinderComponent, ParamRecognizerComponent,
     PathSplitterComponent, ProjectionResolverComponent, ProviderContextReaderComponent,
-    ProviderTraitFinderComponent, RedirectReaderComponent, SourceTextReaderComponent,
-    SpanTypeProviderComponent, SymbolDecoderComponent, TraitParamListerComponent,
-    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
-    TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
+    ProviderTraitFinderComponent, RedirectReaderComponent, RedirectRecognizerComponent,
+    SourceTextReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
+    TraitParamListerComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
+    TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
     WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
@@ -50,9 +50,9 @@ use crate::resolve::query::{
     ReadDefSpan, ReadDelegateItem, ReadFirstVariant, ReadImplClauses, ReadImplTraitRef,
     ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics, ReadRangeOfSpan,
     ReadSourceMap, ReadTraitGenerics, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
-    RecognizeNamespaceByImpls, RecognizeNilByDefId, RecognizeParamByKind, RenderRedirectPath,
-    ResolveForwarding, SearchConsumerBlankets, SearchModules, SearchProviderBlankets,
-    SearchTraitsWithMethod, SkipObligationBinder, SplitPathCons,
+    RecognizeNamespaceByImpls, RecognizeNilByDefId, RecognizeParamByKind, RecognizeRedirectLookup,
+    RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets, SearchModules,
+    SearchProviderBlankets, SearchTraitsWithMethod, SkipObligationBinder, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -118,6 +118,7 @@ delegate_components! {
         DelegateReaderComponent: ReadDelegateItem,
         JoinedDelegateReaderComponent: ResolveForwarding,
         RedirectReaderComponent: RenderRedirectPath,
+        RedirectRecognizerComponent: RecognizeRedirectLookup,
         TyPrinterComponent: PrintErasedTy,
         OwnNameTyPrinterComponent: PrintTyTrimmed,
         TypeNamerComponent: NameTypeByDefinition,
@@ -186,6 +187,7 @@ check_components! {
         DelegateReaderComponent,
         JoinedDelegateReaderComponent,
         RedirectReaderComponent,
+        RedirectRecognizerComponent,
         TyPrinterComponent,
         OwnNameTyPrinterComponent,
         TypeNamerComponent,

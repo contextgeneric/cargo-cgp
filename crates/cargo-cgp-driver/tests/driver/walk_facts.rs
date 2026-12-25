@@ -5,8 +5,8 @@ use cargo_cgp_facts::CanReadTraitRef as _;
 use cargo_cgp_walk::{
     CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _, CanReadMisdirectedImpl as _,
     CanRecognizeContext as _, CanRecognizeFieldAccess as _, CanRecognizeOpenType as _,
-    CanRecognizeProviderCheck as _, CanRecognizeRedirectLookup as _, CanRecognizeTableLookup as _,
-    CanRecognizeTypeError as _, CanRenderTrait as _,
+    CanRecognizeProviderCheck as _, CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
+    CanRenderTrait as _,
 };
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty, Upcast as _};
@@ -234,25 +234,6 @@ fn a_misdirected_impl_says_what_its_provider_needs() {
                 assert_eq!(found.as_deref(), unit, "`{name}` of `{types}`");
             },
         );
-    }
-}
-
-// Property: exactly the `RedirectLookup` of CGP looks an entry up along a path.
-#[test]
-fn only_the_redirect_lookup_of_cgp_follows_a_path() {
-    let items = "use cgp::core::component::RedirectLookup;\n\
-                 pub mod own { pub struct RedirectLookup<A, B>(pub A, pub B); }\n\
-                 pub struct App;\n\
-                 pub type Route = Path!(@shop);";
-    for (ty, expected) in [
-        ("RedirectLookup<App, Route>", true),
-        ("own::RedirectLookup<App, Route>", false),
-        ("&'static RedirectLookup<App, Route>", false),
-        ("App", false),
-    ] {
-        with_subject(items, &format!("Subject = {ty}"), |cx, ty, _| {
-            assert_eq!(cx.is_redirect_lookup(ty), expected, "`{ty}`");
-        });
     }
 }
 
