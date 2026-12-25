@@ -13,6 +13,7 @@ mod conflict;
 mod definition;
 mod entry_generics;
 mod getter_copy;
+mod getters;
 mod orphan;
 mod rejected_derive;
 mod trait_misuse;
@@ -36,7 +37,8 @@ pub use entry_generics::{
     ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, RecognizeRedirectLookup,
     WalkForParams,
 };
-pub use getter_copy::detect_getter_returns_non_copy;
+pub use getter_copy::{AskSolverForCopy, ReadCopyCallsFromHir};
+pub use getters::*;
 pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
 pub use rejected_derive::rejected_derive_enums;
 pub use trait_misuse::*;

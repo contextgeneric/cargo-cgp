@@ -1,84 +1,93 @@
-//! Detecting a getter trait whose owned return is not `Copy` (`[CGP-E071]`).
+//! Reading from the compiler what the decision on a getter's owned return asks.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/getters.md`.
 
-use cargo_cgp_getters::{GetterReturnsNonCopy, OwnedGetter};
+use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, COPY_VALUE_FN};
+use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
-use rustc_hir::{ExprKind, QPath};
-use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt, Upcast as _};
+use rustc_hir::{Expr, ExprKind, QPath};
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, Upcast as _};
 use rustc_span::Span;
+use rustc_span::def_id::DefId;
 
-use crate::resolve::classify::borrow_shape;
-use crate::resolve::label::render_ty;
-use crate::resolve::query::{holds, is_cgp_item, local_body_exprs};
+use crate::detect::{
+    CopiedReturn, CopiedReturnLister, CopiedReturnListerComponent, CopyChecker,
+    CopyCheckerComponent, HasCopiedReturnType,
+};
+use crate::resolve::query::{HasTcx, RustcFactTypes, holds, is_cgp_item, local_body_exprs};
 
-/// Recognize the `E0277` of a getter macro's `copy_value` call on an owned return that is not
-/// `Copy`, and recover the getters, or `None` for any other diagnostic. The macro writes its
-/// calls with the attribute's span, so `primary_span`, the caret on the attribute, comes from the
-/// same expansion as the calls.
-///
-/// Postcondition: `Some` only when `primary_span` comes from a macro expansion, and a local call of
-/// `cgp-field`'s `copy_value` from that expansion sits in a method of a trait impl. Each such
-/// method whose trait method returns a type without generic parameters that is not `Copy` is one
-/// getter, and at least one is found.
-pub fn detect_getter_returns_non_copy(
-    tcx: TyCtxt<'_>,
-    primary_span: Span,
-) -> Option<GetterReturnsNonCopy> {
-    if !primary_span.from_expansion() {
-        return None;
+/// Finds the calls of `copy_value` in the HIR. The macro writes its calls with the attribute's
+/// span, so a caret on the attribute comes from the same expansion as the calls.
+#[cgp_impl(new ReadCopyCallsFromHir)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasSpanType.{Span = Span},
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasCopiedReturnType.{open CopiedReturn},
+)]
+impl<'tcx> CopiedReturnLister {
+    fn copied_returns_at(&self, caret: Span) -> Vec<CopiedReturn> {
+        if !caret.from_expansion() {
+            return Vec::new();
+        }
+        let tcx = self.tcx();
+        let callsite = caret.source_callsite();
+        local_body_exprs(tcx)
+            .filter(|expr| {
+                expr.span.from_expansion()
+                    && expr.span.source_callsite() == callsite
+                    && is_copy_value_call(tcx, expr)
+            })
+            .filter_map(|expr| copied_return(tcx, expr))
+            .collect()
     }
-    let callsite = primary_span.source_callsite();
-    let copy = tcx.lang_items().copy_trait()?;
-    let mut getters: Vec<OwnedGetter> = Vec::new();
-    for expr in local_body_exprs(tcx) {
-        let ExprKind::Call(callee, _) = expr.kind else {
-            continue;
-        };
-        let ExprKind::Path(QPath::Resolved(_, path)) = callee.kind else {
-            continue;
-        };
-        let Res::Def(DefKind::Fn, callee_did) = path.res else {
-            continue;
-        };
-        if !is_cgp_item(tcx, callee_did, COPY_VALUE_FN, CGP_FIELD_CRATE)
-            || !expr.span.from_expansion()
-            || expr.span.source_callsite() != callsite
-        {
-            continue;
-        }
-        let method = tcx.hir_enclosing_body_owner(expr.hir_id).to_def_id();
-        let Some(trait_method) = tcx
-            .opt_associated_item(method)
-            .and_then(|item| item.trait_item_def_id())
-        else {
-            continue;
-        };
-        let return_ty = tcx
-            .fn_sig(trait_method)
-            .instantiate_identity()
-            .skip_norm_wip()
-            .output()
-            .skip_binder();
-        if return_ty.has_param()
-            || return_ty.has_escaping_bound_vars()
-            || holds(
-                tcx,
-                ty::Binder::dummy(ty::TraitRef::new(tcx, copy, [return_ty])).upcast(tcx),
-            )
-        {
-            continue;
-        }
-        let name = tcx.item_name(trait_method).to_string();
-        if getters.iter().any(|getter| getter.method == name) {
-            continue;
-        }
-        getters.push(OwnedGetter {
-            method: name,
-            return_ty: render_ty(tcx, return_ty),
-            borrow: borrow_shape(tcx, return_ty),
-        });
+}
+
+/// Whether `expr` is a call of `cgp-field`'s `copy_value` by its path.
+fn is_copy_value_call(tcx: TyCtxt<'_>, expr: &Expr<'_>) -> bool {
+    let ExprKind::Call(callee, _) = expr.kind else {
+        return false;
+    };
+    let ExprKind::Path(QPath::Resolved(_, path)) = callee.kind else {
+        return false;
+    };
+    matches!(path.res, Res::Def(DefKind::Fn, callee_did)
+        if is_cgp_item(tcx, callee_did, COPY_VALUE_FN, CGP_FIELD_CRATE))
+}
+
+/// The method of a trait that the body around `call` implements, or `None` when it is another body,
+/// such as the default that a trait gives.
+fn copied_return<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    call: &Expr<'_>,
+) -> Option<CopiedReturn<RustcFactTypes<'tcx>>> {
+    let owner = tcx.hir_enclosing_body_owner(call.hir_id).to_def_id();
+    let method = tcx.opt_associated_item(owner)?.trait_item_def_id()?;
+    let return_ty = tcx
+        .fn_sig(method)
+        .instantiate_identity()
+        .skip_norm_wip()
+        .output()
+        .skip_binder();
+    Some(CopiedReturn::<RustcFactTypes<'tcx>> {
+        method,
+        return_ty: (!return_ty.has_escaping_bound_vars()).then_some(return_ty),
+    })
+}
+
+/// Asks the trait solver for the lang item `Copy`. Without that item, nothing is told apart, so
+/// every type counts as `Copy`.
+#[cgp_impl(new AskSolverForCopy)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> CopyChecker {
+    fn is_copy(&self, ty: Ty) -> bool {
+        let tcx = self.tcx();
+        tcx.lang_items().copy_trait().is_none_or(|copy| {
+            let bound = ty::TraitRef::new(tcx, copy, [ty]);
+            holds(tcx, ty::Binder::dummy(bound).upcast(tcx))
+        })
     }
-    (!getters.is_empty()).then_some(GetterReturnsNonCopy { getters })
 }
