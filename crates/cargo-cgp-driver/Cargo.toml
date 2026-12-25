@@ -71,6 +71,7 @@ cargo-cgp-rustc-dispatch-walks = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-impls = { workspace = true }
 cargo-cgp-rustc-macro-impls = { workspace = true }
+cargo-cgp-rustc-misdirected-impls = { workspace = true }
 cargo-cgp-rustc-namespaces = { workspace = true }
 cargo-cgp-rustc-solver = { workspace = true }
 cargo-cgp-rustc-spine = { workspace = true }
