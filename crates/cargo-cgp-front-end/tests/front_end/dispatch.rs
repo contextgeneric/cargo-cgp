@@ -1,67 +1,89 @@
-//! Tests for subcommand dispatch error paths ([`cargo_cgp_front_end::CanDispatch`]). The success
-//! paths spawn cargo/rustup and are exercised end to end by the UI suite, so only the
-//! side-effect-free error branches are unit-tested here.
+//! Tests for subcommand dispatch ([`cargo_cgp_front_end::CanDispatch`]): the answers that the front
+//! end gives itself, and the arguments that it refuses. `wrapped_launch.rs`, `expand_run.rs`,
+//! `setup_run.rs`, and `update_run.rs` run the four subcommands.
 
-use cargo_cgp_front_end::{CanDispatch as _, CanReportError as _};
+use cargo_cgp_front_end::{help_text, setup_help_text, update_help_text, version_text};
 
-use crate::front_end::support::OsFrontEnd;
+use crate::front_end::mock::{Event, MockFrontEnd};
 
-fn args(list: &[&str]) -> Vec<String> {
-    list.iter().map(|s| s.to_string()).collect()
-}
-
-#[test]
-fn unknown_subcommand_errors() {
-    let error = OsFrontEnd.dispatch(&args(&["frobnicate"])).unwrap_err();
+/// Check that the front end answers `args` with `text` and a line break, and does nothing else.
+fn check_answers(args: &str, text: &str) {
+    let front_end = MockFrontEnd::healthy();
+    assert_eq!(front_end.dispatch_line(args), Ok(0), "{args:?}");
     assert_eq!(
-        OsFrontEnd.error_report(&error),
-        "error: no such command: `frobnicate`\n\n\
-         help: the commands are `check`, `expand`, `setup`, and `update`"
+        front_end.events(),
+        [Event::Answer(format!("{text}\n"))],
+        "{args:?}"
     );
 }
 
+// Property: an unknown command is an error that names it and lists the commands, and nothing runs.
+#[test]
+fn unknown_subcommand_errors() {
+    let front_end = MockFrontEnd::healthy();
+    assert_eq!(
+        front_end.dispatch_line("frobnicate"),
+        Err("error: no such command: `frobnicate`\n\n\
+             help: the commands are `check`, `expand`, `setup`, and `update`"
+            .to_owned())
+    );
+    assert_eq!(front_end.events(), []);
+}
+
+// Property: a bare `cargo cgp` prints the help and succeeds rather than failing.
 #[test]
 fn no_subcommand_shows_help() {
-    // A bare `cargo cgp` prints the help and succeeds rather than erroring.
-    assert_eq!(OsFrontEnd.dispatch(&[]).unwrap(), 0);
+    check_answers("", &help_text());
 }
 
+// Property: both spellings of the help flag print the help.
 #[test]
 fn help_flag_shows_help() {
-    assert_eq!(OsFrontEnd.dispatch(&args(&["--help"])).unwrap(), 0);
-    assert_eq!(OsFrontEnd.dispatch(&args(&["-h"])).unwrap(), 0);
+    check_answers("--help", &help_text());
+    check_answers("-h", &help_text());
 }
 
+// Property: both spellings of the version flag print the version.
 #[test]
 fn version_flag_prints_the_version() {
-    assert_eq!(OsFrontEnd.dispatch(&args(&["--version"])).unwrap(), 0);
-    assert_eq!(OsFrontEnd.dispatch(&args(&["-V"])).unwrap(), 0);
+    check_answers("--version", &version_text());
+    check_answers("-V", &version_text());
 }
 
+// Property: `setup` and `update`, which install things, print their help for a help flag and
+//   install nothing.
 #[test]
 fn setup_and_update_answer_help_without_running() {
-    // Both install things, so `--help` must print help rather than start the install.
-    for subcommand in ["setup", "update"] {
-        assert_eq!(
-            OsFrontEnd.dispatch(&args(&[subcommand, "--help"])).unwrap(),
-            0
-        );
-        assert_eq!(OsFrontEnd.dispatch(&args(&[subcommand, "-h"])).unwrap(), 0);
+    for flag in ["--help", "-h"] {
+        check_answers(&format!("setup {flag}"), &setup_help_text());
+        check_answers(&format!("update {flag}"), &update_help_text());
     }
 }
 
+// Property: `setup` and `update` refuse any other argument with an error that names it, and install
+//   nothing.
 #[test]
 fn setup_and_update_reject_arguments() {
     for subcommand in ["setup", "update"] {
-        let error = OsFrontEnd
-            .dispatch(&args(&[subcommand, "--force"]))
-            .unwrap_err();
+        let front_end = MockFrontEnd::healthy();
         assert_eq!(
-            OsFrontEnd.error_report(&error),
-            format!(
+            front_end.dispatch_line(&format!("{subcommand} --force")),
+            Err(format!(
                 "error: `cargo cgp {subcommand}` takes no arguments, but was given `--force`\n\n\
                  help: run `cargo cgp {subcommand} --help` to see what it does"
-            )
+            ))
         );
+        assert_eq!(front_end.events(), []);
     }
+}
+
+// Property: an answer that cannot be written is an error with the write's own as the cause.
+#[test]
+fn an_answer_that_cannot_be_written_is_an_error() {
+    let mut front_end = MockFrontEnd::healthy();
+    front_end.stdout_works = false;
+    assert_eq!(
+        front_end.dispatch_line("--version"),
+        Err("error: failed to write to stdout\n\nCaused by:\n  No space left on device".to_owned())
+    );
 }
