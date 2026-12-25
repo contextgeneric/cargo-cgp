@@ -234,7 +234,6 @@ dependencies = [
  "cargo-cgp-rewrite",
  "cargo-cgp-rustc-ambiguous-names",
  "cargo-cgp-rustc-anchors",
- "cargo-cgp-rustc-blanket-traits",
  "cargo-cgp-rustc-bodies",
  "cargo-cgp-rustc-body-mistakes",
  "cargo-cgp-rustc-borrow-shape",
@@ -253,7 +252,6 @@ dependencies = [
  "cargo-cgp-rustc-dispatch-walks",
  "cargo-cgp-rustc-entry-generics",
  "cargo-cgp-rustc-errors",
- "cargo-cgp-rustc-exprs",
  "cargo-cgp-rustc-fields",
  "cargo-cgp-rustc-getters",
  "cargo-cgp-rustc-handle",
@@ -275,6 +273,7 @@ dependencies = [
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
  "cargo-cgp-rustc-trait-misuse",
+ "cargo-cgp-rustc-undeclared-traits",
  "cargo-cgp-rustc-use-site-anchors",
  "cargo-cgp-rustc-walk",
  "cargo-cgp-rustc-wired-types",
@@ -1152,6 +1151,22 @@ dependencies = [
  "cargo-cgp-rustc-macro-impls",
  "cargo-cgp-rustc-testing",
  "cargo-cgp-trait-misuse",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-undeclared-traits"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cargo-cgp-rustc-blanket-traits",
+ "cargo-cgp-rustc-bodies",
+ "cargo-cgp-rustc-exprs",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-impls",
+ "cargo-cgp-rustc-method-traits",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-undeclared-traits",
  "cgp",
 ]
 

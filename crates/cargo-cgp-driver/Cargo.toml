@@ -63,7 +63,6 @@ cargo-cgp-wiring-names = { workspace = true }
 # driver does.
 cargo-cgp-rustc-ambiguous-names = { workspace = true }
 cargo-cgp-rustc-anchors = { workspace = true }
-cargo-cgp-rustc-blanket-traits = { workspace = true }
 cargo-cgp-rustc-bodies = { workspace = true }
 cargo-cgp-rustc-body-mistakes = { workspace = true }
 cargo-cgp-rustc-borrow-shape = { workspace = true }
@@ -82,7 +81,6 @@ cargo-cgp-rustc-dispatch-overlaps = { workspace = true }
 cargo-cgp-rustc-dispatch-walks = { workspace = true }
 cargo-cgp-rustc-entry-generics = { workspace = true }
 cargo-cgp-rustc-errors = { workspace = true }
-cargo-cgp-rustc-exprs = { workspace = true }
 cargo-cgp-rustc-fields = { workspace = true }
 cargo-cgp-rustc-getters = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
@@ -103,6 +101,7 @@ cargo-cgp-rustc-render = { workspace = true }
 cargo-cgp-rustc-solver = { workspace = true }
 cargo-cgp-rustc-spine = { workspace = true }
 cargo-cgp-rustc-trait-misuse = { workspace = true }
+cargo-cgp-rustc-undeclared-traits = { workspace = true }
 cargo-cgp-rustc-use-site-anchors = { workspace = true }
 cargo-cgp-rustc-walk = { workspace = true }
 cargo-cgp-rustc-wired-types = { workspace = true }

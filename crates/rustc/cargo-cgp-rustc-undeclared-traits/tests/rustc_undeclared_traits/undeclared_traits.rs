@@ -1,56 +1,45 @@
 //! The questions on the calls of a body and on the traits that they mean, answered by the
 //! compiler's context.
 
-use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_facts::{
     BodyCall, CanListBodyCalls as _, CanLocateDefinition as _, CanNameItem as _,
     CanNameTypeParam as _, CanReadImplHeader as _, WrittenType,
 };
-use cargo_cgp_rustc_testing::{definition_of, last_place_of, with_tcx};
+use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_traits::{
     CanFindImplParam as _, CanListTraitFunctions as _, CanPrintTraitBound as _,
     CanReadFixedArguments as _, CanReadReceiverType as _, ReceiverType,
 };
 use rustc_hir::def_id::DefId;
 
-use crate::driver::subject::trait_named;
-
-/// Compile `items` and run `check` with the compiler's context and the whole source.
-pub fn with_items(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
-    let source = format!("use cgp::prelude::*;\n{items}\n");
-    with_tcx(&source, |tcx| {
-        let cache = RustcCache::default();
-        check(RustcCx { tcx, cache: &cache }, &source);
-    });
-}
+use crate::rustc_undeclared_traits::support::{ReaderCx, trait_named, with_items};
 
 /// The calls whose function's name is the last `name` in `source` that `before` stands before.
-fn calls_of<'a, 'tcx>(
-    cx: RustcCx<'a, 'tcx>,
+fn calls_of<'tcx>(
+    cx: ReaderCx<'tcx>,
     source: &str,
     before: &str,
     name: &str,
-) -> Vec<BodyCall<RustcCx<'a, 'tcx>>> {
+) -> Vec<BodyCall<ReaderCx<'tcx>>> {
     let whole = last_place_of(cx.tcx, source, &format!("{before}{name}"));
     let start = whole.hi() - rustc_span::BytePos(u32::try_from(name.len()).expect("a short name"));
     cx.body_calls_at(whole.with_lo(start))
 }
 
 /// The one call of `name` after `before`.
-fn call_of<'a, 'tcx>(
-    cx: RustcCx<'a, 'tcx>,
+fn call_of<'tcx>(
+    cx: ReaderCx<'tcx>,
     source: &str,
     before: &str,
     name: &str,
-) -> BodyCall<RustcCx<'a, 'tcx>> {
+) -> BodyCall<ReaderCx<'tcx>> {
     let mut calls = calls_of(cx, source, before, name);
     assert_eq!(calls.len(), 1, "one call of `{name}` after `{before}`");
     calls.remove(0)
 }
 
 /// The impl of the trait named `trait_name` in the program for a type whose text is `for_type`.
-pub fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str, for_type: &str) -> DefId {
+fn impl_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> DefId {
     let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, trait_name));
     let found = impls.find(|&impl_did| {
         impl_did.is_local() && cx.tcx.type_of(impl_did).skip_binder().to_string() == for_type
@@ -59,18 +48,15 @@ pub fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str, for_type: &str) -> DefId {
 }
 
 /// What `written` names, with the name of a parameter or of the trait of an impl.
-fn read_written<'a, 'tcx>(
-    cx: RustcCx<'a, 'tcx>,
-    written: WrittenType<RustcCx<'a, 'tcx>>,
-) -> String {
+fn read_written<'tcx>(cx: ReaderCx<'tcx>, written: WrittenType<ReaderCx<'tcx>>) -> String {
     match written {
-        WrittenType::<RustcCx<'_, '_>>::Param(param) => format!("param {}", cx.item_name(param)),
-        WrittenType::<RustcCx<'_, '_>>::ImplSelf(impl_did) => {
+        WrittenType::<ReaderCx<'_>>::Param(param) => format!("param {}", cx.item_name(param)),
+        WrittenType::<ReaderCx<'_>>::ImplSelf(impl_did) => {
             let header = cx.impl_header(impl_did);
             format!("self of {}", cx.item_name(header.trait_did))
         }
-        WrittenType::<RustcCx<'_, '_>>::Definition => "definition".to_owned(),
-        WrittenType::<RustcCx<'_, '_>>::Other => "other".to_owned(),
+        WrittenType::<ReaderCx<'_>>::Definition => "definition".to_owned(),
+        WrittenType::<ReaderCx<'_>>::Other => "other".to_owned(),
     }
 }
 
@@ -126,11 +112,11 @@ fn a_receiver_is_read_by_what_declares_it() {
         ] {
             let call = call_of(cx, source, before, "go");
             let read = match cx.receiver_type(call.call) {
-                ReceiverType::<RustcCx<'_, '_>>::Annotated(written) => {
+                ReceiverType::<ReaderCx<'_>>::Annotated(written) => {
                     format!("annotated {}", read_written(cx, written))
                 }
-                ReceiverType::<RustcCx<'_, '_>>::Parameter(ty) => ty.to_string(),
-                ReceiverType::<RustcCx<'_, '_>>::Unread => "unread".to_owned(),
+                ReceiverType::<ReaderCx<'_>>::Parameter(ty) => ty.to_string(),
+                ReceiverType::<ReaderCx<'_>>::Unread => "unread".to_owned(),
             };
             assert_eq!(read, expected, "`{before}go()`");
         }

@@ -31,7 +31,6 @@ pub mod run;
 pub mod subject;
 pub mod transform;
 pub mod undeclared_requirements;
-pub mod undeclared_traits;
 pub mod walk_guards;
 pub mod walked;
 pub mod wiring_names;

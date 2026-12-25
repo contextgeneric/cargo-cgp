@@ -1,6 +1,6 @@
 //! The context over which a stage's decision asks the compiler: its provider, and the wiring of the
-//! facts that the readers in [`detect`](crate::detect) answer. The resolver's modules wire the
-//! others.
+//! facts that the readers of the classes of mistakes answer, those in [`detect`](crate::detect) and
+//! those of the classes' crates. The resolver's modules wire the others.
 
 use cargo_cgp_body_mistakes::{
     ErrorCallListerComponent, ErrorTraitRecognizerComponent, FormattingCheckerComponent,
@@ -43,6 +43,10 @@ use cargo_cgp_rustc_trait_misuse::{
     CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
     SearchMarkerImpls,
 };
+use cargo_cgp_rustc_undeclared_traits::{
+    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, RecognizeBlanketByImpls,
+    SearchTraitFunctions, UnifyCallWithSignature,
+};
 use cargo_cgp_rustc_wiring_conflicts::{
     CompareKeysByUnifying, DescribeLookupTrait, ListOrphanImpls, ReadTriggerOfTableParam,
     RecognizeByMacroDefinition, RecognizeIsProviderFor,
@@ -77,12 +81,11 @@ use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    CompareSourceFiles, CountPathsInModules, FindAmongImplGenerics, FindConsumerOfMarker,
-    FindFirstUse, ListImplementors, PrintAsCompiler, PrintBoundOnSelf, PrintTraitRefTrimmed,
-    ReadAssociatedItems, ReadBlanketImpls, ReadHeaderFromHir, ReadImplsWithContextParam,
-    ReadMethodsAround, ReadOwnGenerics, ReadReceiverBinding, ReadSlotsFromHir, ReadSourceBefore,
-    ReadTextBeforeImpl, ReadTraitClauses, ReadUseItems, RecognizeBlanketByImpls, SearchDefinitions,
-    SearchProviderTraits, SearchTraitFunctions, SearchTraits, UnifyCallWithSignature,
+    CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse, ListImplementors,
+    PrintAsCompiler, PrintBoundOnSelf, ReadAssociatedItems, ReadBlanketImpls, ReadHeaderFromHir,
+    ReadImplsWithContextParam, ReadMethodsAround, ReadOwnGenerics, ReadSlotsFromHir,
+    ReadSourceBefore, ReadTextBeforeImpl, ReadTraitClauses, ReadUseItems, SearchDefinitions,
+    SearchProviderTraits, SearchTraits,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::RustcCache;
