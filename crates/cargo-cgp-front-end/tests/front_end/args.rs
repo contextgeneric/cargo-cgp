@@ -1,6 +1,6 @@
-//! Tests for process-argument normalization ([`cargo_cgp_front_end::args::strip_subcommand`]).
+//! Tests for process-argument normalization ([`cargo_cgp_front_end::strip_subcommand`]).
 
-use cargo_cgp_front_end::args::strip_subcommand;
+use cargo_cgp_front_end::strip_subcommand;
 
 fn strip(args: &[&str]) -> Vec<String> {
     strip_subcommand(args.iter().map(|s| s.to_string()), "cgp")
@@ -30,7 +30,7 @@ fn empty_when_only_program_name() {
 fn unicode_arguments_pass_through() {
     use std::ffi::OsString;
 
-    use cargo_cgp_front_end::args::utf8_args;
+    use cargo_cgp_front_end::utf8_args;
 
     let args = utf8_args([OsString::from("cargo-cgp"), OsString::from("check")]).unwrap();
     assert_eq!(args, ["cargo-cgp", "check"]);
@@ -44,8 +44,7 @@ fn a_non_unicode_argument_is_an_error_naming_it() {
     use std::ffi::OsString;
     use std::os::unix::ffi::OsStringExt;
 
-    use cargo_cgp_front_end::args::utf8_args;
-    use cargo_cgp_front_end::report::error_report;
+    use cargo_cgp_front_end::{error_report, utf8_args};
 
     let error = utf8_args([
         OsString::from("cargo-cgp"),

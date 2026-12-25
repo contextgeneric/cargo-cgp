@@ -4,13 +4,10 @@
 
 use std::path::Path;
 
-use cargo_cgp_front_end::config::PINNED_TOOLCHAIN;
-use cargo_cgp_front_end::launch::{
-    DriverLocation, DriverOrigin, PreflightFailure, evaluate, failure_message, judge_driver_answer,
-    toolchain_failure,
+use cargo_cgp_front_end::{
+    DriverLocation, DriverOrigin, PINNED_TOOLCHAIN, PreflightFailure, ToolchainError, error_report,
+    evaluate, failure_message, judge_driver_answer, toolchain_failure,
 };
-use cargo_cgp_front_end::report::error_report;
-use cargo_cgp_front_end::toolchain::ToolchainError;
 use cargo_cgp_handshake::{DriverVersion, version_record};
 
 fn sample() -> DriverVersion {

@@ -15,9 +15,7 @@ installs the driver and its compiler, and `update` moves the whole tool to a new
 The `cargo-cgp` binary only hands its arguments over and prints the error that comes back:
 
 ```rust
-use cargo_cgp_front_end::args::strip_subcommand;
-use cargo_cgp_front_end::report::error_report;
-use cargo_cgp_front_end::run::dispatch;
+use cargo_cgp_front_end::{dispatch, error_report, strip_subcommand};
 
 // Cargo runs `cargo cgp chekc` as `cargo-cgp cgp chekc`.
 let args = strip_subcommand(["cargo-cgp", "cgp", "chekc"].map(String::from), "cgp");

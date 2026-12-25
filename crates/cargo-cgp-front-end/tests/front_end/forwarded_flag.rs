@@ -1,8 +1,8 @@
 //! Tests for reading a flag out of the forwarded arguments.
 
-use cargo_cgp_front_end::expand::{asks_for_help, forwards_profile, take_item};
-use cargo_cgp_front_end::launch::{
-    FlagScan, forwarded_config, forwarded_manifest_path, forwards_target_dir, scan_flag,
+use cargo_cgp_front_end::{
+    FlagScan, asks_for_help, forwarded_config, forwarded_manifest_path, forwards_profile,
+    forwards_target_dir, scan_flag, take_item,
 };
 
 fn args(list: &[&str]) -> Vec<String> {

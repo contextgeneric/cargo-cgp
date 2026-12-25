@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use cargo_cgp_front_end::launch::{
+use cargo_cgp_front_end::{
     cgp_target_dir, forwarded_manifest_path, metadata_query_args, parse_target_directory,
 };
 

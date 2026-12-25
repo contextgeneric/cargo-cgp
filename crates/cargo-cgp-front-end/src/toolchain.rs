@@ -13,7 +13,7 @@ pub fn pinned_toolchain() -> String {
     std::env::var(TOOLCHAIN_ENV).unwrap_or_else(|_| PINNED_TOOLCHAIN.to_owned())
 }
 
-/// Why [`rustc_version`] could not read a toolchain's compiler.
+/// Why `rustc_version` could not read a toolchain's compiler.
 #[derive(Debug)]
 pub enum ToolchainError {
     /// `rustup` could not be started, so no toolchain can be queried or installed.

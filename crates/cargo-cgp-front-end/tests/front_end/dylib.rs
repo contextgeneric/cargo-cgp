@@ -1,11 +1,10 @@
 //! Tests for building the dynamic-library search path
-//! ([`cargo_cgp_front_end::launch::dylib_search_path`]).
+//! ([`cargo_cgp_front_end::dylib_search_path`]).
 
 use std::ffi::OsString;
 use std::path::Path;
 
-use cargo_cgp_front_end::launch::{DYLIB_PATH_VAR, dylib_search_path};
-use cargo_cgp_front_end::report::error_report;
+use cargo_cgp_front_end::{DYLIB_PATH_VAR, dylib_search_path, error_report};
 
 #[test]
 fn the_sysroot_library_comes_first() {

@@ -11,7 +11,7 @@ use crate::config::DRIVER_ENV;
 /// Where the front-end found the driver it runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DriverOrigin {
-    /// Named by the [`DRIVER_ENV`] override.
+    /// Named by the `DRIVER_ENV` override.
     Override,
     /// Beside the running `cargo-cgp`, where `cargo install` and `setup` put it.
     Sibling,
@@ -69,7 +69,7 @@ pub fn driver_path(driver_bin: &str) -> anyhow::Result<DriverLocation> {
     ))
 }
 
-/// The decision behind [`driver_path`], over its inputs: the override, the front-end's directory,
+/// The decision behind `driver_path`, over its inputs: the override, the front-end's directory,
 /// and the `PATH` value. It reads the file system only to test whether a candidate file exists.
 pub fn locate_driver(
     explicit: Option<OsString>,

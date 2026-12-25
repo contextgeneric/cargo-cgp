@@ -1,7 +1,7 @@
-//! Tests for the front-end help texts ([`cargo_cgp_front_end::help::help_text`] and
-//! [`cargo_cgp_front_end::help::expand_help_text`]).
+//! Tests for the front-end help texts ([`cargo_cgp_front_end::help_text`] and
+//! [`cargo_cgp_front_end::expand_help_text`]).
 
-use cargo_cgp_front_end::help::{
+use cargo_cgp_front_end::{
     expand_help_text, help_text, is_help_flag, is_version_flag, setup_help_text, update_help_text,
     version_text,
 };

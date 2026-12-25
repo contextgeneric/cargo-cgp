@@ -2,7 +2,7 @@
 
 use std::io::{self, Write};
 
-use cargo_cgp_front_end::stdout::write_output;
+use cargo_cgp_front_end::write_output;
 
 /// A writer whose every write fails with `kind`, as stdout does once its reader is gone.
 struct FailingWriter(io::ErrorKind);

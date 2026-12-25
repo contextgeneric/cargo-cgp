@@ -16,7 +16,7 @@ pub const DRIVER_BIN: &str = "cargo-cgp-driver";
 /// The exact nightly the driver is welded to, baked in from the workspace
 /// `rust-toolchain.toml` by `build.rs`. `cargo cgp check` forces this toolchain for the
 /// wrapped compilation, and `setup`/`update` install and build against it. It can be
-/// overridden at runtime with [`TOOLCHAIN_ENV`] (see [`crate::toolchain::pinned_toolchain`]).
+/// overridden at runtime with `TOOLCHAIN_ENV`, which `pinned_toolchain` reads.
 pub const PINNED_TOOLCHAIN: &str = env!("CARGO_CGP_PINNED_TOOLCHAIN");
 
 /// The rustup environment variable that selects a toolchain. cargo-cgp sets it to the

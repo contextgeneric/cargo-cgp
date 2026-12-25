@@ -36,7 +36,7 @@ pub fn sysroot(rustc: &str, toolchain: Option<&str>) -> anyhow::Result<PathBuf> 
     Ok(PathBuf::from(path.trim()))
 }
 
-/// The program and arguments [`sysroot`] runs: `<rustc> --print sysroot`, through
+/// The program and arguments `sysroot` runs: `<rustc> --print sysroot`, through
 /// `rustup run <toolchain>` when a toolchain is forced.
 pub fn sysroot_command(rustc: &str, toolchain: Option<&str>) -> (String, Vec<String>) {
     let print = ["--print", "sysroot"].map(str::to_owned);

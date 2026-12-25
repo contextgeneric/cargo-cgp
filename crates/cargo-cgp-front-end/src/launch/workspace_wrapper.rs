@@ -6,7 +6,7 @@ use std::path::Path;
 use crate::config::WORKSPACE_WRAPPER_ENV;
 use crate::report::warning;
 
-/// The warning to print when the front-end replaces the user's own [`WORKSPACE_WRAPPER_ENV`], or
+/// The warning to print when the front-end replaces the user's own `WORKSPACE_WRAPPER_ENV`, or
 /// `None` when there is nothing to replace: the variable is unset, empty, or already the driver.
 ///
 /// cargo runs one workspace wrapper, so the driver takes the user's place for the run, as

@@ -22,7 +22,7 @@ pub fn default_target_dir(wrapped: &Command, forwarded_args: &[String]) -> Optio
 }
 
 /// The directory a wrapped build uses given the project's target directory as cargo reports it:
-/// its `cgp` subdirectory, or the relative [`CHECK_TARGET_DIR`] when cargo could not say.
+/// its `cgp` subdirectory, or the relative `CHECK_TARGET_DIR` when cargo could not say.
 pub fn cgp_target_dir(project_target_dir: Option<PathBuf>) -> PathBuf {
     project_target_dir
         .map(|dir| dir.join(CHECK_TARGET_SUBDIR))
