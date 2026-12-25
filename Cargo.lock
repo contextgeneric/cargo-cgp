@@ -1237,6 +1237,7 @@ dependencies = [
  "cargo-cgp-rustc-anchors",
  "cargo-cgp-rustc-diag",
  "cargo-cgp-rustc-overflow",
+ "cargo-cgp-rustc-testing",
  "cargo-cgp-signals",
  "cargo-cgp-stage",
  "cargo-cgp-trait-misuse",

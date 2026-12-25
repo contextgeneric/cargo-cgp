@@ -1,0 +1,289 @@
+//! Tests for the resolver's step over a context that answers in the anchors' place: which
+//! diagnostics it asks about, and what it writes for each answer.
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+use cargo_cgp_cause::{
+    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
+    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
+};
+use cargo_cgp_claim::Claim;
+use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
+use cargo_cgp_emitter::Resolution;
+use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
+use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
+use cargo_cgp_rustc_anchors::{AnchorInput, CanResolveFailure};
+use cargo_cgp_rustc_overflow::CanExplainOverflow;
+use cargo_cgp_rustc_resolver::ResolveOrRewrite as _;
+use cargo_cgp_rustc_testing::with_source;
+use cargo_cgp_trait_misuse::CgpImplMisuses;
+use cargo_cgp_wiring_overflow::WiringOverflow;
+use cargo_cgp_wording_wiring::SharedWordings;
+use cgp::prelude::*;
+use rustc_errors::codes::{E0119, E0271, E0275, E0277, E0308, E0599};
+use rustc_errors::{
+    DiagArgValue, DiagInner, DiagMessage, ErrCode, Level, MultiSpan, Style, Subdiag, Sublevel,
+};
+use rustc_span::Span;
+
+/// The emitter's context, with the names behind one component and no mistake remembered.
+#[derive(HasField)]
+struct TestEmitter {
+    names: ComponentNameMap,
+    cgp_impl_misuses: CgpImplMisuses,
+}
+
+delegate_components! {
+    TestEmitter {
+        LeafTypeProviderComponent: UseType<Leaf>,
+        [
+            CauseDescriberComponent,
+            CauseHelperComponent,
+            CauseReconcilerComponent,
+            FailureClassWorderComponent,
+            FixClearerComponent,
+            UnimplementedProviderRecognizerComponent,
+        ]: SharedWordings,
+    }
+}
+
+fn emitter() -> TestEmitter {
+    TestEmitter {
+        names: ComponentNameMap::new(|| {
+            let names = ComponentTraitNames {
+                consumer: "CanGreet".to_owned(),
+                provider: "Greeter".to_owned(),
+                params: 0,
+            };
+            HashMap::from([("GreeterComponent".to_owned(), names)])
+        }),
+        cgp_impl_misuses: None,
+    }
+}
+
+/// The answer on an overflow.
+type Explains = fn() -> Claim<WiringOverflow>;
+
+/// Makes the diagnostic of a case for its caret.
+type Build<'a> = &'a dyn Fn(Span) -> DiagInner;
+
+/// Answers in the place of the anchors and of the walk behind an overflow, and records for each
+/// question to the anchors whether it is about a call of a data operation alone.
+#[derive(Default)]
+struct Answers {
+    asked: RefCell<Vec<bool>>,
+    resolves: bool,
+    overflow: Option<Explains>,
+}
+
+impl CanResolveFailure for &Answers {
+    fn resolve_failure(&self, input: &AnchorInput<'_>) -> Option<(Resolved, bool)> {
+        self.asked.borrow_mut().push(input.data_call_only);
+        self.resolves.then(|| {
+            let resolved = Resolved {
+                context: "App".to_owned(),
+                consumers: vec!["CanGreet".to_owned()],
+                class: ResolvedClass::Consumer(ConsumerFailure),
+                subject_is_context: true,
+                causes: cargo_cgp_cause::Causes::<RealLeaf>::default(),
+            };
+            (resolved, false)
+        })
+    }
+}
+
+impl CanExplainOverflow for &Answers {
+    fn explain_overflow(&self, _caret: Span, requirement: &str) -> Option<Claim<WiringOverflow>> {
+        assert_eq!(requirement, "App: CanUseComponent<GreeterComponent>");
+        self.overflow.map(|answer| answer())
+    }
+}
+
+const SOURCE: &str = "app.greet();";
+const BOUND: &str = "the trait bound `App: Clone` is not satisfied";
+const METHOD_BOUNDS: &str =
+    "the method `greet` exists for struct `App`, but its trait bounds were not satisfied";
+const OVERFLOW: &str =
+    "overflow evaluating the requirement `App: CanUseComponent<GreeterComponent>`";
+const ADVICE: &str = "found the following associated functions; to be used as methods, functions must have a `self` parameter";
+const WIRING_NOTE: &str = "`App: CanUseComponent<GreeterComponent>`";
+
+/// An error of `code` with `message`, whose caret is the whole source.
+fn error(code: ErrCode, message: impl Into<DiagMessage>, caret: Span) -> DiagInner {
+    let mut diag = DiagInner::new(Level::Error, message);
+    diag.code = Some(code);
+    diag.span = MultiSpan::from_span(caret);
+    diag
+}
+
+/// `diag` with a note for each text.
+fn with_notes(mut diag: DiagInner, notes: &[&str]) -> DiagInner {
+    diag.children.extend(notes.iter().map(|note| Subdiag {
+        level: Sublevel::Note,
+        messages: vec![(DiagMessage::from((*note).to_owned()), Style::NoStyle)],
+        span: MultiSpan::new(),
+    }));
+    diag
+}
+
+/// The text of the main message of `diag`, then of each child.
+fn texts(diag: &DiagInner) -> Vec<String> {
+    let children = diag.children.iter().map(|child| &child.messages[0].0);
+    std::iter::once(&diag.messages[0].0)
+        .chain(children)
+        .map(|message| message.as_str().unwrap_or_default().to_owned())
+        .collect()
+}
+
+/// Run the step on the diagnostic that `build` makes for a caret, and give its result with the
+/// diagnostic afterwards.
+fn step(answers: &Answers, build: impl FnOnce(Span) -> DiagInner) -> (Resolution, DiagInner) {
+    let mut result = None;
+    with_source(SOURCE, |_, span| {
+        let mut diag = build(span((0, 11)));
+        let resolution = emitter().resolve_or_rewrite(Some(answers), &mut diag);
+        result = Some((resolution, diag));
+    });
+    result.expect("the step ran")
+}
+
+// Concern: a search that starts while the compiler lowers a type asks for a query that is under
+//   way, which ends the compilation, and one on an error that states no unmet requirement invents a
+//   cause.
+// Handled: the code and the message admit a diagnostic before anything is asked.
+// Property: the anchors are asked about an unmet requirement, and about the two errors that a call
+//   of a data operation gives as well, which they are told. They are asked about nothing else.
+#[test]
+fn only_an_unmet_requirement_is_searched() {
+    let unknown_method = |caret| {
+        let mut diag = error(E0599, DiagMessage::Inline("no method named".into()), caret);
+        for (name, value) in [("item_kind", "method"), ("item_ident", "finalize_build")] {
+            let value = DiagArgValue::Str(value.into());
+            diag.args.insert(name.into(), value);
+        }
+        diag
+    };
+    let without_place = |caret| {
+        let mut diag = error(E0277, BOUND, caret);
+        diag.span = MultiSpan::new();
+        diag
+    };
+    let cases: [(&str, Build<'_>, Option<bool>); 9] = [
+        ("a bound", &|at| error(E0277, BOUND, at), Some(false)),
+        (
+            "a projection",
+            &|at| error(E0271, "type mismatch", at),
+            Some(false),
+        ),
+        (
+            "the bounds of a method",
+            &|at| error(E0599, METHOD_BOUNDS, at),
+            Some(false),
+        ),
+        (
+            "an argument",
+            &|at| error(E0308, "mismatched types", at),
+            Some(true),
+        ),
+        ("an unknown method", &unknown_method, Some(true)),
+        (
+            "an unknown variant",
+            &|at| error(E0599, "no variant named `Square`", at),
+            None,
+        ),
+        (
+            "a conflict",
+            &|at| error(E0119, "conflicting implementations", at),
+            None,
+        ),
+        (
+            "a question mark",
+            &|at| {
+                error(
+                    E0277,
+                    "the `?` operator can only be applied to values that implement `Try`",
+                    at,
+                )
+            },
+            None,
+        ),
+        ("no place", &without_place, None),
+    ];
+    for (what, build, asked) in cases {
+        let answers = Answers::default();
+        let _ = step(&answers, build);
+        assert_eq!(*answers.asked.borrow(), Vec::from_iter(asked), "{what}");
+    }
+}
+
+// Property: a failure that the anchors resolve gives its class as the header, at the caret alone,
+//   in place of the compiler's message and notes.
+#[test]
+fn a_resolved_failure_replaces_the_message() {
+    let answers = Answers {
+        resolves: true,
+        ..Answers::default()
+    };
+    let (resolution, diag) = step(&answers, |at| {
+        with_notes(error(E0277, BOUND, at), &[WIRING_NOTE])
+    });
+    let Resolution::Resolved(failure) = resolution else {
+        panic!("the anchors resolved the failure");
+    };
+    assert_eq!(failure.resolved.context, "App");
+    let texts = texts(&diag);
+    assert!(texts[0].starts_with("[CGP-E001] "), "{texts:?}");
+    assert!(!texts.iter().any(|text| text == WIRING_NOTE), "{texts:?}");
+}
+
+// Property: the advice on the call syntax goes from a method's failed bounds that mention the
+//   wiring, which nothing resolved, and stays on any other method.
+#[test]
+fn wrong_advice_on_a_wired_method_is_dropped() {
+    for (note, kept) in [(WIRING_NOTE, false), ("`App: Clone`", true)] {
+        let (_, diag) = step(&Answers::default(), |at| {
+            with_notes(error(E0599, METHOD_BOUNDS, at), &[note, ADVICE])
+        });
+        let found = texts(&diag).iter().any(|text| text == ADVICE);
+        assert_eq!(found, kept, "{note}");
+    }
+}
+
+// Property: an overflow whose lookup is explained gets a header and a help on it, and loses the
+//   note on a generated check trait and the advice to raise the limit. One that is not explained
+//   stays as the compiler built it, also where its message names a component.
+#[test]
+fn an_overflow_is_reworded_only_with_its_reason() {
+    let check = "required by a bound in `__CheckApp`";
+    let limit = "consider increasing the recursion limit by adding a `#![recursion_limit = \"256\"]` attribute to your crate";
+    let build = |at| with_notes(error(E0275, OVERFLOW, at), &[check, limit, "another note"]);
+
+    let answers = Answers {
+        overflow: Some(|| Claim::Take(WiringOverflow::Cycle { closing: None })),
+        ..Answers::default()
+    };
+    let (resolution, diag) = step(&answers, build);
+    assert!(matches!(
+        resolution,
+        Resolution::Declined { rewritten: true }
+    ));
+    let reworded = texts(&diag);
+    assert!(reworded[0].starts_with("[CGP-E020] "), "{reworded:?}");
+    assert_eq!(reworded.len(), 3, "{reworded:?}");
+    assert_eq!(reworded[1], "another note");
+
+    let unexplained: [Option<Explains>; 2] = [None, Some(|| Claim::Drop)];
+    for overflow in unexplained {
+        let answers = Answers {
+            overflow,
+            ..Answers::default()
+        };
+        let (resolution, diag) = step(&answers, build);
+        assert!(matches!(
+            resolution,
+            Resolution::Declined { rewritten: false }
+        ));
+        assert_eq!(texts(&diag), [OVERFLOW, check, limit, "another note"]);
+    }
+}

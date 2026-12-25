@@ -35,6 +35,8 @@ cargo-cgp-wiring-overflow = { workspace = true }
 cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-cause = { workspace = true }
 cargo-cgp-wording-wiring = { workspace = true }
+# The source map that the tests build spans over.
+cargo-cgp-rustc-testing = { workspace = true }
 
 [lints]
 workspace = true

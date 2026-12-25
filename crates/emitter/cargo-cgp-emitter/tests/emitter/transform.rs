@@ -11,6 +11,7 @@
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use cargo_cgp_buffer::BufEntry;
 use cargo_cgp_cause::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
@@ -20,7 +21,7 @@ use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_emitter::{
     CanFlush, CanTransform, CheckEntryPreferrer, CheckEntryPreferrerComponent, CrateFactReader,
     CrateFactReaderComponent, DeferringEmitter, DiagnosticResolver, DiagnosticResolverComponent,
-    EmitterCore, InnerEmitterTypeProviderComponent, Resolution, defer,
+    EmitterCore, InnerEmitterTypeProviderComponent, Resolution, buffer_pass, defer,
 };
 use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
 use cargo_cgp_leaf::Leaf;
@@ -307,4 +308,41 @@ fn every_other_call_reaches_the_inner_emitter_at_once() {
     );
     assert!(!session.should_show_explain());
     assert!(session.supports_color());
+}
+
+// Concern: a query that a pass runs can report a diagnostic, which waits for the lock on the
+//   buffer, and moves the entries that the pass is about to edit.
+// Handled: the pass runs its search with the lock released, and edits only when the entries that it
+//   collected are still the same.
+// Property: a pass edits the buffer after its search, and leaves it alone when the search panics or
+//   when the buffer has changed by then.
+#[test]
+fn a_pass_edits_only_the_entries_that_it_searched() {
+    let _session = start_session();
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let mut session = DeferringEmitter::new(recording_into(&seen));
+    let late = |message: &str| DiagInner::new(Level::Error, message.to_owned());
+    session.emit_diagnostic(late("first"));
+    let positions = |buffer: &[BufEntry]| (0..buffer.len()).collect::<Vec<_>>();
+
+    buffer_pass(
+        positions,
+        |_| session.emit_diagnostic(late("second")),
+        |buffer, _, ()| buffer.clear(),
+    );
+    buffer_pass(
+        positions,
+        |_| -> () { panic!("a bug in the pass") },
+        |buffer, _, ()| buffer.clear(),
+    );
+    buffer_pass(
+        positions,
+        |found| found.len(),
+        |buffer, _, found| {
+            assert_eq!(found, 2);
+            buffer.remove(0);
+        },
+    );
+    drop(session);
+    assert_eq!(*seen.lock().expect("nothing panicked"), ["second"]);
 }
