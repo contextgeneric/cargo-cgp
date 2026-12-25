@@ -10,6 +10,7 @@ use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, NIL_TYPE, PATH_CONS_TYPE, REDIRECT_LOOKUP_TYPE,
     WILDCARD_PARAM,
 };
+use cargo_cgp_rustc_components::is_component_marker;
 use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cargo_cgp_rustc_spine::decode_symbol;
 use cargo_cgp_syntax::{is_ident, is_primitive_type};
@@ -18,8 +19,6 @@ use cgp::prelude::*;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::is_component_marker;
 
 /// The surface form of a wiring key: a `DelegateComponent` key, or the `Self` of a namespace
 /// lookup-trait entry: a bare component marker, an ordinary type, an `@`-path, or a blanket

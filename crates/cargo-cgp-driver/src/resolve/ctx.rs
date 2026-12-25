@@ -33,6 +33,10 @@ use cargo_cgp_facts::{
     WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_rustc_components::{
+    ReadAbstractTypeImpls, ReadConsumerBlanket, ReadProviderBlanket, ReadProviderGenerics,
+    SearchConsumerBlankets, SearchProviderBlankets,
+};
 use cargo_cgp_rustc_handle::{
     BindBound, NameItemByDefId, NameParamByKind, NameTypeByDefinition, ReadBoundParts,
     ReadContextArgument, ReadDefSpan, ReadRangeOfSpan, ReadSourceMap, ReadTraitGenerics,
@@ -51,12 +55,11 @@ use crate::resolve::cache::{RustcCache, RustcWalkTypes};
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, DescribeKeyByShortestPath, DescribeKeyTrimmed, FindOwnerAmongImpls,
     ListEntriesFromImpls, ListImplsBySpan, MatchImplHeader, NameMethodOfStep, NormalizeProjection,
-    PrintErasedTy, PrintTyTrimmed, PrintTyUnerased, ReadAbstractTypeImpls, ReadCallsFromHir,
-    ReadConsumerBlanket, ReadContextParam, ReadDelegateItem, ReadFirstVariant, ReadImplClauses,
-    ReadImplTraitRef, ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics,
+    PrintErasedTy, PrintTyTrimmed, PrintTyUnerased, ReadCallsFromHir, ReadContextParam,
+    ReadDelegateItem, ReadFirstVariant, ReadImplClauses, ReadImplTraitRef, ReadMarkerSupertrait,
     ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt, RecognizeNamespaceByImpls,
-    RecognizeRedirectLookup, RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets,
-    SearchModules, SearchProviderBlankets, SearchTraitsWithMethod, SkipObligationBinder,
+    RecognizeRedirectLookup, RenderRedirectPath, ResolveForwarding, SearchModules,
+    SearchTraitsWithMethod, SkipObligationBinder,
 };
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the

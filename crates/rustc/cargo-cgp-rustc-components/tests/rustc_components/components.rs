@@ -1,6 +1,5 @@
 //! The questions on a component's traits and key, answered by the compiler's context.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::{
     CanFindConsumerTrait as _, CanFindKeyedTrait as _, CanFindProviderTrait as _,
     CanReadAbstractType as _, CanReadComponentKey as _, CanReadComponentParams as _,
@@ -8,7 +7,7 @@ use cargo_cgp_facts::{
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_span::def_id::DefId;
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_components::support::{ReaderCx, trait_named, with_subject};
 
 /// A component, one whose key takes its parameter, one of an abstract type, a blanket trait that
 /// needs a component, and an ordinary trait with a blanket impl.
@@ -36,12 +35,12 @@ const COMPONENTS: [[&str; 3]; 3] = [
 ];
 
 /// Run `check` with the compiler's context over [`SHOP`].
-fn with_shop(check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>) + Send) {
+fn with_shop(check: impl for<'tcx> FnOnce(ReaderCx<'tcx>) + Send) {
     with_subject(SHOP, "Subject = u8", |cx, _, _| check(cx));
 }
 
 /// The name of the trait that a question found.
-fn name(cx: RustcCx<'_, '_>, found: Option<DefId>) -> Option<String> {
+fn name(cx: ReaderCx<'_>, found: Option<DefId>) -> Option<String> {
     found.map(|trait_did| cx.tcx.item_name(trait_did).to_string())
 }
 

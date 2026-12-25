@@ -1,5 +1,6 @@
 //! Finding the header of a provider's impl by its trait's name.
 
+use cargo_cgp_rustc_components::provider_blanket_marker;
 use cargo_cgp_rustc_handle::{RustcFactTypes, same_range};
 use cargo_cgp_wiring_names::ProviderHeader;
 use rustc_hir::def::{DefKind, Res};
@@ -7,7 +8,7 @@ use rustc_hir::{GenericArg, ItemKind};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
-use crate::resolve::query::{local_trait_impls, provider_blanket_marker};
+use crate::resolve::query::local_trait_impls;
 
 /// The local impl of a provider trait whose trait path's last segment is the name at `span`: the
 /// header a component key derived there belongs to. A trait that is no provider trait, such as a

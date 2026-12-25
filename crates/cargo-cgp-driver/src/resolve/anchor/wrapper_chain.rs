@@ -4,6 +4,7 @@ use cargo_cgp_cause::{
     CanMergeCauses, Causes, ChainNode, DepNode, HasChainTypes, HasLeafType, Subject,
 };
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, WrapperFailure};
+use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
 use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
@@ -16,9 +17,7 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
     unmet_obligation,
 };
-use crate::resolve::query::{
-    consumer_provider_trait, holds, is_context_adt, is_provider_trait, match_impl,
-};
+use crate::resolve::query::{holds, is_context_adt, match_impl};
 use crate::resolve::walk::ResolveLeaves;
 
 /// The foreign-wrapper anchor: resolves the root cause(s) of a CGP wiring failure reported inside a

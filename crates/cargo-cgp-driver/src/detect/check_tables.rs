@@ -15,6 +15,7 @@ use cargo_cgp_item_names::{
     IS_PROVIDER_FOR_TRAIT,
 };
 use cargo_cgp_macro_names::invokes_macro;
+use cargo_cgp_rustc_components::marker_to_consumer;
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait};
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
@@ -28,7 +29,6 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 use crate::resolve::query::{
     can_use_component_supertrait, check_impls_at, fresh_impl_ref, is_from_macro_of_cgp,
-    marker_to_consumer,
 };
 
 /// Finds the impl by the span of its `Self` type, as [`check_impls_at`] does.

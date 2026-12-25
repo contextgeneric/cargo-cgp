@@ -1,17 +1,16 @@
 //! Recognizing a `#[cgp_fn]` or `#[blanket_trait]` blanket trait by its blanket's evidence of CGP.
 
 use cargo_cgp_item_names::CGP_CRATES;
+use cargo_cgp_rustc_components::is_consumer_trait;
 use cargo_cgp_rustc_handle::is_cgp_crate_trait;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::is_consumer_trait;
 
 /// Whether `def_id` is a **blanket trait**: one carrying a blanket impl over a bare context
 /// parameter, the shape `#[cgp_fn]` and `#[blanket_trait]` generate, whose blanket genuinely
 /// depends on CGP ([`blanket_depends_on_cgp`]), wherever the trait is defined. A trait one of
 /// [`CGP_CRATES`] defines is excluded. A CGP consumer trait also matches; callers that care test
-/// [`consumer_provider_trait`](crate::resolve::query::consumer_provider_trait) separately.
+/// [`consumer_provider_trait`](cargo_cgp_rustc_components::consumer_provider_trait) separately.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/recognizers.md`.
 pub fn is_blanket_trait(tcx: TyCtxt<'_>, def_id: DefId) -> bool {

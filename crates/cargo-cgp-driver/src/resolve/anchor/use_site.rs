@@ -2,6 +2,7 @@
 
 use cargo_cgp_cause::{CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, Resolved, ResolvedClass};
+use cargo_cgp_rustc_components::{component_params, marker_to_consumer};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_spine::{is_nil, is_path_cons, path_cons_parts};
 use cgp::prelude::*;
@@ -12,7 +13,7 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
     unmet_obligation,
 };
-use crate::resolve::query::{component_params, holds, marker_to_consumer, wiring_entries};
+use crate::resolve::query::{holds, wiring_entries};
 use crate::resolve::walk::ResolveLeaves;
 
 /// The by-component use-site anchor: resolves the root cause(s) of a CGP wiring failure reported at

@@ -9,7 +9,6 @@ pub mod call_traits;
 pub mod causes;
 pub mod cgp_impl_misuse;
 pub mod check_tables;
-pub mod components;
 pub mod composite_steps;
 pub mod conflicts;
 pub mod containment;
