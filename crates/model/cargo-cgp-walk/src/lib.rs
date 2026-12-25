@@ -2,8 +2,15 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
+mod identity;
 mod machinery;
 
+pub use identity::{
+    CanBuildNodeKey, CanEraseLifetimes, CanFingerprint, FingerprintTypeProvider,
+    FingerprintTypeProviderComponent, HasFingerprintType, HasNodeKeyType, LifetimeEraser,
+    LifetimeEraserComponent, NodeKeyBuilder, NodeKeyBuilderComponent, NodeKeyTypeProvider,
+    NodeKeyTypeProviderComponent, ObligationFingerprinter, ObligationFingerprinterComponent,
+};
 pub use machinery::{
     CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup,
     FieldAccessRecognizer, FieldAccessRecognizerComponent, ProviderCheckRecognizer,

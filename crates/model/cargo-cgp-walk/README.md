@@ -59,6 +59,10 @@ These are the questions:
 - **CGP's own traits:** `CanRecognizeTableLookup` asks whether a trait looks an entry up in a type's
   wiring, `CanRecognizeProviderCheck` whether it only checks that a provider can be used, and
   `CanRecognizeFieldAccess` whether it reads a field.
+- **Nodes that it has met:** `CanEraseLifetimes` leaves out what two equal requirements may differ
+  in. `CanFingerprint` gives a short stand-in for a requirement, by which the walk notices that it
+  meets one again. `CanBuildNodeKey` gives the key by which the walk keeps what it found below a
+  requirement for one context.
 
 In `cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
 there.

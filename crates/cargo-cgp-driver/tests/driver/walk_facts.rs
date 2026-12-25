@@ -2,11 +2,14 @@
 
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_walk::{
+    CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _,
     CanRecognizeFieldAccess as _, CanRecognizeProviderCheck as _, CanRecognizeTableLookup as _,
 };
+use rustc_middle::ty::{self, Upcast as _};
 use rustc_span::def_id::DefId;
 
-use crate::driver::subject::with_subject;
+use crate::driver::subject::{trait_named, with_subject};
+use crate::driver::walked::clause;
 
 /// Check that `recognize` takes exactly those traits of CGP that `names` holds, among the traits of
 /// its machinery and traits of the same names that the program declares.
@@ -51,4 +54,56 @@ fn a_trait_of_the_machinery_is_known_by_its_definition() {
         cx.is_provider_check(trait_did)
     });
     check_recognized(&["HasField"], |cx, trait_did| cx.is_field_access(trait_did));
+}
+
+// Property: two requirements that differ by a lifetime alone are equal once their lifetimes are
+//   erased, and two of other types or of another trait are not.
+#[test]
+fn a_requirement_is_the_same_whatever_its_lifetimes() {
+    let items = "pub trait IsLent {}\npub trait IsKept {}";
+    let alias = "Subject<'a> = (&'a u8, &'static u8, &'static u16)";
+    with_subject(items, alias, |cx, tuple, _| {
+        let [bound, fixed, other] = tuple.tuple_fields()[..] else {
+            panic!("the alias is a triple");
+        };
+        // `clause` erases the lifetimes itself.
+        let asks = |name, ty| -> ty::PolyTraitClause<'_> {
+            let bound = ty::TraitRef::new(cx.tcx, trait_named(cx.tcx, name), [ty]);
+            ty::Binder::dummy(bound).upcast(cx.tcx)
+        };
+        assert_ne!(asks("IsLent", bound), asks("IsLent", fixed));
+        let erased = |name, ty| cx.erase_lifetimes(asks(name, ty));
+        assert_eq!(erased("IsLent", bound), erased("IsLent", fixed));
+        assert_ne!(erased("IsLent", bound), erased("IsLent", other));
+        assert_ne!(erased("IsLent", bound), erased("IsKept", bound));
+    });
+}
+
+// Property: two requirements have the same fingerprint, and below one context the same key,
+//   exactly when they are equal. Two types of one name are two types. The key differs for two
+//   contexts, and the fingerprint knows none.
+#[test]
+fn what_stands_for_a_requirement_tells_it_from_others() {
+    let items = "pub mod a { pub struct Coin; }\n\
+                 pub mod b { pub struct Coin; }\n\
+                 pub trait IsPriced {}\n\
+                 pub trait IsSold {}";
+    with_subject(items, "Subject = (a::Coin, b::Coin)", |cx, tuple, _| {
+        let types = tuple.tuple_fields();
+        let nodes: Vec<_> = ["IsPriced", "IsSold"]
+            .iter()
+            .flat_map(|name| types.iter().map(|ty| clause(cx, name, &[ty])))
+            .collect();
+        for one in &nodes {
+            for other in &nodes {
+                let same = one == other;
+                assert_eq!(cx.fingerprint(*one) == cx.fingerprint(*other), same);
+                for (at, context) in types.iter().enumerate() {
+                    let key = cx.node_key(*one, types[0]);
+                    let same = same && at == 0;
+                    assert_eq!(key == cx.node_key(*other, context), same, "{one} {other}");
+                }
+            }
+        }
+    });
 }

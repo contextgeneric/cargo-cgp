@@ -2,12 +2,13 @@
 
 use cargo_cgp_cause::{CanNameFieldlessVariant as _, ChainNode};
 use cargo_cgp_leaf::RealLeaf;
+use cargo_cgp_walk::{CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_data_structures::fx::FxHashSet;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt};
 
-use crate::resolve::cache::{NodeKey, ResolveCache, SubCause, SubResult, pred_fingerprint};
+use crate::resolve::cache::{NodeKey, ResolveCache, SubCause, SubResult};
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::read_partial;
 use crate::resolve::label::{dispatch_hop, dispatch_step_hop, label_for};
@@ -46,17 +47,17 @@ pub fn resolve_node<'tcx>(
     depth: u32,
 ) -> SubResult {
     let tcx = cx.tcx;
-    let erased = tcx.erase_and_anonymize_regions(pred);
-    if let Some(cut) = guard_cut(tcx, erased, parent, prefix, depth) {
+    let erased = cx.erase_lifetimes(pred);
+    if let Some(cut) = guard_cut(cx, erased, parent, prefix, depth) {
         return cut;
     }
     let context = rooted_context(tcx, erased, context);
-    let key = NodeKey::new(tcx, erased, context);
+    let key = cx.node_key(erased, context);
     if let Some(cached) = reusable_cached(cx, &key, prefix) {
         return cached;
     }
 
-    let self_fp = pred_fingerprint(tcx, erased);
+    let self_fp = cx.fingerprint(erased);
     let leaf_ref = erased.skip_binder().trait_ref;
 
     // An obligation holding a `{type error}` names a type an earlier error left unresolved. Such a
@@ -87,7 +88,7 @@ pub fn resolve_node<'tcx>(
 /// The cut result of a node the walk must not enter: past the depth cap, or an obligation already
 /// among its ancestors.
 pub fn guard_cut<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     parent: Option<ty::TraitRef<'tcx>>,
     prefix: &[ty::PolyTraitClause<'tcx>],
@@ -96,7 +97,7 @@ pub fn guard_cut<'tcx>(
     // Depth cap: a divergent wiring the cycle guard cannot catch (obligations that keep growing
     // without repeating) is cut here. The cut flags the subtree incomplete so it is never cached.
     if depth > MAX_DEPTH {
-        return Some(SubResult::cut(growing_lookup(tcx, prefix)));
+        return Some(SubResult::cut(growing_lookup(cx.tcx, prefix)));
     }
 
     // Cycle guard: if this exact obligation already appears among its own ancestors, the wiring
@@ -106,12 +107,12 @@ pub fn guard_cut<'tcx>(
     // incomplete, which propagates up so no ancestor whose result depended on the cut is cached.
     if prefix
         .iter()
-        .any(|ancestor| tcx.erase_and_anonymize_regions(*ancestor) == erased)
+        .any(|ancestor| cx.erase_lifetimes(*ancestor) == erased)
     {
         return Some(SubResult::cut(WiringOverflow::Cycle {
             closing: parent.and_then(|parent| {
                 let grandparent = prefix.len().checked_sub(2).map(|at| prefix[at]);
-                provider_step(tcx, grandparent, parent, erased)
+                provider_step(cx.tcx, grandparent, parent, erased)
             }),
         }));
     }
@@ -181,13 +182,10 @@ pub fn reusable_cached<'tcx>(
     key: &NodeKey,
     prefix: &[ty::PolyTraitClause<'tcx>],
 ) -> Option<SubResult> {
-    let tcx = cx.tcx;
     let cached = cx.cache.get(key)?;
     let reusable = prefix.iter().all(|ancestor| {
-        !cached.reachable.contains(&pred_fingerprint(
-            tcx,
-            tcx.erase_and_anonymize_regions(*ancestor),
-        ))
+        let ancestor = cx.fingerprint(cx.erase_lifetimes(*ancestor));
+        !cached.reachable.contains(&ancestor)
     });
     reusable.then_some(cached)
 }

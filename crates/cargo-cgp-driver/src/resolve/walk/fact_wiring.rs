@@ -1,19 +1,30 @@
 //! The wiring, on the compiler's context, of the facts that the walk alone asks.
 
 use cargo_cgp_walk::{
-    FieldAccessRecognizerComponent, ProviderCheckRecognizerComponent,
-    TableLookupRecognizerComponent,
+    FieldAccessRecognizerComponent, FingerprintTypeProviderComponent, LifetimeEraserComponent,
+    NodeKeyBuilderComponent, NodeKeyTypeProviderComponent, ObligationFingerprinterComponent,
+    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent,
 };
 use cgp::prelude::*;
+use rustc_data_structures::fingerprint::Fingerprint;
 
+use crate::resolve::cache::NodeKey;
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::walk::{RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField};
+use crate::resolve::walk::{
+    EraseRegions, HashNode, HashObligation, RecognizeCheckTraits, RecognizeDelegateComponent,
+    RecognizeHasField,
+};
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         TableLookupRecognizerComponent: RecognizeDelegateComponent,
         ProviderCheckRecognizerComponent: RecognizeCheckTraits,
         FieldAccessRecognizerComponent: RecognizeHasField,
+        FingerprintTypeProviderComponent: UseType<Fingerprint>,
+        NodeKeyTypeProviderComponent: UseType<NodeKey>,
+        LifetimeEraserComponent: EraseRegions,
+        ObligationFingerprinterComponent: HashObligation,
+        NodeKeyBuilderComponent: HashNode,
     }
 }
 
@@ -22,5 +33,10 @@ check_components! {
         TableLookupRecognizerComponent,
         ProviderCheckRecognizerComponent,
         FieldAccessRecognizerComponent,
+        FingerprintTypeProviderComponent,
+        NodeKeyTypeProviderComponent,
+        LifetimeEraserComponent,
+        ObligationFingerprinterComponent,
+        NodeKeyBuilderComponent,
     }
 }

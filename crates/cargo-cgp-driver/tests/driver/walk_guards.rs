@@ -238,8 +238,8 @@ fn a_kept_result_is_used_below_unrelated_obligations() {
 fn only_a_node_past_the_cap_is_cut() {
     with_subject(LOOPS, "Subject = (App, Named)", |cx, tuple, _| {
         let node = clause(cx, "CanShow", tuple.tuple_fields());
-        assert!(guard_cut(cx.tcx, node, None, &[], MAX_DEPTH).is_none());
-        let cut = guard_cut(cx.tcx, node, None, &[], MAX_DEPTH + 1).expect("a cut");
+        assert!(guard_cut(cx, node, None, &[], MAX_DEPTH).is_none());
+        let cut = guard_cut(cx, node, None, &[], MAX_DEPTH + 1).expect("a cut");
         let reason = WiringOverflow::Growing {
             larger: None,
             growing: None,

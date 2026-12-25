@@ -3,10 +3,11 @@
 
 use cargo_cgp_facts::ProjectionMismatch;
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_walk::CanFingerprint as _;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
 
-use crate::resolve::cache::{SubResult, pred_fingerprint};
+use crate::resolve::cache::SubResult;
 use crate::resolve::classify::classify_leaf;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::label_for;
@@ -82,6 +83,6 @@ pub fn projection_result<'tcx>(
     SubResult::cause(
         label_for(tcx, erased, context),
         leaf,
-        &[self_fp, pred_fingerprint(tcx, leaf_poly)],
+        &[self_fp, cx.fingerprint(leaf_poly)],
     )
 }
