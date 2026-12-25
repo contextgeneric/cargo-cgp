@@ -144,7 +144,10 @@ declare several. The auxiliary crates and the fixtures they back:
   `#[cgp_computer]` and a `#[cgp_producer]`) and `cgp-test-dispatch-shapes` (payloads implementing
   those traits and an enum over them). They back the clean
   [`ui/ok/cross_crate_dispatch_enum.rs`](ui/ok/cross_crate_dispatch_enum.rs) and
-  [`ui/ok/cross_crate_dispatch_payloads.rs`](ui/ok/cross_crate_dispatch_payloads.rs).
+  [`ui/ok/cross_crate_dispatch_payloads.rs`](ui/ok/cross_crate_dispatch_payloads.rs). The first one
+  alone backs
+  [`ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`](ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs),
+  which implements its `HasShape` for an extensible enum.
 - `cgp-test-component-library` (a user library over `cgp-test-crate-a`: a component in its own
   `direct` module, and `cgp-test-crate-a` re-exported whole as `core`). It backs
   [`ui/wiring/unresolved-wiring-name/provider_header_dependency_key_not_imported.rs`](ui/wiring/unresolved-wiring-name/provider_header_dependency_key_not_imported.rs),

@@ -1,14 +1,14 @@
 error[E0277]: the trait bound `String: Copy` is not satisfied
-  --> src/main.rs:24:20
+  --> src/main.rs:25:20
    |
-22 | macro_rules! copy_name {
-23 |     ($app:ident) => {
-24 |         copy_value(&$app.name)
+23 | macro_rules! copy_name {
+24 |     ($app:ident) => {
+25 |         copy_value(&$app.name)
    |         ---------- ^^^^^^^^^^ the trait `Copy` is not implemented for `String`
    |         |
    |         required by a bound introduced by this call
 ...
-31 |         copy_name!(app)
+32 |         copy_name!(app)
    |         --------------- in this macro invocation
    |
 note: required by a bound in `copy_value`
