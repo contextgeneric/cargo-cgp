@@ -4,11 +4,12 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md`.
 //!
 //! A resolver module imports only modules earlier in this order: `query`, `cache`, and `ctx`;
-//! `data`; `label`; `classify`; `walk`; `call_site`; `anchor`; `overflow`; and `anchors`, the
-//! ordered list of anchors [`resolve`] tries. The readers in [`detect`](crate::detect) share
-//! the `query` layer.
+//! `data`; `label`; `classify`; `walk`; `anchors`, what an anchor reads; `call_site`; `anchor`;
+//! `overflow`; and `anchor_list`, the ordered list of anchors [`resolve`] tries. The readers in
+//! [`detect`](crate::detect) share the `query` layer.
 
 pub mod anchor;
+mod anchor_list;
 mod anchors;
 pub mod cache;
 pub mod call_site;
@@ -20,6 +21,7 @@ mod overflow;
 pub mod query;
 pub mod walk;
 
-pub use anchors::{ANCHORS, AcceptDataCall, Anchor, AnchorInput, AnchorKind, resolve};
+pub use anchor_list::{ANCHORS, AcceptDataCall, Anchor, resolve};
+pub use anchors::{AnchorInput, AnchorKind};
 pub use ctx::RustcCx;
 pub use overflow::overflow_walk;
