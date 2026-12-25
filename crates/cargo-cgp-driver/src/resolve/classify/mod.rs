@@ -16,10 +16,8 @@ mod error_kind;
 mod fact_wiring;
 mod field;
 mod fix;
-mod known;
 mod leaf;
 mod printed_bound;
-mod reportable;
 
 pub use copied_field::*;
 pub use data::*;
@@ -27,6 +25,4 @@ pub use dispatch_payload::*;
 pub use error_kind::*;
 pub use field::*;
 pub use fix::*;
-pub use known::*;
 pub use printed_bound::*;
-pub use reportable::*;

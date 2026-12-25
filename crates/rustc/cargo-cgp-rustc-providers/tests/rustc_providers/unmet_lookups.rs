@@ -1,7 +1,6 @@
 //! What the decision on an unmet lookup asks, answered by the compiler's context over impls that
 //! the compiler collected.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_providers::{
     CanFindOtherArguments as _, CanRecognizeBlanketDeadEnd as _, CanRecognizeDispatchLookup as _,
     ProviderForOtherArguments,
@@ -9,7 +8,7 @@ use cargo_cgp_providers::{
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty};
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_providers::support::{ReaderCx, trait_named, with_subject};
 
 /// A component with a parameter, and its providers: `ShowText` has two impls, both for `App`,
 /// `ShowEach` one for each context with another value, `ShowList` and `Dispatch` one for `App`,
@@ -51,7 +50,7 @@ const SHOP: &str = "use std::marker::PhantomData;\n\
 /// `provider: Shower<context, value>` of the last three.
 fn with_parent(
     types: &str,
-    check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &[Ty<'tcx>], ty::TraitRef<'tcx>) + Send,
+    check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, &[Ty<'tcx>], ty::TraitRef<'tcx>) + Send,
 ) {
     with_subject(SHOP, &format!("Subject = ({types})"), |cx, tuple, _| {
         let types: Vec<_> = tuple.tuple_fields().iter().collect();

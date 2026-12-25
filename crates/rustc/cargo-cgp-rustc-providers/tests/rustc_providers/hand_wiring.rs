@@ -1,11 +1,10 @@
 //! The entry that a program wrote by hand, over impls that the compiler collected.
 
-use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::{CanDecideHandWiring as _, WiringWithoutProviderFor};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Upcast as _};
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_providers::support::{trait_named, with_subject};
 
 /// `App` has a hand-written entry for a primitive and one for `Greeter`, and wires `Waver` by the
 /// macro.
@@ -37,15 +36,12 @@ fn check_cause(failing: &[(&str, &str)], expected: Option<(&str, &str)>) {
                 ty::Binder::dummy(trait_ref).upcast(cx.tcx)
             })
             .collect();
-        let expected = expected.map(|(component, delegate)| {
-            Leaf::WiringWithoutProviderFor(WiringWithoutProviderFor {
-                component: component.to_owned(),
-                owner: "App".to_owned(),
-                delegate: Some(delegate.to_owned()),
-            })
+        let expected = expected.map(|(component, delegate)| WiringWithoutProviderFor {
+            component: component.to_owned(),
+            owner: "App".to_owned(),
+            delegate: Some(delegate.to_owned()),
         });
-        let found = with_forced_trimmed_paths!(cx.wiring_without_provider_for(&clauses, context))
-            .map(Leaf::WiringWithoutProviderFor);
+        let found = with_forced_trimmed_paths!(cx.wiring_without_provider_for(&clauses, context));
         assert_eq!(found, expected, "{failing:?}");
     });
 }

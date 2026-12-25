@@ -3,7 +3,7 @@
 use cargo_cgp_providers::CanReadProviderSlot as _;
 use rustc_middle::ty::{self, Ty};
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_providers::support::{trait_named, with_subject};
 
 /// A component with a lifetime, whose obligation holds the lifetime ahead of the context.
 const SHOP: &str = "#[cgp_component(Shower)]\n\

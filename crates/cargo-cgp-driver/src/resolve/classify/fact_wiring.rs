@@ -41,6 +41,12 @@ use cargo_cgp_providers::{
 use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
+use cargo_cgp_rustc_providers::{
+    AskWithProvider, CompareKeyDefinitions, MatchOneArgument, NameTraitOfObligation,
+    ReadAdaptingImpls, ReadDelegateBound, ReadIsProviderFor, ReadKnownObligation,
+    ReadUnexpandedImpl, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
+    SearchEveryTrait, SearchProviderForImpls,
+};
 use cargo_cgp_rustc_render::RenderTyWithMacros;
 use cargo_cgp_rustc_wiring::{
     CompareWithoutLifetimes, ReadBoundOfJoin, ReadLookupOfBound, SearchRegistrations, SpellPathCons,
@@ -52,17 +58,14 @@ use cargo_cgp_wiring::{
 use cgp::prelude::*;
 
 use crate::resolve::classify::{
-    AskSolverForClone, AskSolverForFormat, AskWithProvider, CompareDeclaredNames,
-    CompareKeyDefinitions, CompareVariantNames, DecodeTag, FindToOptional, LookUpCounterpart,
-    LookUpImplsOfKind, MatchOneArgument, NameTraitOfObligation, PrintFoldedBound,
-    ReadAdaptingImpls, ReadBuilderTarget, ReadConstraintOfImpl, ReadCopyClause, ReadDataTraitBound,
-    ReadDeclaredKind, ReadDelegateBound, ReadFieldDeclaration, ReadHasFieldBound,
-    ReadIsProviderFor, ReadKnownObligation, ReadOwnedGetter, ReadRaiserDelegate,
+    AskSolverForClone, AskSolverForFormat, CompareDeclaredNames, CompareVariantNames, DecodeTag,
+    FindToOptional, LookUpCounterpart, LookUpImplsOfKind, PrintFoldedBound, ReadBuilderTarget,
+    ReadConstraintOfImpl, ReadCopyClause, ReadDataTraitBound, ReadDeclaredKind,
+    ReadFieldDeclaration, ReadHasFieldBound, ReadOwnedGetter, ReadRaiserDelegate,
     ReadRaiserObligation, ReadRequiredMapper, ReadStructKind, ReadTuplePosition,
-    ReadUnexpandedImpl, ReadUseDynObligation, ReadVariantNames, RecognizeByDefinition,
-    RecognizeByWalkImpl, RecognizeDeadEndByOwnImpl, RecognizeFundamental, RecognizeTableInParent,
+    ReadUseDynObligation, ReadVariantNames, RecognizeByWalkImpl, RecognizeFundamental,
     RecognizeUseContextByDefId, SearchAsDynImpl, SearchBuilderSteps, SearchDerefImpls,
-    SearchEveryTrait, SearchNamedFields, SearchProviderForImpls, SearchTraitItems,
+    SearchNamedFields, SearchTraitItems,
 };
 use crate::resolve::ctx::RustcCx;
 

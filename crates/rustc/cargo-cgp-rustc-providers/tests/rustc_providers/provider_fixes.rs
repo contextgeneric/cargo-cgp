@@ -1,6 +1,5 @@
 //! What serves a slot whose wired type is no provider, over impls that the compiler collected.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_providers::{
     Adapter, CanDecideCoreProviderHint as _, CanFindProvidedComponents as _,
     CanFindWrappingAdapters as _, ProvidedComponent,
@@ -8,7 +7,7 @@ use cargo_cgp_providers::{
 use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_providers::support::{ReaderCx, trait_named, with_subject};
 
 /// `Ada` is named and tagged. Types over one parameter provide `Greeter`: `Wrap` and `Strict` for
 /// a named or a rare one, `Carry` for any, `Nest` for a tagged one, and `Pair`, `Fixed`, and
@@ -70,7 +69,7 @@ fn with_obligation(
     items: &str,
     name: &str,
     types: &str,
-    check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, ty::TraitRef<'tcx>) + Send,
+    check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, ty::TraitRef<'tcx>) + Send,
 ) {
     // A type `Unknown` in the list is a parameter of the alias.
     let params = if types.contains("Unknown") {
