@@ -25,8 +25,9 @@ pub mod copied_return_types {
 #[use_type(HasSpanType.Span, HasCopiedReturnType.CopiedReturn)]
 pub trait CanListCopiedReturns {
     /// The methods of traits whose body has a call of CGP's `copy_value` that the macro call behind
-    /// `caret` wrote, in the order of the crate's bodies. The getter macros write one such call for
-    /// each getter that returns an owned value.
+    /// `caret` wrote, in the order of the crate's bodies. For each getter that returns an owned
+    /// value, `#[cgp_auto_getter]` writes one such call, and `#[cgp_getter]` one in the impl of
+    /// each provider that it gives the getter.
     ///
     /// The outermost macro call is meant, so when a macro of the program writes several getter
     /// traits, the methods of all of them are listed. There is none when no macro wrote `caret`.

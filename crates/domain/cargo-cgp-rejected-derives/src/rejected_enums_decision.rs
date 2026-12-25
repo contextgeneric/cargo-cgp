@@ -12,7 +12,8 @@ use crate::{CanListLocalEnums, HasLocalEnumType, LocalEnum};
 ///
 /// An enum counts when one of `rejections` covers the name of one of its variants. So two enums
 /// that a macro of the program writes at one place count together, whichever derive failed. An enum
-/// has its name without its path, so another enum of that name reads the same.
+/// has its name without its path, so another enum of that name reads the same. The names stand in
+/// the order of [`local_enums`](CanListLocalEnums::local_enums).
 #[cgp_fn]
 #[uses(CanListLocalEnums, CanReadByteRange, CanNameItem)]
 #[use_type(HasSpanType.Span, HasDefIdType.DefId, HasLocalEnumType.{open LocalEnum})]

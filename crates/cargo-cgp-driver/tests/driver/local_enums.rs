@@ -5,9 +5,9 @@ use cargo_cgp_rejected_derives::CanListLocalEnums as _;
 
 use crate::driver::undeclared_traits::with_items;
 
-// Property: every enum of the program is listed, one inside a function or a module included, with
-//   the name of each variant in the declared order. A struct and a union are none, and neither is
-//   an enum that the program only uses.
+// Property: every enum of the program is listed in the order of the source, one inside a function
+//   or a module included, with the name of each variant in the declared order. A struct and a union
+//   are none, and neither is an enum that the program only uses.
 #[test]
 fn the_enums_of_the_program_are_listed_with_their_variants() {
     let items = "
@@ -16,9 +16,10 @@ fn the_enums_of_the_program_are_listed_with_their_variants() {
         pub struct Holder(pub Option<u8>);
         pub union Bits { pub byte: u8 }
         pub mod inner { pub enum Never {} }
-        pub fn run() { #[allow(dead_code)] enum Local { Only } }";
+        pub fn run() { #[allow(dead_code)] enum Local { Only } }
+        pub enum Last { End }";
     with_items(items, |cx, _| {
-        let mut found: Vec<_> = cx
+        let found: Vec<_> = cx
             .local_enums()
             .into_iter()
             .map(|declared| {
@@ -27,11 +28,11 @@ fn the_enums_of_the_program_are_listed_with_their_variants() {
                 (cx.item_name(declared.enum_did), names.collect::<Vec<_>>())
             })
             .collect();
-        found.sort();
         let expected = [
-            ("Local", vec!["Only"]),
-            ("Never", vec![]),
             ("Shape", vec!["Circle", "Rect", "Unit"]),
+            ("Never", vec![]),
+            ("Local", vec!["Only"]),
+            ("Last", vec!["End"]),
         ];
         let expected = expected.map(|(name, variants)| {
             let variants = variants.into_iter().map(str::to_owned);

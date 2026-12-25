@@ -9,7 +9,7 @@ use cgp::prelude::*;
 pub trait CanRecognizeCompositeImpl {
     /// Whether the impl `impl_did` is of this crate and `#[cgp_builder]` wrote it. The macro is
     /// known by the last segment of the path that calls it, so an import under another name hides
-    /// it, and a program's own macro of the same name counts. An impl of the same shape that the
+    /// it, and another attribute macro of the same name counts. An impl of the same shape that the
     /// program writes does not.
     fn is_composite_impl(&self, impl_did: DefId) -> bool;
 }

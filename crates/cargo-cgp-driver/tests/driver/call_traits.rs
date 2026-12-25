@@ -4,9 +4,9 @@ use cargo_cgp_facts::{CallTrait, CanFindCallTraits as _};
 
 use crate::driver::subject::with_subject;
 
-/// Traits that declare a method `serve`: a blanket trait before two components, a provider trait
-/// with each component, an ordinary trait with an impl for every type, and a component whose
-/// `serve` takes no receiver.
+/// Traits that declare a method `serve`: a blanket trait before two components and one after them,
+/// a provider trait with each component, an ordinary trait with an impl for every type, and a
+/// component whose `serve` takes no receiver. One more component shares a method with one of CGP's.
 const SHOP: &str = "#[cgp_fn(CanRunAll)]\n\
                     #[uses(CanRunOne)]\n\
                     pub fn serve(&self) {}\n\
@@ -17,7 +17,12 @@ const SHOP: &str = "#[cgp_fn(CanRunAll)]\n\
                     #[cgp_component(StaticRunner)]\n\
                     pub trait CanRunStatic { fn serve(); }\n\
                     pub trait Plain { fn serve(&self); }\n\
-                    impl<T: Clone> Plain for T { fn serve(&self) {} }";
+                    impl<T: Clone> Plain for T { fn serve(&self) {} }\n\
+                    #[cgp_fn(CanRunAgain)]\n\
+                    #[uses(CanRunOne)]\n\
+                    pub fn serve(&self) {}\n\
+                    #[cgp_component(OwnComputer)]\n\
+                    pub trait CanComputeOwn { fn compute(&self); }";
 
 /// Check the traits that the compiler's context finds for a call of `method`, in their order.
 fn check_traits(method: &str, expected: &[(&str, CallTrait)]) {
@@ -39,8 +44,8 @@ fn check_traits(method: &str, expected: &[(&str, CallTrait)]) {
     });
 }
 
-// Property: every component with such a method comes before every blanket trait, and a trait that
-//   is neither, or whose function takes no receiver, is left out.
+// Property: every component with such a method comes before every blanket trait, each kind in the
+//   order of the source. A trait that is neither, or whose function takes no receiver, is left out.
 #[test]
 fn components_come_before_blanket_traits() {
     check_traits(
@@ -49,16 +54,23 @@ fn components_come_before_blanket_traits() {
             ("CanRunOne", CallTrait::Consumer),
             ("CanRunOther", CallTrait::Consumer),
             ("CanRunAll", CallTrait::Blanket),
+            ("CanRunAgain", CallTrait::Blanket),
         ],
     );
 }
 
 // Property: a method of an ordinary trait, of a blanket trait of CGP's own, or of no trait has
-//   none, and a component of CGP's has its method.
+//   none, and a component of CGP's has its method, after one of the program.
 #[test]
 fn only_a_trait_of_cgp_counts() {
     check_traits("into", &[]);
     check_traits("upcast", &[]);
     check_traits("no_such_method", &[]);
-    check_traits("compute", &[("CanCompute", CallTrait::Consumer)]);
+    check_traits(
+        "compute",
+        &[
+            ("CanComputeOwn", CallTrait::Consumer),
+            ("CanCompute", CallTrait::Consumer),
+        ],
+    );
 }

@@ -23,7 +23,8 @@ pub mod local_enum_types {
 #[cgp_component(LocalEnumLister)]
 #[use_type(HasLocalEnumType.LocalEnum)]
 pub trait CanListLocalEnums {
-    /// Every enum that the crate being compiled declares, one inside a function included. A macro
-    /// of the program can write the variants of several enums at one place.
+    /// Every enum that the crate being compiled declares, one inside a function included, in the
+    /// order of the source. A macro of the program can write the variants of several enums at one
+    /// place.
     fn local_enums(&self) -> Vec<LocalEnum>;
 }

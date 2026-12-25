@@ -19,7 +19,8 @@ pub enum CallTrait {
 pub trait CanFindCallTraits {
     /// The traits by which a value can have a method named `method`, each with the method that it
     /// declares and its kind: the consumer traits of components first, and then the blanket traits,
-    /// as `#[cgp_fn]` writes them.
+    /// as `#[cgp_fn]` writes them. Of each kind, the traits of this crate stand first, in the order
+    /// of the source.
     ///
     /// Only a trait of CGP counts, in this crate or another, and only for a method with a receiver.
     /// So `into` has none, although an impl for every type gives it. A blanket trait of CGP's own
