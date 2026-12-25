@@ -38,14 +38,12 @@ use crate::resolve::query::{
 /// The steps that carry no information for a reader return `None` and are dropped: the
 /// `CanUseComponent`/`IsProviderFor` scaffolding, a provider-trait obligation *for the context
 /// itself* (delegation routing) or for a provider held as a placeholder, which prints as `_`, the
-/// `DelegateComponent` table lookup, a namespace lookup, and an
-/// extensible-data trait's recursion over a type-level list, and a dispatch walk's step, whose hop
-/// `dispatch_hop` names per child. A trait implemented for a builder or
-/// an extractor names that partial value in words, as do a consumer hop and a provider hop whose
-/// context is one. The missing-delegate leaf a wiring chain bottoms
-/// out on is not rendered here: the caller
-/// ([`resolve_leaves`](crate::resolve::walk::resolve_leaves)) re-states the root cause as the
-/// terminal leaf.
+/// `DelegateComponent` table lookup, a namespace lookup, an extensible-data trait's recursion over
+/// a type-level list, and a dispatch walk's step, whose hop the walk names per child
+/// ([`CanNameDispatchStep`](cargo_cgp_walk::CanNameDispatchStep)). A trait implemented for a
+/// builder or an extractor names that partial value in words, as do a consumer hop and a provider
+/// hop whose context is one. The missing-delegate leaf a wiring chain bottoms out on is not
+/// rendered here: the walk re-states the root cause as the terminal leaf.
 pub fn label_for<'tcx>(
     tcx: TyCtxt<'tcx>,
     pred: ty::PolyTraitClause<'tcx>,

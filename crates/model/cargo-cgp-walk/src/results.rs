@@ -59,7 +59,7 @@ pub mod end_path {
             return SubResult::empty(self_fp);
         }
         // A path that bottoms out on pure wiring plumbing (a routing dead-end) is not a root cause,
-        // so it is dropped. The last case takes any bound, so the list never leaves one unclaimed.
+        // so it is dropped, and so is a bound for which no case of the context has a cause.
         let Some(Claim::Take(leaf)) = self.classify_leaf_case(leaf_ref, context, parent, None)
         else {
             return SubResult::empty(self_fp);

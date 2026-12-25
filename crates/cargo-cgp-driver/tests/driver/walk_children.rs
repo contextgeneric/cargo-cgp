@@ -9,9 +9,8 @@ use crate::driver::subject::with_subject;
 use crate::driver::walked::{clause, unknown};
 
 /// `App` looks its types up by paths. A `Both` stands for an entry over every type, and a `Held`
-/// needs nothing that fails. The others need an associated type that is
-/// another one: a `Settled` needs two, a `Priced` one beside a trait, and a `Weighed` one beside a
-/// field of another type.
+/// needs nothing that fails. The others need an associated type that is another one: a `Settled`
+/// needs two, a `Priced` one beside a trait, and a `Weighed` one beside a field of another type.
 const SHOP: &str = "\
     use cgp::core::component::DelegateComponent;\n\
     use cgp::core::field::traits::HasField;\n\

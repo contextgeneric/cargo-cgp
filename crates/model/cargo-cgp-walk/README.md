@@ -12,10 +12,10 @@ fails. `cargo-cgp` walks down from there: it looks at the impl that should meet 
 goes on to the requirements of that impl that fail, and stops at the one that explains the rest.
 
 This crate is that walk. On the way it asks about the program, one question at a time, and never
-looks at a compiler itself. It has a trait for each question that the walk alone asks, and
-`cargo-cgp-facts` has those that other parts of the tool ask too. A test can answer such a trait
-from a list. Here the traits of a program are names, and a part of the walk leaves out the
-requirements that only repeat another one:
+looks at a compiler itself. It has a trait for each question that the walk alone asks.
+`cargo-cgp-facts` has those that other parts of the tool ask too, and `cargo-cgp-leaf-case` those of
+which cause a requirement is. A test can answer such a trait from a list. Here the traits of a
+program are names, and a part of the walk leaves out the requirements that only repeat another one:
 
 ```rust
 use cargo_cgp_facts::{DefIdTypeProviderComponent, HasDefIdType};
@@ -58,7 +58,9 @@ assert_eq!(TestCx.traits_to_follow(&["Greeter", "IsProviderFor"]), ["Greeter"]);
 The walk itself is `CanWalk`, whose `resolve_node` gives the causes below a requirement, each with
 the steps that lead to it. `CanSelectChildren` chooses which requirements of an impl to follow,
 `CanJudgeObligation` tells what a requirement is to the walk, and `CanEndPath` turns the last one
-into a cause. A context gets each of them once it answers the questions that the trait needs.
+into a cause. `CanFindMissingWiring` finds the entry that a context's wiring lacks, and
+`CanNameDispatchStep` names the variant of an enum below which a requirement fails. A context gets
+each of them once it answers the questions that the trait needs.
 
 Wiring can lead back to itself, or on to ever larger types, so the walk has two guards. It stops at
 a requirement that it is already below, and at the depth that `HasDepthCap` sets. `CanNameCut` then

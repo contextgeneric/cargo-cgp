@@ -62,8 +62,8 @@ context chooses the provider that words it.
 `cargo-cgp` asks about each kind of cause in turn, by a list of cases that
 [`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case) describes. `ClassifyField` is
 the case for a requirement on a field, and `ClassifyCopiedField` the one for a field of another type
-that a function takes by value. `FindCopiedFieldNotCopy` finds a field that a function takes by
-value and whose type is not `Copy`.
+that a function takes by value. A field that a function takes by value and whose type is not `Copy`
+has no case, since it shows in what the impl of the read lacks. `FindCopiedFieldNotCopy` finds it.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

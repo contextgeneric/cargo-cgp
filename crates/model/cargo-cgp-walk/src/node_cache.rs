@@ -9,11 +9,9 @@ use cgp::prelude::*;
 
 use crate::{HasNodeKeyType, HasSubResultType};
 
-/// The per-compilation resolver cache, over the results and the keys of `Types`. The cache outlives
-/// every context whose types hold a lifetime, so `Types` is then a marker that fixes the same
-/// types. Interior mutability so it is reachable both through the `&self` emitter and from inside a
-/// `ty::tls::with` closure; owned values so entries outlive the inference contexts they were read
-/// from and persist for the whole compilation.
+/// The store of the walk's results, over the results and the keys of `Types`. It outlives every
+/// context whose types hold a lifetime, so `Types` is then a marker that fixes the same types. The
+/// walk calls itself on a shared context, so it changes the store through a shared borrow.
 pub struct ResolveCache<Types: HasNodeKeyType + HasSubResultType> {
     entries: RefCell<HashMap<Types::NodeKey, Types::SubResult>>,
 }
@@ -31,15 +29,15 @@ impl<Types> ResolveCache<Types>
 where
     Types: HasNodeKeyType + HasSubResultType<SubResult: Clone>,
 {
-    /// The cached sub-result for `key`, or `None` when the node has not been resolved yet. A hit
-    /// clones the stored value; the borrow is released before the clone returns, so the memo never
-    /// holds it across the compute that follows a miss.
+    /// The cached sub-result for `key`, or `None` when the store has none. A hit clones the stored
+    /// value, and the borrow of the store ends with the call, so the walk never holds it while it
+    /// resolves the nodes below.
     pub fn get(&self, key: &Types::NodeKey) -> Option<Types::SubResult> {
         self.entries.borrow().get(key).cloned()
     }
 
-    /// Record a complete node's sub-result. Only complete (untainted) non-terminal nodes are ever
-    /// inserted; see the walk.
+    /// Record the sub-result of a node. The store takes any result: the walk is what gives it only
+    /// those of complete (untainted) non-terminal nodes.
     pub fn insert(&self, key: Types::NodeKey, value: Types::SubResult) {
         self.entries.borrow_mut().insert(key, value);
     }

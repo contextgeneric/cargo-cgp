@@ -59,13 +59,17 @@ pub mod walk_nodes {
     };
 
     /// Resolve one node of the dependency graph to its owned, node-rooted sub-causes, memoized in
-    /// the context's cache. `pred` is the (already region-erased) failing obligation, `parent` the
-    /// trait of the obligation directly above it (needed only to classify a terminal leaf),
-    /// `context` the root context, and `prefix` the chain of ancestors above `pred` (for the cycle
-    /// guard and the reuse disjointness check). A `HasField`, or an obligation with no satisfying
-    /// impl, or a foreign bound with nothing context-side to follow, is a terminal leaf; anything
-    /// else descends into the unmet `where`-obligations of the impl that would satisfy it. Only
-    /// complete (untainted) non-terminal nodes are cached.
+    /// the context's cache. `pred` is the failing obligation, whose lifetimes the walk erases,
+    /// `parent` the trait of the obligation directly above it (needed only to classify a terminal
+    /// leaf), `context` the root context, `prefix` the chain of ancestors above `pred` (for the
+    /// cycle guard and the reuse disjointness check), and `depth` their number. A `HasField`, or an
+    /// obligation with no satisfying impl, or a foreign bound with nothing context-side to follow,
+    /// is a terminal leaf; anything else descends into the unmet `where`-obligations of the impl
+    /// that would satisfy it. Only complete (untainted) non-terminal nodes are cached.
+    ///
+    /// Precondition: the lifetimes of `context` are erased. The error that the walk is for names a
+    /// type, so the compiler has worked out its shortest paths, by which the steps and the causes
+    /// are written.
     pub fn resolve_node(
         &self,
         pred: Obligation,
