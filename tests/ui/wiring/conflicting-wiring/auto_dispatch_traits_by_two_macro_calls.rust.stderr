@@ -1,0 +1,43 @@
+warning: unused import: `cgp::prelude::*`
+  --> src/main.rs:15:5
+   |
+15 | use cgp::prelude::*;
+   |     ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0119]: conflicting implementations of trait `first::HasArea` for type `String`
+  --> src/main.rs:22:19
+   |
+17 | macro_rules! area_of_text {
+...
+22 |         pub trait HasArea {
+   |                   ^^^^^^^ conflicting implementation for `String`
+...
+26 |         impl HasArea for String {
+   |         ----------------------- first implementation here
+...
+35 |     area_of_text!();
+   |     --------------- in this macro invocation
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::string::String` in future versions
+
+error[E0119]: conflicting implementations of trait `second::HasArea` for type `String`
+  --> src/main.rs:22:19
+   |
+17 | macro_rules! area_of_text {
+...
+22 |         pub trait HasArea {
+   |                   ^^^^^^^ conflicting implementation for `String`
+...
+26 |         impl HasArea for String {
+   |         ----------------------- first implementation here
+...
+39 |     area_of_text!();
+   |     --------------- in this macro invocation
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::string::String` in future versions
+
+For more information about this error, try `rustc --explain E0119`.

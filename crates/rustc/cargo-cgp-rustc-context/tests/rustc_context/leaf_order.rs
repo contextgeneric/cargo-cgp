@@ -1,0 +1,114 @@
+//! The order of the leaf classifier's cases: the obligations that two of them would each take, over
+//! programs that the compiler collected. The tests of each cause hold the other neighbours.
+
+use cargo_cgp_leaf::Leaf;
+
+use crate::rustc_context::causes::{Unmet, cause_of};
+
+/// `ShowText` has an impl of its own for two values on `App`, and `Table` an entry and no impl.
+/// `Shape` is an enum that is dispatched for `HasUnit`, and so is its payload `Inner`. `Failure` is
+/// an error, and `Raise` a raiser.
+const SHOP: &str = "use cgp::core::base::types::IsUnimplemented;\n\
+                    use cgp::core::component::DelegateComponent;\n\
+                    use cgp::core::error::{ErrorRaiser, ErrorRaiserComponent};\n\
+                    use cgp::core::base::traits::ErrorImplKind;\n\
+                    #[cgp_component(Shower)]\n\
+                    pub trait CanShow<A, B> { fn show(&self, a: A, b: B); }\n\
+                    pub struct App;\n\
+                    #[cgp_impl(new ShowText)]\n\
+                    impl Shower<String, String> for App { fn show(&self, _a: String, _b: String) {} }\n\
+                    delegate_components! { new Table { ShowerComponent: ShowText } }\n\
+                    cgp_namespace! { new ShopNs { ShowerComponent => @app.show } }\n\
+                    #[cgp_auto_dispatch]\n\
+                    pub trait HasUnit { type Unit; fn unit(&self) -> Self::Unit; }\n\
+                    pub struct Dot;\n\
+                    impl HasUnit for Dot { type Unit = u32; fn unit(&self) -> u32 { 1 } }\n\
+                    #[derive(CgpData)]\n\
+                    pub enum Inner { Only(Dot) }\n\
+                    #[derive(CgpData)]\n\
+                    pub enum Shape { Inner(Inner) }\n\
+                    #[derive(Debug)]\n\
+                    pub struct Failure;\n\
+                    impl core::fmt::Display for Failure {\n\
+                        fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { f.write_str(\"\") }\n\
+                    }\n\
+                    impl core::error::Error for Failure {}\n\
+                    #[cgp_impl(new Raise)]\n\
+                    #[use_type(HasErrorType.{Error = String})]\n\
+                    impl<Source: ErrorImplKind<Kind = IsUnimplemented>> ErrorRaiser<Source> {\n\
+                        fn raise_error(_source: Source) -> String { String::new() }\n\
+                    }";
+
+/// Check that the obligation `unmet` has a cause that `other` takes, and that its associated type
+/// `assoc` is the cause instead where that one alone is another than `required`.
+fn check_mismatch(unmet: Unmet<'_>, assoc: &str, required: &str, other: fn(&Leaf) -> bool) {
+    let found = cause_of(SHOP, unmet);
+    let is_other = found.as_ref().is_some_and(other);
+    assert!(is_other, "{:?} is unmet: {found:?}", unmet.bound);
+    let found = cause_of(SHOP, unmet.giving(assoc, required));
+    let is_assoc = matches!(&found, Some(Leaf::AssocTypeMismatch(cause)) if cause.assoc == assoc);
+    assert!(is_assoc, "{:?} is met: {found:?}", unmet.bound);
+}
+
+// Concern: the trait of a lookup in a wiring table has the form of a namespace, so a lookup that is
+//   no cause could be reported as an entry that the provider lacks.
+// Handled: a dead-end ends the search for a cause. Two arguments of the provider's trait are others
+//   than its impl takes, so neither explains the failure.
+#[test]
+fn a_lookup_that_is_a_dead_end_has_no_cause() {
+    let lookup = Unmet::bound("DelegateComponent", "ShowText, ShowerComponent");
+    let unmet = lookup.below("Shower", "ShowText, App, u8, u8");
+    assert_eq!(cause_of(SHOP, unmet), None);
+}
+
+// Property: an entry that is there with another provider than required is a mismatch, and no
+//   missing entry.
+#[test]
+fn an_entry_of_another_provider_is_no_missing_entry() {
+    let entry = Unmet {
+        context: "Table",
+        ..Unmet::bound("DelegateComponent", "Table, ShowerComponent")
+    };
+    let is_missing = |leaf: &Leaf| matches!(leaf, Leaf::MissingWiring(_));
+    check_mismatch(entry, "Delegate", "u8", is_missing);
+}
+
+// Property: a mismatch on a lookup that is a dead-end has no cause. A lookup off the context is one
+//   where no obligation is above it.
+#[test]
+fn a_mismatch_on_a_dead_end_has_no_cause() {
+    let entry = Unmet::bound("DelegateComponent", "Table, ShowerComponent");
+    assert_eq!(cause_of(SHOP, entry.giving("Delegate", "u8")), None);
+}
+
+// Property: a key that a namespace gives another provider than required is a mismatch, and no
+//   missing entry.
+#[test]
+fn a_key_of_a_namespace_with_another_provider_is_a_mismatch() {
+    let key = Unmet::bound("ShopNs", "ShowerComponent, App");
+    let is_missing = |leaf: &Leaf| matches!(leaf, Leaf::MissingRedirectWiring(_));
+    check_mismatch(key, "Delegate", "u8", is_missing);
+}
+
+// Concern: a payload that is a dispatched enum itself has no impl of its own, since the macro
+//   writes one for every enum. A mismatch on it could be reported as a payload without the trait.
+// Handled: the mismatch comes first, so the payload counts as one that has the trait.
+#[test]
+fn a_mismatch_on_a_payload_is_no_missing_trait() {
+    let step = "Enum! { Inner(Inner) }, Dot, u32";
+    let bound = Unmet {
+        context: "Shape",
+        ..Unmet::bound("HasUnit", "Inner").below("__CgpDispatchWalk__HasUnit__unit", step)
+    };
+    let is_payload = |leaf: &Leaf| matches!(leaf, Leaf::PayloadWithoutTrait(_));
+    check_mismatch(bound, "Unit", "u8", is_payload);
+}
+
+// Property: a source error of another kind than its raiser takes is a mismatch, and no source
+//   without a kind.
+#[test]
+fn a_source_of_another_kind_is_a_mismatch() {
+    let kind = Unmet::bound("ErrorImplKind", "Failure").below("ErrorRaiser", "Raise, App, Failure");
+    let is_source = |leaf: &Leaf| matches!(leaf, Leaf::SourceWithoutErrorKind(_));
+    check_mismatch(kind, "Kind", "IsUnimplemented", is_source);
+}

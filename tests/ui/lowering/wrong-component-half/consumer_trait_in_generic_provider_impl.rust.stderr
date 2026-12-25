@@ -1,0 +1,108 @@
+error[E0425]: cannot find type `CanGreetComponent` in this scope
+  --> src/main.rs:24:9
+   |
+24 | impl<T> CanGreet {
+   |         ^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:18:17
+   |
+18 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+24 - impl<T> CanGreet {
+24 + impl<T> GreeterComponent {
+   |
+help: you might be missing a type parameter
+   |
+24 | impl<T, CanGreetComponent> CanGreet {
+   |       +++++++++++++++++++
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:24:9
+   |
+23 |   #[cgp_impl(new GreetWith<T>)]
+   |  ______________________________-
+24 | | impl<T> CanGreet {
+   | |         ^^^^^^^-
+   | |_________|______|
+   |           |      help: remove the unnecessary generics
+   |           expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:19:11
+   |
+19 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:25:5
+   |
+20 |     fn greet(&self);
+   |     ---------------- `&self` used in trait
+...
+25 |     fn greet(&self) {}
+   |     ^^^^^^^^^^^^^^^ expected `&self` in impl
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_impl(new GreetWith<T>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `GreetWith` type and use it in the type definition
+   |
+23 | #[cgp_impl(new GreetWith<T, __Context__>)]
+   |                           +++++++++++++
+
+error[E0599]: the method `greet` exists for struct `App`, but its trait bounds were not satisfied
+  --> src/main.rs:37:9
+   |
+23 | #[cgp_impl(new GreetWith<T>)]
+   |                --------- doesn't satisfy `GreetWith<u32>: Greeter<App>`
+...
+28 | pub struct App;
+   | -------------- method `greet` not found for this struct because it doesn't satisfy `App: CanGreet`
+...
+37 |     App.greet();
+   |         ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Greeter`
+  --> src/main.rs:20:5
+   |
+19 | pub trait CanGreet {
+20 |     fn greet(&self);
+   |     ^^^^^^^^^^^^^^^^
+21 | }
+   |
+note: trait bound `GreetWith<u32>: Greeter<App>` was not satisfied
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: the trait `Greeter` must be implemented
+  --> src/main.rs:19:1
+   |
+19 | / pub trait CanGreet {
+20 | |     fn greet(&self);
+21 | | }
+   | |_^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanGreet` defines an item `greet`, perhaps you need to implement it
+  --> src/main.rs:19:1
+   |
+19 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+20 |     fn greet(&self);
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+37 -     App.greet();
+37 +     App::greet();
+   |
+
+Some errors have detailed explanations: E0107, E0186, E0207, E0425, E0599.
+For more information about an error, try `rustc --explain E0107`.

@@ -1,0 +1,44 @@
+error[E0599]: the method `describe` exists for enum `__PartialShape<IsPresent, IsPresent>`, but its trait bounds were not satisfied
+  --> src/main.rs:35:34
+   |
+23 | pub enum Shape {
+   | -------------- method `describe` not found for this enum because it doesn't satisfy `_: IsProviderFor<DescriberComponent, __PartialShape<IsPresent, IsPresent>>` or `__PartialShape<IsPresent, IsPresent>: CanDescribe`
+...
+35 |     let _ = shape.to_extractor().describe();
+   |                                  ^^^^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Describer`
+  --> src/main.rs:30:5
+   |
+29 | pub trait CanDescribe {
+30 |     fn describe(&self) -> String;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+31 | }
+   |
+note: trait bound `Shape: IsProviderFor<DescriberComponent, __PartialShape<IsPresent, IsPresent>>` was not satisfied
+  --> src/main.rs:22:10
+   |
+22 | #[derive(CgpData)]
+   |          ^^^^^^^ type parameter would need to implement `IsProviderFor`
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: consider manually implementing the trait to avoid undesired bounds
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanDescribe` defines an item `describe`, perhaps you need to implement it
+  --> src/main.rs:29:1
+   |
+29 | pub trait CanDescribe {
+   | ^^^^^^^^^^^^^^^^^^^^^
+30 |     fn describe(&self) -> String;
+   = note: this error originates in the derive macro `CgpData` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+35 -     let _ = shape.to_extractor().describe();
+35 +     let _ = __PartialShape::<IsPresent, IsPresent>::describe();
+   |
+
+For more information about this error, try `rustc --explain E0599`.

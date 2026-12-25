@@ -11,9 +11,9 @@
 
 `cargo cgp check` stands in for `cargo check`, compiling your workspace through a `rustc` wrapper
 that recognizes CGP's errors and rewrites them, much as Clippy layers its own analysis on top of
-`rustc`. `cargo cgp check` leads with the root cause for the classes it recognizes, and the tool
-does not yet reshape every class. Alongside it, `cargo cgp expand` shows the Rust your CGP macros
-generate, with CGP's type-level constructs spelled the way you wrote them.
+`rustc`. `cargo cgp check` leads with the root cause for the classes it recognizes. Alongside it,
+`cargo cgp expand` shows the Rust your CGP macros generate, with CGP's type-level constructs spelled
+the way you wrote them.
 
 **[Website](https://contextgeneric.dev/docs/tooling/cargo-cgp/) · [Installation](https://contextgeneric.dev/docs/tooling/cargo-cgp/installation) · [Reading the output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output) · [Error codes](https://contextgeneric.dev/docs/tooling/cargo-cgp/error-codes) · [crates.io](https://crates.io/crates/cargo-cgp)**
 
@@ -70,8 +70,8 @@ check_components! {
 }
 ```
 
-Plain `cargo check` reports an unsatisfied bound on a generated check trait, and leaves you to work
-out the field from the type and the chain from its notes:
+Plain `cargo check` reports an unsatisfied bound on a generated check trait and leaves you to work
+out the field from the type and the chain in its notes:
 
 ```text
 error[E0277]: the trait bound `Rectangle: CanUseComponent<AreaCalculatorComponent>` is not satisfied
@@ -79,8 +79,10 @@ error[E0277]: the trait bound `Rectangle: CanUseComponent<AreaCalculatorComponen
    |         AreaCalculatorComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
-help: the trait `HasField<Symbol<6, Chars<'h', Chars<'e', Chars<'i', Chars<'g', Chars<_, cgp::macro_prelude::Chars<'t', Nil>>>>>>>>` is not implemented for `Rectangle`
-      but trait `HasField<Symbol<5, Chars<'w', Chars<'i', Chars<'d', Chars<'t', Chars<_, Nil>>>>>>>` is implemented for it
+help: the trait `HasField<Symbol<6, Chars<..>>>` is not implemented for `Rectangle`
+      but trait `HasField<Symbol<5, Chars<..>>>` is implemented for it
+   = note: required for `UseContext` to implement `FieldGetter<Rectangle, Symbol<6, Chars<..>>>`
+   = note: required for `CopyField` to implement `ValueGetter<Rectangle, Symbol<6, Chars<..>>>`
 note: required for `RectangleArea` to implement `IsProviderFor<AreaCalculatorComponent, Rectangle>`
    = note: required for `Rectangle` to implement `CanUseComponent<AreaCalculatorComponent>`
 note: required by a bound in `__CheckRectangle`
@@ -99,8 +101,10 @@ error[E0277]: [CGP-E001] missing field `height` on `Rectangle`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
              └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
-               └─ [CGP-E110] missing field `height` on `Rectangle`
-   = help: add the field `height: f64` to `Rectangle`
+               └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("height")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("height")>` for `UseContext`
+                   └─ [CGP-E110] missing field `height` on `Rectangle`
+   = help: add the field `height` to `Rectangle`
 ```
 
 The Rust error code stays, so `rustc --explain E0277` still works, and the
@@ -136,14 +140,14 @@ The flake at the repository root builds both binaries against the pinned nightly
 they run without rustup:
 
 ```sh
-nix profile install github:contextgeneric/cargo-cgp/v0.1.0
+nix profile install github:contextgeneric/cargo-cgp/v0.2.0
 ```
 
 To try the tool without installing it, run the flake from your project's directory. Everything after
 `--` goes to the check, and your project's toolchain and `target/` stay untouched:
 
 ```sh
-nix run github:contextgeneric/cargo-cgp/v0.1.0 -- check
+nix run github:contextgeneric/cargo-cgp/v0.2.0 -- check
 ```
 
 The [installation guide](https://contextgeneric.dev/docs/tooling/cargo-cgp/installation) covers updating,
@@ -203,18 +207,20 @@ Run the checks from the repository root:
 
 ```sh
 cargo build
-cargo +nightly-2026-11-16 fmt --all -- --check
+cargo +nightly-2026-12-18 fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace --document-private-items
 cargo test
 cargo test -p cargo-cgp-ui-tests --test ui -- --threads default --iterations 3
 ```
 
-The driver builds only with the pinned nightly that carries `rustc-dev`, so the first command needs
-the `nightly-2026-11-16` toolchain from `rust-toolchain.toml`, and CI installs that exact channel.
-`cargo test` includes the UI snapshot suite and expects a sibling `cgp` checkout at `../cgp`. The
-last command runs the suite again with rustc's own thread count, three times over, to check that the
-output does not depend on the threads.
+The driver and the crates under `crates/rustc/` and `crates/emitter/` build only with the pinned
+nightly that carries `rustc-dev`, so the first command needs the `nightly-2026-12-18` toolchain from
+`rust-toolchain.toml`, and CI installs that exact channel. `cargo test` includes the UI snapshot
+suite, which expects a sibling `cgp` checkout at `../cgp` and a sibling `cgp-crates` checkout at
+`../cgp-crates`, where one of its auxiliary crates finds an error backend. The last command runs the
+suite again with rustc's own thread count, three times over, to check that the output does not
+depend on the threads.
 
 ## Learn more
 

@@ -1,0 +1,41 @@
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:31:13
+   |
+31 |     log_info!(user = user; "implicit");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
+
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:37:13
+   |
+37 |     log_info!(user = make_user(); "call");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
+
+error[E0277]: [CGP-E083] the log field `who` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:43:13
+   |
+43 |     log_info!(who = user, r#type = 1_u32; "key");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?who`
+
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:49:13
+   |
+49 |     log_info!(user = user; "references");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
+
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:55:18
+   |
+55 |     log_any_level!(level, user = user; "any");
+   |                  ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
+
+For more information about this error, try `rustc --explain E0277`.

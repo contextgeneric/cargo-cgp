@@ -1,0 +1,86 @@
+error[E0277]: [CGP-E039] the impl of `Greeter` for `GreetRaw` is written without `#[cgp_provider]`
+  --> src/main.rs:29:36
+   |
+29 | impl<Context> Greeter<Context> for GreetRaw {
+   |                                    ^^^^^^^^
+   |
+   = help: add `#[cgp_provider]` to the impl of `Greeter`, or write the provider with `#[cgp_impl]`
+
+error[E0599]: the method `greet` exists for struct `Direct`, but its trait bounds were not satisfied
+  --> src/main.rs:52:12
+   |
+27 | pub struct GreetRaw;
+   | ------------------- doesn't satisfy `GreetRaw: IsProviderFor<GreeterComponent, Direct>`
+...
+35 | pub struct Direct;
+   | ----------------- method `greet` not found for this struct because it doesn't satisfy `Direct: CanGreet`
+...
+52 |     Direct.greet();
+   |            ^^^^^
+   |
+note: trait bound `GreetRaw: IsProviderFor<GreeterComponent, Direct>` was not satisfied
+  --> src/main.rs:37:1
+   |
+37 | / delegate_components! {
+38 | |     Direct {
+   | |     ------
+39 | |         GreeterComponent: GreetRaw,
+40 | |     }
+41 | | }
+   | | ^ unsatisfied trait bound introduced here
+   | |_|
+   |
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanGreet` defines an item `greet`, perhaps you need to implement it
+  --> src/main.rs:23:1
+   |
+23 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+24 |     fn greet(&self) -> String;
+   = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `greet` exists for struct `Joined`, but its trait bounds were not satisfied
+  --> src/main.rs:53:12
+   |
+27 | pub struct GreetRaw;
+   | ------------------- doesn't satisfy `GreetRaw: IsProviderFor<GreeterComponent, Joined>`
+...
+43 | pub struct Joined;
+   | ----------------- method `greet` not found for this struct because it doesn't satisfy `Joined: CanGreet`
+...
+53 |     Joined.greet();
+   |            ^^^^^
+   |
+note: trait bound `GreetRaw: IsProviderFor<GreeterComponent, Joined>` was not satisfied
+  --> src/main.rs:45:1
+   |
+45 | / delegate_components! {
+46 | |     Joined {
+   | |     ------
+47 | |         namespace AppNamespace;
+48 | |     }
+49 | | }
+   | | ^ unsatisfied trait bound introduced here
+   | |_|
+   |
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanGreet` defines an item `greet`, perhaps you need to implement it
+  --> src/main.rs:23:1
+   |
+23 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+24 |     fn greet(&self) -> String;
+   = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

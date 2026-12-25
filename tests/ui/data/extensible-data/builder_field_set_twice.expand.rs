@@ -185,6 +185,21 @@ impl<__F0__: MapType> HasField<Symbol!("port")> for __PartialConfig<__F0__, IsPr
         &self.port
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialConfig<__F0__, __F1__> {
+    type Delegate = Config;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialConfig<__F0__, __F1__>
+where
+    Config: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct DefaultHost;
 impl<Context, Code, Builder> Computer<Context, Code, &Builder> for DefaultHost {
     type Output = String;

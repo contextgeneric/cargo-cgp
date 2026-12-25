@@ -1,0 +1,25 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasErrorType` of the context, but the provider `GreetHello` does not declare it
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error: the type `Result<(), <__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
+  --> src/main.rs:25:24
+   |
+25 |     fn greet(&self) -> Result<(), <Self as HasErrorType>::Error> {
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0276]: impl has stricter requirements than trait
+  --> src/main.rs:25:5
+   |
+20 |     fn greet(&self) -> Result<(), Error>;
+   |     ------------------------------------- definition of `greet` from trait
+...
+25 |     fn greet(&self) -> Result<(), <Self as HasErrorType>::Error> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ impl has extra requirement `Result<(), <__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
+
+Some errors have detailed explanations: E0276, E0277.
+For more information about an error, try `rustc --explain E0276`.

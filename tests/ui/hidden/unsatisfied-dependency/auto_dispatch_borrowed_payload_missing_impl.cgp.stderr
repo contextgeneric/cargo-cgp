@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E003] the payload `&Square` of the variant `Square` does not implement `HasArea`
+  --> src/main.rs:39:35
+   |
+39 |     let _ = Shape::Circle(Circle).area();
+   |                                   ^^^^
+   |
+   = note: root cause: [CGP-E130] the payload `&Square` of the variant `Square` does not implement `HasArea`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             └─ [CGP-E105] the dispatch of `area` to the variant `Square`
+               └─ [CGP-E130] the payload `&Square` of the variant `Square` does not implement `HasArea`
+   = help: hold `&Square` in a payload struct, as `Square(Square)` with `pub struct Square(pub &Square);`, and implement `HasArea` for `Square`; an impl for `&Square` conflicts with the macro's blanket impl
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,54 @@
+error[E0277]: `?` couldn't convert the error to `<Context as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:26:31
+   |
+26 |         Ok(text.parse::<u16>()?)
+   |                 --------------^ the trait `From<ParseIntError>` is not implemented for `<Context as cgp::prelude::HasErrorType>::Error`
+   |                 |
+   |                 this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+25 |     fn parse_port(&self, text: &str) -> Result<u16, Error> where <Context as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
+   |                                                            +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `Context: CanRaiseErrorWithContext<_>` is not satisfied
+  --> src/main.rs:34:29
+   |
+34 |         text.parse::<u16>().raise_error()
+   |                             ^^^^^^^^^^^ the trait `ErrorRaiserWithContext<Context, _>` is not implemented for `Context`
+   |
+help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:14:1
+   |
+14 |   #[cgp_component(ErrorRaiserWithContext)]
+   |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^^^^^^^^^^^^
+   | | |
+   | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserWithContextComponent>`
+   | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserWithContextComponent, _, _>`
+15 | | #[prefix(@cgp.core.error in DefaultNamespace)]
+16 | | #[derive_delegate(UseDelegate<SourceError>)]
+17 | | #[use_type(HasErrorType.Error)]
+18 | | pub trait CanRaiseErrorWithContext<SourceError> {
+   | |_______________________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<_>>::Delegate: ErrorRaiserWithContext<_, _>`
+   = note: required for `Context` to implement `CanRaiseErrorWithContext<_>`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `?` couldn't convert the error to `String`
+  --> src/main.rs:51:31
+   |
+51 |         Ok(text.parse::<u16>()?)
+   |                 --------------^ the trait `From<ParseIntError>` is not implemented for `String`
+   |                 |
+   |                 this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+   = help: `String` implements trait `From<T>`:
+             From<&String>
+             From<&mut str>
+             From<&str>
+             From<Box<str>>
+             From<Cow<'_, str>>
+             From<char>
+
+For more information about this error, try `rustc --explain E0277`.

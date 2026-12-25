@@ -1,0 +1,13 @@
+//! The leaf that every shipped context wires, for the plain data that belongs to no context.
+
+use cargo_cgp_cause::HasLeafType;
+
+use crate::Leaf;
+
+/// Names the real leaf where no context is at hand, as in `Causes<RealLeaf>`. It only fixes the
+/// type, and wires no component.
+pub enum RealLeaf {}
+
+impl HasLeafType for RealLeaf {
+    type Leaf = Leaf;
+}

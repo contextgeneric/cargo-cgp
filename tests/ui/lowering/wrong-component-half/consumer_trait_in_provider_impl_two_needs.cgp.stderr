@@ -1,0 +1,25 @@
+error[E0107]: [CGP-E032] `CanCalculateArea` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `AreaCalculator`
+  --> src/main.rs:23:6
+   |
+23 | impl CanCalculateArea {
+   |      ^^^^^^^^^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl AreaCalculator` (not `impl CanCalculateArea`)
+
+error[E0271]: [CGP-E001] missing field `width` on `Rectangle`
+  --> src/main.rs:42:9
+   |
+42 |         AreaCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `width` on `Rectangle`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
+             └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
+               └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("width")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("width")>` for `UseContext`
+                   └─ [CGP-E110] missing field `width` on `Rectangle`
+   = help: add the field `width` to `Rectangle`
+
+Some errors have detailed explanations: E0107, E0271.
+For more information about an error, try `rustc --explain E0107`.

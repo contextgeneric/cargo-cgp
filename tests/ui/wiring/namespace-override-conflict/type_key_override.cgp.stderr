@@ -1,0 +1,18 @@
+error[E0119]: [CGP-E011] conflicting wiring: `App` wires type `String`, which `Base` already covers
+  --> src/main.rs:33:9
+   |
+31 |         namespace Base;
+   |                   ---- first implementation here
+32 |
+33 |         String: Second,
+   |         ^^^^^^ conflicting implementation for `App`
+
+error[E0119]: [CGP-E011] conflicting wiring: `Child` wires type `String`, which `Base` already covers
+  --> src/main.rs:40:9
+   |
+39 |     new Child: Base {
+   |                ---- first implementation here
+40 |         String: Second,
+   |         ^^^^^^ conflicting implementation for `String`
+
+For more information about this error, try `rustc --explain E0119`.

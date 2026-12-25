@@ -1,0 +1,83 @@
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:25:17
+   |
+25 |     Ok(read(raw)?)
+   |        ---------^ the trait `From<Misread<'_>>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |        |
+   |        this can't be annotated with `?` because it has type `Result<_, Misread<'_>>`
+   |
+note: `Misread<'_>` needs to implement `Into<<__Context__ as HasErrorType>::Error>`
+  --> src/main.rs:16:1
+   |
+16 | pub struct Misread<'a>(pub &'a str);
+   | ^^^^^^^^^^^^^^^^^^^^^^
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+24 | pub fn ask(&self, raw: &str) -> Result<u16, Error> where <__Context__ as HasErrorType>::Error: From<Misread<'_>> {
+   |                                                    +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:34:17
+   |
+34 |     Ok(read(raw)?)
+   |        ---------^ the trait `From<Misread<'_>>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |        |
+   |        this can't be annotated with `?` because it has type `Result<_, Misread<'_>>`
+   |
+note: `Misread<'_>` needs to implement `Into<<__Context__ as HasErrorType>::Error>`
+  --> src/main.rs:16:1
+   |
+16 | pub struct Misread<'a>(pub &'a str);
+   | ^^^^^^^^^^^^^^^^^^^^^^
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+30 | pub fn ask_declared(&self, raw: &str) -> Result<u16, Error> where <__Context__ as HasErrorType>::Error: From<Misread<'_>>
+   |                                                             +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `__Context__: cgp::prelude::CanRaiseErrorWithContext<_>` is not satisfied
+  --> src/main.rs:40:15
+   |
+40 |     read(raw).raise_error()
+   |               ^^^^^^^^^^^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
+   |
+help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:14:1
+   |
+14 |   #[cgp_component(ErrorRaiserWithContext)]
+   |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^^^^^^^^^^^^
+   | | |
+   | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserWithContextComponent>`
+   | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserWithContextComponent, _, _>`
+15 | | #[prefix(@cgp.core.error in DefaultNamespace)]
+16 | | #[derive_delegate(UseDelegate<SourceError>)]
+17 | | #[use_type(HasErrorType.Error)]
+18 | | pub trait CanRaiseErrorWithContext<SourceError> {
+   | |_______________________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<_>>::Delegate: ErrorRaiserWithContext<_, _>`
+   = note: required for `__Context__` to implement `cgp::prelude::CanRaiseErrorWithContext<_>`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0308]: mismatched types
+  --> src/main.rs:46:14
+   |
+46 |     read(raw).wrap_error("raw")
+   |              ^----------
+   |              |
+   |              expected associated type, found `Misread<'_>`
+   |              arguments to this function are incorrect
+   |
+   = note: expected associated type `<__Context__ as HasErrorType>::Error`
+                       found struct `Misread<'_>`
+   = help: consider constraining the associated type `<__Context__ as HasErrorType>::Error` to `Misread<'_>` or calling a method that returns `<__Context__ as HasErrorType>::Error`
+   = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
+note: method defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+   |
+18 | pub trait CanWrapErrorWithContext<Detail> {
+...
+22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

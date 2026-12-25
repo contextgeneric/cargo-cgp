@@ -1,0 +1,43 @@
+//! The codes of a resolved failure's class. See `cgp-knowledge-base/cargo-cgp/error-code.md`.
+
+// A trait the context cannot use (`CGP-E001` to `CGP-E009`). `CGP-E002` is in `cargo-cgp-rewrite`,
+// which words it too.
+
+/// `CGP-E001`: the consumer trait behind a component is not implemented for the context. Stamped on
+/// a resolved failure whose anchor recovered a CGP consumer trait (a check entry, a consumer-method
+/// call, or a bound on a called function).
+pub const CONSUMER_TRAIT_UNIMPLEMENTED: &str = "CGP-E001";
+
+/// `CGP-E003`: a trait that is not a CGP component, implemented on or required of the context, is
+/// not implemented because a CGP component it depends on fails. Unlike
+/// [`CONSUMER_TRAIT_UNIMPLEMENTED`], the failing trait is a plain wrapper the programmer wrote (a
+/// trait adding a `Send` bound over a CGP consumer supertrait) or a `#[cgp_fn]` blanket trait, so
+/// the message says "the trait", not "the consumer trait".
+pub const WRAPPER_TRAIT_UNIMPLEMENTED: &str = "CGP-E003";
+
+/// `CGP-E004`: a context field the wiring reads has the wrong type. Stamped on a `type mismatch
+/// resolving <Ctx as HasField<Symbol!("f")>>::Value == T` (`E0271`) that the typed resolver traced
+/// through CGP wiring to a `HasField` projection. An owned `#[implicit]` read's `ValueGetter`
+/// projection counts too. The field is present and derived, but its type is not the one a provider
+/// needs.
+pub const FIELD_TYPE_MISMATCH: &str = "CGP-E004";
+
+/// `CGP-E005`: an associated type the context supplies does not match the one a provider requires.
+/// Stamped on a `type mismatch resolving <Ctx as HasErrorType>::Error == AppError` (`E0271`) that
+/// the typed resolver traced through CGP wiring to a projection other than `HasField`'s, most often
+/// a CGP abstract type a context binds one way while a provider pins it another. The sibling of
+/// [`FIELD_TYPE_MISMATCH`].
+pub const ABSTRACT_TYPE_MISMATCH: &str = "CGP-E005";
+
+// Extensible data (`CGP-E050` to `CGP-E059`).
+
+/// `CGP-E050`: an extensible-data operation (a builder, an extractor, or a cast, such as
+/// `build_field`, `downcast`, or `upcast`) is not implemented for the value it is called on,
+/// because a field or variant is not in the state the operation needs, or a data derive is missing.
+/// The headline states that cause. The Rust code stays whatever rustc assigned.
+pub const DATA_OPERATION_UNIMPLEMENTED: &str = "CGP-E050";
+
+/// `CGP-E051`: a builder step, initializer, or composite from `#[builder]` or `#[cgp_builder]`
+/// cannot run on the value of its call. The headline states the cause. The Rust code stays
+/// whatever rustc assigned.
+pub const BUILDER_STEP_UNIMPLEMENTED: &str = "CGP-E051";

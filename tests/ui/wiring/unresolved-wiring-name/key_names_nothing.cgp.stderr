@@ -1,0 +1,23 @@
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:31:9
+   |
+31 |         Missing: GreetHello,
+   |         ^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+31 |         Missing<Missing>: GreetHello,
+   |                +++++++++
+
+error[E0425]: cannot find type `AbsentComponent` in this scope
+  --> src/main.rs:32:9
+   |
+32 |         AbsentComponent: GreetHello,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+32 |         AbsentComponent<AbsentComponent>: GreetHello,
+   |                        +++++++++++++++++
+
+For more information about this error, try `rustc --explain E0425`.

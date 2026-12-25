@@ -1,4 +1,5 @@
-//! Tests that run the built driver binary, for the behavior that lives in its entrypoint.
+//! Tests that run the built driver binary, for the behavior of its entrypoint and of the emitter
+//! that it installs.
 
 /// A non-Unicode argument is reported as rustc reports one, not a panic. rustc's own ICE hook reads
 /// `env::args` when `RUST_BACKTRACE` is unset, so the case is run with it unset.
@@ -80,4 +81,61 @@ fn a_closed_stdout_ends_the_driver_quietly() {
         .map(|entry| entry.expect("a directory entry").file_name())
         .collect();
     assert!(leftovers.is_empty(), "{leftovers:?}");
+}
+
+/// Run the driver as cargo's wrapper does, on `source` from its standard input, and return what it
+/// writes to stderr.
+fn compile(source: &str, flags: &[&str]) -> String {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    let mut driver = Command::new(env!("CARGO_BIN_EXE_cargo-cgp-driver"))
+        .args([
+            "/toolchain/bin/rustc",
+            "-",
+            "--crate-type=lib",
+            "--emit=metadata",
+        ])
+        .args(flags)
+        .current_dir(env!("CARGO_TARGET_TMPDIR"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("running the driver");
+    let mut stdin = driver.stdin.take().expect("stdin is piped");
+    stdin
+        .write_all(source.as_bytes())
+        .expect("writing the source");
+    drop(stdin);
+    let output = driver.wait_with_output().expect("waiting for the driver");
+    String::from_utf8(output.stderr).expect("the driver writes UTF-8")
+}
+
+// Concern: each output format has an emitter of its own, which buffers every diagnostic until it is
+//   dropped. Cargo asks for JSON alone, so no UI fixture would show that the emitter for
+//   human-readable output is not installed or loses what it holds.
+// Property: for each output format, a direct run prints an error of the analysis once, in that
+//   format and with the tool's edit.
+// Sample: a trait with more implementors than rustc lists needs no CGP. The tool cuts the list back
+//   to rustc's length, which the `--verbose` that the driver passes lifts.
+#[test]
+fn each_output_format_prints_the_edited_error() {
+    let source = "pub trait Area {}
+        impl Area for u8 {} impl Area for u16 {} impl Area for u32 {} impl Area for u64 {}
+        impl Area for i8 {} impl Area for i16 {} impl Area for i32 {} impl Area for i64 {}
+        impl Area for f32 {} impl Area for f64 {}
+        pub fn measure<T: Area>(_: T) {}
+        pub fn run() { measure(\"wide\") }";
+    let header = "error[E0277]: the trait bound `&str: Area` is not satisfied";
+    for (flag, opening) in [
+        ("--color=never", header),
+        ("--error-format=json", r#"{"$message_type":"diagnostic","#),
+    ] {
+        let stderr = compile(source, &[flag]);
+        assert!(stderr.starts_with(opening), "{flag}: {stderr}");
+        // The JSON form carries the human-readable one as its rendered text.
+        assert_eq!(stderr.matches(header).count(), 1, "{flag}: {stderr}");
+        assert!(stderr.contains("and 2 others"), "{flag}: {stderr}");
+    }
 }

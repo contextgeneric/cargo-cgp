@@ -1,0 +1,9 @@
+error[E0599]: [CGP-E072] the builder step `build_config` runs on `__Context__`, the output of `build_database` in the chain that `#[use_builder]` declares
+  --> src/main.rs:47:17
+   |
+47 |     with_config.build_config()
+   |                 ^^^^^^^^^^^^
+   |
+   = help: call `build_database` first, as the chain declares
+
+For more information about this error, try `rustc --explain E0599`.

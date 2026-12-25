@@ -45,13 +45,13 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, _>>: IsProviderFo
     = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
               IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
               IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
               IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
               IsProviderFor<ErrorTypeProviderComponent, __Context__>
-              IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
-              IsProviderFor<HandlerComponent, __Context__, (Code, Input)>
-            and 9 others
+            and 15 others
 note: required for `App` to implement `IsProviderFor<HandlerComponent, App, (ReadName, _)>`
    --> src/main.rs:87:1
     |
@@ -78,13 +78,13 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, _>>: IsProviderFo
     = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
               IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
               IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
               IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
               IsProviderFor<ErrorTypeProviderComponent, __Context__>
-              IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
-              IsProviderFor<HandlerComponent, __Context__, (Code, Input)>
-            and 9 others
+            and 15 others
 note: required for `App` to implement `IsProviderFor<HandlerComponent, App, (ReadName, _)>`
    --> src/main.rs:87:1
     |
@@ -107,8 +107,9 @@ note: required by a bound in `<__Context__ as CanHandle<Code, Input>>`
  14 | | #[prefix(@cgp.extra.handler in DefaultNamespace)]
  15 | | #[derive_delegate(UseDelegate<Code>)]
  16 | | #[derive_delegate(UseInputDelegate<Input>)]
- 17 | | #[use_type(HasErrorType.Error)]
- 18 | | pub trait CanHandle<Code, Input> {
+ 17 | | #[derive_dispatch]
+ 18 | | #[use_type(HasErrorType.Error)]
+ 19 | | pub trait CanHandle<Code, Input> {
     | |________________________________^ required by this bound in `<__Context__ as CanHandle<Code, Input>>`
     = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
@@ -128,13 +129,13 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, _>>: IsProviderFo
     = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
               IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
               IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
               IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
               IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
               IsProviderFor<ErrorTypeProviderComponent, __Context__>
-              IsProviderFor<ErrorWrapperComponent, __Context__, Detail>
-              IsProviderFor<HandlerComponent, __Context__, (Code, Input)>
-            and 9 others
+            and 15 others
 note: required for `App` to implement `IsProviderFor<HandlerComponent, App, (ReadName, (&str, u8, bool, char, u8, f32))>`
    --> src/main.rs:87:1
     |
@@ -157,8 +158,9 @@ note: required by a bound in `<__Context__ as CanHandle<Code, Input>>`
  14 | | #[prefix(@cgp.extra.handler in DefaultNamespace)]
  15 | | #[derive_delegate(UseDelegate<Code>)]
  16 | | #[derive_delegate(UseInputDelegate<Input>)]
- 17 | | #[use_type(HasErrorType.Error)]
- 18 | | pub trait CanHandle<Code, Input> {
+ 17 | | #[derive_dispatch]
+ 18 | | #[use_type(HasErrorType.Error)]
+ 19 | | pub trait CanHandle<Code, Input> {
     | |________________________________^ required by this bound in `<__Context__ as CanHandle<Code, Input>>`
     = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

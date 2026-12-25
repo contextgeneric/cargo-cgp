@@ -96,32 +96,28 @@ where
 {}
 impl<__Context__> Counter<__Context__> for ReadCount
 where
-    __Context__: HasField<Symbol!("count"), Value = u32>
-        + HasField<Symbol!("count"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("count"), Value = u32>,
+    CopyField: ValueGetter<__Context__, Symbol!("count"), Value = u64>,
 {
     fn small(__context__: &__Context__) -> u32 {
-        let count: u32 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("count")>,
-            ),
-        );
+        let count: u32 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("count"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
         count
     }
     fn large(__context__: &__Context__) -> u64 {
-        let count: u64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("count")>,
-            ),
-        );
+        let count: u64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("count"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
         count
     }
 }
 impl<__Context__> IsProviderFor<CounterComponent, __Context__, ()> for ReadCount
 where
-    __Context__: HasField<Symbol!("count"), Value = u32>
-        + HasField<Symbol!("count"), Value = u64>,
+    CopyField: ValueGetter<__Context__, Symbol!("count"), Value = u32>,
+    CopyField: ValueGetter<__Context__, Symbol!("count"), Value = u64>,
 {}
 ///Provider `ReadCount` for [`Counter`].
 pub struct ReadCount;

@@ -1,0 +1,14 @@
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:27:42
+   |
+22 | macro_rules! validator {
+...
+27 |                 let _error: Option<Self::Error> = None;
+   |                                          ^^^^^
+...
+34 | validator!(ValidateFirst);
+   | ------------------------- in this macro invocation
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+For more information about this error, try `rustc --explain E0220`.

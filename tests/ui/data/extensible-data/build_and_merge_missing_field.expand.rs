@@ -107,6 +107,19 @@ impl HasField<Symbol!("db_path")> for __PartialDb<IsPresent> {
         &self.db_path
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialDb<__F0__> {
+    type Delegate = Db;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialDb<__F0__>
+where
+    Db: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct BuildDb;
 impl<Context, Code, Input> Computer<Context, Code, Input> for BuildDb {
     type Output = Db;
@@ -294,6 +307,20 @@ impl<__F0__: MapType> HasField<Symbol!("url")> for __PartialApp<__F0__, IsPresen
         &self.url
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialApp<__F0__, __F1__> {
+    type Delegate = App;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialApp<__F0__, __F1__>
+where
+    App: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct AppBuilder;
 impl DelegateComponent<ComputerComponent> for AppBuilder {
     type Delegate = BuildAndMergeOutputs<App, Product![BuildDb, BuildHttp]>;
@@ -426,3 +453,16 @@ impl HasField<Symbol!("timeout_url")> for __PartialHttp<IsPresent> {
         &self.timeout_url
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialHttp<__F0__> {
+    type Delegate = Http;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialHttp<__F0__>
+where
+    Http: IsProviderFor<__Component__, __Context__, __Params__>,
+{}

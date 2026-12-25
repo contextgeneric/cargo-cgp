@@ -1,0 +1,10 @@
+error[E0277]: [CGP-E036] the provider trait `Shipper` requires `Labelled` and `FreightType` of the context, but the provider `ShipNothing` does not declare them
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_impl(new ShipNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Labelled)]`
+   = help: import it with `#[use_type(FreightType.Freight)]`
+
+For more information about this error, try `rustc --explain E0277`.

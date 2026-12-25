@@ -1,0 +1,32 @@
+[package]
+name         = "cargo-cgp-diagnosis-plan"
+description  = "The message of a resolved CGP failure, composed from its class and its root causes, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-bounds = { workspace = true }
+cargo-cgp-cause = { workspace = true }
+cargo-cgp-coded-header = { workspace = true }
+cargo-cgp-graph = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
+cargo-cgp-leaf = { workspace = true }
+cargo-cgp-phrase = { workspace = true }
+cargo-cgp-plan = { workspace = true }
+cargo-cgp-rewrite = { workspace = true }
+cgp = { workspace = true }
+
+[dev-dependencies]
+# The parts of a cause and of a failure that the tests build.
+cargo-cgp-fields = { workspace = true }
+cargo-cgp-partial = { workspace = true }
+
+[lints]
+workspace = true

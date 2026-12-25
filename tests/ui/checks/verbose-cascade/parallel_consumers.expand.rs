@@ -12,7 +12,7 @@
 //! through its own getter and provider. With no subsuming chain to prefer, the representative is
 //! the first check entry (`AreaCalculatorComponent`), a deterministic choice that does not flip on
 //! entry order. This pins the parallel counterpart of the subsuming coalescing the cascade fixtures
-//! pin.
+//! pin. The note draws the two chains as the branches of one root branch.
 //!
 //! CGP error class:
 //! https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/verbose-cascade.md.
@@ -172,12 +172,12 @@ where
     __Context__: HasField<Symbol!("height"), Value = f64>,
 {
     fn width(&self) -> f64 {
-        ::core::clone::Clone::clone(
+        copy_value(
             HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("width")>),
         )
     }
     fn height(&self) -> f64 {
-        ::core::clone::Clone::clone(
+        copy_value(
             HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("height")>),
         )
     }
@@ -190,7 +190,7 @@ where
     __Context__: HasField<Symbol!("height"), Value = f64>,
 {
     fn height(&self) -> f64 {
-        ::core::clone::Clone::clone(
+        copy_value(
             HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("height")>),
         )
     }

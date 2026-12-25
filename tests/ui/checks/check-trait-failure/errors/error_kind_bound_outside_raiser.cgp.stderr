@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] the trait bound `ConfigError: ErrorImplKind` is not satisfied
+  --> src/main.rs:39:27
+   |
+39 | check_components! { App { ClassifierComponent: ConfigError, } }
+   |                           ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `ConfigError: ErrorImplKind` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanClassify<ConfigError>` for context `App`
+             └─ [CGP-E102] provider trait impl `Classifier<ConfigError>` with context `App` for provider `ClassifyKind`
+               └─ [CGP-E117] the trait bound `ConfigError: ErrorImplKind` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.

@@ -232,6 +232,43 @@ for __PartialRefShape<'__a__, __R__, __F0__, IsPresent> {
         }
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialShape<__F0__, __F1__> {
+    type Delegate = Shape;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialShape<__F0__, __F1__>
+where
+    Shape: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialRefShape<'__a__, __R__, __F0__, __F1__> {
+    type Delegate = Shape;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefShape<'__a__, __R__, __F0__, __F1__>
+where
+    Shape: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub fn by_reference(shape: &Shape) {
     let _: f64 = match shape
         .extractor_ref()

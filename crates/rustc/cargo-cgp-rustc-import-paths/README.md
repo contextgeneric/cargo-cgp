@@ -1,0 +1,40 @@
+[![Crates.io](https://img.shields.io/crates/v/cargo-cgp-rustc-import-paths.svg)](https://crates.io/crates/cargo-cgp-rustc-import-paths)
+[![Docs.rs](https://docs.rs/cargo-cgp-rustc-import-paths/badge.svg)](https://docs.rs/cargo-cgp-rustc-import-paths)
+
+# cargo-cgp-rustc-import-paths
+
+**How [`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain, writes the `use`
+line of a fix.**
+
+Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
+explains the compiler errors that a mistake in wiring them gives. A fix often names an item that the
+program has not imported. The crate that defines the item is often one that the program does not
+depend on itself, and re-exports it through another. This crate searches the public modules of the
+direct dependencies for the shortest path to it:
+
+```rust
+#![feature(rustc_private)]
+
+use cargo_cgp_rustc_import_paths::import_path;
+use cargo_cgp_rustc_testing::with_subject;
+
+with_subject("", "Subject = UseType<u8>", |tcx, ty, _| {
+    let item = ty.ty_adt_def().expect("a struct").did();
+    assert_eq!(import_path(tcx, item).as_deref(), Some("cgp::prelude::UseType"));
+});
+```
+
+An item of the program itself has the path of its declaration, even where a module on that path is
+private. The search goes through a few levels of modules and stops there, so an item that is public
+only deeper has no path. `has_one_import_path` tells whether the choice is clear, and
+`public_dependency_path` searches by a condition of the caller.
+
+The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
+`cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
+`cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This
+crate is published so that the tool's other crates can depend on it. Its API serves those crates
+alone, so it may change in any release. To read CGP's errors this way, install `cargo-cgp` instead.
+
+The [CGP website](https://contextgeneric.dev/) explains how to
+[read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output), and
+teaches CGP itself.

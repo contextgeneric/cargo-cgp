@@ -1,0 +1,42 @@
+error[E0277]: the trait bound `Greetings: DelegateComponent<u8>` is not satisfied
+  --> src/main.rs:63:9
+   |
+63 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<u8>` is not implemented for `Greetings`
+  --> src/main.rs:47:1
+   |
+47 | pub struct Greetings;
+   | ^^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             `App` implements `DelegateComponent<GreeterComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerRefComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerRefComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerRefComponent>`
+             `MatchFirstWithFieldHandlersInputs<Provider>` implements `DelegateComponent<(Input, Args)>`
+           and 62 others
+note: required for `Greet` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:33:1
+   |
+33 | #[cgp_impl(new Greet)]
+   | ^^^^^^^^^^^^^^^^^^^^^^
+...
+36 |     Self: HasGreetings<Table: DelegateComponent<u8>>,
+   |                               --------------------- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:61:1
+   |
+61 | / check_components! {
+62 | |     App {
+63 | |         GreeterComponent,
+64 | |     }
+65 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

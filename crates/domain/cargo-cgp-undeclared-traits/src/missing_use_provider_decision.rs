@@ -1,0 +1,160 @@
+//! Deciding which inner provider a body calls without importing it (`[CGP-E031]`).
+//!
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md`.
+
+use cargo_cgp_facts::{
+    BodyCall, CanListBodyCalls, CanListBoundedTypes, CanListTraitParams, CanNameItem,
+    CanNameTypeParam, CanPrintTyByOwnName, CanReadComponentKey, CanReadImplHeader,
+    CanRecognizeMacroImpl, HasBodyCallTypes, HasCallType, HasDefIdType, HasImplHeaderType,
+    HasSpanType, HasTyType, ImplHeader, TraitParam, WrittenType,
+};
+use cgp::prelude::*;
+
+use crate::{
+    CanFindImplParam, CanListTraitFunctions, CanReadFixedArguments, HasTraitFunctionType,
+    MissingUseProvider, TraitFunction,
+};
+
+/// The type parameter that the call at `caret` takes for an inner provider, with the provider trait
+/// to import it by, or `None` when the failure of the call has another cause.
+///
+/// When several calls share the caret, the last whose qualifier names a definition decides. That
+/// qualifier has to be a type parameter other than the context of the impl, and the call in the
+/// impl of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`.
+///
+/// A parameter that is no inner provider, such as one of the component, reads as one.
+#[cgp_fn]
+#[uses(
+    CanListBodyCalls,
+    CanRecognizeMacroImpl,
+    CanReadImplHeader,
+    CanReadComponentKey,
+    CanNameTypeParam,
+    CanNameItem,
+    CalledProviderTrait,
+    CanFindImplParam,
+    CanListBoundedTypes,
+    WriteUseProviderBound
+)]
+#[use_type(
+    HasDefIdType.DefId,
+    HasSpanType.Span,
+    HasImplHeaderType.{open ImplHeader},
+    HasBodyCallTypes.{open BodyCall, open WrittenType},
+    HasTraitFunctionType.{open TraitFunction},
+)]
+pub fn classify_missing_use_provider(&self, caret: Span) -> Option<MissingUseProvider> {
+    let calls: Vec<BodyCall> = self.body_calls_at(caret);
+    let (call, param) = calls.iter().rev().find_map(|call| match call.qualifier? {
+        WrittenType::Param(param) => Some((call, Some(param))),
+        WrittenType::Definition => Some((call, None)),
+        WrittenType::ImplSelf(_) | WrittenType::Other => None,
+    })?;
+    let param: DefId = param?;
+    let impl_did = call.impl_did?;
+    // `#[use_provider]` goes on these definitions alone. A type parameter of an impl by hand is an
+    // ordinary one.
+    if !self.is_definition_impl(impl_did) {
+        return None;
+    }
+    let header: ImplHeader = self.impl_header(impl_did);
+    let inner = self.item_name(param);
+    let context = self
+        .component_key_of(header.trait_did)
+        .and(header.first_argument);
+    // The `Self` of a provider is written as this parameter, and a trait that it lacks is a
+    // dependency for `#[uses]`.
+    if context.and_then(|context| self.type_param_name(context)) == Some(inner.clone()) {
+        return None;
+    }
+    let called: TraitFunction = self.called_provider_trait(header.trait_did, &call.function)?;
+    let bounded = self.types_bounded_by(impl_did, called.trait_did);
+    // Imported already, so the call fails for another reason.
+    if bounded
+        .into_iter()
+        .any(|ty| self.type_param_name(ty).as_ref() == Some(&inner))
+    {
+        return None;
+    }
+    let inner_type = self.impl_param(impl_did, param);
+    let leading = inner_type.zip(context);
+    let (provider_trait, unresolved) = self.write_use_provider_bound(call.call, &called, leading);
+    Some(MissingUseProvider {
+        inner,
+        provider_trait,
+        unresolved,
+    })
+}
+
+/// The provider trait whose function `name` an inner provider is called for: `own_trait`, which the
+/// impl around the call implements, when it is a provider trait with that function, or else the
+/// only provider trait that has one.
+#[cgp_fn]
+#[uses(CanListTraitFunctions, CanReadComponentKey)]
+#[use_type(HasDefIdType.DefId, HasTraitFunctionType.{open TraitFunction})]
+pub fn called_provider_trait(&self, own_trait: DefId, name: &str) -> Option<TraitFunction> {
+    let functions: Vec<TraitFunction> = self.trait_functions(name);
+    let mut of_providers = functions
+        .iter()
+        .filter(|declared| self.component_key_of(declared.trait_did).is_some());
+    let own = of_providers
+        .clone()
+        .find(|declared| declared.trait_did == own_trait);
+    if let Some(own) = own {
+        return Some(*own);
+    }
+    let only = of_providers.next()?;
+    of_providers.next().is_none().then_some(*only)
+}
+
+/// The bound that `#[use_provider(…)]` writes for the provider trait of `called`, without the
+/// context, which the attribute supplies: `AreaCalculator<Shape>`. Each further parameter has the
+/// argument that `call` fixes. It may name a parameter of the impl, since the attribute stands on
+/// that impl. The names of those that stay open are given beside the bound. `leading` holds the
+/// inner provider and the context, when both are types of the impl.
+///
+/// The trait has the name of its declaration, also where its crate makes it public under another.
+///
+/// `(None, [])` when the trait takes parameters beside the context, and one of them is a lifetime
+/// or a constant, or `leading` is not given.
+#[cgp_fn]
+#[uses(
+    CanListTraitParams,
+    CanReadFixedArguments,
+    CanNameItem,
+    CanPrintTyByOwnName
+)]
+#[use_type(HasCallType.Call, HasTyType.Ty, HasTraitFunctionType.{open TraitFunction})]
+pub fn write_use_provider_bound(
+    &self,
+    call: Call,
+    called: &TraitFunction,
+    leading: Option<(Ty, Ty)>,
+) -> (Option<String>, Vec<String>) {
+    let params: Vec<TraitParam> = self.trait_params(called.trait_did);
+    let name = self.item_name(called.trait_did);
+    if params.len() <= 1 {
+        return (Some(name), Vec::new());
+    }
+    let Some((inner, context)) = leading else {
+        return (None, Vec::new());
+    };
+    if params.iter().any(|param| !param.is_type) {
+        return (None, Vec::new());
+    }
+    let fixed = self.fixed_arguments(call, called.function, &[inner, context], false);
+    let mut unresolved = Vec::new();
+    let arguments: Vec<String> = std::iter::zip(params.into_iter().skip(1), fixed)
+        .map(|(param, argument)| match argument {
+            Some(argument) => self.print_ty_by_own_name(argument),
+            None => {
+                unresolved.push(param.name.clone());
+                param.name
+            }
+        })
+        .collect();
+    (
+        Some(format!("{name}<{}>", arguments.join(", "))),
+        unresolved,
+    )
+}

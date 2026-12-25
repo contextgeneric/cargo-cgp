@@ -1,0 +1,9 @@
+error[E0599]: [CGP-E072] the builder step `build_cache` runs on `WithDatabase`, the output of `build_database` in the chain that `#[use_builder]` declares
+  --> src/main.rs:50:25
+   |
+50 |     self.build_config().build_cache().build_database()
+   |                         ^^^^^^^^^^^
+   |
+   = help: call `build_database` first, as the chain declares
+
+For more information about this error, try `rustc --explain E0599`.

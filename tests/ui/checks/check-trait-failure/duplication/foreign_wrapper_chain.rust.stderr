@@ -19,8 +19,13 @@ error[E0599]: the method `handle_api` exists for reference `&App`, but its trait
 note: the candidate is defined in the trait `ApiHandler`
   --> src/main.rs:51:11
    |
+48 | pub trait CanHandleApi<Api> {
+49 |     type Response;
+50 |
 51 |     async fn handle_api(&self, api: PhantomData<Api>) -> Self::Response;
    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+52 | }
+   |
 note: trait bound `App: HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` was not satisfied
   --> src/main.rs:41:1
    |

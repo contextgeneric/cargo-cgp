@@ -1,0 +1,15 @@
+error[E0599]: [CGP-E051] missing wiring for `AuditorComponent` on `App`
+  --> src/main.rs:40:33
+   |
+40 |     let _: App = App::builder().build_audited_cache().finalize_build();
+   |                                 ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `AuditorComponent` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildAuditedCache` for the builder of `App` with no field set
+             └─ [CGP-E104] trait impl `MakeAuditedCache` for the builder of `App` with no field set
+               └─ [CGP-E101] consumer trait impl `CanAudit` for the builder of `App` with no field set
+                 └─ [CGP-E113] missing wiring for `AuditorComponent` on `App`
+   = help: wire `AuditorComponent` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0599`.

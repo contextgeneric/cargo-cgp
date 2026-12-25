@@ -255,6 +255,44 @@ for __PartialRefFooBar<'__a__, __R__, __F0__, IsPresent> {
         }
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialFooBar<__F0__, __F1__> {
+    type Delegate = FooBar;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialFooBar<__F0__, __F1__>
+where
+    FooBar: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__>
+for __PartialRefFooBar<'__a__, __R__, __F0__, __F1__> {
+    type Delegate = FooBar;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefFooBar<'__a__, __R__, __F0__, __F1__>
+where
+    FooBar: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub enum FooQux {
     Foo(u64),
     Qux(char),
@@ -499,6 +537,44 @@ for __PartialRefFooQux<'__a__, __R__, __F0__, IsPresent> {
         }
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialFooQux<__F0__, __F1__> {
+    type Delegate = FooQux;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialFooQux<__F0__, __F1__>
+where
+    FooQux: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__>
+for __PartialRefFooQux<'__a__, __R__, __F0__, __F1__> {
+    type Delegate = FooQux;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefFooQux<'__a__, __R__, __F0__, __F1__>
+where
+    FooQux: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = FooBar::Foo(1).downcast(PhantomData::<FooQux>);
 }

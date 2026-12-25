@@ -1,0 +1,13 @@
+error[E0576]: cannot find associated type `Weight` in trait `HasTypes`
+  --> src/main.rs:27:29
+   |
+27 | pub fn get_weight(&self) -> Weight {
+   |                             ^^^^^^ not found in `HasTypes`
+
+error[E0576]: cannot find associated type `Weight` in trait `HasNothing`
+  --> src/main.rs:33:30
+   |
+33 | pub fn get_nothing(&self) -> Weight {
+   |                              ^^^^^^ not found in `HasNothing`
+
+For more information about this error, try `rustc --explain E0576`.

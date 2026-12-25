@@ -105,7 +105,7 @@ pub mod shape_a {
         __Context__: HasField<Symbol!("height"), Value = f64>,
     {
         fn width(&self) -> f64 {
-            ::core::clone::Clone::clone(
+            copy_value(
                 HasField::get_field(
                     self,
                     ::core::marker::PhantomData::<Symbol!("width")>,
@@ -113,7 +113,7 @@ pub mod shape_a {
             )
         }
         fn height(&self) -> f64 {
-            ::core::clone::Clone::clone(
+            copy_value(
                 HasField::get_field(
                     self,
                     ::core::marker::PhantomData::<Symbol!("height")>,
@@ -273,7 +273,7 @@ pub mod shape_b {
         __Context__: HasField<Symbol!("height"), Value = f64>,
     {
         fn width(&self) -> f64 {
-            ::core::clone::Clone::clone(
+            copy_value(
                 HasField::get_field(
                     self,
                     ::core::marker::PhantomData::<Symbol!("width")>,
@@ -281,7 +281,7 @@ pub mod shape_b {
             )
         }
         fn height(&self) -> f64 {
-            ::core::clone::Clone::clone(
+            copy_value(
                 HasField::get_field(
                     self,
                     ::core::marker::PhantomData::<Symbol!("height")>,

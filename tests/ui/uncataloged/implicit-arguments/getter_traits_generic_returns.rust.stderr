@@ -1,0 +1,65 @@
+error[E0277]: the trait bound `<__Context__ as HasNameType>::Name: Copy` is not satisfied
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `<__Context__ as HasNameType>::Name`
+   |
+note: required by a bound in `copy_value`
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+   |
+ 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+   |                      ^^^^ required by this bound in `copy_value`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting the associated type
+   |
+24 |     fn name(&self) -> Name where <__Context__ as HasNameType>::Name: Copy;
+   |                            ++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `Item: Copy` is not satisfied
+  --> src/main.rs:27:1
+   |
+27 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Item`
+   |
+note: required by a bound in `copy_value`
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+   |
+ 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+   |                      ^^^^ required by this bound in `copy_value`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `Item` with trait `Copy`
+   |
+27 | #[cgp_auto_getter], Item: std::marker::Copy
+   |                   +++++++++++++++++++++++++
+
+error[E0277]: the trait bound `Title: Copy` is not satisfied
+  --> src/main.rs:32:1
+   |
+32 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Title`
+   |
+note: required by a bound in `copy_value`
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+   |
+ 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+   |                      ^^^^ required by this bound in `copy_value`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `Title` with trait `Copy`
+   |
+32 | #[cgp_auto_getter], Title: std::marker::Copy
+   |                   ++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `Cow<'_, str>: Copy` is not satisfied
+  --> src/main.rs:39:1
+   |
+39 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Cow<'_, str>`
+   |
+note: required by a bound in `copy_value`
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+   |
+ 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+   |                      ^^^^ required by this bound in `copy_value`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

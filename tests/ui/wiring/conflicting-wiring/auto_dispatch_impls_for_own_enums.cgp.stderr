@@ -1,0 +1,25 @@
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `Nil` overlaps it
+  --> src/main.rs:15:11
+   |
+15 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `Nil`
+...
+32 | impl HasArea for Nil {
+   | -------------------- first implementation here
+   |
+   = note: `Nil` is an extensible type, so the macro already implements `HasArea` for it by calling each variant's payload
+   = help: remove the impl for `Nil`, or use `#[derive_dispatch]` on a component for an enum whose behavior differs from its payloads'
+
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasScaled` for every extensible type, so the impl for `Shape<Circle>` overlaps it
+  --> src/main.rs:39:11
+   |
+39 | pub trait HasScaled<Scale> {
+   |           ^^^^^^^^^ conflicting implementation for `Shape<Circle>`
+...
+59 | impl HasScaled<f64> for shapes::Shape<Circle> {
+   | --------------------------------------------- first implementation here
+   |
+   = note: `Shape<Circle>` is an extensible type, so the macro already implements `HasScaled` for it by calling each variant's payload
+   = help: remove the impl for `Shape<Circle>`, or use `#[derive_dispatch]` on a component for an enum whose behavior differs from its payloads'
+
+For more information about this error, try `rustc --explain E0119`.

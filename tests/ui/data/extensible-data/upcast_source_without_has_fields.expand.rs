@@ -315,6 +315,42 @@ for __PartialRefBig<'__a__, __R__, __F0__, IsPresent> {
         }
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialBig<__F0__, __F1__> {
+    type Delegate = Big;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialBig<__F0__, __F1__>
+where
+    Big: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialRefBig<'__a__, __R__, __F0__, __F1__> {
+    type Delegate = Big;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefBig<'__a__, __R__, __F0__, __F1__>
+where
+    Big: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Small::Foo(1).upcast(PhantomData::<Big>);
 }

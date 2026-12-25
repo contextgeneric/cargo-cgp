@@ -1,0 +1,67 @@
+error[E0599]: the method `describe` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:40:10
+   |
+40 |     self.describe(1_u8);
+   |          ^^^^^^^^
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: HasField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<..>>>`
+      `__Context__: HasField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:22:14
+   |
+20 | impl<Context, T> Describe<T> for Context
+   |                  -----------     -------
+21 | where
+22 |     Context: HasField<Symbol!("name")>,
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound introduced here
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `describe`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+38 | #[cgp_fn]: Describe
+   |          ++++++++++
+
+error[E0599]: the method `describe` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:45:10
+   |
+45 |     self.describe(true);
+   |          ^^^^^^^^
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: HasField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<..>>>`
+      `__Context__: HasField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:22:14
+   |
+20 | impl<Context, T> Describe<T> for Context
+   |                  -----------     -------
+21 | where
+22 |     Context: HasField<Symbol!("name")>,
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound introduced here
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `describe`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+43 | #[cgp_fn]: Describe
+   |          ++++++++++
+
+error[E0599]: the method `pair` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:50:10
+   |
+50 |     self.pair(true, false);
+   |          ^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: HasField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<..>>>`
+      `__Context__: HasField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:33:14
+   |
+31 | impl<Context, A, B> Pair<A, B> for Context
+   |                     ----------     -------
+32 | where
+33 |     Context: HasField<Symbol!("name")>,
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound introduced here
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `pair`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+48 | #[cgp_fn]: Pair</* A */>
+   |          +++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

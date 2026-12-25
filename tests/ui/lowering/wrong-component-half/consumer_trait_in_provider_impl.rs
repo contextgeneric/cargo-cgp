@@ -14,7 +14,7 @@
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
 
 //@quality: acceptable
-//@codes: CGP-E001 CGP-E032 CGP-E101 CGP-E102 CGP-E110
+//@codes: CGP-E001 CGP-E032 CGP-E101 CGP-E102 CGP-E104 CGP-E110
 
 use cgp::prelude::*;
 

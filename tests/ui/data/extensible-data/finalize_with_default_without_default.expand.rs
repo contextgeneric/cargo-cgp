@@ -183,6 +183,21 @@ impl<__F0__: MapType> HasField<Symbol!("port")> for __PartialServer<__F0__, IsPr
         &self.port
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialServer<__F0__, __F1__> {
+    type Delegate = Server;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialServer<__F0__, __F1__>
+where
+    Server: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Server::builder()
         .build_field(PhantomData::<Symbol!("host")>, "localhost".to_owned())

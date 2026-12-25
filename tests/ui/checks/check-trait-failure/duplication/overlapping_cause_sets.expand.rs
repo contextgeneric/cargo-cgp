@@ -3,16 +3,19 @@
 //!
 //! One omitted wiring entry (a single generic key covering every element type) is reached at two
 //! instantiations, so it surfaces as two distinct missing-delegate root causes. Each
-//! `check_components!` entry reaches one of the two; the use-site call walks every wired component
-//! and so reaches both. No two of those three cause sets are equal, so grouping failures by an
-//! *identical* cause set left one mistake reported as three blocks, and the use-site block fared
-//! worst, because its two top-level roots were exactly the consumers the check blocks had already
-//! drawn, so its chain was fully elided against them and it degenerated to a bare `root causes:`
-//! list with no dependency chain at all, on the one diagnostic sitting on code the programmer wrote.
+//! `check_components!` entry reaches one of the two. The call sits on a field access, which the
+//! call-site anchor does not type. The use-site anchor therefore reads it and walks every wired
+//! component, which reaches both. No two of those three cause sets are equal, so grouping failures
+//! by an *identical* cause set left one mistake reported as three blocks, and the use-site block
+//! fared worst, because its two top-level roots were exactly the consumers the check blocks had
+//! already drawn, so its chain was fully elided against them and it degenerated to a bare
+//! `root causes:` list with no dependency chain at all, on the one diagnostic sitting on code the
+//! programmer wrote.
 //!
 //! Pins the shared-cause grouping that replaced it: the three failures form one group because each
-//! shares a cause with the union block, so a single `[CGP-E001]` block names both affected consumers,
-//! points at all three sites (the first as its caret), lists both causes, and renders both chains.
+//! shares a cause with the union block, so a single `[CGP-E001]` block names both affected
+//! consumers, points at all three sites (the first as its caret), lists both causes, and renders
+//! both chains.
 //!
 //! Reproduces the [check-trait failure] class.
 //!
@@ -369,7 +372,10 @@ trait __CheckApp<
 >: CanUseComponent<__Component__, __Params__> {}
 impl __CheckApp<FirstReporterComponent, ()> for App {}
 impl __CheckApp<SecondReporterComponent, ()> for App {}
+pub struct Holder {
+    pub app: App,
+}
 fn main() {
-    let app = App;
-    let _ = app.report_first();
+    let holder = Holder { app: App };
+    let _ = holder.app.report_first();
 }

@@ -1,0 +1,25 @@
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:28:17
+   |
+28 |         log_info!(user = user; "user");
+   |                 ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
+
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:36:13
+   |
+36 |     log_info!(user = user; "later");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
+
+error[E0277]: [CGP-E083] the log field `item` has the abstract type `Item`, which `log_item` does not bound by `LogValue`
+  --> src/main.rs:46:17
+   |
+46 |         log_info!(item = item; "item");
+   |                 ^
+   |
+   = help: bound it, as `#[uses(Ports<Item: LogValue>)]` with `use cgp::core::log::LogValue;`, or as `#[uses(Ports<Item: core::fmt::Debug>)]` and log it as `?item`
+
+For more information about this error, try `rustc --explain E0277`.

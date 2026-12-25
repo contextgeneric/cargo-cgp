@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E003] missing wiring for `ErrorRaiserWithContextComponent` on `App`
+  --> src/main.rs:40:17
+   |
+40 |     let _ = App.check_code(1);
+   |                 ^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `ErrorRaiserWithContextComponent` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `CheckCode` for `App`
+             └─ [CGP-E101] consumer trait impl `CanRaiseErrorWithContext<FormattedArguments<'_>>` for context `App`
+               └─ [CGP-E113] missing wiring for `ErrorRaiserWithContextComponent` on `App`
+   = help: wire `ErrorRaiserWithContextComponent` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,78 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:26:5
+   |
+26 |     Rect { width: f64, height: f64 },
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: the trait bound `DrawWithName: IsProviderFor<DrawerComponent, App, Shape>` is not satisfied
+  --> src/main.rs:65:9
+   |
+65 |         DrawerComponent: Shape,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<DrawerComponent, App, Shape>` is not implemented for `DrawWithName`
+  --> src/main.rs:29:16
+   |
+29 | #[cgp_impl(new DrawWithName)]
+   |                ^^^^^^^^^^^^
+help: the trait `IsProviderFor<DrawerComponent, __Context__, Target>` is conditionally implemented for `DrawWithName`
+  --> src/main.rs:30:1
+   |
+29 |   #[cgp_impl(new DrawWithName)]
+   |   -----------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
+30 |   impl<Target: HasFields> Drawer<Target> {
+   |   ^            --------- unsatisfied requirement introduced here: `_: HasFields`
+   |  _|
+   | |
+31 | |     fn draw(&self, _target: &Target, #[implicit] name: &str) {
+32 | |         let _ = name;
+33 | |     }
+34 | | }
+   | |_^
+   = note: required for `App` to implement `CanUseComponent<DrawerComponent, Shape>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:63:1
+   |
+63 | / check_components! {
+64 | |     App {
+65 | |         DrawerComponent: Shape,
+66 | |     }
+67 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Shape: HasFields` is not satisfied
+  --> src/main.rs:71:9
+   |
+71 |         DrawerComponent: Shape,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasFields` is not implemented for `Shape`
+  --> src/main.rs:24:1
+   |
+24 | pub enum Shape {
+   | ^^^^^^^^^^^^^^
+note: required for `DrawFields` to implement `IsProviderFor<DrawerComponent, Mall, Shape>`
+  --> src/main.rs:36:1
+   |
+36 | #[cgp_impl(new DrawFields)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+37 | impl<Target: HasFields> Drawer<Target> {
+   |              --------- unsatisfied trait bound introduced here
+   = note: required for `Mall` to implement `CanUseComponent<DrawerComponent, Shape>`
+note: required by a bound in `__CheckMall`
+  --> src/main.rs:69:1
+   |
+69 | / check_components! {
+70 | |     Mall {
+71 | |         DrawerComponent: Shape,
+72 | |     }
+73 | | }
+   | |_^ required by this bound in `__CheckMall`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,0 +1,46 @@
+error[E0119]: conflicting implementations of trait `HasArea` for type `f64`
+  --> src/main.rs:15:11
+   |
+15 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `f64`
+...
+19 | impl HasArea for f64 {
+   | -------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `f64` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `f64` in future versions
+
+error[E0119]: conflicting implementations of trait `HasSize` for type `(f64, f64)`
+  --> src/main.rs:26:11
+   |
+26 | pub trait HasSize {
+   |           ^^^^^^^ conflicting implementation for `(f64, f64)`
+...
+30 | impl HasSize for (f64, f64) {
+   | --------------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `(f64, f64)` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `(f64, f64)` in future versions
+
+error[E0119]: conflicting implementations of trait `HasWeight` for type `&'static str`
+  --> src/main.rs:37:11
+   |
+37 | pub trait HasWeight {
+   |           ^^^^^^^^^ conflicting implementation for `&'static str`
+...
+41 | impl HasWeight for &'static str {
+   | ------------------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `&'static str` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `&'static str` in future versions
+
+error[E0119]: conflicting implementations of trait `HasDepth`
+  --> src/main.rs:50:11
+   |
+50 | pub trait HasDepth {
+   |           ^^^^^^^^ conflicting implementation
+...
+54 | impl<T: Flat> HasDepth for T {
+   | ---------------------------- first implementation here
+
+For more information about this error, try `rustc --explain E0119`.

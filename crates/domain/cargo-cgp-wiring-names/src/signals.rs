@@ -1,0 +1,28 @@
+//! The rustc phrasings about an unresolved name that only the reports on a wiring name read.
+//!
+//! `unresolved_module_type_in_text` only makes a diagnostic a candidate, and the pass over the
+//! buffer then reads its place in the wiring. `is_missing_generics_text` admits an error on a
+//! header before the header's component is compared. `is_missing_type_parameter_help_text` finds
+//! the advice to drop from a report that is already confirmed.
+
+/// Whether a message is rustc's "you might be missing a type parameter" suggestion, which an
+/// unresolved name gets when it could be a generic parameter of the item around it. A wiring
+/// entry's key or value is the argument of a generated impl, which has no generics to add the name
+/// to, so on a type written in an entry's `@`-path the suggestion is wrong.
+pub fn is_missing_type_parameter_help_text(text: &str) -> bool {
+    text.starts_with("you might be missing a type parameter")
+}
+
+/// The type and the module an `E0425` ``cannot find type `Name` in module `path` `` message names,
+/// the form rustc gives a qualified path whose module lacks the type, or `None` for any other
+/// message.
+pub fn unresolved_module_type_in_text(text: &str) -> Option<(&str, &str)> {
+    text.strip_prefix("cannot find type `")?
+        .strip_suffix('`')?
+        .split_once("` in module `")
+}
+
+/// Whether `text` is rustc's `E0107` on the struct `name` without the arguments that it takes.
+pub fn is_missing_generics_text(text: &str, name: &str) -> bool {
+    text == format!("missing generics for struct `{name}`")
+}

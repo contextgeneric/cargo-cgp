@@ -1,0 +1,30 @@
+error[E0599]: the method `build_config` exists for struct `__PartialApp`, but its trait bounds were not satisfied
+  --> src/main.rs:27:28
+   |
+18 | pub struct App {}
+   | -------------- method `build_config` not found for this struct because it doesn't satisfy `_: UpdateField<Symbol<6, Chars<..>>, IsPresent>` or `__PartialApp: BuildConfig`
+...
+27 |     let _ = App::builder().build_config();
+   |                            ^^^^^^^^^^^^ method cannot be called on `__PartialApp` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `__PartialApp: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `__PartialApp: BuildConfig`
+           `&__PartialApp: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&__PartialApp: BuildConfig`
+           `&mut __PartialApp: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&mut __PartialApp: BuildConfig`
+note: the trait `UpdateField` must be implemented
+  --> $CGP/crates/core/cgp-field/src/traits/update_field.rs:9:1
+   |
+ 9 | pub trait UpdateField<Tag, M: MapType> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildConfig` defines an item `build_config`, perhaps you need to implement it
+  --> src/main.rs:20:1
+   |
+20 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,80 @@
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:31:42
+   |
+27 | macro_rules! wire_path {
+...
+31 |                 GreeterComponent => @app.Missing,
+   |                                          ^^^^^^^ not found in this scope
+...
+40 | wire_path!(Mall);
+   | ---------------- in this macro invocation
+
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:32:22
+   |
+27 | macro_rules! wire_path {
+...
+32 |                 @app.Missing: GreetHello,
+   |                      ^^^^^^^ not found in this scope
+...
+40 | wire_path!(Mall);
+   | ---------------- in this macro invocation
+
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:31:42
+   |
+27 | macro_rules! wire_path {
+...
+31 |                 GreeterComponent => @app.Missing,
+   |                                          ^^^^^^^ not found in this scope
+...
+44 | wire_path!(Kiosk);
+   | ----------------- in this macro invocation
+
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:32:22
+   |
+27 | macro_rules! wire_path {
+...
+32 |                 @app.Missing: GreetHello,
+   |                      ^^^^^^^ not found in this scope
+...
+44 | wire_path!(Kiosk);
+   | ----------------- in this macro invocation
+
+error[E0275]: overflow evaluating the requirement `Mall: CanUseComponent<GreeterComponent>`
+  --> src/main.rs:48:9
+   |
+48 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+note: required by a bound in `__CheckMall`
+  --> src/main.rs:46:1
+   |
+46 | / check_components! {
+47 | |     Mall {
+48 | |         GreeterComponent,
+49 | |     }
+50 | | }
+   | |_^ required by this bound in `__CheckMall`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0275]: overflow evaluating the requirement `Kiosk: CanUseComponent<GreeterComponent>`
+  --> src/main.rs:54:9
+   |
+54 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+note: required by a bound in `__CheckKiosk`
+  --> src/main.rs:52:1
+   |
+52 | / check_components! {
+53 | |     Kiosk {
+54 | |         GreeterComponent,
+55 | |     }
+56 | | }
+   | |_^ required by this bound in `__CheckKiosk`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

@@ -2,18 +2,19 @@
 # libraries (the `rustc_private` feature), so, like clippy, it must be built with
 # a nightly toolchain that carries the `rustc-dev` component. The channel is pinned
 # to an exact dated nightly because the `rustc_private` API is unstable and changes
-# between nightlies; bump this deliberately, in lockstep with any driver code that a
-# newer compiler API requires.
+# between nightlies; bump this deliberately, in lockstep with any change that a newer
+# compiler API requires in the crates that link the compiler.
 #
 # The cgp workspace pins a stable toolchain for the *library*; that is unrelated to
-# the toolchain used to build this tool. A project being checked keeps its own
-# toolchain: cargo-cgp only wraps the compiler cargo already selects for it.
+# the toolchain used to build this tool. `cargo cgp check` runs under this nightly
+# whatever the project pins, and the project keeps its own toolchain for its builds.
+#
 # `rust-src` is not needed to build the driver. It is pinned because the UI snapshots
 # contain compiler diagnostics, and a diagnostic pointing into the standard library shows
 # the `core`/`std` source line only when that component is present, so without it here, a
 # snapshot would depend on whichever components a contributor's toolchain happened to pick
-# up. See cgp-knowledge-base/cargo-cgp/implementation/testing.md.
+# up. See cgp-knowledge-base/cargo-cgp/implementation/testing/harness.md.
 [toolchain]
-channel    = "nightly-2026-11-16"
+channel    = "nightly-2026-12-18"
 components = ["rustc-dev", "llvm-tools", "rust-src", "clippy", "rustfmt"]
 profile    = "minimal"

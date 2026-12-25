@@ -1,0 +1,89 @@
+error[E0107]: missing generics for trait `AreaCalculator`
+  --> src/main.rs:61:8
+   |
+61 | #[uses(AreaCalculator)]
+   |        ^^^^^^^^^^^^^^ expected 2 generic arguments
+   |
+note: trait defined here, with 2 generic parameters: `__Context__`, `Shape`
+  --> src/main.rs:25:17
+   |
+25 | #[cgp_component(AreaCalculator)]
+   | ----------------^^^^^^^^^^^^^^--
+26 | pub trait CanCalculateArea<Shape> {
+   |                            -----
+help: add missing generic arguments
+   |
+61 ~ #[uses(AreaCalculator<__Context__, Shape>)]
+62 ~ impl<Context, __Context__, Shape> Greeter for Context {
+   |
+
+error[E0107]: trait takes 2 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:38:18
+   |
+38 | #[uses(CanGreet, Mapper<u8, Output = u16>)]
+   |                  ^^^^^^ -- supplied 1 generic argument
+   |                  |
+   |                  expected 2 generic arguments
+   |
+note: trait defined here, with 2 generic parameters: `__Context__`, `Input`
+  --> src/main.rs:30:17
+   |
+30 | #[cgp_component(Mapper)]
+   | ----------------^^^^^^--
+31 | pub trait CanMap<Input> {
+   |                  -----
+help: add missing generic argument
+   |
+37 ~ #[cgp_fn, Input]
+38 ~ #[uses(CanGreet, Mapper<u8, Input, Output = u16>)]
+   |
+
+error[E0107]: missing generics for trait `Greeter`
+  --> src/main.rs:42:8
+   |
+42 | #[uses(Greeter)]
+   |        ^^^^^^^ expected 1 generic argument
+   |
+note: trait defined here, with 1 generic parameter: `__Context__`
+  --> src/main.rs:20:17
+   |
+20 | #[cgp_component(Greeter)]
+   | ----------------^^^^^^^--
+help: add missing generic argument
+   |
+42 | #[uses(Greeter<__Context__>)]
+   |               +++++++++++++
+
+error[E0107]: missing generics for trait `Greeter`
+  --> src/main.rs:52:11
+   |
+52 |     Self: Greeter,
+   |           ^^^^^^^ expected 1 generic argument
+   |
+note: trait defined here, with 1 generic parameter: `__Context__`
+  --> src/main.rs:20:17
+   |
+20 | #[cgp_component(Greeter)]
+   | ----------------^^^^^^^--
+help: add missing generic argument
+   |
+52 |     Self: Greeter<__Context__>,
+   |                  +++++++++++++
+
+error[E0107]: trait takes 2 generic arguments but 3 generic arguments were supplied
+  --> src/main.rs:57:8
+   |
+57 | #[uses(AreaCalculator<u8, u16, u32>)]
+   |        ^^^^^^^^^^^^^^        ----- help: remove the unnecessary generic argument
+   |        |
+   |        expected 2 generic arguments
+   |
+note: trait defined here, with 2 generic parameters: `__Context__`, `Shape`
+  --> src/main.rs:25:17
+   |
+25 | #[cgp_component(AreaCalculator)]
+   | ----------------^^^^^^^^^^^^^^--
+26 | pub trait CanCalculateArea<Shape> {
+   |                            -----
+
+For more information about this error, try `rustc --explain E0107`.

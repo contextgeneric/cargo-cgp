@@ -1,0 +1,57 @@
+error[E0119]: conflicting implementations of trait `IsProviderFor<GreeterComponent, _, _>` for type `App`
+  --> src/main.rs:34:17
+   |
+30 | macro_rules! wire_greeter {
+...
+34 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^
+   |                 |
+   |                 first implementation here
+   |                 conflicting implementation for `App`
+...
+45 | wire_greeter!(App);
+   | ------------------ in this macro invocation
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<GreeterComponent, _, _>` for type `Mall`
+  --> src/main.rs:51:17
+   |
+47 | macro_rules! wire_twice {
+...
+51 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^ conflicting implementation for `Mall`
+...
+65 |         GreeterComponent: GreetHello,
+   |         ---------------- first implementation here
+...
+70 | wire_twice!(Mall);
+   | ----------------- in this macro invocation
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<GreeterComponent>` for type `App`
+  --> src/main.rs:34:17
+   |
+30 | macro_rules! wire_greeter {
+...
+34 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^
+   |                 |
+   |                 first implementation here
+   |                 conflicting implementation for `App`
+...
+45 | wire_greeter!(App);
+   | ------------------ in this macro invocation
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<GreeterComponent>` for type `Mall`
+  --> src/main.rs:51:17
+   |
+47 | macro_rules! wire_twice {
+...
+51 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^ conflicting implementation for `Mall`
+...
+65 |         GreeterComponent: GreetHello,
+   |         ---------------- first implementation here
+...
+70 | wire_twice!(Mall);
+   | ----------------- in this macro invocation
+
+For more information about this error, try `rustc --explain E0119`.

@@ -1,0 +1,23 @@
+error[E0107]: [CGP-E032] `CanConnect` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Connector`
+  --> src/main.rs:26:6
+   |
+26 | impl CanConnect {
+   |      ^^^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Connector` (not `impl CanConnect`)
+
+error[E0277]: [CGP-E001] missing field `config` on `App`
+  --> src/main.rs:45:9
+   |
+45 |         ConnectorComponent,
+   |         ^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `config` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanConnect` for context `App`
+             └─ [CGP-E102] provider trait impl `Connector` with context `App` for provider `ConnectByUrl`
+               └─ [CGP-E110] missing field `config` on `App`
+   = help: add the field `config: Config` to `App`
+
+Some errors have detailed explanations: E0107, E0277.
+For more information about an error, try `rustc --explain E0107`.

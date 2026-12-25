@@ -1,0 +1,18 @@
+[package]
+name         = "cargo-cgp-dedup"
+description  = "Recognizing an error that cargo-cgp has already reported."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-coded-header = { workspace = true }
+
+[lints]
+workspace = true

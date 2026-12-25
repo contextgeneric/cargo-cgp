@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E003] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required
+  --> src/main.rs:52:35
+   |
+52 |     let _ = Shape::Circle(Circle).unit();
+   |                                   ^^^^
+   |
+   = note: root cause: [CGP-E116] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasUnit` for `Shape`
+             └─ [CGP-E105] the dispatch of `unit` to the variant `Square`
+               └─ [CGP-E116] associated type `Unit` of `HasUnit` on `Square` is `u32`, but `&str` is required
+   = help: dispatch takes `Unit` from the first variant, so make `Square`'s impl of `HasUnit` give `&str`
+
+For more information about this error, try `rustc --explain E0599`.

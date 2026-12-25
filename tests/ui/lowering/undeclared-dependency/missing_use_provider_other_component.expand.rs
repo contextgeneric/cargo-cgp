@@ -155,22 +155,20 @@ where
 {}
 impl<__Context__, InnerShape> AreaCalculator<__Context__> for ScaledArea<InnerShape>
 where
-    __Context__: HasField<Symbol!("scale_factor"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("scale_factor"), Value = f64>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        let scale_factor: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("scale_factor")>,
-            ),
-        );
+        let scale_factor: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("scale_factor"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
         InnerShape::perimeter(__context__) * scale_factor
     }
 }
 impl<__Context__, InnerShape> IsProviderFor<AreaCalculatorComponent, __Context__, ()>
 for ScaledArea<InnerShape>
 where
-    __Context__: HasField<Symbol!("scale_factor"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("scale_factor"), Value = f64>,
 {}
 ///Provider `ScaledArea` for [`AreaCalculator`].
 pub struct ScaledArea<InnerShape>(pub ::core::marker::PhantomData<InnerShape>);

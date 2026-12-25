@@ -1,0 +1,13 @@
+error[E0119]: conflicting implementations of trait `HasArea` for type `MaybeUninit<f64>`
+  --> src/main.rs:14:11
+   |
+14 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `MaybeUninit<f64>`
+...
+18 | impl HasArea for core::mem::MaybeUninit<f64> {
+   | -------------------------------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::mem::MaybeUninit<f64>` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::mem::MaybeUninit<f64>` in future versions
+
+For more information about this error, try `rustc --explain E0119`.

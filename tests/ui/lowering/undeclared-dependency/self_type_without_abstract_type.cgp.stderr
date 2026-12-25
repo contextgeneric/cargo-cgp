@@ -1,0 +1,13 @@
+error[E0220]: associated type `Missing` not found for `__Context__`
+  --> src/main.rs:28:36
+   |
+28 |         let _missing: Option<Self::Missing> = None;
+   |                                    ^^^^^^^ associated type `Missing` not found
+
+error[E0220]: associated type `Kind` not found for `__Context__`
+  --> src/main.rs:29:33
+   |
+29 |         let _kind: Option<Self::Kind> = None;
+   |                                 ^^^^ associated type `Kind` not found
+
+For more information about this error, try `rustc --explain E0220`.

@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] `ShowText` implements `Shower` only with `T = String`, not `T = u8`
+  --> src/main.rs:36:9
+   |
+36 |         ShowerComponent: u8,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E127] `ShowText` implements `Shower` only with `T = String`, not `T = u8`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<u8>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<u8>` with context `App` for provider `ShowText`
+               └─ [CGP-E127] `ShowText` implements `Shower` only with `T = String`, not `T = u8`
+
+For more information about this error, try `rustc --explain E0277`.

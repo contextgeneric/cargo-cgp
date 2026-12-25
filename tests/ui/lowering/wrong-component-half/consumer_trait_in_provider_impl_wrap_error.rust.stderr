@@ -1,0 +1,81 @@
+error[E0425]: cannot find type `CanParsePortComponent` in this scope
+  --> src/main.rs:24:6
+   |
+24 | impl CanParsePort {
+   |      ^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `PortParserComponent` defined here
+  --> src/main.rs:16:17
+   |
+16 | #[cgp_component(PortParser)]
+   |                 ^^^^^^^^^^
+help: a struct with a similar name exists
+   |
+24 - impl CanParsePort {
+24 + impl PortParserComponent {
+   |
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:24:6
+   |
+22 |   #[cgp_impl(new ParseDecimalPort)]
+   |  __________________________________-
+23 | | #[handle_error]
+24 | | impl CanParsePort {
+   | |      ^^^^^^^^^^^-
+   | |______|__________|
+   |        |          help: remove the unnecessary generics
+   |        expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:18:11
+   |
+18 | pub trait CanParsePort {
+   |           ^^^^^^^^^^^^
+
+error[E0186]: method `parse_port` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:25:5
+   |
+19 |     fn parse_port(&self, raw: &str) -> Result<u16, Error>;
+   |     ------------------------------------------------------ `&self` used in trait
+...
+25 |     fn parse_port(&self, raw: &str) -> Result<u16, Error> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&self` in impl
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:22:1
+   |
+22 | #[cgp_impl(new ParseDecimalPort)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `ParseDecimalPort` type and use it in the type definition
+   |
+22 | #[cgp_impl(new ParseDecimalPort<__Context__>)]
+   |                                +++++++++++++
+
+error[E0308]: mismatched types
+  --> src/main.rs:26:27
+   |
+26 |         raw.parse::<u16>().wrap_error("parsing {raw}")
+   |                           ^----------
+   |                           |
+   |                           expected associated type, found `ParseIntError`
+   |                           arguments to this function are incorrect
+   |
+   = note: expected associated type `<__Context__ as cgp::prelude::HasErrorType>::Error`
+                       found struct `ParseIntError`
+note: method defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+   |
+18 | pub trait CanWrapErrorWithContext<Detail> {
+...
+22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^
+help: consider constraining the associated type `<__Context__ as cgp::prelude::HasErrorType>::Error` to `ParseIntError`
+   |
+22 | #[cgp_impl(new ParseDecimalPort)]<Error = ParseIntError>
+   |                                  +++++++++++++++++++++++
+
+Some errors have detailed explanations: E0107, E0186, E0207, E0308, E0425.
+For more information about an error, try `rustc --explain E0107`.

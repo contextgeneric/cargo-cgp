@@ -1,13 +1,15 @@
 #![feature(prelude_import)]
-//! A missing field read *directly* by a provider: the shorter-chain counterpart of
-//! [`base_area_1`](base_area_1.rs). The repository README quotes this program and its output.
+//! A missing field read *directly* by a provider through the owned `#[implicit]` default getter:
+//! the counterpart of [`base_area_1`](base_area_1.rs). The repository README quotes this program
+//! and its output.
 //!
 //! Where `base_area_1` reads its fields through a `#[cgp_auto_getter]` getter trait
-//! (`HasRectangleFields`), `RectangleArea` here takes the `width`/`height` values as `#[implicit]`
-//! arguments, so the unmet `HasField<Symbol!("height")>` bound sits *directly* on the provider's
-//! `IsProviderFor` rather than one hop behind a getter trait. The resolved dependency chain is thus
-//! one node shorter (`CanCalculateArea → AreaCalculator/RectangleArea → HasField height`, with no
-//! intervening `trait impl` for the getter), which is exactly the distinction this fixture pins
+//! (`HasRectangleFields`), `RectangleArea` here takes the `width`/`height` values as bare owned
+//! `#[implicit]` arguments, so the unmet `HasField<Symbol!("height")>` bound sits behind the
+//! default `CopyField` and `UseContext` getter chain on the provider's `IsProviderFor` rather than
+//! behind a getter trait. The resolved dependency chain thus runs
+//! `CanCalculateArea → AreaCalculator/RectangleArea → CopyField → UseContext → HasField height`,
+//! with no `#[cgp_auto_getter]` trait in between, which is the distinction this fixture pins
 //! against `base_area_1`.
 //!
 //! `Rectangle` derives `HasField` but carries only `width`, so the one near-miss field makes rustc
@@ -94,30 +96,26 @@ where
 {}
 impl<__Context__> AreaCalculator<__Context__> for RectangleArea
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        let width: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("width")>,
-            ),
-        );
-        let height: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("height")>,
-            ),
-        );
+        let width: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("width"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
+        let height: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("height"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
         width * height
     }
 }
 impl<__Context__> IsProviderFor<AreaCalculatorComponent, __Context__, ()>
 for RectangleArea
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
 {}
 ///Provider `RectangleArea` for [`AreaCalculator`].
 pub struct RectangleArea;

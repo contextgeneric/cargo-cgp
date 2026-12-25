@@ -1,0 +1,25 @@
+error[E0425]: cannot find type `ScaledGreet` in this scope
+  --> src/main.rs:32:27
+   |
+32 |         GreeterComponent: ScaledGreet<GreetHello>,
+   |                           ^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `GreetTimes` in this scope
+  --> src/main.rs:36:12
+   |
+36 | #[cgp_impl(GreetTimes<u32>)]
+   |            ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `GreetExplicit` in this scope
+  --> src/main.rs:41:12
+   |
+41 | #[cgp_impl(GreetExplicit)]
+   |            ^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `GreetRaw` in this scope
+  --> src/main.rs:47:36
+   |
+47 | impl<Context> Greeter<Context> for GreetRaw {
+   |                                    ^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.

@@ -1,0 +1,504 @@
+#![feature(prelude_import)]
+//! An enum context wired to `UseDispatch` whose payload uses another error type than the enum.
+//!
+//! Under receiver dispatch, the method's imported `Error` belongs to the enum, so `UseDispatch`
+//! requires each payload's `HasErrorType` to give the enum's own error type. `Mixed` uses `String`
+//! and `Loud` uses `u8`. The tool's tree descends through the walk's step for `Loud` to
+//! ``[CGP-E116] abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is
+//! required``, with a help to wire `Loud`'s error type. It gets no help about the first variant,
+//! since the enum, not the first variant, gives the `Error` each payload must give.
+//!
+//! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use cgp::core::component::UseDispatch;
+use cgp::core::error::ErrorTypeProviderComponent;
+use cgp::prelude::*;
+pub trait CanValidate: HasErrorType {
+    fn validate(&self) -> Result<(), <Self as HasErrorType>::Error>;
+}
+impl<__Context__> CanValidate for __Context__
+where
+    __Context__: HasErrorType,
+    __Context__: Validator<__Context__>,
+{
+    fn validate(&self) -> Result<(), <Self as HasErrorType>::Error> {
+        __Context__::validate(self)
+    }
+}
+///Provider trait for [`CanValidate`]. A provider imports this trait's component key, [`ValidatorComponent`], beside it.
+pub trait Validator<__Context__>: IsProviderFor<ValidatorComponent, __Context__, ()>
+where
+    __Context__: HasErrorType,
+{
+    fn validate(
+        __context__: &__Context__,
+    ) -> Result<(), <__Context__ as HasErrorType>::Error>;
+}
+impl<__Provider__, __Context__> Validator<__Context__> for __Provider__
+where
+    __Context__: HasErrorType,
+    __Provider__: DelegateComponent<ValidatorComponent>
+        + IsProviderFor<ValidatorComponent, __Context__, ()>,
+    <__Provider__ as DelegateComponent<
+        ValidatorComponent,
+    >>::Delegate: Validator<__Context__>,
+{
+    fn validate(
+        __context__: &__Context__,
+    ) -> Result<(), <__Context__ as HasErrorType>::Error> {
+        <__Provider__ as DelegateComponent<
+            ValidatorComponent,
+        >>::Delegate::validate(__context__)
+    }
+}
+///Component marker for [`CanValidate`].
+pub struct ValidatorComponent;
+#[doc(hidden)]
+#[allow(non_camel_case_types)]
+pub trait __CgpDispatchWalk__Validator__validate<
+    '__a__,
+    __Inner__,
+    __Extractor__,
+    __Error__,
+> {
+    fn dispatch(__arg_0__: __Extractor__) -> Result<(), __Error__>;
+}
+impl<
+    '__a__,
+    __Inner__,
+    __Extractor__,
+    __Error__,
+    __Tag__,
+    __Value__,
+    __Rest__,
+> __CgpDispatchWalk__Validator__validate<'__a__, __Inner__, __Extractor__, __Error__>
+for Either<Field<__Tag__, __Value__>, __Rest__>
+where
+    __Value__: HasErrorType,
+    __Value__: '__a__,
+    __Value__: HasErrorType<Error = __Error__>,
+    __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
+    __Inner__: Validator<__Value__>,
+    __Rest__: __CgpDispatchWalk__Validator__validate<
+        '__a__,
+        __Inner__,
+        <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+        __Error__,
+    >,
+{
+    fn dispatch(__arg_0__: __Extractor__) -> Result<(), __Error__> {
+        match ExtractField::extract_field(
+            __arg_0__,
+            ::core::marker::PhantomData::<__Tag__>,
+        ) {
+            ::core::result::Result::Ok(__value__) => {
+                <__Inner__ as Validator<__Value__>>::validate(__value__)
+            }
+            ::core::result::Result::Err(__remainder__) => {
+                <__Rest__ as __CgpDispatchWalk__Validator__validate<
+                    '__a__,
+                    __Inner__,
+                    <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+                    __Error__,
+                >>::dispatch(__remainder__)
+            }
+        }
+    }
+}
+impl<
+    '__a__,
+    __Inner__,
+    __Extractor__,
+    __Error__,
+> __CgpDispatchWalk__Validator__validate<'__a__, __Inner__, __Extractor__, __Error__>
+for Void
+where
+    __Extractor__: FinalizeExtract,
+{
+    fn dispatch(__arg_0__: __Extractor__) -> Result<(), __Error__> {
+        FinalizeExtract::finalize_extract(__arg_0__)
+    }
+}
+impl<__Context__> Validator<__Context__> for UseContext
+where
+    __Context__: HasErrorType,
+    __Context__: CanValidate,
+{
+    fn validate(
+        __context__: &__Context__,
+    ) -> Result<(), <__Context__ as HasErrorType>::Error> {
+        __Context__::validate(__context__)
+    }
+}
+impl<__Context__> IsProviderFor<ValidatorComponent, __Context__, ()> for UseContext
+where
+    __Context__: HasErrorType,
+    __Context__: CanValidate,
+{}
+impl<__Context__, __Components__, __Path__> Validator<__Context__>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Context__: HasErrorType,
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<__Path__>>::Delegate: Validator<__Context__>,
+{
+    fn validate(
+        __context__: &__Context__,
+    ) -> Result<(), <__Context__ as HasErrorType>::Error> {
+        <__Components__ as DelegateComponent<__Path__>>::Delegate::validate(__context__)
+    }
+}
+impl<
+    __Context__,
+    __Components__,
+    __Path__,
+> IsProviderFor<ValidatorComponent, __Context__, ()>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Context__: HasErrorType,
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate: IsProviderFor<ValidatorComponent, __Context__, ()>
+        + Validator<__Context__>,
+{}
+impl<__Context__, __Inner__> Validator<__Context__> for UseDispatch<__Inner__>
+where
+    __Context__: HasErrorType,
+    __Context__: HasFields + HasExtractorRef,
+    for<'__a__> <__Context__ as HasFields>::Fields: __CgpDispatchWalk__Validator__validate<
+        '__a__,
+        __Inner__,
+        <__Context__ as HasExtractorRef>::ExtractorRef<'__a__>,
+        <__Context__ as HasErrorType>::Error,
+    >,
+{
+    fn validate(
+        __arg_0__: &__Context__,
+    ) -> Result<(), <__Context__ as HasErrorType>::Error> {
+        <<__Context__ as HasFields>::Fields as __CgpDispatchWalk__Validator__validate<
+            '_,
+            __Inner__,
+            _,
+            <__Context__ as HasErrorType>::Error,
+        >>::dispatch(HasExtractorRef::extractor_ref(__arg_0__))
+    }
+}
+impl<__Context__, __Inner__> IsProviderFor<ValidatorComponent, __Context__, ()>
+for UseDispatch<__Inner__>
+where
+    __Context__: HasErrorType,
+    __Context__: HasFields + HasExtractorRef,
+    for<'__a__> <__Context__ as HasFields>::Fields: __CgpDispatchWalk__Validator__validate<
+        '__a__,
+        __Inner__,
+        <__Context__ as HasExtractorRef>::ExtractorRef<'__a__>,
+        <__Context__ as HasErrorType>::Error,
+    >,
+{}
+pub struct Quiet;
+pub struct Loud(pub u8);
+impl CanValidate for Quiet {
+    fn validate(&self) -> Result<(), String> {
+        Ok(())
+    }
+}
+impl CanValidate for Loud {
+    fn validate(&self) -> Result<(), u8> {
+        Err(self.0)
+    }
+}
+impl DelegateComponent<ErrorTypeProviderComponent> for Quiet {
+    type Delegate = UseType<String>;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ErrorTypeProviderComponent, __Context__, __Params__> for Quiet
+where
+    UseType<String>: IsProviderFor<ErrorTypeProviderComponent, __Context__, __Params__>,
+{}
+impl DelegateComponent<ErrorTypeProviderComponent> for Loud {
+    type Delegate = UseType<u8>;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ErrorTypeProviderComponent, __Context__, __Params__> for Loud
+where
+    UseType<u8>: IsProviderFor<ErrorTypeProviderComponent, __Context__, __Params__>,
+{}
+pub enum Mixed {
+    Quiet(Quiet),
+    Loud(Loud),
+}
+impl HasFields for Mixed {
+    type Fields = Enum! { Quiet(Quiet), Loud(Loud) };
+}
+impl HasFieldsRef for Mixed {
+    type FieldsRef<'__a> = Enum! { Quiet(&'__a Quiet), Loud(&'__a Loud) }
+    where
+        Self: '__a;
+}
+impl FromFields for Mixed {
+    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
+        match rest {
+            Either::Left(field) => {
+                let field = field.value;
+                Self::Quiet(field)
+            }
+            Either::Right(rest) => {
+                match rest {
+                    Either::Left(field) => {
+                        let field = field.value;
+                        Self::Loud(field)
+                    }
+                    Either::Right(rest) => match rest {}
+                }
+            }
+        }
+    }
+}
+impl ToFields for Mixed {
+    fn to_fields(self) -> <Self as HasFields>::Fields {
+        match self {
+            Self::Quiet(field) => Either::Left(::core::convert::Into::into(field)),
+            Self::Loud(field) => {
+                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            }
+        }
+    }
+}
+impl ToFieldsRef for Mixed {
+    fn to_fields_ref<'__a>(&'__a self) -> <Self as HasFieldsRef>::FieldsRef<'__a>
+    where
+        Self: '__a,
+    {
+        match self {
+            Self::Quiet(field) => Either::Left(::core::convert::Into::into(field)),
+            Self::Loud(field) => {
+                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            }
+        }
+    }
+}
+impl FromVariant<Symbol!("Quiet")> for Mixed {
+    type Value = Quiet;
+    fn from_variant(
+        _tag: ::core::marker::PhantomData<Symbol!("Quiet")>,
+        value: <Self as FromVariant<Symbol!("Quiet")>>::Value,
+    ) -> Self {
+        Self::Quiet(value)
+    }
+}
+impl FromVariant<Symbol!("Loud")> for Mixed {
+    type Value = Loud;
+    fn from_variant(
+        _tag: ::core::marker::PhantomData<Symbol!("Loud")>,
+        value: <Self as FromVariant<Symbol!("Loud")>>::Value,
+    ) -> Self {
+        Self::Loud(value)
+    }
+}
+///The partial extractor for [`Mixed`].
+pub enum __PartialMixed<__F0__: MapType, __F1__: MapType> {
+    Quiet(<__F0__ as MapType>::Map<Quiet>),
+    Loud(<__F1__ as MapType>::Map<Loud>),
+}
+///The borrowed partial extractor for [`Mixed`].
+pub enum __PartialRefMixed<'__a__, __R__: MapTypeRef, __F0__: MapType, __F1__: MapType> {
+    Quiet(<__F0__ as MapType>::Map<<__R__ as MapTypeRef>::Map<'__a__, Quiet>>),
+    Loud(<__F1__ as MapType>::Map<<__R__ as MapTypeRef>::Map<'__a__, Loud>>),
+}
+impl<__F0__: MapType, __F1__: MapType> PartialData for __PartialMixed<__F0__, __F1__> {
+    type Target = Mixed;
+}
+impl<'__a__, __R__: MapTypeRef, __F0__: MapType, __F1__: MapType> PartialData
+for __PartialRefMixed<'__a__, __R__, __F0__, __F1__> {
+    type Target = Mixed;
+}
+impl HasExtractor for Mixed {
+    type Extractor = __PartialMixed<IsPresent, IsPresent>;
+    fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
+        match self {
+            Self::Quiet(value) => __PartialMixed::Quiet(value),
+            Self::Loud(value) => __PartialMixed::Loud(value),
+        }
+    }
+    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
+        match extractor {
+            __PartialMixed::Quiet(value) => Self::Quiet(value),
+            __PartialMixed::Loud(value) => Self::Loud(value),
+        }
+    }
+}
+impl HasExtractorRef for Mixed {
+    type ExtractorRef<'__a__> = __PartialRefMixed<'__a__, IsRef, IsPresent, IsPresent>
+    where
+        Self: '__a__;
+    fn extractor_ref<'__a__>(
+        &'__a__ self,
+    ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
+        match self {
+            Self::Quiet(value) => __PartialRefMixed::Quiet(value),
+            Self::Loud(value) => __PartialRefMixed::Loud(value),
+        }
+    }
+}
+impl HasExtractorMut for Mixed {
+    type ExtractorMut<'__a__> = __PartialRefMixed<'__a__, IsMut, IsPresent, IsPresent>
+    where
+        Self: '__a__;
+    fn extractor_mut<'__a__>(
+        &'__a__ mut self,
+    ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
+        match self {
+            Self::Quiet(value) => __PartialRefMixed::Quiet(value),
+            Self::Loud(value) => __PartialRefMixed::Loud(value),
+        }
+    }
+}
+impl FinalizeExtract for __PartialMixed<IsVoid, IsVoid> {
+    fn finalize_extract<__T__>(self) -> __T__ {
+        match self {}
+    }
+}
+impl<'__a__, __R__: MapTypeRef> FinalizeExtract
+for __PartialRefMixed<'__a__, __R__, IsVoid, IsVoid> {
+    fn finalize_extract<__T__>(self) -> __T__ {
+        match self {}
+    }
+}
+impl<__F1__: MapType> ExtractField<Symbol!("Quiet")>
+for __PartialMixed<IsPresent, __F1__> {
+    type Value = Quiet;
+    type Remainder = __PartialMixed<IsVoid, __F1__>;
+    fn extract_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("Quiet")>,
+    ) -> Result<
+        <Self as ExtractField<Symbol!("Quiet")>>::Value,
+        <Self as ExtractField<Symbol!("Quiet")>>::Remainder,
+    > {
+        match self {
+            __PartialMixed::Quiet(value) => Ok(value),
+            __PartialMixed::Loud(value) => Err(__PartialMixed::Loud(value)),
+        }
+    }
+}
+impl<__F0__: MapType> ExtractField<Symbol!("Loud")>
+for __PartialMixed<__F0__, IsPresent> {
+    type Value = Loud;
+    type Remainder = __PartialMixed<__F0__, IsVoid>;
+    fn extract_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("Loud")>,
+    ) -> Result<
+        <Self as ExtractField<Symbol!("Loud")>>::Value,
+        <Self as ExtractField<Symbol!("Loud")>>::Remainder,
+    > {
+        match self {
+            __PartialMixed::Quiet(value) => Err(__PartialMixed::Quiet(value)),
+            __PartialMixed::Loud(value) => Ok(value),
+        }
+    }
+}
+impl<'__a__, __R__: MapTypeRef, __F1__: MapType> ExtractField<Symbol!("Quiet")>
+for __PartialRefMixed<'__a__, __R__, IsPresent, __F1__> {
+    type Value = <__R__ as MapTypeRef>::Map<'__a__, Quiet>;
+    type Remainder = __PartialRefMixed<'__a__, __R__, IsVoid, __F1__>;
+    fn extract_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("Quiet")>,
+    ) -> Result<
+        <Self as ExtractField<Symbol!("Quiet")>>::Value,
+        <Self as ExtractField<Symbol!("Quiet")>>::Remainder,
+    > {
+        match self {
+            __PartialRefMixed::Quiet(value) => Ok(value),
+            __PartialRefMixed::Loud(value) => Err(__PartialRefMixed::Loud(value)),
+        }
+    }
+}
+impl<'__a__, __R__: MapTypeRef, __F0__: MapType> ExtractField<Symbol!("Loud")>
+for __PartialRefMixed<'__a__, __R__, __F0__, IsPresent> {
+    type Value = <__R__ as MapTypeRef>::Map<'__a__, Loud>;
+    type Remainder = __PartialRefMixed<'__a__, __R__, __F0__, IsVoid>;
+    fn extract_field(
+        self,
+        _tag: ::core::marker::PhantomData<Symbol!("Loud")>,
+    ) -> Result<
+        <Self as ExtractField<Symbol!("Loud")>>::Value,
+        <Self as ExtractField<Symbol!("Loud")>>::Remainder,
+    > {
+        match self {
+            __PartialRefMixed::Quiet(value) => Err(__PartialRefMixed::Quiet(value)),
+            __PartialRefMixed::Loud(value) => Ok(value),
+        }
+    }
+}
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialMixed<__F0__, __F1__> {
+    type Delegate = Mixed;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialMixed<__F0__, __F1__>
+where
+    Mixed: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialRefMixed<'__a__, __R__, __F0__, __F1__> {
+    type Delegate = Mixed;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefMixed<'__a__, __R__, __F0__, __F1__>
+where
+    Mixed: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl DelegateComponent<ErrorTypeProviderComponent> for Mixed {
+    type Delegate = UseType<String>;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ErrorTypeProviderComponent, __Context__, __Params__> for Mixed
+where
+    UseType<String>: IsProviderFor<ErrorTypeProviderComponent, __Context__, __Params__>,
+{}
+impl DelegateComponent<ValidatorComponent> for Mixed {
+    type Delegate = UseDispatch;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ValidatorComponent, __Context__, __Params__> for Mixed
+where
+    UseDispatch: IsProviderFor<ValidatorComponent, __Context__, __Params__>,
+{}
+trait __CheckMixed<
+    __Component__,
+    __Params__: ?Sized,
+>: CanUseComponent<__Component__, __Params__> {}
+impl __CheckMixed<ValidatorComponent, ()> for Mixed {}
+fn main() {}

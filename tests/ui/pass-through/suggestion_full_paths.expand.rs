@@ -96,6 +96,19 @@ impl HasField<Symbol!("x")> for __PartialPoint<IsPresent> {
         &self.x
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialPoint<__F0__> {
+    type Delegate = Point;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialPoint<__F0__>
+where
+    Point: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Point { x: 1 }.into_builder().transform_map_fields();
 }

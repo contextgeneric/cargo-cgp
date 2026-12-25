@@ -1,0 +1,31 @@
+error[E0599]: the method `serve` exists for struct `App`, but its trait bounds were not satisfied
+  --> src/main.rs:41:9
+   |
+32 | pub struct App;
+   | -------------- method `serve` not found for this struct because it doesn't satisfy `App: LogFilter<App, LevelInfo>` or `App: Serve`
+...
+41 |     App.serve(8080);
+   |         ^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `App: LogFilter<App, LevelInfo>`
+           which is required by `App: Serve`
+note: the trait `LogFilter` must be implemented
+  --> $CGP/crates/core/cgp-log-extra/src/components.rs:16:1
+   |
+16 | / pub trait CanFilterLog<Level> {
+17 | |     /// Answers whether a call at `level` and `site`, with the field keys `keys`, is wanted.
+18 | |     ///
+19 | |     /// Precondition: every call at `site` passes the same `keys`, as the magic macros do.
+20 | |     fn log_enabled(level: &Level, site: &'static LogSite, keys: &[&'static str]) -> bool;
+21 | | }
+   | |_^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `Serve` defines an item `serve`, perhaps you need to implement it
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

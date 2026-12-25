@@ -1,0 +1,15 @@
+error[E0191]: the value of the associated type `Output` in `DynTemplateRenderer<App>` must be specified
+  --> src/main.rs:23:27
+   |
+16 |     type Output;
+   |     ----------- `Output` defined here
+...
+23 |     pub renderer: Box<dyn DynTemplateRenderer<App>>,
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: specify the associated type
+   |
+23 |     pub renderer: Box<dyn DynTemplateRenderer<App, Output = /* Type */>>,
+   |                                                  +++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0191`.

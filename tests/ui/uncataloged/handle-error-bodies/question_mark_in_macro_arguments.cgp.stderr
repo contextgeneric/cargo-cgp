@@ -1,0 +1,17 @@
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:16:31
+   |
+16 |     Ok(vec![raw.parse::<u16>()?])
+   |                               ^
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:22:40
+   |
+22 |     Ok(format!("{}", raw.parse::<u16>()?))
+   |                                        ^
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+For more information about this error, try `rustc --explain E0277`.

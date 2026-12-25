@@ -1,0 +1,131 @@
+error[E0277]: the trait bound `User: LogValue` is not satisfied
+  --> src/main.rs:31:13
+   |
+31 |     log_info!(user = user; "implicit");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:17:1
+   |
+17 | pub struct User {
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&User` to implement `LogValue`
+   = note: required because it appears within the type `&User`
+   = note: required for the cast from `&&User` to `&dyn LogValue`
+
+error[E0277]: the trait bound `User: LogValue` is not satisfied in `User`
+  --> src/main.rs:37:13
+   |
+37 |     log_info!(user = make_user(); "call");
+   |             ^ unsatisfied trait bound
+   |
+help: within `User`, the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:17:1
+   |
+17 | pub struct User {
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+note: required because it appears within the type `User`
+  --> src/main.rs:17:12
+   |
+17 | pub struct User {
+   |            ^^^^
+   = note: required for the cast from `&User` to `&dyn LogValue`
+
+error[E0277]: the trait bound `User: LogValue` is not satisfied
+  --> src/main.rs:43:13
+   |
+43 |     log_info!(who = user, r#type = 1_u32; "key");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:17:1
+   |
+17 | pub struct User {
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&User` to implement `LogValue`
+   = note: required because it appears within the type `&User`
+   = note: required for the cast from `&&User` to `&dyn LogValue`
+
+error[E0277]: the trait bound `User: LogValue` is not satisfied
+  --> src/main.rs:49:13
+   |
+49 |     log_info!(user = user; "references");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:17:1
+   |
+17 | pub struct User {
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&mut User` to implement `LogValue`
+   = note: 1 redundant requirement hidden
+   = note: required for `&&mut User` to implement `LogValue`
+   = note: required because it appears within the type `&&mut User`
+   = note: required for the cast from `&&&mut User` to `&dyn LogValue`
+
+error[E0277]: the trait bound `User: LogValue` is not satisfied
+  --> src/main.rs:55:18
+   |
+55 |     log_any_level!(level, user = user; "any");
+   |                  ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:17:1
+   |
+17 | pub struct User {
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&User` to implement `LogValue`
+   = note: required because it appears within the type `&User`
+   = note: required for the cast from `&&User` to `&dyn LogValue`
+
+For more information about this error, try `rustc --explain E0277`.

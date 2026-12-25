@@ -1,0 +1,30 @@
+error[E0425]: cannot find type `SealerComponent` in this scope
+  --> src/main.rs:20:6
+   |
+20 | impl Sealer {
+   |      ^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `SealerComponent` in this scope
+  --> src/main.rs:28:9
+   |
+28 |         SealerComponent: SealByWax,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+28 |         SealerComponent<SealerComponent>: SealByWax,
+   |                        +++++++++++++++++
+
+error[E0425]: cannot find type `SealerComponent` in this scope
+  --> src/main.rs:28:9
+   |
+28 |         SealerComponent: SealByWax,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `SealerComponent` in this scope
+  --> src/main.rs:29:14
+   |
+29 |         @app.SealerComponent: SealByWax,
+   |              ^^^^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.

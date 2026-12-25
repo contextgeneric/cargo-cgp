@@ -1,0 +1,14 @@
+error[E0271]: [CGP-E005] abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is required
+  --> src/main.rs:69:9
+   |
+69 |         ValidatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanValidate` for context `Mixed`
+             └─ [CGP-E102] provider trait impl `Validator` with context `Mixed` for provider `UseDispatch`
+               └─ [CGP-E105] the dispatch of `validate` to the variant `Loud`
+                 └─ [CGP-E116] abstract type `Error` of `HasErrorType` on `Loud` is `u8`, but `String` is required
+   = help: wire `ErrorTypeProviderComponent` to `UseType<String>` in the wiring for `Loud`, or change the provider to work with `u8`
+
+For more information about this error, try `rustc --explain E0271`.

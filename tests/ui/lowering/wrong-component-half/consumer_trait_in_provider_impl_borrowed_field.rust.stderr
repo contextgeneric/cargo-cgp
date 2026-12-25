@@ -1,0 +1,86 @@
+error[E0425]: cannot find type `CanConnectComponent` in this scope
+  --> src/main.rs:26:6
+   |
+26 | impl CanConnect {
+   |      ^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `ConnectorComponent` defined here
+  --> src/main.rs:20:17
+   |
+20 | #[cgp_component(Connector)]
+   |                 ^^^^^^^^^
+help: a struct with a similar name exists
+   |
+26 - impl CanConnect {
+26 + impl ConnectorComponent {
+   |
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:26:6
+   |
+25 |   #[cgp_impl(new ConnectByUrl)]
+   |  ______________________________-
+26 | | impl CanConnect {
+   | |      ^^^^^^^^^-
+   | |______|________|
+   |        |        help: remove the unnecessary generics
+   |        expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:21:11
+   |
+21 | pub trait CanConnect {
+   |           ^^^^^^^^^^
+
+error[E0186]: method `connect` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:27:5
+   |
+22 |     fn connect(&self) -> String;
+   |     ---------------------------- `&self` used in trait
+...
+27 |     fn connect(&self, #[implicit] config: &Config) -> String {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&self` in impl
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:25:1
+   |
+25 | #[cgp_impl(new ConnectByUrl)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `ConnectByUrl` type and use it in the type definition
+   |
+25 | #[cgp_impl(new ConnectByUrl<__Context__>)]
+   |                            +++++++++++++
+
+error[E0277]: the trait bound `App: CanUseComponent<ConnectorComponent>` is not satisfied
+  --> src/main.rs:45:9
+   |
+45 |         ConnectorComponent,
+   |         ^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<Symbol<6, Chars<..>>>` is not implemented for `App`
+      but trait `HasField<Symbol<4, Chars<..>>>` is implemented for it
+  --> src/main.rs:34:9
+   |
+34 |     pub name: String,
+   |         ^^^^
+note: required for `ConnectByUrl` to implement `IsProviderFor<ConnectorComponent, App>`
+  --> src/main.rs:25:1
+   |
+25 | #[cgp_impl(new ConnectByUrl)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<ConnectorComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:43:1
+   |
+43 | / check_components! {
+44 | |     App {
+45 | |         ConnectorComponent,
+46 | |     }
+47 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0107, E0186, E0207, E0277, E0425.
+For more information about an error, try `rustc --explain E0107`.

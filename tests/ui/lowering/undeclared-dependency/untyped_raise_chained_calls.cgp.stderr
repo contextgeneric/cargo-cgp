@@ -1,0 +1,17 @@
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_level` does not declare
+  --> src/main.rs:23:10
+   |
+23 |         .raise_error()?
+   |          ^^^^^^^^^^^
+   |
+   = help: list the type in the attribute, as `#[handle_error(ParseFloatError)]`, or name it at the call, as `.raise_error::<ParseFloatError>()`
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_level` does not declare
+  --> src/main.rs:26:10
+   |
+26 |         .raise_error()?;
+   |          ^^^^^^^^^^^
+   |
+   = help: list the type in the attribute, as `#[handle_error(E)]`, or name it at the call, as `.raise_error::<E>()`
+
+For more information about this error, try `rustc --explain E0277`.

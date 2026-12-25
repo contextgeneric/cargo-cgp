@@ -1,0 +1,29 @@
+[package]
+name         = "cargo-cgp-rustc-keys"
+description  = "Describes the keys, the paths, and the providers of a CGP wiring table, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
+cargo-cgp-rustc-components = { workspace = true }
+cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-spine = { workspace = true }
+cargo-cgp-syntax = { workspace = true }
+cargo-cgp-wiring-key = { workspace = true }
+
+[dev-dependencies]
+# The compilation that a test of a reader runs.
+cargo-cgp-rustc-testing = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,57 @@
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:17:45
+   |
+17 |     let level = f64::from(raw.parse::<u16>()?) + raw.parse::<f64>()?;
+   |                               --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |                               |
+   |                               this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+16 | pub fn parse_pair(&self, raw: &str) -> Result<f64, Error> where <__Context__ as HasErrorType>::Error: From<ParseIntError> {
+   |                                                           +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:17:68
+   |
+17 |     let level = f64::from(raw.parse::<u16>()?) + raw.parse::<f64>()?;
+   |                                                      --------------^ the trait `From<ParseFloatError>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |                                                      |
+   |                                                      this can't be annotated with `?` because it has type `Result<_, ParseFloatError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+16 | pub fn parse_pair(&self, raw: &str) -> Result<f64, Error> where <__Context__ as HasErrorType>::Error: From<ParseFloatError> {
+   |                                                           +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:24:11
+   |
+24 |     Ok(raw??)
+   |        ---^ the trait `From<String>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |        |
+   |        this can't be annotated with `?` because it has type `Result<_, String>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+23 | pub fn parse_twice(&self, raw: Result<Result<u16, ParseFloatError>, String>) -> Result<u16, Error> where <__Context__ as HasErrorType>::Error: From<String> {
+   |                                                                                                    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:24:12
+   |
+24 |     Ok(raw??)
+   |        ----^ the trait `From<ParseFloatError>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |        |
+   |        this can't be annotated with `?` because it has type `Result<_, ParseFloatError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+23 | pub fn parse_twice(&self, raw: Result<Result<u16, ParseFloatError>, String>) -> Result<u16, Error> where <__Context__ as HasErrorType>::Error: From<ParseFloatError> {
+   |                                                                                                    +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0277`.

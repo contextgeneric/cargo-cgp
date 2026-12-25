@@ -1,0 +1,54 @@
+error[E0277]: the trait bound `User: LogValue` is not satisfied in `User`
+  --> src/main.rs:26:13
+   |
+26 |     log_info!(user = user; "local");
+   |             ^ unsatisfied trait bound
+   |
+help: within `User`, the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:18:1
+   |
+18 | pub struct User {
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+note: required because it appears within the type `User`
+  --> src/main.rs:18:12
+   |
+18 | pub struct User {
+   |            ^^^^
+   = note: required for the cast from `&User` to `&dyn LogValue`
+
+error[E0277]: the trait bound `User: LogValue` is not satisfied
+  --> src/main.rs:32:13
+   |
+32 |     log_info!(first = first, second = second; "pair");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:18:1
+   |
+18 | pub struct User {
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&User` to implement `LogValue`
+   = note: required because it appears within the type `&User`
+   = note: required for the cast from `&&User` to `&dyn LogValue`
+
+For more information about this error, try `rustc --explain E0277`.

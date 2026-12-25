@@ -1,0 +1,43 @@
+error[E0220]: associated type `Error` not found for `Self`
+  --> src/main.rs:17:42
+   |
+17 | pub fn last_error(&self) -> Option<Self::Error> {
+   |                                          ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `__Context__`
+  --> src/main.rs:23:43
+   |
+23 |     fn last_error(&self) -> &Option<Self::Error>;
+   |                                           ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `Self`
+  --> src/main.rs:23:43
+   |
+23 |     fn last_error(&self) -> &Option<Self::Error>;
+   |                                           ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `Self`
+  --> src/main.rs:29:34
+   |
+29 |         let _error: Option<Self::Error> = None;
+   |                                  ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `Self`
+  --> src/main.rs:34:34
+   |
+34 |         let _error: Option<Self::Error> = None;
+   |                                  ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `Self`
+  --> src/main.rs:42:34
+   |
+42 |         let _error: Option<Self::Error> = None;
+   |                                  ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `__Context__`
+  --> src/main.rs:42:34
+   |
+42 |         let _error: Option<Self::Error> = None;
+   |                                  ^^^^^ associated type `Error` not found
+
+For more information about this error, try `rustc --explain E0220`.

@@ -1,0 +1,45 @@
+error[E0277]: the trait bound `App: CanUseComponent<EncoderComponent, String>` is not satisfied
+  --> src/main.rs:53:9
+   |
+53 |         EncoderComponent: String,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<EncoderComponent, String>` is not implemented for `App`
+  --> src/main.rs:33:1
+   |
+33 | pub struct App;
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:51:1
+   |
+51 | / check_components! {
+52 | |     App {
+53 | |         EncoderComponent: String,
+54 | |     }
+55 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Store<u8>: CanUseComponent<EncoderComponent, String>` is not satisfied
+  --> src/main.rs:59:9
+   |
+59 |         EncoderComponent: String,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<EncoderComponent, String>` is not implemented for `Store<u8>`
+  --> src/main.rs:43:1
+   |
+43 | pub struct Store<T>(pub PhantomData<T>);
+   | ^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckStore`
+  --> src/main.rs:57:1
+   |
+57 | / check_components! {
+58 | |     Store<u8> {
+59 | |         EncoderComponent: String,
+60 | |     }
+61 | | }
+   | |_^ required by this bound in `__CheckStore`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

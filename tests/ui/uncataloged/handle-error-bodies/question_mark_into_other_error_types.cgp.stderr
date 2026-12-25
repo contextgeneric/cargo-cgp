@@ -1,0 +1,36 @@
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasFaultType>::Fault`
+  --> src/main.rs:24:26
+   |
+24 |     Ok(raw.parse::<u16>()?)
+   |            --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasFaultType>::Fault`
+   |            |
+   |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:33:26
+   |
+33 |     Ok(raw.parse::<u16>()?)
+   |                          ^
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: `?` couldn't convert the error to `String`
+  --> src/main.rs:39:29
+   |
+39 |     Ok(Ok(raw.parse::<u16>()?))
+   |               --------------^ the trait `From<ParseIntError>` is not implemented for `String`
+   |               |
+   |               this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+   = help: `String` implements trait `From<T>`:
+             From<&String>
+             From<&mut str>
+             From<&str>
+             From<Box<str>>
+             From<Cow<'_, str>>
+             From<char>
+
+For more information about this error, try `rustc --explain E0277`.

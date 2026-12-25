@@ -173,12 +173,12 @@ where
     __Context__: HasField<Symbol!("height"), Value = f64>,
 {
     fn width(&self) -> f64 {
-        ::core::clone::Clone::clone(
+        copy_value(
             HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("width")>),
         )
     }
     fn height(&self) -> f64 {
-        ::core::clone::Clone::clone(
+        copy_value(
             HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("height")>),
         )
     }
@@ -191,7 +191,7 @@ where
     __Context__: HasField<Symbol!("mass"), Value = f64>,
 {
     fn mass(&self) -> f64 {
-        ::core::clone::Clone::clone(
+        copy_value(
             HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("mass")>),
         )
     }

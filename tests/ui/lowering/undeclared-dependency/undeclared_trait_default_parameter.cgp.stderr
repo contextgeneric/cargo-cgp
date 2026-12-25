@@ -1,0 +1,25 @@
+error[E0599]: [CGP-E030] the trait `Describe` is used but not declared as a dependency
+  --> src/main.rs:40:10
+   |
+40 |     self.describe(1_u8);
+   |          ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Describe)]`
+
+error[E0599]: [CGP-E030] the trait `Describe` is used but not declared as a dependency
+  --> src/main.rs:45:10
+   |
+45 |     self.describe(true);
+   |          ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Describe<bool>)]`
+
+error[E0599]: [CGP-E030] the trait `Pair` is used but not declared as a dependency
+  --> src/main.rs:50:10
+   |
+50 |     self.pair(true, false);
+   |          ^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Pair<bool>)]`
+
+For more information about this error, try `rustc --explain E0599`.

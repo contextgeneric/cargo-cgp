@@ -1,0 +1,24 @@
+[package]
+name         = "cargo-cgp-dispatch"
+description  = "The causes of a CGP error in the payload of a dispatched variant, with their wording and the decisions that find them, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-bounds = { workspace = true }
+cargo-cgp-cause = { workspace = true }
+cargo-cgp-claim = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-leaf-case = { workspace = true }
+cargo-cgp-phrase = { workspace = true }
+cgp = { workspace = true }
+
+[lints]
+workspace = true

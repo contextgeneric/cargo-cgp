@@ -1,6 +1,6 @@
 #![feature(prelude_import)]
 //! A higher-order provider calls its inner provider without `#[use_provider]`, passing an argument
-//! whose type the tool cannot read without type checking (`&Some(make_square()).unwrap()`).
+//! whose type the tool cannot read without type checking: `&(make_square(),).0`, a field access.
 //!
 //! The tool reports `[CGP-E031]`, and since the call does not give the component's parameter away,
 //! the help writes the provider trait with the trait's own parameter name, `AreaCalculator<Shape>`,
@@ -95,7 +95,7 @@ fn make_square() -> Square {
 }
 impl<__Context__, Inner> AreaCalculator<__Context__, Square> for SquareArea<Inner> {
     fn area(__context__: &__Context__, _shape: &Square) -> f64 {
-        Inner::area(__context__, &Some(make_square()).unwrap())
+        Inner::area(__context__, &(make_square(),).0)
     }
 }
 impl<__Context__, Inner> IsProviderFor<AreaCalculatorComponent, __Context__, (Square)>

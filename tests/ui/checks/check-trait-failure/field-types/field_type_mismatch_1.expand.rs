@@ -1,17 +1,17 @@
 #![feature(prelude_import)]
-//! A field whose name matches but whose type does not, read *directly* by a provider:
-//! the shorter-chain counterpart of [`field_type_mismatch`](field_type_mismatch.rs). `RectangleArea`
-//! takes `height` as an `#[implicit]` argument of type `f64`, so `HasField<Symbol!("height")>` *is*
-//! implemented for `Rectangle` (it derives `HasField`) but with `Value = i32`; the trait bound
-//! holds and only the associated-type projection `<Rectangle as HasField<Symbol!("height")>>::Value
-//! == f64` fails, an `E0271` type mismatch.
+//! A field whose name matches but whose type does not, read *directly* by a provider: the
+//! shorter-chain counterpart of [`field_type_mismatch`](field_type_mismatch.rs). `RectangleArea`
+//! takes `height` as a bare owned `#[implicit]` argument of type `f64`, so the argument reads
+//! through `CopyField` and requires `CopyField: ValueGetter<Self, Symbol!("height"), Value = f64>`.
+//! `Rectangle` derives `HasField` with `height: i32`, so the field exists. `CopyField`'s
+//! `ValueGetter::Value` therefore resolves to `i32` where `f64` is required, an `E0271` type
+//! mismatch.
 //!
 //! With no getter trait in between, the failing projection sits directly on the provider's
-//! `IsProviderFor`, so the resolved chain is one node shorter than
-//! [`field_type_mismatch`](field_type_mismatch.rs): `CanCalculateArea → AreaCalculator/RectangleArea
-//! → HasField height`. The driver still queries the struct by `DefId` for the actual type `i32` and
-//! rewrites the main message into the `[CGP-E004]` field-type-mismatch form, keeping the `E0271`
-//! Rust code.
+//! `IsProviderFor`, so the resolved chain is
+//! `CanCalculateArea → AreaCalculator/RectangleArea → CopyField/ValueGetter height`. The tool reads
+//! the mismatch off `CopyField`'s getter, so it leads with `[CGP-E004]`: field `height` on
+//! `Rectangle` has type `i32`, but `f64` is required. It keeps the `E0271` Rust code.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -90,30 +90,26 @@ where
 {}
 impl<__Context__> AreaCalculator<__Context__> for RectangleArea
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        let width: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("width")>,
-            ),
-        );
-        let height: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("height")>,
-            ),
-        );
+        let width: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("width"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
+        let height: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("height"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
         width * height
     }
 }
 impl<__Context__> IsProviderFor<AreaCalculatorComponent, __Context__, ()>
 for RectangleArea
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
 {}
 ///Provider `RectangleArea` for [`AreaCalculator`].
 pub struct RectangleArea;

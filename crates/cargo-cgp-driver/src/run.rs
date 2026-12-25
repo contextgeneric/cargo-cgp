@@ -4,19 +4,17 @@ use std::env;
 use std::io::{self, Write};
 use std::process::ExitCode;
 
+use cargo_cgp_emitter::install_panic_hooks;
+use cargo_cgp_handshake::{EXPAND_FLAG, EXPAND_ITEM_FLAG, SYSROOT_ENV};
 use rustc_session::EarlyDiagCtxt;
-use rustc_session::config::ErrorOutputType;
+use rustc_session::output::ErrorOutputType;
 
 use crate::args::{expand_arg_files, is_wrapper_mode, rustc_args};
 use crate::callbacks::CgpCallbacks;
-use crate::config::{
-    BUG_REPORT_URL, EXPAND_FLAG, EXPAND_ITEM_FLAG, NEXT_SOLVER_FLAG, SYSROOT_ENV, SYSROOT_FLAG,
-    VERBOSE_FLAG,
-};
-use crate::emitter::install_panic_hooks;
+use crate::config::{BUG_REPORT_URL, NEXT_SOLVER_FLAG, SYSROOT_FLAG, VERBOSE_FLAG};
 use crate::expand::take_expand_request;
 use crate::help::{help_text, wants_help};
-use crate::version::{version_string, wants_version};
+use crate::version::{add_version_note, version_string, wants_version};
 
 /// Run the compiler in-process over the wrapper's arguments and return the exit code.
 ///
@@ -57,7 +55,7 @@ pub fn run() -> ExitCode {
     else {
         return ExitCode::FAILURE;
     };
-    install_panic_hooks(BUG_REPORT_URL);
+    install_panic_hooks(BUG_REPORT_URL, add_version_note);
 
     rustc_driver::catch_with_exit_code(|| {
         // Cargo may move all but the wrapper and the `rustc` path into an `@file`, so it is

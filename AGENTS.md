@@ -40,13 +40,17 @@ Read how the tool works and what CGP's errors are before changing either:
 
 - Invoke the `/cgp` skill when a task touches CGP constructs or their diagnostics.
 - Read the [error catalog](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/README.md)
-  and the relevant reference and implementation documents, starting with
-  [usage](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/usage.md),
-  [typed-resolution](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/typed-resolution/overview.md),
-  the [driver](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/driver/program.md),
-  and [testing](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/testing.md),
-  plus troubleshooting, the error-code catalog, diagnostic reshapes, error processing, architecture, and
-  rustc diagnostic internals when the task reaches them.
+  for CGP's error classes, and the tool's
+  [error codes](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/error-code.md)
+  for the codes that it adds to them.
+- Read [usage](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/usage.md)
+  for what the tool does, and
+  [troubleshooting](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/troubleshooting.md)
+  when a run of it fails.
+- Read the [architecture](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/architecture.md),
+  then the documents that
+  [the table of tasks](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/README.md#which-documents-a-task-needs)
+  names for the task.
 - Treat the Rust compiler and Clippy checkouts under `../external/` as read-only ground truth; cite
   them, never edit them, and never depend on them.
 - Read the `cgp` source to understand CGP behavior; never modify it.
@@ -55,19 +59,20 @@ Read how the tool works and what CGP's errors are before changing either:
 
 The tool reads `cgp` and the skill describes the tool, so each dependency runs one way:
 
-- Keep the code dependency one-way: `cargo-cgp` reads `cgp`, never the reverse.
+- Keep the code dependency one-way: `cargo-cgp` uses `cgp` and `cgp-crates`, never the reverse.
 - Check whether the skill still describes the tool correctly when a command, flag, or reshaped class
   changes.
 
 ## Toolchain
 
-The driver links the compiler, so it builds only on the nightly the repository pins:
+The driver and the crates under `crates/rustc/` and `crates/emitter/` link the compiler, so they
+build only on the nightly the repository pins:
 
 - Build with the pinned nightly in [rust-toolchain.toml](rust-toolchain.toml), which carries
   `rustc-dev` and `llvm-tools`.
-- Gate the driver's binary crate and its library with `#![feature(rustc_private)]`.
+- Gate each crate that links the compiler, and its test target, with `#![feature(rustc_private)]`.
 - Run the tool against a project using the same pinned nightly, through `RUSTUP_TOOLCHAIN` when needed.
-- Bump the pin deliberately, and fix the driver against the new `rustc_driver` API.
+- Bump the pin deliberately, and fix the crates that link the compiler against its new API.
 
 ## Code organization
 
@@ -75,17 +80,33 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
 
 - Keep each module small and focused on one concept.
 - Give a sub-directory a `mod.rs` that only re-exports its children.
-- Keep the few well-known strings in `config` and pass them into the functions that use them.
+- Keep the names of CGP's crates, items, and macros in `cargo-cgp-item-names`, the tool's
+  own names that more than one of its programs uses in `cargo-cgp-handshake`, and the other
+  well-known strings of the front-end and of the driver in the `config` of each. Pass them into the
+  functions that use them.
+- Match a phrasing of rustc's in a function that takes the `text` and whose name ends in `_text`.
+  Put it in the crate of the class that needs it, or in `cargo-cgp-signals` when several do.
 - Do not put logic in a `bin` target; implement it as a library function and wrap it thinly.
 - Split a function past about 80 lines, but keep a long `match` with one arm per variant whole.
-- Keep the resolver's imports one-directional: `query`, `classify`, `walk`, then the anchors.
+- Keep the crates of the walk and of the anchors, and what they use, free of the emitter, the
+  stages, and the edits of a diagnostic.
 - Prefer pure functions that take their inputs as parameters and return data.
-- Use a newtype, a small enum, or a function-pointer seam rather than dragging a compiler type into
-  code that does not need it.
-- Keep the front-end free of compiler linkage; only the driver links the compiler internals.
+- Use a newtype, a small enum, or a question that the context answers rather than dragging a
+  compiler type into code that does not need it.
+- Keep the front-end free of compiler linkage; only the driver and the crates under `crates/rustc/`
+  and `crates/emitter/` link the compiler internals.
+- Keep the `cargo-cgp` crate to the binary, its context, and the context's wiring, and put the rest
+  of the front-end in `cargo-cgp-front-end`.
+- Have the front-end reach the operating system, the network, and the user's terminal only through
+  the components of its `effect` module, whose providers the context chooses.
+- Raise the front-end's errors through its context, with `#[handle_error]`, so that only the
+  provider that words them and the context's wiring name `anyhow`.
 - Keep the two binaries in the same directory, since the front-end locates the driver as its sibling.
-- Keep logic out of the `rustc_private` linkage in `cargo-cgp-error-processing`
-  and `cargo-cgp-expand`.
+- Put a new reader of the compiler in a crate under `crates/rustc/`, which imports nothing of the
+  driver, and a decision over what it reads in a rustc-free crate.
+- Keep logic out of the `rustc_private` linkage, in a rustc-free crate: one of the small crates
+  under `crates/text/`, `crates/model/`, or `crates/domain/`, or `cargo-cgp-expand`.
+- Give a new crate one subject, private modules, and a `lib.rs` that lists each name it publishes.
 - Add no environment variable, Cargo feature, `cfg`, or flag that exists only for a test.
 - Keep tests out of `src/`; every test lives in the crate's `tests/` directory.
 - Add a one-line `///` to every public item, and keep inline docs current.

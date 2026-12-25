@@ -1,0 +1,30 @@
+error[E0599]: the method `build_storage` exists for struct `__PartialApp<IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:48:33
+   |
+32 | pub struct App {
+   | -------------- method `build_storage` not found for this struct because it doesn't satisfy `__PartialApp<IsNothing>: BuildStorage`
+...
+48 |     let _: App = App::builder().build_storage().finalize_build();
+   |                                 ^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsNothing>` due to unsatisfied trait bounds
+   |
+  ::: $CGP/crates/core/cgp-base-types/src/types/cons.rs:6:1
+   |
+ 6 | pub struct Cons<Head, Tail>(pub Head, pub Tail);
+   | --------------------------- doesn't satisfy `_: FieldsBuilder<__PartialStorage<IsNothing, IsPresent>, __PartialApp<IsPresent>>`, `_: FieldsBuilder<__PartialStorage<IsPresent, IsPresent>, &__PartialApp<IsNothing>>` or `_: FieldsBuilder<__PartialStorage<IsPresent, IsPresent>, &mut __PartialApp<IsNothing>>`
+   |
+   = note: the following trait bounds were not satisfied:
+           `Cons<cgp::macro_prelude::Field<Symbol<6, cgp::macro_prelude::Chars<..>>, Logger>, Nil>: cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialStorage<IsNothing, IsPresent>, __PartialApp<IsPresent>>`
+           which is required by `__PartialApp<IsNothing>: BuildStorage`
+           `Cons<cgp::macro_prelude::Field<Symbol<8, cgp::macro_prelude::Chars<..>>, Database>, Cons<cgp::macro_prelude::Field<Symbol<6, cgp::macro_prelude::Chars<..>>, Logger>, Nil>>: cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialStorage<IsPresent, IsPresent>, &__PartialApp<IsNothing>>`
+           which is required by `&__PartialApp<IsNothing>: BuildStorage`
+           `Cons<cgp::macro_prelude::Field<Symbol<8, cgp::macro_prelude::Chars<..>>, Database>, Cons<cgp::macro_prelude::Field<Symbol<6, cgp::macro_prelude::Chars<..>>, Logger>, Nil>>: cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialStorage<IsPresent, IsPresent>, &mut __PartialApp<IsNothing>>`
+           which is required by `&mut __PartialApp<IsNothing>: BuildStorage`
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildStorage` defines an item `build_storage`, perhaps you need to implement it
+  --> src/main.rs:36:1
+   |
+36 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

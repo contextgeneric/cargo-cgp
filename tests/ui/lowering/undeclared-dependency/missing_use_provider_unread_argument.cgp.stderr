@@ -1,7 +1,7 @@
 error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
   --> src/main.rs:29:16
    |
-29 |         Inner::area(self, &Some(make_square()).unwrap())
+29 |         Inner::area(self, &(make_square(),).0)
    |                ^^^^
    |
    = help: import it with `#[use_provider(Inner: AreaCalculator<Shape>)]`, with the type the call uses in place of `Shape`

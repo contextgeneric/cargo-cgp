@@ -1,0 +1,79 @@
+//! The requirements behind an impl on a context, and behind a bound of an impl's own.
+
+use cargo_cgp_leaf::{ResolvedClass, WrapperFailure};
+use cargo_cgp_rustc_impl_anchors::ImplSite;
+
+use crate::rustc_impl_anchors::support::{hops, starts, with_program};
+
+/// `App` lacks what the traits above `CanRun` need. `Plain` is an ordinary trait that it lacks too.
+const IMPLS: &str = "
+    #[cgp_component(Greeter)]
+    pub trait CanGreet { fn greet(&self); }
+    #[cgp_fn]
+    pub fn print_name(&self, #[implicit] name: &str) { let _ = name; }
+    pub trait Plain {}
+    pub trait CanRun: CanGreet + Plain + PrintName { fn run(&self); fn stop(&self); }
+    #[derive(HasField)]
+    pub struct App {}
+    pub struct Safe;
+    pub fn only_plain<T: Plain>(_value: T) {}
+    impl CanRun for App {
+        fn run(&self) { self.greet() }
+        fn stop(&self) { only_plain(1u8) }
+    }
+    impl Plain for Safe where App: CanGreet, u8: Plain {}
+    #[cgp_impl(new Greets)]
+    impl Greeter { fn greet(&self) {} }
+    impl CanGreet for Box<App> { fn greet(&self) {} }
+";
+
+// Property: an impl on a context stands for each trait of CGP above its own that does not hold, and
+//   for no ordinary one. The chain starts at the impl's trait. A call that forwards to such a trait
+//   counts as the impl, and other code in a body does not.
+#[test]
+fn an_impl_stands_for_the_traits_above_its_own() {
+    with_program(IMPLS, |program| {
+        for text in ["impl CanRun for App", "self.greet()"] {
+            let found = program.read::<ImplSite>(program.place(text), &[]);
+            assert_eq!(
+                starts(&found),
+                ["App: CanGreet", "App: PrintName"],
+                "`{text}`"
+            );
+            assert_eq!(hops(&found), ["CanRun"], "`{text}`");
+            let resolved = found.expect("a failure");
+            assert_eq!(resolved.class, ResolvedClass::Wrapper(WrapperFailure));
+            assert_eq!(
+                (&resolved.context[..], &resolved.consumers[..]),
+                ("App", &["CanRun".to_owned()][..])
+            );
+            assert!(resolved.subject_is_context);
+        }
+        let inside = program.place("only_plain(1u8)");
+        assert_eq!(program.read::<ImplSite>(inside, &[]), None);
+    });
+}
+
+// Property: a bound of the impl's own that requires a consumer trait of a context, at the caret,
+//   stands for itself, whatever the impl is on. An ordinary bound does not.
+#[test]
+fn a_bound_of_an_impl_stands_for_itself() {
+    with_program(IMPLS, |program| {
+        let found = program.read::<ImplSite>(program.place("App: CanGreet"), &[]);
+        assert_eq!(starts(&found), ["App: CanGreet"]);
+        assert_eq!(hops(&found), Vec::<String>::new());
+        let ordinary = program.place("u8: Plain");
+        assert_eq!(program.read::<ImplSite>(ordinary, &[]), None);
+    });
+}
+
+// Property: the impl of a provider is not read, and neither is one on a type that is no context.
+#[test]
+fn an_impl_of_a_provider_or_on_another_type_is_not_read() {
+    with_program(IMPLS, |program| {
+        for text in ["impl Greeter {", "impl CanGreet for Box<App>"] {
+            let found = program.read::<ImplSite>(program.place(text), &[]);
+            assert_eq!(found, None, "`{text}`");
+        }
+    });
+}

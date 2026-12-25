@@ -1,0 +1,47 @@
+error[E0425]: [CGP-E070] the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaCalculatorComponent<Shape>`
+  --> src/main.rs:52:10
+   |
+52 |     impl AreaCalculator<Square> {
+   |          ^^^^^^^^^^^^^^
+   |
+help: import the component and name it in the attribute
+   |
+45 +     use crate::components::AreaCalculatorComponent;
+46 |     use cgp::prelude::*;
+47 |
+...
+51 |
+52 ~     #[cgp_impl(new SquareArea: AreaCalculatorComponent<Square>)]
+   |
+
+error[E0425]: [CGP-E070] the header derives the component `ReaderComponent` from the trait name `Reader`, but the component of `Reader` is `ReaderKey<'a, Source>`
+  --> src/main.rs:67:14
+   |
+67 |     impl<'a> Reader<'a, Text> {
+   |              ^^^^^^
+   |
+help: import the component and name it in the attribute
+   |
+60 +     use crate::components::ReaderKey;
+61 |     use cgp::prelude::*;
+62 |
+...
+66 |
+67 ~     #[cgp_impl(new ReadText: ReaderKey<'a, Text>)]
+   |
+
+error[E0425]: [CGP-E070] the header derives the component `WelcomerComponent` from the trait name `Welcomer`, but the component of `Greeter` is `GreeterComponent`
+  --> src/main.rs:78:25
+   |
+78 |     impl crate::facade::Welcomer {
+   |                         ^^^^^^^^
+   |
+help: import the component and name it in the attribute
+   |
+75 +     use crate::components::GreeterComponent;
+76 |     use cgp::prelude::*;
+77 |
+78 ~     #[cgp_impl(new GreetHello: GreeterComponent)]
+   |
+
+For more information about this error, try `rustc --explain E0425`.

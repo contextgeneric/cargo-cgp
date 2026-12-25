@@ -1,0 +1,17 @@
+error[E0207]: [CGP-E018] `#[default_impl]` cannot register `ShowRef<'a>` for `String`, because the provider's impl is generic over `'a`
+  --> src/main.rs:30:6
+   |
+30 | impl<'a> ShowImpl<String> {
+   |      ^^
+   |
+   = help: write `ShowRef<'a>`'s impl for `String` alone, in the concise `#[cgp_impl]` form without `'a`
+
+error[E0207]: [CGP-E018] `#[default_impl]` cannot register `GreetRef<'a>` for `GreeterComponent`, because the provider's impl is generic over `'a`
+  --> src/main.rs:50:10
+   |
+50 |         <'a> GreeterComponent: GreetRef<'a>,
+   |          ^^
+   |
+   = help: write `GreetRef<'a>`'s impl for `GreeterComponent` alone, in the concise `#[cgp_impl]` form without `'a`
+
+For more information about this error, try `rustc --explain E0207`.

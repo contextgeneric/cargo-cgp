@@ -1,0 +1,68 @@
+error[E0277]: the trait bound `GreetByName: IsProviderFor<GreeterComponent, App>` is not satisfied
+  --> src/main.rs:52:23
+   |
+52 | impl CanAddRoutes for Box<App> {}
+   |                       ^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetByName`
+  --> src/main.rs:23:16
+   |
+23 | #[cgp_impl(new GreetByName)]
+   |                ^^^^^^^^^^^
+help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally implemented for `GreetByName`
+  --> src/main.rs:24:1
+   |
+23 |   #[cgp_impl(new GreetByName)]
+   |   ----------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
+24 | / impl Greeter {
+25 | |     fn greet(&self, #[implicit] name: &str) -> String {
+26 | |         format!("Hello, {name}!")
+27 | |     }
+28 | | }
+   | |_^
+note: required for `App` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:36:1
+   |
+36 | / delegate_components! {
+37 | |     App {
+   | |     ^^^
+38 | |         GreeterComponent: GreetByName,
+39 | |     }
+40 | | }
+   | |_^
+note: required for `App` to implement `Greeter<App>`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `App` to implement `CanGreet`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | pub trait CanGreet {
+   |           ^^^^^^^^
+note: required for `Box<App>` to implement `CanAddGreetRoute`
+  --> src/main.rs:44:25
+   |
+44 | impl<Context: CanGreet> CanAddGreetRoute for Box<Context> {}
+   |               --------  ^^^^^^^^^^^^^^^^     ^^^^^^^^^^^^
+   |               |
+   |               unsatisfied trait bound introduced here
+note: required for `Box<App>` to implement `CanAddMainRoutes`
+  --> src/main.rs:48:15
+   |
+48 | impl<Context> CanAddMainRoutes for Box<Context> where Box<Context>: CanAddGreetRoute {}
+   |               ^^^^^^^^^^^^^^^^     ^^^^^^^^^^^^                     ---------------- unsatisfied trait bound introduced here
+note: required by a bound in `CanAddRoutes`
+  --> src/main.rs:50:25
+   |
+50 | pub trait CanAddRoutes: CanAddMainRoutes {}
+   |                         ^^^^^^^^^^^^^^^^ required by this bound in `CanAddRoutes`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

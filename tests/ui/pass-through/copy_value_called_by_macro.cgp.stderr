@@ -1,0 +1,39 @@
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:16:20
+   |
+14 | macro_rules! copy_name {
+15 |     ($app:ident) => {
+16 |         copy_value(&$app.name)
+   |         ---------- ^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+   |         |
+   |         required by a bound introduced by this call
+...
+21 |     copy_name!(app)
+   |     --------------- in this macro invocation
+   |
+note: required by a bound in `copy_value`
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+   |
+ 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+   |                      ^^^^ required by this bound in `copy_value`
+
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:30:19
+   |
+28 | macro_rules! twice {
+29 |     () => {
+30 |         duplicate(String::new())
+   |         --------- ^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+   |         |
+   |         required by a bound introduced by this call
+...
+35 |     twice!()
+   |     -------- in this macro invocation
+   |
+note: required by a bound in `duplicate`
+  --> src/main.rs:24:17
+   |
+24 | fn duplicate<T: Copy>(value: T) -> (T, T) {
+   |                 ^^^^ required by this bound in `duplicate`
+
+For more information about this error, try `rustc --explain E0277`.

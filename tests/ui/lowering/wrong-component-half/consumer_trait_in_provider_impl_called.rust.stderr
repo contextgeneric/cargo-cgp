@@ -69,8 +69,11 @@ error[E0599]: the method `area` exists for struct `Rectangle`, but its trait bou
 note: the candidate is defined in the trait `AreaCalculator`
   --> src/main.rs:18:5
    |
+17 | pub trait CanCalculateArea {
 18 |     fn area(&self) -> f64;
    |     ^^^^^^^^^^^^^^^^^^^^^^
+19 | }
+   |
 note: trait bound `RectangleArea: AreaCalculator<Rectangle>` was not satisfied
   --> src/main.rs:16:1
    |

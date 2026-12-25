@@ -1,0 +1,30 @@
+error[E0277]: the trait bound `ShowList: IsProviderFor<ShowerComponent, App>` is not satisfied
+  --> src/main.rs:37:9
+   |
+37 |         ShowerComponent,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, ()>` is not implemented for `ShowList`
+      but trait `IsProviderFor<ShowerComponent, App, Vec<_>>` is implemented for it
+  --> src/main.rs:20:1
+   |
+20 | / impl<T> Shower<Vec<T>> {
+21 | |     fn show(&self, value: &Vec<T>) -> String {
+22 | |         value.len().to_string()
+23 | |     }
+24 | | }
+   | |_^
+   = help: for that trait implementation, expected `Vec<_>`, found `()`
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:35:1
+   |
+35 | / check_components! {
+36 | |     App {
+37 | |         ShowerComponent,
+38 | |     }
+39 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,15 +1,15 @@
 error[E0107]: [CGP-E032] `CanCalculateArea` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `AreaCalculator`
-  --> src/main.rs:22:6
+  --> src/main.rs:23:6
    |
-22 | impl CanCalculateArea {
+23 | impl CanCalculateArea {
    |      ^^^^^^^^^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl AreaCalculator` (not `impl CanCalculateArea`)
 
 error[E0271]: [CGP-E004] field `height` on `Rectangle` has type `i32`, but `f64` is required
-  --> src/main.rs:43:9
+  --> src/main.rs:44:9
    |
-43 |         AreaCalculatorComponent,
+44 |         AreaCalculatorComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: this is required through the dependency chain:

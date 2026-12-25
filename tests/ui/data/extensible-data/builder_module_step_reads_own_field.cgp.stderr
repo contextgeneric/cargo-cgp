@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E051] field `config` of `App` is not set
+  --> src/main.rs:50:10
+   |
+50 |         .build_default_config()
+   |          ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E119] field `config` of `App` is not set
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildDefaultConfig` for the builder of `App` with no field set
+             └─ [CGP-E104] trait impl `ConfigSetup` for the builder of `App` with no field set
+               └─ [CGP-E119] field `config` of `App` is not set
+
+For more information about this error, try `rustc --explain E0599`.

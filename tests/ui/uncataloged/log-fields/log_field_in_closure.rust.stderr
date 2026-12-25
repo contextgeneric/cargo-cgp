@@ -1,0 +1,29 @@
+error[E0277]: the trait bound `User: LogValue` is not satisfied in `User`
+  --> src/main.rs:23:17
+   |
+23 |         log_info!(user = user; "user");
+   |                 ^ unsatisfied trait bound
+   |
+help: within `User`, the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:15:1
+   |
+15 | pub struct User {
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+note: required because it appears within the type `User`
+  --> src/main.rs:15:12
+   |
+15 | pub struct User {
+   |            ^^^^
+   = note: required for the cast from `&User` to `&dyn LogValue`
+
+For more information about this error, try `rustc --explain E0277`.

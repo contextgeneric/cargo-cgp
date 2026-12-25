@@ -1,0 +1,49 @@
+error[E0119]: conflicting implementations of trait `CheckGreeter` for type `App`
+  --> src/main.rs:65:1
+   |
+63 | impl CheckGreeter for App {}
+   | ------------------------- first implementation here
+64 |
+65 | impl CheckGreeter for App {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+
+error[E0119]: conflicting implementations of trait `CheckComponent<GreeterComponent, ()>` for type `Shop`
+  --> src/main.rs:70:1
+   |
+68 | impl CheckComponent<GreeterComponent, ()> for Shop {}
+   | -------------------------------------------------- first implementation here
+69 |
+70 | impl CheckComponent<GreeterComponent, ()> for Shop {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `Shop`
+
+error[E0119]: conflicting implementations of trait `CheckGreeter` for type `Mall`
+  --> src/main.rs:74:11
+   |
+72 | macro_rules! check_greeter {
+73 |     ($($context:ty),*) => {
+74 |         $(impl CheckGreeter for $context {})*
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |           |
+   |           first implementation here
+   |           conflicting implementation for `Mall`
+...
+79 | check_greeter!(Mall, Mall);
+   | -------------------------- in this macro invocation
+
+error[E0119]: conflicting implementations of trait `CheckComponent<GreeterComponent, ()>` for type `Kiosk`
+  --> src/main.rs:86:15
+   |
+84 |       macro_rules! check_components {
+85 |           ($context:ty { $($component:ty),* }) => {
+86 |               $(impl CheckComponent<$component, ()> for $context {})*
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |                 |
+   |                 first implementation here
+   |                 conflicting implementation for `Kiosk`
+...
+91 | /     check_components! {
+92 | |         Kiosk { GreeterComponent, GreeterComponent }
+93 | |     }
+   | |_____- in this macro invocation
+
+For more information about this error, try `rustc --explain E0119`.

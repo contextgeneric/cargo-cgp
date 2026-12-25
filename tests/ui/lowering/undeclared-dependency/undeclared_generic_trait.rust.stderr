@@ -8,8 +8,11 @@ error[E0599]: the method `format_pair` exists for reference `&__Context__`, but 
 note: the candidate is defined in the trait `PairFormatter`
   --> src/main.rs:18:5
    |
+17 | pub trait CanFormatPair<T> {
 18 |     fn format_pair(&self, value: T) -> String;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | }
+   |
 note: the following trait bounds were not satisfied:
       `&__Context__: PairFormatter<&__Context__, _>`
       `__Context__: PairFormatter<__Context__, _>`

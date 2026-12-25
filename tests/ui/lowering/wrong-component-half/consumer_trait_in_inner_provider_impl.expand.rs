@@ -85,52 +85,46 @@ where
 {}
 impl<__Context__> CanCalculateArea<__Context__> for RectangleArea
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        let width: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("width")>,
-            ),
-        );
-        let height: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("height")>,
-            ),
-        );
+        let width: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("width"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
+        let height: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("height"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
         width * height
     }
 }
 impl<__Context__> IsProviderFor<CanCalculateAreaComponent, __Context__, ()>
 for RectangleArea
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
 {}
 ///Provider `RectangleArea` for [`CanCalculateArea`].
 pub struct RectangleArea;
 impl<__Context__, Inner> AreaCalculator<__Context__> for ScaledArea<Inner>
 where
-    __Context__: HasField<Symbol!("scale"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("scale"), Value = f64>,
     Inner: AreaCalculator<__Context__>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        let scale: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("scale")>,
-            ),
-        );
+        let scale: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("scale"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
         Inner::area(__context__) * scale
     }
 }
 impl<__Context__, Inner> IsProviderFor<AreaCalculatorComponent, __Context__, ()>
 for ScaledArea<Inner>
 where
-    __Context__: HasField<Symbol!("scale"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("scale"), Value = f64>,
     Inner: IsProviderFor<AreaCalculatorComponent, __Context__, ()>
         + AreaCalculator<__Context__>,
 {}

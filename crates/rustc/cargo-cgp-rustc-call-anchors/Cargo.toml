@@ -1,0 +1,44 @@
+[package]
+name         = "cargo-cgp-rustc-call-anchors"
+description  = "Recovers a failed requirement from the source of a failing call, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-bounds = { workspace = true }
+cargo-cgp-cause = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-leaf = { workspace = true }
+cargo-cgp-rustc-anchors = { workspace = true }
+cargo-cgp-rustc-blanket-traits = { workspace = true }
+cargo-cgp-rustc-bodies = { workspace = true }
+cargo-cgp-rustc-call-seeds = { workspace = true }
+cargo-cgp-rustc-components = { workspace = true }
+cargo-cgp-rustc-data-traits = { workspace = true }
+cargo-cgp-rustc-dispatch-walks = { workspace = true }
+cargo-cgp-rustc-exprs = { workspace = true }
+cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-labels = { workspace = true }
+cargo-cgp-rustc-method-calls = { workspace = true }
+cargo-cgp-rustc-method-traits = { workspace = true }
+cargo-cgp-rustc-render = { workspace = true }
+cargo-cgp-rustc-solver = { workspace = true }
+cargo-cgp-rustc-walk = { workspace = true }
+cargo-cgp-rustc-wired-types = { workspace = true }
+
+[dev-dependencies]
+cargo-cgp-data = { workspace = true }
+# The compilation that a test of a reader runs.
+cargo-cgp-rustc-testing = { workspace = true }
+cargo-cgp-wording-wiring = { workspace = true }
+
+[lints]
+workspace = true

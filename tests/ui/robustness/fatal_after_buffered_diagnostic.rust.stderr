@@ -10,6 +10,8 @@ help: the trait `HasField<Symbol<6, Chars<..>>>` is not implemented for `Rectang
    |
 32 |     pub width: f64,
    |         ^^^^^
+   = note: required for `UseContext` to implement `FieldGetter<Rectangle, Symbol<6, Chars<..>>>`
+   = note: required for `CopyField` to implement `ValueGetter<Rectangle, Symbol<6, Chars<..>>>`
 note: required for `RectangleArea` to implement `IsProviderFor<AreaCalculatorComponent, Rectangle>`
   --> src/main.rs:23:1
    |
@@ -33,13 +35,11 @@ error[E0391]: cycle detected when checking if `A` is a trivial const
 47 | const A: usize = B;
    | ^^^^^^^^^^^^^^
    |
-   = note: ...which requires building MIR for `A`...
 note: ...which requires checking if `B` is a trivial const...
   --> src/main.rs:48:1
    |
 48 | const B: usize = A;
    | ^^^^^^^^^^^^^^
-   = note: ...which requires building MIR for `B`...
    = note: ...which again requires checking if `A` is a trivial const, completing the cycle
    = note: cycle used when simplifying constant for the type system `A`
    = note: for more information, see <https://rustc-dev-guide.rust-lang.org/overview.html#queries> and <https://rustc-dev-guide.rust-lang.org/query.html>

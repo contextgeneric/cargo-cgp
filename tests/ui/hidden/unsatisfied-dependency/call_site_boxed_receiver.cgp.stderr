@@ -1,0 +1,15 @@
+error[E0599]: [CGP-E003] missing field `port` on `App`
+  --> src/main.rs:29:20
+   |
+29 |     let _ = (*app).next_port();
+   |                    ^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `port` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `NextPort` for `App`
+             └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("port")>` for `CopyField`
+               └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("port")>` for `UseContext`
+                 └─ [CGP-E110] missing field `port` on `App`
+   = help: add the field `port` to `App`
+
+For more information about this error, try `rustc --explain E0599`.

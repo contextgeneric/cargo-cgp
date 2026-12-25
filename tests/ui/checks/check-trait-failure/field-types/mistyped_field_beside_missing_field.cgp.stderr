@@ -1,0 +1,16 @@
+error[E0271]: [CGP-E001] missing field `width` on `Rectangle`
+  --> src/main.rs:41:9
+   |
+41 |         AreaCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `width` on `Rectangle`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
+             └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
+               └─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("width")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("width")>` for `UseContext`
+                   └─ [CGP-E110] missing field `width` on `Rectangle`
+   = help: add the field `width` to `Rectangle`
+
+For more information about this error, try `rustc --explain E0271`.

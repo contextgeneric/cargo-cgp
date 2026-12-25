@@ -1,0 +1,231 @@
+//! A program with check tables, given as lists, in place of the compiler.
+
+use cargo_cgp_byte_range::ByteRange;
+use cargo_cgp_check_tables::{
+    CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
+    CheckImplReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
+    ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
+    TableCheckRecognizer, TableCheckRecognizerComponent,
+};
+use cargo_cgp_facts::{
+    ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
+    HasLocalImplType, HasSpanType, HasTyType, LifetimeTyPrinter, LifetimeTyPrinterComponent,
+    LocalImpl, LocalImplLister, LocalImplListerComponent, OwnNameTyPrinter,
+    OwnNameTyPrinterComponent, SourceTextReader, SourceTextReaderComponent,
+    SpanTypeProviderComponent, TyTypeProviderComponent,
+};
+use cgp::prelude::*;
+
+/// The place of the one check that fails in a program.
+pub const ENTRY: &str = "the entry";
+/// The place of an impl that conflicts with an earlier one.
+pub const CONFLICT: &str = "the later impl";
+
+/// An impl that stands at [`CONFLICT`].
+#[derive(Clone)]
+pub struct PlacedImpl {
+    /// The name of the impl.
+    pub impl_did: &'static str,
+    /// The check that it stands for, when it is one.
+    pub check: Option<CheckImpl<CheckCx>>,
+    /// Whether a check macro of CGP's wrote it.
+    pub is_of_table: bool,
+}
+
+/// What the compiler says of a program with one check that fails, and with conflicting impls. A
+/// definition and a place are their own names, and a type is the path that it is written by.
+#[derive(Clone, HasField)]
+pub struct CheckCx {
+    /// The impl of the check, which stands at [`ENTRY`].
+    pub check: CheckImpl<CheckCx>,
+    /// The components that take parameters, by their keys.
+    pub parameterized: Vec<&'static str>,
+    /// The parameters that the context can use the component of the check at.
+    pub passing: Vec<&'static str>,
+    /// The text at [`ENTRY`].
+    pub entry_text: Option<&'static str>,
+    /// The impls at [`CONFLICT`], in the order of the program.
+    pub placed: Vec<PlacedImpl>,
+}
+
+/// The check of `component` at `params` on `context`, by an impl of the name `impl_did` that a
+/// `check_components!` table gives.
+pub fn table_check(
+    impl_did: &'static str,
+    context: &'static str,
+    component: &'static str,
+    params: Option<&'static str>,
+) -> PlacedImpl {
+    PlacedImpl {
+        impl_did,
+        check: Some(CheckImpl::<CheckCx> {
+            impl_did,
+            context,
+            component,
+            params,
+            form: Some(CheckForm::CheckComponents),
+        }),
+        is_of_table: true,
+    }
+}
+
+/// A program that checks `shop::ShowerComponent`, a component with a parameter, on `shop::App`
+/// without naming one, where the parameters `passing` would do.
+pub fn unit_check(passing: &[&'static str]) -> CheckCx {
+    CheckCx {
+        check: CheckImpl::<CheckCx> {
+            impl_did: "the check",
+            context: "shop::App",
+            component: "shop::ShowerComponent",
+            params: None,
+            form: Some(CheckForm::CheckComponents),
+        },
+        parameterized: vec!["shop::ShowerComponent"],
+        passing: passing.to_vec(),
+        entry_text: Some("ShowerComponent"),
+        placed: Vec::new(),
+    }
+}
+
+/// Answers each fact from the values above.
+pub struct AnswerFromProgram;
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasSpanType.{Span = &'static str}, HasCheckImplType.{open CheckImpl})]
+impl CheckImplFinder {
+    fn check_impl_at(&self, #[implicit] check: &CheckImpl, span: Span) -> Option<CheckImpl> {
+        (span == ENTRY).then(|| check.clone())
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl ParameterizedComponentRecognizer {
+    fn takes_params(&self, #[implicit] parameterized: &Vec<&'static str>, key: Ty) -> bool {
+        parameterized.contains(&key)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str}, HasCheckImplType.{open CheckImpl})]
+impl PassingParamsLister {
+    fn passing_params(
+        &self,
+        #[implicit] passing: &Vec<&'static str>,
+        _check: &CheckImpl,
+    ) -> Vec<Ty> {
+        passing.clone()
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl OwnNameTyPrinter {
+    fn print_ty_by_own_name(&self, ty: Ty) -> String {
+        let (_, name) = ty.rsplit_once("::").unwrap_or(("", ty));
+        name.to_owned()
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasSpanType.{Span = &'static str})]
+impl SourceTextReader {
+    fn source_text(
+        &self,
+        #[implicit] entry_text: &Option<&'static str>,
+        _span: Span,
+    ) -> Option<String> {
+        entry_text.map(str::to_owned)
+    }
+}
+
+/// The bytes of [`CONFLICT`] are its own, and every other place shares another range.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasSpanType.{Span = &'static str})]
+impl ByteRangeReader {
+    fn byte_range(span: Span) -> ByteRange {
+        match span {
+            CONFLICT => ByteRange { lo: 10, hi: 20 },
+            _ => ByteRange { lo: 30, hi: 40 },
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = &'static str},
+    HasLocalImplType.{open LocalImpl},
+)]
+impl LocalImplLister {
+    fn local_impls_at(
+        &self,
+        #[implicit] placed: &Vec<PlacedImpl>,
+        range: ByteRange,
+    ) -> Vec<LocalImpl> {
+        let is_there = range == ByteRange { lo: 10, hi: 20 };
+        let there = placed.iter().filter(|_| is_there);
+        there
+            .map(|found| LocalImpl {
+                impl_did: found.impl_did,
+                trait_did: "a trait",
+                self_ty: "a type",
+            })
+            .collect()
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = &'static str},
+    HasCheckImplType.{open CheckImpl},
+)]
+impl CheckImplReader {
+    fn check_impl_of(
+        &self,
+        #[implicit] placed: &Vec<PlacedImpl>,
+        impl_did: DefId,
+    ) -> Option<CheckImpl> {
+        let mut named = placed.iter().filter(|found| found.impl_did == impl_did);
+        named.next()?.check.clone()
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl TableCheckRecognizer {
+    fn is_table_check(&self, #[implicit] placed: &Vec<PlacedImpl>, impl_did: DefId) -> bool {
+        let mut named = placed.iter().filter(|found| found.impl_did == impl_did);
+        named.any(|found| found.is_of_table)
+    }
+}
+
+/// Prints the whole path, which the other printer leaves out.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl LifetimeTyPrinter {
+    fn print_ty_with_lifetimes(&self, ty: Ty) -> String {
+        ty.to_owned()
+    }
+}
+
+delegate_components! {
+    CheckCx {
+        DefIdTypeProviderComponent: UseType<&'static str>,
+        TyTypeProviderComponent: UseType<&'static str>,
+        SpanTypeProviderComponent: UseType<&'static str>,
+        [
+            CheckImplFinderComponent,
+            ParameterizedComponentRecognizerComponent,
+            PassingParamsListerComponent,
+            OwnNameTyPrinterComponent,
+            SourceTextReaderComponent,
+            ByteRangeReaderComponent,
+            LocalImplListerComponent,
+            CheckImplReaderComponent,
+            TableCheckRecognizerComponent,
+            LifetimeTyPrinterComponent,
+        ]: AnswerFromProgram,
+    }
+}

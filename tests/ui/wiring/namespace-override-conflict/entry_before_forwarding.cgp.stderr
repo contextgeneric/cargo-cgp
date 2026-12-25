@@ -1,0 +1,19 @@
+error[E0119]: [CGP-E011] conflicting wiring: `App` wires `@app.First`, which `Base` already covers
+  --> src/main.rs:42:19
+   |
+36 |         @app.First: Second,
+   |          --------- first implementation here
+...
+42 |         namespace Base;
+   |                   ^^^^ conflicting implementation for `App`
+
+error[E0119]: [CGP-E011] conflicting wiring: `Child` wires component `NamerComponent`, which `Base` already covers
+  --> src/main.rs:56:16
+   |
+48 | #[default_impl(NamerComponent in Child)]
+   |                -------------- first implementation here
+...
+56 |     new Child: Base
+   |                ^^^^ conflicting implementation for `NamerComponent`
+
+For more information about this error, try `rustc --explain E0119`.

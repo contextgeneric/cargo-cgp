@@ -1,7 +1,7 @@
 //! Normalizing tool output into a portable snapshot: machine-specific paths, a crash report's
 //! thread id, host, version, and run-dependent flags, and, in the baseline alone, the `Chars<…>`
 //! spines rustc truncates at a varying depth ([`normalize_baseline`]). See
-//! `cgp-knowledge-base/cargo-cgp/implementation/testing.md`.
+//! `cgp-knowledge-base/cargo-cgp/implementation/testing/harness.md`.
 
 use std::path::Path;
 
@@ -19,9 +19,8 @@ const DROP_MARKERS: &[&str] = &[
 ];
 
 /// Rewrite the tool's rendered `.stderr` output into its committed-snapshot form: drop the
-/// content-free lines above, replace the throwaway-crate, cgp-checkout, and sysroot absolute paths
-/// with `$DIR`, `$CGP`, and `$SYSROOT`, and a crash report's thread id, host triple, and driver
-/// version with `$TID`, `$HOST`, and `$VERSION`.
+/// content-free lines above, replace the machine's absolute paths as [`replace_paths`] does, and a
+/// crash report's thread id, host triple, and driver version with `$TID`, `$HOST`, and `$VERSION`.
 pub fn normalize(raw: &str, harness_dir: &Path, cgp_root: &Path, sysroot: &Path) -> String {
     raw.lines()
         .filter(|line| !DROP_MARKERS.iter().any(|marker| line.contains(marker)))
@@ -182,13 +181,25 @@ pub fn normalize_source(raw: &str, harness_dir: &Path, cgp_root: &Path, sysroot:
         .join("\n")
 }
 
-/// Replace the throwaway-crate, cgp-checkout, and sysroot absolute paths with
-/// `$DIR`/`$CGP`/`$SYSROOT`.
+/// Replace the throwaway-crate, auxiliary-crates, cgp-checkout, cgp-crates-checkout, and sysroot
+/// absolute paths with `$DIR`/`$AUX`/`$CGP`/`$CGP_CRATES`/`$SYSROOT`.
+///
+/// The auxiliary crates stand beside the throwaway crate, as
+/// [`aux_build_root`](crate::paths::aux_build_root) gives, so this function derives their directory
+/// from `harness_dir`.
+///
+/// The `cgp-crates` checkout is the sibling of the `cgp` checkout, as
+/// [`cgp_crates_dir`](crate::paths::cgp_crates_dir) resolves it, so this function derives its root
+/// from `cgp_root`. It replaces that root first, because `cgp_root`'s path is its prefix.
 pub fn replace_paths(text: &str, harness_dir: &Path, cgp_root: &Path, sysroot: &Path) -> String {
     let dir = harness_dir.display().to_string();
+    let aux = harness_dir.with_file_name("aux").display().to_string();
     let cgp = cgp_root.display().to_string();
+    let cgp_crates = cgp_root.with_file_name("cgp-crates").display().to_string();
     let sysroot = sysroot.display().to_string();
     text.replace(&dir, "$DIR")
+        .replace(&aux, "$AUX")
+        .replace(&cgp_crates, "$CGP_CRATES")
         .replace(&cgp, "$CGP")
         .replace(&sysroot, "$SYSROOT")
 }

@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E003] the trait bound `Labelled<Opaque>: HasArea` is not satisfied
+  --> src/main.rs:39:35
+   |
+39 |     let _ = Shape::Circle(Circle).area();
+   |                                   ^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `Labelled<Opaque>: HasArea` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             └─ [CGP-E105] the dispatch of `area` to the variant `Labelled`
+               └─ [CGP-E117] the trait bound `Labelled<Opaque>: HasArea` is not satisfied
+
+For more information about this error, try `rustc --explain E0599`.

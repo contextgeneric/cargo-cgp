@@ -1,0 +1,150 @@
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:21:34
+   |
+16 | macro_rules! parsers {
+...
+21 |             Ok(raw.parse::<$ty>()?)
+   |                    --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |                    |
+   |                    this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+...
+38 | parsers!(port_question, port_raise, port_wrap, u16);
+   | --------------------------------------------------- in this macro invocation
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied
+  --> src/main.rs:27:32
+   |
+16 | / macro_rules! parsers {
+17 | |     ($question:ident, $raise:ident, $wrap:ident, $ty:ty) => {
+18 | |         #[cgp_fn]
+19 | |         #[handle_error]
+...  |
+27 | |             raw.parse::<$ty>().raise_error()
+   | |                                ^^^^^^^^^^^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
+...  |
+35 | |     };
+36 | | }
+   | |_- this error originates in the macro `parsers` which comes from the expansion of the attribute macro `cgp_component`
+37 |
+38 |   parsers!(port_question, port_raise, port_wrap, u16);
+   |   --------------------------------------------------- in this macro invocation
+   |
+help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:14:1
+   |
+14 |   #[cgp_component(ErrorRaiserWithContext)]
+   |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^^^^^^^^^^^^
+   | | |
+   | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserWithContextComponent>`
+   | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserWithContextComponent, _, _>`
+15 | | #[prefix(@cgp.core.error in DefaultNamespace)]
+16 | | #[derive_delegate(UseDelegate<SourceError>)]
+17 | | #[use_type(HasErrorType.Error)]
+18 | | pub trait CanRaiseErrorWithContext<SourceError> {
+   | |_______________________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<_>>::Delegate: ErrorRaiserWithContext<_, _>`
+   = note: required for `__Context__` to implement `CanRaiseErrorWithContext<_>`
+
+error[E0308]: mismatched types
+  --> src/main.rs:33:31
+   |
+16 | macro_rules! parsers {
+...
+33 |             raw.parse::<$ty>().wrap_error("parsing")
+   |                               ^----------
+   |                               |
+   |                               expected associated type, found `ParseIntError`
+   |                               arguments to this function are incorrect
+...
+38 | parsers!(port_question, port_raise, port_wrap, u16);
+   | --------------------------------------------------- in this macro invocation
+   |
+   = note: expected associated type `<__Context__ as HasErrorType>::Error`
+                       found struct `ParseIntError`
+   = help: consider constraining the associated type `<__Context__ as HasErrorType>::Error` to `ParseIntError` or calling a method that returns `<__Context__ as HasErrorType>::Error`
+   = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
+note: method defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+   |
+18 | pub trait CanWrapErrorWithContext<Detail> {
+...
+22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:21:34
+   |
+16 | macro_rules! parsers {
+...
+21 |             Ok(raw.parse::<$ty>()?)
+   |                    --------------^ the trait `From<ParseFloatError>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |                    |
+   |                    this can't be annotated with `?` because it has type `Result<_, ParseFloatError>`
+...
+39 | parsers!(scale_question, scale_raise, scale_wrap, f64);
+   | ------------------------------------------------------ in this macro invocation
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied
+  --> src/main.rs:27:32
+   |
+16 | / macro_rules! parsers {
+17 | |     ($question:ident, $raise:ident, $wrap:ident, $ty:ty) => {
+18 | |         #[cgp_fn]
+19 | |         #[handle_error]
+...  |
+27 | |             raw.parse::<$ty>().raise_error()
+   | |                                ^^^^^^^^^^^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
+...  |
+35 | |     };
+36 | | }
+   | |_- this error originates in the macro `parsers` which comes from the expansion of the attribute macro `cgp_component`
+...
+39 |   parsers!(scale_question, scale_raise, scale_wrap, f64);
+   |   ------------------------------------------------------ in this macro invocation
+   |
+help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:14:1
+   |
+14 |   #[cgp_component(ErrorRaiserWithContext)]
+   |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^^^^^^^^^^^^
+   | | |
+   | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserWithContextComponent>`
+   | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserWithContextComponent, _, _>`
+15 | | #[prefix(@cgp.core.error in DefaultNamespace)]
+16 | | #[derive_delegate(UseDelegate<SourceError>)]
+17 | | #[use_type(HasErrorType.Error)]
+18 | | pub trait CanRaiseErrorWithContext<SourceError> {
+   | |_______________________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<_>>::Delegate: ErrorRaiserWithContext<_, _>`
+   = note: required for `__Context__` to implement `CanRaiseErrorWithContext<_>`
+
+error[E0308]: mismatched types
+  --> src/main.rs:33:31
+   |
+16 | macro_rules! parsers {
+...
+33 |             raw.parse::<$ty>().wrap_error("parsing")
+   |                               ^----------
+   |                               |
+   |                               expected associated type, found `ParseFloatError`
+   |                               arguments to this function are incorrect
+...
+39 | parsers!(scale_question, scale_raise, scale_wrap, f64);
+   | ------------------------------------------------------ in this macro invocation
+   |
+   = note: expected associated type `<__Context__ as HasErrorType>::Error`
+                       found struct `ParseFloatError`
+   = help: consider constraining the associated type `<__Context__ as HasErrorType>::Error` to `ParseFloatError` or calling a method that returns `<__Context__ as HasErrorType>::Error`
+   = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
+note: method defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+   |
+18 | pub trait CanWrapErrorWithContext<Detail> {
+...
+22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

@@ -1,0 +1,46 @@
+error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:42:14
+   |
+39 | / delegate_components! {
+40 | |     App {
+41 | |         for <T, Provider> in TableA {
+42 | |             <U> @app.T: Provider,
+   | |              ^ unconstrained type parameter
+...  |
+45 | | }
+   | |_- help: remove the unused type parameter `U`
+
+error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:53:14
+   |
+50 | / delegate_components! {
+51 | |     Shop {
+52 | |         for <T, Provider> in TableA {
+53 | |             <U> @app.T: First,
+   | |              ^ unconstrained type parameter
+...  |
+56 | | }
+   | |_- help: remove the unused type parameter `U`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:52:17
+   |
+52 |         for <T, Provider> in TableA {
+   |               --^^^^^^^^
+   |               | |
+   |               | unconstrained type parameter
+   |               help: remove the unused type parameter `Provider`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:52:17
+   |
+50 | / delegate_components! {
+51 | |     Shop {
+52 | |         for <T, Provider> in TableA {
+   | |                 ^^^^^^^^ unconstrained type parameter
+53 | |             <U> @app.T: First,
+...  |
+56 | | }
+   | |_- help: remove the unused type parameter `Provider`
+
+For more information about this error, try `rustc --explain E0207`.

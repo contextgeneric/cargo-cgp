@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E051] missing field `logger` on `App`
+  --> src/main.rs:48:33
+   |
+48 |     let _: App = App::builder().build_storage().finalize_build();
+   |                                 ^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `logger` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildStorage` for the builder of `App` with no field set
+             └─ [CGP-E104] trait impl `CanBuildFrom<Storage>` for the builder of `App` with no field set
+               └─ [CGP-E104] trait impl `BuildField<Symbol!("logger")>` for the builder of `App` with `database` set
+                 └─ [CGP-E110] missing field `logger` on `App`
+
+For more information about this error, try `rustc --explain E0599`.

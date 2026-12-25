@@ -1,0 +1,41 @@
+error[E0119]: conflicting implementations of trait `IsProviderFor<GreeterComponent, _, _>` for type `Shop`
+  --> src/main.rs:54:9
+   |
+53 |         GreeterComponent: GreetHello,
+   |         ---------------- first implementation here
+54 |         GreeterComponent: GreetHello,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `Shop`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<GreeterComponent>` for type `Shop`
+  --> src/main.rs:54:9
+   |
+53 |         GreeterComponent: GreetHello,
+   |         ---------------- first implementation here
+54 |         GreeterComponent: GreetHello,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `Shop`
+
+error[E0119]: conflicting implementations of trait `__CheckApp<GreeterComponent, ()>` for type `App`
+  --> src/main.rs:41:1
+   |
+41 | // confirm! {
+42 | ||     App {
+43 | ||         GreeterComponent,
+   | ||________________________- first implementation here
+44 | |          GreeterComponent,
+   | |_________________________^ conflicting implementation for `App`
+   |
+   = note: this error originates in the macro `confirm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CanUseShop<GreeterComponent, ()>` for type `Shop`
+  --> src/main.rs:51:1
+   |
+51 | // wire_and_confirm! {
+52 | ||     Shop {
+53 | ||         GreeterComponent: GreetHello,
+   | ||________________________- first implementation here
+54 | |          GreeterComponent: GreetHello,
+   | |_________________________^ conflicting implementation for `Shop`
+   |
+   = note: this error originates in the macro `wire_and_confirm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.

@@ -1,0 +1,44 @@
+error[E0599]: the method `build_title` exists for struct `__PartialPage<IsNothing, IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:51:10
+   |
+23 | #[cgp_impl(new LabelFromName)]
+   |                ------------- doesn't satisfy `_: IsProviderFor<LabelerComponent, __PartialPage<IsNothing, IsNothing>>`
+...
+31 | pub struct Page {
+   | --------------- method `build_title` not found for this struct because it doesn't satisfy `__PartialPage<IsNothing, IsNothing>: BuildTitle`
+...
+50 |     let _: Page = Page::builder()
+51 |         .build_title()
+   |          ^^^^^^^^^^^
+   |
+note: trait bound `LabelFromName: IsProviderFor<LabelerComponent, __PartialPage<IsNothing, IsNothing>>` was not satisfied
+  --> src/main.rs:36:1
+   |
+36 | / delegate_components! {
+37 | |     Page {
+   | |     ----
+38 | |         LabelerComponent: LabelFromName,
+39 | |     }
+40 | | }
+   | | ^ unsatisfied trait bound introduced here
+   | |_|
+   |
+   = note: the following trait bounds were not satisfied:
+           `&__PartialPage<IsNothing, IsNothing>: UpdateField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&__PartialPage<IsNothing, IsNothing>: BuildTitle`
+           `&mut __PartialPage<IsNothing, IsNothing>: UpdateField<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&mut __PartialPage<IsNothing, IsNothing>: BuildTitle`
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildTitle` defines an item `build_title`, perhaps you need to implement it
+  --> src/main.rs:42:1
+   |
+42 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

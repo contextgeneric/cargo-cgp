@@ -1,0 +1,18 @@
+error[E0599]: [CGP-E003] missing wiring for `LogFilterComponent` and `LoggerWithContextComponent` on `App`
+  --> src/main.rs:48:9
+   |
+48 |     App.serve(8080);
+   |         ^^^^^
+   |
+   = note: root causes:
+             - [CGP-E113] missing wiring for `LogFilterComponent` on `App`
+             - [CGP-E113] missing wiring for `LoggerWithContextComponent` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `Serve` for `App`
+             ├─ [CGP-E101] consumer trait impl `CanFilterLog<LevelInfo>` for context `App`
+             │ └─ [CGP-E113] missing wiring for `LogFilterComponent` on `App`
+             └─ [CGP-E101] consumer trait impl `CanLogWithContext<LevelInfo, LogEvent<'_>>` for context `App`
+               └─ [CGP-E113] missing wiring for `LoggerWithContextComponent` on `App`
+   = help: wire `LogFilterComponent` and `LoggerWithContextComponent` to providers in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0599`.

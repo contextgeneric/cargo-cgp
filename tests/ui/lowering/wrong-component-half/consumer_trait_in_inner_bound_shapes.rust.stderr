@@ -1,0 +1,74 @@
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:36:34
+   |
+35 |   #[cgp_impl(new GreetBoth<'a, 'b, Inner>)]
+   |  __________________________________________-
+36 | | #[use_provider(Inner: Farewell + CanGreet)]
+   | |                                  ^^^^^^^-
+   | |__________________________________|______|
+   |                                    |      help: remove the unnecessary generics
+   |                                    expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:19:11
+   |
+19 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:61:12
+   |
+61 |     Inner: CanGreet<u32>,
+   |            ^^^^^^^^----- help: remove the unnecessary generics
+   |            |
+   |            expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:19:11
+   |
+19 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:69:17
+   |
+69 |     Box<Inner>: CanGreet<Self>,
+   |                 ^^^^^^^^------ help: remove the unnecessary generics
+   |                 |
+   |                 expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:19:11
+   |
+19 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0107]: trait takes 1 generic argument but 2 generic arguments were supplied
+  --> src/main.rs:49:12
+   |
+49 |     Inner: CanMap<Self, Input, Output = u32>,
+   |            ^^^^^^ expected 1 generic argument
+   |
+note: trait defined here, with 1 generic parameter: `Input`
+  --> src/main.rs:29:11
+   |
+29 | pub trait CanMap<Input> {
+   |           ^^^^^^ -----
+
+error[E0107]: trait takes 1 generic argument but 2 generic arguments were supplied
+  --> src/main.rs:75:23
+   |
+75 | #[use_provider(Inner: CanMap<Input>)]
+   |                       ^^^^^^ expected 1 generic argument
+   |
+note: trait defined here, with 1 generic parameter: `Input`
+  --> src/main.rs:29:11
+   |
+29 | pub trait CanMap<Input> {
+   |           ^^^^^^ -----
+help: turn the generic argument into an associated item binding
+   |
+75 | #[use_provider(Inner: CanMap<Output = Input>)]
+   |                              ++++++++
+
+For more information about this error, try `rustc --explain E0107`.

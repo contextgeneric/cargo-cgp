@@ -1,0 +1,18 @@
+[package]
+name         = "cargo-cgp-signals"
+description  = "The rustc phrasings that cargo-cgp's shared code recognizes."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-item-names = { workspace = true }
+
+[lints]
+workspace = true

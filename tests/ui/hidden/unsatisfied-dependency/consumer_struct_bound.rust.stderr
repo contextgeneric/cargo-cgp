@@ -1,57 +1,57 @@
 error[E0277]: the trait bound `GreetHello: IsProviderFor<GreeterComponent, App>` is not satisfied
-  --> src/main.rs:39:26
+  --> src/main.rs:42:26
    |
-39 |     let _holder = Holder(app);
+42 |     let _holder = Holder(app);
    |                   ------ ^^^ unsatisfied trait bound
    |                   |
    |                   required by a bound introduced by this call
    |
 help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetHello`
-  --> src/main.rs:17:16
+  --> src/main.rs:20:16
    |
-17 | #[cgp_impl(new GreetHello)]
+20 | #[cgp_impl(new GreetHello)]
    |                ^^^^^^^^^^
 help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally implemented for `GreetHello`
-  --> src/main.rs:18:1
+  --> src/main.rs:21:1
    |
-17 |   #[cgp_impl(new GreetHello)]
+20 |   #[cgp_impl(new GreetHello)]
    |   ---------------------------
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
-18 | / impl Greeter {
-19 | |     fn greet(&self, #[implicit] name: &str) -> String {
-20 | |         format!("Hello, {name}!")
-21 | |     }
-22 | | }
+21 | / impl Greeter {
+22 | |     fn greet(&self, #[implicit] name: &str) -> String {
+23 | |         format!("Hello, {name}!")
+24 | |     }
+25 | | }
    | |_^
 note: required for `App` to implement `IsProviderFor<GreeterComponent, App>`
-  --> src/main.rs:31:1
+  --> src/main.rs:34:1
    |
-31 | / delegate_components! {
-32 | |     App {
+34 | / delegate_components! {
+35 | |     App {
    | |     ^^^
-33 | |         GreeterComponent: GreetHello,
-34 | |     }
-35 | | }
+36 | |         GreeterComponent: GreetHello,
+37 | |     }
+38 | | }
    | |_^
 note: required for `App` to implement `Greeter<App>`
-  --> src/main.rs:12:1
+  --> src/main.rs:15:1
    |
-12 | #[cgp_component(Greeter)]
+15 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
 note: required for `App` to implement `CanGreet`
-  --> src/main.rs:12:1
+  --> src/main.rs:15:1
    |
-12 | #[cgp_component(Greeter)]
+15 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
-13 | pub trait CanGreet {
+16 | pub trait CanGreet {
    |           ^^^^^^^^
 note: required by a bound in `Holder`
-  --> src/main.rs:24:22
+  --> src/main.rs:27:22
    |
-24 | pub struct Holder<T: CanGreet>(pub T);
+27 | pub struct Holder<T: CanGreet>(pub T);
    |                      ^^^^^^^^ required by this bound in `Holder`
    = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 

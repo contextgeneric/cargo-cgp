@@ -1,0 +1,31 @@
+error[E0599]: the method `build_diverging` exists for struct `__PartialApp<IsNothing, IsNothing, IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:59:28
+   |
+21 | pub struct App {
+   | -------------- method `build_diverging` not found for this struct because it doesn't satisfy `<_ as BuildCache>::Output = __PartialApp<IsPresent, IsPresent, IsNothing>` or `_: BuildDiverging`
+...
+59 |     let _ = App::builder().build_diverging(true);
+   |                            ^^^^^^^^^^^^^^^
+   |
+note: trait bound `<__PartialApp<IsPresent, IsNothing, IsNothing> as BuildCache>::Output = __PartialApp<IsPresent, IsPresent, IsNothing>` was not satisfied
+  --> src/main.rs:45:1
+   |
+45 | #[cgp_builder]
+   | ^^^^^^^^^^^^^^
+...
+48 | pub fn build_diverging(self, with_database: bool) -> Built {
+   |        ^^^^^^^^^^^^^^^
+   = note: the following trait bounds were not satisfied:
+           `&__PartialApp<IsNothing, IsNothing, IsNothing>: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&__PartialApp<IsNothing, IsNothing, IsNothing>: BuildDiverging`
+           `&mut __PartialApp<IsNothing, IsNothing, IsNothing>: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&mut __PartialApp<IsNothing, IsNothing, IsNothing>: BuildDiverging`
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildDiverging` defines an item `build_diverging`, perhaps you need to implement it
+  --> src/main.rs:45:1
+   |
+45 | #[cgp_builder]
+   | ^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_builder` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,17 @@
+error[E0277]: [CGP-E001] missing wiring for `AreaCalculatorComponent` on `Square`
+  --> src/main.rs:50:9
+   |
+50 |         AreaCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `AreaCalculatorComponent` on `Square`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasArea` for context `Shape`
+             └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Shape` for provider `UseDispatch`
+               └─ [CGP-E105] the dispatch of `area` to the variant `Square`
+                 └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Square` for provider `UseContext`
+                   └─ [CGP-E101] consumer trait impl `HasArea` for `Square`
+                     └─ [CGP-E113] missing wiring for `AreaCalculatorComponent` on `Square`
+   = help: wire `AreaCalculatorComponent` to a provider in the wiring of `Square`
+
+For more information about this error, try `rustc --explain E0277`.

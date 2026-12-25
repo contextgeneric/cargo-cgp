@@ -1,0 +1,25 @@
+[package]
+name         = "cargo-cgp-entry-generics"
+description  = "The classes of CGP error in a wiring entry's generic parameters, with their wording, their decisions, and their stages, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-byte-range = { workspace = true }
+cargo-cgp-claim = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-phrase = { workspace = true }
+cargo-cgp-plan = { workspace = true }
+cargo-cgp-stage = { workspace = true }
+cargo-cgp-wiring-key = { workspace = true }
+cgp = { workspace = true }
+
+[lints]
+workspace = true

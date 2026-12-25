@@ -1,0 +1,17 @@
+error[E0207]: [CGP-E018] `#[default_impl]` cannot register `RedirectLookup<__Table__, @app.greeter>` for `GreeterComponent`, because the provider's impl is generic over `T`
+  --> src/main.rs:29:10
+   |
+29 |         <T> GreeterComponent => @app.greeter,
+   |          ^
+   |
+   = help: write `RedirectLookup<__Table__, @app.greeter>`'s impl for `GreeterComponent` alone, in the concise `#[cgp_impl]` form without `T`
+
+error[E0207]: [CGP-E019] the entry for `PricerComponent` in the namespace `AppNamespace` binds `T`, but its key does not use it
+  --> src/main.rs:30:10
+   |
+30 |         <T> PricerComponent => @app.T,
+   |          ^
+   |
+   = help: write a concrete type in place of `T` where the entry uses it, and remove `T` from the entry's generic parameters
+
+For more information about this error, try `rustc --explain E0207`.

@@ -1,0 +1,32 @@
+error[E0425]: [CGP-E044] the type `Missing` in a wiring path is not declared
+  --> src/main.rs:31:42
+   |
+27 | macro_rules! wire_path {
+...
+31 |                 GreeterComponent => @app.Missing,
+   |                                          ^^^^^^^ not found in this scope
+...
+40 | wire_path!(Mall);
+   | ---------------- in this macro invocation
+   |
+   = help: declare or import the type `Missing`, or write the segment in lowercase to make it a symbol
+
+error[E0275]: overflow evaluating the requirement `Mall: CanUseComponent<GreeterComponent>`
+  --> src/main.rs:48:9
+   |
+48 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+note: required by a bound in `__CheckMall`
+  --> src/main.rs:46:1
+   |
+46 | / check_components! {
+47 | |     Mall {
+48 | |         GreeterComponent,
+49 | |     }
+50 | | }
+   | |_^ required by this bound in `__CheckMall`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

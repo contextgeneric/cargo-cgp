@@ -1,0 +1,225 @@
+error[E0277]: the trait bound `__Context__: HasField<Symbol<4, Chars<..>>>` is not satisfied
+  --> src/main.rs:24:5
+   |
+24 | pub fn make_named(&self) -> Option<Named<Self>> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:21:21
+   |
+21 | pub struct Named<T: HasName>(pub core::marker::PhantomData<T>);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol<4, Chars<..>>>` is not satisfied
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_component(Maker)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:21:21
+   |
+21 | pub struct Named<T: HasName>(pub core::marker::PhantomData<T>);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `__Context__` with trait `HasField`
+   |
+28 | #[cgp_component(Maker)], __Context__: cgp::macro_prelude::HasField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<..>>>
+   |                        +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol<4, Chars<..>>>` is not satisfied
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_component(Maker)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:21:21
+   |
+21 | pub struct Named<T: HasName>(pub core::marker::PhantomData<T>);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `__Context__` with trait `HasField`
+   |
+29 | pub trait CanMake + cgp::macro_prelude::HasField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<..>>> {
+   |                   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol<4, Chars<..>>>` is not satisfied
+  --> src/main.rs:24:36
+   |
+24 | pub fn make_named(&self) -> Option<Named<Self>> {
+   |                                    ^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:21:21
+   |
+21 | pub struct Named<T: HasName>(pub core::marker::PhantomData<T>);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol<4, Chars<..>>>` is not satisfied
+  --> src/main.rs:30:30
+   |
+30 |     fn make(&self) -> Option<Named<Self>>;
+   |                              ^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:21:21
+   |
+21 | pub struct Named<T: HasName>(pub core::marker::PhantomData<T>);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `__Context__` with trait `HasField`
+   |
+28 | #[cgp_component(Maker)], __Context__: cgp::macro_prelude::HasField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<..>>>
+   |                        +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol<4, Chars<..>>>` is not satisfied
+  --> src/main.rs:30:30
+   |
+30 |     fn make(&self) -> Option<Named<Self>>;
+   |                              ^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:21:21
+   |
+21 | pub struct Named<T: HasName>(pub core::marker::PhantomData<T>);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `__Context__` with trait `HasField`
+   |
+29 | pub trait CanMake + cgp::macro_prelude::HasField<cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<..>>> {
+   |                   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the size for values of type `Self` cannot be known at compilation time
+  --> src/main.rs:24:36
+   |
+24 | pub fn make_named(&self) -> Option<Named<Self>> {
+   |                                    ^^^^^^^^^^^ doesn't have a size known at compile-time
+   |
+note: required by an implicit `Sized` bound in `Named`
+  --> src/main.rs:21:18
+   |
+21 | pub struct Named<T: HasName>(pub core::marker::PhantomData<T>);
+   |                  ^ required by the implicit `Sized` requirement on this type parameter in `Named`
+help: consider further restricting `Self`
+   |
+24 | pub fn make_named(&self) -> Option<Named<Self>> where Self: Sized {
+   |                                                 +++++++++++++++++
+help: consider relaxing the implicit `Sized` restriction
+   |
+21 | pub struct Named<T: HasName + ?Sized>(pub core::marker::PhantomData<T>);
+   |                             ++++++++
+
+error[E0277]: the size for values of type `Self` cannot be known at compilation time
+  --> src/main.rs:30:30
+   |
+30 |     fn make(&self) -> Option<Named<Self>>;
+   |                              ^^^^^^^^^^^ doesn't have a size known at compile-time
+   |
+note: required by an implicit `Sized` bound in `Named`
+  --> src/main.rs:21:18
+   |
+21 | pub struct Named<T: HasName>(pub core::marker::PhantomData<T>);
+   |                  ^ required by the implicit `Sized` requirement on this type parameter in `Named`
+help: consider further restricting `Self`
+   |
+30 |     fn make(&self) -> Option<Named<Self>> where Self: Sized;
+   |                                           +++++++++++++++++
+help: consider relaxing the implicit `Sized` restriction
+   |
+21 | pub struct Named<T: HasName + ?Sized>(pub core::marker::PhantomData<T>);
+   |                             ++++++++
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol<4, Chars<..>>>` is not satisfied
+  --> src/main.rs:30:30
+   |
+30 |     fn make(&self) -> Option<Named<Self>>;
+   |                              ^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:21:21
+   |
+21 | pub struct Named<T: HasName>(pub core::marker::PhantomData<T>);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol<4, Chars<..>>>` is not satisfied
+  --> src/main.rs:25:5
+   |
+25 |     None
+   |     ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:21:21
+   |
+21 | pub struct Named<T: HasName>(pub core::marker::PhantomData<T>);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

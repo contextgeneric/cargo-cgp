@@ -1,0 +1,53 @@
+//! The rustc phrasings about a name that does not resolve.
+
+use cargo_cgp_wiring_names::{
+    is_missing_generics_text, is_missing_type_parameter_help_text, unresolved_module_type_in_text,
+};
+
+// Property: `is_missing_type_parameter_help_text` holds for that suggestion and not for rustc's
+//   other help on an unresolved name (its doc).
+#[test]
+fn the_missing_type_parameter_signal_matches_only_that_help() {
+    assert!(is_missing_type_parameter_help_text(
+        "you might be missing a type parameter"
+    ));
+    assert!(!is_missing_type_parameter_help_text(
+        "a struct with a similar name exists"
+    ));
+    assert!(!is_missing_type_parameter_help_text(
+        "consider importing this struct"
+    ));
+}
+
+// Property: `unresolved_module_type_in_text` returns the type and the module of rustc's
+//   `cannot find type … in module …` message, the form a qualified path gets, and nothing for the
+//   in-scope form.
+#[test]
+fn reads_the_type_and_the_module_of_the_qualified_form() {
+    assert_eq!(
+        unresolved_module_type_in_text(
+            "cannot find type `GreeterComponent` in module `crate::facade`"
+        ),
+        Some(("GreeterComponent", "crate::facade")),
+    );
+    assert_eq!(
+        unresolved_module_type_in_text("cannot find type `GreeterComponent` in this scope"),
+        None,
+    );
+}
+
+// Property: `is_missing_generics_text` holds for rustc's message on the struct of the name alone,
+//   and not for another struct, for a trait, or for arguments of a wrong number.
+#[test]
+fn the_missing_generics_signal_matches_only_that_struct() {
+    let matches = |text| is_missing_generics_text(text, "GreeterComponent");
+    assert!(matches("missing generics for struct `GreeterComponent`"));
+    for other in [
+        "missing generics for struct `ReaderComponent`",
+        "missing generics for struct `shop::GreeterComponent`",
+        "missing generics for trait `GreeterComponent`",
+        "struct takes 1 generic argument but 0 generic arguments were supplied",
+    ] {
+        assert!(!matches(other), "{other}");
+    }
+}

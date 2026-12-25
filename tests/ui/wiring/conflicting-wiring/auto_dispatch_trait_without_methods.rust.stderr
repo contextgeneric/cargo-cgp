@@ -1,0 +1,12 @@
+error[E0119]: conflicting implementations of trait `Marked` for type `String`
+  --> src/main.rs:16:11
+   |
+16 | pub trait Marked {}
+   |           ^^^^^^ conflicting implementation for `String`
+17 |
+18 | impl Marked for String {}
+   | ---------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+
+For more information about this error, try `rustc --explain E0119`.

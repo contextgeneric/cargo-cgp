@@ -1,0 +1,14 @@
+error[E0277]: [CGP-E071] the getters `config`, `fallback`, `limits`, `names`, and `motto` return fields by value whose types are not `Copy`
+  --> src/main.rs:25:1
+   |
+25 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a reference, as `fn config(&self) -> &Config`
+   = help: return a reference, as `fn fallback(&self) -> &Option<Config>`
+   = help: return a reference, as `fn limits(&self) -> &Limits<u32>`
+   = help: return a reference, as `fn names(&self) -> &[String; 2]`
+   = help: return a reference, as `fn motto(&self) -> &Cow<'static, str>`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
