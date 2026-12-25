@@ -39,7 +39,7 @@ pub use field_issue::FieldIssue;
 pub use find_issue::CanFindFieldIssue;
 pub use fix::{CopiedFieldFix, FieldFix};
 pub use help::{HelpCopiedFieldNotCopy, HelpField, HelpUnderivedFields};
-pub use leaf_cases::{ClassifyCopiedField, ClassifyField};
+pub use leaf_cases::{ClassifyCopiedField, ClassifyField, FindCopiedFieldNotCopy};
 pub use leaves::{CopiedFieldNotCopy, Field, FieldLeaf, FieldTypeMismatch, UnderivedFields};
 pub use owned_read::{
     CanCheckClone, CanReadCopiedType, CanReadOwnedRead, CloneChecker, CloneCheckerComponent,

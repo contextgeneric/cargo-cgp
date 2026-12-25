@@ -1,14 +1,17 @@
 //! The leaf classifier: the cases that turn an unmet requirement into the cause that the emitter
-//! words, in the order in which the compiler's context asks them.
+//! words, in the order in which the compiler's context asks them, and the causes that a requirement
+//! states by what its impl lacks.
 
 use cargo_cgp_bounds::{ClassifyAssocType, ClassifyOrdinaryBound};
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_data::{ClassifyDataBound, ClassifyUnknownField, ClassifyUnsetField};
 use cargo_cgp_dispatch::ClassifyPayload;
 use cargo_cgp_errors::ClassifySource;
-use cargo_cgp_fields::{ClassifyCopiedField, ClassifyField};
-use cargo_cgp_leaf_case::LeafCaseClassifierComponent;
-use cargo_cgp_providers::ClassifyUnmetLookup;
+use cargo_cgp_fields::{ClassifyCopiedField, ClassifyField, FindCopiedFieldNotCopy};
+use cargo_cgp_leaf_case::{
+    FailedCheckExplainerComponent, LeafCaseClassifierComponent, OwnCauseFinderComponent,
+};
+use cargo_cgp_providers::{ClassifyUnmetLookup, ExplainHandWiring};
 use cargo_cgp_wiring::ClassifyNamespaceLookup;
 use cgp::prelude::*;
 
@@ -37,11 +40,15 @@ delegate_components! {
             // Any requirement that is left.
             ClassifyOrdinaryBound,
         ]>,
+        OwnCauseFinderComponent: FindCopiedFieldNotCopy,
+        FailedCheckExplainerComponent: ExplainHandWiring,
     }
 }
 
 check_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         LeafCaseClassifierComponent,
+        OwnCauseFinderComponent,
+        FailedCheckExplainerComponent,
     }
 }

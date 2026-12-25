@@ -44,7 +44,7 @@ pub use hand_wiring::{
     WrittenDelegateReader, WrittenDelegateReaderComponent,
 };
 pub use help::{HelpNotAProvider, HelpWiringWithoutProviderFor};
-pub use leaf_cases::ClassifyUnmetLookup;
+pub use leaf_cases::{ClassifyUnmetLookup, ExplainHandWiring};
 pub use leaves::{NotAProvider, ProviderForOtherArguments, ProviderLeaf, WiringWithoutProviderFor};
 pub use other_arguments::{CanMatchImpls, ImplMatcher, ImplMatcherComponent, JudgeEachArgument};
 pub use provided_components::{

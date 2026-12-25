@@ -1,13 +1,16 @@
-//! The cases of the search for a cause that the fields of a struct have.
+//! The cases of the search for a cause that the fields of a struct have, and the cause that the
+//! read of one states itself.
 
 use cargo_cgp_cause::HasLeafType;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::{HasProjectionMismatchType, HasTraitRefType, HasTyType};
-use cargo_cgp_leaf_case::{LeafCaseClassifier, LeafCaseClassifierComponent};
+use cargo_cgp_facts::{HasObligationType, HasProjectionMismatchType, HasTraitRefType, HasTyType};
+use cargo_cgp_leaf_case::{
+    LeafCaseClassifier, LeafCaseClassifierComponent, OwnCauseFinder, OwnCauseFinderComponent,
+};
 use cgp::core::field::impls::CanUpcast;
 use cgp::prelude::*;
 
-use crate::{CanNameCopiedFieldMismatch, CanNameFieldCause, FieldLeaf};
+use crate::{CanNameCopiedField, CanNameCopiedFieldMismatch, CanNameFieldCause, FieldLeaf};
 
 /// Takes the read of a field by value where the field is of another type. The mismatch is on the
 /// getter, so this case comes before the one of any other associated type.
@@ -59,5 +62,20 @@ where
     ) -> Option<Claim<Leaf>> {
         let cause = self.field_cause(bound, parent, mismatch)?;
         Some(Claim::Take(cause.upcast(PhantomData::<Leaf>)))
+    }
+}
+
+/// Finds the read of a field by a copy whose type is not `Copy`, as
+/// [`copied_field_not_copy`](CanNameCopiedField::copied_field_not_copy) tells it.
+#[cgp_impl(new FindCopiedFieldNotCopy)]
+#[uses(CanNameCopiedField)]
+#[use_type(HasLeafType.Leaf, HasTraitRefType.TraitRef, HasObligationType.Obligation)]
+impl OwnCauseFinder
+where
+    FieldLeaf: CanUpcast<Leaf>,
+{
+    fn own_cause(&self, bound: TraitRef, failing: &[Obligation]) -> Option<Leaf> {
+        let cause = FieldLeaf::CopiedFieldNotCopy(self.copied_field_not_copy(bound, failing)?);
+        Some(cause.upcast(PhantomData::<Leaf>))
     }
 }

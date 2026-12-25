@@ -65,7 +65,8 @@ plain struct, and a context chooses the provider that words it.
 
 `cargo-cgp` asks about each kind of cause in turn. `ClassifyUnmetLookup` is the case for every
 lookup that finds no entry, as [`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case)
-describes. It drops a lookup that is no cause.
+describes. It drops a lookup that is no cause. `ExplainHandWiring` finds an entry written by hand
+where only a check of CGP's macros fails.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

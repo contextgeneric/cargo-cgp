@@ -4,9 +4,7 @@ use cargo_cgp_facts::{
     CanCheckDerive as _, CanCheckHolds as _, CanNameDataDerive as _, CanReadImplObligations as _,
     CanReadTraitRef as _, CanRecognizeDataTrait as _,
 };
-use cargo_cgp_fields::CanNameCopiedField as _;
-use cargo_cgp_leaf::Leaf;
-use cargo_cgp_providers::CanDecideHandWiring as _;
+use cargo_cgp_leaf_case::{CanExplainFailedCheck as _, CanFindOwnCause as _};
 use cargo_cgp_walk::{CanFindProjectionMismatch as _, CanReadMisdirectedImpl as _};
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty};
@@ -116,8 +114,7 @@ pub fn select_children<'tcx>(
         .filter(|nested| !cx.holds(*nested))
         .collect();
     // A bare owned `#[implicit]` read of a non-`Copy` field states its cause at `CopyField`'s impl.
-    if let Some(cause) = cx.copied_field_not_copy(leaf_ref, &failing) {
-        let leaf = Leaf::CopiedFieldNotCopy(cause);
+    if let Some(leaf) = cx.own_cause(leaf_ref, &failing) {
         return NodeStep::Complete(cause_result(cx, erased, context, leaf, self_fp));
     }
     // An impl the obligation's `Self` can never use. At the walk's root, the seed is itself the
@@ -233,8 +230,7 @@ pub fn result_without_unmet_clause<'tcx>(
 ) -> SubResult {
     // Only scaffolding fails: the context's own `IsProviderFor` beside its delegate, which a
     // hand-written `DelegateComponent` impl leaves out.
-    if let Some(cause) = cx.wiring_without_provider_for(failing, context) {
-        let leaf = Leaf::WiringWithoutProviderFor(cause);
+    if let Some(leaf) = cx.failed_check_cause(failing, context) {
         return cause_result(cx, erased, context, leaf, self_fp);
     }
     // Matched an impl, yet every trait-clause `where`-obligation holds: the fault is a projection

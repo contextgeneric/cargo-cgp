@@ -93,6 +93,11 @@ assert_eq!(cause("f64: Eq"), Some(Claim::Take("unmet: f64: Eq".to_owned())));
 In `cargo-cgp` itself, the crate of each kind of cause has the cases for it, and the context that
 holds the compiler's handle lists them all.
 
+Two causes show in what an impl lacks, and not in what the requirement asks for. `CanFindOwnCause`
+asks for the cause that a requirement states itself although an impl is there for it, such as the
+read of a field by value whose type is not `Copy`. `CanExplainFailedCheck` asks for the cause where
+only the checks fail that CGP's macros write, as they do for an entry that is wired by hand.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.
