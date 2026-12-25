@@ -97,8 +97,8 @@ pub fn impl_where_obligations<'tcx>(
 /// - The inference variables left after solving, a parameter the impl match left unconstrained,
 ///   become rigid placeholders, so the walk still descends the stage instead of hiding every cause
 ///   past the first; the placeholder-leaf filter in
-///   [`resolve_leaves`](crate::resolve::walk::resolve_leaves) keeps a leaf that depends on the
-///   unknown from being reported, as for the call-site seed's unknown input.
+///   [`resolve_leaves`](crate::resolve::walk::ResolveLeaves::resolve_leaves) keeps a leaf that
+///   depends on the unknown from being reported, as for the call-site seed's unknown input.
 ///
 /// The recovery and the placeholder steps change nothing in a clause with neither placeholders nor
 /// stray inference variables, the common concrete-input case.

@@ -12,7 +12,7 @@ use crate::resolve::query::{
     carries_wiring, holds, is_provider_trait, local_body_exprs, lower_hir_ty, peel_hir_refs,
     trait_items_named,
 };
-use crate::resolve::walk::resolve_provider_leaves;
+use crate::resolve::walk::ResolveProviderLeaves as _;
 
 /// Resolve a failing call to a provider trait's method through the provider's own path
 /// (`PipeHandlers::<…>::compute(&(), …)`, `Add::try_compute(&App, …)`), which no consumer trait
@@ -59,7 +59,7 @@ pub fn resolve_provider_call(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Reso
             if context.has_placeholders() || holds(tcx, top) {
                 continue;
             }
-            if let Some(mut resolved) = resolve_provider_leaves(cx, top, context) {
+            if let Some(mut resolved) = cx.resolve_provider_leaves(top, context) {
                 // The context argument is a context only when it carries wiring; a unit `()`
                 // passed to a dispatcher is named plainly.
                 resolved.subject_is_context = carries_wiring(tcx, context);

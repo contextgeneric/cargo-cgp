@@ -12,7 +12,7 @@ use crate::resolve::data::is_data_operation;
 use crate::resolve::query::{
     holds, local_body_exprs, lower_hir_ty, peel_hir_refs, trait_items_named,
 };
-use crate::resolve::walk::{class_for, resolve_leaves};
+use crate::resolve::walk::{ResolveLeaves as _, class_for};
 
 /// Resolve a failing call to one of CGP's extensible-data operations (a builder, an extractor, a
 /// cast), a method call (`builder.build_field(…)`, `remainder.extract_field(…)`) or a type-relative
@@ -47,7 +47,7 @@ pub fn resolve_data_call(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved
             if holds(tcx, top) {
                 continue;
             }
-            if let Some(mut resolved) = resolve_leaves(cx, top) {
+            if let Some(mut resolved) = cx.resolve_leaves(top) {
                 // A data trait is not a CGP component, and the value it is called on is a context
                 // only when it carries wiring ([`class_for`]).
                 class_for(tcx, top).apply(&mut resolved);

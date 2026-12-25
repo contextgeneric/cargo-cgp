@@ -12,7 +12,7 @@ use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     byte_range, holds, is_auto_dispatch_trait, is_context_adt, local_body_exprs, traits_with_method,
 };
-use crate::resolve::walk::{class_for, resolve_leaves};
+use crate::resolve::walk::{ResolveLeaves as _, class_for};
 
 /// Resolve a use-site failure by re-reading the failing *call expression* through a CGP consumer
 /// trait or a blanket trait, the latter headed `[CGP-E003]` by changing [`Resolved::class`]. `None`
@@ -70,7 +70,7 @@ pub fn resolve_call_site_through(
             if holds(tcx, top) {
                 continue;
             }
-            if let Some(mut resolved) = resolve_leaves(cx, top) {
+            if let Some(mut resolved) = cx.resolve_leaves(top) {
                 // A `#[cgp_fn]` / `#[blanket_trait]` blanket trait is consumed like a consumer
                 // trait but is not a CGP *component*, so it heads the diagnostic as `[CGP-E003] the
                 // trait …`, the same wording the impl-site anchor gives such a trait reached

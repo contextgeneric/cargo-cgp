@@ -11,7 +11,7 @@ use crate::resolve::anchor::check_entry_obligation;
 use crate::resolve::call_site::{CallForm, method_calls_at, receiver_context, seed_from_call};
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{is_context_adt, traits_with_method};
-use crate::resolve::walk::walk_overflow;
+use crate::resolve::walk::WalkOverflow as _;
 
 /// Walk the consumer obligation at `primary_span`, the overflow's caret, and report how its lookup
 /// never resolves. The obligation is a `check_components!` entry's, or else that of the
@@ -31,7 +31,10 @@ pub fn overflow_walk(
     let tcx = cx.tcx;
     let obligation = check_entry_obligation(tcx, primary_span)
         .or_else(|| call_obligation(tcx, primary_span, requirement))?;
-    Some(walk_overflow(cx, obligation).map_or(Claim::Drop, Claim::Take))
+    Some(
+        cx.walk_overflow(obligation)
+            .map_or(Claim::Drop, Claim::Take),
+    )
 }
 
 /// The consumer obligation of the method call at `primary_span`, when the call's consumer trait is

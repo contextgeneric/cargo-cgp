@@ -11,7 +11,7 @@ use crate::resolve::query::{
     component_params, holds, is_nil, is_path_cons, marker_to_consumer, path_cons_parts,
     wiring_entries,
 };
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::walk::ResolveLeaves as _;
 
 /// Resolve the root cause(s) of a CGP wiring failure reported at a *use site* rather than a
 /// `check_components!` entry: a consumer-method call (`E0599`) or any other diagnostic whose
@@ -41,7 +41,7 @@ pub fn resolve_use_site(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved>
             if holds(tcx, top) {
                 continue;
             }
-            if let Some(resolved) = resolve_leaves(cx, top) {
+            if let Some(resolved) = cx.resolve_leaves(top) {
                 for consumer in resolved.consumers {
                     if !consumers.contains(&consumer) {
                         consumers.push(consumer);

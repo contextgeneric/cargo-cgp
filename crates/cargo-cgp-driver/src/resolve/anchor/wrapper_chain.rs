@@ -13,7 +13,7 @@ use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     consumer_provider_trait, holds, is_context_adt, is_provider_trait, match_impl,
 };
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::walk::ResolveLeaves as _;
 
 /// Resolve the root cause(s) of a CGP wiring failure reported inside a hand-written impl whose
 /// `Self` is a foreign type holding the context, by descending the impl's unmet supertrait through
@@ -180,7 +180,7 @@ fn consumer_handoff_causes<'tcx>(
     // A CGP consumer trait pairs with a provider trait through its blanket impl; a plain trait does
     // not, so it is not a handoff.
     consumer_provider_trait(tcx, trait_ref.def_id)?;
-    let resolved = resolve_leaves(cx, obligation)?;
+    let resolved = cx.resolve_leaves(obligation)?;
     Some(resolved.causes)
 }
 

@@ -7,7 +7,7 @@ use rustc_span::Span;
 use crate::resolve::anchor::consumer_obligation;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{can_use_component_supertrait, check_impls_at, marker_to_consumer};
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::walk::ResolveLeaves as _;
 
 /// Resolve the root cause(s) of the check failure whose diagnostic caret sits at `primary_span`,
 /// or `None` if this is not a resolvable `check_components!` failure (in which case the caller
@@ -27,7 +27,7 @@ pub fn resolve_check_failure(cx: RustcCx<'_, '_>, primary_span: Span) -> Option<
         let Some(top) = can_use_to_consumer_obligation(tcx, can_use) else {
             continue;
         };
-        if let Some(resolved) = resolve_leaves(cx, top) {
+        if let Some(resolved) = cx.resolve_leaves(top) {
             return Some(resolved);
         }
     }

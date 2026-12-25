@@ -1,19 +1,22 @@
 //! The walk's entry points, and the fold of the root node's sub-result into a `Resolved`.
 
-use cargo_cgp_cause::{CanMergeCauses as _, CanOmitStepOfCauses as _};
+use cargo_cgp_cause::{
+    CanMergeCauses, CanOmitStepOfCauses, Causes, ChainNode, HasChainTypes, HasLeafType,
+};
+use cargo_cgp_facts::{HasObligationType, HasTyType};
 use cargo_cgp_leaf::{
-    BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, Resolved,
+    BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, ProviderFailure, Resolved,
     ResolvedClass, WrapperFailure,
 };
-use cargo_cgp_walk::CanWalk as _;
+use cargo_cgp_walk::{CanWalk, HasFingerprintType, HasSubResultType, SubResult};
 use cargo_cgp_wiring_overflow::WiringOverflow;
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
-use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{is_data_operation, partial_value, read_partial};
 use crate::resolve::label::{render_ty, trait_generics};
 use crate::resolve::query::{
-    builder_step_marker, builder_step_method, carries_wiring, is_consumer_trait,
+    HasTcx, builder_step_marker, builder_step_method, carries_wiring, is_consumer_trait,
 };
 
 /// The class of a walked seed, and whether its subject reads as a context.
@@ -75,11 +78,10 @@ pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> See
 /// the same failure at many sites (all seeding the same obligation), and a shared trait is a
 /// diamond reached from several parents, so each distinct obligation is resolved once and reused.
 /// See `cgp-knowledge-base/cargo-cgp/implementation/cached-dependency-resolution.md`.
-pub fn resolve_leaves<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
-    top: ty::PolyTraitClause<'tcx>,
-) -> Option<Resolved> {
-    let tcx = cx.tcx;
+#[cgp_fn]
+#[uses(HasTcx<'tcx>, ComputeLeaves<'tcx>)]
+pub fn resolve_leaves<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Resolved> {
+    let tcx = self.tcx();
     // Erase the seed's free regions up front, exactly as every descendant obligation is erased by
     // [`impl_where_obligations`]. A lifetime-parameterized check entry (`(Life<'a>, str)`) seeds an
     // obligation carrying the check impl's own `'a`, and leaving it unerased would make the seed
@@ -87,7 +89,7 @@ pub fn resolve_leaves<'tcx>(
     // node.
     let top = tcx.erase_and_anonymize_regions(top);
     let context = top.skip_binder().self_ty();
-    compute_leaves(cx, top, context)
+    self.compute_leaves(top, context)
 }
 
 /// Walk the dependency graph of `top`, the provider obligation `Provider: ProviderTrait<Ctx, …>` a
@@ -95,15 +97,17 @@ pub fn resolve_leaves<'tcx>(
 /// walk's root context. The result is the provider class: its trait is the provider trait (named
 /// without the provider and the context), and its class holds that provider. `None` when no branch
 /// reaches a resolvable leaf.
+#[cgp_fn]
+#[uses(HasTcx<'tcx>, ComputeLeaves<'tcx>)]
 pub fn resolve_provider_leaves<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
+    &self,
     top: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
 ) -> Option<Resolved> {
-    let tcx = cx.tcx;
+    let tcx = self.tcx();
     let top = tcx.erase_and_anonymize_regions(top);
     let context = tcx.erase_and_anonymize_regions(context);
-    let mut resolved = compute_leaves(cx, top, context)?;
+    let mut resolved = self.compute_leaves(top, context)?;
     let top_ref = top.skip_binder().trait_ref;
     resolved.consumers = vec![format!(
         "{}{}",
@@ -120,19 +124,28 @@ pub fn resolve_provider_leaves<'tcx>(
 /// wiring) or the depth cap reached without a repeat (a lookup that grows). `None` when the walk
 /// ran to its leaves, as it does through a type the compiler could not resolve, and for a seed
 /// holding a type parameter.
-pub fn walk_overflow<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
-    top: ty::PolyTraitClause<'tcx>,
-) -> Option<WiringOverflow> {
-    let tcx = cx.tcx;
-    // As in [`compute_leaves`]: under an empty parameter environment the walk cannot read the
+///
+/// Precondition: that of [`resolve_node`](CanWalk::resolve_node) on the compiler's paths.
+#[cgp_fn]
+#[uses(HasTcx<'tcx>, CanWalk)]
+#[use_type(
+    HasTyType.{Ty = Ty<'tcx>},
+    HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
+    HasLeafType.{Leaf = Leaf},
+    HasChainTypes.{open ChainNode},
+    HasFingerprintType.Fingerprint,
+    HasSubResultType.{open SubResult},
+)]
+pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<WiringOverflow> {
+    let tcx = self.tcx();
+    // As in `compute_leaves`: under an empty parameter environment the walk cannot read the
     // wiring of a seed holding a type parameter, so a cut would name a provider it never found.
     if top.has_param() {
         return None;
     }
     let top = tcx.erase_and_anonymize_regions(top);
     let context = top.skip_binder().self_ty();
-    cx.resolve_node(top, None, context, &[], 0).cut
+    self.resolve_node(top, None, context, &[], 0).cut
 }
 
 /// Fold the root node's owned sub-causes into a [`Resolved`]: group by leaf into one
@@ -141,23 +154,36 @@ pub fn walk_overflow<'tcx>(
 /// rustc-free [dependency graph](cargo_cgp_graph::DependencyGraph) at render time, not
 /// here. `top` is already region-erased and `context` is its self type. `None` for a seed holding a
 /// type parameter, as well as for a walk that reaches no resolvable leaf.
+///
+/// Precondition: that of [`resolve_node`](CanWalk::resolve_node) on the compiler's paths.
+#[cgp_fn]
+#[uses(HasTcx<'tcx>, CanWalk, CanMergeCauses, CanOmitStepOfCauses)]
+#[use_type(
+    HasTyType.{Ty = Ty<'tcx>},
+    HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
+    HasLeafType.{Leaf = Leaf},
+    HasChainTypes.{open ChainNode},
+    CanMergeCauses.{open Causes},
+    HasFingerprintType.Fingerprint,
+    HasSubResultType.{open SubResult},
+)]
 pub fn compute_leaves<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
+    &self,
     top: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
 ) -> Option<Resolved> {
-    let tcx = cx.tcx;
+    let tcx = self.tcx();
     // The walk solves under an empty parameter environment, where the solver does not prove a
     // wiring lookup that names the seed's type parameter, so the walk would blame wiring that
     // exists.
     if top.has_param() {
         return None;
     }
-    let sub = cx.resolve_node(top, None, context, &[], 0);
+    let sub = self.resolve_node(top, None, context, &[], 0);
 
     // One cause per distinct leaf; a leaf reached by several paths keeps each path, so the graph
     // can render the convergence rather than dropping every path but the first.
-    let mut causes = cx.from_sub_chains(sub.causes.into_iter().map(|sc| (sc.leaf, sc.path)));
+    let mut causes = self.from_sub_chains(sub.causes.into_iter().map(|sc| (sc.leaf, sc.path)));
 
     if causes.is_empty() {
         return None;
@@ -167,7 +193,7 @@ pub fn compute_leaves<'tcx>(
     // unset field therefore leaves it out, while a field set twice still names it.
     let top_ref = top.skip_binder().trait_ref;
     if let Some(step) = builder_step_method(tcx, top_ref.def_id) {
-        cx.omit_step_of_causes(&mut causes, &step);
+        self.omit_step_of_causes(&mut causes, &step);
     }
 
     // The consumer trait is the seed obligation's own trait, named straight off its `DefId` with

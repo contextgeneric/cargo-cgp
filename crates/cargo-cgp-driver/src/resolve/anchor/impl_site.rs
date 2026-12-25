@@ -13,7 +13,7 @@ use crate::resolve::query::{
     can_use_component_supertrait, consumer_provider_trait, holds, is_blanket_trait, is_context_adt,
     is_provider_trait,
 };
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::walk::ResolveLeaves as _;
 
 /// Resolve the root cause(s) of a CGP wiring failure reported *inside a hand-written
 /// `impl Trait for Context` block*, from the impl's unmet CGP consumer supertrait, or a bound of
@@ -117,7 +117,7 @@ fn where_bound_on_context<'tcx>(
         if holds(tcx, bound) {
             continue;
         }
-        if let Some(resolved) = resolve_leaves(cx, bound) {
+        if let Some(resolved) = cx.resolve_leaves(bound) {
             return Some(resolved);
         }
     }
@@ -168,7 +168,7 @@ fn wrapper_consumer_causes<'tcx>(
         if consumer_provider_trait(tcx, sup_did).is_none() && !is_blanket_trait(tcx, sup_did) {
             continue;
         }
-        let Some(resolved) = resolve_leaves(cx, sup) else {
+        let Some(resolved) = cx.resolve_leaves(sup) else {
             continue;
         };
         causes.push(resolved.causes);

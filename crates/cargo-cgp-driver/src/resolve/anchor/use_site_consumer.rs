@@ -12,7 +12,7 @@ use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     builder_step_marker, consumer_provider_trait, holds, is_blanket_trait, is_local_adt,
 };
-use crate::resolve::walk::{class_for, resolve_leaves};
+use crate::resolve::walk::{ResolveLeaves as _, class_for};
 
 /// Resolve a use-site failure by anchoring on the **consumer trait** the diagnostic names, which
 /// reaches a namespace-joined context. Tried after [`resolve_use_site`](super::resolve_use_site),
@@ -81,7 +81,7 @@ fn resolve_from_named_trait(
             if holds(tcx, top) {
                 continue;
             }
-            if let Some(mut resolved) = resolve_leaves(cx, top) {
+            if let Some(mut resolved) = cx.resolve_leaves(top) {
                 class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }

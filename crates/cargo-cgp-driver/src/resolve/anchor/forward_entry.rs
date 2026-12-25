@@ -10,7 +10,7 @@ use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
     byte_range, component_params, holds, is_cgp_item, local_wiring_entries, marker_to_consumer,
 };
-use crate::resolve::walk::resolve_leaves;
+use crate::resolve::walk::ResolveLeaves as _;
 
 /// Resolve an error the compiler raises on a `Key -> Table` entry of `delegate_components!`. The
 /// entry lowers to `impl DelegateComponent<Key> for Context where Table: DelegateComponent<Key>`,
@@ -56,7 +56,7 @@ pub fn resolve_forwarding_entry(cx: RustcCx<'_, '_>, primary: &[Span]) -> Option
         if holds(tcx, top) {
             return None;
         }
-        return resolve_leaves(cx, top);
+        return cx.resolve_leaves(top);
     }
     None
 }

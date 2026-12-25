@@ -15,7 +15,7 @@ use crate::resolve::query::{
     ExprTyper, WrittenArg, holds, is_blanket_trait, is_consumer_trait, is_context_adt,
     local_body_exprs, unify_call_inputs, unknowns_to_placeholders, written_args,
 };
-use crate::resolve::walk::{class_for, resolve_leaves};
+use crate::resolve::walk::{ResolveLeaves as _, class_for};
 
 /// Resolve a failing `where` bound of a generic function at a call that names it by path
 /// (`fail::<App>()` for `fn fail<Context: CanRaiseError<String>>()`). The function's own bounds,
@@ -29,7 +29,7 @@ pub fn resolve_bound_call(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolve
     let tcx = cx.tcx;
     for call in generic_calls_at(tcx, spans) {
         for top in failing_context_bounds(tcx, &call) {
-            if let Some(mut resolved) = resolve_leaves(cx, top) {
+            if let Some(mut resolved) = cx.resolve_leaves(top) {
                 class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }

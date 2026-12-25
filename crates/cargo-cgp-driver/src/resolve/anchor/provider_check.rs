@@ -10,7 +10,7 @@ use rustc_span::def_id::DefId;
 use crate::resolve::anchor::provider_obligation;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{check_impls_at, is_cgp_item, marker_to_consumer};
-use crate::resolve::walk::resolve_provider_leaves;
+use crate::resolve::walk::ResolveProviderLeaves as _;
 
 /// Resolve the root cause(s) of the `#[check_providers]` entry whose diagnostic caret sits at
 /// `primary_span`, or `None` if no such entry is there.
@@ -55,7 +55,7 @@ pub fn resolve_provider_check(
         else {
             continue;
         };
-        let Some(resolved) = resolve_provider_leaves(cx, top, context) else {
+        let Some(resolved) = cx.resolve_provider_leaves(top, context) else {
             continue;
         };
         if let Some(message) = message
