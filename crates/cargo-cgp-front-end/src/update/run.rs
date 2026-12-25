@@ -4,18 +4,16 @@ use anyhow::Context;
 use cgp::prelude::*;
 
 use crate::config::{FRONTEND_CRATE, TOOL_VERSION};
-use crate::effect::CanLocateSelf;
+use crate::effect::{CanFetchIndex, CanLocateSelf};
 use crate::report::status;
-use crate::update::{
-    CanReinstallFrontEnd, CanRunNewSetup, fetch_sparse_index, parse_versions, select_update,
-};
+use crate::update::{CanReinstallFrontEnd, CanRunNewSetup, parse_versions, select_update};
 
 /// Find a newer in-channel version and, if there is one, reinstall the front-end and run
 /// the new `setup`. Returns the exit code to propagate.
 #[cgp_fn(CanRunUpdate)]
-#[uses(CanReinstallFrontEnd, CanRunNewSetup, CanLocateSelf)]
+#[uses(CanReinstallFrontEnd, CanRunNewSetup, CanFetchIndex, CanLocateSelf)]
 pub fn run_update(&self) -> anyhow::Result<i32> {
-    let index = fetch_sparse_index(FRONTEND_CRATE)?;
+    let index = self.fetch_index(FRONTEND_CRATE)?;
     let versions = parse_versions(&index);
 
     let Some(latest) = select_update(&versions, TOOL_VERSION)? else {

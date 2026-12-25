@@ -5,8 +5,9 @@ use std::io;
 use std::string::FromUtf8Error;
 
 use cargo_cgp_front_end::{
-    EnvReaderComponent, ExpansionStoreComponent, FileFinderComponent, FindOsFile, LocateCurrentExe,
-    ProcessRunnerComponent, ReadOsEnv, RunOsProcess, SelfLocatorComponent, StoreExpansionInTemp,
+    EnvReaderComponent, ExpansionStoreComponent, FetchCratesIoIndex, FileFinderComponent,
+    FindOsFile, IndexFetcherComponent, LocateCurrentExe, ProcessRunnerComponent, ReadOsEnv,
+    RunOsProcess, SelfLocatorComponent, StoreExpansionInTemp,
 };
 use cgp::core::error::{
     ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
@@ -26,6 +27,7 @@ delegate_components! {
         EnvReaderComponent: ReadOsEnv,
         ExpansionStoreComponent: StoreExpansionInTemp,
         FileFinderComponent: FindOsFile,
+        IndexFetcherComponent: FetchCratesIoIndex,
         ProcessRunnerComponent: RunOsProcess,
         SelfLocatorComponent: LocateCurrentExe,
     }
@@ -37,6 +39,7 @@ check_components! {
         ErrorTypeProviderComponent,
         ExpansionStoreComponent,
         FileFinderComponent,
+        IndexFetcherComponent,
         ProcessRunnerComponent,
         SelfLocatorComponent,
         [ErrorRaiserComponent, ErrorRaiserWithContextComponent]: [

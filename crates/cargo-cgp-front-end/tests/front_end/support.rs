@@ -1,8 +1,9 @@
 //! The contexts that the tests run the front end's functions on.
 
 use cargo_cgp_front_end::{
-    EnvReaderComponent, ExpansionStoreComponent, FileFinderComponent, FindOsFile, LocateCurrentExe,
-    ProcessRunnerComponent, ReadOsEnv, RunOsProcess, SelfLocatorComponent, StoreExpansionInTemp,
+    EnvReaderComponent, ExpansionStoreComponent, FetchCratesIoIndex, FileFinderComponent,
+    FindOsFile, IndexFetcherComponent, LocateCurrentExe, ProcessRunnerComponent, ReadOsEnv,
+    RunOsProcess, SelfLocatorComponent, StoreExpansionInTemp,
 };
 use cgp::prelude::*;
 
@@ -14,6 +15,7 @@ delegate_components! {
         EnvReaderComponent: ReadOsEnv,
         ExpansionStoreComponent: StoreExpansionInTemp,
         FileFinderComponent: FindOsFile,
+        IndexFetcherComponent: FetchCratesIoIndex,
         ProcessRunnerComponent: RunOsProcess,
         SelfLocatorComponent: LocateCurrentExe,
     }
@@ -24,6 +26,7 @@ check_components! {
         EnvReaderComponent,
         ExpansionStoreComponent,
         FileFinderComponent,
+        IndexFetcherComponent,
         ProcessRunnerComponent,
         SelfLocatorComponent,
     }

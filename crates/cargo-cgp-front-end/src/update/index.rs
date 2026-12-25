@@ -1,23 +1,4 @@
-//! Reading the crates.io sparse index for a crate's published versions.
-
-use anyhow::Context;
-
-use crate::config::TOOL_VERSION;
-
-/// Read the crates.io sparse index entry for `crate_name` over HTTP and return the body: one
-/// JSON object per line, one per published version.
-pub fn fetch_sparse_index(crate_name: &str) -> anyhow::Result<String> {
-    let url = format!("https://index.crates.io/{}", sparse_index_path(crate_name));
-    let user_agent = format!("cargo-cgp/{TOOL_VERSION}");
-
-    ureq::get(url.as_str())
-        .header("User-Agent", &user_agent)
-        .call()
-        .with_context(|| format!("failed to query the crates.io index at {url}"))?
-        .body_mut()
-        .read_to_string()
-        .context("failed to read the crates.io index response")
-}
+//! Where the crates.io sparse index holds a crate, and which versions its entry lists.
 
 /// The sparse-index path for a crate, following the registry's directory convention: one
 /// segment for names of 1–2 characters, `3/<first>` for 3, and `<first two>/<next two>` for

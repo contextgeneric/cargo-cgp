@@ -20,9 +20,10 @@ mod update;
 pub use args::{strip_subcommand, utf8_args};
 pub use config::PINNED_TOOLCHAIN;
 pub use effect::{
-    CanFindFile, CanLocateSelf, CanReadEnv, CanReadEnvText, CanRunProcess, CanStoreExpansion,
-    EnvReader, EnvReaderComponent, ExpansionStore, ExpansionStoreComponent, FileFinder,
-    FileFinderComponent, FindOsFile, LocateCurrentExe, OutputMode, ProcessOutput, ProcessRequest,
+    CanFetchIndex, CanFindFile, CanLocateSelf, CanReadEnv, CanReadEnvText, CanRunProcess,
+    CanStoreExpansion, EnvReader, EnvReaderComponent, ExpansionStore, ExpansionStoreComponent,
+    FetchCratesIoIndex, FileFinder, FileFinderComponent, FindOsFile, IndexFetcher,
+    IndexFetcherComponent, LocateCurrentExe, OutputMode, ProcessOutput, ProcessRequest,
     ProcessRunner, ProcessRunnerComponent, ReadOsEnv, RunOsProcess, SelfLocator,
     SelfLocatorComponent, StoreExpansionInTemp,
 };
