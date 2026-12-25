@@ -409,3 +409,68 @@ fn a_check_of_a_table_is_known_by_its_macro() {
         assert!(!cx.is_table_check(impl_of(cx, "DelegateComponent")));
     });
 }
+
+/// The context and the component of the check that is found at the place of the first impl of the
+/// trait `check_trait` whose check has `params`.
+fn found_beside(cx: ReaderCx<'_>, check_trait: &str, params: Option<&str>) -> (String, String) {
+    let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, check_trait));
+    let beside = impls.find(|&impl_did| {
+        let check = cx.check_impl_of(impl_did).expect("a check");
+        let named = check.params.map(|params| cx.print_ty_by_own_name(params));
+        named.as_deref() == params
+    });
+    let span = impl_self_ty_span(cx.tcx, beside.expect("the check")).expect("the impl is local");
+    let found = cx.check_impl_at(span).expect("a check is at the entry");
+    (
+        cx.print_ty_by_own_name(found.context),
+        cx.print_ty_by_own_name(found.component),
+    )
+}
+
+// Property: of the checks at one place, the one that the source writes first is found, whether they
+//   are of one check trait or of several.
+// Concern: a decision reads this check alone, so another order would name another entry.
+// Handled: the traits and their impls are searched in the order of the source.
+#[test]
+fn the_first_check_at_a_place_is_the_first_written() {
+    let serve = "#[cgp_component(Reader)]\n\
+                 pub trait CanRead<T> { fn read(&self, value: &T); }\n\
+                 #[cgp_impl(new ServeAll)]\n\
+                 impl<T> Shower<T> { fn show(&self, _value: &T) {} }\n\
+                 #[cgp_impl(ServeAll)]\n\
+                 impl<T> Reader<T> { fn read(&self, _value: &T) {} }\n\
+                 pub struct Shop;\n\
+                 pub struct Mall;\n";
+    for keys in [
+        "ShowerComponent, ReaderComponent",
+        "ReaderComponent, ShowerComponent",
+    ] {
+        let items = format!(
+            "{SHOWER}{serve}delegate_components! {{ Shop {{ [{keys}]: ServeAll }} }}\n\
+             check_components! {{ Shop {{ [{keys}]: [u8, String] }} }}"
+        );
+        let first = keys.split(", ").next().expect("a key");
+        with_subject(&items, "Subject = Shop", |cx, _, _| {
+            for params in ["u8", "String"] {
+                let (_, component) = found_beside(cx, "__CheckShop", Some(params));
+                assert_eq!(component, first, "`[{keys}]: {params}`");
+            }
+        });
+    }
+    for order in ["Shop Mall", "Mall Shop"] {
+        let items = format!(
+            "{SHOWER}{serve}macro_rules! wire_and_check {{ ($($context:ident)*) => {{ $(\n\
+                 delegate_components! {{ $context {{ ShowerComponent: ShowSome }} }}\n\
+                 check_components! {{ $context {{ ShowerComponent }} }}\n\
+             )* }} }}\n\
+             wire_and_check! {{ {order} }}"
+        );
+        let first = order.split(' ').next().expect("a context");
+        with_subject(&items, "Subject = Shop", |cx, _, _| {
+            for check_trait in ["__CheckShop", "__CheckMall"] {
+                let (context, _) = found_beside(cx, check_trait, None);
+                assert_eq!(context, first, "`{order}`: `{check_trait}`");
+            }
+        });
+    }
+}

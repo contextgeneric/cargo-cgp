@@ -232,3 +232,31 @@ fn a_type_without_its_lifetimes_keeps_the_rest() {
         assert_eq!(cx.print_ty_by_own_name(erased), "Named<'_, u8>");
     });
 }
+
+// Property: the entries of one loop share the place of its variables, and their impls stand there
+//   in the order of the entries.
+// Concern: a decision reads the first of them alone.
+// Handled: the impls are listed as the crate's items are.
+#[test]
+fn the_entries_of_a_loop_stand_in_written_order() {
+    for keys in [["Wrap<T>", "Any<T>"], ["Any<T>", "Wrap<T>"]] {
+        let [first, second] = keys;
+        let items = format!(
+            "{SHOP}cgp_namespace! {{ new ShopNs {{ String: Any<u8> }} }}\n\
+             delegate_components! {{ App {{\n\
+                 for <T, Provider> in ShopNs {{ {first}: Provider, {second}: Provider }}\n\
+             }} }}"
+        );
+        with_subject(&items, "Subject = App", |cx, app, _| {
+            let entry = cx.wiring_entries(app)[0].impl_did;
+            let impls = cx.impls_with_param_at(place_of(cx, entry, "T"));
+            let of_table = impls
+                .iter()
+                .filter(|found| cx.entry_trait(found.trait_did) == Some(EntryTrait::Table));
+            let found: Vec<_> = of_table
+                .map(|found| cx.print_ty_by_own_name(found.first_arg.expect("the key")))
+                .collect();
+            assert_eq!(found, keys);
+        });
+    }
+}

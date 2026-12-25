@@ -11,12 +11,12 @@ use cargo_cgp_rustc_impls::ReadImplTraitRef;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_tcx;
 use cargo_cgp_rustc_undeclared_traits::{
-    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, SearchTraitFunctions,
-    UnifyCallWithSignature,
+    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, RecognizeBlanketByImpls,
+    SearchTraitFunctions, UnifyCallWithSignature,
 };
 use cargo_cgp_undeclared_traits::{
-    FixedArgumentReaderComponent, ImplParamFinderComponent, ReceiverTypeReaderComponent,
-    TraitBoundPrinterComponent, TraitFunctionListerComponent,
+    BlanketTraitRecognizerComponent, FixedArgumentReaderComponent, ImplParamFinderComponent,
+    ReceiverTypeReaderComponent, TraitBoundPrinterComponent, TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::HirId;
@@ -47,6 +47,7 @@ delegate_components! {
         TraitBoundPrinterComponent: PrintTraitRefTrimmed,
         TraitFunctionListerComponent: SearchTraitFunctions,
         TypeParamNamerComponent: NameParamByKind,
+        BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
     }
 }
 

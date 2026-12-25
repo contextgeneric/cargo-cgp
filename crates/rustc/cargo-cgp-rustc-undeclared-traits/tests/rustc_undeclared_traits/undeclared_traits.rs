@@ -8,7 +8,8 @@ use cargo_cgp_facts::{
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_traits::{
     CanFindImplParam as _, CanListTraitFunctions as _, CanPrintTraitBound as _,
-    CanReadFixedArguments as _, CanReadReceiverType as _, ReceiverType,
+    CanReadFixedArguments as _, CanReadReceiverType as _, CanRecognizeBlanketTrait as _,
+    ReceiverType,
 };
 use rustc_hir::def_id::DefId;
 
@@ -296,5 +297,34 @@ fn a_bound_is_printed_as_an_attribute_writes_it() {
             cx.print_trait_bound(trait_named(cx.tcx, "Plain"), &[]),
             "Plain"
         );
+    });
+}
+
+// Property: the trait of a function with a dependency is a blanket trait, and so are both traits of
+//   a component. A trait with an impl for one type is none, and neither is one whose impl for every
+//   type asks for nothing of CGP.
+#[test]
+fn a_blanket_trait_is_told_from_a_plain_one() {
+    let items = "
+        #[cgp_component(Greeter)]
+        pub trait CanGreet { fn greet(&self); }
+        #[cgp_fn]
+        #[uses(CanGreet)]
+        pub fn wave(&self) {}
+        pub trait Go {}
+        impl<T: Clone> Go for T {}
+        pub trait Stay {}
+        impl Stay for u8 {}";
+    with_items(items, |cx, _| {
+        for (name, expected) in [
+            ("Wave", true),
+            ("CanGreet", true),
+            ("Greeter", true),
+            ("Go", false),
+            ("Stay", false),
+        ] {
+            let trait_did = trait_named(cx.tcx, name);
+            assert_eq!(cx.is_blanket_trait(trait_did), expected, "`{name}`");
+        }
     });
 }
