@@ -26,7 +26,7 @@ pub fn is_data_trait(tcx: TyCtxt<'_>, did: DefId) -> bool {
 
 /// Whether `did` is one of CGP's extensible-data *operations*: a [data trait](is_data_trait) other
 /// than the field-access traits (`HasField` and its kin), which read or write one field of a value
-/// rather than operate on a whole record or enum. The data-call anchor takes a call to one.
+/// rather than operate on a whole record or enum.
 pub fn is_data_operation(tcx: TyCtxt<'_>, did: DefId) -> bool {
     is_data_trait(tcx, did)
         && !FIELD_ACCESS_TRAITS

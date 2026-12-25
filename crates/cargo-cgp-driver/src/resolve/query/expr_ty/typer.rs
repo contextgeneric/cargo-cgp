@@ -10,12 +10,11 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 use super::method::method_turbofish;
 use crate::resolve::query::{instantiate_written, item_ty, lower_const_lit, written_args};
 
-/// The expression typer that the anchors' type readers call. It reads in the inference context its
-/// caller supplies, so a part of a type that it does not read becomes a fresh variable of that
-/// context. The caller then resolves the variable or folds it into a placeholder. Each caller
-/// keeps its own policy on top: the call-site receiver peels references and takes only an ADT
-/// (`receiver_context`, in the call-site anchor), and a seed's argument takes any type, its unknown
-/// parts included.
+/// The expression typer. It reads in the inference context its caller supplies, so a part of a type
+/// that it does not read becomes a fresh variable of that context. The caller then resolves the
+/// variable or folds it into a placeholder. Each caller keeps its own policy on top: one that looks
+/// for a call's context can peel references and take only an ADT, and one that reads an argument
+/// can take any type, its unknown parts included.
 pub struct ExprTyper<'a, 'tcx> {
     /// The caller's inference context.
     pub infcx: &'a InferCtxt<'tcx>,
@@ -180,11 +179,10 @@ impl<'a, 'tcx> ExprTyper<'a, 'tcx> {
     }
 
     /// The type of a tuple literal, whose *shape* is written whether or not every element's type
-    /// is. An element the typer does not read becomes a fresh variable, which
-    /// [`unknowns_to_placeholders`](cargo_cgp_rustc_solver::unknowns_to_placeholders) later folds
-    /// into a placeholder with the rest of a seed. Providers destructure their input on the tuple
-    /// shape (`HandleIf`'s `(InputCond, InputBranch)`), so collapsing the whole tuple to one
-    /// unknown would leave such a provider's impl unmatched and hide a cause inside a *known*
+    /// is. An element the typer does not read becomes a fresh variable, which a caller can later
+    /// fold into a placeholder with the rest of an obligation. Providers destructure their input on
+    /// the tuple shape (`HandleIf`'s `(InputCond, InputBranch)`), so collapsing the whole tuple to
+    /// one unknown would leave such a provider's impl unmatched and hide a cause inside a *known*
     /// branch.
     fn tuple_ty(&self, elems: &[Expr<'tcx>]) -> Ty<'tcx> {
         let tys: Vec<Ty<'tcx>> = elems

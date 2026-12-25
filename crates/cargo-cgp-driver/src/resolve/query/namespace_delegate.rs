@@ -25,9 +25,8 @@ use crate::resolve::query::bounding_trait_ref;
 /// makes a `RedirectLookup`. `blanket_impl_did` is the forwarding impl and `blanket_key` its
 /// generic key parameter: a context's `namespace …;` join, or a namespace's own inheritance
 /// blanket. The answer is recovered by normalizing the forwarded trait's `Delegate` projection for
-/// that key, `<concrete_key as ParentNamespace<Table>>::Delegate`, through the trait solver, the
-/// same re-entrant normalization the typed resolver uses. `None` unless the key is fully concrete
-/// and the projection resolves.
+/// that key, `<concrete_key as ParentNamespace<Table>>::Delegate`, through the trait solver.
+/// `None` unless the key is fully concrete and the projection resolves.
 pub fn namespace_delegate<'tcx>(
     tcx: TyCtxt<'tcx>,
     blanket_impl_did: DefId,
@@ -55,8 +54,7 @@ pub fn namespace_delegate<'tcx>(
 
 /// Normalize `ty` through a fresh inference context, returning the resolved type, or `None` if it
 /// does not resolve to a concrete type (an ambiguous or unresolved projection leaves inference vars
-/// or an alias behind). Re-entering the solver mid-emission is the same technique the typed
-/// resolver relies on.
+/// or an alias behind).
 fn normalize<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<Ty<'tcx>> {
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
     let ocx = ObligationCtxt::new(&infcx);

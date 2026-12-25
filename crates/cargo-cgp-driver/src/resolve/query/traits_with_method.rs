@@ -12,10 +12,8 @@ use rustc_span::def_id::DefId;
 use crate::resolve::query::trait_items_named;
 
 /// Every trait declaring a `self`-receiver associated fn named `method` that a call by that name
-/// could resolve through (the candidates
-/// [`CallSite`](crate::resolve::call_site::CallSite) tries), each paired with
-/// that method's `DefId` (whose declared signature the call-site anchor's `seed_from_call` unifies
-/// the call's arguments against) and the [kind](CallTrait) of trait it is.
+/// could resolve through, each paired with that method's `DefId`, whose declared signature a call's
+/// arguments can be unified against, and the [kind](CallTrait) of trait it is.
 ///
 /// Two kinds qualify, and CGP consumer traits come **first** so a directly-wired consumer keeps
 /// its precise `[CGP-E001]` recovery before any other trait is tried:
@@ -26,14 +24,12 @@ use crate::resolve::query::trait_items_named;
 ///   obligation `Ctx: Describe` is walkable exactly as a consumer's is, since its `Self` is the
 ///   context.
 ///
-/// CGP's extensible-data traits are left to the
-/// [data-call anchor](crate::resolve::call_site::DataCall), which types a receiver through
-/// a chain of data operations.
+/// CGP's extensible-data traits are left out. A call of one is read another way, by typing its
+/// receiver through a chain of data operations.
 ///
-/// Requiring CGP evidence of the second kind excludes ordinary blanket traits (`Into`, `From`); the
-/// `self`-method requirement and the failing-obligation gate in
-/// [`CallSite`](crate::resolve::call_site::CallSite) keep a wrong guess from
-/// fabricating a diagnostic.
+/// Requiring CGP evidence of the second kind excludes ordinary blanket traits (`Into`, `From`). The
+/// name alone does not tell which trait a call means, so a caller confirms a candidate before it
+/// reports one, such as by asking whether its obligation fails.
 pub fn traits_with_method(tcx: TyCtxt<'_>, method: Symbol) -> Vec<(DefId, DefId, CallTrait)> {
     let mut found: Vec<(DefId, DefId, CallTrait)> = Vec::new();
     let with_method = trait_items_named(tcx, method, |item| {

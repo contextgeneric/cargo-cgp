@@ -55,8 +55,8 @@ pub fn tuple_index_tag(owner: Ty<'_>, field: &str) -> Option<String> {
 
 /// Reads the position off the struct's constructor, as [`tuple_index_tag`] does.
 ///
-/// An enum makes the reader panic, where the question has the answer `None`. The emitter contains
-/// the panic, so a field that an enum lacks keeps rustc's own error.
+/// An enum makes the reader panic, where the question has the answer `None`. The emitter of the
+/// tool contains the panic, so a field that an enum lacks keeps rustc's own error.
 #[cgp_impl(new ReadTuplePosition)]
 #[use_type(HasTyType.{Ty = Ty<'tcx>})]
 impl<'tcx> TupleIndexNamer {

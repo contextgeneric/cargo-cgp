@@ -1,9 +1,9 @@
-//! The small syntactic type lowering the call-site recovery stands on.
+//! The small syntactic type lowering that the reading of a call stands on.
 //!
-//! This is deliberately not the compiler's HIR lowering: it runs inside the emitter, where only
-//! already-cached queries may be forced, so it reads `type_of` for a named item (cached: typeck
-//! resolved this very type to produce the diagnostic) and composes the rest by hand, declining
-//! anything beyond it rather than guessing.
+//! This is deliberately not the compiler's HIR lowering: it runs while a diagnostic is emitted,
+//! where only already-cached queries may be forced, so it reads `type_of` for a named item (cached:
+//! typeck resolved this very type to produce the diagnostic) and composes the rest by hand,
+//! declining anything beyond it rather than guessing.
 
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, ExprKind, QPath};
@@ -13,7 +13,7 @@ use rustc_span::def_id::DefId;
 /// Lower a *written* type to its `ty::Ty`, syntactically: a path to an ADT or alias (with written
 /// arguments, a literal const argument among them, defaulted parameters filled in, lifetimes
 /// erased), a primitive, a tuple, a reference, or a slice. `None` for any shape beyond it,
-/// declining the anchor rather than guessing.
+/// declining rather than guessing.
 pub fn lower_hir_ty<'tcx>(tcx: TyCtxt<'tcx>, hir_ty: &hir::Ty<'tcx>) -> Option<Ty<'tcx>> {
     match hir_ty.kind {
         hir::TyKind::Path(QPath::Resolved(None, path)) => {
@@ -113,7 +113,7 @@ pub fn instantiate_written<'tcx>(
                     ct.into()
                 }
                 // A stand-in the decline below discards. An error constant would register a delayed
-                // bug with the diagnostic context the emitter is inside.
+                // bug with the diagnostic context, which is locked while a diagnostic is emitted.
                 _ => {
                     lowered = false;
                     tcx.consts.unit.into()

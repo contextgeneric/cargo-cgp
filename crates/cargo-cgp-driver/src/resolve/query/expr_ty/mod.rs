@@ -1,5 +1,5 @@
 //! Reading an expression's type from its syntax and from declared signatures, never from typeck
-//! results, which the emitter cannot force.
+//! results, which cannot be forced while a diagnostic is emitted.
 
 mod binding;
 mod call;

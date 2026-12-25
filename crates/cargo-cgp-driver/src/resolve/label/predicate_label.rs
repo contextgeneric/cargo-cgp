@@ -25,8 +25,7 @@ use crate::resolve::data::{is_data_list_recursion, partial_value, read_partial};
 /// trait obligations that the walk descends (`Ctx: ConsumerTrait<…>` and `Provider:
 /// ProviderTrait<Ctx, …>`) and takes every name straight off the trait `DefId` and the
 /// obligation's own type arguments. It does *not* read `CanUseComponent`/`IsProviderFor`: those
-/// are the check-trait scaffolding cargo-cgp treats as removable, and the resolver never depends on
-/// them for a name.
+/// are the check-trait scaffolding cargo-cgp treats as removable, and no name depends on them.
 ///
 /// - A consumer-trait obligation on the context becomes the consumer-trait impl.
 /// - A provider-trait obligation whose `Self` is a real provider becomes the provider-trait impl
@@ -55,8 +54,8 @@ pub fn label_for<'tcx>(
     let self_ty = trait_ref.self_ty();
 
     // The check-trait scaffolding and table plumbing carry nothing for the reader; the real
-    // consumer/provider obligations beside them do. Dropping these is also what keeps the resolver
-    // off `IsProviderFor`: it is never read for a name, only recognized here to be discarded.
+    // consumer/provider obligations beside them do. `IsProviderFor` is never read for a name, only
+    // recognized here to be discarded.
     if is_cgp_item(tcx, did, CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)
         || is_cgp_item(tcx, did, IS_PROVIDER_FOR_TRAIT, CGP_COMPONENT_CRATE)
         || is_cgp_item(tcx, did, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)
