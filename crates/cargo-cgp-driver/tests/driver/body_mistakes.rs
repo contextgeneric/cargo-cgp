@@ -57,6 +57,7 @@ const ASKING: &str = "
     pub fn chained(raw: Result<Port, ParseIntError>) -> Port { Ok(raw/*g*/?/*h*/?) }
     pub fn unread(raw: &str) -> Port { let parse = |raw: &str| raw.parse::<u16>(); Ok(parse(raw)/*i*/?) }
     pub fn optional(raw: Option<u16>) -> Option<u16> { Some(raw/*j*/?) }
+    pub fn lent() -> Result<u16, &'static str> { Ok(Err::<u16, &'static str>(\"none\")/*k*/?) }
     macro_rules! asked { ($first:expr, $second:expr) => { ($first?, $second?) }; }
     pub fn by_macro(raw: &str) -> Result<(u16, u32), ParseIntError> {
         Ok(asked!(raw.parse::<u16>(), raw.parse::<u32>()))
@@ -64,7 +65,7 @@ const ASKING: &str = "
 
 // Property: a `?` is found at its own place, with the function around it through a closure and an
 //   `async` body, and the impl around that. Its error is given when its operand reads as a
-//   `Result`.
+//   `Result`, without its lifetimes.
 // Concern: the `?`s of a chain share their start, and one contains the other.
 // Handled: the caret is the last byte of the one that it is about.
 #[test]
@@ -82,6 +83,7 @@ fn a_question_mark_is_found_at_its_end() {
             ("/*h*/?", "chained", false, false, error),
             ("/*i*/?", "unread", false, false, None),
             ("/*j*/?", "optional", false, false, None),
+            ("/*k*/?", "lent", false, false, Some("&str")),
         ] {
             let found = cx.question_marks_at(end_of(cx, source, mark));
             let [found] = found.as_slice() else {

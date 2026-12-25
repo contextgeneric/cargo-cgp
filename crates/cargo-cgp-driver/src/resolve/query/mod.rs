@@ -1,6 +1,6 @@
 //! The compiler readers and solver helpers more than one stage uses. Every module here reads the
-//! compiler and decides no resolution, and the resolver's other modules and the class detectors
-//! import from here, while nothing here imports them.
+//! compiler and decides no resolution. The resolver's other modules and the readers in
+//! [`detect`](crate::detect) import from here, while nothing here imports them.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/recognizers.md` for what
 //! counts as an item of CGP, and

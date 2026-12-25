@@ -21,6 +21,7 @@ pub mod log_field_types {
         /// The type of the field's value without its references, or `None` when the type cannot be
         /// read without the compiler's type check. A parameter of the function has the type that
         /// the function writes for it, where an associated type stays one, whatever it stands for.
+        /// Lifetimes are erased.
         pub ty: Option<Ty>,
     }
 }

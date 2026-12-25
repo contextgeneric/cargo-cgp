@@ -26,7 +26,7 @@ pub mod error_body_types {
         /// Where the `?` stands.
         pub site: BodySite,
         /// The error type of the `Result` that the `?` is on, or `None` when the type cannot be
-        /// read without the compiler's type check, or is no `Result`.
+        /// read without the compiler's type check, or is no `Result`. Lifetimes are erased.
         pub error: Option<Ty>,
     }
 
@@ -91,7 +91,7 @@ pub trait CanReadMatchedError {
 pub trait CanReadReturnedError {
     /// The error type of the `Result` that `function` declares to return, or `None` when it returns
     /// another type. A type alias reads as its type, and an associated type that stands for a
-    /// `Result` does not.
+    /// `Result` does not. Lifetimes stay as the function writes them.
     ///
     /// Precondition: `function` is a function, and no closure or constant.
     fn returned_error(&self, function: DefId) -> Option<Ty>;

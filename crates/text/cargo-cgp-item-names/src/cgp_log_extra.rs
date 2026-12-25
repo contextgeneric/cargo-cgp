@@ -1,4 +1,5 @@
-//! The `cgp-log-extra` crate and the log value trait the body-mistake detector anchors to.
+//! The `cgp-log-extra` crate, its log value trait, and what a `#[handle_log]` macro writes for a
+//! call.
 
 /// The crate that defines the value trait of a log call's fields, [`LOG_VALUE_TRAIT`].
 pub const CGP_LOG_EXTRA_CRATE: &str = "cgp_log_extra";

@@ -2,7 +2,7 @@
 //!
 //! They are compile-time constants passed into the functions that use them: the contract with the
 //! front-end and the crash-report address (`front_end`), and the compiler flags the driver injects
-//! (`rustc_flags`). The names of CGP's items, which the resolver and the detectors anchor to by
+//! (`rustc_flags`). The names of CGP's items, which the readers of the compiler anchor to by
 //! `DefId`, are in `cargo-cgp-item-names`.
 
 mod front_end;

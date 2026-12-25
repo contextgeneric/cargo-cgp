@@ -1,5 +1,6 @@
 //! The context over which a stage's decision asks the compiler: its provider, and the wiring of the
-//! facts that the class detectors read. The resolver's modules wire the others.
+//! facts that the readers in [`detect`](crate::detect) answer. The resolver's modules wire the
+//! others.
 
 use cargo_cgp_body_mistakes::{
     ErrorCallListerComponent, ErrorTraitRecognizerComponent, FormattingCheckerComponent,

@@ -15,8 +15,8 @@
 //! known well enough to confirm a fix against, and `namespace_lookup` a bound that looks a key up
 //! in a namespace. `printed_bound` prints an ordinary bound. `fact_wiring` wires these answers on
 //! the context. The fix facts a leaf's `help` names are read in `fix`. The compiler queries these
-//! share with the walk and the detectors, such as the type an owner supplies for a projected
-//! associated type, live in the [query layer](crate::resolve::query).
+//! share with the walk and the readers of the other classes, such as the type an owner supplies for
+//! a projected associated type, live in the [query layer](crate::resolve::query).
 
 mod copied_field;
 mod data;

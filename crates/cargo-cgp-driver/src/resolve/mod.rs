@@ -5,8 +5,8 @@
 //!
 //! A resolver module imports only modules earlier in this order: `query`, `cache`, and `ctx`;
 //! `data`; `label`; `classify`; `walk`; `call_site`; `anchor`; `overflow`; and `anchors`, the
-//! ordered list of anchors [`resolve`] tries. The class detectors in [`detect`](crate::detect)
-//! share the `query` layer.
+//! ordered list of anchors [`resolve`] tries. The readers in [`detect`](crate::detect) share
+//! the `query` layer.
 
 pub mod anchor;
 mod anchors;
