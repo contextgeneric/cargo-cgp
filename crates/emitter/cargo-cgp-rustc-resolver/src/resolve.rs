@@ -21,7 +21,7 @@ use cargo_cgp_rustc_diag::{
     mentions_wiring, rewrite_messages, strip_method_probe_advice, subdiag,
 };
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
-use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_rest};
+use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_in_text};
 use cargo_cgp_trait_misuse::IsMisusedProvider;
 use cargo_cgp_wiring_overflow::{
     RewriteWiringOverflow, WiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
@@ -243,7 +243,7 @@ pub fn wiring_overflow(
         return None;
     }
     let span = diag.span.primary_span()?;
-    let requirement = overflow_requirement_rest(main_message_text(diag)?)?
+    let requirement = overflow_requirement_in_text(main_message_text(diag)?)?
         .split_once('`')?
         .0;
     match cx?.explain_overflow(span, requirement)? {

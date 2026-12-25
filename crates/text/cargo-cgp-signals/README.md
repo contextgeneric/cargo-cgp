@@ -12,14 +12,14 @@ text, to find out whether CGP may be involved at all. This crate holds the phras
 shared code looks for, and reads what a message is about:
 
 ```rust
-use cargo_cgp_signals::{mentions_wiring_text, unresolved_type_name};
+use cargo_cgp_signals::{mentions_wiring_text, unresolved_type_in_text};
 
 let message = "the trait bound `App: CanUseComponent<GreeterComponent>` is not satisfied";
 assert!(mentions_wiring_text(message));
 assert!(!mentions_wiring_text("mismatched types"));
 
 let message = "cannot find type `GreeterComponent` in this scope";
-assert_eq!(unresolved_type_name(message), Some("GreeterComponent"));
+assert_eq!(unresolved_type_in_text(message), Some("GreeterComponent"));
 ```
 
 A match only makes an error a candidate. The tool still checks the real condition before it rewrites

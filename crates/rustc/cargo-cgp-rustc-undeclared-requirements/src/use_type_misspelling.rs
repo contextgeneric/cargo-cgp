@@ -10,7 +10,7 @@ use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_rustc_diag::{main_message_text, retain_suggestions, subdiag};
 use cargo_cgp_rustc_handle::{HasTcx, links_cgp};
 use cargo_cgp_undeclared_requirements::{
-    ClassifyUseTypeMisspelling, unresolved_assoc_type, use_type_misspelling_help,
+    ClassifyUseTypeMisspelling, unresolved_assoc_type_in_text, use_type_misspelling_help,
 };
 use cgp::prelude::*;
 use rustc_errors::codes::E0576;
@@ -77,7 +77,7 @@ fn missing_associated_types(buffer: &[BufEntry]) -> Vec<(usize, Span, String, St
             if diag.code != Some(E0576) {
                 return None;
             }
-            let (type_name, trait_name) = unresolved_assoc_type(main_message_text(diag)?)?;
+            let (type_name, trait_name) = unresolved_assoc_type_in_text(main_message_text(diag)?)?;
             let notes = diag
                 .children
                 .iter()

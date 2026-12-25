@@ -5,7 +5,7 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{CanReadByteRange, HasDefIdType, HasSpanType};
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_plan::CanPlanClass;
-use cargo_cgp_signals::unresolved_type_name;
+use cargo_cgp_signals::unresolved_type_in_text;
 use cargo_cgp_stage::{
     CanEditBuffer, CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
     Stage, StageComponent,
@@ -141,7 +141,7 @@ pub fn convert_unresolved_type(
 ) -> bool {
     let is_use = |diag: &Diagnostic| {
         Self::code(diag) == Some(425)
-            && Self::main_message(diag).and_then(unresolved_type_name)
+            && Self::main_message(diag).and_then(unresolved_type_in_text)
                 == Some(unimported.type_name.as_str())
             && Self::primary_span(diag)
                 .is_some_and(|span| impl_range.contains(Self::byte_range(span)))

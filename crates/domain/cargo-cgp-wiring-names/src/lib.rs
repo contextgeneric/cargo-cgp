@@ -50,7 +50,7 @@ pub use names_plan::{
     UnresolvedNameCandidate, UnresolvedNamesPlan,
 };
 pub use signals::{
-    is_missing_generics_text, is_missing_type_parameter_help_text, unresolved_type_in_module,
+    is_missing_generics_text, is_missing_type_parameter_help_text, unresolved_module_type_in_text,
 };
 pub use wiring_name::{
     COMPONENT_IMPORT_FIX_MESSAGE, CgpImplProviderNotDeclared, ComponentNotImported,

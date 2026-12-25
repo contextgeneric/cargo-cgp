@@ -12,7 +12,7 @@ use cargo_cgp_item_names::CAN_USE_COMPONENT_TRAIT;
 use cargo_cgp_rewrite::{
     ComponentNameMap, last_segment, render_trait_generics, split_generics, split_top_level,
 };
-use cargo_cgp_signals::overflow_requirement_rest;
+use cargo_cgp_signals::overflow_requirement_in_text;
 use cgp::prelude::*;
 
 use crate::code::{GROWING_LOOKUP, WIRING_CYCLE};
@@ -115,7 +115,7 @@ pub fn rewrite_wiring_overflow(
     message: &str,
     overflow: &WiringOverflow,
 ) -> Option<String> {
-    let rest = overflow_requirement_rest(message)?;
+    let rest = overflow_requirement_in_text(message)?;
     let (bound, _tail) = rest.split_once('`')?;
     let (subject, trait_ref) = bound.split_once(": ")?;
     let (path, args_str) = split_generics(trait_ref).unwrap_or((trait_ref, ""));

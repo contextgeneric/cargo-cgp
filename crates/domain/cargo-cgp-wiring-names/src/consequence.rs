@@ -1,6 +1,6 @@
 //! Recognizing, by rustc's text, an overflow that a wrong wiring name leads to.
 
-use cargo_cgp_signals::overflow_requirement_rest;
+use cargo_cgp_signals::overflow_requirement_in_text;
 
 /// Whether `text` is the message of an overflow on one of the `unprovable` requirements that a
 /// wiring entry with an unresolved value left (`overflow evaluating the requirement `Person:
@@ -10,7 +10,7 @@ use cargo_cgp_signals::overflow_requirement_rest;
 /// a consumer trait's arguments (`<`) or the rest of a check's (`>`, `,`). The message has to end
 /// with its requirement.
 pub fn is_unresolved_wiring_overflow(text: &str, unprovable: &[String]) -> bool {
-    let requirement = overflow_requirement_rest(text).and_then(|rest| rest.strip_suffix('`'));
+    let requirement = overflow_requirement_in_text(text).and_then(|rest| rest.strip_suffix('`'));
     let Some(requirement) = requirement else {
         return false;
     };

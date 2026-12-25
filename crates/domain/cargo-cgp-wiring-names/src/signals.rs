@@ -1,9 +1,9 @@
 //! The rustc phrasings about an unresolved name that only the reports on a wiring name read.
 //!
-//! `unresolved_type_in_module` only makes a diagnostic a candidate, whose place in the wiring the
-//! driver then reads. `is_missing_generics_text` admits an error on a header before the header's
-//! component is compared. `is_missing_type_parameter_help_text` finds the advice to drop from a
-//! report that is already confirmed.
+//! `unresolved_module_type_in_text` only makes a diagnostic a candidate, whose place in the wiring
+//! the driver then reads. `is_missing_generics_text` admits an error on a header before the
+//! header's component is compared. `is_missing_type_parameter_help_text` finds the advice to drop
+//! from a report that is already confirmed.
 
 /// Whether a message is rustc's "you might be missing a type parameter" suggestion, which an
 /// unresolved name gets when it could be a generic parameter of the item around it. A wiring
@@ -16,7 +16,7 @@ pub fn is_missing_type_parameter_help_text(text: &str) -> bool {
 /// The type and the module an `E0425` ``cannot find type `Name` in module `path` `` message names,
 /// the form rustc gives a qualified path whose module lacks the type, or `None` for any other
 /// message.
-pub fn unresolved_type_in_module(text: &str) -> Option<(&str, &str)> {
+pub fn unresolved_module_type_in_text(text: &str) -> Option<(&str, &str)> {
     text.strip_prefix("cannot find type `")?
         .strip_suffix('`')?
         .split_once("` in module `")

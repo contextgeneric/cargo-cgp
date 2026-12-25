@@ -12,12 +12,12 @@ use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlanner, PlanBesideFix};
 use cargo_cgp_rustc_diag::{
     apply_reshape, main_message_text, push_suggestion, retain_suggestions, subdiag,
 };
-use cargo_cgp_signals::unresolved_type_name;
+use cargo_cgp_signals::unresolved_type_in_text;
 use cargo_cgp_stage::{HasReshapeType, Suggestion};
 use cargo_cgp_wiring_names::{
     HasNamesPlanType, NameAction, PlanUnresolvedNames, UnresolvedNameCandidate,
     UnresolvedNamesPlan, UnresolvedWiringName, is_missing_type_parameter_help_text,
-    unresolved_type_in_module,
+    unresolved_module_type_in_text,
 };
 use cgp::prelude::*;
 use rustc_errors::codes::E0425;
@@ -126,10 +126,10 @@ fn unresolved_names(buffer: &[BufEntry]) -> Vec<(usize, Span, String, Option<Str
                 return None;
             }
             let text = main_message_text(diag)?;
-            let (name, module) = match unresolved_type_name(text) {
+            let (name, module) = match unresolved_type_in_text(text) {
                 Some(name) => (name, None),
                 None => {
-                    let (name, module) = unresolved_type_in_module(text)?;
+                    let (name, module) = unresolved_module_type_in_text(text)?;
                     (name, Some(module.to_owned()))
                 }
             };

@@ -38,7 +38,7 @@ pub use requirement_decision::{
     UnmetRequirements,
 };
 pub use requirement_stage::{ConvertUnresolvedType, IsExplainedByUse, UndeclaredRequirementStage};
-pub use signals::unresolved_assoc_type;
+pub use signals::unresolved_assoc_type_in_text;
 pub use unimported::{
     PlanUnimportedAbstractType, UnimportedAbstractType, plan_unimported_abstract_type,
     unimported_abstract_type_help,
