@@ -5,10 +5,9 @@
 
 use cargo_cgp_cause::HasLeafType;
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_rustc_walk::NodeKey;
 use cargo_cgp_walk::{HasFingerprintType, HasNodeKeyType, ResolveCache};
 use rustc_data_structures::fingerprint::Fingerprint;
-
-use crate::resolve::node_key::NodeKey;
 
 /// Names the types of the walk's kept results without a context. The emitter owns the cache for the
 /// whole compilation, so no type of it may name the lifetimes of the compiler's context. It only

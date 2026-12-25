@@ -5,6 +5,7 @@ use cargo_cgp_rustc_dispatch_walks::is_auto_dispatch_trait;
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_method_traits::traits_with_method;
 use cargo_cgp_rustc_solver::holds;
+use cargo_cgp_rustc_walk::{ResolveLeaves, class_for};
 use cargo_cgp_rustc_wired_types::is_context_adt;
 use cgp::prelude::*;
 use rustc_errors::codes::E0599;
@@ -19,7 +20,6 @@ use crate::resolve::anchors::{
 use crate::resolve::call_site::{
     CallForm, UnboundedReceiver, method_calls_at, receiver_context, seed_from_call,
 };
-use crate::resolve::walk::{ResolveLeaves, class_for};
 
 /// The call-site anchor: resolves a use-site failure by re-reading the failing *call expression*
 /// through a CGP consumer trait or a blanket trait, whose class [`class_for`] gives. A receiver

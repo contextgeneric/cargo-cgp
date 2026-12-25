@@ -3,6 +3,10 @@
 use cargo_cgp_rustc_labels::{LabelByTrait, RenderTraitGenerics};
 use cargo_cgp_rustc_misdirected_impls::ReadMisdirectedClauses;
 use cargo_cgp_rustc_solver::CheckProjectionsOfImpl;
+use cargo_cgp_rustc_walk::{
+    EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, NodeKey,
+    RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
+};
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
     ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
@@ -17,11 +21,6 @@ use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::node_key::NodeKey;
-use crate::resolve::walk::{
-    EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, RecognizeCheckTraits,
-    RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
-};
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {

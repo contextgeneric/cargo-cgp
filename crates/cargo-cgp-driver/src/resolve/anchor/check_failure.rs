@@ -4,6 +4,7 @@ use cargo_cgp_leaf::Resolved;
 use cargo_cgp_rustc_check_impls::{can_use_component_supertrait, check_impls_at};
 use cargo_cgp_rustc_components::marker_to_consumer;
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_walk::ResolveLeaves;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
@@ -13,7 +14,6 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
     unmet_obligation,
 };
-use crate::resolve::walk::ResolveLeaves;
 
 /// The `check_components!` anchor: resolves the root cause(s) of the check failure whose entry the
 /// caret is on. `None` when no entry is there, or when the walk finds no cause behind it.

@@ -9,6 +9,7 @@ use cargo_cgp_rustc_check_impls::can_use_component_supertrait;
 use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_solver::holds;
+use cargo_cgp_rustc_walk::ResolveLeaves;
 use cargo_cgp_rustc_wired_types::is_context_adt;
 use cgp::prelude::*;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
@@ -21,7 +22,6 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
     unmet_obligation,
 };
-use crate::resolve::walk::ResolveLeaves;
 
 /// The impl-site anchor: resolves the root cause(s) of a CGP wiring failure reported *inside a
 /// hand-written `impl` block*. A bound of the impl's own `where` clause at the caret comes first,

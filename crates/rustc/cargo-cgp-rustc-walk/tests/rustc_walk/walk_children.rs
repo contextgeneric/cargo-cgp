@@ -4,8 +4,7 @@
 use cargo_cgp_walk::CanFindMissingWiring as _;
 use rustc_middle::ty::{BottomUpFolder, Ty, TyCtxt, TypeFoldable as _};
 
-use crate::driver::subject::with_subject;
-use crate::driver::walked::{clause, unknown};
+use crate::rustc_walk::support::{clause, unknown, with_subject};
 
 /// `App` looks its types up by paths. A `Both` stands for an entry over every type, and a `Held`
 /// for one type alone.

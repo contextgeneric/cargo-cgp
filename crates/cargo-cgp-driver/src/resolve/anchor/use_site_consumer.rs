@@ -6,6 +6,7 @@ use cargo_cgp_rustc_builder_steps::builder_step_marker;
 use cargo_cgp_rustc_components::consumer_provider_trait;
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_solver::holds;
+use cargo_cgp_rustc_walk::{ResolveLeaves, class_for};
 use cargo_cgp_rustc_wired_types::is_local_adt;
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
@@ -19,7 +20,6 @@ use crate::resolve::anchors::{
     trait_bound, unmet_obligation,
 };
 use crate::resolve::call_site::contexts_at_spans;
-use crate::resolve::walk::{ResolveLeaves, class_for};
 
 /// The by-consumer use-site anchor: resolves a use-site failure from the **consumer trait** the
 /// diagnostic names, which reaches a namespace-joined context. Tried after

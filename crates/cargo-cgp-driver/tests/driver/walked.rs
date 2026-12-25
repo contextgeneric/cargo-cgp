@@ -1,9 +1,10 @@
 //! What the walk finds below an obligation, for the tests of its rules.
 
 use cargo_cgp_cause::{CanDescribeCause as _, ChainNode, DepNode};
+use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::RustcWalkTypes;
-use cargo_cgp_driver::resolve::{NodeKey, RustcCx};
 use cargo_cgp_leaf::RealLeaf;
+use cargo_cgp_rustc_walk::NodeKey;
 use cargo_cgp_walk::{CanWalk as _, SubResult};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_middle::ty::print::with_forced_trimmed_paths;

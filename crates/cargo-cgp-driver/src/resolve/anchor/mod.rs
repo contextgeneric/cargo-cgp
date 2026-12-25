@@ -1,5 +1,5 @@
 //! Recovering the starting obligation of a check failure: each anchor reads one failure shape and
-//! feeds the same [walk](crate::resolve::walk), with five more in
+//! feeds the same walk, with five more in
 //! [`call_site`](crate::resolve::call_site).
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.

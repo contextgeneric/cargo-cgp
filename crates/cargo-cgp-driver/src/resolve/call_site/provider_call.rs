@@ -7,6 +7,7 @@ use cargo_cgp_rustc_exprs::{lower_hir_ty, peel_hir_refs};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_method_traits::trait_items_named;
 use cargo_cgp_rustc_solver::holds;
+use cargo_cgp_rustc_walk::ResolveProviderLeaves;
 use cargo_cgp_rustc_wired_types::carries_wiring;
 use cgp::prelude::*;
 use rustc_hir::{Expr, ExprKind, HirId, QPath};
@@ -19,7 +20,6 @@ use crate::resolve::anchors::{
     unmet_obligation,
 };
 use crate::resolve::call_site::{CallForm, is_about_call, seed_from_call};
-use crate::resolve::walk::ResolveProviderLeaves;
 
 /// The provider-call anchor: resolves a failing call to a provider trait's method through the
 /// provider's own path (`PipeHandlers::<…>::compute(&(), …)`, `Add::try_compute(&App, …)`), which

@@ -220,7 +220,6 @@ dependencies = [
  "cargo-cgp-facts",
  "cargo-cgp-fields",
  "cargo-cgp-getters",
- "cargo-cgp-graph",
  "cargo-cgp-item-names",
  "cargo-cgp-leaf",
  "cargo-cgp-leaf-case",
@@ -264,6 +263,7 @@ dependencies = [
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-walk",
  "cargo-cgp-rustc-wired-types",
  "cargo-cgp-rustc-wiring",
  "cargo-cgp-rustc-wiring-entries",
@@ -886,6 +886,31 @@ version = "0.1.0"
 dependencies = [
  "cgp",
  "serde_json",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-walk"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-cause",
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-leaf",
+ "cargo-cgp-rustc-builder-steps",
+ "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-data-traits",
+ "cargo-cgp-rustc-dispatch-walks",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-labels",
+ "cargo-cgp-rustc-partial",
+ "cargo-cgp-rustc-render",
+ "cargo-cgp-rustc-solver",
+ "cargo-cgp-rustc-spine",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-wired-types",
+ "cargo-cgp-walk",
+ "cargo-cgp-wiring-overflow",
+ "cgp",
 ]
 
 [[package]]

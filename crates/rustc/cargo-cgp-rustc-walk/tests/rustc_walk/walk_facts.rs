@@ -1,6 +1,5 @@
 //! What the compiler's context answers to the questions that the walk alone asks.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_walk::{
     CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _,
     CanRecognizeFieldAccess as _, CanRecognizeOpenType as _, CanRecognizeProviderCheck as _,
@@ -9,12 +8,11 @@ use cargo_cgp_walk::{
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
 
-use crate::driver::subject::{trait_named, with_subject};
-use crate::driver::walked::{clause, unknown};
+use crate::rustc_walk::support::{ReaderCx, clause, trait_named, unknown, with_subject};
 
 /// Check that `recognize` takes exactly those traits of CGP that `names` holds, among the traits of
 /// its machinery and traits of the same names that the program declares.
-fn check_recognized(names: &[&str], recognize: impl Fn(RustcCx<'_, '_>, DefId) -> bool + Sync) {
+fn check_recognized(names: &[&str], recognize: impl Fn(ReaderCx<'_>, DefId) -> bool + Sync) {
     let all = [
         "DelegateComponent",
         "CanUseComponent",
