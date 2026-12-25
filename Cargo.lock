@@ -1559,6 +1559,7 @@ dependencies = [
 name = "cargo-cgp-ui-tests"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-handshake",
  "serde_json",
 ]
 
