@@ -51,11 +51,12 @@ pub const CHECK_TARGET_DIR: &str = "target/cgp";
 /// version to keep the pair in lockstep.
 pub const DRIVER_CRATE: &str = "cargo-cgp-driver";
 
-/// The crate name of the front-end on crates.io, reinstalled by `update`.
+/// The name on crates.io of the crate with the front-end's binary, which `update` reinstalls.
 pub const FRONTEND_CRATE: &str = "cargo-cgp";
 
-/// This front-end's own version, from Cargo. The preflight requires the driver to report
-/// the identical version, and `setup` installs the driver at this version.
+/// This front-end's own version, from Cargo, which every crate of the tool takes from the
+/// workspace. The preflight requires the driver to report the identical version, and `setup`
+/// installs the driver at this version.
 pub const TOOL_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// The environment variable through which cargo runs a wrapper for each workspace crate, and

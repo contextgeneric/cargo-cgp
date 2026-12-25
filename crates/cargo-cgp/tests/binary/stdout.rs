@@ -1,6 +1,7 @@
 //! Tests for the answers the binary prints itself, on a stdout whose reader has closed the pipe.
 
 use std::path::PathBuf;
+use std::process::{Command, Stdio};
 use std::{fs, io};
 
 /// A working directory under the system temp directory, unique to this process, removed on drop so
@@ -21,11 +22,8 @@ impl Drop for WorkDir {
 //   panic on stderr.
 // Reaches: the pipe's read end is closed before the front-end starts, so its first write fails;
 //   none of these answers runs cargo, so the run needs no project.
-#[cfg(unix)]
 #[test]
 fn a_closed_stdout_ends_each_answer_quietly() {
-    use std::process::{Command, Stdio};
-
     let dir = WorkDir(
         std::env::temp_dir().join(format!("cargo-cgp-front-end-stdout-{}", std::process::id())),
     );
