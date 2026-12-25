@@ -66,6 +66,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-components",
     "crates/rustc/cargo-cgp-rustc-impls",
     "crates/rustc/cargo-cgp-rustc-macro-impls",
+    "crates/rustc/cargo-cgp-rustc-builder-steps",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -275,6 +276,9 @@ cargo-cgp-rustc-impls = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rust
 # Telling the impls that CGP's macros write from the program's own, by the macro calls behind their
 # source.
 cargo-cgp-rustc-macro-impls = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-macro-impls" }
+# Recognizing the steps that `#[builder]` and `#[cgp_builder]` write, and finding those that set a
+# field.
+cargo-cgp-rustc-builder-steps = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-builder-steps" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

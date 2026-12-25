@@ -8,13 +8,11 @@
 //! crates, a context, and the type-level spines.
 
 mod blanket_trait;
-mod builder_step;
 mod context;
 mod dispatch_walk;
 mod namespace_trait;
 
 pub use blanket_trait::*;
-pub use builder_step::*;
 pub use context::*;
 pub use dispatch_walk::*;
 pub use namespace_trait::*;

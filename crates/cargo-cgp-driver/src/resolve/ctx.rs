@@ -33,6 +33,7 @@ use cargo_cgp_facts::{
     WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_rustc_builder_steps::{NameMethodOfStep, ReadMarkerSupertrait};
 use cargo_cgp_rustc_components::{
     ReadAbstractTypeImpls, ReadConsumerBlanket, ReadProviderBlanket, ReadProviderGenerics,
     SearchConsumerBlankets, SearchProviderBlankets,
@@ -58,11 +59,10 @@ use rustc_span::def_id::DefId;
 use crate::resolve::cache::{RustcCache, RustcWalkTypes};
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, DescribeKeyByShortestPath, DescribeKeyTrimmed, ListEntriesFromImpls,
-    MatchImplHeader, NameMethodOfStep, NormalizeProjection, PrintErasedTy, PrintTyTrimmed,
-    PrintTyUnerased, ReadCallsFromHir, ReadDelegateItem, ReadFirstVariant, ReadMarkerSupertrait,
-    ReadWalkName, RecognizeLocalAdt, RecognizeNamespaceByImpls, RecognizeRedirectLookup,
-    RenderRedirectPath, ResolveForwarding, SearchModules, SearchTraitsWithMethod,
-    SkipObligationBinder,
+    MatchImplHeader, NormalizeProjection, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased,
+    ReadCallsFromHir, ReadDelegateItem, ReadFirstVariant, ReadWalkName, RecognizeLocalAdt,
+    RecognizeNamespaceByImpls, RecognizeRedirectLookup, RenderRedirectPath, ResolveForwarding,
+    SearchModules, SearchTraitsWithMethod, SkipObligationBinder,
 };
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the

@@ -64,6 +64,7 @@ cargo-cgp-wiring-conflicts = { workspace = true }
 cargo-cgp-wiring-names = { workspace = true }
 # The crates that read the compiler for the driver, each of a single subject. They link it as the
 # driver does.
+cargo-cgp-rustc-builder-steps = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-impls = { workspace = true }
