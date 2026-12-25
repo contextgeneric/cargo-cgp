@@ -1,0 +1,37 @@
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:23:35
+   |
+23 |     pub fn unscaled(&self, value: Scalr) -> Scalr {
+   |                                   ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:15:5
+   |
+15 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:15:5
+   |
+15 |     type Scalar;
+   |     ^^^^^^^^^^^^
+   = help: rename `Scalr` to `Scalar` in the `#[use_type]` import from `HasScalarType` and in each use of `Scalr`
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:23:45
+   |
+23 |     pub fn unscaled(&self, value: Scalr) -> Scalr {
+   |                                             ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:15:5
+   |
+15 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:15:5
+   |
+15 |     type Scalar;
+   |     ^^^^^^^^^^^^
+   = help: rename `Scalr` to `Scalar` in the `#[use_type]` import from `HasScalarType` and in each use of `Scalr`
+
+For more information about this error, try `rustc --explain E0576`.

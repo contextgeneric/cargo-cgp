@@ -15,6 +15,10 @@
 //!
 //! `Weigher` and `Parcel` are re-exported from the private module `parcels` under new names, for a
 //! provider trait and an argument that a downstream crate can name only by those.
+//!
+//! The private module `freights` holds a component that requires a getter and an abstract type of
+//! the context. The provider trait, the getter's trait, and the abstract type's trait are
+//! re-exported under new names, which a downstream crate can name them by alone.
 
 pub use cgp_test_crate_a as core;
 
@@ -81,4 +85,32 @@ mod parcels {
 
 pub use parcels::{
     Parcel as Package, Weigher as WeightProvider, WeigherComponent as WeightProviderComponent,
+};
+
+mod freights {
+    use cgp::prelude::*;
+
+    /// The type of what is shipped, as an abstract type whose trait has another name in public.
+    #[cgp_type]
+    pub trait HasFreightType {
+        type Freight;
+    }
+
+    /// A label, as a getter whose trait has another name in public.
+    #[cgp_auto_getter]
+    pub trait HasLabel {
+        fn label(&self) -> &str;
+    }
+
+    /// Ships, as a component that requires both of the context.
+    #[cgp_component(Shipper)]
+    #[extend(HasLabel, HasFreightType)]
+    pub trait CanShip {
+        fn ship(&self) -> u64;
+    }
+}
+
+pub use freights::{
+    HasFreightType as FreightType, HasLabel as Labelled, Shipper as ShippingProvider,
+    ShipperComponent as ShippingProviderComponent,
 };

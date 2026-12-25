@@ -1,0 +1,32 @@
+error[E0277]: the trait bound `__Context__: FreightType` is not satisfied
+   --> src/main.rs:18:1
+    |
+ 18 | #[cgp_impl(new ShipNothing)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `cgp_test_component_library::freights::FreightTypeProvider<__Context__>` is not implemented for `__Context__`
+    |
+    = note: required for `__Context__` to implement `FreightType`
+note: required by a bound in `ShippingProvider`
+   --> /home/soares/rust-target/ui-harness/aux/cgp-test-component-library/src/lib.rs:107:24
+    |
+106 |     #[cgp_component(Shipper)]
+107 |     #[extend(HasLabel, HasFreightType)]
+    |                        ^^^^^^^^^^^^^^ required by this bound in `ShippingProvider`
+    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: Labelled` is not satisfied
+   --> src/main.rs:18:1
+    |
+ 18 | #[cgp_impl(new ShipNothing)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+    = help: the trait `HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+    = note: required for `__Context__` to implement `Labelled`
+note: required by a bound in `ShippingProvider`
+   --> /home/soares/rust-target/ui-harness/aux/cgp-test-component-library/src/lib.rs:107:14
+    |
+106 |     #[cgp_component(Shipper)]
+107 |     #[extend(HasLabel, HasFreightType)]
+    |              ^^^^^^^^ required by this bound in `ShippingProvider`
+    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

@@ -159,6 +159,11 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`](ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs).
   Its private module `parcels` holds a component whose provider trait is public under a new name, for
   [`ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs`](ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs).
+  Its private module `freights` holds a component that requires a getter and an abstract type, whose
+  traits and provider trait are public under new names, for
+  [`ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`](ui/lowering/undeclared-dependency/self_type_reexported_trait.rs),
+  [`ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`](ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs), and
+  [`ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`](ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs).
 - `cgp-test-plain-macros`: attribute macros of a crate with no `cgp` dependency, whose expansions
   fail the way a CGP macro's can. They back
   [`ui/pass-through/generated_lifetime_without_cgp.rs`](ui/pass-through/generated_lifetime_without_cgp.rs)
