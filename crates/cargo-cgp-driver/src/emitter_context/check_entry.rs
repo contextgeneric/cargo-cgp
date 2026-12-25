@@ -1,12 +1,11 @@
 //! The provider that recognizes a check entry.
 
+use cargo_cgp_emitter::{CheckEntryPreferrer, CheckEntryPreferrerComponent};
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_rustc_check_anchors::check_entry_obligation;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
-
-use crate::emitter::{CheckEntryPreferrer, CheckEntryPreferrerComponent};
 
 /// Prefers the diagnostics whose caret is an entry that the resolver reads an obligation from.
 #[cgp_impl(new PreferEntryWithObligation)]

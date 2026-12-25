@@ -1,18 +1,16 @@
 //! The passes over the diagnostics that name resolution reported.
 //!
 //! The session owns the emitter's context, and a pass reaches only the diagnostics that its output
-//! buffered ([`with_registered_buffer`](crate::emitter::with_registered_buffer)). So the passes ask
-//! the compiler, and word what they find, through the compiler's context, with the same planners as
-//! the emitter's contexts.
+//! buffered ([`with_registered_buffer`](cargo_cgp_emitter::with_registered_buffer)). So the passes
+//! ask the compiler, and word what they find, through the compiler's context, with the same
+//! planners as the emitter's contexts.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
 
+use cargo_cgp_emitter::drop_generated_name_suggestions;
 use rustc_middle::ty::TyCtxt;
 
-use crate::emitter::{
-    ReshapeNameResolutionErrors as _, ReshapeUseTypeMisspellings as _,
-    drop_generated_name_suggestions,
-};
+use crate::emitter::{ReshapeNameResolutionErrors as _, ReshapeUseTypeMisspellings as _};
 use crate::resolve::RustcCx;
 use crate::resolve::cache::RustcCache;
 

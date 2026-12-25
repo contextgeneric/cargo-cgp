@@ -9,6 +9,10 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_check_tables::CheckMacroReaderComponent;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
+use cargo_cgp_emitter::{
+    CanFlush, CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
+    EmitterCore, InnerEmitterTypeProviderComponent,
+};
 use cargo_cgp_facts::{
     ByteRangeReaderComponent, DefIdTypeProviderComponent, SpanTypeProviderComponent,
 };
@@ -26,14 +30,10 @@ use rustc_errors::json::JsonEmitter;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::source_map::SourceMap;
 
-use crate::emitter::{
-    CanFlush, CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
-    EmitterCore, InnerEmitterTypeProviderComponent,
-};
 use crate::emitter_context::{EmitterMemory, SharedEmitterComponents};
 
 /// Transforms CGP diagnostics before handing them to the compiler's emitter for JSON output.
-/// The session holds it through [`DeferringEmitter`](crate::emitter::DeferringEmitter), which
+/// The session holds it through [`DeferringEmitter`](cargo_cgp_emitter::DeferringEmitter), which
 /// decides when a diagnostic is transformed.
 #[derive(HasField)]
 pub struct JsonCgpEmitter {

@@ -1,13 +1,12 @@
 //! The context over which the messages of one diagnostic are post-processed.
 
+use cargo_cgp_emitter::KnowsCrateFacts;
 use cargo_cgp_missing_field::RewordMissingField;
 use cargo_cgp_postprocess::{HasAmbiguousNames, MessageCxBuilder, MessageCxBuilderComponent};
 use cargo_cgp_resugar_text::{ResugarLists, ResugarPath, ResugarSymbol};
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cargo_cgp_text_pass::{EachPass, Origin, TextPassComponent};
 use cgp::prelude::*;
-
-use crate::emitter::KnowsCrateFacts;
 
 /// What the emitter knows while it post-processes one diagnostic. Each pass reads the fields it
 /// needs.

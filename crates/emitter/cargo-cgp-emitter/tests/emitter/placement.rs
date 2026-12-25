@@ -1,6 +1,6 @@
 //! Tests for where a finished diagnostic goes in the buffer.
 
-use cargo_cgp_driver::emitter::{Placement, placement};
+use cargo_cgp_emitter::{Placement, placement};
 
 /// The coded headline of a declined failure.
 fn headers() -> Vec<String> {

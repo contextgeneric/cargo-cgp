@@ -27,11 +27,8 @@ use rustc_middle::ty::TyCtxt;
 use rustc_middle::util::Providers;
 use rustc_session::Session;
 
-use crate::emitter::check_entry::CheckEntryLookup;
-use crate::emitter::containment::contain;
-use crate::emitter::order::sort_canonically;
-use crate::emitter::output::lock_output;
-use crate::emitter::registry::{LocalSlot, Registry};
+use crate::output::lock_output;
+use crate::{CheckEntryLookup, LocalSlot, Registry, contain, sort_canonically};
 
 /// The most batches the processing takes from the queue. Each batch after the first holds the
 /// diagnostics that the previous batch's queries emitted; past the cap, the rest is kept

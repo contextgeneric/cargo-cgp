@@ -11,8 +11,8 @@ use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::source_map::SourceMap;
 
-use crate::emitter::core_field::CoreField;
-use crate::emitter::generated_names::drop_generated_names;
+use crate::core_field::CoreField;
+use crate::drop_generated_names;
 
 /// No ambiguous names, for a message post-processed before the compiler can say which names are
 /// ambiguous, which strips every qualifier.

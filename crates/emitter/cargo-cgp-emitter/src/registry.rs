@@ -14,7 +14,7 @@ use std::thread::LocalKey;
 use rustc_data_structures::marker::{DynSend, DynSync};
 use rustc_data_structures::sync::{FromDyn, check_dyn_thread_safe};
 
-use crate::emitter::output::lock_output;
+use crate::output::lock_output;
 
 /// The thread-local slot of a [`Registry`].
 pub type LocalSlot<T> = RefCell<Option<Weak<T>>>;

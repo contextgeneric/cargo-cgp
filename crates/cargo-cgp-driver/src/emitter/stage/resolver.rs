@@ -7,6 +7,7 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_diagnosis_plan::{CauseSignature, PlanResolved};
+use cargo_cgp_emitter::{Resolution, ResolvedFailure, TransformedResolution};
 use cargo_cgp_item_names::{
     CHECK_COMPONENTS_TRAIT_PREFIX, DELEGATE_AND_CHECK_COMPONENTS_TRAIT_PREFIX,
 };
@@ -29,8 +30,6 @@ use cgp::prelude::*;
 use rustc_errors::codes::{E0271, E0275, E0277, E0308, E0599};
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style, Sublevel, Suggestions};
 use rustc_span::Span;
-
-use crate::emitter::resolution::{Resolution, ResolvedFailure, TransformedResolution};
 
 /// Transform a resolvable wiring failure around its dependency tree, or, when the resolver
 /// declines, run the wiring-message rename and the overflow rewrite as the fallback. `cx` is `None`

@@ -6,6 +6,7 @@
 
 use cargo_cgp_buffer::BufEntry;
 use cargo_cgp_claim::Claim;
+use cargo_cgp_emitter::{buffer_pass, record_unprovable_requirements};
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlanner, PlanBesideFix};
 use cargo_cgp_rustc_diag::{
@@ -22,9 +23,6 @@ use cgp::prelude::*;
 use rustc_errors::codes::E0425;
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};
 use rustc_span::Span;
-
-use crate::emitter::buffer_pass::buffer_pass;
-use crate::emitter::output::record_unprovable_requirements;
 
 /// Reshape the buffered name-resolution `E0425`s that a wiring entry or a provider header produced,
 /// and record in the output the requirements the entries with an unresolved value leave unprovable.

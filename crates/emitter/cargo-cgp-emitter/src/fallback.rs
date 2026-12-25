@@ -9,7 +9,7 @@ use cargo_cgp_plan::internal_error_note;
 use cargo_cgp_rustc_diag::subdiag;
 use rustc_errors::{DiagInner, Sublevel};
 
-use crate::emitter::containment::contain;
+use crate::contain;
 
 /// Run `transform` on `diag`, and return `None` when it finishes, or, when it panics, the
 /// diagnostic as rustc built it with a note naming the internal error and `bug_report_url`, for the

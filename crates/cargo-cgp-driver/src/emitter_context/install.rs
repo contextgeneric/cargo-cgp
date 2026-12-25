@@ -10,6 +10,7 @@
 
 use std::io;
 
+use cargo_cgp_emitter::DeferringEmitter;
 use rustc_errors::TerminalUrl;
 use rustc_errors::annotate_snippet_emitter_writer::AnnotateSnippetEmitter;
 use rustc_errors::emitter::{HumanReadableErrorType, OutputTheme, stderr_destination};
@@ -17,7 +18,6 @@ use rustc_errors::json::JsonEmitter;
 use rustc_interface::interface::Config;
 use rustc_session::output::ErrorOutputType;
 
-use crate::emitter::DeferringEmitter;
 use crate::emitter_context::{HumanCgpEmitter, JsonCgpEmitter};
 
 /// Install the transforming emitter on the compiler session, replicating how rustc builds its

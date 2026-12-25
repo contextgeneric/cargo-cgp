@@ -4,7 +4,7 @@
 //! Each test builds rustc's diagnostic by hand over one in-memory source file, where the
 //! suggestion inserts a lifetime before `str` in `Cow<str>`.
 
-use cargo_cgp_driver::emitter::drop_generated_names;
+use cargo_cgp_emitter::drop_generated_names;
 use cargo_cgp_macro_names::ELIDED_LIFETIME_HELP;
 use cargo_cgp_rustc_testing::with_source;
 use rustc_errors::codes::{E0106, E0277};

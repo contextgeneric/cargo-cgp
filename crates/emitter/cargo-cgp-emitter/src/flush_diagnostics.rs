@@ -6,9 +6,7 @@ use cargo_cgp_order::Spanless;
 use cgp::prelude::*;
 use rustc_errors::emitter::Emitter;
 
-use crate::emitter::emitter_core::{EmitterCore, HasEmitterCoreType};
-use crate::emitter::fallback::render_or_untransformed;
-use crate::emitter::order::sort_canonically;
+use crate::{EmitterCore, HasEmitterCoreType, render_or_untransformed, sort_canonically};
 
 /// Emit the buffered diagnostics, in the canonical order ([`sort_canonically`]). If the rendering
 /// panics, the panic is contained and the buffer is emitted as rustc built it. The `Drop` of each

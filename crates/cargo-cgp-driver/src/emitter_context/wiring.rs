@@ -17,6 +17,10 @@ use cargo_cgp_check_tables::{
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_dispatch_overlaps::AutoDispatchOverlapStage;
+use cargo_cgp_emitter::{
+    CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
+    EditBufferInCore, QuestionMarkCascade, ReadDiagInner, ReadRequirementsFromCore,
+};
 use cargo_cgp_entry_generics::{EntryParametersStage, GenericDefaultImplStage, LoopKeyStage};
 use cargo_cgp_facts::{
     ByteRangeReaderComponent, DefIdTypeProviderComponent, SpanTypeProviderComponent,
@@ -48,10 +52,6 @@ use rustc_errors::DiagInner;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::emitter::{
-    CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
-    EditBufferInCore, QuestionMarkCascade, ReadDiagInner, ReadRequirementsFromCore,
-};
 use crate::emitter_context::{
     BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,
     ResolveThroughAnchors,

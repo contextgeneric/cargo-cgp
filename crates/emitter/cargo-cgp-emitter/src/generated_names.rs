@@ -15,7 +15,7 @@ use rustc_errors::{
 use rustc_middle::ty::TyCtxt;
 use rustc_span::source_map::SourceMap;
 
-use crate::emitter::output::with_registered_buffer;
+use crate::with_registered_buffer;
 
 /// Edit every buffered diagnostic as [`drop_generated_names`] does: write an `E0106` suggestion's
 /// generated lifetime as `'_`, then drop each suggested substitution that inserts a reserved name

@@ -7,20 +7,21 @@
 use std::panic;
 use std::sync::Once;
 
-use cargo_cgp_driver::config::BUG_REPORT_URL;
-use cargo_cgp_driver::emitter::{
+use cargo_cgp_emitter::{
     contain, install_panic_hooks, is_closed_stdout_panic, render_or_untransformed,
     transform_or_original,
 };
-use cargo_cgp_driver::version::add_version_note;
 use rustc_data_structures::FatalErrorMarker;
 use rustc_errors::{DiagInner, DiagMessage, Level};
 
-/// Install the driver's panic hooks once for this test binary, as the driver does before it runs
-/// the compiler, so a contained panic is recorded with its location.
+/// Where the notes of the tests ask to report a panic.
+const BUG_REPORT_URL: &str = "https://example.com/issues";
+
+/// Install the panic hooks once for this test binary, as the driver does before it runs the
+/// compiler, so a contained panic is recorded with its location.
 fn hooks() {
     static INSTALL: Once = Once::new();
-    INSTALL.call_once(|| install_panic_hooks(BUG_REPORT_URL, add_version_note));
+    INSTALL.call_once(|| install_panic_hooks(BUG_REPORT_URL, |_| {}));
 }
 
 fn diag(message: &str) -> DiagInner {

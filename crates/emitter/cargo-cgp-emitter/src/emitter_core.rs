@@ -11,10 +11,8 @@ use rustc_errors::DiagInner;
 use rustc_errors::emitter::Emitter;
 use rustc_span::source_map::SourceMap;
 
-use crate::emitter::crate_facts::CrateFacts;
-use crate::emitter::output::{Output, lock_output};
-use crate::emitter::placement::{Placement, placement};
-use crate::emitter::resolution::{Resolution, ResolvedFailure};
+use crate::output::lock_output;
+use crate::{CrateFacts, Output, Placement, Resolution, ResolvedFailure, placement};
 
 /// The type of the compiler's own emitter, which each context fixes for its output format.
 #[cgp_type]
@@ -56,7 +54,7 @@ pub mod emitter_core_types {
         pub dedup: DedupLedger,
         /// The primary spans of every CGP wiring failure this emitter has recognized this
         /// compilation, written by the tails and read by the `?`-cascade stage
-        /// ([`QuestionMarkCascade`](crate::emitter::stage::QuestionMarkCascade)) to drop a
+        /// ([`QuestionMarkCascade`](crate::QuestionMarkCascade)) to drop a
         /// downstream `?`-operator cascade on the same expression as it arrives, and by the flush
         /// ([`settle_pending`](cargo_cgp_buffer::settle_pending)) to drop one that arrived before
         /// its failure.

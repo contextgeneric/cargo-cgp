@@ -1,8 +1,8 @@
 //! Tests for reading a diagnostic's place in the canonical order
-//! ([`cargo_cgp_driver::emitter::order_key`]) and sorting by it.
+//! ([`cargo_cgp_emitter::order_key`]) and sorting by it.
 
 use cargo_cgp_byte_range::ByteRange;
-use cargo_cgp_driver::emitter::{order_key, sort_canonically};
+use cargo_cgp_emitter::{order_key, sort_canonically};
 use cargo_cgp_order::Spanless;
 use rustc_errors::codes::E0277;
 use rustc_errors::{

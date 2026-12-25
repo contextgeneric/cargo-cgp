@@ -1,11 +1,11 @@
 //! Tests for the processing of the diagnostics queued during the analysis
-//! ([`cargo_cgp_driver::emitter::drain_queue`]), over plain items standing in for diagnostics.
+//! ([`cargo_cgp_emitter::drain_queue`]), over plain items standing in for diagnostics.
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};
 use std::panic;
 
-use cargo_cgp_driver::emitter::{Handling, contained_lookup, drain_queue, unless_fatal};
+use cargo_cgp_emitter::{Handling, contained_lookup, drain_queue, unless_fatal};
 use rustc_data_structures::FatalErrorMarker;
 
 /// A queue the items handed to `handle` can add to, as a query a transform forces adds a

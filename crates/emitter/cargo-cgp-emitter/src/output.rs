@@ -16,8 +16,8 @@ use cargo_cgp_buffer::BufEntry;
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::emitter::Emitter;
 
-use crate::emitter::deferred::take_queued;
-use crate::emitter::registry::{LocalSlot, Registry};
+use crate::deferred::take_queued;
+use crate::{LocalSlot, Registry};
 
 /// The inner emitter and the buffered diagnostics, shared between the emitter and the panic hook.
 pub struct Output<E> {

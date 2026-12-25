@@ -5,6 +5,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
 use cargo_cgp_buffer::BufEntry;
+use cargo_cgp_emitter::buffer_pass;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_rustc_diag::{main_message_text, retain_suggestions, subdiag};
 use cargo_cgp_rustc_handle::{HasTcx, links_cgp};
@@ -15,8 +16,6 @@ use cgp::prelude::*;
 use rustc_errors::codes::E0576;
 use rustc_errors::{CodeSuggestion, Sublevel};
 use rustc_span::Span;
-
-use crate::emitter::buffer_pass::buffer_pass;
 
 /// Replace the compiler's help on each buffered `E0576` that a misspelled `#[use_type]` import
 /// produced. Call once name resolution is over. A panic in the detection leaves every diagnostic as

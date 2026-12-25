@@ -9,7 +9,7 @@ use cargo_cgp_stage::{
 use cgp::prelude::*;
 use rustc_span::Span;
 
-use crate::emitter::core_field::CoreField;
+use crate::core_field::CoreField;
 
 /// Drops a `?`-operator error on an expression where a CGP wiring failure was already reported (a
 /// primary span overlapping one of the spans that the core recorded). A cascade that arrives before

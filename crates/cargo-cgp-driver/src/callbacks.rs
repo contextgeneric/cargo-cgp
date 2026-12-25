@@ -1,19 +1,21 @@
 //! The compiler callbacks the driver installs.
 
+use cargo_cgp_emitter::{override_required_analysis, transform_deferred};
 use rustc_driver::Compilation;
 use rustc_interface::interface::{Compiler, Config};
 use rustc_middle::ty::TyCtxt;
 
 use crate::config::BUG_REPORT_URL;
+use crate::emitter_context;
 use crate::expand::{ExpandRequest, print_expansion};
-use crate::{emitter, emitter_context};
 
-/// The driver's [`rustc_driver::Callbacks`] implementation: `config` installs the [`emitter`] and
-/// wraps the `required_analysis` query ([`emitter::override_required_analysis`]),
+/// The driver's [`rustc_driver::Callbacks`] implementation: `config` installs the emitter
+/// ([`emitter_context::install`]) and wraps the `required_analysis` query
+/// ([`override_required_analysis`]),
 /// `after_expansion` runs the passes over the name-resolution errors in a check
 /// ([`emitter_context::run_after_expansion`]) or prints the expansion ([`crate::expand`]), and
 /// `after_analysis` transforms the diagnostics the analysis queued
-/// ([`emitter::transform_deferred`]).
+/// ([`transform_deferred`]).
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
 pub struct CgpCallbacks {
@@ -31,7 +33,7 @@ impl rustc_driver::Callbacks for CgpCallbacks {
         if self.expand.is_none() {
             // Queue the diagnostics of rustc's analysis, to transform them once it ends, with no
             // lock held.
-            config.override_queries = Some(emitter::override_required_analysis);
+            config.override_queries = Some(override_required_analysis);
         }
     }
 
@@ -50,7 +52,7 @@ impl rustc_driver::Callbacks for CgpCallbacks {
 
     fn after_analysis(&mut self, _compiler: &Compiler, tcx: TyCtxt<'_>) -> Compilation {
         // The analysis of a crate that type-checks has returned, lint passes included.
-        emitter::transform_deferred(tcx);
+        transform_deferred(tcx);
         Compilation::Continue
     }
 }

@@ -1,7 +1,7 @@
 //! Tests for what the transform and the flush do with a diagnostic
-//! ([`cargo_cgp_driver::emitter::CanTransform`], [`cargo_cgp_driver::emitter::CanFlush`]), and for
+//! ([`cargo_cgp_emitter::CanTransform`], [`cargo_cgp_emitter::CanFlush`]), and for
 //! what the emitter that the session holds does with one still queued and with every other call
-//! ([`cargo_cgp_driver::emitter::DeferringEmitter`]), over a context whose one stage reads its
+//! ([`cargo_cgp_emitter::DeferringEmitter`]), over a context whose one stage reads its
 //! decision off the message.
 //!
 //! The fixtures under `tests/ui/` pin the same steps with every stage and the compiler. These tests
@@ -17,12 +17,11 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_claim::Claim;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
-use cargo_cgp_driver::emitter::{
+use cargo_cgp_emitter::{
     CanFlush, CanTransform, CheckEntryPreferrer, CheckEntryPreferrerComponent, CrateFactReader,
     CrateFactReaderComponent, DeferringEmitter, DiagnosticResolver, DiagnosticResolverComponent,
     EmitterCore, InnerEmitterTypeProviderComponent, Resolution, defer,
 };
-use cargo_cgp_driver::emitter_context::BuildMessageCx;
 use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::{ClassPlan, SpanPolicy};
@@ -40,6 +39,8 @@ use rustc_errors::timings::{TimingRecord, TimingSection};
 use rustc_errors::{DiagInner, Level, MultiSpan};
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
+
+use crate::emitter::support::BuildMessageCx;
 
 /// The calls `make()` and `take()` are bytes 8 to 14 and 24 to 30, each followed by its `?`.
 const SOURCE: &str = "let _ = make()?;let _ = take()?;";
@@ -234,7 +235,7 @@ fn emitted(diagnostics: &[(&str, (u32, u32))]) -> Vec<String> {
 
 // Property: a `?`-operator error on an expression whose failure a stage reshaped is dropped,
 //   whichever of the two arrives first, and one on another expression is kept.
-// Relies on: the core's `finish_reshaped` records the spans, by `tests/driver/emitter_core.rs`.
+// Relies on: the core's `finish_reshaped` records the spans, by the tests in `emitter_core.rs`.
 #[test]
 fn a_reshape_records_its_spans_for_the_cascade() {
     assert_eq!(emitted(&[(MISTAKE, CALL), (CASCADE, TRY)]), [RESHAPED]);

@@ -11,7 +11,7 @@ use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::Span;
 
-use crate::emitter::emitter_core::{EmitterCore, HasEmitterCoreType};
+use crate::{EmitterCore, HasEmitterCoreType};
 
 /// Edits the buffer of the core. Each edit holds the buffer's lock for itself alone.
 #[cgp_impl(new EditBufferInCore)]

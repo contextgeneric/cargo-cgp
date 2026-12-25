@@ -9,7 +9,7 @@ use std::panic::{self, AssertUnwindSafe, PanicHookInfo};
 use rustc_data_structures::FatalErrorMarker;
 use rustc_errors::DiagCtxtHandle;
 
-use crate::emitter::output::flush_registered_output;
+use crate::flush_registered_output;
 
 thread_local! {
     /// Whether this thread is inside [`contain`], so the panic hook stays quiet.

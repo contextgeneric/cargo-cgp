@@ -2,8 +2,7 @@
 
 use cargo_cgp_buffer::BufEntry;
 
-use crate::emitter::containment::contain;
-use crate::emitter::output::with_registered_buffer;
+use crate::{contain, with_registered_buffer};
 
 /// Run one pass over the buffer of the registered output: collect its candidates
 /// under the output's lock, run `detect` on them with the lock released and any panic contained,

@@ -1,5 +1,5 @@
 //! Tests for the registration the panic hook and the processing of the analysis's queue look up
-//! ([`cargo_cgp_driver::emitter::Registry`]).
+//! ([`cargo_cgp_emitter::Registry`]).
 //!
 //! rustc's thread-safe mode is set once per process, so this binary runs these tests in that mode,
 //! the parallel front end's; the one-thread path, the thread-local slot, runs in every fixture of
@@ -9,7 +9,7 @@ use std::cell::RefCell;
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-use cargo_cgp_driver::emitter::{LocalSlot, Registry};
+use cargo_cgp_emitter::{LocalSlot, Registry};
 use rustc_data_structures::sync::set_dyn_thread_safe_mode;
 
 thread_local! {

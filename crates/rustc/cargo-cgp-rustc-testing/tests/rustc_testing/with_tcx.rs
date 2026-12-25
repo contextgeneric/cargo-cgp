@@ -37,7 +37,7 @@ fn each_check_sees_its_own_source() {
 }
 
 // Concern: rustc panics when a process asks for another thread mode than it has set, and a test of
-// the driver's registry sets the thread-safe one.
+// the emitter's registry sets the thread-safe one.
 // Handled: a compilation runs on threads, which asks for that mode too.
 #[test]
 fn a_test_in_the_thread_safe_mode_can_compile() {

@@ -1,14 +1,7 @@
-//! The emitter's stages, one module for each subject.
-//!
-//! A stage is a provider of the [`Stage`](cargo_cgp_stage::Stage) component, and the list
-//! in the wiring that the contexts share gives the order. What a stage remembers between
-//! diagnostics is a field of the context's memory, behind an accessor trait beside the stage. The
-//! resolver's step, which follows the list, is here too.
+//! The resolver's step, which follows the stages.
 
-mod question_mark;
 mod rejected_derive;
 mod resolver;
 
-pub use question_mark::*;
 pub use rejected_derive::*;
 pub use resolver::*;

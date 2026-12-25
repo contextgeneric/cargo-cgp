@@ -13,16 +13,12 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
 
-use crate::emitter::check_entry::{CanPreferCheckEntry, CheckEntryLookup};
-use crate::emitter::containment::contain;
-use crate::emitter::deferred::{
-    DeferredTarget, SharedTarget, defer, is_deferring, register_target, take_queued,
+use crate::deferred::{SharedTarget, is_deferring, register_target, take_queued};
+use crate::output::lock_output;
+use crate::{
+    CanPreferCheckEntry, CanTransform, CheckEntryLookup, DeferredTarget, EmitterCore,
+    HasEmitterCore, HasEmitterCoreType, HasEmitterType, Output, contain, defer, register_output,
 };
-use crate::emitter::emitter_core::{
-    EmitterCore, HasEmitterCore, HasEmitterCoreType, HasEmitterType,
-};
-use crate::emitter::output::{Output, lock_output, register_output};
-use crate::emitter::transform::CanTransform;
 
 impl<Context> DeferredTarget for Context
 where
@@ -59,7 +55,7 @@ where
 
 /// The [`Emitter`] the session holds: it transforms a diagnostic as it arrives, through the context
 /// that it wraps, except while rustc's analysis runs, when it queues the diagnostic to be
-/// transformed once the analysis ends ([`crate::emitter::override_required_analysis`]).
+/// transformed once the analysis ends ([`crate::override_required_analysis`]).
 pub struct DeferringEmitter<E: Emitter> {
     /// The transforming half, which the processing of the queue shares and locks while it runs. It
     /// is dropped, and so flushes, before `output` is.
