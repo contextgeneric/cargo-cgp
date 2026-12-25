@@ -41,6 +41,7 @@ pub mod impl_obligations;
 pub mod import_paths;
 pub mod keys;
 pub mod leaf_cx;
+pub mod leaf_order;
 pub mod leaves;
 pub mod local_enums;
 pub mod local_types;
