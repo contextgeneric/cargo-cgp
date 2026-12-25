@@ -19,7 +19,7 @@ use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};
 use rustc_trait_selection::traits::ObligationCtxt;
 
-use crate::resolve::anchor::{enclosing_trait_impls, is_about_impl};
+use crate::enclosing_impls::{enclosing_trait_impls, is_about_impl};
 
 /// The foreign-wrapper anchor: resolves the root cause(s) of a CGP wiring failure reported inside a
 /// hand-written impl whose `Self` is a foreign type holding the context, by descending the impl's

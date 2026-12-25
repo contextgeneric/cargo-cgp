@@ -80,6 +80,7 @@ cargo-cgp-rustc-errors = { workspace = true }
 cargo-cgp-rustc-exprs = { workspace = true }
 cargo-cgp-rustc-fields = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-impl-anchors = { workspace = true }
 cargo-cgp-rustc-impls = { workspace = true }
 cargo-cgp-rustc-import-paths = { workspace = true }
 cargo-cgp-rustc-keys = { workspace = true }
@@ -102,7 +103,6 @@ cargo-cgp-rustc-wiring-entries = { workspace = true }
 # The text crates that the driver calls itself, each of a single subject.
 cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-candidate-list = { workspace = true }
-cargo-cgp-caret = { workspace = true }
 cargo-cgp-coded-header = { workspace = true }
 cargo-cgp-dedup = { workspace = true }
 cargo-cgp-explain-footer = { workspace = true }

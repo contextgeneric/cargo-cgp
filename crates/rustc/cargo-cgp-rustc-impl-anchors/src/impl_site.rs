@@ -21,7 +21,7 @@ use rustc_middle::ty::{self, Upcast as _};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::anchor::{enclosing_trait_impls, is_about_impl};
+use crate::enclosing_impls::{enclosing_trait_impls, is_about_impl};
 
 /// The impl-site anchor: resolves the root cause(s) of a CGP wiring failure reported *inside a
 /// hand-written `impl` block*. A bound of the impl's own `where` clause at the caret comes first,

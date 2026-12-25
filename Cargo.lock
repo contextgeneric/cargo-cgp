@@ -203,7 +203,6 @@ dependencies = [
  "cargo-cgp-builder-mistakes",
  "cargo-cgp-byte-range",
  "cargo-cgp-candidate-list",
- "cargo-cgp-caret",
  "cargo-cgp-cause",
  "cargo-cgp-check-tables",
  "cargo-cgp-claim",
@@ -252,6 +251,7 @@ dependencies = [
  "cargo-cgp-rustc-exprs",
  "cargo-cgp-rustc-fields",
  "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-impl-anchors",
  "cargo-cgp-rustc-impls",
  "cargo-cgp-rustc-import-paths",
  "cargo-cgp-rustc-keys",
@@ -742,6 +742,28 @@ dependencies = [
  "cargo-cgp-facts",
  "cargo-cgp-item-names",
  "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-impl-anchors"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-byte-range",
+ "cargo-cgp-caret",
+ "cargo-cgp-cause",
+ "cargo-cgp-leaf",
+ "cargo-cgp-rustc-anchors",
+ "cargo-cgp-rustc-blanket-traits",
+ "cargo-cgp-rustc-check-impls",
+ "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-impls",
+ "cargo-cgp-rustc-method-calls",
+ "cargo-cgp-rustc-solver",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-walk",
+ "cargo-cgp-rustc-wired-types",
  "cgp",
 ]
 
