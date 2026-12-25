@@ -72,6 +72,7 @@ cargo-cgp-rustc-dispatch-walks = { workspace = true }
 cargo-cgp-rustc-exprs = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-impls = { workspace = true }
+cargo-cgp-rustc-import-paths = { workspace = true }
 cargo-cgp-rustc-keys = { workspace = true }
 cargo-cgp-rustc-macro-impls = { workspace = true }
 cargo-cgp-rustc-method-traits = { workspace = true }

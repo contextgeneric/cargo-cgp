@@ -2,7 +2,7 @@
 
 use cargo_cgp_facts::CanFindImportPath as _;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_import_paths::support::with_subject;
 
 /// Check the path that the compiler's context finds for the struct `ty`.
 fn check_import(ty: &str, expected: Option<&str>) {

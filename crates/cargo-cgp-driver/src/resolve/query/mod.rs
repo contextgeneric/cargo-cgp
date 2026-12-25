@@ -10,12 +10,10 @@
 
 mod check_impl;
 mod impl_delegate_type;
-mod import_path;
 mod namespace_delegate;
 mod wiring_entries;
 
 pub use check_impl::*;
 pub use impl_delegate_type::*;
-pub use import_path::*;
 pub use namespace_delegate::*;
 pub use wiring_entries::*;

@@ -32,7 +32,6 @@ pub mod generated_names;
 pub mod getter_copies;
 pub mod hand_wiring;
 pub mod help;
-pub mod import_paths;
 pub mod leaf_cx;
 pub mod leaf_order;
 pub mod leaves;

@@ -48,6 +48,7 @@ use cargo_cgp_rustc_handle::{
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
 };
+use cargo_cgp_rustc_import_paths::SearchModules;
 use cargo_cgp_rustc_keys::{
     DescribeKeyByShortestPath, DescribeKeyTrimmed, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased,
     RecognizeRedirectLookup, RenderRedirectPath,
@@ -69,9 +70,7 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::cache::{RustcCache, RustcWalkTypes};
-use crate::resolve::query::{
-    ListEntriesFromImpls, ReadDelegateItem, ResolveForwarding, SearchModules,
-};
+use crate::resolve::query::{ListEntriesFromImpls, ReadDelegateItem, ResolveForwarding};
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the
 /// anchors and the walk. As a context, it merges the causes they find, and answers from the
