@@ -1,10 +1,7 @@
 //! The context that a node is about, and which requirements belong to it.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::walk::{
-    is_context_side, is_descendable, is_other_context_provider, is_workaround_plumbing,
-    rooted_context,
-};
+use cargo_cgp_driver::resolve::walk::{CanJudgeObligation as _, CanWalk as _};
 use cargo_cgp_facts::CanResolveProjection as _;
 use rustc_middle::ty::{self, Ty};
 
@@ -64,7 +61,7 @@ fn a_consumer_trait_is_about_its_own_context() {
             let above = cx.resolve_projection(parts[0]).unwrap_or(parts[0]);
             let about = cx.resolve_projection(parts[2]).unwrap_or(parts[2]);
             let node = clause(cx, name, parts[1].tuple_fields());
-            let found = rooted_context(cx, node, above);
+            let found = cx.rooted_context(node, above);
             assert_eq!(found, about, "`{name}` of `{types}` below `{above}`");
         });
     }
@@ -117,9 +114,9 @@ fn a_requirement_belongs_to_the_context_or_not() {
     for (name, types, expected) in READINGS {
         with_node(name, types, |cx, app, node| {
             let found = (
-                is_context_side(cx, node, app),
-                is_descendable(cx, node, app),
-                is_other_context_provider(cx, node, app),
+                cx.is_context_side(node, app),
+                cx.is_descendable(node, app),
+                cx.is_other_context_provider(node, app),
             );
             assert_eq!(found, expected, "`{name}` of `{types}`");
         });
@@ -141,7 +138,7 @@ fn only_the_checks_of_a_provider_are_dropped() {
     for (name, types, dropped) in checks.into_iter().chain(others) {
         with_node(name, types, |cx, _, node| {
             assert_eq!(
-                is_workaround_plumbing(cx, node),
+                cx.is_workaround_plumbing(node),
                 dropped,
                 "`{name}` of `{types}`"
             );

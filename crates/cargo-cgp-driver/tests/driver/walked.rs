@@ -3,7 +3,7 @@
 use cargo_cgp_cause::{CanDescribeCause as _, ChainNode, DepNode};
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::{NodeKey, RustcSubResult};
-use cargo_cgp_driver::resolve::walk::resolve_node;
+use cargo_cgp_driver::resolve::walk::CanWalk as _;
 use cargo_cgp_leaf::RealLeaf;
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
@@ -84,7 +84,7 @@ pub fn walk(items: &str, name: &str, types: &str) -> Walked {
         let types = tuple.tuple_fields();
         let seed = clause(cx, name, types);
         let context = types[0];
-        let found = with_forced_trimmed_paths!(resolve_node(cx, seed, None, context, &[], 0));
+        let found = with_forced_trimmed_paths!(cx.resolve_node(seed, None, context, &[], 0));
         walked = Some(Walked {
             paths: paths(&found),
             cut: found.cut,

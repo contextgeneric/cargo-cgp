@@ -14,7 +14,7 @@ use crate::resolve::label::{render_ty, trait_generics};
 use crate::resolve::query::{
     builder_step_marker, builder_step_method, carries_wiring, is_consumer_trait,
 };
-use crate::resolve::walk::resolve_node;
+use crate::resolve::walk::CanWalk as _;
 
 /// The class of a walked seed, and whether its subject reads as a context.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -132,7 +132,7 @@ pub fn walk_overflow<'tcx>(
     }
     let top = tcx.erase_and_anonymize_regions(top);
     let context = top.skip_binder().self_ty();
-    resolve_node(cx, top, None, context, &[], 0).cut
+    cx.resolve_node(top, None, context, &[], 0).cut
 }
 
 /// Fold the root node's owned sub-causes into a [`Resolved`]: group by leaf into one
@@ -153,7 +153,7 @@ pub fn compute_leaves<'tcx>(
     if top.has_param() {
         return None;
     }
-    let sub = resolve_node(cx, top, None, context, &[], 0);
+    let sub = cx.resolve_node(top, None, context, &[], 0);
 
     // One cause per distinct leaf; a leaf reached by several paths keeps each path, so the graph
     // can render the convergence rather than dropping every path but the first.

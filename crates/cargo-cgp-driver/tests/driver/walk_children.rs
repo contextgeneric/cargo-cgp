@@ -3,8 +3,7 @@
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::pred_fingerprint;
 use cargo_cgp_driver::resolve::walk::{
-    NodeStep, followable_children, missing_context_wiring, needs_underivable_data_trait,
-    resolve_node,
+    CanFindMissingWiring as _, CanSelectChildren as _, CanWalk as _, NodeStep,
 };
 use cargo_cgp_walk::CanFindProjectionMismatch as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
@@ -153,7 +152,7 @@ fn a_mismatch_went_through_the_obligation_of_its_type() {
     with_subject(SHOP, "Subject = (App, Settled)", |cx, tuple, _| {
         let types = tuple.tuple_fields();
         let provider = clause(cx, "CanShow", types);
-        let result = resolve_node(cx, provider, None, types[0], &[], 0);
+        let result = cx.resolve_node(provider, None, types[0], &[], 0);
         let went_through = |bound| result.reachable.contains(&pred_fingerprint(cx.tcx, bound));
         assert!(went_through(clause(cx, "HasUnit", &[types[0]])));
         assert!(!went_through(clause(cx, "HasRate", &[types[0]])));
@@ -179,7 +178,7 @@ fn a_cause_on_an_open_type_is_left_out() {
             (open(measured), vec![]),
         ] {
             let seed = clause(cx, "CanShow", &[app, shown]);
-            let found = with_forced_trimmed_paths!(resolve_node(cx, seed, None, app, &[], 0));
+            let found = with_forced_trimmed_paths!(cx.resolve_node(seed, None, app, &[], 0));
             let found = paths(&found);
             let mut last: Vec<_> = found.iter().filter_map(|path| path.last()).collect();
             last.sort();
@@ -218,11 +217,11 @@ fn a_missing_look_up_names_what_an_entry_could_have() {
             (open(other), prefix),
             (open(inside), prefix),
         ] {
-            let found = missing_context_wiring(cx, look_up(app, key), app);
+            let found = cx.missing_context_wiring(look_up(app, key), app);
             assert_eq!(found, Some(look_up(app, named)), "{key}");
         }
         for node in [look_up(plain, unwired), clause(cx, "HasName", &[app])] {
-            assert_eq!(missing_context_wiring(cx, node, app), None, "{node}");
+            assert_eq!(cx.missing_context_wiring(node, app), None, "{node}");
         }
     });
 }
@@ -265,13 +264,13 @@ fn a_requirement_on_another_type_leads_to_the_context_alone() {
     with_bounds(&bounds, |cx, app, nodes| {
         let node = nodes[0];
         let print = pred_fingerprint(cx.tcx, node);
-        let step = followable_children(cx, node, None, app, print, nodes[1..].to_vec());
-        let NodeStep::Descend(followed) = step else {
+        let step = cx.followable_children(node, None, app, print, nodes[1..].to_vec());
+        let NodeStep::<RustcCx<'_, '_>>::Descend(followed) = step else {
             panic!("some requirement is followed");
         };
         assert_eq!(followed, nodes[1..4]);
-        let step = followable_children(cx, node, None, app, print, nodes[4..].to_vec());
-        let NodeStep::Terminal(end) = step else {
+        let step = cx.followable_children(node, None, app, print, nodes[4..].to_vec());
+        let NodeStep::<RustcCx<'_, '_>>::Terminal(end) = step else {
             panic!("no requirement is followed");
         };
         let cause = "the trait bound `Plain: IsPriced` is not satisfied";
@@ -292,7 +291,7 @@ fn an_impl_is_of_no_use_where_no_derive_applies() {
     ];
     with_bounds(&bounds, |cx, _, nodes| {
         let [plain, kind] = [0, 2].map(|at: usize| nodes[at].skip_binder().self_ty());
-        let useless = |ty, bounds: &[_]| needs_underivable_data_trait(cx, ty, bounds);
+        let useless = |ty, bounds: &[_]| cx.needs_underivable_data_trait(ty, bounds);
         for (at, on_plain, on_kind) in [
             (0, true, false),
             (1, false, false),

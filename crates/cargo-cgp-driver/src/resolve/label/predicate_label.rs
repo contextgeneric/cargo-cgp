@@ -1,10 +1,7 @@
 //! The human-readable label each dependency-path predicate renders as.
 
 use cargo_cgp_cause::{DepNode, Subject};
-use cargo_cgp_facts::{
-    CanReadBoundParts as _, CanReadDispatchStep as _, CanReadDispatchWalk as _,
-    CanReadTraitRef as _, HasObligationType, HasTraitRefType, HasTyType,
-};
+use cargo_cgp_facts::{HasObligationType, HasTraitRefType, HasTyType};
 use cargo_cgp_item_names::{
     CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
     REDIRECT_LOOKUP_TYPE,
@@ -15,7 +12,6 @@ use cargo_cgp_walk::{
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{is_data_list_recursion, partial_value, read_partial};
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{
@@ -44,7 +40,7 @@ use crate::resolve::query::{
 /// itself* (delegation routing) or for a provider held as a placeholder, which prints as `_`, the
 /// `DelegateComponent` table lookup, a namespace lookup, and an
 /// extensible-data trait's recursion over a type-level list, and a dispatch walk's step, whose hop
-/// [`dispatch_hop`] names per child. A trait implemented for a builder or
+/// `dispatch_hop` names per child. A trait implemented for a builder or
 /// an extractor names that partial value in words, as do a consumer hop and a provider hop whose
 /// context is one. The missing-delegate leaf a wiring chain bottoms
 /// out on is not rendered here: the caller
@@ -210,33 +206,6 @@ pub fn redirect_lookup_args<'tcx>(
     };
     is_cgp_item(tcx, def.did(), REDIRECT_LOOKUP_TYPE, CGP_COMPONENT_CRATE)
         .then(|| (args.type_at(0), args.type_at(1)))
-}
-
-/// The hop of a dispatch walk's step `pred` into `child`: the dispatch of the walk's method to the
-/// step's variant, when `child` is the variant's own bound rather than the walk's next step, or
-/// `None` otherwise, so a chain names only the variant whose bound fails.
-pub fn dispatch_hop<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
-    pred: ty::PolyTraitClause<'tcx>,
-    child: ty::PolyTraitClause<'tcx>,
-) -> Option<DepNode> {
-    let trait_of = |obligation| cx.bound_parts(cx.trait_ref_of(obligation)).trait_did;
-    if trait_of(child) == trait_of(pred) {
-        return None;
-    }
-    dispatch_step_hop(cx, pred)
-}
-
-/// The hop of the dispatch walk's step `pred`, the dispatch of the walk's method to the step's
-/// variant, or `None` when `pred` is not a walk's step.
-pub fn dispatch_step_hop<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
-    pred: ty::PolyTraitClause<'tcx>,
-) -> Option<DepNode> {
-    let step = cx.bound_parts(cx.trait_ref_of(pred));
-    let method = cx.dispatch_walk_method(step.trait_did)?;
-    let (variant, _) = cx.dispatch_step_payload(step.owner)?;
-    Some(DepNode::Dispatch { method, variant })
 }
 
 /// Names the requirement by the kind of its trait, as [`label_for`] does.

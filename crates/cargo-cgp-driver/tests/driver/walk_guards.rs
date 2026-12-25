@@ -2,9 +2,7 @@
 
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::NodeKey;
-use cargo_cgp_driver::resolve::walk::{
-    MAX_DEPTH, guard_cut, is_has_field, resolve_node, reusable_cached,
-};
+use cargo_cgp_driver::resolve::walk::{CanJudgeObligation as _, CanWalk as _, MAX_DEPTH};
 use cargo_cgp_facts::CanReadImplObligations as _;
 use cargo_cgp_wiring_overflow::{OverflowStep, WiringOverflow};
 use rustc_middle::ty::{self, Ty};
@@ -189,7 +187,7 @@ fn the_complete_nodes_that_are_no_leaf_are_kept() {
                 panic!("the alias has four types");
             };
             let seed = clause(cx, "CanShow", &[app, pair]);
-            let result = resolve_node(cx, seed, None, app, &[], 0);
+            let result = cx.resolve_node(seed, None, app, &[], 0);
             assert!(result.incomplete);
             let kept = |name, types: &[_]| is_cached(cx, clause(cx, name, types), app);
             assert!(!kept("CanShow", &[app, pair]));
@@ -205,7 +203,7 @@ fn the_complete_nodes_that_are_no_leaf_are_kept() {
 fn field_bound<'tcx>(cx: RustcCx<'_, 'tcx>, app: Ty<'tcx>) -> ty::PolyTraitClause<'tcx> {
     let bounds = cx.impl_obligations(clause(cx, "HasName", &[app]));
     let mut fields = bounds.expect("an impl").into_iter();
-    let field = fields.find(|bound| is_has_field(cx, *bound));
+    let field = fields.find(|bound| cx.is_has_field(*bound));
     field.expect("a bound on a field")
 }
 
@@ -219,9 +217,9 @@ fn a_kept_result_is_used_below_unrelated_obligations() {
             panic!("the alias is a triple");
         };
         let node = clause(cx, "CanShow", &[app, named]);
-        let kept = resolve_node(cx, node, None, app, &[], 0);
+        let kept = cx.resolve_node(node, None, app, &[], 0);
         let key = NodeKey::new(cx.tcx, node, app);
-        let used = |above: &[_]| reusable_cached(cx, &key, above).map(|found| paths(&found));
+        let used = |above: &[_]| cx.reusable_cached(&key, above).map(|found| paths(&found));
         let other = clause(cx, "CanShow", &[app, spare]);
         assert_eq!(used(&[]), Some(paths(&kept)));
         assert_eq!(used(&[other]), Some(paths(&kept)));
@@ -238,8 +236,8 @@ fn a_kept_result_is_used_below_unrelated_obligations() {
 fn only_a_node_past_the_cap_is_cut() {
     with_subject(LOOPS, "Subject = (App, Named)", |cx, tuple, _| {
         let node = clause(cx, "CanShow", tuple.tuple_fields());
-        assert!(guard_cut(cx, node, None, &[], MAX_DEPTH).is_none());
-        let cut = guard_cut(cx, node, None, &[], MAX_DEPTH + 1).expect("a cut");
+        assert!(cx.guard_cut(node, None, &[], MAX_DEPTH).is_none());
+        let cut = cx.guard_cut(node, None, &[], MAX_DEPTH + 1).expect("a cut");
         let reason = WiringOverflow::Growing {
             larger: None,
             growing: None,
