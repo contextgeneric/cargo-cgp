@@ -9,6 +9,7 @@ use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
 use cargo_cgp_rustc_builder_steps::builder_step_marker;
 use cargo_cgp_rustc_components::consumer_provider_trait;
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_seeds::consumer_obligation;
 use cargo_cgp_rustc_solver::holds;
 use cargo_cgp_rustc_walk::{ResolveLeaves, class_for};
 use cargo_cgp_rustc_wired_types::is_local_adt;
@@ -18,7 +19,7 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
+use crate::resolve::anchor::context_candidates_from_spans;
 use crate::resolve::call_site::contexts_at_spans;
 
 /// The by-consumer use-site anchor: resolves a use-site failure from the **consumer trait** the

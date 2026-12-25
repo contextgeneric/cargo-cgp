@@ -8,13 +8,12 @@ use cargo_cgp_rustc_anchors::{
 };
 use cargo_cgp_rustc_components::{component_params, marker_to_consumer};
 use cargo_cgp_rustc_handle::{HasTcx, byte_range, is_cgp_item};
+use cargo_cgp_rustc_seeds::consumer_obligation;
 use cargo_cgp_rustc_solver::holds;
 use cargo_cgp_rustc_walk::ResolveLeaves;
 use cargo_cgp_rustc_wiring_entries::local_wiring_entries;
 use cgp::prelude::*;
 use rustc_middle::ty::TypeVisitableExt as _;
-
-use crate::resolve::anchor::consumer_obligation;
 
 /// The forwarding-entry anchor: resolves an error the compiler raises on a `Key -> Table` entry of
 /// `delegate_components!`. The entry lowers to

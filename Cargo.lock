@@ -261,6 +261,7 @@ dependencies = [
  "cargo-cgp-rustc-partial",
  "cargo-cgp-rustc-providers",
  "cargo-cgp-rustc-render",
+ "cargo-cgp-rustc-seeds",
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
@@ -865,6 +866,15 @@ dependencies = [
  "cargo-cgp-rustc-testing",
  "cargo-cgp-shape",
  "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-seeds"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-item-names",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-testing",
 ]
 
 [[package]]

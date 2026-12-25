@@ -89,6 +89,7 @@ cargo-cgp-rustc-namespaces = { workspace = true }
 cargo-cgp-rustc-partial = { workspace = true }
 cargo-cgp-rustc-providers = { workspace = true }
 cargo-cgp-rustc-render = { workspace = true }
+cargo-cgp-rustc-seeds = { workspace = true }
 cargo-cgp-rustc-solver = { workspace = true }
 cargo-cgp-rustc-spine = { workspace = true }
 cargo-cgp-rustc-walk = { workspace = true }
