@@ -13,13 +13,12 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_item_names::DELEGATE_ASSOC;
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_keys::bounding_trait_ref;
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Unnormalized};
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
-
-use crate::resolve::query::bounding_trait_ref;
 
 /// What a blanket forwarding maps `concrete_key` to: its `Delegate` for that key, which a redirect
 /// makes a `RedirectLookup`. `blanket_impl_did` is the forwarding impl and `blanket_key` its

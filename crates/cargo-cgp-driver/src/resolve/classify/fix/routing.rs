@@ -3,6 +3,7 @@
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DEFAULT_NAMESPACE_TRAIT};
 use cargo_cgp_rustc_handle::{HasTcx, find_cgp_trait, is_cgp_item};
+use cargo_cgp_rustc_keys::{bounding_trait_ref, redirect_path};
 use cargo_cgp_wiring::{
     NamespaceJoinReader, NamespaceJoinReaderComponent, RegisteredPathFinder,
     RegisteredPathFinderComponent,
@@ -11,7 +12,7 @@ use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{bounding_trait_ref, impl_delegate_type, redirect_path};
+use crate::resolve::query::impl_delegate_type;
 
 /// Reads the namespace off the bound on the impl's key.
 #[cgp_impl(new ReadBoundOfJoin)]

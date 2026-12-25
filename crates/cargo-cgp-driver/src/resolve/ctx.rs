@@ -47,6 +47,10 @@ use cargo_cgp_rustc_handle::{
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
 };
+use cargo_cgp_rustc_keys::{
+    DescribeKeyByShortestPath, DescribeKeyTrimmed, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased,
+    RecognizeRedirectLookup, RenderRedirectPath,
+};
 use cargo_cgp_rustc_macro_impls::{ReadContextParam, RecognizeByExpansion};
 use cargo_cgp_rustc_namespaces::RecognizeNamespaceByImpls;
 use cargo_cgp_rustc_solver::{
@@ -64,9 +68,8 @@ use rustc_span::def_id::DefId;
 
 use crate::resolve::cache::{RustcCache, RustcWalkTypes};
 use crate::resolve::query::{
-    DescribeKeyByShortestPath, DescribeKeyTrimmed, ListEntriesFromImpls, PrintErasedTy,
-    PrintTyTrimmed, PrintTyUnerased, ReadCallsFromHir, ReadDelegateItem, RecognizeRedirectLookup,
-    RenderRedirectPath, ResolveForwarding, SearchModules, SearchTraitsWithMethod,
+    ListEntriesFromImpls, ReadCallsFromHir, ReadDelegateItem, ResolveForwarding, SearchModules,
+    SearchTraitsWithMethod,
 };
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the

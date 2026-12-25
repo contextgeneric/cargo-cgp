@@ -1,11 +1,9 @@
 //! The descriptions of a key on the compiler's context, over types that the compiler built.
 
-use cargo_cgp_facts::{
-    CanDescribeKey as _, CanDescribeKeyByOwnName as _, CanListWiringEntries as _,
-};
+use cargo_cgp_facts::{CanDescribeKey as _, CanDescribeKeyByOwnName as _};
 use cargo_cgp_wiring_key::WiringKey;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_keys::support::{trait_named, with_subject};
 
 /// A component whose key is `shop::PricerComponent`, one whose key takes a parameter, and a type
 /// beside them.
@@ -97,13 +95,13 @@ fn a_key_for_every_key_is_named_by_its_table() {
                  pub struct App;\n\
                  delegate_components! { App { namespace ShopNs; } }";
     with_subject(items, "Subject = App", |cx, app, _| {
-        let entries = cx.wiring_entries(app);
-        let join = entries.first().expect("the join is an entry");
+        let mut entries = cx.tcx.all_impls(trait_named(cx.tcx, "DelegateComponent"));
+        let join = entries.find(|&entry| cx.tcx.type_of(entry).skip_binder() == app);
+        let join = join.expect("the join is an entry");
+        // `DelegateComponent<Key>`: the arguments are `[Self, Key]`.
+        let key = cx.tcx.impl_trait_ref(join).skip_binder().args.type_at(1);
         let expected = Some(WiringKey::Blanket("ShopNs".to_owned()));
-        assert_eq!(cx.describe_key(join.key, join.impl_did), expected);
-        assert_eq!(
-            cx.describe_key_by_own_name(join.key, join.impl_did),
-            expected
-        );
+        assert_eq!(cx.describe_key(key, join), expected);
+        assert_eq!(cx.describe_key_by_own_name(key, join), expected);
     });
 }

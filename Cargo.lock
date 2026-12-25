@@ -240,6 +240,7 @@ dependencies = [
  "cargo-cgp-rustc-dispatch-walks",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-impls",
+ "cargo-cgp-rustc-keys",
  "cargo-cgp-rustc-macro-impls",
  "cargo-cgp-rustc-misdirected-impls",
  "cargo-cgp-rustc-namespaces",
@@ -248,12 +249,10 @@ dependencies = [
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
  "cargo-cgp-rustc-wired-types",
- "cargo-cgp-shape",
  "cargo-cgp-signals",
  "cargo-cgp-similar",
  "cargo-cgp-stage",
  "cargo-cgp-strip-paths",
- "cargo-cgp-syntax",
  "cargo-cgp-text-pass",
  "cargo-cgp-trait-misuse",
  "cargo-cgp-undeclared-requirements",
@@ -555,6 +554,21 @@ dependencies = [
  "cargo-cgp-facts",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-keys"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-spine",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-syntax",
+ "cargo-cgp-wiring-key",
  "cgp",
 ]
 

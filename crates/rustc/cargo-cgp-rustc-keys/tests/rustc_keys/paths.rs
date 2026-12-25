@@ -1,9 +1,9 @@
-//! `CanRenderPath` on the compiler's context, over types that the compiler built.
+//! The spelling of a path, over types that the compiler built.
 
-use cargo_cgp_wiring::CanRenderPath as _;
+use cargo_cgp_rustc_keys::render_path;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_keys::support::with_subject;
 
 // Property: a path is spelled as a program writes it, and what ends a path as one without a
 //   segment. A type that is no path has no spelling, and neither has a path with a capitalized
@@ -22,7 +22,7 @@ fn a_path_is_spelled_as_a_program_writes_it() {
     ] {
         let items = "use cgp::core::base::types::PathCons;";
         with_subject(items, &format!("Subject = {ty}"), |cx, subject, _| {
-            let spelled = with_forced_trimmed_paths!(cx.render_path(subject));
+            let spelled = with_forced_trimmed_paths!(render_path(cx.tcx, subject));
             assert_eq!(spelled.as_deref(), expected, "`{ty}`");
         });
     }

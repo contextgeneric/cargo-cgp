@@ -2,13 +2,12 @@
 
 use cargo_cgp_facts::HasTyType;
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_keys::render_path;
 use cargo_cgp_wiring::{
     PathRenderer, PathRendererComponent, SegmentComparer, SegmentComparerComponent, WiredSegment,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty};
-
-use crate::resolve::query::render_path;
 
 /// Compares the types with their lifetimes erased.
 #[cgp_impl(new CompareWithoutLifetimes)]

@@ -39,7 +39,6 @@ cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-stage = { workspace = true }
 cargo-cgp-walk = { workspace = true }
-cargo-cgp-wiring-key = { workspace = true }
 cargo-cgp-wiring-overflow = { workspace = true }
 cargo-cgp-wording-wiring = { workspace = true }
 # The domain crates that the driver calls itself, each of a single subject.
@@ -70,6 +69,7 @@ cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-dispatch-walks = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-impls = { workspace = true }
+cargo-cgp-rustc-keys = { workspace = true }
 cargo-cgp-rustc-macro-impls = { workspace = true }
 cargo-cgp-rustc-misdirected-impls = { workspace = true }
 cargo-cgp-rustc-namespaces = { workspace = true }
@@ -91,11 +91,9 @@ cargo-cgp-order = { workspace = true }
 cargo-cgp-postprocess = { workspace = true }
 cargo-cgp-resugar-text = { workspace = true }
 cargo-cgp-rewrite = { workspace = true }
-cargo-cgp-shape = { workspace = true }
 cargo-cgp-signals = { workspace = true }
 cargo-cgp-similar = { workspace = true }
 cargo-cgp-strip-paths = { workspace = true }
-cargo-cgp-syntax = { workspace = true }
 cargo-cgp-text-pass = { workspace = true }
 # The rustc-free resugaring the expand mode drives: the driver prints the expanded crate with the
 # compiler's own printer and hands the text here to have its CGP constructs folded back to the
@@ -106,6 +104,7 @@ cargo-cgp-expand = { workspace = true }
 [dev-dependencies]
 # The source map that the tests build spans over, and the compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
+cargo-cgp-wiring-key = { workspace = true }
 
 [lints]
 workspace = true

@@ -3,7 +3,7 @@
 use cargo_cgp_facts::{CanReadRedirect as _, CanRecognizeRedirect as _};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_keys::support::with_subject;
 
 /// Check the path that the compiler's context reads off the type of `alias`.
 fn check_path(alias: &str, expected: Option<&str>) {

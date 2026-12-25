@@ -4,7 +4,7 @@
 use cargo_cgp_facts::{CanPrintTy as _, CanPrintTyByOwnName as _};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_keys::support::with_subject;
 
 // Property: a type prints as the compiler prints it, a list included, without its lifetimes.
 #[test]

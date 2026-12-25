@@ -1,6 +1,6 @@
 //! The near miss of a missing key, and its missing segment, over tables that the compiler built.
 
-use cargo_cgp_driver::resolve::query::render_path;
+use cargo_cgp_rustc_keys::render_path;
 use cargo_cgp_wiring::{
     CanCompareSegments as _, CanDecideMissingSegment as _, CanFindSimilarWiredKey as _, KeySegment,
     WiredSegment,
