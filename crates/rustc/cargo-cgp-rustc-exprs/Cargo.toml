@@ -13,6 +13,7 @@ categories   = { workspace = true }
 
 [dev-dependencies]
 # The compilation that a test of a reader runs.
+cargo-cgp-rustc-bodies = { workspace = true }
 cargo-cgp-rustc-testing = { workspace = true }
 
 [lints]

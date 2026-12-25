@@ -1,6 +1,9 @@
 //! `CanFindCallTraits` on the compiler's context, over the traits of a program and of CGP.
 
 use cargo_cgp_facts::{CallTrait, CanFindCallTraits as _};
+use cargo_cgp_rustc_method_traits::trait_items_named;
+use rustc_middle::ty;
+use rustc_span::Symbol;
 
 use crate::rustc_method_traits::support::with_subject;
 
@@ -73,4 +76,28 @@ fn only_a_trait_of_cgp_counts() {
             ("CanCompute", CallTrait::Consumer),
         ],
     );
+}
+
+// Property: the traits with an item of the name that the caller accepts are listed with that item,
+//   whichever kind the item is.
+#[test]
+fn a_trait_is_found_by_an_item_that_the_caller_accepts() {
+    let items = "pub trait Kept { type Held; fn held_by(); }\n\
+                 pub trait Shown { fn Held(&self); }";
+    with_subject(items, "Subject = u8", |cx, _, _| {
+        let found = |accepts: fn(&ty::AssocItem) -> bool| -> Vec<_> {
+            trait_items_named(cx.tcx, Symbol::intern("Held"), accepts)
+                .map(|(trait_did, item_did)| {
+                    assert_eq!(cx.tcx.parent(item_did), trait_did);
+                    cx.tcx.item_name(trait_did).to_string()
+                })
+                .collect()
+        };
+        assert_eq!(found(|_| true), ["Kept", "Shown"]);
+        assert_eq!(
+            found(|item| matches!(item.kind, ty::AssocKind::Type { .. })),
+            ["Kept"]
+        );
+        assert_eq!(found(|_| false), Vec::<String>::new());
+    });
 }

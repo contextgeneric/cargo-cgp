@@ -670,6 +670,7 @@ dependencies = [
 name = "cargo-cgp-rustc-exprs"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-rustc-bodies",
  "cargo-cgp-rustc-testing",
 ]
 

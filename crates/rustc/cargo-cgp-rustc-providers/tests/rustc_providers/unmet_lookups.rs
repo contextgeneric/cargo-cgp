@@ -2,9 +2,12 @@
 //! the compiler collected.
 
 use cargo_cgp_providers::{
-    CanFindOtherArguments as _, CanRecognizeBlanketDeadEnd as _, CanRecognizeDispatchLookup as _,
-    ProviderForOtherArguments,
+    CanFindOtherArguments as _, CanNameTrait as _, CanReadUnmetLookup as _,
+    CanRecognizeBlanketDeadEnd as _, CanRecognizeDispatchLookup as _, ProviderForOtherArguments,
+    UnmetLookup,
 };
+use cargo_cgp_rustc_handle::RustcFactTypes;
+use cargo_cgp_rustc_testing::bound_on;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty};
 
@@ -229,5 +232,31 @@ fn an_unknown_argument_is_never_named() {
         let shower = trait_named(cx.tcx, "Shower");
         let parent = ty::TraitRef::new(cx.tcx, shower, tuple.tuple_fields().iter());
         assert_eq!(cx.provider_for_other_arguments(parent), None);
+    });
+}
+
+// Property: a bound on CGP's `DelegateComponent` gives the table without its lifetimes, the key,
+//   and what the failure is about. A bound on another trait gives nothing.
+#[test]
+fn a_bound_on_a_table_is_a_look_up() {
+    let items = "pub struct Lent<'a>(pub &'a str);\npub struct App;\npub trait Plain<Key> {}";
+    let alias = "Subject = (Lent<'static>, u8, App)";
+    with_subject(items, alias, |cx, tuple, _| {
+        let [table, key, context] = tuple.tuple_fields()[..] else {
+            panic!("the alias has three types");
+        };
+        let bound = bound_on(cx.tcx, "DelegateComponent", [table, key]);
+        let plain = bound_on(cx.tcx, "Plain", [table, key]);
+        let expected = UnmetLookup::<RustcFactTypes<'_>> {
+            lookup_trait: bound.def_id,
+            owner: cx.tcx.erase_and_anonymize_regions(table),
+            key,
+            context,
+            parent: Some(plain),
+        };
+        assert_ne!(expected.owner, table, "the table has a lifetime");
+        assert_eq!(cx.unmet_lookup(bound, context, Some(plain)), Some(expected));
+        assert_eq!(cx.unmet_lookup(plain, context, None), None);
+        assert_eq!(cx.trait_name(plain), "Plain");
     });
 }

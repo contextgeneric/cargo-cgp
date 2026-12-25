@@ -11,16 +11,18 @@ use cargo_cgp_providers::{
     DispatchLookupRecognizerComponent, ImplMatcherComponent, JudgeEachArgument,
     KeyMatcherComponent, OtherArgumentsFinderComponent, ProvidedTraitFinderComponent,
     ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
-    ProviderSlotReaderComponent, SlotCheckerComponent, WrittenDelegateReaderComponent,
+    ProviderSlotReaderComponent, SlotCheckerComponent, TraitNamerComponent,
+    UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_components::{
     ReadProviderBlanket, ReadProviderGenerics, SearchConsumerBlankets,
 };
 use cargo_cgp_rustc_handle::NameItemByDefId;
 use cargo_cgp_rustc_providers::{
-    AskWithProvider, CompareKeyDefinitions, MatchOneArgument, ReadAdaptingImpls, ReadIsProviderFor,
-    ReadKnownObligation, ReadUnexpandedImpl, RecognizeByDefinition, RecognizeDeadEndByOwnImpl,
-    RecognizeTableInParent, SearchEveryTrait, SearchProviderForImpls,
+    AskWithProvider, CompareKeyDefinitions, MatchOneArgument, NameTraitOfObligation,
+    ReadAdaptingImpls, ReadDelegateBound, ReadIsProviderFor, ReadKnownObligation,
+    ReadUnexpandedImpl, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
+    SearchEveryTrait, SearchProviderForImpls,
 };
 use cargo_cgp_rustc_render::RenderTyWithMacros;
 pub use cargo_cgp_rustc_testing::trait_named;
@@ -61,6 +63,8 @@ delegate_components! {
         TyRendererComponent: RenderTyWithMacros,
         WiringEntryListerComponent: ListEntriesFromImpls,
         WrittenDelegateReaderComponent: ReadUnexpandedImpl,
+        UnmetLookupReaderComponent: ReadDelegateBound,
+        TraitNamerComponent: NameTraitOfObligation,
     }
 }
 

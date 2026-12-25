@@ -2,23 +2,23 @@
 
 use cargo_cgp_facts::{
     ComponentParamsReaderComponent, DefIdTypeProviderComponent, JoinedDelegateReaderComponent,
-    KeyDescriberComponent, PathSplitterComponent, TyTypeProviderComponent, TypeNamerComponent,
-    WiringEntryListerComponent,
+    KeyDescriberComponent, PathSplitterComponent, TraitRefTypeProviderComponent,
+    TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_rustc_components::ReadProviderGenerics;
 use cargo_cgp_rustc_handle::NameTypeByDefinition;
 use cargo_cgp_rustc_keys::DescribeKeyByShortestPath;
 use cargo_cgp_rustc_spine::SplitPathCons;
 use cargo_cgp_rustc_wiring::{
-    CompareWithoutLifetimes, ReadBoundOfJoin, SearchRegistrations, SpellPathCons,
+    CompareWithoutLifetimes, ReadBoundOfJoin, ReadLookupOfBound, SearchRegistrations, SpellPathCons,
 };
 use cargo_cgp_rustc_wiring_entries::{ListEntriesFromImpls, ResolveForwarding};
 use cargo_cgp_wiring::{
-    NamespaceJoinReaderComponent, PathRendererComponent, RegisteredPathFinderComponent,
-    SegmentComparerComponent,
+    NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
+    RegisteredPathFinderComponent, SegmentComparerComponent,
 };
 use cgp::prelude::*;
-use rustc_middle::ty::{Ty, TyCtxt};
+use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
 /// The compiler handle, as the context that the readers take it from.
@@ -42,6 +42,8 @@ delegate_components! {
         SegmentComparerComponent: CompareWithoutLifetimes,
         TypeNamerComponent: NameTypeByDefinition,
         WiringEntryListerComponent: ListEntriesFromImpls,
+        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
+        NamespaceLookupReaderComponent: ReadLookupOfBound,
     }
 }
 
