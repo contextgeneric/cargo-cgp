@@ -76,8 +76,8 @@ use crate::resolve::cache::{RustcCache, RustcWalkTypes};
 /// anchors and the walk. As a context, it merges the causes they find, and answers from the
 /// compiler the facts that a decision asks for. This module wires those that the crates of
 /// readers below the classifiers answer. The others are wired beside the leaf classifier, beside
-/// the walk, beside the list of the anchors, and beside the emitter's contexts for the readers of
-/// the classes of mistakes. A reader that never needs the cache takes the `TyCtxt` alone.
+/// the walk, beside the list of the anchors, and, for the readers of the classes of mistakes, in
+/// `class_wiring`. A reader that never needs the cache takes the `TyCtxt` alone.
 #[derive(Clone, Copy, HasField)]
 pub struct RustcCx<'a, 'tcx> {
     /// The compiler handle, valid only inside the closure or the callback that gave it.

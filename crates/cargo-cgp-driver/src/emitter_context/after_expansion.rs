@@ -7,10 +7,6 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
 
-use cargo_cgp_plan::ClassPlannerComponent;
-use cargo_cgp_wiring_names::UnresolvedWiringName;
-use cargo_cgp_wording_wiring::SharedWordings;
-use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::emitter::{
@@ -19,18 +15,6 @@ use crate::emitter::{
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::RustcCache;
-
-delegate_components! {
-    <'a, 'tcx> RustcCx<'a, 'tcx> {
-        ClassPlannerComponent: SharedWordings,
-    }
-}
-
-check_components! {
-    <'a, 'tcx> RustcCx<'a, 'tcx> {
-        ClassPlannerComponent: UnresolvedWiringName,
-    }
-}
 
 /// Reshape what name resolution reported: the names of the wiring that do not resolve, the
 /// misspelled `#[use_type]` imports, and the suggestions that name what a macro generated.
