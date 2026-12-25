@@ -72,6 +72,7 @@ cargo-cgp-rustc-check-impls = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-data = { workspace = true }
 cargo-cgp-rustc-data-traits = { workspace = true }
+cargo-cgp-rustc-dispatch = { workspace = true }
 cargo-cgp-rustc-dispatch-walks = { workspace = true }
 cargo-cgp-rustc-exprs = { workspace = true }
 cargo-cgp-rustc-fields = { workspace = true }

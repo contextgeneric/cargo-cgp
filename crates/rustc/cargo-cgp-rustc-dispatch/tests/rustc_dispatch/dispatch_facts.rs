@@ -5,7 +5,7 @@ use cargo_cgp_dispatch::{
     CanRecognizeUseContext as _,
 };
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_dispatch::support::{trait_named, with_subject};
 
 // Property: exactly the `UseContext` of CGP stands for the context.
 #[test]

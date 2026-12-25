@@ -45,6 +45,10 @@ use cargo_cgp_rustc_data::{
     ReadDeclaredKind, ReadRequiredMapper, SearchBuilderSteps, SearchTraitItems,
 };
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
+use cargo_cgp_rustc_dispatch::{
+    LookUpImplsOfKind, ReadVariantNames, RecognizeByWalkImpl, RecognizeFundamental,
+    RecognizeUseContextByDefId,
+};
 use cargo_cgp_rustc_fields::{
     AskSolverForClone, CompareDeclaredNames, ReadBuilderTarget, ReadConstraintOfImpl,
     ReadCopyClause, ReadFieldDeclaration, ReadHasFieldBound, ReadOwnedGetter, ReadStructKind,
@@ -67,10 +71,7 @@ use cargo_cgp_wiring::{
 };
 use cgp::prelude::*;
 
-use crate::resolve::classify::{
-    AskSolverForFormat, LookUpImplsOfKind, ReadRaiserDelegate, ReadRaiserObligation,
-    ReadVariantNames, RecognizeByWalkImpl, RecognizeFundamental, RecognizeUseContextByDefId,
-};
+use crate::resolve::classify::{AskSolverForFormat, ReadRaiserDelegate, ReadRaiserObligation};
 use crate::resolve::ctx::RustcCx;
 
 delegate_components! {

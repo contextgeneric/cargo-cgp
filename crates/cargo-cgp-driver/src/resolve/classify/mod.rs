@@ -6,15 +6,10 @@
 //! dead-end rather than a root cause.
 //!
 //! The crate of each domain of causes decides its own leaves, and asks the compiler's context for
-//! what it needs. `fact_wiring` wires these answers on the context, and the other modules give
-//! them, those on a fix in `fix`.
+//! what it needs. `fact_wiring` wires these answers on the context.
 
-mod dispatch_payload;
 mod error_kind;
 mod fact_wiring;
-mod fix;
 mod leaf;
 
-pub use dispatch_payload::*;
 pub use error_kind::*;
-pub use fix::*;
