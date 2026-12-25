@@ -1,7 +1,7 @@
 //! The method calls of a program that need not type-check.
 
 use cargo_cgp_rustc_bodies::local_body_exprs;
-use cargo_cgp_rustc_testing::with_expanded_tcx;
+use cargo_cgp_rustc_testing::with_resolved_tcx;
 use rustc_hir::{Expr, ExprKind, QPath};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{Ty, TyCtxt};
@@ -9,7 +9,7 @@ use rustc_span::Span;
 
 /// Resolve the names of `items`, and run `check` with the program.
 pub fn with_program(items: &str, check: impl for<'tcx> FnOnce(TyCtxt<'tcx>) + Send) {
-    with_expanded_tcx(items, check);
+    with_resolved_tcx(items, check);
 }
 
 /// The receiver and the arguments of the one call of the method `name`.

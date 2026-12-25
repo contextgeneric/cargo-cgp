@@ -4,6 +4,4 @@
 
 #![feature(rustc_private)]
 
-extern crate rustc_span;
-
 pub mod rustc_method_calls;

@@ -7,13 +7,13 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_rustc_anchors::{AnchorInput, AnchorResolver};
-use cargo_cgp_rustc_testing::with_expanded_tcx;
+use cargo_cgp_rustc_testing::{place_of, with_resolved_tcx};
 use cargo_cgp_rustc_walk::{ResolveLeaves, ResolveProviderLeaves};
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{PolyTraitClause, Ty, TyCtxt};
-use rustc_span::{BytePos, Span};
+use rustc_span::Span;
 
 /// The compiler handle, with a walk that ends where it starts.
 #[derive(HasField)]
@@ -76,7 +76,7 @@ pub struct Program<'tcx, 's> {
 /// Resolve the names of `items`, and run `check` with the program.
 pub fn with_program(items: &str, check: impl for<'tcx> FnOnce(Program<'tcx, '_>) + Send) {
     let source = format!("use cgp::prelude::*;\n{items}\n");
-    with_expanded_tcx(&source, |tcx| {
+    with_resolved_tcx(&source, |tcx| {
         check(Program {
             cx: StartCx { tcx },
             source: &source,
@@ -87,34 +87,7 @@ pub fn with_program(items: &str, check: impl for<'tcx> FnOnce(Program<'tcx, '_>)
 impl<'tcx> Program<'tcx, '_> {
     /// The place of `text`, which the program holds once.
     pub fn place(&self, text: &str) -> Span {
-        let mut found = self.source.match_indices(text).map(|(at, _)| at);
-        let at = found.next().unwrap_or_else(|| panic!("no `{text}`"));
-        assert_eq!(found.next(), None, "one `{text}`");
-        let start = self.cx.tcx.hir_root_module().spans.inner_span.lo();
-        let offset = |bytes: usize| start + BytePos(u32::try_from(bytes).expect("a short source"));
-        Span::with_root_ctxt(offset(at), offset(at + text.len()))
-    }
-
-    /// What the anchor `Anchor` finds for an error with the carets `primary` and further places in
-    /// `notes`, whose message is `message`.
-    pub fn read_message<Anchor>(
-        &self,
-        primary: &[Span],
-        notes: &[Span],
-        message: Option<&str>,
-    ) -> Option<Resolved>
-    where
-        Anchor: AnchorResolver<StartCx<'tcx>>,
-    {
-        let input = AnchorInput {
-            code: None,
-            primary_span: primary[0],
-            primary_spans: primary,
-            spans: [primary, notes].concat(),
-            message,
-            data_call_only: false,
-        };
-        with_forced_trimmed_paths!(Anchor::resolve_anchor(&self.cx, &input))
+        place_of(self.cx.tcx, self.source, text)
     }
 
     /// What the anchor `Anchor` finds for an error with the caret `primary` and further places in
@@ -123,7 +96,15 @@ impl<'tcx> Program<'tcx, '_> {
     where
         Anchor: AnchorResolver<StartCx<'tcx>>,
     {
-        self.read_message::<Anchor>(&[primary], notes, None)
+        let input = AnchorInput {
+            code: None,
+            primary_span: primary,
+            primary_spans: &[primary],
+            spans: [&[primary], notes].concat(),
+            message: None,
+            data_call_only: false,
+        };
+        with_forced_trimmed_paths!(Anchor::resolve_anchor(&self.cx, &input))
     }
 }
 

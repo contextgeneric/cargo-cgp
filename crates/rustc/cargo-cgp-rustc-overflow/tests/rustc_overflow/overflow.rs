@@ -9,7 +9,7 @@ use cargo_cgp_rustc_check_impls::impl_self_ty_span;
 use cargo_cgp_rustc_overflow::{
     CanExplainOverflow as _, OverflowExplainerComponent, WalkFromCaret,
 };
-use cargo_cgp_rustc_testing::{trait_named, with_expanded_tcx};
+use cargo_cgp_rustc_testing::{trait_named, with_resolved_tcx};
 use cargo_cgp_rustc_walk::WalkOverflow;
 use cargo_cgp_walk::FingerprintTypeProviderComponent;
 use cargo_cgp_wiring_overflow::WiringOverflow;
@@ -80,7 +80,7 @@ fn check(
     requirement: &str,
     expected: Option<Claim<WiringOverflow>>,
 ) {
-    with_expanded_tcx(CALLS, |tcx| {
+    with_resolved_tcx(CALLS, |tcx| {
         let caret = place(tcx);
         let found = StartCx { tcx }.explain_overflow(caret, requirement);
         assert_eq!(found, expected, "`{requirement}`");
