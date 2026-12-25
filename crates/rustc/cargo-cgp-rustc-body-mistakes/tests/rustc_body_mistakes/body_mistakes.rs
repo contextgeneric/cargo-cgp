@@ -6,7 +6,6 @@ use cargo_cgp_body_mistakes::{
     CanListRaisedSources as _, CanReadMatchedError as _, CanReadReturnedError as _,
     CanReadWrittenAlias as _, CanRecognizeErrorTrait as _, ErrorCallKind, WrittenAlias,
 };
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::CanNameItem as _;
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
@@ -14,14 +13,10 @@ use rustc_middle::ty::{Ty, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
 use rustc_span::{BytePos, Span};
 
-use crate::driver::subject::{trait_named, with_subject};
-use crate::driver::undeclared_traits::with_items;
+use crate::rustc_body_mistakes::support::{ReaderCx, trait_named, with_items, with_subject};
 
 /// The function of `site`, whether it is in a trait's impl, and whether a closure is between.
-fn site_of<'a, 'tcx>(
-    cx: RustcCx<'a, 'tcx>,
-    site: BodySite<RustcCx<'a, 'tcx>>,
-) -> (String, bool, bool) {
+fn site_of<'tcx>(cx: ReaderCx<'tcx>, site: BodySite<ReaderCx<'tcx>>) -> (String, bool, bool) {
     let function = cx.item_name(site.function);
     (function, site.impl_did.is_some(), site.in_closure)
 }
@@ -32,7 +27,7 @@ fn text(ty: Ty<'_>) -> String {
 }
 
 /// The last byte of the last `text` in `source`, where rustc puts the caret for a `?`.
-fn end_of(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
+fn end_of(cx: ReaderCx<'_>, source: &str, text: &str) -> Span {
     let whole = last_place_of(cx.tcx, source, text);
     whole.with_lo(whole.hi() - BytePos(1))
 }
@@ -170,7 +165,7 @@ const RAISING: &str = "
 /// The calls that overlap the last `text`: the kind, the function, whether it is in an impl, and
 /// whether a closure is between, with the error of the `match` around each.
 type FoundCall = (ErrorCallKind, String, bool, bool, Option<String>);
-fn calls_at(cx: RustcCx<'_, '_>, source: &str, text_at: &str) -> Vec<FoundCall> {
+fn calls_at(cx: ReaderCx<'_>, source: &str, text_at: &str) -> Vec<FoundCall> {
     let found = cx.error_calls_at(last_place_of(cx.tcx, source, text_at));
     found
         .into_iter()
@@ -279,7 +274,7 @@ fn a_function_returns_the_error_of_its_result() {
 }
 
 /// The impl of the one trait `trait_name` of the program.
-fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str) -> DefId {
+fn impl_of(cx: ReaderCx<'_>, trait_name: &str) -> DefId {
     let trait_did = trait_named(cx.tcx, trait_name);
     let mut impls = cx.tcx.all_impls(trait_did);
     let found = impls.next().expect("the trait has an impl");
@@ -380,7 +375,7 @@ const LOGGING: &str = "
 
 /// Where rustc puts the caret for a field of the log call after the last `text`: at the `!` of the
 /// call, or in what the macro of the program wrote when it is one that writes the call.
-fn caret_of(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
+fn caret_of(cx: ReaderCx<'_>, source: &str, text: &str) -> Span {
     for log_macro in ["log_info!", "log_warn!"] {
         let written = format!("{text}{log_macro}");
         if source.contains(&written) {
@@ -564,12 +559,12 @@ fn a_type_is_read_as_the_program_writes_it() {
     ] {
         with_subject(items, alias, |cx, ty, _| {
             let found = cx.written_alias(ty).map(|written| match written {
-                WrittenAlias::<RustcCx<'_, '_>>::Associated {
+                WrittenAlias::<ReaderCx<'_>>::Associated {
                     item,
                     trait_did,
                     self_ty,
                 } => (cx.item_name(item), cx.item_name(trait_did), text(self_ty)),
-                WrittenAlias::<RustcCx<'_, '_>>::Other => panic!("`{alias}` hides no type"),
+                WrittenAlias::<ReaderCx<'_>>::Other => panic!("`{alias}` hides no type"),
             });
             let expected = expected.map(|(item, of, ty)| {
                 let own = str::to_owned;
@@ -582,9 +577,6 @@ fn a_type_is_read_as_the_program_writes_it() {
         let output = cx.tcx.fn_sig(definition_of(cx.tcx, "hidden"));
         let output = output.instantiate_identity().skip_norm_wip().output();
         let found = cx.written_alias(output.skip_binder());
-        assert!(matches!(
-            found,
-            Some(WrittenAlias::<RustcCx<'_, '_>>::Other)
-        ));
+        assert!(matches!(found, Some(WrittenAlias::<ReaderCx<'_>>::Other)));
     });
 }

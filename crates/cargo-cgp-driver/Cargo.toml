@@ -65,6 +65,7 @@ cargo-cgp-rustc-ambiguous-names = { workspace = true }
 cargo-cgp-rustc-anchors = { workspace = true }
 cargo-cgp-rustc-blanket-traits = { workspace = true }
 cargo-cgp-rustc-bodies = { workspace = true }
+cargo-cgp-rustc-body-mistakes = { workspace = true }
 cargo-cgp-rustc-borrow-shape = { workspace = true }
 cargo-cgp-rustc-bounds = { workspace = true }
 cargo-cgp-rustc-builder-mistakes = { workspace = true }

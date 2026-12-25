@@ -111,6 +111,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-builder-mistakes",
     "crates/rustc/cargo-cgp-rustc-rejected-derives",
     "crates/rustc/cargo-cgp-rustc-dispatch-overlaps",
+    "crates/rustc/cargo-cgp-rustc-body-mistakes",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -417,6 +418,8 @@ cargo-cgp-rustc-builder-mistakes = { version = "0.1.0", path = "crates/rustc/car
 cargo-cgp-rustc-rejected-derives = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-rejected-derives" }
 # What the decision on an overlap with a dispatched trait asks of the compiler.
 cargo-cgp-rustc-dispatch-overlaps = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-dispatch-overlaps" }
+# What the decisions on a mistake in a rewritten body ask of the compiler.
+cargo-cgp-rustc-body-mistakes = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-body-mistakes" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

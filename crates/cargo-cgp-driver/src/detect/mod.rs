@@ -6,12 +6,10 @@
 //! resolver. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/README.md`.
 
-mod body_mistake;
 mod definition;
 mod undeclared;
 mod wiring_name;
 
-pub use body_mistake::*;
 pub use definition::*;
 pub use undeclared::*;
 pub use wiring_name::*;
