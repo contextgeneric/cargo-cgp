@@ -1,10 +1,9 @@
 //! `CanListWiringEntries` on the compiler's context, over programs that wire several tables.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::{CanListWiringEntries as _, WiringEntry};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_wiring_entries::support::{ReaderCx, with_subject};
 
 /// Two components, and four tables: `Store<u16>`, `Store<u8>`, `Other`, and one that CGP defines.
 /// `Store<u16>` has an entry from the macro and one that the program wrote as an impl, and
@@ -28,7 +27,7 @@ const SHOP: &str = "use std::marker::PhantomData;\n\
                     }";
 
 /// Each of `entries` as its table and its key, by their own names.
-fn shown<'tcx>(entries: &[WiringEntry<RustcCx<'_, 'tcx>>]) -> Vec<String> {
+fn shown<'tcx>(entries: &[WiringEntry<ReaderCx<'tcx>>]) -> Vec<String> {
     entries
         .iter()
         .map(|entry| with_forced_trimmed_paths!(format!("{}: {}", entry.table, entry.key)))

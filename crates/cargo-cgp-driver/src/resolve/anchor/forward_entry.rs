@@ -5,6 +5,7 @@ use cargo_cgp_leaf::Resolved;
 use cargo_cgp_rustc_components::{component_params, marker_to_consumer};
 use cargo_cgp_rustc_handle::{HasTcx, byte_range, is_cgp_item};
 use cargo_cgp_rustc_solver::holds;
+use cargo_cgp_rustc_wiring_entries::local_wiring_entries;
 use cgp::prelude::*;
 use rustc_middle::ty::TypeVisitableExt as _;
 
@@ -13,7 +14,6 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
     trait_bound,
 };
-use crate::resolve::query::local_wiring_entries;
 use crate::resolve::walk::ResolveLeaves;
 
 /// The forwarding-entry anchor: resolves an error the compiler raises on a `Key -> Table` entry of

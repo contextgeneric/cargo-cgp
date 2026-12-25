@@ -61,6 +61,7 @@ use cargo_cgp_rustc_solver::{
 };
 use cargo_cgp_rustc_spine::{DecodeSymbolFromTy, RecognizeNilByDefId, SplitPathCons};
 use cargo_cgp_rustc_wired_types::RecognizeLocalAdt;
+use cargo_cgp_rustc_wiring_entries::{ListEntriesFromImpls, ReadDelegateItem, ResolveForwarding};
 use cargo_cgp_walk::HasResolveCache;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -70,7 +71,6 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::cache::{RustcCache, RustcWalkTypes};
-use crate::resolve::query::{ListEntriesFromImpls, ReadDelegateItem, ResolveForwarding};
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the
 /// anchors and the walk. As a context, it merges the causes they find, and answers from the

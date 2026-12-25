@@ -1,6 +1,5 @@
 //! The questions on what an entry maps a key to, answered by the compiler's context.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::{
     CanListWiringEntries as _, CanReadDelegate as _, CanReadJoinedDelegate as _,
 };
@@ -8,7 +7,7 @@ use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_span::def_id::DefId;
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_wiring_entries::support::{ReaderCx, trait_named, with_subject};
 
 /// A table with an entry, a namespace with one, and a table that joins the namespace.
 const SHOP: &str = "#[cgp_component(Greeter)]\n\
@@ -21,7 +20,7 @@ const SHOP: &str = "#[cgp_component(Greeter)]\n\
                     delegate_components! { Joined { namespace ShopNs; } }";
 
 /// What the entry of `impl_did` maps its key to, by the names of its types.
-fn delegate(cx: RustcCx<'_, '_>, impl_did: DefId) -> Option<String> {
+fn delegate(cx: ReaderCx<'_>, impl_did: DefId) -> Option<String> {
     let delegate = cx.delegate_of(impl_did);
     delegate.map(|ty| with_forced_trimmed_paths!(ty.to_string()))
 }
