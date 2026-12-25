@@ -12,14 +12,15 @@ use cargo_cgp_facts::{
     MisusedDependencyRecognizer, MisusedDependencyRecognizerComponent, OwnNameTyPrinter,
     OwnNameTyPrinterComponent, ParamRecognizer, ParamRecognizerComponent, ProviderTraitFinder,
     ProviderTraitFinderComponent, SpanTypeProviderComponent, TraitParam, TraitParamLister,
-    TraitParamListerComponent, TyTypeProviderComponent, WrittenType,
+    TraitParamListerComponent, TyTypeProviderComponent, TypeParamNamer, TypeParamNamerComponent,
+    WrittenType,
 };
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
     FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, ImplParamFinder,
     ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
     TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
-    TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent,
+    TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 

@@ -8,7 +8,7 @@ use cargo_cgp_undeclared_traits::{
     FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, ImplParamFinder,
     ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
     TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
-    TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent,
+    TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::{Expr, ExprKind, HirId};
@@ -49,18 +49,6 @@ impl<'tcx> ReceiverTypeReader {
         match param_declared_input(tcx, binding) {
             Some(declared) => ReceiverType::Parameter(declared.peel_refs()),
             None => ReceiverType::Unread,
-        }
-    }
-}
-
-/// Reads the name off the compiler's type.
-#[cgp_impl(new NameParamByKind)]
-#[use_type(HasTyType.{Ty = Ty<'tcx>})]
-impl<'tcx> TypeParamNamer {
-    fn type_param_name(&self, ty: Ty) -> Option<String> {
-        match ty.kind() {
-            ty::Param(param) => Some(param.name.to_string()),
-            _ => None,
         }
     }
 }

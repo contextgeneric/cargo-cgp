@@ -1,4 +1,4 @@
-//! The question of whether a type is, or holds, a generic parameter.
+//! The questions of whether a type is, or holds, a generic parameter, and of what it is called.
 
 use cgp::prelude::*;
 
@@ -14,4 +14,12 @@ pub trait CanRecognizeParam {
     /// Whether `ty` is or holds a parameter of the impl that names it: a type, a lifetime, or a
     /// constant.
     fn holds_param(&self, ty: Ty) -> bool;
+}
+
+/// Naming a type parameter.
+#[cgp_component(TypeParamNamer)]
+#[use_type(HasTyType.Ty)]
+pub trait CanNameTypeParam {
+    /// The name of the type parameter that `ty` is, or `None` when it is another type.
+    fn type_param_name(&self, ty: Ty) -> Option<String>;
 }

@@ -54,14 +54,6 @@ pub trait CanReadReceiverType {
     fn receiver_type(&self, call: Call) -> ReceiverType;
 }
 
-/// Naming a type parameter.
-#[cgp_component(TypeParamNamer)]
-#[use_type(HasTyType.Ty)]
-pub trait CanNameTypeParam {
-    /// The name of the type parameter that `ty` is, or `None` when it is another type.
-    fn type_param_name(&self, ty: Ty) -> Option<String>;
-}
-
 /// Finding the type that a parameter of an impl is.
 #[cgp_component(ImplParamFinder)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]

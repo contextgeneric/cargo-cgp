@@ -4,15 +4,15 @@
 
 use cargo_cgp_facts::{
     BodyCall, CanListBodyCalls, CanListBoundedTypes, CanListTraitParams, CanNameItem,
-    CanPrintTyByOwnName, CanReadComponentKey, CanReadImplHeader, CanRecognizeMacroImpl,
-    HasBodyCallTypes, HasCallType, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType,
-    ImplHeader, TraitParam, WrittenType,
+    CanNameTypeParam, CanPrintTyByOwnName, CanReadComponentKey, CanReadImplHeader,
+    CanRecognizeMacroImpl, HasBodyCallTypes, HasCallType, HasDefIdType, HasImplHeaderType,
+    HasSpanType, HasTyType, ImplHeader, TraitParam, WrittenType,
 };
 use cgp::prelude::*;
 
 use crate::{
-    CanFindImplParam, CanListTraitFunctions, CanNameTypeParam, CanReadFixedArguments,
-    HasTraitFunctionType, MissingUseProvider, TraitFunction,
+    CanFindImplParam, CanListTraitFunctions, CanReadFixedArguments, HasTraitFunctionType,
+    MissingUseProvider, TraitFunction,
 };
 
 /// The type parameter that the call at `caret` takes for an inner provider, with the provider trait

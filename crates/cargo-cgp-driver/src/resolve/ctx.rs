@@ -28,7 +28,8 @@ use cargo_cgp_facts::{
     ProviderTraitFinderComponent, RedirectReaderComponent, SourceTextReaderComponent,
     SpanTypeProviderComponent, SymbolDecoderComponent, TraitParamListerComponent,
     TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
-    TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
+    TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -42,8 +43,8 @@ use crate::resolve::cache::ResolveCache;
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, DecodeSymbolFromTy, DescribeKeyByShortestPath, DescribeKeyTrimmed,
     FindOwnerAmongImpls, ListEntriesFromImpls, ListImplsBySpan, MatchImplHeader, NameItemByDefId,
-    NameMethodOfStep, NameTypeByDefinition, NormalizeProjection, PrintErasedTy, PrintTyTrimmed,
-    PrintTyUnerased, ReadAbstractTypeImpls, ReadCallsFromHir, ReadConsumerBlanket,
+    NameMethodOfStep, NameParamByKind, NameTypeByDefinition, NormalizeProjection, PrintErasedTy,
+    PrintTyTrimmed, PrintTyUnerased, ReadAbstractTypeImpls, ReadCallsFromHir, ReadConsumerBlanket,
     ReadContextParam, ReadDefSpan, ReadDelegateItem, ReadFirstVariant, ReadImplClauses,
     ReadImplTraitRef, ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics,
     ReadRangeOfSpan, ReadSourceMap, ReadTraitGenerics, ReadWalkName, RecognizeByExpansion,
@@ -76,6 +77,7 @@ delegate_components! {
         PathSplitterComponent: SplitPathCons,
         NilRecognizerComponent: RecognizeNilByDefId,
         ParamRecognizerComponent: RecognizeParamByKind,
+        TypeParamNamerComponent: NameParamByKind,
         ByteRangeReaderComponent: ReadRangeOfSpan,
         SourceTextReaderComponent: ReadSourceMap,
         ItemNamerComponent: NameItemByDefId,
@@ -141,6 +143,7 @@ check_components! {
         PathSplitterComponent,
         NilRecognizerComponent,
         ParamRecognizerComponent,
+        TypeParamNamerComponent,
         ByteRangeReaderComponent,
         SourceTextReaderComponent,
         ItemNamerComponent,

@@ -102,7 +102,10 @@ pub use obligation::{
     TraitRefReader, TraitRefReaderComponent,
 };
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};
-pub use param::{CanRecognizeParam, ParamRecognizer, ParamRecognizerComponent};
+pub use param::{
+    CanNameTypeParam, CanRecognizeParam, ParamRecognizer, ParamRecognizerComponent, TypeParamNamer,
+    TypeParamNamerComponent,
+};
 pub use path::{
     CanRecognizeNil, CanSplitPath, NilRecognizer, NilRecognizerComponent, PathSplitter,
     PathSplitterComponent,

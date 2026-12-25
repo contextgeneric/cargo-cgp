@@ -5,18 +5,18 @@ use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::ResolveCache;
 use cargo_cgp_facts::{
     BodyCall, CanListBodyCalls as _, CanListBoundedTypes as _, CanListTraitParams as _,
-    CanLocateDefinition as _, CanNameItem as _, CanReadImplHeader as _, CanReadSourceText as _,
-    WrittenType,
+    CanLocateDefinition as _, CanNameItem as _, CanNameTypeParam as _, CanReadImplHeader as _,
+    CanReadSourceText as _, WrittenType,
 };
 use cargo_cgp_rustc_testing::with_tcx;
 use cargo_cgp_undeclared_traits::{
-    CanFindImplParam as _, CanListTraitFunctions as _, CanNameTypeParam as _,
-    CanPrintTraitBound as _, CanReadFixedArguments as _, CanReadReceiverType as _,
-    CanRecognizeBlanketTrait as _, ReceiverType,
+    CanFindImplParam as _, CanListTraitFunctions as _, CanPrintTraitBound as _,
+    CanReadFixedArguments as _, CanReadReceiverType as _, CanRecognizeBlanketTrait as _,
+    ReceiverType,
 };
 use rustc_hir::def_id::DefId;
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::driver::subject::trait_named;
 use crate::driver::wiring_names::{definition, place};
 
 /// Compile `items` and run `check` with the compiler's context and the whole source.
@@ -327,21 +327,6 @@ fn an_impl_has_its_bounds_and_its_parameters() {
         let of_inside = cx.tcx.generics_of(inside).own_params[0].def_id;
         assert_eq!(cx.impl_param(impl_did, of_inside), None);
     });
-}
-
-// Property: a type has the name of a parameter exactly when it is one by itself.
-#[test]
-fn only_a_type_parameter_has_the_name_of_one() {
-    for (alias, name) in [
-        ("Subject<T> = T", Some("T")),
-        ("Subject<T> = Vec<T>", None),
-        ("Subject<'a, T> = &'a T", None),
-        ("Subject = u8", None),
-    ] {
-        with_subject("", alias, |cx, ty, _| {
-            assert_eq!(cx.type_param_name(ty).as_deref(), name, "`{alias}`");
-        });
-    }
 }
 
 // Property: a blanket trait is one with an impl for a type parameter whose bounds lead to CGP, by

@@ -28,7 +28,6 @@ use cargo_cgp_undeclared_requirements::{
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizerComponent, FixedArgumentReaderComponent, ImplParamFinderComponent,
     ReceiverTypeReaderComponent, TraitBoundPrinterComponent, TraitFunctionListerComponent,
-    TypeParamNamerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, KeyComparerComponent, NamespaceDescriberComponent,
@@ -50,7 +49,7 @@ use crate::detect::{
     CountOwnTypeParams, CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed,
     EraseRegions, FindAmongImplGenerics, FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse,
     InstantiateParam, ListImplementors, ListImplsDeclaringParam, ListOrphanImpls,
-    MatchProviderImpls, NameParamByKind, PrintAsCompiler, PrintBoundOnSelf, PrintTraitRefTrimmed,
+    MatchProviderImpls, PrintAsCompiler, PrintBoundOnSelf, PrintTraitRefTrimmed,
     ReadAssociatedItems, ReadBlanketImpls, ReadCheckSupertrait, ReadContextImpls,
     ReadCopyCallsFromHir, ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType,
     ReadImplsWithContextParam, ReadMethodsAround, ReadMisusedDependency, ReadOwnGenerics,
@@ -129,7 +128,6 @@ delegate_components! {
         LocalEnumListerComponent: ScanLocalEnums,
         WalkBoundRecognizerComponent: ReadWalkClauses,
         ReceiverTypeReaderComponent: ReadReceiverBinding,
-        TypeParamNamerComponent: NameParamByKind,
         ImplParamFinderComponent: FindAmongImplGenerics,
         BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
         TraitFunctionListerComponent: SearchTraitFunctions,
@@ -193,7 +191,6 @@ check_components! {
         LocalEnumListerComponent,
         WalkBoundRecognizerComponent,
         ReceiverTypeReaderComponent,
-        TypeParamNamerComponent,
         ImplParamFinderComponent,
         BlanketTraitRecognizerComponent,
         TraitFunctionListerComponent,
