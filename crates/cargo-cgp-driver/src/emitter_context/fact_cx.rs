@@ -6,6 +6,7 @@ use cargo_cgp_check_tables::{
     CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
     PassingParamsListerComponent, TableCheckRecognizerComponent,
 };
+use cargo_cgp_dispatch_overlaps::WalkBoundRecognizerComponent;
 use cargo_cgp_entry_generics::{
     EntryTraitReaderComponent, ImplParamListerComponent, LifetimeEraserComponent,
     NamedParamListerComponent, OwnNameNamespaceDescriberComponent, ParamBoundListerComponent,
@@ -59,7 +60,7 @@ use crate::detect::{
     RecognizeByMacroDefinition, RecognizeCheckMacroDefinition, RecognizeEntryTraits,
     RecognizeIsProviderFor, RecognizeRedirectLookup, ScanLocalEnums, SearchDefinitions,
     SearchMarkerImpls, SearchProviderTraits, SearchTraitFunctions, SearchTraits,
-    UnifyCallWithSignature, WalkBoundRecognizerComponent, WalkForParams,
+    UnifyCallWithSignature, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;

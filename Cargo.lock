@@ -176,7 +176,10 @@ dependencies = [
 name = "cargo-cgp-dispatch-overlaps"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-claim",
+ "cargo-cgp-facts",
  "cargo-cgp-plan",
+ "cargo-cgp-stage",
  "cgp",
 ]
 

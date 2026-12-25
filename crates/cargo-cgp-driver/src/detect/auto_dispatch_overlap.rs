@@ -2,11 +2,11 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/dispatch-overlaps.md`.
 
+use cargo_cgp_dispatch_overlaps::{WalkBoundRecognizer, WalkBoundRecognizerComponent};
 use cargo_cgp_facts::HasDefIdType;
 use cgp::prelude::*;
 use rustc_span::def_id::DefId;
 
-use crate::detect::{WalkBoundRecognizer, WalkBoundRecognizerComponent};
 use crate::resolve::query::{HasTcx, dispatch_walk_method};
 
 /// Reads the clauses of the impl, and asks of each trait that they name whether it is a walk.

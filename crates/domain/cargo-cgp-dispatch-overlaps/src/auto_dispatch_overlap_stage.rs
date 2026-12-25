@@ -1,7 +1,6 @@
 //! The stage for an impl beside a `#[cgp_auto_dispatch]` trait's blanket impl.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_dispatch_overlaps::AutoDispatchOverlap;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_stage::{
@@ -10,7 +9,7 @@ use cargo_cgp_stage::{
 };
 use cgp::prelude::*;
 
-use crate::detect::ClassifyAutoDispatchOverlap;
+use crate::{AutoDispatchOverlap, ClassifyAutoDispatchOverlap};
 
 /// Rewords the `E0119` between a hand-written impl of a `#[cgp_auto_dispatch]` trait and the
 /// macro's blanket impl as `[CGP-E023]`, keeping rustc's two carets. rustc names neither the macro

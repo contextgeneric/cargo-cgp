@@ -3,14 +3,13 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/dispatch-overlaps.md`.
 
-use cargo_cgp_dispatch_overlaps::{AutoDispatchOverlap, OverlapTarget};
 use cargo_cgp_facts::{
     CanListLocalImpls, CanNameItem, CanNameType, CanPrintTyByOwnName, CanReadByteRange,
     CanRecognizeLocalType, CanRecognizeNil, HasLocalImplType, HasSpanType, LocalImpl,
 };
 use cgp::prelude::*;
 
-use super::CanRecognizeWalkBound;
+use crate::{AutoDispatchOverlap, CanRecognizeWalkBound, OverlapTarget};
 
 /// The hand-written impl of a `#[cgp_auto_dispatch]` trait that an `E0119` with the carets `carets`
 /// is about, or `None` when the carets do not hold it and the macro's blanket impl alone.

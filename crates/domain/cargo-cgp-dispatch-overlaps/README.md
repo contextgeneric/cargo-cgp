@@ -47,8 +47,13 @@ assert_eq!(
 );
 ```
 
-The mistake is a plain struct, and a context chooses the provider that words it. The compiler side
-of `cargo-cgp` recognizes the mistake, and this crate never sees a compiler type.
+The mistake is a plain struct, and a context chooses the provider that words it.
+
+The crate also decides which conflicts are about this mistake. `AutoDispatchOverlapStage` takes the
+errors on two conflicting impls. It reads the error itself first, and then asks about the program:
+which impls stand at the two places, which of them the macro wrote, and what type the other one is
+for. The macro's impl is known by the hidden trait that its bounds name. A test can answer all of
+that from lists, since neither the questions nor the answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

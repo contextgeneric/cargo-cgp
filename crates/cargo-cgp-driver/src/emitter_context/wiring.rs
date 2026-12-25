@@ -12,6 +12,7 @@ use cargo_cgp_check_tables::{
 };
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
+use cargo_cgp_dispatch_overlaps::AutoDispatchOverlapStage;
 use cargo_cgp_entry_generics::{EntryParametersStage, GenericDefaultImplStage, LoopKeyStage};
 use cargo_cgp_facts::{
     ByteRangeReaderComponent, DefIdTypeProviderComponent, SpanTypeProviderComponent,
@@ -43,8 +44,8 @@ use rustc_span::def_id::DefId;
 
 use crate::detect::ReadCheckMacroOfExpansion;
 use crate::emitter::{
-    AutoDispatchOverlapStage, CheckEntryPreferrerComponent, CrateFactReaderComponent,
-    DiagnosticResolverComponent, EditBufferInCore, LogFieldNotLogValueStage, QuestionMarkCascade,
+    CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
+    EditBufferInCore, LogFieldNotLogValueStage, QuestionMarkCascade,
     QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore, UntypedRaiseStage,
     WrapForeignErrorStage,
 };

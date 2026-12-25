@@ -5,13 +5,11 @@
 //! diagnostics is a field of the context's memory, behind an accessor trait beside the stage. The
 //! resolver's step, which follows the list, is here too.
 
-mod auto_dispatch_overlap;
 mod magic_body;
 mod question_mark;
 mod rejected_derive;
 mod resolver;
 
-pub use auto_dispatch_overlap::*;
 pub use magic_body::*;
 pub use question_mark::*;
 pub use rejected_derive::*;
