@@ -1,7 +1,7 @@
 //! Tests for the resolver's step over a context that answers in the anchors' place: which
 //! diagnostics it asks about, and what it writes for each answer.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use cargo_cgp_cause::{
@@ -218,15 +218,21 @@ fn only_an_unmet_requirement_is_searched() {
 }
 
 // Property: a failure that the anchors resolve gives its class as the header, at the caret alone,
-//   in place of the compiler's message and notes.
+//   in place of the compiler's message, labels, and notes.
 #[test]
 fn a_resolved_failure_replaces_the_message() {
     let answers = Answers {
         resolves: true,
         ..Answers::default()
     };
+    let caret = Cell::new(None);
     let (resolution, diag) = step(&answers, |at| {
-        with_notes(error(E0277, BOUND, at), &[WIRING_NOTE])
+        caret.set(Some(at));
+        let mut diag = with_notes(error(E0277, BOUND, at), &[WIRING_NOTE]);
+        diag.span.push_span_label(at, "unsatisfied trait bound");
+        diag.span
+            .push_span_label(at.shrink_to_lo(), "required by this call");
+        diag
     });
     let Resolution::Resolved(failure) = resolution else {
         panic!("the anchors resolved the failure");
@@ -235,6 +241,25 @@ fn a_resolved_failure_replaces_the_message() {
     let texts = texts(&diag);
     assert!(texts[0].starts_with("[CGP-E001] "), "{texts:?}");
     assert!(!texts.iter().any(|text| text == WIRING_NOTE), "{texts:?}");
+    assert_eq!(diag.span.primary_spans(), caret.get().as_slice());
+    assert_eq!(diag.span.span_labels_raw().len(), 0, "{:?}", diag.span);
+}
+
+// Property: without a compiler handle, a diagnostic is not searched, and its wiring terms are
+//   reworded all the same.
+#[test]
+fn the_wiring_terms_are_reworded_without_the_compiler() {
+    let bound =
+        "the trait bound `GreetHello: IsProviderFor<GreeterComponent, App>` is not satisfied";
+    with_source(SOURCE, |_, span| {
+        let mut diag = error(E0277, bound, span((0, 11)));
+        let resolution = emitter().resolve_or_rewrite(None::<&Answers>, &mut diag);
+        assert!(matches!(
+            resolution,
+            Resolution::Declined { rewritten: true }
+        ));
+        assert!(texts(&diag)[0].starts_with("[CGP-E002] "), "{diag:?}");
+    });
 }
 
 // Property: the advice on the call syntax goes from a method's failed bounds that mention the

@@ -7,7 +7,7 @@ use cargo_cgp_rustc_walk::NodeKey;
 use cargo_cgp_walk::{CanWalk as _, SubResult};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
-use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
+use rustc_middle::ty::{self, Ty, Upcast as _};
 
 use crate::rustc_context::causes::obligation;
 use crate::rustc_context::subject::with_subject;
@@ -93,19 +93,4 @@ pub fn walk(items: &str, name: &str, types: &str) -> Walked {
         });
     });
     walked.expect("the walk ran")
-}
-
-/// A type that a call leaves open, as the walk carries it.
-pub fn unknown(tcx: TyCtxt<'_>) -> Ty<'_> {
-    let bound = ty::PlaceholderType::new_anon(ty::UniverseIndex::ROOT, ty::BoundVar::from_u32(0));
-    Ty::new_placeholder(tcx, bound)
-}
-
-/// The tuple of `types`, which are separated by commas, as a source writes it.
-pub fn tuple_of(types: &str) -> String {
-    if types.is_empty() {
-        "()".to_owned()
-    } else {
-        format!("({types},)")
-    }
 }
