@@ -50,7 +50,6 @@ pub mod namespaces;
 pub mod near_misses;
 pub mod order;
 pub mod owned_reads;
-pub mod owner_impls;
 pub mod partial_reads;
 pub mod paths;
 pub mod pending;

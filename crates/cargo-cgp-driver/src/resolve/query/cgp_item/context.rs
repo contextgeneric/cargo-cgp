@@ -4,11 +4,10 @@ use cargo_cgp_facts::{HasTyType, LocalTypeRecognizer, LocalTypeRecognizerCompone
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use cargo_cgp_rustc_components::is_provider_trait;
 use cargo_cgp_rustc_handle::{HasTcx, find_cgp_trait};
+use cargo_cgp_rustc_impls::owner_has_impl_of;
 use cargo_cgp_walk::{ContextRecognizer, ContextRecognizerComponent};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
-
-use crate::resolve::query::owner_has_impl_of;
 
 /// Whether `ty` is a struct, enum, or union defined in the crate being compiled. A context may also
 /// come from another crate ([`is_context_adt`]).

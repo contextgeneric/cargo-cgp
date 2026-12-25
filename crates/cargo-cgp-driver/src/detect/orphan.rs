@@ -7,6 +7,7 @@ use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_MACRO_NAME_PREFIX, DELEGATE_COMPONENT_TRAIT, NAMESPACE_TABLE_PARAM,
 };
 use cargo_cgp_rustc_handle::{HasTcx, byte_range, is_cgp_item};
+use cargo_cgp_rustc_impls::local_trait_impls;
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizer, CgpMacroSpanRecognizerComponent, HasOrphanCandidateType,
     OrphanCandidate, OrphanCandidateLister, OrphanCandidateListerComponent, OrphanTrigger,
@@ -17,7 +18,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{is_from_macro_of_cgp, is_namespace_lookup_trait, local_trait_impls};
+use crate::resolve::query::{is_from_macro_of_cgp, is_namespace_lookup_trait};
 
 /// Lists the registrations by a scan of the crate's impls.
 #[cgp_impl(new ListOrphanImpls)]

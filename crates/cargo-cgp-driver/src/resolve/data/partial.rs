@@ -10,10 +10,11 @@ use cargo_cgp_partial::{
     PartialReaderComponent, PartialValue,
 };
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait, is_cgp_item};
+use cargo_cgp_rustc_impls::owner_has_impl_of;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::resolve::query::{owner_has_impl_of, projected_type};
+use crate::resolve::query::projected_type;
 
 /// The value in the rustc-free form a chain hop names it by.
 pub fn partial_value(partial: &PartialRead<RustcFactTypes<'_>>) -> PartialValue {

@@ -42,6 +42,9 @@ use cargo_cgp_rustc_handle::{
     ReadContextArgument, ReadDefSpan, ReadRangeOfSpan, ReadSourceMap, ReadTraitGenerics,
     RecognizeParamByKind,
 };
+use cargo_cgp_rustc_impls::{
+    FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
+};
 use cargo_cgp_rustc_spine::{DecodeSymbolFromTy, RecognizeNilByDefId, SplitPathCons};
 use cargo_cgp_walk::HasResolveCache;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -53,13 +56,12 @@ use rustc_span::def_id::DefId;
 
 use crate::resolve::cache::{RustcCache, RustcWalkTypes};
 use crate::resolve::query::{
-    AskSolver, AskSolverUnder, DescribeKeyByShortestPath, DescribeKeyTrimmed, FindOwnerAmongImpls,
-    ListEntriesFromImpls, ListImplsBySpan, MatchImplHeader, NameMethodOfStep, NormalizeProjection,
-    PrintErasedTy, PrintTyTrimmed, PrintTyUnerased, ReadCallsFromHir, ReadContextParam,
-    ReadDelegateItem, ReadFirstVariant, ReadImplClauses, ReadImplTraitRef, ReadMarkerSupertrait,
-    ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt, RecognizeNamespaceByImpls,
-    RecognizeRedirectLookup, RenderRedirectPath, ResolveForwarding, SearchModules,
-    SearchTraitsWithMethod, SkipObligationBinder,
+    AskSolver, AskSolverUnder, DescribeKeyByShortestPath, DescribeKeyTrimmed, ListEntriesFromImpls,
+    MatchImplHeader, NameMethodOfStep, NormalizeProjection, PrintErasedTy, PrintTyTrimmed,
+    PrintTyUnerased, ReadCallsFromHir, ReadContextParam, ReadDelegateItem, ReadFirstVariant,
+    ReadMarkerSupertrait, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
+    RecognizeNamespaceByImpls, RecognizeRedirectLookup, RenderRedirectPath, ResolveForwarding,
+    SearchModules, SearchTraitsWithMethod, SkipObligationBinder,
 };
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the

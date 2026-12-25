@@ -10,6 +10,7 @@ use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, PATH_CONS_TYPE,
 };
 use cargo_cgp_rustc_handle::{RustcFactTypes, is_cgp_item, same_range};
+use cargo_cgp_rustc_impls::local_trait_impls;
 use cargo_cgp_wiring_names::{EntryKey, NameSlot};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{GenericArg, ImplItemKind, ItemKind, QPath, TyKind};
@@ -17,7 +18,7 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{has_context_param, local_trait_impls};
+use crate::resolve::query::has_context_param;
 
 /// The places in the wiring entries and the `#[cgp_impl]` headers that are exactly the type at
 /// `span`: the trait argument or the `Delegate` type of a `DelegateComponent` impl (by `DefId`,

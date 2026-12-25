@@ -2,7 +2,7 @@
 
 use cargo_cgp_facts::CanFindOwnerImpl as _;
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_impls::support::{trait_named, with_subject};
 
 /// A trait with an impl for one instance of `Store`, for `Vec<u8>`, for a reference to `Bare`, and
 /// for every type that is `Marked`, as `Bare` is.

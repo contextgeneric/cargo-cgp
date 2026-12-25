@@ -5,7 +5,7 @@ use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::local_trait_impls;
+use crate::local_trait_impls;
 
 /// Each local trait impl that declares one of its own generic parameters at `span`, such as the
 /// parameter an `E0207` caret points at, with that parameter and the impl's trait reference, in the

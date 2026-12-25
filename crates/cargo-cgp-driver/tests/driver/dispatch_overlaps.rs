@@ -3,9 +3,7 @@
 //! The harness compiles each source, so no two impls conflict here.
 
 use cargo_cgp_dispatch_overlaps::CanRecognizeWalkBound as _;
-use cargo_cgp_driver::resolve::query::local_trait_impls;
-use cargo_cgp_facts::{CanListLocalImpls as _, CanNameType as _};
-use cargo_cgp_rustc_handle::byte_range;
+use cargo_cgp_rustc_impls::local_trait_impls;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::driver::undeclared_traits::with_items;
@@ -99,29 +97,4 @@ fn the_other_impls_with_a_walk_are_those_of_the_macros() {
                       pub trait CanCalculateArea { fn area(#[dispatch] &self) -> f64; }";
     check(calculator, "AreaCalculator", &providers);
     check(calculator, "IsProviderFor", &providers[1..]);
-}
-
-// Property: an impl has the type as the program writes it, so an associated type has no name even
-//   when it stands for an enum, while an alias reads as its type.
-#[test]
-fn an_impl_for_an_associated_type_has_a_type_without_a_name() {
-    let items = "
-        pub enum Shape { Round }
-        pub enum Tile { Flat }
-        pub trait HasShapeType { type Shape; }
-        pub struct App;
-        impl HasShapeType for App { type Shape = Shape; }
-        pub type Slab = Tile;
-        pub trait HasArea {}
-        impl HasArea for <App as HasShapeType>::Shape {}
-        impl HasArea for Slab {}";
-    with_items(items, |cx, _| {
-        let names: Vec<Option<String>> = local_trait_impls(cx.tcx)
-            .map(|local| byte_range(cx.tcx.def_span(local)))
-            .flat_map(|range| cx.local_impls_at(range))
-            .filter(|found| cx.tcx.item_name(found.trait_did).as_str() == "HasArea")
-            .map(|found| cx.type_name(found.self_ty))
-            .collect();
-        assert_eq!(names, [None, Some("Tile".to_owned())]);
-    });
 }

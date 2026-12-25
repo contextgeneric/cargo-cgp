@@ -64,6 +64,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-handle",
     "crates/rustc/cargo-cgp-rustc-spine",
     "crates/rustc/cargo-cgp-rustc-components",
+    "crates/rustc/cargo-cgp-rustc-impls",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -267,6 +268,9 @@ cargo-cgp-rustc-handle = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rus
 cargo-cgp-rustc-spine = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-spine" }
 # Finding the two traits and the key of a component by the impls that `#[cgp_component]` writes.
 cargo-cgp-rustc-components = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-components" }
+# Finding the impls of a program: those at a place, those of a type, and what one implements and
+# bounds.
+cargo-cgp-rustc-impls = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-impls" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

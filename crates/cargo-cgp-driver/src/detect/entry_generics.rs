@@ -13,13 +13,14 @@ use cargo_cgp_entry_generics::{
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_rustc_handle::{HasTcx, byte_range, is_cgp_item};
+use cargo_cgp_rustc_impls::impls_declaring_param_at;
 use cgp::prelude::*;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, GenericArg, GenericArgKind, GenericParamDefKind, Ty, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{impls_declaring_param_at, render_lookup_trait};
+use crate::resolve::query::render_lookup_trait;
 
 /// Lists the impls by a scan of the crate's, as [`impls_declaring_param_at`] does.
 #[cgp_impl(new ListImplsDeclaringParam)]

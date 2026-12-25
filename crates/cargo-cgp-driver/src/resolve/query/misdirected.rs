@@ -7,14 +7,13 @@ use cargo_cgp_facts::{
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_impls::{local_trait_impls, owner_has_impl_of};
 use cargo_cgp_walk::{MisdirectedImplReader, MisdirectedImplReaderComponent};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{
-    local_trait_impls, owner_has_impl_of, unmet_projection, written_order_clauses,
-};
+use crate::resolve::query::{unmet_projection, written_order_clauses};
 
 /// The requirements the provider of `provider_ref` states in an impl it wrote with the component's
 /// consumer trait in its `#[cgp_impl]` header, the mistake `[CGP-E032]` reports: that impl's
