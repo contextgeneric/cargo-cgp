@@ -4,11 +4,11 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 
 use cargo_cgp_rustc_anchors::{FailureResolverComponent, GatedAnchors};
+use cargo_cgp_rustc_check_anchors::{CheckEntry, ForwardingEntry, ProviderCheck};
 use cgp::prelude::*;
 
 use crate::resolve::anchor::{
-    CheckEntry, ForwardingEntry, ImplSite, ProviderCheck, UseSite, UseSiteBlanketTrait,
-    UseSiteConsumer, WrapperChain,
+    ImplSite, UseSite, UseSiteBlanketTrait, UseSiteConsumer, WrapperChain,
 };
 use crate::resolve::call_site::{BoundCall, CallSite, DataCall, DispatchCall, ProviderCall};
 use crate::resolve::ctx::RustcCx;

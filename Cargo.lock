@@ -241,6 +241,7 @@ dependencies = [
  "cargo-cgp-rustc-bounds",
  "cargo-cgp-rustc-builder-steps",
  "cargo-cgp-rustc-call-seeds",
+ "cargo-cgp-rustc-check-anchors",
  "cargo-cgp-rustc-check-impls",
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-data",
@@ -597,6 +598,25 @@ dependencies = [
  "cargo-cgp-rustc-exprs",
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-testing",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-check-anchors"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-item-names",
+ "cargo-cgp-leaf",
+ "cargo-cgp-rustc-anchors",
+ "cargo-cgp-rustc-check-impls",
+ "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-seeds",
+ "cargo-cgp-rustc-solver",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-walk",
+ "cargo-cgp-rustc-wiring-entries",
+ "cargo-cgp-signals",
+ "cgp",
 ]
 
 [[package]]

@@ -4,22 +4,16 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 
-mod check_failure;
 mod context_candidates;
 mod enclosing_impls;
-mod forward_entry;
 mod impl_site;
-mod provider_check;
 mod use_site;
 mod use_site_consumer;
 mod wrapper_chain;
 
-pub use check_failure::*;
 pub use context_candidates::*;
 pub use enclosing_impls::*;
-pub use forward_entry::*;
 pub use impl_site::*;
-pub use provider_check::*;
 pub use use_site::*;
 pub use use_site_consumer::*;
 pub use wrapper_chain::*;
