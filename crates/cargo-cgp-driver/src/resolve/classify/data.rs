@@ -19,16 +19,16 @@ use cargo_cgp_item_names::{
     FROM_VARIANT_TRAIT, MAPPER_ASSOC, PARTIAL_VALUE_OPERATIONS, TO_OPTIONAL_TRAIT,
     UPDATE_FIELD_TRAIT,
 };
-use cargo_cgp_partial::{Marker, PartialKind};
+use cargo_cgp_partial::Marker;
 use cargo_cgp_rustc_builder_steps::builder_steps_setting;
 use cargo_cgp_rustc_handle::{HasTcx, find_cgp_trait, is_cgp_item};
 use cargo_cgp_rustc_spine::{decode_index, decode_symbol};
 use cgp::prelude::*;
-use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
+use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
 
 use crate::resolve::classify::similar_variant;
-use crate::resolve::data::{is_data_trait, marker, read_partial};
+use crate::resolve::data::{is_data_trait, marker};
 
 /// Recognizes each operation's trait by its definition, and reads the bound's arguments.
 #[cgp_impl(new ReadDataTraitBound)]
@@ -96,7 +96,7 @@ impl<'tcx> FieldStepLister {
     }
 }
 
-/// Compares the name with those that the enum declares, as [`similar_variant`] does.
+/// Compares the name with those that the enum declares, as [`similar_variant()`] does.
 #[cgp_impl(new CompareVariantNames)]
 #[use_type(HasTyType.{Ty = Ty<'tcx>})]
 impl<'tcx> SimilarVariantFinder {
@@ -178,12 +178,6 @@ impl<'tcx> MemberNamer {
         let tcx = self.tcx();
         decode_symbol(tcx, tag).or_else(|| decode_index(tcx, tag).map(|index| index.to_string()))
     }
-}
-
-/// The struct a builder `owner` builds, or `None` when `owner` is not a builder.
-pub fn builder_target<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>) -> Option<Ty<'tcx>> {
-    let partial = read_partial(tcx, owner)?;
-    (partial.kind == PartialKind::Builder).then_some(partial.target)
 }
 
 /// Whether `derive` can be added to `ty`: a struct or enum the crate defines, of the kind the

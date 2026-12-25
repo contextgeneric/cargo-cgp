@@ -12,6 +12,7 @@ mod other_arguments;
 mod provided_components;
 mod required_type;
 mod routing;
+mod similar_variant;
 
 pub use adapter::*;
 pub use core_provider::*;
@@ -24,3 +25,4 @@ pub use other_arguments::*;
 pub use provided_components::*;
 pub use required_type::*;
 pub use routing::*;
+pub use similar_variant::*;

@@ -99,6 +99,12 @@ pub fn read_partial<'tcx>(
     })
 }
 
+/// The struct a builder `owner` builds, or `None` when `owner` is not a builder.
+pub fn builder_target<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>) -> Option<Ty<'tcx>> {
+    let partial = read_partial(tcx, owner)?;
+    (partial.kind == PartialKind::Builder).then_some(partial.target)
+}
+
 /// The index of the marker parameter a partial value's field type is stored under: `i` for
 /// `<__Fi__ as MapType>::Map<…>`, anchored to `cgp-field`'s `MapType`.
 fn map_type_param<'tcx>(tcx: TyCtxt<'tcx>, field_ty: Ty<'tcx>) -> Option<u32> {

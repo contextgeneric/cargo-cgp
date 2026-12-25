@@ -1,4 +1,4 @@
-//! Finding a near miss for a missing field or variant: a similar name the program wrote.
+//! Finding a near miss for a missing field: a similar name the program wrote, or a position.
 
 use cargo_cgp_facts::{HasTyType, SimilarFieldFinder, SimilarFieldFinderComponent};
 use cargo_cgp_fields::{TupleIndexNamer, TupleIndexNamerComponent};
@@ -63,21 +63,4 @@ impl<'tcx> TupleIndexNamer {
     fn tuple_index_tag(&self, ty: Ty, name: &str) -> Option<String> {
         tuple_index_tag(ty, name)
     }
-}
-
-/// A variant of `owner`'s enum whose name is a likely slip of the missing `variant`, such as
-/// `Circle` for `circle`. `None` when `owner` is not an enum or carries no such variant.
-pub fn similar_variant(owner: Ty<'_>, variant: &str) -> Option<String> {
-    let ty::Adt(def, _) = owner.kind() else {
-        return None;
-    };
-    if !def.is_enum() {
-        return None;
-    }
-    let names: Vec<String> = def
-        .variants()
-        .iter()
-        .map(|variant| variant.name.to_string())
-        .collect();
-    similar_name(variant, names.iter().map(String::as_str)).map(str::to_owned)
 }
