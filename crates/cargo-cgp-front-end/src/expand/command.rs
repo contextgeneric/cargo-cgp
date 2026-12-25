@@ -4,18 +4,21 @@ use std::io;
 
 use anyhow::Context;
 use cargo_cgp_handshake::{EXPAND_FLAG, EXPAND_ITEM_FLAG};
+use cgp::prelude::*;
 
 use crate::exit::exit_code;
 use crate::expand::item::take_item;
 use crate::expand::output::{ExpansionDir, read_expansion};
 use crate::expand::profile::forwards_profile;
 use crate::help::{expand_help_text, is_help_flag};
-use crate::launch::{split_forwarded, wrapped_cargo};
+use crate::launch::{CanWrapCargo, split_forwarded};
 use crate::stdout::{print_line, write_output};
 
 /// Expand one target's CGP macros through `cargo rustc` and print the result, returning the exit
 /// code to propagate; see `cgp-knowledge-base/cargo-cgp/implementation/expand-command.md`.
-pub fn run_expand(forwarded_args: &[String]) -> anyhow::Result<i32> {
+#[cgp_fn(CanRunExpand)]
+#[uses(CanWrapCargo)]
+pub fn run_expand(&self, forwarded_args: &[String]) -> anyhow::Result<i32> {
     // Answer a help request here rather than forwarding it: `cargo rustc --help` would describe
     // cargo's options and never mention `--item`, the one flag that is ours.
     if asks_for_help(forwarded_args) {
@@ -46,7 +49,8 @@ pub fn run_expand(forwarded_args: &[String]) -> anyhow::Result<i32> {
         tool_rustc_args.push(format!("{EXPAND_ITEM_FLAG}={item}"));
     }
 
-    let mut command = wrapped_cargo("rustc", &cargo_args, &tool_cargo_args, &tool_rustc_args)?;
+    let mut command =
+        self.wrapped_cargo("rustc", &cargo_args, &tool_cargo_args, &tool_rustc_args)?;
 
     let status = command
         .status()

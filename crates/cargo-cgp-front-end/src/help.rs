@@ -1,7 +1,7 @@
 //! The `--help` text for the `cargo-cgp` front-end.
 //!
 //! Shown for `cargo cgp --help` / `-h` and when the tool is run with no subcommand (see
-//! [`crate::run::dispatch`]). Kept a pure function that returns the text, so the wording is
+//! [`crate::run::CanDispatch`]). Kept a pure function that returns the text, so the wording is
 //! unit-tested and the actual printing stays at the dispatch edge.
 
 use crate::config::TOOL_VERSION;

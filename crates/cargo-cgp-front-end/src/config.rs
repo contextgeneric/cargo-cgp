@@ -10,13 +10,13 @@ pub const CARGO_SUBCOMMAND: &str = "cgp";
 
 /// Executable name of the rustc wrapper cargo-cgp launches. The driver is expected to
 /// sit next to the `cargo-cgp` binary in the same directory (see
-/// [`crate::launch::driver_path`]).
+/// [`crate::launch::CanFindDriver`]).
 pub const DRIVER_BIN: &str = "cargo-cgp-driver";
 
 /// The exact nightly the driver is welded to, baked in from the workspace
 /// `rust-toolchain.toml` by `build.rs`. `cargo cgp check` forces this toolchain for the
 /// wrapped compilation, and `setup`/`update` install and build against it. It can be
-/// overridden at runtime with `TOOLCHAIN_ENV`, which `pinned_toolchain` reads.
+/// overridden at runtime with `TOOLCHAIN_ENV`, which `CanReadPinnedToolchain` reads.
 pub const PINNED_TOOLCHAIN: &str = env!("CARGO_CGP_PINNED_TOOLCHAIN");
 
 /// The rustup environment variable that selects a toolchain. cargo-cgp sets it to the

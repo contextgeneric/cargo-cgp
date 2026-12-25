@@ -17,11 +17,13 @@ The `cargo-cgp` binary runs the subcommand that its arguments name, and prints t
 comes back:
 
 ```rust
-use cargo_cgp_front_end::{dispatch, error_report, strip_subcommand};
+use cargo_cgp_front_end::{CanDispatch, error_report, strip_subcommand};
+
+struct FrontEnd;
 
 // Cargo runs `cargo cgp chekc` as `cargo-cgp cgp chekc`.
 let args = strip_subcommand(["cargo-cgp", "cgp", "chekc"].map(String::from), "cgp");
-let error = dispatch(&args).unwrap_err();
+let error = FrontEnd.dispatch(&args).unwrap_err();
 assert_eq!(
     error_report(&error),
     "error: no such command: `chekc`

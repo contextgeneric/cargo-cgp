@@ -3,16 +3,19 @@
 use std::env;
 
 use anyhow::Context;
+use cgp::prelude::*;
 
 use crate::config::{FRONTEND_CRATE, TOOL_VERSION};
 use crate::report::status;
 use crate::update::{
-    fetch_sparse_index, parse_versions, reinstall_frontend, run_new_setup, select_update,
+    CanReinstallFrontEnd, CanRunNewSetup, fetch_sparse_index, parse_versions, select_update,
 };
 
 /// Find a newer in-channel version and, if there is one, reinstall the front-end and run
 /// the new `setup`. Returns the exit code to propagate.
-pub fn run_update() -> anyhow::Result<i32> {
+#[cgp_fn(CanRunUpdate)]
+#[uses(CanReinstallFrontEnd, CanRunNewSetup)]
+pub fn run_update(&self) -> anyhow::Result<i32> {
     let index = fetch_sparse_index(FRONTEND_CRATE)?;
     let versions = parse_versions(&index);
 
@@ -33,9 +36,9 @@ pub fn run_update() -> anyhow::Result<i32> {
             &format!("cargo-cgp v{TOOL_VERSION} to v{latest}")
         )
     );
-    reinstall_frontend(&latest)?;
+    self.reinstall_frontend(&latest)?;
 
     // Hand off to the newly installed front-end's setup, which knows the new pinned
     // toolchain and provisions the matching driver.
-    run_new_setup(&exe)
+    self.run_new_setup(&exe)
 }

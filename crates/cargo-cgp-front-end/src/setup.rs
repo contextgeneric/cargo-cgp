@@ -8,16 +8,19 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{Context, bail};
+use cgp::prelude::*;
 
 use crate::config::{DRIVER_CRATE, RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
 use crate::report::{INSTALL_RUSTUP_HELP, status, warning};
-use crate::toolchain::pinned_toolchain;
+use crate::toolchain::CanReadPinnedToolchain;
 
 /// Install the pinned toolchain and the matching driver. Returns the exit code to
 /// propagate (0 on success). Progress streams to the terminal, since both steps can take a
 /// while.
-pub fn run_setup() -> anyhow::Result<i32> {
-    let toolchain = pinned_toolchain();
+#[cgp_fn(CanRunSetup)]
+#[uses(CanReadPinnedToolchain, CanInstallToolchain, CanInstallDriver)]
+pub fn run_setup(&self) -> anyhow::Result<i32> {
+    let toolchain = self.pinned_toolchain();
 
     eprintln!(
         "{}",
@@ -26,7 +29,7 @@ pub fn run_setup() -> anyhow::Result<i32> {
             &format!("toolchain `{toolchain}` with rustc-dev and llvm-tools")
         )
     );
-    install_toolchain(&toolchain)?;
+    self.install_toolchain(&toolchain)?;
 
     eprintln!(
         "{}",
@@ -35,7 +38,7 @@ pub fn run_setup() -> anyhow::Result<i32> {
             &format!("{DRIVER_CRATE} {TOOL_VERSION} under `{toolchain}`")
         )
     );
-    install_driver(&toolchain)?;
+    self.install_driver(&toolchain)?;
 
     eprintln!("{}", status("Finished", "setup"));
     Ok(0)
@@ -43,7 +46,8 @@ pub fn run_setup() -> anyhow::Result<i32> {
 
 /// Install the toolchain with the components the driver needs, via rustup. Idempotent:
 /// rustup makes it a no-op when the toolchain and components are already present.
-fn install_toolchain(toolchain: &str) -> anyhow::Result<()> {
+#[cgp_fn(CanInstallToolchain)]
+pub fn install_toolchain(&self, toolchain: &str) -> anyhow::Result<()> {
     let status = Command::new("rustup")
         .args(["toolchain", "install", toolchain])
         .args(["-c", "rustc-dev", "-c", "llvm-tools"])
@@ -68,8 +72,10 @@ fn install_toolchain(toolchain: &str) -> anyhow::Result<()> {
 /// Build and install the driver under `toolchain`, at the front-end's own version, next to
 /// the front-end. `cargo install` is idempotent here: it exits successfully (a no-op) when
 /// that exact version is already installed, and replaces an older one when it is not.
-fn install_driver(toolchain: &str) -> anyhow::Result<()> {
-    let root = install_root();
+#[cgp_fn(CanInstallDriver)]
+#[uses(CanChooseInstallRoot)]
+pub fn install_driver(&self, toolchain: &str) -> anyhow::Result<()> {
+    let root = self.install_root();
     let status = Command::new("cargo")
         .env(RUSTUP_TOOLCHAIN_ENV, toolchain)
         .args(driver_install_args(TOOL_VERSION, root.as_deref()))
@@ -102,7 +108,8 @@ pub fn driver_install_args(version: &str, root: Option<&Path>) -> Vec<OsString> 
 /// so when the front-end sits in a `bin` directory (the usual `~/.cargo/bin/cargo-cgp`) the
 /// root is that directory's parent. When it sits elsewhere, we return `None` and let cargo
 /// use its default root, warning the user, rather than guessing a wrong location.
-fn install_root() -> Option<PathBuf> {
+#[cgp_fn(CanChooseInstallRoot)]
+pub fn install_root(&self) -> Option<PathBuf> {
     let current = env::current_exe().ok()?;
     let dir = current.parent()?;
     if dir.file_name().is_some_and(|name| name == "bin") {

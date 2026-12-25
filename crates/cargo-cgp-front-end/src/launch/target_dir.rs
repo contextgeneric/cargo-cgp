@@ -3,6 +3,8 @@
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
+use cgp::prelude::*;
+
 use crate::config::{CHECK_TARGET_DIR, CHECK_TARGET_SUBDIR, RUSTUP_TOOLCHAIN_ENV};
 use crate::launch::forwarded_flag::{
     forwarded_config, forwarded_manifest_path, forwards_target_dir,
@@ -11,14 +13,15 @@ use crate::launch::forwarded_flag::{
 /// The target directory the tool chooses for a wrapped command, or `None` when the caller forwarded
 /// a `--target-dir`; `wrapped` is the command whose toolchain the query runs under. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
-pub fn default_target_dir(wrapped: &Command, forwarded_args: &[String]) -> Option<PathBuf> {
+#[cgp_fn(CanChooseTargetDir)]
+#[uses(CanAskTargetDir)]
+pub fn default_target_dir(&self, wrapped: &Command, forwarded_args: &[String]) -> Option<PathBuf> {
     if forwards_target_dir(forwarded_args) {
         return None;
     }
-    Some(cgp_target_dir(cargo_target_directory(
-        wrapped,
-        forwarded_args,
-    )))
+    Some(cgp_target_dir(
+        self.cargo_target_directory(wrapped, forwarded_args),
+    ))
 }
 
 /// The directory a wrapped build uses given the project's target directory as cargo reports it:
@@ -39,7 +42,12 @@ pub fn parse_target_directory(metadata_json: &str) -> Option<PathBuf> {
 /// Ask cargo, through `cargo metadata --no-deps` under the wrapped command's toolchain, for the
 /// target directory of the package the forwarded arguments select; any failure is `None`. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
-fn cargo_target_directory(wrapped: &Command, forwarded_args: &[String]) -> Option<PathBuf> {
+#[cgp_fn(CanAskTargetDir)]
+pub fn cargo_target_directory(
+    &self,
+    wrapped: &Command,
+    forwarded_args: &[String],
+) -> Option<PathBuf> {
     let mut command = Command::new("cargo");
     command.args(metadata_query_args(forwarded_args));
     if let Some((_, Some(toolchain))) = wrapped

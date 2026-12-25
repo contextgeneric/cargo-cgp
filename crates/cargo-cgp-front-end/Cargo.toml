@@ -14,6 +14,8 @@ categories   = { workspace = true }
 [dependencies]
 # The names and the version record that the front end shares with its driver.
 cargo-cgp-handshake = { workspace = true }
+# The subcommands are functions over a context, which chooses how each effect is done.
+cgp = { workspace = true }
 anyhow = { workspace = true }
 semver = { workspace = true }
 serde_json = { workspace = true }

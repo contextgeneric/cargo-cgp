@@ -36,7 +36,7 @@ pub use launch::{
 pub use report::{
     INSTALL_RUSTUP_HELP, RUN_SETUP_HELP, error_report, quoted_output, status, warning,
 };
-pub use run::{dispatch, run};
+pub use run::{CanDispatch, CanRunFrontEnd};
 pub use setup::driver_install_args;
 pub use stdout::write_output;
 pub use toolchain::ToolchainError;

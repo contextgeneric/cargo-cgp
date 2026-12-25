@@ -4,13 +4,15 @@ use std::path::PathBuf;
 use std::process::Command;
 
 use anyhow::{Context, bail};
+use cgp::prelude::*;
 
 use crate::report::quoted_output;
 
 /// Query a toolchain's sysroot by running `rustc --print sysroot`, through `rustup run <toolchain>`
 /// when `toolchain` is `Some`, so the driver gets the pinned sysroot; see
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
-pub fn sysroot(rustc: &str, toolchain: Option<&str>) -> anyhow::Result<PathBuf> {
+#[cgp_fn(CanFindSysroot)]
+pub fn sysroot(&self, rustc: &str, toolchain: Option<&str>) -> anyhow::Result<PathBuf> {
     let (program, args) = sysroot_command(rustc, toolchain);
     let output = Command::new(program)
         .args(args)
@@ -36,7 +38,7 @@ pub fn sysroot(rustc: &str, toolchain: Option<&str>) -> anyhow::Result<PathBuf> 
     Ok(PathBuf::from(path.trim()))
 }
 
-/// The program and arguments `sysroot` runs: `<rustc> --print sysroot`, through
+/// The program and arguments `CanFindSysroot` runs: `<rustc> --print sysroot`, through
 /// `rustup run <toolchain>` when a toolchain is forced.
 pub fn sysroot_command(rustc: &str, toolchain: Option<&str>) -> (String, Vec<String>) {
     let print = ["--print", "sysroot"].map(str::to_owned);

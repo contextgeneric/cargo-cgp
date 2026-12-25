@@ -382,6 +382,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "cargo-cgp-handshake",
+ "cgp",
  "semver",
  "serde_json",
  "ureq",

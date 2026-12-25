@@ -1,49 +1,54 @@
 //! The subcommand dispatcher, the entrypoint the `cargo-cgp` binary calls.
 
-use std::env;
+use std::ffi::OsString;
 
 use anyhow::{Context, bail};
+use cgp::prelude::*;
 
 use crate::args::{strip_subcommand, utf8_args};
-use crate::check::run_check;
+use crate::check::CanRunCheck;
 use crate::config::CARGO_SUBCOMMAND;
-use crate::expand::run_expand;
+use crate::expand::CanRunExpand;
 use crate::help::{
     help_text, is_help_flag, is_version_flag, setup_help_text, update_help_text, version_text,
 };
-use crate::setup::run_setup;
+use crate::setup::CanRunSetup;
 use crate::stdout::print_line;
-use crate::update::run_update;
+use crate::update::CanRunUpdate;
 
-/// Parse the process arguments and dispatch to the matching subcommand, returning the
+/// Parse `raw_args`, the process arguments, and dispatch to the matching subcommand, returning the
 /// exit code to propagate. `check` forwards to `cargo check` through the cargo-cgp driver;
 /// `expand` shows the Rust a target's CGP macros generate; `setup` provisions the toolchain
 /// and driver; `update` upgrades the tool.
-pub fn run() -> anyhow::Result<i32> {
-    let args = strip_subcommand(utf8_args(env::args_os())?, CARGO_SUBCOMMAND);
-    dispatch(&args)
+#[cgp_fn(CanRunFrontEnd)]
+#[uses(CanDispatch)]
+pub fn run(&self, raw_args: Vec<OsString>) -> anyhow::Result<i32> {
+    let args = strip_subcommand(utf8_args(raw_args)?, CARGO_SUBCOMMAND);
+    self.dispatch(&args)
 }
 
 /// Route already-normalized arguments (`["check", ...]`) to a subcommand handler, split out from
-/// [`run`] so dispatch is testable without the real environment; see
+/// [`CanRunFrontEnd`] so dispatch is testable without the real arguments; see
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
-pub fn dispatch(args: &[String]) -> anyhow::Result<i32> {
+#[cgp_fn(CanDispatch)]
+#[uses(CanRunCheck, CanRunExpand, CanRunSetup, CanRunUpdate)]
+pub fn dispatch(&self, args: &[String]) -> anyhow::Result<i32> {
     match args.split_first() {
         None => answer(&help_text()),
         Some((flag, _)) if is_help_flag(flag) => answer(&help_text()),
         Some((flag, _)) if is_version_flag(flag) => answer(&version_text()),
-        Some((subcommand, rest)) if subcommand == "check" => run_check(rest),
-        Some((subcommand, rest)) if subcommand == "expand" => run_expand(rest),
+        Some((subcommand, rest)) if subcommand == "check" => self.run_check(rest),
+        Some((subcommand, rest)) if subcommand == "expand" => self.run_expand(rest),
         Some((subcommand, rest)) if subcommand == "setup" => {
             match no_argument_command(subcommand, rest, setup_help_text)? {
                 Some(code) => Ok(code),
-                None => run_setup(),
+                None => self.run_setup(),
             }
         }
         Some((subcommand, rest)) if subcommand == "update" => {
             match no_argument_command(subcommand, rest, update_help_text)? {
                 Some(code) => Ok(code),
-                None => run_update(),
+                None => self.run_update(),
             }
         }
         Some((subcommand, _)) => {

@@ -5,6 +5,7 @@ use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 
 use anyhow::Context;
+use cgp::prelude::*;
 
 use crate::config::DRIVER_ENV;
 
@@ -52,7 +53,8 @@ impl DriverLocation {
 /// Resolve the `cargo-cgp-driver` executable: the [`DRIVER_ENV`] override, else a sibling of the
 /// running front-end, else `PATH`; `driver_bin` gets the platform suffix here. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
-pub fn driver_path(driver_bin: &str) -> anyhow::Result<DriverLocation> {
+#[cgp_fn(CanFindDriver)]
+pub fn driver_path(&self, driver_bin: &str) -> anyhow::Result<DriverLocation> {
     let file_name = format!("{driver_bin}{}", env::consts::EXE_SUFFIX);
     if let Some(explicit) = env::var_os(DRIVER_ENV) {
         return Ok(locate_driver(Some(explicit), None, None, &file_name));
@@ -69,7 +71,7 @@ pub fn driver_path(driver_bin: &str) -> anyhow::Result<DriverLocation> {
     ))
 }
 
-/// The decision behind `driver_path`, over its inputs: the override, the front-end's directory,
+/// The decision behind `CanFindDriver`, over its inputs: the override, the front-end's directory,
 /// and the `PATH` value. It reads the file system only to test whether a candidate file exists.
 pub fn locate_driver(
     explicit: Option<OsString>,

@@ -5,15 +5,18 @@
 use std::io::ErrorKind;
 use std::process::Command;
 
+use cgp::prelude::*;
+
 use crate::config::{PINNED_TOOLCHAIN, TOOLCHAIN_ENV};
 
 /// The toolchain cargo-cgp manages: the [`TOOLCHAIN_ENV`] override if set, else the
 /// [`PINNED_TOOLCHAIN`] baked in at build time.
-pub fn pinned_toolchain() -> String {
+#[cgp_fn(CanReadPinnedToolchain)]
+pub fn pinned_toolchain(&self) -> String {
     std::env::var(TOOLCHAIN_ENV).unwrap_or_else(|_| PINNED_TOOLCHAIN.to_owned())
 }
 
-/// Why `rustc_version` could not read a toolchain's compiler.
+/// Why `CanReadRustcVersion` could not read a toolchain's compiler.
 #[derive(Debug)]
 pub enum ToolchainError {
     /// `rustup` could not be started, so no toolchain can be queried or installed.
@@ -29,7 +32,8 @@ pub enum ToolchainError {
 
 /// The `rustc --version` line of `toolchain`, run as `rustup run <toolchain> rustc --version`; see
 /// `cgp-knowledge-base/cargo-cgp/implementation/distribution/provisioning.md`.
-pub fn rustc_version(toolchain: &str) -> Result<String, ToolchainError> {
+#[cgp_fn(CanReadRustcVersion)]
+pub fn rustc_version(&self, toolchain: &str) -> Result<String, ToolchainError> {
     let output = Command::new("rustup")
         .args(["run", toolchain, "rustc", "--version"])
         .output()

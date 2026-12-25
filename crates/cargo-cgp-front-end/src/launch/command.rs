@@ -4,36 +4,48 @@ use std::env;
 use std::process::Command;
 
 use cargo_cgp_handshake::{NO_MANAGE_ENV, SYSROOT_ENV};
+use cgp::prelude::*;
 
 use crate::config::{DRIVER_BIN, RUSTUP_TOOLCHAIN_ENV, WORKSPACE_WRAPPER_ENV};
+use crate::launch::driver_path::CanFindDriver;
 use crate::launch::dylib::prepend_dylib_path;
 use crate::launch::invocation::cargo_invocation;
-use crate::launch::target_dir::default_target_dir;
+use crate::launch::preflight::CanRunPreflight;
+use crate::launch::sysroot::CanFindSysroot;
+use crate::launch::target_dir::CanChooseTargetDir;
 use crate::launch::workspace_wrapper::workspace_wrapper_warning;
-use crate::launch::{driver_path, preflight, sysroot};
-use crate::toolchain::pinned_toolchain;
+use crate::toolchain::CanReadPinnedToolchain;
 
 /// Build a `cargo <subcommand>` command with the driver wired in as the workspace rustc wrapper,
 /// managing the toolchain unless [`NO_MANAGE_ENV`] is set; see
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
+#[cgp_fn(CanWrapCargo)]
+#[uses(
+    CanFindDriver,
+    CanFindSysroot,
+    CanReadPinnedToolchain,
+    CanRunPreflight,
+    CanChooseTargetDir
+)]
 pub fn wrapped_cargo(
+    &self,
     subcommand: &str,
     forwarded_args: &[String],
     tool_cargo_args: &[String],
     tool_rustc_args: &[String],
 ) -> anyhow::Result<Command> {
     let managed = env::var_os(NO_MANAGE_ENV).is_none();
-    let driver = driver_path(DRIVER_BIN)?;
+    let driver = self.driver_path(DRIVER_BIN)?;
 
     // Resolve the sysroot and, when managing, the toolchain to force. The preflight
     // discovers the pinned sysroot as it verifies the driver, so we reuse it.
     let (sysroot, toolchain) = if managed {
-        let toolchain = pinned_toolchain();
-        let sysroot = preflight::run(&driver, &toolchain)?;
+        let toolchain = self.pinned_toolchain();
+        let sysroot = self.run_preflight(&driver, &toolchain)?;
         (sysroot, Some(toolchain))
     } else {
         let rustc = env::var("RUSTC").unwrap_or_else(|_| "rustc".to_owned());
-        (sysroot(&rustc, None)?, None)
+        (self.sysroot(&rustc, None)?, None)
     };
 
     let mut command = Command::new("cargo");
@@ -59,7 +71,7 @@ pub fn wrapped_cargo(
     // Build into an isolated target directory so the run never contends with the project's
     // own builds (or Rust Analyzer's), unless the caller chose a directory. This comes after the
     // toolchain is forced, because the directory query runs under the same toolchain.
-    let target_dir = default_target_dir(&command, forwarded_args);
+    let target_dir = self.default_target_dir(&command, forwarded_args);
     command.args(cargo_invocation(
         subcommand,
         forwarded_args,

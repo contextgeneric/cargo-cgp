@@ -4,6 +4,7 @@ use std::path::Path;
 use std::process::Command;
 
 use anyhow::{Context, bail};
+use cgp::prelude::*;
 
 use crate::config::FRONTEND_CRATE;
 use crate::exit::exit_code;
@@ -13,7 +14,8 @@ use crate::exit::exit_code;
 /// pre-release install moving to a newer pre-release. On Windows the running binary is locked
 /// and this fails; we translate that into the manual commands the user can run from a shell
 /// where `cargo-cgp` is not running.
-pub fn reinstall_frontend(version: &str) -> anyhow::Result<()> {
+#[cgp_fn(CanReinstallFrontEnd)]
+pub fn reinstall_frontend(&self, version: &str) -> anyhow::Result<()> {
     let status = Command::new("cargo")
         .args(frontend_install_args(version))
         .status()
@@ -42,7 +44,8 @@ pub fn frontend_install_args(version: &str) -> Vec<String> {
 /// Run the freshly installed front-end's `setup`. `exe` is the path the front-end was installed
 /// at, read before the reinstall; the binary there is now the new version (cargo replaced the
 /// file), so its `setup` knows the new pinned toolchain.
-pub fn run_new_setup(exe: &Path) -> anyhow::Result<i32> {
+#[cgp_fn(CanRunNewSetup)]
+pub fn run_new_setup(&self, exe: &Path) -> anyhow::Result<i32> {
     let status = Command::new(exe)
         .arg("setup")
         .status()

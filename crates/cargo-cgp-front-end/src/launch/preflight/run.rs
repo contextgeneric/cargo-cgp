@@ -5,6 +5,7 @@ use std::process::Command;
 
 use anyhow::anyhow;
 use cargo_cgp_handshake::SYSROOT_ENV;
+use cgp::prelude::*;
 
 use crate::config::{RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
 use crate::launch::driver_path::DriverLocation;
@@ -12,26 +13,28 @@ use crate::launch::dylib::prepend_dylib_path;
 use crate::launch::preflight::{
     PreflightFailure, failure_message, judge_driver_answer, toolchain_failure,
 };
-use crate::launch::sysroot::sysroot;
-use crate::toolchain::rustc_version;
+use crate::launch::sysroot::CanFindSysroot;
+use crate::toolchain::CanReadRustcVersion;
 
 /// Run the preflight and, on success, return the discovered pinned sysroot (so the caller
 /// reuses it rather than discovering it again). `driver` is the located driver and `toolchain`
 /// the effective pinned toolchain. Any failure is an error worded by [`failure_message`].
-pub fn run(driver: &DriverLocation, toolchain: &str) -> anyhow::Result<PathBuf> {
+#[cgp_fn(CanRunPreflight)]
+#[uses(CanReadRustcVersion, CanFindSysroot)]
+pub fn run_preflight(&self, driver: &DriverLocation, toolchain: &str) -> anyhow::Result<PathBuf> {
     let fail = |failure: PreflightFailure| {
         anyhow!(failure_message(&failure, toolchain, driver, TOOL_VERSION))
     };
 
     // Is the pinned toolchain installed? Doing this first tells a missing toolchain apart
     // from a bad driver, and yields the compiler identity to compare the driver against.
-    let installed_rustc = match rustc_version(toolchain) {
+    let installed_rustc = match self.rustc_version(toolchain) {
         Ok(version) => version,
         Err(error) => return Err(toolchain_failure(error).map_or_else(|error| error, fail)),
     };
 
     // The sysroot the check will force, also used as the driver's dylib search path below.
-    let sysroot = sysroot("rustc", Some(toolchain))?;
+    let sysroot = self.sysroot("rustc", Some(toolchain))?;
 
     // Does the driver run and match? Running `--version` under the check's own environment
     // is both a load test (a driver built against another nightly cannot find its
