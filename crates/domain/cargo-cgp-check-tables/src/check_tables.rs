@@ -25,13 +25,13 @@ pub enum CheckMistake {
     CheckAtUnitParameters(CheckAtUnitParameters),
 }
 
-/// One `check_components!` table checks `entry` (a component, with its parameters when it
-/// takes any, as the table wrote them) twice for `context`.
+/// One `check_components!` table checks `entry` (a component, with its parameters when the entry
+/// names any) twice for `context`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DuplicateCheck {
     /// The context the table checks.
     pub context: String,
-    /// The entry checked twice, as the table wrote it.
+    /// The entry checked twice, in the form of a table, with each type as the compiler prints it.
     pub entry: String,
 }
 

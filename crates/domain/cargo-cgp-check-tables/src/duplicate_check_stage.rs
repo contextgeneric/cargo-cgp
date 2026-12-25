@@ -11,7 +11,7 @@ use crate::{CheckMistake, ClassifyDuplicateCheck, ReportCheckMistake};
 
 /// Reports a check table that lists one entry twice, from the `E0119` between its two identical
 /// check impls. One that `delegate_and_check_components!` wrote is dropped, since the wiring
-/// conflict states the mistake.
+/// conflict states the mistake. One on a check that the program writes itself is left.
 #[cgp_impl(new DuplicateCheckStage)]
 #[uses(ReportCheckMistake, CanReadDiagnostic)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]

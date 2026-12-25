@@ -28,8 +28,10 @@ pub mod local_impl_types {
 #[use_type(HasLocalImplType.LocalImpl)]
 pub trait CanListLocalImpls {
     /// Every trait impl of this crate that is spanned on exactly the bytes `range`, whether a macro
-    /// or the program wrote it. Of the impls that one attribute site gives, an earlier attribute's
-    /// comes first.
+    /// or the program wrote it, in the order in which the items of the expanded program stand. The
+    /// items of a module stand where the module does. So of the impls that one attribute site
+    /// gives, an earlier attribute's comes first, and of those that one macro of the program gives,
+    /// the one that it writes first.
     ///
     /// The carets of an error on two conflicting impls are the spans of the two. A wiring macro
     /// spans each impl of an entry on the entry's key, and a check macro on its table up to that

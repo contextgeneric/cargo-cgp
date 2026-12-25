@@ -85,6 +85,44 @@ fn the_impls_of_two_attributes_stand_in_written_order() {
     }
 }
 
+// Property: of the impls that one macro of the program puts at one place, the one that it writes
+//   first comes first, also where each is in a module of its own.
+// Concern: a decision takes the first impl at a caret, so another order would name another context.
+// Handled: the impls are listed in the order of the expanded program's items.
+#[test]
+fn the_impls_of_one_macro_stand_in_written_order() {
+    for order in ["Shop Mall", "Mall Shop"] {
+        let items = format!(
+            "#[cgp_component(Greeter)]\n\
+             pub trait CanGreet {{ fn greet(&self); }}\n\
+             #[cgp_impl(new GreetHello)]\n\
+             impl Greeter {{ fn greet(&self) {{}} }}\n\
+             pub struct Shop;\n\
+             pub struct Mall;\n\
+             macro_rules! wire_and_check {{ ($($context:ident $module:ident)*) => {{ $(\n\
+                 delegate_components! {{ $context {{ GreeterComponent: GreetHello }} }}\n\
+                 pub mod $module {{\n\
+                     use super::*;\n\
+                     check_components! {{ $context {{ GreeterComponent }} }}\n\
+                 }}\n\
+             )* }} }}\n\
+             wire_and_check! {{ {} }}",
+            order
+                .replace("Shop", "Shop shop")
+                .replace("Mall", "Mall mall")
+        );
+        with_subject(&items, "Subject = Shop", |cx, _, _| {
+            let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, "__CheckShop"));
+            let of_shop = impls.next().expect("the check has an impl");
+            let expected: Vec<String> = order
+                .split(' ')
+                .map(|context| format!("__Check{context} for {context}"))
+                .collect();
+            assert_eq!(impls_beside(cx, of_shop), expected);
+        });
+    }
+}
+
 // Property: only CGP's own `IsProviderFor` is the marker, and not a trait of the program with that
 //   name.
 #[test]

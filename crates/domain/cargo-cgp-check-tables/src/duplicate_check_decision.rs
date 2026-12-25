@@ -13,10 +13,13 @@ use crate::{
     DuplicateCheck, HasCheckImplType,
 };
 
-/// What to make of an `E0119` whose later impl stands at `caret`, when that impl is a check of a
-/// context. `None` leaves the diagnostic to the later stages.
+/// What to make of an `E0119` whose caret is `caret`, when a check of a context stands there.
+/// `None` leaves the diagnostic to the later stages.
 ///
-/// A repeated entry gives two equal impls, so the entry is read off the one at the caret.
+/// A repeated entry gives two equal impls, so the entry is read off the check at the caret alone,
+/// and the other impl of the conflict is not looked at. The answer is therefore a repeated entry
+/// also where the two impls only overlap, as those of `ShowerComponent: T` and
+/// `ShowerComponent: u8` do, and where the program writes the other one by hand.
 ///
 /// Postcondition: the first check at `caret` decides, in the order of
 /// [`CanListLocalImpls::local_impls_at`], and any other one there is passed over.
