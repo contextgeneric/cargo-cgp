@@ -269,7 +269,7 @@ fn an_impl_is_of_no_use_where_no_derive_applies() {
     ];
     with_bounds(&bounds, |cx, _, nodes| {
         let [plain, kind] = [0, 2].map(|at: usize| nodes[at].skip_binder().self_ty());
-        let useless = |ty, bounds: &[_]| needs_underivable_data_trait(cx.tcx, ty, bounds);
+        let useless = |ty, bounds: &[_]| needs_underivable_data_trait(cx, ty, bounds);
         for (at, on_plain, on_kind) in [
             (0, true, false),
             (1, false, false),

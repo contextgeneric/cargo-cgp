@@ -1,20 +1,20 @@
 //! Choosing what a node of the dependency graph descends into, or the result it ends in.
 
-use cargo_cgp_facts::CanCheckHolds as _;
+use cargo_cgp_facts::{
+    CanCheckDerive as _, CanCheckHolds as _, CanNameDataDerive as _, CanReadImplObligations as _,
+    CanReadTraitRef as _, CanRecognizeDataTrait as _,
+};
 use cargo_cgp_fields::CanNameCopiedField as _;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::CanDecideHandWiring as _;
 use cargo_cgp_walk::{CanFindProjectionMismatch as _, CanReadMisdirectedImpl as _};
 use rustc_data_structures::fingerprint::Fingerprint;
-use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_middle::ty::{self, Ty};
 
 use crate::resolve::cache::SubResult;
-use crate::resolve::classify::derive_applies;
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::data::{data_derive, is_data_trait};
-use crate::resolve::query::{holds, impl_where_obligations};
 use crate::resolve::walk::{
-    cause_result, delegated_table_lookups, is_context_side, is_descendable,
+    asked_parts, cause_result, delegated_table_lookups, is_context_side, is_descendable,
     is_other_context_provider, is_workaround_plumbing, missing_context_wiring, projection_result,
     terminal_result,
 };
@@ -60,8 +60,8 @@ pub fn select_children<'tcx>(
     context: Ty<'tcx>,
     self_fp: Fingerprint,
 ) -> NodeStep<'tcx> {
-    let tcx = cx.tcx;
-    let leaf_ref = erased.skip_binder().trait_ref;
+    let leaf_ref = cx.trait_ref_of(erased);
+    let asked = asked_parts(cx, erased);
 
     let mut delegated = Vec::new();
     if let Some(missing) = missing_context_wiring(cx, erased, context) {
@@ -70,7 +70,7 @@ pub fn select_children<'tcx>(
             return NodeStep::Terminal(terminal_result(
                 cx,
                 missing,
-                missing.skip_binder().trait_ref,
+                cx.trait_ref_of(missing),
                 parent,
                 context,
                 self_fp,
@@ -101,7 +101,7 @@ pub fn select_children<'tcx>(
     let Some(children) = (if !misdirected.is_empty() {
         Some(misdirected)
     } else if delegated.is_empty() {
-        impl_where_obligations(tcx, erased)
+        cx.impl_obligations(erased)
     } else {
         Some(delegated)
     }) else {
@@ -113,7 +113,7 @@ pub fn select_children<'tcx>(
 
     let failing: Vec<_> = children
         .into_iter()
-        .filter(|nested| !holds(tcx, *nested))
+        .filter(|nested| !cx.holds(*nested))
         .collect();
     // A bare owned `#[implicit]` read of a non-`Copy` field states its cause at `CopyField`'s impl.
     if let Some(cause) = cx.copied_field_not_copy(leaf_ref, &failing) {
@@ -124,8 +124,7 @@ pub fn select_children<'tcx>(
     // cause. rustc's diagnostic already names it with its helps, so the walk finds nothing. Below
     // the root, the obligation is the leaf. A data operation keeps its own impl, because its data
     // traits name what the value lacks.
-    if !is_data_trait(tcx, leaf_ref.def_id)
-        && needs_underivable_data_trait(tcx, leaf_ref.self_ty(), &failing)
+    if !cx.is_data_trait(asked.trait_did) && needs_underivable_data_trait(cx, asked.owner, &failing)
     {
         return match parent {
             None => NodeStep::Complete(SubResult::empty(self_fp)),
@@ -156,15 +155,16 @@ pub fn select_children<'tcx>(
 /// Postcondition: `true` only when some clause in `failing` has `self_ty` as its `Self`, its trait
 /// comes from a data derive, and `derive_applies` is false for that derive and `self_ty`.
 pub fn needs_underivable_data_trait<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     self_ty: Ty<'tcx>,
     failing: &[ty::PolyTraitClause<'tcx>],
 ) -> bool {
     failing.iter().any(|clause| {
-        let trait_ref = clause.skip_binder().trait_ref;
-        trait_ref.self_ty() == self_ty
-            && data_derive(tcx, trait_ref.def_id)
-                .is_some_and(|derive| !derive_applies(self_ty, derive))
+        let asked = asked_parts(cx, *clause);
+        asked.owner == self_ty
+            && cx
+                .data_derive(asked.trait_did)
+                .is_some_and(|derive| !cx.derive_applies(self_ty, derive))
     })
 }
 
@@ -204,17 +204,17 @@ pub fn followable_children<'tcx>(
     self_fp: Fingerprint,
     unmet: Vec<ty::PolyTraitClause<'tcx>>,
 ) -> NodeStep<'tcx> {
-    let this_trait = erased.def_id();
+    let this_trait = asked_parts(cx, erased).trait_did;
     let followable: Vec<_> = unmet
         .into_iter()
         .filter(|nested| {
-            nested.def_id() == this_trait
+            asked_parts(cx, *nested).trait_did == this_trait
                 || (is_context_side(cx, *nested, context)
                     && !is_other_context_provider(cx, *nested, context))
         })
         .collect();
     if followable.is_empty() {
-        let leaf_ref = erased.skip_binder().trait_ref;
+        let leaf_ref = cx.trait_ref_of(erased);
         return NodeStep::Terminal(terminal_result(
             cx, erased, leaf_ref, parent, context, self_fp,
         ));
@@ -242,7 +242,7 @@ pub fn result_without_unmet_clause<'tcx>(
     // wrong type), or any other associated type the owner supplies differently from what the impl
     // requires (a CGP abstract type, typically). Either way the node matched an impl, so it is a
     // complete non-terminal and is cached.
-    let leaf_ref = erased.skip_binder().trait_ref;
+    let leaf_ref = cx.trait_ref_of(erased);
     match cx.projection_mismatch(erased) {
         Some(mismatch) => projection_result(cx, erased, leaf_ref, context, mismatch, self_fp),
         None => SubResult::empty(self_fp),
