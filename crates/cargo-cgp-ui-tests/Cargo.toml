@@ -17,8 +17,8 @@ publish      = false
 # baseline) and diffs the output against committed `.cgp.stderr` / `.rust.stderr`
 # snapshots. The logic lives in the library so it stays small and testable; tests/ui.rs
 # is a thin entrypoint. The harness shells out to `cargo`/`cargo-cgp`; the driver does every
-# diagnostic transform in-process, so the one dependency is `serde_json`, which reads cargo's
-# JSON message stream for the JSON pass.
+# diagnostic transform in-process, so beside the tool's shared names it needs only
+# `serde_json`, which reads cargo's JSON message stream for the JSON pass.
 [dependencies]
 # The variable that has the front end trust the binaries and the toolchain that the harness gives it.
 cargo-cgp-handshake = { workspace = true }

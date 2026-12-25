@@ -35,7 +35,9 @@ assert_eq!(parse_driver_version(&answer), Some(version));
 ```
 
 The front end refuses a driver whose answer does not match its own release and the installed
-toolchain, since such a driver would crash or misread the compiler's errors.
+toolchain, because the two programs are released together and a driver needs the compiler that built
+it. The crate also names the variable that turns this check off, which the tool's own test harness
+sets.
 
 The crate has no dependencies and links no compiler internals, so it builds and tests on any
 toolchain. It is published so that both programs can depend on it. Its API serves them alone, so it
