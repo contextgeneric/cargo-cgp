@@ -1,0 +1,9 @@
+error[E0599]: [CGP-E030] the trait `CanCount` is used but not declared as a dependency
+  --> src/main.rs:21:10
+   |
+21 |     self.count_all() * 2
+   |          ^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Count)]`
+
+For more information about this error, try `rustc --explain E0599`.

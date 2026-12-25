@@ -227,9 +227,9 @@ pub trait CanPrintTraitBound {
     /// bound writes it: `CanFormatPair<(u32, u64)>`. A parameter without an argument stands by its
     /// name.
     ///
-    /// Each name is without its path. A definition of another crate that is public there under a
-    /// new name alone has that name. Arguments at the end are left out where they equal the
-    /// defaults of their parameters.
+    /// Each name is without its path. A definition of another crate has the name on the shortest
+    /// public path to it, which a re-export can change, whatever name the program imports it by.
+    /// Arguments at the end are left out where they equal the defaults of their parameters.
     ///
     /// Precondition: each parameter of the trait is a type.
     fn print_trait_bound(&self, trait_did: DefId, arguments: &[Option<Ty>]) -> String;

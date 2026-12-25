@@ -155,6 +155,8 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs).
   Its private module `tallies` holds a component whose consumer trait is public under a new name, for
   [`ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`](ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs).
+  Its public module `counts` holds one whose consumer trait the root re-exports under a second name, for
+  [`ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`](ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs).
 - `cgp-test-plain-macros`: attribute macros of a crate with no `cgp` dependency, whose expansions
   fail the way a CGP macro's can. They back
   [`ui/pass-through/generated_lifetime_without_cgp.rs`](ui/pass-through/generated_lifetime_without_cgp.rs)

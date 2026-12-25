@@ -10,7 +10,8 @@
 //! key of that component.
 //!
 //! `CanTally` is re-exported from the private module `tallies` as `Tally`, so a downstream crate
-//! can name that trait only by its new name.
+//! can name that trait only by its new name. `CanCount` is public in the module `counts`, and the
+//! root re-exports it as `Count`.
 
 pub use cgp_test_crate_a as core;
 
@@ -48,3 +49,16 @@ mod tallies {
 }
 
 pub use tallies::CanTally as Tally;
+
+/// A component whose consumer trait has a second name at the root.
+pub mod counts {
+    use cgp::prelude::*;
+
+    /// Counts, as a component whose consumer trait is public under two names.
+    #[cgp_component(Counter)]
+    pub trait CanCount {
+        fn count_all(&self) -> u64;
+    }
+}
+
+pub use counts::CanCount as Count;
