@@ -1,0 +1,59 @@
+[![Crates.io](https://img.shields.io/crates/v/cargo-cgp-rustc-solver.svg)](https://crates.io/crates/cargo-cgp-rustc-solver)
+[![Docs.rs](https://docs.rs/cargo-cgp-rustc-solver/badge.svg)](https://docs.rs/cargo-cgp-rustc-solver)
+
+# cargo-cgp-rustc-solver
+
+**What [`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain, asks of the
+compiler's trait solver.**
+
+Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
+explains the compiler errors that a mistake in wiring them gives. The compiler reports the
+requirement that failed, and often not the one behind it. This crate asks the solver again, one step
+at a time. `holds` says whether a requirement is met, and `impl_where_obligations` lists what the
+impl for it requires in turn:
+
+```rust
+#![feature(rustc_private)]
+
+extern crate rustc_middle;
+
+use cargo_cgp_rustc_solver::{holds, impl_where_obligations};
+use cargo_cgp_rustc_testing::{bound_on, with_subject};
+use rustc_middle::ty::{self, Upcast as _};
+
+let program = "
+    pub trait IsPriced {}
+    pub trait IsSold {}
+    impl<T: IsSold> IsPriced for T {}
+";
+
+with_subject(program, "Subject = u8", |tcx, byte, _| {
+    let asked = ty::Binder::dummy(bound_on(tcx, "IsPriced", [byte])).upcast(tcx);
+    assert!(!holds(tcx, asked));
+
+    // The impl applies, and one of its own requirements is the one that fails.
+    let below = impl_where_obligations(tcx, asked).expect("an impl");
+    let failing: Vec<_> = below.into_iter().filter(|&bound| !holds(tcx, bound)).collect();
+    assert_eq!(failing.len(), 1);
+    assert_eq!(tcx.item_name(failing[0].def_id()).as_str(), "IsSold");
+});
+```
+
+An impl for the type itself is read before one for a type parameter, as the wiring of a provider
+needs. `projected_type` gives the type that an associated type stands for, and `projection_mismatch`
+finds one that is another type than the impl requires. `holds_under` asks with the bounds that a
+definition declares. Every other question is asked without any. No answer depends on a lifetime.
+
+A call can leave a type open. `unknowns_to_placeholders` puts a stand-in for it, so that a
+requirement can be carried from one question to the next, and `may_hold_for_some_unknown` asks
+whether some type in its place could meet the requirement.
+
+The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
+`cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
+`cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This
+crate is published so that the tool's other crates can depend on it. Its API serves those crates
+alone, so it may change in any release. To read CGP's errors this way, install `cargo-cgp` instead.
+
+The [CGP website](https://contextgeneric.dev/) explains how to
+[read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output), and
+teaches CGP itself.

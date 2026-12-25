@@ -3,6 +3,7 @@
 use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
 use cargo_cgp_providers::{HasProviderSlotType, ImplMatcher, ImplMatcherComponent, ProviderSlot};
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_solver::fresh_impl_ref;
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode};
@@ -10,7 +11,6 @@ use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 use crate::resolve::label::render_ty;
-use crate::resolve::query::fresh_impl_ref;
 
 /// Matches one argument at a time, with fresh variables for the impl's parameters.
 #[cgp_impl(new MatchOneArgument)]

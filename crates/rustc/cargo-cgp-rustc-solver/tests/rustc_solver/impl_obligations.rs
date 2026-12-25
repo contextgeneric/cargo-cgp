@@ -5,8 +5,7 @@ use cargo_cgp_facts::{CanReadImplObligations as _, CanReadTraitRef as _};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Upcast as _};
 
-use crate::driver::causes::obligation;
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_solver::support::{obligation, trait_named, with_subject};
 
 /// `Store` is priced by an impl of its own, and any other type by the impl for a parameter. Nothing
 /// is `IsLost`. The impls of the other traits have no bound, a lifetime, a bound over every

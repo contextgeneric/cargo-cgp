@@ -2,12 +2,11 @@
 
 use cargo_cgp_facts::HasObligationType;
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_solver::may_hold_for_some_unknown;
 use cargo_cgp_rustc_spine::trim_unknown_path_tail;
 use cargo_cgp_walk::{OpenLookupTrimmer, OpenLookupTrimmerComponent};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt, Upcast as _};
-
-use crate::resolve::query::may_hold_for_some_unknown;
 
 /// `pred`, an unmet `DelegateComponent` obligation, with any trailing unknown segments trimmed off
 /// a redirect-path key.

@@ -9,6 +9,7 @@ use cargo_cgp_getters::{
 };
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, COPY_VALUE_FN};
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, is_cgp_item};
+use cargo_cgp_rustc_solver::holds;
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{Expr, ExprKind, QPath};
@@ -16,7 +17,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, Upcast as _};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{holds, local_body_exprs};
+use crate::resolve::query::local_body_exprs;
 
 /// Finds the calls of `copy_value` in the HIR. The macro writes its calls with the attribute's
 /// span, so a caret on the attribute comes from the same expansion as the calls.

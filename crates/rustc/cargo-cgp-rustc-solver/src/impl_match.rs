@@ -13,7 +13,7 @@ use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::query::{resolve_fixed_projections, unknowns_to_placeholders, written_order};
+use crate::{resolve_fixed_projections, unknowns_to_placeholders, written_order};
 
 /// The instantiated `where`-clause trait obligations of the impl that would satisfy `obligation`
 /// (its direct dependencies), or `None` when no impl matches at all (so the caller can treat the

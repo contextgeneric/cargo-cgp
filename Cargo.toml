@@ -71,6 +71,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-blanket-traits",
     "crates/rustc/cargo-cgp-rustc-namespaces",
     "crates/rustc/cargo-cgp-rustc-wired-types",
+    "crates/rustc/cargo-cgp-rustc-solver",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -291,6 +292,9 @@ cargo-cgp-rustc-blanket-traits = { version = "0.1.0", path = "crates/rustc/cargo
 cargo-cgp-rustc-namespaces = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-namespaces" }
 # Telling a type that can be a context from a provider and from an ordinary type, by its wiring.
 cargo-cgp-rustc-wired-types = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-wired-types" }
+# Asking the compiler's trait solver whether a requirement holds, what the impl that should meet it
+# requires, and what an associated type is.
+cargo-cgp-rustc-solver = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-solver" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

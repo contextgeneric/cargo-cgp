@@ -72,6 +72,7 @@ cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-impls = { workspace = true }
 cargo-cgp-rustc-macro-impls = { workspace = true }
 cargo-cgp-rustc-namespaces = { workspace = true }
+cargo-cgp-rustc-solver = { workspace = true }
 cargo-cgp-rustc-spine = { workspace = true }
 cargo-cgp-rustc-wired-types = { workspace = true }
 # The text crates that the driver calls itself, each of a single subject.

@@ -3,7 +3,7 @@
 use cargo_cgp_facts::CanResolveProjection as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_solver::support::with_subject;
 
 /// An abstract type that `App` chooses by its wiring and `Bare` by an impl.
 const SHOP: &str = "#[cgp_type]\n\

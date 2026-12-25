@@ -1,4 +1,4 @@
-//! What the compiler's context answers about the parts of a bound.
+//! What the compiler's context answers about a bound on a provider, and about one over a lifetime.
 
 use cargo_cgp_facts::{
     CanBuildObligation as _, CanReadBoundParts as _, CanReadImplObligations as _,
@@ -6,9 +6,7 @@ use cargo_cgp_facts::{
 };
 use rustc_middle::ty::TypeVisitableExt as _;
 
-use crate::driver::causes::obligation;
-use crate::driver::subject::{trait_named, with_subject};
-use crate::driver::walked::clause;
+use crate::rustc_solver::support::{clause, obligation, trait_named, with_subject};
 
 // Property: a bound on a provider is an obligation for the first type that its trait takes, past a
 //   lifetime of the component, with every lifetime erased. A trait without a type has no context.

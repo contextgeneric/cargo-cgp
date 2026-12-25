@@ -1,5 +1,6 @@
 //! Building the seed obligation by unifying the call against the method's signature.
 
+use cargo_cgp_rustc_solver::unknowns_to_placeholders;
 use rustc_hir::Expr;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode, Upcast as _};
@@ -7,7 +8,7 @@ use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::query::{ExprTyper, unify_call_inputs, unknowns_to_placeholders};
+use crate::resolve::query::{ExprTyper, unify_call_inputs};
 
 /// How a call passes its arguments, and how their types are read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

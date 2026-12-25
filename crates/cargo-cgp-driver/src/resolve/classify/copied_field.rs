@@ -13,11 +13,10 @@ use cargo_cgp_item_names::{
     VALUE_GETTER_TRAIT,
 };
 use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
+use cargo_cgp_rustc_solver::{holds, projected_type};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, Upcast as _};
 use rustc_span::sym;
-
-use crate::resolve::query::{holds, projected_type};
 
 /// Recognizes the getter and the getter inside it by their definitions, and reads the obligation's
 /// arguments.

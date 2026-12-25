@@ -1,14 +1,13 @@
 //! `CanCheckHolds` and `CanCheckHoldsUnder` on the compiler's context.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::{CanCheckHolds as _, CanCheckHoldsUnder as _};
 use rustc_middle::ty::{self, Ty, Upcast as _};
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_solver::support::{ReaderCx, trait_named, with_subject};
 
 /// The requirement that `ty` implements the trait named `trait_name`.
 fn requirement<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
+    cx: ReaderCx<'tcx>,
     trait_name: &str,
     ty: Ty<'tcx>,
 ) -> ty::PolyTraitClause<'tcx> {
@@ -25,7 +24,7 @@ fn check_holds(trait_name: &str, alias: &str, expected: bool) {
                  pub trait Anything {}\n\
                  impl<T> Anything for T {}";
     with_subject(items, alias, |cx, ty, _| {
-        // The driver asks about types without their lifetimes.
+        // The tool asks about types without their lifetimes.
         let ty = cx.tcx.erase_and_anonymize_regions(ty);
         let holds = cx.holds(requirement(cx, trait_name, ty));
         assert_eq!(holds, expected, "`{alias}` for `{trait_name}`");

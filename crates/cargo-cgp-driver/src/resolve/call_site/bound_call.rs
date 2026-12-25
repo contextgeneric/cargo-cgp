@@ -4,6 +4,7 @@ use cargo_cgp_leaf::Resolved;
 use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
 use cargo_cgp_rustc_components::is_consumer_trait;
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_solver::{holds, unknowns_to_placeholders};
 use cargo_cgp_rustc_wired_types::is_context_adt;
 use cgp::prelude::*;
 use rustc_errors::codes::{E0271, E0277};
@@ -20,8 +21,7 @@ use crate::resolve::anchors::{
 };
 use crate::resolve::call_site::is_about_call;
 use crate::resolve::query::{
-    ExprTyper, WrittenArg, holds, local_body_exprs, unify_call_inputs, unknowns_to_placeholders,
-    written_args,
+    ExprTyper, WrittenArg, local_body_exprs, unify_call_inputs, written_args,
 };
 use crate::resolve::walk::{ResolveLeaves, class_for};
 

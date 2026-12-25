@@ -3,11 +3,10 @@
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
 use cargo_cgp_providers::{ProvidedTraitFinder, ProvidedTraitFinderComponent};
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_solver::holds;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::holds;
 
 /// Searches every trait, and asks the trait solver about one.
 #[cgp_impl(new SearchEveryTrait)]

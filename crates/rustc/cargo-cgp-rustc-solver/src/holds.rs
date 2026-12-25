@@ -13,7 +13,7 @@ use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCause;
 use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 
-use crate::resolve::query::placeholders_to_infer;
+use crate::unknowns::placeholders_to_infer;
 
 /// Whether `pred` already holds: a dependency that is satisfied and so is not descended into.
 pub fn holds<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitClause<'tcx>) -> bool {

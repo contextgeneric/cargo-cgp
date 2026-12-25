@@ -181,10 +181,11 @@ impl<'a, 'tcx> ExprTyper<'a, 'tcx> {
 
     /// The type of a tuple literal, whose *shape* is written whether or not every element's type
     /// is. An element the typer does not read becomes a fresh variable, which
-    /// [`unknowns_to_placeholders`](super::super::unknowns_to_placeholders) later folds into a
-    /// placeholder with the rest of a seed. Providers destructure their input on the tuple shape
-    /// (`HandleIf`'s `(InputCond, InputBranch)`), so collapsing the whole tuple to one unknown
-    /// would leave such a provider's impl unmatched and hide a cause inside a *known* branch.
+    /// [`unknowns_to_placeholders`](cargo_cgp_rustc_solver::unknowns_to_placeholders) later folds
+    /// into a placeholder with the rest of a seed. Providers destructure their input on the tuple
+    /// shape (`HandleIf`'s `(InputCond, InputBranch)`), so collapsing the whole tuple to one
+    /// unknown would leave such a provider's impl unmatched and hide a cause inside a *known*
+    /// branch.
     fn tuple_ty(&self, elems: &[Expr<'tcx>]) -> Ty<'tcx> {
         let tys: Vec<Ty<'tcx>> = elems
             .iter()

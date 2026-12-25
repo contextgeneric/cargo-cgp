@@ -13,7 +13,8 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode};
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCtxt;
 
-use crate::resolve::query::{holds_projection, impls_concrete_first, match_impl};
+use crate::holds::holds_projection;
+use crate::{impls_concrete_first, match_impl};
 
 /// When the impl that satisfies `pred`'s trait obligation carries an unmet associated-type
 /// projection, return it. The trait bound itself holds then, so the walk reaches the failure only

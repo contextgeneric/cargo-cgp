@@ -6,6 +6,7 @@ use cargo_cgp_cause::{
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, WrapperFailure};
 use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_solver::{holds, match_impl};
 use cargo_cgp_rustc_wired_types::is_context_adt;
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
@@ -18,7 +19,6 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
     unmet_obligation,
 };
-use crate::resolve::query::{holds, match_impl};
 use crate::resolve::walk::ResolveLeaves;
 
 /// The foreign-wrapper anchor: resolves the root cause(s) of a CGP wiring failure reported inside a
@@ -217,7 +217,7 @@ fn consumer_handoff_causes<'tcx>(
 /// (`<App as CanHandleApi<Api>>::Response: Send` → `App: CanHandleApi<Api>`). A projection bound
 /// really rests on the base, and it is concrete even when the projected type itself is not, which
 /// is exactly why the ordinary
-/// [`impl_where_obligations`](crate::resolve::query::impl_where_obligations) (which normalizes,
+/// [`impl_where_obligations`](cargo_cgp_rustc_solver::impl_where_obligations) (which normalizes,
 /// turning the projection into an inference variable it then drops) cannot surface it. `None` when
 /// no impl matches. Matches each impl as `impl_where_obligations` does ([`match_impl`]), in the
 /// order the compiler lists them, but reads the impl's predicates un-normalized so an

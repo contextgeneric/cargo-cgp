@@ -10,12 +10,13 @@ use cargo_cgp_item_names::{
     ERROR_RAISER_TRAIT,
 };
 use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
+use cargo_cgp_rustc_solver::holds;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
 use rustc_span::sym;
 
-use crate::resolve::query::{holds, impl_delegate_type};
+use crate::resolve::query::impl_delegate_type;
 
 /// Recognizes the two traits by their definitions, and reads the arguments of the raiser's.
 #[cgp_impl(new ReadRaiserObligation)]
