@@ -27,11 +27,11 @@ pub fn enclosing_trait_impls(tcx: TyCtxt<'_>, spans: &[Span]) -> Vec<DefId> {
 }
 
 /// Whether one of the diagnostic's primary `spans` is about the impl itself rather than about other
-/// code its methods run: a caret on the impl outside every method body (its header), or a caret on
-/// a call inside a body to a method with the name of one that the impl's trait or a supertrait
-/// declares (a forwarding `self.greet()`, which fails because the supertrait does). An unrelated
-/// error inside a body, such as an `Rc` passed to a `Send` bound, is neither, so it keeps its own
-/// diagnostic. No span is about an impl of another crate.
+/// code its methods run: a caret on the impl outside every body in it (such as its header), or a
+/// caret on a call inside a body to a method with the name of one that the impl's trait or a
+/// supertrait declares (a forwarding `self.greet()`, which fails because the supertrait does). An
+/// unrelated error inside a body, such as an `Rc` passed to a `Send` bound, is neither, so it keeps
+/// its own diagnostic. No span is about an impl of another crate.
 pub fn is_about_impl(tcx: TyCtxt<'_>, impl_did: DefId, trait_did: DefId, spans: &[Span]) -> bool {
     let Some(local) = impl_did.as_local() else {
         return false;
