@@ -10,7 +10,6 @@ mod auto_dispatch_overlap;
 mod body_mistake;
 mod composite_step;
 mod definition;
-mod entry_generics;
 mod getter_copy;
 mod rejected_derive;
 mod trait_misuse;
@@ -21,10 +20,6 @@ pub use auto_dispatch_overlap::ReadWalkClauses;
 pub use body_mistake::*;
 pub use composite_step::*;
 pub use definition::*;
-pub use entry_generics::{
-    DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
-    ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, WalkForParams,
-};
 pub use getter_copy::{AskSolverForCopy, ReadCopyCallsFromHir};
 pub use rejected_derive::ScanLocalEnums;
 pub use trait_misuse::*;

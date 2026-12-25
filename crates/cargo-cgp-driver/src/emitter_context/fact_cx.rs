@@ -26,6 +26,10 @@ use cargo_cgp_rustc_check_tables::{
     CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckSupertrait,
     RecognizeCheckMacroDefinition,
 };
+use cargo_cgp_rustc_entry_generics::{
+    DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
+    ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, WalkForParams,
+};
 use cargo_cgp_rustc_wiring_conflicts::{
     CompareKeysByUnifying, DescribeLookupTrait, ListOrphanImpls, ReadTriggerOfTableParam,
     RecognizeByMacroDefinition, RecognizeIsProviderFor,
@@ -61,19 +65,17 @@ use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
     AskSolverForCopy, AskSolverForFormatting, AskSolverForLogValue, CompareSourceFiles,
-    CountOwnTypeParams, CountPathsInModules, DescribeLookupTraitTrimmed, EraseRegions,
-    FindAmongImplGenerics, FindConsumerOfMarker, FindFirstUse, InstantiateParam, ListImplementors,
-    ListImplsDeclaringParam, PrintAsCompiler, PrintBoundOnSelf, PrintTraitRefTrimmed,
+    CountOwnTypeParams, CountPathsInModules, FindAmongImplGenerics, FindConsumerOfMarker,
+    FindFirstUse, ListImplementors, PrintAsCompiler, PrintBoundOnSelf, PrintTraitRefTrimmed,
     ReadAliasKind, ReadAssociatedItems, ReadBlanketImpls, ReadContextImpls, ReadCopyCallsFromHir,
-    ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadImplsWithContextParam,
-    ReadLogKeyConsts, ReadLogValueCasts, ReadMatchOverCall, ReadMethodsAround,
-    ReadMisusedDependency, ReadOwnGenerics, ReadParamBounds, ReadProjectionClauses,
-    ReadQualifiedCalls, ReadRaiseClauses, ReadReceiverBinding, ReadSignatureOutput,
-    ReadSlotsFromHir, ReadSourceBefore, ReadTextBeforeImpl, ReadTraitClauses, ReadTryDesugarings,
-    ReadUseItems, ReadWalkClauses, RecognizeBlanketByImpls, RecognizeBuilderExpansion,
-    RecognizeEntryTraits, RecognizeErrorTraitByCrate, ScanLocalEnums, SearchDefinitions,
-    SearchMarkerImpls, SearchProviderTraits, SearchTraitFunctions, SearchTraits,
-    UnifyCallWithSignature, WalkForParams,
+    ReadHeaderFromHir, ReadImplsForType, ReadImplsWithContextParam, ReadLogKeyConsts,
+    ReadLogValueCasts, ReadMatchOverCall, ReadMethodsAround, ReadMisusedDependency,
+    ReadOwnGenerics, ReadProjectionClauses, ReadQualifiedCalls, ReadRaiseClauses,
+    ReadReceiverBinding, ReadSignatureOutput, ReadSlotsFromHir, ReadSourceBefore,
+    ReadTextBeforeImpl, ReadTraitClauses, ReadTryDesugarings, ReadUseItems, ReadWalkClauses,
+    RecognizeBlanketByImpls, RecognizeBuilderExpansion, RecognizeErrorTraitByCrate, ScanLocalEnums,
+    SearchDefinitions, SearchMarkerImpls, SearchProviderTraits, SearchTraitFunctions, SearchTraits,
+    UnifyCallWithSignature,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::RustcCache;

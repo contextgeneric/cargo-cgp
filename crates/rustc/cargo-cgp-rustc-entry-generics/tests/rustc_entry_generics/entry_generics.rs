@@ -3,7 +3,6 @@
 //! The harness compiles each source, so every parameter here is bound. The tests ask about the
 //! parameters of impls that the compiler accepts.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_entry_generics::{
     CanDescribeNamespaceByOwnName as _, CanEraseLifetimes as _, CanListImplParams as _,
     CanListNamedParams as _, CanListParamBounds as _, CanListParamImpls as _,
@@ -15,7 +14,7 @@ use rustc_middle::ty::Ty;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_entry_generics::support::{ReaderCx, trait_named, with_subject};
 
 /// A component with a parameter, a generic provider, and a context with a generic entry.
 const SHOP: &str = "use core::marker::PhantomData;\n\
@@ -27,7 +26,7 @@ const SHOP: &str = "use core::marker::PhantomData;\n\
                     pub struct App;\n";
 
 /// The impl behind the one entry of `table`.
-fn only_entry<'tcx>(cx: RustcCx<'_, 'tcx>, table: Ty<'tcx>) -> DefId {
+fn only_entry<'tcx>(cx: ReaderCx<'tcx>, table: Ty<'tcx>) -> DefId {
     let entries = cx.wiring_entries(table);
     let [entry] = &entries[..] else {
         panic!("`{table}` has one entry");
@@ -36,7 +35,7 @@ fn only_entry<'tcx>(cx: RustcCx<'_, 'tcx>, table: Ty<'tcx>) -> DefId {
 }
 
 /// The place of the parameter `name` of the impl `impl_did`.
-fn place_of(cx: RustcCx<'_, '_>, impl_did: DefId, name: &str) -> Span {
+fn place_of(cx: ReaderCx<'_>, impl_did: DefId, name: &str) -> Span {
     let mut params = cx.tcx.generics_of(impl_did).own_params.iter();
     let param = params.find(|param| param.name.as_str() == name);
     cx.tcx.def_span(param.expect("the parameter").def_id)

@@ -12,7 +12,6 @@ pub mod deferred;
 pub mod dispatch_causes;
 pub mod dispatch_overlaps;
 pub mod emitter_core;
-pub mod entry_generics;
 pub mod error_causes;
 pub mod expand;
 pub mod field_causes;
