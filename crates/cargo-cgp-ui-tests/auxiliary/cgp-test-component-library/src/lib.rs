@@ -12,6 +12,9 @@
 //! `CanTally` is re-exported from the private module `tallies` as `Tally`, so a downstream crate
 //! can name that trait only by its new name. `CanCount` is public in the module `counts`, and the
 //! root re-exports it as `Count`.
+//!
+//! `Weigher` and `Parcel` are re-exported from the private module `parcels` under new names, for a
+//! provider trait and an argument that a downstream crate can name only by those.
 
 pub use cgp_test_crate_a as core;
 
@@ -62,3 +65,20 @@ pub mod counts {
 }
 
 pub use counts::CanCount as Count;
+
+mod parcels {
+    use cgp::prelude::*;
+
+    /// Weighs an item, as a component whose provider trait has another name in public.
+    #[cgp_component(Weigher)]
+    pub trait CanWeigh<Item> {
+        fn weigh(&self, item: Item) -> u64;
+    }
+
+    /// An item, with another name in public.
+    pub struct Parcel;
+}
+
+pub use parcels::{
+    Parcel as Package, Weigher as WeightProvider, WeigherComponent as WeightProviderComponent,
+};
