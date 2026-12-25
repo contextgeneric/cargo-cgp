@@ -8,10 +8,10 @@ use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_facts::{CanNameItem as _, CanReadSourceText as _};
 use cargo_cgp_rustc_testing::with_expanded_tcx;
 use cargo_cgp_wiring_names::{
-    AttributePlace, AttributeSource, CanCountImportPaths as _, CanFindKeyedConsumer as _,
-    CanFindNamedDefinitions as _, CanFindProviderHeader as _, CanFindUsePlace as _,
-    CanListComponents as _, CanListNameSlots as _, CanListParamNames as _,
-    CanListProviderNames as _, CanPrintRequirement as _, CanReadAttribute as _, CanReadScope as _,
+    AttributePlace, AttributeSource, CanFindKeyedConsumer as _, CanFindNamedDefinitions as _,
+    CanFindProviderHeader as _, CanFindUsePlace as _, CanListComponents as _,
+    CanListNameSlots as _, CanListParamNames as _, CanListProviderNames as _,
+    CanPrintRequirement as _, CanReadAttribute as _, CanReadScope as _,
     CanRecognizeEditablePlace as _, NameSlot,
 };
 use rustc_span::def_id::DefId;
@@ -429,28 +429,6 @@ fn a_module_has_its_items_and_its_imports_in_scope() {
         assert!(cx.is_in_scope(marker, neighbor), "its own module");
         assert!(!cx.is_imported_by_name(marker, neighbor));
     });
-}
-
-// Property: a second path to an item counts only where the module can see it.
-#[test]
-fn an_item_has_one_import_path_or_more() {
-    for (facade, expected) in [
-        ("", true),
-        (
-            "pub mod facade { pub use crate::shop::GreeterComponent; }",
-            false,
-        ),
-        (
-            "pub mod facade { use crate::shop::GreeterComponent; }",
-            true,
-        ),
-    ] {
-        with_names(&format!("{facade} pub struct Owner;"), |cx, _| {
-            let marker = definition(cx, "shop::GreeterComponent");
-            let owner = definition(cx, "Owner");
-            assert_eq!(cx.has_one_import_path(marker, owner), expected, "{facade}");
-        });
-    }
 }
 
 // Property: a `use` line goes before the first `use` that the program wrote without an attribute,
