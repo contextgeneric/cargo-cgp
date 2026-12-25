@@ -9,6 +9,7 @@ use cargo_cgp_facts::{
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, CGP_IMPL_CONTEXT_PARAM, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait, same_range};
 use cargo_cgp_rustc_impls::local_trait_impls;
+use cargo_cgp_rustc_macro_impls::context_param_span;
 use cargo_cgp_trait_misuse::{
     ArgumentKind, BoundedType, ContextImpl, ContextImplLister, ContextImplListerComponent,
     HasWrittenImplTypes, ImplForType, MissingMarkerRecognizer, MissingMarkerRecognizerComponent,
@@ -23,8 +24,6 @@ use rustc_hir::{
 use rustc_middle::ty::{GenericParamDefKind, Ty, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::context_param_span;
 
 /// Reads the impls from the HIR, which forces no query on an impl.
 #[cgp_impl(new ReadContextImpls)]

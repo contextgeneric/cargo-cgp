@@ -45,6 +45,7 @@ use cargo_cgp_rustc_handle::{
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
 };
+use cargo_cgp_rustc_macro_impls::{ReadContextParam, RecognizeByExpansion};
 use cargo_cgp_rustc_spine::{DecodeSymbolFromTy, RecognizeNilByDefId, SplitPathCons};
 use cargo_cgp_walk::HasResolveCache;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -58,10 +59,10 @@ use crate::resolve::cache::{RustcCache, RustcWalkTypes};
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, DescribeKeyByShortestPath, DescribeKeyTrimmed, ListEntriesFromImpls,
     MatchImplHeader, NameMethodOfStep, NormalizeProjection, PrintErasedTy, PrintTyTrimmed,
-    PrintTyUnerased, ReadCallsFromHir, ReadContextParam, ReadDelegateItem, ReadFirstVariant,
-    ReadMarkerSupertrait, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
-    RecognizeNamespaceByImpls, RecognizeRedirectLookup, RenderRedirectPath, ResolveForwarding,
-    SearchModules, SearchTraitsWithMethod, SkipObligationBinder,
+    PrintTyUnerased, ReadCallsFromHir, ReadDelegateItem, ReadFirstVariant, ReadMarkerSupertrait,
+    ReadWalkName, RecognizeLocalAdt, RecognizeNamespaceByImpls, RecognizeRedirectLookup,
+    RenderRedirectPath, ResolveForwarding, SearchModules, SearchTraitsWithMethod,
+    SkipObligationBinder,
 };
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the

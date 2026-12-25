@@ -45,7 +45,6 @@ pub mod leaf_order;
 pub mod leaves;
 pub mod local_enums;
 pub mod local_types;
-pub mod macro_impls;
 pub mod namespaces;
 pub mod near_misses;
 pub mod order;

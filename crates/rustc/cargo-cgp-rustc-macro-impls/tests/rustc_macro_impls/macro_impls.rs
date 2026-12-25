@@ -1,10 +1,9 @@
 //! The questions on the impls that CGP's macros write, answered by the compiler's context.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::{CanFindContextParam as _, CanRecognizeMacroImpl as _};
 use rustc_span::def_id::DefId;
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_macro_impls::support::{ReaderCx, trait_named, with_subject};
 
 /// Providers from each macro and by hand, a function, a module, and a composite builder.
 const SHOP: &str = "#[cgp_component(Greeter)]\n\
@@ -36,7 +35,7 @@ const SHOP: &str = "#[cgp_component(Greeter)]\n\
 
 /// The one local impl of the trait named `trait_name` for the type named `self_name`, or for a type
 /// parameter when `self_name` is empty.
-fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str, self_name: &str) -> DefId {
+fn impl_of(cx: ReaderCx<'_>, trait_name: &str, self_name: &str) -> DefId {
     let trait_did = trait_named(cx.tcx, trait_name);
     let mut found = cx.tcx.all_impls(trait_did).filter(|&impl_did| {
         let self_ty = cx.tcx.type_of(impl_did).skip_binder();
