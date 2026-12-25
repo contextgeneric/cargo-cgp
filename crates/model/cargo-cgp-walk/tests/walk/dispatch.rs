@@ -2,7 +2,7 @@
 
 use crate::walk::fact_cx::TestTy::{Named, Variants};
 use crate::walk::fact_cx::{TestBound, TestFactCx, TestTy, bound, program};
-use crate::walk::shop::{APP, paths, walk};
+use crate::walk::shop::{APP, field, paths, walk};
 
 /// The step of a walk that tries `first`, a variant with its payload.
 fn step(name: &'static str, payload: &'static str) -> TestBound {
@@ -11,9 +11,15 @@ fn step(name: &'static str, payload: &'static str) -> TestBound {
 
 /// The impls of a dispatch: a step needs the area of its variant's payload, and then the next
 /// step. The variants are `Round`, `Square`, and `Empty`, in this order, and `Empty` has no
-/// payload.
+/// payload. The area of a payload needs a trait of `App` for the empty list.
 fn dispatch(node: TestBound) -> Option<Vec<TestBound>> {
     let area = |payload| bound("HasArea", Named(payload), &[]);
+    if node.trait_name == "HasArea" {
+        return Some(vec![bound("HasUnit", APP, &[Named("Nil")])]);
+    }
+    if node.trait_name == "HasUnit" {
+        return Some(vec![field("unit")]);
+    }
     match node.ty {
         Variants("Round", payload) => Some(vec![area(payload), step("Square", "Square")]),
         Variants("Square", payload) => Some(vec![area(payload), step("Empty", "Nil")]),
@@ -23,7 +29,8 @@ fn dispatch(node: TestBound) -> Option<Vec<TestBound>> {
 }
 
 // Property: a path below a walk's step names the variant whose own bound fails, and no variant
-//   that the walk tried before it. Below a fieldless variant, the cause names the variant.
+//   that the walk tried before it. Below a fieldless variant, the cause names the variant, and each
+//   hop has its empty lists as the `Nil` of the payload. Below another variant they stay.
 #[test]
 fn a_path_names_the_variant_whose_bound_fails() {
     let circle: TestTy = Named("Circle");
@@ -32,12 +39,23 @@ fn a_path_names_the_variant_whose_bound_fails() {
         ..program(dispatch)
     };
     let found = paths(&walk(&cx, step("Round", "Circle")));
-    let square = ["area to Square", "HasArea of Square"];
-    let empty = ["area to Empty", "HasArea of Nil"];
+    let unit = "HasField<unit> of App";
+    let square = [
+        "area to Square",
+        "HasArea of Square",
+        "HasUnit<Product![]> of App",
+        unit,
+    ];
+    let empty = [
+        "area to Empty",
+        "HasArea of Nil",
+        "HasUnit<Nil> of App",
+        unit,
+    ];
     assert_eq!(found, [square, empty]);
     let result = walk(&cx, step("Round", "Circle"));
     let leaves: Vec<_> = result.causes.iter().map(|cause| &*cause.leaf).collect();
-    assert_eq!(leaves, ["HasArea of Square", "HasArea of Nil for Empty"]);
+    assert_eq!(leaves, [unit, "HasField<unit> of App for Empty"]);
 }
 
 // Property: a step whose cause is an associated type of its own names its variant too, and any

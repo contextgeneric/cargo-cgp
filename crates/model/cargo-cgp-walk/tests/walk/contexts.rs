@@ -1,13 +1,14 @@
 //! The context that a node is about, and which requirements belong to it.
 
-use cargo_cgp_walk::{CanJudgeObligation as _, CanWalk as _};
+use cargo_cgp_walk::{CanJudgeObligation as _, CanKeepNode as _, CanWalk as _};
 
 use crate::walk::fact_cx::TestTy::{Builder, Named};
 use crate::walk::fact_cx::{TestBound, TestTy, bound, program};
-use crate::walk::shop::APP;
+use crate::walk::shop::{APP, paths, walk};
 
 const INNER: TestTy = Named("Inner");
 const EMPTY: TestTy = Builder("Inner");
+const U8: TestTy = Named("u8");
 
 // Property: a consumer trait on another type that can be a context is about that type, and so is
 //   the provider trait of the type that a partial value builds, for that value. Anything else is
@@ -18,7 +19,7 @@ fn a_consumer_trait_is_about_its_own_context() {
     let cases = [
         (APP, bound("CanGreet", APP, &[]), APP),
         (APP, bound("CanGreet", INNER, &[]), INNER),
-        (APP, bound("CanGreet", Named("u8"), &[]), APP),
+        (APP, bound("CanGreet", U8, &[]), APP),
         (APP, bound("HasName", INNER, &[]), APP),
         (APP, bound("Greeter", INNER, &[APP]), APP),
         (EMPTY, bound("Greeter", INNER, &[EMPTY]), INNER),
@@ -31,6 +32,29 @@ fn a_consumer_trait_is_about_its_own_context() {
     for (above, node, about) in cases {
         assert_eq!(cx.rooted_context(node, above), about, "{node:?}");
     }
+}
+
+// Property: the walk follows a consumer trait on another context for that one. The provider of its
+//   entry is then routing, which has no hop, and the result is kept for that context alone, where
+//   a walk that starts there finds it.
+#[test]
+fn a_consumer_trait_is_followed_for_its_own_context() {
+    let on_inner = bound("CanShow", INNER, &[U8]);
+    let cx = program(|node| match (node.trait_name, node.ty) {
+        ("HasPartner", APP) => Some(vec![bound("CanShow", INNER, &[U8])]),
+        ("CanShow", INNER) => Some(vec![bound("Shower", INNER, &[INNER, U8])]),
+        ("Shower", INNER) => Some(vec![bound("DelegateComponent", INNER, &[U8])]),
+        _ => None,
+    });
+    let path = [
+        "HasPartner of App",
+        "CanShow<u8> of Inner",
+        "DelegateComponent<u8> of Inner",
+    ];
+    assert_eq!(paths(&walk(&cx, bound("HasPartner", APP, &[]))), [path]);
+    let kept = cx.kept_node(&(on_inner, INNER)).expect("a kept result");
+    assert_eq!(paths(&kept), [&path[1..]]);
+    assert!(cx.kept_node(&(on_inner, APP)).is_none());
 }
 
 /// The requirements that the walk reads, with what it makes of each: whether it belongs to the

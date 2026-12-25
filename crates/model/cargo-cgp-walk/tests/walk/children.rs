@@ -2,7 +2,7 @@
 
 use cargo_cgp_walk::{CanFindMissingWiring as _, CanSelectChildren as _, CanWalk as _, NodeStep};
 
-use crate::walk::fact_cx::TestTy::{Named, Open};
+use crate::walk::fact_cx::TestTy::{Named, Open, Pair};
 use crate::walk::fact_cx::{Impls, TestBound, TestFactCx, TestTy, bound, program};
 use crate::walk::shop::{APP, causes, field, paths, shop, shown, walk};
 
@@ -57,15 +57,40 @@ fn a_requirement_without_an_impl_is_the_cause() {
     assert_eq!(paths(&below), [[cause]]);
 }
 
-// Property: a dead-end of the routing is no cause, and it cuts nothing.
+// Property: a requirement that is a dead-end of the routing, or for which no case has a cause, is
+//   left out, one of an associated type alike. The causes beside it stay, and nothing is cut.
 #[test]
-fn a_dead_end_is_left_out() {
-    let cx = TestFactCx {
-        dead_ends: vec![field("name")],
-        ..program(shop)
-    };
-    let result = walk(&cx, shown(Named("Named")));
-    assert!(result.causes.is_empty() && !result.incomplete);
+fn a_requirement_that_is_no_cause_is_left_out() {
+    let unit = bound("HasUnit", APP, &[]);
+    let left_out = vec![field("name"), unit];
+    let (name, size) = ("HasField<name> of App", "HasField<size> of App");
+    for (dead_ends, unclaimed, of_pair, of_held) in [
+        (
+            vec![],
+            vec![],
+            vec![name, size],
+            vec!["HasUnit of App is no u8"],
+        ),
+        (left_out.clone(), vec![], vec![size], vec![]),
+        (vec![], left_out, vec![size], vec![]),
+    ] {
+        let cx = TestFactCx {
+            dead_ends,
+            unclaimed,
+            mismatches: vec![(shown(Named("Held")), unit)],
+            ..program(shop)
+        };
+        let result = walk(&cx, shown(Pair("Named", "Spare")));
+        assert_eq!(causes(&result), of_pair);
+        assert!(!result.incomplete);
+        let cx = TestFactCx {
+            holding: vec![bound("Shower", APP, &[APP, Named("Held")])],
+            ..cx
+        };
+        let result = walk(&cx, shown(Named("Held")));
+        assert_eq!(causes(&result), of_held);
+        assert!(!result.incomplete);
+    }
 }
 
 // Property: a cause on a type that the call leaves open is left out, a requirement and the

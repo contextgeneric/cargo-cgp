@@ -1,7 +1,7 @@
 //! A fact context that answers from a small program, in place of the compiler.
 
 use cargo_cgp_cause::{
-    DepNode, FieldlessVariantNamer, FieldlessVariantNamerComponent, HasLeafType,
+    DepNode, EMPTY_PRODUCT, FieldlessVariantNamer, FieldlessVariantNamerComponent, HasLeafType,
     LeafTypeProviderComponent, Subject,
 };
 use cargo_cgp_claim::Claim;
@@ -89,6 +89,8 @@ pub struct TestFactCx {
     pub hand_wired: Vec<TestTy>,
     /// The requirements that are dead-ends of the routing.
     pub dead_ends: Vec<TestBound>,
+    /// The requirements for which no case has a cause.
+    pub unclaimed: Vec<TestBound>,
     /// The look-ups whose key has an open end, with the one that an entry could answer.
     pub trimmed: Vec<(TestBound, TestBound)>,
     pub depth_cap: u32,
@@ -105,6 +107,7 @@ pub fn program(impls: Impls) -> TestFactCx {
         own_causes: Vec::new(),
         hand_wired: Vec::new(),
         dead_ends: Vec::new(),
+        unclaimed: Vec::new(),
         trimmed: Vec::new(),
         depth_cap: 20,
         cache: ResolveCache::default(),
@@ -119,9 +122,10 @@ impl HasResolveCache for TestFactCx {
     }
 }
 
-/// The text of `ty`.
+/// The text of `ty`. The empty list reads as the driver writes it.
 pub fn text(ty: TestTy) -> String {
     match ty {
+        Named("Nil") => EMPTY_PRODUCT.to_owned(),
         Named(name) => name.to_owned(),
         Builder(name) => format!("builder of {name}"),
         Nested(0) => "Grow".to_owned(),
@@ -514,6 +518,7 @@ impl LeafCaseClassifier {
     fn classify_leaf_case(
         &self,
         #[implicit] dead_ends: &Vec<TestBound>,
+        #[implicit] unclaimed: &Vec<TestBound>,
         bound: TraitRef,
         _context: Ty,
         _parent: Option<TraitRef>,
@@ -521,6 +526,9 @@ impl LeafCaseClassifier {
     ) -> Option<Claim<Leaf>> {
         if dead_ends.contains(&bound) {
             return Some(Claim::Drop);
+        }
+        if unclaimed.contains(&bound) {
+            return None;
         }
         let cause = unmet(bound);
         Some(Claim::Take(match mismatch {
