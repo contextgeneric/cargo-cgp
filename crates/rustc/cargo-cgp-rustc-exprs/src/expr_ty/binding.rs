@@ -6,7 +6,7 @@ use rustc_middle::ty::{self, Ty};
 use rustc_span::def_id::DefId;
 
 use super::ExprTyper;
-use crate::resolve::query::{declared_binding_ty, lower_hir_ty};
+use crate::{declared_binding_ty, lower_hir_ty};
 
 impl<'tcx> ExprTyper<'_, 'tcx> {
     /// The type of the binding a path resolves to, references kept. A `let` gives its annotation,

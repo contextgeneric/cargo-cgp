@@ -5,7 +5,7 @@ use rustc_infer::infer::{BoundRegionConversionTime, InferCtxt};
 use rustc_middle::ty::Ty;
 use rustc_span::DUMMY_SP;
 
-use crate::resolve::query::{ExprTyper, local_binding, param_declared_input_binder};
+use crate::{ExprTyper, local_binding, param_declared_input_binder};
 
 /// The type an argument expression has without typeck: the type [`ExprTyper`] reads, or, for a path
 /// to a fn parameter whose written type the typer does not lower, such as a type parameter, the

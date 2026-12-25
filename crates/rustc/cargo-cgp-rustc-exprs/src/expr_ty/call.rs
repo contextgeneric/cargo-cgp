@@ -8,7 +8,7 @@ use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 use super::ExprTyper;
-use crate::resolve::query::{lower_hir_ty, peel_hir_refs, unify_call_inputs};
+use crate::{lower_hir_ty, peel_hir_refs, unify_call_inputs};
 
 impl<'tcx> ExprTyper<'_, 'tcx> {
     /// The type of a call: a function or a tuple constructor named by path

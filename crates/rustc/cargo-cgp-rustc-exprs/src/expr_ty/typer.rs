@@ -8,7 +8,8 @@ use rustc_span::{DUMMY_SP, sym};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 use super::method::method_turbofish;
-use crate::resolve::query::{instantiate_written, item_ty, lower_const_lit, written_args};
+use crate::lower::{instantiate_written, item_ty, lower_const_lit};
+use crate::written_args;
 
 /// The expression typer. It reads in the inference context its caller supplies, so a part of a type
 /// that it does not read becomes a fresh variable of that context. The caller then resolves the

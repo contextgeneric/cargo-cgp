@@ -5,6 +5,10 @@
 use cargo_cgp_facts::{HasBodyCallTypes, HasCallType, HasDefIdType, HasTyType, WrittenType};
 use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
 use cargo_cgp_rustc_bodies::written_type;
+use cargo_cgp_rustc_exprs::{
+    binding_let_annotation, call_fixed_arguments, local_binding, param_declared_input,
+    peel_hir_refs,
+};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
@@ -20,10 +24,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::Symbol;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{
-    binding_let_annotation, call_fixed_arguments, local_binding, param_declared_input,
-    peel_hir_refs, trait_items_named,
-};
+use crate::resolve::query::trait_items_named;
 
 /// Reads the declaration of the receiver's binding, an annotation in the HIR or a parameter in the
 /// signature of its function.

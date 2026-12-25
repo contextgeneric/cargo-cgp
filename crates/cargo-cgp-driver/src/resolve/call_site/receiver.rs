@@ -1,12 +1,11 @@
 //! Reading the context type off the call's receiver expression.
 
 use cargo_cgp_rustc_bodies::local_body_exprs;
+use cargo_cgp_rustc_exprs::ExprTyper;
 use rustc_hir::Expr;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode};
 use rustc_span::Span;
-
-use crate::resolve::query::ExprTyper;
 
 /// The context type a call's receiver expression names: the *receiver* carries the context in a
 /// consumer-method call, so this is the anchor's one source of it. [`ExprTyper`] reads the

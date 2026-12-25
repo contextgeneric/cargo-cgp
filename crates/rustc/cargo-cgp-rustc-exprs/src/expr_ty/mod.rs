@@ -6,4 +6,4 @@ mod call;
 mod method;
 mod typer;
 
-pub use typer::*;
+pub use typer::ExprTyper;

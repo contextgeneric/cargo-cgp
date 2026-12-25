@@ -11,7 +11,7 @@ use rustc_span::{DUMMY_SP, Symbol};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 use super::ExprTyper;
-use crate::resolve::query::{lower_hir_ty, unify_call_inputs};
+use crate::{lower_hir_ty, unify_call_inputs};
 
 /// A function a call by name could resolve to.
 #[derive(Clone, Copy)]

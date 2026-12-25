@@ -8,30 +8,18 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/expression-typer.md` for the
 //! reading of an expression's type.
 
-mod argument_ty;
-mod binding;
-mod call_fixed_arguments;
 mod check_impl;
-mod expr_ty;
 mod impl_delegate_type;
 mod import_path;
-mod lower;
 mod namespace_delegate;
 mod trait_items_named;
 mod traits_with_method;
-mod unify_call_inputs;
 mod wiring_entries;
 
-pub use argument_ty::*;
-pub use binding::*;
-pub use call_fixed_arguments::*;
 pub use check_impl::*;
-pub use expr_ty::*;
 pub use impl_delegate_type::*;
 pub use import_path::*;
-pub use lower::*;
 pub use namespace_delegate::*;
 pub use trait_items_named::*;
 pub use traits_with_method::*;
-pub use unify_call_inputs::*;
 pub use wiring_entries::*;

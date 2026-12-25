@@ -19,6 +19,7 @@ use cargo_cgp_item_names::{
     LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
 };
 use cargo_cgp_rustc_bodies::local_body_exprs;
+use cargo_cgp_rustc_exprs::ExprTyper;
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait, is_cgp_item};
 use cargo_cgp_rustc_impls::enclosing_trait_impl;
 use cargo_cgp_rustc_solver::{holds, holds_under};
@@ -30,8 +31,6 @@ use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol, sym};
-
-use crate::resolve::query::ExprTyper;
 
 /// What is around the expression `expr`.
 fn body_site<'tcx>(tcx: TyCtxt<'tcx>, expr: HirId) -> BodySite<RustcFactTypes<'tcx>> {

@@ -7,7 +7,7 @@ use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::query::{argument_ty, unify_call_inputs};
+use crate::{argument_ty, unify_call_inputs};
 
 /// The type each of `params` takes in a call to `method_did` with `args`, or `None` for a parameter
 /// the call leaves unknown or fixes to a type a written bound cannot hold.

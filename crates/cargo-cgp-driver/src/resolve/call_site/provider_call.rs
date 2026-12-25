@@ -3,6 +3,7 @@
 use cargo_cgp_leaf::Resolved;
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_components::is_provider_trait;
+use cargo_cgp_rustc_exprs::{lower_hir_ty, peel_hir_refs};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_solver::holds;
 use cargo_cgp_rustc_wired_types::carries_wiring;
@@ -17,7 +18,7 @@ use crate::resolve::anchors::{
     unmet_obligation,
 };
 use crate::resolve::call_site::{CallForm, is_about_call, seed_from_call};
-use crate::resolve::query::{lower_hir_ty, peel_hir_refs, trait_items_named};
+use crate::resolve::query::trait_items_named;
 use crate::resolve::walk::ResolveProviderLeaves;
 
 /// The provider-call anchor: resolves a failing call to a provider trait's method through the

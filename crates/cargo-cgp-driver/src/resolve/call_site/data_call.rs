@@ -4,6 +4,7 @@ use cargo_cgp_cause::CanRecognizeDataState;
 use cargo_cgp_leaf::{Leaf, Resolved};
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_data_traits::is_data_operation;
+use cargo_cgp_rustc_exprs::{lower_hir_ty, peel_hir_refs};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_solver::holds;
 use cgp::prelude::*;
@@ -17,7 +18,7 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
 };
 use crate::resolve::call_site::{CallForm, is_about_call, receiver_context, seed_from_call};
-use crate::resolve::query::{lower_hir_ty, peel_hir_refs, trait_items_named};
+use crate::resolve::query::trait_items_named;
 use crate::resolve::walk::{ResolveLeaves, class_for};
 
 /// The data-call anchor: a call to one of CGP's extensible-data operations. A mismatched argument

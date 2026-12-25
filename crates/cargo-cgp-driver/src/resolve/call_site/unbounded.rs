@@ -4,6 +4,7 @@ use cargo_cgp_bounds::UnboundedParameter;
 use cargo_cgp_cause::{CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType};
 use cargo_cgp_facts::CallTrait;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
+use cargo_cgp_rustc_exprs::{declared_binding_ty, local_binding, peel_hir_refs};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_render::render_ty;
 use cgp::prelude::*;
@@ -13,9 +14,7 @@ use rustc_middle::ty::{self, Upcast as _};
 
 use crate::resolve::call_site::MethodCall;
 use crate::resolve::label::label_for;
-use crate::resolve::query::{
-    declared_binding_ty, local_binding, peel_hir_refs, traits_with_method,
-};
+use crate::resolve::query::traits_with_method;
 
 /// The cause of a consumer-method call whose receiver is a binding typed by a type parameter of
 /// the enclosing item (`context.greet()` for `context: &Context` in `fn run<Context>`), when the

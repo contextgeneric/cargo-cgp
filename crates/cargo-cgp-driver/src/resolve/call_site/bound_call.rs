@@ -4,6 +4,7 @@ use cargo_cgp_leaf::Resolved;
 use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_components::is_consumer_trait;
+use cargo_cgp_rustc_exprs::{ExprTyper, WrittenArg, unify_call_inputs, written_args};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_solver::{holds, unknowns_to_placeholders};
 use cargo_cgp_rustc_wired_types::is_context_adt;
@@ -21,7 +22,6 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
 };
 use crate::resolve::call_site::is_about_call;
-use crate::resolve::query::{ExprTyper, WrittenArg, unify_call_inputs, written_args};
 use crate::resolve::walk::{ResolveLeaves, class_for};
 
 /// The bound-call anchor: resolves a failing `where` bound of a generic function at a call that
