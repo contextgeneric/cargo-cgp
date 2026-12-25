@@ -1,0 +1,137 @@
+//! What the decisions on an undeclared requirement or abstract type ask of the compiler.
+
+use cargo_cgp_facts::{HasDefIdType, HasObligationType, HasSpanType, HasTyType};
+use cgp::prelude::*;
+
+/// What a decision reads of a definition and of a trait, over the context's types.
+#[cgp_module(HasDefinitionTypes)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty, HasObligationType.Obligation)]
+pub mod definition_types {
+    use cargo_cgp_byte_range::ByteRange;
+
+    use super::{HasDefIdType, HasObligationType, HasTyType};
+
+    /// A trait impl that declares the parameter `__Context__`, by its places in the source.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct ContextParamImpl {
+        /// The impl.
+        pub impl_did: DefId,
+        /// The whole impl.
+        pub range: ByteRange,
+        /// The parameter, which stands where the macro behind the impl was called.
+        pub context_param: ByteRange,
+        /// The body of each method.
+        pub method_bodies: Vec<ByteRange>,
+    }
+
+    /// A trait bound that a trait declares, for the types that an impl gives the trait.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub struct TraitRequirement {
+        /// The bound.
+        pub obligation: Obligation,
+        /// The trait that it asks for.
+        pub trait_did: DefId,
+        /// The type that it is on.
+        pub bounded: Ty,
+    }
+
+    /// The impl or the trait that a method belongs to.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum MethodOwner {
+        /// An impl, of a trait or of a type's own methods.
+        Impl(DefId),
+        /// The trait that declares the method.
+        Trait(DefId),
+    }
+}
+
+/// Listing the impls that a macro of CGP gives a context of its own.
+#[cgp_component(ContextParamImplLister)]
+#[use_type(HasDefinitionTypes.ContextParamImpl)]
+pub trait CanListContextParamImpls {
+    /// Every trait impl of this crate that declares a type parameter named `__Context__`, whoever
+    /// wrote it, in the order in which the items of the expanded program stand.
+    fn context_param_impls(&self) -> Vec<ContextParamImpl>;
+}
+
+/// Listing what a trait requires of an impl.
+#[cgp_component(TraitRequirementLister)]
+#[use_type(HasDefIdType.DefId, HasDefinitionTypes.TraitRequirement)]
+pub trait CanListTraitRequirements {
+    /// The trait bounds that the trait of the impl `impl_did` declares, its supertraits among them,
+    /// written over the parameters of the impl. The constraint on an associated type, such as
+    /// `Error = String`, is left out.
+    ///
+    /// Precondition: `impl_did` is the impl of a trait.
+    fn trait_requirements(&self, impl_did: DefId) -> Vec<TraitRequirement>;
+}
+
+/// Writing a bound on the context.
+#[cgp_component(ContextBoundPrinter)]
+#[use_type(HasObligationType.Obligation, HasTyType.Ty)]
+pub trait CanPrintContextBound {
+    /// The trait of `obligation` with its arguments, as a bound writes it: `TagFor<u32>`. Each
+    /// `context` among the arguments reads as `Self`.
+    ///
+    /// Each name is without its path. A definition of another crate has the name on the shortest
+    /// public path to it, which a re-export can change, whatever name the program imports it by.
+    /// Arguments at the end are left out where they equal the defaults of their parameters.
+    fn print_context_bound(&self, obligation: Obligation, context: Ty) -> String;
+}
+
+/// Finding the definitions around a place.
+#[cgp_component(MethodOwnerLister)]
+#[use_type(HasSpanType.Span, HasDefinitionTypes.MethodOwner)]
+pub trait CanListMethodOwners {
+    /// What each method of this crate belongs to whose signature or body holds `caret`, once for
+    /// each such method: those that traits declare first, and then those of impls. Several can hold
+    /// one place, since a macro can copy a method into more than one item.
+    ///
+    /// The answer reads the program's source alone, so it can be asked while the compiler still
+    /// works out the item.
+    fn method_owners_at(&self, caret: Span) -> Vec<MethodOwner>;
+}
+
+/// Listing the impls of a trait that cover every type.
+#[cgp_component(BlanketImplLister)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanListBlanketImpls {
+    /// The impls of the trait `trait_did` for a type parameter, in this crate and others.
+    fn blanket_impls(&self, trait_did: DefId) -> Vec<DefId>;
+}
+
+/// Listing the items of a trait.
+#[cgp_component(AssociatedItemLister)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanListAssociatedItems {
+    /// The functions, types, and constants that the trait `trait_did` declares itself, in the order
+    /// of the declaration. A method that returns an `impl Trait` gives a type beside it.
+    fn associated_items(&self, trait_did: DefId) -> Vec<DefId>;
+
+    /// The names of the associated types that the trait `trait_did` declares itself, in the order
+    /// of the declaration.
+    ///
+    /// Precondition: no method of the trait returns an `impl Trait` or is an `async fn`. The
+    /// compiler gives the trait a type without a name for each, and the reader panics on it.
+    fn associated_types(&self, trait_did: DefId) -> Vec<String>;
+}
+
+/// Finding traits by a name.
+#[cgp_component(TraitSearcher)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanSearchTraits {
+    /// The traits, in this crate and others, whose declaration names them `name`, whatever name the
+    /// program imports them by.
+    fn traits_named(&self, name: &str) -> Vec<DefId>;
+
+    /// The traits, in this crate and others, that declare an associated type named `name`.
+    fn traits_with_type(&self, name: &str) -> Vec<DefId>;
+}
+
+/// Reading what the program has before a place.
+#[cgp_component(PrecedingTextReader)]
+#[use_type(HasSpanType.Span)]
+pub trait CanReadPrecedingText {
+    /// The text of the file from its start up to `span`, or `None` when the source is not at hand.
+    fn text_before(&self, span: Span) -> Option<String>;
+}

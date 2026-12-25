@@ -9,7 +9,9 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_check_tables::CheckMacroReaderComponent;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
-use cargo_cgp_facts::{ByteRangeReaderComponent, SpanTypeProviderComponent};
+use cargo_cgp_facts::{
+    ByteRangeReaderComponent, DefIdTypeProviderComponent, SpanTypeProviderComponent,
+};
 use cargo_cgp_leaf::{Leaf, ResolvedClass};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
@@ -84,6 +86,7 @@ delegate_components! {
         [
             DiagnosticTypeProviderComponent,
             SpanTypeProviderComponent,
+            DefIdTypeProviderComponent,
             DiagnosticReaderComponent,
             MessageSearcherComponent,
             SpanReaderComponent,

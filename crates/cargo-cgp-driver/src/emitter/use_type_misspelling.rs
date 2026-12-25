@@ -4,13 +4,14 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_undeclared_requirements::{unresolved_assoc_type, use_type_misspelling_help};
 use cgp::prelude::*;
 use rustc_errors::codes::E0576;
 use rustc_errors::{CodeSuggestion, Sublevel};
 use rustc_span::Span;
 
-use crate::detect;
+use crate::detect::ClassifyUseTypeMisspelling;
 use crate::emitter::buffer::BufEntry;
 use crate::emitter::buffer_pass::buffer_pass;
 use crate::emitter::edit::{main_message_text, retain_suggestions, subdiag};
@@ -20,10 +21,10 @@ use crate::resolve::query::{HasTcx, links_cgp};
 /// produced. Call once name resolution is over. A panic in the detection leaves every diagnostic as
 /// rustc wrote it.
 #[cgp_fn]
-#[uses(HasTcx<'tcx>)]
+#[uses(HasTcx<'tcx>, ClassifyUseTypeMisspelling)]
+#[use_type(HasSpanType.{Span = Span})]
 pub fn reshape_use_type_misspellings<'tcx>(&self) {
-    let tcx = self.tcx();
-    if !links_cgp(tcx) {
+    if !links_cgp(self.tcx()) {
         return;
     }
     buffer_pass(
@@ -32,7 +33,7 @@ pub fn reshape_use_type_misspellings<'tcx>(&self) {
             candidates
                 .iter()
                 .map(|(_, span, type_name, trait_name, notes)| {
-                    detect::detect_use_type_misspelling(tcx, *span, type_name, trait_name, notes)
+                    self.classify_use_type_misspelling(*span, type_name, trait_name, notes)
                 })
                 .collect::<Vec<_>>()
         },

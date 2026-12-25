@@ -6,6 +6,7 @@ use cargo_cgp_rewrite::ComponentNameMap;
 use cargo_cgp_trait_misuse::CgpImplMisuses;
 use cgp::prelude::*;
 use rustc_span::Span;
+use rustc_span::def_id::DefId;
 
 use crate::component_map::build_name_map_from_tls;
 use crate::emitter::UnimportedMemory;
@@ -47,7 +48,7 @@ pub struct EmitterMemory {
     /// [`HasMacrolessProviders`](cargo_cgp_trait_misuse::HasMacrolessProviders).
     macroless_providers: Vec<String>,
     /// The memory behind [`HasUnimportedMemory`](crate::emitter::HasUnimportedMemory).
-    unimported_memory: UnimportedMemory,
+    unimported_memory: UnimportedMemory<DefId>,
 }
 
 impl Default for EmitterMemory {

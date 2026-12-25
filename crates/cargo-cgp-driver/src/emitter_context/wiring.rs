@@ -12,7 +12,9 @@ use cargo_cgp_check_tables::{
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_entry_generics::{EntryParametersStage, GenericDefaultImplStage, LoopKeyStage};
-use cargo_cgp_facts::{ByteRangeReaderComponent, SpanTypeProviderComponent};
+use cargo_cgp_facts::{
+    ByteRangeReaderComponent, DefIdTypeProviderComponent, SpanTypeProviderComponent,
+};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
@@ -33,6 +35,7 @@ use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::Span;
+use rustc_span::def_id::DefId;
 
 use crate::detect::ReadCheckMacroOfExpansion;
 use crate::emitter::{
@@ -57,6 +60,7 @@ delegate_components! {
     SharedEmitterComponents {
         DiagnosticTypeProviderComponent: UseType<DiagInner>,
         SpanTypeProviderComponent: UseType<Span>,
+        DefIdTypeProviderComponent: UseType<DefId>,
         [
             DiagnosticReaderComponent,
             MessageSearcherComponent,
