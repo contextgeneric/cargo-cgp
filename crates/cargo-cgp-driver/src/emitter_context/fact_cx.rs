@@ -22,6 +22,10 @@ use cargo_cgp_entry_generics::{
 use cargo_cgp_facts::MisusedDependencyRecognizerComponent;
 use cargo_cgp_getters::{CopiedReturnListerComponent, CopyCheckerComponent};
 use cargo_cgp_rejected_derives::LocalEnumListerComponent;
+use cargo_cgp_rustc_wiring_conflicts::{
+    CompareKeysByUnifying, DescribeLookupTrait, ListOrphanImpls, ReadTriggerOfTableParam,
+    RecognizeByMacroDefinition, RecognizeIsProviderFor,
+};
 use cargo_cgp_stage::{FactCxBuilder, FactCxBuilderComponent};
 use cargo_cgp_trait_misuse::{
     ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
@@ -52,23 +56,21 @@ use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    AskSolverForCopy, AskSolverForFormatting, AskSolverForLogValue, CompareKeysByUnifying,
-    CompareSourceFiles, CountConsumerGenerics, CountOwnTypeParams, CountPathsInModules,
-    DescribeLookupTrait, DescribeLookupTraitTrimmed, EraseRegions, FindAmongImplGenerics,
-    FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam, ListImplementors,
-    ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, PrintAsCompiler,
-    PrintBoundOnSelf, PrintTraitRefTrimmed, ReadAliasKind, ReadAssociatedItems, ReadBlanketImpls,
-    ReadCheckSupertrait, ReadContextImpls, ReadCopyCallsFromHir, ReadHeaderFromHir,
-    ReadImplGenerics, ReadImplsForType, ReadImplsWithContextParam, ReadLogKeyConsts,
-    ReadLogValueCasts, ReadMatchOverCall, ReadMethodsAround, ReadMisusedDependency,
-    ReadOwnGenerics, ReadParamBounds, ReadProjectionClauses, ReadQualifiedCalls, ReadRaiseClauses,
-    ReadReceiverBinding, ReadSignatureOutput, ReadSlotsFromHir, ReadSourceBefore,
-    ReadTextBeforeImpl, ReadTraitClauses, ReadTriggerOfTableParam, ReadTryDesugarings,
+    AskSolverForCopy, AskSolverForFormatting, AskSolverForLogValue, CompareSourceFiles,
+    CountConsumerGenerics, CountOwnTypeParams, CountPathsInModules, DescribeLookupTraitTrimmed,
+    EraseRegions, FindAmongImplGenerics, FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse,
+    InstantiateParam, ListImplementors, ListImplsDeclaringParam, MatchProviderImpls,
+    PrintAsCompiler, PrintBoundOnSelf, PrintTraitRefTrimmed, ReadAliasKind, ReadAssociatedItems,
+    ReadBlanketImpls, ReadCheckSupertrait, ReadContextImpls, ReadCopyCallsFromHir,
+    ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadImplsWithContextParam,
+    ReadLogKeyConsts, ReadLogValueCasts, ReadMatchOverCall, ReadMethodsAround,
+    ReadMisusedDependency, ReadOwnGenerics, ReadParamBounds, ReadProjectionClauses,
+    ReadQualifiedCalls, ReadRaiseClauses, ReadReceiverBinding, ReadSignatureOutput,
+    ReadSlotsFromHir, ReadSourceBefore, ReadTextBeforeImpl, ReadTraitClauses, ReadTryDesugarings,
     ReadUseItems, ReadWalkClauses, RecognizeBlanketByImpls, RecognizeBuilderExpansion,
-    RecognizeByMacroDefinition, RecognizeCheckMacroDefinition, RecognizeEntryTraits,
-    RecognizeErrorTraitByCrate, RecognizeIsProviderFor, ScanLocalEnums, SearchDefinitions,
-    SearchMarkerImpls, SearchProviderTraits, SearchTraitFunctions, SearchTraits,
-    UnifyCallWithSignature, WalkForParams,
+    RecognizeCheckMacroDefinition, RecognizeEntryTraits, RecognizeErrorTraitByCrate,
+    ScanLocalEnums, SearchDefinitions, SearchMarkerImpls, SearchProviderTraits,
+    SearchTraitFunctions, SearchTraits, UnifyCallWithSignature, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::RustcCache;

@@ -5,7 +5,6 @@ pub mod causes;
 pub mod cgp_impl_misuse;
 pub mod check_tables;
 pub mod composite_steps;
-pub mod conflicts;
 pub mod containment;
 pub mod copied_field_causes;
 pub mod crate_facts;

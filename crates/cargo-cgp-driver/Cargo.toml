@@ -99,6 +99,7 @@ cargo-cgp-rustc-use-site-anchors = { workspace = true }
 cargo-cgp-rustc-walk = { workspace = true }
 cargo-cgp-rustc-wired-types = { workspace = true }
 cargo-cgp-rustc-wiring = { workspace = true }
+cargo-cgp-rustc-wiring-conflicts = { workspace = true }
 cargo-cgp-rustc-wiring-entries = { workspace = true }
 # The text crates that the driver calls itself, each of a single subject.
 cargo-cgp-byte-range = { workspace = true }

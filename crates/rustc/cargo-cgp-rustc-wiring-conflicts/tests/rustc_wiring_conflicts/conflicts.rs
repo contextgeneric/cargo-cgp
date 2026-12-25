@@ -3,7 +3,6 @@
 //! The harness compiles each source, so no two impls of one conflict here. The tests ask about
 //! keys of different tables.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::{CanDescribeKeyByOwnName as _, CanListWiringEntries as _};
 use cargo_cgp_wiring_conflicts::{
     CanCompareKeys as _, CanDescribeNamespace as _, CanRecognizeProviderMarker as _, ConflictSide,
@@ -12,7 +11,7 @@ use cargo_cgp_wiring_key::WiringKey;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_span::def_id::DefId;
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_wiring_conflicts::support::{ReaderCx, trait_named, with_subject};
 
 // Property: only CGP's own `IsProviderFor` is the marker, and not a trait of the program with that
 //   name.
@@ -97,7 +96,7 @@ fn check_keys(first: &str, later: &str, covers: (bool, bool), expected: Shared) 
             let [entry] = &entries[..] else {
                 panic!("each table has one entry");
             };
-            ConflictSide::<RustcCx<'_, '_>> {
+            ConflictSide::<ReaderCx<'_>> {
                 impl_did: entry.impl_did,
                 key: entry.key,
             }

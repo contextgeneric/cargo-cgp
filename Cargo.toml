@@ -103,6 +103,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-use-site-anchors",
     "crates/rustc/cargo-cgp-rustc-call-anchors",
     "crates/rustc/cargo-cgp-rustc-overflow",
+    "crates/rustc/cargo-cgp-rustc-wiring-conflicts",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -393,6 +394,8 @@ cargo-cgp-rustc-use-site-anchors = { version = "0.1.0", path = "crates/rustc/car
 cargo-cgp-rustc-call-anchors = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-call-anchors" }
 # Why the lookup behind an overflow never resolves.
 cargo-cgp-rustc-overflow = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-overflow" }
+# What the decisions on colliding entries and on orphan registrations ask of the compiler.
+cargo-cgp-rustc-wiring-conflicts = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-wiring-conflicts" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

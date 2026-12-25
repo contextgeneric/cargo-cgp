@@ -10,11 +10,9 @@ mod auto_dispatch_overlap;
 mod body_mistake;
 mod check_tables;
 mod composite_step;
-mod conflict;
 mod definition;
 mod entry_generics;
 mod getter_copy;
-mod orphan;
 mod rejected_derive;
 mod trait_misuse;
 mod undeclared;
@@ -27,14 +25,12 @@ pub use check_tables::{
     ReadCheckSupertrait, RecognizeCheckMacroDefinition, check_macro_at,
 };
 pub use composite_step::*;
-pub use conflict::{CompareKeysByUnifying, DescribeLookupTrait, RecognizeIsProviderFor};
 pub use definition::*;
 pub use entry_generics::{
     DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
     ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
 pub use getter_copy::{AskSolverForCopy, ReadCopyCallsFromHir};
-pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
 pub use rejected_derive::ScanLocalEnums;
 pub use trait_misuse::*;
 pub use undeclared::*;
