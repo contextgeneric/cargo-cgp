@@ -57,17 +57,18 @@ assert_eq!(cx.missing_field(0).as_deref(), Some("missing field `height`"));
 assert_eq!(cx.missing_field(1), None);
 ```
 
-`HasTyType` keeps the compiler's own type out of the decision's signature. The crate has four more
-traits of this form, for a definition, a place in the source, a trait with its arguments, and a
-requirement that such a trait holds.
+`HasTyType` keeps the compiler's own type out of the decision's signature. The crate has five more
+traits of this form, for a definition, a place in the source, a call, a trait with its arguments,
+and a requirement that such a trait holds.
 
 More questions have a trait each:
 
 - **Definitions and places:** `CanNameItem` asks for the name of a definition, and
   `CanListTraitParams` for the generic parameters of a trait, each as a `TraitParam`.
   `CanLocateDefinition` asks where a definition stands. `CanReadByteRange` asks for the bytes that a
-  place in the source covers. `CanReadSourceText` asks for the text there. `CanFindImportPath` asks
-  by which path a program can import a definition.
+  place in the source covers. `CanReadSourceText` asks for the text there, and `CanListBodyCalls`
+  which calls stand there, each as a `BodyCall`. `CanFindImportPath` asks by which path a program
+  can import a definition.
 - **Types:** `CanDecodeSymbol` asks which name a type spells, as above. `CanRecognizeLocalType` asks
   whether the program defines a type itself. `CanResolveProjection` asks which type an associated
   type stands for. `CanReadBorrowShape` asks how a field of a type is borrowed. `CanRenderTy` asks

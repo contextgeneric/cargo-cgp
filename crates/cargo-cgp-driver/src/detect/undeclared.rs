@@ -6,67 +6,28 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
 
 use cargo_cgp_builder_mistakes::CompositeStepOutOfOrder;
-use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
+use cargo_cgp_facts::{HasBodyCallTypes, HasCallType, HasDefIdType, HasTyType, WrittenType};
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BodyCall, BodyCallLister,
-    BodyCallListerComponent, BoundedTypeLister, BoundedTypeListerComponent, FixedArgumentReader,
-    FixedArgumentReaderComponent, HasBodyCallTypes, HasCallType, HasReceiverType,
+    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BoundedTypeLister,
+    BoundedTypeListerComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
     HasTraitFunctionType, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
     ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
     TraitFunction, TraitFunctionLister, TraitFunctionListerComponent, TypeParamNamer,
-    TypeParamNamerComponent, WrittenType,
+    TypeParamNamerComponent,
 };
 use cgp::prelude::*;
-use rustc_hir::def::{DefKind, Res};
-use rustc_hir::{self as hir, Expr, ExprKind, HirId, QPath};
+use rustc_hir::{Expr, ExprKind, HirId};
 use rustc_middle::ty::print::{PrintTraitRefExt as _, with_forced_trimmed_paths};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
 
 use crate::resolve::query::{
-    CallAt, HasTcx, RustcFactTypes, binding_let_annotation, builder_step_marker,
-    builder_step_method, call_fixed_arguments, calls_at, enclosing_trait_impl, is_blanket_trait,
-    is_cgp_builder_impl, local_binding, param_declared_input, peel_hir_refs, trait_items_named,
-    traits_with_method,
+    CallAt, HasTcx, binding_let_annotation, builder_step_marker, builder_step_method,
+    call_fixed_arguments, calls_at, enclosing_trait_impl, is_blanket_trait, is_cgp_builder_impl,
+    local_binding, param_declared_input, peel_hir_refs, trait_items_named, traits_with_method,
+    written_type,
 };
-
-/// Reads the calls off the bodies in the HIR.
-#[cgp_impl(new ReadCallsFromHir)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(
-    HasDefIdType.{DefId = DefId},
-    HasSpanType.{Span = Span},
-    HasCallType.{Call = HirId},
-    HasBodyCallTypes.{open BodyCall},
-)]
-impl<'tcx> BodyCallLister {
-    fn body_calls_at(&self, caret: Span) -> Vec<BodyCall> {
-        let tcx = self.tcx();
-        calls_at(tcx, caret)
-            .map(|found| {
-                let (call, segment, qualifier) = match found {
-                    CallAt::Method {
-                        hir_id, segment, ..
-                    } => (hir_id, segment, None),
-                    CallAt::TypeRelative {
-                        hir_id,
-                        qself,
-                        segment,
-                        ..
-                    } => (hir_id, segment, Some(written_type(qself))),
-                };
-                let owner = tcx.hir_enclosing_body_owner(call);
-                BodyCall {
-                    call,
-                    function: segment.ident.name.to_string(),
-                    qualifier,
-                    impl_did: enclosing_trait_impl(tcx, owner.to_def_id()),
-                }
-            })
-            .collect()
-    }
-}
 
 /// Reads the declaration of the receiver's binding, an annotation in the HIR or a parameter in the
 /// signature of its function.
@@ -219,21 +180,6 @@ impl<'tcx> TraitBoundPrinter {
         });
         let trait_ref = ty::TraitRef::new(tcx, trait_did, args);
         with_forced_trimmed_paths!(trait_ref.print_only_trait_path().to_string())
-    }
-}
-
-/// What `written` names.
-fn written_type<'tcx>(written: &hir::Ty<'_>) -> WrittenType<RustcFactTypes<'tcx>> {
-    let hir::TyKind::Path(QPath::Resolved(_, path)) = written.kind else {
-        return WrittenType::<RustcFactTypes<'tcx>>::Other;
-    };
-    match path.res {
-        Res::Def(DefKind::TyParam, param) => WrittenType::<RustcFactTypes<'tcx>>::Param(param),
-        Res::Def(..) => WrittenType::<RustcFactTypes<'tcx>>::Definition,
-        Res::SelfTyAlias { alias_to, .. } => {
-            WrittenType::<RustcFactTypes<'tcx>>::ImplSelf(alias_to)
-        }
-        _ => WrittenType::<RustcFactTypes<'tcx>>::Other,
     }
 }
 

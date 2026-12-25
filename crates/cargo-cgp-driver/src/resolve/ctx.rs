@@ -12,26 +12,27 @@ use cargo_cgp_cause::{
     UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_facts::{
-    AbstractTypeReaderComponent, BuilderStepMethodNamerComponent, BuilderStepReaderComponent,
-    ByteRangeReaderComponent, CallTraitFinderComponent, ComponentKeyReaderComponent,
-    ComponentParamsReaderComponent, ConsumerTraitFinderComponent, ContextParamFinderComponent,
-    DefIdTypeProviderComponent, DefinitionLocatorComponent, DelegateReaderComponent,
-    DispatchStepReaderComponent, DispatchWalkReaderComponent, HoldsCheckerComponent,
-    HoldsUnderCheckerComponent, ImplHeaderReaderComponent, ImplObligationReaderComponent,
-    ImportPathFinderComponent, ItemNamerComponent, JoinedDelegateReaderComponent,
-    KeyDescriberComponent, KeyedTraitFinderComponent, LocalImplListerComponent,
-    LocalTypeRecognizerComponent, MacroImplRecognizerComponent, NamespaceRecognizerComponent,
-    NilRecognizerComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
-    OwnNameTyPrinterComponent, OwnerImplFinderComponent, ParamRecognizerComponent,
-    PathSplitterComponent, ProjectionResolverComponent, ProviderTraitFinderComponent,
-    RedirectReaderComponent, SourceTextReaderComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitParamListerComponent, TraitRefReaderComponent,
-    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent,
-    WiringEntryListerComponent,
+    AbstractTypeReaderComponent, BodyCallListerComponent, BuilderStepMethodNamerComponent,
+    BuilderStepReaderComponent, ByteRangeReaderComponent, CallTraitFinderComponent,
+    CallTypeProviderComponent, ComponentKeyReaderComponent, ComponentParamsReaderComponent,
+    ConsumerTraitFinderComponent, ContextParamFinderComponent, DefIdTypeProviderComponent,
+    DefinitionLocatorComponent, DelegateReaderComponent, DispatchStepReaderComponent,
+    DispatchWalkReaderComponent, HoldsCheckerComponent, HoldsUnderCheckerComponent,
+    ImplHeaderReaderComponent, ImplObligationReaderComponent, ImportPathFinderComponent,
+    ItemNamerComponent, JoinedDelegateReaderComponent, KeyDescriberComponent,
+    KeyedTraitFinderComponent, LocalImplListerComponent, LocalTypeRecognizerComponent,
+    MacroImplRecognizerComponent, NamespaceRecognizerComponent, NilRecognizerComponent,
+    ObligationTypeProviderComponent, OwnNameKeyDescriberComponent, OwnNameTyPrinterComponent,
+    OwnerImplFinderComponent, ParamRecognizerComponent, PathSplitterComponent,
+    ProjectionResolverComponent, ProviderTraitFinderComponent, RedirectReaderComponent,
+    SourceTextReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
+    TraitParamListerComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
+    TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
+use rustc_hir::HirId;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
@@ -41,13 +42,13 @@ use crate::resolve::query::{
     AskSolver, AskSolverUnder, DecodeSymbolFromTy, DescribeKeyByShortestPath, DescribeKeyTrimmed,
     FindOwnerAmongImpls, ListEntriesFromImpls, ListImplsBySpan, MatchImplHeader, NameItemByDefId,
     NameMethodOfStep, NameTypeByDefinition, NormalizeProjection, PrintErasedTy, PrintTyTrimmed,
-    ReadAbstractTypeImpls, ReadConsumerBlanket, ReadContextParam, ReadDefSpan, ReadDelegateItem,
-    ReadFirstVariant, ReadImplTraitRef, ReadMarkerSupertrait, ReadProviderBlanket,
-    ReadProviderGenerics, ReadRangeOfSpan, ReadSourceMap, ReadTraitGenerics, ReadWalkName,
-    RecognizeByExpansion, RecognizeLocalAdt, RecognizeNamespaceByImpls, RecognizeNilByDefId,
-    RecognizeParamByKind, RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets,
-    SearchModules, SearchProviderBlankets, SearchTraitsWithMethod, SkipObligationBinder,
-    SplitPathCons,
+    ReadAbstractTypeImpls, ReadCallsFromHir, ReadConsumerBlanket, ReadContextParam, ReadDefSpan,
+    ReadDelegateItem, ReadFirstVariant, ReadImplTraitRef, ReadMarkerSupertrait,
+    ReadProviderBlanket, ReadProviderGenerics, ReadRangeOfSpan, ReadSourceMap, ReadTraitGenerics,
+    ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt, RecognizeNamespaceByImpls,
+    RecognizeNilByDefId, RecognizeParamByKind, RenderRedirectPath, ResolveForwarding,
+    SearchConsumerBlankets, SearchModules, SearchProviderBlankets, SearchTraitsWithMethod,
+    SkipObligationBinder, SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -91,6 +92,8 @@ delegate_components! {
         NamespaceRecognizerComponent: RecognizeNamespaceByImpls,
         LocalImplListerComponent: ListImplsBySpan,
         ImplHeaderReaderComponent: ReadImplTraitRef,
+        BodyCallListerComponent: ReadCallsFromHir,
+        CallTypeProviderComponent: UseType<HirId>,
         LocalTypeRecognizerComponent: RecognizeLocalAdt,
         HoldsCheckerComponent: AskSolver,
         HoldsUnderCheckerComponent: AskSolverUnder,
@@ -151,6 +154,8 @@ check_components! {
         NamespaceRecognizerComponent,
         LocalImplListerComponent,
         ImplHeaderReaderComponent,
+        BodyCallListerComponent,
+        CallTypeProviderComponent,
         LocalTypeRecognizerComponent,
         HoldsCheckerComponent,
         HoldsUnderCheckerComponent,

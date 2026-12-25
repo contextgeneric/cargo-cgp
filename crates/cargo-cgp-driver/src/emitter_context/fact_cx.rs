@@ -23,10 +23,9 @@ use cargo_cgp_undeclared_requirements::{
     TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizerComponent, BodyCallListerComponent, BoundedTypeListerComponent,
-    CallTypeProviderComponent, FixedArgumentReaderComponent, ImplParamFinderComponent,
-    ReceiverTypeReaderComponent, TraitBoundPrinterComponent, TraitFunctionListerComponent,
-    TypeParamNamerComponent,
+    BlanketTraitRecognizerComponent, BoundedTypeListerComponent, FixedArgumentReaderComponent,
+    ImplParamFinderComponent, ReceiverTypeReaderComponent, TraitBoundPrinterComponent,
+    TraitFunctionListerComponent, TypeParamNamerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, KeyComparerComponent, NamespaceDescriberComponent,
@@ -41,7 +40,6 @@ use cargo_cgp_wiring_names::{
     UsePlaceFinderComponent,
 };
 use cgp::prelude::*;
-use rustc_hir::HirId;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
@@ -50,8 +48,8 @@ use crate::detect::{
     FindAmongImplGenerics, FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse,
     InstantiateParam, ListImplementors, ListImplsDeclaringParam, ListOrphanImpls,
     MatchProviderImpls, NameParamByKind, PrintAsCompiler, PrintBoundOnSelf, PrintTraitRefTrimmed,
-    PrintTyUnerased, ReadAssociatedItems, ReadBlanketImpls, ReadCallsFromHir, ReadCheckSupertrait,
-    ReadContextImpls, ReadHeaderFromHir, ReadImplClauses, ReadImplGenerics, ReadImplsForType,
+    PrintTyUnerased, ReadAssociatedItems, ReadBlanketImpls, ReadCheckSupertrait, ReadContextImpls,
+    ReadHeaderFromHir, ReadImplClauses, ReadImplGenerics, ReadImplsForType,
     ReadImplsWithContextParam, ReadMethodsAround, ReadMisusedDependency, ReadOwnGenerics,
     ReadParamBounds, ReadReceiverBinding, ReadSlotsFromHir, ReadSourceBefore, ReadTextBeforeImpl,
     ReadTraitClauses, ReadTriggerOfTableParam, ReadUseItems, RecognizeBlanketByImpls,
@@ -121,8 +119,6 @@ delegate_components! {
         TypeParamCounterComponent: CountOwnTypeParams,
         MissingMarkerRecognizerComponent: SearchMarkerImpls,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
-        CallTypeProviderComponent: UseType<HirId>,
-        BodyCallListerComponent: ReadCallsFromHir,
         ReceiverTypeReaderComponent: ReadReceiverBinding,
         BoundedTypeListerComponent: ReadImplClauses,
         TypeParamNamerComponent: NameParamByKind,
@@ -183,8 +179,6 @@ check_components! {
         TypeParamCounterComponent,
         MissingMarkerRecognizerComponent,
         MisusedDependencyRecognizerComponent,
-        CallTypeProviderComponent,
-        BodyCallListerComponent,
         ReceiverTypeReaderComponent,
         BoundedTypeListerComponent,
         TypeParamNamerComponent,

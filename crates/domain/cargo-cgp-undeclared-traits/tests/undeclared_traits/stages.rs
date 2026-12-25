@@ -5,7 +5,7 @@ use std::cell::Cell;
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::{Claim, FirstTake};
-use cargo_cgp_facts::SpanTypeProviderComponent;
+use cargo_cgp_facts::{SpanTypeProviderComponent, WrittenType};
 use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
@@ -13,7 +13,7 @@ use cargo_cgp_stage::{
 };
 use cargo_cgp_undeclared_traits::{
     MissingUseProvider, MissingUseProviderStage, PlanMissingUseProvider, PlanUndeclaredTrait,
-    ReceiverType, UndeclaredTrait, UndeclaredTraitStage, WrittenType,
+    ReceiverType, UndeclaredTrait, UndeclaredTraitStage,
 };
 use cgp::prelude::*;
 

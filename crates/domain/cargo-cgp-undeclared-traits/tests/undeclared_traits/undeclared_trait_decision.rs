@@ -2,10 +2,8 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::TraitParam;
-use cargo_cgp_undeclared_traits::{
-    ClassifyUndeclaredTrait as _, ReceiverType, UndeclaredTrait, WrittenType,
-};
+use cargo_cgp_facts::{TraitParam, WrittenType};
+use cargo_cgp_undeclared_traits::{ClassifyUndeclaredTrait as _, ReceiverType, UndeclaredTrait};
 
 use crate::undeclared_traits::call_cx::{
     CARET, Change, FN_IMPL, Fixed, Kind, PROVIDER_IMPL, ProgramCx, at, call_in, declared, shop,

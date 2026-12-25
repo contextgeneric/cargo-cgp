@@ -1,9 +1,7 @@
 //! Tests for the decision on an inner provider without its import, over a program given as lists.
 
-use cargo_cgp_facts::TraitParam;
-use cargo_cgp_undeclared_traits::{
-    ClassifyMissingUseProvider as _, MissingUseProvider, WrittenType,
-};
+use cargo_cgp_facts::{TraitParam, WrittenType};
+use cargo_cgp_undeclared_traits::{ClassifyMissingUseProvider as _, MissingUseProvider};
 
 use crate::undeclared_traits::call_cx::{
     CARET, Change, FN_IMPL, Fixed, Kind, PROVIDER_IMPL, ProgramCx, call_in, declared, shop, types,

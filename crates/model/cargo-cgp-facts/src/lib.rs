@@ -2,6 +2,7 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
+mod body_call;
 mod borrow;
 mod builder_step;
 mod byte_range;
@@ -34,6 +35,10 @@ mod trait_param;
 mod types;
 mod wiring_entry;
 
+pub use body_call::{
+    BodyCall, BodyCallLister, BodyCallListerComponent, CallTypeProvider, CallTypeProviderComponent,
+    CanListBodyCalls, HasBodyCallTypes, HasCallType, WrittenType,
+};
 pub use borrow::{BorrowShapeReader, BorrowShapeReaderComponent, CanReadBorrowShape};
 pub use builder_step::{
     BuilderStepMarker, BuilderStepMethodNamer, BuilderStepMethodNamerComponent, BuilderStepReader,
