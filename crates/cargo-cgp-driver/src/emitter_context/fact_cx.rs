@@ -1,6 +1,12 @@
 //! The context over which a stage's decision asks the compiler: its provider, and the wiring of the
 //! facts that the class detectors read. The resolver's modules wire the others.
 
+use cargo_cgp_body_mistakes::{
+    ErrorCallListerComponent, ErrorTraitRecognizerComponent, FormattingCheckerComponent,
+    LogFieldListerComponent, LogKeyListerComponent, LogValueCheckerComponent,
+    MatchedErrorReaderComponent, QuestionMarkListerComponent, RaisedSourceListerComponent,
+    ReturnedErrorReaderComponent, WrittenAliasReaderComponent,
+};
 use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputTraitListerComponent};
 use cargo_cgp_check_tables::{
     CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
@@ -47,25 +53,21 @@ use rustc_middle::ty::TyCtxt;
 use crate::detect::{
     AskSolverForCopy, AskSolverForFormatting, AskSolverForLogValue, CompareKeysByUnifying,
     CompareSourceFiles, CountConsumerGenerics, CountOwnTypeParams, CountPathsInModules,
-    DescribeLookupTrait, DescribeLookupTraitTrimmed, EraseRegions, ErrorCallListerComponent,
-    ErrorTraitRecognizerComponent, FindAmongImplGenerics, FindCheckImplBySelfTy,
-    FindConsumerOfMarker, FindFirstUse, FormattingCheckerComponent, InstantiateParam,
-    ListImplementors, ListImplsDeclaringParam, ListOrphanImpls, LogFieldListerComponent,
-    LogKeyListerComponent, LogValueCheckerComponent, MatchProviderImpls,
-    MatchedErrorReaderComponent, PrintAsCompiler, PrintBoundOnSelf, PrintTraitRefTrimmed,
-    QuestionMarkListerComponent, RaisedSourceListerComponent, ReadAliasKind, ReadAssociatedItems,
-    ReadBlanketImpls, ReadCheckSupertrait, ReadContextImpls, ReadCopyCallsFromHir,
-    ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadImplsWithContextParam,
-    ReadLogKeyConsts, ReadLogValueCasts, ReadMatchOverCall, ReadMethodsAround,
-    ReadMisusedDependency, ReadOwnGenerics, ReadParamBounds, ReadProjectionClauses,
-    ReadQualifiedCalls, ReadRaiseClauses, ReadReceiverBinding, ReadSignatureOutput,
-    ReadSlotsFromHir, ReadSourceBefore, ReadTextBeforeImpl, ReadTraitClauses,
-    ReadTriggerOfTableParam, ReadTryDesugarings, ReadUseItems, ReadWalkClauses,
-    RecognizeBlanketByImpls, RecognizeBuilderExpansion, RecognizeByMacroDefinition,
-    RecognizeCheckMacroDefinition, RecognizeEntryTraits, RecognizeErrorTraitByCrate,
-    RecognizeIsProviderFor, RecognizeRedirectLookup, ReturnedErrorReaderComponent, ScanLocalEnums,
+    DescribeLookupTrait, DescribeLookupTraitTrimmed, EraseRegions, FindAmongImplGenerics,
+    FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam, ListImplementors,
+    ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, PrintAsCompiler,
+    PrintBoundOnSelf, PrintTraitRefTrimmed, ReadAliasKind, ReadAssociatedItems, ReadBlanketImpls,
+    ReadCheckSupertrait, ReadContextImpls, ReadCopyCallsFromHir, ReadHeaderFromHir,
+    ReadImplGenerics, ReadImplsForType, ReadImplsWithContextParam, ReadLogKeyConsts,
+    ReadLogValueCasts, ReadMatchOverCall, ReadMethodsAround, ReadMisusedDependency,
+    ReadOwnGenerics, ReadParamBounds, ReadProjectionClauses, ReadQualifiedCalls, ReadRaiseClauses,
+    ReadReceiverBinding, ReadSignatureOutput, ReadSlotsFromHir, ReadSourceBefore,
+    ReadTextBeforeImpl, ReadTraitClauses, ReadTriggerOfTableParam, ReadTryDesugarings,
+    ReadUseItems, ReadWalkClauses, RecognizeBlanketByImpls, RecognizeBuilderExpansion,
+    RecognizeByMacroDefinition, RecognizeCheckMacroDefinition, RecognizeEntryTraits,
+    RecognizeErrorTraitByCrate, RecognizeIsProviderFor, RecognizeRedirectLookup, ScanLocalEnums,
     SearchDefinitions, SearchMarkerImpls, SearchProviderTraits, SearchTraitFunctions, SearchTraits,
-    UnifyCallWithSignature, WalkForParams, WrittenAliasReaderComponent,
+    UnifyCallWithSignature, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;

@@ -3,7 +3,7 @@
 use cargo_cgp_facts::{HasCallType, HasDefIdType, HasSpanType, HasTyType};
 use cgp::prelude::*;
 
-use crate::detect::HasBodySiteType;
+use crate::HasBodySiteType;
 
 /// Which of the calls that `#[handle_error]` writes a call is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

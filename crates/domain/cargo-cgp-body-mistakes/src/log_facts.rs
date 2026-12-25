@@ -3,7 +3,7 @@
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cgp::prelude::*;
 
-use crate::detect::HasBodySiteType;
+use crate::HasBodySiteType;
 
 /// What the decision reads of a log call, over the context's types.
 #[cgp_module(HasLogFieldType)]

@@ -3,6 +3,16 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
+use cargo_cgp_body_mistakes::{
+    BodySite, ErrorCall, ErrorCallKind, ErrorCallLister, ErrorCallListerComponent,
+    ErrorTraitRecognizer, ErrorTraitRecognizerComponent, FormattingChecker,
+    FormattingCheckerComponent, HasBodySiteType, HasErrorBodyTypes, HasLogFieldType,
+    HasWrittenAliasType, LogField, LogFieldLister, LogFieldListerComponent, LogKeyLister,
+    LogKeyListerComponent, LogValueChecker, LogValueCheckerComponent, MatchedErrorReader,
+    MatchedErrorReaderComponent, QuestionMark, QuestionMarkLister, QuestionMarkListerComponent,
+    RaisedSourceLister, RaisedSourceListerComponent, ReturnedErrorReader,
+    ReturnedErrorReaderComponent, WrittenAlias, WrittenAliasReader, WrittenAliasReaderComponent,
+};
 use cargo_cgp_facts::{HasCallType, HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
     CGP_ERROR_CRATE, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT, LOG_KEYS_CONST,
@@ -17,16 +27,6 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upca
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol, sym};
 
-use crate::detect::{
-    BodySite, ErrorCall, ErrorCallKind, ErrorCallLister, ErrorCallListerComponent,
-    ErrorTraitRecognizer, ErrorTraitRecognizerComponent, FormattingChecker,
-    FormattingCheckerComponent, HasBodySiteType, HasErrorBodyTypes, HasLogFieldType,
-    HasWrittenAliasType, LogField, LogFieldLister, LogFieldListerComponent, LogKeyLister,
-    LogKeyListerComponent, LogValueChecker, LogValueCheckerComponent, MatchedErrorReader,
-    MatchedErrorReaderComponent, QuestionMark, QuestionMarkLister, QuestionMarkListerComponent,
-    RaisedSourceLister, RaisedSourceListerComponent, ReturnedErrorReader,
-    ReturnedErrorReaderComponent, WrittenAlias, WrittenAliasReader, WrittenAliasReaderComponent,
-};
 use crate::resolve::query::{
     ExprTyper, HasTcx, RustcFactTypes, enclosing_trait_impl, find_cgp_trait, holds, holds_under,
     is_cgp_item, local_body_exprs,

@@ -1,7 +1,7 @@
 //! The rustc phrasings of the errors that a mistake in a rewritten body gives.
 //!
-//! Each match only makes a diagnostic a candidate. The driver still confirms the mistake before it
-//! rewrites or drops anything.
+//! Each match only makes a diagnostic a candidate. The stage's decision still confirms the mistake
+//! before the diagnostic is reworded.
 
 use cargo_cgp_item_names::{LOG_VALUE_TRAIT, RAISE_TRAITS};
 

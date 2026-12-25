@@ -2,16 +2,15 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
-use cargo_cgp_body_mistakes::QuestionMarkOnForeignError;
 use cargo_cgp_facts::{
     CanNameTypeParam, CanRecognizeMacroImpl, CanRenderTy, HasDefIdType, HasSpanType, HasTyType,
 };
 use cgp::prelude::*;
 
-use crate::detect::{
+use crate::{
     BodySite, CanListQuestionMarks, CanListRaisedSources, CanReadReturnedError,
     CanReadWrittenAlias, CanRecognizeErrorTrait, HasBodySiteType, HasErrorBodyTypes,
-    HasWrittenAliasType, QuestionMark, WrittenAlias,
+    HasWrittenAliasType, QuestionMark, QuestionMarkOnForeignError, WrittenAlias,
 };
 
 /// The foreign error that the `?` at `caret` cannot convert, or `None` when the error is about

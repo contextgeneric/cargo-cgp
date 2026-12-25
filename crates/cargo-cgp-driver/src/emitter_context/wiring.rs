@@ -1,6 +1,10 @@
 //! The wiring that the contexts share: the types of their diagnostics, the providers of what the
 //! emitter asks, and the stages in the order they run.
 
+use cargo_cgp_body_mistakes::{
+    LogFieldNotLogValueStage, QuestionMarkOnForeignErrorStage, UntypedRaiseStage,
+    WrapForeignErrorStage,
+};
 use cargo_cgp_builder_mistakes::CompositeStepOutOfOrderStage;
 use cargo_cgp_cause::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
@@ -45,9 +49,7 @@ use rustc_span::def_id::DefId;
 use crate::detect::ReadCheckMacroOfExpansion;
 use crate::emitter::{
     CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
-    EditBufferInCore, LogFieldNotLogValueStage, QuestionMarkCascade,
-    QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore, UntypedRaiseStage,
-    WrapForeignErrorStage,
+    EditBufferInCore, QuestionMarkCascade, ReadDiagInner, ReadRequirementsFromCore,
 };
 use crate::emitter_context::{
     BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,

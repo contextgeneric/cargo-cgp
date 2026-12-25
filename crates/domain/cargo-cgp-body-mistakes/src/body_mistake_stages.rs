@@ -6,10 +6,6 @@
 //! structurally, so a hand-written impl keeps rustc's error. The stages run before the `?`
 //! cascade's, so a `?` in such a body is reworded rather than dropped.
 
-use cargo_cgp_body_mistakes::{
-    LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
-    is_log_value_bound_text, is_question_mark_conversion_text, is_untyped_raise_bound_text,
-};
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
@@ -19,9 +15,11 @@ use cargo_cgp_stage::{
 };
 use cgp::prelude::*;
 
-use crate::detect::{
+use crate::{
     ClassifyLogFieldNotLogValue, ClassifyQuestionMarkOnForeignError, ClassifyUntypedRaise,
-    ClassifyWrapForeignError,
+    ClassifyWrapForeignError, LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise,
+    WrapForeignError, is_log_value_bound_text, is_question_mark_conversion_text,
+    is_untyped_raise_bound_text,
 };
 
 /// Reports a `.wrap_error()` on a foreign error (`[CGP-E082]`).

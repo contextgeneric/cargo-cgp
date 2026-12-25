@@ -45,10 +45,15 @@ assert_eq!(
 );
 ```
 
-A log field has no help when its type implements neither `Debug` nor `Display`. The crate also
-recognizes three of the compiler's messages about such a mistake. Each class of mistake is a plain
-struct, and a context chooses the provider that words it. The compiler side of `cargo-cgp`
-recognizes the mistakes, and this crate never sees a compiler type.
+A log field has no help when its type implements neither `Debug` nor `Display`. Each class of
+mistake is a plain struct, and a context chooses the provider that words it.
+
+The crate also decides which errors are about one of these mistakes, with a stage for each:
+`QuestionMarkOnForeignErrorStage`, `UntypedRaiseStage`, `WrapForeignErrorStage`, and
+`LogFieldNotLogValueStage`. A stage reads the error's code and message first, and then asks about
+the program: what stands at the error's place, which macro wrote the impl around it, and which type
+an error or a field has. An error in an impl that no CGP macro wrote stays as it is. A test can
+answer all of that from lists, since neither the questions nor the answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

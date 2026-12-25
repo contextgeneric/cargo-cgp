@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-body-mistakes"
-description  = "The classes of CGP error in a body that handles errors or logs, with their wording, for cargo-cgp."
+description  = "The classes of CGP error in a body that handles errors or logs, with their wording, their decisions, and their stages, for cargo-cgp."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }
@@ -12,8 +12,11 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
+cargo-cgp-claim = { workspace = true }
+cargo-cgp-facts = { workspace = true }
 cargo-cgp-item-names = { workspace = true }
 cargo-cgp-plan = { workspace = true }
+cargo-cgp-stage = { workspace = true }
 cgp = { workspace = true }
 
 [lints]

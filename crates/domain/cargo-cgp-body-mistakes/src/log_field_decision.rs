@@ -2,17 +2,16 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
-use cargo_cgp_body_mistakes::{LogFieldForm, LogFieldNotLogValue};
 use cargo_cgp_facts::{
     CanNameItem, CanNameTypeParam, CanRecognizeMacroImpl, CanRenderTy, HasDefIdType, HasSpanType,
     HasTyType,
 };
 use cgp::prelude::*;
 
-use crate::detect::{
+use crate::{
     BodySite, CanCheckFormatting, CanCheckLogValue, CanListLogFields, CanListLogKeys,
     CanReadWrittenAlias, HasBodySiteType, HasLogFieldType, HasWrittenAliasType, LogField,
-    WrittenAlias,
+    LogFieldForm, LogFieldNotLogValue, WrittenAlias,
 };
 
 /// The field of the log call at `caret` whose type is not a `LogValue`, or `None` when the error is

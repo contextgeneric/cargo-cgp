@@ -2,13 +2,12 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
-use cargo_cgp_body_mistakes::{UntypedRaise, WrapForeignError};
 use cargo_cgp_facts::{CanNameItem, CanRecognizeMacroImpl, CanRenderTy, HasSpanType};
 use cgp::prelude::*;
 
-use crate::detect::{
+use crate::{
     BodySite, CanListErrorCalls, CanReadMatchedError, ErrorCall, ErrorCallKind, HasBodySiteType,
-    HasErrorBodyTypes, IsAbstractError,
+    HasErrorBodyTypes, IsAbstractError, UntypedRaise, WrapForeignError,
 };
 
 /// The untyped `.raise_error()` at `caret` whose source type nothing declares, or `None` when the
