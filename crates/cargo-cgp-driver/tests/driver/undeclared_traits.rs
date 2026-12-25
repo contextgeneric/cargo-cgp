@@ -20,7 +20,7 @@ use crate::driver::subject::{trait_named, with_subject};
 use crate::driver::wiring_names::{definition, place};
 
 /// Compile `items` and run `check` with the compiler's context and the whole source.
-fn with_items(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
+pub fn with_items(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
     let source = format!("use cgp::prelude::*;\n{items}\n");
     with_tcx(&source, |tcx| {
         let cache = ResolveCache::default();
@@ -53,7 +53,7 @@ fn call_of<'a, 'tcx>(
 }
 
 /// The impl of the trait named `trait_name` in the program for a type whose text is `for_type`.
-fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str, for_type: &str) -> DefId {
+pub fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str, for_type: &str) -> DefId {
     let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, trait_name));
     let found = impls.find(|&impl_did| {
         impl_did.is_local() && cx.tcx.type_of(impl_did).skip_binder().to_string() == for_type
