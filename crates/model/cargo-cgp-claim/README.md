@@ -37,7 +37,8 @@ assert_eq!(handle("mismatched types"), None);
 ```
 
 The crate also has `FirstTake`, which names a list of handlers that are CGP providers and are tried
-in order.
+in order. A handler need not take a whole error. `cargo-cgp` also passes each requirement that a
+program fails to meet to such a list, to find what kind of cause it is.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

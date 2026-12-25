@@ -63,6 +63,10 @@ about the program that it needs, such as whether an adapter makes a type a provi
 side of `cargo-cgp` answers them, so this crate never sees a compiler type. Each kind of cause is a
 plain struct, and a context chooses the provider that words it.
 
+`cargo-cgp` asks about each kind of cause in turn. `ClassifyUnmetLookup` is the case for every
+lookup that finds no entry, as [`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case)
+describes. It drops a lookup that is no cause.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.

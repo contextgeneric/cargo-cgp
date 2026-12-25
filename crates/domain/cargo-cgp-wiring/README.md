@@ -53,6 +53,10 @@ one of its parameters. For that, it asks a context about the program, through th
 side of `cargo-cgp` answers there, so this crate never sees a compiler type. Each kind of cause is a
 plain struct, and a context chooses the provider that words it.
 
+`cargo-cgp` asks about each kind of cause in turn. `ClassifyNamespaceLookup` is the case for an
+entry that a namespace should have led to, as
+[`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case) describes.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.

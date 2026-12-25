@@ -56,6 +56,11 @@ steps set a field. The compiler side of `cargo-cgp` answers them, so this crate 
 compiler type. Each kind of cause is a plain struct, and a context chooses the provider that words
 it.
 
+`cargo-cgp` asks about each kind of cause in turn, by a list of cases that
+[`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case) describes.
+`ClassifyDataBound`, `ClassifyUnknownField`, and `ClassifyUnsetField` are the cases that ask these
+three traits.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.
