@@ -49,8 +49,10 @@ with_subject("pub trait IsPriced {}", "Subject = Vec<u8>", |tcx, ty, _| {
 });
 ```
 
-`trait_named` finds a trait of the program by its name, and `bound_on` builds the requirement that a
-type implements it. `place_of` finds the place of a text in the program, as a caret on it would be.
+`trait_named` finds a trait of the program by its name, `definition_of` any definition by its path,
+and `bound_on` builds the requirement that a type implements a trait. `place_of` finds the place of
+a text in the program, as a caret on it would be, and `last_place_of` that of a text that stands
+several times.
 
 Each call panics when the source does not compile, so a check cannot be skipped unseen. A test on a
 program with a type error calls `with_resolved_tcx`, which stops once the compiler has resolved the

@@ -5,7 +5,7 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_facts::{CanNameItem as _, CanReadByteRange, CanReadImplHeader as _};
-use cargo_cgp_rustc_testing::with_tcx;
+use cargo_cgp_rustc_testing::{definition_of, last_place_of, with_tcx};
 use cargo_cgp_undeclared_requirements::{
     CanListAssociatedItems as _, CanListBlanketImpls as _, CanListContextParamImpls as _,
     CanListMethodOwners as _, CanListTraitRequirements as _, CanPrintContextBound as _,
@@ -15,7 +15,6 @@ use rustc_hir::def_id::DefId;
 use rustc_middle::ty::Ty;
 
 use crate::driver::subject::trait_named;
-use crate::driver::wiring_names::{definition, place};
 
 /// Compile `items` and run `check` with the compiler's context and the whole source.
 fn with_items(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
@@ -50,7 +49,7 @@ fn bounds_on<'tcx>(cx: RustcCx<'_, 'tcx>, impl_did: DefId, bounded: Ty<'tcx>) ->
 
 /// The bytes of the last `text` in `source`.
 fn bytes(cx: RustcCx<'_, '_>, source: &str, text: &str) -> ByteRange {
-    <RustcCx<'_, '_> as CanReadByteRange>::byte_range(place(cx, source, text))
+    <RustcCx<'_, '_> as CanReadByteRange>::byte_range(last_place_of(cx.tcx, source, text))
 }
 
 // Property: the postcondition of `context_param_impls`: an impl counts by its parameter, whoever
@@ -241,7 +240,7 @@ fn a_place_is_in_the_methods_around_it() {
     ";
     with_items(items, |cx, source| {
         let owners = |text: &str| -> Vec<String> {
-            let found = cx.method_owners_at(place(cx, source, text));
+            let found = cx.method_owners_at(last_place_of(cx.tcx, source, text));
             found
                 .into_iter()
                 .map(|owner| match owner {
@@ -332,8 +331,8 @@ fn a_trait_is_found_by_its_own_name_or_by_a_type() {
         pub use first::HasShape as Renamed;
     ";
     with_items(items, |cx, _| {
-        let first = definition(cx, "first::HasShape");
-        let second = definition(cx, "second::HasShape");
+        let first = definition_of(cx.tcx, "first::HasShape");
+        let second = definition_of(cx.tcx, "second::HasShape");
         assert_eq!(cx.traits_named("HasShape"), [first, second]);
         assert_eq!(cx.traits_named("Renamed"), []);
         assert_eq!(cx.traits_with_type("Outline"), [first]);
@@ -351,7 +350,7 @@ fn the_text_before_a_place_ends_at_it() {
         "pub fn greet() -> std::vec::Vec<u8> { todo!() }",
         |cx, source| {
             let before = cx
-                .text_before(place(cx, source, "Vec<u8>"))
+                .text_before(last_place_of(cx.tcx, source, "Vec<u8>"))
                 .expect("the source");
             assert_eq!(before, source[..source.find("Vec<u8>").expect("a type")]);
             assert!(before.ends_with("std::vec::"));

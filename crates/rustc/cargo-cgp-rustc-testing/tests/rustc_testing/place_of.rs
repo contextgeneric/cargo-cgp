@@ -1,6 +1,6 @@
-//! `place_of`: the place that it finds, and when a call fails.
+//! `place_of` and `last_place_of`: the place that each finds, and when a call fails.
 
-use cargo_cgp_rustc_testing::{place_of, with_tcx};
+use cargo_cgp_rustc_testing::{last_place_of, place_of, with_tcx};
 
 /// A program with one `Second`, and with several `pub`.
 const SOURCE: &str = "pub trait First {}\npub trait Second {}\n";
@@ -24,5 +24,15 @@ fn the_place_holds_the_text() {
 fn a_text_that_stands_twice_fails_the_test() {
     with_tcx(SOURCE, |tcx| {
         place_of(tcx, SOURCE, "pub");
+    });
+}
+
+// Property: the last place holds the text, and nothing after it does.
+#[test]
+fn the_last_place_is_after_the_others() {
+    with_tcx(SOURCE, |tcx| {
+        let once = place_of(tcx, SOURCE, "pub trait Second");
+        assert_eq!(last_place_of(tcx, SOURCE, "pub trait Second"), once);
+        assert_eq!(last_place_of(tcx, SOURCE, "pub").lo(), once.lo());
     });
 }

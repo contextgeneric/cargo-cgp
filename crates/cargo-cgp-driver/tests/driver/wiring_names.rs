@@ -6,7 +6,7 @@
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_facts::{CanNameItem as _, CanReadSourceText as _};
-use cargo_cgp_rustc_testing::with_expanded_tcx;
+use cargo_cgp_rustc_testing::{definition_of, last_place_of, with_expanded_tcx};
 use cargo_cgp_wiring_names::{
     AttributePlace, AttributeSource, CanFindKeyedConsumer as _, CanFindNamedDefinitions as _,
     CanFindProviderHeader as _, CanFindUsePlace as _, CanListComponents as _,
@@ -14,8 +14,8 @@ use cargo_cgp_wiring_names::{
     CanPrintRequirement as _, CanReadAttribute as _, CanReadScope as _,
     CanRecognizeEditablePlace as _, NameSlot,
 };
+use rustc_span::BytePos;
 use rustc_span::def_id::DefId;
-use rustc_span::{BytePos, Span};
 
 use crate::driver::subject::trait_named;
 
@@ -42,32 +42,6 @@ pub fn with_names(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx
     });
 }
 
-/// The place of the last `text` in `source`.
-pub fn place(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
-    let at = source.rfind(text).expect("the source holds the text");
-    let start = cx.tcx.hir_root_module().spans.inner_span.lo();
-    let offset = |bytes: usize| start + BytePos(u32::try_from(bytes).expect("a short source"));
-    let span = Span::with_root_ctxt(offset(at), offset(at + text.len()));
-    assert_eq!(cx.source_text(span).as_deref(), Some(text));
-    span
-}
-
-/// The one definition of the program whose path is `path`.
-pub fn definition(cx: RustcCx<'_, '_>, path: &str) -> DefId {
-    let mut found = cx.tcx.hir_crate_items(()).definitions().filter(|&local| {
-        cx.tcx.opt_item_name(local.to_def_id()).is_some()
-            && cx
-                .tcx
-                .def_path(local.to_def_id())
-                .to_string_no_crate_verbose()
-                == format!("::{path}")
-    });
-    let item = found
-        .next()
-        .unwrap_or_else(|| panic!("no item is `{path}`"));
-    item.to_def_id()
-}
-
 /// The first impl of `trait_name` in the program for a type whose text is `for_type`.
 fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str, for_type: &str) -> DefId {
     let mut impls = cx.tcx.hir_crate_items(()).definitions().filter(|&local| {
@@ -91,7 +65,7 @@ fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str, for_type: &str) -> DefId {
 /// a type in a path, whether it is in the value and whether it is a whole segment.
 fn read_slots(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Vec<String> {
     let name = |item: Option<DefId>| item.map(|item| cx.item_name(item));
-    let slots = cx.name_slots_at(place(cx, source, text));
+    let slots = cx.name_slots_at(last_place_of(cx.tcx, source, text));
     let read = slots.into_iter().map(|slot| match slot {
         NameSlot::<RustcCx<'_, '_>>::Key { key, .. } => {
             format!("key {:?} trait {:?}", name(key.item), name(key.trait_did))
@@ -171,7 +145,7 @@ fn a_key_names_the_definition_of_its_type() {
             ("GreetPath", Some("PathCons")),
             ("GreetPair", None),
         ] {
-            let slots = cx.name_slots_at(place(cx, source, value));
+            let slots = cx.name_slots_at(last_place_of(cx.tcx, source, value));
             let [NameSlot::<RustcCx<'_, '_>>::Value { key, .. }] = slots[..] else {
                 panic!("`{value}` is the value of one entry");
             };
@@ -258,7 +232,7 @@ fn a_header_is_found_by_its_provider_trait() {
         impl CanGreet for ReadText { fn greet(&self) {} }",
         |cx, source| {
             // The name of the trait comes before its arguments.
-            let whole = place(cx, source, "Reading<'b");
+            let whole = last_place_of(cx.tcx, source, "Reading<'b");
             let name = whole.with_hi(whole.lo() + BytePos(7));
             let header = cx.provider_header_at(name).expect("a header is there");
             assert_eq!(header.written, "Reading");
@@ -268,8 +242,8 @@ fn a_header_is_found_by_its_provider_trait() {
             assert_eq!(cx.item_name(header.provider_trait), "Reader");
             assert_eq!(cx.item_name(header.marker), "ReaderComponent");
             assert!(cx.provider_header_at(whole).is_none(), "a longer place");
-            let trait_name = place(cx, source, "CanGreet for")
-                .with_hi(place(cx, source, "CanGreet for").lo() + BytePos(8));
+            let trait_name = last_place_of(cx.tcx, source, "CanGreet for")
+                .with_hi(last_place_of(cx.tcx, source, "CanGreet for").lo() + BytePos(8));
             assert!(cx.provider_header_at(trait_name).is_none(), "a consumer");
         },
     );
@@ -301,7 +275,7 @@ fn a_component_is_read_by_its_key() {
             ("shop::GreetHello", None),
             ("Text", None),
         ] {
-            let found = cx.consumer_trait_keyed_by(definition(cx, item));
+            let found = cx.consumer_trait_keyed_by(definition_of(cx.tcx, item));
             let found = found.map(|consumer| cx.item_name(consumer));
             assert_eq!(found.as_deref(), consumer, "`{item}`");
         }
@@ -353,12 +327,14 @@ fn the_providers_of_a_component_are_listed() {
         #[cgp_provider]
         impl<Context> Greeter<Context> for (u8, u8) { fn greet(_context: &Context) {} }";
     with_names(items, |cx, _| {
-        let names = cx.provider_names(definition(cx, "shop::Greeter"));
+        let names = cx.provider_names(definition_of(cx.tcx, "shop::Greeter"));
         for name in ["GreetHello", "GreetLoudly"] {
             assert!(names.iter().any(|known| known == name), "{names:?}");
         }
         assert!(!names.iter().any(|known| known == "Reader"), "{names:?}");
-        let impls = cx.tcx.trait_impls_of(definition(cx, "shop::Greeter"));
+        let impls = cx
+            .tcx
+            .trait_impls_of(definition_of(cx.tcx, "shop::Greeter"));
         let listed = impls.non_blanket_impls().values().flatten().count();
         assert_eq!(listed - names.len(), 1, "the tuple alone has no name");
     });
@@ -375,7 +351,7 @@ fn a_requirement_prints_as_in_a_message() {
         let entry = impl_of(cx, "DelegateComponent", "App<'a, T>");
         assert_eq!(cx.print_self_type(entry), "App<'a, T>");
         assert!(
-            cx.print_item(definition(cx, "shop::CanGreet"))
+            cx.print_item(definition_of(cx.tcx, "shop::CanGreet"))
                 .ends_with("CanGreet")
         );
     });
@@ -387,8 +363,11 @@ fn a_requirement_prints_as_in_a_message() {
 fn the_parameters_of_a_definition_are_listed() {
     let items = "pub struct Grid<'a, T, const N: usize>(pub &'a [T; N]);";
     with_names(items, |cx, _| {
-        assert_eq!(cx.param_names(definition(cx, "Grid")), ["'a", "T", "N"]);
-        let names = |path| cx.param_names(definition(cx, path));
+        assert_eq!(
+            cx.param_names(definition_of(cx.tcx, "Grid")),
+            ["'a", "T", "N"]
+        );
+        let names = |path| cx.param_names(definition_of(cx.tcx, path));
         assert_eq!(names("shop::ReaderComponent"), ["'a", "T"]);
         assert_eq!(names("shop::GreeterComponent").len(), 0);
         let of_trait = names("shop::Reader");
@@ -417,15 +396,15 @@ fn a_module_has_its_items_and_its_imports_in_scope() {
             pub mod user {{ {import} pub struct Owner; }}"
         );
         with_names(&items, |cx, _| {
-            let marker = definition(cx, "shop::GreeterComponent");
-            let owner = definition(cx, "user::Owner");
+            let marker = definition_of(cx.tcx, "shop::GreeterComponent");
+            let owner = definition_of(cx.tcx, "user::Owner");
             assert_eq!(cx.is_imported_by_name(marker, owner), by_name, "{import}");
             assert_eq!(cx.is_in_scope(marker, owner), in_scope, "{import}");
         });
     }
     with_names("", |cx, _| {
-        let marker = definition(cx, "shop::GreeterComponent");
-        let neighbor = definition(cx, "shop::GreetHello");
+        let marker = definition_of(cx.tcx, "shop::GreeterComponent");
+        let neighbor = definition_of(cx.tcx, "shop::GreetHello");
         assert!(cx.is_in_scope(marker, neighbor), "its own module");
         assert!(!cx.is_imported_by_name(marker, neighbor));
     });
@@ -467,9 +446,9 @@ fn a_use_line_goes_before_the_first_use_or_item() {
         with_names(
             &format!("{generate}\npub mod user {{{body}}}"),
             |cx, source| {
-                let owner = definition(cx, "user::Owner");
+                let owner = definition_of(cx.tcx, "user::Owner");
                 let found = cx.use_place(owner).expect("the module has a place");
-                let expected = place(cx, source, before).shrink_to_lo();
+                let expected = last_place_of(cx.tcx, source, before).shrink_to_lo();
                 assert_eq!(found.span.lo(), expected.lo(), "{body}");
                 assert!(found.span.is_empty(), "{body}");
                 assert_eq!((&*found.indent, found.before_use), (indent, before_use));
@@ -486,10 +465,10 @@ fn what_a_macro_wrote_is_not_edited() {
         generate! {}
         pub struct Plain;";
     with_names(items, |cx, source| {
-        let owner = definition(cx, "user::Owner");
+        let owner = definition_of(cx.tcx, "user::Owner");
         assert!(cx.use_place(owner).is_none());
         let generated = cx.tcx.def_span(owner);
-        let plain = place(cx, source, "Plain");
+        let plain = last_place_of(cx.tcx, source, "Plain");
         assert!(cx.can_offer_fix(plain) && !cx.can_offer_fix(generated));
         assert!(cx.can_edit_with(plain, plain));
         assert!(!cx.can_edit_with(generated, plain));
@@ -517,7 +496,7 @@ fn the_source_of_an_attribute_ends_at_its_provider_or_its_impl() {
         assert_eq!(provider, "Held");
         assert!(before.ends_with("#[cgp_impl("), "{before}");
         let after = cx.attribute_place(held, AttributePlace::AfterProvider);
-        let expected = place(cx, source, "Held)]").lo() + BytePos(4);
+        let expected = last_place_of(cx.tcx, source, "Held)]").lo() + BytePos(4);
         assert_eq!(
             after.map(|span| (span.lo(), span.hi())),
             Some((expected, expected))
@@ -531,7 +510,7 @@ fn the_source_of_an_attribute_ends_at_its_provider_or_its_impl() {
         let end = before.len() - before.rfind("]").expect("the attribute closes");
         let back = u32::try_from(end).expect("a short distance");
         let found = cx.attribute_place(named, AttributePlace::BeforeImpl(back));
-        let expected = place(cx, source, "]\n        impl<Context>").lo();
+        let expected = last_place_of(cx.tcx, source, "]\n        impl<Context>").lo();
         assert_eq!(
             found.map(|span| (span.lo(), span.hi())),
             Some((expected, expected))

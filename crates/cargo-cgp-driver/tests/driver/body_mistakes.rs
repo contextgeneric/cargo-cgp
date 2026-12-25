@@ -8,6 +8,7 @@ use cargo_cgp_body_mistakes::{
 };
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::CanNameItem as _;
+use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{Ty, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
@@ -15,7 +16,6 @@ use rustc_span::{BytePos, Span};
 
 use crate::driver::subject::{trait_named, with_subject};
 use crate::driver::undeclared_traits::with_items;
-use crate::driver::wiring_names::{definition, place};
 
 /// The function of `site`, whether it is in a trait's impl, and whether a closure is between.
 fn site_of<'a, 'tcx>(
@@ -33,7 +33,7 @@ fn text(ty: Ty<'_>) -> String {
 
 /// The last byte of the last `text` in `source`, where rustc puts the caret for a `?`.
 fn end_of(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
-    let whole = place(cx, source, text);
+    let whole = last_place_of(cx.tcx, source, text);
     whole.with_lo(whole.hi() - BytePos(1))
 }
 
@@ -95,7 +95,7 @@ fn a_question_mark_is_found_at_its_end() {
             assert_eq!(site_of(cx, found.site), site, "`{mark}`");
             assert_eq!(found.error.map(text).as_deref(), error, "`{mark}`");
         }
-        let elsewhere = place(cx, source, "raw.parse::<u16>()/*a*/");
+        let elsewhere = last_place_of(cx.tcx, source, "raw.parse::<u16>()/*a*/");
         assert_eq!(cx.question_marks_at(elsewhere), []);
     });
 }
@@ -171,7 +171,7 @@ const RAISING: &str = "
 /// whether a closure is between, with the error of the `match` around each.
 type FoundCall = (ErrorCallKind, String, bool, bool, Option<String>);
 fn calls_at(cx: RustcCx<'_, '_>, source: &str, text_at: &str) -> Vec<FoundCall> {
-    let found = cx.error_calls_at(place(cx, source, text_at));
+    let found = cx.error_calls_at(last_place_of(cx.tcx, source, text_at));
     found
         .into_iter()
         .map(|call| {
@@ -236,7 +236,7 @@ fn the_calls_of_one_macro_are_all_listed() {
 fn a_magic_method_reads_its_own_receiver() {
     with_items(RAISING, |cx, source| {
         for (at, error) in [("/*h*/", "ParseIntError"), ("/*i*/", "ParseFloatError")] {
-            let whole = place(cx, source, &format!("{at}.raise_error"));
+            let whole = last_place_of(cx.tcx, source, &format!("{at}.raise_error"));
             let name = whole.with_lo(whole.hi() - BytePos(11));
             let found = cx.error_calls_at(name);
             let shortest = found.iter().min_by_key(|call| call.length);
@@ -272,7 +272,7 @@ fn a_function_returns_the_error_of_its_result() {
             ("optional", None),
             ("nothing", None),
         ] {
-            let error = cx.returned_error(definition(cx, function)).map(text);
+            let error = cx.returned_error(definition_of(cx.tcx, function)).map(text);
             assert_eq!(error.as_deref(), expected, "`{function}`");
         }
     });
@@ -324,7 +324,7 @@ fn an_impl_raises_the_sources_of_its_own_bounds() {
 fn the_trait_of_the_abstract_error_is_known_by_its_crate() {
     let items = "pub mod own { pub trait HasErrorType { type Error; } }";
     with_items(items, |cx, _| {
-        let own = definition(cx, "own::HasErrorType");
+        let own = definition_of(cx.tcx, "own::HasErrorType");
         assert!(!cx.is_error_type_trait(own));
         assert!(!cx.is_error_type_trait(trait_named(cx.tcx, "CanWrapErrorWithContext")));
         let of_cgp = cx.tcx.all_traits_including_private().find(|&trait_did| {
@@ -387,7 +387,7 @@ fn caret_of(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
             return end_of(cx, source, &written);
         }
     }
-    let call = place(cx, source, text);
+    let call = last_place_of(cx.tcx, source, text);
     cargo_cgp_rustc_bodies::local_body_exprs(cx.tcx)
         .map(|expr| expr.span)
         .find(|span| {
@@ -466,7 +466,7 @@ fn a_log_call_has_its_fields_and_its_keys() {
         }
         let without_fields = caret_of(cx, source, "/*e*/");
         assert_eq!(cx.log_fields_at(without_fields), []);
-        let by_hand = place(cx, source, "count as &dyn LogValue");
+        let by_hand = last_place_of(cx.tcx, source, "count as &dyn LogValue");
         assert_eq!(cx.log_fields_at(by_hand), []);
         assert!(cx.log_keys_at(by_hand).is_empty());
     });
@@ -517,7 +517,7 @@ fn a_type_can_be_logged_where_a_bound_says_so() {
         assert!(cx.is_log_value(input(show, 2), show), "its own bound");
         assert!(!cx.is_log_value(input(hide, 1), hide), "no bound");
         assert!(cx.is_log_value(cx.tcx.types.u32, hide), "an impl");
-        let user = cx.tcx.type_of(definition(cx, "User"));
+        let user = cx.tcx.type_of(definition_of(cx.tcx, "User"));
         let user = user.instantiate_identity().skip_norm_wip();
         assert!(!cx.is_log_value(user, show), "neither");
     });
@@ -579,7 +579,7 @@ fn a_type_is_read_as_the_program_writes_it() {
         });
     }
     with_items(items, |cx, _| {
-        let output = cx.tcx.fn_sig(definition(cx, "hidden"));
+        let output = cx.tcx.fn_sig(definition_of(cx.tcx, "hidden"));
         let output = output.instantiate_identity().skip_norm_wip().output();
         let found = cx.written_alias(output.skip_binder());
         assert!(matches!(

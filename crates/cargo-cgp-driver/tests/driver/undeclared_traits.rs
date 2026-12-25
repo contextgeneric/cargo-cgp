@@ -7,7 +7,7 @@ use cargo_cgp_facts::{
     BodyCall, CanListBodyCalls as _, CanLocateDefinition as _, CanNameItem as _,
     CanNameTypeParam as _, CanReadImplHeader as _, WrittenType,
 };
-use cargo_cgp_rustc_testing::with_tcx;
+use cargo_cgp_rustc_testing::{definition_of, last_place_of, with_tcx};
 use cargo_cgp_undeclared_traits::{
     CanFindImplParam as _, CanListTraitFunctions as _, CanPrintTraitBound as _,
     CanReadFixedArguments as _, CanReadReceiverType as _, ReceiverType,
@@ -15,7 +15,6 @@ use cargo_cgp_undeclared_traits::{
 use rustc_hir::def_id::DefId;
 
 use crate::driver::subject::trait_named;
-use crate::driver::wiring_names::{definition, place};
 
 /// Compile `items` and run `check` with the compiler's context and the whole source.
 pub fn with_items(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
@@ -33,7 +32,7 @@ fn calls_of<'a, 'tcx>(
     before: &str,
     name: &str,
 ) -> Vec<BodyCall<RustcCx<'a, 'tcx>>> {
-    let whole = place(cx, source, &format!("{before}{name}"));
+    let whole = last_place_of(cx.tcx, source, &format!("{before}{name}"));
     let start = whole.hi() - rustc_span::BytePos(u32::try_from(name.len()).expect("a short name"));
     cx.body_calls_at(whole.with_lo(start))
 }
@@ -199,7 +198,7 @@ fn the_functions_of_a_name_are_listed() {
         assert_eq!(found, expected.map(|(name, has)| (name.to_owned(), has)));
         assert_eq!(cx.trait_functions("greet_never"), []);
         let header = cx.definition_span(trait_named(cx.tcx, "Plain"));
-        assert_eq!(header, place(cx, source, "pub trait Plain"));
+        assert_eq!(header, last_place_of(cx.tcx, source, "pub trait Plain"));
     });
 }
 
@@ -287,7 +286,10 @@ fn a_bound_is_printed_as_an_attribute_writes_it() {
         pub mod kinds { pub struct Text; pub trait Show<A, B = A, C = u8> {} pub trait Plain {} }";
     with_items(items, |cx, _| {
         let types = &cx.tcx.types;
-        let text = cx.tcx.type_of(definition(cx, "kinds::Text")).skip_binder();
+        let text = cx
+            .tcx
+            .type_of(definition_of(cx.tcx, "kinds::Text"))
+            .skip_binder();
         let show = trait_named(cx.tcx, "Show");
         for (arguments, expected) in [
             (

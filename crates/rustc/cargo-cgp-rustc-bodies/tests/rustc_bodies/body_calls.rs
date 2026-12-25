@@ -4,8 +4,9 @@ use cargo_cgp_facts::{
     BodyCall, CanListBodyCalls as _, CanNameItem as _, CanReadImplHeader as _,
     CanReadSourceText as _, WrittenType,
 };
+use cargo_cgp_rustc_testing::last_place_of;
 
-use crate::rustc_bodies::support::{ReaderCx, place, with_items};
+use crate::rustc_bodies::support::{ReaderCx, with_items};
 
 /// The calls whose function's name is the last `name` in `source` that `before` stands before.
 fn calls_of<'tcx>(
@@ -14,7 +15,7 @@ fn calls_of<'tcx>(
     before: &str,
     name: &str,
 ) -> Vec<BodyCall<ReaderCx<'tcx>>> {
-    let whole = place(cx, source, &format!("{before}{name}"));
+    let whole = last_place_of(cx.tcx, source, &format!("{before}{name}"));
     let start = whole.hi() - rustc_span::BytePos(u32::try_from(name.len()).expect("a short name"));
     cx.body_calls_at(whole.with_lo(start))
 }

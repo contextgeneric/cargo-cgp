@@ -4,11 +4,11 @@ use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::CanNameItem as _;
 use cargo_cgp_getters::{CanCheckCopy as _, CanListCopiedReturns as _};
 use cargo_cgp_rustc_bodies::local_body_exprs;
+use cargo_cgp_rustc_testing::last_place_of;
 use rustc_span::Span;
 
 use crate::driver::subject::with_subject;
 use crate::driver::undeclared_traits::with_items;
-use crate::driver::wiring_names::place;
 
 /// Getters, and calls of `copy_value` that no getter macro writes.
 const SHOP: &str = "
@@ -66,7 +66,7 @@ const SHOP: &str = "
 
 /// A place in what the macro call at the last `text` wrote.
 fn written_by(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
-    let call = place(cx, source, text);
+    let call = last_place_of(cx.tcx, source, text);
     let mut spans = local_body_exprs(cx.tcx).map(|expr| expr.span);
     spans
         .find(|span| {
@@ -141,7 +141,7 @@ fn a_copy_elsewhere_is_no_return() {
         check(text, &[]);
     }
     with_items(SHOP, |cx, source| {
-        let by_hand = place(cx, source, "copy_value(&4_u8)");
+        let by_hand = last_place_of(cx.tcx, source, "copy_value(&4_u8)");
         assert_eq!(cx.copied_returns_at(by_hand), []);
     });
 }

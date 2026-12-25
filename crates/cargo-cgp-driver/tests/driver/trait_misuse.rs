@@ -8,6 +8,7 @@ use cargo_cgp_facts::{
     CanNameItem as _, CanReadComponentKey as _, CanReadSourceText as _,
     CanRecognizeMisusedDependency as _,
 };
+use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_trait_misuse::{
     ArgumentKind, BoundedType, CanCountTypeParams as _, CanListContextImpls as _,
     CanListTypeImpls as _, CanRecognizeMissingMarker as _, ContextImpl, ImplForType, SelfType,
@@ -16,7 +17,7 @@ use cargo_cgp_trait_misuse::{
 use rustc_span::Span;
 
 use crate::driver::subject::trait_named;
-use crate::driver::wiring_names::{definition, place, with_names};
+use crate::driver::wiring_names::with_names;
 
 /// The names that a program takes from the module of [`with_names`].
 const IMPORTS: &str = "use cgp::prelude::*;
@@ -100,7 +101,7 @@ fn an_impl_is_read_as_its_source_writes_it() {
                 ]
             )
         );
-        assert_eq!(header.trait_did, definition(cx, "shop::Reader"));
+        assert_eq!(header.trait_did, definition_of(cx.tcx, "shop::Reader"));
         let bounds: Vec<_> = found
             .bounds
             .iter()
@@ -144,7 +145,7 @@ fn an_impl_is_read_as_its_source_writes_it() {
         assert_eq!(bounds, expected);
         let block = text(cx, found.span);
         assert!(block.starts_with("impl<'a, Inner: Clone, T>") && block.ends_with('}'));
-        let call = place(cx, source, "#[cgp_impl(new ReadThrough<Inner>)]");
+        let call = last_place_of(cx.tcx, source, "#[cgp_impl(new ReadThrough<Inner>)]");
         assert!(call.contains(found.context_param.source_callsite()));
     });
 }
@@ -286,7 +287,7 @@ fn an_impl_is_found_by_the_place_of_its_type() {
     );
     with_names(&items, |cx, source| {
         let at = |text: &str| {
-            let found = cx.impls_for_type_at(place(cx, source, text));
+            let found = cx.impls_for_type_at(last_place_of(cx.tcx, source, text));
             let read = |found: &ImplForType<RustcCx<'_, '_>>| {
                 let name = found.trait_did.map(|trait_did| cx.item_name(trait_did));
                 let self_type = self_name(cx, &found.self_type);
@@ -307,7 +308,8 @@ fn an_impl_is_found_by_the_place_of_its_type() {
         let marker = Some("IsProviderFor".to_owned());
         let made = |name| ("Made".to_owned(), name, true);
         let by_macro = cx.impls_for_type_at(
-            place(cx, source, "Made)]").with_hi(place(cx, source, ")]\n        impl Greeter").lo()),
+            last_place_of(cx.tcx, source, "Made)]")
+                .with_hi(last_place_of(cx.tcx, source, ")]\n        impl Greeter").lo()),
         );
         assert_eq!(by_macro.len(), 2);
         let names: Vec<_> = by_macro
@@ -340,7 +342,7 @@ fn the_type_parameters_of_a_trait_are_counted() {
             ("shop::Reader", 2),
             ("shop::CanRead", 1),
         ] {
-            let count = cx.type_param_count(definition(cx, name));
+            let count = cx.type_param_count(definition_of(cx.tcx, name));
             assert_eq!(count, expected, "`{name}`");
         }
     });
@@ -365,12 +367,15 @@ fn a_marker_is_looked_for_by_provider_and_component() {
     );
     with_names(&items, |cx, _| {
         let key_of = |name: &str| {
-            let key = cx.component_key_of(definition(cx, name));
+            let key = cx.component_key_of(definition_of(cx.tcx, name));
             key.expect("a provider trait has a key")
         };
         let (greeter, reader) = (key_of("shop::Greeter"), key_of("shop::Reader"));
         // Its one impl is for every type.
-        let any_key = cx.tcx.type_of(definition(cx, "AnyKey")).skip_binder();
+        let any_key = cx
+            .tcx
+            .type_of(definition_of(cx.tcx, "AnyKey"))
+            .skip_binder();
         for (provider, key, expected) in [
             ("shop::GreetHello", greeter, false),
             ("shop::GreetHello", reader, true),
@@ -381,7 +386,7 @@ fn a_marker_is_looked_for_by_provider_and_component() {
             ("ByHand", any_key, true),
             ("ByHand", cx.tcx.types.u8, false),
         ] {
-            let provider_did = definition(cx, provider);
+            let provider_did = definition_of(cx.tcx, provider);
             let lacks = cx.lacks_marker(provider_did, key);
             assert_eq!(lacks, expected, "`{provider}` for `{key}`");
         }
@@ -424,14 +429,14 @@ fn a_misused_dependency_is_told_from_another_bound() {
             ("GreetRight", "shop::Greeter", false),
             ("GreetInner", "shop::Greeter", false),
         ] {
-            let mut impls = cx.tcx.all_impls(definition(cx, own));
+            let mut impls = cx.tcx.all_impls(definition_of(cx.tcx, own));
             let impl_did = impls.next().expect("the function has an impl");
-            let provider_did = definition(cx, provider_trait);
+            let provider_did = definition_of(cx.tcx, provider_trait);
             let found = cx.names_provider_trait_in_uses(impl_did, provider_did);
             assert_eq!(found, expected, "`{own}` by `{provider_trait}`");
         }
         let foreign = cx.tcx.all_impls(trait_named(cx.tcx, "Clone")).next();
         let foreign = foreign.expect("an impl of `Clone`");
-        assert!(!cx.names_provider_trait_in_uses(foreign, definition(cx, "shop::Greeter")));
+        assert!(!cx.names_provider_trait_in_uses(foreign, definition_of(cx.tcx, "shop::Greeter")));
     });
 }

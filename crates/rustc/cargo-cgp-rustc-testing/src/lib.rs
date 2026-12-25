@@ -12,11 +12,13 @@ extern crate rustc_span;
 
 mod cgp_flags;
 mod compile;
+mod definition;
 mod place;
 mod source;
 mod subject;
 
 pub use compile::{with_expanded_tcx, with_resolved_tcx, with_tcx};
-pub use place::place_of;
+pub use definition::definition_of;
+pub use place::{last_place_of, place_of};
 pub use source::with_source;
 pub use subject::{bound_on, trait_named, with_subject};
