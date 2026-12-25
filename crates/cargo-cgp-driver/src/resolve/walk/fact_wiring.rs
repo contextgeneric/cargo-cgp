@@ -3,7 +3,8 @@
 use cargo_cgp_walk::{
     FieldAccessRecognizerComponent, FingerprintTypeProviderComponent, LifetimeEraserComponent,
     NodeKeyBuilderComponent, NodeKeyTypeProviderComponent, ObligationFingerprinterComponent,
-    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent,
+    OpenTypeRecognizerComponent, ProviderCheckRecognizerComponent, TableLookupRecognizerComponent,
+    TypeErrorRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
@@ -11,8 +12,8 @@ use rustc_data_structures::fingerprint::Fingerprint;
 use crate::resolve::cache::NodeKey;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::walk::{
-    EraseRegions, HashNode, HashObligation, RecognizeCheckTraits, RecognizeDelegateComponent,
-    RecognizeHasField,
+    EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, RecognizeCheckTraits,
+    RecognizeDelegateComponent, RecognizeHasField,
 };
 
 delegate_components! {
@@ -25,6 +26,8 @@ delegate_components! {
         LifetimeEraserComponent: EraseRegions,
         ObligationFingerprinterComponent: HashObligation,
         NodeKeyBuilderComponent: HashNode,
+        OpenTypeRecognizerComponent: FindPlaceholder,
+        TypeErrorRecognizerComponent: FindErrorType,
     }
 }
 
@@ -38,5 +41,7 @@ check_components! {
         LifetimeEraserComponent,
         ObligationFingerprinterComponent,
         NodeKeyBuilderComponent,
+        OpenTypeRecognizerComponent,
+        TypeErrorRecognizerComponent,
     }
 }

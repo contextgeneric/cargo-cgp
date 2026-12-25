@@ -63,6 +63,9 @@ These are the questions:
   in. `CanFingerprint` gives a short stand-in for a requirement, by which the walk notices that it
   meets one again. `CanBuildNodeKey` gives the key by which the walk keeps what it found below a
   requirement for one context.
+- **Types that nothing settles:** `CanRecognizeOpenType` asks whether a requirement is on a type
+  that a call leaves open, and `CanRecognizeTypeError` whether it is on one that another error
+  spoiled.
 
 In `cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
 there.

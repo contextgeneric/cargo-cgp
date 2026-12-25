@@ -4,6 +4,7 @@
 
 mod identity;
 mod machinery;
+mod unsettled;
 
 pub use identity::{
     CanBuildNodeKey, CanEraseLifetimes, CanFingerprint, FingerprintTypeProvider,
@@ -15,4 +16,8 @@ pub use machinery::{
     CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup,
     FieldAccessRecognizer, FieldAccessRecognizerComponent, ProviderCheckRecognizer,
     ProviderCheckRecognizerComponent, TableLookupRecognizer, TableLookupRecognizerComponent,
+};
+pub use unsettled::{
+    CanRecognizeOpenType, CanRecognizeTypeError, OpenTypeRecognizer, OpenTypeRecognizerComponent,
+    TypeErrorRecognizer, TypeErrorRecognizerComponent,
 };

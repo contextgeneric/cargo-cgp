@@ -2,11 +2,13 @@
 
 use cargo_cgp_cause::{CanNameFieldlessVariant as _, ChainNode};
 use cargo_cgp_leaf::RealLeaf;
-use cargo_cgp_walk::{CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _};
+use cargo_cgp_walk::{
+    CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _, CanRecognizeTypeError as _,
+};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_data_structures::fx::FxHashSet;
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt};
+use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::cache::{NodeKey, ResolveCache, SubCause, SubResult};
 use crate::resolve::ctx::RustcCx;
@@ -63,7 +65,7 @@ pub fn resolve_node<'tcx>(
     // An obligation holding a `{type error}` names a type an earlier error left unresolved. Such a
     // type unifies with anything, so walking into it can only invent causes or loops; the earlier
     // error is the cause, and the branch ends here with nothing to report.
-    if erased.references_error() {
+    if cx.holds_type_error(erased) {
         return SubResult::empty(self_fp);
     }
 

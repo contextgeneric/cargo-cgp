@@ -3,13 +3,14 @@
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_walk::{
     CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _,
-    CanRecognizeFieldAccess as _, CanRecognizeProviderCheck as _, CanRecognizeTableLookup as _,
+    CanRecognizeFieldAccess as _, CanRecognizeOpenType as _, CanRecognizeProviderCheck as _,
+    CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
 };
-use rustc_middle::ty::{self, Upcast as _};
+use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
 
 use crate::driver::subject::{trait_named, with_subject};
-use crate::driver::walked::clause;
+use crate::driver::walked::{clause, unknown};
 
 /// Check that `recognize` takes exactly those traits of CGP that `names` holds, among the traits of
 /// its machinery and traits of the same names that the program declares.
@@ -104,6 +105,27 @@ fn what_stands_for_a_requirement_tells_it_from_others() {
                     assert_eq!(key == cx.node_key(*other, context), same, "{one} {other}");
                 }
             }
+        }
+    });
+}
+
+// Property: a requirement holds an open type exactly when one stands in it, at any depth, as its
+//   type or as an argument. An open type is no `{type error}`.
+#[test]
+fn an_open_type_is_found_at_any_depth() {
+    with_subject("pub trait IsLent<T> {}", "Subject = u8", |cx, byte, _| {
+        let open = unknown(cx.tcx);
+        let pair = |first, second| Ty::new_tup(cx.tcx, &[first, second]);
+        for (types, expected) in [
+            ([byte, byte], false),
+            ([open, byte], true),
+            ([byte, open], true),
+            ([byte, pair(byte, pair(open, byte))], true),
+            ([pair(byte, byte), byte], false),
+        ] {
+            let node = clause(cx, "IsLent", &types);
+            assert_eq!(cx.holds_open_type(node), expected, "{node}");
+            assert!(!cx.holds_type_error(node), "{node}");
         }
     });
 }
