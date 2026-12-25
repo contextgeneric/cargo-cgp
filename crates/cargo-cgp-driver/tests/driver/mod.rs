@@ -1,5 +1,6 @@
 pub mod anchors;
 pub mod args;
+pub mod body_mistakes;
 pub mod borrow_shapes;
 pub mod bound_hints;
 pub mod builder_steps;

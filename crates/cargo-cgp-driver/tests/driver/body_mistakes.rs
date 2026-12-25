@@ -1,0 +1,509 @@
+//! The questions on a body that handles errors or logs, answered by the compiler's context.
+
+use cargo_cgp_body_mistakes::{
+    BodySite, CanCheckFormatting as _, CanCheckLogValue as _, CanListErrorCalls as _,
+    CanListLogFields as _, CanListLogKeys as _, CanListQuestionMarks as _,
+    CanListRaisedSources as _, CanReadMatchedError as _, CanReadReturnedError as _,
+    CanReadWrittenAlias as _, CanRecognizeErrorTrait as _, ErrorCallKind, WrittenAlias,
+};
+use cargo_cgp_driver::resolve::RustcCx;
+use cargo_cgp_facts::CanNameItem as _;
+use rustc_middle::ty::Ty;
+use rustc_middle::ty::print::with_forced_trimmed_paths;
+use rustc_span::def_id::DefId;
+use rustc_span::{BytePos, Span};
+
+use crate::driver::subject::{trait_named, with_subject};
+use crate::driver::undeclared_traits::with_items;
+use crate::driver::wiring_names::{definition, place};
+
+/// The function of `site`, whether it is in a trait's impl, and whether a closure is between.
+fn site_of<'a, 'tcx>(
+    cx: RustcCx<'a, 'tcx>,
+    site: BodySite<RustcCx<'a, 'tcx>>,
+) -> (String, bool, bool) {
+    let function = cx.item_name(site.function);
+    (function, site.impl_did.is_some(), site.in_closure)
+}
+
+/// The text of `ty` with each type by its own name.
+fn text(ty: Ty<'_>) -> String {
+    with_forced_trimmed_paths!(ty.to_string())
+}
+
+/// The last byte of the last `text` in `source`, where rustc puts the caret for a `?`.
+fn end_of(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
+    let whole = place(cx, source, text);
+    whole.with_lo(whole.hi() - BytePos(1))
+}
+
+/// Functions with a `?`.
+const ASKING: &str = "
+    use core::num::ParseIntError;
+    type Port = Result<u16, ParseIntError>;
+    pub fn free(raw: &str) -> Port { Ok(raw.parse::<u16>()/*a*/?) }
+    pub trait Load {
+        fn load(&self, raw: &str) -> Port;
+        fn given(&self, raw: &str) -> Port { Ok(raw.parse::<u16>()/*b*/?) }
+    }
+    impl Load for u8 {
+        fn load(&self, raw: &str) -> Port {
+            let run = || -> Port { Ok(raw.parse::<u16>()/*c*/?) };
+            fn nested(raw: &str) -> Port { Ok(raw.parse::<u16>()/*d*/?) }
+            Ok(raw.parse::<u16>()/*e*/? + run()? + nested(raw)?)
+        }
+    }
+    pub async fn later(raw: &str) -> Port { Ok(raw.parse::<u16>()/*f*/?) }
+    pub fn chained(raw: Result<Port, ParseIntError>) -> Port { Ok(raw/*g*/?/*h*/?) }
+    pub fn unread(raw: &str) -> Port { let parse = |raw: &str| raw.parse::<u16>(); Ok(parse(raw)/*i*/?) }
+    pub fn optional(raw: Option<u16>) -> Option<u16> { Some(raw/*j*/?) }
+    macro_rules! asked { ($first:expr, $second:expr) => { ($first?, $second?) }; }
+    pub fn by_macro(raw: &str) -> Result<(u16, u32), ParseIntError> {
+        Ok(asked!(raw.parse::<u16>(), raw.parse::<u32>()))
+    }";
+
+// Property: a `?` is found at its own place, with the function around it through a closure and an
+//   `async` body, and the impl around that. Its error is given when its operand reads as a
+//   `Result`.
+// Concern: the `?`s of a chain share their start, and one contains the other.
+// Handled: the caret is the last byte of the one that it is about.
+#[test]
+fn a_question_mark_is_found_at_its_end() {
+    let error = Some("ParseIntError");
+    with_items(ASKING, |cx, source| {
+        for (mark, function, in_impl, in_closure, error) in [
+            ("/*a*/?", "free", false, false, error),
+            ("/*b*/?", "given", false, false, error),
+            ("/*c*/?", "load", true, true, error),
+            ("/*d*/?", "nested", true, false, error),
+            ("/*e*/?", "load", true, false, error),
+            ("/*f*/?", "later", false, true, error),
+            ("/*g*/?", "chained", false, false, error),
+            ("/*h*/?", "chained", false, false, error),
+            ("/*i*/?", "unread", false, false, None),
+            ("/*j*/?", "optional", false, false, None),
+        ] {
+            let found = cx.question_marks_at(end_of(cx, source, mark));
+            let [found] = found.as_slice() else {
+                panic!("one `?` is at `{mark}`: {found:?}");
+            };
+            let site = (function.to_owned(), in_impl, in_closure);
+            assert_eq!(site_of(cx, found.site), site, "`{mark}`");
+            assert_eq!(found.error.map(text).as_deref(), error, "`{mark}`");
+        }
+        let elsewhere = place(cx, source, "raw.parse::<u16>()/*a*/");
+        assert_eq!(cx.question_marks_at(elsewhere), []);
+    });
+}
+
+/// Calls of the traits that raise and wrap errors, by hand and by the magic methods.
+const RAISING: &str = "
+    use core::num::{ParseFloatError, ParseIntError};
+    pub trait HasFault { type Error; }
+    pub trait CanRaiseFault<S>: HasFault { fn raise_error(source: S) -> <Self as HasFault>::Error; }
+    pub trait Work<S> {
+        fn free(raw: Result<u16, ParseIntError>) -> Result<u16, S>;
+        fn closure(raw: Result<u16, ParseIntError>) -> Result<u16, S>;
+        fn typed(raw: Result<u16, ParseIntError>) -> Result<u16, S>;
+        fn wrapped(raw: Result<u16, S>) -> Result<u16, S>;
+        fn unmatched(raw: ParseIntError) -> S;
+        fn in_match(raw: Option<u16>, error: ParseIntError) -> Result<u16, S>;
+    }
+    impl<C: CanRaiseError<ParseIntError> + CanWrapError<u8>> Work<C::Error> for C {
+        fn free(raw: Result<u16, ParseIntError>) -> Result<u16, C::Error> {
+            match raw { Ok(raw) => Ok(raw), Err(e) => Err(<C as CanRaiseError<_>>::raise_error(/*a*/e)) }
+        }
+        fn closure(raw: Result<u16, ParseIntError>) -> Result<u16, C::Error> {
+            raw.map_err(|e| <C as CanRaiseError<_>>::raise_error(/*b*/e))
+        }
+        fn typed(raw: Result<u16, ParseIntError>) -> Result<u16, C::Error> {
+            match raw { Ok(raw) => Ok(raw), Err(e) => Err(<C as CanRaiseError<ParseIntError>>::raise_error(/*c*/e)) }
+        }
+        fn wrapped(raw: Result<u16, C::Error>) -> Result<u16, C::Error> {
+            match raw { Ok(raw) => Ok(raw), Err(e) => Err(<C as CanWrapError<u8>>::wrap_error(/*d*/e, 1)) }
+        }
+        fn unmatched(raw: ParseIntError) -> C::Error { C::raise_error(/*e*/raw) }
+        fn in_match(raw: Option<u16>, error: ParseIntError) -> Result<u16, C::Error> {
+            match raw { Some(raw) => Ok(raw), None => Err(<C as CanRaiseError<_>>::raise_error(/*f*/error)) }
+        }
+    }
+    pub fn own<C: CanRaiseFault<u8>>() -> <C as HasFault>::Error {
+        <C as CanRaiseFault<_>>::raise_error(/*g*/1_u8)
+    }
+    #[cgp_fn]
+    #[handle_error(ParseIntError, ParseFloatError)]
+    pub fn magic(&self, raw: &str) -> Result<f64, Error> {
+        let level = raw.parse::<u16>()/*h*/.raise_error()?;
+        let scale = raw.parse::<f64>()/*i*/.raise_error()?;
+        Ok(scale + f64::from(level))
+    }";
+
+/// The calls that overlap the last `text`: the kind, the function, whether it is in an impl, and
+/// whether a closure is between, with the error of the `match` around each.
+type FoundCall = (ErrorCallKind, String, bool, bool, Option<String>);
+fn calls_at(cx: RustcCx<'_, '_>, source: &str, text_at: &str) -> Vec<FoundCall> {
+    let found = cx.error_calls_at(place(cx, source, text_at));
+    found
+        .into_iter()
+        .map(|call| {
+            let (function, in_impl, in_closure) = site_of(cx, call.site);
+            let error = cx.matched_error(call.call).map(text);
+            (call.kind, function, in_impl, in_closure, error)
+        })
+        .collect()
+}
+
+// Property: a call counts when it goes through one of CGP's own traits by a qualified path, as a
+//   raise when its source is written as `_`, and as a wrap. The `match` around it gives the error
+//   when it takes a `Result` apart that can be read, as one that holds the abstract error cannot.
+// Concern: a program's own trait with a function of the name is no such trait.
+// Handled: the trait is compared with its crate.
+#[test]
+fn a_call_is_found_by_the_trait_of_its_path() {
+    use ErrorCallKind::{UntypedRaise, Wrap};
+    let error = Some("ParseIntError".to_owned());
+    with_items(RAISING, |cx, source| {
+        for (at, expected) in [
+            ("/*a*/", Some((UntypedRaise, "free", false, error.clone()))),
+            ("/*b*/", Some((UntypedRaise, "closure", true, None))),
+            ("/*c*/", None),
+            ("/*d*/", Some((Wrap, "wrapped", false, None))),
+            ("/*e*/", None),
+            ("/*f*/", Some((UntypedRaise, "in_match", false, None))),
+            ("/*g*/", None),
+        ] {
+            let expected = expected.map(|(kind, function, in_closure, error)| {
+                (kind, function.to_owned(), true, in_closure, error)
+            });
+            let expected: Vec<FoundCall> = expected.into_iter().collect();
+            assert_eq!(calls_at(cx, source, at), expected, "`{at}`");
+        }
+    });
+}
+
+// Property: a magic method's call stands at its name, and its `match` is the one that the macro
+//   writes for its own receiver.
+#[test]
+fn a_magic_method_reads_its_own_receiver() {
+    with_items(RAISING, |cx, source| {
+        for (at, error) in [("/*h*/", "ParseIntError"), ("/*i*/", "ParseFloatError")] {
+            let whole = place(cx, source, &format!("{at}.raise_error"));
+            let name = whole.with_lo(whole.hi() - BytePos(11));
+            let found = cx.error_calls_at(name);
+            let shortest = found.iter().min_by_key(|call| call.length);
+            let call = shortest.expect("the macro writes the call at the name");
+            assert_eq!(call.kind, ErrorCallKind::UntypedRaise);
+            assert_eq!(site_of(cx, call.site), ("magic".to_owned(), true, false));
+            let read = cx.matched_error(call.call).map(text);
+            assert_eq!(read.as_deref(), Some(error), "`{at}`");
+        }
+    });
+}
+
+// Property: the error that a function returns is the second type of its `Result`, also through an
+//   alias, and there is none for another type or for a `Result` behind an associated type.
+#[test]
+fn a_function_returns_the_error_of_its_result() {
+    let items = "
+        pub type Port<E> = Result<u16, E>;
+        pub trait Give { type Given; }
+        impl Give for u8 { type Given = Result<u16, u8>; }
+        pub fn plain() -> Result<u16, String> { Ok(1) }
+        pub fn aliased() -> Port<bool> { Ok(1) }
+        pub fn abstracted<C: HasErrorType>() -> Result<u16, C::Error> { Ok(1) }
+        pub fn projected() -> <u8 as Give>::Given { Ok(1) }
+        pub fn optional() -> Option<u16> { None }
+        pub fn nothing() {}";
+    with_items(items, |cx, _| {
+        for (function, expected) in [
+            ("plain", Some("String")),
+            ("aliased", Some("bool")),
+            ("abstracted", Some("<C as HasErrorType>::Error")),
+            ("projected", None),
+            ("optional", None),
+            ("nothing", None),
+        ] {
+            let error = cx.returned_error(definition(cx, function)).map(text);
+            assert_eq!(error.as_deref(), expected, "`{function}`");
+        }
+    });
+}
+
+/// The impl of the one trait `trait_name` of the program.
+fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str) -> DefId {
+    let trait_did = trait_named(cx.tcx, trait_name);
+    let mut impls = cx.tcx.all_impls(trait_did);
+    let found = impls.next().expect("the trait has an impl");
+    assert_eq!(impls.next(), None);
+    found
+}
+
+// Property: the sources are those of the impl's own bounds by CGP's two traits, one for each bound
+//   and without lifetimes. A supertrait's is not listed, and an associated type stays one.
+#[test]
+fn an_impl_raises_the_sources_of_its_own_bounds() {
+    let items = "
+        use core::str::FromStr;
+        pub trait CanLoad: CanRaiseError<u64> {}
+        pub trait Work<O> {}
+        impl<'a, C, O> Work<O> for (&'a C, O)
+        where
+            C: CanRaiseError<String> + CanRaiseErrorWithContext<&'a str> + CanLoad + Clone,
+            C: CanRaiseError<<u16 as FromStr>::Err> + CanWrapError<bool>,
+            O: CanRaiseError<String>,
+        {}";
+    with_items(items, |cx, _| {
+        let found: Vec<String> = cx
+            .raised_sources(impl_of(cx, "Work"))
+            .into_iter()
+            .map(text)
+            .collect();
+        assert_eq!(found, ["String", "&str", "<u16 as FromStr>::Err", "String"]);
+    });
+}
+
+// Property: only CGP's own `HasErrorType` is the trait of the abstract error.
+#[test]
+fn the_trait_of_the_abstract_error_is_known_by_its_crate() {
+    let items = "pub mod own { pub trait HasErrorType { type Error; } }";
+    with_items(items, |cx, _| {
+        let own = definition(cx, "own::HasErrorType");
+        assert!(!cx.is_error_type_trait(own));
+        assert!(!cx.is_error_type_trait(trait_named(cx.tcx, "CanWrapErrorWithContext")));
+        let of_cgp = cx.tcx.all_traits_including_private().find(|&trait_did| {
+            trait_did != own && cx.tcx.item_name(trait_did).as_str() == "HasErrorType"
+        });
+        assert!(cx.is_error_type_trait(of_cgp.expect("the program uses CGP")));
+    });
+}
+
+/// Functions that log.
+const LOGGING: &str = "
+    use cgp::core::log::LogValue;
+    #[cgp_type] pub trait HasUserType { type User; }
+    #[cgp_fn]
+    #[handle_log]
+    pub fn fields<T: LogValue>(&self, count: &&u32, item: T, #[implicit] size: u8) {
+        /*a*/log_info!(count = count, item = item, r#type = 1_u64, size = size; \"fields\");
+    }
+    #[cgp_fn]
+    #[handle_log]
+    #[use_type(HasUserType.User)]
+    #[uses(HasUserType<User: LogValue>)]
+    pub fn typed(&self, user: &User) {
+        /*b*/log_warn!(user = user; \"typed\");
+    }
+    #[cgp_fn]
+    #[handle_log]
+    pub fn inside(&self, count: u32) {
+        let run = |count: u16| { /*c*/log_info!(count = count; \"closure\"); };
+        run(1);
+        let make = |count: u32| count;
+        /*d*/log_info!(made = make(count); \"unread\");
+        /*e*/log_info!(\"none\");
+    }
+    macro_rules! two_calls {
+        ($name:ident) => {
+            #[cgp_fn]
+            #[handle_log]
+            pub fn $name(&self, id: u8, user: &'static str) {
+                log_info!(id = id; \"first\");
+                log_info!(user = user, id = id; \"second\");
+            }
+        };
+    }
+    /*f*/two_calls!(greet);
+    pub fn by_hand(count: &u32) { let _ = /*g*/count as &dyn LogValue; }";
+
+/// Where rustc puts the caret for a field of the log call after the last `text`: at the `!` of the
+/// call, or in what the macro of the program wrote when it is one that writes the call.
+fn caret_of(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
+    for log_macro in ["log_info!", "log_warn!"] {
+        let written = format!("{text}{log_macro}");
+        if source.contains(&written) {
+            return end_of(cx, source, &written);
+        }
+    }
+    let call = place(cx, source, text);
+    cargo_cgp_driver::resolve::query::local_body_exprs(cx.tcx)
+        .map(|expr| expr.span)
+        .find(|span| {
+            let outermost = span.source_callsite();
+            span.from_expansion() && call.hi() == outermost.lo()
+        })
+        .unwrap_or_else(|| panic!("a macro call follows `{text}`"))
+}
+
+// Property: the fields of the log call at the caret are listed by their position, with the type
+//   that the function writes for a parameter, without references, and with none for a value that
+//   cannot be read. The keys stand at the same positions.
+// Concern: two calls that one macro of the program writes share a place.
+// Handled: the fields and the keys of both are listed, the keys one list for each call.
+#[test]
+fn a_log_call_has_its_fields_and_its_keys() {
+    with_items(LOGGING, |cx, source| {
+        for (at, function, in_closure, fields, keys) in [
+            (
+                "/*a*/",
+                "fields",
+                false,
+                vec![
+                    (0, Some("u32")),
+                    (1, Some("T")),
+                    (2, Some("u64")),
+                    (3, Some("u8")),
+                ],
+                vec![vec!["count", "item", "type", "size"]],
+            ),
+            (
+                "/*b*/",
+                "typed",
+                false,
+                vec![(0, Some("<__Context__ as HasUserType>::User"))],
+                vec![vec!["user"]],
+            ),
+            (
+                "/*c*/",
+                "inside",
+                true,
+                vec![(0, Some("u16"))],
+                vec![vec!["count"]],
+            ),
+            (
+                "/*d*/",
+                "inside",
+                false,
+                vec![(0, None)],
+                vec![vec!["made"]],
+            ),
+            (
+                "/*f*/",
+                "greet",
+                false,
+                vec![(0, Some("u8")), (0, Some("str")), (1, Some("u8"))],
+                vec![vec!["id"], vec!["user", "id"]],
+            ),
+        ] {
+            let caret = caret_of(cx, source, at);
+            let found = cx.log_fields_at(caret);
+            for field in &found {
+                let site = (function.to_owned(), true, in_closure);
+                assert_eq!(site_of(cx, field.site), site, "`{at}`");
+            }
+            let found: Vec<_> = found
+                .iter()
+                .map(|field| (field.position, field.ty.map(text)))
+                .collect();
+            let fields: Vec<_> = fields
+                .into_iter()
+                .map(|(position, ty)| (position, ty.map(str::to_owned)))
+                .collect();
+            assert_eq!(found, fields, "the fields at `{at}`");
+            assert_eq!(cx.log_keys_at(caret), keys, "the keys at `{at}`");
+        }
+        let without_fields = caret_of(cx, source, "/*e*/");
+        assert_eq!(cx.log_fields_at(without_fields), []);
+        let by_hand = place(cx, source, "count as &dyn LogValue");
+        assert_eq!(cx.log_fields_at(by_hand), []);
+        assert!(cx.log_keys_at(by_hand).is_empty());
+    });
+}
+
+// Property: a type can be logged by an impl, or by a bound of the function or of the impl around
+//   it, and not by a bound of another function.
+#[test]
+fn a_type_can_be_logged_where_a_bound_says_so() {
+    let items = "
+        use cgp::core::log::LogValue;
+        pub struct User;
+        pub trait Show<T> { fn show<U: LogValue>(&self, item: &T, other: &U); fn hide<V>(&self, item: &V); }
+        impl<T: LogValue> Show<T> for u8 {
+            fn show<U: LogValue>(&self, _item: &T, _other: &U) {}
+            fn hide<V>(&self, _item: &V) {}
+        }";
+    with_items(items, |cx, _| {
+        let of = impl_of(cx, "Show");
+        let functions: Vec<DefId> = cx.tcx.associated_item_def_ids(of).to_vec();
+        let [show, hide] = functions[..] else {
+            panic!("the impl has two functions");
+        };
+        let input = |function: DefId, at: usize| {
+            let inputs = cx.tcx.fn_sig(function).instantiate_identity();
+            let ty = inputs.skip_norm_wip().inputs().skip_binder()[at];
+            cx.tcx.erase_and_anonymize_regions(ty.peel_refs())
+        };
+        assert!(cx.is_log_value(input(show, 1), show), "the impl's bound");
+        assert!(cx.is_log_value(input(show, 2), show), "its own bound");
+        assert!(!cx.is_log_value(input(hide, 1), hide), "no bound");
+        assert!(cx.is_log_value(cx.tcx.types.u32, hide), "an impl");
+        let user = cx.tcx.type_of(definition(cx, "User"));
+        let user = user.instantiate_identity().skip_norm_wip();
+        assert!(!cx.is_log_value(user, show), "neither");
+    });
+}
+
+// Property: a type implements each formatting trait by its impls alone.
+#[test]
+fn a_type_is_formatted_by_its_impls() {
+    let items = "#[derive(Debug)] pub struct Shown; pub struct Hidden;";
+    for (alias, debug, display) in [
+        ("Subject = u8", true, true),
+        ("Subject = Shown", true, false),
+        ("Subject = Hidden", false, false),
+        ("Subject = core::fmt::Arguments<'static>", true, true),
+        ("Subject = Option<Hidden>", false, false),
+        ("Subject<T> = T", false, false),
+        ("Subject<T> = Vec<T>", false, false),
+    ] {
+        with_subject(items, alias, |cx, ty, _| {
+            assert_eq!(cx.implements_debug(ty), debug, "`{alias}`");
+            assert_eq!(cx.implements_display(ty), display, "`{alias}`");
+        });
+    }
+}
+
+// Property: an associated type is read with its trait and the type that it is of, whatever it
+//   stands for, and a hidden type is told from it. Any other type names itself, also an alias of
+//   the program and a type with an associated type inside.
+#[test]
+fn a_type_is_read_as_the_program_writes_it() {
+    let items = "pub type Port = u16; pub fn hidden() -> impl Copy { 1_u8 }";
+    for (alias, expected) in [
+        (
+            "Subject<C> = <C as HasErrorType>::Error",
+            Some(("Error", "HasErrorType", "C")),
+        ),
+        (
+            "Subject = <Vec<u8> as IntoIterator>::Item",
+            Some(("Item", "IntoIterator", "Vec<u8>")),
+        ),
+        ("Subject<C> = Vec<<C as HasErrorType>::Error>", None),
+        ("Subject<C> = C", None),
+        ("Subject = Port", None),
+    ] {
+        with_subject(items, alias, |cx, ty, _| {
+            let found = cx.written_alias(ty).map(|written| match written {
+                WrittenAlias::<RustcCx<'_, '_>>::Associated {
+                    item,
+                    trait_did,
+                    self_ty,
+                } => (cx.item_name(item), cx.item_name(trait_did), text(self_ty)),
+                WrittenAlias::<RustcCx<'_, '_>>::Other => panic!("`{alias}` hides no type"),
+            });
+            let expected = expected.map(|(item, of, ty)| {
+                let own = str::to_owned;
+                (own(item), own(of), own(ty))
+            });
+            assert_eq!(found, expected, "`{alias}`");
+        });
+    }
+    with_items(items, |cx, _| {
+        let output = cx.tcx.fn_sig(definition(cx, "hidden"));
+        let output = output.instantiate_identity().skip_norm_wip().output();
+        let found = cx.written_alias(output.skip_binder());
+        assert!(matches!(
+            found,
+            Some(WrittenAlias::<RustcCx<'_, '_>>::Other)
+        ));
+    });
+}
