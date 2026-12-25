@@ -67,7 +67,8 @@ pub trait CanListTraitRequirements {
     ///
     /// The bounds that the trait declares stand in the order of its declaration, and one that it
     /// has twice is listed twice. In the provider trait of a component, the bounds of the
-    /// component's `where` clause come first, then its supertraits, and then those of `#[extend]`.
+    /// component's `where` clause come first, then its supertraits, those of `#[extend]`, and those
+    /// of `#[use_type]`.
     ///
     /// Precondition: `impl_did` is the impl of a trait.
     fn trait_requirements(&self, impl_did: DefId) -> Vec<TraitRequirement>;

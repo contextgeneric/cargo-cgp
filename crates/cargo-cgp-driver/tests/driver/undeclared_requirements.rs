@@ -175,6 +175,7 @@ fn the_requirements_of_a_component_stand_in_the_order_of_its_provider_trait() {
         pub trait CanBorrow<'a> {}
 
         #[cgp_component(Greeter)]
+        #[use_type(HasErrorType.Error)]
         #[extend(HasName, for<'b> CanBorrow<'b>)]
         pub trait CanGreet<Item>: HasAge
         where
@@ -182,14 +183,15 @@ fn the_requirements_of_a_component_stand_in_the_order_of_its_provider_trait() {
             Self: HasTag + HasName,
         {
             type Output: Default;
-            fn greet(&self, item: Item);
+            fn greet(&self, item: Item) -> Result<(), Error>;
         }
 
         #[cgp_impl(new GreetHello)]
         #[uses(HasName, HasAge, HasTag, for<'b> CanBorrow<'b>)]
+        #[use_type(HasErrorType.Error)]
         impl<T> Greeter<T> where Vec<T>: Clone {
             type Output = u8;
-            fn greet(&self, _item: T) {}
+            fn greet(&self, _item: T) -> Result<(), Error> { Ok(()) }
         }
     ";
     with_items(items, |cx, _| {
@@ -203,7 +205,8 @@ fn the_requirements_of_a_component_stand_in_the_order_of_its_provider_trait() {
                 "HasName",
                 "HasAge",
                 "HasName",
-                "CanBorrow<'b>"
+                "CanBorrow<'b>",
+                "HasErrorType",
             ]
         );
         let all: Vec<String> = cx
