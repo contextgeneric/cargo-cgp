@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasName` of the context, but the provider `GreetFirst` does not declare it
-  --> src/main.rs:37:1
+  --> src/main.rs:39:1
    |
-37 | greeter!(GreetFirst);
+39 | greeter!(GreetFirst);
    | ^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(HasName)]`

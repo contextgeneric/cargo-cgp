@@ -3,7 +3,8 @@
 //! `Self::Error`.
 //!
 //! rustc prints an `E0220` for each call. Both are at one place in the macro, so the tool takes
-//! them for one mistake and reports the first. One `#[use_type]` in the macro fixes both.
+//! them for one mistake and reports the one that arrives first, which differs between runs on
+//! several threads. One `#[use_type]` in the macro fixes both.
 //! `self_error_by_one_macro` has the two providers in one call.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
