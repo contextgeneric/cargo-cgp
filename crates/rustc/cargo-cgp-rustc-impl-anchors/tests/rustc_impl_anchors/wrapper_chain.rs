@@ -26,6 +26,15 @@ const CHAINS: &str = "
     impl ShipsApp for Box<App> {}
     pub trait LosesApp: CanLose<App> + CanGrow {}
     impl LosesApp for Box<App> {}
+    pub struct Shop;
+    pub trait Opens {}
+    impl Opens for Shop where Box<App>: CanSend<App> {}
+    pub trait OpensShop: Opens {}
+    impl OpensShop for Shop {}
+    pub struct Sends;
+    impl cgp::core::component::IsProviderFor<GreeterComponent, Shop> for Sends
+    where Box<App>: CanSend<App> {}
+    impl Greeter<Shop> for Sends where Box<App>: CanSend<App> { fn greet(_context: &Shop) {} }
 ";
 
 // Property: the walk starts at the first trait of CGP on a context that the bounds lead to, through
@@ -44,6 +53,20 @@ fn the_bounds_lead_to_the_traits_of_a_context() {
 
         let found = program.read::<WrapperChain>(program.place("impl ShipsApp for Box<App>"), &[]);
         assert_eq!(starts(&found), ["App: CanMake", "App: CanGreet"]);
+    });
+}
+
+// Property: an impl on a context whose bounds lead further is read too, and its type is not named
+//   as a context either. The impl of a provider is not read.
+#[test]
+fn an_impl_on_a_context_is_named_plainly() {
+    with_program(CHAINS, |program| {
+        let found = program.read::<WrapperChain>(program.place("impl OpensShop for Shop"), &[]);
+        assert_eq!(starts(&found), ["App: CanGreet"]);
+        assert_eq!(hops(&found), ["OpensShop", "Opens", "CanSend<App>"]);
+        assert!(!found.expect("a failure").subject_is_context);
+        let of_provider = program.place("impl Greeter<Shop> for Sends");
+        assert_eq!(program.read::<WrapperChain>(of_provider, &[]), None);
     });
 }
 

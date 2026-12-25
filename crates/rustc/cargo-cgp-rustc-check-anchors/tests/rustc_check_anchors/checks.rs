@@ -50,7 +50,8 @@ fn an_entry_stands_for_its_consumer_trait() {
 }
 
 // Property: an entry that lists a provider stands for the provider trait, with that provider. Where
-//   two entries share a place, the component that the message names decides.
+//   two entries share a place, the component that the message names decides. One of them stands in
+//   when the message names neither.
 #[test]
 fn an_entry_of_a_provider_starts_at_the_provider() {
     with_program(CHECKS, |program| {
@@ -67,12 +68,12 @@ fn an_entry_of_a_provider_starts_at_the_provider() {
             let found = program.read_message::<ProviderCheck>(&[caret], &[], Some(&message));
             assert_eq!(starts(&found), [expected], "{component}");
         }
-        let found = program.read::<ProviderCheck>(caret, &[]);
-        assert_eq!(
-            starts(&found).len(),
-            1,
-            "one entry stands in without a message"
-        );
+        let other =
+            "the trait bound `Greets: IsProviderFor<ShowerComponent, App>` is not satisfied";
+        for message in [None, Some(other)] {
+            let found = program.read_message::<ProviderCheck>(&[caret], &[], message);
+            assert_eq!(starts(&found).len(), 1, "one entry stands in: {message:?}");
+        }
         let of_context = entry(program.cx.tcx, "__CheckApp", "GreeterComponent");
         assert_eq!(program.read::<ProviderCheck>(of_context, &[]), None);
     });

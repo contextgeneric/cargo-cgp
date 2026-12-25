@@ -20,7 +20,8 @@ fn place(start: BytePos, text: &str) -> Span {
 }
 
 // Property: a caret is about each call that it overlaps, unless it lies strictly inside the
-//   receiver or an argument of the call. A whole argument is about the call.
+//   receiver or an argument of the call. A whole argument is about the call. A call comes before
+//   the calls inside it.
 #[test]
 fn a_caret_is_about_the_calls_that_it_is_not_deeper_in() {
     with_tcx(SOURCE, |tcx| {
@@ -38,10 +39,7 @@ fn a_caret_is_about_the_calls_that_it_is_not_deeper_in() {
             ("let kept = 1usize", &[]),
         ] {
             let calls = method_calls_at(tcx, &[place(start, text)]);
-            let mut methods: Vec<_> = calls.iter().map(|call| call.method.to_string()).collect();
-            let mut expected: Vec<_> = expected.iter().map(|name| name.to_string()).collect();
-            methods.sort();
-            expected.sort();
+            let methods: Vec<_> = calls.iter().map(|call| call.method.to_string()).collect();
             assert_eq!(methods, expected, "`{text}`");
         }
     });
