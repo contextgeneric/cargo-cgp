@@ -11,8 +11,8 @@ use crate::resolve::query::HasTcx;
 /// The concrete type `projection` resolves to (`String` for `<App as HasErrorType>::Error` on a
 /// context that wired `UseType<String>`), or `None` when it does not reduce to one. This is the
 /// mismatch leaf's *actual* side, the counterpart of the *expected* type read off the failing
-/// projection, and it is the general form of the struct-field query
-/// `classify::field_type` performs for a `HasField` value.
+/// projection, and it is the general form of the query for the
+/// type of a struct's field that a `HasField` value has.
 ///
 /// It is read by asking the trait solver to normalize the alias, which is exactly how the owner's
 /// choice is recorded: an abstract type wired to `UseType<T>` resolves through the blanket impl

@@ -96,9 +96,9 @@ pub fn impl_where_obligations<'tcx>(
 /// - The clause is normalized.
 /// - The inference variables left after solving, a parameter the impl match left unconstrained,
 ///   become rigid placeholders, so the walk still descends the stage instead of hiding every cause
-///   past the first; the placeholder-leaf filter in
-///   [`resolve_leaves`](crate::resolve::walk::ResolveLeaves::resolve_leaves) keeps a leaf that
-///   depends on the unknown from being reported, as for the call-site seed's unknown input.
+///   past the first; the walk's filter of its
+///   leaves keeps one that depends on the unknown from being reported, as for the unknown input of
+///   a call that the walk starts from.
 ///
 /// The recovery and the placeholder steps change nothing in a clause with neither placeholders nor
 /// stray inference variables, the common concrete-input case.
@@ -209,8 +209,8 @@ pub fn written_order_clauses<'tcx>(
 /// Every impl of `trait_did`, with the concrete-`Self` impls ahead of the blanket (param-`Self`)
 /// ones, so a caller that takes the first *unifying* impl prefers the specific impl over the
 /// delegation blanket. [`impl_where_obligations`],
-/// [`projection_mismatch`](fn@super::projection_mismatch), and the classifier's
-/// `required_field_type` rely on this order.
+/// [`projection_mismatch`](fn@super::projection_mismatch), and the
+/// reader of a missing field's required type rely on this order.
 pub fn impls_concrete_first(tcx: TyCtxt<'_>, trait_did: DefId) -> Vec<DefId> {
     let (blanket, concrete): (Vec<DefId>, Vec<DefId>) =
         tcx.all_impls(trait_did).partition(|&did| {

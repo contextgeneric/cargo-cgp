@@ -14,8 +14,8 @@ pub fn is_local_adt(ty: Ty<'_>) -> bool {
     matches!(ty.kind(), ty::Adt(def, _) if def.did().is_local())
 }
 
-/// Whether `ty` is a struct or enum the resolver can re-check as a context: one the crate being
-/// compiled defines, or one from another crate that carries CGP wiring of its own (a
+/// Whether `ty` is a struct, enum, or union that the tool can re-check as a context: one the crate
+/// being compiled defines, or one from another crate that carries CGP wiring of its own (a
 /// `DelegateComponent` impl keyed on it), as a context a library defines and exports does. The
 /// wiring evidence keeps a foreign type that is no context, such as `Vec`, from being read as one.
 pub fn is_context_adt(tcx: TyCtxt<'_>, ty: Ty<'_>) -> bool {

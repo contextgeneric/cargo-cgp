@@ -4,8 +4,7 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::def_id::DefId;
 
 /// Whether `def_id` is a trait/type named `name` defined by crate `krate`: the DefId anchor
-/// that keeps a same-named item from an unrelated crate from driving resolution, exactly as
-/// `component_map::is_cgp_is_provider_for` does for `IsProviderFor`.
+/// that keeps a same-named item from an unrelated crate from driving resolution.
 pub fn is_cgp_item(tcx: TyCtxt<'_>, def_id: DefId, name: &str, krate: &str) -> bool {
     tcx.item_name(def_id).as_str() == name && tcx.crate_name(def_id.krate).as_str() == krate
 }
