@@ -5,12 +5,12 @@ error[E0576]: cannot find associated type `Freigt` in trait `FreightType`
    |                          ^^^^^^ not found in `FreightType`
    |
 note: similarly named associated type `Freight` defined here
-  --> /home/soares/rust-target/ui-harness/aux/cgp-test-component-library/src/lib.rs:96:9
+  --> $AUX/cgp-test-component-library/src/lib.rs:96:9
    |
 96 |         type Freight;
    |         ^^^^^^^^^^^^
 note: associated type `Freight` defined here
-  --> /home/soares/rust-target/ui-harness/aux/cgp-test-component-library/src/lib.rs:96:9
+  --> $AUX/cgp-test-component-library/src/lib.rs:96:9
    |
 96 |         type Freight;
    |         ^^^^^^^^^^^^
