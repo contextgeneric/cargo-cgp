@@ -17,10 +17,10 @@ use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BodyCall, BodyCallLister,
     BodyCallListerComponent, BoundedTypeLister, BoundedTypeListerComponent,
     CallTypeProviderComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasBodyCallTypes,
-    HasCallType, ImplParamFinder, ImplParamFinderComponent, ReceiverType, ReceiverTypeReader,
-    ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction,
-    TraitFunctionLister, TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent,
-    WrittenType,
+    HasCallType, HasReceiverType, HasTraitFunctionType, ImplParamFinder, ImplParamFinderComponent,
+    ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter,
+    TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister, TraitFunctionListerComponent,
+    TypeParamNamer, TypeParamNamerComponent, WrittenType,
 };
 use cgp::prelude::*;
 
@@ -226,7 +226,11 @@ impl BodyCallLister {
 }
 
 #[cgp_impl(AnswerFromProgram)]
-#[use_type(HasCallType.{Call = usize}, HasBodyCallTypes.{open ReceiverType})]
+#[use_type(
+    HasCallType.{Call = usize},
+    HasBodyCallTypes.{open WrittenType},
+    HasReceiverType.{open ReceiverType},
+)]
 impl ReceiverTypeReader {
     fn receiver_type(
         &self,
@@ -315,7 +319,7 @@ impl BlanketTraitRecognizer {
 }
 
 #[cgp_impl(AnswerFromProgram)]
-#[use_type(HasBodyCallTypes.{TraitFunction = TraitFunction<ProgramCx>})]
+#[use_type(HasTraitFunctionType.{TraitFunction = TraitFunction<ProgramCx>})]
 impl TraitFunctionLister {
     fn trait_functions(&self, #[implicit] traits: &Vec<Trait>, name: &str) -> Vec<TraitFunction> {
         let functions = traits

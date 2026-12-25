@@ -11,8 +11,8 @@ use cgp::prelude::*;
 
 use crate::{
     BodyCall, CanFindImplParam, CanListBodyCalls, CanListBoundedTypes, CanListTraitFunctions,
-    CanNameTypeParam, CanReadFixedArguments, HasBodyCallTypes, HasCallType, MissingUseProvider,
-    TraitFunction, WrittenType,
+    CanNameTypeParam, CanReadFixedArguments, HasBodyCallTypes, HasCallType, HasTraitFunctionType,
+    MissingUseProvider, TraitFunction, WrittenType,
 };
 
 /// The type parameter that the call at `caret` takes for an inner provider, with the provider trait
@@ -40,7 +40,8 @@ use crate::{
     HasDefIdType.DefId,
     HasSpanType.Span,
     HasImplHeaderType.{open ImplHeader},
-    HasBodyCallTypes.{open BodyCall, open TraitFunction, open WrittenType},
+    HasBodyCallTypes.{open BodyCall, open WrittenType},
+    HasTraitFunctionType.{open TraitFunction},
 )]
 pub fn classify_missing_use_provider(&self, caret: Span) -> Option<MissingUseProvider> {
     let calls: Vec<BodyCall> = self.body_calls_at(caret);
@@ -90,7 +91,7 @@ pub fn classify_missing_use_provider(&self, caret: Span) -> Option<MissingUsePro
 /// only provider trait that has one.
 #[cgp_fn]
 #[uses(CanListTraitFunctions, CanReadComponentKey)]
-#[use_type(HasDefIdType.DefId, HasBodyCallTypes.{open TraitFunction})]
+#[use_type(HasDefIdType.DefId, HasTraitFunctionType.{open TraitFunction})]
 pub fn called_provider_trait(&self, own_trait: DefId, name: &str) -> Option<TraitFunction> {
     let functions: Vec<TraitFunction> = self.trait_functions(name);
     let mut of_providers = functions
@@ -123,7 +124,7 @@ pub fn called_provider_trait(&self, own_trait: DefId, name: &str) -> Option<Trai
     CanNameItem,
     CanPrintTyByOwnName
 )]
-#[use_type(HasCallType.Call, HasTyType.Ty, HasBodyCallTypes.{open TraitFunction})]
+#[use_type(HasCallType.Call, HasTyType.Ty, HasTraitFunctionType.{open TraitFunction})]
 pub fn write_use_provider_bound(
     &self,
     call: Call,

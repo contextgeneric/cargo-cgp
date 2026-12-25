@@ -14,7 +14,8 @@ use cgp::prelude::*;
 use crate::{
     BodyCall, CanListBodyCalls, CanListBoundedTypes, CanListTraitFunctions, CanNameTypeParam,
     CanPrintTraitBound, CanReadFixedArguments, CanReadReceiverType, CanRecognizeBlanketTrait,
-    HasBodyCallTypes, HasCallType, ReceiverType, TraitFunction, UndeclaredTrait, WrittenType,
+    HasBodyCallTypes, HasCallType, HasReceiverType, HasTraitFunctionType, ReceiverType,
+    TraitFunction, UndeclaredTrait, WrittenType,
 };
 
 /// The trait that the call at `caret` needs and that its impl does not declare, or `None` when the
@@ -40,7 +41,11 @@ use crate::{
     CanNameItem,
     WriteUsesBound
 )]
-#[use_type(HasSpanType.Span, HasBodyCallTypes.{open BodyCall, open TraitFunction})]
+#[use_type(
+    HasSpanType.Span,
+    HasBodyCallTypes.{open BodyCall},
+    HasTraitFunctionType.{open TraitFunction},
+)]
 pub fn classify_undeclared_trait(
     &self,
     caret: Span,
@@ -106,7 +111,8 @@ pub fn generated_context(&self, impl_did: DefId) -> Option<(Ty, bool)> {
 #[use_type(
     HasDefIdType.DefId,
     HasTyType.Ty,
-    HasBodyCallTypes.{open BodyCall, open ReceiverType, open WrittenType},
+    HasBodyCallTypes.{open BodyCall, open WrittenType},
+    HasReceiverType.{open ReceiverType},
 )]
 pub fn is_called_on_context(
     &self,
@@ -157,7 +163,11 @@ pub fn is_named_context(
     CanLocateDefinition,
     CanReadByteRange
 )]
-#[use_type(HasSpanType.Span, HasBodyCallTypes.{open BodyCall, open TraitFunction})]
+#[use_type(
+    HasSpanType.Span,
+    HasBodyCallTypes.{open BodyCall},
+    HasTraitFunctionType.{open TraitFunction},
+)]
 pub fn candidate_traits(&self, call: &BodyCall, spans: &[Span]) -> Vec<TraitFunction> {
     let candidates: Vec<TraitFunction> = match call.qualifier {
         None => self
@@ -192,7 +202,7 @@ pub fn candidate_traits(&self, call: &BodyCall, spans: &[Span]) -> Vec<TraitFunc
     CanReadComponentKey,
     CanRecognizeBlanketTrait
 )]
-#[use_type(HasBodyCallTypes.{open TraitFunction})]
+#[use_type(HasTraitFunctionType.{open TraitFunction})]
 pub fn qualified_call_traits(&self, name: &str) -> Vec<TraitFunction> {
     let functions: Vec<TraitFunction> = self.trait_functions(name);
     let (mut found, others): (Vec<TraitFunction>, Vec<TraitFunction>) = functions
@@ -218,7 +228,7 @@ pub fn qualified_call_traits(&self, name: &str) -> Vec<TraitFunction> {
     CanRecognizeParam,
     CanPrintTraitBound
 )]
-#[use_type(HasCallType.Call, HasTyType.Ty, HasBodyCallTypes.{open TraitFunction})]
+#[use_type(HasCallType.Call, HasTyType.Ty, HasTraitFunctionType.{open TraitFunction})]
 pub fn write_uses_bound(
     &self,
     call: Call,

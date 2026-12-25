@@ -10,10 +10,11 @@ use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BodyCall, BodyCallLister,
     BodyCallListerComponent, BoundedTypeLister, BoundedTypeListerComponent, FixedArgumentReader,
-    FixedArgumentReaderComponent, HasBodyCallTypes, HasCallType, ImplParamFinder,
-    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
-    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
-    TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent, WrittenType,
+    FixedArgumentReaderComponent, HasBodyCallTypes, HasCallType, HasReceiverType,
+    HasTraitFunctionType, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
+    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
+    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent, TypeParamNamer,
+    TypeParamNamerComponent, WrittenType,
 };
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
@@ -75,7 +76,8 @@ impl<'tcx> BodyCallLister {
     HasDefIdType.{DefId = DefId},
     HasTyType.{Ty = Ty<'tcx>},
     HasCallType.{Call = HirId},
-    HasBodyCallTypes.{open ReceiverType},
+    HasBodyCallTypes.{open WrittenType},
+    HasReceiverType.{open ReceiverType},
 )]
 impl<'tcx> ReceiverTypeReader {
     fn receiver_type(&self, call: Call) -> ReceiverType {
@@ -154,7 +156,7 @@ impl<'tcx> BlanketTraitRecognizer {
 /// Searches every trait for a function of the name.
 #[cgp_impl(new SearchTraitFunctions)]
 #[uses(HasTcx<'tcx>)]
-#[use_type(HasDefIdType.{DefId = DefId}, HasBodyCallTypes.{open TraitFunction})]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTraitFunctionType.{open TraitFunction})]
 impl<'tcx> TraitFunctionLister {
     fn trait_functions(&self, name: &str) -> Vec<TraitFunction> {
         let tcx = self.tcx();

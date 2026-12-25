@@ -17,10 +17,11 @@ pub use call_facts::{
     CallTypeProviderComponent, CanFindImplParam, CanListBodyCalls, CanListBoundedTypes,
     CanListTraitFunctions, CanNameTypeParam, CanPrintTraitBound, CanReadFixedArguments,
     CanReadReceiverType, CanRecognizeBlanketTrait, FixedArgumentReader,
-    FixedArgumentReaderComponent, HasBodyCallTypes, HasCallType, ImplParamFinder,
-    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
-    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
-    TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent, WrittenType,
+    FixedArgumentReaderComponent, HasBodyCallTypes, HasCallType, HasReceiverType,
+    HasTraitFunctionType, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
+    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
+    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent, TypeParamNamer,
+    TypeParamNamerComponent, WrittenType,
 };
 pub use code::{INNER_PROVIDER_NOT_IMPORTED, UNDECLARED_TRAIT};
 pub use missing_use_provider::{

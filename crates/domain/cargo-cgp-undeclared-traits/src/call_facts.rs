@@ -10,11 +10,11 @@ pub trait HasCallType {
     type Call: Copy;
 }
 
-/// What a decision reads of a call and of the impl around it, over the context's types.
+/// What a decision reads of a call, over the context's types.
 #[cgp_module(HasBodyCallTypes)]
-#[use_type(HasDefIdType.DefId, HasTyType.Ty, HasCallType.Call)]
+#[use_type(HasDefIdType.DefId, HasCallType.Call)]
 pub mod body_call_types {
-    use super::{HasCallType, HasDefIdType, HasTyType};
+    use super::{HasCallType, HasDefIdType};
 
     /// A type as the program writes it.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,17 +30,6 @@ pub mod body_call_types {
         Other,
     }
 
-    /// The type that a method's receiver is declared with.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub enum ReceiverType {
-        /// The annotation of its `let`, without references.
-        Annotated(WrittenType),
-        /// The type of a function's parameter, without references.
-        Parameter(Ty),
-        /// Nothing declares one, as for the result of another call.
-        Unread,
-    }
-
     /// A call in the body of a function.
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub struct BodyCall {
@@ -54,6 +43,31 @@ pub mod body_call_types {
         /// The nearest trait impl around the call, or `None` when it is in none.
         pub impl_did: Option<DefId>,
     }
+}
+
+/// How the receiver of a method call is declared, over the context's types.
+#[cgp_module(HasReceiverType)]
+#[use_type(HasTyType.Ty, HasBodyCallTypes.WrittenType)]
+pub mod receiver_types {
+    use super::{HasBodyCallTypes, HasTyType};
+
+    /// The type that a method's receiver is declared with.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum ReceiverType {
+        /// The annotation of its `let`, without references.
+        Annotated(WrittenType),
+        /// The type of a function's parameter, without references.
+        Parameter(Ty),
+        /// Nothing declares one, as for the result of another call.
+        Unread,
+    }
+}
+
+/// A function of a trait, over the context's types.
+#[cgp_module(HasTraitFunctionType)]
+#[use_type(HasDefIdType.DefId)]
+pub mod trait_function_types {
+    use super::HasDefIdType;
 
     /// A function that a trait declares.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,7 +97,7 @@ pub trait CanListBodyCalls {
 
 /// Reading the type that a receiver is declared with.
 #[cgp_component(ReceiverTypeReader)]
-#[use_type(HasBodyCallTypes.ReceiverType, HasCallType.Call)]
+#[use_type(HasReceiverType.ReceiverType, HasCallType.Call)]
 pub trait CanReadReceiverType {
     /// What the receiver of the method call `call` is declared with, when it is a variable. A
     /// variable that only copies another, as `let again = self;` declares, is read as the other
@@ -138,7 +152,7 @@ pub trait CanRecognizeBlanketTrait {
 
 /// Listing the functions of a name.
 #[cgp_component(TraitFunctionLister)]
-#[use_type(HasBodyCallTypes.TraitFunction)]
+#[use_type(HasTraitFunctionType.TraitFunction)]
 pub trait CanListTraitFunctions {
     /// The functions named `name` that a trait declares, in this crate or another, whatever the
     /// trait is. The traits of this crate stand first, in the order of the source.
