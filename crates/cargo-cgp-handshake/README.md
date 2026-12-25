@@ -9,9 +9,10 @@ agree on.**
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 explains the compiler errors that a mistake in wiring them gives. It does so with two programs. The
 front end is the cargo subcommand that you run, and the driver takes the place of `rustc` for the
-crates of your workspace. Because they are separate processes, they talk through an environment
-variable, two flags, and the text that the driver prints for `--version`. This crate holds the names
-of the first three, and writes and reads the last, so that both programs take them from one place:
+crates of your workspace. They are separate processes, so whatever one of them tells the other needs
+a spelling that both know. This crate holds the names that the tool made up for that purpose, which
+are an environment variable and two flags. It also writes and reads the text that the driver prints
+for `--version`, so that both programs take it from one place:
 
 ```rust
 use cargo_cgp_handshake::{DriverVersion, EXPAND_FLAG, parse_driver_version, version_record};

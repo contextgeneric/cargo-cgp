@@ -3,7 +3,7 @@
 //! When `cargo-cgp-driver` is run directly (not as cargo's rustc wrapper), a `--version`
 //! or `-V` flag prints the driver's identity and exits, instead of running the compiler.
 //! The front-end's preflight reads this to check the driver is the matching build: the
-//! line carries the driver's crate version, the toolchain it is pinned to, and the exact
+//! record carries the driver's crate version, the toolchain it is pinned to, and the exact
 //! `rustc` it was compiled against (all baked in by `build.rs`).
 //!
 //! In *wrapper* mode the same flags belong to the real compiler (cargo probes it with
