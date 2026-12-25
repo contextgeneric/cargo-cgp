@@ -1,9 +1,10 @@
 //! Rendering a conflicting entry's key, provider, and redirect path to their surface forms.
 
 use cargo_cgp_facts::{
-    HasDefIdType, HasTyType, KeyDescriber, KeyDescriberComponent, OwnNameKeyDescriber,
-    OwnNameKeyDescriberComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent, RedirectReader,
-    RedirectReaderComponent, TyPrinter, TyPrinterComponent,
+    HasDefIdType, HasTyType, KeyDescriber, KeyDescriberComponent, LifetimeTyPrinter,
+    LifetimeTyPrinterComponent, OwnNameKeyDescriber, OwnNameKeyDescriberComponent,
+    OwnNameTyPrinter, OwnNameTyPrinterComponent, RedirectReader, RedirectReaderComponent,
+    TyPrinter, TyPrinterComponent,
 };
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, NIL_TYPE, PATH_CONS_TYPE, REDIRECT_LOOKUP_TYPE,
@@ -179,6 +180,15 @@ pub fn render_provider<'tcx>(tcx: TyCtxt<'tcx>, delegate: Ty<'tcx>) -> String {
 impl<'tcx> TyPrinter {
     fn print_ty(&self, ty: Ty) -> String {
         render_provider(self.tcx(), ty)
+    }
+}
+
+/// Prints the type as it stands.
+#[cgp_impl(new PrintTyUnerased)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> LifetimeTyPrinter {
+    fn print_ty_with_lifetimes(&self, ty: Ty) -> String {
+        ty.to_string()
     }
 }
 

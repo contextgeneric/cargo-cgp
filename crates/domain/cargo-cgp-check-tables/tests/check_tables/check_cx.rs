@@ -3,15 +3,15 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_check_tables::{
     CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
-    CheckImplReaderComponent, HasCheckImplType, LifetimeTyPrinter, LifetimeTyPrinterComponent,
-    ParameterizedComponentRecognizer, ParameterizedComponentRecognizerComponent,
-    PassingParamsLister, PassingParamsListerComponent, TableCheckRecognizer,
-    TableCheckRecognizerComponent,
+    CheckImplReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
+    ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
+    TableCheckRecognizer, TableCheckRecognizerComponent,
 };
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
-    HasLocalImplType, HasSpanType, HasTyType, LocalImpl, LocalImplLister, LocalImplListerComponent,
-    OwnNameTyPrinter, OwnNameTyPrinterComponent, SourceTextReader, SourceTextReaderComponent,
+    HasLocalImplType, HasSpanType, HasTyType, LifetimeTyPrinter, LifetimeTyPrinterComponent,
+    LocalImpl, LocalImplLister, LocalImplListerComponent, OwnNameTyPrinter,
+    OwnNameTyPrinterComponent, SourceTextReader, SourceTextReaderComponent,
     SpanTypeProviderComponent, TyTypeProviderComponent,
 };
 use cgp::prelude::*;

@@ -4,13 +4,14 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
-    CanListLocalImpls, CanReadByteRange, HasLocalImplType, HasSpanType, LocalImpl,
+    CanListLocalImpls, CanPrintTyWithLifetimes, CanReadByteRange, HasLocalImplType, HasSpanType,
+    LocalImpl,
 };
 use cgp::prelude::*;
 
 use crate::{
-    CanPrintTyWithLifetimes, CanReadCheckImpl, CanRecognizeTableCheck, CheckForm, CheckImpl,
-    DuplicateCheck, HasCheckImplType,
+    CanReadCheckImpl, CanRecognizeTableCheck, CheckForm, CheckImpl, DuplicateCheck,
+    HasCheckImplType,
 };
 
 /// What to make of an `E0119` whose caret is `caret`, when a check of a context stands there.

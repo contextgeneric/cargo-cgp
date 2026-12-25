@@ -2,9 +2,8 @@
 //! facts that the class detectors read. The resolver's modules wire the others.
 
 use cargo_cgp_check_tables::{
-    CheckImplFinderComponent, CheckImplReaderComponent, LifetimeTyPrinterComponent,
-    ParameterizedComponentRecognizerComponent, PassingParamsListerComponent,
-    TableCheckRecognizerComponent,
+    CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
+    PassingParamsListerComponent, TableCheckRecognizerComponent,
 };
 use cargo_cgp_entry_generics::{
     EntryTraitReaderComponent, ImplParamListerComponent, LifetimeEraserComponent,
@@ -48,7 +47,7 @@ use crate::detect::{
     FindAmongImplGenerics, FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse,
     InstantiateParam, ListImplementors, ListImplsDeclaringParam, ListOrphanImpls,
     MatchProviderImpls, NameParamByKind, PrintAsCompiler, PrintBoundOnSelf, PrintTraitRefTrimmed,
-    PrintTyUnerased, ReadAssociatedItems, ReadBlanketImpls, ReadCheckSupertrait, ReadContextImpls,
+    ReadAssociatedItems, ReadBlanketImpls, ReadCheckSupertrait, ReadContextImpls,
     ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadImplsWithContextParam,
     ReadMethodsAround, ReadMisusedDependency, ReadOwnGenerics, ReadParamBounds,
     ReadReceiverBinding, ReadSlotsFromHir, ReadSourceBefore, ReadTextBeforeImpl, ReadTraitClauses,
@@ -90,7 +89,6 @@ delegate_components! {
         PassingParamsListerComponent: MatchProviderImpls,
         CheckImplReaderComponent: ReadCheckSupertrait,
         TableCheckRecognizerComponent: RecognizeCheckMacroDefinition,
-        LifetimeTyPrinterComponent: PrintTyUnerased,
         ParamImplListerComponent: ListImplsDeclaringParam,
         ParamBoundListerComponent: ReadParamBounds,
         ImplParamListerComponent: ReadImplGenerics,
@@ -149,7 +147,6 @@ check_components! {
         PassingParamsListerComponent,
         CheckImplReaderComponent,
         TableCheckRecognizerComponent,
-        LifetimeTyPrinterComponent,
         ParamImplListerComponent,
         ParamBoundListerComponent,
         ImplParamListerComponent,

@@ -109,8 +109,9 @@ pub use path::{
 };
 pub use projection_mismatch::{HasProjectionMismatchType, ProjectionMismatch};
 pub use rendered_ty::{
-    CanPrintTy, CanPrintTyByOwnName, CanRenderTy, OwnNameTyPrinter, OwnNameTyPrinterComponent,
-    TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
+    CanPrintTy, CanPrintTyByOwnName, CanPrintTyWithLifetimes, CanRenderTy, LifetimeTyPrinter,
+    LifetimeTyPrinterComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent, TyPrinter,
+    TyPrinterComponent, TyRenderer, TyRendererComponent,
 };
 pub use solver::{
     CanCheckHolds, CanCheckHoldsUnder, CanResolveProjection, HoldsChecker, HoldsCheckerComponent,

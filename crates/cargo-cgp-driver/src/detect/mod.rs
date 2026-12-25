@@ -26,8 +26,8 @@ pub use body_mistake::{
     detect_wrap_foreign_error,
 };
 pub use check_tables::{
-    CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, PrintTyUnerased,
-    ReadCheckMacroOfExpansion, ReadCheckSupertrait, RecognizeCheckMacroDefinition, check_macro_at,
+    CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckMacroOfExpansion,
+    ReadCheckSupertrait, RecognizeCheckMacroDefinition, check_macro_at,
 };
 pub use conflict::{CompareKeysByUnifying, DescribeLookupTrait, RecognizeIsProviderFor};
 pub use definition::*;

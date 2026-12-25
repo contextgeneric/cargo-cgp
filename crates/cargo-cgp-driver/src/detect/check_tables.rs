@@ -5,9 +5,9 @@
 use cargo_cgp_check_tables::{
     CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
     CheckImplReaderComponent, CheckMacroReader, CheckMacroReaderComponent, HasCheckImplType,
-    LifetimeTyPrinter, LifetimeTyPrinterComponent, ParameterizedComponentRecognizer,
-    ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
-    TableCheckRecognizer, TableCheckRecognizerComponent,
+    ParameterizedComponentRecognizer, ParameterizedComponentRecognizerComponent,
+    PassingParamsLister, PassingParamsListerComponent, TableCheckRecognizer,
+    TableCheckRecognizerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
@@ -101,15 +101,6 @@ impl<'tcx> TableCheckRecognizer {
                 CHECK_COMPONENTS_MACRO | DELEGATE_AND_CHECK_COMPONENTS_MACRO
             )
         })
-    }
-}
-
-/// Prints the type as it stands.
-#[cgp_impl(new PrintTyUnerased)]
-#[use_type(HasTyType.{Ty = Ty<'tcx>})]
-impl<'tcx> LifetimeTyPrinter {
-    fn print_ty_with_lifetimes(&self, ty: Ty) -> String {
-        ty.to_string()
     }
 }
 
