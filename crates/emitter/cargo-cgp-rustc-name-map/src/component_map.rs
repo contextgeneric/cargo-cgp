@@ -8,6 +8,7 @@ use std::collections::HashMap;
 
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_rewrite::ComponentTraitNames;
+use cargo_cgp_rustc_handle::is_cgp_item;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
@@ -22,14 +23,6 @@ use rustc_span::def_id::DefId;
 /// rustc-free `ComponentNameMap` hold it.
 pub fn build_name_map_from_tls() -> HashMap<String, ComponentTraitNames> {
     ty::tls::with_opt(|tcx| tcx.map(build_component_name_map).unwrap_or_default())
-}
-
-/// Whether `def_id` is the `IsProviderFor` trait *defined by* the `cgp-component` crate, not
-/// merely a trait spelled `IsProviderFor`. The name is checked first because it is the cheaper
-/// query and rules out almost every bound before the crate is even consulted.
-fn is_cgp_is_provider_for(tcx: TyCtxt<'_>, def_id: DefId) -> bool {
-    tcx.item_name(def_id).as_str() == IS_PROVIDER_FOR_TRAIT
-        && tcx.crate_name(def_id.krate).as_str() == CGP_COMPONENT_CRATE
 }
 
 /// Build the map from component-marker name to the consumer/provider trait names behind it,
@@ -83,7 +76,12 @@ fn provider_names(tcx: TyCtxt<'_>, all_traits: &[DefId]) -> HashMap<DefId, (Stri
                 continue;
             };
             let trait_ref = predicate.skip_binder().trait_ref;
-            if !is_cgp_is_provider_for(tcx, trait_ref.def_id) {
+            if !is_cgp_item(
+                tcx,
+                trait_ref.def_id,
+                IS_PROVIDER_FOR_TRAIT,
+                CGP_COMPONENT_CRATE,
+            ) {
                 continue;
             }
             // Args are `[Self, Marker, Context, Params]`; the marker is the second.
