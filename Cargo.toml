@@ -89,6 +89,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-providers",
     "crates/rustc/cargo-cgp-rustc-bounds",
     "crates/rustc/cargo-cgp-rustc-fields",
+    "crates/rustc/cargo-cgp-rustc-data",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -349,6 +350,8 @@ cargo-cgp-rustc-providers = { version = "0.1.0", path = "crates/rustc/cargo-cgp-
 cargo-cgp-rustc-bounds = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-bounds" }
 # What the decisions on a field that is missing or of another type ask of the compiler.
 cargo-cgp-rustc-fields = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-fields" }
+# What the decisions on an unmet operation of extensible data ask of the compiler.
+cargo-cgp-rustc-data = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-data" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

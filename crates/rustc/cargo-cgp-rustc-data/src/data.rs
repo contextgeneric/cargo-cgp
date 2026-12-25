@@ -29,7 +29,7 @@ use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::classify::similar_variant;
+use crate::similar_variant;
 
 /// Recognizes each operation's trait by its definition, and reads the bound's arguments.
 #[cgp_impl(new ReadDataTraitBound)]

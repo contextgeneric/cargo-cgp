@@ -2,7 +2,5 @@
 //! one decision, or for a few that share a subject.
 
 mod dispatch_mismatch;
-mod similar_variant;
 
 pub use dispatch_mismatch::*;
-pub use similar_variant::*;

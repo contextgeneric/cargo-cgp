@@ -11,8 +11,7 @@ use cargo_cgp_partial::Marker;
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty;
 
-use crate::driver::causes::{mismatch, obligation};
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_data::support::{mismatch, obligation, trait_named, with_subject};
 
 /// `Lent` is a struct with a lifetime, `Building` a builder of `App`, and `Held` the marker that
 /// its field is set, which an associated type stands for.

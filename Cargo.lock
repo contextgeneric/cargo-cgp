@@ -242,6 +242,7 @@ dependencies = [
  "cargo-cgp-rustc-builder-steps",
  "cargo-cgp-rustc-check-impls",
  "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-data",
  "cargo-cgp-rustc-data-traits",
  "cargo-cgp-rustc-dispatch-walks",
  "cargo-cgp-rustc-exprs",
@@ -264,7 +265,6 @@ dependencies = [
  "cargo-cgp-rustc-wiring",
  "cargo-cgp-rustc-wiring-entries",
  "cargo-cgp-signals",
- "cargo-cgp-similar",
  "cargo-cgp-stage",
  "cargo-cgp-strip-paths",
  "cargo-cgp-text-pass",
@@ -590,6 +590,25 @@ dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-data"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-data",
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-partial",
+ "cargo-cgp-rustc-builder-steps",
+ "cargo-cgp-rustc-data-traits",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-partial",
+ "cargo-cgp-rustc-solver",
+ "cargo-cgp-rustc-spine",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-similar",
  "cgp",
 ]
 

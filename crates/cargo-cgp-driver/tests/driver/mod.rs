@@ -10,7 +10,6 @@ pub mod containment;
 pub mod copied_field_causes;
 pub mod crate_facts;
 pub mod data_causes;
-pub mod data_facts;
 pub mod deferred;
 pub mod dispatch_causes;
 pub mod dispatch_facts;
