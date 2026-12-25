@@ -78,6 +78,8 @@ pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> See
 /// the same failure at many sites (all seeding the same obligation), and a shared trait is a
 /// diamond reached from several parents, so each distinct obligation is resolved once and reused.
 /// See `cgp-knowledge-base/cargo-cgp/implementation/cached-dependency-resolution.md`.
+///
+/// Precondition: that of [`resolve_node`](CanWalk::resolve_node) on the compiler's paths.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ComputeLeaves<'tcx>)]
 pub fn resolve_leaves<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Resolved> {
@@ -97,6 +99,8 @@ pub fn resolve_leaves<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Res
 /// walk's root context. The result is the provider class: its trait is the provider trait (named
 /// without the provider and the context), and its class holds that provider. `None` when no branch
 /// reaches a resolvable leaf.
+///
+/// Precondition: that of [`resolve_node`](CanWalk::resolve_node) on the compiler's paths.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ComputeLeaves<'tcx>)]
 pub fn resolve_provider_leaves<'tcx>(

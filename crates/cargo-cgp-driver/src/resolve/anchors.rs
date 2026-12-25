@@ -87,9 +87,9 @@ pub struct AnchorRule {
     pub kind: AnchorKind,
     /// Whether the anchor may read this diagnostic.
     pub gate: fn(&AnchorInput<'_>) -> bool,
-    /// Whether the resolution plans as a use-site failure whatever its rustc code: set by the
-    /// anchors at a call expression, and by the forwarding-entry anchor, whose wiring entry fails
-    /// as the consumer it wires.
+    /// Whether the resolution plans as a use-site failure whatever its rustc code, apart from an
+    /// `E0271`: set by the anchors at a call expression, and by the forwarding-entry anchor, whose
+    /// wiring entry fails as the consumer it wires.
     pub at_call: bool,
 }
 
@@ -132,8 +132,8 @@ pub fn trait_bound(input: &AnchorInput<'_>) -> bool {
 #[cgp_component(FailureResolver)]
 pub trait CanResolveFailure {
     /// The failure behind the diagnostic that `input` was read from, and whether it plans as a
-    /// use-site failure whatever its rustc code ([`AnchorRule::at_call`]). `None` when it traces to
-    /// no failure of CGP's wiring.
+    /// use-site failure, as [`AnchorRule::at_call`] says. `None` when the diagnostic is about no
+    /// failure of a CGP construct, or when it does not lead to the obligation that failed.
     ///
     /// Precondition: that of [`resolve_anchor`](CanResolveAnchor::resolve_anchor), apart from the
     /// gate.

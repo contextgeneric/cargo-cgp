@@ -21,10 +21,11 @@ use crate::resolve::query::{
 use crate::resolve::walk::{ResolveLeaves, class_for};
 
 /// The call-site anchor: resolves a use-site failure by re-reading the failing *call expression*
-/// through a CGP consumer trait or a blanket trait, whose class [`class_for`] gives. `None` when no
-/// method call sits at the primary spans, the receiver's type is not syntactically recoverable, or
-/// no placeholder-free root cause is found. Tried after the check, impl, and wrapper anchors, and
-/// before the use-site ones.
+/// through a CGP consumer trait or a blanket trait, whose class [`class_for`] gives. A receiver
+/// typed by a type parameter fails for the bound that its item lacks, as [`UnboundedReceiver`]
+/// says. `None` when no method call sits at the primary spans, the receiver's type is not
+/// syntactically recoverable, or no placeholder-free root cause is found. Tried after the check,
+/// impl, and wrapper anchors, and before the use-site ones.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/call-site.md`.
 #[cgp_impl(new CallSite)]
@@ -45,8 +46,9 @@ impl HasAnchorRule for CallSite {
 
 /// The dispatch-call anchor: [`CallSite`] for a call through a `#[cgp_auto_dispatch]` trait alone,
 /// for the "no method named" `E0599` rustc gives when the trait's blanket impl fails on the enum's
-/// own bounds, such as a missing data derive. Only such a trait is tried, so a misspelled method
-/// never reaches another trait of that name.
+/// own bounds, such as a missing data derive. On a context, only such a trait is tried, so a
+/// method that the probe did not find never reaches another trait of that name. A receiver typed by
+/// a type parameter is read as [`CallSite`] reads it, through a consumer trait in scope.
 #[cgp_impl(new DispatchCall)]
 #[uses(HasTcx<'tcx>, ResolveCallSiteThrough<'tcx>)]
 impl<'tcx> AnchorResolver {
@@ -66,7 +68,8 @@ impl HasAnchorRule for DispatchCall {
     };
 }
 
-/// What [`CallSite`] resolves, through the traits that `admits` accepts.
+/// What [`CallSite`] resolves, through the traits that `admits` accepts. A receiver typed by a type
+/// parameter does not ask `admits`.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>, UnboundedReceiver<'tcx>)]
 fn resolve_call_site_through<'tcx>(

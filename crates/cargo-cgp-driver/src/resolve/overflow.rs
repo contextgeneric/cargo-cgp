@@ -21,11 +21,12 @@ pub trait CanExplainOverflow {
     /// consumer-method call at the caret whose consumer trait `requirement` names, as the
     /// overflow's message gives it (`Person: CanGreet`).
     ///
-    /// - `None`: no check entry or consumer-method call sits at the span, so nothing says why the
-    ///   lookup overflowed.
+    /// - `None`: neither gives the obligation, so nothing says why the lookup overflowed. The span
+    ///   has no check entry or consumer-method call, the call is of another trait, or the call's
+    ///   receiver is not read as a context without type parameters.
     /// - `Claim::Drop`: the wiring of the obligation shows no reason. The overflow then follows
-    ///   from something else, such as a type the compiler could not resolve, or the obligation
-    ///   holds a type parameter, whose wiring is not read.
+    ///   from something else, such as a type the compiler could not resolve, or the obligation of
+    ///   the check entry holds a type parameter, whose wiring is not read.
     /// - `Claim::Take`: the lookup meets an obligation again, or grows, as the reason says.
     ///
     /// Precondition: that of

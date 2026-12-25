@@ -1,5 +1,7 @@
-//! Tests for the anchor list's gates and acceptance, the decisions it makes before and after an
-//! anchor runs: a diagnostic's shape reaches only the anchors that can read it.
+//! Tests for the rules of the shipped anchors, read off their list without a context: the order,
+//! the gates, by which a diagnostic's shape reaches only the anchors that can read it, and the
+//! anchors that read a call. The last test holds what the data-call anchor accepts of its own
+//! resolution.
 
 use cargo_cgp_bounds::Bound;
 use cargo_cgp_cause::{CanMergeCauses as _, ChainNode};
@@ -69,8 +71,8 @@ fn the_anchors_are_tried_in_their_documented_order() {
     );
 }
 
-// Property: a resolution plans as a use-site failure, whatever its rustc code, exactly when its
-// anchor reads a call expression, or a wiring entry that fails as the consumer it wires.
+// Property: `at_call` is set exactly on the anchors that read a call expression, and on the one
+// that reads a wiring entry, which fails as the consumer it wires.
 #[test]
 fn the_anchors_at_a_call_plan_a_use_site_failure() {
     let at_call: Vec<AnchorKind> = Anchors::rules()
