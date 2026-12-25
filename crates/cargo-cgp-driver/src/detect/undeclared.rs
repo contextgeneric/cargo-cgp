@@ -8,12 +8,11 @@
 use cargo_cgp_builder_mistakes::CompositeStepOutOfOrder;
 use cargo_cgp_facts::{HasBodyCallTypes, HasCallType, HasDefIdType, HasTyType, WrittenType};
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BoundedTypeLister,
-    BoundedTypeListerComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
-    HasTraitFunctionType, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
-    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
-    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent, TypeParamNamer,
-    TypeParamNamerComponent,
+    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
+    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, ImplParamFinder,
+    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
+    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
+    TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::{Expr, ExprKind, HirId};
@@ -57,24 +56,6 @@ impl<'tcx> ReceiverTypeReader {
             Some(declared) => ReceiverType::Parameter(declared.peel_refs()),
             None => ReceiverType::Unread,
         }
-    }
-}
-
-/// Reads the trait clauses of the impl.
-#[cgp_impl(new ReadImplClauses)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
-impl<'tcx> BoundedTypeLister {
-    fn types_bounded_by(&self, impl_did: DefId, trait_did: DefId) -> Vec<Ty> {
-        self.tcx()
-            .clauses_of(impl_did)
-            .clauses
-            .iter()
-            .filter_map(|(clause, _)| clause.as_trait_clause())
-            .map(|bound| bound.skip_binder().trait_ref)
-            .filter(|trait_ref| trait_ref.def_id == trait_did)
-            .map(|trait_ref| trait_ref.self_ty())
-            .collect()
     }
 }
 

@@ -2,9 +2,10 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
-    BodyCall, BodyCallLister, BodyCallListerComponent, ByteRangeReader, ByteRangeReaderComponent,
-    CallTrait, CallTraitFinder, CallTraitFinderComponent, CallTypeProviderComponent,
-    ComponentKeyReader, ComponentKeyReaderComponent, DefIdTypeProviderComponent, DefinitionLocator,
+    BodyCall, BodyCallLister, BodyCallListerComponent, BoundedTypeLister,
+    BoundedTypeListerComponent, ByteRangeReader, ByteRangeReaderComponent, CallTrait,
+    CallTraitFinder, CallTraitFinderComponent, CallTypeProviderComponent, ComponentKeyReader,
+    ComponentKeyReaderComponent, DefIdTypeProviderComponent, DefinitionLocator,
     DefinitionLocatorComponent, HasBodyCallTypes, HasCallType, HasDefIdType, HasImplHeaderType,
     HasSpanType, HasTyType, ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent, ItemNamer,
     ItemNamerComponent, MacroImplRecognizer, MacroImplRecognizerComponent,
@@ -14,12 +15,11 @@ use cargo_cgp_facts::{
     TraitParamListerComponent, TyTypeProviderComponent, WrittenType,
 };
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BoundedTypeLister,
-    BoundedTypeListerComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
-    HasTraitFunctionType, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
-    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
-    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent, TypeParamNamer,
-    TypeParamNamerComponent,
+    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
+    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, ImplParamFinder,
+    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
+    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
+    TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent,
 };
 use cgp::prelude::*;
 

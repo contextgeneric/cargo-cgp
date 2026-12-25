@@ -23,9 +23,9 @@ use cargo_cgp_undeclared_requirements::{
     TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizerComponent, BoundedTypeListerComponent, FixedArgumentReaderComponent,
-    ImplParamFinderComponent, ReceiverTypeReaderComponent, TraitBoundPrinterComponent,
-    TraitFunctionListerComponent, TypeParamNamerComponent,
+    BlanketTraitRecognizerComponent, FixedArgumentReaderComponent, ImplParamFinderComponent,
+    ReceiverTypeReaderComponent, TraitBoundPrinterComponent, TraitFunctionListerComponent,
+    TypeParamNamerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, KeyComparerComponent, NamespaceDescriberComponent,
@@ -49,14 +49,13 @@ use crate::detect::{
     InstantiateParam, ListImplementors, ListImplsDeclaringParam, ListOrphanImpls,
     MatchProviderImpls, NameParamByKind, PrintAsCompiler, PrintBoundOnSelf, PrintTraitRefTrimmed,
     PrintTyUnerased, ReadAssociatedItems, ReadBlanketImpls, ReadCheckSupertrait, ReadContextImpls,
-    ReadHeaderFromHir, ReadImplClauses, ReadImplGenerics, ReadImplsForType,
-    ReadImplsWithContextParam, ReadMethodsAround, ReadMisusedDependency, ReadOwnGenerics,
-    ReadParamBounds, ReadReceiverBinding, ReadSlotsFromHir, ReadSourceBefore, ReadTextBeforeImpl,
-    ReadTraitClauses, ReadTriggerOfTableParam, ReadUseItems, RecognizeBlanketByImpls,
-    RecognizeByMacroDefinition, RecognizeCheckMacroDefinition, RecognizeEntryTraits,
-    RecognizeIsProviderFor, RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls,
-    SearchProviderTraits, SearchTraitFunctions, SearchTraits, UnifyCallWithSignature,
-    WalkForParams,
+    ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType, ReadImplsWithContextParam,
+    ReadMethodsAround, ReadMisusedDependency, ReadOwnGenerics, ReadParamBounds,
+    ReadReceiverBinding, ReadSlotsFromHir, ReadSourceBefore, ReadTextBeforeImpl, ReadTraitClauses,
+    ReadTriggerOfTableParam, ReadUseItems, RecognizeBlanketByImpls, RecognizeByMacroDefinition,
+    RecognizeCheckMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
+    RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls, SearchProviderTraits,
+    SearchTraitFunctions, SearchTraits, UnifyCallWithSignature, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -120,7 +119,6 @@ delegate_components! {
         MissingMarkerRecognizerComponent: SearchMarkerImpls,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
         ReceiverTypeReaderComponent: ReadReceiverBinding,
-        BoundedTypeListerComponent: ReadImplClauses,
         TypeParamNamerComponent: NameParamByKind,
         ImplParamFinderComponent: FindAmongImplGenerics,
         BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
@@ -180,7 +178,6 @@ check_components! {
         MissingMarkerRecognizerComponent,
         MisusedDependencyRecognizerComponent,
         ReceiverTypeReaderComponent,
-        BoundedTypeListerComponent,
         TypeParamNamerComponent,
         ImplParamFinderComponent,
         BlanketTraitRecognizerComponent,

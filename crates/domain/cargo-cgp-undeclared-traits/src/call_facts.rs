@@ -54,15 +54,6 @@ pub trait CanReadReceiverType {
     fn receiver_type(&self, call: Call) -> ReceiverType;
 }
 
-/// Listing what an impl bounds by a trait.
-#[cgp_component(BoundedTypeLister)]
-#[use_type(HasDefIdType.DefId, HasTyType.Ty)]
-pub trait CanListBoundedTypes {
-    /// The types that the bounds of the impl `impl_did` are on, of those by the trait `trait_did`,
-    /// whatever arguments the trait has there. An impl that declares no such bound gives none.
-    fn types_bounded_by(&self, impl_did: DefId, trait_did: DefId) -> Vec<Ty>;
-}
-
 /// Naming a type parameter.
 #[cgp_component(TypeParamNamer)]
 #[use_type(HasTyType.Ty)]
