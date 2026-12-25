@@ -208,8 +208,8 @@ pub fn transform_resolved(
     }
 
     // The `help`s are applied now; the `root cause:` note is not, because rendering it needs the
-    // emission order the flush establishes. The flush puts it ahead of
-    // these `help`s, so a fix follows the cause it repairs.
+    // emission order the flush establishes. The flush puts it ahead of these `help`s, so a fix
+    // follows the cause it repairs.
     diag.children = plan
         .helps
         .into_iter()

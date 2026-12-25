@@ -15,9 +15,9 @@ use rustc_span::def_id::DefId;
 /// an empty map if none is present.
 ///
 /// This is the `fn`-pointer initializer the emitter hands to
-/// [`ComponentNameMap`](cargo_cgp_rewrite::ComponentNameMap): the emitter
-/// installs it at session setup, before any `TyCtxt` exists, and it is forced only on the first
-/// message rewrite, which happens during trait solving, when a `TyCtxt` *is* in scope
+/// [`ComponentNameMap`](cargo_cgp_rewrite::ComponentNameMap): the emitter installs it at session
+/// setup, before any `TyCtxt` exists, and only the first rewrite of a wiring message forces it.
+/// The compiler reports such a message once it has read the program, when a `TyCtxt` *is* in scope
 /// ([`rustc_middle::ty::tls`]). Being a plain `fn` (capturing nothing, reading TLS) lets the
 /// rustc-free `ComponentNameMap` hold it.
 pub fn build_name_map_from_tls() -> HashMap<String, ComponentTraitNames> {

@@ -13,8 +13,8 @@ const CALL: ByteRange = ByteRange { lo: 0, hi: 22 };
 const RECEIVER: ByteRange = ByteRange { lo: 0, hi: 6 };
 const ARGUMENT: ByteRange = ByteRange { lo: 13, hi: 21 };
 
-/// The call's operands, as the driver passes them for `caret`: an operand is the caret only when
-/// its bytes match, as they do when the two spans share an expansion context.
+/// The call's operands, as a reader of the compiler passes them for `caret`: an operand is the
+/// caret only when its bytes match, as they do when the two spans share an expansion context.
 fn operands(caret: ByteRange) -> [Operand; 2] {
     [RECEIVER, ARGUMENT].map(|range| Operand {
         range,

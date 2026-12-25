@@ -6,7 +6,8 @@ use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
 
 use super::support::{rewrite_message, rewrite_required_for};
 
-/// A map keyed by a marker's *full path*, the shape the driver builds from `def_path_str`.
+/// A map keyed by a marker's *full path*, the shape that `cargo-cgp-rustc-name-map` builds from
+/// `def_path_str`.
 fn full_path_names() -> HashMap<String, ComponentTraitNames> {
     let mut map = HashMap::new();
     map.insert(

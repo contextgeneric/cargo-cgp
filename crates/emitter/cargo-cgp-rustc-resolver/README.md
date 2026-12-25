@@ -52,8 +52,10 @@ assert!(header.contains("the provider trait `Greeter` with context `App`"));
 ```
 
 The search itself is a list of ways to find the failed requirement, which the context chooses. The
-crate starts no search for an error that states no unmet requirement, such as one on two
-implementations that overlap.
+crate starts no search for an error with another subject, such as one on two implementations that
+overlap. It does start one for an unknown method and for an argument of the wrong type. A call that
+builds a struct field by field, or that takes an enum apart variant by variant, can fail with
+either.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. This crate is published so that the tool's other

@@ -1,5 +1,5 @@
-//! Tests for the wiring-message rewrite, over a hand-built name map of the shape that the driver
-//! produces from a `TyCtxt`.
+//! Tests for the wiring-message rewrite, over a hand-built name map of the shape that
+//! `cargo-cgp-rustc-name-map` produces from a `TyCtxt`.
 
 use std::collections::HashMap;
 

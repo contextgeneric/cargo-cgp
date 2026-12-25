@@ -27,9 +27,9 @@ pub struct ResolvedFailure {
     pub transformed: TransformedResolution,
 }
 
-/// What the wording of a failure leaves for the rest of the transform: the note
-/// the flush renders, the class headline the de-duplication ledger records, and whether the block
-/// may coalesce with others sharing its cause.
+/// What the wording of a failure leaves for the rest of the transform: the note the flush renders,
+/// the class headline the de-duplication ledger records, and whether the block may coalesce with
+/// others sharing its cause.
 pub struct TransformedResolution {
     /// The `root cause:` note, rendered at the flush.
     pub note: PendingNote,

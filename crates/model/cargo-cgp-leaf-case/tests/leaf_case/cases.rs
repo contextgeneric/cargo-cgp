@@ -1,8 +1,9 @@
 //! Tests for the type-level list of cases that names the cause of a requirement.
 //!
 //! The list decides by order, so the tests run lists of cases of their own, over a requirement that
-//! says which of them claim it. The order of the shipped cases is held by the tests of the driver
-//! that classify a requirement which two of them would take, such as those in `leaf_order.rs`.
+//! says which of them claim it. The order of the shipped cases is held by the tests of
+//! `cargo-cgp-rustc-context` that classify a requirement which two of them would take, such as
+//! those in `leaf_order.rs`.
 
 use std::cell::RefCell;
 

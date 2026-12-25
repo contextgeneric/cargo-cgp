@@ -33,7 +33,7 @@ assert_eq!(cx.postprocess_text(message).as_deref(), Some("Path!(@app)"));
 The compiler prints diagnostics either as JSON, which cargo asks for, or as text. Each format has a
 context with the compiler's own emitter for it, and both share every other choice. One function of
 the crate puts the right context into a session of the compiler, and another runs the passes over
-the errors about names that do not resolve.
+the errors that the compiler gave while it looked up names.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. This crate is published so that the tool's other

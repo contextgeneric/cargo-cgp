@@ -6,7 +6,7 @@ use cargo_cgp_rewrite::parse_trait_bound;
 // the trait's last segment, and the raw generic arguments; any other message gives `None`.
 #[test]
 fn parses_a_trait_bound_header() {
-    // The classification parse the driver uses on its own: subject, whole bound, trait name.
+    // What the headline of a failure takes from the parse: subject, whole bound, trait name.
     let parsed = parse_trait_bound(
         "the trait bound `Rectangle: CanUseComponent<AreaCalculatorComponent>` is not satisfied",
     )

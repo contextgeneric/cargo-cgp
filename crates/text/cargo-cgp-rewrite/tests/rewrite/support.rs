@@ -39,7 +39,7 @@ pub fn names() -> HashMap<String, ComponentTraitNames> {
     map
 }
 
-/// A lazily-initialized map over [`names`], the driver-side `ComponentNameMap` stand-in.
+/// A lazily-initialized map over [`names`], in place of the one built from the compiler.
 pub fn name_map() -> ComponentNameMap {
     ComponentNameMap::new(names)
 }
