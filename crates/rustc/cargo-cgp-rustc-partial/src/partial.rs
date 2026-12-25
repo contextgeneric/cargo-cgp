@@ -99,7 +99,8 @@ pub fn read_partial<'tcx>(
     })
 }
 
-/// The struct a builder `owner` builds, or `None` when `owner` is not a builder.
+/// The struct a builder `owner` builds, or `None` when [`read_partial`] reads no builder from it,
+/// as from the builder of a struct without fields.
 pub fn builder_target<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>) -> Option<Ty<'tcx>> {
     let partial = read_partial(tcx, owner)?;
     (partial.kind == PartialKind::Builder).then_some(partial.target)

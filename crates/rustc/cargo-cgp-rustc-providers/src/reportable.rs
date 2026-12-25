@@ -82,6 +82,8 @@ impl<'tcx> DispatchLookupRecognizer {
 /// Whether an unmet `DelegateComponent` on `owner` was reached through the delegation blanket of
 /// `parent`, an obligation on `owner` itself, although `owner` has a concrete impl of `parent`'s
 /// trait: the blanket was tried only because that impl did not unify.
+///
+/// Precondition: the lifetimes of `owner` are erased.
 pub fn is_blanket_dead_end<'tcx>(
     tcx: TyCtxt<'tcx>,
     owner: Ty<'tcx>,
@@ -102,6 +104,8 @@ pub fn is_blanket_dead_end<'tcx>(
 /// blanket cases to the context and owner-property checks. Recognizing the lookup structurally
 /// means an entry-less table is still reported, where the owner-property heuristic (which needs a
 /// wired key to find) would miss it.
+///
+/// Precondition: the lifetimes of `owner` are erased.
 pub fn is_dispatch_lookup<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>, parent_self: Ty<'tcx>) -> bool {
     let parent_self = tcx.erase_and_anonymize_regions(parent_self);
     parent_self != owner

@@ -12,8 +12,8 @@ use rustc_span::def_id::DefId;
 
 /// Lower a *written* type to its `ty::Ty`, syntactically: a path to an ADT or alias (with written
 /// arguments, a literal const argument among them, defaulted parameters filled in, lifetimes
-/// erased), a primitive, a tuple, a reference, or a slice. `None` for any shape beyond it,
-/// declining rather than guessing.
+/// erased), a primitive, a tuple, a reference, or a slice. `None` for any shape beyond it, a type
+/// parameter and `Self` among them, declining rather than guessing.
 pub fn lower_hir_ty<'tcx>(tcx: TyCtxt<'tcx>, hir_ty: &hir::Ty<'tcx>) -> Option<Ty<'tcx>> {
     match hir_ty.kind {
         hir::TyKind::Path(QPath::Resolved(None, path)) => {
@@ -179,14 +179,13 @@ pub fn prim_ty<'tcx>(tcx: TyCtxt<'tcx>, prim: hir::PrimTy) -> Ty<'tcx> {
     }
 }
 
-/// The identity type of an item (`type_of`), for the receivers whose type is an item's own, a
-/// unit struct's, a const's, or a static's.
+/// The type of a const or a static without generics, which is the item's own (`type_of`).
 pub fn item_ty<'tcx>(tcx: TyCtxt<'tcx>, did: DefId) -> Option<Ty<'tcx>> {
     Some(tcx.type_of(did).instantiate_identity().skip_norm_wip())
 }
 
-/// Strip the reference layers off a written type (`&App` → `App`), since the receiver's context
-/// is the ADT beneath them.
+/// Strip the reference layers off a written type (`&App` → `App`), for a caller that looks for the
+/// type beneath them, such as the context that a receiver names.
 pub fn peel_hir_refs<'tcx>(mut ty: &'tcx hir::Ty<'tcx>) -> &'tcx hir::Ty<'tcx> {
     while let hir::TyKind::Ref(_, inner, _) = ty.kind {
         ty = inner;

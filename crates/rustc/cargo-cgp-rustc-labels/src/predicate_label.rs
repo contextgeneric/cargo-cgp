@@ -32,7 +32,8 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 ///   (its trait, context, provider struct, and the component's extra parameters). A
 ///   `RedirectLookup<Table, Path>` provider is a namespace/`open` redirection hop instead, so a
 ///   chain of them reads as its successive hops, each naming the table it looks the path up in.
-/// - A `HasField` obligation never reaches here: the walk classifies it as a root-cause leaf first.
+/// - A `HasField` obligation is not asked about: the walk makes it a root cause first, so it has no
+///   form of its own here.
 /// - Any other trait (a user's own blanket trait or getter) is shown as a trait impl for its self.
 ///
 /// The steps that carry no information for a reader return `None` and are dropped: the
@@ -65,10 +66,6 @@ pub fn label_for<'tcx>(
     {
         return None;
     }
-
-    // Note: a `HasField` obligation is never labeled here (`resolve_node` classifies it as a
-    // terminal root-cause leaf before `label_for` is reached), so there is no interior HasField
-    // hop.
 
     if is_provider_trait(tcx, did) {
         // A provider-trait obligation for the context itself is delegation routing, dropped.

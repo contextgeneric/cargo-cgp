@@ -43,11 +43,12 @@ pub fn param_declared_input<'tcx>(tcx: TyCtxt<'tcx>, binding: HirId) -> Option<T
 /// The declared type of the fn parameter `binding` names, under the signature's binder of
 /// late-bound lifetimes, read from the enclosing function's signature rather than from typeck
 /// results, which do not exist yet for the body whose type checking is reporting the error. `None`
-/// when `binding` is not a parameter.
+/// when `binding` leads to no such parameter, as that of a closure or of a pattern does not.
 ///
 /// An `async fn` body sees its parameters through fresh bindings, since lowering moves each into
 /// the future with an untyped `let __context__ = __context__;`, so such a forwarding `let` is
-/// followed back to the parameter it copies.
+/// followed back to the parameter it copies, and so is one that the program writes. A `let` with an
+/// annotation is not.
 pub fn param_declared_input_binder<'tcx>(
     tcx: TyCtxt<'tcx>,
     mut binding: HirId,

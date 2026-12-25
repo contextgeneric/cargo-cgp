@@ -34,7 +34,7 @@ impl<'tcx> ProviderSlotReader {
 
 /// `parent` with its regions erased, or `None` when it holds an inference variable, a placeholder,
 /// a parameter, a projection, or an error: a fix the solver confirms against such an obligation is
-/// confirmed against a guess, and a mismatch found in it may be the walk's own.
+/// confirmed against a guess, and a mismatch found in it may come from the guess alone.
 pub fn known_obligation<'tcx>(
     tcx: TyCtxt<'tcx>,
     parent: ty::TraitRef<'tcx>,

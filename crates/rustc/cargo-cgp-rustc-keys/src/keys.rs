@@ -1,4 +1,5 @@
-//! Rendering a conflicting entry's key, provider, and redirect path to their surface forms.
+//! Writing the key of a wiring entry, the path of a redirect, and a type as a program or the
+//! compiler writes them.
 
 use cargo_cgp_facts::{
     HasDefIdType, HasTyType, KeyDescriber, KeyDescriberComponent, LifetimeTyPrinter,
@@ -25,9 +26,11 @@ use rustc_span::def_id::DefId;
 /// forwarding tagged by the namespace/table trait that keys it. A component marker is told from an
 /// ordinary type structurally, by whether a provider trait keys on it
 /// ([`is_component_marker`]), so a per-type default's `String` reads as a type rather than as a
-/// component nobody defined. `None` for a key the classifier cannot render (one still carrying a
-/// generic parameter, an inference variable, or a placeholder), so the rewrite is declined rather
-/// than guessed.
+/// component nobody defined.
+///
+/// `None` for a key without a wording: a path that [`render_path`] cannot spell, a parameter that
+/// no trait bounds in the impl, and an ordinary type that still carries a generic parameter, an
+/// inference variable, or a placeholder.
 pub fn describe_key<'tcx>(tcx: TyCtxt<'tcx>, key: Ty<'tcx>, impl_did: DefId) -> Option<WiringKey> {
     match key.kind() {
         ty::Param(_) => Some(WiringKey::Blanket(bounding_trait(tcx, impl_did, key)?)),
@@ -90,8 +93,10 @@ pub fn render_lookup_trait(tcx: TyCtxt<'_>, impl_did: DefId) -> String {
 /// `open` key's per-entry generic or a `for`-loop key parameter, prints its parameter name
 /// (`@ComputerComponent.Code.u64`). The `__Wildcard__` tail `cgp`'s macros end a key with is left
 /// out, since the programmer never wrote it, so a key reads exactly as its entry wrote it. The
-/// result is the bare `@…` form that a rewritten message uses, without a `Path!(…)` wrapper. `None`
-/// on a spine that is not `PathCons`/`Nil`.
+/// result is the bare `@…` form that a rewritten message uses, without a `Path!(…)` wrapper.
+///
+/// `None` on a spine that is not `PathCons`/`Nil`, and for a segment that `Path!` cannot write: a
+/// symbol that would read as a type, or a type that would read as a symbol.
 pub fn render_path<'tcx>(tcx: TyCtxt<'tcx>, path: Ty<'tcx>) -> Option<String> {
     let mut segments: Vec<String> = Vec::new();
     let mut current = path;
@@ -155,7 +160,8 @@ fn is_symbol_segment(name: &str) -> bool {
 
 /// If `delegate` is a `RedirectLookup<Table, Path>`, render its `Path` (the second argument) to
 /// its bare `@..` surface form: the redirected key the user should set. `None` for any other
-/// `Delegate`, which is an ordinary provider, not a redirect.
+/// `Delegate`, which is an ordinary provider, not a redirect, and for a path that [`render_path`]
+/// cannot spell.
 pub fn redirect_path<'tcx>(tcx: TyCtxt<'tcx>, delegate: Ty<'tcx>) -> Option<String> {
     let ty::Adt(def, args) = delegate.kind() else {
         return None;
@@ -212,9 +218,10 @@ fn bounding_trait<'tcx>(tcx: TyCtxt<'tcx>, impl_did: DefId, key: Ty<'tcx>) -> Op
     )
 }
 
-/// The bounding trait ref of a blanket `DelegateComponent<Key>` impl: the single non-`Sized` bound
-/// on its generic key parameter (`Key: DefaultNamespace<Ctx>`), the namespace or `for`-loop table
-/// the forwarding routes through. `None` if no such bound is found.
+/// The bounding trait ref of a blanket `DelegateComponent<Key>` impl: the bound on its generic key
+/// parameter other than `Sized` (`Key: DefaultNamespace<Ctx>`), the namespace or `for`-loop table
+/// the forwarding routes through. CGP's macros write one, and of several in an impl by hand it is
+/// the first that the compiler lists. `None` if no such bound is found.
 pub fn bounding_trait_ref<'tcx>(
     tcx: TyCtxt<'tcx>,
     impl_did: DefId,

@@ -40,6 +40,10 @@ impl<'tcx> SimilarFieldFinder {
 /// The `Index<N>` tag of the tuple-struct field of `owner` whose position `field` spells, such as
 /// `Index<0>` for `0`: a tuple field is keyed by its `Index`, never by a `Symbol!` of its digits.
 /// `None` when `owner` is not a tuple struct, or `field` is not one of its positions.
+///
+/// # Panics
+///
+/// Panics when `owner` is an enum.
 pub fn tuple_index_tag(owner: Ty<'_>, field: &str) -> Option<String> {
     let ty::Adt(def, _) = owner.kind() else {
         return None;

@@ -27,7 +27,8 @@ pub fn can_use_component_supertrait(tcx: TyCtxt<'_>, trait_did: DefId) -> Option
 
 /// The source span of an impl's `Self` type, e.g. the `Rectangle` in
 /// `impl __CheckRectangle<..> for Rectangle {}`, which the check macro re-spans onto the
-/// `check_components!` entry, so it matches the failing diagnostic's primary span.
+/// `check_components!` entry, so it matches the failing diagnostic's primary span. `None` for an
+/// impl of another crate.
 pub fn impl_self_ty_span(tcx: TyCtxt<'_>, impl_did: DefId) -> Option<Span> {
     let local = impl_did.as_local()?;
     match tcx.hir_expect_item(local).kind {

@@ -89,7 +89,9 @@ pub fn has_one_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> 
 }
 
 /// The shortest public path, from a direct dependency's root and following re-exports, to an item
-/// `wanted` accepts by its kind, its `DefId`, and the name it is exported under.
+/// `wanted` accepts by its kind, its `DefId`, and the name it is exported under, never through
+/// [`CGP_MACRO_PRELUDE_MODULE`]. The path starts with the name of the dependency. `None` when
+/// `wanted` accepts no item that is public within the few levels of modules that are searched.
 pub fn public_dependency_path(
     tcx: TyCtxt<'_>,
     mut wanted: impl FnMut(DefKind, DefId, Symbol) -> bool,
