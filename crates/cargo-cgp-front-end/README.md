@@ -13,9 +13,10 @@ it. This crate does that work. It holds the four subcommands: `check` and `expan
 the driver, `setup` installs the driver and its compiler, and `update` moves the whole tool to a
 newer release.
 
-Each subcommand is a function over a context, and the context decides how a program is run. The
-`cargo-cgp` binary has a context that starts real programs. A context can also answer by itself,
-which lets a function run without a compiler. This one stands in for `rustc`:
+Each subcommand is a function over a context. The context decides how everything outside the
+function is done, such as running a program, reading a variable, or printing a message. The
+`cargo-cgp` binary has a context that asks the operating system. A context can also answer by
+itself, which lets a function run without a compiler. This one stands in for `rustc`:
 
 ```rust
 use std::io;

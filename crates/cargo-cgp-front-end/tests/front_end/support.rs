@@ -2,8 +2,8 @@
 
 use cargo_cgp_front_end::{
     EnvReaderComponent, ExpansionStoreComponent, FetchCratesIoIndex, FileFinderComponent,
-    FindOsFile, IndexFetcherComponent, LocateCurrentExe, ProcessRunnerComponent, ReadOsEnv,
-    RunOsProcess, SelfLocatorComponent, StoreExpansionInTemp,
+    FindOsFile, IndexFetcherComponent, LocateCurrentExe, PrintToOsStreams, ProcessRunnerComponent,
+    ReadOsEnv, RunOsProcess, SelfLocatorComponent, StoreExpansionInTemp, UserTellerComponent,
 };
 use cgp::prelude::*;
 
@@ -18,6 +18,7 @@ delegate_components! {
         IndexFetcherComponent: FetchCratesIoIndex,
         ProcessRunnerComponent: RunOsProcess,
         SelfLocatorComponent: LocateCurrentExe,
+        UserTellerComponent: PrintToOsStreams,
     }
 }
 
@@ -29,5 +30,6 @@ check_components! {
         IndexFetcherComponent,
         ProcessRunnerComponent,
         SelfLocatorComponent,
+        UserTellerComponent,
     }
 }

@@ -6,9 +6,11 @@ mod files;
 mod index;
 mod own_path;
 mod process;
+mod terminal;
 
 pub use environment::*;
 pub use files::*;
 pub use index::*;
 pub use own_path::*;
 pub use process::*;
+pub use terminal::*;

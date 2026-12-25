@@ -4,20 +4,28 @@ use anyhow::Context;
 use cgp::prelude::*;
 
 use crate::config::{FRONTEND_CRATE, TOOL_VERSION};
-use crate::effect::{CanFetchIndex, CanLocateSelf};
+use crate::effect::{CanFetchIndex, CanLocateSelf, CanTellUser};
 use crate::report::status;
 use crate::update::{CanReinstallFrontEnd, CanRunNewSetup, parse_versions, select_update};
 
 /// Find a newer in-channel version and, if there is one, reinstall the front-end and run
 /// the new `setup`. Returns the exit code to propagate.
 #[cgp_fn(CanRunUpdate)]
-#[uses(CanReinstallFrontEnd, CanRunNewSetup, CanFetchIndex, CanLocateSelf)]
+#[uses(
+    CanReinstallFrontEnd,
+    CanRunNewSetup,
+    CanFetchIndex,
+    CanLocateSelf,
+    CanTellUser
+)]
 pub fn run_update(&self) -> anyhow::Result<i32> {
     let index = self.fetch_index(FRONTEND_CRATE)?;
     let versions = parse_versions(&index);
 
     let Some(latest) = select_update(&versions, TOOL_VERSION)? else {
-        eprintln!("note: cargo-cgp v{TOOL_VERSION} is already up to date");
+        self.print_message(&format!(
+            "note: cargo-cgp v{TOOL_VERSION} is already up to date"
+        ));
         return Ok(0);
     };
 
@@ -28,13 +36,10 @@ pub fn run_update(&self) -> anyhow::Result<i32> {
         .current_exe()
         .context("failed to locate the cargo-cgp executable")?;
 
-    eprintln!(
-        "{}",
-        status(
-            "Updating",
-            &format!("cargo-cgp v{TOOL_VERSION} to v{latest}")
-        )
-    );
+    self.print_message(&status(
+        "Updating",
+        &format!("cargo-cgp v{TOOL_VERSION} to v{latest}"),
+    ));
     self.reinstall_frontend(&latest)?;
 
     // Hand off to the newly installed front-end's setup, which knows the new pinned

@@ -21,11 +21,11 @@ pub use args::{strip_subcommand, utf8_args};
 pub use config::PINNED_TOOLCHAIN;
 pub use effect::{
     CanFetchIndex, CanFindFile, CanLocateSelf, CanReadEnv, CanReadEnvText, CanRunProcess,
-    CanStoreExpansion, EnvReader, EnvReaderComponent, ExpansionStore, ExpansionStoreComponent,
-    FetchCratesIoIndex, FileFinder, FileFinderComponent, FindOsFile, IndexFetcher,
-    IndexFetcherComponent, LocateCurrentExe, OutputMode, ProcessOutput, ProcessRequest,
-    ProcessRunner, ProcessRunnerComponent, ReadOsEnv, RunOsProcess, SelfLocator,
-    SelfLocatorComponent, StoreExpansionInTemp,
+    CanStoreExpansion, CanTellUser, EnvReader, EnvReaderComponent, ExpansionStore,
+    ExpansionStoreComponent, FetchCratesIoIndex, FileFinder, FileFinderComponent, FindOsFile,
+    IndexFetcher, IndexFetcherComponent, LocateCurrentExe, OutputMode, PrintToOsStreams,
+    ProcessOutput, ProcessRequest, ProcessRunner, ProcessRunnerComponent, ReadOsEnv, RunOsProcess,
+    SelfLocator, SelfLocatorComponent, StoreExpansionInTemp, UserTeller, UserTellerComponent,
 };
 pub use exit::exit_code;
 pub use expand::{

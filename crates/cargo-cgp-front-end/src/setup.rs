@@ -9,7 +9,7 @@ use anyhow::{Context, bail};
 use cgp::prelude::*;
 
 use crate::config::{DRIVER_CRATE, RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
-use crate::effect::{CanLocateSelf, CanRunProcess, OutputMode, ProcessRequest};
+use crate::effect::{CanLocateSelf, CanRunProcess, CanTellUser, OutputMode, ProcessRequest};
 use crate::report::{INSTALL_RUSTUP_HELP, status, warning};
 use crate::toolchain::CanReadPinnedToolchain;
 
@@ -17,29 +17,28 @@ use crate::toolchain::CanReadPinnedToolchain;
 /// propagate (0 on success). Progress streams to the terminal, since both steps can take a
 /// while.
 #[cgp_fn(CanRunSetup)]
-#[uses(CanReadPinnedToolchain, CanInstallToolchain, CanInstallDriver)]
+#[uses(
+    CanReadPinnedToolchain,
+    CanInstallToolchain,
+    CanInstallDriver,
+    CanTellUser
+)]
 pub fn run_setup(&self) -> anyhow::Result<i32> {
     let toolchain = self.pinned_toolchain();
 
-    eprintln!(
-        "{}",
-        status(
-            "Installing",
-            &format!("toolchain `{toolchain}` with rustc-dev and llvm-tools")
-        )
-    );
+    self.print_message(&status(
+        "Installing",
+        &format!("toolchain `{toolchain}` with rustc-dev and llvm-tools"),
+    ));
     self.install_toolchain(&toolchain)?;
 
-    eprintln!(
-        "{}",
-        status(
-            "Installing",
-            &format!("{DRIVER_CRATE} {TOOL_VERSION} under `{toolchain}`")
-        )
-    );
+    self.print_message(&status(
+        "Installing",
+        &format!("{DRIVER_CRATE} {TOOL_VERSION} under `{toolchain}`"),
+    ));
     self.install_driver(&toolchain)?;
 
-    eprintln!("{}", status("Finished", "setup"));
+    self.print_message(&status("Finished", "setup"));
     Ok(0)
 }
 
@@ -117,20 +116,17 @@ pub fn driver_install_args(version: &str, root: Option<&Path>) -> Vec<OsString> 
 /// root is that directory's parent. When it sits elsewhere, we return `None` and let cargo
 /// use its default root, warning the user, rather than guessing a wrong location.
 #[cgp_fn(CanChooseInstallRoot)]
-#[uses(CanLocateSelf)]
+#[uses(CanLocateSelf, CanTellUser)]
 pub fn install_root(&self) -> Option<PathBuf> {
     let current = self.current_exe().ok()?;
     let dir = current.parent()?;
     if dir.file_name().is_some_and(|name| name == "bin") {
         return dir.parent().map(PathBuf::from);
     }
-    eprintln!(
-        "{}",
-        warning(&format!(
-            "cargo-cgp is not in a `bin` directory ({}); installing the driver to cargo's \
-             default location instead of beside it",
-            dir.display()
-        ))
-    );
+    self.print_message(&warning(&format!(
+        "cargo-cgp is not in a `bin` directory ({}); installing the driver to cargo's \
+         default location instead of beside it",
+        dir.display()
+    )));
     None
 }

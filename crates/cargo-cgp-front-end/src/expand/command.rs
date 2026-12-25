@@ -1,27 +1,25 @@
 //! Running the wrapped `cargo rustc` that produces an expansion.
 
-use std::io;
-
 use anyhow::Context;
 use cargo_cgp_handshake::{EXPAND_FLAG, EXPAND_ITEM_FLAG};
 use cgp::prelude::*;
 
-use crate::effect::{CanRunProcess, CanStoreExpansion, OutputMode};
+use crate::effect::{CanRunProcess, CanStoreExpansion, CanTellUser, OutputMode};
 use crate::expand::item::take_item;
 use crate::expand::profile::forwards_profile;
 use crate::help::{expand_help_text, is_help_flag};
 use crate::launch::{CanWrapCargo, split_forwarded};
-use crate::stdout::{print_line, write_output};
 
 /// Expand one target's CGP macros through `cargo rustc` and print the result, returning the exit
 /// code to propagate; see `cgp-knowledge-base/cargo-cgp/implementation/expand-command.md`.
 #[cgp_fn(CanRunExpand)]
-#[uses(CanWrapCargo, CanRunProcess, CanStoreExpansion)]
+#[uses(CanWrapCargo, CanRunProcess, CanStoreExpansion, CanTellUser)]
 pub fn run_expand(&self, forwarded_args: &[String]) -> anyhow::Result<i32> {
     // Answer a help request here rather than forwarding it: `cargo rustc --help` would describe
     // cargo's options and never mention `--item`, the one flag that is ours.
     if asks_for_help(forwarded_args) {
-        print_line(&expand_help_text()).context("failed to write the help to stdout")?;
+        self.print_answer(&format!("{}\n", expand_help_text()))
+            .context("failed to write the help to stdout")?;
         return Ok(0);
     }
 
@@ -58,7 +56,7 @@ pub fn run_expand(&self, forwarded_args: &[String]) -> anyhow::Result<i32> {
     let expansion = self.read_expansion(&output);
     match &expansion {
         Some(expansion) => {
-            write_output(&mut io::stdout(), expansion)
+            self.print_answer(expansion)
                 .context("failed to write the expansion to stdout")?;
         }
         None => {
@@ -67,7 +65,7 @@ pub fn run_expand(&self, forwarded_args: &[String]) -> anyhow::Result<i32> {
             // `--bin NAME`), the compiler when the crate failed before expanding, the driver when
             // an `--item` path matched nothing. So this line only reports that nothing came back;
             // guessing at a cause here made it confusing.
-            eprintln!("error: no expansion was produced; see the errors above");
+            self.print_message("error: no expansion was produced; see the errors above");
         }
     }
     Ok(expansion_exit_code(ended.code, expansion.is_some()))

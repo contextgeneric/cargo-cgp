@@ -4,7 +4,7 @@ use cargo_cgp_handshake::{NO_MANAGE_ENV, SYSROOT_ENV};
 use cgp::prelude::*;
 
 use crate::config::{DRIVER_BIN, RUSTUP_TOOLCHAIN_ENV, WORKSPACE_WRAPPER_ENV};
-use crate::effect::{CanReadEnv, CanReadEnvText, ProcessRequest};
+use crate::effect::{CanReadEnv, CanReadEnvText, CanTellUser, ProcessRequest};
 use crate::launch::driver_path::CanFindDriver;
 use crate::launch::dylib::{CanExtendDylibPath, DYLIB_PATH_VAR};
 use crate::launch::invocation::cargo_invocation;
@@ -26,7 +26,8 @@ use crate::toolchain::CanReadPinnedToolchain;
     CanChooseTargetDir,
     CanExtendDylibPath,
     CanReadEnv,
-    CanReadEnvText
+    CanReadEnvText,
+    CanTellUser
 )]
 pub fn wrapped_cargo(
     &self,
@@ -55,7 +56,7 @@ pub fn wrapped_cargo(
     if let Some(warning) =
         workspace_wrapper_warning(self.env_var(WORKSPACE_WRAPPER_ENV).as_deref(), &driver.path)
     {
-        eprintln!("{warning}");
+        self.print_message(&warning);
     }
     let mut request = ProcessRequest::new("cargo")
         .env(WORKSPACE_WRAPPER_ENV, &driver.path)
