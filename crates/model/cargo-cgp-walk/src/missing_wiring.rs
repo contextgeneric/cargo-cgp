@@ -22,9 +22,8 @@ pub mod find_missing_wiring {
         BoundParts, CanCheckHolds, CanReadImplObligations, HasBoundPartsType, HasDefIdType,
         HasObligationType, HasTyType,
     };
-    use cargo_cgp_walk::{CanRecognizeTableLookup, CanTrimOpenLookup};
 
-    use crate::resolve::walk::CanJudgeObligation;
+    use crate::{CanJudgeObligation, CanRecognizeTableLookup, CanTrimOpenLookup};
 
     /// The unmet `DelegateComponent` lookups on *another* table that the context's own entry for
     /// `pred`'s key forwards to, the `where Table: DelegateComponent<Key>` bound a `Key -> Table`

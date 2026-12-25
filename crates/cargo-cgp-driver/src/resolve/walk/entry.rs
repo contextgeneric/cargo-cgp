@@ -5,6 +5,7 @@ use cargo_cgp_leaf::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, ProviderFailure, Resolved,
     ResolvedClass, WrapperFailure,
 };
+use cargo_cgp_walk::CanWalk as _;
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
@@ -14,7 +15,6 @@ use crate::resolve::label::{render_ty, trait_generics};
 use crate::resolve::query::{
     builder_step_marker, builder_step_method, carries_wiring, is_consumer_trait,
 };
-use crate::resolve::walk::CanWalk as _;
 
 /// The class of a walked seed, and whether its subject reads as a context.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -3,18 +3,19 @@
 
 # cargo-cgp-walk
 
-**What [`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain, asks about a program
-while it follows an unmet requirement down to its cause.**
+**The search by which [`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain,
+follows an unmet requirement down to its causes.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations. When a mistake
 in wiring them breaks a program, the compiler often reports only the outermost requirement that
 fails. `cargo-cgp` walks down from there: it looks at the impl that should meet the requirement,
 goes on to the requirements of that impl that fail, and stops at the one that explains the rest.
 
-On the way it asks the compiler about the program, one question at a time. This crate has a trait
-for each question that the walk alone asks, and `cargo-cgp-facts` has those that other parts of the
-tool ask too. A test can answer such a trait without running a compiler. Here the traits of a
-program are names, and the walk leaves out the requirements that only repeat another one:
+This crate is that walk. On the way it asks about the program, one question at a time, and never
+looks at a compiler itself. It has a trait for each question that the walk alone asks, and
+`cargo-cgp-facts` has those that other parts of the tool ask too. A test can answer such a trait
+from a list. Here the traits of a program are names, and a part of the walk leaves out the
+requirements that only repeat another one:
 
 ```rust
 use cargo_cgp_facts::{DefIdTypeProviderComponent, HasDefIdType};
@@ -53,6 +54,17 @@ delegate_components! {
 
 assert_eq!(TestCx.traits_to_follow(&["Greeter", "IsProviderFor"]), ["Greeter"]);
 ```
+
+The walk itself is `CanWalk`, whose `resolve_node` gives the causes below a requirement, each with
+the steps that lead to it. `CanSelectChildren` chooses which requirements of an impl to follow,
+`CanJudgeObligation` tells what a requirement is to the walk, and `CanEndPath` turns the last one
+into a cause. A context gets each of them once it answers the questions that the trait needs.
+
+Wiring can lead back to itself, or on to ever larger types, so the walk has two guards. It stops at
+a requirement that it is already below, and at the depth that `HasDepthCap` sets. `CanNameCut` then
+names the provider that a program could change. `CanKeepNode` keeps what the walk found below a
+requirement, so that it follows a shared one once, and `ResolveCache` is the store for it. A result
+that a guard cut short is never kept, since another way to the same requirement could go further.
 
 These are the questions:
 

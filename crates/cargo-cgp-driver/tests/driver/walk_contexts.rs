@@ -1,8 +1,8 @@
 //! The context that a node is about, and which requirements belong to it.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::walk::{CanJudgeObligation as _, CanWalk as _};
 use cargo_cgp_facts::CanResolveProjection as _;
+use cargo_cgp_walk::{CanJudgeObligation as _, CanWalk as _};
 use rustc_middle::ty::{self, Ty};
 
 use crate::driver::subject::with_subject;

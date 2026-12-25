@@ -14,9 +14,8 @@ use cgp::prelude::*;
 pub mod node_step_types {
     use cargo_cgp_cause::{HasChainTypes, HasLeafType};
     use cargo_cgp_facts::HasObligationType;
-    use cargo_cgp_walk::HasFingerprintType;
 
-    use crate::resolve::walk::{HasSubResultType, SubResult};
+    use crate::{HasFingerprintType, HasSubResultType, SubResult};
 
     /// What a node does after its guards.
     #[derive(Debug, Clone)]
@@ -68,11 +67,11 @@ pub mod select_node_children {
         HasTraitRefType, HasTyType,
     };
     use cargo_cgp_leaf_case::{CanExplainFailedCheck, CanFindOwnCause};
-    use cargo_cgp_walk::{CanFindProjectionMismatch, CanReadMisdirectedImpl, HasFingerprintType};
 
-    use crate::resolve::walk::{
-        CanEndPath, CanFindMissingWiring, CanJudgeObligation, HasNodeStepType, HasSubResultType,
-        NodeStep, SubResult,
+    use crate::{
+        CanEndPath, CanFindMissingWiring, CanFindProjectionMismatch, CanJudgeObligation,
+        CanReadMisdirectedImpl, HasFingerprintType, HasNodeStepType, HasSubResultType, NodeStep,
+        SubResult,
     };
 
     /// Choose what the node `erased` does: the context-wiring leaf, a misdirected provider's own

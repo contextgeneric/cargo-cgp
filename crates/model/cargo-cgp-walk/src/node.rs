@@ -49,16 +49,13 @@ pub mod walk_nodes {
         HasTyType,
     };
     use cargo_cgp_partial::{CanReadPartial, HasPartialReadType, PartialRead};
-    use cargo_cgp_walk::{
-        CanBuildNodeKey, CanEraseLifetimes, CanFingerprint, CanLabelObligation,
-        CanRecognizeContext, CanRecognizeTypeError, HasFingerprintType, HasNodeKeyType,
-    };
     use cargo_cgp_wiring_overflow::WiringOverflow;
 
-    use crate::resolve::walk::{
-        CanEndPath, CanJudgeObligation, CanKeepNode, CanNameCut, CanNameDispatchStep,
-        CanSelectChildren, HasDepthCap, HasNodeStepType, HasSubResultType, NodeStep, SubCause,
-        SubResult,
+    use crate::{
+        CanBuildNodeKey, CanEndPath, CanEraseLifetimes, CanFingerprint, CanJudgeObligation,
+        CanKeepNode, CanLabelObligation, CanNameCut, CanNameDispatchStep, CanRecognizeContext,
+        CanRecognizeTypeError, CanSelectChildren, HasDepthCap, HasFingerprintType, HasNodeKeyType,
+        HasNodeStepType, HasSubResultType, NodeStep, SubCause, SubResult,
     };
 
     /// Resolve one node of the dependency graph to its owned, node-rooted sub-causes, memoized in

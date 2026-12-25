@@ -598,7 +598,11 @@ name = "cargo-cgp-walk"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-cause",
+ "cargo-cgp-claim",
  "cargo-cgp-facts",
+ "cargo-cgp-leaf-case",
+ "cargo-cgp-partial",
+ "cargo-cgp-wiring-overflow",
  "cgp",
 ]
 

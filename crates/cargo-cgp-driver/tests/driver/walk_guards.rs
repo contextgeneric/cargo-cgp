@@ -2,8 +2,8 @@
 
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::NodeKey;
-use cargo_cgp_driver::resolve::walk::{CanJudgeObligation as _, CanWalk as _, MAX_DEPTH};
 use cargo_cgp_facts::CanReadImplObligations as _;
+use cargo_cgp_walk::{CanJudgeObligation as _, CanWalk as _, MAX_DEPTH};
 use cargo_cgp_wiring_overflow::{OverflowStep, WiringOverflow};
 use rustc_middle::ty::{self, Ty};
 

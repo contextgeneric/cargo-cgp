@@ -5,10 +5,9 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use cargo_cgp_walk::HasNodeKeyType;
 use cgp::prelude::*;
 
-use crate::resolve::walk::HasSubResultType;
+use crate::{HasNodeKeyType, HasSubResultType};
 
 /// The per-compilation resolver cache, over the results and the keys of `Types`. The cache outlives
 /// every context whose types hold a lifetime, so `Types` is then a marker that fixes the same

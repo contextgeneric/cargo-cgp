@@ -2,10 +2,10 @@
 
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::pred_fingerprint;
-use cargo_cgp_driver::resolve::walk::{
-    CanFindMissingWiring as _, CanSelectChildren as _, CanWalk as _, NodeStep,
+use cargo_cgp_walk::{
+    CanFindMissingWiring as _, CanFindProjectionMismatch as _, CanSelectChildren as _,
+    CanWalk as _, NodeStep,
 };
-use cargo_cgp_walk::CanFindProjectionMismatch as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{
     self, BottomUpFolder, Ty, TyCtxt, TypeFoldable as _, TypeVisitableExt as _,

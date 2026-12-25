@@ -3,8 +3,8 @@
 use cargo_cgp_cause::{CanDescribeCause as _, ChainNode, DepNode};
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::{NodeKey, RustcSubResult};
-use cargo_cgp_driver::resolve::walk::CanWalk as _;
 use cargo_cgp_leaf::RealLeaf;
+use cargo_cgp_walk::CanWalk as _;
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};

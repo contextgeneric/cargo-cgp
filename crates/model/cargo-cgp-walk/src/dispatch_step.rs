@@ -30,9 +30,8 @@ pub mod name_dispatch_step {
         BoundParts, CanReadDispatchStep, CanReadDispatchWalk, CanRecognizeNil, HasBoundPartsType,
         HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
     };
-    use cargo_cgp_walk::HasFingerprintType;
 
-    use crate::resolve::walk::{CanJudgeObligation, HasSubResultType, SubCause, SubResult};
+    use crate::{CanJudgeObligation, HasFingerprintType, HasSubResultType, SubCause, SubResult};
 
     /// The hop of a dispatch walk's step `pred` into `child`: the dispatch of the walk's method to
     /// the step's variant, when `child` is the variant's own bound rather than the walk's next

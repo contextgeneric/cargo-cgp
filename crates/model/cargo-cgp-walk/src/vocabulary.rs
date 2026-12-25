@@ -28,9 +28,8 @@ pub mod judge_obligation {
         CanReadProviderContext, CanReadTraitRef, CanRecognizeDataTrait, HasBoundPartsType,
         HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
     };
-    use cargo_cgp_walk::{
-        CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup,
-    };
+
+    use crate::{CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup};
 
     /// The trait that `pred` asks for, and the type that it is on.
     pub fn asked_parts(&self, pred: Obligation) -> BoundParts {

@@ -27,10 +27,9 @@ pub mod name_cut {
         CanReadTraitRef, CanRecognizeRedirect, HasBoundPartsType, HasDefIdType, HasObligationType,
         HasTraitRefType, HasTyType,
     };
-    use cargo_cgp_walk::CanRenderTrait;
     use cargo_cgp_wiring_overflow::{OverflowStep, WiringOverflow};
 
-    use crate::resolve::walk::CanJudgeObligation;
+    use crate::{CanJudgeObligation, CanRenderTrait};
 
     /// The provider step `parent` that requires `required`, when `parent` is the provider-trait
     /// obligation of a provider a wiring entry chose (not the context's delegation routing, whose

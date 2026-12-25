@@ -1,12 +1,13 @@
 //! The wiring, on the compiler's context, of the facts that the walk alone asks.
 
 use cargo_cgp_walk::{
-    ContextRecognizerComponent, FieldAccessRecognizerComponent, FingerprintTypeProviderComponent,
-    LifetimeEraserComponent, MisdirectedImplReaderComponent, NodeKeyBuilderComponent,
+    ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
+    FingerprintTypeProviderComponent, KeepInCache, LifetimeEraserComponent,
+    MisdirectedImplReaderComponent, NodeKeeperComponent, NodeKeyBuilderComponent,
     NodeKeyTypeProviderComponent, ObligationFingerprinterComponent, ObligationLabelerComponent,
     OpenLookupTrimmerComponent, OpenTypeRecognizerComponent, ProjectionMismatchFinderComponent,
     ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TraitRendererComponent,
-    TypeErrorRecognizerComponent,
+    TypeErrorRecognizerComponent, UseMaxDepth,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
@@ -16,9 +17,8 @@ use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::{LabelByTrait, RenderTraitGenerics};
 use crate::resolve::query::{CheckProjectionsOfImpl, ReadMisdirectedClauses, RecognizeContextAdt};
 use crate::resolve::walk::{
-    DepthCapGetterComponent, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
-    HashObligation, KeepInCache, NodeKeeperComponent, RecognizeCheckTraits,
-    RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail, UseMaxDepth,
+    EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, RecognizeCheckTraits,
+    RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
 };
 
 delegate_components! {

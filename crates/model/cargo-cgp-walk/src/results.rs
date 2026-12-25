@@ -33,12 +33,11 @@ pub mod end_path {
         HasTraitRefType, HasTyType, ProjectionMismatch,
     };
     use cargo_cgp_leaf_case::CanClassifyLeafCase;
-    use cargo_cgp_walk::{
-        CanFingerprint, CanLabelObligation, CanRecognizeOpenType, CanRecognizeTypeError,
-        HasFingerprintType,
-    };
 
-    use crate::resolve::walk::{HasSubResultType, SubResult};
+    use crate::{
+        CanFingerprint, CanLabelObligation, CanRecognizeOpenType, CanRecognizeTypeError,
+        HasFingerprintType, HasSubResultType, SubResult,
+    };
 
     /// Build the sub-result for a terminal leaf `leaf_ref` (a `HasField`, an impl-less bound, or a
     /// foreign bound with nothing to follow). Drops a leaf still carrying a call-site placeholder

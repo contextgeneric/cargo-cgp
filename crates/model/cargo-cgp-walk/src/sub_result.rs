@@ -4,9 +4,10 @@ use std::collections::HashSet;
 use std::hash::Hash;
 
 use cargo_cgp_cause::{ChainNode, HasChainTypes, HasLeafType};
-use cargo_cgp_walk::HasFingerprintType;
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use cgp::prelude::*;
+
+use crate::HasFingerprintType;
 
 /// The result of a node, over the context's leaf and its fingerprints, in a module without
 /// functions, so that what keeps a result needs these types and nothing else.

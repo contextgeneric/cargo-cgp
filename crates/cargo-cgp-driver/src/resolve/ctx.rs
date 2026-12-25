@@ -33,6 +33,7 @@ use cargo_cgp_facts::{
     WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_walk::HasResolveCache;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_hir::HirId;
@@ -54,7 +55,6 @@ use crate::resolve::query::{
     RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets, SearchModules,
     SearchProviderBlankets, SearchTraitsWithMethod, SkipObligationBinder, SplitPathCons,
 };
-use crate::resolve::walk::HasResolveCache;
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the
 /// anchors and the walk. As a context, it merges the causes they find, and answers from the
