@@ -14,7 +14,7 @@ const FIRST_CHECK_TABLE_LABEL: &str = "the first table";
 /// one the compiler reports.
 const SECOND_CHECK_TABLE_LABEL: &str = "the second table";
 
-/// A mistake in a check table that the driver recovered from the generated items an error lands on.
+/// A mistake in a check table, as the decisions read it off the generated items an error lands on.
 #[derive(Debug, Clone, PartialEq, Eq, CgpData)]
 pub enum CheckMistake {
     /// `[CGP-E015]`: one table checks an entry twice.

@@ -1,7 +1,7 @@
 //! Tests for the undeclared-requirement wording (`[CGP-E036]`).
 //!
 //! `plan_undeclared_requirement` and `undeclared_requirement_helps` are pure functions over the
-//! rustc-free [`UndeclaredRequirement`] model, driven here over hand-built values. The driver fills
+//! rustc-free [`UndeclaredRequirement`] model, driven here over hand-built values. The stage fills
 //! the model in when a `#[cgp_impl]` provider omits a bound its component requires of the context.
 
 use cargo_cgp_undeclared_requirements::{

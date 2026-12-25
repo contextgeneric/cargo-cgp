@@ -1,8 +1,8 @@
 //! Tests for the wording of the mistakes in a check table.
 //!
 //! Each mistake's header and help are pure functions over its rustc-free model, so they are driven
-//! over hand-built mistakes; the driver fills the same models in from the generated items an error
-//! lands on.
+//! over hand-built mistakes; the decisions fill the same models in from the generated items an
+//! error lands on.
 
 use cargo_cgp_check_tables::{
     CheckAtUnitParameters, CheckForm, CheckTraitName, DuplicateCheck, DuplicateCheckTrait,

@@ -4,8 +4,10 @@
 //! provider trait together with the impl of `IsProviderFor` the provider trait requires as a
 //! supertrait. An impl written by hand, without either macro, has no such marker impl, so the
 //! compiler rejects it on its own supertrait bound, with a list of every unrelated implementor of
-//! `IsProviderFor` beside it. The driver recognizes the shape off the compiler, and
-//! [`plan_provider_impl_without_macro`] words the coded header with
+//! `IsProviderFor` beside it.
+//!
+//! [`ClassifyProviderImplWithoutMacro`](crate::ClassifyProviderImplWithoutMacro) recognizes the
+//! shape, and [`plan_provider_impl_without_macro`] words the coded header with
 //! [`provider_impl_without_macro_help`] carrying the fix.
 
 use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};

@@ -7,6 +7,6 @@
 pub const ABSTRACT_TYPE_NOT_IMPORTED: &str = "CGP-E035";
 
 /// `CGP-E036`: a `#[cgp_impl]` provider does not declare a bound its provider trait requires of
-/// the context (from the component's `#[extend(…)]` or `#[use_type(…)]`). The Rust code stays
-/// `E0277`.
+/// the context (from the component's `#[extend(…)]` or `#[use_type(…)]`, its supertraits, or its
+/// `where` clause). The Rust code stays `E0277`.
 pub const UNDECLARED_REQUIREMENT: &str = "CGP-E036";

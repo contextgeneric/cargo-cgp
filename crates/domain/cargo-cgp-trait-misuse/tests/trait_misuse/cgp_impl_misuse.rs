@@ -1,12 +1,12 @@
 //! Tests for the `#[cgp_impl]` header-trait misuse wording.
 //!
 //! Each mistake's header and help are pure functions over its rustc-free model, so they are driven
-//! directly over hand-built values, with no compiler and no diagnostic wrapper. The driver fills
-//! the same models in from the live `TyCtxt` using the consumer- and provider-trait fingerprints.
-//! The mistakes word to distinct codes and distinct fixes: a consumer trait named where the
-//! provider trait belongs, in the header (`[CGP-E032]`) or in an inner-provider bound
-//! (`[CGP-E034]`), each naming the provider trait to use, and a trait that is not a CGP component
-//! at all (`[CGP-E033]`, with no provider trait to name).
+//! directly over hand-built values, with no compiler and no diagnostic wrapper. The decision fills
+//! the same models in from what the trait in the header or the bound is. The mistakes word to
+//! distinct codes and distinct fixes: a consumer trait named where the provider trait belongs, in
+//! the header (`[CGP-E032]`) or in an inner-provider bound (`[CGP-E034]`), each naming the provider
+//! trait to use, and a trait that is not a CGP component at all (`[CGP-E033]`, with no provider
+//! trait to name).
 
 use cargo_cgp_trait_misuse::{
     ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,

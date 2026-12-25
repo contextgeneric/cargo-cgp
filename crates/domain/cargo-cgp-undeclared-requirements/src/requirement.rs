@@ -16,7 +16,8 @@ pub struct UndeclaredRequirement {
     pub provider_trait: String,
     /// The provider that does not declare them (`GreetHello`).
     pub provider: String,
-    /// Each requirement, in the order the component declares it.
+    /// Each requirement, in the order in which the provider trait has them, which can differ from
+    /// that of the component's source.
     pub requirements: Vec<Requirement>,
 }
 

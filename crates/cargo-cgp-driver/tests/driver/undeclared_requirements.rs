@@ -59,6 +59,7 @@ fn bytes(cx: RustcCx<'_, '_>, source: &str, text: &str) -> ByteRange {
 fn an_impl_with_the_context_parameter_has_its_places() {
     let items = "
         pub trait Plain { const SIZE: usize; fn first(&self) {} fn second(&self) {} }
+        pub fn hold() { impl<__Context__> Plain for [__Context__; 2] { const SIZE: usize = 2; } }
         #[cgp_component(Greeter)]
         pub trait CanGreet { fn greet(&self); fn wave(&self) {} }
 
@@ -103,9 +104,13 @@ fn an_impl_with_the_context_parameter_has_its_places() {
         ] {
             assert_eq!(found(other), None, "the context has another name");
         }
-        let provider = impls.iter().position(|found| found == provider);
-        let by_hand = impls.iter().position(|found| found == by_hand);
-        assert!(provider.expect("listed") < by_hand.expect("listed"));
+        let nested =
+            found(impl_of(cx, "Plain", "[__Context__; 2]")).expect("an impl in a function");
+        let places = [nested, provider, by_hand].map(|one| {
+            let mut listed = impls.iter();
+            listed.position(|found| found == one).expect("listed")
+        });
+        assert!(places.is_sorted(), "{places:?}");
     });
 }
 
@@ -157,6 +162,66 @@ fn a_trait_requires_its_bounds_of_an_impl() {
     });
 }
 
+// Property: the bounds of a component come in the order of `trait_requirements`' contract, each as
+//   often as the trait has it, also those on a type that is no parameter, and none that is on a
+//   type of the trait's own.
+// Concern: a reader could take the order for that of the component's source.
+#[test]
+fn the_requirements_of_a_component_stand_in_the_order_of_its_provider_trait() {
+    let items = "
+        pub trait HasName {}
+        pub trait HasAge {}
+        pub trait HasTag {}
+        pub trait CanBorrow<'a> {}
+
+        #[cgp_component(Greeter)]
+        #[extend(HasName, for<'b> CanBorrow<'b>)]
+        pub trait CanGreet<Item>: HasAge
+        where
+            Vec<Item>: Clone,
+            Self: HasTag + HasName,
+        {
+            type Output: Default;
+            fn greet(&self, item: Item);
+        }
+
+        #[cgp_impl(new GreetHello)]
+        #[uses(HasName, HasAge, HasTag, for<'b> CanBorrow<'b>)]
+        impl<T> Greeter<T> where Vec<T>: Clone {
+            type Output = u8;
+            fn greet(&self, _item: T) {}
+        }
+    ";
+    with_items(items, |cx, _| {
+        let impl_did = impl_of(cx, "Greeter", "GreetHello");
+        let context = cx.impl_header(impl_did).first_argument.expect("a context");
+        assert_eq!(
+            bounds_on(cx, impl_did, context),
+            [
+                "Sized",
+                "HasTag",
+                "HasName",
+                "HasAge",
+                "HasName",
+                "CanBorrow<'b>"
+            ]
+        );
+        let all: Vec<String> = cx
+            .trait_requirements(impl_did)
+            .into_iter()
+            .map(|found| format!("{}: {}", found.bounded, cx.item_name(found.trait_did)))
+            .collect();
+        assert!(
+            all.contains(&"std::vec::Vec<T>: Clone".to_owned()),
+            "{all:?}"
+        );
+        assert!(
+            !all.iter().any(|bound| bound.ends_with("Default")),
+            "{all:?}"
+        );
+    });
+}
+
 // Property: the postcondition of `method_owners_at`: each impl or trait with a method around the
 //   place, traits first.
 // Concern: a component's default method is in its two traits and in no impl of the program.
@@ -197,14 +262,16 @@ fn a_place_is_in_the_methods_around_it() {
     });
 }
 
-// Property: an impl for a type parameter alone is a blanket impl, also one of another crate's
-//   trait.
+// Property: an impl for a type parameter alone, or for an associated type, is a blanket impl, also
+//   one of another crate's trait.
 #[test]
 fn an_impl_for_every_type_is_a_blanket_impl() {
     let items = "
         #[cgp_fn]
         pub fn wave(&self) {}
         pub trait Plain {}
+        pub trait ForOutput {}
+        impl ForOutput for <u8 as std::ops::Add>::Output {}
         impl Plain for u8 {}
         impl<T> Plain for &T {}
         impl<T> Plain for Vec<T> {}
@@ -213,6 +280,13 @@ fn an_impl_for_every_type_is_a_blanket_impl() {
         let impls = |name: &str| cx.blanket_impls(trait_named(cx.tcx, name));
         assert_eq!(impls("Wave"), [impl_of(cx, "Wave", "__Context__")]);
         assert_eq!(impls("Plain"), []);
+        let [of_output] = impls("ForOutput")[..] else {
+            panic!("one impl for an associated type is listed");
+        };
+        assert_eq!(
+            cx.tcx.type_of(of_output).skip_binder().to_string(),
+            "<u8 as std::ops::Add>::Output"
+        );
         let foreign = impls("Into");
         assert!(!foreign.is_empty() && foreign.iter().all(|did| !did.is_local()));
     });

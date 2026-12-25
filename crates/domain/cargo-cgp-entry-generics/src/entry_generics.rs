@@ -8,8 +8,8 @@ use cgp::prelude::*;
 
 use crate::code::{ENTRY_PARAMETERS_NOT_IN_KEY, GENERIC_DEFAULT_IMPL, LOOP_KEY_WITHOUT_VARIABLE};
 
-/// A mistake in the generic parameters of a wiring entry or a registration that the driver
-/// recovered from the generated items an error lands on.
+/// A mistake in the generic parameters of a wiring entry or a registration, as the decisions read
+/// it off the generated items an error lands on.
 #[derive(Debug, Clone, PartialEq, Eq, CgpData)]
 pub enum EntryMistake {
     /// `[CGP-E017]`: a `for` loop's key does not use the loop's variable.

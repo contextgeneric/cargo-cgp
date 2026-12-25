@@ -127,7 +127,8 @@ pub trait CanFindImplParam {
 #[use_type(HasDefIdType.DefId)]
 pub trait CanRecognizeBlanketTrait {
     /// Whether the trait `trait_did` has an impl for a type parameter whose bounds lead to CGP, as
-    /// the trait of a `#[cgp_fn]` with a dependency has.
+    /// the trait of a `#[cgp_fn]` with a dependency has. An impl for an associated type of another
+    /// type, such as `<u8 as Add>::Output`, counts as well.
     ///
     /// A bound leads to CGP when its trait is one of CGP's own crates, a consumer trait, or a trait
     /// of this kind again, within four steps. A trait of CGP's own crates does not count, and both

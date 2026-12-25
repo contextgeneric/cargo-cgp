@@ -1,7 +1,8 @@
 //! The rustc phrasing of an associated type that its trait does not declare.
 //!
-//! Each match only makes a diagnostic a candidate. The driver still confirms the mistake before it
-//! rewrites or drops anything.
+//! The match only makes a diagnostic a candidate.
+//! [`ClassifyUseTypeMisspelling`](crate::ClassifyUseTypeMisspelling) still has to confirm the
+//! mistake before the tool replaces the compiler's help.
 
 /// The associated type and the trait an `E0576`
 /// ``cannot find associated type `Name` in trait `Trait` `` message names, or `None` for any other

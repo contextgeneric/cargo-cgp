@@ -362,7 +362,11 @@ fn a_blanket_trait_is_known_by_its_bounds() {
         pub trait Plain {}
         impl<T: Clone> Plain for T {}
         pub trait ForOne {}
-        impl ForOne for u8 {}";
+        impl ForOne for u8 {}
+        pub struct Shop;
+        impl CanGreet for Shop { fn greet(&self) {} }
+        pub trait ForOutput {}
+        impl ForOutput for <u8 as std::ops::Add>::Output where Shop: CanGreet {}";
     with_items(items, |cx, _| {
         for (name, expected) in [
             ("StepOne", true),
@@ -373,6 +377,7 @@ fn a_blanket_trait_is_known_by_its_bounds() {
             ("NeedsNothing", false),
             ("Plain", false),
             ("ForOne", false),
+            ("ForOutput", true),
             ("CanGreet", true),
             ("Greeter", true),
             ("CanUpcast", false),

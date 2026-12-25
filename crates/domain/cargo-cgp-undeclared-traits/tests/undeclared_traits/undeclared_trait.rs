@@ -1,9 +1,9 @@
 //! Tests for the undeclared-trait wording (`[CGP-E030]`).
 //!
 //! `plan_undeclared_trait` and `undeclared_trait_help` are pure functions over the rustc-free
-//! [`UndeclaredTrait`] model, so they are driven directly over hand-built values. The driver fills
-//! the model in from the live `TyCtxt` when a `#[cgp_fn]` or `#[cgp_impl]` body calls a trait its
-//! `#[uses(…)]` list omits.
+//! [`UndeclaredTrait`] model, so they are driven directly over hand-built values. The decision
+//! fills the model in when a `#[cgp_fn]` or `#[cgp_impl]` body calls a trait its `#[uses(…)]` list
+//! omits.
 
 use cargo_cgp_undeclared_traits::{UndeclaredTrait, plan_undeclared_trait, undeclared_trait_help};
 

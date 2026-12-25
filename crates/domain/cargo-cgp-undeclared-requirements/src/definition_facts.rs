@@ -60,11 +60,14 @@ pub trait CanListContextParamImpls {
 #[use_type(HasDefIdType.DefId, HasDefinitionTypes.TraitRequirement)]
 pub trait CanListTraitRequirements {
     /// The trait bounds that come with the trait of the impl `impl_did`, written over the
-    /// parameters of the impl: its supertraits, the bounds on its parameters, and those that the
-    /// compiler adds, such as `Sized` on a parameter and the trait itself on the type of the impl.
-    /// The constraint on an associated type, such as `Error = String`, is left out.
+    /// parameters of the impl: its supertraits, the bounds on its parameters and in its `where`
+    /// clause, on whatever type, and those that the compiler adds, such as `Sized` on a parameter
+    /// and the trait itself on the type of the impl. The constraint on an associated type, such as
+    /// `Error = String`, is left out, and so is a bound on a type that the trait itself declares.
     ///
-    /// The bounds that the trait declares stand in the order of its declaration.
+    /// The bounds that the trait declares stand in the order of its declaration, and one that it
+    /// has twice is listed twice. In the provider trait of a component, the bounds of the
+    /// component's `where` clause come first, then its supertraits, and then those of `#[extend]`.
     ///
     /// Precondition: `impl_did` is the impl of a trait.
     fn trait_requirements(&self, impl_did: DefId) -> Vec<TraitRequirement>;
@@ -75,7 +78,8 @@ pub trait CanListTraitRequirements {
 #[use_type(HasObligationType.Obligation, HasTyType.Ty)]
 pub trait CanPrintContextBound {
     /// The trait of `obligation` with its arguments, as a bound writes it: `TagFor<u32>`. Each
-    /// `context` among the arguments reads as `Self`.
+    /// `context` among the arguments reads as `Self`. A bound over every lifetime, such as
+    /// `for<'a> CanBorrow<'a>`, reads without its `for<'a>`.
     ///
     /// Each name is without its path. A definition of another crate has the name on the shortest
     /// public path to it, which a re-export can change, whatever name the program imports it by.
@@ -96,11 +100,12 @@ pub trait CanListMethodOwners {
     fn method_owners_at(&self, caret: Span) -> Vec<MethodOwner>;
 }
 
-/// Listing the impls of a trait that cover every type.
+/// Listing the impls of a trait that stand under no type.
 #[cgp_component(BlanketImplLister)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanListBlanketImpls {
-    /// The impls of the trait `trait_did` for a type parameter, in this crate and others.
+    /// The impls of the trait `trait_did`, in this crate and others, for a type parameter, or for
+    /// an associated type of another type, such as `<u8 as Add>::Output`, whatever type that is.
     fn blanket_impls(&self, trait_did: DefId) -> Vec<DefId>;
 }
 
