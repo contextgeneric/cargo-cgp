@@ -13,10 +13,12 @@ use crate::driver::subject::with_subject;
 use crate::driver::walked::{clause, paths, unknown, walk};
 
 /// `App` looks its types up by paths. A `Both` needs a trait of the type that it is over and the
-/// name of `App`, and a `Held` needs nothing that fails.
+/// name of `App`, and a `Held` needs nothing that fails. The others need an associated type that is
+/// another one: a `Settled` needs two, a `Priced` one beside a trait, and a `Weighed` one beside a
+/// field of another type.
 const SHOP: &str = "\
     use cgp::core::component::DelegateComponent;\n\
-    use cgp::core::field::traits::{HasBuilder, HasExtractor};\n\
+    use cgp::core::field::traits::{HasBuilder, HasExtractor, HasField};\n\
     #[cgp_component(Shower)]\n\
     pub trait CanShow<T> { fn show(&self); }\n\
     #[cgp_auto_getter]\n\
@@ -24,6 +26,18 @@ const SHOP: &str = "\
     pub trait IsPriced {}\n\
     pub trait HasUnit { type Unit; }\n\
     impl<T> HasUnit for T { type Unit = u16; }\n\
+    pub trait HasRate { type Rate; }\n\
+    impl<T> HasRate for T { type Rate = u32; }\n\
+    pub struct Settled;\n\
+    pub struct Priced;\n\
+    pub struct Weighed;\n\
+    #[cgp_impl(new ShowSettled)]\n\
+    impl Shower<Settled> where Self: HasUnit<Unit = u8> + HasRate<Rate = u8> { fn show(&self) {} }\n\
+    #[cgp_impl(new ShowPriced)]\n\
+    impl Shower<Priced> where Self: HasUnit<Unit = u8> + IsPriced { fn show(&self) {} }\n\
+    #[cgp_impl(new ShowWeighed)]\n\
+    impl Shower<Weighed>\n\
+    where Self: HasUnit<Unit = u8> + HasField<Symbol!(\"size\"), Value = u8> { fn show(&self) {} }\n\
     pub struct Both<T>(pub T);\n\
     pub struct Held;\n\
     pub struct Measured<T>(pub T);\n\
@@ -35,9 +49,7 @@ const SHOP: &str = "\
     #[cgp_impl(new ShowHeld)]\n\
     impl Shower<Held> { fn show(&self) {} }\n\
     #[derive(HasField)]\n\
-    pub struct App {}\n\
-    #[derive(CgpData)]\n\
-    pub enum Shape { Round(u8) }\n\
+    pub struct App { pub size: u16 }\n\
     pub struct Plain;\n\
     pub enum Kind { One }\n\
     pub type Route<T> = Path!(@ShowerComponent.T);\n\
@@ -50,6 +62,9 @@ const SHOP: &str = "\
             @ShowerComponent.<T> Both<T>: ShowBoth,\n\
             @ShowerComponent.Held: ShowHeld,\n\
             @ShowerComponent.<T> Measured<T>: ShowMeasured,\n\
+            @ShowerComponent.Settled: ShowSettled,\n\
+            @ShowerComponent.Priced: ShowPriced,\n\
+            @ShowerComponent.Weighed: ShowWeighed,\n\
         }\n\
     }";
 
@@ -59,6 +74,38 @@ fn a_requirement_that_holds_has_no_cause() {
     let walked = walk(SHOP, "CanShow", "App, Held");
     assert_eq!(walked.paths, Vec::<Vec<String>>::new());
     assert!(!walked.incomplete && walked.cached, "{walked:?}");
+}
+
+// Property: an associated type of another type is the cause only when every trait that the provider
+//   asks for is there. Among several, the type of a field comes first, and then the first written.
+#[test]
+fn a_missing_trait_comes_before_another_associated_type() {
+    let unit = "associated type `Unit` of `HasUnit` on `App` is `u16`, but `u8` is required";
+    let priced = "the trait bound `App: IsPriced` is not satisfied";
+    let size = "field `size` on `App` has type `u16`, but `u8` is required";
+    for (types, cause) in [
+        ("App, Settled", unit),
+        ("App, Priced", priced),
+        ("App, Weighed", size),
+    ] {
+        let walked = walk(SHOP, "CanShow", types);
+        let causes: Vec<_> = walked.paths.iter().filter_map(|path| path.last()).collect();
+        assert_eq!(causes, [cause], "{types}");
+    }
+}
+
+// Property: a result that ends in an associated type went through the obligation of that type, so
+//   it is not used again below that one.
+#[test]
+fn a_mismatch_went_through_the_obligation_of_its_type() {
+    with_subject(SHOP, "Subject = (App, Settled)", |cx, tuple, _| {
+        let types = tuple.tuple_fields();
+        let provider = clause(cx, "CanShow", types);
+        let result = resolve_node(cx, provider, None, types[0], &[], 0);
+        let went_through = |bound| result.reachable.contains(&pred_fingerprint(cx.tcx, bound));
+        assert!(went_through(clause(cx, "HasUnit", &[types[0]])));
+        assert!(!went_through(clause(cx, "HasRate", &[types[0]])));
+    });
 }
 
 // Property: a cause on a type that the call leaves open is left out, and the causes beside it stay.

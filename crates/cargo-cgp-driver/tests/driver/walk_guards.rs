@@ -1,11 +1,16 @@
 //! The guards of the walk, and what it keeps in the cache.
 
-use cargo_cgp_driver::resolve::walk::{MAX_DEPTH, guard_cut, resolve_node};
+use cargo_cgp_driver::resolve::RustcCx;
+use cargo_cgp_driver::resolve::cache::NodeKey;
+use cargo_cgp_driver::resolve::walk::{
+    MAX_DEPTH, guard_cut, is_has_field, resolve_node, reusable_cached,
+};
 use cargo_cgp_facts::CanReadImplObligations as _;
 use cargo_cgp_wiring_overflow::{OverflowStep, WiringOverflow};
+use rustc_middle::ty::{self, Ty};
 
 use crate::driver::subject::with_subject;
-use crate::driver::walked::{clause, is_cached, walk};
+use crate::driver::walked::{clause, is_cached, paths, walk};
 
 /// `App` shows each type by an entry of its own. A `Loop` needs itself again, a `Grow` needs a
 /// larger type, and a `Named` or a `Spare` needs a field that `App` lacks. A `Pair` needs both of
@@ -191,14 +196,44 @@ fn the_complete_nodes_that_are_no_leaf_are_kept() {
             assert!(!kept("CanShow", &[app, looping]));
             assert!(kept("CanShow", &[app, named]));
             assert!(kept("HasName", &[app]));
-            let bounds = cx.impl_obligations(clause(cx, "HasName", &[app]));
-            let field = bounds.expect("an impl").into_iter().next_back();
-            assert!(!is_cached(cx, field.expect("a bound"), app));
+            assert!(!is_cached(cx, field_bound(cx, app), app));
         },
     );
 }
 
-// Property: a node is cut below `MAX_DEPTH` alone, and there also without a lookup that grows.
+/// The bound on the field that `HasName` needs of `app`.
+fn field_bound<'tcx>(cx: RustcCx<'_, 'tcx>, app: Ty<'tcx>) -> ty::PolyTraitClause<'tcx> {
+    let bounds = cx.impl_obligations(clause(cx, "HasName", &[app]));
+    let mut fields = bounds.expect("an impl").into_iter();
+    let field = fields.find(|bound| is_has_field(cx.tcx, *bound));
+    field.expect("a bound on a field")
+}
+
+// Property: a kept result is used again exactly where no obligation above it is one that it went
+//   through, the node and its cause among them. The same obligation below another context has a
+//   result of its own.
+#[test]
+fn a_kept_result_is_used_below_unrelated_obligations() {
+    with_subject(LOOPS, "Subject = (App, Named, Spare)", |cx, tuple, _| {
+        let [app, named, spare] = tuple.tuple_fields()[..] else {
+            panic!("the alias is a triple");
+        };
+        let node = clause(cx, "CanShow", &[app, named]);
+        let kept = resolve_node(cx, node, None, app, &[], 0);
+        let key = NodeKey::new(cx.tcx, node, app);
+        let used = |above: &[_]| reusable_cached(cx, &key, above).map(|found| paths(&found));
+        let other = clause(cx, "CanShow", &[app, spare]);
+        assert_eq!(used(&[]), Some(paths(&kept)));
+        assert_eq!(used(&[other]), Some(paths(&kept)));
+        for inside in [node, clause(cx, "HasName", &[app]), field_bound(cx, app)] {
+            assert_eq!(used(&[other, inside]), None, "{inside}");
+        }
+        assert!(!is_cached(cx, node, named));
+    });
+}
+
+// Property: a node is cut for its depth only past `MAX_DEPTH`, and there also when no obligation
+//   above it grows.
 #[test]
 fn only_a_node_past_the_cap_is_cut() {
     with_subject(LOOPS, "Subject = (App, Named)", |cx, tuple, _| {

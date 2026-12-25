@@ -6,7 +6,7 @@ use cargo_cgp_facts::CanResolveProjection as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::driver::subject::{trait_named, with_subject};
-use crate::driver::walked::{clause, hop_words, unknown};
+use crate::driver::walked::{clause, unknown};
 
 /// `App` has wiring, and `Plain` has none. `GreetHello` provides `Greeter`, and `CanLend` takes a
 /// lifetime.
@@ -17,9 +17,8 @@ const SHOP: &str = "\
     pub trait CanGreet { fn greet(&self); }\n\
     #[cgp_component(Lender)]\n\
     pub trait CanLend<'a, T> { fn lend(&self, value: &'a T); }\n\
-    #[cgp_component(Encoder)]\n\
-    #[derive_dispatch]\n\
-    pub trait CanEncode<T> { fn encode(&self, #[dispatch] value: &T); }\n\
+    #[cgp_auto_dispatch]\n\
+    pub trait HasArea { fn area(&self) -> f64; }\n\
     cgp_namespace! { new Routes { GreeterComponent => @shop.GreeterComponent } }\n\
     pub trait IsFilled<const N: usize> {}\n\
     impl IsFilled<3> for Plain {}\n\
@@ -31,23 +30,23 @@ const SHOP: &str = "\
     pub struct App { pub name: String }\n\
     pub struct Plain;\n\
     pub type Empty = <App as HasBuilder>::Builder;\n\
-    pub type Route = Path!(@shop.GreeterComponent);\n\
+    pub type Short = Path!(@GreeterComponent);\n\
     delegate_components! { App { GreeterComponent: GreetHello } }";
 
-/// Check the hop of the obligation that the first of `types` implements the trait `name` for the
-/// others, below the context `context`.
-fn check_hop(context: &str, name: &str, types: &str, expected: Option<&str>) {
-    let subject = format!("Subject = ({context}, ({types},))");
-    with_subject(SHOP, &subject, |cx, tuple, _| {
-        let types = tuple.tuple_fields()[1].tuple_fields();
-        let hop = with_forced_trimmed_paths!(label_for(
-            cx.tcx,
-            clause(cx, name, types),
-            tuple.tuple_fields()[0]
-        ));
-        let words = hop.as_ref().map(hop_words);
-        assert_eq!(words.as_deref(), expected, "`{name}` of `{types}`");
-    });
+/// The hop of the obligation that the first of `types` implements the trait `name` for the others,
+/// below `App`.
+fn hop_of(name: &str, types: &str) -> Option<DepNode> {
+    let mut hop = None;
+    with_subject(
+        SHOP,
+        &format!("Subject = (App, ({types},))"),
+        |cx, tuple, _| {
+            let app = tuple.tuple_fields()[0];
+            let node = clause(cx, name, tuple.tuple_fields()[1].tuple_fields());
+            hop = with_forced_trimmed_paths!(label_for(cx.tcx, node, app));
+        },
+    );
+    hop
 }
 
 // Property: what CGP's own machinery requires has no hop: a check, a copy of a provider's bounds,
@@ -57,6 +56,7 @@ fn check_hop(context: &str, name: &str, types: &str, expected: Option<&str>) {
 fn a_requirement_of_the_machinery_has_no_hop() {
     let cases = [
         ("CanUseComponent", "App, GreeterComponent, ()"),
+        ("CanUseComponent", "Plain, GreeterComponent, ()"),
         ("IsProviderFor", "GreetHello, GreeterComponent, App, ()"),
         ("DelegateComponent", "App, GreeterComponent"),
         ("Routes", "GreeterComponent, App"),
@@ -64,36 +64,85 @@ fn a_requirement_of_the_machinery_has_no_hop() {
         ("ToFields", "Product![]"),
         ("ToFields", "Sum![u8]"),
         ("ToFields", "Sum![]"),
+        ("__CgpDispatchWalk__HasArea__area", "Plain, u8"),
         ("Greeter", "App, App"),
     ];
     for (name, types) in cases {
-        check_hop("App", name, types, None);
+        assert_eq!(hop_of(name, types), None, "`{name}` of `{types}`");
     }
 }
 
 // Property: any other requirement reads as what it asks for: a consumer trait on the context, a
-//   provider for its context, a look-up along a path, or a trait on another type.
+//   provider for its context, or a trait on another type, each with the arguments that the program
+//   gives it.
 #[test]
 fn a_requirement_reads_as_what_it_asks_for() {
-    let route = "RedirectLookup<App, Route>, App";
+    let greet = "provider trait impl `Greeter` with context";
     let cases = [
-        ("App", "CanGreet", "App", "CanGreet for `App`"),
-        ("App", "CanGreet", "Plain", "CanGreet of `Plain`"),
-        ("App", "CanLend", "App, u8", "CanLend<'_, u8> for `App`"),
-        ("App", "Greeter", "GreetHello, App", "GreetHello"),
-        ("App", "Greeter", "GreetHello, Plain", "GreetHello"),
-        ("App", "Lender", "LendAny, App, u8", "LendAny"),
-        ("App", "ToFields", "App", "ToFields of `App`"),
-        ("App", "Clone", "Vec<u8>", "Clone of `Vec<u8>`"),
+        (
+            "CanGreet",
+            "App",
+            "[CGP-E101] consumer trait impl `CanGreet` for context `App`",
+        ),
+        (
+            "CanGreet",
+            "Plain",
+            "[CGP-E104] trait impl `CanGreet` for `Plain`",
+        ),
+        (
+            "CanLend",
+            "App, u8",
+            "[CGP-E101] consumer trait impl `CanLend<'_, u8>` for context `App`",
+        ),
+        (
+            "Greeter",
+            "GreetHello, App",
+            &format!("[CGP-E102] {greet} `App` for provider `GreetHello`"),
+        ),
+        (
+            "Greeter",
+            "GreetHello, Plain",
+            &format!("[CGP-E102] {greet} `Plain` for provider `GreetHello`"),
+        ),
+        (
+            "Lender",
+            "LendAny, App, u8",
+            "[CGP-E102] provider trait impl `Lender<'_, u8>` with context `App` for provider `LendAny`",
+        ),
+        (
+            "ToFields",
+            "App",
+            "[CGP-E104] trait impl `ToFields` for `App`",
+        ),
+        (
+            "Clone",
+            "Vec<u8>",
+            "[CGP-E104] trait impl `Clone` for `Vec<u8>`",
+        ),
     ];
-    for (context, name, types, words) in cases {
-        check_hop(context, name, types, Some(words));
+    for (name, types, label) in cases {
+        let hop = hop_of(name, types).expect("a hop");
+        assert_eq!(hop.render(), label, "`{name}` of `{types}`");
     }
-    with_subject(SHOP, &format!("Subject = ({route})"), |cx, tuple, _| {
-        let types = tuple.tuple_fields();
-        let hop = label_for(cx.tcx, clause(cx, "Greeter", types), types[1]).expect("a hop");
-        assert!(hop.render().contains("redirect lookup"), "{hop:?}");
-    });
+}
+
+// Property: a look-up along a path reads as its path and its table, and keeps the arguments that it
+//   looks up, which its label leaves out.
+#[test]
+fn a_look_up_along_a_path_keeps_what_it_looks_up() {
+    let looked_up = |types| {
+        hop_of(
+            "Lender",
+            &format!("RedirectLookup<Plain, Short>, App, {types}"),
+        )
+    };
+    let expected = |key: &str| DepNode::Redirect {
+        path: "PathCons<GreeterComponent, Nil>".to_owned(),
+        table: "Plain".to_owned(),
+        key: key.to_owned(),
+    };
+    assert_eq!(looked_up("u8"), Some(expected("<'_, u8>")));
+    assert_eq!(looked_up("u16"), Some(expected("<'_, u16>")));
 }
 
 // Property: a consumer trait is on a context only where its type has wiring. A builder is named in

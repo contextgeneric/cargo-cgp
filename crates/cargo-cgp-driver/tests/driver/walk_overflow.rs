@@ -98,7 +98,8 @@ fn check_growing(chain: &[Bound<'_>], larger: Option<&str>, growing: Option<Over
 
 // Property: a lookup that grows is named by the first obligation that a later one repeats for the
 //   same trait with other types, in the words of that later one: the trait with its arguments, or
-//   the type when that is what differs. The step is that of the provider just above it.
+//   the type when that is what differs. Of several later ones, the first counts. The step is that
+//   of the provider just above it.
 #[test]
 fn a_growing_lookup_is_named_by_its_first_repeat() {
     let shown = ("CanShow", "App, u8");
@@ -112,6 +113,10 @@ fn a_growing_lookup_is_named_by_its_first_repeat() {
     let named = Some(step("CanShow<'_, u8>", "Vec<App>"));
     check_growing(&[shown, routing, provider, on_vec], Some("Vec<App>"), named);
     check_growing(&[shown, next], larger, None);
+    let greeted = ("CanGreet", "App");
+    let on_other = ("CanGreet", "Vec<App>");
+    check_growing(&[shown, greeted, on_other, next], larger, None);
+    check_growing(&[shown, next, ("CanShow", "App, u32")], larger, None);
     check_growing(&[shown, ("CanGreet", "App"), shown], None, None);
     check_growing(&[], None, None);
 }
