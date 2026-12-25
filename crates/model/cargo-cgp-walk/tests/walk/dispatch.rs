@@ -1,0 +1,64 @@
+//! What the step of a dispatch walk adds to the paths below it.
+
+use crate::walk::fact_cx::TestTy::{Named, Variants};
+use crate::walk::fact_cx::{TestBound, TestFactCx, TestTy, bound, program};
+use crate::walk::shop::{APP, paths, walk};
+
+/// The step of a walk that tries `first`, a variant with its payload.
+fn step(name: &'static str, payload: &'static str) -> TestBound {
+    bound("AreaWalk", Variants(name, payload), &[])
+}
+
+/// The impls of a dispatch: a step needs the area of its variant's payload, and then the next
+/// step. The variants are `Round`, `Square`, and `Empty`, in this order, and `Empty` has no
+/// payload.
+fn dispatch(node: TestBound) -> Option<Vec<TestBound>> {
+    let area = |payload| bound("HasArea", Named(payload), &[]);
+    match node.ty {
+        Variants("Round", payload) => Some(vec![area(payload), step("Square", "Square")]),
+        Variants("Square", payload) => Some(vec![area(payload), step("Empty", "Nil")]),
+        Variants("Empty", payload) => Some(vec![area(payload)]),
+        _ => None,
+    }
+}
+
+// Property: a path below a walk's step names the variant whose own bound fails, and no variant
+//   that the walk tried before it. Below a fieldless variant, the cause names the variant.
+#[test]
+fn a_path_names_the_variant_whose_bound_fails() {
+    let circle: TestTy = Named("Circle");
+    let cx = TestFactCx {
+        holding: vec![bound("HasArea", circle, &[])],
+        ..program(dispatch)
+    };
+    let found = paths(&walk(&cx, step("Round", "Circle")));
+    let square = ["area to Square", "HasArea of Square"];
+    let empty = ["area to Empty", "HasArea of Nil"];
+    assert_eq!(found, [square, empty]);
+    let result = walk(&cx, step("Round", "Circle"));
+    let leaves: Vec<_> = result.causes.iter().map(|cause| &*cause.leaf).collect();
+    assert_eq!(leaves, ["HasArea of Square", "HasArea of Nil for Empty"]);
+}
+
+// Property: a step whose cause is an associated type of its own names its variant too, and any
+//   other node with such a cause names none.
+#[test]
+fn a_step_names_its_variant_for_its_own_cause() {
+    let area = bound("HasArea", APP, &[]);
+    for (node, path) in [
+        (
+            step("Round", "Circle"),
+            vec!["area to Round", "HasArea of App is no u8"],
+        ),
+        (
+            bound("CanGreet", APP, &[]),
+            vec!["CanGreet of App", "HasArea of App is no u8"],
+        ),
+    ] {
+        let cx = TestFactCx {
+            mismatches: vec![(node, area)],
+            ..program(|_| Some(Vec::new()))
+        };
+        assert_eq!(paths(&walk(&cx, node)), [path]);
+    }
+}

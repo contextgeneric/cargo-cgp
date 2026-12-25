@@ -1,0 +1,300 @@
+//! What a node of the walk goes into, and what it ends in.
+
+use cargo_cgp_walk::{CanFindMissingWiring as _, CanSelectChildren as _, CanWalk as _, NodeStep};
+
+use crate::walk::fact_cx::TestTy::{Named, Open};
+use crate::walk::fact_cx::{Impls, TestBound, TestFactCx, TestTy, bound, program};
+use crate::walk::shop::{APP, causes, field, paths, shop, shown, walk};
+
+const PLAIN: TestTy = Named("Plain");
+
+/// The obligation that the provider `ShowAll` shows a `u8` on `App`.
+fn provider() -> TestBound {
+    bound("Shower", Named("ShowAll"), &[APP, Named("u8")])
+}
+
+/// The look-up of `key` in the table of `owner`.
+fn look_up(owner: TestTy, key: &'static str) -> TestBound {
+    bound("DelegateComponent", owner, &[Named(key)])
+}
+
+// Property: a requirement whose impl needs nothing that fails leads to no cause, and the walk of
+//   it is complete.
+#[test]
+fn a_requirement_that_holds_has_no_cause() {
+    let result = walk(&program(shop), shown(Named("Held")));
+    assert!(result.causes.is_empty() && !result.incomplete);
+    let cx = TestFactCx {
+        holding: vec![bound("HasName", APP, &[])],
+        ..program(shop)
+    };
+    let result = walk(&cx, shown(Named("Named")));
+    assert!(result.causes.is_empty() && !result.incomplete);
+}
+
+// Property: a path holds the hop of each node that has one, from the seed to the cause.
+#[test]
+fn a_path_leads_from_the_seed_to_the_cause() {
+    let result = walk(&program(shop), shown(Named("Named")));
+    let path = [
+        "CanShow<Named> of App",
+        "Shower<App, Named> of ShowAll",
+        "HasName of App",
+        "HasField<name> of App",
+    ];
+    assert_eq!(paths(&result), [path]);
+}
+
+// Property: a requirement without an impl is itself the cause. At the seed it has its own hop, and
+//   below it none, since the hop would repeat the cause.
+#[test]
+fn a_requirement_without_an_impl_is_the_cause() {
+    let cx = program(shop);
+    let node = bound("CanGreet", APP, &[]);
+    let cause = "CanGreet of App";
+    assert_eq!(paths(&walk(&cx, node)), [[cause, cause]]);
+    let below = cx.resolve_node(node, Some(shown(PLAIN)), APP, &[shown(PLAIN)], 1);
+    assert_eq!(paths(&below), [[cause]]);
+}
+
+// Property: a dead-end of the routing is no cause, and it cuts nothing.
+#[test]
+fn a_dead_end_is_left_out() {
+    let cx = TestFactCx {
+        dead_ends: vec![field("name")],
+        ..program(shop)
+    };
+    let result = walk(&cx, shown(Named("Named")));
+    assert!(result.causes.is_empty() && !result.incomplete);
+}
+
+// Property: a cause on a type that the call leaves open is left out, a requirement and the
+//   requirement of an associated type alike, and the causes beside it stay.
+#[test]
+fn a_cause_on_an_open_type_is_left_out() {
+    let impls: Impls = |node| {
+        (node == provider()).then(|| vec![bound("Clone", Open, &[]), bound("HasName", APP, &[])])
+    };
+    let result = walk(&program(impls), provider());
+    assert_eq!(causes(&result), ["HasName of App"]);
+    for (owner, found) in [(APP, 1), (Open, 0), (TestTy::Error, 0)] {
+        let cx = TestFactCx {
+            mismatches: vec![(provider(), bound("HasUnit", owner, &[]))],
+            ..program(|node| (node == provider()).then(Vec::new))
+        };
+        assert_eq!(walk(&cx, provider()).causes.len(), found, "{owner:?}");
+    }
+}
+
+// Property: an associated type of another type is the cause only when every trait that the impl
+//   asks for is there. The node then has its hop, and the result went through the obligation of
+//   that type, so it is not used again below that one.
+#[test]
+fn a_missing_trait_comes_before_another_associated_type() {
+    let unit = bound("HasUnit", APP, &[]);
+    let impls: Impls = |node| (node == provider()).then(|| vec![bound("HasName", APP, &[])]);
+    let cx = |holding| TestFactCx {
+        holding,
+        mismatches: vec![(provider(), unit)],
+        ..program(impls)
+    };
+    let missing = walk(&cx(Vec::new()), provider());
+    assert_eq!(causes(&missing), ["HasName of App"]);
+    assert!(!missing.reachable.contains(&unit));
+    let mistyped = walk(&cx(vec![bound("HasName", APP, &[])]), provider());
+    let path = ["Shower<App, u8> of ShowAll", "HasUnit of App is no u8"];
+    assert_eq!(paths(&mistyped), [path]);
+    assert!(mistyped.reachable.contains(&unit) && mistyped.reachable.contains(&provider()));
+}
+
+// Property: where nothing but a check of CGP's macros fails, a cause of that check comes before an
+//   associated type, and a check without one leaves the associated type.
+#[test]
+fn a_failed_check_is_the_cause_where_nothing_else_fails() {
+    let impls: Impls = |node| (node == provider()).then(|| vec![bound("IsProviderFor", APP, &[])]);
+    for (hand_wired, cause) in [
+        (vec![APP], "App is wired by hand"),
+        (Vec::new(), "HasUnit of App is no u8"),
+    ] {
+        let cx = TestFactCx {
+            hand_wired,
+            mismatches: vec![(provider(), bound("HasUnit", APP, &[]))],
+            ..program(impls)
+        };
+        assert_eq!(causes(&walk(&cx, provider())), [cause]);
+    }
+    // A bound that fails beside the check is what the walk follows.
+    let cx = TestFactCx {
+        hand_wired: vec![APP],
+        ..program(|node| {
+            (node == provider())
+                .then(|| vec![bound("IsProviderFor", APP, &[]), bound("HasName", APP, &[])])
+        })
+    };
+    assert_eq!(causes(&walk(&cx, provider())), ["HasName of App"]);
+}
+
+// Property: a requirement that is a cause itself ends the path there, before what its impl lacks
+//   is followed, also where no derive would apply.
+#[test]
+fn a_requirement_can_be_a_cause_itself() {
+    let cx = TestFactCx {
+        own_causes: vec![provider()],
+        ..program(|node| {
+            let owner = Named("ShowAll");
+            (node == provider()).then(|| vec![bound("HasExtractor", owner, &[])])
+        })
+    };
+    let path = [
+        "Shower<App, u8> of ShowAll",
+        "Shower<App, u8> of ShowAll itself",
+    ];
+    assert_eq!(paths(&walk(&cx, provider())), [path]);
+}
+
+// Property: a look-up that the context misses is the cause, by the key that an entry could have,
+//   whatever impl fits it. With an entry that forwards the key to other tables, the look-ups that
+//   fail there are the causes, and one on the context itself is not among them.
+#[test]
+fn a_missing_entry_is_the_cause_unless_another_table_lacks_it() {
+    let impls: Impls = |node| match (node.trait_name, node.args[0]) {
+        ("DelegateComponent", Some(Named("Joined"))) => Some(vec![bound("ConcatPath", APP, &[])]),
+        ("DelegateComponent", Some(Named("Forwarded"))) if node.ty == APP => Some(vec![
+            look_up(APP, "Other"),
+            look_up(Named("Table"), "Held"),
+            look_up(Named("Table"), "Forwarded"),
+        ]),
+        _ => None,
+    };
+    let cx = TestFactCx {
+        trimmed: vec![(look_up(APP, "Open"), look_up(APP, "Trimmed"))],
+        holding: vec![look_up(Named("Table"), "Held")],
+        ..program(impls)
+    };
+    for (key, cause) in [
+        ("Missing", "DelegateComponent<Missing> of App"),
+        ("Joined", "DelegateComponent<Joined> of App"),
+        ("Open", "DelegateComponent<Trimmed> of App"),
+        ("Forwarded", "DelegateComponent<Forwarded> of Table"),
+    ] {
+        assert_eq!(causes(&walk(&cx, look_up(APP, key))), [cause], "{key}");
+    }
+    for node in [look_up(PLAIN, "Open"), bound("HasName", APP, &[])] {
+        assert_eq!(cx.missing_context_wiring(node, APP), None, "{node:?}");
+    }
+}
+
+// Property: a provider whose impl names the consumer trait is followed into the bounds of that
+//   impl that fail, then into its associated type, and is itself the cause when all is right
+//   there. A check of CGP's macros counts for nothing among those bounds.
+#[test]
+fn a_misdirected_provider_is_followed_into_its_impl() {
+    let name = bound("HasName", APP, &[]);
+    let check = bound("IsProviderFor", APP, &[]);
+    let unit = bound("HasUnit", APP, &[]);
+    for (bounds, mismatches, cause) in [
+        (
+            vec![check, name],
+            vec![(provider(), unit)],
+            "HasName of App",
+        ),
+        (
+            vec![check],
+            vec![(provider(), unit)],
+            "HasUnit of App is no u8",
+        ),
+        (vec![check], vec![], "Shower<App, u8> of ShowAll"),
+    ] {
+        let cx = TestFactCx {
+            misdirected: vec![(provider(), bounds)],
+            mismatches,
+            ..program(|_| None)
+        };
+        let result = walk(&cx, provider());
+        assert_eq!(causes(&result), [cause]);
+        let last = result.causes[0].path.len();
+        assert_eq!(last, 2, "the provider has its hop: {:?}", paths(&result));
+    }
+}
+
+/// What `step` does: the requirements that it goes into, or the causes that it ends in.
+fn outcome(step: NodeStep<TestFactCx>) -> Result<Vec<TestBound>, Vec<String>> {
+    match step {
+        NodeStep::<TestFactCx>::Descend(children) => Ok(children),
+        NodeStep::<TestFactCx>::Terminal(end) | NodeStep::<TestFactCx>::Complete(end) => {
+            Err(causes(&end).into_iter().map(str::to_owned).collect())
+        }
+    }
+}
+
+// Property: a requirement on another type leads on to the same trait, and to what belongs to the
+//   context. A provider for another context, a data trait, and any other bound are not followed. A
+//   requirement that leads to none of the first kinds is itself the cause.
+#[test]
+fn a_requirement_on_another_type_leads_to_the_context_alone() {
+    let node = bound("IsPriced", PLAIN, &[]);
+    let followed = [
+        bound("IsPriced", Named("Kind"), &[]),
+        bound("HasName", APP, &[]),
+        provider(),
+        look_up(Named("Table"), "u8"),
+    ];
+    let left = [
+        bound("Shower", Named("ShowAll"), &[Named("()"), Named("u8")]),
+        bound("HasBuilder", PLAIN, &[]),
+        bound("Clone", PLAIN, &[]),
+    ];
+    let cx = program(|_| None);
+    let follow = |bounds| outcome(cx.followable_children(node, None, APP, node, bounds));
+    let both = std::iter::zip(followed, left.into_iter().cycle());
+    let mixed = both.flat_map(|(one, other)| [other, one]).collect();
+    assert_eq!(follow(mixed), Ok(followed.to_vec()));
+    let cause = vec!["IsPriced of Plain".to_owned()];
+    assert_eq!(follow(left.to_vec()), Err(cause));
+}
+
+// Property: an impl is of no use to a type exactly when it asks that type itself for a data trait
+//   whose derive the type cannot have.
+#[test]
+fn an_impl_is_of_no_use_where_no_derive_applies() {
+    let kind = Named("Kind");
+    let cx = program(|_| None);
+    let bounds = [
+        bound("HasExtractor", PLAIN, &[]),
+        bound("HasBuilder", PLAIN, &[]),
+        bound("HasExtractor", kind, &[]),
+        bound("HasBuilder", kind, &[]),
+        bound("Clone", PLAIN, &[]),
+    ];
+    for (at, on_plain, on_kind) in [
+        (0, true, false),
+        (1, false, false),
+        (2, false, false),
+        (3, false, true),
+        (4, false, false),
+    ] {
+        let useless = |ty| cx.needs_underivable_data_trait(ty, &bounds[at..=at]);
+        assert_eq!((useless(PLAIN), useless(kind)), (on_plain, on_kind), "{at}");
+    }
+    assert!(cx.needs_underivable_data_trait(PLAIN, &bounds));
+    assert!(!cx.needs_underivable_data_trait(PLAIN, &[]));
+}
+
+// Property: a requirement whose impl is of no use to its type is the cause below the seed, and at
+//   the seed there is none. A data operation is followed into its impl all the same.
+#[test]
+fn an_impl_of_no_use_is_not_followed() {
+    let cx = program(|node| {
+        ["HasArea", "CanUpcast"]
+            .contains(&node.trait_name)
+            .then(|| vec![bound("HasExtractor", PLAIN, &[])])
+    });
+    let area = bound("HasArea", PLAIN, &[]);
+    let cause = vec!["HasArea of Plain".to_owned()];
+    let select = |node, parent| outcome(cx.select_children(node, parent, APP, node));
+    assert_eq!(select(area, None), Err(Vec::new()));
+    assert_eq!(select(area, Some(provider())), Err(cause));
+    let upcast = bound("CanUpcast", PLAIN, &[]);
+    let extractor = bound("HasExtractor", PLAIN, &[]);
+    assert_eq!(select(upcast, None), Ok(vec![extractor]));
+}

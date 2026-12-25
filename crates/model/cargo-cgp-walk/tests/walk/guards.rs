@@ -1,0 +1,217 @@
+//! The guards of the walk, and what it keeps in the cache.
+
+use cargo_cgp_cause::ChainNode;
+use cargo_cgp_walk::{CanKeepNode as _, CanWalk as _, SubResult};
+use cargo_cgp_wiring_overflow::WiringOverflow;
+
+use crate::walk::fact_cx::TestTy::{Error, Named, Nested, Pair};
+use crate::walk::fact_cx::{TestBound, TestFactCx, TestTy, bound, program};
+use crate::walk::shop::{APP, causes, cycle, field, paths, shop, shown, step, walk};
+
+/// Whether the cache of `cx` holds the result of `node` below `context`.
+fn is_kept(cx: &TestFactCx, node: TestBound, context: TestTy) -> bool {
+    cx.kept_node(&(node, context)).is_some()
+}
+
+/// The cut of a lookup that grows from `ty` to `next`.
+fn growing(ty: &str, next: &str) -> WiringOverflow {
+    WiringOverflow::Growing {
+        larger: Some(format!("CanShow<{next}>")),
+        growing: Some(step(ty, next)),
+    }
+}
+
+// Property: a walk that either guard cuts finds no cause on that branch, says why it was cut, is
+//   marked as cut short, and is not kept, and neither is any node above the cut.
+#[test]
+fn a_cut_walk_is_marked_and_not_kept() {
+    let cases = [
+        (Named("Loop"), cycle("Loop")),
+        (Nested(0), growing("Grow", "Grow<Grow>")),
+    ];
+    for (ty, cut) in cases {
+        let cx = program(shop);
+        let result = walk(&cx, shown(ty));
+        assert_eq!(result.cut, Some(cut), "{ty:?}");
+        assert!(result.causes.is_empty() && result.incomplete, "{ty:?}");
+        let routing = bound("Shower", APP, &[APP, ty]);
+        let provider = bound("Shower", Named("ShowAll"), &[APP, ty]);
+        for node in [shown(ty), routing, provider] {
+            assert!(!is_kept(&cx, node, APP), "{node:?}");
+        }
+    }
+}
+
+// Property: the deepest node that the walk enters has the depth of the cap, and one past it is
+//   cut, also when no obligation above it grows.
+#[test]
+fn only_a_node_past_the_cap_is_cut() {
+    let node = shown(Named("Held"));
+    let cx = program(shop);
+    assert!(cx.guard_cut(node, None, &[], cx.depth_cap).is_none());
+    let cut = cx.guard_cut(node, None, &[], cx.depth_cap + 1);
+    let reason = WiringOverflow::Growing {
+        larger: None,
+        growing: None,
+    };
+    assert_eq!(cut.expect("a cut").cut, Some(reason));
+    // The field that `Named` needs is four steps below it.
+    for (depth_cap, found) in [(4, vec!["HasField<name> of App"]), (3, vec![])] {
+        let cx = TestFactCx {
+            depth_cap,
+            ..program(shop)
+        };
+        let result = walk(&cx, shown(Named("Named")));
+        assert_eq!(causes(&result), found, "a cap of {depth_cap}");
+        assert_eq!(result.incomplete, depth_cap == 3);
+    }
+}
+
+// Property: a requirement that differs from one above it by a lifetime alone closes a cycle, on
+//   whichever of the two the lifetime stands.
+#[test]
+fn a_cycle_is_found_whatever_its_lifetimes() {
+    let cx = program(shop);
+    let node = shown(Named("Loop"));
+    let lent = TestBound {
+        lifetime: 1,
+        ..node
+    };
+    assert!(walk(&cx, lent).cut.is_some());
+    for (below, above) in [(node, lent), (lent, node)] {
+        let result = cx.resolve_node(below, None, APP, &[above], 1);
+        assert_eq!(result.cut, Some(WiringOverflow::Cycle { closing: None }));
+        assert!(result.reachable.is_empty(), "the walk entered the node");
+    }
+    let other = shown(Named("Held"));
+    assert_eq!(cx.resolve_node(other, None, APP, &[lent], 1).cut, None);
+}
+
+// Property: past the cap, a node that closes a cycle too is cut for its depth.
+#[test]
+fn the_depth_is_the_reason_before_a_cycle() {
+    let cx = program(shop);
+    let node = shown(Named("Loop"));
+    let cut = cx.guard_cut(node, None, &[node], cx.depth_cap + 1);
+    let reason = cut.expect("a cut").cut;
+    assert!(matches!(reason, Some(WiringOverflow::Growing { .. })));
+}
+
+// Property: a cut below one requirement leaves the causes of the others, in the order of the
+//   requirements, and marks the whole walk as cut short.
+#[test]
+fn a_cut_leaves_the_causes_beside_it() {
+    let (name, size) = ("HasField<name> of App", "HasField<size> of App");
+    let cases = [
+        (Pair("Named", "Spare"), vec![name, size], false),
+        (Pair("Spare", "Named"), vec![size, name], false),
+        (Pair("Loop", "Named"), vec![name], true),
+        (Pair("Named", "Grow"), vec![name], true),
+    ];
+    for (ty, expected, cut) in cases {
+        let cx = program(shop);
+        let result = walk(&cx, shown(ty));
+        assert_eq!(causes(&result), expected, "{ty:?}");
+        assert_eq!(result.incomplete, cut, "{ty:?}");
+        assert_eq!(is_kept(&cx, shown(ty), APP), !cut, "{ty:?}");
+    }
+}
+
+// Property: of two branches that are cut, a lookup that leads back to itself is the reason before
+//   one that grows, and the first is the reason among two of one kind.
+#[test]
+fn a_cycle_is_the_reason_before_a_growing_lookup() {
+    let cases = [
+        (Pair("Loop", "Grow"), cycle("Loop")),
+        (Pair("Grow", "Loop"), cycle("Loop")),
+        (Pair("Loop", "Turn"), cycle("Loop")),
+        (Pair("Turn", "Loop"), cycle("Turn")),
+        (Pair("Grow", "Swell"), growing("Pair<Grow, Swell>", "Grow")),
+        (Pair("Swell", "Grow"), growing("Pair<Swell, Grow>", "Swell")),
+    ];
+    for (ty, cut) in cases {
+        assert_eq!(walk(&program(shop), shown(ty)).cut, Some(cut), "{ty:?}");
+    }
+}
+
+// Property: every node between the seed and a cause is kept, apart from the obligation that is the
+//   cause. Beside a cut, a complete part is kept.
+#[test]
+fn the_complete_nodes_that_are_no_leaf_are_kept() {
+    let cx = program(shop);
+    let result = walk(&cx, shown(Pair("Loop", "Named")));
+    assert!(result.incomplete);
+    let named = Named("Named");
+    let has_name = bound("HasName", APP, &[]);
+    let provider = bound("Shower", Named("ShowAll"), &[APP, named]);
+    for node in [
+        shown(named),
+        bound("Shower", APP, &[APP, named]),
+        provider,
+        has_name,
+    ] {
+        assert!(is_kept(&cx, node, APP), "{node:?}");
+    }
+    let cut = [shown(Pair("Loop", "Named")), shown(Named("Loop"))];
+    for node in [cut[0], cut[1], field("name")] {
+        assert!(!is_kept(&cx, node, APP), "{node:?}");
+    }
+    assert!(!is_kept(&cx, shown(named), named), "another context");
+}
+
+// Property: a kept result is used again exactly where no obligation above it is one that it went
+//   through, the node and its cause among them, whatever the lifetimes of the one above are.
+#[test]
+fn a_kept_result_is_used_below_unrelated_obligations() {
+    let cx = program(shop);
+    let node = shown(Named("Named"));
+    let kept = paths(&walk(&cx, node));
+    let used = |above: &[TestBound]| {
+        let found = cx.reusable_cached(&(node, APP), above);
+        found.map(|found| paths(&found))
+    };
+    let other = shown(Named("Spare"));
+    assert_eq!(used(&[]), Some(kept.clone()));
+    assert_eq!(used(&[other]), Some(kept));
+    for inside in [node, bound("HasName", APP, &[]), field("name")] {
+        for lifetime in [0, 1] {
+            let inside = TestBound { lifetime, ..inside };
+            assert_eq!(used(&[other, inside]), None, "{inside:?}");
+        }
+    }
+}
+
+// Property: the walk takes a kept result in place of a node's own, below the seed too, except
+//   below an obligation that the kept result went through.
+#[test]
+fn a_kept_result_stands_in_for_the_walk() {
+    let cx = program(shop);
+    let has_name = bound("HasName", APP, &[]);
+    let inside = shown(Named("Held"));
+    let path = vec![ChainNode::<TestFactCx>::Leaf("kept".to_owned())];
+    let result = SubResult::<TestFactCx>::cause(path, "kept".to_owned(), &[has_name, inside]);
+    cx.keep_node((has_name, APP), result);
+    assert_eq!(causes(&walk(&cx, has_name)), ["kept"]);
+    assert_eq!(causes(&walk(&cx, shown(Named("Named")))), ["kept"]);
+    let elsewhere = cx.resolve_node(shown(Named("Named")), None, APP, &[inside], 1);
+    assert_eq!(causes(&elsewhere), ["HasField<name> of App"]);
+}
+
+// Property: a requirement on a type that another error spoiled ends its branch without a cause and
+//   without a cut, and it is not kept. The causes beside it stay.
+#[test]
+fn a_type_error_ends_its_branch() {
+    let cx = program(|node| match node.trait_name {
+        "HasBoth" => Some(vec![
+            bound("HasName", Error, &[]),
+            bound("HasName", APP, &[]),
+        ]),
+        _ => shop(node),
+    });
+    let seed = bound("HasBoth", APP, &[]);
+    let result = walk(&cx, seed);
+    assert_eq!(causes(&result), ["HasField<name> of App"]);
+    assert!(!result.incomplete);
+    assert!(is_kept(&cx, seed, APP));
+    assert!(!is_kept(&cx, bound("HasName", Error, &[]), APP));
+}
