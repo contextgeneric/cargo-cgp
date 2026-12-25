@@ -8,7 +8,9 @@
 mod ambiguous_names;
 mod auto_dispatch_overlap;
 mod body_mistake;
+mod builder_mistakes;
 mod check_tables;
+mod composite_step;
 mod conflict;
 mod definition;
 mod entry_generics;
@@ -26,10 +28,12 @@ pub use body_mistake::{
     detect_log_field_not_log_value, detect_question_mark_on_foreign_error, detect_untyped_raise,
     detect_wrap_foreign_error,
 };
+pub use builder_mistakes::*;
 pub use check_tables::{
     CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckMacroOfExpansion,
     ReadCheckSupertrait, RecognizeCheckMacroDefinition, check_macro_at,
 };
+pub use composite_step::*;
 pub use conflict::{CompareKeysByUnifying, DescribeLookupTrait, RecognizeIsProviderFor};
 pub use definition::*;
 pub use entry_generics::{

@@ -1,11 +1,7 @@
-//! Reading from the compiler what the decisions on an undeclared trait and an inner provider ask,
-//! and detecting a `#[cgp_builder]` body that calls a step before the step that produces its input
-//! (`[CGP-E072]`).
+//! Reading from the compiler what the decisions on an undeclared trait and an inner provider ask.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md` and
-//! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md`.
 
-use cargo_cgp_builder_mistakes::CompositeStepOutOfOrder;
 use cargo_cgp_facts::{HasBodyCallTypes, HasCallType, HasDefIdType, HasTyType, WrittenType};
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
@@ -18,14 +14,12 @@ use cgp::prelude::*;
 use rustc_hir::{Expr, ExprKind, HirId};
 use rustc_middle::ty::print::{PrintTraitRefExt as _, with_forced_trimmed_paths};
 use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_span::Symbol;
 use rustc_span::def_id::DefId;
-use rustc_span::{Span, Symbol};
 
 use crate::resolve::query::{
-    CallAt, HasTcx, binding_let_annotation, builder_step_marker, builder_step_method,
-    call_fixed_arguments, calls_at, enclosing_trait_impl, is_blanket_trait, is_cgp_builder_impl,
-    local_binding, param_declared_input, peel_hir_refs, trait_items_named, traits_with_method,
-    written_type,
+    HasTcx, binding_let_annotation, call_fixed_arguments, is_blanket_trait, local_binding,
+    param_declared_input, peel_hir_refs, trait_items_named, written_type,
 };
 
 /// Reads the declaration of the receiver's binding, an annotation in the HIR or a parameter in the
@@ -170,74 +164,4 @@ fn call_arguments<'tcx>(tcx: TyCtxt<'tcx>, call: HirId) -> &'tcx [Expr<'tcx>] {
         ExprKind::MethodCall(_, _, args, _) | ExprKind::Call(_, args) => args,
         _ => &[],
     }
-}
-
-/// Recognize a `#[cgp_builder]` body that calls a builder step too early, or return `None` for any
-/// other failure. The call runs the step on one of the chain's intermediate outputs before the step
-/// that produces it. The `#[use_builder]` chain lowers to the impl's `where` clauses:
-/// `Self: BuildConfig<Output = WithConfig>` and `WithConfig: BuildDatabase<Output = Built>`. A call
-/// of `build_database` on `self` then fails. The clauses name the step whose output it needs.
-///
-/// Postcondition: `Some` only when all of these hold:
-/// - the call sits in an impl that `#[cgp_builder]` lowered;
-/// - a clause of the impl bounds some type `T` by a builder step's trait that declares the called
-///   method;
-/// - another clause makes `T` the `Output` of a builder step with one method.
-///
-/// The first such pair decides, in the order of `traits_with_method` and then of the impl's
-/// clauses. `Self` is not the `Output` of any step, so a step bound on `Self` never pairs.
-///
-/// See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
-pub fn detect_composite_step_out_of_order<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    primary_span: Span,
-) -> Option<CompositeStepOutOfOrder> {
-    let (method, call) = calls_at(tcx, primary_span)
-        .map(|call| match call {
-            CallAt::Method {
-                hir_id, segment, ..
-            }
-            | CallAt::TypeRelative {
-                hir_id, segment, ..
-            } => (segment.ident.name, hir_id),
-        })
-        .last()?;
-    let owner = tcx.hir_enclosing_body_owner(call);
-    let impl_did = enclosing_trait_impl(tcx, owner.to_def_id())?;
-    if !is_cgp_builder_impl(tcx, impl_did) {
-        return None;
-    }
-    let clauses = tcx.clauses_of(impl_did).clauses;
-    // The step whose `Output` the chain names as `input`.
-    let producer_of = |input: Ty<'tcx>| {
-        clauses
-            .iter()
-            .filter_map(|(clause, _)| clause.as_projection_clause())
-            .map(|projection| projection.skip_binder())
-            .filter(|projection| projection.term.as_type() == Some(input))
-            .find_map(|projection| {
-                builder_step_method(tcx, projection.projection_term.trait_ref(tcx).def_id)
-            })
-    };
-    traits_with_method(tcx, method)
-        .into_iter()
-        // A composite's own `where` clause may bound an output by a trait that is not a step. The
-        // chain does not run that trait's method.
-        .filter(|&(trait_did, _, _)| builder_step_marker(tcx, trait_did).is_some())
-        .find_map(|(trait_did, _, _)| {
-            // Each type the chain runs this step on, a type the impl bounds by its trait.
-            clauses
-                .iter()
-                .filter_map(|(clause, _)| clause.as_trait_clause())
-                .map(|bound| bound.skip_binder().trait_ref)
-                .filter(|trait_ref| trait_ref.def_id == trait_did)
-                .find_map(|trait_ref| {
-                    let input = trait_ref.self_ty();
-                    Some(CompositeStepOutOfOrder {
-                        step: method.to_string(),
-                        input: input.to_string(),
-                        producer: producer_of(input)?,
-                    })
-                })
-        })
 }
