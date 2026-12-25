@@ -16,7 +16,7 @@ use cgp::prelude::*;
 pub struct PlacedImpl {
     /// The name of the impl, by which the program tells it from the others.
     pub impl_did: &'static str,
-    /// The first byte of its place. Two impls with one place come from one macro call.
+    /// The first byte of its place, which two impls that a macro writes can share.
     pub place: u32,
     /// The path of its trait.
     pub trait_did: &'static str,

@@ -12,7 +12,12 @@ use cgp::prelude::*;
 use crate::{AutoDispatchOverlap, CanRecognizeWalkBound, OverlapTarget};
 
 /// The hand-written impl of a `#[cgp_auto_dispatch]` trait that an `E0119` with the carets `carets`
-/// is about, or `None` when the carets do not hold it and the macro's blanket impl alone.
+/// is about, or `None` when the carets do not hold it and the macro's blanket impl alone, or when
+/// it is for another kind of type than those below.
+///
+/// The macro's impl is known by its bound on a dispatch walk. An impl of the program that names the
+/// hidden walk itself is therefore taken for the macro's when it conflicts with another impl of the
+/// program.
 ///
 /// Postcondition: `Some` exactly when two impls of this crate stand at the carets, one of them has
 /// a bound on a dispatch walk, and the other has none and is for a struct, an enum, or a union. A

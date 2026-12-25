@@ -93,6 +93,11 @@ fn the_other_impls_with_a_walk_are_those_of_the_macros() {
     ];
     check(encoder, "Encoder", &providers);
     check(encoder, "IsProviderFor", &providers[1..]);
+    let calculator = "#[cgp_component(AreaCalculator)]\n\
+                      #[derive_dispatch]\n\
+                      pub trait CanCalculateArea { fn area(#[dispatch] &self) -> f64; }";
+    check(calculator, "AreaCalculator", &providers);
+    check(calculator, "IsProviderFor", &providers[1..]);
 }
 
 // Property: an impl has the type as the program writes it, so an associated type has no name even
