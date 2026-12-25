@@ -65,7 +65,8 @@ pub mod param_impl_types {
         pub self_ty: Ty,
         /// The first type among the trait's arguments, which is the key of a context's entry.
         pub first_arg: Option<Ty>,
-        /// The type and const parameters that the trait's arguments and `self_ty` name.
+        /// The type and const parameters that the trait's arguments and `self_ty` name. One that
+        /// several of them name stands there for each.
         pub header_params: Vec<u32>,
         /// The parameter that was asked for.
         pub param: ImplParam,
@@ -127,8 +128,8 @@ pub trait CanListImplParams {
 #[cgp_component(NamedParamLister)]
 #[use_type(HasTyType.Ty)]
 pub trait CanListNamedParams {
-    /// The indices of the type and const parameters that `ty` names, at any depth, once for each
-    /// time. The lifetimes that it names are left out.
+    /// The indices of the type and const parameters that `ty` names, at any depth, each once, in
+    /// the order in which `ty` first names them. The lifetimes that it names are left out.
     fn params_named_in(&self, ty: Ty) -> Vec<u32>;
 }
 

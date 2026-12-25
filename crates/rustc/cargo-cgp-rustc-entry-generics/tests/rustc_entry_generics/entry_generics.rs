@@ -77,12 +77,12 @@ fn a_parameter_of_an_entry_gives_each_of_its_impls() {
 }
 
 // Property: the parameters of an impl come in the order of their declaration, each with its kind. A
-//   type names the type and const parameters in it at any depth, and no lifetime.
+//   type names the type and const parameters in it at any depth, each once, and no lifetime.
 #[test]
 fn an_impl_lists_its_parameters_with_their_kinds() {
     let items = format!(
         "{SHOP}pub struct Key<'a, T, const N: usize>(pub PhantomData<(&'a (), T)>);\n\
-         delegate_components! {{ App {{ <'a, T, const N: usize> Key<'a, Vec<T>, N>: Any<T> }} }}"
+         delegate_components! {{ App {{ <'a, T, const N: usize> Key<'a, Vec<T>, N>: Any<(T, T)> }} }}"
     );
     with_subject(&items, "Subject = App", |cx, app, _| {
         let entry = only_entry(cx, app);
@@ -101,6 +101,8 @@ fn an_impl_lists_its_parameters_with_their_kinds() {
         );
         let key = cx.wiring_entries(app)[0].key;
         assert_eq!(cx.params_named_in(key), [params[1].index, params[2].index]);
+        let delegate = cx.delegate_of(entry).expect("the value");
+        assert_eq!(cx.params_named_in(delegate), [params[1].index]);
     });
 }
 

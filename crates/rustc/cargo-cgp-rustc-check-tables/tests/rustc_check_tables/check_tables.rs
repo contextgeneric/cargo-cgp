@@ -269,7 +269,8 @@ fn a_check_relies_on_the_bounds_that_it_declares() {
 
 // Property: a definition is a check macro's when the macro spans it on its own code, also when the
 //   program calls the macro by its path. The struct of a nested table is on the name that the
-//   program writes, so it is the program's.
+//   program writes, so it is the program's. The macro is known by the name in its call, so an
+//   import under another name hides it, and a macro of the program with the name counts.
 #[test]
 fn a_check_macro_is_known_by_its_own_code() {
     let items = format!(
@@ -278,14 +279,23 @@ fn a_check_macro_is_known_by_its_own_code() {
          pub struct Mall;\n\
          pub struct Shop;\n\
          delegate_components! {{ Shop {{ ShowerComponent: ShowSome }} }}\n\
+         delegate_components! {{ Mall {{ ShowerComponent: ShowSome }} }}\n\
          delegate_and_check_components! {{ App {{ ShowerComponent: ShowSome }} }}\n\
-         cgp::prelude::check_components! {{ Shop {{ ShowerComponent }} }}"
+         cgp::prelude::check_components! {{ Shop {{ ShowerComponent }} }}\n\
+         use cgp::prelude::check_components as confirm;\n\
+         confirm! {{ Mall {{ ShowerComponent }} }}\n\
+         pub mod own {{\n\
+             macro_rules! check_components {{ () => {{ pub trait ByOwnMacro {{}} }} }}\n\
+             check_components! {{}}\n\
+         }}"
     );
     with_subject(&items, "Subject = App", |cx, app, _| {
         let macro_of = |did| check_macro_at(cx.tcx.def_span(did));
         for (name, expected) in [
             ("__CanUseApp", Some(CheckForm::DelegateAndCheckComponents)),
             ("__CheckShop", Some(CheckForm::CheckComponents)),
+            ("__CheckMall", None),
+            ("ByOwnMacro", Some(CheckForm::CheckComponents)),
             ("CanShow", None),
             ("Shower", None),
         ] {

@@ -91,7 +91,8 @@ pub trait CanReadMatchedError {
 pub trait CanReadReturnedError {
     /// The error type of the `Result` that `function` declares to return, or `None` when it returns
     /// another type. A type alias reads as its type, and an associated type that stands for a
-    /// `Result` does not. Lifetimes stay as the function writes them.
+    /// `Result` does not. Lifetimes stay as the function writes them. One that a call of the
+    /// function chooses is bound outside the type, so the solver cannot be asked about it.
     ///
     /// Precondition: `function` is a function, and no closure or constant. The compiler panics on
     /// another definition.

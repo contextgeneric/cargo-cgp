@@ -245,7 +245,8 @@ fn a_magic_method_reads_its_own_receiver() {
 }
 
 // Property: the error that a function returns is the second type of its `Result`, also through an
-//   alias, and there is none for another type or for a `Result` behind an associated type.
+//   alias, and there is none for another type or for a `Result` behind an associated type. It keeps
+//   its lifetimes, and one that a call of the function chooses is bound outside it.
 #[test]
 fn a_function_returns_the_error_of_its_result() {
     let items = "
@@ -256,6 +257,8 @@ fn a_function_returns_the_error_of_its_result() {
         pub fn aliased() -> Port<bool> { Ok(1) }
         pub fn abstracted<C: HasErrorType>() -> Result<u16, C::Error> { Ok(1) }
         pub fn projected() -> <u8 as Give>::Given { Ok(1) }
+        pub fn lent<'a>(raw: &'a str) -> Result<u16, &'a str> { Err(raw) }
+        pub fn kept<'a>(raw: &'a str) -> Result<u16, &'a str> where 'a: 'a { Err(raw) }
         pub fn optional() -> Option<u16> { None }
         pub fn nothing() {}";
     with_items(items, |cx, _| {
@@ -269,6 +272,13 @@ fn a_function_returns_the_error_of_its_result() {
         ] {
             let error = cx.returned_error(definition_of(cx.tcx, function)).map(text);
             assert_eq!(error.as_deref(), expected, "`{function}`");
+        }
+        for (function, expected) in [("lent", true), ("kept", false)] {
+            let error = cx.returned_error(definition_of(cx.tcx, function));
+            let error = error.expect("it returns a `Result`");
+            assert_eq!(error.has_escaping_bound_vars(), expected, "`{function}`");
+            // The trimmed printing leaves the lifetime of a reference out.
+            assert_eq!(error.to_string(), "&'a str", "`{function}`");
         }
     });
 }

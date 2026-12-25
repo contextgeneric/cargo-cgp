@@ -186,8 +186,8 @@ fn impl_param(tcx: TyCtxt<'_>, param: &ty::GenericParamDef) -> ImplParam {
     }
 }
 
-/// The indices of the type and const parameters `arg` names, at any depth, once for each time. A
-/// lifetime counts for none.
+/// The indices of the type and const parameters `arg` names, at any depth, each once, since the
+/// compiler's walk passes over a part that it has seen. A lifetime counts for none.
 fn param_indices(arg: GenericArg<'_>) -> Vec<u32> {
     arg.walk()
         .filter_map(|inner| match inner.kind() {
