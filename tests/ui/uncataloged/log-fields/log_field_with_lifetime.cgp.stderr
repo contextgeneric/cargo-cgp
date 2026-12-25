@@ -1,0 +1,33 @@
+error[E0277]: [CGP-E083] the log field `name` has the type `Name<'_>`, which is not a `LogValue`
+  --> src/main.rs:23:13
+   |
+23 |     log_info!(name = name; "borrowed");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?name`
+
+error[E0277]: [CGP-E083] the log field `shown` has the type `Box<dyn std::fmt::Debug>`, which is not a `LogValue`
+  --> src/main.rs:29:13
+   |
+29 |     log_info!(shown = shown; "boxed");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?shown`
+
+error[E0277]: [CGP-E083] the log field `shown` has the type `dyn std::fmt::Debug`, which is not a `LogValue`
+  --> src/main.rs:35:13
+   |
+35 |     log_info!(shown = shown; "static");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?shown`
+
+error[E0277]: [CGP-E083] the log field `run` has the type `for<'a> fn(&'a str) -> u8`, which is not a `LogValue`
+  --> src/main.rs:41:13
+   |
+41 |     log_info!(run = run; "pointer");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?run`
+
+For more information about this error, try `rustc --explain E0277`.
