@@ -71,7 +71,7 @@ use crate::detect::{
     UnifyCallWithSignature, WalkForParams,
 };
 use crate::resolve::RustcCx;
-use crate::resolve::cache::ResolveCache;
+use crate::resolve::cache::RustcCache;
 
 /// Builds a [`RustcCx`] over the compiler handle and the cache that the emitter's context keeps.
 #[cgp_impl(new BuildRustcCx)]
@@ -80,7 +80,7 @@ impl<'a, 'tcx> FactCxBuilder<'a, TyCtxt<'tcx>> {
 
     fn fact_cx(
         &'a self,
-        #[implicit] resolve_cache: &'a ResolveCache,
+        #[implicit] resolve_cache: &'a RustcCache,
         tcx: TyCtxt<'tcx>,
     ) -> RustcCx<'a, 'tcx> {
         RustcCx {

@@ -10,7 +10,7 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::component_map::build_name_map_from_tls;
-use crate::resolve::cache::ResolveCache;
+use crate::resolve::cache::RustcCache;
 
 /// What the resolver and the stages remember between diagnostics, beside the emitter's core. Each
 /// context dereferences to it, so a provider reads its fields as the context's own.
@@ -26,12 +26,12 @@ pub struct EmitterMemory {
     /// compiler handles.
     names: ComponentNameMap,
     /// Memoization of the typed resolver's walk, so a wiring mistake re-reported at many sites is
-    /// resolved once and reused rather than re-walked per diagnostic (see [`ResolveCache`] and
+    /// resolved once and reused rather than re-walked per diagnostic (see [`RustcCache`] and
     /// `cgp-knowledge-base/cargo-cgp/implementation/cached-dependency-resolution.md`). Keyed at
     /// **every node** on the region-erased obligation and its context, valued by that node's owned
     /// rustc-free sub-result, so entries persist for the whole compilation like
     /// [`names`](Self::names) and the core's ledger.
-    resolve_cache: ResolveCache,
+    resolve_cache: RustcCache,
     /// The memory behind
     /// [`HasRejectedVariantSpans`](cargo_cgp_rejected_derives::HasRejectedVariantSpans).
     rejected_variant_spans: Vec<Span>,
@@ -57,7 +57,7 @@ impl Default for EmitterMemory {
     fn default() -> Self {
         Self {
             names: ComponentNameMap::new(build_name_map_from_tls),
-            resolve_cache: ResolveCache::new(),
+            resolve_cache: RustcCache::default(),
             rejected_variant_spans: Vec::new(),
             cgp_impl_misuses: None,
             reported_check_mistakes: Vec::new(),

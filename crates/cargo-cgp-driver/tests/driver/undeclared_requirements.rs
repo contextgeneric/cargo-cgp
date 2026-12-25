@@ -3,7 +3,7 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::ResolveCache;
+use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_facts::{CanNameItem as _, CanReadByteRange, CanReadImplHeader as _};
 use cargo_cgp_rustc_testing::with_tcx;
 use cargo_cgp_undeclared_requirements::{
@@ -21,7 +21,7 @@ use crate::driver::wiring_names::{definition, place};
 fn with_items(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
     let source = format!("use cgp::prelude::*;\n{items}\n");
     with_tcx(&source, |tcx| {
-        let cache = ResolveCache::default();
+        let cache = RustcCache::default();
         check(RustcCx { tcx, cache: &cache }, &source);
     });
 }

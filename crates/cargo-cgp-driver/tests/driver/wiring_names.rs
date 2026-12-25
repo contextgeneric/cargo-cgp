@@ -4,7 +4,7 @@
 //! so a source can hold a name that nothing declares.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::ResolveCache;
+use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_facts::{CanNameItem as _, CanReadSourceText as _};
 use cargo_cgp_rustc_testing::with_expanded_tcx;
 use cargo_cgp_wiring_names::{
@@ -37,7 +37,7 @@ const SHOP: &str = "pub mod shop {
 pub fn with_names(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
     let source = format!("{SHOP}{items}\n");
     with_expanded_tcx(&source, |tcx| {
-        let cache = ResolveCache::default();
+        let cache = RustcCache::default();
         check(RustcCx { tcx, cache: &cache }, &source);
     });
 }

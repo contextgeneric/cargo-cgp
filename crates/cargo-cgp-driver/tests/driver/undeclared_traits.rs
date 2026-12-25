@@ -2,7 +2,7 @@
 //! compiler's context.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::ResolveCache;
+use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_facts::{
     BodyCall, CanListBodyCalls as _, CanListBoundedTypes as _, CanListTraitParams as _,
     CanLocateDefinition as _, CanNameItem as _, CanNameTypeParam as _, CanReadImplHeader as _,
@@ -23,7 +23,7 @@ use crate::driver::wiring_names::{definition, place};
 pub fn with_items(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
     let source = format!("use cgp::prelude::*;\n{items}\n");
     with_tcx(&source, |tcx| {
-        let cache = ResolveCache::default();
+        let cache = RustcCache::default();
         check(RustcCx { tcx, cache: &cache }, &source);
     });
 }

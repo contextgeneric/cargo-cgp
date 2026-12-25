@@ -2,7 +2,7 @@
 
 use cargo_cgp_cause::{CanDescribeCause as _, ChainNode, DepNode};
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::{NodeKey, SubResult};
+use cargo_cgp_driver::resolve::cache::{NodeKey, RustcSubResult};
 use cargo_cgp_driver::resolve::walk::resolve_node;
 use cargo_cgp_leaf::RealLeaf;
 use cargo_cgp_wiring_overflow::WiringOverflow;
@@ -65,7 +65,7 @@ pub fn hop_words(hop: &DepNode) -> String {
 }
 
 /// The paths of `result` to its causes.
-pub fn paths(result: &SubResult) -> Vec<Vec<String>> {
+pub fn paths(result: &RustcSubResult) -> Vec<Vec<String>> {
     let words = |node: &ChainNode<RealLeaf>| match node {
         ChainNode::<RealLeaf>::Hop(hop) => hop_words(hop),
         ChainNode::<RealLeaf>::Leaf(leaf) => LeafCx.describe_cause(leaf),

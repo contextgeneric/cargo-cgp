@@ -11,7 +11,7 @@ use crate::emitter::{
     restates_rejected_derive,
 };
 use crate::resolve::RustcCx;
-use crate::resolve::cache::ResolveCache;
+use crate::resolve::cache::RustcCache;
 
 /// Asks the resolver's anchors ([`ResolveOrRewrite::resolve_or_rewrite`]), and drops a failure that
 /// restates a misused `#[cgp_impl]` header or a rejected derive.
@@ -21,7 +21,7 @@ use crate::resolve::cache::ResolveCache;
 impl<'tcx> DiagnosticResolver<TyCtxt<'tcx>> {
     fn resolve_diagnostic(
         &self,
-        #[implicit] resolve_cache: &ResolveCache,
+        #[implicit] resolve_cache: &RustcCache,
         #[implicit] rejected_variant_spans: &Vec<Span>,
         tcx: Option<TyCtxt<'tcx>>,
         diag: &mut DiagInner,

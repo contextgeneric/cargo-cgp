@@ -1,5 +1,7 @@
 //! Resolving one node of the dependency graph, memoized at every node.
 
+use std::collections::HashSet;
+
 use cargo_cgp_cause::{CanNameFieldlessVariant as _, ChainNode};
 use cargo_cgp_facts::{
     CanFindProviderTrait as _, CanReadComponentKey as _, CanReadDispatchStep as _,
@@ -13,27 +15,15 @@ use cargo_cgp_walk::{
 };
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_data_structures::fingerprint::Fingerprint;
-use rustc_data_structures::fx::FxHashSet;
 use rustc_middle::ty::{self, Ty};
 
-use crate::resolve::cache::{NodeKey, ResolveCache, SubCause, SubResult};
+use crate::resolve::cache::{NodeKey, RustcSubResult, RustcWalkTypes};
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::{dispatch_hop, dispatch_step_hop};
 use crate::resolve::walk::{
-    NodeStep, asked_parts, growing_lookup, is_has_field, provider_step, select_children,
-    terminal_result,
+    CanKeepNode as _, HasDepthCap as _, NodeStep, SubCause, asked_parts, growing_lookup,
+    is_has_field, provider_step, select_children, terminal_result,
 };
-
-/// Bound on how deep the dependency-graph walk descends before giving up, so a pathological or
-/// cyclic wiring cannot make it loop. Each logical wiring hop expands to several walk frames: a
-/// consumer obligation, the delegation-routing provider obligation, a `RedirectLookup`, the real
-/// provider obligation, then the next consumer, so a deeply nested data type (e.g. a
-/// `Vec<Vec<record>>` threaded through iterator/deref/record providers) reaches its root cause only
-/// tens of frames down. The bound is set well above that so a genuine chain resolves rather than
-/// declining to the raw fallback, but not so high that a *divergent* wiring grinds through the
-/// trait solver at every frame for a long time before giving up. A divergent wiring's obligations
-/// keep growing without ever exactly repeating, so the cycle guard cannot catch it.
-pub const MAX_DEPTH: u32 = 256;
 
 /// Resolve one node of the dependency graph to its owned, node-rooted sub-causes, memoized in the
 /// context's cache. `pred` is the (already region-erased) failing obligation, `parent` the trait of
@@ -50,7 +40,7 @@ pub fn resolve_node<'tcx>(
     context: Ty<'tcx>,
     prefix: &[ty::PolyTraitClause<'tcx>],
     depth: u32,
-) -> SubResult {
+) -> RustcSubResult {
     let erased = cx.erase_lifetimes(pred);
     if let Some(cut) = guard_cut(cx, erased, parent, prefix, depth) {
         return cut;
@@ -68,7 +58,7 @@ pub fn resolve_node<'tcx>(
     // type unifies with anything, so walking into it can only invent causes or loops; the earlier
     // error is the cause, and the branch ends here with nothing to report.
     if cx.holds_type_error(erased) {
-        return SubResult::empty(self_fp);
+        return RustcSubResult::empty(self_fp);
     }
 
     // A `HasField` completes a path directly: a terminal leaf, not cached (its classification can
@@ -80,11 +70,11 @@ pub fn resolve_node<'tcx>(
     match select_children(cx, erased, parent, context, self_fp) {
         NodeStep::Terminal(result) => result,
         NodeStep::Complete(result) => {
-            cache_if_complete(cx.cache, key, with_own_dispatch_hop(cx, erased, result))
+            cache_if_complete(cx, key, with_own_dispatch_hop(cx, erased, result))
         }
         NodeStep::Descend(children) => {
             let result = merge_children(cx, erased, context, prefix, depth, children, self_fp);
-            cache_if_complete(cx.cache, key, result)
+            cache_if_complete(cx, key, result)
         }
     }
 }
@@ -97,11 +87,11 @@ pub fn guard_cut<'tcx>(
     parent: Option<ty::TraitRef<'tcx>>,
     prefix: &[ty::PolyTraitClause<'tcx>],
     depth: u32,
-) -> Option<SubResult> {
+) -> Option<RustcSubResult> {
     // Depth cap: a divergent wiring the cycle guard cannot catch (obligations that keep growing
     // without repeating) is cut here. The cut flags the subtree incomplete so it is never cached.
-    if depth > MAX_DEPTH {
-        return Some(SubResult::cut(growing_lookup(cx, prefix)));
+    if depth > cx.depth_cap() {
+        return Some(RustcSubResult::cut(growing_lookup(cx, prefix)));
     }
 
     // Cycle guard: if this exact obligation already appears among its own ancestors, the wiring
@@ -113,7 +103,7 @@ pub fn guard_cut<'tcx>(
         .iter()
         .any(|ancestor| cx.erase_lifetimes(*ancestor) == erased)
     {
-        return Some(SubResult::cut(WiringOverflow::Cycle {
+        return Some(RustcSubResult::cut(WiringOverflow::Cycle {
             closing: parent.and_then(|parent| {
                 let grandparent = prefix.len().checked_sub(2).map(|at| prefix[at]);
                 provider_step(cx, grandparent, parent, erased)
@@ -184,8 +174,8 @@ pub fn reusable_cached<'tcx>(
     cx: RustcCx<'_, 'tcx>,
     key: &NodeKey,
     prefix: &[ty::PolyTraitClause<'tcx>],
-) -> Option<SubResult> {
-    let cached = cx.cache.get(key)?;
+) -> Option<RustcSubResult> {
+    let cached = cx.kept_node(key)?;
     let reusable = prefix.iter().all(|ancestor| {
         let ancestor = cx.fingerprint(cx.erase_lifetimes(*ancestor));
         !cached.reachable.contains(&ancestor)
@@ -202,7 +192,7 @@ pub fn merge_children<'tcx>(
     depth: u32,
     children: Vec<ty::PolyTraitClause<'tcx>>,
     self_fp: Fingerprint,
-) -> SubResult {
+) -> RustcSubResult {
     let leaf_ref = cx.trait_ref_of(erased);
     let node_hop = cx.label_obligation(erased, context);
     let child_prefix: Vec<_> = prefix
@@ -210,9 +200,8 @@ pub fn merge_children<'tcx>(
         .copied()
         .chain(std::iter::once(erased))
         .collect();
-    let mut causes: Vec<SubCause> = Vec::new();
-    let mut reachable: FxHashSet<Fingerprint> = FxHashSet::default();
-    reachable.insert(self_fp);
+    let mut causes: Vec<SubCause<RustcWalkTypes>> = Vec::new();
+    let mut reachable: HashSet<Fingerprint> = HashSet::from([self_fp]);
     let mut incomplete = false;
     let mut cut: Option<WiringOverflow> = None;
     for child in children {
@@ -249,7 +238,7 @@ pub fn merge_children<'tcx>(
             causes.push(sc);
         }
     }
-    SubResult {
+    RustcSubResult {
         causes,
         reachable,
         incomplete,
@@ -271,7 +260,11 @@ fn fieldless_step_variant<'tcx>(
 /// empty lists written as the `Nil` payload, and the variant named on a leaf whose path ends in
 /// `Nil`. The variant is a fact for a `help`, so the leaf that ends the sub-cause's path goes
 /// without it: the merge of causes clears that leaf of such facts.
-fn below_fieldless_variant(cx: RustcCx<'_, '_>, cause: &mut SubCause, variant: &str) {
+fn below_fieldless_variant(
+    cx: RustcCx<'_, '_>,
+    cause: &mut SubCause<RustcWalkTypes>,
+    variant: &str,
+) {
     cx.name_fieldless_variant(&mut cause.leaf, variant);
     for node in &mut cause.path {
         if let ChainNode::<RealLeaf>::Hop(hop) = node {
@@ -283,9 +276,13 @@ fn below_fieldless_variant(cx: RustcCx<'_, '_>, cause: &mut SubCause, variant: &
 /// Store `result` under `key` when it is complete (untainted by a cycle or depth cut), and return
 /// it. An incomplete subtree is never cached, so a later reuse can never under-report a branch a
 /// guard curtailed.
-pub fn cache_if_complete(cache: &ResolveCache, key: NodeKey, result: SubResult) -> SubResult {
+pub fn cache_if_complete(
+    cx: RustcCx<'_, '_>,
+    key: NodeKey,
+    result: RustcSubResult,
+) -> RustcSubResult {
     if !result.incomplete {
-        cache.insert(key, result.clone());
+        cx.keep_node(key, result.clone());
     }
     result
 }
@@ -295,8 +292,8 @@ pub fn cache_if_complete(cache: &ResolveCache, key: NodeKey, result: SubResult) 
 pub fn with_own_dispatch_hop<'tcx>(
     cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
-    mut result: SubResult,
-) -> SubResult {
+    mut result: RustcSubResult,
+) -> RustcSubResult {
     if let Some(hop) = dispatch_step_hop(cx, erased) {
         for cause in &mut result.causes {
             cause

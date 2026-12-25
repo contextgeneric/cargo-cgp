@@ -16,8 +16,9 @@ use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::{LabelByTrait, RenderTraitGenerics};
 use crate::resolve::query::{CheckProjectionsOfImpl, ReadMisdirectedClauses, RecognizeContextAdt};
 use crate::resolve::walk::{
-    EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, RecognizeCheckTraits,
-    RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
+    DepthCapGetterComponent, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
+    HashObligation, KeepInCache, NodeKeeperComponent, RecognizeCheckTraits,
+    RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail, UseMaxDepth,
 };
 
 delegate_components! {
@@ -38,6 +39,8 @@ delegate_components! {
         ProjectionMismatchFinderComponent: CheckProjectionsOfImpl,
         MisdirectedImplReaderComponent: ReadMisdirectedClauses,
         TraitRendererComponent: RenderTraitGenerics,
+        NodeKeeperComponent: KeepInCache,
+        DepthCapGetterComponent: UseMaxDepth,
     }
 }
 
@@ -59,5 +62,7 @@ check_components! {
         ProjectionMismatchFinderComponent,
         MisdirectedImplReaderComponent,
         TraitRendererComponent,
+        NodeKeeperComponent,
+        DepthCapGetterComponent,
     }
 }

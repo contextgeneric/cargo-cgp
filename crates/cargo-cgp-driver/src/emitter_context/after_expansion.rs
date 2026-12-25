@@ -18,7 +18,7 @@ use crate::emitter::{
     drop_generated_name_suggestions,
 };
 use crate::resolve::RustcCx;
-use crate::resolve::cache::ResolveCache;
+use crate::resolve::cache::RustcCache;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
@@ -37,7 +37,7 @@ check_components! {
 ///
 /// Precondition: name resolution is over, so that the wiring its errors sit in can be read back.
 pub fn run_after_expansion(tcx: TyCtxt<'_>) {
-    let cache = ResolveCache::new();
+    let cache = RustcCache::default();
     let cx = RustcCx { tcx, cache: &cache };
     cx.reshape_name_resolution_errors();
     cx.reshape_use_type_misspellings();

@@ -9,7 +9,7 @@ use cargo_cgp_walk::{CanFindProjectionMismatch as _, CanReadMisdirectedImpl as _
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty};
 
-use crate::resolve::cache::SubResult;
+use crate::resolve::cache::RustcSubResult;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::walk::{
     asked_parts, cause_result, delegated_table_lookups, is_context_side, is_descendable,
@@ -21,9 +21,9 @@ use crate::resolve::walk::{
 pub enum NodeStep<'tcx> {
     /// It ends in a terminal leaf, which is not cached: its classification can read its parent,
     /// which lies outside a leaf-rooted subtree.
-    Terminal(SubResult),
+    Terminal(RustcSubResult),
     /// It matched an impl and ends here, a complete non-terminal the cache may store.
-    Complete(SubResult),
+    Complete(RustcSubResult),
     /// It descends into these unmet obligations.
     Descend(Vec<ty::PolyTraitClause<'tcx>>),
 }
@@ -124,7 +124,7 @@ pub fn select_children<'tcx>(
     if !cx.is_data_trait(asked.trait_did) && needs_underivable_data_trait(cx, asked.owner, &failing)
     {
         return match parent {
-            None => NodeStep::Complete(SubResult::empty(self_fp)),
+            None => NodeStep::Complete(RustcSubResult::empty(self_fp)),
             Some(_) => NodeStep::Terminal(terminal_result(
                 cx, erased, leaf_ref, parent, context, self_fp,
             )),
@@ -227,7 +227,7 @@ pub fn result_without_unmet_clause<'tcx>(
     context: Ty<'tcx>,
     failing: &[ty::PolyTraitClause<'tcx>],
     self_fp: Fingerprint,
-) -> SubResult {
+) -> RustcSubResult {
     // Only scaffolding fails: the context's own `IsProviderFor` beside its delegate, which a
     // hand-written `DelegateComponent` impl leaves out.
     if let Some(leaf) = cx.failed_check_cause(failing, context) {
@@ -241,6 +241,6 @@ pub fn result_without_unmet_clause<'tcx>(
     let leaf_ref = cx.trait_ref_of(erased);
     match cx.projection_mismatch(erased) {
         Some(mismatch) => projection_result(cx, erased, leaf_ref, context, mismatch, self_fp),
-        None => SubResult::empty(self_fp),
+        None => RustcSubResult::empty(self_fp),
     }
 }

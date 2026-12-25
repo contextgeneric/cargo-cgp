@@ -6,15 +6,21 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/walk.md`.
 
+mod depth_cap;
 mod fact_wiring;
 mod identity;
 mod leaves;
 mod machinery;
+mod node_cache;
+mod sub_result;
 mod unsettled;
 mod vocabulary;
 
+pub use depth_cap::*;
 pub use identity::*;
 pub use leaves::*;
 pub use machinery::*;
+pub use node_cache::*;
+pub use sub_result::*;
 pub use unsettled::*;
 pub use vocabulary::*;

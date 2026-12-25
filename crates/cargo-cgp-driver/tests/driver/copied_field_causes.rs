@@ -3,7 +3,7 @@
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::ResolveCache;
+use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_fields::{
     CanNameCopiedField as _, CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch,
 };
@@ -41,7 +41,7 @@ fn copied_field_leaf<'tcx>(
     node: ty::TraitRef<'tcx>,
     failing: &[ty::PolyTraitClause<'tcx>],
 ) -> Option<Leaf> {
-    let cache = ResolveCache::default();
+    let cache = RustcCache::default();
     let cx = RustcCx { tcx, cache: &cache };
     let cause = cx.copied_field_not_copy(node, failing)?;
     Some(Leaf::CopiedFieldNotCopy(cause))

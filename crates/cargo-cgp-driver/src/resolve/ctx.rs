@@ -40,7 +40,7 @@ use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::cache::ResolveCache;
+use crate::resolve::cache::{RustcCache, RustcWalkTypes};
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, BindBound, DecodeSymbolFromTy, DescribeKeyByShortestPath,
     DescribeKeyTrimmed, FindOwnerAmongImpls, ListEntriesFromImpls, ListImplsBySpan,
@@ -54,8 +54,9 @@ use crate::resolve::query::{
     RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets, SearchModules,
     SearchProviderBlankets, SearchTraitsWithMethod, SkipObligationBinder, SplitPathCons,
 };
+use crate::resolve::walk::HasResolveCache;
 
-/// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
+/// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the
 /// anchors and the walk. As a context, it merges the causes they find, and answers from the
 /// compiler the facts that a decision asks for. This module wires those that the `query` layer
 /// reads. The others are wired beside the leaf classifier, beside the walk, and beside the
@@ -66,7 +67,15 @@ pub struct RustcCx<'a, 'tcx> {
     /// The compiler handle, valid only inside the closure or the callback that gave it.
     pub tcx: TyCtxt<'tcx>,
     /// The resolver's cache, which the emitter keeps for the whole compilation.
-    pub cache: &'a ResolveCache,
+    pub cache: &'a RustcCache,
+}
+
+impl HasResolveCache for RustcCx<'_, '_> {
+    type CacheTypes = RustcWalkTypes;
+
+    fn resolve_cache(&self) -> &RustcCache {
+        self.cache
+    }
 }
 
 delegate_components! {

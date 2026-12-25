@@ -1,7 +1,7 @@
 //! The type that a source names, for the tests of the facts that the compiler's context answers.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::ResolveCache;
+use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_rustc_testing::with_tcx;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{Ty, TyCtxt};
@@ -24,7 +24,7 @@ pub fn with_subject(
             })
             .expect("the source declares the alias `Subject`");
         let ty = tcx.type_of(subject).instantiate_identity().skip_norm_wip();
-        let cache = ResolveCache::default();
+        let cache = RustcCache::default();
         check(RustcCx { tcx, cache: &cache }, ty, subject);
     });
 }
