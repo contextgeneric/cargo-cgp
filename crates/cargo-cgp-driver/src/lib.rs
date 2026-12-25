@@ -7,10 +7,8 @@
 // nightly with the `rustc-dev` component. Add an `extern crate rustc_*;` line here when a module
 // needs a further compiler crate.
 extern crate rustc_ast_pretty;
-extern crate rustc_data_structures;
 extern crate rustc_driver;
 extern crate rustc_errors;
-extern crate rustc_hir;
 extern crate rustc_interface;
 extern crate rustc_middle;
 extern crate rustc_session;
@@ -22,6 +20,5 @@ pub mod config;
 pub mod emitter_context;
 pub mod expand;
 pub mod help;
-pub mod resolve;
 pub mod run;
 pub mod version;

@@ -1,12 +1,10 @@
 //! The provider that builds the context over which a stage's decision and the resolver ask the
 //! compiler.
 
+use cargo_cgp_rustc_context::{RustcCache, RustcCx};
 use cargo_cgp_stage::{FactCxBuilder, FactCxBuilderComponent};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
-
-use crate::resolve::RustcCx;
-use crate::resolve::cache::RustcCache;
 
 /// Builds a [`RustcCx`] over the compiler handle and the cache that the emitter's context keeps.
 #[cgp_impl(new BuildRustcCx)]

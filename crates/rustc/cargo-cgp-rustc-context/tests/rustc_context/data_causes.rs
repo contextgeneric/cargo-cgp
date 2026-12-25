@@ -10,7 +10,7 @@ use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_partial::PartialKind;
 
-use crate::driver::causes::{Unmet, cause_of};
+use crate::rustc_context::causes::{Unmet, cause_of};
 
 /// `App` is a record with a step for each field, and `Shape` an enum, each with the types of its
 /// partial values. `Empty`, `Named`, and `Full` are builders without a field, with the first, and

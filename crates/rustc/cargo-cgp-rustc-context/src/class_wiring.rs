@@ -89,7 +89,7 @@ use cargo_cgp_wiring_names::{
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 
-use crate::resolve::ctx::RustcCx;
+use crate::RustcCx;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {

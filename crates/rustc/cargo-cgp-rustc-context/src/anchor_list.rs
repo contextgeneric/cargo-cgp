@@ -11,7 +11,7 @@ use cargo_cgp_rustc_overflow::{OverflowExplainerComponent, WalkFromCaret};
 use cargo_cgp_rustc_use_site_anchors::{UseSite, UseSiteBlanketTrait, UseSiteConsumer};
 use cgp::prelude::*;
 
-use crate::resolve::ctx::RustcCx;
+use crate::RustcCx;
 
 /// The anchors, in the order they are tried.
 pub type Anchors = Product![

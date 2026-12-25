@@ -20,7 +20,7 @@ use cargo_cgp_walk::{
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 
-use crate::resolve::ctx::RustcCx;
+use crate::RustcCx;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {

@@ -8,12 +8,10 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
 
 use cargo_cgp_emitter::drop_generated_name_suggestions;
+use cargo_cgp_rustc_context::{RustcCache, RustcCx};
 use cargo_cgp_rustc_undeclared_requirements::ReshapeUseTypeMisspellings as _;
 use cargo_cgp_rustc_wiring_names::ReshapeNameResolutionErrors as _;
 use rustc_middle::ty::TyCtxt;
-
-use crate::resolve::RustcCx;
-use crate::resolve::cache::RustcCache;
 
 /// Reshape what name resolution reported: the names of the wiring that do not resolve, the
 /// misspelled `#[use_type]` imports, and the suggestions that name what a macro generated.

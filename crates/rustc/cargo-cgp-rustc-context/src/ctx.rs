@@ -70,7 +70,7 @@ use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::cache::{RustcCache, RustcWalkTypes};
+use crate::{RustcCache, RustcWalkTypes};
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the
 /// anchors and the walk. As a context, it merges the causes they find, and answers from the

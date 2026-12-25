@@ -3,7 +3,7 @@
 
 use cargo_cgp_wiring_overflow::{OverflowStep, WiringOverflow};
 
-use crate::driver::walked::walk;
+use crate::rustc_context::walked::walk;
 
 /// `App` shows each type by an entry of its own. A `Loop` needs itself again, a `Grow` needs a
 /// larger type, a `Named` needs a field that `App` lacks, and a `Lent` needs itself with another

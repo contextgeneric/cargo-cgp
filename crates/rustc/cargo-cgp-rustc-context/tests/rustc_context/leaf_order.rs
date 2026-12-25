@@ -3,7 +3,7 @@
 
 use cargo_cgp_leaf::Leaf;
 
-use crate::driver::causes::{Unmet, cause_of};
+use crate::rustc_context::causes::{Unmet, cause_of};
 
 /// `ShowText` has an impl of its own for two values on `App`, and `Table` an entry and no impl.
 /// `Shape` is an enum that is dispatched for `HasUnit`, and so is its payload `Inner`. `Failure` is

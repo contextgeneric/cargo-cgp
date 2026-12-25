@@ -1,7 +1,6 @@
 //! The type that a source names, for the tests of the facts that the compiler's context answers.
 
-use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::RustcCache;
+use cargo_cgp_rustc_context::{RustcCache, RustcCx};
 pub use cargo_cgp_rustc_testing::trait_named;
 use rustc_middle::ty::Ty;
 use rustc_span::def_id::DefId;

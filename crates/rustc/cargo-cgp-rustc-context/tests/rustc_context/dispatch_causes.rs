@@ -6,8 +6,8 @@ use cargo_cgp_dispatch::{FieldlessVariant, PayloadFix, PayloadWithoutTrait};
 use cargo_cgp_leaf::Leaf;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::causes::{Unmet, cause_of, obligation};
-use crate::driver::subject::with_subject;
+use crate::rustc_context::causes::{Unmet, cause_of, obligation};
+use crate::rustc_context::subject::with_subject;
 
 /// `Shape` is dispatched for `HasArea`, which `Circle` implements and `Square` does not. `Tagged`
 /// implements it for one argument alone, and `HasPlace` is a trait that nothing dispatches.

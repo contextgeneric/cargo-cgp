@@ -5,8 +5,8 @@ use cargo_cgp_fields::{Field, FieldFix, FieldIssue, FieldTypeMismatch};
 use cargo_cgp_leaf::Leaf;
 use rustc_middle::ty::{self, Ty};
 
-use crate::driver::causes::{Unmet, cause_of, classify_leaf, obligation};
-use crate::driver::subject::with_subject;
+use crate::rustc_context::causes::{Unmet, cause_of, classify_leaf, obligation};
+use crate::rustc_context::subject::with_subject;
 
 /// `App` derives `HasField` and `Plain` does not. `Outer` reaches `Plain` through `Middle`, and
 /// `Left` and `Right` each reach the other. `Bag` reaches `Plain` for one type alone, `Open`

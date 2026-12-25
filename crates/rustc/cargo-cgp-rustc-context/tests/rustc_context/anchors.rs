@@ -2,8 +2,8 @@
 //! the gates, by which a diagnostic's shape reaches only the anchors that can read it, and the
 //! anchors that read a call.
 
-use cargo_cgp_driver::resolve::Anchors;
 use cargo_cgp_rustc_anchors::{AnchorInput, AnchorKind, HasAnchorRules as _};
+use cargo_cgp_rustc_context::Anchors;
 use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};
 use rustc_span::DUMMY_SP;

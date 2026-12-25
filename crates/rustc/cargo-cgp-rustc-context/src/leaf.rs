@@ -15,7 +15,7 @@ use cargo_cgp_providers::{ClassifyUnmetLookup, ExplainHandWiring};
 use cargo_cgp_wiring::ClassifyNamespaceLookup;
 use cgp::prelude::*;
 
-use crate::resolve::ctx::RustcCx;
+use crate::RustcCx;
 
 // The first case that claims a requirement decides it, so each comes before those that would take
 // its requirements for something else. The walk never asks about an unmet `CanUseComponent` or

@@ -71,7 +71,7 @@ use cargo_cgp_wiring::{
 };
 use cgp::prelude::*;
 
-use crate::resolve::ctx::RustcCx;
+use crate::RustcCx;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {

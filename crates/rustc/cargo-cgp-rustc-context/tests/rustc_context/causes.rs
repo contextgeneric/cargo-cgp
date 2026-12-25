@@ -2,16 +2,16 @@
 //! classifier.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::{CanResolveProjection as _, ProjectionMismatch};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_leaf_case::CanClassifyLeafCase as _;
+use cargo_cgp_rustc_context::RustcCx;
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_testing::bound_on;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty};
 
-use crate::driver::subject::with_subject;
+use crate::rustc_context::subject::with_subject;
 
 /// An obligation that a context does not meet, in the words of a source. A trait comes with its
 /// types, separated by commas: the one that should implement it, then its arguments. A type named

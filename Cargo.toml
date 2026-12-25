@@ -121,6 +121,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-undeclared-requirements",
     "crates/emitter/cargo-cgp-rustc-name-map",
     "crates/emitter/cargo-cgp-rustc-resolver",
+    "crates/rustc/cargo-cgp-rustc-context",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -454,6 +455,9 @@ cargo-cgp-rustc-name-map = { version = "0.1.0", path = "crates/emitter/cargo-cgp
 # The step that traces a diagnostic to its root causes and words them, or rewords its wiring terms
 # when it cannot.
 cargo-cgp-rustc-resolver = { version = "0.1.0", path = "crates/emitter/cargo-cgp-rustc-resolver" }
+# The compiler's context: the handle and the cache of the search for root causes, with the provider
+# that answers each question.
+cargo-cgp-rustc-context = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-context" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

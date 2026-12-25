@@ -2,17 +2,16 @@
 //! built.
 
 use cargo_cgp_borrow_shape::BorrowShape;
-use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_fields::{
     CanNameCopiedField as _, CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch,
 };
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_rustc_context::{RustcCache, RustcCx};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, TyCtxt, Upcast as _};
 
-use crate::driver::causes::{Unmet, cause_of, obligation};
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_context::causes::{Unmet, cause_of, obligation};
+use crate::rustc_context::subject::{trait_named, with_subject};
 
 /// `App` holds a field that is `Clone` alone and one that is neither, and `Building` is a builder
 /// of it that holds the first. `own` has the program's own types of the getters' names.

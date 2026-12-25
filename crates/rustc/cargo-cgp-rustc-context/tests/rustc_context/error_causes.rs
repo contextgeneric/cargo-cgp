@@ -4,7 +4,7 @@
 use cargo_cgp_errors::{ErrorKindFix, ErrorRoute, FormatTrait, SourceWithoutErrorKind};
 use cargo_cgp_leaf::Leaf;
 
-use crate::driver::causes::{Unmet, cause_of};
+use crate::rustc_context::causes::{Unmet, cause_of};
 
 /// `Raise` is a raiser. Each context wires the raiser's component in another way: `Bare` by its
 /// key, `Opened` by `open`, `Pathed` along a path, `Bundled` to a table that holds the raiser, and

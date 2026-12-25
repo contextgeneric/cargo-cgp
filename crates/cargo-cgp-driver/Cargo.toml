@@ -32,81 +32,30 @@ cargo-cgp-claim = { workspace = true }
 cargo-cgp-diagnosis-plan = { workspace = true }
 cargo-cgp-facts = { workspace = true }
 cargo-cgp-leaf = { workspace = true }
-cargo-cgp-leaf-case = { workspace = true }
-cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-stage = { workspace = true }
-cargo-cgp-walk = { workspace = true }
 cargo-cgp-wording-wiring = { workspace = true }
 # The domain crates that the driver calls itself, each of a single subject.
 cargo-cgp-body-mistakes = { workspace = true }
-cargo-cgp-bounds = { workspace = true }
 cargo-cgp-builder-mistakes = { workspace = true }
 cargo-cgp-check-tables = { workspace = true }
-cargo-cgp-data = { workspace = true }
-cargo-cgp-dispatch = { workspace = true }
 cargo-cgp-dispatch-overlaps = { workspace = true }
 cargo-cgp-entry-generics = { workspace = true }
-cargo-cgp-errors = { workspace = true }
-cargo-cgp-fields = { workspace = true }
 cargo-cgp-getters = { workspace = true }
-cargo-cgp-providers = { workspace = true }
 cargo-cgp-rejected-derives = { workspace = true }
 cargo-cgp-trait-misuse = { workspace = true }
 cargo-cgp-undeclared-requirements = { workspace = true }
 cargo-cgp-undeclared-traits = { workspace = true }
-cargo-cgp-wiring = { workspace = true }
 cargo-cgp-wiring-conflicts = { workspace = true }
 cargo-cgp-wiring-names = { workspace = true }
 # The crates that read the compiler for the driver, each of a single subject. They link it as the
 # driver does.
 cargo-cgp-rustc-ambiguous-names = { workspace = true }
-cargo-cgp-rustc-anchors = { workspace = true }
-cargo-cgp-rustc-bodies = { workspace = true }
-cargo-cgp-rustc-body-mistakes = { workspace = true }
-cargo-cgp-rustc-borrow-shape = { workspace = true }
-cargo-cgp-rustc-bounds = { workspace = true }
-cargo-cgp-rustc-builder-mistakes = { workspace = true }
-cargo-cgp-rustc-builder-steps = { workspace = true }
-cargo-cgp-rustc-call-anchors = { workspace = true }
 cargo-cgp-rustc-check-anchors = { workspace = true }
 cargo-cgp-rustc-check-tables = { workspace = true }
-cargo-cgp-rustc-components = { workspace = true }
-cargo-cgp-rustc-data = { workspace = true }
-cargo-cgp-rustc-data-traits = { workspace = true }
-cargo-cgp-rustc-dispatch = { workspace = true }
-cargo-cgp-rustc-dispatch-overlaps = { workspace = true }
-cargo-cgp-rustc-dispatch-walks = { workspace = true }
-cargo-cgp-rustc-entry-generics = { workspace = true }
-cargo-cgp-rustc-errors = { workspace = true }
-cargo-cgp-rustc-fields = { workspace = true }
-cargo-cgp-rustc-getters = { workspace = true }
+cargo-cgp-rustc-context = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
-cargo-cgp-rustc-impl-anchors = { workspace = true }
-cargo-cgp-rustc-impls = { workspace = true }
-cargo-cgp-rustc-import-paths = { workspace = true }
-cargo-cgp-rustc-keys = { workspace = true }
-cargo-cgp-rustc-labels = { workspace = true }
-cargo-cgp-rustc-macro-impls = { workspace = true }
-cargo-cgp-rustc-method-traits = { workspace = true }
-cargo-cgp-rustc-misdirected-impls = { workspace = true }
-cargo-cgp-rustc-namespaces = { workspace = true }
-cargo-cgp-rustc-overflow = { workspace = true }
-cargo-cgp-rustc-partial = { workspace = true }
-cargo-cgp-rustc-providers = { workspace = true }
-cargo-cgp-rustc-rejected-derives = { workspace = true }
-cargo-cgp-rustc-render = { workspace = true }
-cargo-cgp-rustc-solver = { workspace = true }
-cargo-cgp-rustc-spine = { workspace = true }
-cargo-cgp-rustc-trait-misuse = { workspace = true }
 cargo-cgp-rustc-undeclared-requirements = { workspace = true }
-cargo-cgp-rustc-undeclared-traits = { workspace = true }
-cargo-cgp-rustc-use-site-anchors = { workspace = true }
-cargo-cgp-rustc-walk = { workspace = true }
-cargo-cgp-rustc-wired-types = { workspace = true }
-cargo-cgp-rustc-wiring = { workspace = true }
-cargo-cgp-rustc-wiring-conflicts = { workspace = true }
-cargo-cgp-rustc-wiring-entries = { workspace = true }
 cargo-cgp-rustc-wiring-names = { workspace = true }
 # The parts of the emitter, each of a single subject. They link the compiler as well.
 cargo-cgp-emitter = { workspace = true }
@@ -127,9 +76,6 @@ cargo-cgp-expand = { workspace = true }
 
 [dev-dependencies]
 # The source map that the tests build spans over, and the compilation that a test of a reader runs.
-cargo-cgp-rustc-testing = { workspace = true }
-cargo-cgp-borrow-shape = { workspace = true }
-cargo-cgp-wiring-overflow = { workspace = true }
 
 [lints]
 workspace = true
