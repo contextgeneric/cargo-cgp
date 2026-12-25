@@ -10,6 +10,9 @@ use cgp::prelude::*;
 use crate::{CanDecideNamespaceLookup, WiringLeaf};
 
 /// Takes every lookup in a namespace.
+///
+/// Precondition: a case before this one takes a mismatch on such a requirement, since this one does
+/// not look at it.
 #[cgp_impl(new ClassifyNamespaceLookup)]
 #[uses(CanDecideNamespaceLookup)]
 #[use_type(

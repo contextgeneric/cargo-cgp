@@ -34,7 +34,8 @@ pub fn terminal_result<'tcx>(
     if cx.holds_open_type(erased) {
         return SubResult::empty(self_fp);
     }
-    // A path that bottoms out on pure wiring plumbing (a routing dead-end) is not a root cause.
+    // A path that bottoms out on pure wiring plumbing (a routing dead-end) is not a root cause, so
+    // it is dropped. The last case takes any bound, so the list never leaves one unclaimed.
     let Some(Claim::Take(leaf)) = cx.classify_leaf_case(leaf_ref, context, parent, None) else {
         return SubResult::empty(self_fp);
     };

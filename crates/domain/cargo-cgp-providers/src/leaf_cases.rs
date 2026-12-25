@@ -13,6 +13,9 @@ use crate::{CanNameUnmetLookup, CanReadUnmetLookup, ProviderLeaf};
 /// Takes every lookup in a wiring table, and drops one that is a dead-end. The trait of the lookup
 /// has the form of a namespace as well, so this case comes before the one of a lookup in a
 /// namespace.
+///
+/// Precondition: a case before this one takes a mismatch on such a requirement, since this one does
+/// not look at it.
 #[cgp_impl(new ClassifyUnmetLookup)]
 #[uses(CanReadUnmetLookup, CanNameUnmetLookup)]
 #[use_type(

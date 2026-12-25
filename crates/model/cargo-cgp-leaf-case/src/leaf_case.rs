@@ -23,7 +23,7 @@ pub trait CanClassifyLeafCase {
     /// that no other case has one for it either.
     ///
     /// Precondition: without a `mismatch`, `bound` does not hold. The lifetimes of `context` are
-    /// erased. The decision that a case asks can require more.
+    /// erased. A case can require more, such as that a case before it takes a mismatch.
     fn classify_leaf_case(
         &self,
         bound: TraitRef,

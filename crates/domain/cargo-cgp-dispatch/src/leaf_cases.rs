@@ -10,6 +10,9 @@ use cgp::prelude::*;
 use crate::{CanNamePayloadCause, DispatchLeaf};
 
 /// Takes the requirement that the payload of a dispatched variant implements the dispatched trait.
+///
+/// Precondition: a case before this one takes a mismatch on such a requirement, since this one does
+/// not look at it.
 #[cgp_impl(new ClassifyPayload)]
 #[uses(CanNamePayloadCause)]
 #[use_type(

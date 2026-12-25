@@ -10,6 +10,9 @@ use cgp::prelude::*;
 use crate::{CanNameSourceCause, ErrorLeaf};
 
 /// Takes the requirement of a raiser that its source error has an error kind.
+///
+/// Precondition: a case before this one takes a mismatch on such a requirement, since this one does
+/// not look at it.
 #[cgp_impl(new ClassifySource)]
 #[uses(CanNameSourceCause)]
 #[use_type(

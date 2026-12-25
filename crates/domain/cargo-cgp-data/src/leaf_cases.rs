@@ -68,7 +68,8 @@ where
 }
 
 /// Takes the read of a field that a builder does not hold yet. The struct declares the field, so
-/// this case comes before the one of a field that is missing.
+/// this case comes before the one of a field that is missing. A field of another type is left to
+/// that case.
 #[cgp_impl(new ClassifyUnsetField)]
 #[uses(CanNameUnsetRead)]
 #[use_type(
