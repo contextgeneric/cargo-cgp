@@ -14,7 +14,7 @@ use rustc_span::def_id::DefId;
 /// Build the component-name map from the `TyCtxt` currently in thread-local scope, returning
 /// an empty map if none is present.
 ///
-/// This is the `fn`-pointer initializer the driver hands to
+/// This is the `fn`-pointer initializer the emitter hands to
 /// [`ComponentNameMap`](cargo_cgp_rewrite::ComponentNameMap): the emitter
 /// installs it at session setup, before any `TyCtxt` exists, and it is forced only on the first
 /// message rewrite, which happens during trait solving, when a `TyCtxt` *is* in scope

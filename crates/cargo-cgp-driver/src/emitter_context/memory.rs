@@ -3,13 +3,13 @@
 use cargo_cgp_check_tables::CheckMistake;
 use cargo_cgp_entry_generics::EntryMistake;
 use cargo_cgp_rewrite::ComponentNameMap;
+use cargo_cgp_rustc_name_map::build_name_map_from_tls;
 use cargo_cgp_trait_misuse::CgpImplMisuses;
 use cargo_cgp_undeclared_requirements::UnimportedMemory;
 use cgp::prelude::*;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::component_map::build_name_map_from_tls;
 use crate::resolve::cache::RustcCache;
 
 /// What the resolver and the stages remember between diagnostics, beside the emitter's core. Each

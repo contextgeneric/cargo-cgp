@@ -18,7 +18,6 @@ extern crate rustc_span;
 
 pub mod args;
 pub mod callbacks;
-pub mod component_map;
 pub mod config;
 pub mod emitter;
 pub mod emitter_context;
