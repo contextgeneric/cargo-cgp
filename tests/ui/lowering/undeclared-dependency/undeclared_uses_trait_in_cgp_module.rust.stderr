@@ -1,0 +1,69 @@
+error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:29:14
+   |
+29 |         self.get_count() * 2
+   |              ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+      `__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_fn]
+   | ^^^^^^^^^
+15 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+24 | #[cgp_module]: GetCount
+   |              ++++++++++
+
+error[E0599]: no method named `area` found for type parameter `&__Context__` in the current scope
+  --> src/main.rs:41:17
+   |
+41 |         context.area()
+   |                 ^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: AreaCalculator<&__Context__>`
+      `__Context__: AreaCalculator<__Context__>`
+  --> src/main.rs:19:1
+   |
+19 | #[cgp_component(AreaCalculator)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 | pub trait CanCalculateArea {
+   |           ^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following traits define an item `area`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+24 | #[cgp_module]: AreaCalculator</* __Context__ */>
+   |              +++++++++++++++++++++++++++++++++++
+24 | #[cgp_module]: CanCalculateArea
+   |              ++++++++++++++++++
+
+error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:37:14
+   |
+37 |         self.get_count() * scale
+   |              ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+      `__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_fn]
+   | ^^^^^^^^^
+15 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+24 | #[cgp_module]: GetCount
+   |              ++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

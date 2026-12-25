@@ -2,10 +2,10 @@
 //! Providers that call a function on the component's own parameter, `Value::describe(value)`,
 //! without a bound on it.
 //!
-//! `Value` is the type that the component describes and no inner provider, so the fix is an
-//! ordinary bound. The tool takes every unbounded type parameter for an inner provider when a
-//! single provider trait declares the function. So it reports a `[CGP-E031]` for `describe`, which
-//! a component declares, with a wrong help. It leaves `count_up`, which a `#[cgp_fn]` declares, as
+//! `Value` is the type that the component shows and no inner provider, so the fix is an ordinary
+//! bound. The tool takes every unbounded type parameter for an inner provider when a single
+//! provider trait declares the function. So it reports a `[CGP-E031]` for `describe`, which a
+//! component declares, with a wrong help. It leaves `count_up`, which a `#[cgp_fn]` declares, as
 //! rustc wrote it.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).

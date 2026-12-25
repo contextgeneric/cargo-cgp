@@ -1,6 +1,6 @@
 #![feature(prelude_import)]
-//! `#[cgp_fn]` bodies that call an undeclared trait as `Self::method(self, …)`, or with an argument
-//! that `#[uses]` cannot name.
+//! `#[cgp_fn]` bodies that call an undeclared trait as `Self::method(self, …)`, or with arguments
+//! of different kinds.
 //!
 //! The tool reports `[CGP-E030]` for each one, and writes a type of another module by its own name,
 //! `Circle`. In the path form it matches the written `self` with the method's first argument after

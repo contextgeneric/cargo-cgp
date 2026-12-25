@@ -2,9 +2,9 @@
 //! `HasScalarType`.
 //!
 //! For `types::HasScalarType`, the notes of rustc's error point at the trait's `Scalar`, so the
-//! tool names the rename in the import, with the trait as the program wrote it. For
-//! `others::HasScalarType`, rustc writes no note, so the tool cannot tell the two traits apart, and
-//! adds no help.
+//! tool names the rename in the import, with the trait as the program wrote it. Neither type of
+//! `others::HasScalarType` is close to `Weight`, so rustc writes no note for it, and the tool adds
+//! no help.
 //!
 //! CGP error class: unresolved imported abstract type (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/unresolved-imported-type.md).
 //!

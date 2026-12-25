@@ -1,0 +1,17 @@
+error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
+  --> src/main.rs:27:29
+   |
+27 |         let count = || self.get_count();
+   |                             ^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(GetCount)]`
+
+error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
+  --> src/main.rs:35:23
+   |
+35 |         u64::max(self.get_count(), 1)
+   |                       ^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(GetCount)]`
+
+For more information about this error, try `rustc --explain E0599`.

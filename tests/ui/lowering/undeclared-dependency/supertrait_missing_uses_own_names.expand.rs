@@ -2,7 +2,7 @@
 //! Requirements and providers that hold types of other modules.
 //!
 //! The tool writes each type by its own name, as `HasErrorTypeFor<Network>` and
-//! `GreetWith<Inner, Circle>`. The first is an abstract type whose trait takes a parameter, so the
+//! `WaveWith<Inner, Circle>`. The first is an abstract type whose trait takes a parameter, so the
 //! help declares it with `#[uses]` instead of importing it with `#[use_type]`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
