@@ -33,6 +33,7 @@ use cargo_cgp_facts::{
     WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_rustc_bodies::ReadCallsFromHir;
 use cargo_cgp_rustc_builder_steps::{NameMethodOfStep, ReadMarkerSupertrait};
 use cargo_cgp_rustc_components::{
     ReadAbstractTypeImpls, ReadConsumerBlanket, ReadProviderBlanket, ReadProviderGenerics,
@@ -68,7 +69,7 @@ use rustc_span::def_id::DefId;
 
 use crate::resolve::cache::{RustcCache, RustcWalkTypes};
 use crate::resolve::query::{
-    ListEntriesFromImpls, ReadCallsFromHir, ReadDelegateItem, ResolveForwarding, SearchModules,
+    ListEntriesFromImpls, ReadDelegateItem, ResolveForwarding, SearchModules,
     SearchTraitsWithMethod,
 };
 

@@ -10,14 +10,11 @@
 
 mod argument_ty;
 mod binding;
-mod body_calls;
 mod call_fixed_arguments;
-mod calls_at;
 mod check_impl;
 mod expr_ty;
 mod impl_delegate_type;
 mod import_path;
-mod local_body_exprs;
 mod lower;
 mod namespace_delegate;
 mod trait_items_named;
@@ -27,14 +24,11 @@ mod wiring_entries;
 
 pub use argument_ty::*;
 pub use binding::*;
-pub use body_calls::*;
 pub use call_fixed_arguments::*;
-pub use calls_at::*;
 pub use check_impl::*;
 pub use expr_ty::*;
 pub use impl_delegate_type::*;
 pub use import_path::*;
-pub use local_body_exprs::*;
 pub use lower::*;
 pub use namespace_delegate::*;
 pub use trait_items_named::*;

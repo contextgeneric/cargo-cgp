@@ -1,9 +1,9 @@
 //! The questions on a getter's owned return, answered by the compiler's context.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::query::local_body_exprs;
 use cargo_cgp_facts::CanNameItem as _;
 use cargo_cgp_getters::{CanCheckCopy as _, CanListCopiedReturns as _};
+use cargo_cgp_rustc_bodies::local_body_exprs;
 use rustc_span::Span;
 
 use crate::driver::subject::with_subject;

@@ -388,7 +388,7 @@ fn caret_of(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
         }
     }
     let call = place(cx, source, text);
-    cargo_cgp_driver::resolve::query::local_body_exprs(cx.tcx)
+    cargo_cgp_rustc_bodies::local_body_exprs(cx.tcx)
         .map(|expr| expr.span)
         .find(|span| {
             let outermost = span.source_callsite();

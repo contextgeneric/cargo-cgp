@@ -235,6 +235,7 @@ dependencies = [
  "cargo-cgp-resugar-text",
  "cargo-cgp-rewrite",
  "cargo-cgp-rustc-blanket-traits",
+ "cargo-cgp-rustc-bodies",
  "cargo-cgp-rustc-builder-steps",
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-data-traits",
@@ -498,6 +499,17 @@ dependencies = [
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-bodies"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-impls",
+ "cargo-cgp-rustc-testing",
+ "cgp",
 ]
 
 [[package]]

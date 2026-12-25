@@ -4,7 +4,7 @@ use rustc_hir::{self as hir, ExprKind, HirId, PathSegment, QPath};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
-use crate::resolve::query::local_body_exprs;
+use crate::local_body_exprs;
 
 /// A call whose method or function segment overlaps a span.
 pub enum CallAt<'tcx> {

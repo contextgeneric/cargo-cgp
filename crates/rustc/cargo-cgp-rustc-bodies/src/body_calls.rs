@@ -12,7 +12,7 @@ use rustc_hir::{self as hir, HirId, QPath};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{CallAt, calls_at};
+use crate::{CallAt, calls_at};
 
 /// Reads the calls off the bodies in the HIR.
 #[cgp_impl(new ReadCallsFromHir)]
