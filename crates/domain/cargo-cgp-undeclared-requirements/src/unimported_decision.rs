@@ -4,10 +4,9 @@
 
 use cargo_cgp_facts::{CanNameItem, HasDefIdType, HasSpanType};
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
-use cargo_cgp_undeclared_requirements::UnimportedAbstractType;
 use cgp::prelude::*;
 
-use crate::detect::{CanSearchTraits, EnclosingDefinition, ImportableType};
+use crate::{CanSearchTraits, EnclosingDefinition, ImportableType, UnimportedAbstractType};
 
 /// An abstract type that a definition uses without importing it.
 #[derive(Debug, Clone, PartialEq, Eq)]

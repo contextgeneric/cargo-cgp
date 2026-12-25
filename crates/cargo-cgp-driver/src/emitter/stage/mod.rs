@@ -12,10 +12,7 @@ mod magic_body;
 mod question_mark;
 mod record_rejected_variant;
 mod rejected_derive;
-mod requirement_stage;
 mod resolver;
-mod unimported_memory;
-mod unimported_stage;
 
 pub use auto_dispatch_overlap::*;
 pub use composite_step::*;
@@ -24,7 +21,4 @@ pub use magic_body::*;
 pub use question_mark::*;
 pub use record_rejected_variant::*;
 pub use rejected_derive::*;
-pub use requirement_stage::*;
 pub use resolver::*;
-pub use unimported_memory::*;
-pub use unimported_stage::*;

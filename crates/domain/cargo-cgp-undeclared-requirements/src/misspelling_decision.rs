@@ -6,11 +6,11 @@ use cargo_cgp_facts::{
     CanLocateDefinition, CanReadByteRange, CanReadSourceText, HasDefIdType, HasSpanType,
 };
 use cargo_cgp_similar::similar_name;
-use cargo_cgp_undeclared_requirements::UseTypeMisspelling;
 use cgp::prelude::*;
 
-use crate::detect::{
+use crate::{
     CanListAssociatedItems, CanReadPrecedingText, CanSearchTraits, EnclosingDefinition,
+    UseTypeMisspelling,
 };
 
 /// The import behind the missing type `type_name` of the trait `trait_name`, which the definition

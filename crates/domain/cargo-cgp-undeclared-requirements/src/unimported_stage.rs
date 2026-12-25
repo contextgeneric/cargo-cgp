@@ -7,18 +7,19 @@ use cargo_cgp_stage::{
     CanReadArgument, CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
     Stage, StageComponent, report_once,
 };
-use cargo_cgp_undeclared_requirements::UnimportedAbstractType;
 use cgp::prelude::*;
 
-use crate::detect::{ClassifyUnimportedAbstractType, DetectedUnimportedAbstractType};
-use crate::emitter::{AbstractTypeUse, HasUnimportedMemory};
+use crate::{
+    AbstractTypeUse, ClassifyUnimportedAbstractType, DetectedUnimportedAbstractType,
+    HasUnimportedMemory, UnimportedAbstractType,
+};
 
 /// Rewords the `E0220` that an abstract type used without its `#[use_type(…)]` import produces on
 /// the generated context, naming the type and carrying the import, once for each type in a
 /// definition.
 ///
 /// The stage collects the type before any diagnostic is transformed, so
-/// [`UndeclaredRequirementStage`](crate::emitter::UndeclaredRequirementStage) leaves out the
+/// [`UndeclaredRequirementStage`](crate::UndeclaredRequirementStage) leaves out the
 /// requirement that its import satisfies, even when the requirement's `E0277` comes first.
 #[cgp_impl(new UnimportedAbstractTypeStage)]
 #[uses(

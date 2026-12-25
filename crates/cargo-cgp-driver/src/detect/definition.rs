@@ -8,6 +8,14 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{HasDefIdType, HasObligationType, HasSpanType, HasTyType};
+use cargo_cgp_undeclared_requirements::{
+    AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
+    BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
+    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
+    MethodOwner, MethodOwnerLister, MethodOwnerListerComponent, PrecedingTextReader,
+    PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
+    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+};
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_hir::{ImplItemKind, ItemKind};
@@ -16,14 +24,6 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeFoldable as _};
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::{Span, Symbol, kw};
 
-use crate::detect::{
-    AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
-    BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
-    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
-    MethodOwner, MethodOwnerLister, MethodOwnerListerComponent, PrecedingTextReader,
-    PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
-    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
-};
 use crate::resolve::query::{
     HasTcx, byte_range, context_param_span, local_trait_impls, trait_items_named,
 };

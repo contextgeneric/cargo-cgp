@@ -12,8 +12,8 @@ pub struct AbstractTypeUse<DefId> {
     pub item: DefId,
 }
 
-/// The memory that [`UnimportedAbstractTypeStage`](crate::emitter::UnimportedAbstractTypeStage) and
-/// [`UndeclaredRequirementStage`](crate::emitter::UndeclaredRequirementStage) share.
+/// The memory that [`UnimportedAbstractTypeStage`](crate::UnimportedAbstractTypeStage) and
+/// [`UndeclaredRequirementStage`](crate::UndeclaredRequirementStage) share.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnimportedMemory<DefId> {
     /// The uses that a report names.

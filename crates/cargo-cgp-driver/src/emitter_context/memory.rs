@@ -4,12 +4,12 @@ use cargo_cgp_check_tables::CheckMistake;
 use cargo_cgp_entry_generics::EntryMistake;
 use cargo_cgp_rewrite::ComponentNameMap;
 use cargo_cgp_trait_misuse::CgpImplMisuses;
+use cargo_cgp_undeclared_requirements::UnimportedMemory;
 use cgp::prelude::*;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::component_map::build_name_map_from_tls;
-use crate::emitter::UnimportedMemory;
 use crate::resolve::cache::ResolveCache;
 
 /// What the resolver and the stages remember between diagnostics, beside the emitter's core. Each
@@ -47,7 +47,8 @@ pub struct EmitterMemory {
     /// The memory behind
     /// [`HasMacrolessProviders`](cargo_cgp_trait_misuse::HasMacrolessProviders).
     macroless_providers: Vec<String>,
-    /// The memory behind [`HasUnimportedMemory`](crate::emitter::HasUnimportedMemory).
+    /// The memory behind
+    /// [`HasUnimportedMemory`](cargo_cgp_undeclared_requirements::HasUnimportedMemory).
     unimported_memory: UnimportedMemory<DefId>,
 }
 

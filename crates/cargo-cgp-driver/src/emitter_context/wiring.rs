@@ -26,6 +26,7 @@ use cargo_cgp_stage::{
 use cargo_cgp_trait_misuse::{
     CgpImplMisuseStage, DropMacrolessConsequence, ProviderTraitInUsesStage, ReportMacrolessProvider,
 };
+use cargo_cgp_undeclared_requirements::{UndeclaredRequirementStage, UnimportedAbstractTypeStage};
 use cargo_cgp_undeclared_traits::{MissingUseProviderStage, UndeclaredTraitStage};
 use cargo_cgp_wiring_conflicts::{OrphanConflictStage, WiringConflictStage};
 use cargo_cgp_wiring_names::{
@@ -43,8 +44,7 @@ use crate::emitter::{
     CrateFactReaderComponent, DiagnosticResolverComponent, EditBufferInCore,
     GetterReturnsNonCopyStage, LogFieldNotLogValueStage, QuestionMarkCascade,
     QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,
-    RecordRejectedVariant, UndeclaredRequirementStage, UnimportedAbstractTypeStage,
-    UntypedRaiseStage, WrapForeignErrorStage,
+    RecordRejectedVariant, UntypedRaiseStage, WrapForeignErrorStage,
 };
 use crate::emitter_context::{
     BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,

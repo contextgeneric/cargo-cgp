@@ -10,13 +10,12 @@ use cargo_cgp_stage::{
     CanEditBuffer, CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
     Stage, StageComponent,
 };
-use cargo_cgp_undeclared_requirements::{
-    Requirement, UndeclaredRequirement, UnimportedAbstractType,
-};
 use cgp::prelude::*;
 
-use crate::detect::{ClassifyUndeclaredRequirement, UnmetRequirement};
-use crate::emitter::{AbstractTypeUse, HasUnimportedMemory};
+use crate::{
+    AbstractTypeUse, ClassifyUndeclaredRequirement, HasUnimportedMemory, Requirement,
+    UndeclaredRequirement, UnimportedAbstractType, UnmetRequirement,
+};
 
 /// Rewords the first `E0277` on the generated `__Context__` that a provider gets for a requirement
 /// of its component that it does not declare, naming the provider trait, the provider, and each

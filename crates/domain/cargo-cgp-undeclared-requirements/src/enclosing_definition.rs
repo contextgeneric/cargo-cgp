@@ -6,7 +6,7 @@ use cargo_cgp_facts::{
 };
 use cgp::prelude::*;
 
-use crate::detect::{
+use crate::{
     CanListAssociatedItems, CanListBlanketImpls, CanListMethodOwners, HasDefinitionTypes,
     MethodOwner,
 };

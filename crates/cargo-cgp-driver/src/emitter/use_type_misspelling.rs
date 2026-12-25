@@ -5,13 +5,14 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_undeclared_requirements::{unresolved_assoc_type, use_type_misspelling_help};
+use cargo_cgp_undeclared_requirements::{
+    ClassifyUseTypeMisspelling, unresolved_assoc_type, use_type_misspelling_help,
+};
 use cgp::prelude::*;
 use rustc_errors::codes::E0576;
 use rustc_errors::{CodeSuggestion, Sublevel};
 use rustc_span::Span;
 
-use crate::detect::ClassifyUseTypeMisspelling;
 use crate::emitter::buffer::BufEntry;
 use crate::emitter::buffer_pass::buffer_pass;
 use crate::emitter::edit::{main_message_text, retain_suggestions, subdiag};

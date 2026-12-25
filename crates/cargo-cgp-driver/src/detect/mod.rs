@@ -11,17 +11,12 @@ mod body_mistake;
 mod check_tables;
 mod conflict;
 mod definition;
-mod definition_facts;
-mod enclosing_definition;
 mod entry_generics;
 mod getter_copy;
-mod misspelling_decision;
 mod orphan;
 mod rejected_derive;
-mod requirement_decision;
 mod trait_misuse;
 mod undeclared;
-mod unimported_decision;
 mod wiring_name;
 
 pub use ambiguous_names::ambiguous_type_names;
@@ -36,19 +31,14 @@ pub use check_tables::{
 };
 pub use conflict::{CompareKeysByUnifying, DescribeLookupTrait, RecognizeIsProviderFor};
 pub use definition::*;
-pub use definition_facts::*;
-pub use enclosing_definition::*;
 pub use entry_generics::{
     DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
     ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, RecognizeRedirectLookup,
     WalkForParams,
 };
 pub use getter_copy::detect_getter_returns_non_copy;
-pub use misspelling_decision::*;
 pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
 pub use rejected_derive::rejected_derive_enums;
-pub use requirement_decision::*;
 pub use trait_misuse::*;
 pub use undeclared::*;
-pub use unimported_decision::*;
 pub use wiring_name::*;
