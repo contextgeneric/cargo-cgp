@@ -16,12 +16,11 @@ use super::{argument_ty, unify_call_inputs};
 /// order (`Self` first), and each argument after the first `skip_inputs` declared inputs is unified
 /// with its input where [`argument_ty`](fn@argument_ty) reads its type; an argument that does not
 /// unify (a coerced one) leaves its parameters unknown. A resolved type is kept unless it holds an
-/// inference variable or a lifetime, or, when `params_writable` is false, a generic parameter,
-/// since a `#[uses]` bound cannot name the impl's parameters while a `#[use_provider]` bound on the
-/// same impl can. A kept type holds neither, so it outlives the inference context.
+/// inference variable or a lifetime. A kept type holds neither, so it outlives the inference
+/// context. It may hold a generic parameter, which a `#[use_provider]` bound can name and a
+/// `#[uses]` bound cannot.
 ///
-/// Precondition: each of `params` is a type parameter of the method's trait, as both callers check
-/// before the call.
+/// Precondition: each of `params` is a type parameter of the method's trait.
 pub fn call_fixed_arguments<'tcx>(
     tcx: TyCtxt<'tcx>,
     method_did: DefId,
@@ -29,7 +28,6 @@ pub fn call_fixed_arguments<'tcx>(
     args: &[Expr<'tcx>],
     skip_inputs: usize,
     params: &[ty::GenericParamDef],
-    params_writable: bool,
 ) -> Vec<Option<Ty<'tcx>>> {
     let param_env = ty::ParamEnv::empty();
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
@@ -50,7 +48,6 @@ pub fn call_fixed_arguments<'tcx>(
             let resolved =
                 infcx.deeply_resolve_ignoring_regions(method_args.type_at(param.index as usize));
             let writable = !resolved.has_infer()
-                && (params_writable || !resolved.has_param())
                 && !resolved
                     .walk()
                     .any(|arg| matches!(arg.kind(), ty::GenericArgKind::Lifetime(_)));

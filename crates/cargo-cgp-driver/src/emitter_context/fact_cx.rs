@@ -30,19 +30,26 @@ use cargo_cgp_wiring_names::{
     UsePlaceFinderComponent,
 };
 use cgp::prelude::*;
+use rustc_hir::HirId;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    CompareKeysByUnifying, CompareSourceFiles, CountConsumerGenerics, CountOwnTypeParams,
-    CountPathsInModules, DescribeLookupTrait, DescribeLookupTraitTrimmed, EraseRegions,
-    FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse, InstantiateParam, ListImplementors,
-    ListImplsDeclaringParam, ListOrphanImpls, MatchProviderImpls, PrintAsCompiler, PrintTyUnerased,
-    ReadCheckSupertrait, ReadContextImpls, ReadHeaderFromHir, ReadImplGenerics, ReadImplsForType,
-    ReadMisusedDependency, ReadOwnGenerics, ReadParamBounds, ReadSlotsFromHir, ReadTextBeforeImpl,
-    ReadTriggerOfTableParam, ReadUseItems, RecognizeByMacroDefinition,
+    BlanketTraitRecognizerComponent, BodyCallListerComponent, BoundedTypeListerComponent,
+    CallTypeProviderComponent, CompareKeysByUnifying, CompareSourceFiles, CountConsumerGenerics,
+    CountOwnTypeParams, CountPathsInModules, DefinitionLocatorComponent, DescribeLookupTrait,
+    DescribeLookupTraitTrimmed, EraseRegions, FindAmongImplGenerics, FindCheckImplBySelfTy,
+    FindConsumerOfMarker, FindFirstUse, FixedArgumentReaderComponent, ImplHeaderReaderComponent,
+    ImplParamFinderComponent, InstantiateParam, ListImplementors, ListImplsDeclaringParam,
+    ListOrphanImpls, MatchProviderImpls, NameParamByKind, PrintAsCompiler, PrintTraitRefTrimmed,
+    PrintTyUnerased, ReadCallsFromHir, ReadCheckSupertrait, ReadContextImpls, ReadDefSpan,
+    ReadHeaderFromHir, ReadImplClauses, ReadImplGenerics, ReadImplTraitRef, ReadImplsForType,
+    ReadMisusedDependency, ReadOwnGenerics, ReadParamBounds, ReadReceiverBinding, ReadSlotsFromHir,
+    ReadTextBeforeImpl, ReadTraitGenerics, ReadTriggerOfTableParam, ReadUseItems,
+    ReceiverTypeReaderComponent, RecognizeBlanketByImpls, RecognizeByMacroDefinition,
     RecognizeCheckMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
     RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls, SearchProviderTraits,
-    WalkForParams,
+    SearchTraitFunctions, TraitBoundPrinterComponent, TraitFunctionListerComponent,
+    TraitParamListerComponent, TypeParamNamerComponent, UnifyCallWithSignature, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -105,6 +112,19 @@ delegate_components! {
         TypeParamCounterComponent: CountOwnTypeParams,
         MissingMarkerRecognizerComponent: SearchMarkerImpls,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
+        CallTypeProviderComponent: UseType<HirId>,
+        BodyCallListerComponent: ReadCallsFromHir,
+        ReceiverTypeReaderComponent: ReadReceiverBinding,
+        ImplHeaderReaderComponent: ReadImplTraitRef,
+        BoundedTypeListerComponent: ReadImplClauses,
+        TypeParamNamerComponent: NameParamByKind,
+        ImplParamFinderComponent: FindAmongImplGenerics,
+        BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
+        TraitFunctionListerComponent: SearchTraitFunctions,
+        DefinitionLocatorComponent: ReadDefSpan,
+        TraitParamListerComponent: ReadTraitGenerics,
+        FixedArgumentReaderComponent: UnifyCallWithSignature,
+        TraitBoundPrinterComponent: PrintTraitRefTrimmed,
     }
 }
 
@@ -149,5 +169,18 @@ check_components! {
         TypeParamCounterComponent,
         MissingMarkerRecognizerComponent,
         MisusedDependencyRecognizerComponent,
+        CallTypeProviderComponent,
+        BodyCallListerComponent,
+        ReceiverTypeReaderComponent,
+        ImplHeaderReaderComponent,
+        BoundedTypeListerComponent,
+        TypeParamNamerComponent,
+        ImplParamFinderComponent,
+        BlanketTraitRecognizerComponent,
+        TraitFunctionListerComponent,
+        DefinitionLocatorComponent,
+        TraitParamListerComponent,
+        FixedArgumentReaderComponent,
+        TraitBoundPrinterComponent,
     }
 }

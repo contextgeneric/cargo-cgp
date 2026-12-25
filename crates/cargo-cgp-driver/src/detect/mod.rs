@@ -12,12 +12,12 @@ mod check_tables;
 mod conflict;
 mod entry_generics;
 mod getter_copy;
-mod missing_use_provider;
 mod orphan;
 mod rejected_derive;
 mod requirement;
 mod trait_misuse;
 mod undeclared;
+mod undeclared_traits;
 mod unimported;
 mod use_type_misspelling;
 mod wiring_name;
@@ -39,12 +39,12 @@ pub use entry_generics::{
     WalkForParams,
 };
 pub use getter_copy::detect_getter_returns_non_copy;
-pub use missing_use_provider::detect_missing_use_provider;
 pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
 pub use rejected_derive::rejected_derive_enums;
 pub use requirement::{DetectedUndeclaredRequirement, detect_undeclared_requirement};
 pub use trait_misuse::*;
-pub use undeclared::{detect_composite_step_out_of_order, detect_undeclared_trait};
+pub use undeclared::*;
+pub use undeclared_traits::*;
 pub use unimported::{DetectedUnimportedAbstractType, detect_unimported_abstract_type};
 pub use use_type_misspelling::detect_use_type_misspelling;
 pub use wiring_name::*;
