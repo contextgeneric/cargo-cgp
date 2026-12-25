@@ -92,9 +92,9 @@ pub mod body_call_types {
 #[cgp_component(BodyCallLister)]
 #[use_type(HasSpanType.Span, HasBodyCallTypes.BodyCall)]
 pub trait CanListBodyCalls {
-    /// The calls in this crate whose function's name stands at `caret`, in the order of the crate's
-    /// bodies, and within a body with an outer call before those in its arguments. The calls that
-    /// one macro writes can share a place.
+    /// The calls in this crate whose function's name overlaps `caret`, in the order of the crate's
+    /// bodies, where a closure has a body of its own. Within a body, an outer call stands before
+    /// those in its arguments. The calls that one macro writes can share a place.
     ///
     /// A method call counts, and so does a call through a type, `Type::function(…)`. A call of a
     /// function by its path, or of a function in a variable, does not, and neither does a function
