@@ -1,27 +1,41 @@
-//! Recognizing the enums whose `#[derive(CgpData)]` rejected a variant.
+//! Reading from the compiler what the decision on a rejected derive asks.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/rejected-derives.md`.
 
+use cargo_cgp_facts::{HasDefIdType, HasSpanType};
+use cgp::prelude::*;
 use rustc_hir::def::DefKind;
-use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
+use rustc_span::def_id::DefId;
 
-/// The names of the local enums whose `#[derive(CgpData)]` failed on a variant, given `spans`, the
-/// spans of the derive's rejections.
-///
-/// Postcondition: each name is a local enum's that holds a variant whose name one of `spans`
-/// covers. The derive's error spans the whole variant, while the variant's own span is its name.
-pub fn rejected_derive_enums(tcx: TyCtxt<'_>, spans: &[Span]) -> Vec<String> {
-    tcx.hir_crate_items(())
-        .definitions()
-        .filter(|&local| tcx.def_kind(local) == DefKind::Enum)
-        .map(|local| local.to_def_id())
-        .filter(|&enum_did| {
-            tcx.adt_def(enum_did).variants().iter().any(|variant| {
-                let name_span = tcx.def_span(variant.def_id);
-                spans.iter().any(|&span| span.contains(name_span))
+use crate::detect::{HasLocalEnumType, LocalEnum, LocalEnumLister, LocalEnumListerComponent};
+use crate::resolve::query::HasTcx;
+
+/// Lists the enums by a scan of the crate's definitions. The compiler's span of a variant is its
+/// name.
+#[cgp_impl(new ScanLocalEnums)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasSpanType.{Span = Span},
+    HasLocalEnumType.{open LocalEnum},
+)]
+impl<'tcx> LocalEnumLister {
+    fn local_enums(&self) -> Vec<LocalEnum> {
+        let tcx = self.tcx();
+        tcx.hir_crate_items(())
+            .definitions()
+            .filter(|&local| tcx.def_kind(local) == DefKind::Enum)
+            .map(|local| local.to_def_id())
+            .map(|enum_did| LocalEnum {
+                enum_did,
+                variant_names: tcx
+                    .adt_def(enum_did)
+                    .variants()
+                    .iter()
+                    .map(|variant| tcx.def_span(variant.def_id))
+                    .collect(),
             })
-        })
-        .map(|enum_did| tcx.item_name(enum_did).to_string())
-        .collect()
+            .collect()
+    }
 }

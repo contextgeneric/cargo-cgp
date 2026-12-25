@@ -18,6 +18,7 @@ mod getter_copy;
 mod getters;
 mod orphan;
 mod rejected_derive;
+mod rejected_derives;
 mod trait_misuse;
 mod undeclared;
 mod wiring_name;
@@ -44,7 +45,8 @@ pub use entry_generics::{
 pub use getter_copy::{AskSolverForCopy, ReadCopyCallsFromHir};
 pub use getters::*;
 pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
-pub use rejected_derive::rejected_derive_enums;
+pub use rejected_derive::ScanLocalEnums;
+pub use rejected_derives::*;
 pub use trait_misuse::*;
 pub use undeclared::*;
 pub use wiring_name::*;

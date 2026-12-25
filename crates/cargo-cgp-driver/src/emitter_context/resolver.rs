@@ -32,7 +32,7 @@ impl<'tcx> DiagnosticResolver<TyCtxt<'tcx>> {
         });
         match self.resolve_or_rewrite(cx, diag) {
             Resolution::Resolved(failure)
-                if restates_rejected_derive(tcx, rejected_variant_spans, &failure.resolved) =>
+                if restates_rejected_derive(cx, rejected_variant_spans, &failure.resolved) =>
             {
                 Resolution::Drop
             }

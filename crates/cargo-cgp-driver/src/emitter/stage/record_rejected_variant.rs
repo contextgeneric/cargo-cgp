@@ -7,12 +7,12 @@ use cargo_cgp_stage::{
     CanReadDiagnostic, HasDiagnosticType, HasReshapeType, Stage, StageComponent,
 };
 use cgp::prelude::*;
-use rustc_span::Span;
 
 /// The primary spans of the variants that `#[derive(CgpData)]` rejected this compilation, so a
 /// later failure that only restates the derive's error is dropped
 /// ([`restates_rejected_derive`](super::restates_rejected_derive)).
 #[cgp_auto_getter]
+#[use_type(HasSpanType.Span)]
 pub trait HasRejectedVariantSpans {
     /// The spans, in the order recorded.
     fn rejected_variant_spans(&mut self) -> &mut Vec<Span>;
@@ -23,7 +23,7 @@ pub trait HasRejectedVariantSpans {
 /// it causes.
 #[cgp_impl(new RecordRejectedVariant)]
 #[uses(HasRejectedVariantSpans, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.{Span = Span}, HasReshapeType.Reshape)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle> {
     fn run_stage(&mut self, _handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         if Self::code(diag).is_none()
