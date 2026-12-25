@@ -3,7 +3,7 @@
 use cargo_cgp_stage::HasDiagnosticType;
 use cgp::prelude::*;
 
-use crate::emitter::stage::Resolution;
+use crate::emitter::resolution::Resolution;
 
 /// Deciding a diagnostic that no stage claimed, over a compiler handle such as `TyCtxt<'tcx>`.
 #[cgp_component(DiagnosticResolver)]

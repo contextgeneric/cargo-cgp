@@ -11,7 +11,7 @@ use crate::emitter::edit::{bound_candidate_lists, push_suggestion};
 use crate::emitter::emitter_core::{EmitterCore, HasEmitterCore, HasEmitterCoreType};
 use crate::emitter::fallback::transform_or_original;
 use crate::emitter::pipeline::apply_reshape;
-use crate::emitter::stage::Resolution;
+use crate::emitter::resolution::Resolution;
 
 /// Transforming one diagnostic: the stages, then the resolver's step, then the tail that buffers
 /// the result, over any context that holds the core.

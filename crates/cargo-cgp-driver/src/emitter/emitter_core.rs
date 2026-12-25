@@ -14,7 +14,7 @@ use crate::emitter::crate_facts::CrateFacts;
 use crate::emitter::edit::{is_question_mark_cascade, main_message_text, message_signature};
 use crate::emitter::output::{Output, lock_output};
 use crate::emitter::placement::{Placement, placement};
-use crate::emitter::stage::{Resolution, ResolvedFailure};
+use crate::emitter::resolution::{Resolution, ResolvedFailure};
 
 /// The type of the compiler's own emitter, which each context fixes for its output format.
 #[cgp_type]
