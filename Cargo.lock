@@ -255,6 +255,7 @@ dependencies = [
  "cargo-cgp-rustc-keys",
  "cargo-cgp-rustc-labels",
  "cargo-cgp-rustc-macro-impls",
+ "cargo-cgp-rustc-method-calls",
  "cargo-cgp-rustc-method-traits",
  "cargo-cgp-rustc-misdirected-impls",
  "cargo-cgp-rustc-namespaces",
@@ -781,6 +782,16 @@ dependencies = [
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
  "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-method-calls"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-caret",
+ "cargo-cgp-rustc-bodies",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-testing",
 ]
 
 [[package]]

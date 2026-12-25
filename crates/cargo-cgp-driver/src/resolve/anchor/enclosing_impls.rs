@@ -4,11 +4,10 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_caret::{CaretPlace, caret_place};
 use cargo_cgp_rustc_handle::byte_range;
 use cargo_cgp_rustc_impls::local_trait_impls;
+use cargo_cgp_rustc_method_calls::method_calls_at;
 use rustc_middle::ty::{self, Interner as _, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
-
-use crate::resolve::call_site::method_calls_at;
 
 /// The local trait-impl blocks (`impl Trait for Ty { … }`) whose source span contains one of the
 /// diagnostic's spans: the impls a wiring failure can surface inside, whether the caret lands on

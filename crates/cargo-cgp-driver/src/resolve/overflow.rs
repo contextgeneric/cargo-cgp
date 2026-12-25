@@ -3,6 +3,7 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::CallTrait;
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_method_calls::method_calls_at;
 use cargo_cgp_rustc_method_traits::traits_with_method;
 use cargo_cgp_rustc_walk::WalkOverflow;
 use cargo_cgp_rustc_wired_types::is_context_adt;
@@ -13,7 +14,7 @@ use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
 
 use crate::resolve::anchor::check_entry_obligation;
-use crate::resolve::call_site::{CallForm, method_calls_at, receiver_context, seed_from_call};
+use crate::resolve::call_site::{CallForm, receiver_context, seed_from_call};
 
 /// Finding why a lookup in the wiring never resolves.
 #[cgp_component(OverflowExplainer)]

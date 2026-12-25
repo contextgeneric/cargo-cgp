@@ -9,6 +9,7 @@ use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_components::is_consumer_trait;
 use cargo_cgp_rustc_exprs::{ExprTyper, WrittenArg, unify_call_inputs, written_args};
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_method_calls::is_about_call;
 use cargo_cgp_rustc_solver::{holds, unknowns_to_placeholders};
 use cargo_cgp_rustc_walk::{ResolveLeaves, class_for};
 use cargo_cgp_rustc_wired_types::is_context_adt;
@@ -21,8 +22,6 @@ use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _, TypingMode};
 use rustc_span::def_id::DefId;
 use rustc_span::{DUMMY_SP, Span};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
-
-use crate::resolve::call_site::is_about_call;
 
 /// The bound-call anchor: resolves a failing `where` bound of a generic function at a call that
 /// names it by path (`fail::<App>()` for `fn fail<Context: CanRaiseError<String>>()`). The
