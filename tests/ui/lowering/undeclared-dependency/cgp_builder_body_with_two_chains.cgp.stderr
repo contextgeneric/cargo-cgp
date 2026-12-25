@@ -1,0 +1,17 @@
+error[E0599]: [CGP-E072] the builder step `build_cache` runs on `WithBoth`, the output of `build_database` in the chain that `#[use_builder]` declares
+  --> src/main.rs:51:14
+   |
+51 |         self.build_cache().build_config().build_database()
+   |              ^^^^^^^^^^^
+   |
+   = help: call `build_database` first, as the chain declares
+
+error[E0599]: [CGP-E072] the builder step `build_config` runs on `WithStore`, the output of `build_cache` in the chain that `#[use_builder]` declares
+  --> src/main.rs:53:31
+   |
+53 |         self.build_database().build_config().build_cache()
+   |                               ^^^^^^^^^^^^
+   |
+   = help: call `build_cache` first, as the chain declares
+
+For more information about this error, try `rustc --explain E0599`.

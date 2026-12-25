@@ -1,0 +1,71 @@
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:22:26
+   |
+22 |     Ok(raw.parse::<u16>()?)
+   |            --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |            |
+   |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+21 | pub fn other_declared(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
+   |                                                               +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:29:26
+   |
+29 |     Ok(raw.parse::<u16>()?)
+   |            --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |            |
+   |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+28 | pub fn plain_declared(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
+   |                                                               +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:39:26
+   |
+39 |     Ok(raw.parse::<u16>()?)
+   |            --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |            |
+   |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+38 | ) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
+   |                         +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:45:12
+   |
+45 |     Ok(port?)
+   |        ----^ the trait `From<Source>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |        |
+   |        this can't be annotated with `?` because it has type `Result<_, Source>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+44 | pub fn generic_source<Source>(&self, port: Result<u16, Source>) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<Source> {
+   |                                                                                       ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:51:12
+   |
+51 |     Ok(port?)
+   |        ----^ the trait `From<&str>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |        |
+   |        this can't be annotated with `?` because it has type `Result<_, &'static str>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+50 | pub fn borrowed_source(&self, port: Result<u16, &'static str>) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<&str> {
+   |                                                                                      ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0277`.

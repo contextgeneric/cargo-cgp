@@ -1,0 +1,80 @@
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:21:34
+   |
+16 | macro_rules! parsers {
+...
+21 |             Ok(raw.parse::<$ty>()?)
+   |                                  ^
+...
+39 | parsers!(scale_question, scale_raise, scale_wrap, f64);
+   | ------------------------------------------------------ in this macro invocation
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:21:34
+   |
+16 | macro_rules! parsers {
+...
+21 |             Ok(raw.parse::<$ty>()?)
+   |                                  ^
+...
+38 | parsers!(port_question, port_raise, port_wrap, u16);
+   | --------------------------------------------------- in this macro invocation
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `port_raise` does not declare
+  --> src/main.rs:27:32
+   |
+16 | macro_rules! parsers {
+...
+27 |             raw.parse::<$ty>().raise_error()
+   |                                ^^^^^^^^^^^
+...
+38 | parsers!(port_question, port_raise, port_wrap, u16);
+   | --------------------------------------------------- in this macro invocation
+   |
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `port_raise` does not declare
+  --> src/main.rs:27:32
+   |
+16 | macro_rules! parsers {
+...
+27 |             raw.parse::<$ty>().raise_error()
+   |                                ^^^^^^^^^^^
+...
+39 | parsers!(scale_question, scale_raise, scale_wrap, f64);
+   | ------------------------------------------------------ in this macro invocation
+   |
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
+
+error[E0308]: [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `ParseIntError`
+  --> src/main.rs:33:31
+   |
+16 | macro_rules! parsers {
+...
+33 |             raw.parse::<$ty>().wrap_error("parsing")
+   |                               ^
+...
+39 | parsers!(scale_question, scale_raise, scale_wrap, f64);
+   | ------------------------------------------------------ in this macro invocation
+   |
+   = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error::<ParseIntError>(…)`
+
+error[E0308]: [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `ParseIntError`
+  --> src/main.rs:33:31
+   |
+16 | macro_rules! parsers {
+...
+33 |             raw.parse::<$ty>().wrap_error("parsing")
+   |                               ^
+...
+38 | parsers!(port_question, port_raise, port_wrap, u16);
+   | --------------------------------------------------- in this macro invocation
+   |
+   = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error::<ParseIntError>(…)`
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

@@ -1,0 +1,49 @@
+error[E0119]: conflicting implementations of trait `HasArea` for type `Vec<_>`
+  --> src/main.rs:18:11
+   |
+18 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `Vec<_>`
+...
+22 | impl<T> HasArea for Vec<T> {
+   | -------------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::vec::Vec<_>` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::vec::Vec<_>` in future versions
+
+error[E0119]: conflicting implementations of trait `HasSize` for type `Cow<'_, str>`
+  --> src/main.rs:29:11
+   |
+29 | pub trait HasSize {
+   |           ^^^^^^^ conflicting implementation for `Cow<'_, str>`
+...
+33 | impl<'a> HasSize for Cow<'a, str> {
+   | --------------------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::borrow::Cow<'_, str>` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::borrow::Cow<'_, str>` in future versions
+
+error[E0119]: conflicting implementations of trait `HasWeight` for type `Box<(dyn Fn() -> f64 + 'static)>`
+  --> src/main.rs:40:11
+   |
+40 | pub trait HasWeight {
+   |           ^^^^^^^^^ conflicting implementation for `Box<(dyn Fn() -> f64 + 'static)>`
+...
+44 | impl HasWeight for Box<dyn Fn() -> f64> {
+   | --------------------------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::boxed::Box<(dyn std::ops::Fn() -> f64 + 'static)>` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::boxed::Box<(dyn std::ops::Fn() -> f64 + 'static)>` in future versions
+
+error[E0119]: conflicting implementations of trait `HasDepth` for type `std::ops::Range<Circle>`
+  --> src/main.rs:51:11
+   |
+51 | pub trait HasDepth {
+   |           ^^^^^^^^ conflicting implementation for `std::ops::Range<Circle>`
+...
+55 | impl HasDepth for core::ops::Range<Circle> {
+   | ------------------------------------------ first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::ops::Range<Circle>` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::ops::Range<Circle>` in future versions
+
+For more information about this error, try `rustc --explain E0119`.

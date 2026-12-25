@@ -1,0 +1,80 @@
+error[E0308]: mismatched types
+  --> src/main.rs:19:9
+   |
+19 |     port.wrap_error("port")
+   |     ----^ expected `Option<u16>`, found `Result<_, _>`
+   |     |
+   |     this expression has type `Option<u16>`
+   |
+   = note: expected enum `Option<u16>`
+              found enum `Result<_, _>`
+
+error[E0308]: mismatched types
+  --> src/main.rs:25:9
+   |
+24 | pub fn wrap_in_wrong_function(&self, port: Result<u16, Error>) -> Option<u16> {
+   |                                                                   ----------- expected `Option<u16>` because of return type
+25 |     port.wrap_error("port")
+   |         ^ expected `Option<u16>`, found `Result<u16, _>`
+   |
+   = note: expected enum `Option<u16>`
+              found enum `Result<u16, _>`
+
+error[E0308]: mismatched types
+  --> src/main.rs:31:9
+   |
+30 | pub fn wrap_generic<Source>(&self, port: Result<u16, Source>) -> Result<u16, Error> {
+   |                     ------ found this type parameter
+31 |     port.wrap_error("port")
+   |         ^----------
+   |         |
+   |         expected associated type, found type parameter `Source`
+   |         arguments to this function are incorrect
+   |
+   = note: expected associated type `<__Context__ as cgp::prelude::HasErrorType>::Error`
+               found type parameter `Source`
+note: method defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+   |
+18 | pub trait CanWrapErrorWithContext<Detail> {
+...
+22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+  --> src/main.rs:40:9
+   |
+34 | #[cgp_fn]
+   | --------- expected type parameter
+35 | #[handle_error]
+36 | pub fn wrap_other_context<Other: HasErrorType>(
+   |                           ----- found type parameter
+...
+40 |     port.wrap_error("port")
+   |         ^----------
+   |         |
+   |         expected type parameter `__Context__`, found type parameter `Other`
+   |         arguments to this function are incorrect
+   |
+   = note: expected associated type `<__Context__ as cgp::prelude::HasErrorType>::Error`
+              found associated type `<Other as cgp::prelude::HasErrorType>::Error`
+   = note: a type parameter was expected, but a different one was found; you might be missing a type parameter or trait bound
+   = note: for more information, visit https://doc.rust-lang.org/book/ch10-02-traits.html#traits-as-parameters
+   = note: an associated type was expected, but a different one was found
+note: method defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+   |
+18 | pub trait CanWrapErrorWithContext<Detail> {
+...
+22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `String`
+  --> src/main.rs:46:9
+   |
+46 |     port.wrap_error("first").wrap_error("second")
+   |         ^
+   |
+   = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error::<String>(…)`
+
+For more information about this error, try `rustc --explain E0308`.

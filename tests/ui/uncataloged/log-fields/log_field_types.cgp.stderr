@@ -1,0 +1,67 @@
+error[E0277]: [CGP-E083] the log field `item` has the type `(u8, String)`, which is not a `LogValue`
+  --> src/main.rs:22:13
+   |
+22 |     log_info!(item = item; "tuple");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?item`
+
+error[E0277]: [CGP-E083] the log field `items` has the type `Vec<T>`, which is not a `LogValue`
+  --> src/main.rs:28:13
+   |
+28 |     log_info!(items = items; "list");
+   |             ^
+
+error[E0277]: [CGP-E083] the log field `item` has the abstract type `Item`, which `log_item` does not bound by `LogValue`
+  --> src/main.rs:34:13
+   |
+34 |     log_info!(item = item; "item");
+   |             ^
+   |
+   = help: bound it, as `#[uses(Iterator<Item: LogValue>)]` with `use cgp::core::log::LogValue;`, or as `#[uses(Iterator<Item: core::fmt::Debug>)]` and log it as `?item`
+
+error[E0277]: [CGP-E083] the log field `item` has the generic type `impl Debug`, which `log_opaque` does not bound by `LogValue`
+  --> src/main.rs:40:13
+   |
+40 |     log_info!(item = item; "opaque");
+   |             ^
+   |
+   = help: bound it, as `impl Debug: LogValue` with `use cgp::core::log::LogValue;`, or as `impl Debug: core::fmt::Debug` and log it as `?item`
+
+error[E0277]: the trait bound `impl std::fmt::Debug: LogValue` is not satisfied in `impl std::fmt::Debug`
+  --> src/main.rs:50:13
+   |
+43 | fn hidden() -> impl Debug {
+   |                ---------- within this `impl std::fmt::Debug`
+...
+50 |     log_info!(item = hidden(); "hidden");
+   |             ^ within `impl std::fmt::Debug`, the trait `LogValue` is not implemented for `impl std::fmt::Debug`
+   |
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+note: required because it appears within the type `impl std::fmt::Debug`
+  --> src/main.rs:43:16
+   |
+43 | fn hidden() -> impl Debug {
+   |                ^^^^^^^^^^
+   = note: required for the cast from `&impl std::fmt::Debug` to `&dyn LogValue`
+
+error[E0277]: the trait bound `<<__Context__ as HasShopType>::Shop as HasUserType>::User: LogValue` is not satisfied
+  --> src/main.rs:67:13
+   |
+67 |     log_info!(user = user; "nested");
+   |             ^ the trait `LogValue` is not implemented for `<<__Context__ as HasShopType>::Shop as HasUserType>::User`
+   |
+   = note: required for `&<<__Context__ as HasShopType>::Shop as HasUserType>::User` to implement `LogValue`
+   = note: required because it appears within the type `&<<__Context__ as HasShopType>::Shop as HasUserType>::User`
+   = note: required for the cast from `&&<<__Context__ as HasShopType>::Shop as HasUserType>::User` to `&dyn LogValue`
+
+For more information about this error, try `rustc --explain E0277`.

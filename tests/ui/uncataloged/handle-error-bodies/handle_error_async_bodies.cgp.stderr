@@ -1,0 +1,28 @@
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:19:34
+   |
+19 |     let port = raw.parse::<u16>()?;
+   |                    --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |                    |
+   |                    this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `raise_port` does not declare
+  --> src/main.rs:27:24
+   |
+27 |     raw.parse::<u16>().raise_error()
+   |                        ^^^^^^^^^^^
+   |
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
+
+error[E0308]: [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `ParseIntError`
+  --> src/main.rs:34:23
+   |
+34 |     raw.parse::<u16>().wrap_error("port")
+   |                       ^
+   |
+   = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error::<ParseIntError>(…)`
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

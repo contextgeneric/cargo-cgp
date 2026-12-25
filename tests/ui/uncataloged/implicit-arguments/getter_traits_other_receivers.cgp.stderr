@@ -1,0 +1,28 @@
+error[E0277]: [CGP-E071] the getter `buffer` returns `Vec<u8>` by value, and `Vec<u8>` is not `Copy`
+  --> src/main.rs:19:1
+   |
+19 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a reference, as `fn buffer(&self) -> &Vec<u8>`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E071] the getter `user_name` returns `String` by value, and `String` is not `Copy`
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a reference, as `fn user_name(&self) -> &str`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E071] the getter `tagged` returns `String` by value, and `String` is not `Copy`
+  --> src/main.rs:32:1
+   |
+32 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a reference, as `fn tagged(&self) -> &str`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

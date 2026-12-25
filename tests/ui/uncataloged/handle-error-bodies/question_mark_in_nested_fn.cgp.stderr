@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:19:38
+   |
+19 |         let port = raw.parse::<u16>()?;
+   |                                      ^
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+For more information about this error, try `rustc --explain E0277`.
