@@ -1,0 +1,12 @@
+error[E0220]: associated type `Error` not found for `__Context__`
+  --> src/main.rs:24:46
+   |
+18 | macro_rules! validators {
+...
+24 |                     let _error: Option<Self::Error> = None;
+   |                                              ^^^^^ associated type `Error` not found
+...
+32 | validators!(ValidateFirst, ValidateSecond);
+   | ------------------------------------------ in this macro invocation
+
+For more information about this error, try `rustc --explain E0220`.

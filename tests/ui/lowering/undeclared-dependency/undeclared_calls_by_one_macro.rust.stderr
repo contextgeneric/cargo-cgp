@@ -1,0 +1,101 @@
+error[E0599]: the method `get_count` exists for reference `&Value`, but its trait bounds were not satisfied
+  --> src/main.rs:37:28
+   |
+25 |         $first.$method() + $second.$method()
+   |                ------- due to this macro variable
+...
+37 |         both!(value, self, get_count)
+   |                            ^^^^^^^^^ method cannot be called on `&Value` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&Value: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+      `Value: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_fn]
+   | ^^^^^^^^^
+19 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `Value` with it:
+   |
+35 | impl<Value: GetCount> Greeter<Value> {
+   |           ++++++++++
+
+error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:37:28
+   |
+25 |         $first.$method() + $second.$method()
+   |                ------- due to this macro variable
+...
+37 |         both!(value, self, get_count)
+   |                            ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+      `__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_fn]
+   | ^^^^^^^^^
+19 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+34 | #[cgp_impl(new GreetContextLast)]: GetCount
+   |                                  ++++++++++
+
+error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:44:28
+   |
+25 |         $first.$method() + $second.$method()
+   |                ------- due to this macro variable
+...
+44 |         both!(self, value, get_count)
+   |                            ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+      `__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_fn]
+   | ^^^^^^^^^
+19 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+41 | #[cgp_impl(new GreetContextFirst)]: GetCount
+   |                                   ++++++++++
+
+error[E0599]: the method `get_count` exists for reference `&Value`, but its trait bounds were not satisfied
+  --> src/main.rs:44:28
+   |
+25 |         $first.$method() + $second.$method()
+   |                ------- due to this macro variable
+...
+44 |         both!(self, value, get_count)
+   |                            ^^^^^^^^^ method cannot be called on `&Value` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&Value: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+      `Value: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_fn]
+   | ^^^^^^^^^
+19 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `Value` with it:
+   |
+42 | impl<Value: GetCount> Greeter<Value> {
+   |           ++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

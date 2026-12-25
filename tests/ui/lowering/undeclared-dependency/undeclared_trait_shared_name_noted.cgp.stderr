@@ -1,0 +1,25 @@
+error[E0599]: [CGP-E030] the trait `Describe` is used but not declared as a dependency
+  --> src/main.rs:42:14
+   |
+42 |         self.describe()
+   |              ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Describe)]`
+
+error[E0599]: [CGP-E030] the trait `CanDescribe` is used but not declared as a dependency
+  --> src/main.rs:53:15
+   |
+53 |         Self::describe(self)
+   |               ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribe)]`
+
+error[E0599]: [CGP-E030] the trait `Describe` is used but not declared as a dependency
+  --> src/main.rs:65:23
+   |
+65 |         value.clone().describe()
+   |                       ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Describe)]`
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,24 @@
+error[E0599]: [CGP-E031] the inner provider `Value` is used but not imported
+  --> src/main.rs:37:16
+   |
+37 |         Value::describe(value)
+   |                ^^^^^^^^
+   |
+   = help: import it with `#[use_provider(Value: Describer)]`
+
+error[E0599]: no associated function or constant named `count_up` found for type parameter `Value` in the current scope
+  --> src/main.rs:44:16
+   |
+42 | impl<Value> Shower<Value> {
+   |      ----- associated function or constant `count_up` not found for this type parameter
+43 |     fn show(&self, value: &Value) -> String {
+44 |         Value::count_up(value).to_string()
+   |                ^^^^^^^^ associated function or constant cannot be called on `Value` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `count_up`, perhaps you need to restrict type parameter `Value` with it:
+   |
+42 | impl<Value: CountUp> Shower<Value> {
+   |           +++++++++
+
+For more information about this error, try `rustc --explain E0599`.
