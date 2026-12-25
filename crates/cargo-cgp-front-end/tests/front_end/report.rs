@@ -8,6 +8,7 @@ use cargo_cgp_front_end::{
 
 use crate::front_end::support::OsFrontEnd;
 
+// Property: an error without a cause is reported as its message after `error:`.
 #[test]
 fn an_error_without_a_cause_is_one_error_line() {
     let error = anyhow::anyhow!("no such command: `frobnicate`");
@@ -17,6 +18,7 @@ fn an_error_without_a_cause_is_one_error_line() {
     );
 }
 
+// Property: the causes follow from the outermost to the innermost, each under its own `Caused by:`.
 #[test]
 fn each_cause_follows_under_a_caused_by_of_its_own() {
     // cargo prints a cause chain this way: one `Caused by:` per cause, each indented.
@@ -35,6 +37,7 @@ fn each_cause_follows_under_a_caused_by_of_its_own() {
     );
 }
 
+// Property: every line of a cause that holds text is indented.
 #[test]
 fn a_cause_of_several_lines_is_indented_line_by_line() {
     let error = Err::<(), _>(anyhow::anyhow!("first line\n\nthird line"))

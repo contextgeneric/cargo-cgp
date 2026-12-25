@@ -28,6 +28,7 @@ fn empty_when_only_program_name() {
     assert!(strip(&["cargo-cgp"]).is_empty());
 }
 
+// Property: arguments that are all valid Unicode are given as they are, in order.
 #[test]
 fn unicode_arguments_pass_through() {
     use std::ffi::OsString;

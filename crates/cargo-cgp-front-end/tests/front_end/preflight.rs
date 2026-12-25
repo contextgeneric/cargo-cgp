@@ -245,6 +245,8 @@ fn a_driver_answer_is_compared_with_the_front_end_and_the_toolchain() {
     );
 }
 
+// Property: a missing rustup and a query that rustup refused become failures of the preflight, and
+//   any other failure of the query stays the error that it holds.
 #[test]
 fn a_toolchain_query_failure_maps_to_its_preflight_failure() {
     assert_eq!(

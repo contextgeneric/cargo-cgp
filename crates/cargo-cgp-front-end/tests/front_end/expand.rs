@@ -158,6 +158,7 @@ fn only_this_user_can_enter_the_directory() {
     let _ = fs::remove_dir_all(&parent);
 }
 
+// Property: `take_item` gives the path of `--item X` and of `--item=X`, and forwards the rest.
 #[test]
 fn takes_the_item_filter_in_either_form() {
     let (forwarded, item) =
@@ -170,6 +171,7 @@ fn takes_the_item_filter_in_either_form() {
     assert_eq!(item.as_deref(), Some("shapes"));
 }
 
+// Property: arguments without `--item` are forwarded as they are, in order.
 #[test]
 fn everything_else_is_forwarded_untouched() {
     let given = args(&["-p", "app", "--lib", "--features", "extra"]);
@@ -179,6 +181,7 @@ fn everything_else_is_forwarded_untouched() {
     assert!(item.is_none());
 }
 
+// Property: a word without the flag is never read as the path.
 #[test]
 fn a_bare_word_is_left_to_cargo() {
     // A positional cannot be told from a cargo flag's value (`--bin release` names a binary), so
@@ -189,6 +192,7 @@ fn a_bare_word_is_left_to_cargo() {
     assert!(item.is_none());
 }
 
+// Property: an `--item` with no path, or with an empty one, is an error.
 #[test]
 fn an_item_filter_without_a_path_says_what_it_needs() {
     for bad in [vec!["--item"], vec!["--item="], vec!["--lib", "--item"]] {
@@ -202,6 +206,7 @@ fn an_item_filter_without_a_path_says_what_it_needs() {
     }
 }
 
+// Property: a second `--item` is an error that names both paths.
 #[test]
 fn a_repeated_item_filter_says_what_to_do_in_a_help() {
     let error = OsFrontEnd::take_item(&args(&["--item", "a", "--item", "b"])).unwrap_err();
@@ -211,6 +216,7 @@ fn a_repeated_item_filter_says_what_to_do_in_a_help() {
     );
 }
 
+// Property: a path may start at the crate, and is given as it was written.
 #[test]
 fn a_crate_rooted_item_path_is_accepted() {
     // The front-end only checks the shape; the driver's parser strips the prefix.
@@ -224,6 +230,7 @@ fn a_crate_rooted_item_path_is_accepted() {
     }
 }
 
+// Property: a path that is not identifiers joined by `::` is an error that names it.
 #[test]
 fn a_malformed_item_path_names_the_path() {
     // Rejected here rather than after a build, so a typo costs nothing.

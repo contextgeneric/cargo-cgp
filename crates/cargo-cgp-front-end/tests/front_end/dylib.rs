@@ -7,6 +7,7 @@ use cargo_cgp_front_end::{CanJoinDylibPath, CanReportError as _, DYLIB_PATH_VAR}
 
 use crate::front_end::support::OsFrontEnd;
 
+// Property: the given directory comes first, and the existing entries follow in their order.
 #[test]
 fn the_sysroot_library_comes_first() {
     let existing = std::env::join_paths(["/usr/lib", "/opt/lib"]).unwrap();
@@ -23,12 +24,14 @@ fn the_sysroot_library_comes_first() {
     );
 }
 
+// Property: without existing entries, the search path is the given directory alone.
 #[test]
 fn an_unset_search_path_holds_the_sysroot_library_alone() {
     let joined = OsFrontEnd::dylib_search_path(Path::new("/sysroot/lib"), None).unwrap();
     assert_eq!(joined, OsString::from("/sysroot/lib"));
 }
 
+// Property: a directory that cannot be one entry of the list is an error that names it.
 #[cfg(unix)]
 #[test]
 fn a_directory_holding_the_separator_is_an_error() {

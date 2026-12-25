@@ -4,6 +4,7 @@ pub mod dispatch;
 pub mod driver_path;
 pub mod dylib;
 pub mod environment;
+pub mod error_type;
 pub mod exit;
 pub mod expand;
 pub mod forwarded_flag;

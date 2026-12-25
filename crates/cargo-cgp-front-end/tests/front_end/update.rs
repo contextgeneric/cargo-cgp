@@ -33,6 +33,7 @@ not json
     assert_eq!(parse_versions(body), versions(&["0.1.0", "0.2.0"]));
 }
 
+// Property: from a stable version, `select_update` gives the highest stable version above it.
 #[test]
 fn stable_install_updates_to_the_highest_stable_ignoring_prereleases() {
     // The core requirement: v0.1.0 → v0.1.1, never v0.1.2-alpha.
@@ -43,6 +44,7 @@ fn stable_install_updates_to_the_highest_stable_ignoring_prereleases() {
     );
 }
 
+// Property: from a stable version, a pre-release is never given, also when nothing else is newer.
 #[test]
 fn stable_install_with_only_prereleases_ahead_does_not_update() {
     // A higher pre-release exists but no newer stable: stay put.
@@ -50,6 +52,7 @@ fn stable_install_with_only_prereleases_ahead_does_not_update() {
     assert_eq!(OsFrontEnd::select_update(&vs, "0.1.0").unwrap(), None);
 }
 
+// Property: from a pre-release, the release that it previewed counts as newer.
 #[test]
 fn prerelease_install_updates_to_the_release_it_previewed() {
     // v0.1.0-alpha → v0.1.0: semver orders the release above its own pre-release, and a
@@ -61,6 +64,7 @@ fn prerelease_install_updates_to_the_release_it_previewed() {
     );
 }
 
+// Property: from a pre-release, `select_update` gives the highest version above it, of either kind.
 #[test]
 fn prerelease_install_updates_to_the_highest_version_of_either_kind() {
     // A pre-release install takes the newest version, whichever kind it is.
@@ -76,6 +80,7 @@ fn prerelease_install_updates_to_the_highest_version_of_either_kind() {
     );
 }
 
+// Property: from a pre-release, a version that is not above it is never given.
 #[test]
 fn prerelease_install_never_moves_to_an_older_version() {
     // Taking any kind of version must not turn into a downgrade.
@@ -83,6 +88,7 @@ fn prerelease_install_never_moves_to_an_older_version() {
     assert_eq!(OsFrontEnd::select_update(&vs, "0.1.0-alpha").unwrap(), None);
 }
 
+// Property: from a stable version, a version that is not above it is never given.
 #[test]
 fn no_newer_version_does_not_update() {
     let vs = versions(&["0.1.0", "0.0.9"]);
@@ -94,6 +100,8 @@ fn no_newer_version_does_not_update() {
     );
 }
 
+// Property: a current version that `semver` cannot read is an error that names it, with `semver`'s
+//   own as the cause.
 #[test]
 fn invalid_current_version_errors() {
     let error = OsFrontEnd::select_update(&versions(&["0.1.0"]), "not-a-version").unwrap_err();
