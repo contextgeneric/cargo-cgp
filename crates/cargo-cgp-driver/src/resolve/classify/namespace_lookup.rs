@@ -2,13 +2,12 @@
 
 use cargo_cgp_facts::{HasTraitRefType, HasTyType};
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_namespaces::is_namespace_lookup_trait;
 use cargo_cgp_wiring::{
     HasNamespaceLookupType, NamespaceLookup, NamespaceLookupReader, NamespaceLookupReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty};
-
-use crate::resolve::query::is_namespace_lookup_trait;
 
 /// Reads the key and the table off the types of the bound.
 #[cgp_impl(new ReadLookupOfBound)]

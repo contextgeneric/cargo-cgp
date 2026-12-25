@@ -2,7 +2,7 @@
 
 use cargo_cgp_facts::CanRecognizeNamespace as _;
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_namespaces::support::{trait_named, with_subject};
 
 /// Namespaces with an entry for a component, with one for a path, with a parent alone, with
 /// neither, with a parent of CGP's, with an entry for another type alone, and with an empty parent,

@@ -8,7 +8,5 @@
 //! crates, a context, and the type-level spines.
 
 mod context;
-mod namespace_trait;
 
 pub use context::*;
-pub use namespace_trait::*;
