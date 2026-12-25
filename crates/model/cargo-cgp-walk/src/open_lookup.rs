@@ -8,8 +8,9 @@ use cgp::prelude::*;
 #[use_type(HasObligationType.Obligation)]
 pub trait CanTrimOpenLookup {
     /// The look-up `lookup` by a key that the program can write an entry for. When its key is a
-    /// path that ends in types which the call leaves open, that is the path before them, since an
-    /// entry there answers for each of those types. Otherwise it is `lookup` itself.
+    /// path that ends in types which the call leaves open, as a whole or in part, that is the path
+    /// before them, since an entry there answers for each of those types. Otherwise it is `lookup`
+    /// itself.
     ///
     /// It is `lookup` itself also when some entry could answer it for one type and not for another.
     /// The shorter path would then name an entry as missing that is there.

@@ -199,14 +199,15 @@ fn replace_u8<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, other: Ty<'tcx>) -> Ty<'tcx
 }
 
 // Property: a look-up that `App` misses names its key. When the call leaves the end of a path open,
-//   the path ends before it, unless an entry could answer the look-up for some type. No other
-//   requirement is such a look-up.
+//   as a whole or inside a type, the path ends before it, unless an entry could answer the look-up
+//   for some type. No other requirement is such a look-up.
 #[test]
 fn a_missing_look_up_names_what_an_entry_could_have() {
-    let subject = "Subject = (App, Held, Unwired, Route<u8>, Other<u8>, OtherPrefix)";
+    let subject =
+        "Subject = (App, Held, Unwired, Route<u8>, Other<u8>, Other<Vec<u8>>, OtherPrefix)";
     with_subject(SHOP, subject, |cx, tuple, _| {
-        let [app, plain, unwired, route, other, prefix] = tuple.tuple_fields()[..] else {
-            panic!("the alias has six types");
+        let [app, plain, unwired, route, other, inside, prefix] = tuple.tuple_fields()[..] else {
+            panic!("the alias has seven types");
         };
         let open = |path| replace_u8(cx.tcx, path, unknown(cx.tcx));
         let look_up = |owner, key| clause(cx, "DelegateComponent", &[owner, key]);
@@ -215,6 +216,7 @@ fn a_missing_look_up_names_what_an_entry_could_have() {
             (unwired, unwired),
             (open(route), open(route)),
             (open(other), prefix),
+            (open(inside), prefix),
         ] {
             let found = missing_context_wiring(cx, look_up(app, key), app);
             assert_eq!(found, Some(look_up(app, named)), "{key}");

@@ -161,7 +161,8 @@ fn a_type_can_be_a_context_by_its_definition_or_its_wiring() {
 
 /// `ShowPlain` names the consumer trait in its impl, as `#[cgp_impl]` writes such a header. So do
 /// `ShowTwice`, by two impls, and `ShowOwn`, beside an impl of the provider trait. `ShowPart` takes
-/// a type of its own, and `ShowByHand` calls its context by another name.
+/// a type of its own, and `ShowByHand` calls its context by another name. The impl of `ShowOne` is
+/// for one of its instances.
 const MISDIRECTED: &str = "\
     #[cgp_component(Shower)]\n\
     pub trait CanShow<T> { fn show(&self); }\n\
@@ -183,13 +184,16 @@ const MISDIRECTED: &str = "\
     impl<__Context__, T> CanShow<(__Context__, T)> for ShowPart { fn show(&self) {} }\n\
     pub struct ShowByHand;\n\
     impl<C> CanShow<(u8, C)> for ShowByHand { fn show(&self) {} }\n\
+    pub struct ShowOne<T>(pub T);\n\
+    impl<__Context__> CanShow<(u8, __Context__)> for ShowOne<u16> { fn show(&self) {} }\n\
     #[cgp_impl(new ShowOwn)]\n\
     impl Shower<u8> { fn show(&self) {} }\n\
     impl<__Context__> CanShow<(u8, __Context__)> for ShowOwn { fn show(&self) {} }";
 
 // Property: the impl of a provider that names the consumer trait gives its bounds for the context,
 //   without their lifetimes, and the associated type that is another one. It does only for a
-//   provider trait on a provider that has exactly one such impl and none of the provider trait.
+//   provider trait on a provider that serves another type, and that has exactly one such impl, for
+//   its own arguments, and none of the provider trait.
 #[test]
 fn a_misdirected_impl_says_what_its_provider_needs() {
     let plain = [
@@ -199,6 +203,7 @@ fn a_misdirected_impl_says_what_its_provider_needs() {
         "App: Sized",
     ];
     let right = ["App: HasUnit", "App: Sized"];
+    let one = ["App: Sized"];
     for (name, types, bounds, unit) in [
         ("Shower", "ShowPlain, App, u8", Some(&plain[..]), Some("u8")),
         ("Shower", "ShowRight, App, u8", Some(&right[..]), None),
@@ -208,6 +213,8 @@ fn a_misdirected_impl_says_what_its_provider_needs() {
         ("Shower", "ShowPart, App, u8", None, None),
         ("Shower", "ShowByHand, App, u8", None, None),
         ("Shower", "ShowOwn, App, u8", None, None),
+        ("Shower", "ShowOne<u16>, App, u8", Some(&one[..]), None),
+        ("Shower", "ShowOne<u8>, App, u8", None, None),
         ("Shower", "App, App, u8", None, None),
         ("Shower", "Vec<u8>, App, u8", None, None),
     ] {

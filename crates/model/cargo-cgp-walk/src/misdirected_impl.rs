@@ -15,9 +15,11 @@ pub trait CanReadMisdirectedImpl {
     /// [`CanReadImplObligations`](cargo_cgp_facts::CanReadImplObligations) gives, with their
     /// lifetimes erased.
     ///
-    /// `None` unless `obligation` is a provider trait on a struct or an enum that the program
-    /// defines, which has no impl of that trait itself, and exactly one `#[cgp_impl]` impl of the
-    /// component's consumer trait. The only type parameter of that impl is its context.
+    /// `None` unless `obligation` is a provider trait on a type that the program defines, and asks
+    /// it to serve another type than itself. The type has no impl of that trait for any of its
+    /// arguments, and exactly one `#[cgp_impl]` impl of the component's consumer trait that is
+    /// generic over its context and over lifetimes alone. That impl is for the type with the
+    /// arguments that `obligation` gives it.
     fn misdirected_obligations(&self, obligation: Obligation) -> Option<Vec<Obligation>>;
 
     /// An associated type that such an impl requires to be another type than it is, or `None` when
