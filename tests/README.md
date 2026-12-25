@@ -88,10 +88,11 @@ Five more directives are used where they apply:
 - `//@rewrites-falsely: <reason>`: a `pass-through/` fixture whose output still differs from plain
   rustc's, for a fix still to come or a documented limitation; its snapshots pin today's output, and
   a fix that closes the difference removes the marker.
-- `//@varies-under-threads: <reason>`: a fixture whose own compiler output rustc varies between
-  runs when its front end runs on several threads, such as a query cycle that starts from whichever
-  item a thread reached first; a run under `--threads` other than one skips the tool's snapshots
-  for it and keeps its checks.
+- `//@varies-under-threads: <reason>`: a fixture whose output varies between runs when rustc's front
+  end runs on several threads, such as a query cycle that starts from whichever item a thread
+  reached first, or two errors that the tool cannot order, of which it reports the one that arrives
+  first; a run under `--threads` other than one skips the tool's snapshots for it and keeps its
+  checks.
 - `//@json`: also run the JSON pass.
 - `//@env: <KEY>=<VALUE>`: set an environment variable for the tool's runs. A `robustness/`
   fixture sets `RUSTFLAGS=-Ztreat-err-as-bug=2` this way to make the compiler crash.
