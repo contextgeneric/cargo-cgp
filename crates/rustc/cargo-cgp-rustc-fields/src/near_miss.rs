@@ -8,7 +8,7 @@ use cgp::prelude::*;
 use rustc_hir::def::CtorKind;
 use rustc_middle::ty::{self, Ty};
 
-use crate::resolve::classify::has_named_fields;
+use crate::has_named_fields;
 
 /// A named field of `owner`'s struct whose name is a likely slip of the missing `field`, such as
 /// `first_name` for `frist_name`. `None` when `owner` is not a struct or carries no such field.

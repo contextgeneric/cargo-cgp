@@ -8,8 +8,7 @@ use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 
-use crate::driver::causes::obligation;
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_fields::support::{obligation, trait_named, with_subject};
 
 /// `own` has the program's own types of the getters' names, and `Lent` has a lifetime.
 const SHOP: &str = "use cgp::core::component::UseContext;\n\
@@ -97,7 +96,7 @@ fn a_copy_bound_gives_the_type_that_is_known() {
     }
 }
 
-// Concern: a call can leave the type of a field open, which the driver carries as a placeholder.
+// Concern: a call can leave the type of a field open, which the tool carries as a placeholder.
 // Handled: it is an answer, which a message writes as `_`.
 #[test]
 fn an_open_type_is_a_copied_type() {

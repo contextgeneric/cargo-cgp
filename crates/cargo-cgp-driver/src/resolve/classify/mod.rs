@@ -9,18 +9,14 @@
 //! what it needs. `fact_wiring` wires these answers on the context, and the other modules give
 //! them, those on a fix in `fix`.
 
-mod copied_field;
 mod data;
 mod dispatch_payload;
 mod error_kind;
 mod fact_wiring;
-mod field;
 mod fix;
 mod leaf;
 
-pub use copied_field::*;
 pub use data::*;
 pub use dispatch_payload::*;
 pub use error_kind::*;
-pub use field::*;
 pub use fix::*;

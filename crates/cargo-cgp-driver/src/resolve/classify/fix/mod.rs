@@ -2,11 +2,7 @@
 //! one decision, or for a few that share a subject.
 
 mod dispatch_mismatch;
-mod near_miss;
-mod required_type;
 mod similar_variant;
 
 pub use dispatch_mismatch::*;
-pub use near_miss::*;
-pub use required_type::*;
 pub use similar_variant::*;

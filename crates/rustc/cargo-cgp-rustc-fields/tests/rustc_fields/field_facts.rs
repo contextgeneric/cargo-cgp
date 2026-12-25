@@ -14,8 +14,7 @@ use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::causes::obligation;
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_fields::support::{obligation, trait_named, with_subject};
 
 /// `Lent` is a struct with a lifetime.
 const SHOP: &str = "use cgp::core::field::traits::{HasField, HasFieldMut};\n\
@@ -225,7 +224,7 @@ fn only_a_position_of_a_tuple_struct_has_an_index() {
 
 // Property: the required type is that of the impl which matches the obligation above, one for the
 //   type itself before one for every type. An impl that gives the field another tag has none.
-// Concern: a call can leave a type open, which the driver carries as a placeholder, and the impl
+// Concern: a call can leave a type open, which the tool carries as a placeholder, and the impl
 //   can pass it on to the field.
 // Handled: such a type gives no answer.
 #[test]
