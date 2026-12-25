@@ -23,8 +23,9 @@ pub trait CanExplainOverflow {
     ///
     /// - `None`: no check entry or consumer-method call sits at the span, so nothing says why the
     ///   lookup overflowed.
-    /// - `Claim::Drop`: the overflow follows from something other than the wiring, such as a type
-    ///   the compiler could not resolve.
+    /// - `Claim::Drop`: the wiring of the obligation shows no reason. The overflow then follows
+    ///   from something else, such as a type the compiler could not resolve, or the obligation
+    ///   holds a type parameter, whose wiring is not read.
     /// - `Claim::Take`: the lookup meets an obligation again, or grows, as the reason says.
     ///
     /// Precondition: that of [`resolve_anchor`](crate::resolve::CanResolveAnchor::resolve_anchor).
@@ -35,8 +36,8 @@ pub trait CanExplainOverflow {
     ) -> Option<Claim<WiringOverflow>>;
 }
 
-/// Walks the obligation until a guard cuts the walk, which is the reason, or until it reaches its
-/// leaves, when the wiring is not at fault.
+/// Walks the obligation, as [`walk_overflow`](WalkOverflow::walk_overflow) does: the guard that
+/// cuts the walk is the reason.
 #[cgp_impl(new WalkFromCaret)]
 #[uses(HasTcx<'tcx>, WalkOverflow<'tcx>)]
 impl<'tcx> OverflowExplainer {
