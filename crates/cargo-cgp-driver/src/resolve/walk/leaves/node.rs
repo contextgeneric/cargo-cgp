@@ -101,7 +101,7 @@ pub fn guard_cut<'tcx>(
     // Depth cap: a divergent wiring the cycle guard cannot catch (obligations that keep growing
     // without repeating) is cut here. The cut flags the subtree incomplete so it is never cached.
     if depth > MAX_DEPTH {
-        return Some(SubResult::cut(growing_lookup(cx.tcx, prefix)));
+        return Some(SubResult::cut(growing_lookup(cx, prefix)));
     }
 
     // Cycle guard: if this exact obligation already appears among its own ancestors, the wiring
@@ -116,7 +116,7 @@ pub fn guard_cut<'tcx>(
         return Some(SubResult::cut(WiringOverflow::Cycle {
             closing: parent.and_then(|parent| {
                 let grandparent = prefix.len().checked_sub(2).map(|at| prefix[at]);
-                provider_step(cx.tcx, grandparent, parent, erased)
+                provider_step(cx, grandparent, parent, erased)
             }),
         }));
     }

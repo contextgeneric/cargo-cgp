@@ -3,13 +3,15 @@
 use cargo_cgp_cause::{DepNode, Subject};
 use cargo_cgp_facts::{
     CanReadBoundParts as _, CanReadDispatchStep as _, CanReadDispatchWalk as _,
-    CanReadTraitRef as _, HasObligationType, HasTyType,
+    CanReadTraitRef as _, HasObligationType, HasTraitRefType, HasTyType,
 };
 use cargo_cgp_item_names::{
     CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
     REDIRECT_LOOKUP_TYPE,
 };
-use cargo_cgp_walk::{ObligationLabeler, ObligationLabelerComponent};
+use cargo_cgp_walk::{
+    ObligationLabeler, ObligationLabelerComponent, TraitRenderer, TraitRendererComponent,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
@@ -247,5 +249,16 @@ pub fn dispatch_step_hop<'tcx>(
 impl<'tcx> ObligationLabeler {
     fn label_obligation(&self, obligation: Obligation, context: Ty) -> Option<DepNode> {
         label_for(self.tcx(), obligation, context)
+    }
+}
+
+/// Writes the trait's name with its arguments, as [`trait_generics`] writes them.
+#[cgp_impl(new RenderTraitGenerics)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
+impl<'tcx> TraitRenderer {
+    fn render_trait(&self, bound: TraitRef, skip: usize) -> String {
+        let name = self.tcx().item_name(bound.def_id);
+        format!("{name}{}", trait_generics(self.tcx(), bound, skip))
     }
 }

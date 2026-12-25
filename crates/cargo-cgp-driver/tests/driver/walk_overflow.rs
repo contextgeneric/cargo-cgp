@@ -46,7 +46,7 @@ fn check_step(chain: [Bound<'_>; 3], expected: Option<OverflowStep>) {
             .collect();
         let parent = nodes[1].expect("a parent").skip_binder().trait_ref;
         let required = nodes[2].expect("a requirement");
-        let found = with_forced_trimmed_paths!(provider_step(cx.tcx, nodes[0], parent, required));
+        let found = with_forced_trimmed_paths!(provider_step(cx, nodes[0], parent, required));
         assert_eq!(found, expected, "{chain:?}");
     });
 }
@@ -87,7 +87,7 @@ fn check_growing(chain: &[Bound<'_>], larger: Option<&str>, growing: Option<Over
         let nodes: Vec<_> = std::iter::zip(chain, tuple.tuple_fields())
             .map(|((name, _), types)| clause(cx, name, types.tuple_fields()))
             .collect();
-        let found = with_forced_trimmed_paths!(growing_lookup(cx.tcx, &nodes));
+        let found = with_forced_trimmed_paths!(growing_lookup(cx, &nodes));
         let expected = WiringOverflow::Growing {
             larger: larger.map(str::to_owned),
             growing,

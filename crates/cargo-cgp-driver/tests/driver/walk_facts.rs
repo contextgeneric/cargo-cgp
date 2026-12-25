@@ -1,10 +1,12 @@
 //! What the compiler's context answers to the questions that the walk alone asks.
 
 use cargo_cgp_driver::resolve::RustcCx;
+use cargo_cgp_facts::CanReadTraitRef as _;
 use cargo_cgp_walk::{
     CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _, CanReadMisdirectedImpl as _,
     CanRecognizeContext as _, CanRecognizeFieldAccess as _, CanRecognizeOpenType as _,
-    CanRecognizeProviderCheck as _, CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
+    CanRecognizeProviderCheck as _, CanRecognizeRedirectLookup as _, CanRecognizeTableLookup as _,
+    CanRecognizeTypeError as _, CanRenderTrait as _,
 };
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty, Upcast as _};
@@ -226,4 +228,46 @@ fn a_misdirected_impl_says_what_its_provider_needs() {
             },
         );
     }
+}
+
+// Property: exactly the `RedirectLookup` of CGP looks an entry up along a path.
+#[test]
+fn only_the_redirect_lookup_of_cgp_follows_a_path() {
+    let items = "use cgp::core::component::RedirectLookup;\n\
+                 pub mod own { pub struct RedirectLookup<A, B>(pub A, pub B); }\n\
+                 pub struct App;\n\
+                 pub type Route = Path!(@shop);";
+    for (ty, expected) in [
+        ("RedirectLookup<App, Route>", true),
+        ("own::RedirectLookup<App, Route>", false),
+        ("&'static RedirectLookup<App, Route>", false),
+        ("App", false),
+    ] {
+        with_subject(items, &format!("Subject = {ty}"), |cx, ty, _| {
+            assert_eq!(cx.is_redirect_lookup(ty), expected, "`{ty}`");
+        });
+    }
+}
+
+// Property: a trait reads as its name with the arguments after the skipped types. A lifetime is not
+//   skipped, wherever the types start, and a list of types reads as its macro.
+#[test]
+fn a_trait_reads_with_the_arguments_that_are_not_skipped() {
+    let items = "pub trait CanLend<'a, C, T> {}\npub trait CanGreet {}\npub struct App;";
+    let subject = "Subject = (App, App, Product![u8])";
+    with_subject(items, subject, |cx, tuple, _| {
+        let types = tuple.tuple_fields();
+        for (name, count, skip, expected) in [
+            ("CanLend", 3, 0, "CanLend<App, '_, App, Product![u8]>"),
+            ("CanLend", 3, 1, "CanLend<'_, App, Product![u8]>"),
+            ("CanLend", 3, 2, "CanLend<'_, Product![u8]>"),
+            ("CanLend", 3, 3, "CanLend<'_>"),
+            ("CanGreet", 1, 1, "CanGreet"),
+            ("CanGreet", 1, 2, "CanGreet"),
+        ] {
+            let bound = cx.trait_ref_of(clause(cx, name, &types[..count]));
+            let found = with_forced_trimmed_paths!(cx.render_trait(bound, skip));
+            assert_eq!(found, expected, "`{name}` after {skip} types");
+        }
+    });
 }

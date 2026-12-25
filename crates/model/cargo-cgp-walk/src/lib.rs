@@ -9,6 +9,7 @@ mod machinery;
 mod misdirected_impl;
 mod open_lookup;
 mod projection_mismatch;
+mod rendered_trait;
 mod unsettled;
 
 pub use context::{CanRecognizeContext, ContextRecognizer, ContextRecognizerComponent};
@@ -20,9 +21,10 @@ pub use identity::{
 };
 pub use label::{CanLabelObligation, ObligationLabeler, ObligationLabelerComponent};
 pub use machinery::{
-    CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup,
-    FieldAccessRecognizer, FieldAccessRecognizerComponent, ProviderCheckRecognizer,
-    ProviderCheckRecognizerComponent, TableLookupRecognizer, TableLookupRecognizerComponent,
+    CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeRedirectLookup,
+    CanRecognizeTableLookup, FieldAccessRecognizer, FieldAccessRecognizerComponent,
+    ProviderCheckRecognizer, ProviderCheckRecognizerComponent, RedirectLookupRecognizer,
+    RedirectLookupRecognizerComponent, TableLookupRecognizer, TableLookupRecognizerComponent,
 };
 pub use misdirected_impl::{
     CanReadMisdirectedImpl, MisdirectedImplReader, MisdirectedImplReaderComponent,
@@ -31,6 +33,7 @@ pub use open_lookup::{CanTrimOpenLookup, OpenLookupTrimmer, OpenLookupTrimmerCom
 pub use projection_mismatch::{
     CanFindProjectionMismatch, ProjectionMismatchFinder, ProjectionMismatchFinderComponent,
 };
+pub use rendered_trait::{CanRenderTrait, TraitRenderer, TraitRendererComponent};
 pub use unsettled::{
     CanRecognizeOpenType, CanRecognizeTypeError, OpenTypeRecognizer, OpenTypeRecognizerComponent,
     TypeErrorRecognizer, TypeErrorRecognizerComponent,

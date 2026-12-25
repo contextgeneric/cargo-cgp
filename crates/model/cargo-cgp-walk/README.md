@@ -58,7 +58,8 @@ These are the questions:
 
 - **CGP's own traits:** `CanRecognizeTableLookup` asks whether a trait looks an entry up in a type's
   wiring, `CanRecognizeProviderCheck` whether it only checks that a provider can be used, and
-  `CanRecognizeFieldAccess` whether it reads a field.
+  `CanRecognizeFieldAccess` whether it reads a field. `CanRecognizeRedirectLookup` asks whether a
+  provider only looks the entry up elsewhere.
 - **Contexts:** `CanRecognizeContext` asks whether a type can have wiring of its own, so that a
   requirement on it is followed there.
 - **Nodes that it has met:** `CanEraseLifetimes` leaves out what two equal requirements may differ
@@ -75,7 +76,8 @@ These are the questions:
 - **Providers written for the wrong trait:** `CanReadMisdirectedImpl` asks what a provider needs
   whose impl names the consumer trait in place of the provider trait.
 - **Steps to the cause:** `CanLabelObligation` asks what a requirement reads as in the chain that
-  `cargo-cgp` prints, which leaves out the steps of CGP's machinery.
+  `cargo-cgp` prints, which leaves out the steps of CGP's machinery. `CanRenderTrait` asks how a
+  trait with its arguments reads there.
 
 In `cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
 there.

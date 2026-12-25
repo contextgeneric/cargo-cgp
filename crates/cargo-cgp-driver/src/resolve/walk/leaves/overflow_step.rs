@@ -1,10 +1,15 @@
 //! Naming why a walk was cut: the provider step and the lookup that grows.
 
+use cargo_cgp_facts::{
+    CanPrintTy as _, CanReadBoundParts as _, CanReadComponentKey as _, CanReadProviderContext as _,
+    CanReadTraitRef as _,
+};
+use cargo_cgp_walk::{CanRecognizeRedirectLookup as _, CanRenderTrait as _};
 use cargo_cgp_wiring_overflow::{OverflowStep, WiringOverflow};
-use rustc_middle::ty::{self, TyCtxt};
+use rustc_middle::ty;
 
-use crate::resolve::label::{redirect_lookup_args, trait_generics};
-use crate::resolve::query::is_provider_trait;
+use crate::resolve::ctx::RustcCx;
+use crate::resolve::walk::asked_parts;
 
 /// The provider step `parent` that requires `required`, when `parent` is the provider-trait
 /// obligation of a provider a wiring entry chose (not the context's delegation routing, whose
@@ -15,41 +20,29 @@ use crate::resolve::query::is_provider_trait;
 /// context argument, since `required` can be on another type: a lookup that grows in the type the
 /// consumer trait is required of.
 pub fn provider_step<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     grandparent: Option<ty::PolyTraitClause<'tcx>>,
     parent: ty::TraitRef<'tcx>,
     required: ty::PolyTraitClause<'tcx>,
 ) -> Option<OverflowStep> {
-    let required = required.skip_binder().trait_ref;
-    if !is_provider_trait(tcx, parent.def_id) {
+    let provider = cx.bound_parts(parent);
+    cx.component_key_of(provider.trait_did)?;
+    let context = cx.provider_context(parent)?;
+    if provider.owner == context {
         return None;
     }
-    let context = parent.args.types().nth(1)?;
-    if parent.self_ty() == context {
-        return None;
-    }
-    let routing = grandparent?.skip_binder().trait_ref;
-    let chosen_by_entry = routing.def_id == parent.def_id
-        && (routing.self_ty() == context || redirect_lookup_args(tcx, routing.self_ty()).is_some());
+    let routing = asked_parts(cx, grandparent?);
+    let chosen_by_entry = routing.trait_did == provider.trait_did
+        && (routing.owner == context || cx.is_redirect_lookup(routing.owner));
     if !chosen_by_entry {
         return None;
     }
     Some(OverflowStep {
-        provider: tcx
-            .erase_and_anonymize_regions(parent.self_ty())
-            .to_string(),
-        provider_trait: format!(
-            "{}{}",
-            tcx.item_name(parent.def_id),
-            trait_generics(tcx, parent, 2)
-        ),
-        context: context.to_string(),
-        requires: format!(
-            "{}{}",
-            tcx.item_name(required.def_id),
-            trait_generics(tcx, required, 1)
-        ),
-        required_of: required.self_ty().to_string(),
+        provider: cx.print_ty(provider.owner),
+        provider_trait: cx.render_trait(parent, 2),
+        context: cx.print_ty(context),
+        requires: cx.render_trait(cx.trait_ref_of(required), 1),
+        required_of: cx.print_ty(asked_parts(cx, required).owner),
     })
 }
 
@@ -59,13 +52,14 @@ pub fn provider_step<'tcx>(
 /// and arguments when it grows in its arguments (`CanShow<Vec<u32>>`), and by its `Self` type when
 /// the `Self` type grows (`Vec<u32>`).
 pub fn growing_lookup<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     prefix: &[ty::PolyTraitClause<'tcx>],
 ) -> WiringOverflow {
+    let trait_of = |at: &ty::PolyTraitClause<'tcx>| asked_parts(cx, *at).trait_did;
     let larger = prefix.iter().enumerate().find_map(|(at, first)| {
         prefix[at + 1..]
             .iter()
-            .position(|later| later.def_id() == first.def_id() && later != first)
+            .position(|later| trait_of(later) == trait_of(first) && later != first)
             .map(|offset| (at, at + 1 + offset))
     });
     let Some((first, larger)) = larger else {
@@ -74,23 +68,19 @@ pub fn growing_lookup<'tcx>(
             growing: None,
         };
     };
-    let larger_ref = prefix[larger].skip_binder().trait_ref;
-    let grows_in_self = larger_ref.self_ty() != prefix[first].skip_binder().self_ty();
+    let larger_on = asked_parts(cx, prefix[larger]).owner;
+    let grows_in_self = larger_on != asked_parts(cx, prefix[first]).owner;
     WiringOverflow::Growing {
         larger: Some(if grows_in_self {
-            larger_ref.self_ty().to_string()
+            cx.print_ty(larger_on)
         } else {
-            format!(
-                "{}{}",
-                tcx.item_name(larger_ref.def_id),
-                trait_generics(tcx, larger_ref, 1)
-            )
+            cx.render_trait(cx.trait_ref_of(prefix[larger]), 1)
         }),
         growing: prefix[..larger].split_last().and_then(|(parent, above)| {
             provider_step(
-                tcx,
+                cx,
                 above.last().copied(),
-                parent.skip_binder().trait_ref,
+                cx.trait_ref_of(*parent),
                 prefix[larger],
             )
         }),
