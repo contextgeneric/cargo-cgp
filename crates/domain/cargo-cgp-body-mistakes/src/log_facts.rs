@@ -21,7 +21,9 @@ pub mod log_field_types {
         /// The type of the field's value without its references, or `None` when the type cannot be
         /// read without the compiler's type check. A parameter of the function has the type that
         /// the function writes for it, where an associated type stays one, whatever it stands for.
-        /// Lifetimes are erased.
+        ///
+        /// Lifetimes are erased, except one of the function itself, declared or left out, that
+        /// stands inside the type of a parameter, as in `Option<&str>`.
         pub ty: Option<Ty>,
     }
 }
@@ -65,8 +67,9 @@ pub trait CanCheckLogValue {
     /// the impl around it declare. Lifetimes are left out of the answer. In a program without
     /// `LogValue`, no type does.
     ///
-    /// Precondition: `ty` holds no lifetime that is bound outside it, as the bare `dyn Trait`
-    /// behind an elided reference does. The compiler panics on such a type.
+    /// Precondition: `ty` holds no lifetime that is bound outside it. The type of a parameter can
+    /// hold one of its function, as `Option<&str>`, `Name<'_>`, and the `dyn Trait` of a
+    /// `&dyn Trait` do. The compiler panics on such a type.
     fn is_log_value(&self, ty: Ty, function: DefId) -> bool;
 }
 
@@ -75,8 +78,12 @@ pub trait CanCheckLogValue {
 #[use_type(HasTyType.Ty)]
 pub trait CanCheckFormatting {
     /// Whether `ty` implements the standard `Debug`, without any bound to rely on.
+    ///
+    /// Precondition: that of [`is_log_value`](CanCheckLogValue::is_log_value).
     fn implements_debug(&self, ty: Ty) -> bool;
 
     /// Whether `ty` implements the standard `Display`, without any bound to rely on.
+    ///
+    /// Precondition: that of [`is_log_value`](CanCheckLogValue::is_log_value).
     fn implements_display(&self, ty: Ty) -> bool;
 }

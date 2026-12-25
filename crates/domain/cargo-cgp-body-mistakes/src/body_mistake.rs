@@ -24,7 +24,8 @@ pub struct QuestionMarkOnForeignError {
 /// `[CGP-E081]`: an untyped `.raise_error()` whose source type nothing declares.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UntypedRaise {
-    /// The function or method whose body holds the call, e.g. `parse_level`.
+    /// The function or method whose body holds the call, e.g. `parse_level`, or the constant whose
+    /// value does.
     pub function: String,
     /// The receiver's error type, when the tool reads it.
     pub source: Option<String>,

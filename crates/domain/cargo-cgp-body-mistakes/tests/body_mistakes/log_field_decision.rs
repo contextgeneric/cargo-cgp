@@ -68,12 +68,12 @@ fn a_type_is_checked_in_the_function_of_its_field() {
 }
 
 // Property: no field after the second one that fails is checked.
-// Concern: the compiler panics on the check of a bare `dyn` type, and the error then shows with a
-//   note on an internal error.
+// Concern: the compiler panics on the check of a type that holds a lifetime of the function, and
+//   the error then shows with a note on an internal error.
 // Handled: the check runs as the search asks for the next failing field.
 #[test]
 fn the_check_ends_at_the_second_failing_field() {
-    let types = ["User", "Shop", "dyn Debug"];
+    let types = ["User", "Shop", "Option<&'_ str>"];
     let fields = types.iter().enumerate().map(|(at, ty)| field(at, Some(ty)));
     assert_eq!(reported(&logging(fields.collect())), None);
 }

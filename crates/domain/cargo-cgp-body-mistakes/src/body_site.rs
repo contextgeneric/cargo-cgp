@@ -12,8 +12,8 @@ pub mod body_site_types {
     /// What is around an expression in a body.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub struct BodySite {
-        /// The function that holds the expression, through any closure or `async` block. A function
-        /// inside another one counts by itself.
+        /// The function that holds the expression, through any closure or `async` block, or the
+        /// constant whose value holds it. A function inside another one counts by itself.
         pub function: DefId,
         /// The nearest trait impl around the function, or `None` when it is in none.
         pub impl_did: Option<DefId>,

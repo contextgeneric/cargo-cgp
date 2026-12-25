@@ -8,8 +8,8 @@ use cargo_cgp_body_mistakes::{
 };
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::CanNameItem as _;
-use rustc_middle::ty::Ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
+use rustc_middle::ty::{Ty, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
 use rustc_span::{BytePos, Span};
 
@@ -58,9 +58,10 @@ const ASKING: &str = "
     pub fn unread(raw: &str) -> Port { let parse = |raw: &str| raw.parse::<u16>(); Ok(parse(raw)/*i*/?) }
     pub fn optional(raw: Option<u16>) -> Option<u16> { Some(raw/*j*/?) }
     pub fn lent() -> Result<u16, &'static str> { Ok(Err::<u16, &'static str>(\"none\")/*k*/?) }
-    macro_rules! asked { ($first:expr, $second:expr) => { ($first?, $second?) }; }
-    pub fn by_macro(raw: &str) -> Result<(u16, u32), ParseIntError> {
-        Ok(asked!(raw.parse::<u16>(), raw.parse::<u32>()))
+    pub const LATE: fn(&str) -> Port = |raw: &str| Ok(raw.parse::<u16>()/*l*/?);
+    macro_rules! asked { ($raw:expr, $ty:ty) => { $raw.parse::<$ty>()/*m*/? }; }
+    pub fn by_macro(raw: &str) -> Result<(u16, f64), Box<dyn core::error::Error>> {
+        Ok((asked!(raw, u16), asked!(raw, f64)))
     }";
 
 // Property: a `?` is found at its own place, with the function around it through a closure and an
@@ -84,6 +85,7 @@ fn a_question_mark_is_found_at_its_end() {
             ("/*i*/?", "unread", false, false, None),
             ("/*j*/?", "optional", false, false, None),
             ("/*k*/?", "lent", false, false, Some("&str")),
+            ("/*l*/?", "LATE", false, true, error),
         ] {
             let found = cx.question_marks_at(end_of(cx, source, mark));
             let [found] = found.as_slice() else {
@@ -95,6 +97,18 @@ fn a_question_mark_is_found_at_its_end() {
         }
         let elsewhere = place(cx, source, "raw.parse::<u16>()/*a*/");
         assert_eq!(cx.question_marks_at(elsewhere), []);
+    });
+}
+
+// Property: the `?`s that one macro writes share a place, and all of them are listed there, in the
+//   order of the body.
+#[test]
+fn the_question_marks_of_one_macro_are_all_listed() {
+    with_items(ASKING, |cx, source| {
+        let found = cx.question_marks_at(end_of(cx, source, "/*m*/?"));
+        let errors: Vec<_> = found.iter().map(|mark| mark.error.map(text)).collect();
+        let expected = ["ParseIntError", "ParseFloatError"].map(|error| Some(error.to_owned()));
+        assert_eq!(errors, expected);
     });
 }
 
@@ -128,6 +142,19 @@ const RAISING: &str = "
         fn in_match(raw: Option<u16>, error: ParseIntError) -> Result<u16, C::Error> {
             match raw { Some(raw) => Ok(raw), None => Err(<C as CanRaiseError<_>>::raise_error(/*f*/error)) }
         }
+    }
+    macro_rules! raised {
+        ($raw:expr) => {
+            match $raw { Ok(raw) => Ok(raw), Err(e) => Err(<C as CanRaiseError<_>>::raise_error(/*j*/e)) }
+        };
+    }
+    pub trait Twice<S> {
+        fn earlier(raw: Result<u16, ParseIntError>) -> Result<u16, S>;
+        fn later(raw: Result<f64, ParseFloatError>) -> Result<f64, S>;
+    }
+    impl<C: CanRaiseError<ParseIntError> + CanRaiseError<ParseFloatError>> Twice<C::Error> for C {
+        fn earlier(raw: Result<u16, ParseIntError>) -> Result<u16, C::Error> { raised!(raw) }
+        fn later(raw: Result<f64, ParseFloatError>) -> Result<f64, C::Error> { raised!(raw) }
     }
     pub fn own<C: CanRaiseFault<u8>>() -> <C as HasFault>::Error {
         <C as CanRaiseFault<_>>::raise_error(/*g*/1_u8)
@@ -180,6 +207,26 @@ fn a_call_is_found_by_the_trait_of_its_path() {
             let expected: Vec<FoundCall> = expected.into_iter().collect();
             assert_eq!(calls_at(cx, source, at), expected, "`{at}`");
         }
+    });
+}
+
+// Property: the calls that one macro writes share a place, and all of them are listed there, in the
+//   order of the bodies. Each has the error of the `match` in its own body.
+#[test]
+fn the_calls_of_one_macro_are_all_listed() {
+    with_items(RAISING, |cx, source| {
+        let expected = [("earlier", "ParseIntError"), ("later", "ParseFloatError")];
+        let expected = expected.map(|(function, error)| {
+            let kind = ErrorCallKind::UntypedRaise;
+            (
+                kind,
+                function.to_owned(),
+                true,
+                false,
+                Some(error.to_owned()),
+            )
+        });
+        assert_eq!(calls_at(cx, source, "/*j*/"), expected);
     });
 }
 
@@ -240,8 +287,9 @@ fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str) -> DefId {
     found
 }
 
-// Property: the sources are those of the impl's own bounds by CGP's two traits, one for each bound
-//   and without lifetimes. A supertrait's is not listed, and an associated type stays one.
+// Property: the sources are those of the impl's own bounds by CGP's two traits, one for each bound.
+//   A supertrait's is not listed, and an associated type stays one. A lifetime is erased unless the
+//   bound itself ranges over it.
 #[test]
 fn an_impl_raises_the_sources_of_its_own_bounds() {
     let items = "
@@ -252,15 +300,22 @@ fn an_impl_raises_the_sources_of_its_own_bounds() {
         where
             C: CanRaiseError<String> + CanRaiseErrorWithContext<&'a str> + CanLoad + Clone,
             C: CanRaiseError<<u16 as FromStr>::Err> + CanWrapError<bool>,
-            O: CanRaiseError<String>,
+            O: CanRaiseError<String> + for<'b> CanRaiseError<&'b u8>,
         {}";
     with_items(items, |cx, _| {
-        let found: Vec<String> = cx
+        let found: Vec<(String, bool)> = cx
             .raised_sources(impl_of(cx, "Work"))
             .into_iter()
-            .map(text)
+            .map(|source| (text(source), source.has_escaping_bound_vars()))
             .collect();
-        assert_eq!(found, ["String", "&str", "<u16 as FromStr>::Err", "String"]);
+        let expected = [
+            ("String", false),
+            ("&str", false),
+            ("<u16 as FromStr>::Err", false),
+            ("String", false),
+            ("&u8", true),
+        ];
+        assert_eq!(found, expected.map(|(of, bound)| (of.to_owned(), bound)));
     });
 }
 
@@ -315,7 +370,13 @@ const LOGGING: &str = "
         };
     }
     /*f*/two_calls!(greet);
-    pub fn by_hand(count: &u32) { let _ = /*g*/count as &dyn LogValue; }";
+    pub fn by_hand(count: &u32) { let _ = /*g*/count as &dyn LogValue; }
+    #[cgp_fn]
+    #[handle_log]
+    pub fn lent(&self, text: core::fmt::Arguments<'_>, raw: &str) {
+        let copy = format_args!(\"{raw}\");
+        /*h*/log_info!(text = text, copy = copy; \"lent\");
+    }";
 
 /// Where rustc puts the caret for a field of the log call after the last `text`: at the `!` of the
 /// call, or in what the macro of the program wrote when it is one that writes the call.
@@ -408,6 +469,24 @@ fn a_log_call_has_its_fields_and_its_keys() {
         let by_hand = place(cx, source, "count as &dyn LogValue");
         assert_eq!(cx.log_fields_at(by_hand), []);
         assert!(cx.log_keys_at(by_hand).is_empty());
+    });
+}
+
+// Property: the type of a parameter keeps a lifetime of its function that stands inside it, and no
+//   other lifetime is kept.
+// Concern: such a type breaks the precondition of `is_log_value`.
+// Handled: not yet. The tool panics on it, as the decision's doc says.
+#[test]
+fn a_lifetime_of_the_function_stays_in_the_type_of_a_field() {
+    with_items(LOGGING, |cx, source| {
+        for (at, expected) in [("/*a*/", vec![false; 4]), ("/*h*/", vec![true, false])] {
+            let fields = cx.log_fields_at(caret_of(cx, source, at));
+            let kept: Vec<bool> = fields
+                .iter()
+                .map(|field| field.ty.is_some_and(|ty| ty.has_escaping_bound_vars()))
+                .collect();
+            assert_eq!(kept, expected, "`{at}`");
+        }
     });
 }
 

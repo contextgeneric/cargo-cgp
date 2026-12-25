@@ -93,7 +93,8 @@ pub trait CanReadReturnedError {
     /// another type. A type alias reads as its type, and an associated type that stands for a
     /// `Result` does not. Lifetimes stay as the function writes them.
     ///
-    /// Precondition: `function` is a function, and no closure or constant.
+    /// Precondition: `function` is a function, and no closure or constant. The compiler panics on
+    /// another definition.
     fn returned_error(&self, function: DefId) -> Option<Ty>;
 }
 
@@ -112,7 +113,9 @@ pub trait CanRecognizeErrorTrait {
 pub trait CanListRaisedSources {
     /// The source types of the bounds that the impl `impl_did` states by one of CGP's two traits
     /// that raise an error, in the compiler's order of the bounds, and one for each bound, so a
-    /// source can stand there twice. Lifetimes are erased.
+    /// source can stand there twice. Lifetimes are erased, except one that the bound itself ranges
+    /// over, as in `for<'a> CanRaiseError<Misread<'a>>`. Such a source is equal to none that a body
+    /// gives.
     ///
     /// The type that a bound is on does not count. A bound that only follows from another one, as
     /// from the supertrait of a trait in `#[uses]`, is not listed. A source that the bound writes

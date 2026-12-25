@@ -187,7 +187,7 @@ impl LogKeyLister {
     }
 }
 
-/// Panics on a bare `dyn` type, as the compiler does.
+/// Panics on a type that holds a lifetime of the function, written `'_`, as the compiler does.
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
 impl LogValueChecker {
@@ -197,10 +197,7 @@ impl LogValueChecker {
         ty: Ty,
         function: DefId,
     ) -> bool {
-        assert!(
-            !ty.starts_with("dyn "),
-            "`{ty}` is outside the precondition"
-        );
+        assert!(!ty.contains("'_"), "`{ty}` is outside the precondition");
         log_values.contains(&(function, ty))
     }
 }

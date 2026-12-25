@@ -26,7 +26,12 @@ use crate::{
 /// A `?` in a closure returns from the closure, whose type only the compiler's type check gives.
 ///
 /// The error is `declared` when a bound that the impl states raises exactly that type, on whatever
-/// type the bound is.
+/// type the bound is. A bound over every lifetime does not count.
+///
+/// The value of a constant can hold a `?` too, which is an error of its own. When one macro of the
+/// program writes that `?` and one in a function, the constant's can be the first. It then breaks
+/// the precondition of [`returned_error`](CanReadReturnedError::returned_error), and the compiler
+/// panics.
 #[cgp_fn]
 #[uses(
     CanListQuestionMarks,

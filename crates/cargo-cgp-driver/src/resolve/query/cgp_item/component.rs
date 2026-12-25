@@ -102,7 +102,7 @@ pub fn marker_to_consumer(tcx: TyCtxt<'_>, marker: Ty<'_>) -> Option<(DefId, Def
 }
 
 /// The consumer trait whose blanket impl routes to `provider_did` ([`consumer_provider_trait`]),
-/// the inverse of that reader. `skip` leaves one trait out of the scan: a detector that runs while
+/// the inverse of that reader. `skip` leaves one trait out of the scan: a caller that runs while
 /// the compiler lowers a trait's blanket impl must not read that trait.
 pub fn consumer_of_provider(
     tcx: TyCtxt<'_>,
