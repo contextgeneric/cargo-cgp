@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use cargo_cgp_driver::emitter::RewriteDiagnostic as _;
 use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
+use cargo_cgp_rustc_resolver::RewriteDiagnostic as _;
 use cgp::prelude::*;
 use rustc_errors::{DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag, Sublevel};
 use rustc_span::create_default_session_globals_then;

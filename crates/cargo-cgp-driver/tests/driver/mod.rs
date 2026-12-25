@@ -1,7 +1,6 @@
 pub mod anchors;
 pub mod args;
 pub mod causes;
-pub mod cgp_impl_misuse;
 pub mod copied_field_causes;
 pub mod crate_facts;
 pub mod data_causes;
@@ -14,7 +13,6 @@ pub mod leaf_cx;
 pub mod leaf_order;
 pub mod leaves;
 pub mod postprocess;
-pub mod rewrite_diagnostic;
 pub mod run;
 pub mod subject;
 pub mod walk_guards;

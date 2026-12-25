@@ -32,6 +32,7 @@ use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_rejected_derives::RecordRejectedVariant;
 use cargo_cgp_rustc_check_tables::ReadCheckMacroOfExpansion;
 use cargo_cgp_rustc_handle::ReadRangeOfSpan;
+use cargo_cgp_rustc_resolver::ResolveThroughAnchors;
 use cargo_cgp_stage::{
     ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
     DiagnosticTypeProviderComponent, FactCxBuilderComponent, MessageSearcherComponent,
@@ -54,7 +55,6 @@ use rustc_span::def_id::DefId;
 
 use crate::emitter_context::{
     BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,
-    ResolveThroughAnchors,
 };
 
 /// What every context wires alike. A context delegates each component here, and fixes the type of

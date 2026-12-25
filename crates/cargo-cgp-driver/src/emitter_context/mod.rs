@@ -14,7 +14,6 @@ mod install;
 mod json_emitter;
 mod memory;
 mod message_cx;
-mod resolver;
 mod wiring;
 
 pub use after_expansion::run_after_expansion;
@@ -26,5 +25,4 @@ pub use install::install;
 pub use json_emitter::*;
 pub use memory::*;
 pub use message_cx::*;
-pub use resolver::*;
 pub use wiring::*;

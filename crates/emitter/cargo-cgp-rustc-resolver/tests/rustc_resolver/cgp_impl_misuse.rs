@@ -6,15 +6,15 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_cause::{CanMergeCauses as _, ChainNode};
-use cargo_cgp_driver::emitter::RestatesCgpImplMisuse as _;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_providers::{NotAProvider, NotAProviderFix};
+use cargo_cgp_rustc_resolver::RestatesCgpImplMisuse as _;
 use cargo_cgp_trait_misuse::{
     CgpImplMisuse, CgpImplMisuses, ConsumerTraitInProviderImpl, DetectedCgpImplMisuse,
 };
 use cgp::prelude::*;
 
-use crate::driver::leaf_cx::LeafCx;
+use crate::rustc_resolver::support::LeafCx;
 
 /// A context that remembers the mistakes alone.
 #[derive(HasField)]

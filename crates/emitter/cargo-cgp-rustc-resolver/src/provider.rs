@@ -11,7 +11,8 @@ use rustc_errors::DiagInner;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
-use crate::emitter::{ResolveOrRewrite, restates_rejected_derive};
+use crate::ResolveOrRewrite;
+use crate::rejected_derive::restates_rejected_derive;
 
 /// Asks the resolver's anchors ([`ResolveOrRewrite::resolve_or_rewrite`]), and drops a failure that
 /// restates a misused `#[cgp_impl]` header or a rejected derive. The anchors ask the compiler
