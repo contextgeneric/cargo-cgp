@@ -28,7 +28,7 @@ use crate::emitter::edit::{
     diag_kind, diagnostic_spans, is_no_matching_item, is_question_mark_cascade, main_message_text,
     mentions_wiring, rewrite_messages, strip_method_probe_advice, subdiag,
 };
-use crate::resolve::{self, AnchorInput, CanResolveFailure as _, RustcCx};
+use crate::resolve::{AnchorInput, CanExplainOverflow, CanResolveFailure};
 
 /// What the resolver's step made of a diagnostic that no stage claimed.
 pub enum Resolution {
@@ -78,8 +78,12 @@ pub struct TransformedResolution {
     RewriteWiringOverflow,
     TransformResolved
 )]
-pub fn resolve_or_rewrite(&self, cx: Option<RustcCx<'_, '_>>, diag: &mut DiagInner) -> Resolution {
-    if let Some((resolved, span, at_call)) = try_resolve(cx, diag) {
+pub fn resolve_or_rewrite(
+    &self,
+    cx: Option<impl CanResolveFailure + CanExplainOverflow>,
+    diag: &mut DiagInner,
+) -> Resolution {
+    if let Some((resolved, span, at_call)) = try_resolve(cx.as_ref(), diag) {
         // The downstream check re-report of a `#[cgp_impl]` consumer-trait mistake (its provider
         // struct failing `NotAProvider` because its impl targets the wrong trait) is dropped. A
         // failing requirement of that impl resolves to a cause of its own and is kept.
@@ -106,7 +110,7 @@ pub fn resolve_or_rewrite(&self, cx: Option<RustcCx<'_, '_>>, diag: &mut DiagInn
     }
     // A wiring overflow is worded by why its lookup never resolves; one the walk does not explain
     // (it follows from an unresolved type, say) keeps rustc's wording.
-    let overflow = wiring_overflow(cx, diag);
+    let overflow = wiring_overflow(cx.as_ref(), diag);
     let mut rewritten =
         (diag.code != Some(E0275) || overflow.is_some()) && self.rewrite_diagnostic(diag);
     if let Some(overflow) = &overflow
@@ -164,7 +168,7 @@ pub fn restates_cgp_impl_misuse(&self, resolved: &Resolved) -> bool {
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md` for the gate.
 pub fn try_resolve(
-    cx: Option<RustcCx<'_, '_>>,
+    cx: Option<&impl CanResolveFailure>,
     diag: &DiagInner,
 ) -> Option<(Resolved, Span, bool)> {
     // A method-bounds `E0599` (not a resolution-class one) is the `E0599` the anchors handle,
@@ -261,10 +265,13 @@ pub fn transform_resolved(
 
 /// Why the `E0275` overflow `diag` never resolves, when walking the wiring of its check entry, or
 /// of the consumer-method call at its caret, shows it: a cycle, or a lookup that grows
-/// ([`resolve::overflow_walk`]). `None` for any other diagnostic, and for an overflow the walk
+/// ([`CanExplainOverflow`]). `None` for any other diagnostic, and for an overflow the walk
 /// does not explain (one that follows from an unresolved type, say), which keeps rustc's
 /// wording.
-pub fn wiring_overflow(cx: Option<RustcCx<'_, '_>>, diag: &DiagInner) -> Option<WiringOverflow> {
+pub fn wiring_overflow(
+    cx: Option<&impl CanExplainOverflow>,
+    diag: &DiagInner,
+) -> Option<WiringOverflow> {
     if diag.code != Some(E0275) {
         return None;
     }
@@ -272,7 +279,7 @@ pub fn wiring_overflow(cx: Option<RustcCx<'_, '_>>, diag: &DiagInner) -> Option<
     let requirement = overflow_requirement_rest(main_message_text(diag)?)?
         .split_once('`')?
         .0;
-    match resolve::overflow_walk(cx?, span, requirement)? {
+    match cx?.explain_overflow(span, requirement)? {
         Claim::Take(reason) => Some(reason),
         Claim::Drop => None,
     }

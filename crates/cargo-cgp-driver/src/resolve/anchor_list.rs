@@ -1,5 +1,5 @@
-//! The anchors of the compiler's context, as one type-level list in the order in which they are
-//! tried.
+//! What the compiler's context makes of a failure: its anchors, as one type-level list in the order
+//! in which they are tried, and the walk that explains an overflow.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 
@@ -12,6 +12,7 @@ use crate::resolve::anchor::{
 use crate::resolve::anchors::{FailureResolverComponent, GatedAnchors};
 use crate::resolve::call_site::{BoundCall, CallSite, DataCall, DispatchCall, ProviderCall};
 use crate::resolve::ctx::RustcCx;
+use crate::resolve::overflow::{OverflowExplainerComponent, WalkFromCaret};
 
 /// The anchors, in the order they are tried.
 pub type Anchors = Product![
@@ -65,11 +66,13 @@ pub type Anchors = Product![
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         FailureResolverComponent: GatedAnchors<Anchors>,
+        OverflowExplainerComponent: WalkFromCaret,
     }
 }
 
 check_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         FailureResolverComponent,
+        OverflowExplainerComponent,
     }
 }

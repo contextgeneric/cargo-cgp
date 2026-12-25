@@ -28,4 +28,6 @@ pub use anchors::{
     HasAnchorRules,
 };
 pub use ctx::RustcCx;
-pub use overflow::overflow_walk;
+pub use overflow::{
+    CanExplainOverflow, OverflowExplainer, OverflowExplainerComponent, WalkFromCaret,
+};
