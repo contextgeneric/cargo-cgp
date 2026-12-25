@@ -38,9 +38,10 @@ with_subject(program, "Subject = (ShowName, App, u8)", |tcx, types, _| {
 });
 ```
 
-The answer is for one provider of the program at a time. It is missing when the provider also has a
-proper impl, when several such impls could be meant, or when the impl has a type parameter beside
-the context. The arguments of the component's trait are not compared.
+The provider has to be a type of the program. There is no answer when it also has a proper impl,
+when several such impls could be meant, or when the impl has a type or constant parameter beside the
+context. The arguments of the component's trait are not compared, so the impl for the pair above
+answers for `u8`.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

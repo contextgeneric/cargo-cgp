@@ -198,7 +198,7 @@ impl DepNode {
     }
 }
 
-/// How the driver renders a standalone empty list, the `Product![]` a program writes for `Nil`.
+/// How the tool renders a standalone empty list, the `Product![]` a program writes for `Nil`.
 pub const EMPTY_PRODUCT: &str = "Product![]";
 
 /// The nodes of a chain, in a module without functions, so that a reader of them needs a leaf type

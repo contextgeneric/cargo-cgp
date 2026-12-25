@@ -36,7 +36,8 @@ with_tcx(program, |tcx| {
 Any program can have a trait whose only item is a type called `Delegate`, as `Agent` above shows. So
 a namespace also has to show that CGP is behind it. It does when CGP's own crates define it, when an
 entry is for a component or a path, or when it inherits from another namespace that shows as much.
-An empty namespace, or one whose entries are all for ordinary types, is not recognized.
+A namespace that inherits from none and has no entry, or entries for ordinary types alone, is not
+recognized.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

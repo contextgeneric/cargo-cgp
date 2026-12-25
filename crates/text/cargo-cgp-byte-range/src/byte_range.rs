@@ -1,4 +1,4 @@
-//! A range of source bytes, which the driver takes from a `Span`.
+//! A range of source bytes, which the readers of the compiler take from a `Span`.
 //!
 //! The comparisons follow `rustc_span`'s `Span::contains`, `Span::overlaps`, and
 //! `Span::overlaps_or_adjacent`, which read only the byte offsets, so an expansion context never

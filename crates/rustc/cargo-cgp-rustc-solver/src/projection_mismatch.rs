@@ -116,8 +116,7 @@ pub fn unmet_projection<'tcx>(
             owner: trait_ref.self_ty(),
             assoc_did: projection.expect_projection_def_id(),
             // Built non-rigid so the leaf's normalization is allowed to reduce it; a rigid alias
-            // would come back unchanged under the next-generation solver, which the tool
-            // turns on.
+            // would come back unchanged under the next-generation solver, which the tool turns on.
             alias: Ty::new_alias(tcx, ty::IsRigid::No, projection.expect_ty()),
             expected,
         };

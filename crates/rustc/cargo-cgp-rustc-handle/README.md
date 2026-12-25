@@ -8,10 +8,10 @@ toolchain, that read a program reach it.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 explains the compiler errors that a mistake in wiring them gives. It finds the mistake by asking the
-compiler about the program. Each question is a trait of `cargo-cgp-facts`, and the crates that link
-the compiler answer them. This crate is what those crates share. `HasTcx` gives a provider the
-compiler's handle, a `TyCtxt`, from any context that keeps one in a field `tcx`, so no provider
-names the context that it serves.
+compiler about the program. The code that decides asks its questions through traits, most of which
+are in `cargo-cgp-facts`, and the crates that link the compiler have providers that answer them.
+This crate is what those crates share. `HasTcx` gives a provider the compiler's handle, a `TyCtxt`,
+from any context that keeps one in a field `tcx`, so no provider names the context that it serves.
 
 The crate also tells CGP's own items from others. A name alone never decides: `is_cgp_item` compares
 the crate that defines the item too, so a trait of yours that is called `HasField` is not taken for

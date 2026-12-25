@@ -35,8 +35,9 @@ with_subject(program, "Subject = Store<u16>", |tcx, store, _| {
 
 `local_trait_impls` lists the trait impls of the crate. `impls_declaring_param_at` keeps those with
 a generic parameter at a place in the source, and `enclosing_trait_impl` finds the impl around a
-definition, such as a method's body. The providers beside them answer the same questions, and what
-an impl implements and which types it bounds by a trait, to a decision that knows no compiler.
+definition, such as a method's body. For a decision that knows no compiler, the crate has providers
+of four questions: whether a type has an impl of its own, which impls stand at a place, what an impl
+implements, and which types it bounds by a trait.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

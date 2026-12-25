@@ -1,7 +1,8 @@
 //! Tests for the shared `Struct!`/`Enum!` spelling rules.
 //!
-//! The text post-processing and the driver's typed renderer both call these functions, so each
-//! rule is pinned once here, over names and already-rendered values, with no compiler involved.
+//! The text post-processing and the renderer of the compiler's types both call these functions, so
+//! each rule is pinned once here, over names and already-rendered values, with no compiler
+//! involved.
 
 use cargo_cgp_shape::{
     ShapeTag, render_enum_shape, render_struct_shape, render_variant, shape_name,

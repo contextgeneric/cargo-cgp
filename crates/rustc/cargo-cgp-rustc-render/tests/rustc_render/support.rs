@@ -2,7 +2,6 @@
 
 use cargo_cgp_facts::{TyRendererComponent, TyTypeProviderComponent};
 use cargo_cgp_rustc_render::RenderTyWithMacros;
-pub use cargo_cgp_rustc_testing::trait_named;
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;

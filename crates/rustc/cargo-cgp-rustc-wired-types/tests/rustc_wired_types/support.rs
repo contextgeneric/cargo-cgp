@@ -1,7 +1,6 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_facts::{LocalTypeRecognizerComponent, TyTypeProviderComponent};
-pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_wired_types::{RecognizeContextAdt, RecognizeLocalAdt};
 use cargo_cgp_walk::ContextRecognizerComponent;
 use cgp::prelude::*;

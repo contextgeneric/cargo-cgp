@@ -18,8 +18,7 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 /// variable the same one (keyed by the variable's index, the integer and float spaces offset
 /// apart), preserving whatever type equalities unification established. Used both for the unknown
 /// arguments of a call that an obligation is recovered from and to keep a later-pipeline-stage
-/// clause walkable in
-/// [`impl_where_obligations`](super::impl_where_obligations).
+/// clause walkable in [`impl_where_obligations`](super::impl_where_obligations).
 pub fn unknowns_to_placeholders<'tcx, T>(tcx: TyCtxt<'tcx>, value: T) -> T
 where
     T: TypeFoldable<TyCtxt<'tcx>>,

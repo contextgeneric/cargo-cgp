@@ -207,8 +207,8 @@ pub fn written_order_clauses<'tcx>(
 /// Every impl of `trait_did`, with the concrete-`Self` impls ahead of the blanket (param-`Self`)
 /// ones, so a caller that takes the first *unifying* impl prefers the specific impl over the
 /// delegation blanket. [`impl_where_obligations`],
-/// [`projection_mismatch`](fn@super::projection_mismatch), and the
-/// reader of a missing field's required type rely on this order.
+/// [`projection_mismatch`](fn@super::projection_mismatch), and the reader of a missing field's
+/// required type rely on this order.
 pub fn impls_concrete_first(tcx: TyCtxt<'_>, trait_did: DefId) -> Vec<DefId> {
     let (blanket, concrete): (Vec<DefId>, Vec<DefId>) =
         tcx.all_impls(trait_did).partition(|&did| {

@@ -44,9 +44,10 @@ needs. `projected_type` gives the type that an associated type stands for, and `
 finds one that is another type than the impl requires. `holds_under` asks with the bounds that a
 definition declares. Every other question is asked without any. No answer depends on a lifetime.
 
-A call can leave a type open. `unknowns_to_placeholders` puts a stand-in for it, so that a
-requirement can be carried from one question to the next, and `may_hold_for_some_unknown` asks
-whether some type in its place could meet the requirement.
+A call can leave a type open. `unknowns_to_placeholders` puts a stand-in in its place, so that a
+requirement can be carried from one question to the next. `may_hold_for_some_unknown` asks whether
+the solver can rule the requirement out whatever that type is, which it never does for a requirement
+on the open type itself.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
