@@ -20,12 +20,12 @@ cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-render = { workspace = true }
 
 [dev-dependencies]
-# The compilation that a test of a reader runs.
 cargo-cgp-partial = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-keys = { workspace = true }
 cargo-cgp-rustc-partial = { workspace = true }
 cargo-cgp-rustc-spine = { workspace = true }
+# The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
 
 [lints]

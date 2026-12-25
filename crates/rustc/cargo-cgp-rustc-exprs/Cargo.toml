@@ -12,8 +12,8 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dev-dependencies]
-# The compilation that a test of a reader runs.
 cargo-cgp-rustc-bodies = { workspace = true }
+# The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
 
 [lints]

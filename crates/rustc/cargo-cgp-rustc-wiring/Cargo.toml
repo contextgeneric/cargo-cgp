@@ -22,9 +22,9 @@ cargo-cgp-rustc-wiring-entries = { workspace = true }
 cargo-cgp-wiring = { workspace = true }
 
 [dev-dependencies]
-# The compilation that a test of a reader runs.
 cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-spine = { workspace = true }
+# The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
 
 [lints]

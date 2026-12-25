@@ -25,8 +25,8 @@ cargo-cgp-rustc-spine = { workspace = true }
 cargo-cgp-similar = { workspace = true }
 
 [dev-dependencies]
-# The compilation that a test of a reader runs.
 cargo-cgp-rustc-solver = { workspace = true }
+# The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
 
 [lints]
