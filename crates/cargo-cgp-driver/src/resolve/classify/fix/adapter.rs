@@ -6,11 +6,12 @@ use cargo_cgp_providers::{
     AdapterReader, AdapterReaderComponent, HasProviderSlotType, ProviderSlot, SlotChecker,
     SlotCheckerComponent,
 };
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{HasTcx, holds, import_path};
+use crate::resolve::query::{holds, import_path};
 
 /// Reads the adapters off the impls of the provider trait.
 #[cgp_impl(new ReadAdaptingImpls)]

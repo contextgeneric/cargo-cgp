@@ -5,14 +5,13 @@ use cargo_cgp_item_names::{
     CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT,
     HAS_FIELD_TRAIT, IS_PROVIDER_FOR_TRAIT,
 };
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cargo_cgp_walk::{
     FieldAccessRecognizer, FieldAccessRecognizerComponent, ProviderCheckRecognizer,
     ProviderCheckRecognizerComponent, TableLookupRecognizer, TableLookupRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::{HasTcx, is_cgp_item};
 
 /// Recognizes `DelegateComponent` by its definition.
 #[cgp_impl(new RecognizeDelegateComponent)]

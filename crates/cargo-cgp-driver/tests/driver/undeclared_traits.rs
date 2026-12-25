@@ -4,9 +4,9 @@
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_facts::{
-    BodyCall, CanListBodyCalls as _, CanListBoundedTypes as _, CanListTraitParams as _,
-    CanLocateDefinition as _, CanNameItem as _, CanNameTypeParam as _, CanReadImplHeader as _,
-    CanReadSourceText as _, WrittenType,
+    BodyCall, CanListBodyCalls as _, CanListBoundedTypes as _, CanLocateDefinition as _,
+    CanNameItem as _, CanNameTypeParam as _, CanReadImplHeader as _, CanReadSourceText as _,
+    WrittenType,
 };
 use cargo_cgp_rustc_testing::with_tcx;
 use cargo_cgp_undeclared_traits::{
@@ -406,23 +406,6 @@ fn the_functions_of_a_name_are_listed() {
         assert_eq!(cx.trait_functions("greet_never"), []);
         let header = cx.definition_span(trait_named(cx.tcx, "Plain"));
         assert_eq!(header, place(cx, source, "pub trait Plain"));
-    });
-}
-
-// Property: the parameters of a trait are those after `Self`, in the declared order with the
-//   lifetimes first, and each says whether it is a type.
-#[test]
-fn the_parameters_of_a_trait_are_listed() {
-    let items = "pub trait Mixed<'a, const N: usize, T> { fn go(&self, from: &'a T); }
-                 pub trait Plain {}";
-    with_items(items, |cx, _| {
-        let params = cx.trait_params(trait_named(cx.tcx, "Mixed"));
-        let read: Vec<_> = params
-            .iter()
-            .map(|param| (param.name.as_str(), param.is_type))
-            .collect();
-        assert_eq!(read, [("'a", false), ("N", false), ("T", true)]);
-        assert_eq!(cx.trait_params(trait_named(cx.tcx, "Plain")), []);
     });
 }
 

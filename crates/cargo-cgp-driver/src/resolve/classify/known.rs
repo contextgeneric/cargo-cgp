@@ -4,11 +4,10 @@ use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
 use cargo_cgp_providers::{
     HasProviderSlotType, ProviderSlot, ProviderSlotReader, ProviderSlotReaderComponent,
 };
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::HasTcx;
 
 /// Reads the obligation's parts once it is known, as [`known_obligation`] tells.
 #[cgp_impl(new ReadKnownObligation)]

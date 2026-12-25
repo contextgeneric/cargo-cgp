@@ -9,7 +9,7 @@ use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::HasTcx;
+use crate::HasTcx;
 
 /// Reads the trait and the type off the bound.
 #[cgp_impl(new ReadBoundParts)]

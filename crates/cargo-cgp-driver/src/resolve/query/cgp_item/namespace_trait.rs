@@ -2,11 +2,12 @@
 
 use cargo_cgp_facts::{HasDefIdType, NamespaceRecognizer, NamespaceRecognizerComponent};
 use cargo_cgp_item_names::DELEGATE_ASSOC;
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_crate_trait};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{HasTcx, is_cgp_crate_trait, is_component_marker, is_path_cons};
+use crate::resolve::query::{is_component_marker, is_path_cons};
 
 /// Whether `def_id` is a **namespace lookup trait**: the fingerprint every `cgp_namespace!`
 /// (and the built-in `DefaultNamespace`/`DefaultImpls*`) generates: a trait whose *only*

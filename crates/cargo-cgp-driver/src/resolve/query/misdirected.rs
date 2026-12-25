@@ -5,13 +5,14 @@ use cargo_cgp_facts::{
     ProjectionMismatch,
 };
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
+use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_walk::{MisdirectedImplReader, MisdirectedImplReaderComponent};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
 use crate::resolve::query::{
-    HasTcx, consumer_provider_trait, is_provider_trait, local_trait_impls, owner_has_impl_of,
+    consumer_provider_trait, is_provider_trait, local_trait_impls, owner_has_impl_of,
     unmet_projection, written_order_clauses,
 };
 

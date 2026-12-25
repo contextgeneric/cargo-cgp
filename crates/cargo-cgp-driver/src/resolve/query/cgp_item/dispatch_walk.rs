@@ -8,11 +8,12 @@ use cargo_cgp_item_names::{
     CGP_FIELD_CRATE, DISPATCH_WALK_PREFIX, EITHER_TYPE, FIELD_TYPE, VOID_TYPE,
 };
 use cargo_cgp_macro_names::dispatch_walk_name;
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{HasTcx, decode_symbol, is_cgp_item};
+use crate::resolve::query::decode_symbol;
 
 /// The method a dispatch walk dispatches, when `def_id` is one: a trait named
 /// `__CgpDispatchWalk__{Trait}__{method}` with an impl for `cgp-field`'s `Either` and one for its

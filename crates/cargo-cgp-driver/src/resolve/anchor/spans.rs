@@ -6,15 +6,14 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_caret::{CaretPlace, caret_place};
+use cargo_cgp_rustc_handle::byte_range;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{self, Interner as _, Ty, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::call_site::method_calls_at;
-use crate::resolve::query::{
-    byte_range, is_component_marker, is_provider_struct, local_trait_impls,
-};
+use crate::resolve::query::{is_component_marker, is_provider_struct, local_trait_impls};
 
 /// The local trait-impl blocks (`impl Trait for Ty { … }`) whose source span contains one of the
 /// diagnostic's spans: the impls a wiring failure can surface inside, whether the caret lands on

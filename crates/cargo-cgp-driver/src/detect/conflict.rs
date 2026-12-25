@@ -4,6 +4,7 @@
 
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, is_cgp_item};
 use cargo_cgp_wiring_conflicts::{
     ConflictSide, HasConflictSideType, KeyComparer, KeyComparerComponent, NamespaceDescriber,
     NamespaceDescriberComponent, ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
@@ -15,7 +16,7 @@ use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::query::{HasTcx, RustcFactTypes, is_cgp_item, render_lookup_trait};
+use crate::resolve::query::render_lookup_trait;
 
 /// Compares the trait's name and the crate that defines it.
 #[cgp_impl(new RecognizeIsProviderFor)]

@@ -3,6 +3,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md`.
 
 use cargo_cgp_facts::{HasBodyCallTypes, HasCallType, HasDefIdType, HasTyType, WrittenType};
+use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
     FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, ImplParamFinder,
@@ -18,7 +19,7 @@ use rustc_span::Symbol;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::query::{
-    HasTcx, binding_let_annotation, call_fixed_arguments, is_blanket_trait, local_binding,
+    binding_let_annotation, call_fixed_arguments, is_blanket_trait, local_binding,
     param_declared_input, peel_hir_refs, trait_items_named, written_type,
 };
 

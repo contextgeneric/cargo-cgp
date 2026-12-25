@@ -1,12 +1,11 @@
 //! Reading the type an owner actually supplies for a projected associated type.
 
 use cargo_cgp_facts::{HasTyType, ProjectionResolver, ProjectionResolverComponent};
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode, Unnormalized};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
-
-use crate::resolve::query::HasTcx;
 
 /// The concrete type `projection` resolves to (`String` for `<App as HasErrorType>::Error` on a
 /// context that wired `UseType<String>`), or `None` when it does not reduce to one. This is the

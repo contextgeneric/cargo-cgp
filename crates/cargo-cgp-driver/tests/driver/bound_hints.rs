@@ -5,7 +5,7 @@ use cargo_cgp_bounds::{
     BoundHint, CanDecideDynBoundHint as _, CanPrintBound as _, CanReadDynProvider as _,
     CanRecognizeDynTrait as _, DynProvider,
 };
-use cargo_cgp_driver::resolve::query::RustcFactTypes;
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, GenericArg};
 

@@ -3,8 +3,9 @@
 //! The harness compiles each source, so no two impls conflict here.
 
 use cargo_cgp_dispatch_overlaps::CanRecognizeWalkBound as _;
-use cargo_cgp_driver::resolve::query::{byte_range, local_trait_impls};
+use cargo_cgp_driver::resolve::query::local_trait_impls;
 use cargo_cgp_facts::{CanListLocalImpls as _, CanNameType as _};
+use cargo_cgp_rustc_handle::byte_range;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::driver::undeclared_traits::with_items;

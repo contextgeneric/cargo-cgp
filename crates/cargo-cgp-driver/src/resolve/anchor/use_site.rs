@@ -2,6 +2,7 @@
 
 use cargo_cgp_cause::{CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, Resolved, ResolvedClass};
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
@@ -11,7 +12,7 @@ use crate::resolve::anchors::{
     unmet_obligation,
 };
 use crate::resolve::query::{
-    HasTcx, component_params, holds, is_nil, is_path_cons, marker_to_consumer, path_cons_parts,
+    component_params, holds, is_nil, is_path_cons, marker_to_consumer, path_cons_parts,
     wiring_entries,
 };
 use crate::resolve::walk::ResolveLeaves;

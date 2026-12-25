@@ -6,9 +6,9 @@ use cargo_cgp_data::{
     CanNameMember as _, CanNameOnlyMethod as _, CanReadDataBound as _, CanReadRequiredState as _,
     DataBound, DataOperation,
 };
-use cargo_cgp_driver::resolve::query::RustcFactTypes;
 use cargo_cgp_facts::CanResolveProjection as _;
 use cargo_cgp_partial::Marker;
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty;
 
 use crate::driver::causes::{mismatch, obligation};

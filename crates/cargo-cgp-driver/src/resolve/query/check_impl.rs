@@ -1,12 +1,11 @@
 //! Reading a `check_components!` check impl: the check trait's assertion and the impl's caret.
 
 use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE};
+use cargo_cgp_rustc_handle::is_cgp_item;
 use rustc_hir::ItemKind;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::is_cgp_item;
 
 /// The `CanUseComponent<..>` supertrait clause of `trait_did`, if it carries one: the marker
 /// of a `check_components!` check trait. Anchored by DefId to `cgp_component`.

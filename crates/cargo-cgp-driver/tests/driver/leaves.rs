@@ -1,9 +1,9 @@
 //! The causes that no program of the UI suite shows, classified over types that the compiler built.
 
 use cargo_cgp_bounds::AssocTypeMismatch;
-use cargo_cgp_driver::resolve::query::RustcFactTypes;
 use cargo_cgp_facts::ProjectionMismatch;
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_wiring::{MissingDispatchEntry, MissingWiring, MissingWiringFix};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty};

@@ -4,11 +4,10 @@ use cargo_cgp_facts::{
     HasDefIdType, HasImplHeaderType, HasTyType, ImplHeader, ImplHeaderReader,
     ImplHeaderReaderComponent,
 };
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_middle::ty::Ty;
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::HasTcx;
 
 /// Reads the impl's trait reference.
 #[cgp_impl(new ReadImplTraitRef)]

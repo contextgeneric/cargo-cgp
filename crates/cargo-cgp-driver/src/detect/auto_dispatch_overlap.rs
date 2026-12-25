@@ -4,10 +4,11 @@
 
 use cargo_cgp_dispatch_overlaps::{WalkBoundRecognizer, WalkBoundRecognizerComponent};
 use cargo_cgp_facts::HasDefIdType;
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{HasTcx, bounds_dispatch_walk};
+use crate::resolve::query::bounds_dispatch_walk;
 
 /// Reads the clauses of the impl, as [`bounds_dispatch_walk`] does.
 #[cgp_impl(new ReadWalkClauses)]

@@ -4,6 +4,7 @@ use cargo_cgp_facts::{
     HasDefIdType, HasObligationType, HoldsChecker, HoldsCheckerComponent, HoldsUnderChecker,
     HoldsUnderCheckerComponent,
 };
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_infer::traits::Obligation;
@@ -12,7 +13,7 @@ use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCause;
 use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 
-use crate::resolve::query::{HasTcx, placeholders_to_infer};
+use crate::resolve::query::placeholders_to_infer;
 
 /// Whether `pred` already holds: a dependency that is satisfied and so is not descended into.
 pub fn holds<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitClause<'tcx>) -> bool {

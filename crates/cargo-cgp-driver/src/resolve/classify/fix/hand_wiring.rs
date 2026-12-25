@@ -7,11 +7,12 @@ use cargo_cgp_providers::{
     ProviderRequirementReader, ProviderRequirementReaderComponent, WrittenDelegateReader,
     WrittenDelegateReaderComponent,
 };
+use cargo_cgp_rustc_handle::{HasTcx, find_cgp_trait, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{HasTcx, find_cgp_trait, impl_delegate_type, is_cgp_item};
+use crate::resolve::query::impl_delegate_type;
 
 /// Reads the type and the key off the requirement's trait reference.
 #[cgp_impl(new ReadIsProviderFor)]

@@ -4,13 +4,14 @@ use cargo_cgp_facts::{
     BodyCall, BodyCallLister, BodyCallListerComponent, HasBodyCallTypes, HasCallType, HasDefIdType,
     HasSpanType, WrittenType,
 };
+use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes};
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, HirId, QPath};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{CallAt, HasTcx, RustcFactTypes, calls_at, enclosing_trait_impl};
+use crate::resolve::query::{CallAt, calls_at, enclosing_trait_impl};
 
 /// Reads the calls off the bodies in the HIR.
 #[cgp_impl(new ReadCallsFromHir)]

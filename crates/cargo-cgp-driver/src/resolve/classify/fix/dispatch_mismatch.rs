@@ -3,10 +3,9 @@
 use cargo_cgp_dispatch::{UseContextRecognizer, UseContextRecognizerComponent};
 use cargo_cgp_facts::HasTyType;
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, USE_CONTEXT_TYPE};
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty};
-
-use crate::resolve::query::{HasTcx, is_cgp_item};
 
 /// Recognizes the provider by its definition.
 #[cgp_impl(new RecognizeUseContextByDefId)]

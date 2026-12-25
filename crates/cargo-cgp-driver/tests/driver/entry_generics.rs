@@ -4,7 +4,6 @@
 //! parameters of impls that the compiler accepts.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::query::byte_range;
 use cargo_cgp_entry_generics::{
     CanDescribeNamespaceByOwnName as _, CanEraseLifetimes as _, CanListImplParams as _,
     CanListNamedParams as _, CanListParamBounds as _, CanListParamImpls as _,
@@ -14,6 +13,7 @@ use cargo_cgp_facts::{
     CanListWiringEntries as _, CanPrintTyByOwnName as _, CanReadDelegate as _,
     CanRecognizeRedirect as _,
 };
+use cargo_cgp_rustc_handle::byte_range;
 use rustc_middle::ty::Ty;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;

@@ -18,6 +18,7 @@ use cargo_cgp_item_names::{
     CGP_ERROR_CRATE, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT, LOG_KEYS_CONST,
     LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
 };
+use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait, is_cgp_item};
 use cgp::prelude::*;
 use rustc_ast::LitKind;
 use rustc_hir::def::{DefKind, Res};
@@ -28,8 +29,7 @@ use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol, sym};
 
 use crate::resolve::query::{
-    ExprTyper, HasTcx, RustcFactTypes, enclosing_trait_impl, find_cgp_trait, holds, holds_under,
-    is_cgp_item, local_body_exprs,
+    ExprTyper, enclosing_trait_impl, holds, holds_under, local_body_exprs,
 };
 
 /// What is around the expression `expr`.

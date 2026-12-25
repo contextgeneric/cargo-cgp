@@ -234,6 +234,7 @@ dependencies = [
  "cargo-cgp-rejected-derives",
  "cargo-cgp-resugar-text",
  "cargo-cgp-rewrite",
+ "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
  "cargo-cgp-shape",
  "cargo-cgp-signals",
@@ -474,6 +475,17 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-macro-names",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-handle"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-byte-range",
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-rustc-testing",
  "cgp",
 ]
 

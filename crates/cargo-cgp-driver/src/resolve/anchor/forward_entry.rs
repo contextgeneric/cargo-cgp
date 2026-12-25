@@ -2,6 +2,7 @@
 
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_handle::{HasTcx, byte_range, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::TypeVisitableExt as _;
 
@@ -10,10 +11,7 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
     trait_bound,
 };
-use crate::resolve::query::{
-    HasTcx, byte_range, component_params, holds, is_cgp_item, local_wiring_entries,
-    marker_to_consumer,
-};
+use crate::resolve::query::{component_params, holds, local_wiring_entries, marker_to_consumer};
 use crate::resolve::walk::ResolveLeaves;
 
 /// The forwarding-entry anchor: resolves an error the compiler raises on a `Key -> Table` entry of

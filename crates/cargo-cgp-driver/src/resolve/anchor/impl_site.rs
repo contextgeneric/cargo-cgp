@@ -4,6 +4,7 @@ use cargo_cgp_cause::{
     CanMergeCauses, Causes, ChainNode, DepNode, HasChainTypes, HasLeafType, Subject,
 };
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, WrapperFailure};
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Upcast as _};
@@ -16,8 +17,8 @@ use crate::resolve::anchors::{
     unmet_obligation,
 };
 use crate::resolve::query::{
-    HasTcx, can_use_component_supertrait, consumer_provider_trait, holds, is_blanket_trait,
-    is_context_adt, is_provider_trait,
+    can_use_component_supertrait, consumer_provider_trait, holds, is_blanket_trait, is_context_adt,
+    is_provider_trait,
 };
 use crate::resolve::walk::ResolveLeaves;
 

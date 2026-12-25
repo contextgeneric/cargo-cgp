@@ -6,11 +6,10 @@ use cargo_cgp_bounds::{
 };
 use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
 use cargo_cgp_item_names::{AS_DYN_TYPE, CGP_COMPONENT_CRATE, USE_DYN_TYPE};
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::{HasTcx, is_cgp_item};
 
 /// Recognizes `UseDyn` by its definition, and reads the obligation's arguments.
 #[cgp_impl(new ReadUseDynObligation)]

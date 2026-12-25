@@ -1,6 +1,7 @@
 //! Anchoring a failing bound of a generic function at the call that instantiates it.
 
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_errors::codes::{E0271, E0277};
 use rustc_hir::def::{DefKind, Res};
@@ -16,7 +17,7 @@ use crate::resolve::anchors::{
 };
 use crate::resolve::call_site::is_about_call;
 use crate::resolve::query::{
-    ExprTyper, HasTcx, WrittenArg, holds, is_blanket_trait, is_consumer_trait, is_context_adt,
+    ExprTyper, WrittenArg, holds, is_blanket_trait, is_consumer_trait, is_context_adt,
     local_body_exprs, unify_call_inputs, unknowns_to_placeholders, written_args,
 };
 use crate::resolve::walk::{ResolveLeaves, class_for};

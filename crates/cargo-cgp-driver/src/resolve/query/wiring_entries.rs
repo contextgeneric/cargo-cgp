@@ -7,11 +7,10 @@ use cargo_cgp_facts::{
     WiringEntryListerComponent,
 };
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
+use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait};
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::{HasTcx, RustcFactTypes, find_cgp_trait};
 
 /// The entries on the struct or enum of `table`, as [`CanListWiringEntries`] describes them. An
 /// entry's impl is read when the iterator reaches it.

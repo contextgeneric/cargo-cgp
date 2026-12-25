@@ -26,6 +26,7 @@ use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_rejected_derives::RecordRejectedVariant;
+use cargo_cgp_rustc_handle::ReadRangeOfSpan;
 use cargo_cgp_stage::{
     ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
     DiagnosticTypeProviderComponent, FactCxBuilderComponent, MessageSearcherComponent,
@@ -55,7 +56,6 @@ use crate::emitter_context::{
     BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,
     ResolveThroughAnchors,
 };
-use crate::resolve::query::ReadRangeOfSpan;
 
 /// What every context wires alike. A context delegates each component here, and fixes the type of
 /// its inner emitter itself.

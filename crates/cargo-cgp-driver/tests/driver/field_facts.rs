@@ -1,7 +1,6 @@
 //! What the compiler's context answers about a requirement on a field and about the fields of a
 //! type, over structs that the compiler built.
 
-use cargo_cgp_driver::resolve::query::RustcFactTypes;
 use cargo_cgp_facts::{
     CanDecodeSymbol as _, CanFindSimilarField as _, CanReadFieldBound as _,
     CanResolveProjection as _, FieldBound,
@@ -11,6 +10,7 @@ use cargo_cgp_fields::{
     CanReadDerefTarget as _, CanReadFieldType as _, CanReadRequiredFieldType as _,
     CanRecognizeNamedFields as _,
 };
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 

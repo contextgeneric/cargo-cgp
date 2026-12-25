@@ -1,11 +1,10 @@
 //! Whether a type is the concrete `Self` of some impl of a trait.
 
 use cargo_cgp_facts::{HasDefIdType, HasTyType, OwnerImplFinder, OwnerImplFinderComponent};
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::HasTcx;
 
 /// Whether `owner`'s ADT appears as the concrete `Self` of any impl of `trait_did`: whether the
 /// type implements the trait itself, as opposed to reaching it only through a blanket. The resolver

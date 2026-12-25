@@ -1,12 +1,13 @@
 //! The traits a method call by a given name could resolve through.
 
 use cargo_cgp_facts::{CallTrait, CallTraitFinder, CallTraitFinderComponent, HasDefIdType};
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Symbol;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{HasTcx, is_blanket_trait, is_consumer_trait, trait_items_named};
+use crate::resolve::query::{is_blanket_trait, is_consumer_trait, trait_items_named};
 
 /// Every trait declaring a `self`-receiver associated fn named `method` that a call by that name
 /// could resolve through (the candidates

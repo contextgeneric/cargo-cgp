@@ -1,6 +1,7 @@
 //! The by-consumer and by-blanket-trait use-site anchors: walking a trait the diagnostic names.
 
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::TyCtxt;
@@ -14,7 +15,7 @@ use crate::resolve::anchors::{
 };
 use crate::resolve::call_site::contexts_at_spans;
 use crate::resolve::query::{
-    HasTcx, builder_step_marker, consumer_provider_trait, holds, is_blanket_trait, is_local_adt,
+    builder_step_marker, consumer_provider_trait, holds, is_blanket_trait, is_local_adt,
 };
 use crate::resolve::walk::{ResolveLeaves, class_for};
 

@@ -1,0 +1,25 @@
+[package]
+name         = "cargo-cgp-rustc-handle"
+description  = "The compiler handle that cargo-cgp's readers take from their context, and the facts that it answers alone."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-byte-range = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
+
+[dev-dependencies]
+# The compilation that a test of a reader runs.
+cargo-cgp-rustc-testing = { workspace = true }
+
+[lints]
+workspace = true

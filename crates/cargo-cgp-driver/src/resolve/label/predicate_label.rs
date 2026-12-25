@@ -6,6 +6,7 @@ use cargo_cgp_item_names::{
     CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
     REDIRECT_LOOKUP_TYPE,
 };
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cargo_cgp_walk::{
     ObligationLabeler, ObligationLabelerComponent, TraitRenderer, TraitRendererComponent,
 };
@@ -15,8 +16,8 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 use crate::resolve::data::{is_data_list_recursion, partial_value, read_partial};
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{
-    HasTcx, carries_wiring, dispatch_walk_method, is_cgp_item, is_consumer_trait,
-    is_namespace_lookup_trait, is_provider_trait,
+    carries_wiring, dispatch_walk_method, is_consumer_trait, is_namespace_lookup_trait,
+    is_provider_trait,
 };
 
 /// The human-readable label for one predicate in a dependency path, replacing each CGP wiring

@@ -7,11 +7,12 @@ use cargo_cgp_builder_mistakes::{
     OutputTraitListerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_middle::ty::Ty;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{HasTcx, is_cgp_builder_impl};
+use crate::resolve::query::is_cgp_builder_impl;
 
 /// Recognizes the impl by the macro that its tokens come from, as [`is_cgp_builder_impl`] does.
 #[cgp_impl(new RecognizeBuilderExpansion)]

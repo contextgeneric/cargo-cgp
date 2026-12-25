@@ -7,7 +7,7 @@ use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::HasTcx;
+use crate::HasTcx;
 
 /// Asks the compiler for the definition's name.
 #[cgp_impl(new NameItemByDefId)]

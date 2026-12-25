@@ -1,11 +1,10 @@
 //! What an impl bounds by a trait, as a fact.
 
 use cargo_cgp_facts::{BoundedTypeLister, BoundedTypeListerComponent, HasDefIdType, HasTyType};
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_middle::ty::Ty;
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::HasTcx;
 
 /// Reads the trait clauses of the impl.
 #[cgp_impl(new ReadImplClauses)]

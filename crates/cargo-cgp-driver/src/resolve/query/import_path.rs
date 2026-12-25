@@ -4,14 +4,13 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use cargo_cgp_facts::{HasDefIdType, ImportPathFinder, ImportPathFinderComponent};
 use cargo_cgp_item_names::CGP_MACRO_PRELUDE_MODULE;
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
 use rustc_middle::ty::TyCtxt;
 use rustc_middle::ty::print::{with_crate_prefix, with_no_trimmed_paths};
 use rustc_span::Symbol;
 use rustc_span::def_id::{CRATE_DEF_ID, DefId, LocalDefId};
-
-use crate::resolve::query::HasTcx;
 
 /// How deep the public module tree of a dependency is searched for an item's import path.
 const IMPORT_PATH_DEPTH: usize = 6;

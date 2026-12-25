@@ -2,12 +2,13 @@
 
 use cargo_cgp_facts::{HasTraitRefType, HasTyType};
 use cargo_cgp_fields::{RequiredFieldTypeReader, RequiredFieldTypeReaderComponent};
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode};
 use rustc_trait_selection::traits::ObligationCtxt;
 
-use crate::resolve::query::{HasTcx, impls_concrete_first, match_impl, misdirected_impl_clauses};
+use crate::resolve::query::{impls_concrete_first, match_impl, misdirected_impl_clauses};
 
 /// The type the impl satisfying `parent` requires `leaf` (a `HasField` bound) to project, read off
 /// the associated-type constraint beside the bound (the `f64` of

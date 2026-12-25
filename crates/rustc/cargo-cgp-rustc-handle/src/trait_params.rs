@@ -5,7 +5,7 @@ use cgp::prelude::*;
 use rustc_middle::ty;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::HasTcx;
+use crate::HasTcx;
 
 /// Reads the trait's own generics.
 #[cgp_impl(new ReadTraitGenerics)]

@@ -8,6 +8,7 @@ use cargo_cgp_leaf::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, ProviderFailure, Resolved,
     ResolvedClass, WrapperFailure,
 };
+use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_walk::{CanWalk, HasFingerprintType, HasSubResultType, SubResult};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use cgp::prelude::*;
@@ -16,7 +17,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use crate::resolve::data::{is_data_operation, partial_value, read_partial};
 use crate::resolve::label::{render_ty, trait_generics};
 use crate::resolve::query::{
-    HasTcx, builder_step_marker, builder_step_method, carries_wiring, is_consumer_trait,
+    builder_step_marker, builder_step_method, carries_wiring, is_consumer_trait,
 };
 
 /// The class of a walked seed, and whether its subject reads as a context.

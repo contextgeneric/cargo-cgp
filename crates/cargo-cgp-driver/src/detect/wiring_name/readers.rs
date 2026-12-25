@@ -3,6 +3,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
+use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_wiring_names::{
     AttributePlace, AttributeReader, AttributeReaderComponent, AttributeSource, Component,
     ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
@@ -27,7 +28,7 @@ use crate::detect::wiring_name::scope::module_imports;
 use crate::detect::wiring_name::slot::name_slots_at;
 use crate::detect::wiring_name::use_place::use_place;
 use crate::resolve::query::{
-    HasTcx, has_one_import_path, impl_self_ty_span, is_consumer_trait, marker_to_consumer,
+    has_one_import_path, impl_self_ty_span, is_consumer_trait, marker_to_consumer,
     provider_blanket_marker, public_dependency_path,
 };
 

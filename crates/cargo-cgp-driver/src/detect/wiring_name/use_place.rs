@@ -1,13 +1,12 @@
 //! Finding where a `use` line goes in a module, as rustc places its own import suggestion
 //! (`UsePlacementFinder` in `rustc_resolve`).
 
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_wiring_names::UsePlace;
 use rustc_hir::ItemKind;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::def_id::LocalModId;
 use rustc_span::{BytePos, Span};
-
-use crate::resolve::query::RustcFactTypes;
 
 /// The place of a `use` line in `module`, or `None` when the module has none that the program
 /// wrote.

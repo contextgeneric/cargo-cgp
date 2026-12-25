@@ -6,11 +6,12 @@ use cargo_cgp_dispatch::{
     VariantCheckerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{HasTcx, is_auto_dispatch_trait};
+use crate::resolve::query::is_auto_dispatch_trait;
 
 /// Recognizes the trait by its impls, as [`is_auto_dispatch_trait`] does.
 #[cgp_impl(new RecognizeByWalkImpl)]

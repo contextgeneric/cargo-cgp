@@ -5,6 +5,7 @@ use cargo_cgp_facts::{
     ProjectionMismatch,
 };
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
+use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, is_cgp_item};
 use cargo_cgp_walk::{ProjectionMismatchFinder, ProjectionMismatchFinderComponent};
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
@@ -12,9 +13,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode};
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCtxt;
 
-use crate::resolve::query::{
-    HasTcx, RustcFactTypes, holds_projection, impls_concrete_first, is_cgp_item, match_impl,
-};
+use crate::resolve::query::{holds_projection, impls_concrete_first, match_impl};
 
 /// When the impl that satisfies `pred`'s trait obligation carries an unmet associated-type
 /// projection, return it. The trait bound itself holds then, so the walk reaches the failure only

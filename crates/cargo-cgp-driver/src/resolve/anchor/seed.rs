@@ -1,10 +1,9 @@
 //! Building the real consumer obligation an anchor seeds the walk with.
 
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, LIFE_TYPE};
+use cargo_cgp_rustc_handle::is_cgp_item;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::is_cgp_item;
 
 /// Build `Ctx: ConsumerTrait<Params…>` from a consumer trait and the component's `Params` slot.
 ///

@@ -11,7 +11,7 @@ use rustc_span::def_id::{CRATE_DEF_ID, DefId, LocalDefId};
 /// The names the crate glob-imports (the resolver's `glob_map`), each with the paths of the items
 /// its globs bring in under that name, for [`AmbiguousNames::new`]. `None` until name resolution
 /// has finished, which the frozen crate store marks (see
-/// [`crate_uses_cgp`](crate::resolve::query::crate_uses_cgp)).
+/// [`crate_uses_cgp`](cargo_cgp_rustc_handle::crate_uses_cgp)).
 ///
 /// Precondition: `read_glob_items` is set only once the HIR is built; reading a glob's target
 /// module during name resolution would force lowering, which emits through the lock the emitter

@@ -4,7 +4,7 @@ use cargo_cgp_facts::{HasSpanType, SourceTextReader, SourceTextReaderComponent};
 use cgp::prelude::*;
 use rustc_span::Span;
 
-use crate::resolve::query::HasTcx;
+use crate::HasTcx;
 
 /// Reads the text from the compiler's source map.
 #[cgp_impl(new ReadSourceMap)]

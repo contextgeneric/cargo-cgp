@@ -2,6 +2,7 @@
 
 use cargo_cgp_cause::CanRecognizeDataState;
 use cargo_cgp_leaf::{Leaf, Resolved};
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_errors::codes::E0308;
 use rustc_hir::{Expr, ExprKind, HirId, QPath};
@@ -15,7 +16,7 @@ use crate::resolve::anchors::{
 use crate::resolve::call_site::{CallForm, is_about_call, receiver_context, seed_from_call};
 use crate::resolve::data::is_data_operation;
 use crate::resolve::query::{
-    HasTcx, holds, local_body_exprs, lower_hir_ty, peel_hir_refs, trait_items_named,
+    holds, local_body_exprs, lower_hir_ty, peel_hir_refs, trait_items_named,
 };
 use crate::resolve::walk::{ResolveLeaves, class_for};
 

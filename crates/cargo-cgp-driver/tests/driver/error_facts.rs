@@ -1,12 +1,12 @@
 //! What the compiler's context answers about a source error, its raiser, and the entry that wires
 //! the raiser.
 
-use cargo_cgp_driver::resolve::query::RustcFactTypes;
 use cargo_cgp_errors::{
     CanCheckFormat as _, CanReadRaisedSource as _, CanReadRaiserEntry as _, FormatTrait,
     RaisedSource,
 };
 use cargo_cgp_facts::CanListWiringEntries as _;
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 

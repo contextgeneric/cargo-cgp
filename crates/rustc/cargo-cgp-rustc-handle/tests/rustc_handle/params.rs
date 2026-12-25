@@ -3,7 +3,7 @@
 
 use cargo_cgp_facts::{CanNameTypeParam as _, CanRecognizeParam as _};
 
-use crate::driver::subject::with_subject;
+use crate::rustc_handle::support::with_subject;
 
 // Property: a type parameter is one itself, and a type holds a parameter also when that is a
 //   lifetime or a constant, at any depth.

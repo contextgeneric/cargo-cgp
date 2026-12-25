@@ -1,6 +1,7 @@
 //! Anchoring a failing call to a provider trait's method, made through the provider's own path.
 
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_hir::{Expr, ExprKind, HirId, QPath};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
@@ -13,8 +14,8 @@ use crate::resolve::anchors::{
 };
 use crate::resolve::call_site::{CallForm, is_about_call, seed_from_call};
 use crate::resolve::query::{
-    HasTcx, carries_wiring, holds, is_provider_trait, local_body_exprs, lower_hir_ty,
-    peel_hir_refs, trait_items_named,
+    carries_wiring, holds, is_provider_trait, local_body_exprs, lower_hir_ty, peel_hir_refs,
+    trait_items_named,
 };
 use crate::resolve::walk::ResolveProviderLeaves;
 

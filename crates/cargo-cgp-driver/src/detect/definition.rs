@@ -8,6 +8,7 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{HasDefIdType, HasObligationType, HasSpanType, HasTyType};
+use cargo_cgp_rustc_handle::{HasTcx, byte_range};
 use cargo_cgp_undeclared_requirements::{
     AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
     BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
@@ -24,9 +25,7 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeFoldable as _};
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::{Span, Symbol, kw};
 
-use crate::resolve::query::{
-    HasTcx, byte_range, context_param_span, local_trait_impls, trait_items_named,
-};
+use crate::resolve::query::{context_param_span, local_trait_impls, trait_items_named};
 
 /// Reads the impls and their places from the HIR.
 #[cgp_impl(new ReadImplsWithContextParam)]

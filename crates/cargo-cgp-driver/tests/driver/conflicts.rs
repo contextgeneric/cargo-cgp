@@ -4,10 +4,10 @@
 //! impls that share a place, and about keys of different tables.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::query::byte_range;
 use cargo_cgp_facts::{
     CanDescribeKeyByOwnName as _, CanListLocalImpls as _, CanListWiringEntries as _,
 };
+use cargo_cgp_rustc_handle::byte_range;
 use cargo_cgp_wiring_conflicts::{
     CanCompareKeys as _, CanDescribeNamespace as _, CanRecognizeProviderMarker as _, ConflictSide,
 };

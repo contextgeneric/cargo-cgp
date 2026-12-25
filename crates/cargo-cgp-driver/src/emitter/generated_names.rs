@@ -4,6 +4,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/emitter/dropped-suggestions.md`.
 
 use cargo_cgp_macro_names::{ELIDED_LIFETIME_HELP, elide_generated_lifetimes, reserved_names};
+use cargo_cgp_rustc_handle::links_cgp;
 use rustc_errors::codes::E0106;
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, Substitution, SubstitutionPart,
@@ -15,14 +16,13 @@ use rustc_span::source_map::SourceMap;
 use crate::emitter::buffer::BufEntry;
 use crate::emitter::edit::retain_substitutions;
 use crate::emitter::output::with_registered_buffer;
-use crate::resolve;
 
 /// Edit every buffered diagnostic as [`drop_generated_names`] does: write an `E0106` suggestion's
 /// generated lifetime as `'_`, then drop each suggested substitution that inserts a reserved name
 /// the source file it edits never writes. Call once name resolution is over, while a `TyCtxt` is
 /// available.
 pub fn drop_generated_name_suggestions(tcx: TyCtxt<'_>) {
-    if !resolve::query::links_cgp(tcx) {
+    if !links_cgp(tcx) {
         return;
     }
     let source_map = tcx.sess.source_map();

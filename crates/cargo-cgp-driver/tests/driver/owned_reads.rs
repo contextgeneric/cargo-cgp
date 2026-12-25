@@ -1,10 +1,10 @@
 //! What the compiler's context answers about the read of a field by value, over getters that the
 //! compiler built.
 
-use cargo_cgp_driver::resolve::query::RustcFactTypes;
 use cargo_cgp_fields::{
     CanCheckClone as _, CanReadCopiedType as _, CanReadOwnedRead as _, OwnedGetter, OwnedRead,
 };
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 

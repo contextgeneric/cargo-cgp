@@ -1,6 +1,7 @@
 //! What stands for a node of the walk, as facts.
 
 use cargo_cgp_facts::{HasObligationType, HasTyType};
+use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_walk::{
     HasFingerprintType, HasNodeKeyType, LifetimeEraser, LifetimeEraserComponent, NodeKeyBuilder,
     NodeKeyBuilderComponent, ObligationFingerprinter, ObligationFingerprinterComponent,
@@ -10,7 +11,6 @@ use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty};
 
 use crate::resolve::cache::{NodeKey, pred_fingerprint};
-use crate::resolve::query::HasTcx;
 
 /// Erases the lifetimes, and gives those of a binder the compiler's own names.
 #[cgp_impl(new EraseRegions)]

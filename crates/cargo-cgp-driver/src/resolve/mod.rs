@@ -6,7 +6,8 @@
 //! A resolver module imports only modules earlier in this order: `query`, `cache`, and `ctx`;
 //! `data`; `label`; `classify`; `walk`; `anchors`, what an anchor is; `call_site`; `anchor`;
 //! `overflow`; and `anchor_list`, the ordered list of the [`Anchors`]. The readers in
-//! [`detect`](crate::detect) share the `query` layer.
+//! [`detect`](crate::detect) share the `query` layer. Below all of them are the crates of readers
+//! under `crates/rustc/`, which import nothing of the driver.
 
 pub mod anchor;
 mod anchor_list;

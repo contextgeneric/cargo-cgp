@@ -1,10 +1,11 @@
 //! The local trait impls that declare a generic parameter at a span.
 
+use cargo_cgp_rustc_handle::same_range;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use super::{local_trait_impls, same_range};
+use crate::resolve::query::local_trait_impls;
 
 /// Each local trait impl that declares one of its own generic parameters at `span`, such as the
 /// parameter an `E0207` caret points at, with that parameter and the impl's trait reference, in the

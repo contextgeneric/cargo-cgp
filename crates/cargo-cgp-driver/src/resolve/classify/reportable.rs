@@ -8,11 +8,12 @@ use cargo_cgp_providers::{
     DispatchLookupRecognizerComponent, HasUnmetLookupType, TraitNamer, TraitNamerComponent,
     UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
 };
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::{HasTcx, is_cgp_item, owner_has_impl_of};
+use crate::resolve::query::owner_has_impl_of;
 
 /// Reads the table and the key off a bound on `DelegateComponent`.
 #[cgp_impl(new ReadDelegateBound)]

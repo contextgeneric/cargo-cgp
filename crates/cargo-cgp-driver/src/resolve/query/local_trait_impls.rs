@@ -4,12 +4,11 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
     HasDefIdType, HasLocalImplType, HasTyType, LocalImpl, LocalImplLister, LocalImplListerComponent,
 };
+use cargo_cgp_rustc_handle::{HasTcx, byte_range};
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::{DefId, LocalDefId};
-
-use crate::resolve::query::{HasTcx, byte_range};
 
 /// Every trait impl (`impl Trait for Ty`, not an inherent impl) the local crate defines, in the
 /// order the crate's items are listed. The caller keeps the impls it wants, such as those at a

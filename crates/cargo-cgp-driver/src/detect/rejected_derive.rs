@@ -6,12 +6,11 @@ use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_rejected_derives::{
     HasLocalEnumType, LocalEnum, LocalEnumLister, LocalEnumListerComponent,
 };
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::HasTcx;
 
 /// Lists the enums by a scan of the crate's definitions. The compiler's span of a variant ends with
 /// its name, or is the whole variant when the name comes from another place than the rest.

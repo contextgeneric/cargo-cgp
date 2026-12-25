@@ -9,11 +9,10 @@ use cargo_cgp_facts::{
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_TYPE_CRATE, DELEGATE_COMPONENT_TRAIT, USE_TYPE_TYPE,
 };
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::{HasTcx, is_cgp_item};
 
 /// Whether `def_id` is a CGP *provider* trait, recognized **structurally**: by the provider
 /// blanket impl `#[cgp_component]` generates, `impl<Ctx, P> ProviderTrait<Ctx> for P where P:

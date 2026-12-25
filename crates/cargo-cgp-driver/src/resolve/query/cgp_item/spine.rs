@@ -8,10 +8,9 @@ use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CHARS_TYPE, INDEX_TYPE, NIL_TYPE, PATH_CONS_TYPE,
     SYMBOL_TYPE,
 };
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
-
-use crate::resolve::query::{HasTcx, is_cgp_item};
 
 /// Whether `ty` is CGP's type-level path spine `PathCons<…>`: an `open`/namespace redirect key,
 /// as opposed to a bare component marker. Anchored by `DefId` to [`CGP_BASE_TYPES_CRATE`].

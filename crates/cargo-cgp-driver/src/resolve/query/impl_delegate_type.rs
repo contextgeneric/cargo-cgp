@@ -2,11 +2,10 @@
 
 use cargo_cgp_facts::{DelegateReader, DelegateReaderComponent, HasDefIdType, HasTyType};
 use cargo_cgp_item_names::DELEGATE_ASSOC;
+use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::HasTcx;
 
 /// The value of an impl's `Delegate` associated type, or `None` when the impl declares no
 /// `Delegate`. A wiring entry maps its key to that value, the entry being a `DelegateComponent`

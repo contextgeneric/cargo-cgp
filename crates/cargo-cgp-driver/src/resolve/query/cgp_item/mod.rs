@@ -9,20 +9,16 @@
 
 mod blanket_trait;
 mod builder_step;
-mod cgp_crates;
 mod component;
 mod context;
 mod dispatch_walk;
-mod name_anchor;
 mod namespace_trait;
 mod spine;
 
 pub use blanket_trait::*;
 pub use builder_step::*;
-pub use cgp_crates::*;
 pub use component::*;
 pub use context::*;
 pub use dispatch_walk::*;
-pub use name_anchor::*;
 pub use namespace_trait::*;
 pub use spine::*;

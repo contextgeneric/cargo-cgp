@@ -2,7 +2,7 @@
 
 use cargo_cgp_facts::CanNameType as _;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_handle::support::with_subject;
 
 // Property: exactly a struct, enum, or union has a name, whichever crate declares it. The name
 //   leaves out the module and the arguments, and a renaming import does not change it.

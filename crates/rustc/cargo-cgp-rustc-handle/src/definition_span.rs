@@ -5,7 +5,7 @@ use cgp::prelude::*;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::HasTcx;
+use crate::HasTcx;
 
 /// Reads the span that the compiler points a message at.
 #[cgp_impl(new ReadDefSpan)]

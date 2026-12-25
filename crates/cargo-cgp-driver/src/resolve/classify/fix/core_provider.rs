@@ -6,11 +6,10 @@ use cargo_cgp_item_names::{
     USE_DISPATCH_TYPE, USE_DYN_TYPE, USE_FIELD_TYPE, USE_FIELDS_TYPE,
 };
 use cargo_cgp_providers::{CoreProvider, CoreProviderReader, CoreProviderReaderComponent};
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, AdtDef, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::{HasTcx, is_cgp_item};
 
 /// The core providers, each by its name and the crate that defines it.
 const CORE_PROVIDERS: [(&str, &str, CoreProvider); 4] = [

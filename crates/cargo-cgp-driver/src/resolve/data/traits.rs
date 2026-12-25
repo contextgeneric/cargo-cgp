@@ -8,11 +8,10 @@ use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CGP_FIELD_EXTRA_CRATE, CONS_TYPE, DATA_DERIVES,
     EITHER_TYPE, FIELD_ACCESS_TRAITS, NIL_TYPE, VOID_TYPE,
 };
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::{HasTcx, is_cgp_item};
 
 /// Whether `did` is one of CGP's extensible-data traits: a trait the `cgp-field` or
 /// `cgp-field-extra` crate defines (the builders, extractors, casts, and their optional and
