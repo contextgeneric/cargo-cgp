@@ -19,9 +19,9 @@ use cargo_cgp_trait_misuse::{
 };
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizerComponent, BodyCallListerComponent, BoundedTypeListerComponent,
-    CallTypeProviderComponent, DefinitionLocatorComponent, FixedArgumentReaderComponent,
-    ImplParamFinderComponent, ReceiverTypeReaderComponent, TraitBoundPrinterComponent,
-    TraitFunctionListerComponent, TypeParamNamerComponent,
+    CallTypeProviderComponent, FixedArgumentReaderComponent, ImplParamFinderComponent,
+    ReceiverTypeReaderComponent, TraitBoundPrinterComponent, TraitFunctionListerComponent,
+    TypeParamNamerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, KeyComparerComponent, NamespaceDescriberComponent,
@@ -45,10 +45,10 @@ use crate::detect::{
     FindAmongImplGenerics, FindCheckImplBySelfTy, FindConsumerOfMarker, FindFirstUse,
     InstantiateParam, ListImplementors, ListImplsDeclaringParam, ListOrphanImpls,
     MatchProviderImpls, NameParamByKind, PrintAsCompiler, PrintTraitRefTrimmed, PrintTyUnerased,
-    ReadCallsFromHir, ReadCheckSupertrait, ReadContextImpls, ReadDefSpan, ReadHeaderFromHir,
-    ReadImplClauses, ReadImplGenerics, ReadImplsForType, ReadMisusedDependency, ReadOwnGenerics,
-    ReadParamBounds, ReadReceiverBinding, ReadSlotsFromHir, ReadTextBeforeImpl,
-    ReadTriggerOfTableParam, ReadUseItems, RecognizeBlanketByImpls, RecognizeByMacroDefinition,
+    ReadCallsFromHir, ReadCheckSupertrait, ReadContextImpls, ReadHeaderFromHir, ReadImplClauses,
+    ReadImplGenerics, ReadImplsForType, ReadMisusedDependency, ReadOwnGenerics, ReadParamBounds,
+    ReadReceiverBinding, ReadSlotsFromHir, ReadTextBeforeImpl, ReadTriggerOfTableParam,
+    ReadUseItems, RecognizeBlanketByImpls, RecognizeByMacroDefinition,
     RecognizeCheckMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
     RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls, SearchProviderTraits,
     SearchTraitFunctions, UnifyCallWithSignature, WalkForParams,
@@ -122,7 +122,6 @@ delegate_components! {
         ImplParamFinderComponent: FindAmongImplGenerics,
         BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
         TraitFunctionListerComponent: SearchTraitFunctions,
-        DefinitionLocatorComponent: ReadDefSpan,
         FixedArgumentReaderComponent: UnifyCallWithSignature,
         TraitBoundPrinterComponent: PrintTraitRefTrimmed,
     }
@@ -177,7 +176,6 @@ check_components! {
         ImplParamFinderComponent,
         BlanketTraitRecognizerComponent,
         TraitFunctionListerComponent,
-        DefinitionLocatorComponent,
         FixedArgumentReaderComponent,
         TraitBoundPrinterComponent,
     }

@@ -4,18 +4,17 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
-    CanFindCallTraits, CanFindProviderTrait, CanListTraitParams, CanNameItem, CanReadByteRange,
-    CanReadComponentKey, CanReadImplHeader, CanRecognizeMacroImpl, CanRecognizeMisusedDependency,
-    CanRecognizeParam, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType, ImplHeader,
-    TraitParam,
+    CanFindCallTraits, CanFindProviderTrait, CanListTraitParams, CanLocateDefinition, CanNameItem,
+    CanReadByteRange, CanReadComponentKey, CanReadImplHeader, CanRecognizeMacroImpl,
+    CanRecognizeMisusedDependency, CanRecognizeParam, HasDefIdType, HasImplHeaderType, HasSpanType,
+    HasTyType, ImplHeader, TraitParam,
 };
 use cgp::prelude::*;
 
 use crate::{
-    BodyCall, CanListBodyCalls, CanListBoundedTypes, CanListTraitFunctions, CanLocateDefinition,
-    CanNameTypeParam, CanPrintTraitBound, CanReadFixedArguments, CanReadReceiverType,
-    CanRecognizeBlanketTrait, HasBodyCallTypes, HasCallType, ReceiverType, TraitFunction,
-    UndeclaredTrait, WrittenType,
+    BodyCall, CanListBodyCalls, CanListBoundedTypes, CanListTraitFunctions, CanNameTypeParam,
+    CanPrintTraitBound, CanReadFixedArguments, CanReadReceiverType, CanRecognizeBlanketTrait,
+    HasBodyCallTypes, HasCallType, ReceiverType, TraitFunction, UndeclaredTrait, WrittenType,
 };
 
 /// The trait that the call at `caret` needs and that its impl does not declare, or `None` when the

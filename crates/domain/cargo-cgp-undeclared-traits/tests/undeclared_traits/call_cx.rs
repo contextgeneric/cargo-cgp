@@ -4,9 +4,10 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, CallTrait, CallTraitFinder,
     CallTraitFinderComponent, ComponentKeyReader, ComponentKeyReaderComponent,
-    DefIdTypeProviderComponent, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType,
-    ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent,
-    MacroImplRecognizer, MacroImplRecognizerComponent, MisusedDependencyRecognizer,
+    DefIdTypeProviderComponent, DefinitionLocator, DefinitionLocatorComponent, HasDefIdType,
+    HasImplHeaderType, HasSpanType, HasTyType, ImplHeader, ImplHeaderReader,
+    ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent, MacroImplRecognizer,
+    MacroImplRecognizerComponent, MisusedDependencyRecognizer,
     MisusedDependencyRecognizerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent,
     ParamRecognizer, ParamRecognizerComponent, ProviderTraitFinder, ProviderTraitFinderComponent,
     SpanTypeProviderComponent, TraitParam, TraitParamLister, TraitParamListerComponent,
@@ -15,11 +16,11 @@ use cargo_cgp_facts::{
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BodyCall, BodyCallLister,
     BodyCallListerComponent, BoundedTypeLister, BoundedTypeListerComponent,
-    CallTypeProviderComponent, DefinitionLocator, DefinitionLocatorComponent, FixedArgumentReader,
-    FixedArgumentReaderComponent, HasBodyCallTypes, HasCallType, ImplParamFinder,
-    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
-    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
-    TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent, WrittenType,
+    CallTypeProviderComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasBodyCallTypes,
+    HasCallType, ImplParamFinder, ImplParamFinderComponent, ReceiverType, ReceiverTypeReader,
+    ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction,
+    TraitFunctionLister, TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent,
+    WrittenType,
 };
 use cgp::prelude::*;
 

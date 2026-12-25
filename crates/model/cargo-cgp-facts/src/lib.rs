@@ -9,6 +9,7 @@ mod call_trait;
 mod component;
 mod data_trait;
 mod dead_end_lookup;
+mod definition_span;
 mod dispatch_walk;
 mod field;
 mod impl_header;
@@ -56,6 +57,7 @@ pub use data_trait::{
 pub use dead_end_lookup::{
     CanRecognizeDeadEndLookup, DeadEndLookupRecognizer, DeadEndLookupRecognizerComponent,
 };
+pub use definition_span::{CanLocateDefinition, DefinitionLocator, DefinitionLocatorComponent};
 pub use dispatch_walk::{
     CanReadDispatchStep, CanReadDispatchWalk, DispatchStepReader, DispatchStepReaderComponent,
     DispatchWalkReader, DispatchWalkReaderComponent,

@@ -15,13 +15,12 @@ pub use call_facts::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BodyCall, BodyCallLister,
     BodyCallListerComponent, BoundedTypeLister, BoundedTypeListerComponent, CallTypeProvider,
     CallTypeProviderComponent, CanFindImplParam, CanListBodyCalls, CanListBoundedTypes,
-    CanListTraitFunctions, CanLocateDefinition, CanNameTypeParam, CanPrintTraitBound,
-    CanReadFixedArguments, CanReadReceiverType, CanRecognizeBlanketTrait, DefinitionLocator,
-    DefinitionLocatorComponent, FixedArgumentReader, FixedArgumentReaderComponent,
-    HasBodyCallTypes, HasCallType, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
-    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
-    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent, TypeParamNamer,
-    TypeParamNamerComponent, WrittenType,
+    CanListTraitFunctions, CanNameTypeParam, CanPrintTraitBound, CanReadFixedArguments,
+    CanReadReceiverType, CanRecognizeBlanketTrait, FixedArgumentReader,
+    FixedArgumentReaderComponent, HasBodyCallTypes, HasCallType, ImplParamFinder,
+    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
+    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
+    TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent, WrittenType,
 };
 pub use code::{INNER_PROVIDER_NOT_IMPORTED, UNDECLARED_TRAIT};
 pub use missing_use_provider::{

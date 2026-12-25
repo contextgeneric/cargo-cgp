@@ -9,12 +9,11 @@ use cargo_cgp_builder_mistakes::CompositeStepOutOfOrder;
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BodyCall, BodyCallLister,
-    BodyCallListerComponent, BoundedTypeLister, BoundedTypeListerComponent, DefinitionLocator,
-    DefinitionLocatorComponent, FixedArgumentReader, FixedArgumentReaderComponent,
-    HasBodyCallTypes, HasCallType, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
-    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
-    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent, TypeParamNamer,
-    TypeParamNamerComponent, WrittenType,
+    BodyCallListerComponent, BoundedTypeLister, BoundedTypeListerComponent, FixedArgumentReader,
+    FixedArgumentReaderComponent, HasBodyCallTypes, HasCallType, ImplParamFinder,
+    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
+    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
+    TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent, WrittenType,
 };
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
@@ -168,16 +167,6 @@ impl<'tcx> TraitFunctionLister {
             has_receiver: tcx.associated_item(function).is_method(),
         })
         .collect()
-    }
-}
-
-/// Reads the span that the compiler points a message at.
-#[cgp_impl(new ReadDefSpan)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(HasDefIdType.{DefId = DefId}, HasSpanType.{Span = Span})]
-impl<'tcx> DefinitionLocator {
-    fn definition_span(&self, item: DefId) -> Span {
-        self.tcx().def_span(item)
     }
 }
 

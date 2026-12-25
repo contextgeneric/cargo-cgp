@@ -144,15 +144,6 @@ pub trait CanListTraitFunctions {
     fn trait_functions(&self, name: &str) -> Vec<TraitFunction>;
 }
 
-/// Finding where a definition stands.
-#[cgp_component(DefinitionLocator)]
-#[use_type(HasDefIdType.DefId, HasSpanType.Span)]
-pub trait CanLocateDefinition {
-    /// The place that the compiler's messages give the definition `item`: for a trait, its header,
-    /// without its items.
-    fn definition_span(&self, item: DefId) -> Span;
-}
-
 /// Reading the arguments that a call gives a trait.
 #[cgp_component(FixedArgumentReader)]
 #[use_type(HasCallType.Call, HasDefIdType.DefId, HasTyType.Ty)]
