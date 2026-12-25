@@ -10,7 +10,7 @@ use cargo_cgp_shape::{ShapeTag, render_enum_shape, render_struct_shape};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::resolve::label::fold_empty_lists;
+use crate::fold_empty_lists;
 
 /// Render a type to its dependency-tree form, resugaring CGP's list and sum spines, anchored by
 /// `DefId`, to `Product!`, `Sum!`, `Struct!`, or `Enum!`, with a standalone empty list written by

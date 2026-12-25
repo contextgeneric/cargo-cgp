@@ -11,6 +11,7 @@ use cargo_cgp_leaf::{
 use cargo_cgp_rustc_builder_steps::{builder_step_marker, builder_step_method};
 use cargo_cgp_rustc_components::is_consumer_trait;
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_render::render_ty;
 use cargo_cgp_rustc_wired_types::carries_wiring;
 use cargo_cgp_walk::{CanWalk, HasFingerprintType, HasSubResultType, SubResult};
 use cargo_cgp_wiring_overflow::WiringOverflow;
@@ -18,7 +19,7 @@ use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
 use crate::resolve::data::{is_data_operation, partial_value, read_partial};
-use crate::resolve::label::{render_ty, trait_generics};
+use crate::resolve::label::trait_generics;
 
 /// The class of a walked seed, and whether its subject reads as a context.
 #[derive(Debug, Clone, PartialEq, Eq)]

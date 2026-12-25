@@ -243,6 +243,7 @@ dependencies = [
  "cargo-cgp-rustc-macro-impls",
  "cargo-cgp-rustc-misdirected-impls",
  "cargo-cgp-rustc-namespaces",
+ "cargo-cgp-rustc-render",
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
@@ -594,6 +595,19 @@ dependencies = [
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-render"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-spine",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-shape",
  "cgp",
 ]
 

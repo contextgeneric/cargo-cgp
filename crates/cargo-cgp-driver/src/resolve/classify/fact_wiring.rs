@@ -38,6 +38,7 @@ use cargo_cgp_providers::{
     ProviderSlotReaderComponent, RecognizeLookupWithoutShape, SlotCheckerComponent,
     TraitNamerComponent, UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
+use cargo_cgp_rustc_render::RenderTyWithMacros;
 use cargo_cgp_wiring::{
     NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
     RegisteredPathFinderComponent, SegmentComparerComponent,
@@ -60,7 +61,6 @@ use crate::resolve::classify::{
 };
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{LookUpDerive, ReadPresenceMarkers, RecognizeByFieldCrates};
-use crate::resolve::label::RenderTyWithMacros;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {

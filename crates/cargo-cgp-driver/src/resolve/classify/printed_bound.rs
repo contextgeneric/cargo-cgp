@@ -3,11 +3,10 @@
 use cargo_cgp_bounds::{BoundPrinter, BoundPrinterComponent};
 use cargo_cgp_facts::HasTraitRefType;
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_render::fold_empty_lists;
 use cgp::prelude::*;
 use rustc_middle::ty;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
-
-use crate::resolve::label::fold_empty_lists;
 
 /// Prints a bound with each empty list as the macro that the program wrote.
 #[cgp_impl(new PrintFoldedBound)]
