@@ -78,13 +78,16 @@ pub fn is_auto_dispatch_trait(tcx: TyCtxt<'_>, def_id: DefId) -> bool {
             .trait_impls_of(def_id)
             .blanket_impls()
             .iter()
-            .any(|&impl_did| {
-                tcx.clauses_of(impl_did)
-                    .instantiate_identity(tcx)
-                    .into_iter()
-                    .filter_map(|(clause, _)| clause.skip_norm_wip().as_trait_clause())
-                    .any(|clause| dispatch_walk_method(tcx, clause.def_id()).is_some())
-            })
+            .any(|&impl_did| bounds_dispatch_walk(tcx, impl_did))
+}
+
+/// Whether one of the bounds of the impl `impl_did` names a [dispatch walk](dispatch_walk_method).
+pub fn bounds_dispatch_walk(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
+    tcx.clauses_of(impl_did)
+        .instantiate_identity(tcx)
+        .into_iter()
+        .filter_map(|(clause, _)| clause.skip_norm_wip().as_trait_clause())
+        .any(|clause| dispatch_walk_method(tcx, clause.def_id()).is_some())
 }
 
 /// Reads the method off the walk's name and checks its impls, as [`dispatch_walk_method`] does.
