@@ -2,6 +2,7 @@
 //! ([`sparse_index_path`]), version extraction ([`parse_versions`]), and the
 //! channel-preserving update selection ([`select_update`]).
 
+use cargo_cgp::report::error_report;
 use cargo_cgp::update::{frontend_install_args, parse_versions, select_update, sparse_index_path};
 
 fn versions(list: &[&str]) -> Vec<String> {
@@ -89,7 +90,12 @@ fn no_newer_version_does_not_update() {
 
 #[test]
 fn invalid_current_version_errors() {
-    assert!(select_update(&versions(&["0.1.0"]), "not-a-version").is_err());
+    let error = select_update(&versions(&["0.1.0"]), "not-a-version").unwrap_err();
+    assert_eq!(
+        error_report(&error),
+        "error: `not-a-version` is not a valid semver version\n\n\
+         Caused by:\n  unexpected character 'n' while parsing major version number"
+    );
 }
 
 #[test]

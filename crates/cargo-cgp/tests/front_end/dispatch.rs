@@ -2,6 +2,7 @@
 //! paths spawn cargo/rustup and are exercised end to end by the UI suite, so only the
 //! side-effect-free error branches are unit-tested here.
 
+use cargo_cgp::report::error_report;
 use cargo_cgp::run::dispatch;
 
 fn args(list: &[&str]) -> Vec<String> {
@@ -10,14 +11,11 @@ fn args(list: &[&str]) -> Vec<String> {
 
 #[test]
 fn unknown_subcommand_errors() {
-    let err = dispatch(&args(&["frobnicate"])).unwrap_err().to_string();
-    assert!(
-        err.starts_with("no such command: `frobnicate`"),
-        "message should name the bad subcommand: {err}"
-    );
-    assert!(
-        err.ends_with("help: the commands are `check`, `expand`, `setup`, and `update`"),
-        "message should list the commands in a help: {err}"
+    let error = dispatch(&args(&["frobnicate"])).unwrap_err();
+    assert_eq!(
+        error_report(&error),
+        "error: no such command: `frobnicate`\n\n\
+         help: the commands are `check`, `expand`, `setup`, and `update`"
     );
 }
 
@@ -51,12 +49,13 @@ fn setup_and_update_answer_help_without_running() {
 #[test]
 fn setup_and_update_reject_arguments() {
     for subcommand in ["setup", "update"] {
-        let err = dispatch(&args(&[subcommand, "--force"]))
-            .unwrap_err()
-            .to_string();
-        assert!(
-            err.contains("takes no arguments") && err.contains("--force"),
-            "message should name the stray argument: {err}"
+        let error = dispatch(&args(&[subcommand, "--force"])).unwrap_err();
+        assert_eq!(
+            error_report(&error),
+            format!(
+                "error: `cargo cgp {subcommand}` takes no arguments, but was given `--force`\n\n\
+                 help: run `cargo cgp {subcommand} --help` to see what it does"
+            )
         );
     }
 }

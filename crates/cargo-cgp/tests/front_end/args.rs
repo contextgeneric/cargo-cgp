@@ -36,6 +36,8 @@ fn unicode_arguments_pass_through() {
     assert_eq!(args, ["cargo-cgp", "check"]);
 }
 
+// Property: the report counts the arguments from the program's own name, which is argument 0, and
+//   quotes the first that is not valid Unicode with its bad bytes escaped.
 #[cfg(unix)]
 #[test]
 fn a_non_unicode_argument_is_an_error_naming_it() {
@@ -43,6 +45,7 @@ fn a_non_unicode_argument_is_an_error_naming_it() {
     use std::os::unix::ffi::OsStringExt;
 
     use cargo_cgp::args::utf8_args;
+    use cargo_cgp::report::error_report;
 
     let error = utf8_args([
         OsString::from("cargo-cgp"),
@@ -50,7 +53,8 @@ fn a_non_unicode_argument_is_an_error_naming_it() {
         OsString::from_vec(b"--manifest-path=\xff".to_vec()),
     ])
     .expect_err("a non-Unicode argument is rejected, not a panic");
-    let message = error.to_string();
-    assert!(message.contains("argument 2"), "{message}");
-    assert!(message.contains("--manifest-path="), "{message}");
+    assert_eq!(
+        error_report(&error),
+        r#"error: argument 2 is not valid Unicode: "--manifest-path=\xFF""#
+    );
 }

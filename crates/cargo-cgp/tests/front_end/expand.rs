@@ -5,6 +5,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use cargo_cgp::expand::{ExpansionDir, expansion_exit_code, forwards_profile, take_item};
+use cargo_cgp::report::error_report;
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
@@ -89,6 +90,31 @@ fn a_name_another_process_holds_is_skipped_not_reused() {
     let _ = fs::remove_dir_all(&parent);
 }
 
+// Property: `create_in` gives up once 100 names are taken, with an error that names the parent, so
+//   it never enters a directory that another run made.
+#[test]
+fn a_parent_with_every_name_taken_is_an_error() {
+    let parent = scratch("all-taken");
+    for attempt in 0..100 {
+        let name = format!("cargo-cgp-expand-{}-{attempt}", std::process::id());
+        fs::create_dir(parent.join(name)).unwrap();
+    }
+
+    let error = ExpansionDir::create_in(&parent)
+        .err()
+        .expect("no name is left to try");
+
+    assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+    assert_eq!(
+        error.to_string(),
+        format!(
+            "every directory name tried under {} is taken",
+            parent.display()
+        )
+    );
+    let _ = fs::remove_dir_all(&parent);
+}
+
 #[cfg(unix)]
 #[test]
 fn only_this_user_can_enter_the_directory() {
@@ -134,17 +160,13 @@ fn a_bare_word_is_left_to_cargo() {
 }
 
 #[test]
-fn a_missing_or_repeated_item_filter_names_the_flag() {
-    for bad in [
-        vec!["--item"],
-        vec!["--item="],
-        vec!["--lib", "--item"],
-        vec!["--item", "a", "--item", "b"],
-    ] {
+fn an_item_filter_without_a_path_says_what_it_needs() {
+    for bad in [vec!["--item"], vec!["--item="], vec!["--lib", "--item"]] {
         let error = take_item(&args(&bad)).expect_err(&format!("{bad:?} should be rejected"));
-        assert!(
-            error.to_string().contains("--item"),
-            "a flag-shaped mistake should name the flag: {error}"
+        assert_eq!(
+            error_report(&error),
+            "error: `--item` needs the path of a module or item to expand",
+            "{bad:?}"
         );
     }
 }
@@ -153,8 +175,8 @@ fn a_missing_or_repeated_item_filter_names_the_flag() {
 fn a_repeated_item_filter_says_what_to_do_in_a_help() {
     let error = take_item(&args(&["--item", "a", "--item", "b"])).unwrap_err();
     assert_eq!(
-        error.to_string(),
-        "`--item` was given twice (`a` and `b`)\n\nhelp: expand one path at a time"
+        error_report(&error),
+        "error: `--item` was given twice (`a` and `b`)\n\nhelp: expand one path at a time"
     );
 }
 
@@ -183,9 +205,12 @@ fn a_malformed_item_path_names_the_path() {
     ] {
         let error =
             take_item(&args(&["--item", bad])).expect_err(&format!("{bad:?} should be rejected"));
-        assert!(
-            error.to_string().contains(bad) && error.to_string().contains("item path"),
-            "the message should quote the path and say what was expected: {error}"
+        assert_eq!(
+            error_report(&error),
+            format!(
+                "error: `{bad}` is not an item path: expected `::`-separated identifiers, as in \
+                 `shapes::Rectangle`"
+            )
         );
     }
 }

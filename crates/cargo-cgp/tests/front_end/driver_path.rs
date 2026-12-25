@@ -67,6 +67,10 @@ fn the_override_wins() {
             origin: DriverOrigin::Override,
         }
     );
+    assert_eq!(
+        located.describe(),
+        "the cargo-cgp-driver at /opt/driver (from CARGO_CGP_DRIVER)"
+    );
 }
 
 #[test]
@@ -80,6 +84,13 @@ fn a_sibling_comes_before_path() {
     let located = locate_driver(None, Some(&front_end), Some(&path_var), DRIVER);
     assert_eq!(located.path, sibling);
     assert_eq!(located.origin, DriverOrigin::Sibling);
+    assert_eq!(
+        located.describe(),
+        format!(
+            "the cargo-cgp-driver at {} (beside cargo-cgp)",
+            sibling.display()
+        )
+    );
 }
 
 #[test]
@@ -93,10 +104,12 @@ fn path_is_searched_when_no_sibling_exists() {
     let located = locate_driver(None, Some(&front_end), Some(&path_var), DRIVER);
     assert_eq!(located.path, found);
     assert_eq!(located.origin, DriverOrigin::Path);
-    assert!(
-        located.describe().contains("found on PATH"),
-        "{}",
-        located.describe()
+    assert_eq!(
+        located.describe(),
+        format!(
+            "the cargo-cgp-driver at {} (found on PATH, since none is beside cargo-cgp)",
+            found.display()
+        )
     );
 }
 
@@ -109,11 +122,8 @@ fn a_driver_found_nowhere_keeps_the_bare_name() {
     let located = locate_driver(None, Some(&front_end), Some(&path_var), DRIVER);
     assert_eq!(located.path, PathBuf::from(DRIVER));
     assert_eq!(located.origin, DriverOrigin::Missing);
-    assert!(
-        located
-            .describe()
-            .contains("none is beside cargo-cgp or on PATH"),
-        "{}",
-        located.describe()
+    assert_eq!(
+        located.describe(),
+        "the cargo-cgp-driver (none is beside cargo-cgp or on PATH)"
     );
 }

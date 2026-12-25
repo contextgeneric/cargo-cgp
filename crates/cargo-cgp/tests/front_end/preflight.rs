@@ -9,6 +9,7 @@ use cargo_cgp::launch::{
     DriverLocation, DriverOrigin, DriverVersion, PreflightFailure, evaluate, failure_message,
     judge_driver_answer, parse_driver_version, toolchain_failure,
 };
+use cargo_cgp::report::error_report;
 use cargo_cgp::toolchain::ToolchainError;
 
 /// The exact line format the driver prints (mirrors `cargo-cgp-driver`'s `version_string`).
@@ -112,11 +113,13 @@ fn a_rustc_mismatch_names_the_toolchain_that_was_queried() {
     };
     let message = failure_message(&failure, "nightly-2026-08-02", &sibling_driver(), "0.1.0");
 
-    assert!(
-        message.contains("toolchain `nightly-2026-08-02` provides `rustc 1.99.0-nightly"),
-        "{message}"
+    assert_eq!(
+        message,
+        "the cargo-cgp-driver at /home/u/.cargo/bin/cargo-cgp-driver (beside cargo-cgp) was built \
+         against `rustc 1.98.0-nightly (4c9d2bfe4 2026-07-01)`, but toolchain `nightly-2026-08-02` \
+         provides `rustc 1.99.0-nightly (1111111 2026-08-01)`\n\n\
+         help: run `cargo cgp setup`"
     );
-    assert!(!message.contains("nightly-2026-07-02"), "{message}");
 }
 
 #[test]
@@ -128,10 +131,14 @@ fn a_driver_that_fails_to_load_keeps_the_loaders_reason() {
     };
     let message = failure_message(&failure, "nightly-2026-10-10", &sibling_driver(), "0.1.0");
 
-    assert!(message.contains("librustc_driver-abc.so"), "{message}");
-    assert!(
-        message.ends_with("help: run `cargo cgp setup`"),
-        "{message}"
+    assert_eq!(
+        message,
+        "the cargo-cgp-driver at /home/u/.cargo/bin/cargo-cgp-driver (beside cargo-cgp) could not \
+         run under toolchain `nightly-2026-10-10` (it was likely built against a different \
+         nightly):\n\n  \
+         cargo-cgp-driver: error while loading shared libraries: librustc_driver-abc.so: cannot \
+         open shared object file\n\n\
+         help: run `cargo cgp setup`"
     );
 }
 
@@ -141,31 +148,51 @@ fn every_driver_message_names_the_driver_and_where_it_was_found() {
         path: "/nix/profile/bin/cargo-cgp-driver".into(),
         origin: DriverOrigin::Path,
     };
-    for failure in [
-        PreflightFailure::DriverDidNotStart {
-            error: "Permission denied (os error 13)".to_owned(),
-        },
-        PreflightFailure::DriverDidNotRun {
-            stderr: String::new(),
-        },
-        PreflightFailure::UnparsableVersion,
-        PreflightFailure::VersionMismatch {
-            driver_version: "0.0.9".to_owned(),
-        },
-        PreflightFailure::RustcMismatch {
-            built_against: "a".to_owned(),
-            installed: "b".to_owned(),
-        },
+    // How each message names that driver, from `DriverLocation::describe`'s own test.
+    let driver = "the cargo-cgp-driver at /nix/profile/bin/cargo-cgp-driver (found on PATH, since \
+                  none is beside cargo-cgp)";
+    for (failure, expected) in [
+        (
+            PreflightFailure::DriverDidNotStart {
+                error: "Permission denied (os error 13)".to_owned(),
+            },
+            format!("failed to run {driver}: Permission denied (os error 13)"),
+        ),
+        (
+            PreflightFailure::DriverDidNotRun {
+                stderr: String::new(),
+            },
+            format!(
+                "{driver} could not run under toolchain `nightly-2026-10-10` (it was likely built \
+                 against a different nightly)"
+            ),
+        ),
+        (
+            PreflightFailure::UnparsableVersion,
+            format!("could not parse the `--version` output of {driver}"),
+        ),
+        (
+            PreflightFailure::VersionMismatch {
+                driver_version: "0.0.9".to_owned(),
+            },
+            format!(
+                "{driver} is version 0.0.9, but this cargo-cgp is 0.1.0 (the two are out of \
+                 lockstep)"
+            ),
+        ),
+        (
+            PreflightFailure::RustcMismatch {
+                built_against: "a".to_owned(),
+                installed: "b".to_owned(),
+            },
+            format!(
+                "{driver} was built against `a`, but toolchain `nightly-2026-10-10` provides `b`"
+            ),
+        ),
     ] {
-        let message = failure_message(&failure, "nightly-2026-10-10", &on_path, "0.1.0");
-        assert!(
-            message.contains("/nix/profile/bin/cargo-cgp-driver")
-                && message.contains("found on PATH, since none is beside cargo-cgp"),
-            "{message}"
-        );
-        assert!(
-            message.ends_with("help: run `cargo cgp setup`"),
-            "{message}"
+        assert_eq!(
+            failure_message(&failure, "nightly-2026-10-10", &on_path, "0.1.0"),
+            format!("{expected}\n\nhelp: run `cargo cgp setup`")
         );
     }
 }
@@ -195,15 +222,12 @@ fn a_missing_rustup_says_so_instead_of_naming_setup() {
         "0.1.0",
     );
 
-    assert!(
-        message.contains("rustup was not found on PATH"),
-        "{message}"
+    assert_eq!(
+        message,
+        "rustup was not found on PATH, and cargo-cgp installs and selects its toolchain \
+         `nightly-2026-10-10` through rustup\n\n\
+         help: install rustup, or install cargo-cgp through its Nix flake, which needs no rustup"
     );
-    assert!(
-        message.contains("help: install rustup, or install cargo-cgp through its Nix flake"),
-        "{message}"
-    );
-    assert!(!message.contains("cargo cgp setup"), "{message}");
 }
 
 #[test]
@@ -260,5 +284,7 @@ fn a_toolchain_query_failure_maps_to_its_preflight_failure() {
         }
     );
     // Any other failure has no `setup` to suggest, so it passes through as an error.
-    assert!(toolchain_failure(ToolchainError::Other(anyhow::anyhow!("unreadable"))).is_err());
+    let error = toolchain_failure(ToolchainError::Other(anyhow::anyhow!("unreadable")))
+        .expect_err("another failure is not a preflight failure");
+    assert_eq!(error_report(&error), "error: unreadable");
 }
