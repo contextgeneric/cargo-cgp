@@ -1,0 +1,56 @@
+error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
+  --> src/main.rs:25:5
+   |
+25 |     fn greet(&self) -> Result<(), <Self as HasErrorType>::Error> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
+   |
+   = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
+
+error[E0276]: impl has stricter requirements than trait
+  --> src/main.rs:25:5
+   |
+20 |     fn greet(&self) -> Result<(), Error>;
+   |     ------------------------------------- definition of `greet` from trait
+...
+25 |     fn greet(&self) -> Result<(), <Self as HasErrorType>::Error> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ impl has extra requirement `Result<(), <__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
+
+error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
+   |
+   = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
+note: required by a bound in `Greeter`
+  --> src/main.rs:18:12
+   |
+17 | #[cgp_component(Greeter)]
+18 | #[use_type(HasErrorType.Error)]
+   |            ^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
+  --> src/main.rs:25:35
+   |
+25 |     fn greet(&self) -> Result<(), <Self as HasErrorType>::Error> {
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
+   |
+   = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
+
+error: the type `Result<(), <__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
+  --> src/main.rs:25:24
+   |
+25 |     fn greet(&self) -> Result<(), <Self as HasErrorType>::Error> {
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
+  --> src/main.rs:25:24
+   |
+25 |     fn greet(&self) -> Result<(), <Self as HasErrorType>::Error> {
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
+   |
+   = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
+
+Some errors have detailed explanations: E0276, E0277.
+For more information about an error, try `rustc --explain E0276`.
