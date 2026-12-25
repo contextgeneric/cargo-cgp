@@ -1,13 +1,14 @@
 //! A front end that answers every effect from its own fields, so a test runs a whole subcommand
 //! without a toolchain, a network, or a terminal. The one real effect is the private directory of
-//! an expansion, which it creates under the system temp directory.
+//! an expansion, which it creates under a parent of its own in the system temp directory.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
-use std::env;
 use std::ffi::OsString;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::{env, fs, process};
 
 use cargo_cgp_front_end::{
     CanDispatch as _, CanFetchIndex, CanFindFile, CanLocateSelf, CanReadEnv, CanReportError as _,
@@ -148,6 +149,31 @@ pub struct MockFrontEnd {
     /// The answers to the programs whose line starts with each text. The last match counts.
     programs: Vec<(String, Run)>,
     log: RefCell<Vec<Event>>,
+    /// Where the directory of the last expansion was created, removed with the mock.
+    expansion_parent: RefCell<Option<ExpansionParent>>,
+}
+
+/// A directory that no other mock uses, removed when dropped.
+///
+/// The name of an expansion's directory is free again once the run removes it. In a shared parent,
+/// another test of the process could take it before a test asks whether it is gone.
+struct ExpansionParent(PathBuf);
+
+impl ExpansionParent {
+    fn create() -> io::Result<Self> {
+        static CREATED: AtomicU32 = AtomicU32::new(0);
+        let number = CREATED.fetch_add(1, Ordering::Relaxed);
+        let name = format!("cargo-cgp-mock-{}-{number}", process::id());
+        let dir = env::temp_dir().join(name);
+        fs::create_dir_all(&dir)?;
+        Ok(Self(dir))
+    }
+}
+
+impl Drop for ExpansionParent {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
 }
 
 delegate_components! {
@@ -179,6 +205,7 @@ impl MockFrontEnd {
             stdout_works: true,
             programs: Vec::new(),
             log: RefCell::new(Vec::new()),
+            expansion_parent: RefCell::new(None),
         };
         healthy
             .with_program(
@@ -299,7 +326,10 @@ impl CanFetchIndex for MockFrontEnd {
 impl CanStoreExpansion for MockFrontEnd {
     fn create_expansion_dir(&self) -> io::Result<ExpansionDir> {
         if self.has_temp_dir {
-            ExpansionDir::create_in(&env::temp_dir())
+            let parent = ExpansionParent::create()?;
+            let dir = ExpansionDir::create_in(&parent.0);
+            *self.expansion_parent.borrow_mut() = Some(parent);
+            dir
         } else {
             Err(io::Error::other("No space left on device"))
         }
