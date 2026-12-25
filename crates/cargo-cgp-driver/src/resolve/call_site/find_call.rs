@@ -5,6 +5,7 @@ use cargo_cgp_leaf::Resolved;
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_dispatch_walks::is_auto_dispatch_trait;
 use cargo_cgp_rustc_handle::{HasTcx, byte_range};
+use cargo_cgp_rustc_method_traits::traits_with_method;
 use cargo_cgp_rustc_solver::holds;
 use cargo_cgp_rustc_wired_types::is_context_adt;
 use cgp::prelude::*;
@@ -19,7 +20,6 @@ use crate::resolve::anchors::{
     unmet_obligation,
 };
 use crate::resolve::call_site::{CallForm, UnboundedReceiver, receiver_context, seed_from_call};
-use crate::resolve::query::traits_with_method;
 use crate::resolve::walk::{ResolveLeaves, class_for};
 
 /// The call-site anchor: resolves a use-site failure by re-reading the failing *call expression*

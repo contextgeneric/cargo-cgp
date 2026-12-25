@@ -9,7 +9,7 @@ use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Symbol;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::query::trait_items_named;
+use crate::trait_items_named;
 
 /// Every trait declaring a `self`-receiver associated fn named `method` that a call by that name
 /// could resolve through, each paired with that method's `DefId`, whose declared signature a call's

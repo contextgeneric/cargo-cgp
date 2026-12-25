@@ -78,6 +78,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-data-traits",
     "crates/rustc/cargo-cgp-rustc-bodies",
     "crates/rustc/cargo-cgp-rustc-exprs",
+    "crates/rustc/cargo-cgp-rustc-method-traits",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -316,6 +317,8 @@ cargo-cgp-rustc-bodies = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rus
 # The type of an expression, read from its syntax and from declared signatures without type
 # checking.
 cargo-cgp-rustc-exprs = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-exprs" }
+# The traits that declare an item of a name, and those of CGP that a method call can mean.
+cargo-cgp-rustc-method-traits = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-method-traits" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

@@ -2,7 +2,7 @@
 
 use cargo_cgp_facts::{CallTrait, CanFindCallTraits as _};
 
-use crate::driver::subject::with_subject;
+use crate::rustc_method_traits::support::with_subject;
 
 /// Traits that declare a method `serve`: a blanket trait before two components and one after them,
 /// a provider trait with each component, an ordinary trait with an impl for every type, and a

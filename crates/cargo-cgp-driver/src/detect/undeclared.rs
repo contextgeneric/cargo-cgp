@@ -10,6 +10,7 @@ use cargo_cgp_rustc_exprs::{
     peel_hir_refs,
 };
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_method_traits::trait_items_named;
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
     FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, ImplParamFinder,
@@ -23,8 +24,6 @@ use rustc_middle::ty::print::{PrintTraitRefExt as _, with_forced_trimmed_paths};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::Symbol;
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::trait_items_named;
 
 /// Reads the declaration of the receiver's binding, an annotation in the HIR or a parameter in the
 /// signature of its function.

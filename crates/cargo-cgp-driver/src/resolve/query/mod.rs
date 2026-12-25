@@ -12,14 +12,10 @@ mod check_impl;
 mod impl_delegate_type;
 mod import_path;
 mod namespace_delegate;
-mod trait_items_named;
-mod traits_with_method;
 mod wiring_entries;
 
 pub use check_impl::*;
 pub use impl_delegate_type::*;
 pub use import_path::*;
 pub use namespace_delegate::*;
-pub use trait_items_named::*;
-pub use traits_with_method::*;
 pub use wiring_entries::*;
