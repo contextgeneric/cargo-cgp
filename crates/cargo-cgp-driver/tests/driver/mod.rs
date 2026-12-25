@@ -78,6 +78,7 @@ pub mod undeclared_traits;
 pub mod unmet_lookups;
 pub mod walk_children;
 pub mod walk_contexts;
+pub mod walk_facts;
 pub mod walk_guards;
 pub mod walk_labels;
 pub mod walk_overflow;

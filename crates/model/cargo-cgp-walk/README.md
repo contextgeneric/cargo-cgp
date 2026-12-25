@@ -1,0 +1,72 @@
+[![Crates.io](https://img.shields.io/crates/v/cargo-cgp-walk.svg)](https://crates.io/crates/cargo-cgp-walk)
+[![Docs.rs](https://docs.rs/cargo-cgp-walk/badge.svg)](https://docs.rs/cargo-cgp-walk)
+
+# cargo-cgp-walk
+
+**What [`cargo-cgp`](https://crates.io/crates/cargo-cgp), CGP's error toolchain, asks about a program
+while it follows an unmet requirement down to its cause.**
+
+Context-Generic Programming (CGP) extends Rust with pluggable trait implementations. When a mistake
+in wiring them breaks a program, the compiler often reports only the outermost requirement that
+fails. `cargo-cgp` walks down from there: it looks at the impl that should meet the requirement,
+goes on to the requirements of that impl that fail, and stops at the one that explains the rest.
+
+On the way it asks the compiler about the program, one question at a time. This crate has a trait
+for each question that the walk alone asks, and `cargo-cgp-facts` has those that other parts of the
+tool ask too. A test can answer such a trait without running a compiler. Here the traits of a
+program are names, and the walk leaves out the requirements that only repeat another one:
+
+```rust
+use cargo_cgp_facts::{DefIdTypeProviderComponent, HasDefIdType};
+use cargo_cgp_walk::{
+    CanRecognizeProviderCheck, ProviderCheckRecognizer, ProviderCheckRecognizerComponent,
+};
+use cgp::prelude::*;
+
+/// The traits of `required` that are worth following.
+#[cgp_fn]
+#[uses(CanRecognizeProviderCheck)]
+#[use_type(HasDefIdType.DefId)]
+fn traits_to_follow(&self, required: &[DefId]) -> Vec<DefId> {
+    let mut required = required.to_vec();
+    required.retain(|&trait_did| !self.is_provider_check(trait_did));
+    required
+}
+
+/// Knows the checks by their names.
+#[cgp_impl(new RecognizeByName)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ProviderCheckRecognizer {
+    fn is_provider_check(&self, trait_did: DefId) -> bool {
+        ["CanUseComponent", "IsProviderFor"].contains(&trait_did)
+    }
+}
+
+struct TestCx;
+
+delegate_components! {
+    TestCx {
+        DefIdTypeProviderComponent: UseType<&'static str>,
+        ProviderCheckRecognizerComponent: RecognizeByName,
+    }
+}
+
+assert_eq!(TestCx.traits_to_follow(&["Greeter", "IsProviderFor"]), ["Greeter"]);
+```
+
+These are the questions:
+
+- **CGP's own traits:** `CanRecognizeTableLookup` asks whether a trait looks an entry up in a type's
+  wiring, `CanRecognizeProviderCheck` whether it only checks that a provider can be used, and
+  `CanRecognizeFieldAccess` whether it reads a field.
+
+In `cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
+there.
+
+The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
+that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
+in any release. To read CGP's errors this way, install `cargo-cgp` instead.
+
+The [CGP website](https://contextgeneric.dev/) explains how to
+[read `cargo-cgp`'s output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output), and
+teaches CGP itself.

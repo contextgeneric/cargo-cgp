@@ -37,6 +37,7 @@ cargo-cgp-leaf = { workspace = true }
 cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-stage = { workspace = true }
+cargo-cgp-walk = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }
 cargo-cgp-wiring-overflow = { workspace = true }
 cargo-cgp-wording-wiring = { workspace = true }

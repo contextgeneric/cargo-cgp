@@ -205,7 +205,7 @@ fn the_complete_nodes_that_are_no_leaf_are_kept() {
 fn field_bound<'tcx>(cx: RustcCx<'_, 'tcx>, app: Ty<'tcx>) -> ty::PolyTraitClause<'tcx> {
     let bounds = cx.impl_obligations(clause(cx, "HasName", &[app]));
     let mut fields = bounds.expect("an impl").into_iter();
-    let field = fields.find(|bound| is_has_field(cx.tcx, *bound));
+    let field = fields.find(|bound| is_has_field(cx, *bound));
     field.expect("a bound on a field")
 }
 

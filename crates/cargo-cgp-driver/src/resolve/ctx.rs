@@ -58,9 +58,9 @@ use crate::resolve::query::{
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
 /// anchors and the walk. As a context, it merges the causes they find, and answers from the
 /// compiler the facts that a decision asks for. This module wires those that the `query` layer
-/// reads. The others are wired beside the leaf classifier, and beside the emitter's contexts for
-/// the readers in [`detect`](crate::detect). A reader that never needs the cache takes the `TyCtxt`
-/// alone.
+/// reads. The others are wired beside the leaf classifier, beside the walk, and beside the
+/// emitter's contexts for the readers in [`detect`](crate::detect). A reader that never needs the
+/// cache takes the `TyCtxt` alone.
 #[derive(Clone, Copy, HasField)]
 pub struct RustcCx<'a, 'tcx> {
     /// The compiler handle, valid only inside the closure or the callback that gave it.

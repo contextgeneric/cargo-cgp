@@ -1,11 +1,12 @@
 //! The context that a node is about, and which requirements belong to it.
 
+use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::walk::{
     is_context_side, is_descendable, is_other_context_provider, is_workaround_plumbing,
     rooted_context,
 };
 use cargo_cgp_facts::CanResolveProjection as _;
-use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_middle::ty::{self, Ty};
 
 use crate::driver::subject::with_subject;
 use crate::driver::walked::clause;
@@ -78,14 +79,14 @@ type Reading = (bool, bool, bool);
 fn with_node(
     name: &str,
     types: &str,
-    check: impl for<'tcx> FnOnce(TyCtxt<'tcx>, Ty<'tcx>, ty::PolyTraitClause<'tcx>) + Send,
+    check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, Ty<'tcx>, ty::PolyTraitClause<'tcx>) + Send,
 ) {
     with_subject(
         SHOP,
         &format!("Subject = (App, ({types},))"),
         |cx, tuple, _| {
             let node = clause(cx, name, tuple.tuple_fields()[1].tuple_fields());
-            check(cx.tcx, tuple.tuple_fields()[0], node);
+            check(cx, tuple.tuple_fields()[0], node);
         },
     );
 }
@@ -114,11 +115,11 @@ const READINGS: [(&str, &str, Reading); 10] = [
 #[test]
 fn a_requirement_belongs_to_the_context_or_not() {
     for (name, types, expected) in READINGS {
-        with_node(name, types, |tcx, app, node| {
+        with_node(name, types, |cx, app, node| {
             let found = (
-                is_context_side(tcx, node, app),
-                is_descendable(tcx, node, app),
-                is_other_context_provider(tcx, node, app),
+                is_context_side(cx, node, app),
+                is_descendable(cx, node, app),
+                is_other_context_provider(cx, node, app),
             );
             assert_eq!(found, expected, "`{name}` of `{types}`");
         });
@@ -138,9 +139,9 @@ fn only_the_checks_of_a_provider_are_dropped() {
     ];
     let others = READINGS.map(|(name, types, _)| (name, types, false));
     for (name, types, dropped) in checks.into_iter().chain(others) {
-        with_node(name, types, |tcx, _, node| {
+        with_node(name, types, |cx, _, node| {
             assert_eq!(
-                is_workaround_plumbing(tcx, node),
+                is_workaround_plumbing(cx, node),
                 dropped,
                 "`{name}` of `{types}`"
             );

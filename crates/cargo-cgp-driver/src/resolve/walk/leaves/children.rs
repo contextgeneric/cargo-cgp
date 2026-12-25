@@ -78,7 +78,7 @@ pub fn select_children<'tcx>(
         }
     }
 
-    let descendable = is_descendable(tcx, erased, context);
+    let descendable = is_descendable(cx, erased, context);
 
     let mut misdirected: Vec<ty::PolyTraitClause<'tcx>> = Vec::new();
     if delegated.is_empty()
@@ -89,7 +89,7 @@ pub fn select_children<'tcx>(
             .filter_map(|clause| clause.as_trait_clause())
             .filter(|nested| !holds(tcx, *nested))
             .collect();
-        misdirected = unmet_clauses(tcx, &failing);
+        misdirected = unmet_clauses(cx, &failing);
         if misdirected.is_empty()
             && let Some(mismatch) = unmet_projection(tcx, clauses)
         {
@@ -135,7 +135,7 @@ pub fn select_children<'tcx>(
             )),
         };
     }
-    let unmet = unmet_clauses(tcx, &failing);
+    let unmet = unmet_clauses(cx, &failing);
 
     if !descendable {
         followable_children(cx, erased, parent, context, self_fp, unmet)
@@ -175,13 +175,13 @@ pub fn needs_underivable_data_trait<'tcx>(
 /// bound just re-states the provider's `where` clause, which the real provider impl already
 /// carries.
 pub fn unmet_clauses<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     failing: &[ty::PolyTraitClause<'tcx>],
 ) -> Vec<ty::PolyTraitClause<'tcx>> {
     failing
         .iter()
         .copied()
-        .filter(|nested| !is_workaround_plumbing(tcx, *nested))
+        .filter(|nested| !is_workaround_plumbing(cx, *nested))
         .collect()
 }
 
@@ -205,14 +205,13 @@ pub fn followable_children<'tcx>(
     self_fp: Fingerprint,
     unmet: Vec<ty::PolyTraitClause<'tcx>>,
 ) -> NodeStep<'tcx> {
-    let tcx = cx.tcx;
     let this_trait = erased.def_id();
     let followable: Vec<_> = unmet
         .into_iter()
         .filter(|nested| {
             nested.def_id() == this_trait
-                || (is_context_side(tcx, *nested, context)
-                    && !is_other_context_provider(tcx, *nested, context))
+                || (is_context_side(cx, *nested, context)
+                    && !is_other_context_provider(cx, *nested, context))
         })
         .collect();
     if followable.is_empty() {

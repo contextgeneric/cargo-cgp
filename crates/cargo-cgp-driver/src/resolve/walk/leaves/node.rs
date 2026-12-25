@@ -68,7 +68,7 @@ pub fn resolve_node<'tcx>(
 
     // A `HasField` completes a path directly: a terminal leaf, not cached (its classification can
     // read its parent, which lies outside a leaf-rooted subtree, and it is cheap to re-derive).
-    if is_has_field(tcx, erased) {
+    if is_has_field(cx, erased) {
         return terminal_result(cx, erased, leaf_ref, parent, context, self_fp);
     }
 
