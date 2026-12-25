@@ -1,7 +1,8 @@
 //! The question of which trait a bound asks for, and of which type.
 
-use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
 use cgp::prelude::*;
+
+use crate::{HasDefIdType, HasTraitRefType, HasTyType};
 
 /// The parts of a bound, over the context's types.
 #[cgp_module(HasBoundPartsType)]

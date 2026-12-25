@@ -2,7 +2,6 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
-mod bound_parts;
 mod code;
 mod describe;
 mod dispatch_owner;
@@ -16,9 +15,6 @@ mod payload_cause;
 mod reconcile;
 mod wired_owner;
 
-pub use bound_parts::{
-    BoundParts, BoundPartsReader, BoundPartsReaderComponent, CanReadBoundParts, HasBoundPartsType,
-};
 pub use code::DEP_PAYLOAD_WITHOUT_TRAIT;
 pub use describe::{DescribeFieldlessVariant, DescribePayloadWithoutTrait};
 pub use dispatch_owner::{

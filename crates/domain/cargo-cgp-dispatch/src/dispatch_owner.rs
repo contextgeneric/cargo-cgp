@@ -4,11 +4,14 @@ use cargo_cgp_bounds::{
     DispatchMismatchOwner, DispatchedOwner, DispatchedOwnerFinder, DispatchedOwnerFinderComponent,
     HasDispatchedOwnerType,
 };
-use cargo_cgp_facts::{CanReadComponentKey, CanReadDispatchWalk, HasTraitRefType, HasTyType};
+use cargo_cgp_facts::{
+    BoundParts, CanReadBoundParts, CanReadComponentKey, CanReadDispatchWalk, HasBoundPartsType,
+    HasTraitRefType, HasTyType,
+};
 use cgp::prelude::*;
 
+use crate::CanRecognizeAutoDispatch;
 use crate::wired_owner::CanFindWiredOwner;
-use crate::{BoundParts, CanReadBoundParts, CanRecognizeAutoDispatch, HasBoundPartsType};
 
 /// Telling the provider that stands for the context from any other type.
 #[cgp_component(UseContextRecognizer)]

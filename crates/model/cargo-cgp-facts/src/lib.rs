@@ -4,6 +4,7 @@
 
 mod body_call;
 mod borrow;
+mod bound_parts;
 mod bounded_type;
 mod builder_step;
 mod byte_range;
@@ -41,6 +42,9 @@ pub use body_call::{
     CanListBodyCalls, HasBodyCallTypes, HasCallType, WrittenType,
 };
 pub use borrow::{BorrowShapeReader, BorrowShapeReaderComponent, CanReadBorrowShape};
+pub use bound_parts::{
+    BoundParts, BoundPartsReader, BoundPartsReaderComponent, CanReadBoundParts, HasBoundPartsType,
+};
 pub use bounded_type::{BoundedTypeLister, BoundedTypeListerComponent, CanListBoundedTypes};
 pub use builder_step::{
     BuilderStepMarker, BuilderStepMethodNamer, BuilderStepMethodNamerComponent, BuilderStepReader,

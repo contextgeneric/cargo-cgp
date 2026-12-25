@@ -3,6 +3,7 @@ pub mod args;
 pub mod body_mistakes;
 pub mod borrow_shapes;
 pub mod bound_hints;
+pub mod bounds;
 pub mod builder_steps;
 pub mod call_traits;
 pub mod causes;

@@ -2,12 +2,11 @@
 
 use cargo_cgp_bounds::{DispatchMismatchOwner, DispatchedOwner, HasDispatchedOwnerType};
 use cargo_cgp_facts::{
-    CanFindConsumerTrait, CanFindOwnerImpl, CanReadImplObligations, CanReadTraitRef,
-    CanRecognizeLocalType, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
+    BoundParts, CanFindConsumerTrait, CanFindOwnerImpl, CanReadBoundParts, CanReadImplObligations,
+    CanReadTraitRef, CanRecognizeLocalType, HasBoundPartsType, HasDefIdType, HasObligationType,
+    HasTraitRefType, HasTyType,
 };
 use cgp::prelude::*;
-
-use crate::{BoundParts, CanReadBoundParts, HasBoundPartsType};
 
 /// The most impls that a search follows from `UseContext` to what the context wires: the consumer,
 /// the delegation, a redirect, and the provider, with room for the hops of a namespace.

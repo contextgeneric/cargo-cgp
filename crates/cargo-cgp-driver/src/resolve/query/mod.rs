@@ -10,6 +10,7 @@
 mod argument_ty;
 mod binding;
 mod body_calls;
+mod bound;
 mod byte_range;
 mod call_fixed_arguments;
 mod calls_at;
@@ -52,6 +53,7 @@ mod written_order;
 pub use argument_ty::*;
 pub use binding::*;
 pub use body_calls::*;
+pub use bound::*;
 pub use byte_range::*;
 pub use call_fixed_arguments::*;
 pub use calls_at::*;

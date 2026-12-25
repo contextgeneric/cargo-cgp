@@ -1,15 +1,14 @@
 //! Naming the cause that a payload without a dispatched trait is.
 
 use cargo_cgp_facts::{
-    CanNameItem, CanPrintTy, CanReadDispatchStep, CanReadDispatchWalk, CanRecognizeNil,
-    HasTraitRefType, HasTyType,
+    BoundParts, CanNameItem, CanPrintTy, CanReadBoundParts, CanReadDispatchStep,
+    CanReadDispatchWalk, CanRecognizeNil, HasBoundPartsType, HasTraitRefType, HasTyType,
 };
 use cgp::prelude::*;
 
 use crate::{
-    BoundParts, CanCheckVariant, CanFindPayloadImpl, CanReadBoundParts, CanRecognizeAutoDispatch,
-    CanRecognizeLocalPayload, DispatchLeaf, FieldlessVariant, HasBoundPartsType, PayloadFix,
-    PayloadWithoutTrait,
+    CanCheckVariant, CanFindPayloadImpl, CanRecognizeAutoDispatch, CanRecognizeLocalPayload,
+    DispatchLeaf, FieldlessVariant, PayloadFix, PayloadWithoutTrait,
 };
 
 /// The cause that `bound` is, where the obligation `parent` above it is the step of a walk that

@@ -1,31 +1,13 @@
-//! What the compiler's context answers about a bound below a dispatch walk, about the traits that
-//! are dispatched, and about a bound on a provider.
+//! What the compiler's context answers about the traits that are dispatched, about a payload, and
+//! about a bound on a provider.
 
 use cargo_cgp_dispatch::{
-    BoundParts, CanCheckVariant as _, CanFindPayloadImpl as _, CanReadBoundParts as _,
-    CanReadProviderBound as _, CanRecognizeAutoDispatch as _, CanRecognizeLocalPayload as _,
-    CanRecognizeUseContext as _,
+    CanCheckVariant as _, CanFindPayloadImpl as _, CanReadProviderBound as _,
+    CanRecognizeAutoDispatch as _, CanRecognizeLocalPayload as _, CanRecognizeUseContext as _,
 };
-use cargo_cgp_driver::resolve::query::RustcFactTypes;
 
 use crate::driver::causes::obligation;
 use crate::driver::subject::{trait_named, with_subject};
-
-// Property: a bound has the trait that it asks for and the type that it is on, without its
-//   lifetimes, whatever arguments the trait takes.
-#[test]
-fn a_bound_has_its_trait_and_its_type() {
-    let items = "pub trait IsLent<T> {}";
-    with_subject(items, "Subject = (&'static str, u8)", |cx, tuple, _| {
-        let types = tuple.tuple_fields();
-        let expected = BoundParts::<RustcFactTypes<'_>> {
-            trait_did: trait_named(cx.tcx, "IsLent"),
-            owner: cx.tcx.erase_and_anonymize_regions(types[0]),
-        };
-        assert_ne!(expected.owner, types[0], "the type has a lifetime");
-        assert_eq!(cx.bound_parts(obligation(cx, "IsLent", types)), expected);
-    });
-}
 
 // Property: a trait is dispatched by `#[cgp_auto_dispatch]` exactly when an impl for a parameter
 //   asks for a walk. Neither trait of a component is, although `#[derive_dispatch]` gives it a

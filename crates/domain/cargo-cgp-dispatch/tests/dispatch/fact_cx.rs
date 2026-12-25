@@ -2,16 +2,16 @@
 
 use cargo_cgp_bounds::DispatchedOwnerFinderComponent;
 use cargo_cgp_dispatch::{
-    AutoDispatchRecognizer, AutoDispatchRecognizerComponent, BoundParts, BoundPartsReader,
-    BoundPartsReaderComponent, HasBoundPartsType, LocalPayloadRecognizer,
+    AutoDispatchRecognizer, AutoDispatchRecognizerComponent, LocalPayloadRecognizer,
     LocalPayloadRecognizerComponent, PayloadImplFinder, PayloadImplFinderComponent,
     ProviderBoundReader, ProviderBoundReaderComponent, SearchDispatchedOwner, UseContextRecognizer,
     UseContextRecognizerComponent, VariantChecker, VariantCheckerComponent,
 };
 use cargo_cgp_facts::{
-    ComponentKeyReader, ComponentKeyReaderComponent, ConsumerTraitFinder,
-    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, DispatchStepReader,
-    DispatchStepReaderComponent, DispatchWalkReader, DispatchWalkReaderComponent, HasDefIdType,
+    BoundParts, BoundPartsReader, BoundPartsReaderComponent, ComponentKeyReader,
+    ComponentKeyReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
+    DefIdTypeProviderComponent, DispatchStepReader, DispatchStepReaderComponent,
+    DispatchWalkReader, DispatchWalkReaderComponent, HasBoundPartsType, HasDefIdType,
     HasObligationType, HasTraitRefType, HasTyType, ImplObligationReader,
     ImplObligationReaderComponent, ItemNamer, ItemNamerComponent, LocalTypeRecognizer,
     LocalTypeRecognizerComponent, NilRecognizer, NilRecognizerComponent,
