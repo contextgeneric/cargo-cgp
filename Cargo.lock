@@ -246,6 +246,7 @@ dependencies = [
  "cargo-cgp-rustc-data-traits",
  "cargo-cgp-rustc-dispatch",
  "cargo-cgp-rustc-dispatch-walks",
+ "cargo-cgp-rustc-errors",
  "cargo-cgp-rustc-exprs",
  "cargo-cgp-rustc-fields",
  "cargo-cgp-rustc-handle",
@@ -647,6 +648,20 @@ dependencies = [
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-errors"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-errors",
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-solver",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-wiring-entries",
  "cgp",
 ]
 

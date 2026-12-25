@@ -1,6 +1,5 @@
-//! The wiring, on the compiler's context, of the facts whose readers are the leaf classifier's own,
-//! or those of the crates that it uses. The context's own module wires those that
-//! the crates of readers below them answer.
+//! The wiring, on the compiler's context, of the facts that the leaf classifier's decisions ask.
+//! The context's own module wires those that other decisions ask too.
 
 use cargo_cgp_bounds::{
     BoundPrinterComponent, DispatchedOwnerFinderComponent, DynProviderReaderComponent,
@@ -49,6 +48,7 @@ use cargo_cgp_rustc_dispatch::{
     LookUpImplsOfKind, ReadVariantNames, RecognizeByWalkImpl, RecognizeFundamental,
     RecognizeUseContextByDefId,
 };
+use cargo_cgp_rustc_errors::{AskSolverForFormat, ReadRaiserDelegate, ReadRaiserObligation};
 use cargo_cgp_rustc_fields::{
     AskSolverForClone, CompareDeclaredNames, ReadBuilderTarget, ReadConstraintOfImpl,
     ReadCopyClause, ReadFieldDeclaration, ReadHasFieldBound, ReadOwnedGetter, ReadStructKind,
@@ -71,7 +71,6 @@ use cargo_cgp_wiring::{
 };
 use cgp::prelude::*;
 
-use crate::resolve::classify::{AskSolverForFormat, ReadRaiserDelegate, ReadRaiserObligation};
 use crate::resolve::ctx::RustcCx;
 
 delegate_components! {

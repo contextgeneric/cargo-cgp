@@ -16,7 +16,6 @@ pub mod dispatch_overlaps;
 pub mod emitter_core;
 pub mod entry_generics;
 pub mod error_causes;
-pub mod error_facts;
 pub mod expand;
 pub mod field_causes;
 pub mod flush;

@@ -10,8 +10,7 @@ use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::causes::obligation;
-use crate::driver::subject::with_subject;
+use crate::rustc_errors::support::{obligation, with_subject};
 
 // Property: a source is the type that the bound is on, with the provider and the context of the
 //   raiser's obligation. The lifetimes of the first two are erased.

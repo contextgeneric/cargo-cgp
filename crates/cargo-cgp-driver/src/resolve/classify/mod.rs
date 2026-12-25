@@ -8,8 +8,5 @@
 //! The crate of each domain of causes decides its own leaves, and asks the compiler's context for
 //! what it needs. `fact_wiring` wires these answers on the context.
 
-mod error_kind;
 mod fact_wiring;
 mod leaf;
-
-pub use error_kind::*;
