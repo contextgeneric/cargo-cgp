@@ -6,11 +6,10 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_order::{OrderKey, SpanPlace, Spanless, sort_by_order_key};
+use cargo_cgp_rustc_diag::main_message_text;
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Suggestions};
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
-
-use crate::emitter::edit::main_message_text;
 
 /// The place of `diag` in the canonical order, read against `source_map`. A dummy primary span
 /// counts as none.

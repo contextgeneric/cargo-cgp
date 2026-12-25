@@ -10,11 +10,10 @@
 //! as a secondary caret labelled [`COALESCED_SITE_LABEL`], so no location is lost.
 
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
+use cargo_cgp_rustc_diag::main_message_text;
 use rustc_errors::{DiagInner, DiagMessage};
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
-
-use crate::emitter::edit::main_message_text;
 
 /// `diags` with each repeat of an earlier diagnostic merged into it: the same level, code, and
 /// plain-string message, with a primary caret on the same line of the same file. The merged block

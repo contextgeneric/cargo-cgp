@@ -5,11 +5,11 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_diagnosis_plan::{CoalescedHeadline, PendingNote, RenderNote};
 use cargo_cgp_leaf::{Leaf, Resolved, coalesce_underived_fields};
+use cargo_cgp_rustc_diag::{PostprocessDiag, merged_span, subdiag};
 use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
 use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};
 
-use crate::emitter::edit::{PostprocessDiag, merged_span, subdiag};
 use crate::emitter::flush::ChainNodeSet;
 
 /// Build the one merged block for a coalesced group of several failures sharing a root cause: a

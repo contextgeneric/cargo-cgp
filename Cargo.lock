@@ -202,7 +202,6 @@ dependencies = [
  "cargo-cgp-bounds",
  "cargo-cgp-builder-mistakes",
  "cargo-cgp-byte-range",
- "cargo-cgp-candidate-list",
  "cargo-cgp-cause",
  "cargo-cgp-check-tables",
  "cargo-cgp-claim",
@@ -247,6 +246,7 @@ dependencies = [
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-data",
  "cargo-cgp-rustc-data-traits",
+ "cargo-cgp-rustc-diag",
  "cargo-cgp-rustc-dispatch",
  "cargo-cgp-rustc-dispatch-overlaps",
  "cargo-cgp-rustc-dispatch-walks",
@@ -290,7 +290,6 @@ dependencies = [
  "cargo-cgp-walk",
  "cargo-cgp-wiring",
  "cargo-cgp-wiring-conflicts",
- "cargo-cgp-wiring-key",
  "cargo-cgp-wiring-names",
  "cargo-cgp-wiring-overflow",
  "cargo-cgp-wording-wiring",
@@ -754,6 +753,22 @@ dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-diag"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-candidate-list",
+ "cargo-cgp-missing-field",
+ "cargo-cgp-plan",
+ "cargo-cgp-postprocess",
+ "cargo-cgp-resugar-text",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-signals",
+ "cargo-cgp-strip-paths",
+ "cargo-cgp-text-pass",
  "cgp",
 ]
 

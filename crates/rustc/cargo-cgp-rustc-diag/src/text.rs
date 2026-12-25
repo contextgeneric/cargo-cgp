@@ -8,7 +8,8 @@ use cgp::prelude::*;
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style};
 use rustc_span::Span;
 
-use crate::emitter::edit::{mentions_hasfield_impls, rebuilt_multispan};
+use crate::readers::mentions_hasfield_impls;
+use crate::spans::rebuilt_multispan;
 
 /// Rewrite each plain-string message in place through `rewrite`, leaving its style and any
 /// Fluent message untouched. Returns whether any message changed.

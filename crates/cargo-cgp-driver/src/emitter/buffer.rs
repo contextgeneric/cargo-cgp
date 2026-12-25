@@ -2,10 +2,9 @@
 
 use cargo_cgp_diagnosis_plan::PendingNote;
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_diag::subdiag;
 use rustc_errors::{DiagInner, Sublevel};
 use rustc_span::Span;
-
-use crate::emitter::edit::subdiag;
 
 /// One buffered diagnostic awaiting the [`Drop`]-time flush.
 pub enum BufEntry {

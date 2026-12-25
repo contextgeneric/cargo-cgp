@@ -5,7 +5,6 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/emitter/README.md` and
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/README.md`.
 
-mod attribute_splice;
 mod buffer;
 mod buffer_pass;
 mod check_entry;
@@ -15,7 +14,6 @@ mod crate_facts;
 mod deferred;
 mod deferring_emitter;
 mod diagnostic_resolver;
-mod edit;
 mod edit_buffer;
 mod emitter_core;
 mod fallback;
@@ -25,8 +23,8 @@ mod generated_names;
 mod name_resolution;
 mod order;
 mod output;
-mod pipeline;
 mod placement;
+mod read_diag_inner;
 mod registry;
 mod repeats;
 mod resolution;
@@ -34,7 +32,6 @@ mod stage;
 mod transform;
 mod use_type_misspelling;
 
-pub use attribute_splice::drop_attribute_splices;
 pub use buffer::*;
 pub use check_entry::*;
 pub use containment::{contain, install_panic_hooks, is_closed_stdout_panic};
@@ -46,7 +43,6 @@ pub use deferred::{
 };
 pub use deferring_emitter::*;
 pub use diagnostic_resolver::*;
-pub use edit::{PostprocessDiag, PostprocessMultispan, merged_span};
 pub use edit_buffer::*;
 pub use emitter_core::*;
 pub use fallback::*;
@@ -56,8 +52,8 @@ pub use generated_names::{drop_generated_name_suggestions, drop_generated_names}
 pub use name_resolution::ReshapeNameResolutionErrors;
 pub use order::{order_key, sort_canonically};
 pub use output::*;
-pub use pipeline::*;
 pub use placement::*;
+pub use read_diag_inner::*;
 pub use registry::{LocalSlot, Registry};
 pub use repeats::merge_repeats;
 pub use resolution::*;

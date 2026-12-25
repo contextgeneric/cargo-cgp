@@ -4,6 +4,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/emitter/dropped-suggestions.md`.
 
 use cargo_cgp_macro_names::{ELIDED_LIFETIME_HELP, elide_generated_lifetimes, reserved_names};
+use cargo_cgp_rustc_diag::retain_substitutions;
 use cargo_cgp_rustc_handle::links_cgp;
 use rustc_errors::codes::E0106;
 use rustc_errors::{
@@ -14,7 +15,6 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::source_map::SourceMap;
 
 use crate::emitter::buffer::BufEntry;
-use crate::emitter::edit::retain_substitutions;
 use crate::emitter::output::with_registered_buffer;
 
 /// Edit every buffered diagnostic as [`drop_generated_names`] does: write an `E0106` suggestion's

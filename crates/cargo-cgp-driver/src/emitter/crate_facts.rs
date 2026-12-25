@@ -4,15 +4,14 @@
 use std::cell::OnceCell;
 use std::sync::{Arc, LazyLock};
 
+use cargo_cgp_rustc_diag::{PostprocessDiag, drop_attribute_splices};
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::source_map::SourceMap;
 
-use crate::emitter::attribute_splice::drop_attribute_splices;
 use crate::emitter::core_field::CoreField;
-use crate::emitter::edit::PostprocessDiag;
 use crate::emitter::generated_names::drop_generated_names;
 
 /// No ambiguous names, for a message post-processed before the compiler can say which names are

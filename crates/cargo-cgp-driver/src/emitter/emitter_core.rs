@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use cargo_cgp_coded_header::carries_class_code;
 use cargo_cgp_dedup::DedupLedger;
+use cargo_cgp_rustc_diag::{is_question_mark_cascade, main_message_text, message_signature};
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_errors::emitter::Emitter;
@@ -11,7 +12,6 @@ use rustc_span::source_map::SourceMap;
 
 use crate::emitter::buffer::{BufEntry, PendingEntry, PendingKind, ResolvedEntry};
 use crate::emitter::crate_facts::CrateFacts;
-use crate::emitter::edit::{is_question_mark_cascade, main_message_text, message_signature};
 use crate::emitter::output::{Output, lock_output};
 use crate::emitter::placement::{Placement, placement};
 use crate::emitter::resolution::{Resolution, ResolvedFailure};

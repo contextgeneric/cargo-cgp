@@ -7,6 +7,9 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlanner, PlanBesideFix};
+use cargo_cgp_rustc_diag::{
+    apply_reshape, main_message_text, push_suggestion, retain_suggestions, subdiag,
+};
 use cargo_cgp_signals::unresolved_type_name;
 use cargo_cgp_stage::{HasReshapeType, Suggestion};
 use cargo_cgp_wiring_names::{
@@ -21,9 +24,7 @@ use rustc_span::Span;
 
 use crate::emitter::buffer::BufEntry;
 use crate::emitter::buffer_pass::buffer_pass;
-use crate::emitter::edit::{main_message_text, push_suggestion, retain_suggestions, subdiag};
 use crate::emitter::output::record_unprovable_requirements;
-use crate::emitter::pipeline::apply_reshape;
 
 /// Reshape the buffered name-resolution `E0425`s that a wiring entry or a provider header produced,
 /// and record in the output the requirements the entries with an unresolved value leave unprovable.

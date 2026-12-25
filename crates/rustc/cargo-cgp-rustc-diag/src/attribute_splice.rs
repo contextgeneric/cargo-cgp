@@ -11,7 +11,7 @@ use rustc_errors::{CodeSuggestion, DiagInner};
 use rustc_span::MacroKind;
 use rustc_span::hygiene::ExpnKind;
 
-use crate::emitter::edit::retain_suggestions;
+use crate::retain_suggestions;
 
 /// Drop each structured suggestion of `diag` with an insertion at the end of an attribute macro's
 /// call site, the point right after the attribute. Call it only for a crate that uses CGP, so a

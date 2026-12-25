@@ -10,7 +10,7 @@ use rustc_errors::{
 };
 use rustc_span::Span;
 
-use crate::emitter::edit::strip_multispan_labels;
+use crate::spans::strip_multispan_labels;
 
 /// Replace a diagnostic's main message with `header`, keeping its spans and their labels while
 /// dropping its children (rustc's redundant coherence notes, such as "downstream crates may

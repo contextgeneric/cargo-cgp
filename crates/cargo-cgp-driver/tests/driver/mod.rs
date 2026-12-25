@@ -21,7 +21,6 @@ pub mod leaf_order;
 pub mod leaves;
 pub mod order;
 pub mod pending;
-pub mod pipeline;
 pub mod placement;
 pub mod postprocess;
 pub mod registry;

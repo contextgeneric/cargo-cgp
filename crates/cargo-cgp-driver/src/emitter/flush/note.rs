@@ -4,11 +4,11 @@ use cargo_cgp_cause::{ChainNode, HasChainTypes, HasLeafType};
 use cargo_cgp_diagnosis_plan::{PendingNote, RenderNote};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_postprocess::{HasMessageCx, PostprocessText};
+use cargo_cgp_rustc_diag::subdiag;
 use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
 use rustc_errors::{DiagInner, Sublevel};
 
-use crate::emitter::edit::subdiag;
 use crate::emitter::flush::ChainNodeSet;
 
 /// Render a deferred [`PendingNote`] against the `seen` set shared by this flush and add it to

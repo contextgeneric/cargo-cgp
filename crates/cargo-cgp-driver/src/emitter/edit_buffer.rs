@@ -1,6 +1,7 @@
 //! The providers of what a stage does with the diagnostics that the emitter's core holds.
 
 use cargo_cgp_facts::HasSpanType;
+use cargo_cgp_rustc_diag::apply_reshape;
 use cargo_cgp_stage::{
     BufferEditor, BufferEditorComponent, HasDiagnosticType, HasReshapeType, Reshape,
     UnprovableRequirementReader, UnprovableRequirementReaderComponent,
@@ -11,7 +12,6 @@ use rustc_span::Span;
 
 use crate::emitter::buffer::BufEntry;
 use crate::emitter::emitter_core::{EmitterCore, HasEmitterCoreType};
-use crate::emitter::pipeline::apply_reshape;
 
 /// Edits the buffer of the core. Each edit holds the buffer's lock for itself alone.
 #[cgp_impl(new EditBufferInCore)]

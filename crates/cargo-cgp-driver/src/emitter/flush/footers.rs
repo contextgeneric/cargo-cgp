@@ -3,9 +3,8 @@
 use std::collections::HashSet;
 
 use cargo_cgp_explain_footer::{is_explain_footer_text, rebuild_footer};
+use cargo_cgp_rustc_diag::main_message_text;
 use rustc_errors::{DiagInner, DiagMessage, Level, Style};
-
-use crate::emitter::edit::main_message_text;
 
 /// Rewrite the trailing "detailed explanations" footer of a flushed diagnostic list so it names
 /// `rustc --explain` codes only for errors still shown, as [`rebuild_footer`] decides it.
