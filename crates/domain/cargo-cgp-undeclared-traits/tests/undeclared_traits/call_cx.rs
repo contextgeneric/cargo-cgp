@@ -4,21 +4,22 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, CallTrait, CallTraitFinder,
     CallTraitFinderComponent, ComponentKeyReader, ComponentKeyReaderComponent,
-    DefIdTypeProviderComponent, HasDefIdType, HasSpanType, HasTyType, ItemNamer,
-    ItemNamerComponent, MacroImplRecognizer, MacroImplRecognizerComponent,
-    MisusedDependencyRecognizer, MisusedDependencyRecognizerComponent, OwnNameTyPrinter,
-    OwnNameTyPrinterComponent, ParamRecognizer, ParamRecognizerComponent, ProviderTraitFinder,
-    ProviderTraitFinderComponent, SpanTypeProviderComponent, TyTypeProviderComponent,
+    DefIdTypeProviderComponent, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType,
+    ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent,
+    MacroImplRecognizer, MacroImplRecognizerComponent, MisusedDependencyRecognizer,
+    MisusedDependencyRecognizerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent,
+    ParamRecognizer, ParamRecognizerComponent, ProviderTraitFinder, ProviderTraitFinderComponent,
+    SpanTypeProviderComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BodyCall, BodyCallLister,
     BodyCallListerComponent, BoundedTypeLister, BoundedTypeListerComponent,
     CallTypeProviderComponent, DefinitionLocator, DefinitionLocatorComponent, FixedArgumentReader,
-    FixedArgumentReaderComponent, HasBodyCallTypes, HasCallType, ImplHeader, ImplHeaderReader,
-    ImplHeaderReaderComponent, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
-    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
-    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent, TraitParam, TraitParamLister,
-    TraitParamListerComponent, TypeParamNamer, TypeParamNamerComponent, WrittenType,
+    FixedArgumentReaderComponent, HasBodyCallTypes, HasCallType, ImplParamFinder,
+    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
+    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
+    TraitFunctionListerComponent, TraitParam, TraitParamLister, TraitParamListerComponent,
+    TypeParamNamer, TypeParamNamerComponent, WrittenType,
 };
 use cgp::prelude::*;
 
@@ -239,7 +240,7 @@ impl ReceiverTypeReader {
 }
 
 #[cgp_impl(AnswerFromProgram)]
-#[use_type(HasDefIdType.{DefId = &'static str}, HasBodyCallTypes.{open ImplHeader})]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasImplHeaderType.{open ImplHeader})]
 impl ImplHeaderReader {
     fn impl_header(
         &self,

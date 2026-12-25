@@ -5,16 +5,16 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     CanFindCallTraits, CanFindProviderTrait, CanNameItem, CanReadByteRange, CanReadComponentKey,
-    CanRecognizeMacroImpl, CanRecognizeMisusedDependency, CanRecognizeParam, HasDefIdType,
-    HasSpanType, HasTyType,
+    CanReadImplHeader, CanRecognizeMacroImpl, CanRecognizeMisusedDependency, CanRecognizeParam,
+    HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType, ImplHeader,
 };
 use cgp::prelude::*;
 
 use crate::{
     BodyCall, CanListBodyCalls, CanListBoundedTypes, CanListTraitFunctions, CanListTraitParams,
     CanLocateDefinition, CanNameTypeParam, CanPrintTraitBound, CanReadFixedArguments,
-    CanReadImplHeader, CanReadReceiverType, CanRecognizeBlanketTrait, HasBodyCallTypes,
-    HasCallType, ImplHeader, ReceiverType, TraitFunction, TraitParam, UndeclaredTrait, WrittenType,
+    CanReadReceiverType, CanRecognizeBlanketTrait, HasBodyCallTypes, HasCallType, ReceiverType,
+    TraitFunction, TraitParam, UndeclaredTrait, WrittenType,
 };
 
 /// The trait that the call at `caret` needs and that its impl does not declare, or `None` when the
@@ -86,7 +86,7 @@ pub fn classify_undeclared_trait(
 /// the program.
 #[cgp_fn]
 #[uses(CanReadImplHeader, CanRecognizeParam)]
-#[use_type(HasDefIdType.DefId, HasTyType.Ty, HasBodyCallTypes.{open ImplHeader})]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty, HasImplHeaderType.{open ImplHeader})]
 pub fn generated_context(&self, impl_did: DefId) -> Option<(Ty, bool)> {
     let header: ImplHeader = self.impl_header(impl_did);
     if self.is_type_param(header.self_type) {

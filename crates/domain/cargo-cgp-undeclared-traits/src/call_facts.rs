@@ -64,18 +64,6 @@ pub mod body_call_types {
         pub impl_did: Option<DefId>,
     }
 
-    /// What an impl implements, and for which types.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub struct ImplHeader {
-        /// The trait.
-        pub trait_did: DefId,
-        /// The type that the impl is for.
-        pub self_type: Ty,
-        /// The first type among the trait's arguments, as the context is in the impl of a provider,
-        /// or `None` when the trait takes no type.
-        pub first_argument: Option<Ty>,
-    }
-
     /// A function that a trait declares.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub struct TraitFunction {
@@ -115,16 +103,6 @@ pub trait CanReadReceiverType {
     ///
     /// Precondition: `call` is the call of a method.
     fn receiver_type(&self, call: Call) -> ReceiverType;
-}
-
-/// Reading what an impl implements.
-#[cgp_component(ImplHeaderReader)]
-#[use_type(HasDefIdType.DefId, HasBodyCallTypes.ImplHeader)]
-pub trait CanReadImplHeader {
-    /// The trait of the impl `impl_did`, with the types that the impl is over.
-    ///
-    /// Precondition: `impl_did` is the impl of a trait.
-    fn impl_header(&self, impl_did: DefId) -> ImplHeader;
 }
 
 /// Listing what an impl bounds by a trait.

@@ -11,10 +11,9 @@ use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BodyCall, BodyCallLister,
     BodyCallListerComponent, BoundedTypeLister, BoundedTypeListerComponent, DefinitionLocator,
     DefinitionLocatorComponent, FixedArgumentReader, FixedArgumentReaderComponent,
-    HasBodyCallTypes, HasCallType, ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent,
-    ImplParamFinder, ImplParamFinderComponent, ReceiverType, ReceiverTypeReader,
-    ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction,
-    TraitFunctionLister, TraitFunctionListerComponent, TraitParam, TraitParamLister,
+    HasBodyCallTypes, HasCallType, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
+    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
+    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent, TraitParam, TraitParamLister,
     TraitParamListerComponent, TypeParamNamer, TypeParamNamerComponent, WrittenType,
 };
 use cgp::prelude::*;
@@ -95,26 +94,6 @@ impl<'tcx> ReceiverTypeReader {
         match param_declared_input(tcx, binding) {
             Some(declared) => ReceiverType::Parameter(declared.peel_refs()),
             None => ReceiverType::Unread,
-        }
-    }
-}
-
-/// Reads the impl's trait reference.
-#[cgp_impl(new ReadImplTraitRef)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(
-    HasDefIdType.{DefId = DefId},
-    HasTyType.{Ty = Ty<'tcx>},
-    HasBodyCallTypes.{open ImplHeader},
-)]
-impl<'tcx> ImplHeaderReader {
-    fn impl_header(&self, impl_did: DefId) -> ImplHeader {
-        let trait_ref = self.tcx().impl_trait_ref(impl_did).skip_binder();
-        ImplHeader {
-            trait_did: trait_ref.def_id,
-            self_type: trait_ref.self_ty(),
-            // The arguments begin with `Self`.
-            first_argument: trait_ref.args.types().nth(1),
         }
     }
 }

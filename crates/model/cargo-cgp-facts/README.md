@@ -93,6 +93,7 @@ More questions have a trait each:
   `CanRecognizeDeadEndLookup` asks whether a failed lookup only follows from another failure.
 - **Impls:** `CanFindOwnerImpl` asks whether a type implements a trait by an impl of its own.
   `CanListLocalImpls` asks which impls of the program stand at a place, each as a `LocalImpl`.
+  `CanReadImplHeader` asks which trait an impl is of, and for which types, as an `ImplHeader`.
   `CanCheckHolds` asks whether the impls satisfy a requirement, and `CanCheckHoldsUnder` whether
   they do together with the bounds that a definition declares. `CanReadTraitRef` asks which trait a
   requirement is about, and `CanReadImplObligations` what the impl behind it requires in turn.

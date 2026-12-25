@@ -3,16 +3,15 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md`.
 
 use cargo_cgp_facts::{
-    CanNameItem, CanPrintTyByOwnName, CanReadComponentKey, CanRecognizeMacroImpl, HasDefIdType,
-    HasSpanType, HasTyType,
+    CanNameItem, CanPrintTyByOwnName, CanReadComponentKey, CanReadImplHeader,
+    CanRecognizeMacroImpl, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType, ImplHeader,
 };
 use cgp::prelude::*;
 
 use crate::{
     BodyCall, CanFindImplParam, CanListBodyCalls, CanListBoundedTypes, CanListTraitFunctions,
-    CanListTraitParams, CanNameTypeParam, CanReadFixedArguments, CanReadImplHeader,
-    HasBodyCallTypes, HasCallType, ImplHeader, MissingUseProvider, TraitFunction, TraitParam,
-    WrittenType,
+    CanListTraitParams, CanNameTypeParam, CanReadFixedArguments, HasBodyCallTypes, HasCallType,
+    MissingUseProvider, TraitFunction, TraitParam, WrittenType,
 };
 
 /// The type parameter that the call at `caret` takes for an inner provider, with the provider trait
@@ -39,7 +38,8 @@ use crate::{
 #[use_type(
     HasDefIdType.DefId,
     HasSpanType.Span,
-    HasBodyCallTypes.{open BodyCall, open ImplHeader, open TraitFunction, open WrittenType},
+    HasImplHeaderType.{open ImplHeader},
+    HasBodyCallTypes.{open BodyCall, open TraitFunction, open WrittenType},
 )]
 pub fn classify_missing_use_provider(&self, caret: Span) -> Option<MissingUseProvider> {
     let calls: Vec<BodyCall> = self.body_calls_at(caret);

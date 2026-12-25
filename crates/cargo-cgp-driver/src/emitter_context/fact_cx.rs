@@ -20,9 +20,8 @@ use cargo_cgp_trait_misuse::{
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizerComponent, BodyCallListerComponent, BoundedTypeListerComponent,
     CallTypeProviderComponent, DefinitionLocatorComponent, FixedArgumentReaderComponent,
-    ImplHeaderReaderComponent, ImplParamFinderComponent, ReceiverTypeReaderComponent,
-    TraitBoundPrinterComponent, TraitFunctionListerComponent, TraitParamListerComponent,
-    TypeParamNamerComponent,
+    ImplParamFinderComponent, ReceiverTypeReaderComponent, TraitBoundPrinterComponent,
+    TraitFunctionListerComponent, TraitParamListerComponent, TypeParamNamerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, KeyComparerComponent, NamespaceDescriberComponent,
@@ -47,12 +46,12 @@ use crate::detect::{
     InstantiateParam, ListImplementors, ListImplsDeclaringParam, ListOrphanImpls,
     MatchProviderImpls, NameParamByKind, PrintAsCompiler, PrintTraitRefTrimmed, PrintTyUnerased,
     ReadCallsFromHir, ReadCheckSupertrait, ReadContextImpls, ReadDefSpan, ReadHeaderFromHir,
-    ReadImplClauses, ReadImplGenerics, ReadImplTraitRef, ReadImplsForType, ReadMisusedDependency,
-    ReadOwnGenerics, ReadParamBounds, ReadReceiverBinding, ReadSlotsFromHir, ReadTextBeforeImpl,
-    ReadTraitGenerics, ReadTriggerOfTableParam, ReadUseItems, RecognizeBlanketByImpls,
-    RecognizeByMacroDefinition, RecognizeCheckMacroDefinition, RecognizeEntryTraits,
-    RecognizeIsProviderFor, RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls,
-    SearchProviderTraits, SearchTraitFunctions, UnifyCallWithSignature, WalkForParams,
+    ReadImplClauses, ReadImplGenerics, ReadImplsForType, ReadMisusedDependency, ReadOwnGenerics,
+    ReadParamBounds, ReadReceiverBinding, ReadSlotsFromHir, ReadTextBeforeImpl, ReadTraitGenerics,
+    ReadTriggerOfTableParam, ReadUseItems, RecognizeBlanketByImpls, RecognizeByMacroDefinition,
+    RecognizeCheckMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
+    RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls, SearchProviderTraits,
+    SearchTraitFunctions, UnifyCallWithSignature, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -118,7 +117,6 @@ delegate_components! {
         CallTypeProviderComponent: UseType<HirId>,
         BodyCallListerComponent: ReadCallsFromHir,
         ReceiverTypeReaderComponent: ReadReceiverBinding,
-        ImplHeaderReaderComponent: ReadImplTraitRef,
         BoundedTypeListerComponent: ReadImplClauses,
         TypeParamNamerComponent: NameParamByKind,
         ImplParamFinderComponent: FindAmongImplGenerics,
@@ -175,7 +173,6 @@ check_components! {
         CallTypeProviderComponent,
         BodyCallListerComponent,
         ReceiverTypeReaderComponent,
-        ImplHeaderReaderComponent,
         BoundedTypeListerComponent,
         TypeParamNamerComponent,
         ImplParamFinderComponent,

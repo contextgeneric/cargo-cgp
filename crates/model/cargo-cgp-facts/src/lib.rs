@@ -11,6 +11,7 @@ mod data_trait;
 mod dead_end_lookup;
 mod dispatch_walk;
 mod field;
+mod impl_header;
 mod import_path;
 mod item_name;
 mod key;
@@ -61,6 +62,9 @@ pub use dispatch_walk::{
 pub use field::{
     CanFindSimilarField, CanReadFieldBound, FieldBound, FieldBoundReader,
     FieldBoundReaderComponent, HasFieldBoundType, SimilarFieldFinder, SimilarFieldFinderComponent,
+};
+pub use impl_header::{
+    CanReadImplHeader, HasImplHeaderType, ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent,
 };
 pub use import_path::{CanFindImportPath, ImportPathFinder, ImportPathFinderComponent};
 pub use item_name::{
