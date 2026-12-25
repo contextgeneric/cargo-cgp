@@ -111,6 +111,8 @@ pub fn called_provider_trait(&self, own_trait: DefId, name: &str) -> Option<Trai
 /// that impl. The names of those that stay open are given beside the bound. `leading` holds the
 /// inner provider and the context, when both are types of the impl.
 ///
+/// The trait has the name of its declaration, also where its crate makes it public under another.
+///
 /// `(None, [])` when the trait takes parameters beside the context, and one of them is a lifetime
 /// or a constant, or `leading` is not given.
 #[cgp_fn]

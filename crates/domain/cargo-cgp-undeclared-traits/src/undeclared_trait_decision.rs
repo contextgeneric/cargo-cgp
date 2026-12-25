@@ -23,7 +23,7 @@ use crate::{
 /// When several calls share the caret, the last one decides. It has to be in the impl of a
 /// `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`, and on the context of that impl. Its
 /// [candidate traits](CandidateTraits) are then tried in order, and the first that the impl bounds
-/// no type by is the answer.
+/// no type by is the answer. So a trait that the impl bounds another type by reads as declared.
 ///
 /// `Claim::Drop` when the search first reaches a consumer trait that the impl declares under its
 /// provider trait. `[CGP-E037]` reports that mistake, and the call fails because of it.

@@ -171,7 +171,7 @@ pub trait CanRecognizeBlanketTrait {
 #[use_type(HasBodyCallTypes.TraitFunction)]
 pub trait CanListTraitFunctions {
     /// The functions named `name` that a trait declares, in this crate or another, whatever the
-    /// trait is. They stand in the compiler's order of the traits.
+    /// trait is. The traits of this crate stand first, in the order of the source.
     fn trait_functions(&self, name: &str) -> Vec<TraitFunction>;
 }
 
@@ -209,7 +209,8 @@ pub trait CanReadFixedArguments {
     /// lifetime. A type can hold a generic parameter of the function around the call or of its
     /// impl.
     ///
-    /// Precondition: `leading` is not empty, and each parameter of the trait is a type.
+    /// Precondition: each parameter of the trait is a type, and `leading` holds `Self` at least and
+    /// no more types than the trait takes with it.
     fn fixed_arguments(
         &self,
         call: Call,

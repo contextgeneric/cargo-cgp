@@ -12,11 +12,11 @@ use cgp::prelude::*;
 
 use crate::{ClassifyUndeclaredTrait, UndeclaredTrait};
 
-/// Rewords the vague `E0599` a trait called in a `#[cgp_fn]` or `#[cgp_impl]` body without
-/// `#[uses(…)]` produces, since its method cannot resolve on the generated `__Context__`. The
-/// reshape names the trait and carries the `#[uses(…)]` fix, keeping the caret on the call. Gated
-/// to the two `E0599` shapes a method call and a `Self::method(…)` call produce: the method-bounds
-/// message, or, for the second, whose main message is a Fluent one, its help.
+/// Rewords the vague `E0599` a trait called in a `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`
+/// body without `#[uses(…)]` produces, since its method cannot resolve on the generated
+/// `__Context__`. The reshape names the trait and carries the `#[uses(…)]` fix, keeping the caret
+/// on the call. Gated to the two `E0599` shapes a method call and a `Self::method(…)` call produce:
+/// the method-bounds message, or, for the second, whose main message is a Fluent one, its help.
 /// [`ClassifyUndeclaredTrait`] confirms it structurally. A call whose trait the impl declares under
 /// its provider trait is dropped, since the `[CGP-E037]` on that bound states the mistake.
 #[cgp_impl(new UndeclaredTraitStage)]

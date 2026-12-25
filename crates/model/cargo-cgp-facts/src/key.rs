@@ -16,9 +16,10 @@ pub trait CanDescribeKeyByOwnName {
     /// bounds it in the impl. It has no wording when no trait does. A parameter in a path reads by
     /// its name. An ordinary type with one inside it, such as `Vec<T>`, has no wording.
     ///
-    /// A type prints without its path, also before any diagnostic printed one. The compiler works
-    /// out which paths it can shorten at the first such print, which takes the lock that the
-    /// emitter holds, so a decision on an error whose message names no type asks here.
+    /// A type prints by its own name, as [`CanPrintTyByOwnName`](crate::CanPrintTyByOwnName) has
+    /// it, also before any diagnostic printed one. The compiler works out which paths it can
+    /// shorten at the first such print, which takes the lock that the emitter holds, so a decision
+    /// on an error whose message names no type asks here.
     fn describe_key_by_own_name(&self, key: Ty, impl_did: DefId) -> Option<WiringKey>;
 }
 

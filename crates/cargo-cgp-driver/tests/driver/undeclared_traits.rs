@@ -382,19 +382,20 @@ fn a_blanket_trait_is_known_by_its_bounds() {
 }
 
 // Property: a function of a trait is found by its name, with whether it has a receiver, whatever
-//   the trait is. A constant and a type of that name are no functions. The place of a trait is its
-//   header.
+//   the trait is. The traits stand in the order of the source, also those of an inner module. A
+//   constant and a type of that name are no functions. The place of a trait is its header.
 #[test]
 fn the_functions_of_a_name_are_listed() {
     let items = "
         #[cgp_component(Greeter)]
         pub trait CanGreet { fn greet_now(&self); }
+        pub mod inner { pub trait Zero { fn greet_now(&self); } pub trait Again { fn greet_now(); } }
         pub trait Plain { fn greet_now(); fn other(&self); }
         pub trait Typed { #[allow(non_camel_case_types)] type greet_now; }
         pub trait Fixed { #[allow(non_upper_case_globals)] const greet_now: u8; }";
     with_items(items, |cx, source| {
         let functions = cx.trait_functions("greet_now");
-        let mut found: Vec<_> = functions
+        let found: Vec<_> = functions
             .iter()
             .map(|found| {
                 assert_eq!(cx.item_name(found.function), "greet_now");
@@ -402,8 +403,13 @@ fn the_functions_of_a_name_are_listed() {
                 (cx.item_name(found.trait_did), found.has_receiver)
             })
             .collect();
-        found.sort();
-        let expected = [("CanGreet", true), ("Greeter", false), ("Plain", false)];
+        let expected = [
+            ("CanGreet", true),
+            ("Greeter", false),
+            ("Zero", true),
+            ("Again", false),
+            ("Plain", false),
+        ];
         assert_eq!(found, expected.map(|(name, has)| (name.to_owned(), has)));
         assert_eq!(cx.trait_functions("greet_never"), []);
         let header = cx.definition_span(trait_named(cx.tcx, "Plain"));
