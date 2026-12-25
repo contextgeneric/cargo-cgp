@@ -2,15 +2,15 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
 
+use cargo_cgp_builder_mistakes::{
+    CompositeImplRecognizer, CompositeImplRecognizerComponent, OutputTraitLister,
+    OutputTraitListerComponent,
+};
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
 use cgp::prelude::*;
 use rustc_middle::ty::Ty;
 use rustc_span::def_id::DefId;
 
-use crate::detect::{
-    CompositeImplRecognizer, CompositeImplRecognizerComponent, OutputTraitLister,
-    OutputTraitListerComponent,
-};
 use crate::resolve::query::{HasTcx, is_cgp_builder_impl};
 
 /// Recognizes the impl by the macro that its tokens come from, as [`is_cgp_builder_impl`] does.

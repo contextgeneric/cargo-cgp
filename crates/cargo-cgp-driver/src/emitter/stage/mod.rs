@@ -6,19 +6,13 @@
 //! resolver's step, which follows the list, is here too.
 
 mod auto_dispatch_overlap;
-mod composite_step;
-mod getter_copy;
 mod magic_body;
 mod question_mark;
-mod record_rejected_variant;
 mod rejected_derive;
 mod resolver;
 
 pub use auto_dispatch_overlap::*;
-pub use composite_step::*;
-pub use getter_copy::*;
 pub use magic_body::*;
 pub use question_mark::*;
-pub use record_rejected_variant::*;
 pub use rejected_derive::*;
 pub use resolver::*;

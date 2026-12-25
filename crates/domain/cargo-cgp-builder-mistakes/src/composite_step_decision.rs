@@ -2,7 +2,6 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
 
-use cargo_cgp_builder_mistakes::CompositeStepOutOfOrder;
 use cargo_cgp_facts::{
     BodyCall, CanFindCallTraits, CanListBodyCalls, CanListBoundedTypes, CanNameBuilderStepMethod,
     CanPrintTyWithLifetimes, CanReadBuilderStep, HasBodyCallTypes, HasDefIdType, HasSpanType,
@@ -10,7 +9,7 @@ use cargo_cgp_facts::{
 };
 use cgp::prelude::*;
 
-use super::{CanListOutputTraits, CanRecognizeCompositeImpl};
+use crate::{CanListOutputTraits, CanRecognizeCompositeImpl, CompositeStepOutOfOrder};
 
 /// The builder step that the call at `caret` runs before the step that produces its input, or
 /// `None` when the call fails for another reason.

@@ -23,8 +23,11 @@ assert!(is_rejected_variant_text(
 assert!(!is_rejected_variant_text("cannot find type `Rect` in this scope"));
 ```
 
-The match only makes the error a candidate. The compiler side of `cargo-cgp` still confirms the
-variant and the enum before it drops anything.
+The crate also decides which enums the derive rejected. `RecordRejectedVariant` keeps the place of
+each such error and leaves the error as it is. When a use of the enum fails later, `RejectedEnums`
+gives the names of the enums that have a variant at one of those places. `cargo-cgp` then drops the
+failure when a missing trait of such an enum is its only cause. A test can list the enums of a
+program itself, since no answer names a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

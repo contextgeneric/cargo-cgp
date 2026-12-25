@@ -46,9 +46,13 @@ assert_eq!(
 );
 ```
 
-The crate also recognizes the compiler's message about a type that is not `Copy`. The mistake is a
-plain struct, and a context chooses the provider that words it. The compiler side of `cargo-cgp`
-recognizes the mistake, and this crate never sees a compiler type.
+The mistake is a plain struct, and a context chooses the provider that words it.
+
+The crate also decides which getters a compiler error is about. `GetterReturnsNonCopyStage` takes
+the errors on a type that is not `Copy`. It reads the error itself first, and then asks about the
+program: which methods copy what they return in the code that the macro wrote, and which of their
+types are `Copy`. A test can answer that from lists, since neither the questions nor the answers
+name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

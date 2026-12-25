@@ -1,6 +1,5 @@
 //! The stage for a builder step that a composite calls before its chain's earlier step.
 
-use cargo_cgp_builder_mistakes::CompositeStepOutOfOrder;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
@@ -11,7 +10,7 @@ use cargo_cgp_stage::{
 };
 use cgp::prelude::*;
 
-use crate::detect::ClassifyCompositeStepOutOfOrder;
+use crate::{ClassifyCompositeStepOutOfOrder, CompositeStepOutOfOrder};
 
 /// Rewords the `E0599` of a `#[cgp_builder]` body that calls a builder step too early. The body
 /// runs the step on an earlier step's output, as its `#[use_builder]` chain declares, before that

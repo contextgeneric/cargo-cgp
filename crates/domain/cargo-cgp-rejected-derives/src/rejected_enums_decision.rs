@@ -5,7 +5,7 @@
 use cargo_cgp_facts::{CanNameItem, CanReadByteRange, HasDefIdType, HasSpanType};
 use cgp::prelude::*;
 
-use super::{CanListLocalEnums, HasLocalEnumType, LocalEnum};
+use crate::{CanListLocalEnums, HasLocalEnumType, LocalEnum};
 
 /// The names of the program's enums whose `#[derive(CgpData)]` rejected a variant. `rejections` are
 /// the places of the derive's errors, each of which covers the whole variant.

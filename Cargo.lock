@@ -70,7 +70,11 @@ dependencies = [
 name = "cargo-cgp-builder-mistakes"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-claim",
+ "cargo-cgp-facts",
  "cargo-cgp-plan",
+ "cargo-cgp-signals",
+ "cargo-cgp-stage",
  "cgp",
 ]
 
@@ -308,8 +312,11 @@ name = "cargo-cgp-getters"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-borrow-shape",
+ "cargo-cgp-claim",
+ "cargo-cgp-facts",
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
+ "cargo-cgp-stage",
  "cgp",
 ]
 
@@ -411,6 +418,12 @@ dependencies = [
 [[package]]
 name = "cargo-cgp-rejected-derives"
 version = "0.1.0"
+dependencies = [
+ "cargo-cgp-claim",
+ "cargo-cgp-facts",
+ "cargo-cgp-stage",
+ "cgp",
+]
 
 [[package]]
 name = "cargo-cgp-resugar-text"

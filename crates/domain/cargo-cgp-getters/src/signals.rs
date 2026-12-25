@@ -1,7 +1,7 @@
 //! The rustc phrasing of an unmet `Copy` bound.
 //!
-//! Each match only makes a diagnostic a candidate. The driver still confirms the mistake before it
-//! rewrites or drops anything.
+//! The match only makes a diagnostic a candidate. The decision still confirms the mistake before
+//! anything is rewritten.
 
 /// Whether a message is an unmet `Copy` bound's `E0277`, as "the trait bound `String: Copy` is not
 /// satisfied". A getter macro's `copy_value` call fails with this message, so the getter stage

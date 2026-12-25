@@ -1,6 +1,7 @@
 //! The wiring that the contexts share: the types of their diagnostics, the providers of what the
 //! emitter asks, and the stages in the order they run.
 
+use cargo_cgp_builder_mistakes::CompositeStepOutOfOrderStage;
 use cargo_cgp_cause::{
     CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
@@ -15,9 +16,11 @@ use cargo_cgp_entry_generics::{EntryParametersStage, GenericDefaultImplStage, Lo
 use cargo_cgp_facts::{
     ByteRangeReaderComponent, DefIdTypeProviderComponent, SpanTypeProviderComponent,
 };
+use cargo_cgp_getters::GetterReturnsNonCopyStage;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
+use cargo_cgp_rejected_derives::RecordRejectedVariant;
 use cargo_cgp_stage::{
     ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
     DiagnosticTypeProviderComponent, FactCxBuilderComponent, MessageSearcherComponent,
@@ -40,11 +43,10 @@ use rustc_span::def_id::DefId;
 
 use crate::detect::ReadCheckMacroOfExpansion;
 use crate::emitter::{
-    AutoDispatchOverlapStage, CheckEntryPreferrerComponent, CompositeStepOutOfOrderStage,
-    CrateFactReaderComponent, DiagnosticResolverComponent, EditBufferInCore,
-    GetterReturnsNonCopyStage, LogFieldNotLogValueStage, QuestionMarkCascade,
-    QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,
-    RecordRejectedVariant, UntypedRaiseStage, WrapForeignErrorStage,
+    AutoDispatchOverlapStage, CheckEntryPreferrerComponent, CrateFactReaderComponent,
+    DiagnosticResolverComponent, EditBufferInCore, LogFieldNotLogValueStage, QuestionMarkCascade,
+    QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore, UntypedRaiseStage,
+    WrapForeignErrorStage,
 };
 use crate::emitter_context::{
     BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,

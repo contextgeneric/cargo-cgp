@@ -3,6 +3,10 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/getters.md`.
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
+use cargo_cgp_getters::{
+    CopiedReturn, CopiedReturnLister, CopiedReturnListerComponent, CopyChecker,
+    CopyCheckerComponent, HasCopiedReturnType,
+};
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, COPY_VALUE_FN};
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
@@ -11,10 +15,6 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, Upcast as _};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::detect::{
-    CopiedReturn, CopiedReturnLister, CopiedReturnListerComponent, CopyChecker,
-    CopyCheckerComponent, HasCopiedReturnType,
-};
 use crate::resolve::query::{HasTcx, RustcFactTypes, holds, is_cgp_item, local_body_exprs};
 
 /// Finds the calls of `copy_value` in the HIR. The macro writes its calls with the attribute's

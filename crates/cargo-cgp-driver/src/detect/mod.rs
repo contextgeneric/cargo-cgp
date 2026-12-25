@@ -8,17 +8,14 @@
 mod ambiguous_names;
 mod auto_dispatch_overlap;
 mod body_mistake;
-mod builder_mistakes;
 mod check_tables;
 mod composite_step;
 mod conflict;
 mod definition;
 mod entry_generics;
 mod getter_copy;
-mod getters;
 mod orphan;
 mod rejected_derive;
-mod rejected_derives;
 mod trait_misuse;
 mod undeclared;
 mod wiring_name;
@@ -29,7 +26,6 @@ pub use body_mistake::{
     detect_log_field_not_log_value, detect_question_mark_on_foreign_error, detect_untyped_raise,
     detect_wrap_foreign_error,
 };
-pub use builder_mistakes::*;
 pub use check_tables::{
     CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckMacroOfExpansion,
     ReadCheckSupertrait, RecognizeCheckMacroDefinition, check_macro_at,
@@ -43,10 +39,8 @@ pub use entry_generics::{
     WalkForParams,
 };
 pub use getter_copy::{AskSolverForCopy, ReadCopyCallsFromHir};
-pub use getters::*;
 pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};
 pub use rejected_derive::ScanLocalEnums;
-pub use rejected_derives::*;
 pub use trait_misuse::*;
 pub use undeclared::*;
 pub use wiring_name::*;

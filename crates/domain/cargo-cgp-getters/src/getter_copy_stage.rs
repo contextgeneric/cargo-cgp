@@ -2,7 +2,6 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_getters::{GetterReturnsNonCopy, is_copy_bound_text};
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_stage::{
     CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf, Stage,
@@ -10,7 +9,7 @@ use cargo_cgp_stage::{
 };
 use cgp::prelude::*;
 
-use crate::detect::ClassifyGetterReturnsNonCopy;
+use crate::{ClassifyGetterReturnsNonCopy, GetterReturnsNonCopy, is_copy_bound_text};
 
 /// Rewords the `E0277` of a getter macro's `copy_value` call on a getter's owned return. The
 /// return's type is not `Copy`. rustc names only the type, at the attribute, with a note on

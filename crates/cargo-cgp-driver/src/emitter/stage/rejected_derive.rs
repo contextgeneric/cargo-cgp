@@ -1,9 +1,9 @@
 //! The drop of a failure that only restates a rejected `#[derive(CgpData)]`'s error.
 
 use cargo_cgp_leaf::{Resolved, follows_rejected_derive};
+use cargo_cgp_rejected_derives::RejectedEnums as _;
 use rustc_span::Span;
 
-use crate::detect::RejectedEnums as _;
 use crate::resolve::RustcCx;
 
 /// Whether `resolved` only restates the error of a `#[derive(CgpData)]` that rejected a variant:

@@ -33,7 +33,7 @@ pub struct EmitterMemory {
     /// [`names`](Self::names) and the core's ledger.
     resolve_cache: ResolveCache,
     /// The memory behind
-    /// [`HasRejectedVariantSpans`](crate::emitter::HasRejectedVariantSpans).
+    /// [`HasRejectedVariantSpans`](cargo_cgp_rejected_derives::HasRejectedVariantSpans).
     rejected_variant_spans: Vec<Span>,
     /// The memory behind [`HasCgpImplMisuses`](cargo_cgp_trait_misuse::HasCgpImplMisuses), which
     /// the resolver's step reads to drop a check re-report of a mistake.

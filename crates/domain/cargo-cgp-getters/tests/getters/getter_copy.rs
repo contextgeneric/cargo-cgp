@@ -2,7 +2,7 @@
 //!
 //! `plan_getter_returns_non_copy` and `getter_returns_non_copy_helps` are pure functions over the
 //! rustc-free [`GetterReturnsNonCopy`] model, so they are driven over hand-built values. The
-//! driver fills the model in when a getter macro's `copy_value` call fails.
+//! decision fills the model in when a getter macro's `copy_value` call fails.
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_getters::{

@@ -3,12 +3,14 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/rejected-derives.md`.
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
+use cargo_cgp_rejected_derives::{
+    HasLocalEnumType, LocalEnum, LocalEnumLister, LocalEnumListerComponent,
+};
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::detect::{HasLocalEnumType, LocalEnum, LocalEnumLister, LocalEnumListerComponent};
 use crate::resolve::query::HasTcx;
 
 /// Lists the enums by a scan of the crate's definitions. The compiler's span of a variant is its

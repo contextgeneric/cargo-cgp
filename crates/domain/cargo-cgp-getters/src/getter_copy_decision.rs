@@ -6,10 +6,12 @@ use cargo_cgp_facts::{
     CanNameItem, CanReadBorrowShape, CanRecognizeParam, CanRenderTy, HasDefIdType, HasSpanType,
     HasTyType,
 };
-use cargo_cgp_getters::{GetterReturnsNonCopy, OwnedGetter};
 use cgp::prelude::*;
 
-use super::{CanCheckCopy, CanListCopiedReturns, CopiedReturn, HasCopiedReturnType};
+use crate::{
+    CanCheckCopy, CanListCopiedReturns, CopiedReturn, GetterReturnsNonCopy, HasCopiedReturnType,
+    OwnedGetter,
+};
 
 /// The getters behind the macro call at `caret` whose owned returns are not `Copy`, or `None` when
 /// there is none and the error has another cause.

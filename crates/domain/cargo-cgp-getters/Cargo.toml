@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-getters"
-description  = "The class of CGP error in a getter that returns a field by value, with its wording, for cargo-cgp."
+description  = "The class of CGP error in a getter that returns a field by value, with its wording, its decision, and its stage, for cargo-cgp."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }
@@ -13,8 +13,11 @@ categories   = { workspace = true }
 
 [dependencies]
 cargo-cgp-borrow-shape = { workspace = true }
+cargo-cgp-claim = { workspace = true }
+cargo-cgp-facts = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
 cargo-cgp-plan = { workspace = true }
+cargo-cgp-stage = { workspace = true }
 cgp = { workspace = true }
 
 [lints]
