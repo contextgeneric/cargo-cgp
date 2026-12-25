@@ -1,0 +1,17 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasTag`, `HasAge`, and `HasName` of the context, but the provider `GreetHello` does not declare them
+  --> src/main.rs:42:1
+   |
+42 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(HasTag, HasAge, HasName)]`
+
+error[E0277]: [CGP-E036] the provider trait `Waver` requires `HasName`, `HasName`, and `HasName` of the context, but the provider `WaveHello` does not declare them
+  --> src/main.rs:56:1
+   |
+56 | #[cgp_impl(new WaveHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(HasName, HasName, HasName)]`
+
+For more information about this error, try `rustc --explain E0277`.
