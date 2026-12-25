@@ -6,9 +6,9 @@
 use cargo_cgp_rustc_anchors::{FailureResolverComponent, GatedAnchors};
 use cargo_cgp_rustc_check_anchors::{CheckEntry, ForwardingEntry, ProviderCheck};
 use cargo_cgp_rustc_impl_anchors::{ImplSite, WrapperChain};
+use cargo_cgp_rustc_use_site_anchors::{UseSite, UseSiteBlanketTrait, UseSiteConsumer};
 use cgp::prelude::*;
 
-use crate::resolve::anchor::{UseSite, UseSiteBlanketTrait, UseSiteConsumer};
 use crate::resolve::call_site::{BoundCall, CallSite, DataCall, DispatchCall, ProviderCall};
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::overflow::{OverflowExplainerComponent, WalkFromCaret};

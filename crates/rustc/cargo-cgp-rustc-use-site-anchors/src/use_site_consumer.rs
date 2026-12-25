@@ -20,7 +20,7 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::anchor::context_candidates_from_spans;
+use crate::context_candidates::context_candidates_from_spans;
 
 /// The by-consumer use-site anchor: resolves a use-site failure from the **consumer trait** the
 /// diagnostic names, which reaches a namespace-joined context. Tried after

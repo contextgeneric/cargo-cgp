@@ -264,10 +264,10 @@ dependencies = [
  "cargo-cgp-rustc-partial",
  "cargo-cgp-rustc-providers",
  "cargo-cgp-rustc-render",
- "cargo-cgp-rustc-seeds",
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-use-site-anchors",
  "cargo-cgp-rustc-walk",
  "cargo-cgp-rustc-wired-types",
  "cargo-cgp-rustc-wiring",
@@ -970,6 +970,28 @@ version = "0.1.0"
 dependencies = [
  "cgp",
  "serde_json",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-use-site-anchors"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-cause",
+ "cargo-cgp-leaf",
+ "cargo-cgp-rustc-anchors",
+ "cargo-cgp-rustc-blanket-traits",
+ "cargo-cgp-rustc-builder-steps",
+ "cargo-cgp-rustc-call-seeds",
+ "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-seeds",
+ "cargo-cgp-rustc-solver",
+ "cargo-cgp-rustc-spine",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-walk",
+ "cargo-cgp-rustc-wired-types",
+ "cargo-cgp-rustc-wiring-entries",
+ "cgp",
 ]
 
 [[package]]

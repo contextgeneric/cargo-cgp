@@ -93,9 +93,9 @@ cargo-cgp-rustc-namespaces = { workspace = true }
 cargo-cgp-rustc-partial = { workspace = true }
 cargo-cgp-rustc-providers = { workspace = true }
 cargo-cgp-rustc-render = { workspace = true }
-cargo-cgp-rustc-seeds = { workspace = true }
 cargo-cgp-rustc-solver = { workspace = true }
 cargo-cgp-rustc-spine = { workspace = true }
+cargo-cgp-rustc-use-site-anchors = { workspace = true }
 cargo-cgp-rustc-walk = { workspace = true }
 cargo-cgp-rustc-wired-types = { workspace = true }
 cargo-cgp-rustc-wiring = { workspace = true }

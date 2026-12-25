@@ -16,7 +16,7 @@ use cargo_cgp_rustc_wiring_entries::wiring_entries;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
-use crate::resolve::anchor::context_candidates_from_spans;
+use crate::context_candidates::context_candidates_from_spans;
 
 /// The by-component use-site anchor: resolves the root cause(s) of a CGP wiring failure reported at
 /// a *use site* rather than a `check_components!` entry: a consumer-method call (`E0599`) or any
