@@ -1,6 +1,6 @@
 //! The recovered root cause(s) of a check failure, in owned rustc-free form.
 //!
-//! The driver's typed resolver builds these from live compiler state, and other crates word them.
+//! The typed resolver builds these from live compiler state, and other crates word them.
 //! Keeping the model rustc-free lets the whole diagnosis-to-text layer be unit-tested without a
 //! `TyCtxt`.
 

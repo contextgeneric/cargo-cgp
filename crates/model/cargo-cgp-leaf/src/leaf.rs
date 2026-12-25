@@ -1,8 +1,8 @@
 //! The causes a dependency chain bottoms out on.
 //!
-//! These are the rustc-free leaf types that the driver's typed resolver produces and that other
-//! crates turn into diagnostic text. They carry only owned `String`s, no compiler handles, so they
-//! outlive the inference contexts the driver reads them from. Each variant of [`Leaf`] holds a
+//! These are the rustc-free leaf types that the typed resolver produces and that other crates turn
+//! into diagnostic text. They carry only owned `String`s, no compiler handles, so they outlive the
+//! inference contexts that the resolver reads them from. Each variant of [`Leaf`] holds a
 //! struct of the same name, from the crate of its domain under `crates/domain/`. Each domain has an
 //! enum of its own causes, which widens into [`Leaf`].
 

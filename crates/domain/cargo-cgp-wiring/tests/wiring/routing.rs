@@ -1,5 +1,5 @@
 //! The statement a context's wiring lacks when no lookup reaches the entries it wires for a
-//! component, decided over the facts the driver reads.
+//! component, decided over facts of the compiler.
 //!
 //! The specification is `routing_hint`'s postcondition. The domain is two booleans and four
 //! kinds of join, so the property is checked over every combination.

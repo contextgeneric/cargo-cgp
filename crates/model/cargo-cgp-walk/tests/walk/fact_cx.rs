@@ -122,7 +122,7 @@ impl HasResolveCache for TestFactCx {
     }
 }
 
-/// The text of `ty`. The empty list reads as the driver writes it.
+/// The text of `ty`. The empty list reads as the tool writes it.
 pub fn text(ty: TestTy) -> String {
     match ty {
         Named("Nil") => EMPTY_PRODUCT.to_owned(),

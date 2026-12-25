@@ -1,7 +1,7 @@
 //! The key of a wiring entry.
 
 /// One key of a `delegate_components!` entry, rendered in the surface form the programmer wrote it.
-/// The driver decides which variant a key is by inspecting the impl that the entry generates.
+/// The variant follows from the type of the key and from the impl that the entry generates.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WiringKey {
     /// A bare component marker, e.g. `GreeterComponent`.

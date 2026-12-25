@@ -179,8 +179,8 @@ fn a_delegation_table_misses_an_entry_and_anything_else_is_not_a_provider() {
     }
 }
 
-// Concern: the other-arguments finder runs a solver query in the driver, so it must be read at most
-// once, and only on a blanket dead-end under a parent off the context.
+// Concern: the other-arguments finder runs a query of the compiler's solver, so it must be read at
+// most once, and only on a blanket dead-end under a parent off the context.
 // Handled: the decision reads it in that branch alone.
 #[test]
 fn the_solver_backed_finder_runs_only_on_a_blanket_dead_end() {
