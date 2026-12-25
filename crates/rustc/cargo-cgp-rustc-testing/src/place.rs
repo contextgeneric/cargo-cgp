@@ -33,7 +33,9 @@ pub fn last_place_of(tcx: TyCtxt<'_>, source: &str, text: &str) -> Span {
 
 /// The place of `text`, which stands at the byte `at` of the program's source.
 fn span_at(tcx: TyCtxt<'_>, at: usize, text: &str) -> Span {
-    let start = tcx.hir_root_module().spans.inner_span.lo();
+    // The root module starts at its first item, which white space can come before.
+    let root = tcx.hir_root_module().spans.inner_span.lo();
+    let start = tcx.sess.source_map().lookup_source_file(root).start_pos;
     let offset = |bytes: usize| start + BytePos(u32::try_from(bytes).expect("a short source"));
     Span::with_root_ctxt(offset(at), offset(at + text.len()))
 }

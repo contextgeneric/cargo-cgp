@@ -36,3 +36,16 @@ fn the_last_place_is_after_the_others() {
         assert_eq!(last_place_of(tcx, SOURCE, "pub").lo(), once.lo());
     });
 }
+
+// Concern: the root module of a program starts at its first item, so a place that is counted from
+//   there is too far on in a source that opens with an empty line.
+// Handled: a place is counted from the start of the file.
+#[test]
+fn a_place_is_right_after_leading_white_space() {
+    let source = "\n\n    pub trait Late {}";
+    with_tcx(source, |tcx| {
+        let place = place_of(tcx, source, "Late");
+        let text = tcx.sess.source_map().span_to_snippet(place);
+        assert_eq!(text.as_deref(), Ok("Late"));
+    });
+}
