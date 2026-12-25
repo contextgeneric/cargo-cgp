@@ -44,8 +44,14 @@ assert_eq!(
 ```
 
 A message has no help when the tool cannot write the bound to declare. Each class of mistake is a
-plain struct, and a context chooses the provider that words it. The compiler side of `cargo-cgp`
-recognizes the mistakes, and this crate never sees a compiler type.
+plain struct, and a context chooses the provider that words it.
+
+The crate also decides which of these mistakes a compiler error is about. `UndeclaredTraitStage`
+takes the errors on a call of an undeclared trait, and `MissingUseProviderStage` those on an inner
+provider. Each reads the error itself first, and then asks about the program: which call stands
+where the error points, what its receiver is declared with, which traits have a function of that
+name, and which bounds the implementation around it declares. A test can answer that from lists,
+since neither the questions nor the answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

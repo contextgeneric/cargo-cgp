@@ -531,8 +531,12 @@ dependencies = [
 name = "cargo-cgp-undeclared-traits"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-claim",
+ "cargo-cgp-facts",
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
+ "cargo-cgp-signals",
+ "cargo-cgp-stage",
  "cgp",
 ]
 

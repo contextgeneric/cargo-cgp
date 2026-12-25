@@ -7,15 +7,7 @@
 
 use cargo_cgp_builder_mistakes::CompositeStepOutOfOrder;
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
-use cgp::prelude::*;
-use rustc_hir::def::{DefKind, Res};
-use rustc_hir::{self as hir, Expr, ExprKind, HirId, QPath};
-use rustc_middle::ty::print::{PrintTraitRefExt as _, with_forced_trimmed_paths};
-use rustc_middle::ty::{self, Ty, TyCtxt};
-use rustc_span::def_id::DefId;
-use rustc_span::{Span, Symbol};
-
-use crate::detect::{
+use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BodyCall, BodyCallLister,
     BodyCallListerComponent, BoundedTypeLister, BoundedTypeListerComponent, DefinitionLocator,
     DefinitionLocatorComponent, FixedArgumentReader, FixedArgumentReaderComponent,
@@ -25,6 +17,14 @@ use crate::detect::{
     TraitFunctionLister, TraitFunctionListerComponent, TraitParam, TraitParamLister,
     TraitParamListerComponent, TypeParamNamer, TypeParamNamerComponent, WrittenType,
 };
+use cgp::prelude::*;
+use rustc_hir::def::{DefKind, Res};
+use rustc_hir::{self as hir, Expr, ExprKind, HirId, QPath};
+use rustc_middle::ty::print::{PrintTraitRefExt as _, with_forced_trimmed_paths};
+use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_span::def_id::DefId;
+use rustc_span::{Span, Symbol};
+
 use crate::resolve::query::{
     CallAt, HasTcx, RustcFactTypes, binding_let_annotation, builder_step_marker,
     builder_step_method, call_fixed_arguments, calls_at, enclosing_trait_impl, is_blanket_trait,

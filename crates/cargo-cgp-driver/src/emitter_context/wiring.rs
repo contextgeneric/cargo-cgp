@@ -24,6 +24,7 @@ use cargo_cgp_stage::{
 use cargo_cgp_trait_misuse::{
     CgpImplMisuseStage, DropMacrolessConsequence, ProviderTraitInUsesStage, ReportMacrolessProvider,
 };
+use cargo_cgp_undeclared_traits::{MissingUseProviderStage, UndeclaredTraitStage};
 use cargo_cgp_wiring_conflicts::{OrphanConflictStage, WiringConflictStage};
 use cargo_cgp_wiring_names::{
     ConsumerTraitAsKeyStage, DerivedComponentWithoutArgsStage, UnresolvedWiringOverflowStage,
@@ -37,10 +38,10 @@ use crate::detect::ReadCheckMacroOfExpansion;
 use crate::emitter::{
     AutoDispatchOverlapStage, CheckEntryPreferrerComponent, CompositeStepOutOfOrderStage,
     CrateFactReaderComponent, DiagnosticResolverComponent, EditBufferInCore,
-    GetterReturnsNonCopyStage, LogFieldNotLogValueStage, MissingUseProviderStage,
-    QuestionMarkCascade, QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,
-    RecordRejectedVariant, UndeclaredRequirementStage, UndeclaredTraitStage,
-    UnimportedAbstractTypeStage, UntypedRaiseStage, WrapForeignErrorStage,
+    GetterReturnsNonCopyStage, LogFieldNotLogValueStage, QuestionMarkCascade,
+    QuestionMarkOnForeignErrorStage, ReadDiagInner, ReadRequirementsFromCore,
+    RecordRejectedVariant, UndeclaredRequirementStage, UnimportedAbstractTypeStage,
+    UntypedRaiseStage, WrapForeignErrorStage,
 };
 use crate::emitter_context::{
     BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,

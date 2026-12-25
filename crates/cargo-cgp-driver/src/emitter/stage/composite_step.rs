@@ -19,7 +19,7 @@ use crate::detect;
 /// runs the step on an earlier step's output, as its `#[use_builder]` chain declares, before that
 /// earlier step. rustc names only the type parameter that lacks the method. The reshape
 /// `[CGP-E072]` names the earlier step and keeps the caret on the call. Like
-/// [`UndeclaredTraitStage`](super::UndeclaredTraitStage), it is gated to the
+/// [`UndeclaredTraitStage`](cargo_cgp_undeclared_traits::UndeclaredTraitStage), it is gated to the
 /// unbounded-type-parameter help that this `E0599` carries.
 /// [`detect::detect_composite_step_out_of_order`] confirms it structurally.
 #[cgp_impl(new CompositeStepOutOfOrderStage)]

@@ -13,7 +13,6 @@ mod question_mark;
 mod record_rejected_variant;
 mod rejected_derive;
 mod resolver;
-mod undeclared;
 mod unimported;
 
 pub use auto_dispatch_overlap::*;
@@ -24,5 +23,4 @@ pub use question_mark::*;
 pub use record_rejected_variant::*;
 pub use rejected_derive::*;
 pub use resolver::*;
-pub use undeclared::*;
 pub use unimported::*;
