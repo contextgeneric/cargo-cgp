@@ -24,9 +24,9 @@ use crate::{HumanCgpEmitter, JsonCgpEmitter};
 /// default emitter so cargo's output matches vanilla `rustc`'s apart from the CGP transforms.
 ///
 /// It handles both the JSON error format, which cargo asks of every compiler that it runs, and the
-/// human-readable one, which a direct run of `cargo-cgp-driver` renders by default,
-/// rebuilding whichever emitter the compiler's `default_emitter` would for that format and wrapping
-/// it in the format's context and a [`DeferringEmitter`]. The session options the emitter
+/// human-readable one, which a direct run of `cargo-cgp-driver` renders by default. It rebuilds
+/// whichever emitter the compiler's `default_emitter` would for that format, and wraps it in the
+/// format's context and a [`DeferringEmitter`]. The session options the emitter
 /// construction needs are not reachable from `psess_created`'s `&mut ParseSess`, so they are read
 /// here from [`Config::opts`] and moved into the callback. The note on a panic in the emitter names
 /// `bug_report_url`.

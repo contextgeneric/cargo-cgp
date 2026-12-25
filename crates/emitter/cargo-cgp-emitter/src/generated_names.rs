@@ -17,10 +17,11 @@ use rustc_span::source_map::SourceMap;
 
 use crate::with_registered_buffer;
 
-/// Edit every buffered diagnostic as [`drop_generated_names`] does: write an `E0106` suggestion's
-/// generated lifetime as `'_`, then drop each suggested substitution that inserts a reserved name
-/// the source file it edits never writes. Call once name resolution is over, while a `TyCtxt` is
-/// available.
+/// Edit every diagnostic that is buffered as it stands as [`drop_generated_names`] does: write an
+/// `E0106` suggestion's generated lifetime as `'_`, then drop each suggested substitution that
+/// inserts a reserved name the source file it edits never writes. A pending diagnostic and a
+/// resolved failure are left alone, as is a crate that does not link CGP. Call once name resolution
+/// is over, while a `TyCtxt` is available.
 pub fn drop_generated_name_suggestions(tcx: TyCtxt<'_>) {
     if !links_cgp(tcx) {
         return;

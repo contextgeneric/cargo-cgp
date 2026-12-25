@@ -63,9 +63,9 @@ pub fn install_panic_hooks(bug_report_url: &'static str, add_note: fn(DiagCtxtHa
 
 /// Whether `message` is the panic `println!` raises when stdout's reader has closed the pipe:
 /// std's "failed printing to stdout" with the operating system's broken-pipe error, whose text is
-/// "Broken pipe" on Linux (and, not checked here, on macOS). rustc's own build keeps the default `SIGPIPE` action
-/// (`-Zon-broken-pipe=kill`), so a closed stdout ends rustc quietly; the driver is an ordinary
-/// cargo binary, whose runtime ignores `SIGPIPE`, so rustc's prints panic instead.
+/// "Broken pipe" on Linux (and, not checked here, on macOS). rustc's own build keeps the default
+/// `SIGPIPE` action (`-Zon-broken-pipe=kill`), so a closed stdout ends rustc quietly; the driver is
+/// an ordinary cargo binary, whose runtime ignores `SIGPIPE`, so rustc's prints panic instead.
 pub fn is_closed_stdout_panic(message: &str) -> bool {
     message
         .strip_prefix("failed printing to stdout: ")

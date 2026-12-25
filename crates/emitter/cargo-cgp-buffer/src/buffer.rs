@@ -109,9 +109,9 @@ impl BufEntry {
     }
 
     /// The diagnostic to emit when the flush cannot render the buffer: a plain or pending entry as
-    /// it stands, which a crash keeps rather than settles,
-    /// and a resolution as rustc built it, since its note was never rendered. `note`, when given,
-    /// is attached to such a resolution to say why it is untransformed.
+    /// it stands, which a crash keeps rather than settles, and a resolution as rustc built it,
+    /// since its note was never rendered. `note`, when given, is attached to such a resolution to
+    /// say why it is untransformed.
     pub fn untransformed(self, note: Option<&str>) -> DiagInner {
         match self {
             BufEntry::Plain(diag) => *diag,
