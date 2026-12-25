@@ -27,6 +27,9 @@ path = "bin/cargo-cgp.rs"
 doctest = false
 
 [dependencies]
+# The context that the subcommands run on: CGP's wiring, and the backend for its errors.
+cgp = { workspace = true }
+cgp-error-anyhow = { workspace = true }
 # The subcommands, which the binary runs.
 cargo-cgp-front-end = { workspace = true }
 

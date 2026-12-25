@@ -92,6 +92,8 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
   code that does not need it.
 - Keep the front-end free of compiler linkage; only the driver and the crates under `crates/rustc/`
   and `crates/emitter/` link the compiler internals.
+- Keep the `cargo-cgp` crate to the binary, its context, and the context's wiring, and put the rest
+  of the front-end in `cargo-cgp-front-end`.
 - Keep the two binaries in the same directory, since the front-end locates the driver as its sibling.
 - Put a new reader of the compiler in a crate under `crates/rustc/`, which imports nothing of the
   driver, and a decision over what it reads in a rustc-free crate.

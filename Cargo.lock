@@ -37,6 +37,8 @@ name = "cargo-cgp"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-front-end",
+ "cgp",
+ "cgp-error-anyhow",
 ]
 
 [[package]]
@@ -1801,6 +1803,15 @@ dependencies = [
  "cgp-base-extra",
  "cgp-macro",
  "cgp-type",
+]
+
+[[package]]
+name = "cgp-error-anyhow"
+version = "0.8.0"
+source = "git+https://github.com/contextgeneric/cgp-crates?branch=main#9c80324891f2d272214eb6a491c1067ec150c4ce"
+dependencies = [
+ "anyhow",
+ "cgp",
 ]
 
 [[package]]

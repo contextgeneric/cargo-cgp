@@ -77,10 +77,12 @@
           inherit src;
           cargoLock = {
             lockFile = ./Cargo.lock;
-            # `cgp` comes from Git until its 0.9.0 is published, and Nix needs the hash of each Git
-            # source. One entry covers every crate of the source. Update it with the revision in
-            # `Cargo.lock`: `nix build` prints the new hash when this one is stale.
+            # `cgp` and its `anyhow` backend come from Git until their versions for `cgp` 0.9.0 are
+            # published, and Nix needs the hash of each Git source. One entry covers every crate of
+            # a source. Update it with the revision in `Cargo.lock`: `nix build` prints the new
+            # hash when one is stale.
             outputHashes."cgp-0.8.0" = "sha256-QQylCm3//bBFD8ElP5K1Rl7Udnqi3LMVTb5U1b+lyJM=";
+            outputHashes."cgp-error-anyhow-0.8.0" = "sha256-MFiE3zNPYVva07n/jn7+6jpqaRvls+DAKw1/Oo1djok=";
           };
 
           # Build only the two shipped binaries. The rustc-free crates build as

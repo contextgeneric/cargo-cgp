@@ -160,6 +160,9 @@ anyhow = { version = "1.0.104" }
 # comes from Git until `cgp` 0.9.0 is published. The URL is the one that the UI harness and
 # `cgp-crates` write, so that one `[patch]` entry covers every copy of `cgp`.
 cgp = { git = "https://github.com/contextgeneric/cgp", branch = "v0.9.0" }
+# The backend that makes `anyhow::Error` the front end's error. It comes from Git until its version
+# for `cgp` 0.9.0 is published, and names `cgp` by the same source, so one `cgp` builds.
+cgp-error-anyhow = { git = "https://github.com/contextgeneric/cgp-crates", branch = "main" }
 # Semantic-version parsing/comparison, used by `cargo cgp update` to choose the version it
 # moves to: a stable install stays on stable releases, and a pre-release install moves to
 # the newest newer version, pre-release or stable.
