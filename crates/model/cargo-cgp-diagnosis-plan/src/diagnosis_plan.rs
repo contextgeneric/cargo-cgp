@@ -2,7 +2,7 @@
 //!
 //! [`PlanResolved::plan_resolved`] is the rustc-free heart of the typed-resolution transform. From
 //! the recovered [`Resolved`] and the diagnostic's kind and main-message text, it decides the main
-//! message and the replacement sub-messages. The driver's emitter takes those inputs from the live
+//! message and the replacement sub-messages. The resolver takes those inputs from the live
 //! `DiagInner` and turns the strings of the [`DiagnosisPlan`] into `rustc` sub-diagnostics.
 
 use cargo_cgp_cause::{CanHelpCause, merge_helps};

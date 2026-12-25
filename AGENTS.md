@@ -81,15 +81,18 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
 - Keep each module small and focused on one concept.
 - Give a sub-directory a `mod.rs` that only re-exports its children.
 - Keep the names of CGP's crates, items, and macros in `cargo-cgp-item-names`, the tool's
-  own names that more than one of its programs uses in `cargo-cgp-handshake`, and each binary's
-  other well-known strings in its `config`. Pass them into the functions that use them.
+  own names that more than one of its programs uses in `cargo-cgp-handshake`, and the other
+  well-known strings of the front-end and of the driver in the `config` of each. Pass them into the
+  functions that use them.
+- Match a phrasing of rustc's in a function that takes the `text` and whose name ends in `_text`.
+  Put it in the crate of the class that needs it, or in `cargo-cgp-signals` when several do.
 - Do not put logic in a `bin` target; implement it as a library function and wrap it thinly.
 - Split a function past about 80 lines, but keep a long `match` with one arm per variant whole.
 - Keep the crates of the walk and of the anchors, and what they use, free of the emitter, the
   stages, and the edits of a diagnostic.
 - Prefer pure functions that take their inputs as parameters and return data.
-- Use a newtype, a small enum, or a function-pointer seam rather than dragging a compiler type into
-  code that does not need it.
+- Use a newtype, a small enum, or a question that the context answers rather than dragging a
+  compiler type into code that does not need it.
 - Keep the front-end free of compiler linkage; only the driver and the crates under `crates/rustc/`
   and `crates/emitter/` link the compiler internals.
 - Keep the `cargo-cgp` crate to the binary, its context, and the context's wiring, and put the rest

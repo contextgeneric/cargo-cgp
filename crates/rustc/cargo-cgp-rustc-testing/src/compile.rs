@@ -13,7 +13,7 @@ use crate::cgp_flags::cgp_flags;
 /// The file name that the compiler gives the source. No file of that name is read.
 const FILE_NAME: &str = "source.rs";
 
-/// Held for the length of a compilation, since the compiler and the driver keep state that belongs
+/// Held for the length of a compilation, since the compiler and the emitter keep state that belongs
 /// to the process.
 static ONE_RUN: Mutex<()> = Mutex::new(());
 

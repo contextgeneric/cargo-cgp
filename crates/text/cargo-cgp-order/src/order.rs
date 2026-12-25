@@ -3,7 +3,7 @@
 //! rustc type-checks items on several threads, so the order diagnostics arrive in varies between
 //! runs. The emitter therefore processes and prints them in an order that depends only on each
 //! diagnostic: by its primary span, an inner span before the span around it, then by its code, its
-//! message, and the rest of its content. The driver reads each key off a diagnostic
+//! message, and the rest of its content. The emitter reads each key off a diagnostic
 //! ([`OrderKey`]); the comparison lives here, so it is tested without a compiler.
 
 use std::cmp::Ordering;

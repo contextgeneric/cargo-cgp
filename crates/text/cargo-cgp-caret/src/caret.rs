@@ -1,7 +1,7 @@
 //! The anchors' decisions over source positions, on plain byte ranges.
 //!
-//! The driver converts each `Span` at the call. A byte range holds no expansion context, which
-//! `Span` equality also compares, so a caller that needs it passes the result in
+//! The readers of the compiler convert each `Span` at the call. A byte range holds no expansion
+//! context, which `Span` equality also compares, so a caller that needs it passes the result in
 //! ([`Operand::is_caret`]).
 
 use cargo_cgp_byte_range::ByteRange;

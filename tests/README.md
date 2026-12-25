@@ -57,8 +57,8 @@ Three more directories hold fixtures that belong to no error class:
   the tool must render exactly as plain `cargo check` does.
 - [`ui/robustness/`](ui/robustness): how the tool degrades when the compilation fails under it, such
   as a compiler crash or a fatal error while it holds diagnostics, which must still print every
-  error. The driver's unit tests pin how it recovers from a panic in its own emitter. A program that
-  makes the emitter panic is a defect, so its fixture is under its error class, as
+  error. The unit tests of `cargo-cgp-emitter` pin how the tool recovers from a panic of its own. A
+  program that makes the emitter panic is a defect, so its fixture is under its error class, as
   [`enum_context_field.rs`](ui/checks/check-trait-failure/fields/enum_context_field.rs) is.
 
 Every fixture name is unique across the tree, so `find tests/ui -name '<name>.rs'` locates any
@@ -252,8 +252,18 @@ fixture, so a fixture may `use cgp::prelude::*;` with no setup.
 Then run `cargo test -p cargo-cgp-ui-tests --test ui -- --bless`, which writes the snapshots, and
 review them before committing. The `.expand.rs` is worth reading as carefully as the `.stderr` pair:
 it shows the code the fixture's macros generate, so a surprise there, such as a construct left as a
-raw type-level spine, is a finding of its own. When a `cgp` change alters one of these error
-classes, update the fixture here and the class document in the error catalog together.
+raw type-level spine, is a finding of its own.
+
+Two catalogs in the knowledge base describe what a fixture shows, so a new fixture changes them too:
+
+- **The error catalog:** list the fixture in its class document, and correct each sentence there
+  that its output contradicts. When a `cgp` change alters the class, update the fixture and the
+  class document together.
+- **The tool's
+  [error codes](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/error-code.md):**
+  compare the entry of each code that the fixture shows with the output, such as its `help`, and
+  correct the entry where they differ. An entry names no single fixture, so search the catalog for
+  the code.
 
 ## Rules for the fixtures
 

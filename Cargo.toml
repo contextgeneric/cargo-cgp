@@ -223,8 +223,8 @@ cargo-cgp-missing-field = { version = "0.1.0", path = "crates/text/cargo-cgp-mis
 # The post-processing of a message, which strips its paths and then runs the passes that the
 # message's context lists.
 cargo-cgp-postprocess = { version = "0.1.0", path = "crates/text/cargo-cgp-postprocess" }
-# Rewording a wiring message to name the traits behind a component marker, with the map that the
-# driver fills in.
+# Rewording a wiring message to name the traits behind a component marker, with the map of those
+# traits' names.
 cargo-cgp-rewrite = { version = "0.1.0", path = "crates/text/cargo-cgp-rewrite" }
 # The component of one step over a message's text, the list that runs several in order, and who built
 # the message.
