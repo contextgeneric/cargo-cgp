@@ -244,6 +244,7 @@ dependencies = [
  "cargo-cgp-rustc-namespaces",
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-wired-types",
  "cargo-cgp-shape",
  "cargo-cgp-signals",
  "cargo-cgp-similar",
@@ -596,6 +597,20 @@ version = "0.1.0"
 dependencies = [
  "cgp",
  "serde_json",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-wired-types"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-impls",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-walk",
+ "cgp",
 ]
 
 [[package]]

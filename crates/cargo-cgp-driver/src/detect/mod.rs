@@ -2,9 +2,9 @@
 //! that the rustc-free crate of each class states, and the few readers that the emitter calls
 //! itself.
 //!
-//! These modules import the resolver's [`query`](crate::resolve::query) layer and
-//! [`cgp_item`](crate::resolve::query) recognizers, and one another, never the rest of the
-//! resolver. See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/README.md`.
+//! These modules import the resolver's [`query`](crate::resolve::query) layer and recognizers of
+//! CGP's items, which are crates of their own, and one another, never the rest of the resolver. See
+//! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/README.md`.
 
 mod ambiguous_names;
 mod auto_dispatch_overlap;

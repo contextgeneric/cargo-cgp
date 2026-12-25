@@ -2,7 +2,7 @@
 
 use cargo_cgp_facts::CanRecognizeLocalType as _;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_wired_types::support::with_subject;
 
 // Property: exactly a struct, enum, or union of this crate is local, whatever its arguments are.
 #[test]

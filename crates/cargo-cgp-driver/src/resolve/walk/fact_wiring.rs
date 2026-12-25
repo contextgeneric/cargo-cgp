@@ -1,5 +1,6 @@
 //! The wiring, on the compiler's context, of the facts that the walk alone asks.
 
+use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
     ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
     FingerprintTypeProviderComponent, KeepInCache, LifetimeEraserComponent,
@@ -15,7 +16,7 @@ use rustc_data_structures::fingerprint::Fingerprint;
 use crate::resolve::cache::NodeKey;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::{LabelByTrait, RenderTraitGenerics};
-use crate::resolve::query::{CheckProjectionsOfImpl, ReadMisdirectedClauses, RecognizeContextAdt};
+use crate::resolve::query::{CheckProjectionsOfImpl, ReadMisdirectedClauses};
 use crate::resolve::walk::{
     EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, RecognizeCheckTraits,
     RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,

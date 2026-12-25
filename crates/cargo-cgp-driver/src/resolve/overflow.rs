@@ -3,6 +3,7 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::CallTrait;
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_wired_types::is_context_adt;
 use cargo_cgp_signals::required_trait_name;
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use cgp::prelude::*;
@@ -11,7 +12,7 @@ use rustc_span::Span;
 
 use crate::resolve::anchor::check_entry_obligation;
 use crate::resolve::call_site::{CallForm, method_calls_at, receiver_context, seed_from_call};
-use crate::resolve::query::{is_context_adt, traits_with_method};
+use crate::resolve::query::traits_with_method;
 use crate::resolve::walk::WalkOverflow;
 
 /// Finding why a lookup in the wiring never resolves.

@@ -2,8 +2,9 @@
 //! compiler and decides no resolution. The resolver's other modules and the readers in
 //! [`detect`](crate::detect) import from here, while nothing here imports them.
 //!
-//! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/recognizers.md` for what
-//! counts as an item of CGP, and
+//! The recognizers of CGP's items are in crates of their own, under `crates/rustc/`. See
+//! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/recognizers.md` for what counts as
+//! such an item, and
 //! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/expression-typer.md` for the
 //! reading of an expression's type.
 
@@ -12,7 +13,6 @@ mod binding;
 mod body_calls;
 mod call_fixed_arguments;
 mod calls_at;
-mod cgp_item;
 mod check_impl;
 mod expr_ty;
 mod holds;
@@ -38,7 +38,6 @@ pub use binding::*;
 pub use body_calls::*;
 pub use call_fixed_arguments::*;
 pub use calls_at::*;
-pub use cgp_item::*;
 pub use check_impl::*;
 pub use expr_ty::*;
 pub use holds::*;
