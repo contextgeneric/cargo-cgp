@@ -6,7 +6,6 @@
 //! CGP's items, which are crates of their own, and one another, never the rest of the resolver. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/README.md`.
 
-mod ambiguous_names;
 mod auto_dispatch_overlap;
 mod body_mistake;
 mod check_tables;
@@ -21,7 +20,6 @@ mod trait_misuse;
 mod undeclared;
 mod wiring_name;
 
-pub use ambiguous_names::ambiguous_type_names;
 pub use auto_dispatch_overlap::ReadWalkClauses;
 pub use body_mistake::*;
 pub use check_tables::{
