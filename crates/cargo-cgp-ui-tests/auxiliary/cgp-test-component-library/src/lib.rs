@@ -8,6 +8,9 @@
 //!
 //! `Sealer` is re-exported from the private module `sealed` without its key, so no path reaches the
 //! key of that component.
+//!
+//! `CanTally` is re-exported from the private module `tallies` as `Tally`, so a downstream crate
+//! can name that trait only by its new name.
 
 pub use cgp_test_crate_a as core;
 
@@ -33,3 +36,15 @@ mod sealed {
 }
 
 pub use sealed::Sealer;
+
+mod tallies {
+    use cgp::prelude::*;
+
+    /// Tallies, as a component whose consumer trait has another name in public.
+    #[cgp_component(Tallier)]
+    pub trait CanTally {
+        fn tally(&self) -> u64;
+    }
+}
+
+pub use tallies::CanTally as Tally;

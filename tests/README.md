@@ -153,6 +153,8 @@ declare several. The auxiliary crates and the fixtures they back:
   whose import fix is only maybe correct for a key two public paths reach.
   Its private module `sealed` holds a component whose provider trait alone is public, for
   [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs).
+  Its private module `tallies` holds a component whose consumer trait is public under a new name, for
+  [`ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`](ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs).
 - `cgp-test-plain-macros`: attribute macros of a crate with no `cgp` dependency, whose expansions
   fail the way a CGP macro's can. They back
   [`ui/pass-through/generated_lifetime_without_cgp.rs`](ui/pass-through/generated_lifetime_without_cgp.rs)
