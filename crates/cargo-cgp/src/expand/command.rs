@@ -3,8 +3,8 @@
 use std::io;
 
 use anyhow::Context;
+use cargo_cgp_handshake::{EXPAND_FLAG, EXPAND_ITEM_FLAG};
 
-use crate::config::{EXPAND_FLAG, EXPAND_ITEM_FLAG};
 use crate::exit::exit_code;
 use crate::expand::item::take_item;
 use crate::expand::output::{ExpansionDir, read_expansion};

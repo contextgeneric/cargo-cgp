@@ -31,6 +31,8 @@ cargo-cgp-emitter-context = { workspace = true }
 # surface macros. It links no compiler, so it builds and its tests run without the `rustc_private`
 # linkage.
 cargo-cgp-expand = { workspace = true }
+# The names and the version record that the driver shares with the front end.
+cargo-cgp-handshake = { workspace = true }
 
 [lints]
 workspace = true

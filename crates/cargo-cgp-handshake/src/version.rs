@@ -1,8 +1,8 @@
 //! What a driver's `--version` reports.
 
 /// The identity a `cargo-cgp-driver --version` reports, parsed from its output: the two fields the
-/// preflight compares. The driver also prints its `pinned-toolchain:`, for a reader; the preflight
-/// names the toolchain it queried instead, which [`crate::config::TOOLCHAIN_ENV`] can change.
+/// front end's preflight compares. The driver also prints its `pinned-toolchain:`, for a reader;
+/// the preflight names the toolchain it queried instead, which `CARGO_CGP_TOOLCHAIN` can change.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DriverVersion {
     /// The driver crate's version, which must equal the front-end's exactly.
@@ -13,7 +13,7 @@ pub struct DriverVersion {
 }
 
 /// Parse the driver's `--version` output into a [`DriverVersion`]. Returns `None` if the
-/// shape is not what [`crate`]'s driver prints (an old or foreign binary).
+/// shape is not what the tool's driver prints (an old or foreign binary).
 pub fn parse_driver_version(output: &str) -> Option<DriverVersion> {
     let mut lines = output.lines();
 

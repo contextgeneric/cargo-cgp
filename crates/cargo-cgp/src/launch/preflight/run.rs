@@ -4,8 +4,9 @@ use std::path::PathBuf;
 use std::process::Command;
 
 use anyhow::anyhow;
+use cargo_cgp_handshake::SYSROOT_ENV;
 
-use crate::config::{RUSTUP_TOOLCHAIN_ENV, SYSROOT_ENV, TOOL_VERSION};
+use crate::config::{RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
 use crate::launch::driver_path::DriverLocation;
 use crate::launch::dylib::prepend_dylib_path;
 use crate::launch::preflight::{

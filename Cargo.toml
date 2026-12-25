@@ -4,6 +4,7 @@ members  = [
     "crates/cargo-cgp",
     "crates/cargo-cgp-driver",
     "crates/cargo-cgp-expand",
+    "crates/cargo-cgp-handshake",
     "crates/cargo-cgp-ui-tests",
     "crates/text/cargo-cgp-phrase",
     "crates/text/cargo-cgp-syntax",
@@ -462,6 +463,10 @@ cargo-cgp-rustc-context = { version = "0.1.0", path = "crates/rustc/cargo-cgp-ru
 # The emitter's contexts, one for each output format: the order of the stages and of the text
 # passes, and the installation on a compiler session.
 cargo-cgp-emitter-context = { version = "0.1.0", path = "crates/emitter/cargo-cgp-emitter-context" }
+# What the front end and the driver agree on: the environment variables and flags that both name, and
+# the record that the driver prints for `--version`. It has no dependencies, so the front end stays
+# free of compiler linkage.
+cargo-cgp-handshake = { version = "0.1.0", path = "crates/cargo-cgp-handshake" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

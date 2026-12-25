@@ -3,9 +3,9 @@
 use std::env;
 use std::process::Command;
 
-use crate::config::{
-    DRIVER_BIN, NO_MANAGE_ENV, RUSTUP_TOOLCHAIN_ENV, SYSROOT_ENV, WORKSPACE_WRAPPER_ENV,
-};
+use cargo_cgp_handshake::{NO_MANAGE_ENV, SYSROOT_ENV};
+
+use crate::config::{DRIVER_BIN, RUSTUP_TOOLCHAIN_ENV, WORKSPACE_WRAPPER_ENV};
 use crate::launch::dylib::prepend_dylib_path;
 use crate::launch::invocation::cargo_invocation;
 use crate::launch::target_dir::default_target_dir;

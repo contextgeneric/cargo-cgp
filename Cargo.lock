@@ -37,6 +37,7 @@ name = "cargo-cgp"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "cargo-cgp-handshake",
  "semver",
  "serde_json",
  "ureq",
@@ -210,6 +211,7 @@ dependencies = [
  "cargo-cgp-emitter",
  "cargo-cgp-emitter-context",
  "cargo-cgp-expand",
+ "cargo-cgp-handshake",
 ]
 
 [[package]]
@@ -398,6 +400,10 @@ dependencies = [
  "cgp",
  "insta",
 ]
+
+[[package]]
+name = "cargo-cgp-handshake"
+version = "0.1.0"
 
 [[package]]
 name = "cargo-cgp-item-names"

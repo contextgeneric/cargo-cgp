@@ -1,6 +1,8 @@
 //! Deciding on what a driver reported.
 
-use crate::launch::preflight::{DriverVersion, PreflightFailure, parse_driver_version};
+use cargo_cgp_handshake::{DriverVersion, parse_driver_version};
+
+use crate::launch::preflight::PreflightFailure;
 
 /// Judge the answer of a driver that started for `--version`: whether it ran (`succeeded`), and
 /// what it printed. A failed run keeps its stderr, the loader's reason; a run whose output lacks

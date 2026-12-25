@@ -1,5 +1,6 @@
 //! The well-known names the front-end cannot avoid hardcoding, kept in one place so the functions
-//! that use them take them as parameters, as `AGENTS.md`'s code organization asks.
+//! that use them take them as parameters, as `AGENTS.md`'s code organization asks. The names that
+//! the driver shares are in `cargo-cgp-handshake`.
 
 /// The name cargo passes as the first argument when the binary is invoked as
 /// `cargo cgp <...>`. Cargo runs `cargo-cgp cgp <...>`, so the leading `cgp` is
@@ -11,11 +12,6 @@ pub const CARGO_SUBCOMMAND: &str = "cgp";
 /// sit next to the `cargo-cgp` binary in the same directory (see
 /// [`crate::launch::driver_path`]).
 pub const DRIVER_BIN: &str = "cargo-cgp-driver";
-
-/// Environment variable through which cargo-cgp hands the active toolchain's sysroot
-/// to the driver. The driver reads it to inject `--sysroot` when cargo does not.
-/// The driver crate declares the same name independently; the two form a contract.
-pub const SYSROOT_ENV: &str = "CARGO_CGP_SYSROOT";
 
 /// The exact nightly the driver is welded to, baked in from the workspace
 /// `rust-toolchain.toml` by `build.rs`. `cargo cgp check` forces this toolchain for the
@@ -32,16 +28,11 @@ pub const RUSTUP_TOOLCHAIN_ENV: &str = "RUSTUP_TOOLCHAIN";
 /// driver installed somewhere the lookup does not search.
 pub const DRIVER_ENV: &str = "CARGO_CGP_DRIVER";
 
-/// Escape hatch: when set (to any value), `cargo cgp check` skips the preflight and the
-/// toolchain forcing and trusts whatever driver and toolchain the environment provides.
-/// The Nix package sets it, since Nix provides the toolchain, and so does the UI test harness,
-/// which runs the binaries it builds under the toolchain `cargo test` selected.
-pub const NO_MANAGE_ENV: &str = "CARGO_CGP_NO_MANAGE";
-
-/// Escape hatch: overrides [`PINNED_TOOLCHAIN`] at runtime, for testing a toolchain bump before
-/// the constant changes. The preflight compares the driver with this toolchain, so the driver must
-/// be built under it, as `setup` with the same override does. [`NO_MANAGE_ENV`] makes it have no
-/// effect on `check`, since an unmanaged run forces no toolchain.
+/// Escape hatch: overrides [`PINNED_TOOLCHAIN`] at runtime, for testing a toolchain bump before the
+/// constant changes. The preflight compares the driver with this toolchain, so the driver must be
+/// built under it, as `setup` with the same override does.
+/// [`NO_MANAGE_ENV`](cargo_cgp_handshake::NO_MANAGE_ENV) makes it have no effect on `check`, since
+/// an unmanaged run forces no toolchain.
 pub const TOOLCHAIN_ENV: &str = "CARGO_CGP_TOOLCHAIN";
 
 /// The subdirectory of the project's own target directory that `cargo cgp check` and `expand`
@@ -55,15 +46,6 @@ pub const CHECK_TARGET_SUBDIR: &str = "cgp";
 /// the project's target directory (no package here, or a broken manifest). The wrapped command
 /// then fails on the same problem, so this path is rarely built into.
 pub const CHECK_TARGET_DIR: &str = "target/cgp";
-
-/// The rustc flag that puts the driver in expand mode with the path it writes the expansion to
-/// (`--cgp-expand=<path>`); see `cgp-knowledge-base/cargo-cgp/implementation/expand-command.md`.
-pub const EXPAND_FLAG: &str = "--cgp-expand";
-
-/// The rustc flag that tells the driver which module or item to narrow the expansion to
-/// (`--cgp-expand-item=<path>`); see
-/// `cgp-knowledge-base/cargo-cgp/implementation/expand-command.md`.
-pub const EXPAND_ITEM_FLAG: &str = "--cgp-expand-item";
 
 /// The crate name of the driver on crates.io, installed by `setup` at the front-end's own
 /// version to keep the pair in lockstep.

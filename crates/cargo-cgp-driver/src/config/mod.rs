@@ -1,12 +1,13 @@
-//! Well-known strings that the driver shares with the front-end or passes to the compiler.
+//! Well-known strings of the driver's own, passed as compile-time constants into the functions that
+//! use them: the crash-report address (`bug_report`), and the compiler flags the driver injects
+//! (`rustc_flags`).
 //!
-//! They are compile-time constants passed into the functions that use them: the contract with the
-//! front-end and the crash-report address (`front_end`), and the compiler flags the driver injects
-//! (`rustc_flags`). The names of CGP's items, which the readers of the compiler anchor to by
-//! `DefId`, are in `cargo-cgp-item-names`.
+//! The names that the driver shares with the front-end are in `cargo-cgp-handshake`, and the names
+//! of CGP's items, which the readers of the compiler anchor to by `DefId`, are in
+//! `cargo-cgp-item-names`.
 
-mod front_end;
+mod bug_report;
 mod rustc_flags;
 
-pub use front_end::*;
+pub use bug_report::*;
 pub use rustc_flags::*;

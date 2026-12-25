@@ -80,8 +80,9 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
 
 - Keep each module small and focused on one concept.
 - Give a sub-directory a `mod.rs` that only re-exports its children.
-- Keep the names of CGP's crates, items, and macros in `cargo-cgp-item-names`, and each binary's
-  other well-known strings in its `config`. Pass them into the functions that use them.
+- Keep the names of CGP's crates, items, and macros in `cargo-cgp-item-names`, the names that the
+  front-end and the driver share in `cargo-cgp-handshake`, and each binary's other well-known
+  strings in its `config`. Pass them into the functions that use them.
 - Do not put logic in a `bin` target; implement it as a library function and wrap it thinly.
 - Split a function past about 80 lines, but keep a long `match` with one arm per variant whole.
 - Keep the crates of the walk and of the anchors, and what they use, free of the emitter, the
