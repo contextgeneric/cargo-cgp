@@ -26,11 +26,11 @@ cargo-cgp-signals = { workspace = true }
 cargo-cgp-wiring-overflow = { workspace = true }
 
 [dev-dependencies]
-# The compilation that a test of a reader runs.
 cargo-cgp-cause = { workspace = true }
 cargo-cgp-leaf = { workspace = true }
 cargo-cgp-rustc-check-impls = { workspace = true }
 cargo-cgp-rustc-bodies = { workspace = true }
+# The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
 cargo-cgp-walk = { workspace = true }
 

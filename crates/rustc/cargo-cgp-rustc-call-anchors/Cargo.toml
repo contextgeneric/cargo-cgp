@@ -35,8 +35,8 @@ cargo-cgp-rustc-walk = { workspace = true }
 cargo-cgp-rustc-wired-types = { workspace = true }
 
 [dev-dependencies]
-# The compilation that a test of a reader runs.
 cargo-cgp-data = { workspace = true }
+# The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
 cargo-cgp-wording-wiring = { workspace = true }
 

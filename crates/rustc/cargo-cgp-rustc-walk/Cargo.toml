@@ -31,7 +31,6 @@ cargo-cgp-walk = { workspace = true }
 cargo-cgp-wiring-overflow = { workspace = true }
 
 [dev-dependencies]
-# The compilation that a test of a reader runs.
 cargo-cgp-rustc-dispatch-walks = { workspace = true }
 cargo-cgp-bounds = { workspace = true }
 cargo-cgp-claim = { workspace = true }
@@ -40,6 +39,7 @@ cargo-cgp-partial = { workspace = true }
 cargo-cgp-rustc-data = { workspace = true }
 cargo-cgp-rustc-keys = { workspace = true }
 cargo-cgp-rustc-misdirected-impls = { workspace = true }
+# The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
 cargo-cgp-wording-wiring = { workspace = true }
 
