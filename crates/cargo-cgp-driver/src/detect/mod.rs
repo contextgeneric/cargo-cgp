@@ -9,13 +9,11 @@
 mod auto_dispatch_overlap;
 mod body_mistake;
 mod definition;
-mod rejected_derive;
 mod undeclared;
 mod wiring_name;
 
 pub use auto_dispatch_overlap::ReadWalkClauses;
 pub use body_mistake::*;
 pub use definition::*;
-pub use rejected_derive::ScanLocalEnums;
 pub use undeclared::*;
 pub use wiring_name::*;

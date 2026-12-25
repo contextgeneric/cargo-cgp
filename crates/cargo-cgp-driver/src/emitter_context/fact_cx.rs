@@ -32,6 +32,7 @@ use cargo_cgp_rustc_entry_generics::{
     ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
 use cargo_cgp_rustc_getters::{AskSolverForCopy, ReadCopyCallsFromHir};
+use cargo_cgp_rustc_rejected_derives::ScanLocalEnums;
 use cargo_cgp_rustc_trait_misuse::{
     CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
     SearchMarkerImpls,
@@ -77,8 +78,8 @@ use crate::detect::{
     ReadMatchOverCall, ReadMethodsAround, ReadOwnGenerics, ReadQualifiedCalls, ReadRaiseClauses,
     ReadReceiverBinding, ReadSignatureOutput, ReadSlotsFromHir, ReadSourceBefore,
     ReadTextBeforeImpl, ReadTraitClauses, ReadTryDesugarings, ReadUseItems, ReadWalkClauses,
-    RecognizeBlanketByImpls, RecognizeErrorTraitByCrate, ScanLocalEnums, SearchDefinitions,
-    SearchProviderTraits, SearchTraitFunctions, SearchTraits, UnifyCallWithSignature,
+    RecognizeBlanketByImpls, RecognizeErrorTraitByCrate, SearchDefinitions, SearchProviderTraits,
+    SearchTraitFunctions, SearchTraits, UnifyCallWithSignature,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::RustcCache;

@@ -21,7 +21,6 @@ pub mod help;
 pub mod leaf_cx;
 pub mod leaf_order;
 pub mod leaves;
-pub mod local_enums;
 pub mod order;
 pub mod pending;
 pub mod pipeline;

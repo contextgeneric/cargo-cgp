@@ -3,7 +3,7 @@
 use cargo_cgp_facts::{CanNameItem as _, CanReadSourceText as _};
 use cargo_cgp_rejected_derives::CanListLocalEnums as _;
 
-use crate::driver::undeclared_traits::with_items;
+use crate::rustc_rejected_derives::support::with_items;
 
 // Property: every enum of the program is listed in the order of the source, one inside a function
 //   or a module included, with the name of each variant in the declared order. A struct and a union

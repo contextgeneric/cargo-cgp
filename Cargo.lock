@@ -267,6 +267,7 @@ dependencies = [
  "cargo-cgp-rustc-overflow",
  "cargo-cgp-rustc-partial",
  "cargo-cgp-rustc-providers",
+ "cargo-cgp-rustc-rejected-derives",
  "cargo-cgp-rustc-render",
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-spine",
@@ -1041,6 +1042,17 @@ dependencies = [
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-testing",
  "cargo-cgp-rustc-wiring-entries",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-rejected-derives"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cargo-cgp-rejected-derives",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-testing",
  "cgp",
 ]
 
