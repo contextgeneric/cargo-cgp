@@ -2,6 +2,8 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 
+use cargo_cgp_leaf::Resolved;
+use cgp::prelude::*;
 use rustc_errors::ErrCode;
 use rustc_span::Span;
 
@@ -54,4 +56,17 @@ pub enum AnchorKind {
     UseSiteBlanketTrait,
     /// A `Key -> Table` forwarding entry.
     ForwardingEntry,
+}
+
+/// Reading one failure shape: the obligation that a diagnostic of that shape says is unmet, walked
+/// to its causes.
+#[cgp_component(AnchorResolver)]
+pub trait CanResolveAnchor {
+    /// The failure behind the diagnostic that `input` was read from. `None` when the diagnostic is
+    /// not of the anchor's shape, or when the walk finds no cause that explains it.
+    ///
+    /// Precondition: the trait solver may run, as it may not for a diagnostic of the compiler's
+    /// type lowering. The diagnostic names a type, so the compiler has worked out its shortest
+    /// paths.
+    fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved>;
 }

@@ -22,6 +22,8 @@ pub mod query;
 pub mod walk;
 
 pub use anchor_list::{ANCHORS, AcceptDataCall, Anchor, resolve};
-pub use anchors::{AnchorInput, AnchorKind};
+pub use anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, CanResolveAnchor,
+};
 pub use ctx::RustcCx;
 pub use overflow::overflow_walk;

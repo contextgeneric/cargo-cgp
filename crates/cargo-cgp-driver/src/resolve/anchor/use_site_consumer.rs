@@ -1,37 +1,46 @@
 //! The by-consumer and by-blanket-trait use-site anchors: walking a trait the diagnostic names.
 
 use cargo_cgp_leaf::Resolved;
+use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
+use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
 use crate::resolve::call_site::contexts_at_spans;
-use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
-    builder_step_marker, consumer_provider_trait, holds, is_blanket_trait, is_local_adt,
+    HasTcx, builder_step_marker, consumer_provider_trait, holds, is_blanket_trait, is_local_adt,
 };
-use crate::resolve::walk::{ResolveLeaves as _, class_for};
+use crate::resolve::walk::{ResolveLeaves, class_for};
 
-/// Resolve a use-site failure by anchoring on the **consumer trait** the diagnostic names, which
-/// reaches a namespace-joined context. Tried after [`resolve_use_site`](super::resolve_use_site),
-/// and restricted to a local consumer whose only generic is `Self`. `None` when the diagnostic
-/// names no such trait, or no candidate context fails one resolvably.
+/// The by-consumer use-site anchor: resolves a use-site failure from the **consumer trait** the
+/// diagnostic names, which reaches a namespace-joined context. Tried after
+/// [`UseSite`](super::UseSite), and restricted to a local consumer whose only generic is `Self`.
+/// `None` when the diagnostic names no such trait, or no candidate context fails one resolvably.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
-pub fn resolve_use_site_consumer(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
-    resolve_from_named_trait(cx, spans, TraitKind::CgpConsumer)
+#[cgp_impl(new UseSiteConsumer)]
+#[uses(ResolveFromNamedTrait<'tcx>)]
+impl<'tcx> AnchorResolver {
+    fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
+        self.resolve_from_named_trait(&input.spans, TraitKind::CgpConsumer)
+    }
 }
 
-/// Resolve a use-site failure by anchoring on a `#[cgp_fn]` / `#[blanket_trait]` **blanket trait**
-/// the diagnostic names, headed `[CGP-E003]` by changing [`Resolved::class`]. Tried after the
-/// call-site anchor. `None` when the diagnostic names no local blanket trait, or no candidate
-/// context fails one resolvably.
+/// The by-blanket-trait use-site anchor: resolves a use-site failure from a `#[cgp_fn]` /
+/// `#[blanket_trait]` **blanket trait** the diagnostic names, headed `[CGP-E003]` by changing
+/// [`Resolved::class`]. Tried after the call-site anchor. `None` when the diagnostic names no local
+/// blanket trait, or no candidate context fails one resolvably.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
-pub fn resolve_use_site_blanket_trait(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
-    resolve_from_named_trait(cx, spans, TraitKind::Blanket)
+#[cgp_impl(new UseSiteBlanketTrait)]
+#[uses(ResolveFromNamedTrait<'tcx>)]
+impl<'tcx> AnchorResolver {
+    fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
+        self.resolve_from_named_trait(&input.spans, TraitKind::Blanket)
+    }
 }
 
 /// Which local trait an anchor recovers from the diagnostic's spans.
@@ -47,12 +56,10 @@ enum TraitKind {
 /// Recover the context and the named trait of `kind` from the diagnostic's spans, seed
 /// `Ctx: Trait`, and walk it: the shared body of the two anchors above. A [`TraitKind::Blanket`]
 /// result has the wrapper class, since such a trait is not a CGP component.
-fn resolve_from_named_trait(
-    cx: RustcCx<'_, '_>,
-    spans: &[Span],
-    kind: TraitKind,
-) -> Option<Resolved> {
-    let tcx = cx.tcx;
+#[cgp_fn]
+#[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
+fn resolve_from_named_trait<'tcx>(&self, spans: &[Span], kind: TraitKind) -> Option<Resolved> {
+    let tcx = self.tcx();
     // The failing context, from a struct-definition span (an `E0599` "method not found for this
     // struct"), unioned with the *expression* whose type fails (a bound's `E0277` on a call
     // argument, whose context sits on no struct-definition span; see [`contexts_at_spans`]). A
@@ -81,7 +88,7 @@ fn resolve_from_named_trait(
             if holds(tcx, top) {
                 continue;
             }
-            if let Some(mut resolved) = cx.resolve_leaves(top) {
+            if let Some(mut resolved) = self.resolve_leaves(top) {
                 class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }

@@ -1,41 +1,49 @@
 //! The `check_components!` anchor: matching the failing entry by span.
 
 use cargo_cgp_leaf::Resolved;
+use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 
 use crate::resolve::anchor::consumer_obligation;
-use crate::resolve::ctx::RustcCx;
-use crate::resolve::query::{can_use_component_supertrait, check_impls_at, marker_to_consumer};
-use crate::resolve::walk::ResolveLeaves as _;
+use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
+use crate::resolve::query::{
+    HasTcx, can_use_component_supertrait, check_impls_at, marker_to_consumer,
+};
+use crate::resolve::walk::ResolveLeaves;
 
-/// Resolve the root cause(s) of the check failure whose diagnostic caret sits at `primary_span`,
-/// or `None` if this is not a resolvable `check_components!` failure (in which case the caller
-/// leaves the original diagnostic to the text-rewrite fallback).
+/// The `check_components!` anchor: resolves the root cause(s) of the check failure whose entry the
+/// caret is on, or `None` if this is not a resolvable one (in which case the caller leaves the
+/// original diagnostic to the text-rewrite fallback).
 ///
 /// The check impl's supertrait is the user's own `CanUseComponent<Marker, Params>` assertion, which
 /// this reads to learn *which* component the entry checks, but it then walks the real consumer
 /// obligation `Ctx: ConsumerTrait<Params…>` that marker stands for, never the `CanUseComponent` /
 /// `IsProviderFor` scaffolding, so the resolution does not depend on `IsProviderFor`.
-pub fn resolve_check_failure(cx: RustcCx<'_, '_>, primary_span: Span) -> Option<Resolved> {
-    let tcx = cx.tcx;
-    // The entry the error is about is the check impl whose `Self` type carries the caret's span.
-    for check in check_impls_at(tcx, primary_span, can_use_component_supertrait) {
-        let Some(can_use) = check.asserted.as_trait_clause() else {
-            continue;
-        };
-        let Some(top) = can_use_to_consumer_obligation(tcx, can_use) else {
-            continue;
-        };
-        if let Some(resolved) = cx.resolve_leaves(top) {
-            return Some(resolved);
+#[cgp_impl(new CheckEntry)]
+#[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
+impl<'tcx> AnchorResolver {
+    fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
+        let tcx = self.tcx();
+        // The entry the error is about is the check impl whose `Self` type carries the caret's
+        // span.
+        for check in check_impls_at(tcx, input.primary_span, can_use_component_supertrait) {
+            let Some(can_use) = check.asserted.as_trait_clause() else {
+                continue;
+            };
+            let Some(top) = can_use_to_consumer_obligation(tcx, can_use) else {
+                continue;
+            };
+            if let Some(resolved) = self.resolve_leaves(top) {
+                return Some(resolved);
+            }
         }
+        None
     }
-    None
 }
 
 /// The consumer obligation the `check_components!` entry whose caret sits at `primary_span`
-/// asserts, read as [`resolve_check_failure`] reads it. `None` when no check impl is there.
+/// asserts, read as [`CheckEntry`] reads it. `None` when no check impl is there.
 pub fn check_entry_obligation<'tcx>(
     tcx: TyCtxt<'tcx>,
     primary_span: Span,

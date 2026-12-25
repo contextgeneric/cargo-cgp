@@ -2,61 +2,68 @@
 
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use cargo_cgp_leaf::Resolved;
+use cgp::prelude::*;
 use rustc_middle::ty::TypeVisitableExt as _;
-use rustc_span::Span;
 
 use crate::resolve::anchor::consumer_obligation;
-use crate::resolve::ctx::RustcCx;
+use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
 use crate::resolve::query::{
-    byte_range, component_params, holds, is_cgp_item, local_wiring_entries, marker_to_consumer,
+    HasTcx, byte_range, component_params, holds, is_cgp_item, local_wiring_entries,
+    marker_to_consumer,
 };
-use crate::resolve::walk::ResolveLeaves as _;
+use crate::resolve::walk::ResolveLeaves;
 
-/// Resolve an error the compiler raises on a `Key -> Table` entry of `delegate_components!`. The
-/// entry lowers to `impl DelegateComponent<Key> for Context where Table: DelegateComponent<Key>`,
-/// with the bound spanned onto the entry's `->`. When the table lacks the key, the compiler reports
-/// the unprovable bound under the entry's `-> Table` caret (and the `Delegate` projection it leaves
-/// unsized), before any check or call that uses the entry. The entry wires `Key` on the context, so
-/// its failure is the consumer obligation that wiring serves, seeded and walked as a check of the
-/// component would be; the cause and the chain are then the check's, and a later report of the
-/// same failure de-duplicates against this one.
+/// The forwarding-entry anchor: resolves an error the compiler raises on a `Key -> Table` entry of
+/// `delegate_components!`. The entry lowers to
+/// `impl DelegateComponent<Key> for Context where Table: DelegateComponent<Key>`, with the bound
+/// spanned onto the entry's `->`. When the table lacks the key, the compiler reports the unprovable
+/// bound under the entry's `-> Table` caret (and the `Delegate` projection it leaves unsized),
+/// before any check or call that uses the entry. The entry wires `Key` on the context, so its
+/// failure is the consumer obligation that wiring serves, seeded and walked as a check of the
+/// component would be; the cause and the chain are then the check's, and a later report of the same
+/// failure de-duplicates against this one.
 ///
 /// `None` when no local entry's forwarding bound sits at the caret, when the key is not a bare
 /// component marker without parameters (its consumer obligation needs values the entry does not
 /// name), or when the consumer obligation holds or walks to no cause.
-pub fn resolve_forwarding_entry(cx: RustcCx<'_, '_>, primary: &[Span]) -> Option<Resolved> {
-    let tcx = cx.tcx;
-    for entry in local_wiring_entries(tcx) {
-        let (context, key) = (entry.table, entry.key);
-        let bounds = tcx.clauses_of(entry.impl_did).clauses;
-        let forwards_at_caret = bounds.iter().any(|&(clause, span)| {
-            let Some(bound) = clause.as_trait_clause() else {
-                return false;
-            };
-            let bound = bound.skip_binder().trait_ref;
-            is_cgp_item(
-                tcx,
-                bound.def_id,
-                DELEGATE_COMPONENT_TRAIT,
-                CGP_COMPONENT_CRATE,
-            ) && bound.args.type_at(1) == key
-                && bound.self_ty() != context
-                && primary
-                    .iter()
-                    .any(|&caret| byte_range(caret).contains(byte_range(span)))
-        });
-        if !forwards_at_caret {
-            continue;
+#[cgp_impl(new ForwardingEntry)]
+#[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
+impl<'tcx> AnchorResolver {
+    fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
+        let tcx = self.tcx();
+        for entry in local_wiring_entries(tcx) {
+            let (context, key) = (entry.table, entry.key);
+            let bounds = tcx.clauses_of(entry.impl_did).clauses;
+            let forwards_at_caret = bounds.iter().any(|&(clause, span)| {
+                let Some(bound) = clause.as_trait_clause() else {
+                    return false;
+                };
+                let bound = bound.skip_binder().trait_ref;
+                is_cgp_item(
+                    tcx,
+                    bound.def_id,
+                    DELEGATE_COMPONENT_TRAIT,
+                    CGP_COMPONENT_CRATE,
+                ) && bound.args.type_at(1) == key
+                    && bound.self_ty() != context
+                    && input
+                        .primary_spans
+                        .iter()
+                        .any(|&caret| byte_range(caret).contains(byte_range(span)))
+            });
+            if !forwards_at_caret {
+                continue;
+            }
+            if context.has_param() || key.has_param() || !component_params(tcx, key).is_empty() {
+                return None;
+            }
+            let (consumer_did, _) = marker_to_consumer(tcx, key)?;
+            let top = consumer_obligation(tcx, context, consumer_did, tcx.types.unit)?;
+            if holds(tcx, top) {
+                return None;
+            }
+            return self.resolve_leaves(top);
         }
-        if context.has_param() || key.has_param() || !component_params(tcx, key).is_empty() {
-            return None;
-        }
-        let (consumer_did, _) = marker_to_consumer(tcx, key)?;
-        let top = consumer_obligation(tcx, context, consumer_did, tcx.types.unit)?;
-        if holds(tcx, top) {
-            return None;
-        }
-        return cx.resolve_leaves(top);
+        None
     }
-    None
 }

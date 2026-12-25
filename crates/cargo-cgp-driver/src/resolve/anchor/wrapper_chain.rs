@@ -1,95 +1,107 @@
 //! The foreign-wrapper anchor: descending a `where`-clause chain to a CGP consumer.
 
-use cargo_cgp_cause::{CanMergeCauses as _, Causes, ChainNode, DepNode, Subject};
+use cargo_cgp_cause::{
+    CanMergeCauses, Causes, ChainNode, DepNode, HasChainTypes, HasLeafType, Subject,
+};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, WrapperFailure};
+use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};
-use rustc_span::Span;
 use rustc_trait_selection::traits::ObligationCtxt;
 
 use crate::resolve::anchor::{enclosing_trait_impls, is_about_impl};
-use crate::resolve::ctx::RustcCx;
+use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
 use crate::resolve::query::{
-    consumer_provider_trait, holds, is_context_adt, is_provider_trait, match_impl,
+    HasTcx, consumer_provider_trait, holds, is_context_adt, is_provider_trait, match_impl,
 };
-use crate::resolve::walk::ResolveLeaves as _;
+use crate::resolve::walk::ResolveLeaves;
 
-/// Resolve the root cause(s) of a CGP wiring failure reported inside a hand-written impl whose
-/// `Self` is a foreign type holding the context, by descending the impl's unmet supertrait through
-/// each impl's `where` clauses to a CGP consumer on a context. `None` when no such chain reaches
-/// one.
+/// The foreign-wrapper anchor: resolves the root cause(s) of a CGP wiring failure reported inside a
+/// hand-written impl whose `Self` is a foreign type holding the context, by descending the impl's
+/// unmet supertrait through each impl's `where` clauses to a CGP consumer on a context. `None` when
+/// no such chain reaches one.
 ///
-/// `spans` are the diagnostic's primary spans, gated by `is_about_impl` as the impl-site anchor's
-/// are. See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
-pub fn resolve_wrapper_chain(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
-    let tcx = cx.tcx;
-    for impl_did in enclosing_trait_impls(tcx, spans) {
-        let trait_ref = tcx
-            .impl_trait_ref(impl_did)
-            .instantiate_identity()
-            .skip_norm_wip();
-        // A provider-trait impl's `Self` is a provider struct, and its supertrait is
-        // `IsProviderFor`, so descending it would route the cause through that workaround, leaking
-        // `IsProviderFor` and the provider trait's own `__Context__` parameter into the tree. A
-        // caret on a provider's own impl is a documented decline (mirrored in
-        // [`resolve_impl_site`](super::resolve_impl_site)).
-        if is_provider_trait(tcx, trait_ref.def_id) {
-            continue;
-        }
-        if !is_about_impl(tcx, impl_did, trait_ref.def_id, spans) {
-            continue;
-        }
-        let self_ty = tcx.erase_and_anonymize_regions(trait_ref.self_ty());
-        // The direct-supertrait, local-`Self` case is `resolve_impl_site`'s (tried first); here we
-        // handle the rest, where the CGP consumer is reached only through `where`-clause hops.
-        let wrapper = trait_ref.print_only_trait_path().to_string();
-        let top_node = DepNode::Trait {
-            trait_ref: wrapper.clone(),
-            subject: Subject::Type(self_ty.to_string()),
-        };
-
-        // Descend each unmet supertrait of the impl's own trait, collecting a cause per CGP handoff
-        // reached beneath it.
-        let mut causes: Vec<(Leaf, Vec<ChainNode<RealLeaf>>)> = Vec::new();
-        for &(clause, _) in tcx
-            .explicit_super_clauses_of(trait_ref.def_id)
-            .skip_binder()
-        {
-            let concrete = clause.instantiate_supertrait(tcx, ty::Binder::dummy(trait_ref));
-            let Some(sup) = concrete.as_trait_clause() else {
-                continue;
-            };
-            if holds(tcx, sup) {
+/// The diagnostic's primary spans are gated by `is_about_impl` as the impl-site anchor's are. See
+/// `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
+#[cgp_impl(new WrapperChain)]
+#[uses(HasTcx<'tcx>, CollectWrapperChainCauses<'tcx>, CanMergeCauses)]
+#[use_type(
+    HasLeafType.{Leaf = Leaf},
+    HasChainTypes.{open ChainNode},
+    CanMergeCauses.{open Causes},
+)]
+impl<'tcx> AnchorResolver {
+    fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
+        let (tcx, spans) = (self.tcx(), input.primary_spans);
+        for impl_did in enclosing_trait_impls(tcx, spans) {
+            let trait_ref = tcx
+                .impl_trait_ref(impl_did)
+                .instantiate_identity()
+                .skip_norm_wip();
+            // A provider-trait impl's `Self` is a provider struct, and its supertrait is
+            // `IsProviderFor`, so descending it would route the cause through that workaround,
+            // leaking `IsProviderFor` and the provider trait's own `__Context__` parameter into the
+            // tree. A caret on a provider's own impl is a documented decline (mirrored in
+            // [`ImplSite`](super::ImplSite)).
+            if is_provider_trait(tcx, trait_ref.def_id) {
                 continue;
             }
-            collect_wrapper_chain_causes(cx, sup, &[], 0, &mut causes);
-        }
+            if !is_about_impl(tcx, impl_did, trait_ref.def_id, spans) {
+                continue;
+            }
+            let self_ty = tcx.erase_and_anonymize_regions(trait_ref.self_ty());
+            // The direct-supertrait, local-`Self` case is `ImplSite`'s (tried first); here we
+            // handle the rest, where the CGP consumer is reached only through `where`-clause hops.
+            let wrapper = trait_ref.print_only_trait_path().to_string();
+            let top_node = DepNode::Trait {
+                trait_ref: wrapper.clone(),
+                subject: Subject::Type(self_ty.to_string()),
+            };
 
-        if !causes.is_empty() {
-            // Head every cause's paths with the impl's own trait (the code the programmer wrote),
-            // and keep one cause per distinct leaf, since separate supertraits can descend to the
-            // same one.
-            let causes = cx.from_sub_chains(causes).headed_by(&top_node);
-            return Some(Resolved {
-                context: self_ty.to_string(),
-                consumers: vec![wrapper],
-                // The impl's own trait heads the header; a routing wrapper such as
-                // `CanAddApiRoutes` is a plain trait, not a CGP consumer, so it reads `the trait`
-                // (`CGP-E003`).
-                class: if consumer_provider_trait(tcx, trait_ref.def_id).is_some() {
-                    ResolvedClass::Consumer(ConsumerFailure)
-                } else {
-                    ResolvedClass::Wrapper(WrapperFailure)
-                },
-                // `Self` is a foreign wrapper holding the context, not the context itself: reached
-                // here only *because* it is not the context (else `resolve_impl_site` caught it).
-                subject_is_context: false,
-                causes,
-            });
+            // Descend each unmet supertrait of the impl's own trait, collecting a cause per CGP
+            // handoff reached beneath it.
+            let mut causes: Vec<(Leaf, Vec<ChainNode<RealLeaf>>)> = Vec::new();
+            for &(clause, _) in tcx
+                .explicit_super_clauses_of(trait_ref.def_id)
+                .skip_binder()
+            {
+                let concrete = clause.instantiate_supertrait(tcx, ty::Binder::dummy(trait_ref));
+                let Some(sup) = concrete.as_trait_clause() else {
+                    continue;
+                };
+                if holds(tcx, sup) {
+                    continue;
+                }
+                self.collect_wrapper_chain_causes(sup, &[], 0, &mut causes);
+            }
+
+            if !causes.is_empty() {
+                // Head every cause's paths with the impl's own trait (the code the programmer
+                // wrote), and keep one cause per distinct leaf, since separate supertraits can
+                // descend to the same one.
+                let causes = self.from_sub_chains(causes).headed_by(&top_node);
+                return Some(Resolved {
+                    context: self_ty.to_string(),
+                    consumers: vec![wrapper],
+                    // The impl's own trait heads the header; a routing wrapper such as
+                    // `CanAddApiRoutes` is a plain trait, not a CGP consumer, so it reads
+                    // `the trait` (`CGP-E003`).
+                    class: if consumer_provider_trait(tcx, trait_ref.def_id).is_some() {
+                        ResolvedClass::Consumer(ConsumerFailure)
+                    } else {
+                        ResolvedClass::Wrapper(WrapperFailure)
+                    },
+                    // `Self` is a foreign wrapper holding the context, not the context itself:
+                    // reached here only *because* it is not the context (else `ImplSite` caught
+                    // it).
+                    subject_is_context: false,
+                    causes,
+                });
+            }
         }
+        None
     }
-    None
 }
 
 /// Bound on how deep the wrapper-chain descent walks before giving up. Real wrapper chains
@@ -112,22 +124,24 @@ const MAX_WRAPPER_DEPTH: u32 = 32;
 /// it is never the failing route). A branch with no satisfying impl, or one reaching no consumer
 /// within [`MAX_WRAPPER_DEPTH`], contributes nothing: only a genuine CGP consumer is ever reported,
 /// so a wandering descent cannot fabricate a cause.
+#[cgp_fn]
+#[uses(HasTcx<'tcx>, ConsumerHandoffCauses<'tcx>)]
 fn collect_wrapper_chain_causes<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
+    &self,
     obligation: ty::PolyTraitClause<'tcx>,
     chain: &[DepNode],
     depth: u32,
     out: &mut Vec<(Leaf, Vec<ChainNode<RealLeaf>>)>,
 ) {
-    let tcx = cx.tcx;
+    let tcx = self.tcx();
     if depth > MAX_WRAPPER_DEPTH {
         return;
     }
 
     // The handoff: `obligation` is a CGP consumer on a context. Recover its cause tree and
     // prepend the chain of ordinary hops that led here.
-    if let Some(causes) = consumer_handoff_causes(cx, obligation) {
-        // Prepend the ordinary hops that led here to each path. `resolve_wrapper_chain` groups them
+    if let Some(causes) = self.consumer_handoff_causes(obligation) {
+        // Prepend the ordinary hops that led here to each path. `WrapperChain` groups them
         // by leaf, so alternative routes reaching one cause down different branches all survive.
         for cause in causes.iter() {
             for path in &cause.paths {
@@ -156,7 +170,7 @@ fn collect_wrapper_chain_causes<'tcx>(
         if holds(tcx, child) {
             continue;
         }
-        collect_wrapper_chain_causes(cx, child, &next_chain, depth + 1, out);
+        self.collect_wrapper_chain_causes(child, &next_chain, depth + 1, out);
     }
 }
 
@@ -167,11 +181,13 @@ fn collect_wrapper_chain_causes<'tcx>(
 /// `CanUseComponent`/`IsProviderFor` detour, and the returned trees are already headed by the
 /// consumer node. `None` when `obligation`'s `Self` is not a context ADT or its trait is not a CGP
 /// consumer, so the descent keeps walking rather than stopping on an ordinary bound.
+#[cgp_fn]
+#[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
 fn consumer_handoff_causes<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
+    &self,
     obligation: ty::PolyTraitClause<'tcx>,
 ) -> Option<Causes<RealLeaf>> {
-    let tcx = cx.tcx;
+    let tcx = self.tcx();
     let trait_ref = obligation.skip_binder().trait_ref;
     let context = tcx.erase_and_anonymize_regions(trait_ref.self_ty());
     if !is_context_adt(tcx, context) {
@@ -180,7 +196,7 @@ fn consumer_handoff_causes<'tcx>(
     // A CGP consumer trait pairs with a provider trait through its blanket impl; a plain trait does
     // not, so it is not a handoff.
     consumer_provider_trait(tcx, trait_ref.def_id)?;
-    let resolved = cx.resolve_leaves(obligation)?;
+    let resolved = self.resolve_leaves(obligation)?;
     Some(resolved.causes)
 }
 

@@ -1,6 +1,7 @@
 //! Anchoring a failing bound of a generic function at the call that instantiates it.
 
 use cargo_cgp_leaf::Resolved;
+use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{Expr, ExprKind, QPath};
 use rustc_infer::infer::TyCtxtInferExt as _;
@@ -9,33 +10,37 @@ use rustc_span::def_id::DefId;
 use rustc_span::{DUMMY_SP, Span};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
+use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
 use crate::resolve::call_site::is_about_call;
-use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::{
-    ExprTyper, WrittenArg, holds, is_blanket_trait, is_consumer_trait, is_context_adt,
+    ExprTyper, HasTcx, WrittenArg, holds, is_blanket_trait, is_consumer_trait, is_context_adt,
     local_body_exprs, unify_call_inputs, unknowns_to_placeholders, written_args,
 };
-use crate::resolve::walk::{ResolveLeaves as _, class_for};
+use crate::resolve::walk::{ResolveLeaves, class_for};
 
-/// Resolve a failing `where` bound of a generic function at a call that names it by path
-/// (`fail::<App>()` for `fn fail<Context: CanRaiseError<String>>()`). The function's own bounds,
-/// instantiated with the type arguments the call writes in its turbofish and those its arguments
-/// write, are the obligations the call asserts, so a CGP consumer trait or a
+/// The bound-call anchor: resolves a failing `where` bound of a generic function at a call that
+/// names it by path (`fail::<App>()` for `fn fail<Context: CanRaiseError<String>>()`). The
+/// function's own bounds, instantiated with the type arguments the call writes in its turbofish and
+/// those its arguments write, are the obligations the call asserts, so a CGP consumer trait or a
 /// `#[cgp_fn]`/`#[blanket_trait]` blanket trait among them, on a context, that does not hold is
 /// seeded and walked as a call through the trait would be. A consumer trait heads the block as
-/// `[CGP-E001]`, a blanket trait as `[CGP-E003]`. `None` when no such call sits at the
-/// diagnostic's primary spans, or no bound on a context fails resolvably.
-pub fn resolve_bound_call(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
-    let tcx = cx.tcx;
-    for call in generic_calls_at(tcx, spans) {
-        for top in failing_context_bounds(tcx, &call) {
-            if let Some(mut resolved) = cx.resolve_leaves(top) {
-                class_for(tcx, top).apply(&mut resolved);
-                return Some(resolved);
+/// `[CGP-E001]`, a blanket trait as `[CGP-E003]`. `None` when no such call sits at the diagnostic's
+/// primary spans, or no bound on a context fails resolvably.
+#[cgp_impl(new BoundCall)]
+#[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
+impl<'tcx> AnchorResolver {
+    fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
+        let tcx = self.tcx();
+        for call in generic_calls_at(tcx, input.primary_spans) {
+            for top in failing_context_bounds(tcx, &call) {
+                if let Some(mut resolved) = self.resolve_leaves(top) {
+                    class_for(tcx, top).apply(&mut resolved);
+                    return Some(resolved);
+                }
             }
         }
+        None
     }
-    None
 }
 
 /// One call to a generic function named by path, found at the diagnostic's primary spans.

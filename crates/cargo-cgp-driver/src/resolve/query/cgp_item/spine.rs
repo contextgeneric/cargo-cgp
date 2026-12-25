@@ -44,7 +44,7 @@ impl<'tcx> PathSplitter {
 /// A `RedirectLookup` keys its table on the redirect path *plus the component's own parameters*, so
 /// a `Handler` lookup for the fragment `Missing` reads `@…HandlerComponent.Missing.<Input>`. When
 /// the failure was recovered from a call the code does not fully type (a
-/// [call site](crate::resolve::call_site::resolve_call_site) whose input is inferred), that
+/// [call site](crate::resolve::call_site::CallSite) whose input is inferred), that
 /// trailing parameter is a placeholder, and reporting it would name an entry the programmer could
 /// not write, besides being dropped as unknowable. Trimming the trailing run leaves the path they
 /// *can* wire.

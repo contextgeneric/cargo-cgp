@@ -11,15 +11,11 @@ use rustc_errors::codes::{E0271, E0277, E0308, E0599};
 
 use crate::resolve::RustcCx;
 use crate::resolve::anchor::{
-    resolve_check_failure, resolve_forwarding_entry, resolve_impl_site, resolve_provider_check,
-    resolve_use_site, resolve_use_site_blanket_trait, resolve_use_site_consumer,
-    resolve_wrapper_chain,
+    CheckEntry, ForwardingEntry, ImplSite, ProviderCheck, UseSite, UseSiteBlanketTrait,
+    UseSiteConsumer, WrapperChain,
 };
-use crate::resolve::anchors::{AnchorInput, AnchorKind};
-use crate::resolve::call_site::{
-    resolve_bound_call, resolve_call_site, resolve_data_call, resolve_dispatch_call_site,
-    resolve_provider_call,
-};
+use crate::resolve::anchors::{AnchorInput, AnchorKind, AnchorResolver as _};
+use crate::resolve::call_site::{BoundCall, CallSite, DataCall, DispatchCall, ProviderCall};
 
 /// One entry of the anchor list.
 pub struct Anchor {
@@ -77,7 +73,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::CheckEntry,
         gate: unmet_obligation,
-        run: |cx, input| resolve_check_failure(cx, input.primary_span),
+        run: |cx, input| CheckEntry::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: false,
     },
@@ -85,7 +81,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::ProviderCheck,
         gate: unmet_obligation,
-        run: |cx, input| resolve_provider_check(cx, input.primary_span, input.message),
+        run: |cx, input| ProviderCheck::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: false,
     },
@@ -95,7 +91,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::ImplSite,
         gate: unmet_obligation,
-        run: |cx, input| resolve_impl_site(cx, input.primary_spans),
+        run: |cx, input| ImplSite::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: false,
     },
@@ -105,7 +101,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::WrapperChain,
         gate: unmet_obligation,
-        run: |cx, input| resolve_wrapper_chain(cx, input.primary_spans),
+        run: |cx, input| WrapperChain::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: false,
     },
@@ -117,7 +113,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::CallSite,
         gate: unmet_obligation,
-        run: |cx, input| resolve_call_site(cx, input.primary_spans),
+        run: |cx, input| CallSite::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: true,
     },
@@ -126,7 +122,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::UseSite,
         gate: unmet_obligation,
-        run: |cx, input| resolve_use_site(cx, &input.spans),
+        run: |cx, input| UseSite::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: false,
     },
@@ -136,7 +132,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::UseSiteConsumer,
         gate: unmet_obligation,
-        run: |cx, input| resolve_use_site_consumer(cx, &input.spans),
+        run: |cx, input| UseSiteConsumer::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: false,
     },
@@ -145,7 +141,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::DispatchCall,
         gate: |input| input.data_call_only && input.code == Some(E0599),
-        run: |cx, input| resolve_dispatch_call_site(cx, input.primary_spans),
+        run: |cx, input| DispatchCall::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: true,
     },
@@ -155,7 +151,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::DataCall,
         gate: |_| true,
-        run: |cx, input| resolve_data_call(cx, input.primary_spans),
+        run: |cx, input| DataCall::resolve_anchor(&cx, input),
         accept: |cx, input, resolved| cx.accept_data_call(input, resolved),
         at_call: true,
     },
@@ -164,7 +160,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::ProviderCall,
         gate: unmet_obligation,
-        run: |cx, input| resolve_provider_call(cx, input.primary_spans),
+        run: |cx, input| ProviderCall::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: true,
     },
@@ -174,7 +170,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::BoundCall,
         gate: called_function_bound,
-        run: |cx, input| resolve_bound_call(cx, input.primary_spans),
+        run: |cx, input| BoundCall::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: true,
     },
@@ -187,7 +183,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::UseSiteBlanketTrait,
         gate: trait_bound,
-        run: |cx, input| resolve_use_site_blanket_trait(cx, &input.spans),
+        run: |cx, input| UseSiteBlanketTrait::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: false,
     },
@@ -196,7 +192,7 @@ pub static ANCHORS: [Anchor; 13] = [
     Anchor {
         kind: AnchorKind::ForwardingEntry,
         gate: trait_bound,
-        run: |cx, input| resolve_forwarding_entry(cx, input.primary_spans),
+        run: |cx, input| ForwardingEntry::resolve_anchor(&cx, input),
         accept: accept_any,
         at_call: true,
     },

@@ -1,70 +1,82 @@
 //! The by-component use-site anchor: re-checking every component the context wires.
 
-use cargo_cgp_cause::{CanMergeCauses as _, Causes};
-use cargo_cgp_leaf::{ConsumerFailure, RealLeaf, Resolved, ResolvedClass};
+use cargo_cgp_cause::{CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType};
+use cargo_cgp_leaf::{ConsumerFailure, Leaf, Resolved, ResolvedClass};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
-use rustc_span::Span;
 
 use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
-use crate::resolve::ctx::RustcCx;
+use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
 use crate::resolve::query::{
-    component_params, holds, is_nil, is_path_cons, marker_to_consumer, path_cons_parts,
+    HasTcx, component_params, holds, is_nil, is_path_cons, marker_to_consumer, path_cons_parts,
     wiring_entries,
 };
-use crate::resolve::walk::ResolveLeaves as _;
+use crate::resolve::walk::ResolveLeaves;
 
-/// Resolve the root cause(s) of a CGP wiring failure reported at a *use site* rather than a
-/// `check_components!` entry: a consumer-method call (`E0599`) or any other diagnostic whose
-/// obligation is not recoverable from a check impl. There is no check impl to anchor on, so the
-/// context type is recovered from a diagnostic span that lands on a local struct/enum definition,
-/// and every component that context wires (through its `DelegateComponent` impls) is re-checked;
-/// each one that cannot be used contributes its dependency tree. `None` when no context is found
-/// or no wired component fails resolvably.
-pub fn resolve_use_site(cx: RustcCx<'_, '_>, spans: &[Span]) -> Option<Resolved> {
-    let tcx = cx.tcx;
-    // A diagnostic span can land on a provider struct as well as the real context (both are local
-    // ADTs), so try each candidate and keep the first that actually wires a failing component.
-    for context in context_candidates_from_spans(tcx, spans) {
-        let mut causes: Vec<Causes<RealLeaf>> = Vec::new();
-        let mut consumers: Vec<String> = Vec::new();
-        for (marker, params) in delegated_check_targets(tcx, context) {
-            // Map the wired marker to its consumer trait and walk the real obligation
-            // `Ctx: Consumer<params…>`, not a `CanUseComponent`/`IsProviderFor` wrapper. `params`
-            // is `()` for an ordinary (non-dispatched) component, or the recovered dispatch value
-            // for an `open`-dispatched one; a component whose form holds is skipped.
-            let Some((consumer_did, _)) = marker_to_consumer(tcx, marker) else {
-                continue;
-            };
-            let Some(top) = consumer_obligation(tcx, context, consumer_did, params) else {
-                continue;
-            };
-            if holds(tcx, top) {
-                continue;
-            }
-            if let Some(resolved) = cx.resolve_leaves(top) {
-                for consumer in resolved.consumers {
-                    if !consumers.contains(&consumer) {
-                        consumers.push(consumer);
-                    }
+/// The by-component use-site anchor: resolves the root cause(s) of a CGP wiring failure reported at
+/// a *use site* rather than a `check_components!` entry: a consumer-method call (`E0599`) or any
+/// other diagnostic whose obligation is not recoverable from a check impl. There is no check impl
+/// to anchor on, so the context type is recovered from a diagnostic span that lands on a local
+/// struct/enum definition, and every component that context wires (through its `DelegateComponent`
+/// impls) is re-checked; each one that cannot be used contributes its dependency tree. `None` when
+/// no context is found or no wired component fails resolvably.
+#[cgp_impl(new UseSite)]
+#[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>, CanMergeCauses)]
+#[use_type(
+    HasLeafType.{Leaf = Leaf},
+    HasChainTypes.{open ChainNode},
+    CanMergeCauses.{open Causes},
+)]
+impl<'tcx> AnchorResolver {
+    fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
+        let tcx = self.tcx();
+        // A diagnostic span can land on a provider struct as well as the real context (both are
+        // local ADTs), so try each candidate and keep the first that actually wires a failing
+        // component.
+        for context in context_candidates_from_spans(tcx, &input.spans) {
+            let mut causes: Vec<Causes> = Vec::new();
+            let mut consumers: Vec<String> = Vec::new();
+            for (marker, params) in delegated_check_targets(tcx, context) {
+                // Map the wired marker to its consumer trait and walk the real obligation
+                // `Ctx: Consumer<params…>`, not a `CanUseComponent`/`IsProviderFor` wrapper.
+                // `params` is `()` for an ordinary (non-dispatched) component, or the recovered
+                // dispatch value for an `open`-dispatched one; a component whose form holds is
+                // skipped.
+                let Some((consumer_did, _)) = marker_to_consumer(tcx, marker) else {
+                    continue;
+                };
+                let Some(top) = consumer_obligation(tcx, context, consumer_did, params) else {
+                    continue;
+                };
+                if holds(tcx, top) {
+                    continue;
                 }
-                // Unioned below, so a cause several wired components reach keeps every component's
-                // path rather than only the first's.
-                causes.push(resolved.causes);
+                if let Some(resolved) = self.resolve_leaves(top) {
+                    for consumer in resolved.consumers {
+                        if !consumers.contains(&consumer) {
+                            consumers.push(consumer);
+                        }
+                    }
+                    // Unioned below, so a cause several wired components reach keeps every
+                    // component's path rather than only the first's.
+                    causes.push(resolved.causes);
+                }
+            }
+            if !causes.is_empty() {
+                return Some(Resolved {
+                    context: tcx.erase_and_anonymize_regions(context).to_string(),
+                    consumers,
+                    // A use-site failure recovers CGP consumer traits from the context's wired
+                    // markers.
+                    class: ResolvedClass::Consumer(ConsumerFailure),
+                    // The subject is the checked context itself.
+                    subject_is_context: true,
+                    causes: self.union_causes(causes),
+                });
             }
         }
-        if !causes.is_empty() {
-            return Some(Resolved {
-                context: tcx.erase_and_anonymize_regions(context).to_string(),
-                consumers,
-                // A use-site failure recovers CGP consumer traits from the context's wired markers.
-                class: ResolvedClass::Consumer(ConsumerFailure),
-                // The subject is the checked context itself.
-                subject_is_context: true,
-                causes: cx.union_causes(causes),
-            });
-        }
+        None
     }
-    None
 }
 
 /// The `(marker, params)` pairs a use-site failure re-checks (each mapped to its real consumer

@@ -1,18 +1,18 @@
 //! A consumer method called on a type parameter its generic item does not bound by the consumer.
 
 use cargo_cgp_bounds::UnboundedParameter;
-use cargo_cgp_cause::{CanMergeCauses as _, ChainNode};
+use cargo_cgp_cause::{CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType};
 use cargo_cgp_facts::CallTrait;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
+use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, QPath};
 use rustc_middle::ty::{self, Upcast as _};
 
 use crate::resolve::call_site::MethodCall;
-use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::{label_for, render_ty};
 use crate::resolve::query::{
-    declared_binding_ty, local_binding, peel_hir_refs, traits_with_method,
+    HasTcx, declared_binding_ty, local_binding, peel_hir_refs, traits_with_method,
 };
 
 /// The cause of a consumer-method call whose receiver is a binding typed by a type parameter of
@@ -25,11 +25,15 @@ use crate::resolve::query::{
 /// `None` for any other receiver, when no consumer trait or more than one declares the method, when
 /// the trait takes parameters besides `Self` (the bound to add would need arguments the call does
 /// not show), or when the item already declares the bound.
-pub fn unbounded_receiver<'tcx>(
-    cx: RustcCx<'_, 'tcx>,
-    call: &MethodCall<'tcx>,
-) -> Option<Resolved> {
-    let tcx = cx.tcx;
+#[cgp_fn]
+#[uses(HasTcx<'tcx>, CanMergeCauses)]
+#[use_type(
+    HasLeafType.{Leaf = Leaf},
+    HasChainTypes.{open ChainNode},
+    CanMergeCauses.{open Causes},
+)]
+pub fn unbounded_receiver<'tcx>(&self, call: &MethodCall<'tcx>) -> Option<Resolved> {
+    let tcx = self.tcx();
     let binding = local_binding(call.receiver)?;
     let declared = peel_hir_refs(declared_binding_ty(tcx, binding)?);
     let hir::TyKind::Path(QPath::Resolved(None, ty_path)) = declared.kind else {
@@ -87,6 +91,6 @@ pub fn unbounded_receiver<'tcx>(
         class: ResolvedClass::Consumer(ConsumerFailure),
         // A type parameter carries no wiring, so it is named plainly.
         subject_is_context: false,
-        causes: cx.from_sub_chains([(leaf, chain)]),
+        causes: self.from_sub_chains([(leaf, chain)]),
     })
 }

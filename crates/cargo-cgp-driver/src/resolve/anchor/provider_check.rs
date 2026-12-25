@@ -3,24 +3,24 @@
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_leaf::Resolved;
 use cargo_cgp_signals::names_component;
+use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt};
-use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::provider_obligation;
-use crate::resolve::ctx::RustcCx;
-use crate::resolve::query::{check_impls_at, is_cgp_item, marker_to_consumer};
-use crate::resolve::walk::ResolveProviderLeaves as _;
+use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
+use crate::resolve::query::{HasTcx, check_impls_at, is_cgp_item, marker_to_consumer};
+use crate::resolve::walk::ResolveProviderLeaves;
 
-/// Resolve the root cause(s) of the `#[check_providers]` entry whose diagnostic caret sits at
-/// `primary_span`, or `None` if no such entry is there.
+/// The `#[check_providers]` anchor: resolves the root cause(s) of the entry that the caret is on,
+/// or `None` if no such entry is there.
 ///
 /// One caret can carry several entries: `check_components!` re-spans every entry onto the token the
 /// attribute names, so a table listing two components under one `#[check_providers(P)]` puts both
 /// entries' check impls at the same primary span. Each failing entry gets its own `E0277`, whose
 /// message names that entry's component (`… IsProviderFor<FarewellComponent, App> …`), and the
 /// impls otherwise differ only in their spans' syntax contexts, an expansion detail the compiler is
-/// free to reuse. `message` therefore picks the entry the diagnostic is about, and the first
+/// free to reuse. The message therefore picks the entry the diagnostic is about, and the first
 /// entry that resolves stands in when the message names none, which is a caret with one entry.
 ///
 /// `check_components!` lowers a `#[check_providers(P)]` entry to an impl of a generated check trait
@@ -29,43 +29,43 @@ use crate::resolve::walk::ResolveProviderLeaves as _;
 /// which provider, component, and context the entry names, then walks the real provider obligation
 /// `P: ProviderTrait<Context, Params…>`, so the tree starts at the provider the entry lists rather
 /// than at the context's own wiring, which may not wire that provider at all.
-pub fn resolve_provider_check(
-    cx: RustcCx<'_, '_>,
-    primary_span: Span,
-    message: Option<&str>,
-) -> Option<Resolved> {
-    let tcx = cx.tcx;
-    let mut first_resolved = None;
-    for check in check_impls_at(tcx, primary_span, provider_check_supertrait) {
-        let Some(is_provider_for) = check.asserted.as_trait_clause() else {
-            continue;
-        };
-        let is_provider_for = is_provider_for.skip_binder().trait_ref;
-        // `IsProviderFor<Component, Context, Params>` on the provider: args are
-        // `[Provider, Component, Context, Params]`.
-        let provider = is_provider_for.self_ty();
-        let marker = is_provider_for.args.type_at(1);
-        let context = is_provider_for.args.type_at(2);
-        let params = is_provider_for.args.type_at(3);
-        let Some((consumer_did, provider_did)) = marker_to_consumer(tcx, marker) else {
-            continue;
-        };
-        let Some(top) =
-            provider_obligation(tcx, provider, provider_did, context, consumer_did, params)
-        else {
-            continue;
-        };
-        let Some(resolved) = cx.resolve_provider_leaves(top, context) else {
-            continue;
-        };
-        if let Some(message) = message
-            && marker_path(tcx, marker).is_some_and(|path| names_component(message, &path))
-        {
-            return Some(resolved);
+#[cgp_impl(new ProviderCheck)]
+#[uses(HasTcx<'tcx>, ResolveProviderLeaves<'tcx>)]
+impl<'tcx> AnchorResolver {
+    fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
+        let tcx = self.tcx();
+        let mut first_resolved = None;
+        for check in check_impls_at(tcx, input.primary_span, provider_check_supertrait) {
+            let Some(is_provider_for) = check.asserted.as_trait_clause() else {
+                continue;
+            };
+            let is_provider_for = is_provider_for.skip_binder().trait_ref;
+            // `IsProviderFor<Component, Context, Params>` on the provider: args are
+            // `[Provider, Component, Context, Params]`.
+            let provider = is_provider_for.self_ty();
+            let marker = is_provider_for.args.type_at(1);
+            let context = is_provider_for.args.type_at(2);
+            let params = is_provider_for.args.type_at(3);
+            let Some((consumer_did, provider_did)) = marker_to_consumer(tcx, marker) else {
+                continue;
+            };
+            let Some(top) =
+                provider_obligation(tcx, provider, provider_did, context, consumer_did, params)
+            else {
+                continue;
+            };
+            let Some(resolved) = self.resolve_provider_leaves(top, context) else {
+                continue;
+            };
+            if let Some(message) = input.message
+                && marker_path(tcx, marker).is_some_and(|path| names_component(message, &path))
+            {
+                return Some(resolved);
+            }
+            first_resolved.get_or_insert(resolved);
         }
-        first_resolved.get_or_insert(resolved);
+        first_resolved
     }
-    first_resolved
 }
 
 /// The path that rustc gives the component marker `marker`, or `None` for a type that
