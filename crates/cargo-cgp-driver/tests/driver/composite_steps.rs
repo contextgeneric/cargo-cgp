@@ -56,7 +56,7 @@ fn a_composite_is_known_by_its_macro() {
 
 // Property: a trait gives a type when a bound of the impl sets its associated type to exactly that
 //   one, whatever type the bound is on and whatever the associated type is called. The trait is the
-//   one that declares the type.
+//   one that declares the type, and it is listed once for each such bound.
 #[test]
 fn a_type_is_given_by_the_bounds_that_set_it() {
     let items = "

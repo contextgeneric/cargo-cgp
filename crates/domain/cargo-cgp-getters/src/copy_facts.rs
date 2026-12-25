@@ -3,19 +3,21 @@
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cgp::prelude::*;
 
-/// A method that copies what it returns, over the context's types.
+/// A method whose body calls `copy_value`, over the context's types.
 #[cgp_module(HasCopiedReturnType)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub mod copied_return_types {
     use super::{HasDefIdType, HasTyType};
 
-    /// A method of a trait whose body in an impl copies a value for its return.
+    /// A method of a trait whose body in an impl calls `copy_value`. A getter's body does so for
+    /// its return.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub struct CopiedReturn {
         /// The method, as the trait declares it.
         pub method: DefId,
         /// The type that the trait declares for its return, or `None` when that type holds a
-        /// lifetime of the method itself.
+        /// lifetime that each call of the method chooses. A lifetime of the method that its own
+        /// `where` clause names is a parameter instead, and the type is given with it.
         pub return_ty: Option<Ty>,
     }
 }

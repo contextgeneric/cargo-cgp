@@ -106,6 +106,21 @@ fn the_first_type_that_a_step_gives_is_reported() {
     assert_eq!(classify(&program), expected, "the first type that is given");
 }
 
+// Property: a step on `Self` is reported when a bound names `Self` as the output of a step.
+// Concern: no step of a chain has that output, so a repeated first step is left.
+// Handled: a composite's own bound can name such an output, and it counts as any other.
+#[test]
+fn a_step_on_self_is_reported_when_a_bound_gives_self() {
+    let mut program = shop();
+    program.calls = vec![call_in(COMPOSITE, 1, "build_config")];
+    assert_eq!(classify(&program), None);
+    program
+        .outputs
+        .insert(0, (COMPOSITE, "shop::BuildCache", "Self"));
+    let expected = mistake("build_config", "Self", "build_cache");
+    assert_eq!(classify(&program), expected);
+}
+
 // Property: the producer is the first builder step that gives the type. A trait that gives it and
 //   is no step is passed.
 #[test]

@@ -38,12 +38,14 @@ const SHOP: &str = "
         fn given(&self) -> u8 { /*e*/ copied!(&1_u8) }
         fn held(&self) -> T;
         fn lent<'a>(&self, value: &'a u8) -> &'a u8;
+        fn kept<'a>(&self, value: &'a u8) -> &'a u8 where 'a: 'a;
         fn twice(&self) -> u8;
         fn inside(&self) -> u8;
     }
     impl<T: Copy> Hold<T> for (T, u8) {
         fn held(&self) -> T { /*f*/ copied!(&self.0) }
         fn lent<'a>(&self, value: &'a u8) -> &'a u8 { /*g*/ copied!(&value) }
+        fn kept<'a>(&self, value: &'a u8) -> &'a u8 where 'a: 'a { /*m*/ copied!(&value) }
         fn twice(&self) -> u8 { /*h*/ copied_twice!(&self.1) }
         fn inside(&self) -> u8 {
             let run = || /*i*/ copied!(&2_u8);
@@ -54,6 +56,7 @@ const SHOP: &str = "
     impl Hold<u8> for bool {
         fn held(&self) -> u8 { copy_value(&4_u8) }
         fn lent<'a>(&self, value: &'a u8) -> &'a u8 { value }
+        fn kept<'a>(&self, value: &'a u8) -> &'a u8 where 'a: 'a { value }
         fn twice(&self) -> u8 { 5 }
         fn inside(&self) -> u8 { 6 }
     }
@@ -113,12 +116,14 @@ fn the_getters_of_a_macro_call_are_listed() {
 
 // Property: a call of `copy_value` that another macro writes counts by the method around it in an
 //   impl of a trait, with the type that the trait declares, once for each call. A type over a
-//   lifetime of the method is left open. A call in the default that a trait gives does not count.
+//   lifetime that a call chooses is left open, and one over a lifetime that the method's `where`
+//   clause names is not. A call in the default that a trait gives does not count.
 #[test]
 fn a_copy_counts_by_the_method_around_it() {
     check("/*e*/ copied!(&1_u8)", &[]);
     check("/*f*/ copied!(&self.0)", &[("held", Some("T"))]);
     check("/*g*/ copied!(&value)", &[("lent", None)]);
+    check("/*m*/ copied!(&value)", &[("kept", Some("&'a u8"))]);
     let twice = [("twice", Some("u8")), ("twice", Some("u8"))];
     check("/*h*/ copied_twice!(&self.1)", &twice);
 }

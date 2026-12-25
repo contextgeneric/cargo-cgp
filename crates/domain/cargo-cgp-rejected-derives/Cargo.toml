@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-rejected-derives"
-description  = "The error of a data derive that CGP rejects, with the stage that records it, for cargo-cgp."
+description  = "The error of a CGP data derive that rejects an enum, with the stage that records it and the decision on the rejected enums, for cargo-cgp."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }

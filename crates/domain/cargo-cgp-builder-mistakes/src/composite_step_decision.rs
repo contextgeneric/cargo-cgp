@@ -22,8 +22,10 @@ use crate::{CanListOutputTraits, CanRecognizeCompositeImpl, CompositeStepOutOfOr
 /// `#[cgp_builder]`. Each builder step with a method of the called name is then tried, in the order
 /// of [`call_traits`](CanFindCallTraits::call_traits), and for each, every type that the impl
 /// bounds by it, in the order of [`types_bounded_by`](CanListBoundedTypes::types_bounded_by). The
-/// first such type that is the output of a builder step is the answer. `Self` is the output of
-/// none, so a step that only starts on `Self` is never reported.
+/// first such type that is the output of a builder step is the answer.
+///
+/// No step of a chain has `Self` as its output, so a step that the chain runs on `Self` is left. A
+/// bound of the composite's own can name such an output, and the step is then reported on `Self`.
 #[cgp_fn]
 #[uses(
     CanListBodyCalls,

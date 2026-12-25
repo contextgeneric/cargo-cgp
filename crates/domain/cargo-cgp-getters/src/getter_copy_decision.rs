@@ -16,8 +16,8 @@ use crate::{
 /// The getters behind the macro call at `caret` whose owned returns are not `Copy`, or `None` when
 /// there is none and the error has another cause.
 ///
-/// A getter whose return type holds a generic parameter or a lifetime of its own is left out, since
-/// only a use of it settles whether the type is `Copy`. The getters stand in the order of
+/// A getter whose return type holds a generic parameter or a lifetime of the method is left out,
+/// since only a use of it settles whether the type is `Copy`. The getters stand in the order of
 /// [`copied_returns_at`](CanListCopiedReturns::copied_returns_at), and of two with one name, the
 /// first counts alone.
 #[cgp_fn]

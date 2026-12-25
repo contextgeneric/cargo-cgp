@@ -14,7 +14,8 @@ pub mod local_enum_types {
     pub struct LocalEnum {
         /// The enum.
         pub enum_did: DefId,
-        /// The place of each variant's name, in the order of the declaration.
+        /// The place of each variant's name, in the order of the declaration. When a macro takes
+        /// the name as an argument, it is the place of the whole variant in the macro.
         pub variant_names: Vec<Span>,
     }
 }

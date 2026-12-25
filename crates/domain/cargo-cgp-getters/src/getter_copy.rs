@@ -1,4 +1,4 @@
-//! The rustc-free model and wording for a getter trait that returns a non-`Copy` field by value
+//! The rustc-free model and wording for the getters that return a non-`Copy` field by value
 //! (`[CGP-E071]`).
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/getters.md`.
@@ -10,11 +10,12 @@ use cgp::prelude::*;
 
 use crate::code::GETTER_RETURNS_NON_COPY;
 
-/// The getters of one `#[cgp_auto_getter]` or `#[cgp_getter]` trait whose owned returns are not
-/// `Copy`. The macro copies an owned return through `copy_value`, which requires `Copy`.
+/// The getters whose owned returns are not `Copy`, of the `#[cgp_auto_getter]` or `#[cgp_getter]`
+/// trait at an error, or of every such trait that one macro of the program writes there. The macro
+/// copies an owned return through `copy_value`, which requires `Copy`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GetterReturnsNonCopy {
-    /// Each such getter, in the trait's order.
+    /// Each such getter, in the order of the traits and of their methods.
     pub getters: Vec<OwnedGetter>,
 }
 
@@ -66,8 +67,7 @@ pub fn getter_returns_non_copy_helps(mistake: &GetterReturnsNonCopy) -> Vec<Stri
         .collect()
 }
 
-/// Plans a getter trait whose owned returns are not `Copy` (`[CGP-E071]`), with a help for each
-/// getter.
+/// Plans the getters whose owned returns are not `Copy` (`[CGP-E071]`), with a help for each.
 #[cgp_impl(new PlanGetterReturnsNonCopy)]
 impl ClassPlanner<GetterReturnsNonCopy> {
     fn plan_class(&self, class: &GetterReturnsNonCopy) -> ClassPlan {

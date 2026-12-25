@@ -290,8 +290,8 @@ fn a_header_has_the_first_type_of_its_trait() {
 }
 
 // Property: the types that an impl bounds by a trait are listed whatever the arguments of the
-//   bound, and bounds by another trait are left out. A parameter of the impl is a type of it, and
-//   one of a function inside is not.
+//   bound, once for each bound, and bounds by another trait are left out. A parameter of the impl
+//   is a type of it, and one of a function inside is not.
 #[test]
 fn an_impl_has_its_bounds_and_its_parameters() {
     let items = "

@@ -49,9 +49,9 @@ The mistake is a plain struct, and a context chooses the provider that words it.
 The crate also decides whether a compiler error is about this mistake.
 `CompositeStepOutOfOrderStage` takes the errors on a type parameter without the called method. It
 reads the error itself first, and then asks about the program: which call stands where the error
-points, whether `#[cgp_builder]` wrote the implementation around it, and which bounds that
-implementation declares. A test can answer that from lists, since neither the questions nor the
-answers name a compiler type.
+points, whether `#[cgp_builder]` wrote the implementation around it, which steps have the called
+method, and which bounds that implementation declares. A test can answer that from lists, since
+neither the questions nor the answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

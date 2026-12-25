@@ -13,8 +13,8 @@ use rustc_span::def_id::DefId;
 
 use crate::resolve::query::HasTcx;
 
-/// Lists the enums by a scan of the crate's definitions. The compiler's span of a variant is its
-/// name.
+/// Lists the enums by a scan of the crate's definitions. The compiler's span of a variant ends with
+/// its name, or is the whole variant when the name comes from another place than the rest.
 #[cgp_impl(new ScanLocalEnums)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(

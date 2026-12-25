@@ -58,3 +58,38 @@ fn the_variants_of_one_macro_share_a_place() {
         assert_eq!((left.lo(), left.hi()), (right.lo(), right.hi()));
     });
 }
+
+// Property: the place of a variant whose name a macro takes as an argument is the whole variant in
+//   the macro, so it is the same for every enum that the macro's calls write, whatever the names
+//   are. A name that the macro passes on with the rest of the variant keeps its own place.
+// Concern: the error of a derive covers the whole variant there too.
+// Handled: a place counts as covered when the two are equal.
+#[test]
+fn a_name_from_an_argument_has_the_place_of_its_variant() {
+    let items = "
+        macro_rules! given {
+            ($name:ident, $variant:ident) => { pub enum $name { $variant { width: u8 }, Other } };
+        }
+        given!(Left, Rect);
+        given!(Right, Line);
+        macro_rules! passed { ($($item:tt)*) => { $($item)* }; }
+        passed!(pub enum Whole { Kept { width: u8 } });";
+    with_items(items, |cx, _| {
+        let enums = cx.local_enums();
+        let text = |span| cx.source_text(span).expect("the source");
+        let [left, right, whole] = &enums[..] else {
+            panic!("the program has three enums");
+        };
+        for declared in [left, right] {
+            let names: Vec<_> = declared
+                .variant_names
+                .iter()
+                .map(|&span| text(span))
+                .collect();
+            assert_eq!(names, ["$variant { width: u8 }", "Other"]);
+        }
+        let [of_left, of_right] = [left, right].map(|declared| declared.variant_names[0]);
+        assert_eq!((of_left.lo(), of_left.hi()), (of_right.lo(), of_right.hi()));
+        assert_eq!(text(whole.variant_names[0]), "Kept");
+    });
+}
