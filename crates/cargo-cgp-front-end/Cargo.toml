@@ -21,5 +21,9 @@ semver = { workspace = true }
 serde_json = { workspace = true }
 ureq = { workspace = true }
 
+[dev-dependencies]
+# The backend for the errors of the tests' context.
+cgp-error-anyhow = { workspace = true }
+
 [lints]
 workspace = true

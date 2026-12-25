@@ -1,15 +1,20 @@
-//! Tests for the front-end's message forms ([`cargo_cgp_front_end::error_report`] and the forms
+//! Tests for the front-end's message forms ([`cargo_cgp_front_end::CanReportError`] and the forms
 //! beside it).
 
 use anyhow::Context;
 use cargo_cgp_front_end::{
-    INSTALL_RUSTUP_HELP, RUN_SETUP_HELP, error_report, quoted_output, status, warning,
+    CanReportError as _, INSTALL_RUSTUP_HELP, RUN_SETUP_HELP, quoted_output, status, warning,
 };
+
+use crate::front_end::support::OsFrontEnd;
 
 #[test]
 fn an_error_without_a_cause_is_one_error_line() {
     let error = anyhow::anyhow!("no such command: `frobnicate`");
-    assert_eq!(error_report(&error), "error: no such command: `frobnicate`");
+    assert_eq!(
+        OsFrontEnd.error_report(&error),
+        "error: no such command: `frobnicate`"
+    );
 }
 
 #[test]
@@ -23,7 +28,7 @@ fn each_cause_follows_under_a_caused_by_of_its_own() {
     .context("failed to install the toolchain")
     .unwrap_err();
     assert_eq!(
-        error_report(&error),
+        OsFrontEnd.error_report(&error),
         "error: failed to install the toolchain\n\n\
          Caused by:\n  failed to run `rustup toolchain install`\n\n\
          Caused by:\n  No such file or directory (os error 2)"
@@ -36,7 +41,7 @@ fn a_cause_of_several_lines_is_indented_line_by_line() {
         .context("the top")
         .unwrap_err();
     assert_eq!(
-        error_report(&error),
+        OsFrontEnd.error_report(&error),
         "error: the top\n\nCaused by:\n  first line\n\n  third line"
     );
 }

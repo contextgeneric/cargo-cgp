@@ -3,8 +3,10 @@
 //! channel-preserving update selection ([`select_update`]).
 
 use cargo_cgp_front_end::{
-    error_report, frontend_install_args, parse_versions, select_update, sparse_index_path,
+    CanReportError as _, frontend_install_args, parse_versions, select_update, sparse_index_path,
 };
+
+use crate::front_end::support::OsFrontEnd;
 
 fn versions(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
@@ -93,7 +95,7 @@ fn no_newer_version_does_not_update() {
 fn invalid_current_version_errors() {
     let error = select_update(&versions(&["0.1.0"]), "not-a-version").unwrap_err();
     assert_eq!(
-        error_report(&error),
+        OsFrontEnd.error_report(&error),
         "error: `not-a-version` is not a valid semver version\n\n\
          Caused by:\n  unexpected character 'n' while parsing major version number"
     );

@@ -5,10 +5,12 @@
 use std::path::Path;
 
 use cargo_cgp_front_end::{
-    DriverLocation, DriverOrigin, PINNED_TOOLCHAIN, PreflightFailure, ToolchainError, error_report,
-    evaluate, failure_message, judge_driver_answer, toolchain_failure,
+    CanReportError as _, DriverLocation, DriverOrigin, PINNED_TOOLCHAIN, PreflightFailure,
+    ToolchainError, evaluate, failure_message, judge_driver_answer, toolchain_failure,
 };
 use cargo_cgp_handshake::{DriverVersion, version_record};
+
+use crate::front_end::support::OsFrontEnd;
 
 fn sample() -> DriverVersion {
     DriverVersion {
@@ -261,5 +263,5 @@ fn a_toolchain_query_failure_maps_to_its_preflight_failure() {
     // Any other failure has no `setup` to suggest, so it passes through as an error.
     let error = toolchain_failure(ToolchainError::Other(anyhow::anyhow!("unreadable")))
         .expect_err("another failure is not a preflight failure");
-    assert_eq!(error_report(&error), "error: unreadable");
+    assert_eq!(OsFrontEnd.error_report(&error), "error: unreadable");
 }

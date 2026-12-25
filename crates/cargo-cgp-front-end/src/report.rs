@@ -1,19 +1,33 @@
 //! How the front-end words what it says about itself, in cargo's forms on stderr; see
 //! `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
 
+use cgp::prelude::*;
+
 /// The width cargo right-aligns a status word to.
 const STATUS_WIDTH: usize = 12;
 
-/// The report for an error the front-end stops on: `error:` and its message, then each cause the
-/// error was given as context for, under a `Caused by:` of its own and indented, as cargo prints a
-/// cause chain.
-pub fn error_report(error: &anyhow::Error) -> String {
-    let mut report = format!("error: {error}");
-    for cause in error.chain().skip(1) {
-        report.push_str("\n\nCaused by:");
-        report.push_str(&indented(&cause.to_string()));
+/// Wording an error for the user.
+#[cgp_component(ErrorReporter)]
+#[use_type(HasErrorType.Error)]
+pub trait CanReportError {
+    /// The report for an error the front-end stops on: `error:` and its message, then each cause
+    /// the error was given as context for, under a `Caused by:` of its own and indented, as cargo
+    /// prints a cause chain.
+    fn error_report(&self, error: &Error) -> String;
+}
+
+/// Words an [`anyhow::Error`] by its chain of causes.
+#[cgp_impl(new ReportAnyhowChain)]
+#[use_type(HasErrorType.{Error = anyhow::Error})]
+impl ErrorReporter {
+    fn error_report(&self, error: &Error) -> String {
+        let mut report = format!("error: {error}");
+        for cause in error.chain().skip(1) {
+            report.push_str("\n\nCaused by:");
+            report.push_str(&indented(&cause.to_string()));
+        }
+        report
     }
-    report
 }
 
 /// A warning: something the user set is not used as they may expect, and the run goes on.

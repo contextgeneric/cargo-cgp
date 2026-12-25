@@ -43,7 +43,8 @@ pub use launch::{
     sysroot_command, toolchain_failure, workspace_wrapper_warning,
 };
 pub use report::{
-    INSTALL_RUSTUP_HELP, RUN_SETUP_HELP, error_report, quoted_output, status, warning,
+    CanReportError, ErrorReporter, ErrorReporterComponent, INSTALL_RUSTUP_HELP, RUN_SETUP_HELP,
+    ReportAnyhowChain, quoted_output, status, warning,
 };
 pub use run::{CanDispatch, CanRunFrontEnd};
 pub use setup::driver_install_args;

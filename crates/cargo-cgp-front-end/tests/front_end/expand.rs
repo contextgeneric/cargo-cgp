@@ -5,8 +5,11 @@ use std::fs;
 use std::path::PathBuf;
 
 use cargo_cgp_front_end::{
-    ExpansionDir, error_report, expansion_exit_code, forwards_profile, read_expansion, take_item,
+    CanReportError as _, ExpansionDir, expansion_exit_code, forwards_profile, read_expansion,
+    take_item,
 };
+
+use crate::front_end::support::OsFrontEnd;
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
@@ -190,7 +193,7 @@ fn an_item_filter_without_a_path_says_what_it_needs() {
     for bad in [vec!["--item"], vec!["--item="], vec!["--lib", "--item"]] {
         let error = take_item(&args(&bad)).expect_err(&format!("{bad:?} should be rejected"));
         assert_eq!(
-            error_report(&error),
+            OsFrontEnd.error_report(&error),
             "error: `--item` needs the path of a module or item to expand",
             "{bad:?}"
         );
@@ -201,7 +204,7 @@ fn an_item_filter_without_a_path_says_what_it_needs() {
 fn a_repeated_item_filter_says_what_to_do_in_a_help() {
     let error = take_item(&args(&["--item", "a", "--item", "b"])).unwrap_err();
     assert_eq!(
-        error_report(&error),
+        OsFrontEnd.error_report(&error),
         "error: `--item` was given twice (`a` and `b`)\n\nhelp: expand one path at a time"
     );
 }
@@ -232,7 +235,7 @@ fn a_malformed_item_path_names_the_path() {
         let error =
             take_item(&args(&["--item", bad])).expect_err(&format!("{bad:?} should be rejected"));
         assert_eq!(
-            error_report(&error),
+            OsFrontEnd.error_report(&error),
             format!(
                 "error: `{bad}` is not an item path: expected `::`-separated identifiers, as in \
                  `shapes::Rectangle`"

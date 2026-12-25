@@ -383,6 +383,7 @@ dependencies = [
  "anyhow",
  "cargo-cgp-handshake",
  "cgp",
+ "cgp-error-anyhow",
  "semver",
  "serde_json",
  "ureq",

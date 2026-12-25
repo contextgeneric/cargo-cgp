@@ -44,7 +44,9 @@ fn a_non_unicode_argument_is_an_error_naming_it() {
     use std::ffi::OsString;
     use std::os::unix::ffi::OsStringExt;
 
-    use cargo_cgp_front_end::{error_report, utf8_args};
+    use cargo_cgp_front_end::{CanReportError as _, utf8_args};
+
+    use crate::front_end::support::OsFrontEnd;
 
     let error = utf8_args([
         OsString::from("cargo-cgp"),
@@ -54,7 +56,7 @@ fn a_non_unicode_argument_is_an_error_naming_it() {
     ])
     .expect_err("a non-Unicode argument is rejected, not a panic");
     assert_eq!(
-        error_report(&error),
+        OsFrontEnd.error_report(&error),
         r#"error: argument 2 is not valid Unicode: "--manifest-path=\xFF""#
     );
 }

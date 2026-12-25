@@ -2,7 +2,7 @@
 //! paths spawn cargo/rustup and are exercised end to end by the UI suite, so only the
 //! side-effect-free error branches are unit-tested here.
 
-use cargo_cgp_front_end::{CanDispatch as _, error_report};
+use cargo_cgp_front_end::{CanDispatch as _, CanReportError as _};
 
 use crate::front_end::support::OsFrontEnd;
 
@@ -14,7 +14,7 @@ fn args(list: &[&str]) -> Vec<String> {
 fn unknown_subcommand_errors() {
     let error = OsFrontEnd.dispatch(&args(&["frobnicate"])).unwrap_err();
     assert_eq!(
-        error_report(&error),
+        OsFrontEnd.error_report(&error),
         "error: no such command: `frobnicate`\n\n\
          help: the commands are `check`, `expand`, `setup`, and `update`"
     );
@@ -57,7 +57,7 @@ fn setup_and_update_reject_arguments() {
             .dispatch(&args(&[subcommand, "--force"]))
             .unwrap_err();
         assert_eq!(
-            error_report(&error),
+            OsFrontEnd.error_report(&error),
             format!(
                 "error: `cargo cgp {subcommand}` takes no arguments, but was given `--force`\n\n\
                  help: run `cargo cgp {subcommand} --help` to see what it does"
