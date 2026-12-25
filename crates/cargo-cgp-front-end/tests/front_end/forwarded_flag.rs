@@ -1,7 +1,7 @@
 //! Tests for reading a flag out of the forwarded arguments.
 
-use cargo_cgp::expand::{asks_for_help, forwards_profile, take_item};
-use cargo_cgp::launch::{
+use cargo_cgp_front_end::expand::{asks_for_help, forwards_profile, take_item};
+use cargo_cgp_front_end::launch::{
     FlagScan, forwarded_config, forwarded_manifest_path, forwards_target_dir, scan_flag,
 };
 

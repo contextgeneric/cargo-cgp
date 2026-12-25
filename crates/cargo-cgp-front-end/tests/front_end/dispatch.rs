@@ -1,9 +1,9 @@
-//! Tests for subcommand dispatch error paths ([`cargo_cgp::run::dispatch`]). The success
+//! Tests for subcommand dispatch error paths ([`cargo_cgp_front_end::run::dispatch`]). The success
 //! paths spawn cargo/rustup and are exercised end to end by the UI suite, so only the
 //! side-effect-free error branches are unit-tested here.
 
-use cargo_cgp::report::error_report;
-use cargo_cgp::run::dispatch;
+use cargo_cgp_front_end::report::error_report;
+use cargo_cgp_front_end::run::dispatch;
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()

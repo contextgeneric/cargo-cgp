@@ -1,38 +1,7 @@
-//! Tests for writing the front-end's answers to stdout, whose reader may have closed the pipe.
+//! Tests for the answers the binary prints itself, on a stdout whose reader has closed the pipe.
 
-use std::fs;
-use std::io::{self, Write};
 use std::path::PathBuf;
-
-use cargo_cgp::stdout::write_output;
-
-/// A writer whose every write fails with `kind`, as stdout does once its reader is gone.
-struct FailingWriter(io::ErrorKind);
-
-impl Write for FailingWriter {
-    fn write(&mut self, _: &[u8]) -> io::Result<usize> {
-        Err(self.0.into())
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
-}
-
-/// Property: `write_output` fails exactly when the write fails for a reason other than a closed
-/// pipe. Regression: `cargo cgp expand | head` on a long expansion ended with a broken-pipe error.
-#[test]
-fn only_a_closed_pipe_is_not_a_write_failure() {
-    let mut written = Vec::new();
-    write_output(&mut written, "text").expect("a working writer");
-    assert_eq!(written, b"text");
-
-    write_output(&mut FailingWriter(io::ErrorKind::BrokenPipe), "text")
-        .expect("a closed pipe is not a failure");
-    let error = write_output(&mut FailingWriter(io::ErrorKind::StorageFull), "text")
-        .expect_err("a full disk is a failure");
-    assert_eq!(error.kind(), io::ErrorKind::StorageFull);
-}
+use std::{fs, io};
 
 /// A working directory under the system temp directory, unique to this process, removed on drop so
 /// a failing assertion still cleans up.

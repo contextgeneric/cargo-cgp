@@ -27,12 +27,8 @@ path = "bin/cargo-cgp.rs"
 doctest = false
 
 [dependencies]
-# The names and the version record that the front end shares with its driver.
-cargo-cgp-handshake = { workspace = true }
-anyhow = { workspace = true }
-semver = { workspace = true }
-serde_json = { workspace = true }
-ureq = { workspace = true }
+# The subcommands, which the binary runs.
+cargo-cgp-front-end = { workspace = true }
 
 [lints]
 workspace = true

@@ -4,6 +4,7 @@ members  = [
     "crates/cargo-cgp",
     "crates/cargo-cgp-driver",
     "crates/cargo-cgp-expand",
+    "crates/cargo-cgp-front-end",
     "crates/cargo-cgp-handshake",
     "crates/cargo-cgp-ui-tests",
     "crates/text/cargo-cgp-phrase",
@@ -463,6 +464,9 @@ cargo-cgp-rustc-context = { version = "0.1.0", path = "crates/rustc/cargo-cgp-ru
 # The emitter's contexts, one for each output format: the order of the stages and of the text
 # passes, and the installation on a compiler session.
 cargo-cgp-emitter-context = { version = "0.1.0", path = "crates/emitter/cargo-cgp-emitter-context" }
+# The front end's subcommands, over the user's own cargo and rustup. It links no compiler internals,
+# so `cargo install` builds it on stable Rust.
+cargo-cgp-front-end = { version = "0.1.0", path = "crates/cargo-cgp-front-end" }
 # The tool's own environment variables and flags that more than one of the front end, the driver, and
 # the UI harness names, and the record that the driver prints for `--version`. It has no
 # dependencies, so the front end stays free of compiler linkage.

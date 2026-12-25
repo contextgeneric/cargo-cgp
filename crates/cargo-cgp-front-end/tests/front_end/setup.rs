@@ -1,9 +1,10 @@
-//! Tests for the driver install command `setup` runs ([`cargo_cgp::setup::driver_install_args`]).
+//! Tests for the driver install command `setup` runs
+//! ([`cargo_cgp_front_end::setup::driver_install_args`]).
 
 use std::ffi::OsString;
 use std::path::Path;
 
-use cargo_cgp::setup::driver_install_args;
+use cargo_cgp_front_end::setup::driver_install_args;
 
 fn strings(args: Vec<OsString>) -> Vec<String> {
     args.into_iter()

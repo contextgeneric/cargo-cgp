@@ -84,7 +84,7 @@
           };
 
           # Build only the two shipped binaries. The rustc-free crates build as
-          # dependencies of the driver; `cargo-cgp-ui-tests` (the snapshot harness) is left
+          # dependencies of the two; `cargo-cgp-ui-tests` (the snapshot harness) is left
           # out, since it drives a live toolchain and expects a sibling `cgp` checkout.
           cargoBuildFlags = [ "-p" "cargo-cgp" "-p" "cargo-cgp-driver" ];
 

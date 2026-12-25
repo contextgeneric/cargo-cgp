@@ -1,7 +1,7 @@
-//! Tests for the front-end's message forms ([`cargo_cgp::report`]).
+//! Tests for the front-end's message forms ([`cargo_cgp_front_end::report`]).
 
 use anyhow::Context;
-use cargo_cgp::report::{
+use cargo_cgp_front_end::report::{
     INSTALL_RUSTUP_HELP, RUN_SETUP_HELP, error_report, quoted_output, status, warning,
 };
 

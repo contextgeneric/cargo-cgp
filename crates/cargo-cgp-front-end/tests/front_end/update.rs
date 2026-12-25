@@ -2,8 +2,10 @@
 //! ([`sparse_index_path`]), version extraction ([`parse_versions`]), and the
 //! channel-preserving update selection ([`select_update`]).
 
-use cargo_cgp::report::error_report;
-use cargo_cgp::update::{frontend_install_args, parse_versions, select_update, sparse_index_path};
+use cargo_cgp_front_end::report::error_report;
+use cargo_cgp_front_end::update::{
+    frontend_install_args, parse_versions, select_update, sparse_index_path,
+};
 
 fn versions(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()

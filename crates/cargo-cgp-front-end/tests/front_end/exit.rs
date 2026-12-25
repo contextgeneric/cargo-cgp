@@ -1,11 +1,11 @@
-//! Tests for the exit code the front-end propagates ([`cargo_cgp::exit::exit_code`]).
+//! Tests for the exit code the front-end propagates ([`cargo_cgp_front_end::exit::exit_code`]).
 
 #[cfg(unix)]
 mod unix {
     use std::os::unix::process::ExitStatusExt;
     use std::process::ExitStatus;
 
-    use cargo_cgp::exit::exit_code;
+    use cargo_cgp_front_end::exit::exit_code;
 
     #[test]
     fn an_exit_code_passes_through() {

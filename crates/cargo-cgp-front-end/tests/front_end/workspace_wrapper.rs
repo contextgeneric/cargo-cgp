@@ -1,9 +1,10 @@
-//! Tests for the replaced-wrapper warning ([`cargo_cgp::launch::workspace_wrapper_warning`]).
+//! Tests for the replaced-wrapper warning
+//! ([`cargo_cgp_front_end::launch::workspace_wrapper_warning`]).
 
 use std::ffi::OsStr;
 use std::path::Path;
 
-use cargo_cgp::launch::workspace_wrapper_warning;
+use cargo_cgp_front_end::launch::workspace_wrapper_warning;
 
 const DRIVER: &str = "/home/u/.cargo/bin/cargo-cgp-driver";
 

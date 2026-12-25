@@ -1,10 +1,10 @@
 //! Tests for assembling a wrapped cargo command's arguments
-//! ([`cargo_cgp::launch::cargo_invocation`]).
+//! ([`cargo_cgp_front_end::launch::cargo_invocation`]).
 
 use std::ffi::OsString;
 use std::path::Path;
 
-use cargo_cgp::launch::{cargo_invocation, split_forwarded};
+use cargo_cgp_front_end::launch::{cargo_invocation, split_forwarded};
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()

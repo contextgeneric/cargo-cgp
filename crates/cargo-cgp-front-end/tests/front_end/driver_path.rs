@@ -1,11 +1,12 @@
-//! Tests for locating the driver ([`cargo_cgp::launch::locate_driver`]) and naming it in messages.
+//! Tests for locating the driver
+//! ([`cargo_cgp_front_end::launch::locate_driver`]) and naming it in messages.
 
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 
-use cargo_cgp::launch::{DriverLocation, DriverOrigin, locate_driver};
+use cargo_cgp_front_end::launch::{DriverLocation, DriverOrigin, locate_driver};
 
 const DRIVER: &str = "cargo-cgp-driver";
 

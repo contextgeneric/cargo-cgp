@@ -4,10 +4,10 @@
 use std::fs;
 use std::path::PathBuf;
 
-use cargo_cgp::expand::{
+use cargo_cgp_front_end::expand::{
     ExpansionDir, expansion_exit_code, forwards_profile, read_expansion, take_item,
 };
-use cargo_cgp::report::error_report;
+use cargo_cgp_front_end::report::error_report;
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()

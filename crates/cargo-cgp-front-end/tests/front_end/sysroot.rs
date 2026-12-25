@@ -1,6 +1,6 @@
 //! Formatting a failed sysroot probe's stderr into its error message.
 
-use cargo_cgp::launch::{format_stderr, sysroot_command};
+use cargo_cgp_front_end::launch::{format_stderr, sysroot_command};
 
 #[test]
 fn a_loader_failure_is_appended_to_the_message() {
