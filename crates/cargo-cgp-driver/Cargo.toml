@@ -67,6 +67,7 @@ cargo-cgp-rustc-ambiguous-names = { workspace = true }
 cargo-cgp-rustc-blanket-traits = { workspace = true }
 cargo-cgp-rustc-bodies = { workspace = true }
 cargo-cgp-rustc-builder-steps = { workspace = true }
+cargo-cgp-rustc-check-impls = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-data-traits = { workspace = true }
 cargo-cgp-rustc-dispatch-walks = { workspace = true }

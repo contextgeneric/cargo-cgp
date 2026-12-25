@@ -238,6 +238,7 @@ dependencies = [
  "cargo-cgp-rustc-blanket-traits",
  "cargo-cgp-rustc-bodies",
  "cargo-cgp-rustc-builder-steps",
+ "cargo-cgp-rustc-check-impls",
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-data-traits",
  "cargo-cgp-rustc-dispatch-walks",
@@ -536,6 +537,15 @@ dependencies = [
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
  "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-check-impls"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-item-names",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-testing",
 ]
 
 [[package]]

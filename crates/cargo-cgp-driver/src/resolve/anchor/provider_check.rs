@@ -2,6 +2,7 @@
 
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_check_impls::check_impls_at;
 use cargo_cgp_rustc_components::marker_to_consumer;
 use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cargo_cgp_signals::names_component;
@@ -14,7 +15,6 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
     unmet_obligation,
 };
-use crate::resolve::query::check_impls_at;
 use crate::resolve::walk::ResolveProviderLeaves;
 
 /// The `#[check_providers]` anchor: resolves the root cause(s) of the entry that the caret is on,

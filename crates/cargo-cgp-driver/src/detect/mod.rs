@@ -2,8 +2,8 @@
 //! that the rustc-free crate of each class states, and the few readers that the emitter calls
 //! itself.
 //!
-//! These modules import the resolver's [`query`](crate::resolve::query) layer and recognizers of
-//! CGP's items, which are crates of their own, and one another, never the rest of the resolver. See
+//! These modules import the crates of readers under `crates/rustc/` and one another, never the
+//! resolver. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/README.md`.
 
 mod auto_dispatch_overlap;

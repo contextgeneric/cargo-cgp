@@ -3,6 +3,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
+use cargo_cgp_rustc_check_impls::impl_self_ty_span;
 use cargo_cgp_rustc_components::{is_consumer_trait, marker_to_consumer, provider_blanket_marker};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_import_paths::{has_one_import_path, public_dependency_path};
@@ -29,7 +30,6 @@ use crate::detect::wiring_name::provider_header::provider_header_at;
 use crate::detect::wiring_name::scope::module_imports;
 use crate::detect::wiring_name::slot::name_slots_at;
 use crate::detect::wiring_name::use_place::use_place;
-use crate::resolve::query::impl_self_ty_span;
 
 /// Reads the places back from the HIR of the crate's impls.
 #[cgp_impl(new ReadSlotsFromHir)]

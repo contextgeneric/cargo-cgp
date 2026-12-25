@@ -1,6 +1,6 @@
 //! The wiring, on the compiler's context, of the facts whose readers are the leaf classifier's own,
 //! or those of the crates that it uses. The context's own module wires those that
-//! the `query` layer and the crates of readers below it answer.
+//! the crates of readers below them answer.
 
 use cargo_cgp_bounds::{
     BoundPrinterComponent, DispatchedOwnerFinderComponent, DynProviderReaderComponent,

@@ -74,8 +74,8 @@ use crate::resolve::cache::{RustcCache, RustcWalkTypes};
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the
 /// anchors and the walk. As a context, it merges the causes they find, and answers from the
-/// compiler the facts that a decision asks for. This module wires those that the `query` layer and
-/// the crates of readers below it answer. The others are wired beside the leaf classifier, beside
+/// compiler the facts that a decision asks for. This module wires those that the crates of
+/// readers below the classifiers answer. The others are wired beside the leaf classifier, beside
 /// the walk, beside the list of the anchors, and beside the emitter's contexts for the readers in
 /// [`detect`](crate::detect). A reader that never needs the cache takes the `TyCtxt` alone.
 #[derive(Clone, Copy, HasField)]

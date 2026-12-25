@@ -1,6 +1,7 @@
 //! The `check_components!` anchor: matching the failing entry by span.
 
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_check_impls::{can_use_component_supertrait, check_impls_at};
 use cargo_cgp_rustc_components::marker_to_consumer;
 use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
@@ -12,7 +13,6 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
     unmet_obligation,
 };
-use crate::resolve::query::{can_use_component_supertrait, check_impls_at};
 use crate::resolve::walk::ResolveLeaves;
 
 /// The `check_components!` anchor: resolves the root cause(s) of the check failure whose entry the

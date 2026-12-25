@@ -5,6 +5,7 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, WrapperFailure};
 use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
+use cargo_cgp_rustc_check_impls::can_use_component_supertrait;
 use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_solver::holds;
@@ -20,7 +21,6 @@ use crate::resolve::anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
     unmet_obligation,
 };
-use crate::resolve::query::can_use_component_supertrait;
 use crate::resolve::walk::ResolveLeaves;
 
 /// The impl-site anchor: resolves the root cause(s) of a CGP wiring failure reported *inside a
