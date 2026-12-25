@@ -28,7 +28,8 @@ pub trait CanExplainOverflow {
     ///   holds a type parameter, whose wiring is not read.
     /// - `Claim::Take`: the lookup meets an obligation again, or grows, as the reason says.
     ///
-    /// Precondition: that of [`resolve_anchor`](crate::resolve::CanResolveAnchor::resolve_anchor).
+    /// Precondition: that of
+    /// [`resolve_failure`](crate::resolve::CanResolveFailure::resolve_failure).
     fn explain_overflow(
         &self,
         primary_span: Span,

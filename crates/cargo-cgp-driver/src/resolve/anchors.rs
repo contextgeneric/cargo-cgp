@@ -75,9 +75,9 @@ pub trait CanResolveAnchor {
     /// The failure behind the diagnostic that `input` was read from. `None` when the diagnostic is
     /// not of the anchor's shape, or when the walk finds no cause that explains it.
     ///
-    /// Precondition: the trait solver may run, as it may not for a diagnostic of the compiler's
-    /// type lowering. The diagnostic names a type, so the compiler has worked out its shortest
-    /// paths.
+    /// Precondition: the gate of the anchor's [rule](HasAnchorRule) admits `input`. The trait
+    /// solver may run, as it may not for a diagnostic of the compiler's type lowering. The
+    /// diagnostic names a type, so the compiler has worked out its shortest paths.
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved>;
 }
 
@@ -135,7 +135,8 @@ pub trait CanResolveFailure {
     /// use-site failure whatever its rustc code ([`AnchorRule::at_call`]). `None` when it traces to
     /// no failure of CGP's wiring.
     ///
-    /// Precondition: that of [`resolve_anchor`](CanResolveAnchor::resolve_anchor).
+    /// Precondition: that of [`resolve_anchor`](CanResolveAnchor::resolve_anchor), apart from the
+    /// gate.
     fn resolve_failure(&self, input: &AnchorInput<'_>) -> Option<(Resolved, bool)>;
 }
 
