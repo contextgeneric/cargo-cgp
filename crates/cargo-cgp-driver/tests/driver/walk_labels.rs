@@ -1,8 +1,9 @@
 //! The hop that a requirement reads as, and the requirements without one.
 
 use cargo_cgp_cause::{DepNode, Subject};
-use cargo_cgp_driver::resolve::label::{label_for, trait_generics};
+use cargo_cgp_driver::resolve::label::trait_generics;
 use cargo_cgp_facts::CanResolveProjection as _;
+use cargo_cgp_walk::CanLabelObligation as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::driver::subject::{trait_named, with_subject};
@@ -43,7 +44,7 @@ fn hop_of(name: &str, types: &str) -> Option<DepNode> {
         |cx, tuple, _| {
             let app = tuple.tuple_fields()[0];
             let node = clause(cx, name, tuple.tuple_fields()[1].tuple_fields());
-            hop = with_forced_trimmed_paths!(label_for(cx.tcx, node, app));
+            hop = with_forced_trimmed_paths!(cx.label_obligation(node, app));
         },
     );
     hop
@@ -156,14 +157,14 @@ fn only_a_type_with_wiring_is_named_as_a_context() {
         with_subject(SHOP, &format!("Subject = ({ty},)"), |cx, tuple, _| {
             let types = tuple.tuple_fields();
             let node = clause(cx, "CanGreet", types);
-            let hop = with_forced_trimmed_paths!(label_for(cx.tcx, node, types[0]));
+            let hop = with_forced_trimmed_paths!(cx.label_obligation(node, types[0]));
             assert_eq!(hop.expect("a hop").render(), label);
         });
     }
     with_subject(SHOP, "Subject = Empty", |cx, builder, _| {
         let builder = cx.resolve_projection(builder).expect("a builder");
         let node = clause(cx, "CanGreet", &[builder]);
-        let hop = label_for(cx.tcx, node, builder).expect("a hop");
+        let hop = cx.label_obligation(node, builder).expect("a hop");
         let DepNode::Consumer {
             subject,
             is_context,
@@ -193,6 +194,6 @@ fn an_open_provider_has_no_hop() {
     with_subject(SHOP, "Subject = (App,)", |cx, tuple, _| {
         let app = tuple.tuple_fields()[0];
         let node = clause(cx, "Greeter", &[unknown(cx.tcx), app]);
-        assert_eq!(label_for(cx.tcx, node, app), None);
+        assert_eq!(cx.label_obligation(node, app), None);
     });
 }

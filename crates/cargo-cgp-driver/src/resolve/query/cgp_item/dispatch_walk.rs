@@ -44,12 +44,6 @@ pub fn dispatch_walk_method(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
     (impl_self_is(EITHER_TYPE) && impl_self_is(VOID_TYPE)).then(|| method.to_owned())
 }
 
-/// The variant a dispatch walk's step tries, when `self_ty` is a step's
-/// `Either<Field<Tag, Value>, Rest>` and `Tag` is a `Symbol!`.
-pub fn dispatch_step_variant<'tcx>(tcx: TyCtxt<'tcx>, self_ty: Ty<'tcx>) -> Option<String> {
-    dispatch_step_payload(tcx, self_ty).map(|(variant, _)| variant)
-}
-
 /// The variant a dispatch walk's step tries and the payload it holds, when `self_ty` is a step's
 /// `Either<Field<Tag, Value>, Rest>` and `Tag` is a `Symbol!`: the tag's name and `Value`, with
 /// regions erased.

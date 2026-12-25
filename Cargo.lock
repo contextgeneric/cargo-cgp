@@ -574,6 +574,7 @@ dependencies = [
 name = "cargo-cgp-walk"
 version = "0.1.0"
 dependencies = [
+ "cargo-cgp-cause",
  "cargo-cgp-facts",
  "cgp",
 ]

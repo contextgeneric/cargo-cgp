@@ -2,24 +2,23 @@
 
 use cargo_cgp_cause::{CanNameFieldlessVariant as _, ChainNode};
 use cargo_cgp_facts::{
-    CanFindProviderTrait as _, CanReadComponentKey as _, CanReadProviderContext as _,
-    CanReadTraitRef as _,
+    CanFindProviderTrait as _, CanReadComponentKey as _, CanReadDispatchStep as _,
+    CanReadProviderContext as _, CanReadTraitRef as _, CanRecognizeNil as _,
 };
 use cargo_cgp_leaf::RealLeaf;
 use cargo_cgp_partial::CanReadPartial as _;
 use cargo_cgp_walk::{
-    CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _, CanRecognizeContext as _,
-    CanRecognizeTypeError as _,
+    CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _, CanLabelObligation as _,
+    CanRecognizeContext as _, CanRecognizeTypeError as _,
 };
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_data_structures::fx::FxHashSet;
-use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_middle::ty::{self, Ty};
 
 use crate::resolve::cache::{NodeKey, ResolveCache, SubCause, SubResult};
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::label::{dispatch_hop, dispatch_step_hop, label_for};
-use crate::resolve::query::{dispatch_step_payload, is_nil};
+use crate::resolve::label::{dispatch_hop, dispatch_step_hop};
 use crate::resolve::walk::{
     NodeStep, asked_parts, growing_lookup, is_has_field, provider_step, select_children,
     terminal_result,
@@ -52,7 +51,6 @@ pub fn resolve_node<'tcx>(
     prefix: &[ty::PolyTraitClause<'tcx>],
     depth: u32,
 ) -> SubResult {
-    let tcx = cx.tcx;
     let erased = cx.erase_lifetimes(pred);
     if let Some(cut) = guard_cut(cx, erased, parent, prefix, depth) {
         return cut;
@@ -64,7 +62,7 @@ pub fn resolve_node<'tcx>(
     }
 
     let self_fp = cx.fingerprint(erased);
-    let leaf_ref = erased.skip_binder().trait_ref;
+    let leaf_ref = cx.trait_ref_of(erased);
 
     // An obligation holding a `{type error}` names a type an earlier error left unresolved. Such a
     // type unifies with anything, so walking into it can only invent causes or loops; the earlier
@@ -82,7 +80,7 @@ pub fn resolve_node<'tcx>(
     match select_children(cx, erased, parent, context, self_fp) {
         NodeStep::Terminal(result) => result,
         NodeStep::Complete(result) => {
-            cache_if_complete(cx.cache, key, with_own_dispatch_hop(tcx, erased, result))
+            cache_if_complete(cx.cache, key, with_own_dispatch_hop(cx, erased, result))
         }
         NodeStep::Descend(children) => {
             let result = merge_children(cx, erased, context, prefix, depth, children, self_fp);
@@ -205,9 +203,8 @@ pub fn merge_children<'tcx>(
     children: Vec<ty::PolyTraitClause<'tcx>>,
     self_fp: Fingerprint,
 ) -> SubResult {
-    let tcx = cx.tcx;
-    let leaf_ref = erased.skip_binder().trait_ref;
-    let node_hop = label_for(tcx, erased, context);
+    let leaf_ref = cx.trait_ref_of(erased);
+    let node_hop = cx.label_obligation(erased, context);
     let child_prefix: Vec<_> = prefix
         .iter()
         .copied()
@@ -223,12 +220,12 @@ pub fn merge_children<'tcx>(
         // that is the variant's own bound.
         let step_hop = node_hop
             .is_none()
-            .then(|| dispatch_hop(tcx, erased, child))
+            .then(|| dispatch_hop(cx, erased, child))
             .flatten();
         // A fieldless variant's payload is `Nil`, which the hops below its step name as such.
         let fieldless = step_hop
             .as_ref()
-            .and_then(|_| fieldless_step_variant(tcx, erased));
+            .and_then(|_| fieldless_step_variant(cx, erased));
         let child_hop = node_hop.clone().or(step_hop);
         let sub = resolve_node(cx, child, Some(leaf_ref), context, &child_prefix, depth + 1);
         incomplete |= sub.incomplete;
@@ -263,11 +260,11 @@ pub fn merge_children<'tcx>(
 /// The fieldless variant that `step`, a dispatch walk's step, tries: a variant whose payload is
 /// `Nil`. `None` for a variant with a payload, and for any other obligation.
 fn fieldless_step_variant<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     step: ty::PolyTraitClause<'tcx>,
 ) -> Option<String> {
-    let (variant, payload) = dispatch_step_payload(tcx, step.skip_binder().self_ty())?;
-    is_nil(tcx, payload).then_some(variant)
+    let (variant, payload) = cx.dispatch_step_payload(asked_parts(cx, step).owner)?;
+    cx.is_nil(payload).then_some(variant)
 }
 
 /// `cause`, a sub-cause below a dispatch step to the fieldless variant `variant`, with each hop's
@@ -296,11 +293,11 @@ pub fn cache_if_complete(cache: &ResolveCache, key: NodeKey, result: SubResult) 
 /// `result` with the dispatch hop of `erased` before each cause, when `erased` is a dispatch walk's
 /// step whose cause is its own, such as its variant's associated type, rather than a child's.
 pub fn with_own_dispatch_hop<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     mut result: SubResult,
 ) -> SubResult {
-    if let Some(hop) = dispatch_step_hop(tcx, erased) {
+    if let Some(hop) = dispatch_step_hop(cx, erased) {
         for cause in &mut result.causes {
             cause
                 .path

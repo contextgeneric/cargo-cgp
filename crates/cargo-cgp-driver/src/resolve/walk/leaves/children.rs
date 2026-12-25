@@ -119,7 +119,7 @@ pub fn select_children<'tcx>(
     // A bare owned `#[implicit]` read of a non-`Copy` field states its cause at `CopyField`'s impl.
     if let Some(cause) = cx.copied_field_not_copy(leaf_ref, &failing) {
         let leaf = Leaf::CopiedFieldNotCopy(cause);
-        return NodeStep::Complete(cause_result(tcx, erased, context, leaf, self_fp));
+        return NodeStep::Complete(cause_result(cx, erased, context, leaf, self_fp));
     }
     // An impl the obligation's `Self` can never use. At the walk's root, the seed is itself the
     // cause. rustc's diagnostic already names it with its helps, so the walk finds nothing. Below
@@ -237,7 +237,7 @@ pub fn result_without_unmet_clause<'tcx>(
     // hand-written `DelegateComponent` impl leaves out.
     if let Some(cause) = cx.wiring_without_provider_for(failing, context) {
         let leaf = Leaf::WiringWithoutProviderFor(cause);
-        return cause_result(tcx, erased, context, leaf, self_fp);
+        return cause_result(cx, erased, context, leaf, self_fp);
     }
     // Matched an impl, yet every trait-clause `where`-obligation holds: the fault is a projection
     // the trait-clause walk cannot see: a `HasField::Value` mismatch (a field present with the

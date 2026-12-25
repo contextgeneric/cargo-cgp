@@ -68,6 +68,8 @@ These are the questions:
 - **Types that nothing settles:** `CanRecognizeOpenType` asks whether a requirement is on a type
   that a call leaves open, and `CanRecognizeTypeError` whether it is on one that another error
   spoiled.
+- **Steps to the cause:** `CanLabelObligation` asks what a requirement reads as in the chain that
+  `cargo-cgp` prints, which leaves out the steps of CGP's machinery.
 
 In `cargo-cgp` itself, the context holds the compiler's handle, and a provider reads the answer from
 there.

@@ -1,16 +1,23 @@
 //! The human-readable label each dependency-path predicate renders as.
 
 use cargo_cgp_cause::{DepNode, Subject};
+use cargo_cgp_facts::{
+    CanReadBoundParts as _, CanReadDispatchStep as _, CanReadDispatchWalk as _,
+    CanReadTraitRef as _, HasObligationType, HasTyType,
+};
 use cargo_cgp_item_names::{
     CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
     REDIRECT_LOOKUP_TYPE,
 };
+use cargo_cgp_walk::{ObligationLabeler, ObligationLabelerComponent};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
+use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{is_data_list_recursion, partial_value, read_partial};
 use crate::resolve::label::render_ty;
 use crate::resolve::query::{
-    carries_wiring, dispatch_step_variant, dispatch_walk_method, is_cgp_item, is_consumer_trait,
+    HasTcx, carries_wiring, dispatch_walk_method, is_cgp_item, is_consumer_trait,
     is_namespace_lookup_trait, is_provider_trait,
 };
 
@@ -207,23 +214,38 @@ pub fn redirect_lookup_args<'tcx>(
 /// step's variant, when `child` is the variant's own bound rather than the walk's next step, or
 /// `None` otherwise, so a chain names only the variant whose bound fails.
 pub fn dispatch_hop<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
     child: ty::PolyTraitClause<'tcx>,
 ) -> Option<DepNode> {
-    if child.skip_binder().def_id() == pred.skip_binder().def_id() {
+    let trait_of = |obligation| cx.bound_parts(cx.trait_ref_of(obligation)).trait_did;
+    if trait_of(child) == trait_of(pred) {
         return None;
     }
-    dispatch_step_hop(tcx, pred)
+    dispatch_step_hop(cx, pred)
 }
 
 /// The hop of the dispatch walk's step `pred`, the dispatch of the walk's method to the step's
 /// variant, or `None` when `pred` is not a walk's step.
 pub fn dispatch_step_hop<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
 ) -> Option<DepNode> {
-    let method = dispatch_walk_method(tcx, pred.skip_binder().def_id())?;
-    let variant = dispatch_step_variant(tcx, pred.skip_binder().self_ty())?;
+    let step = cx.bound_parts(cx.trait_ref_of(pred));
+    let method = cx.dispatch_walk_method(step.trait_did)?;
+    let (variant, _) = cx.dispatch_step_payload(step.owner)?;
     Some(DepNode::Dispatch { method, variant })
+}
+
+/// Names the requirement by the kind of its trait, as [`label_for`] does.
+#[cgp_impl(new LabelByTrait)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
+    HasTyType.{Ty = Ty<'tcx>},
+)]
+impl<'tcx> ObligationLabeler {
+    fn label_obligation(&self, obligation: Obligation, context: Ty) -> Option<DepNode> {
+        label_for(self.tcx(), obligation, context)
+    }
 }

@@ -4,6 +4,7 @@
 
 mod context;
 mod identity;
+mod label;
 mod machinery;
 mod unsettled;
 
@@ -14,6 +15,7 @@ pub use identity::{
     LifetimeEraserComponent, NodeKeyBuilder, NodeKeyBuilderComponent, NodeKeyTypeProvider,
     NodeKeyTypeProviderComponent, ObligationFingerprinter, ObligationFingerprinterComponent,
 };
+pub use label::{CanLabelObligation, ObligationLabeler, ObligationLabelerComponent};
 pub use machinery::{
     CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup,
     FieldAccessRecognizer, FieldAccessRecognizerComponent, ProviderCheckRecognizer,

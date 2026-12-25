@@ -3,14 +3,16 @@
 
 use cargo_cgp_facts::{CanBuildObligation as _, ProjectionMismatch};
 use cargo_cgp_leaf::Leaf;
-use cargo_cgp_walk::{CanFingerprint as _, CanRecognizeOpenType as _, CanRecognizeTypeError as _};
+use cargo_cgp_walk::{
+    CanFingerprint as _, CanLabelObligation as _, CanRecognizeOpenType as _,
+    CanRecognizeTypeError as _,
+};
 use rustc_data_structures::fingerprint::Fingerprint;
-use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_middle::ty::{self, Ty};
 
 use crate::resolve::cache::SubResult;
 use crate::resolve::classify::classify_leaf;
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::label::label_for;
 use crate::resolve::query::RustcFactTypes;
 
 /// Build the sub-result for a terminal leaf `leaf_ref` (a `HasField`, an impl-less bound, or a
@@ -25,7 +27,6 @@ pub fn terminal_result<'tcx>(
     context: Ty<'tcx>,
     self_fp: Fingerprint,
 ) -> SubResult {
-    let tcx = cx.tcx;
     // A leaf still carrying one of the seed's unknown-parameter placeholders (the call-site
     // anchor's stand-in for a call's inferred input) is a bound on a type the recovery could not
     // know, so it is dropped rather than reported as a fabricated `_: Send`.
@@ -41,7 +42,7 @@ pub fn terminal_result<'tcx>(
     // operation the cause is about rather than restating the cause alone.
     let hop = parent
         .is_none()
-        .then(|| label_for(tcx, erased, context))
+        .then(|| cx.label_obligation(erased, context))
         .flatten();
     SubResult::cause(hop, leaf, &[self_fp])
 }
@@ -49,13 +50,13 @@ pub fn terminal_result<'tcx>(
 /// Build the sub-result for a cause the node itself states, already classified as `leaf`: the node
 /// is a chain hop (its label, when it has one) and `leaf` ends the path.
 pub fn cause_result<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
     leaf: Leaf,
     self_fp: Fingerprint,
 ) -> SubResult {
-    SubResult::cause(label_for(tcx, erased, context), leaf, &[self_fp])
+    SubResult::cause(cx.label_obligation(erased, context), leaf, &[self_fp])
 }
 
 /// Build the sub-result for a projection mismatch: the impl matched with every trait-clause
@@ -70,7 +71,6 @@ pub fn projection_result<'tcx>(
     mismatch: ProjectionMismatch<RustcFactTypes<'tcx>>,
     self_fp: Fingerprint,
 ) -> SubResult {
-    let tcx = cx.tcx;
     let leaf_ref = mismatch.trait_ref;
     let leaf_poly = cx.obligation_of(leaf_ref);
     if cx.holds_open_type(leaf_poly) || cx.holds_type_error(leaf_poly) {
@@ -81,7 +81,7 @@ pub fn projection_result<'tcx>(
     };
     // The leaf's own obligation is covered too, so a reuse of this node is checked against it.
     SubResult::cause(
-        label_for(tcx, erased, context),
+        cx.label_obligation(erased, context),
         leaf,
         &[self_fp, cx.fingerprint(leaf_poly)],
     )
