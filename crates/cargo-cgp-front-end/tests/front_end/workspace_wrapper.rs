@@ -1,5 +1,4 @@
-//! Tests for the replaced-wrapper warning
-//! ([`cargo_cgp_front_end::workspace_wrapper_warning`]).
+//! Tests for the replaced-wrapper warning ([`cargo_cgp_front_end::workspace_wrapper_warning`]).
 
 use std::ffi::OsStr;
 use std::path::Path;

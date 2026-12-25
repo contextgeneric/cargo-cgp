@@ -1,5 +1,4 @@
-//! Tests for building the dynamic-library search path
-//! ([`cargo_cgp_front_end::dylib_search_path`]).
+//! Tests for building the dynamic-library search path ([`cargo_cgp_front_end::dylib_search_path`]).
 
 use std::ffi::OsString;
 use std::path::Path;

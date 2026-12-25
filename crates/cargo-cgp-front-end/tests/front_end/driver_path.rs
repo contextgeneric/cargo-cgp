@@ -1,5 +1,5 @@
-//! Tests for locating the driver
-//! ([`cargo_cgp_front_end::locate_driver`]) and naming it in messages.
+//! Tests for locating the driver ([`cargo_cgp_front_end::locate_driver`]) and naming it in
+//! messages.
 
 use std::ffi::{OsStr, OsString};
 use std::fs;

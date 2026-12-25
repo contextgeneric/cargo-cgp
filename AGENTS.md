@@ -59,7 +59,7 @@ Read how the tool works and what CGP's errors are before changing either:
 
 The tool reads `cgp` and the skill describes the tool, so each dependency runs one way:
 
-- Keep the code dependency one-way: `cargo-cgp` reads `cgp`, never the reverse.
+- Keep the code dependency one-way: `cargo-cgp` uses `cgp` and `cgp-crates`, never the reverse.
 - Check whether the skill still describes the tool correctly when a command, flag, or reshaped class
   changes.
 

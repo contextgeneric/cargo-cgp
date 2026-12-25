@@ -1,5 +1,5 @@
-//! Tests for the front-end's message forms ([`cargo_cgp_front_end::error_report`] and the
-//! forms beside it).
+//! Tests for the front-end's message forms ([`cargo_cgp_front_end::error_report`] and the forms
+//! beside it).
 
 use anyhow::Context;
 use cargo_cgp_front_end::{
