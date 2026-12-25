@@ -1,4 +1,4 @@
-//! Tests for locating the driver ([`cargo_cgp_front_end::locate_driver`]) and naming it in
+//! Tests for locating the driver ([`cargo_cgp_front_end::CanLocateDriver`]) and naming it in
 //! messages.
 
 use std::ffi::{OsStr, OsString};
@@ -6,7 +6,9 @@ use std::fs;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 
-use cargo_cgp_front_end::{DriverLocation, DriverOrigin, locate_driver};
+use cargo_cgp_front_end::{CanLocateDriver as _, DriverLocation, DriverOrigin};
+
+use crate::front_end::support::OsFrontEnd;
 
 const DRIVER: &str = "cargo-cgp-driver";
 
@@ -55,7 +57,7 @@ fn the_override_wins() {
     let front_end = scratch("override");
     with_driver(&front_end);
 
-    let located = locate_driver(
+    let located = OsFrontEnd.locate_driver(
         Some(OsString::from("/opt/driver")),
         Some(&front_end),
         None,
@@ -82,7 +84,7 @@ fn a_sibling_comes_before_path() {
     with_driver(&elsewhere);
 
     let path_var = std::env::join_paths([&elsewhere]).unwrap();
-    let located = locate_driver(None, Some(&front_end), Some(&path_var), DRIVER);
+    let located = OsFrontEnd.locate_driver(None, Some(&front_end), Some(&path_var), DRIVER);
     assert_eq!(located.path, sibling);
     assert_eq!(located.origin, DriverOrigin::Sibling);
     assert_eq!(
@@ -102,7 +104,7 @@ fn path_is_searched_when_no_sibling_exists() {
     let found = with_driver(&elsewhere);
 
     let path_var = std::env::join_paths([&empty, &elsewhere]).unwrap();
-    let located = locate_driver(None, Some(&front_end), Some(&path_var), DRIVER);
+    let located = OsFrontEnd.locate_driver(None, Some(&front_end), Some(&path_var), DRIVER);
     assert_eq!(located.path, found);
     assert_eq!(located.origin, DriverOrigin::Path);
     assert_eq!(
@@ -120,7 +122,7 @@ fn a_driver_found_nowhere_keeps_the_bare_name() {
     let empty = scratch("missing-path");
 
     let path_var = std::env::join_paths([&empty]).unwrap();
-    let located = locate_driver(None, Some(&front_end), Some(&path_var), DRIVER);
+    let located = OsFrontEnd.locate_driver(None, Some(&front_end), Some(&path_var), DRIVER);
     assert_eq!(located.path, PathBuf::from(DRIVER));
     assert_eq!(located.origin, DriverOrigin::Missing);
     assert_eq!(

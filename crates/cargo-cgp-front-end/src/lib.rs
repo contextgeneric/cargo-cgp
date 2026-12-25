@@ -20,9 +20,11 @@ mod update;
 pub use args::{strip_subcommand, utf8_args};
 pub use config::PINNED_TOOLCHAIN;
 pub use effect::{
-    CanLocateSelf, CanReadEnv, CanReadEnvText, CanRunProcess, EnvReader, EnvReaderComponent,
-    LocateCurrentExe, OutputMode, ProcessOutput, ProcessRequest, ProcessRunner,
-    ProcessRunnerComponent, ReadOsEnv, RunOsProcess, SelfLocator, SelfLocatorComponent,
+    CanFindFile, CanLocateSelf, CanReadEnv, CanReadEnvText, CanRunProcess, CanStoreExpansion,
+    EnvReader, EnvReaderComponent, ExpansionStore, ExpansionStoreComponent, FileFinder,
+    FileFinderComponent, FindOsFile, LocateCurrentExe, OutputMode, ProcessOutput, ProcessRequest,
+    ProcessRunner, ProcessRunnerComponent, ReadOsEnv, RunOsProcess, SelfLocator,
+    SelfLocatorComponent, StoreExpansionInTemp,
 };
 pub use exit::exit_code;
 pub use expand::{
@@ -33,10 +35,10 @@ pub use help::{
     version_text,
 };
 pub use launch::{
-    CanFindSysroot, DYLIB_PATH_VAR, DriverLocation, DriverOrigin, FlagScan, PreflightFailure,
-    cargo_invocation, cgp_target_dir, dylib_search_path, evaluate, failure_message, format_stderr,
-    forwarded_config, forwarded_manifest_path, forwards_target_dir, judge_driver_answer,
-    locate_driver, metadata_query_args, parse_target_directory, scan_flag, split_forwarded,
+    CanFindSysroot, CanLocateDriver, DYLIB_PATH_VAR, DriverLocation, DriverOrigin, FlagScan,
+    PreflightFailure, cargo_invocation, cgp_target_dir, dylib_search_path, evaluate,
+    failure_message, format_stderr, forwarded_config, forwarded_manifest_path, forwards_target_dir,
+    judge_driver_answer, metadata_query_args, parse_target_directory, scan_flag, split_forwarded,
     sysroot_command, toolchain_failure, workspace_wrapper_warning,
 };
 pub use report::{

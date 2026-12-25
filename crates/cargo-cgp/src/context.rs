@@ -5,8 +5,8 @@ use std::io;
 use std::string::FromUtf8Error;
 
 use cargo_cgp_front_end::{
-    EnvReaderComponent, LocateCurrentExe, ProcessRunnerComponent, ReadOsEnv, RunOsProcess,
-    SelfLocatorComponent,
+    EnvReaderComponent, ExpansionStoreComponent, FileFinderComponent, FindOsFile, LocateCurrentExe,
+    ProcessRunnerComponent, ReadOsEnv, RunOsProcess, SelfLocatorComponent, StoreExpansionInTemp,
 };
 use cgp::core::error::{
     ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
@@ -24,6 +24,8 @@ delegate_components! {
 
         @cgp.core.error: UseAnyhowError,
         EnvReaderComponent: ReadOsEnv,
+        ExpansionStoreComponent: StoreExpansionInTemp,
+        FileFinderComponent: FindOsFile,
         ProcessRunnerComponent: RunOsProcess,
         SelfLocatorComponent: LocateCurrentExe,
     }
@@ -32,9 +34,11 @@ delegate_components! {
 check_components! {
     <'a> CargoCgp {
         EnvReaderComponent,
+        ErrorTypeProviderComponent,
+        ExpansionStoreComponent,
+        FileFinderComponent,
         ProcessRunnerComponent,
         SelfLocatorComponent,
-        ErrorTypeProviderComponent,
         [ErrorRaiserComponent, ErrorRaiserWithContextComponent]: [
             io::Error,
             FromUtf8Error,

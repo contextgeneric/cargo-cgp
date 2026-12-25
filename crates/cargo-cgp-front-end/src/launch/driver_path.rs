@@ -8,7 +8,7 @@ use anyhow::Context;
 use cgp::prelude::*;
 
 use crate::config::DRIVER_ENV;
-use crate::effect::{CanLocateSelf, CanReadEnv};
+use crate::effect::{CanFindFile, CanLocateSelf, CanReadEnv};
 
 /// Where the front-end found the driver it runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -55,28 +55,26 @@ impl DriverLocation {
 /// running front-end, else `PATH`; `driver_bin` gets the platform suffix here. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
 #[cgp_fn(CanFindDriver)]
-#[uses(CanReadEnv, CanLocateSelf)]
+#[uses(CanReadEnv, CanLocateSelf, CanLocateDriver)]
 pub fn driver_path(&self, driver_bin: &str) -> anyhow::Result<DriverLocation> {
     let file_name = format!("{driver_bin}{}", env::consts::EXE_SUFFIX);
     if let Some(explicit) = self.env_var(DRIVER_ENV) {
-        return Ok(locate_driver(Some(explicit), None, None, &file_name));
+        return Ok(self.locate_driver(Some(explicit), None, None, &file_name));
     }
 
     let current = self
         .current_exe()
         .context("failed to locate the running cargo-cgp executable")?;
     let path_var = self.env_var("PATH");
-    Ok(locate_driver(
-        None,
-        current.parent(),
-        path_var.as_deref(),
-        &file_name,
-    ))
+    Ok(self.locate_driver(None, current.parent(), path_var.as_deref(), &file_name))
 }
 
 /// The decision behind `CanFindDriver`, over its inputs: the override, the front-end's directory,
-/// and the `PATH` value. It reads the file system only to test whether a candidate file exists.
+/// and the `PATH` value. It asks the context only whether a candidate file exists.
+#[cgp_fn(CanLocateDriver)]
+#[uses(CanFindFile)]
 pub fn locate_driver(
+    &self,
     explicit: Option<OsString>,
     front_end_dir: Option<&Path>,
     path_var: Option<&OsStr>,
@@ -91,7 +89,7 @@ pub fn locate_driver(
 
     if let Some(sibling) = front_end_dir
         .map(|dir| dir.join(file_name))
-        .filter(|sibling| sibling.is_file())
+        .filter(|sibling| self.is_file(sibling))
     {
         return DriverLocation {
             path: sibling,
@@ -102,7 +100,7 @@ pub fn locate_driver(
     let on_path = path_var.and_then(|path_var| {
         env::split_paths(path_var)
             .map(|dir| dir.join(file_name))
-            .find(|candidate| candidate.is_file())
+            .find(|candidate| self.is_file(candidate))
     });
     match on_path {
         Some(path) => DriverLocation {

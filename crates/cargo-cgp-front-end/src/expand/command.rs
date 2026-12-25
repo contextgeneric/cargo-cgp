@@ -6,9 +6,8 @@ use anyhow::Context;
 use cargo_cgp_handshake::{EXPAND_FLAG, EXPAND_ITEM_FLAG};
 use cgp::prelude::*;
 
-use crate::effect::{CanRunProcess, OutputMode};
+use crate::effect::{CanRunProcess, CanStoreExpansion, OutputMode};
 use crate::expand::item::take_item;
-use crate::expand::output::{ExpansionDir, read_expansion};
 use crate::expand::profile::forwards_profile;
 use crate::help::{expand_help_text, is_help_flag};
 use crate::launch::{CanWrapCargo, split_forwarded};
@@ -17,7 +16,7 @@ use crate::stdout::{print_line, write_output};
 /// Expand one target's CGP macros through `cargo rustc` and print the result, returning the exit
 /// code to propagate; see `cgp-knowledge-base/cargo-cgp/implementation/expand-command.md`.
 #[cgp_fn(CanRunExpand)]
-#[uses(CanWrapCargo, CanRunProcess)]
+#[uses(CanWrapCargo, CanRunProcess, CanStoreExpansion)]
 pub fn run_expand(&self, forwarded_args: &[String]) -> anyhow::Result<i32> {
     // Answer a help request here rather than forwarding it: `cargo rustc --help` would describe
     // cargo's options and never mention `--item`, the one flag that is ours.
@@ -30,8 +29,9 @@ pub fn run_expand(&self, forwarded_args: &[String]) -> anyhow::Result<i32> {
 
     // A directory of this run's own, so nobody else can redirect the driver's write, and no
     // previous run's output can be printed. It is removed when it goes out of scope.
-    let directory =
-        ExpansionDir::create().context("failed to create a private directory for the expansion")?;
+    let directory = self
+        .create_expansion_dir()
+        .context("failed to create a private directory for the expansion")?;
     let output = directory.output_path();
 
     // Expansion needs no codegen, so build under the `check` profile unless the caller chose a
@@ -55,7 +55,7 @@ pub fn run_expand(&self, forwarded_args: &[String]) -> anyhow::Result<i32> {
         .run_process(&request, OutputMode::PassThrough)
         .context("failed to run `cargo rustc` (is cargo on PATH?)")?;
 
-    let expansion = read_expansion(&output);
+    let expansion = self.read_expansion(&output);
     match &expansion {
         Some(expansion) => {
             write_output(&mut io::stdout(), expansion)
