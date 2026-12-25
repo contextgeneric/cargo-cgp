@@ -1,0 +1,54 @@
+error[E0277]: the trait bound `for<'a> GreetByName: IsProviderFor<GreeterComponent, View<'a>>` is not satisfied
+  --> src/main.rs:48:27
+   |
+48 | check_components! { App { ViewerComponent } }
+   |                           ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `for<'a> IsProviderFor<GreeterComponent, View<'a>>` is not implemented for `GreetByName`
+  --> src/main.rs:20:16
+   |
+20 | #[cgp_impl(new GreetByName)]
+   |                ^^^^^^^^^^^
+help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally implemented for `GreetByName`
+  --> src/main.rs:21:1
+   |
+20 |   #[cgp_impl(new GreetByName)]
+   |   ----------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
+21 | / impl Greeter {
+22 | |     fn greet(&self, #[implicit] name: &str) {
+23 | |         let _ = name;
+24 | |     }
+25 | | }
+   | |_^
+note: required for `View<'a>` to implement `for<'a> IsProviderFor<GreeterComponent, View<'a>>`
+  --> src/main.rs:42:1
+   |
+42 | delegate_components! { <'a> View<'a> { GreeterComponent: GreetByName } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `View<'a>` to implement `for<'a> Greeter<View<'a>>`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `View<'a>` to implement `for<'a> CanGreet`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+16 | pub trait CanGreet {
+   |           ^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `ViewAll` to implement `IsProviderFor<ViewerComponent, App>`
+   = note: required for `App` to implement `CanUseComponent<ViewerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:48:1
+   |
+48 | check_components! { App { ViewerComponent } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
