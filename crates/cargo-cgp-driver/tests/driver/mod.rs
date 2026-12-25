@@ -39,7 +39,6 @@ pub mod local_enums;
 pub mod near_misses;
 pub mod order;
 pub mod owned_reads;
-pub mod partial_reads;
 pub mod pending;
 pub mod pipeline;
 pub mod placement;

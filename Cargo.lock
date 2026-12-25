@@ -250,6 +250,7 @@ dependencies = [
  "cargo-cgp-rustc-method-traits",
  "cargo-cgp-rustc-misdirected-impls",
  "cargo-cgp-rustc-namespaces",
+ "cargo-cgp-rustc-partial",
  "cargo-cgp-rustc-render",
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-spine",
@@ -674,6 +675,20 @@ dependencies = [
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-spine",
+ "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-partial"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-partial",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-impls",
+ "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-testing",
  "cgp",
 ]

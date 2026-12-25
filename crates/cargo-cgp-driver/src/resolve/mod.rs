@@ -16,7 +16,6 @@ pub mod cache;
 pub mod call_site;
 pub mod classify;
 mod ctx;
-pub mod data;
 pub mod label;
 mod overflow;
 pub mod query;

@@ -4,7 +4,7 @@ use cargo_cgp_facts::CanResolveProjection as _;
 use cargo_cgp_partial::{CanReadPartial as _, Marker, PartialKind, PartialMembers};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_partial::support::with_subject;
 
 /// A record and an enum of extensible data, and the type of a partial value of each: the builder
 /// without a field, the one with every field, and the extractors with every variant.

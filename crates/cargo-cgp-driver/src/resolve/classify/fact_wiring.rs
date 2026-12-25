@@ -1,5 +1,5 @@
 //! The wiring, on the compiler's context, of the facts whose readers are the leaf classifier's own,
-//! or the labels' and the extensible data's that it uses. The context's own module wires those that
+//! or those of the crates that it uses. The context's own module wires those that
 //! the `query` layer and the crates of readers below it answer.
 
 use cargo_cgp_bounds::{
@@ -39,6 +39,7 @@ use cargo_cgp_providers::{
     TraitNamerComponent, UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
+use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_render::RenderTyWithMacros;
 use cargo_cgp_wiring::{
     NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
@@ -61,7 +62,6 @@ use crate::resolve::classify::{
     SearchRegistrations, SearchTraitItems, SpellPathCons,
 };
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::data::ReadPresenceMarkers;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {

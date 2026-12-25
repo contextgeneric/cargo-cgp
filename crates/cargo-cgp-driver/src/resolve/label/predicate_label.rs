@@ -11,6 +11,7 @@ use cargo_cgp_rustc_data_traits::is_data_list_recursion;
 use cargo_cgp_rustc_dispatch_walks::dispatch_walk_method;
 use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cargo_cgp_rustc_namespaces::is_namespace_lookup_trait;
+use cargo_cgp_rustc_partial::{partial_value, read_partial};
 use cargo_cgp_rustc_render::render_ty;
 use cargo_cgp_rustc_wired_types::carries_wiring;
 use cargo_cgp_walk::{
@@ -18,8 +19,6 @@ use cargo_cgp_walk::{
 };
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
-
-use crate::resolve::data::{partial_value, read_partial};
 
 /// The human-readable label for one predicate in a dependency path, replacing each CGP wiring
 /// trait with the concept it stands for. Crucially it reads the **real** consumer and provider

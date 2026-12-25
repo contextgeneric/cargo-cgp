@@ -81,6 +81,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-method-traits",
     "crates/rustc/cargo-cgp-rustc-import-paths",
     "crates/rustc/cargo-cgp-rustc-ambiguous-names",
+    "crates/rustc/cargo-cgp-rustc-partial",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -325,6 +326,8 @@ cargo-cgp-rustc-method-traits = { version = "0.1.0", path = "crates/rustc/cargo-
 cargo-cgp-rustc-import-paths = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-import-paths" }
 # Which names of a program's types say too little without their module.
 cargo-cgp-rustc-ambiguous-names = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-ambiguous-names" }
+# The fields that a builder holds and the variants that an extractor has left, read from its type.
+cargo-cgp-rustc-partial = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-partial" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.
