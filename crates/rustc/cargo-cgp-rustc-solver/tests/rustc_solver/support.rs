@@ -3,16 +3,17 @@
 use cargo_cgp_facts::{
     BoundPartsReaderComponent, CanResolveProjection as _, DefIdTypeProviderComponent,
     HoldsCheckerComponent, HoldsUnderCheckerComponent, ImplObligationReaderComponent,
-    ObligationBuilderComponent, ObligationTypeProviderComponent, ProjectionResolverComponent,
-    ProviderContextReaderComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
-    TyTypeProviderComponent,
+    ObligationTypeProviderComponent, ProjectionResolverComponent, ProviderContextReaderComponent,
+    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
 };
-use cargo_cgp_rustc_handle::{BindBound, ReadBoundParts, ReadContextArgument};
+use cargo_cgp_rustc_handle::{ReadBoundParts, ReadContextArgument};
 use cargo_cgp_rustc_solver::{
-    AskSolver, AskSolverUnder, MatchImplHeader, NormalizeProjection, SkipObligationBinder,
+    AskSolver, AskSolverUnder, CheckProjectionsOfImpl, MatchImplHeader, NormalizeProjection,
+    SkipObligationBinder,
 };
 use cargo_cgp_rustc_testing::bound_on;
 pub use cargo_cgp_rustc_testing::trait_named;
+use cargo_cgp_walk::ProjectionMismatchFinderComponent;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -32,12 +33,12 @@ delegate_components! {
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         BoundPartsReaderComponent: ReadBoundParts,
         ProviderContextReaderComponent: ReadContextArgument,
-        ObligationBuilderComponent: BindBound,
         HoldsCheckerComponent: AskSolver,
         HoldsUnderCheckerComponent: AskSolverUnder,
         ProjectionResolverComponent: NormalizeProjection,
         ImplObligationReaderComponent: MatchImplHeader,
         TraitRefReaderComponent: SkipObligationBinder,
+        ProjectionMismatchFinderComponent: CheckProjectionsOfImpl,
     }
 }
 

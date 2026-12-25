@@ -1,12 +1,14 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_facts::{
-    BoundPartsReaderComponent, DefIdTypeProviderComponent, ParamRecognizerComponent,
+    BoundPartsReaderComponent, DefIdTypeProviderComponent, ObligationBuilderComponent,
+    ObligationTypeProviderComponent, ParamRecognizerComponent, ProviderContextReaderComponent,
     TraitParamListerComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
     TypeNamerComponent, TypeParamNamerComponent,
 };
 use cargo_cgp_rustc_handle::{
-    NameParamByKind, NameTypeByDefinition, ReadBoundParts, ReadTraitGenerics, RecognizeParamByKind,
+    BindBound, NameParamByKind, NameTypeByDefinition, ReadBoundParts, ReadContextArgument,
+    ReadTraitGenerics, RecognizeParamByKind,
 };
 pub use cargo_cgp_rustc_testing::trait_named;
 use cgp::prelude::*;
@@ -29,7 +31,10 @@ delegate_components! {
         ParamRecognizerComponent: RecognizeParamByKind,
         TypeParamNamerComponent: NameParamByKind,
         TraitParamListerComponent: ReadTraitGenerics,
+        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         BoundPartsReaderComponent: ReadBoundParts,
+        ProviderContextReaderComponent: ReadContextArgument,
+        ObligationBuilderComponent: BindBound,
     }
 }
 

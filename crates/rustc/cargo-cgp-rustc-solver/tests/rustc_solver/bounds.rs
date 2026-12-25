@@ -1,35 +1,12 @@
-//! What the compiler's context answers about a bound on a provider, and about one over a lifetime.
+//! What the compiler's context answers about a bound over a lifetime.
 
 use cargo_cgp_facts::{
-    CanBuildObligation as _, CanReadBoundParts as _, CanReadImplObligations as _,
-    CanReadProviderContext as _, CanReadTraitRef as _,
+    CanReadBoundParts as _, CanReadImplObligations as _, CanReadProviderContext as _,
+    CanReadTraitRef as _,
 };
 use rustc_middle::ty::TypeVisitableExt as _;
 
-use crate::rustc_solver::support::{clause, obligation, trait_named, with_subject};
-
-// Property: a bound on a provider is an obligation for the first type that its trait takes, past a
-//   lifetime of the component, with every lifetime erased. A trait without a type has no context.
-#[test]
-fn a_bound_on_a_provider_names_its_context() {
-    let items = "pub struct Lent<'a>(pub &'a str);\n\
-                 #[cgp_component(BookReader)]\n\
-                 pub trait CanReadBook<'a, T> { fn read(&self, value: &'a T); }\n\
-                 pub struct ReadIt;\n\
-                 pub trait IsPriced {}";
-    let alias = "Subject = (ReadIt, Lent<'static>, u8)";
-    with_subject(items, alias, |cx, tuple, _| {
-        let types = tuple.tuple_fields();
-        let bound = obligation(cx, "BookReader", types);
-        let context = cx.provider_context(bound).expect("a context");
-        assert_eq!(context, cx.tcx.erase_and_anonymize_regions(types[1]));
-        assert_ne!(context, types[1], "the context has a lifetime");
-        let erased = cx.tcx.erase_and_anonymize_regions(bound);
-        assert_eq!(cx.trait_ref_of(cx.obligation_of(bound)), erased);
-        let without = obligation(cx, "IsPriced", &types[..1]);
-        assert_eq!(cx.provider_context(without), None);
-    });
-}
+use crate::rustc_solver::support::{clause, trait_named, with_subject};
 
 // Property: a lifetime that a requirement is generic over stays in the type that it is on, and in
 //   the context that it asks a provider to serve.
