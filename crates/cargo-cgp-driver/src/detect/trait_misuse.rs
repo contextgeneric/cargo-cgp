@@ -136,7 +136,9 @@ impl<'tcx> MisusedDependencyRecognizer {
 /// shape that
 /// [`ClassifyProviderTraitInUses`](cargo_cgp_trait_misuse::ClassifyProviderTraitInUses) takes,
 /// without its context. A call of the paired consumer trait's method in that impl then fails as a
-/// consequence of that one mistake.
+/// consequence of that one mistake. `false` for an impl of another crate.
+///
+/// Precondition: `impl_did` is an item, such as an impl, and `provider_did` a trait.
 pub fn names_provider_trait_in_uses(tcx: TyCtxt<'_>, impl_did: DefId, provider_did: DefId) -> bool {
     let Some(local) = impl_did.as_local() else {
         return false;

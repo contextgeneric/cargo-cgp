@@ -96,8 +96,9 @@ pub mod param_bound_types {
 pub trait CanListParamImpls {
     /// Every trait impl of this crate that declares a parameter of its own on exactly the bytes of
     /// `span`, with the first such parameter. A macro that copies the parameters of an entry or of
-    /// a provider's impl puts each copy on the place of the original, so one place can give
-    /// several impls. Those of a loop's entries, which share its variables, are among them.
+    /// a provider's impl puts each copy on the place of the original, so one place can give several
+    /// impls. Those of a loop's entries, which share its variables, are among them. The impls stand
+    /// in the order of the crate's items.
     fn impls_with_param_at(&self, span: Span) -> Vec<ParamImpl>;
 }
 

@@ -32,7 +32,8 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upca
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol, sym};
 
-/// What is around the expression `expr`.
+/// What is around the expression `expr`: the function, through any closure, and the trait impl
+/// around it.
 fn body_site<'tcx>(tcx: TyCtxt<'tcx>, expr: HirId) -> BodySite<RustcFactTypes<'tcx>> {
     let owner = tcx.hir_enclosing_body_owner(expr).to_def_id();
     BodySite::<RustcFactTypes<'tcx>> {
@@ -107,7 +108,7 @@ impl<'tcx> ErrorCallLister {
 }
 
 /// Which call `callee` makes, when it is a qualified path to a function of one of `cgp-error`'s
-/// traits.
+/// traits. `None` for any other callee, and for a raise whose source type the path names.
 fn error_call_kind(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> Option<ErrorCallKind> {
     let ExprKind::Path(QPath::Resolved(Some(_), path)) = callee.kind else {
         return None;
@@ -299,7 +300,9 @@ fn log_value_cast<'tcx>(
 
 /// The type of a log field's value. A parameter of the function around it takes its declared input,
 /// which keeps an abstract type that `#[use_type]` writes. Any other expression, a closure's
-/// parameter included, takes the type the typer reads.
+/// parameter included, takes the type the typer reads. `None` when the typer reads none, or leaves
+/// part of it unknown. Lifetimes are erased, except one that the function's signature binds, which
+/// stays inside a parameter's type.
 fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, value: &Expr<'tcx>) -> Option<Ty<'tcx>> {
     let owner = tcx.hir_enclosing_body_owner(value.hir_id);
     if let ExprKind::Path(QPath::Resolved(None, path)) = value.kind

@@ -64,8 +64,10 @@ impl<'tcx> OrphanTriggerReader {
 }
 
 /// Every local impl of a foreign namespace-lookup trait for a foreign key, given with its trait and
-/// its key. The orphan rule rejects each, apart from one for a key that [`is_local_type`] does not
-/// count as local but the rule does.
+/// its key, in the order of [`local_trait_impls`]. An impl of `DelegateComponent`, one for a bare
+/// type parameter, and one with a local type among the trait's arguments are left out. The orphan
+/// rule rejects each that is listed, apart from one for a key that [`is_local_type`] does not count
+/// as local but the rule does.
 fn orphan_impls(tcx: TyCtxt<'_>) -> Vec<(DefId, DefId, Ty<'_>)> {
     let mut impls = Vec::new();
     for local in local_trait_impls(tcx) {
@@ -125,7 +127,8 @@ fn is_local_type(ty: Ty<'_>) -> bool {
 /// Which construct generated the impl, read from its own machinery type parameter: a
 /// `cgp_namespace!` re-open names it `__Table__`, while a `#[default_impl]`/`#[prefix]`
 /// registration names it `__Components__`. The name is a reserved identifier the CGP macros emit,
-/// so it is a reliable, `DefId`-independent discriminator.
+/// so it is a reliable, `DefId`-independent discriminator. An impl with neither, which the program
+/// wrote, reads as a registration.
 fn orphan_trigger(tcx: TyCtxt<'_>, impl_did: DefId) -> OrphanTrigger {
     let is_table = tcx.generics_of(impl_did).own_params.iter().any(|param| {
         matches!(param.kind, ty::GenericParamDefKind::Type { .. })

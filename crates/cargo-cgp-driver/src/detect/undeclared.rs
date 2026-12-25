@@ -149,7 +149,8 @@ impl<'tcx> TraitBoundPrinter {
     }
 }
 
-/// The arguments that `call` writes, without the receiver of a method.
+/// The arguments that `call` writes, without the receiver of a method. There are none for an
+/// expression that is no call.
 fn call_arguments<'tcx>(tcx: TyCtxt<'tcx>, call: HirId) -> &'tcx [Expr<'tcx>] {
     match tcx.hir_expect_expr(call).kind {
         ExprKind::MethodCall(_, _, args, _) | ExprKind::Call(_, args) => args,

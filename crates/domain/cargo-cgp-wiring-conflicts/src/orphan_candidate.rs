@@ -33,7 +33,8 @@ pub mod orphan_candidate_types {
 pub trait CanListOrphanCandidates {
     /// Every local impl of a foreign namespace-lookup trait for a foreign key, with no local type
     /// among the trait's arguments, whether a macro generated the impl or the program wrote it. An
-    /// impl for a bare type parameter registers no key, so it is left out.
+    /// impl for a bare type parameter registers no key, so it is left out. The impls stand in the
+    /// order of the crate's items.
     ///
     /// A type counts as local when this crate defines it, also behind references. The orphan rule
     /// counts more: a `Box` or a `Pin` of a local type, and the object of a local trait. So the

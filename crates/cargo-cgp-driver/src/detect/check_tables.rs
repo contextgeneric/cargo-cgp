@@ -132,7 +132,9 @@ impl<'tcx> PassingParamsLister {
 
 /// The `Params` of each `IsProviderFor` impl whose component and context unify with the check's,
 /// fully resolved (a provider generic over every parameter offers none), and kept only when
-/// `Context: CanUseComponent<Marker, Params>` holds in the check impl's environment.
+/// `Context: CanUseComponent<Marker, Params>` holds in the check impl's environment. An impl for
+/// the unit parameters offers none. There are none at all for an impl whose trait is no check
+/// trait, and in a program without `IsProviderFor`.
 fn passing_params<'tcx>(
     tcx: TyCtxt<'tcx>,
     check: &CheckImpl<RustcFactTypes<'tcx>>,

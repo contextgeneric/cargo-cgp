@@ -40,7 +40,8 @@ pub trait CanFindCheckImpls {
     ///
     /// Several checks can stand at one place, as the two of `ShowerComponent` in the entry
     /// `[ShowerComponent, ReaderComponent]: [u8, String]` do. Each check of an entry that names no
-    /// parameters stands alone at its key.
+    /// parameters stands alone at its key. The first check is of the check trait that the source
+    /// declares first, and among the impls of that trait the first written.
     ///
     /// A table with `#[check_providers]` checks its providers and not a context, so its impls are
     /// left out.
