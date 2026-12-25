@@ -59,6 +59,8 @@ These are the questions:
 - **CGP's own traits:** `CanRecognizeTableLookup` asks whether a trait looks an entry up in a type's
   wiring, `CanRecognizeProviderCheck` whether it only checks that a provider can be used, and
   `CanRecognizeFieldAccess` whether it reads a field.
+- **Contexts:** `CanRecognizeContext` asks whether a type can have wiring of its own, so that a
+  requirement on it is followed there.
 - **Nodes that it has met:** `CanEraseLifetimes` leaves out what two equal requirements may differ
   in. `CanFingerprint` gives a short stand-in for a requirement, by which the walk notices that it
   meets one again. `CanBuildNodeKey` gives the key by which the walk keeps what it found below a

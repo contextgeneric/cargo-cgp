@@ -1,16 +1,17 @@
 //! The wiring, on the compiler's context, of the facts that the walk alone asks.
 
 use cargo_cgp_walk::{
-    FieldAccessRecognizerComponent, FingerprintTypeProviderComponent, LifetimeEraserComponent,
-    NodeKeyBuilderComponent, NodeKeyTypeProviderComponent, ObligationFingerprinterComponent,
-    OpenTypeRecognizerComponent, ProviderCheckRecognizerComponent, TableLookupRecognizerComponent,
-    TypeErrorRecognizerComponent,
+    ContextRecognizerComponent, FieldAccessRecognizerComponent, FingerprintTypeProviderComponent,
+    LifetimeEraserComponent, NodeKeyBuilderComponent, NodeKeyTypeProviderComponent,
+    ObligationFingerprinterComponent, OpenTypeRecognizerComponent,
+    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TypeErrorRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 
 use crate::resolve::cache::NodeKey;
 use crate::resolve::ctx::RustcCx;
+use crate::resolve::query::RecognizeContextAdt;
 use crate::resolve::walk::{
     EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, RecognizeCheckTraits,
     RecognizeDelegateComponent, RecognizeHasField,
@@ -28,6 +29,7 @@ delegate_components! {
         NodeKeyBuilderComponent: HashNode,
         OpenTypeRecognizerComponent: FindPlaceholder,
         TypeErrorRecognizerComponent: FindErrorType,
+        ContextRecognizerComponent: RecognizeContextAdt,
     }
 }
 
@@ -43,5 +45,6 @@ check_components! {
         NodeKeyBuilderComponent,
         OpenTypeRecognizerComponent,
         TypeErrorRecognizerComponent,
+        ContextRecognizerComponent,
     }
 }

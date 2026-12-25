@@ -2,10 +2,11 @@
 
 use cargo_cgp_facts::{HasTyType, LocalTypeRecognizer, LocalTypeRecognizerComponent};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
+use cargo_cgp_walk::{ContextRecognizer, ContextRecognizerComponent};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
-use crate::resolve::query::{find_cgp_trait, is_provider_trait, owner_has_impl_of};
+use crate::resolve::query::{HasTcx, find_cgp_trait, is_provider_trait, owner_has_impl_of};
 
 /// Whether `ty` is a struct, enum, or union defined in the crate being compiled. A context may also
 /// come from another crate ([`is_context_adt`]).
@@ -61,5 +62,15 @@ pub fn is_provider_struct(tcx: TyCtxt<'_>, ty: Ty<'_>) -> bool {
 impl<'tcx> LocalTypeRecognizer {
     fn is_local_type(&self, ty: Ty) -> bool {
         is_local_adt(ty)
+    }
+}
+
+/// Reads the type's crate and its wiring, as [`is_context_adt`] does.
+#[cgp_impl(new RecognizeContextAdt)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> ContextRecognizer {
+    fn can_be_context(&self, ty: Ty) -> bool {
+        is_context_adt(self.tcx(), ty)
     }
 }

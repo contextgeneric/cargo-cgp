@@ -1,9 +1,15 @@
 //! Resolving one node of the dependency graph, memoized at every node.
 
 use cargo_cgp_cause::{CanNameFieldlessVariant as _, ChainNode};
+use cargo_cgp_facts::{
+    CanFindProviderTrait as _, CanReadComponentKey as _, CanReadProviderContext as _,
+    CanReadTraitRef as _,
+};
 use cargo_cgp_leaf::RealLeaf;
+use cargo_cgp_partial::CanReadPartial as _;
 use cargo_cgp_walk::{
-    CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _, CanRecognizeTypeError as _,
+    CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _, CanRecognizeContext as _,
+    CanRecognizeTypeError as _,
 };
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use rustc_data_structures::fingerprint::Fingerprint;
@@ -12,13 +18,11 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::cache::{NodeKey, ResolveCache, SubCause, SubResult};
 use crate::resolve::ctx::RustcCx;
-use crate::resolve::data::read_partial;
 use crate::resolve::label::{dispatch_hop, dispatch_step_hop, label_for};
-use crate::resolve::query::{
-    dispatch_step_payload, is_consumer_trait, is_context_adt, is_nil, is_provider_trait,
-};
+use crate::resolve::query::{dispatch_step_payload, is_nil};
 use crate::resolve::walk::{
-    NodeStep, growing_lookup, is_has_field, provider_step, select_children, terminal_result,
+    NodeStep, asked_parts, growing_lookup, is_has_field, provider_step, select_children,
+    terminal_result,
 };
 
 /// Bound on how deep the dependency-graph walk descends before giving up, so a pathological or
@@ -53,7 +57,7 @@ pub fn resolve_node<'tcx>(
     if let Some(cut) = guard_cut(cx, erased, parent, prefix, depth) {
         return cut;
     }
-    let context = rooted_context(tcx, erased, context);
+    let context = rooted_context(cx, erased, context);
     let key = cx.node_key(erased, context);
     if let Some(cached) = reusable_cached(cx, &key, prefix) {
         return cached;
@@ -139,17 +143,16 @@ pub fn guard_cut<'tcx>(
 /// makes the target's missing entry read as missing wiring on the target. Without it, the target
 /// reads as "not a provider".
 pub fn rooted_context<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
 ) -> Ty<'tcx> {
-    let self_ty = erased.skip_binder().self_ty();
-    if self_ty != context
-        && ((is_context_adt(tcx, self_ty)
-            && is_consumer_trait(tcx, erased.skip_binder().trait_ref.def_id))
-            || is_forwarded_to_target(tcx, erased, context))
+    let asked = asked_parts(cx, erased);
+    if asked.owner != context
+        && ((cx.can_be_context(asked.owner) && cx.provider_trait_of(asked.trait_did).is_some())
+            || is_forwarded_to_target(cx, erased, context))
     {
-        self_ty
+        asked.owner
     } else {
         context
     }
@@ -160,18 +163,18 @@ pub fn rooted_context<'tcx>(
 /// partial value, as its `Self`.
 ///
 /// Postcondition: `true` only when `read_partial(context)` reads a partial value whose target is
-/// `erased`'s `Self`, and `erased`'s first type argument after `Self` is `context`.
+/// `erased`'s `Self`, and `erased` asks that provider to serve `context`.
 pub fn is_forwarded_to_target<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
 ) -> bool {
-    let trait_ref = erased.skip_binder().trait_ref;
-    is_provider_trait(tcx, trait_ref.def_id)
-        && trait_ref.args.types().nth(1) == Some(context)
-        && read_partial(tcx, context).is_some_and(|partial| {
-            tcx.erase_and_anonymize_regions(partial.target) == trait_ref.self_ty()
-        })
+    let asked = asked_parts(cx, erased);
+    cx.component_key_of(asked.trait_did).is_some()
+        && cx.provider_context(cx.trait_ref_of(erased)) == Some(context)
+        && cx
+            .read_partial(context)
+            .is_some_and(|partial| partial.target == asked.owner)
 }
 
 /// The cached result for `key`, when it may be reused under these ancestors.

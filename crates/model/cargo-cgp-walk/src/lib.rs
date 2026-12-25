@@ -2,10 +2,12 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
+mod context;
 mod identity;
 mod machinery;
 mod unsettled;
 
+pub use context::{CanRecognizeContext, ContextRecognizer, ContextRecognizerComponent};
 pub use identity::{
     CanBuildNodeKey, CanEraseLifetimes, CanFingerprint, FingerprintTypeProvider,
     FingerprintTypeProviderComponent, HasFingerprintType, HasNodeKeyType, LifetimeEraser,

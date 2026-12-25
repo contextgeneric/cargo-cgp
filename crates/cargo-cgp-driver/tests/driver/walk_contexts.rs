@@ -64,7 +64,7 @@ fn a_consumer_trait_is_about_its_own_context() {
             let above = cx.resolve_projection(parts[0]).unwrap_or(parts[0]);
             let about = cx.resolve_projection(parts[2]).unwrap_or(parts[2]);
             let node = clause(cx, name, parts[1].tuple_fields());
-            let found = rooted_context(cx.tcx, node, above);
+            let found = rooted_context(cx, node, above);
             assert_eq!(found, about, "`{name}` of `{types}` below `{above}`");
         });
     }

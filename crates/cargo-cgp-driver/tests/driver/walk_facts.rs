@@ -2,7 +2,7 @@
 
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_walk::{
-    CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _,
+    CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _, CanRecognizeContext as _,
     CanRecognizeFieldAccess as _, CanRecognizeOpenType as _, CanRecognizeProviderCheck as _,
     CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
 };
@@ -128,4 +128,30 @@ fn an_open_type_is_found_at_any_depth() {
             assert!(!cx.holds_type_error(node), "{node}");
         }
     });
+}
+
+// Property: a struct, an enum, or a union of the program can be a context, with wiring or without,
+//   and one of another crate can when some instance has wiring. A type without a definition cannot.
+#[test]
+fn a_type_can_be_a_context_by_its_definition_or_its_wiring() {
+    let items = "pub struct App;\n\
+                 pub enum Kind { One }\n\
+                 pub union Bits { pub byte: u8 }\n\
+                 pub struct KeyComponent;\n\
+                 delegate_components! { Vec<u8> { KeyComponent: App } }";
+    for (ty, expected) in [
+        ("App", true),
+        ("Kind", true),
+        ("Bits", true),
+        ("Vec<u8>", true),
+        ("Vec<App>", true),
+        ("Box<App>", false),
+        ("&'static App", false),
+        ("(App,)", false),
+        ("u8", false),
+    ] {
+        with_subject(items, &format!("Subject = {ty}"), |cx, subject, _| {
+            assert_eq!(cx.can_be_context(subject), expected, "`{ty}`");
+        });
+    }
 }
