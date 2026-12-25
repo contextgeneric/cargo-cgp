@@ -95,9 +95,8 @@ pub fn impl_where_obligations<'tcx>(
 /// - The clause is normalized.
 /// - The inference variables left after solving, a parameter the impl match left unconstrained,
 ///   become rigid placeholders, so the walk still descends the stage instead of hiding every cause
-///   past the first; the walk's filter of its
-///   leaves keeps one that depends on the unknown from being reported, as for the unknown input of
-///   a call that the walk starts from.
+///   past the first; the walk's filter of its leaves keeps one that depends on the unknown from
+///   being reported, as for the unknown input of a call that the walk starts from.
 ///
 /// The recovery and the placeholder steps change nothing in a clause with neither placeholders nor
 /// stray inference variables, the common concrete-input case.

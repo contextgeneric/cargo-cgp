@@ -65,7 +65,8 @@ The tool reads `cgp` and the skill describes the tool, so each dependency runs o
 
 ## Toolchain
 
-The driver links the compiler, so it builds only on the nightly the repository pins:
+The driver and the crates under `crates/rustc/` link the compiler, so they build only on the nightly
+the repository pins:
 
 - Build with the pinned nightly in [rust-toolchain.toml](rust-toolchain.toml), which carries
   `rustc-dev` and `llvm-tools`.
@@ -90,6 +91,8 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
 - Keep the front-end free of compiler linkage; only the driver and the crates under `crates/rustc/`
   link the compiler internals.
 - Keep the two binaries in the same directory, since the front-end locates the driver as its sibling.
+- Put a new reader of the compiler in a crate under `crates/rustc/`, which imports nothing of the
+  driver, and a decision over what it reads in a rustc-free crate.
 - Keep logic out of the `rustc_private` linkage, in a rustc-free crate: one of the small crates
   under `crates/text/`, `crates/model/`, or `crates/domain/`, or `cargo-cgp-expand`.
 - Give a new crate one subject, private modules, and a `lib.rs` that lists each name it publishes.

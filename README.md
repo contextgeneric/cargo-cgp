@@ -214,12 +214,13 @@ cargo test
 cargo test -p cargo-cgp-ui-tests --test ui -- --threads default --iterations 3
 ```
 
-The driver builds only with the pinned nightly that carries `rustc-dev`, so the first command needs
-the `nightly-2026-12-18` toolchain from `rust-toolchain.toml`, and CI installs that exact channel.
-`cargo test` includes the UI snapshot suite, which expects a sibling `cgp` checkout at `../cgp` and
-a sibling `cgp-crates` checkout at `../cgp-crates`, where one of its auxiliary crates finds an error
-backend. The last command runs the suite again with rustc's own thread count, three times over, to
-check that the output does not depend on the threads.
+The driver and the crates under `crates/rustc/` build only with the pinned nightly that carries
+`rustc-dev`, so the first command needs the `nightly-2026-12-18` toolchain from
+`rust-toolchain.toml`, and CI installs that exact channel. `cargo test` includes the UI snapshot
+suite, which expects a sibling `cgp` checkout at `../cgp` and a sibling `cgp-crates` checkout at
+`../cgp-crates`, where one of its auxiliary crates finds an error backend. The last command runs the
+suite again with rustc's own thread count, three times over, to check that the output does not
+depend on the threads.
 
 ## Learn more
 

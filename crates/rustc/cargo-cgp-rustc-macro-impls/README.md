@@ -38,8 +38,8 @@ recognizes the impl of a `#[cgp_builder]`. These two compare the name by which t
 macro. `is_from_macro_of_cgp` compares the macro's own definition, which also holds under a renaming
 import, and it needs the names of the program to be resolved.
 
-`context_param_span` finds the type parameter that the macros add to an impl for the context, which
-stands where the macro was called.
+`context_param_span` finds the type parameter that the macros add to an impl for the context, by its
+reserved name, `__Context__`. It stands where the macro was called.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
