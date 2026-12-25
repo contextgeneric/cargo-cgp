@@ -66,6 +66,7 @@ cargo-cgp-wiring-names = { workspace = true }
 # driver does.
 cargo-cgp-rustc-builder-steps = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
+cargo-cgp-rustc-dispatch-walks = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-impls = { workspace = true }
 cargo-cgp-rustc-macro-impls = { workspace = true }

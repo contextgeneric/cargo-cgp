@@ -38,6 +38,7 @@ use cargo_cgp_rustc_components::{
     ReadAbstractTypeImpls, ReadConsumerBlanket, ReadProviderBlanket, ReadProviderGenerics,
     SearchConsumerBlankets, SearchProviderBlankets,
 };
+use cargo_cgp_rustc_dispatch_walks::{ReadFirstVariant, ReadWalkName};
 use cargo_cgp_rustc_handle::{
     BindBound, NameItemByDefId, NameParamByKind, NameTypeByDefinition, ReadBoundParts,
     ReadContextArgument, ReadDefSpan, ReadRangeOfSpan, ReadSourceMap, ReadTraitGenerics,
@@ -60,9 +61,9 @@ use crate::resolve::cache::{RustcCache, RustcWalkTypes};
 use crate::resolve::query::{
     AskSolver, AskSolverUnder, DescribeKeyByShortestPath, DescribeKeyTrimmed, ListEntriesFromImpls,
     MatchImplHeader, NormalizeProjection, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased,
-    ReadCallsFromHir, ReadDelegateItem, ReadFirstVariant, ReadWalkName, RecognizeLocalAdt,
-    RecognizeNamespaceByImpls, RecognizeRedirectLookup, RenderRedirectPath, ResolveForwarding,
-    SearchModules, SearchTraitsWithMethod, SkipObligationBinder,
+    ReadCallsFromHir, ReadDelegateItem, RecognizeLocalAdt, RecognizeNamespaceByImpls,
+    RecognizeRedirectLookup, RenderRedirectPath, ResolveForwarding, SearchModules,
+    SearchTraitsWithMethod, SkipObligationBinder,
 };
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the

@@ -9,10 +9,8 @@
 
 mod blanket_trait;
 mod context;
-mod dispatch_walk;
 mod namespace_trait;
 
 pub use blanket_trait::*;
 pub use context::*;
-pub use dispatch_walk::*;
 pub use namespace_trait::*;

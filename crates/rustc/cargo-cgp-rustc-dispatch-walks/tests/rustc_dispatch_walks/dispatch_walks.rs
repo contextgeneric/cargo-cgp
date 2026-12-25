@@ -3,7 +3,7 @@
 use cargo_cgp_facts::{CanReadDispatchStep as _, CanReadDispatchWalk as _};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_dispatch_walks::support::{trait_named, with_subject};
 
 // Property: the walk of each method leads to that method, from both macros, and another trait to
 //   none, one that only takes the name of a walk included.
