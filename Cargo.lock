@@ -225,9 +225,9 @@ dependencies = [
  "cargo-cgp-entry-generics",
  "cargo-cgp-errors",
  "cargo-cgp-expand",
- "cargo-cgp-explain-footer",
  "cargo-cgp-facts",
  "cargo-cgp-fields",
+ "cargo-cgp-flush",
  "cargo-cgp-getters",
  "cargo-cgp-item-names",
  "cargo-cgp-leaf",
@@ -375,6 +375,26 @@ dependencies = [
  "cargo-cgp-facts",
  "cargo-cgp-leaf-case",
  "cargo-cgp-phrase",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-flush"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-buffer",
+ "cargo-cgp-cause",
+ "cargo-cgp-diagnosis-plan",
+ "cargo-cgp-explain-footer",
+ "cargo-cgp-fields",
+ "cargo-cgp-leaf",
+ "cargo-cgp-plan",
+ "cargo-cgp-postprocess",
+ "cargo-cgp-rustc-diag",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-strip-paths",
+ "cargo-cgp-text-pass",
+ "cargo-cgp-wording-wiring",
  "cgp",
 ]
 

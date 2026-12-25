@@ -7,7 +7,7 @@
 //! codes all survive is rewritten identically, and a footer that names no code the rebuild can read
 //! is left exactly as written.
 
-use cargo_cgp_driver::emitter::rebuild_explain_footers;
+use cargo_cgp_flush::rebuild_explain_footers;
 use rustc_errors::codes::{E0277, E0308, E0599};
 use rustc_errors::{DiagInner, DiagMessage, ErrCode, Level};
 

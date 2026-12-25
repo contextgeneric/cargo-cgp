@@ -3,7 +3,7 @@
 //! Each test builds its diagnostics over one in-memory source file, so their carets fall on known
 //! lines, and checks which blocks survive and how the first one is labelled.
 
-use cargo_cgp_driver::emitter::merge_repeats;
+use cargo_cgp_flush::merge_repeats;
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
 use cargo_cgp_rustc_testing::with_source;
 use rustc_errors::codes::{E0277, E0308};

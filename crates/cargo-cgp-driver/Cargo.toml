@@ -111,11 +111,11 @@ cargo-cgp-rustc-wiring-conflicts = { workspace = true }
 cargo-cgp-rustc-wiring-entries = { workspace = true }
 # The parts of the emitter, each of a single subject. They link the compiler as well.
 cargo-cgp-buffer = { workspace = true }
+cargo-cgp-flush = { workspace = true }
 # The text crates that the driver calls itself, each of a single subject.
 cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-coded-header = { workspace = true }
 cargo-cgp-dedup = { workspace = true }
-cargo-cgp-explain-footer = { workspace = true }
 cargo-cgp-item-names = { workspace = true }
 cargo-cgp-macro-names = { workspace = true }
 cargo-cgp-missing-field = { workspace = true }

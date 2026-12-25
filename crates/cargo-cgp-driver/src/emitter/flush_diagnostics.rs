@@ -1,13 +1,13 @@
 //! The flush of what the emitter's core holds.
 
 use cargo_cgp_buffer::{BufEntry, settle_pending};
+use cargo_cgp_flush::CanRenderBuffer;
 use cargo_cgp_order::Spanless;
 use cgp::prelude::*;
 use rustc_errors::emitter::Emitter;
 
 use crate::emitter::emitter_core::{EmitterCore, HasEmitterCoreType};
 use crate::emitter::fallback::render_or_untransformed;
-use crate::emitter::flush::CanRenderBuffer;
 use crate::emitter::order::sort_canonically;
 
 /// Emit the buffered diagnostics, in the canonical order ([`sort_canonically`]). If the rendering

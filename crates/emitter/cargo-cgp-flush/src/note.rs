@@ -9,7 +9,7 @@ use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
 use rustc_errors::{DiagInner, Sublevel};
 
-use crate::emitter::flush::ChainNodeSet;
+use crate::ChainNodeSet;
 
 /// Render a deferred [`PendingNote`] against the `seen` set shared by this flush and add it to
 /// `diag`, ahead of its `help`s, so each fix follows the cause it repairs. The note is

@@ -9,8 +9,7 @@ use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::source_map::SourceMap;
 
-use crate::emitter::flush::{ChainNodeSet, InsertNote, MergedDiag, rebuild_explain_footers};
-use crate::emitter::repeats::merge_repeats;
+use crate::{ChainNodeSet, InsertNote, MergedDiag, merge_repeats, rebuild_explain_footers};
 
 /// The coalescible resolutions of a buffer, grouped by the root causes they share.
 pub struct CoalescedGroups {

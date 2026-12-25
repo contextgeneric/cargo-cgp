@@ -7,11 +7,11 @@
 use cargo_cgp_buffer::{BufEntry, ResolvedEntry};
 use cargo_cgp_cause::{Cause, ChainNode, DepNode, Subject};
 use cargo_cgp_diagnosis_plan::PendingNote;
-use cargo_cgp_driver::emitter::{
+use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
+use cargo_cgp_flush::{
     CanGroupCoalescible as _, ChainNodeSet, CoalescedGroups, InsertNote as _, MergedDiag as _,
     RenderBlocks as _,
 };
-use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
 use cargo_cgp_rustc_testing::with_source;
@@ -21,7 +21,7 @@ use rustc_errors::{
 };
 use rustc_span::Span;
 
-use crate::driver::leaf_cx::{LeafCx, causes_of};
+use crate::flush::support::{LeafCx, causes_of};
 
 /// The source the carets point into: `first` is bytes 8 to 13, `second` 25 to 31, `third` 43 to 48.
 const SOURCE: &str = "let a = first();\nlet b = second();\nlet c = third();\n";
