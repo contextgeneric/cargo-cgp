@@ -1,7 +1,7 @@
 //! The rustc-free model and wording for a wiring lookup that never resolves.
 //!
 //! An `E0275` overflow at a `check_components!` entry means the compiler gave up resolving the
-//! component's wiring. The driver's walk tells the two ways that happens apart: the lookup leads
+//! component's wiring. The tool's walk tells the two ways that happens apart: the lookup leads
 //! back to an obligation it already met (a cycle, such as a component wired to `UseContext`), or
 //! each step requires the consumer trait again for a larger type (a growing lookup, such as a
 //! provider of `CanShow<T>` that requires `CanShow<Vec<T>>`). [`WiringOverflow`] records which, and
@@ -17,7 +17,7 @@ use cgp::prelude::*;
 
 use crate::code::{GROWING_LOOKUP, WIRING_CYCLE};
 
-/// Why a wiring lookup never resolves, as the driver's walk found it.
+/// Why a wiring lookup never resolves, as the walk to its causes found it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WiringOverflow {
     /// The lookup leads back to an obligation it already met. `closing` is the provider step that
@@ -105,7 +105,7 @@ pub fn wiring_overflow_help(overflow: &WiringOverflow) -> String {
 /// never resolves, or return `None` for any other overflow. Only an overflow whose requirement is a
 /// `Self: CanUseComponent<Marker, …>` bound, as a check reports it, or a consumer trait that the
 /// context's name map knows, as a call reports it (`Person: CanGreet`), is a wiring lookup;
-/// `overflow` says how it never resolves, as the driver's walk found it: a cycle
+/// `overflow` says how it never resolves, as the walk to its causes found it: a cycle
 /// ([`WIRING_CYCLE`]) or a growing lookup ([`GROWING_LOOKUP`]). The fix rides in
 /// [`wiring_overflow_help`], kept out of the header so the headline stays one sentence.
 #[cgp_fn]

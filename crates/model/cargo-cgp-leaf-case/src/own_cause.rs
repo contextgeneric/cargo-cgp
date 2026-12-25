@@ -23,7 +23,8 @@ pub trait CanFindOwnCause {
 pub trait CanExplainFailedCheck {
     /// The cause that `failing`, the bounds of an impl that do not hold, have on `context`. Each of
     /// them is a check that CGP's macros write beside the bound that it repeats. `None` when these
-    /// checks say nothing about the program.
+    /// checks say nothing about the program, and when `failing` is empty, as it is where an
+    /// associated type alone keeps the impl from applying.
     ///
     /// Precondition: the lifetimes of `context` are erased, and that of
     /// [`own_cause`](CanFindOwnCause::own_cause).
