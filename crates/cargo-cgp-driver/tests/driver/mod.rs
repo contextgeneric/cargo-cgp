@@ -20,6 +20,7 @@ pub mod deferred;
 pub mod delegates;
 pub mod dispatch_causes;
 pub mod dispatch_facts;
+pub mod dispatch_overlaps;
 pub mod dispatch_walks;
 pub mod emitter_core;
 pub mod entry_generics;

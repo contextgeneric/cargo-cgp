@@ -18,7 +18,8 @@ pub mod local_impl_types {
         pub impl_did: DefId,
         /// The trait that it implements.
         pub trait_did: DefId,
-        /// The type that it implements the trait for.
+        /// The type that it implements the trait for. One that the impl names through an associated
+        /// type stays that associated type, whatever it stands for.
         pub self_ty: Ty,
     }
 }
