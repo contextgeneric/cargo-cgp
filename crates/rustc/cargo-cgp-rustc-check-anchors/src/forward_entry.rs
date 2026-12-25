@@ -25,10 +25,10 @@ use rustc_middle::ty::TypeVisitableExt as _;
 /// component would be; the cause and the chain are then the check's, and a later report of the same
 /// failure de-duplicates against this one.
 ///
-/// `None` when no local entry's forwarding bound sits at the caret, when the context or the key
-/// holds a type parameter, when the key is not a bare component marker without parameters (its
-/// consumer obligation needs values the entry does not name), or when the consumer obligation holds
-/// or walks to no cause.
+/// `None` when no local entry's forwarding bound on another table sits at the caret, when the
+/// context or the key holds a type parameter, when the key is not a bare component marker without
+/// parameters (its consumer obligation needs values the entry does not name), or when the consumer
+/// obligation holds or walks to no cause.
 #[cgp_impl(new ForwardingEntry)]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
 impl<'tcx> AnchorResolver {

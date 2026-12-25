@@ -24,7 +24,7 @@ use crate::enclosing_impls::{enclosing_trait_impls, is_about_impl};
 /// The foreign-wrapper anchor: resolves the root cause(s) of a CGP wiring failure reported inside a
 /// hand-written impl whose `Self` is a foreign type holding the context, by descending the impl's
 /// unmet supertrait through each impl's `where` clauses to a CGP consumer on a context. `None` when
-/// no such chain reaches one.
+/// no such chain reaches one with a cause that the walk finds. The impl of a provider is not read.
 ///
 /// The anchor does not ask whether `Self` is foreign, and names it plainly. A list of anchors tries
 /// [`ImplSite`](super::ImplSite) before it, which takes an impl on a context whose own supertrait
@@ -59,8 +59,8 @@ impl<'tcx> AnchorResolver {
                 continue;
             }
             let self_ty = tcx.erase_and_anonymize_regions(trait_ref.self_ty());
-            // The direct-supertrait, local-`Self` case is `ImplSite`'s (tried first); here we
-            // handle the rest, where the CGP consumer is reached only through `where`-clause hops.
+            // The case of a direct supertrait on a context is `ImplSite`'s. Here the CGP consumer
+            // is reached through `where`-clause hops.
             let wrapper = trait_ref.print_only_trait_path().to_string();
             let top_node = DepNode::Trait {
                 trait_ref: wrapper.clone(),
@@ -100,9 +100,9 @@ impl<'tcx> AnchorResolver {
                     } else {
                         ResolvedClass::Wrapper(WrapperFailure)
                     },
-                    // `Self` is a foreign wrapper holding the context, not the context itself:
-                    // reached here only *because* it is not the context (else `ImplSite` caught
-                    // it).
+                    // `Self` is usually a foreign wrapper holding the context. An impl on a
+                    // context reaches this too, when only a further impl leads to the CGP trait,
+                    // and is named plainly as well.
                     subject_is_context: false,
                     causes,
                 });

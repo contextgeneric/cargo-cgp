@@ -23,8 +23,9 @@ use crate::context_candidates::context_candidates_from_spans;
 /// other diagnostic whose obligation is not recoverable from a check impl. There is no check impl
 /// to anchor on, so the context type is recovered from a diagnostic span that lands on a local
 /// struct/enum definition, and every component that context wires (through its `DelegateComponent`
-/// impls) is re-checked; each one that cannot be used contributes its dependency tree. `None` when
-/// no context is found or no wired component fails resolvably.
+/// impls) is re-checked, apart from one with parameters that its entry does not give; each one that
+/// cannot be used contributes its dependency tree. `None` when no context is found or no component
+/// that is re-checked fails resolvably.
 #[cgp_impl(new UseSite)]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>, CanMergeCauses)]
 #[use_type(
@@ -35,9 +36,8 @@ use crate::context_candidates::context_candidates_from_spans;
 impl<'tcx> AnchorResolver {
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
         let tcx = self.tcx();
-        // A diagnostic span can land on a provider struct as well as the real context (both are
-        // local ADTs), so try each candidate and keep the first that actually wires a failing
-        // component.
+        // The spans can land on several types of the program, so try each candidate and keep the
+        // first that actually wires a failing component.
         for context in context_candidates_from_spans(tcx, &input.spans) {
             let mut causes: Vec<Causes> = Vec::new();
             let mut consumers: Vec<String> = Vec::new();

@@ -27,7 +27,7 @@ pub struct MethodCall<'tcx> {
 /// when a span overlaps it without lying strictly inside its receiver or one of its arguments. An
 /// error inside an argument (an `Rc` passed to a `Send` bound in `person.greet(count(Rc::new(1)))`)
 /// is about that argument's own code, and an error elsewhere in the enclosing body is about no
-/// call.
+/// call. A call comes before the calls inside it.
 pub fn method_calls_at<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<MethodCall<'tcx>> {
     local_body_exprs(tcx)
         .filter_map(|expr| {

@@ -38,7 +38,7 @@ for gate in [ImplSite::RULE.gate, WrapperChain::RULE.gate] {
 ```
 
 `ImplSite` reads a failed bound of the impl's own at the caret. For an impl on a context, it also
-reads each trait of CGP that the impl's trait requires and that does not hold. `WrapperChain` reads
+reads each trait of CGP that the impl's trait requires and that does not hold. `WrapperChain` is for
 an impl whose trait requires no such trait itself, such as one on a box that holds the context. It
 follows the bounds from impl to impl until it reaches a trait of CGP on a context. An error inside a
 method counts only at a call of a method that the impl's trait or a trait above it declares, since

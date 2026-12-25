@@ -24,8 +24,8 @@ use rustc_span::def_id::DefId;
 /// entries' check impls at the same primary span. Each failing entry gets its own `E0277`, whose
 /// message names that entry's component (`… IsProviderFor<FarewellComponent, App> …`), and the
 /// impls otherwise differ only in their spans' syntax contexts, an expansion detail the compiler is
-/// free to reuse. The message therefore picks the entry the diagnostic is about, and the first
-/// entry that resolves stands in when the message names none, which is a caret with one entry.
+/// free to reuse. The message therefore picks the entry the diagnostic is about. The first entry
+/// that resolves stands in when the message names none of those that do.
 ///
 /// `check_components!` lowers a `#[check_providers(P)]` entry to an impl of a generated check trait
 /// whose supertrait is `IsProviderFor<Component, Context, Params>`, with the listed provider as

@@ -38,11 +38,11 @@ assert!(!(UseSiteBlanketTrait::RULE.gate)(&method_call));
 assert!((UseSiteBlanketTrait::RULE.gate)(&input(codes::E0277, false)));
 ```
 
-`UseSite` tries each component that the context wires. `UseSiteConsumer` tries the component traits
-of the program that the places name, and `UseSiteBlanketTrait` the other traits with a blanket impl,
-such as that of a `#[cgp_fn]`. Both leave out a trait with parameters, since the places do not say
-what they are. All three guess, since the places do not say which requirement the code needs. They
-only take one that does not hold.
+`UseSite` tries each component that the context wires, apart from one with parameters that its entry
+does not give. `UseSiteConsumer` tries the component traits of the program that the places name, and
+`UseSiteBlanketTrait` the other traits with a blanket impl, such as that of a `#[cgp_fn]`. Both
+leave out a trait with parameters, since the places do not say what they are. All three guess, since
+the places do not say which requirement the code needs. They only take one that does not hold.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

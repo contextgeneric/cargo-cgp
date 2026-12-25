@@ -23,8 +23,8 @@ use rustc_span::def_id::DefId;
 use crate::context_candidates::context_candidates_from_spans;
 
 /// The by-consumer use-site anchor: resolves a use-site failure from the **consumer trait** the
-/// diagnostic names, which reaches a namespace-joined context. Tried after
-/// [`UseSite`](super::UseSite), and restricted to a local consumer whose only generic is `Self`.
+/// diagnostic names, which reaches a namespace-joined context. The tool tries it after
+/// [`UseSite`](super::UseSite). It is restricted to a local consumer whose only generic is `Self`.
 /// `None` when the diagnostic names no such trait, or no candidate context fails one resolvably.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
@@ -46,8 +46,9 @@ impl HasAnchorRule for UseSiteConsumer {
 
 /// The by-blanket-trait use-site anchor: resolves a use-site failure from a `#[cgp_fn]` /
 /// `#[blanket_trait]` **blanket trait** the diagnostic names, headed `[CGP-E003]`, or `[CGP-E051]`
-/// for a builder step ([`class_for`]). Tried after the call anchors. `None` when the diagnostic
-/// names no local blanket trait, or no candidate context fails one resolvably.
+/// for a builder step ([`class_for`]). The tool tries it after the call anchors. `None` when the
+/// diagnostic names no local blanket trait whose only generic is `Self`, or no candidate context
+/// fails one resolvably.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 #[cgp_impl(new UseSiteBlanketTrait)]

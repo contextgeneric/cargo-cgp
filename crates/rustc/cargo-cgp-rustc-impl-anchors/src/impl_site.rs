@@ -27,10 +27,12 @@ use crate::enclosing_impls::{enclosing_trait_impls, is_about_impl};
 /// hand-written `impl` block*. A bound of the impl's own `where` clause at the caret comes first,
 /// when it requires a CGP consumer trait of a context. Its failure is that context's own. Otherwise
 /// an impl on a context fails for its unmet supertraits that are CGP consumer traits or blanket
-/// traits, with the tree headed by the impl's own trait. `None` when no enclosing impl has either.
+/// traits, with the tree headed by the impl's own trait. `None` when no enclosing impl has either,
+/// or when the walk finds no cause behind it.
 ///
 /// An impl counts only when one of the diagnostic's primary spans is about the impl itself
-/// (`is_about_impl`). See
+/// (`is_about_impl`). The impl that a check macro writes is not read, and of the impl of a provider
+/// only the `where` clause is. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 #[cgp_impl(new ImplSite)]
 #[uses(HasTcx<'tcx>, WhereBoundOnContext<'tcx>, WrapperConsumerCauses<'tcx>)]

@@ -29,7 +29,8 @@ use rustc_span::{Span, Symbol};
 /// `#[check_providers]` entry's is. The result is the provider class, `[CGP-E002]`, since the call
 /// asserts a provider trait. Only a provider trait in scope at the call is a candidate, as the
 /// compiler's own lookup considers only those. `None` when no such call sits at the diagnostic's
-/// primary spans, its provider or context cannot be typed, or no root cause is found.
+/// primary spans, its provider or context cannot be typed, the obligation holds, or no root cause
+/// is found.
 #[cgp_impl(new ProviderCall)]
 #[uses(HasTcx<'tcx>, ResolveProviderLeaves<'tcx>)]
 impl<'tcx> AnchorResolver {
