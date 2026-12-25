@@ -16,6 +16,10 @@ pub trait CanFindProjectionMismatch {
     /// requirement that holds a parameter which neither `obligation` nor the impl settles is passed
     /// over.
     ///
+    /// A requirement over every lifetime, as `for<'a> App: HasPart<&'a str, Part = u8>` is, leaves
+    /// that lifetime in the answer without its `for<'a>`. The trait of such an answer cannot stand
+    /// for an obligation again.
+    ///
     /// The answer says nothing of the trait bounds of the impl, which can fail too.
     fn projection_mismatch(&self, obligation: Obligation) -> Option<ProjectionMismatch>;
 }

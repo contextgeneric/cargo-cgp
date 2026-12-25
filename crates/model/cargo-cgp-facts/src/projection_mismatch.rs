@@ -11,7 +11,7 @@ pub mod projection_mismatch_types {
     use super::{HasDefIdType, HasTraitRefType, HasTyType};
 
     /// A requirement such as `<App as HasErrorType>::Error == AppError` that does not hold. Its
-    /// lifetimes are erased.
+    /// lifetimes are erased, except one that the requirement is generic over by a `for<'a>`.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub struct ProjectionMismatch {
         /// The trait with its arguments, `App: HasErrorType`.

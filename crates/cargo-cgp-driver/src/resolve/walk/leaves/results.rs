@@ -63,6 +63,9 @@ pub fn cause_result<'tcx>(
 /// holding, but an associated type it projects through carries the wrong type. The node itself
 /// becomes a chain hop (its label) and the projection's own trait ref is the terminal leaf,
 /// carrying the mismatch. `parent_ref` (the node's own trait) is that leaf's parent.
+///
+/// A mismatch over every lifetime, as `for<'a> Self: HasPart<&'a str, Part = u8>` gives, breaks the
+/// precondition of `obligation_of`, which panics. The emitter then shows rustc's own diagnostic.
 pub fn projection_result<'tcx>(
     cx: RustcCx<'_, 'tcx>,
     erased: ty::PolyTraitClause<'tcx>,

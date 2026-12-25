@@ -8,7 +8,9 @@ use cargo_cgp_driver::resolve::walk::{
 };
 use cargo_cgp_walk::CanFindProjectionMismatch as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
-use rustc_middle::ty::{self, BottomUpFolder, Ty, TyCtxt, TypeFoldable as _};
+use rustc_middle::ty::{
+    self, BottomUpFolder, Ty, TyCtxt, TypeFoldable as _, TypeVisitableExt as _,
+};
 
 use crate::driver::subject::with_subject;
 use crate::driver::walked::{clause, paths, unknown, walk};
@@ -123,6 +125,25 @@ fn an_associated_type_of_another_type_is_found_by_the_impl() {
             assert_eq!(named, expected, "`{provider}` of `{shown}`");
         });
     }
+}
+
+// Property: a mismatch of a requirement over every lifetime keeps that lifetime, and one of another
+//   requirement keeps none.
+#[test]
+fn a_mismatch_over_every_lifetime_keeps_the_lifetime() {
+    let items = "pub trait HasPart<K> { type Part; }\n\
+                 impl<'a, T> HasPart<&'a str> for T { type Part = u16; }\n\
+                 pub trait IsWhole {}\n\
+                 impl<T> IsWhole for T where T: for<'a> HasPart<&'a str, Part = u8> {}\n\
+                 pub trait IsHalf {}\n\
+                 impl<T> IsHalf for T where T: HasPart<&'static str, Part = u8> {}";
+    with_subject(items, "Subject = (u32,)", |cx, tuple, _| {
+        for (name, keeps) in [("IsWhole", true), ("IsHalf", false)] {
+            let found = cx.projection_mismatch(clause(cx, name, tuple.tuple_fields()));
+            let bound = found.expect("a mismatch").trait_ref;
+            assert_eq!(bound.has_escaping_bound_vars(), keeps, "`{name}`: {bound}");
+        }
+    });
 }
 
 // Property: a result that ends in an associated type went through the obligation of that type, so
