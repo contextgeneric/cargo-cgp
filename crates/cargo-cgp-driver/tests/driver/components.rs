@@ -79,6 +79,16 @@ fn another_trait_has_no_part_of_a_component() {
     });
 }
 
+// Property: the check of a component by CGP reads as a provider trait, whose key is its parameter.
+#[test]
+fn the_check_of_a_component_reads_as_a_provider_trait() {
+    with_shop(|cx| {
+        let check = trait_named(cx.tcx, "CanUseComponent");
+        let key = cx.component_key_of(check).expect("the parameter");
+        assert_eq!(key.to_string(), "Component");
+    });
+}
+
 // Property: the consumer trait that a search skips is not found.
 #[test]
 fn a_skipped_trait_is_not_found() {

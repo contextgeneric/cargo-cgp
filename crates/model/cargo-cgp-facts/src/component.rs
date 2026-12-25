@@ -34,6 +34,9 @@ pub trait CanReadComponentKey {
     /// The key of the component whose provider trait is `trait_did`, such as `GreeterComponent`, or
     /// `None` when `trait_did` is no provider trait. A key that takes parameters holds those of the
     /// component's declaration.
+    ///
+    /// CGP's own `CanUseComponent` has an answer too, its parameter, since its impl has the form of
+    /// a provider trait's. A decision that can meet it has to tell it apart first.
     fn component_key_of(&self, trait_did: DefId) -> Option<Ty>;
 }
 

@@ -20,7 +20,9 @@ use crate::resolve::query::{HasTcx, is_cgp_item};
 /// DelegateComponent<Marker>, …`, whose `Self` is a bare type parameter bounded by
 /// `DelegateComponent`. This deliberately avoids the trait's `IsProviderFor` supertrait: the typed
 /// resolver must not depend on `IsProviderFor`, which cargo-cgp aims to make obsolete, so it reads
-/// the delegation-blanket shape instead, the same information without the workaround marker.
+/// the delegation-blanket shape instead, the same information without the workaround marker. The
+/// impl of CGP's own `CanUseComponent` has that shape too, so it counts as one, and the walk and
+/// its labels drop it before they ask.
 ///
 /// The descent treats a provider-trait bound as a step to walk into (its concrete impl carries the
 /// provider's real `where` bounds), and a provider-trait obligation *for the context itself* is
