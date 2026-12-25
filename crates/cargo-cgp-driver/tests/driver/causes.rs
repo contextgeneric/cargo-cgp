@@ -7,10 +7,11 @@ use cargo_cgp_driver::resolve::query::RustcFactTypes;
 use cargo_cgp_facts::{CanResolveProjection as _, ProjectionMismatch};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_leaf_case::CanClassifyLeafCase as _;
+use cargo_cgp_rustc_testing::bound_on;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
-use rustc_middle::ty::{self, GenericArg, GenericArgs, Ty};
+use rustc_middle::ty::{self, Ty};
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::driver::subject::with_subject;
 
 /// An obligation that a context does not meet, in the words of a source. A trait comes with its
 /// types, separated by commas: the one that should implement it, then its arguments. A type named
@@ -63,18 +64,10 @@ pub fn obligation<'tcx>(
     name: &str,
     types: &[Ty<'tcx>],
 ) -> ty::TraitRef<'tcx> {
-    let trait_did = trait_named(cx.tcx, name);
-    let mut types = types
+    let types = types
         .iter()
         .map(|&ty| cx.resolve_projection(ty).unwrap_or(ty));
-    let args = GenericArgs::for_item(cx.tcx, trait_did, |param, _| -> GenericArg<'tcx> {
-        match param.kind {
-            ty::GenericParamDefKind::Lifetime => cx.tcx.lifetimes.re_erased.into(),
-            _ => types.next().expect("a type for each parameter").into(),
-        }
-    });
-    assert_eq!(types.next(), None, "`{name}` takes no more types");
-    ty::TraitRef::new_from_args(cx.tcx, trait_did, args)
+    bound_on(cx.tcx, name, types)
 }
 
 /// The mismatch of the associated type `assoc` of `bound`, which has to be `expected`.

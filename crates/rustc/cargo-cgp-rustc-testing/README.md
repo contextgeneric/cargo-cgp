@@ -35,7 +35,24 @@ with_tcx("use cgp::prelude::*; pub type Height = Symbol!(\"height\");", |tcx| {
 });
 ```
 
-The call panics when the source does not compile, so a check cannot be skipped unseen. A test on
+`with_subject` does the same for a test about one type, which the source names `Subject`. It hands
+over that type beside the `TyCtxt`, and it imports the prelude of `cgp`:
+
+```rust
+#![feature(rustc_private)]
+
+use cargo_cgp_rustc_testing::{trait_named, with_subject};
+
+with_subject("pub trait IsPriced {}", "Subject = Vec<u8>", |tcx, ty, _| {
+    assert!(ty.is_adt());
+    assert!(trait_named(tcx, "IsPriced").is_local());
+});
+```
+
+`trait_named` finds a trait of the program by its name, and `bound_on` builds the requirement that a
+type implements it.
+
+Each call panics when the source does not compile, so a check cannot be skipped unseen. A test on
 names that do not resolve calls `with_expanded_tcx`, which stops once the compiler has resolved the
 names, and hands over the `TyCtxt` whether or not it reported some.
 

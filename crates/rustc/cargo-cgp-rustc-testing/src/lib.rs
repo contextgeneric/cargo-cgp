@@ -4,6 +4,7 @@
 
 // The compiler's internal libraries come from the sysroot through `rustc_private`.
 extern crate rustc_driver;
+extern crate rustc_hir;
 extern crate rustc_interface;
 extern crate rustc_middle;
 extern crate rustc_session;
@@ -12,6 +13,8 @@ extern crate rustc_span;
 mod cgp_flags;
 mod compile;
 mod source;
+mod subject;
 
 pub use compile::{with_expanded_tcx, with_tcx};
 pub use source::with_source;
+pub use subject::{bound_on, trait_named, with_subject};
