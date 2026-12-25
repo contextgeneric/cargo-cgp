@@ -1,11 +1,10 @@
 //! Running an update from start to finish.
 
-use std::env;
-
 use anyhow::Context;
 use cgp::prelude::*;
 
 use crate::config::{FRONTEND_CRATE, TOOL_VERSION};
+use crate::effect::CanLocateSelf;
 use crate::report::status;
 use crate::update::{
     CanReinstallFrontEnd, CanRunNewSetup, fetch_sparse_index, parse_versions, select_update,
@@ -14,7 +13,7 @@ use crate::update::{
 /// Find a newer in-channel version and, if there is one, reinstall the front-end and run
 /// the new `setup`. Returns the exit code to propagate.
 #[cgp_fn(CanRunUpdate)]
-#[uses(CanReinstallFrontEnd, CanRunNewSetup)]
+#[uses(CanReinstallFrontEnd, CanRunNewSetup, CanLocateSelf)]
 pub fn run_update(&self) -> anyhow::Result<i32> {
     let index = fetch_sparse_index(FRONTEND_CRATE)?;
     let versions = parse_versions(&index);
@@ -27,7 +26,9 @@ pub fn run_update(&self) -> anyhow::Result<i32> {
     // Resolve our own path before the reinstall replaces the file. On Linux `current_exe` reads
     // `/proc/self/exe`, which names a replaced binary as `<path> (deleted)`, a path that does not
     // exist; read beforehand, it is the path the new binary is installed at.
-    let exe = env::current_exe().context("failed to locate the cargo-cgp executable")?;
+    let exe = self
+        .current_exe()
+        .context("failed to locate the cargo-cgp executable")?;
 
     eprintln!(
         "{}",

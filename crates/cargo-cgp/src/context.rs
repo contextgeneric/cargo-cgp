@@ -4,7 +4,10 @@ use std::env::JoinPathsError;
 use std::io;
 use std::string::FromUtf8Error;
 
-use cargo_cgp_front_end::{EnvReaderComponent, ProcessRunnerComponent, ReadOsEnv, RunOsProcess};
+use cargo_cgp_front_end::{
+    EnvReaderComponent, LocateCurrentExe, ProcessRunnerComponent, ReadOsEnv, RunOsProcess,
+    SelfLocatorComponent,
+};
 use cgp::core::error::{
     ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
     ErrorWrapperComponent, ErrorWrapperWithContextComponent,
@@ -22,6 +25,7 @@ delegate_components! {
         @cgp.core.error: UseAnyhowError,
         EnvReaderComponent: ReadOsEnv,
         ProcessRunnerComponent: RunOsProcess,
+        SelfLocatorComponent: LocateCurrentExe,
     }
 }
 
@@ -29,6 +33,7 @@ check_components! {
     <'a> CargoCgp {
         EnvReaderComponent,
         ProcessRunnerComponent,
+        SelfLocatorComponent,
         ErrorTypeProviderComponent,
         [ErrorRaiserComponent, ErrorRaiserWithContextComponent]: [
             io::Error,

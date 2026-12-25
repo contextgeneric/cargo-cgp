@@ -1,7 +1,6 @@
 //! `cargo cgp setup`: provisioning the pinned toolchain and the driver, the one command that
 //! mutates; see `cgp-knowledge-base/cargo-cgp/implementation/distribution/provisioning.md`.
 
-use std::env;
 use std::ffi::OsString;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -10,7 +9,7 @@ use anyhow::{Context, bail};
 use cgp::prelude::*;
 
 use crate::config::{DRIVER_CRATE, RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
-use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
+use crate::effect::{CanLocateSelf, CanRunProcess, OutputMode, ProcessRequest};
 use crate::report::{INSTALL_RUSTUP_HELP, status, warning};
 use crate::toolchain::CanReadPinnedToolchain;
 
@@ -118,8 +117,9 @@ pub fn driver_install_args(version: &str, root: Option<&Path>) -> Vec<OsString> 
 /// root is that directory's parent. When it sits elsewhere, we return `None` and let cargo
 /// use its default root, warning the user, rather than guessing a wrong location.
 #[cgp_fn(CanChooseInstallRoot)]
+#[uses(CanLocateSelf)]
 pub fn install_root(&self) -> Option<PathBuf> {
-    let current = env::current_exe().ok()?;
+    let current = self.current_exe().ok()?;
     let dir = current.parent()?;
     if dir.file_name().is_some_and(|name| name == "bin") {
         return dir.parent().map(PathBuf::from);

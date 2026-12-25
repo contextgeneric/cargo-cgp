@@ -8,7 +8,7 @@ use anyhow::Context;
 use cgp::prelude::*;
 
 use crate::config::DRIVER_ENV;
-use crate::effect::CanReadEnv;
+use crate::effect::{CanLocateSelf, CanReadEnv};
 
 /// Where the front-end found the driver it runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -55,15 +55,16 @@ impl DriverLocation {
 /// running front-end, else `PATH`; `driver_bin` gets the platform suffix here. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
 #[cgp_fn(CanFindDriver)]
-#[uses(CanReadEnv)]
+#[uses(CanReadEnv, CanLocateSelf)]
 pub fn driver_path(&self, driver_bin: &str) -> anyhow::Result<DriverLocation> {
     let file_name = format!("{driver_bin}{}", env::consts::EXE_SUFFIX);
     if let Some(explicit) = self.env_var(DRIVER_ENV) {
         return Ok(locate_driver(Some(explicit), None, None, &file_name));
     }
 
-    let current =
-        env::current_exe().context("failed to locate the running cargo-cgp executable")?;
+    let current = self
+        .current_exe()
+        .context("failed to locate the running cargo-cgp executable")?;
     let path_var = self.env_var("PATH");
     Ok(locate_driver(
         None,
