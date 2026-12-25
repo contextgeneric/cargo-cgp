@@ -94,6 +94,7 @@ fn a_type_is_given_by_the_bounds_that_set_it() {
 // Property: a composite's own bounds come before those of its chain, and each step gives the output
 //   that the chain names for it.
 // Concern: a decision takes the first of the types that the impl bounds by a step.
+// Handled: it passes over a type that no step gives, such as `Extra` here, as its own tests hold.
 #[test]
 fn the_bounds_of_a_composite_have_an_order() {
     let items = format!(

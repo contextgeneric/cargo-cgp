@@ -72,7 +72,7 @@ namespace as the program names it.
 
 The rest answer for an error of the orphan rule, which rejects the registration of another crate's
 key in another crate's namespace. They list the registrations that it can be about, tell which
-construct wrote one, and recognize the code that a macro of CGP generated.
+construct wrote one, and recognize the code of CGP's macros whose names start with `cgp_`.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

@@ -38,7 +38,9 @@ pub trait CanListOrphanCandidates {
     ///
     /// A type counts as local when this crate defines it, also behind references. The orphan rule
     /// counts more: a `Box` or a `Pin` of a local type, and the object of a local trait. So the
-    /// list can hold a legal impl for such a key.
+    /// list can hold a legal impl with such a key or argument. The rule also rejects an impl that
+    /// names a parameter of its own before its local argument, as in
+    /// `impl<T> DefaultImpls1<T, Own> for u8`, and the list lacks that one.
     fn orphan_candidates(&self) -> Vec<OrphanCandidate>;
 }
 

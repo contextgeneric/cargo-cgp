@@ -85,10 +85,10 @@ fn covers<'tcx>(
 
 /// The most general key both entries map: their keys, each with its impl's parameters made fresh
 /// inference variables, unified, then the second entry's key with each parameter set to the value
-/// the unification gives it. A parameter that unified only with another open parameter stays a
-/// parameter, as a path's open tail does, so it renders as the entry wrote it, and a part of a
-/// value the first key leaves open renders as `_`. Lifetimes are erased. `None` when the keys do
-/// not unify.
+/// the unification gives it. A type parameter that unified only with another open parameter stays a
+/// parameter, as a path's open tail does, so it renders as the entry wrote it. A const parameter
+/// that did, and a part of a value the first key leaves open, render as `_`. Lifetimes are erased.
+/// `None` when the keys do not unify.
 fn shared_key<'tcx>(
     tcx: TyCtxt<'tcx>,
     first: &ConflictSide<RustcFactTypes<'tcx>>,

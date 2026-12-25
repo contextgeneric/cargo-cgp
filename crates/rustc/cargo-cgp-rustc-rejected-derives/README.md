@@ -54,8 +54,8 @@ with_tcx("pub enum Shape { Circle(f64), Rect { width: f64 } }", |tcx| {
 ```
 
 Each variant comes with the place of its name, since the derive's error is known by the place that
-it marks. When a macro takes that name as an argument, the compiler gives the whole variant as its
-place.
+it marks. When a macro takes that name as an argument and writes the rest of the variant itself, the
+compiler gives the whole variant as its place.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

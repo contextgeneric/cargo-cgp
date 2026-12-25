@@ -154,9 +154,9 @@ fn two_keys_compare_by_what_they_match() {
     check_keys("@app.Eval", "@app.u64", (false, false), Shared::Nothing);
 }
 
-// Property: the shared key names a parameter as the later entry does, and a part that only the
-//   earlier entry leaves open reads as `_`. Where that part is the end of the earlier path, which
-//   is the longer one, the key has no wording.
+// Property: the shared key names a type parameter as the later entry does, and a part that only the
+//   earlier entry leaves open reads as `_`, as an open const parameter does. Where that part is the
+//   end of the earlier path, which is the longer one, the key has no wording.
 #[test]
 fn a_shared_key_is_written_as_the_later_entry_writes_it() {
     check_keys(
@@ -176,5 +176,11 @@ fn a_shared_key_is_written_as_the_later_entry_writes_it() {
         "@app.<Item> Item",
         (false, true),
         Shared::Path("@app.Wrap<_>"),
+    );
+    check_keys(
+        "@app.<const N: usize> [u8; N]",
+        "@app.<const M: usize> [u8; M]",
+        (true, true),
+        Shared::Path("@app.[u8; _]"),
     );
 }

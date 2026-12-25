@@ -58,8 +58,9 @@ Other providers find the `?`s, the calls that raise or wrap an error, and the fi
 at a place. They read the type of an expression from what the source writes, since the compiler
 cannot be asked for it while it reports an error. A type that cannot be read this way is left open.
 
-The rest tell which errors an impl can raise, whether a type can be logged or formatted, and whether
-a type is written as an associated one.
+The rest tell which errors the bounds of an impl let it raise, whether a trait is that of CGP's
+abstract error, whether a type can be logged or formatted, and whether a type is written as an
+associated one.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

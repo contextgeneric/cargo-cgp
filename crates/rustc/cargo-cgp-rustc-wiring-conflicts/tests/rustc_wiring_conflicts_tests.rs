@@ -1,4 +1,4 @@
-//! The unit tests of what two colliding entries ask of the compiler.
+//! The unit tests of what colliding entries and orphan registrations ask of the compiler.
 //!
 //! One test target per crate, with a module per subject, keeps the crate to a single test binary.
 

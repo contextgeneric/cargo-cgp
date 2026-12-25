@@ -90,13 +90,12 @@ fn a_receiver_is_read_by_what_declares_it() {
                 /*h*/ text.trim().go();
                 let run = |inner: &str| /*i*/ inner.go();
                 run(text);
-                /*j*/ String::go(&made);
             }
         }
         #[cgp_fn]
         pub fn wave(&self) {
             let named: &Self = self;
-            /*k*/ named.go();
+            /*j*/ named.go();
         }";
     with_items(items, |cx, source| {
         for (before, expected) in [
@@ -109,7 +108,7 @@ fn a_receiver_is_read_by_what_declares_it() {
             ("/*g*/ made.", "unread"),
             ("/*h*/ text.trim().", "unread"),
             ("/*i*/ inner.", "unread"),
-            ("/*k*/ named.", "annotated self of Wave"),
+            ("/*j*/ named.", "annotated self of Wave"),
         ] {
             let call = call_of(cx, source, before, "go");
             let read = match cx.receiver_type(call.call) {

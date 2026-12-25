@@ -28,7 +28,8 @@ fn with_program(items: &str, check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, &str) 
 
 // Property: exactly the impls of another crate's namespace for a key that this crate does not
 //   define are listed, with their trait and their place, in the order of the source. A type of this
-//   crate counts as its own behind a reference, and not inside a `Box`.
+//   crate counts as its own behind a reference, and not inside a `Box`. One among the arguments of
+//   the namespace takes the impl off the list, wherever it stands.
 // Concern: a decision takes the first of the impls at a caret, so another order could name another.
 // Handled: the impls are listed as the crate's items are.
 #[test]
@@ -40,6 +41,8 @@ fn a_registration_of_a_foreign_key_is_listed() {
         impl<T> DefaultNamespace<T> for &'static Own { type Delegate = Any; }
         impl<T> DefaultImpls1<ErrorRaiserComponent, T> for u8 { type Delegate = Any; }
         impl<T> DefaultImpls1<Own, T> for u16 { type Delegate = Any; }
+        impl<T> DefaultImpls1<T, Own> for i16 { type Delegate = Any; }
+        impl<T> DefaultImpls1<Box<Own>, T> for i32 { type Delegate = Any; }
         impl<T> OwnNamespace<T> for u32 { type Delegate = Any; }
         impl DelegateComponent<u8> for Vec<u8> { type Delegate = Any; }
         impl Clone for Vec<Own> { fn clone(&self) -> Self { Vec::new() } }
@@ -69,6 +72,11 @@ fn a_registration_of_a_foreign_key_is_listed() {
                 "DefaultImpls1",
                 "u8",
                 "impl<T> DefaultImpls1<ErrorRaiserComponent, T> for u8",
+            ),
+            (
+                "DefaultImpls1",
+                "i32",
+                "impl<T> DefaultImpls1<Box<Own>, T> for i32",
             ),
             (
                 "DefaultNamespace",

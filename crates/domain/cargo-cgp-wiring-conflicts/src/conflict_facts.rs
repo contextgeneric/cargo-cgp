@@ -54,8 +54,9 @@ pub trait CanCompareKeys {
 
     /// The most general key that both entries map, or `None` when they share none.
     ///
-    /// The key is written with the parameters of `second`, where it leaves them open. A part that
-    /// only the key of `first` leaves open prints as `_`. When `first` is the longer path, its open
-    /// end is such a part, and the key has no wording. Lifetimes are erased from the key.
+    /// The key is written with the type parameters of `second`, where it leaves them open. A part
+    /// that only the key of `first` leaves open prints as `_`, and so does a const parameter that
+    /// both do. When `first` is the longer path, its open end is such a part, and the key has no
+    /// wording. Lifetimes are erased from the key.
     fn shared_key(&self, first: &ConflictSide, second: &ConflictSide) -> Option<Ty>;
 }
