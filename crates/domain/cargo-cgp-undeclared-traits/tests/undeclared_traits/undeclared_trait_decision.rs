@@ -2,8 +2,9 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
+use cargo_cgp_facts::TraitParam;
 use cargo_cgp_undeclared_traits::{
-    ClassifyUndeclaredTrait as _, ReceiverType, TraitParam, UndeclaredTrait, WrittenType,
+    ClassifyUndeclaredTrait as _, ReceiverType, UndeclaredTrait, WrittenType,
 };
 
 use crate::undeclared_traits::call_cx::{

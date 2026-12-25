@@ -21,7 +21,7 @@ use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizerComponent, BodyCallListerComponent, BoundedTypeListerComponent,
     CallTypeProviderComponent, DefinitionLocatorComponent, FixedArgumentReaderComponent,
     ImplParamFinderComponent, ReceiverTypeReaderComponent, TraitBoundPrinterComponent,
-    TraitFunctionListerComponent, TraitParamListerComponent, TypeParamNamerComponent,
+    TraitFunctionListerComponent, TypeParamNamerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, KeyComparerComponent, NamespaceDescriberComponent,
@@ -47,7 +47,7 @@ use crate::detect::{
     MatchProviderImpls, NameParamByKind, PrintAsCompiler, PrintTraitRefTrimmed, PrintTyUnerased,
     ReadCallsFromHir, ReadCheckSupertrait, ReadContextImpls, ReadDefSpan, ReadHeaderFromHir,
     ReadImplClauses, ReadImplGenerics, ReadImplsForType, ReadMisusedDependency, ReadOwnGenerics,
-    ReadParamBounds, ReadReceiverBinding, ReadSlotsFromHir, ReadTextBeforeImpl, ReadTraitGenerics,
+    ReadParamBounds, ReadReceiverBinding, ReadSlotsFromHir, ReadTextBeforeImpl,
     ReadTriggerOfTableParam, ReadUseItems, RecognizeBlanketByImpls, RecognizeByMacroDefinition,
     RecognizeCheckMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
     RecognizeRedirectLookup, SearchDefinitions, SearchMarkerImpls, SearchProviderTraits,
@@ -123,7 +123,6 @@ delegate_components! {
         BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
         TraitFunctionListerComponent: SearchTraitFunctions,
         DefinitionLocatorComponent: ReadDefSpan,
-        TraitParamListerComponent: ReadTraitGenerics,
         FixedArgumentReaderComponent: UnifyCallWithSignature,
         TraitBoundPrinterComponent: PrintTraitRefTrimmed,
     }
@@ -179,7 +178,6 @@ check_components! {
         BlanketTraitRecognizerComponent,
         TraitFunctionListerComponent,
         DefinitionLocatorComponent,
-        TraitParamListerComponent,
         FixedArgumentReaderComponent,
         TraitBoundPrinterComponent,
     }

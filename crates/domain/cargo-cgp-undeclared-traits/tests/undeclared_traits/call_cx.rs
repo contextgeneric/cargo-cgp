@@ -9,7 +9,8 @@ use cargo_cgp_facts::{
     MacroImplRecognizer, MacroImplRecognizerComponent, MisusedDependencyRecognizer,
     MisusedDependencyRecognizerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent,
     ParamRecognizer, ParamRecognizerComponent, ProviderTraitFinder, ProviderTraitFinderComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent,
+    SpanTypeProviderComponent, TraitParam, TraitParamLister, TraitParamListerComponent,
+    TyTypeProviderComponent,
 };
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, BodyCall, BodyCallLister,
@@ -18,8 +19,7 @@ use cargo_cgp_undeclared_traits::{
     FixedArgumentReaderComponent, HasBodyCallTypes, HasCallType, ImplParamFinder,
     ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
     TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
-    TraitFunctionListerComponent, TraitParam, TraitParamLister, TraitParamListerComponent,
-    TypeParamNamer, TypeParamNamerComponent, WrittenType,
+    TraitFunctionListerComponent, TypeParamNamer, TypeParamNamerComponent, WrittenType,
 };
 use cgp::prelude::*;
 

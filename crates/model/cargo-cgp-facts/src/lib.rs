@@ -29,6 +29,7 @@ mod rendered_ty;
 mod solver;
 mod source_text;
 mod symbol;
+mod trait_param;
 mod types;
 mod wiring_entry;
 
@@ -108,6 +109,9 @@ pub use solver::{
 };
 pub use source_text::{CanReadSourceText, SourceTextReader, SourceTextReaderComponent};
 pub use symbol::{CanDecodeSymbol, SymbolDecoder, SymbolDecoderComponent};
+pub use trait_param::{
+    CanListTraitParams, TraitParam, TraitParamLister, TraitParamListerComponent,
+};
 pub use types::{
     DefIdTypeProvider, DefIdTypeProviderComponent, HasDefIdType, HasObligationType, HasSpanType,
     HasTraitRefType, HasTyType, ObligationTypeProvider, ObligationTypeProviderComponent,

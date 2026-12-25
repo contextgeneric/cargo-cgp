@@ -25,8 +25,8 @@ use cargo_cgp_facts::{
     OwnerImplFinderComponent, ParamRecognizerComponent, PathSplitterComponent,
     ProjectionResolverComponent, ProviderTraitFinderComponent, RedirectReaderComponent,
     SourceTextReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
-    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
-    TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
+    TraitParamListerComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
+    TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -42,10 +42,11 @@ use crate::resolve::query::{
     NameMethodOfStep, NameTypeByDefinition, NormalizeProjection, PrintErasedTy, PrintTyTrimmed,
     ReadAbstractTypeImpls, ReadConsumerBlanket, ReadContextParam, ReadDelegateItem,
     ReadFirstVariant, ReadImplTraitRef, ReadMarkerSupertrait, ReadProviderBlanket,
-    ReadProviderGenerics, ReadRangeOfSpan, ReadSourceMap, ReadWalkName, RecognizeByExpansion,
-    RecognizeLocalAdt, RecognizeNamespaceByImpls, RecognizeNilByDefId, RecognizeParamByKind,
-    RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets, SearchModules,
-    SearchProviderBlankets, SearchTraitsWithMethod, SkipObligationBinder, SplitPathCons,
+    ReadProviderGenerics, ReadRangeOfSpan, ReadSourceMap, ReadTraitGenerics, ReadWalkName,
+    RecognizeByExpansion, RecognizeLocalAdt, RecognizeNamespaceByImpls, RecognizeNilByDefId,
+    RecognizeParamByKind, RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets,
+    SearchModules, SearchProviderBlankets, SearchTraitsWithMethod, SkipObligationBinder,
+    SplitPathCons,
 };
 
 /// The compiler handle and the per-compilation [`ResolveCache`], threaded as one value through the
@@ -75,6 +76,7 @@ delegate_components! {
         ByteRangeReaderComponent: ReadRangeOfSpan,
         SourceTextReaderComponent: ReadSourceMap,
         ItemNamerComponent: NameItemByDefId,
+        TraitParamListerComponent: ReadTraitGenerics,
         OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
         OwnerImplFinderComponent: FindOwnerAmongImpls,
         WiringEntryListerComponent: ListEntriesFromImpls,
@@ -134,6 +136,7 @@ check_components! {
         ByteRangeReaderComponent,
         SourceTextReaderComponent,
         ItemNamerComponent,
+        TraitParamListerComponent,
         OwnNameKeyDescriberComponent,
         OwnerImplFinderComponent,
         ProviderTraitFinderComponent,

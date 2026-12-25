@@ -10,15 +10,6 @@ pub trait HasCallType {
     type Call: Copy;
 }
 
-/// A generic parameter of a trait.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TraitParam {
-    /// Its name.
-    pub name: String,
-    /// Whether it is a type, and not a lifetime or a constant.
-    pub is_type: bool,
-}
-
 /// What a decision reads of a call and of the impl around it, over the context's types.
 #[cgp_module(HasBodyCallTypes)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty, HasCallType.Call)]
@@ -160,15 +151,6 @@ pub trait CanLocateDefinition {
     /// The place that the compiler's messages give the definition `item`: for a trait, its header,
     /// without its items.
     fn definition_span(&self, item: DefId) -> Span;
-}
-
-/// Listing the parameters of a trait.
-#[cgp_component(TraitParamLister)]
-#[use_type(HasDefIdType.DefId)]
-pub trait CanListTraitParams {
-    /// The generic parameters of the trait `trait_did` without `Self`: the lifetimes, and then the
-    /// types and the constants, each in the order of the declaration.
-    fn trait_params(&self, trait_did: DefId) -> Vec<TraitParam>;
 }
 
 /// Reading the arguments that a call gives a trait.

@@ -64,8 +64,9 @@ requirement that such a trait holds.
 More questions have a trait each:
 
 - **Definitions and places:** `CanNameItem` asks for the name of a definition, and
-  `CanReadByteRange` for the bytes that a place in the source covers. `CanReadSourceText` asks for
-  the text there. `CanFindImportPath` asks by which path a program can import a definition.
+  `CanListTraitParams` for the generic parameters of a trait, each as a `TraitParam`.
+  `CanReadByteRange` asks for the bytes that a place in the source covers. `CanReadSourceText` asks
+  for the text there. `CanFindImportPath` asks by which path a program can import a definition.
 - **Types:** `CanDecodeSymbol` asks which name a type spells, as above. `CanRecognizeLocalType` asks
   whether the program defines a type itself. `CanResolveProjection` asks which type an associated
   type stands for. `CanReadBorrowShape` asks how a field of a type is borrowed. `CanRenderTy` asks

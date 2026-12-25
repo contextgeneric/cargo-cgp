@@ -3,13 +3,15 @@
 
 use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_driver::resolve::cache::ResolveCache;
-use cargo_cgp_facts::{CanNameItem as _, CanReadImplHeader as _, CanReadSourceText as _};
+use cargo_cgp_facts::{
+    CanListTraitParams as _, CanNameItem as _, CanReadImplHeader as _, CanReadSourceText as _,
+};
 use cargo_cgp_rustc_testing::with_tcx;
 use cargo_cgp_undeclared_traits::{
     BodyCall, CanFindImplParam as _, CanListBodyCalls as _, CanListBoundedTypes as _,
-    CanListTraitFunctions as _, CanListTraitParams as _, CanLocateDefinition as _,
-    CanNameTypeParam as _, CanPrintTraitBound as _, CanReadFixedArguments as _,
-    CanReadReceiverType as _, CanRecognizeBlanketTrait as _, ReceiverType, WrittenType,
+    CanListTraitFunctions as _, CanLocateDefinition as _, CanNameTypeParam as _,
+    CanPrintTraitBound as _, CanReadFixedArguments as _, CanReadReceiverType as _,
+    CanRecognizeBlanketTrait as _, ReceiverType, WrittenType,
 };
 use rustc_hir::def_id::DefId;
 
