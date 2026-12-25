@@ -6,6 +6,7 @@ use cargo_cgp_rustc_anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
 };
 use cargo_cgp_rustc_bodies::local_body_exprs;
+use cargo_cgp_rustc_call_seeds::{CallForm, receiver_context, seed_from_call};
 use cargo_cgp_rustc_data_traits::is_data_operation;
 use cargo_cgp_rustc_exprs::{lower_hir_ty, peel_hir_refs};
 use cargo_cgp_rustc_handle::HasTcx;
@@ -19,8 +20,6 @@ use rustc_hir::{Expr, ExprKind, HirId, QPath};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
-
-use crate::resolve::call_site::{CallForm, receiver_context, seed_from_call};
 
 /// The data-call anchor: a call to one of CGP's extensible-data operations. A mismatched argument
 /// (`E0308`) is usually a plain type error, so the anchor then takes only a resolution that

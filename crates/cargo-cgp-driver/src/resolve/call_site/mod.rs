@@ -8,14 +8,10 @@ mod bound_call;
 mod data_call;
 mod find_call;
 mod provider_call;
-mod receiver;
-mod seed;
 mod unbounded;
 
 pub use bound_call::*;
 pub use data_call::*;
 pub use find_call::*;
 pub use provider_call::*;
-pub use receiver::*;
-pub use seed::*;
 pub use unbounded::*;

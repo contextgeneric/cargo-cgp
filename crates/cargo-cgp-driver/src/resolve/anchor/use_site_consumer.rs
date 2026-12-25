@@ -7,6 +7,7 @@ use cargo_cgp_rustc_anchors::{
 };
 use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
 use cargo_cgp_rustc_builder_steps::builder_step_marker;
+use cargo_cgp_rustc_call_seeds::contexts_at_spans;
 use cargo_cgp_rustc_components::consumer_provider_trait;
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_seeds::consumer_obligation;
@@ -20,7 +21,6 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::context_candidates_from_spans;
-use crate::resolve::call_site::contexts_at_spans;
 
 /// The by-consumer use-site anchor: resolves a use-site failure from the **consumer trait** the
 /// diagnostic names, which reaches a namespace-joined context. Tried after

@@ -240,6 +240,7 @@ dependencies = [
  "cargo-cgp-rustc-borrow-shape",
  "cargo-cgp-rustc-bounds",
  "cargo-cgp-rustc-builder-steps",
+ "cargo-cgp-rustc-call-seeds",
  "cargo-cgp-rustc-check-impls",
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-data",
@@ -586,6 +587,16 @@ dependencies = [
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
  "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-call-seeds"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-rustc-bodies",
+ "cargo-cgp-rustc-exprs",
+ "cargo-cgp-rustc-solver",
+ "cargo-cgp-rustc-testing",
 ]
 
 [[package]]

@@ -6,6 +6,7 @@ use cargo_cgp_rustc_anchors::{
     unmet_obligation,
 };
 use cargo_cgp_rustc_bodies::local_body_exprs;
+use cargo_cgp_rustc_call_seeds::{CallForm, seed_from_call};
 use cargo_cgp_rustc_components::is_provider_trait;
 use cargo_cgp_rustc_exprs::{lower_hir_ty, peel_hir_refs};
 use cargo_cgp_rustc_handle::HasTcx;
@@ -19,8 +20,6 @@ use rustc_hir::{Expr, ExprKind, HirId, QPath};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
-
-use crate::resolve::call_site::{CallForm, seed_from_call};
 
 /// The provider-call anchor: resolves a failing call to a provider trait's method through the
 /// provider's own path (`PipeHandlers::<…>::compute(&(), …)`, `Add::try_compute(&App, …)`), which
