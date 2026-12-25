@@ -1,6 +1,7 @@
 //! The by-consumer and by-blanket-trait use-site anchors: walking a trait the diagnostic names.
 
 use cargo_cgp_leaf::Resolved;
+use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
 use cargo_cgp_rustc_builder_steps::builder_step_marker;
 use cargo_cgp_rustc_components::consumer_provider_trait;
 use cargo_cgp_rustc_handle::HasTcx;
@@ -16,7 +17,7 @@ use crate::resolve::anchors::{
     trait_bound, unmet_obligation,
 };
 use crate::resolve::call_site::contexts_at_spans;
-use crate::resolve::query::{holds, is_blanket_trait, is_local_adt};
+use crate::resolve::query::{holds, is_local_adt};
 use crate::resolve::walk::{ResolveLeaves, class_for};
 
 /// The by-consumer use-site anchor: resolves a use-site failure from the **consumer trait** the

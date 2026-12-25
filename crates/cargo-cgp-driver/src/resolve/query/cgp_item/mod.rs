@@ -7,10 +7,8 @@
 //! component's traits, a blanket trait, a builder step, a namespace lookup trait, CGP's own
 //! crates, a context, and the type-level spines.
 
-mod blanket_trait;
 mod context;
 mod namespace_trait;
 
-pub use blanket_trait::*;
 pub use context::*;
 pub use namespace_trait::*;

@@ -68,6 +68,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-macro-impls",
     "crates/rustc/cargo-cgp-rustc-builder-steps",
     "crates/rustc/cargo-cgp-rustc-dispatch-walks",
+    "crates/rustc/cargo-cgp-rustc-blanket-traits",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -282,6 +283,8 @@ cargo-cgp-rustc-macro-impls = { version = "0.1.0", path = "crates/rustc/cargo-cg
 cargo-cgp-rustc-builder-steps = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-builder-steps" }
 # Recognizing the hidden trait by which a dispatched method goes through the variants of an enum.
 cargo-cgp-rustc-dispatch-walks = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-dispatch-walks" }
+# Recognizing the trait of a `#[cgp_fn]` or a `#[blanket_trait]` by what its one impl requires.
+cargo-cgp-rustc-blanket-traits = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-blanket-traits" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

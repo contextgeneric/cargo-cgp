@@ -10,8 +10,7 @@ use cargo_cgp_facts::{
 use cargo_cgp_rustc_testing::with_tcx;
 use cargo_cgp_undeclared_traits::{
     CanFindImplParam as _, CanListTraitFunctions as _, CanPrintTraitBound as _,
-    CanReadFixedArguments as _, CanReadReceiverType as _, CanRecognizeBlanketTrait as _,
-    ReceiverType,
+    CanReadFixedArguments as _, CanReadReceiverType as _, ReceiverType,
 };
 use rustc_hir::def_id::DefId;
 
@@ -286,50 +285,6 @@ fn an_impl_has_its_parameters() {
         let inside = inside.expect("the function inside the impl").to_def_id();
         let of_inside = cx.tcx.generics_of(inside).own_params[0].def_id;
         assert_eq!(cx.impl_param(impl_did, of_inside), None);
-    });
-}
-
-// Property: a blanket trait is one with an impl for a type parameter whose bounds lead to CGP, by
-//   one of its crates, by a consumer trait, or by another blanket trait within four steps. Both
-//   traits of a component count, and a trait of CGP's crates does not.
-#[test]
-fn a_blanket_trait_is_known_by_its_bounds() {
-    let items = "
-        #[cgp_component(Greeter)]
-        pub trait CanGreet { fn greet(&self); }
-        #[cgp_fn] pub fn step_one(&self, #[implicit] name: &str) -> usize { name.len() }
-        #[cgp_fn] #[uses(CanGreet)] pub fn by_consumer(&self) { self.greet(); }
-        #[cgp_fn] #[uses(StepOne)] pub fn step_two(&self) {}
-        #[cgp_fn] #[uses(StepTwo)] pub fn step_three(&self) {}
-        #[cgp_fn] #[uses(StepThree)] pub fn step_four(&self) {}
-        #[cgp_fn] #[uses(StepFour)] pub fn step_five(&self) {}
-        #[cgp_fn] pub fn needs_nothing(&self) {}
-        pub trait Plain {}
-        impl<T: Clone> Plain for T {}
-        pub trait ForOne {}
-        impl ForOne for u8 {}
-        pub struct Shop;
-        impl CanGreet for Shop { fn greet(&self) {} }
-        pub trait ForOutput {}
-        impl ForOutput for <u8 as std::ops::Add>::Output where Shop: CanGreet {}";
-    with_items(items, |cx, _| {
-        for (name, expected) in [
-            ("StepOne", true),
-            ("ByConsumer", true),
-            ("StepTwo", true),
-            ("StepFour", true),
-            ("StepFive", false),
-            ("NeedsNothing", false),
-            ("Plain", false),
-            ("ForOne", false),
-            ("ForOutput", true),
-            ("CanGreet", true),
-            ("Greeter", true),
-            ("CanUpcast", false),
-        ] {
-            let trait_did = trait_named(cx.tcx, name);
-            assert_eq!(cx.is_blanket_trait(trait_did), expected, "`{name}`");
-        }
     });
 }
 
