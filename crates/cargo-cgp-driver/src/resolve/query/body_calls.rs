@@ -29,14 +29,11 @@ impl<'tcx> BodyCallLister {
         calls_at(tcx, caret)
             .map(|found| {
                 let (call, segment, qualifier) = match found {
-                    CallAt::Method {
-                        hir_id, segment, ..
-                    } => (hir_id, segment, None),
+                    CallAt::Method { hir_id, segment } => (hir_id, segment, None),
                     CallAt::TypeRelative {
                         hir_id,
                         qself,
                         segment,
-                        ..
                     } => (hir_id, segment, Some(written_type(qself))),
                 };
                 let owner = tcx.hir_enclosing_body_owner(call);

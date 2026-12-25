@@ -1,6 +1,6 @@
 //! The calls whose called name sits at a diagnostic's span.
 
-use rustc_hir::{self as hir, Expr, ExprKind, HirId, PathSegment, QPath};
+use rustc_hir::{self as hir, ExprKind, HirId, PathSegment, QPath};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 
@@ -14,10 +14,6 @@ pub enum CallAt<'tcx> {
         hir_id: HirId,
         /// The method's segment.
         segment: &'tcx PathSegment<'tcx>,
-        /// The receiver expression.
-        receiver: &'tcx Expr<'tcx>,
-        /// The arguments after the receiver.
-        args: &'tcx [Expr<'tcx>],
     },
     /// A call through a type-relative path, `Type::function(args)`.
     TypeRelative {
@@ -27,8 +23,6 @@ pub enum CallAt<'tcx> {
         qself: &'tcx hir::Ty<'tcx>,
         /// The function's segment.
         segment: &'tcx PathSegment<'tcx>,
-        /// The arguments.
-        args: &'tcx [Expr<'tcx>],
     },
 }
 
@@ -38,15 +32,13 @@ pub enum CallAt<'tcx> {
 /// say). A caller that needs one call keeps the kinds it accepts and takes the last.
 pub fn calls_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> impl Iterator<Item = CallAt<'tcx>> {
     local_body_exprs(tcx).filter_map(move |expr| match expr.kind {
-        ExprKind::MethodCall(segment, receiver, args, _) if segment.ident.span.overlaps(span) => {
+        ExprKind::MethodCall(segment, ..) if segment.ident.span.overlaps(span) => {
             Some(CallAt::Method {
                 hir_id: expr.hir_id,
                 segment,
-                receiver,
-                args,
             })
         }
-        ExprKind::Call(callee, args) => match callee.kind {
+        ExprKind::Call(callee, _) => match callee.kind {
             ExprKind::Path(QPath::TypeRelative(qself, segment))
                 if segment.ident.span.overlaps(span) =>
             {
@@ -54,7 +46,6 @@ pub fn calls_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> impl Iterator<Item = Cal
                     hir_id: expr.hir_id,
                     qself,
                     segment,
-                    args,
                 })
             }
             _ => None,
