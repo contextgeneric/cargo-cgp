@@ -44,6 +44,10 @@ use cargo_cgp_rustc_trait_misuse::{
     CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
     SearchMarkerImpls,
 };
+use cargo_cgp_rustc_undeclared_requirements::{
+    PrintBoundOnSelf, ReadAssociatedItems, ReadBlanketImpls, ReadImplsWithContextParam,
+    ReadMethodsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
+};
 use cargo_cgp_rustc_undeclared_traits::{
     FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, RecognizeBlanketByImpls,
     SearchTraitFunctions, UnifyCallWithSignature,
@@ -85,10 +89,6 @@ use cargo_cgp_wiring_names::{
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 
-use crate::detect::{
-    PrintBoundOnSelf, ReadAssociatedItems, ReadBlanketImpls, ReadImplsWithContextParam,
-    ReadMethodsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
-};
 use crate::resolve::ctx::RustcCx;
 
 delegate_components! {

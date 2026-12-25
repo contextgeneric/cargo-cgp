@@ -101,6 +101,7 @@ cargo-cgp-rustc-render = { workspace = true }
 cargo-cgp-rustc-solver = { workspace = true }
 cargo-cgp-rustc-spine = { workspace = true }
 cargo-cgp-rustc-trait-misuse = { workspace = true }
+cargo-cgp-rustc-undeclared-requirements = { workspace = true }
 cargo-cgp-rustc-undeclared-traits = { workspace = true }
 cargo-cgp-rustc-use-site-anchors = { workspace = true }
 cargo-cgp-rustc-walk = { workspace = true }
@@ -110,10 +111,8 @@ cargo-cgp-rustc-wiring-conflicts = { workspace = true }
 cargo-cgp-rustc-wiring-entries = { workspace = true }
 cargo-cgp-rustc-wiring-names = { workspace = true }
 # The parts of the emitter, each of a single subject. They link the compiler as well.
-cargo-cgp-buffer = { workspace = true }
 cargo-cgp-emitter = { workspace = true }
 # The text crates that the driver calls itself, each of a single subject.
-cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-item-names = { workspace = true }
 cargo-cgp-missing-field = { workspace = true }
 cargo-cgp-postprocess = { workspace = true }
@@ -132,6 +131,7 @@ cargo-cgp-expand = { workspace = true }
 # The source map that the tests build spans over, and the compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
 cargo-cgp-borrow-shape = { workspace = true }
+cargo-cgp-byte-range = { workspace = true }
 
 [lints]
 workspace = true

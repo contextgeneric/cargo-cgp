@@ -17,6 +17,5 @@ pub mod postprocess;
 pub mod rewrite_diagnostic;
 pub mod run;
 pub mod subject;
-pub mod undeclared_requirements;
 pub mod walk_guards;
 pub mod walked;

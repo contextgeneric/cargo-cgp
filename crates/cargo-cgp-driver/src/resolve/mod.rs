@@ -5,8 +5,7 @@
 //!
 //! A resolver module imports only modules earlier in this order: `cache` and `ctx`; `classify`,
 //! `walk_wiring`, and `class_wiring`; and `anchor_list`, the ordered list of the [`Anchors`]. Below
-//! all of them are the crates under `crates/rustc/`, which import nothing of the driver, and the
-//! readers in [`detect`](crate::detect), which `class_wiring` alone names.
+//! all of them are the crates under `crates/rustc/`, which import nothing of the driver.
 
 mod anchor_list;
 pub mod cache;

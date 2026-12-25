@@ -2,10 +2,8 @@
 //! declares, answered by the compiler's context.
 
 use cargo_cgp_byte_range::ByteRange;
-use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_facts::{CanNameItem as _, CanReadByteRange, CanReadImplHeader as _};
-use cargo_cgp_rustc_testing::{definition_of, last_place_of, with_tcx};
+use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_requirements::{
     CanListAssociatedItems as _, CanListBlanketImpls as _, CanListContextParamImpls as _,
     CanListMethodOwners as _, CanListTraitRequirements as _, CanPrintContextBound as _,
@@ -14,19 +12,10 @@ use cargo_cgp_undeclared_requirements::{
 use rustc_hir::def_id::DefId;
 use rustc_middle::ty::Ty;
 
-use crate::driver::subject::trait_named;
-
-/// Compile `items` and run `check` with the compiler's context and the whole source.
-fn with_items(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
-    let source = format!("use cgp::prelude::*;\n{items}\n");
-    with_tcx(&source, |tcx| {
-        let cache = RustcCache::default();
-        check(RustcCx { tcx, cache: &cache }, &source);
-    });
-}
+use crate::rustc_undeclared_requirements::support::{ReaderCx, trait_named, with_items};
 
 /// The impl of the trait named `trait_name` in the program for a type whose text is `for_type`.
-fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str, for_type: &str) -> DefId {
+fn impl_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> DefId {
     let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, trait_name));
     let found = impls.find(|&impl_did| {
         impl_did.is_local() && cx.tcx.type_of(impl_did).skip_binder().to_string() == for_type
@@ -35,7 +24,7 @@ fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str, for_type: &str) -> DefId {
 }
 
 /// What the trait of the impl `impl_did` requires of `bounded`, each bound as a provider writes it.
-fn bounds_on<'tcx>(cx: RustcCx<'_, 'tcx>, impl_did: DefId, bounded: Ty<'tcx>) -> Vec<String> {
+fn bounds_on<'tcx>(cx: ReaderCx<'tcx>, impl_did: DefId, bounded: Ty<'tcx>) -> Vec<String> {
     let context = cx.impl_header(impl_did).first_argument.expect("a context");
     let requirements = cx.trait_requirements(impl_did).into_iter();
     let on_type = requirements.filter(|found| found.bounded == bounded);
@@ -48,8 +37,8 @@ fn bounds_on<'tcx>(cx: RustcCx<'_, 'tcx>, impl_did: DefId, bounded: Ty<'tcx>) ->
 }
 
 /// The bytes of the last `text` in `source`.
-fn bytes(cx: RustcCx<'_, '_>, source: &str, text: &str) -> ByteRange {
-    <RustcCx<'_, '_> as CanReadByteRange>::byte_range(last_place_of(cx.tcx, source, text))
+fn bytes(cx: ReaderCx<'_>, source: &str, text: &str) -> ByteRange {
+    <ReaderCx<'_> as CanReadByteRange>::byte_range(last_place_of(cx.tcx, source, text))
 }
 
 // Property: the postcondition of `context_param_impls`: an impl counts by its parameter, whoever
@@ -244,8 +233,8 @@ fn a_place_is_in_the_methods_around_it() {
             found
                 .into_iter()
                 .map(|owner| match owner {
-                    MethodOwner::<RustcCx<'_, '_>>::Trait(did) => cx.item_name(did),
-                    MethodOwner::<RustcCx<'_, '_>>::Impl(did) => {
+                    MethodOwner::<ReaderCx<'_>>::Trait(did) => cx.item_name(did),
+                    MethodOwner::<ReaderCx<'_>>::Impl(did) => {
                         format!("impl {}", cx.tcx.type_of(did).skip_binder())
                     }
                 })
