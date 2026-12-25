@@ -81,6 +81,7 @@ cargo-cgp-rustc-entry-generics = { workspace = true }
 cargo-cgp-rustc-errors = { workspace = true }
 cargo-cgp-rustc-exprs = { workspace = true }
 cargo-cgp-rustc-fields = { workspace = true }
+cargo-cgp-rustc-getters = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-impl-anchors = { workspace = true }
 cargo-cgp-rustc-impls = { workspace = true }

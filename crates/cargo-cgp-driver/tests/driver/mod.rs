@@ -18,7 +18,6 @@ pub mod field_causes;
 pub mod flush;
 pub mod footers;
 pub mod generated_names;
-pub mod getter_copies;
 pub mod help;
 pub mod leaf_cx;
 pub mod leaf_order;

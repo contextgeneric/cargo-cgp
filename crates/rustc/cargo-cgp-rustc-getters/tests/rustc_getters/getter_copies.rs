@@ -1,14 +1,12 @@
 //! The questions on a getter's owned return, answered by the compiler's context.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::CanNameItem as _;
 use cargo_cgp_getters::{CanCheckCopy as _, CanListCopiedReturns as _};
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_testing::last_place_of;
 use rustc_span::Span;
 
-use crate::driver::subject::with_subject;
-use crate::driver::undeclared_traits::with_items;
+use crate::rustc_getters::support::{ReaderCx, with_items, with_subject};
 
 /// Getters, and calls of `copy_value` that no getter macro writes.
 const SHOP: &str = "
@@ -65,7 +63,7 @@ const SHOP: &str = "
     impl Own { pub fn own(&self) -> u8 { /*l*/ copied!(&8_u8) } }";
 
 /// A place in what the macro call at the last `text` wrote.
-fn written_by(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Span {
+fn written_by(cx: ReaderCx<'_>, source: &str, text: &str) -> Span {
     let call = last_place_of(cx.tcx, source, text);
     let mut spans = local_body_exprs(cx.tcx).map(|expr| expr.span);
     spans

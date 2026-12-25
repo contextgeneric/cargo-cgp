@@ -252,6 +252,7 @@ dependencies = [
  "cargo-cgp-rustc-errors",
  "cargo-cgp-rustc-exprs",
  "cargo-cgp-rustc-fields",
+ "cargo-cgp-rustc-getters",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-impl-anchors",
  "cargo-cgp-rustc-impls",
@@ -801,6 +802,20 @@ dependencies = [
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
  "cargo-cgp-similar",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-getters"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cargo-cgp-getters",
+ "cargo-cgp-item-names",
+ "cargo-cgp-rustc-bodies",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-solver",
+ "cargo-cgp-rustc-testing",
  "cgp",
 ]
 

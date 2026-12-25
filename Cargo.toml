@@ -107,6 +107,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-check-tables",
     "crates/rustc/cargo-cgp-rustc-entry-generics",
     "crates/rustc/cargo-cgp-rustc-trait-misuse",
+    "crates/rustc/cargo-cgp-rustc-getters",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -405,6 +406,8 @@ cargo-cgp-rustc-check-tables = { version = "0.1.0", path = "crates/rustc/cargo-c
 cargo-cgp-rustc-entry-generics = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-entry-generics" }
 # What the decisions on a misused trait ask of the compiler.
 cargo-cgp-rustc-trait-misuse = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-trait-misuse" }
+# What the decision on a getter's owned return asks of the compiler.
+cargo-cgp-rustc-getters = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-getters" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

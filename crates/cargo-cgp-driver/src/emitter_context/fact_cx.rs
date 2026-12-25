@@ -30,6 +30,7 @@ use cargo_cgp_rustc_entry_generics::{
     DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
     ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
+use cargo_cgp_rustc_getters::{AskSolverForCopy, ReadCopyCallsFromHir};
 use cargo_cgp_rustc_trait_misuse::{
     CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
     SearchMarkerImpls,
@@ -68,17 +69,16 @@ use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
 use crate::detect::{
-    AskSolverForCopy, AskSolverForFormatting, AskSolverForLogValue, CompareSourceFiles,
-    CountPathsInModules, FindAmongImplGenerics, FindConsumerOfMarker, FindFirstUse,
-    ListImplementors, PrintAsCompiler, PrintBoundOnSelf, PrintTraitRefTrimmed, ReadAliasKind,
-    ReadAssociatedItems, ReadBlanketImpls, ReadCopyCallsFromHir, ReadHeaderFromHir,
-    ReadImplsWithContextParam, ReadLogKeyConsts, ReadLogValueCasts, ReadMatchOverCall,
-    ReadMethodsAround, ReadOwnGenerics, ReadProjectionClauses, ReadQualifiedCalls,
-    ReadRaiseClauses, ReadReceiverBinding, ReadSignatureOutput, ReadSlotsFromHir, ReadSourceBefore,
-    ReadTextBeforeImpl, ReadTraitClauses, ReadTryDesugarings, ReadUseItems, ReadWalkClauses,
-    RecognizeBlanketByImpls, RecognizeBuilderExpansion, RecognizeErrorTraitByCrate, ScanLocalEnums,
-    SearchDefinitions, SearchProviderTraits, SearchTraitFunctions, SearchTraits,
-    UnifyCallWithSignature,
+    AskSolverForFormatting, AskSolverForLogValue, CompareSourceFiles, CountPathsInModules,
+    FindAmongImplGenerics, FindConsumerOfMarker, FindFirstUse, ListImplementors, PrintAsCompiler,
+    PrintBoundOnSelf, PrintTraitRefTrimmed, ReadAliasKind, ReadAssociatedItems, ReadBlanketImpls,
+    ReadHeaderFromHir, ReadImplsWithContextParam, ReadLogKeyConsts, ReadLogValueCasts,
+    ReadMatchOverCall, ReadMethodsAround, ReadOwnGenerics, ReadProjectionClauses,
+    ReadQualifiedCalls, ReadRaiseClauses, ReadReceiverBinding, ReadSignatureOutput,
+    ReadSlotsFromHir, ReadSourceBefore, ReadTextBeforeImpl, ReadTraitClauses, ReadTryDesugarings,
+    ReadUseItems, ReadWalkClauses, RecognizeBlanketByImpls, RecognizeBuilderExpansion,
+    RecognizeErrorTraitByCrate, ScanLocalEnums, SearchDefinitions, SearchProviderTraits,
+    SearchTraitFunctions, SearchTraits, UnifyCallWithSignature,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::RustcCache;
