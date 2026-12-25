@@ -239,6 +239,7 @@ dependencies = [
  "cargo-cgp-rustc-borrow-shape",
  "cargo-cgp-rustc-bounds",
  "cargo-cgp-rustc-builder-steps",
+ "cargo-cgp-rustc-call-anchors",
  "cargo-cgp-rustc-call-seeds",
  "cargo-cgp-rustc-check-anchors",
  "cargo-cgp-rustc-check-impls",
@@ -587,6 +588,36 @@ dependencies = [
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-call-anchors"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-bounds",
+ "cargo-cgp-cause",
+ "cargo-cgp-data",
+ "cargo-cgp-facts",
+ "cargo-cgp-leaf",
+ "cargo-cgp-rustc-anchors",
+ "cargo-cgp-rustc-blanket-traits",
+ "cargo-cgp-rustc-bodies",
+ "cargo-cgp-rustc-call-seeds",
+ "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-data-traits",
+ "cargo-cgp-rustc-dispatch-walks",
+ "cargo-cgp-rustc-exprs",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-labels",
+ "cargo-cgp-rustc-method-calls",
+ "cargo-cgp-rustc-method-traits",
+ "cargo-cgp-rustc-render",
+ "cargo-cgp-rustc-solver",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-walk",
+ "cargo-cgp-rustc-wired-types",
+ "cargo-cgp-wording-wiring",
  "cgp",
 ]
 

@@ -19,7 +19,7 @@ use rustc_middle::ty::TypeVisitableExt as _;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::resolve::call_site::UnboundedReceiver;
+use crate::UnboundedReceiver;
 
 /// The call-site anchor: resolves a use-site failure by re-reading the failing *call expression*
 /// through a CGP consumer trait or a blanket trait, whose class [`class_for`] gives. A receiver
