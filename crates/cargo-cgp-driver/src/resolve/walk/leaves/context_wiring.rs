@@ -1,40 +1,52 @@
 //! The unmet `DelegateComponent` lookups on the context, and the tables its entries forward to.
 
-use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
+use cargo_cgp_facts::{CanCheckHolds as _, CanReadImplObligations as _, HasObligationType};
+use cargo_cgp_walk::{
+    CanRecognizeTableLookup as _, CanTrimOpenLookup as _, OpenLookupTrimmer,
+    OpenLookupTrimmerComponent,
+};
+use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 
-use crate::resolve::query::{
-    holds, impl_where_obligations, is_cgp_item, may_hold_for_some_unknown, trim_unknown_path_tail,
-};
+use crate::resolve::ctx::RustcCx;
+use crate::resolve::query::{HasTcx, may_hold_for_some_unknown, trim_unknown_path_tail};
+use crate::resolve::walk::asked_parts;
 
 /// The unmet `DelegateComponent` lookups on *another* table that the context's own entry for
 /// `pred`'s key forwards to, the `where Table: DelegateComponent<Key>` bound a `Key -> Table` entry
 /// generates. Empty when the context has no such entry, so its missing wiring stands.
 pub fn delegated_table_lookups<'tcx>(
-    tcx: TyCtxt<'tcx>,
+    cx: RustcCx<'_, 'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
 ) -> Vec<ty::PolyTraitClause<'tcx>> {
-    let Some(children) = impl_where_obligations(tcx, pred) else {
+    let Some(children) = cx.impl_obligations(pred) else {
         return Vec::new();
     };
     children
         .into_iter()
         .filter(|child| {
-            let trait_ref = child.skip_binder().trait_ref;
-            is_cgp_item(
-                tcx,
-                trait_ref.def_id,
-                DELEGATE_COMPONENT_TRAIT,
-                CGP_COMPONENT_CRATE,
-            ) && tcx.erase_and_anonymize_regions(trait_ref.self_ty()) != context
-                && !holds(tcx, *child)
+            let asked = asked_parts(cx, *child);
+            cx.is_table_lookup(asked.trait_did) && asked.owner != context && !cx.holds(*child)
         })
         .collect()
 }
 
-/// The unmet `DelegateComponent` obligation to report when `pred` is one **on the context**, with
-/// any trailing unknown segments trimmed off a redirect-path key, or `None` when `pred` is not one.
+/// The unmet `DelegateComponent` obligation to report when `pred` is one **on the context**, by the
+/// key that the program can write an entry for ([`trim_open_lookup`]), or `None` when `pred` is not
+/// one.
+pub fn missing_context_wiring<'tcx>(
+    cx: RustcCx<'_, 'tcx>,
+    pred: ty::PolyTraitClause<'tcx>,
+    context: Ty<'tcx>,
+) -> Option<ty::PolyTraitClause<'tcx>> {
+    let asked = asked_parts(cx, pred);
+    (cx.is_table_lookup(asked.trait_did) && asked.owner == context)
+        .then(|| cx.trim_open_lookup(pred))
+}
+
+/// `pred`, an unmet `DelegateComponent` obligation, with any trailing unknown segments trimmed off
+/// a redirect-path key.
 ///
 /// The trim makes a call-site-anchored redirect reportable. A `RedirectLookup` keys on the path
 /// *plus the component's parameters*, so a lookup recovered from a call whose input is inferred
@@ -44,32 +56,29 @@ pub fn delegated_table_lookups<'tcx>(
 /// context has no entry under that path for *any* value of the unknown, so it is kept only when the
 /// lookup may hold for none ([`may_hold_for_some_unknown`]); otherwise `pred` is returned
 /// untrimmed, and the placeholder it carries drops it.
-pub fn missing_context_wiring<'tcx>(
+pub fn trim_open_lookup<'tcx>(
     tcx: TyCtxt<'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
-    context: Ty<'tcx>,
-) -> Option<ty::PolyTraitClause<'tcx>> {
+) -> ty::PolyTraitClause<'tcx> {
     let trait_ref = pred.skip_binder().trait_ref;
-    if !is_cgp_item(
-        tcx,
-        trait_ref.def_id,
-        DELEGATE_COMPONENT_TRAIT,
-        CGP_COMPONENT_CRATE,
-    ) {
-        return None;
-    }
-    if tcx.erase_and_anonymize_regions(trait_ref.self_ty()) != context {
-        return None;
-    }
-
     let key = trait_ref.args.type_at(1);
     let Some(trimmed) = trim_unknown_path_tail(tcx, key) else {
-        return Some(pred);
+        return pred;
     };
     if may_hold_for_some_unknown(tcx, pred) {
-        return Some(pred);
+        return pred;
     }
     let args: [ty::GenericArg<'tcx>; 2] = [trait_ref.self_ty().into(), trimmed.into()];
     let trait_ref = ty::TraitRef::new(tcx, trait_ref.def_id, args);
-    Some(ty::Binder::dummy(trait_ref).upcast(tcx))
+    ty::Binder::dummy(trait_ref).upcast(tcx)
+}
+
+/// Trims the path of the key, as [`trim_open_lookup`] does.
+#[cgp_impl(new TrimUnknownTail)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>})]
+impl<'tcx> OpenLookupTrimmer {
+    fn trim_open_lookup(&self, lookup: Obligation) -> Obligation {
+        trim_open_lookup(self.tcx(), lookup)
+    }
 }

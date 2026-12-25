@@ -64,8 +64,8 @@ pub fn select_children<'tcx>(
     let leaf_ref = erased.skip_binder().trait_ref;
 
     let mut delegated = Vec::new();
-    if let Some(missing) = missing_context_wiring(tcx, erased, context) {
-        delegated = delegated_table_lookups(tcx, erased, context);
+    if let Some(missing) = missing_context_wiring(cx, erased, context) {
+        delegated = delegated_table_lookups(cx, erased, context);
         if delegated.is_empty() {
             return NodeStep::Terminal(terminal_result(
                 cx,

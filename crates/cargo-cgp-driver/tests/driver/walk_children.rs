@@ -164,11 +164,11 @@ fn a_missing_look_up_names_what_an_entry_could_have() {
             (open(route), open(route)),
             (open(other), prefix),
         ] {
-            let found = missing_context_wiring(cx.tcx, look_up(app, key), app);
+            let found = missing_context_wiring(cx, look_up(app, key), app);
             assert_eq!(found, Some(look_up(app, named)), "{key}");
         }
         for node in [look_up(plain, unwired), clause(cx, "HasName", &[app])] {
-            assert_eq!(missing_context_wiring(cx.tcx, node, app), None, "{node}");
+            assert_eq!(missing_context_wiring(cx, node, app), None, "{node}");
         }
     });
 }

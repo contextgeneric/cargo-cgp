@@ -6,6 +6,7 @@ mod context;
 mod identity;
 mod label;
 mod machinery;
+mod open_lookup;
 mod unsettled;
 
 pub use context::{CanRecognizeContext, ContextRecognizer, ContextRecognizerComponent};
@@ -21,6 +22,7 @@ pub use machinery::{
     FieldAccessRecognizer, FieldAccessRecognizerComponent, ProviderCheckRecognizer,
     ProviderCheckRecognizerComponent, TableLookupRecognizer, TableLookupRecognizerComponent,
 };
+pub use open_lookup::{CanTrimOpenLookup, OpenLookupTrimmer, OpenLookupTrimmerComponent};
 pub use unsettled::{
     CanRecognizeOpenType, CanRecognizeTypeError, OpenTypeRecognizer, OpenTypeRecognizerComponent,
     TypeErrorRecognizer, TypeErrorRecognizerComponent,
