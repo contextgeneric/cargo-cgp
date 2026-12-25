@@ -50,11 +50,12 @@ with_subject("pub trait IsPriced {}", "Subject = Vec<u8>", |tcx, ty, _| {
 ```
 
 `trait_named` finds a trait of the program by its name, and `bound_on` builds the requirement that a
-type implements it.
+type implements it. `place_of` finds the place of a text in the program, as a caret on it would be.
 
-Each call panics when the source does not compile, so a check cannot be skipped unseen. A test on
-names that do not resolve calls `with_expanded_tcx`, which stops once the compiler has resolved the
-names, and hands over the `TyCtxt` whether or not it reported some.
+Each call panics when the source does not compile, so a check cannot be skipped unseen. A test on a
+program with a type error calls `with_resolved_tcx`, which stops once the compiler has resolved the
+names, and panics only when one does not resolve. A test on such names calls `with_expanded_tcx`,
+which stops there too and hands over the `TyCtxt` whether or not the compiler reported some.
 
 One compilation runs at a time in a process, on two threads. rustc fixes once for the process
 whether it runs on threads, so a test that sets its thread-safe mode can share the process, and a

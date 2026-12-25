@@ -60,6 +60,24 @@ pub fn with_expanded_tcx(source: &str, check: impl FnOnce(TyCtxt<'_>) + Send) {
     );
 }
 
+/// Compile `source` as [`with_expanded_tcx`] does, and run `check` with its `TyCtxt` when every
+/// name resolves. The source need not type-check.
+///
+/// Postcondition: when the call returns, `check` has run once, to its end.
+///
+/// # Panics
+///
+/// Panics when a name does not resolve, and where [`with_expanded_tcx`] does.
+pub fn with_resolved_tcx(source: &str, check: impl FnOnce(TyCtxt<'_>) + Send) {
+    with_expanded_tcx(source, |tcx| {
+        assert!(
+            tcx.dcx().has_errors().is_none(),
+            "a name of the source does not resolve, as the errors above say:\n{source}"
+        );
+        check(tcx);
+    });
+}
+
 /// Run the compiler with `callbacks`, which give it its source, and say whether it ended without an
 /// error.
 fn compile(callbacks: &mut (dyn Callbacks + Send)) -> bool {
