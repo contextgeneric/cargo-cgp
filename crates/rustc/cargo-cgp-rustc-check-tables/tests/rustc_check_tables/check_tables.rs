@@ -7,14 +7,13 @@ use cargo_cgp_check_tables::{
     CanFindCheckImpls as _, CanListPassingParams as _, CanReadCheckImpl as _,
     CanRecognizeParameterizedComponent as _, CanRecognizeTableCheck as _, CheckForm, CheckImpl,
 };
-use cargo_cgp_driver::detect::check_macro_at;
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::{CanPrintTyByOwnName as _, CanReadSourceText as _};
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
+use cargo_cgp_rustc_check_tables::check_macro_at;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_check_tables::support::{ReaderCx, trait_named, with_subject};
 
 /// A component with a type parameter, and a provider that serves `()` alone so far.
 const SHOWER: &str = "#[cgp_component(Shower)]\n\
@@ -24,7 +23,7 @@ const SHOWER: &str = "#[cgp_component(Shower)]\n\
                       impl Shower<()> { fn show(&self, _value: &()) {} }\n";
 
 /// The place of the first impl of the trait `check_trait`, and the impl.
-fn place_of(cx: RustcCx<'_, '_>, check_trait: &str) -> (Span, DefId) {
+fn place_of(cx: ReaderCx<'_>, check_trait: &str) -> (Span, DefId) {
     let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, check_trait));
     let impl_did = impls.next().expect("the check has an impl");
     let span = impl_self_ty_span(cx.tcx, impl_did).expect("the impl is local");
@@ -32,7 +31,7 @@ fn place_of(cx: RustcCx<'_, '_>, check_trait: &str) -> (Span, DefId) {
 }
 
 /// The check that the one entry of the trait `check_trait` stands for.
-fn check_of<'a, 'tcx>(cx: RustcCx<'a, 'tcx>, check_trait: &str) -> CheckImpl<RustcCx<'a, 'tcx>> {
+fn check_of<'tcx>(cx: ReaderCx<'tcx>, check_trait: &str) -> CheckImpl<ReaderCx<'tcx>> {
     let (span, _) = place_of(cx, check_trait);
     cx.check_impl_at(span).expect("a check is at the entry")
 }
@@ -298,7 +297,7 @@ fn a_check_macro_is_known_by_its_own_code() {
 }
 
 /// The first impl of the trait `trait_name` in the program.
-fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str) -> DefId {
+fn impl_of(cx: ReaderCx<'_>, trait_name: &str) -> DefId {
     let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, trait_name));
     let local = impls.find(|impl_did| impl_did.is_local());
     local.expect("the program has an impl of the trait")

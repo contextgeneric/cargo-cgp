@@ -8,7 +8,6 @@
 
 mod auto_dispatch_overlap;
 mod body_mistake;
-mod check_tables;
 mod composite_step;
 mod definition;
 mod entry_generics;
@@ -20,10 +19,6 @@ mod wiring_name;
 
 pub use auto_dispatch_overlap::ReadWalkClauses;
 pub use body_mistake::*;
-pub use check_tables::{
-    CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckMacroOfExpansion,
-    ReadCheckSupertrait, RecognizeCheckMacroDefinition, check_macro_at,
-};
 pub use composite_step::*;
 pub use definition::*;
 pub use entry_generics::{

@@ -26,6 +26,7 @@ use cargo_cgp_leaf::Leaf;
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_rejected_derives::RecordRejectedVariant;
+use cargo_cgp_rustc_check_tables::ReadCheckMacroOfExpansion;
 use cargo_cgp_rustc_handle::ReadRangeOfSpan;
 use cargo_cgp_stage::{
     ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
@@ -47,7 +48,6 @@ use rustc_errors::DiagInner;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::detect::ReadCheckMacroOfExpansion;
 use crate::emitter::{
     CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
     EditBufferInCore, QuestionMarkCascade, ReadDiagInner, ReadRequirementsFromCore,

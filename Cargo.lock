@@ -242,6 +242,7 @@ dependencies = [
  "cargo-cgp-rustc-call-anchors",
  "cargo-cgp-rustc-check-anchors",
  "cargo-cgp-rustc-check-impls",
+ "cargo-cgp-rustc-check-tables",
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-data",
  "cargo-cgp-rustc-data-traits",
@@ -660,6 +661,24 @@ dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-check-tables"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-check-tables",
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-macro-names",
+ "cargo-cgp-rustc-check-impls",
+ "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-keys",
+ "cargo-cgp-rustc-macro-impls",
+ "cargo-cgp-rustc-solver",
+ "cargo-cgp-rustc-testing",
+ "cgp",
 ]
 
 [[package]]

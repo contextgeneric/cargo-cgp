@@ -71,6 +71,7 @@ cargo-cgp-rustc-builder-steps = { workspace = true }
 cargo-cgp-rustc-call-anchors = { workspace = true }
 cargo-cgp-rustc-check-anchors = { workspace = true }
 cargo-cgp-rustc-check-impls = { workspace = true }
+cargo-cgp-rustc-check-tables = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-data = { workspace = true }
 cargo-cgp-rustc-data-traits = { workspace = true }
