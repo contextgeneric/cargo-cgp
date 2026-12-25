@@ -21,6 +21,7 @@ use cargo_cgp_item_names::{
 };
 use cargo_cgp_partial::Marker;
 use cargo_cgp_rustc_builder_steps::builder_steps_setting;
+use cargo_cgp_rustc_data_traits::is_data_trait;
 use cargo_cgp_rustc_handle::{HasTcx, find_cgp_trait, is_cgp_item};
 use cargo_cgp_rustc_spine::{decode_index, decode_symbol};
 use cgp::prelude::*;
@@ -28,7 +29,7 @@ use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
 
 use crate::resolve::classify::similar_variant;
-use crate::resolve::data::{is_data_trait, marker};
+use crate::resolve::data::marker;
 
 /// Recognizes each operation's trait by its definition, and reads the bound's arguments.
 #[cgp_impl(new ReadDataTraitBound)]

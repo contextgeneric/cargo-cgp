@@ -14,7 +14,6 @@ pub mod copied_field_causes;
 pub mod crate_facts;
 pub mod data_causes;
 pub mod data_facts;
-pub mod data_traits;
 pub mod deferred;
 pub mod delegates;
 pub mod dispatch_causes;

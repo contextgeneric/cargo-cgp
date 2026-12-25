@@ -9,7 +9,5 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/causes/data.md`.
 
 mod partial;
-mod traits;
 
 pub use partial::*;
-pub use traits::*;
