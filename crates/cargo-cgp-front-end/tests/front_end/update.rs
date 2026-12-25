@@ -1,9 +1,9 @@
 //! Tests for `update`'s pure logic: the sparse-index path convention
 //! ([`sparse_index_path`]), version extraction ([`parse_versions`]), and the
-//! channel-preserving update selection ([`select_update`]).
+//! channel-preserving update selection ([`CanSelectUpdate`]).
 
 use cargo_cgp_front_end::{
-    CanReportError as _, frontend_install_args, parse_versions, select_update, sparse_index_path,
+    CanReportError as _, CanSelectUpdate, frontend_install_args, parse_versions, sparse_index_path,
 };
 
 use crate::front_end::support::OsFrontEnd;
@@ -38,7 +38,7 @@ fn stable_install_updates_to_the_highest_stable_ignoring_prereleases() {
     // The core requirement: v0.1.0 → v0.1.1, never v0.1.2-alpha.
     let vs = versions(&["0.1.0", "0.1.1", "0.1.2-alpha", "0.2.0-beta.1"]);
     assert_eq!(
-        select_update(&vs, "0.1.0").unwrap(),
+        OsFrontEnd::select_update(&vs, "0.1.0").unwrap(),
         Some("0.1.1".to_owned())
     );
 }
@@ -47,7 +47,7 @@ fn stable_install_updates_to_the_highest_stable_ignoring_prereleases() {
 fn stable_install_with_only_prereleases_ahead_does_not_update() {
     // A higher pre-release exists but no newer stable: stay put.
     let vs = versions(&["0.1.0", "0.1.1-alpha", "0.2.0-alpha"]);
-    assert_eq!(select_update(&vs, "0.1.0").unwrap(), None);
+    assert_eq!(OsFrontEnd::select_update(&vs, "0.1.0").unwrap(), None);
 }
 
 #[test]
@@ -56,7 +56,7 @@ fn prerelease_install_updates_to_the_release_it_previewed() {
     // pre-release install must be able to reach it, or it is stranded on pre-releases.
     let vs = versions(&["0.1.0-alpha", "0.1.0"]);
     assert_eq!(
-        select_update(&vs, "0.1.0-alpha").unwrap(),
+        OsFrontEnd::select_update(&vs, "0.1.0-alpha").unwrap(),
         Some("0.1.0".to_owned())
     );
 }
@@ -66,12 +66,12 @@ fn prerelease_install_updates_to_the_highest_version_of_either_kind() {
     // A pre-release install takes the newest version, whichever kind it is.
     let vs = versions(&["0.1.0-alpha", "0.1.1-alpha", "0.1.0", "0.1.1"]);
     assert_eq!(
-        select_update(&vs, "0.1.0-alpha").unwrap(),
+        OsFrontEnd::select_update(&vs, "0.1.0-alpha").unwrap(),
         Some("0.1.1".to_owned())
     );
     let vs = versions(&["0.1.0-alpha", "0.1.0", "0.2.0-alpha"]);
     assert_eq!(
-        select_update(&vs, "0.1.0-alpha").unwrap(),
+        OsFrontEnd::select_update(&vs, "0.1.0-alpha").unwrap(),
         Some("0.2.0-alpha".to_owned())
     );
 }
@@ -80,20 +80,23 @@ fn prerelease_install_updates_to_the_highest_version_of_either_kind() {
 fn prerelease_install_never_moves_to_an_older_version() {
     // Taking any kind of version must not turn into a downgrade.
     let vs = versions(&["0.0.9", "0.1.0-alpha", "0.1.0-0"]);
-    assert_eq!(select_update(&vs, "0.1.0-alpha").unwrap(), None);
+    assert_eq!(OsFrontEnd::select_update(&vs, "0.1.0-alpha").unwrap(), None);
 }
 
 #[test]
 fn no_newer_version_does_not_update() {
     let vs = versions(&["0.1.0", "0.0.9"]);
-    assert_eq!(select_update(&vs, "0.1.0").unwrap(), None);
+    assert_eq!(OsFrontEnd::select_update(&vs, "0.1.0").unwrap(), None);
     // Refuses a downgrade even if only older versions exist.
-    assert_eq!(select_update(&versions(&["0.0.9"]), "0.1.0").unwrap(), None);
+    assert_eq!(
+        OsFrontEnd::select_update(&versions(&["0.0.9"]), "0.1.0").unwrap(),
+        None
+    );
 }
 
 #[test]
 fn invalid_current_version_errors() {
-    let error = select_update(&versions(&["0.1.0"]), "not-a-version").unwrap_err();
+    let error = OsFrontEnd::select_update(&versions(&["0.1.0"]), "not-a-version").unwrap_err();
     assert_eq!(
         OsFrontEnd.error_report(&error),
         "error: `not-a-version` is not a valid semver version\n\n\

@@ -2,6 +2,8 @@
 
 use cargo_cgp_front_end::strip_subcommand;
 
+use crate::front_end::support::OsFrontEnd;
+
 fn strip(args: &[&str]) -> Vec<String> {
     strip_subcommand(args.iter().map(|s| s.to_string()), "cgp")
 }
@@ -30,9 +32,10 @@ fn empty_when_only_program_name() {
 fn unicode_arguments_pass_through() {
     use std::ffi::OsString;
 
-    use cargo_cgp_front_end::utf8_args;
+    use cargo_cgp_front_end::CanDecodeArgs;
 
-    let args = utf8_args([OsString::from("cargo-cgp"), OsString::from("check")]).unwrap();
+    let args =
+        OsFrontEnd::utf8_args([OsString::from("cargo-cgp"), OsString::from("check")]).unwrap();
     assert_eq!(args, ["cargo-cgp", "check"]);
 }
 
@@ -44,11 +47,9 @@ fn a_non_unicode_argument_is_an_error_naming_it() {
     use std::ffi::OsString;
     use std::os::unix::ffi::OsStringExt;
 
-    use cargo_cgp_front_end::{CanReportError as _, utf8_args};
+    use cargo_cgp_front_end::{CanDecodeArgs, CanReportError as _};
 
-    use crate::front_end::support::OsFrontEnd;
-
-    let error = utf8_args([
+    let error = OsFrontEnd::utf8_args([
         OsString::from("cargo-cgp"),
         OsString::from("check"),
         OsString::from_vec(b"--manifest-path=\xff".to_vec()),

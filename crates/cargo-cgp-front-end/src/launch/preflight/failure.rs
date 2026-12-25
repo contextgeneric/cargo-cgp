@@ -1,9 +1,11 @@
 //! Why a preflight stops the check, and how each reason is worded.
 
+use cgp::prelude::*;
+
 use crate::launch::driver_path::DriverLocation;
 use crate::launch::sysroot::format_stderr;
 use crate::report::{INSTALL_RUSTUP_HELP, RUN_SETUP_HELP};
-use crate::toolchain::ToolchainError;
+use crate::toolchain::{HasToolchainErrorType, ToolchainError};
 
 /// A reason the preflight stops the check.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,7 +47,10 @@ pub enum PreflightFailure {
 /// The preflight failure a failed toolchain query stands for, or the error itself when it is
 /// neither a missing rustup nor a query rustup refused (an unreadable answer, say), which has no
 /// `setup` to suggest.
-pub fn toolchain_failure(error: ToolchainError) -> Result<PreflightFailure, anyhow::Error> {
+#[cgp_fn(CanJudgeToolchain)]
+#[handle_error]
+#[use_type(HasToolchainErrorType.{open ToolchainError})]
+pub fn toolchain_failure(error: ToolchainError) -> Result<PreflightFailure, Error> {
     match error {
         ToolchainError::RustupMissing => Ok(PreflightFailure::RustupMissing),
         ToolchainError::QueryFailed { stderr } => {

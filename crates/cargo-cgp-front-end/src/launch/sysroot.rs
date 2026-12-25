@@ -1,8 +1,9 @@
 //! Discovering the toolchain sysroot.
 
+use std::io;
 use std::path::PathBuf;
+use std::string::FromUtf8Error;
 
-use anyhow::{Context, bail};
 use cgp::prelude::*;
 
 use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
@@ -12,15 +13,16 @@ use crate::report::quoted_output;
 /// when `toolchain` is `Some`, so the driver gets the pinned sysroot; see
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
 #[cgp_fn(CanFindSysroot)]
+#[handle_error]
 #[uses(CanRunProcess)]
-pub fn sysroot(&self, rustc: &str, toolchain: Option<&str>) -> anyhow::Result<PathBuf> {
+pub fn sysroot(&self, rustc: &str, toolchain: Option<&str>) -> Result<PathBuf, Error> {
     let (program, args) = sysroot_command(rustc, toolchain);
     let output = self
         .run_process(
             &ProcessRequest::new(program).args(args),
             OutputMode::Capture,
         )
-        .with_context(|| format!("failed to run `{rustc} --print sysroot`"))?;
+        .raise_and_wrap_error::<io::Error>("failed to run `{rustc} --print sysroot`")?;
 
     if !output.success {
         // Include the compiler's own stderr: when this probe fails it is almost never
@@ -28,15 +30,16 @@ pub fn sysroot(&self, rustc: &str, toolchain: Option<&str>) -> anyhow::Result<Pa
         // only ever in that stream. A dynamic-loader failure is the archetype: it exits
         // 127 with `error while loading shared libraries: …` on stderr, which the status
         // alone reduces to an unexplained number.
-        bail!(
+        return Err(raise_error!(
             "`{rustc} --print sysroot` failed ({}){}",
             output.status,
             format_stderr(&output.stderr)
-        );
+        ));
     }
 
-    let path = String::from_utf8(output.stdout)
-        .context("`rustc --print sysroot` produced non-UTF-8 output")?;
+    let path = String::from_utf8(output.stdout).raise_and_wrap_error::<FromUtf8Error>(
+        "`rustc --print sysroot` produced non-UTF-8 output",
+    )?;
 
     Ok(PathBuf::from(path.trim()))
 }

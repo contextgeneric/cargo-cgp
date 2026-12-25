@@ -96,6 +96,8 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
   of the front-end in `cargo-cgp-front-end`.
 - Have the front-end reach the operating system, the network, and the user's terminal only through
   the components of its `effect` module, whose providers the context chooses.
+- Raise the front-end's errors through its context, with `#[handle_error]`, so that only the
+  provider that words them and the context's wiring name `anyhow`.
 - Keep the two binaries in the same directory, since the front-end locates the driver as its sibling.
 - Put a new reader of the compiler in a crate under `crates/rustc/`, which imports nothing of the
   driver, and a decision over what it reads in a rustc-free crate.

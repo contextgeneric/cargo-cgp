@@ -18,6 +18,7 @@ use crate::toolchain::CanReadPinnedToolchain;
 /// wrapper, managing the toolchain unless [`NO_MANAGE_ENV`] is set; see
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
 #[cgp_fn(CanWrapCargo)]
+#[handle_error]
 #[uses(
     CanFindDriver,
     CanFindSysroot,
@@ -35,7 +36,7 @@ pub fn wrapped_cargo(
     forwarded_args: &[String],
     tool_cargo_args: &[String],
     tool_rustc_args: &[String],
-) -> anyhow::Result<ProcessRequest> {
+) -> Result<ProcessRequest, Error> {
     let managed = self.env_var(NO_MANAGE_ENV).is_none();
     let driver = self.driver_path(DRIVER_BIN)?;
 

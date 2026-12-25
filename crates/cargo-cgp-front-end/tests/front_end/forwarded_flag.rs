@@ -1,9 +1,11 @@
 //! Tests for reading a flag out of the forwarded arguments.
 
 use cargo_cgp_front_end::{
-    FlagScan, asks_for_help, forwarded_config, forwarded_manifest_path, forwards_profile,
-    forwards_target_dir, scan_flag, take_item,
+    CanTakeItem, FlagScan, asks_for_help, forwarded_config, forwarded_manifest_path,
+    forwards_profile, forwards_target_dir, scan_flag,
 };
+
+use crate::front_end::support::OsFrontEnd;
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
@@ -39,7 +41,7 @@ fn a_spaced_flags_value_is_never_read_as_a_flag() {
         ["--config=x", "y"]
     );
     assert_eq!(
-        take_item(&args(&["--item", "--item=x"]))
+        OsFrontEnd::take_item(&args(&["--item", "--item=x"]))
             .unwrap_err()
             .to_string(),
         "`--item=x` is not an item path: expected `::`-separated identifiers, as in `shapes::Rectangle`"
@@ -52,20 +54,20 @@ fn a_spaced_flags_value_is_never_read_as_a_flag() {
 fn the_first_item_mistake_is_the_one_reported() {
     let needs_a_path = "`--item` needs the path of a module or item to expand";
     assert!(
-        take_item(&args(&["--item", "a", "--item", "b", "--item"]))
+        OsFrontEnd::take_item(&args(&["--item", "a", "--item", "b", "--item"]))
             .unwrap_err()
             .to_string()
             .starts_with("`--item` was given twice"),
         "the repeat comes before the flag with no path"
     );
     assert_eq!(
-        take_item(&args(&["--item", "a", "--item"]))
+        OsFrontEnd::take_item(&args(&["--item", "a", "--item"]))
             .unwrap_err()
             .to_string(),
         needs_a_path
     );
     assert_eq!(
-        take_item(&args(&["--item=", "--item", "a"]))
+        OsFrontEnd::take_item(&args(&["--item=", "--item", "a"]))
             .unwrap_err()
             .to_string(),
         needs_a_path
@@ -80,7 +82,7 @@ fn a_longer_flag_is_not_the_flag() {
     assert!(!forwards_profile(&args(&["--profiled"])));
     assert!(forwarded_config(&args(&["--configure=x"])).is_empty());
     assert_eq!(
-        take_item(&args(&["--items=x"])).unwrap().0,
+        OsFrontEnd::take_item(&args(&["--items=x"])).unwrap().0,
         args(&["--items=x"])
     );
 }
@@ -126,7 +128,7 @@ fn a_scan_stops_at_a_separator_and_keeps_what_follows() {
 #[test]
 fn an_item_flag_after_a_separator_reaches_rustc() {
     assert_eq!(
-        take_item(&args(&["--lib", "--", "--item", "a"])).unwrap(),
+        OsFrontEnd::take_item(&args(&["--lib", "--", "--item", "a"])).unwrap(),
         (args(&["--lib", "--", "--item", "a"]), None)
     );
 }
@@ -136,7 +138,7 @@ fn an_item_flag_after_a_separator_reaches_rustc() {
 #[test]
 fn a_separator_is_not_an_items_value() {
     assert_eq!(
-        take_item(&args(&["--item", "--", "a"]))
+        OsFrontEnd::take_item(&args(&["--item", "--", "a"]))
             .unwrap_err()
             .to_string(),
         "`--item` needs the path of a module or item to expand"

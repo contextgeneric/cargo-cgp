@@ -16,7 +16,8 @@ newer release.
 Each subcommand is a function over a context, which is a type that you choose. When the function has
 to run a program, read a variable, or print a message, it asks the context to do it. The
 `cargo-cgp` binary has a context that passes these requests to the operating system. A context can
-also answer by itself, which lets a function run without a compiler. This one stands in for `rustc`:
+also answer by itself, which lets a function run without a compiler. The context chooses the
+type of the errors as well. This one stands in for `rustc`, and its errors are `anyhow`'s:
 
 ```rust
 use std::io;
@@ -25,8 +26,18 @@ use std::path::Path;
 use cargo_cgp_front_end::{
     CanFindSysroot, CanRunProcess, OutputMode, ProcessOutput, ProcessRequest,
 };
+use cgp::prelude::*;
+use cgp_error_anyhow::UseAnyhowError;
 
 struct FakeCompiler;
+
+delegate_components! {
+    FakeCompiler {
+        namespace DefaultNamespace;
+
+        @cgp.core.error: UseAnyhowError,
+    }
+}
 
 impl CanRunProcess for FakeCompiler {
     fn run_process(&self, request: &ProcessRequest, _: OutputMode) -> io::Result<ProcessOutput> {

@@ -4,6 +4,8 @@
 
 use std::ffi::OsString;
 
+use cgp::prelude::*;
+
 /// Drop the program name and a leading cargo-inserted `subcommand` token, so the slice starts at
 /// the user's own subcommand; only a leading occurrence is dropped.
 pub fn strip_subcommand(
@@ -28,13 +30,15 @@ pub fn strip_subcommand(
 /// `std::env::args` panics on such an argument; this reads them from `args_os` and reports it
 /// instead, as rustc's own `raw_args` does. Every argument the front-end forwards passes through
 /// its string handling, so it cannot carry one along.
-pub fn utf8_args(raw_args: impl IntoIterator<Item = OsString>) -> anyhow::Result<Vec<String>> {
+#[cgp_fn(CanDecodeArgs)]
+#[handle_error]
+pub fn utf8_args(raw_args: impl IntoIterator<Item = OsString>) -> Result<Vec<String>, Error> {
     raw_args
         .into_iter()
         .enumerate()
         .map(|(index, arg)| {
             arg.into_string()
-                .map_err(|arg| anyhow::anyhow!("argument {index} is not valid Unicode: {arg:?}"))
+                .map_err(|arg| raise_error!("argument {index} is not valid Unicode: {arg:?}"))
         })
         .collect()
 }

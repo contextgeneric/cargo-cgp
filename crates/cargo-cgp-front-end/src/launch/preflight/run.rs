@@ -2,7 +2,6 @@
 
 use std::path::PathBuf;
 
-use anyhow::anyhow;
 use cargo_cgp_handshake::SYSROOT_ENV;
 use cgp::prelude::*;
 
@@ -11,7 +10,7 @@ use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
 use crate::launch::driver_path::DriverLocation;
 use crate::launch::dylib::{CanExtendDylibPath, DYLIB_PATH_VAR};
 use crate::launch::preflight::{
-    PreflightFailure, failure_message, judge_driver_answer, toolchain_failure,
+    CanJudgeToolchain, PreflightFailure, failure_message, judge_driver_answer,
 };
 use crate::launch::sysroot::CanFindSysroot;
 use crate::toolchain::CanReadRustcVersion;
@@ -20,17 +19,27 @@ use crate::toolchain::CanReadRustcVersion;
 /// reuses it rather than discovering it again). `driver` is the located driver and `toolchain`
 /// the effective pinned toolchain. Any failure is an error worded by [`failure_message`].
 #[cgp_fn(CanRunPreflight)]
-#[uses(CanReadRustcVersion, CanFindSysroot, CanExtendDylibPath, CanRunProcess)]
-pub fn run_preflight(&self, driver: &DriverLocation, toolchain: &str) -> anyhow::Result<PathBuf> {
+#[handle_error]
+#[uses(
+    CanReadRustcVersion,
+    CanJudgeToolchain,
+    CanFindSysroot,
+    CanExtendDylibPath,
+    CanRunProcess
+)]
+pub fn run_preflight(&self, driver: &DriverLocation, toolchain: &str) -> Result<PathBuf, Error> {
     let fail = |failure: PreflightFailure| {
-        anyhow!(failure_message(&failure, toolchain, driver, TOOL_VERSION))
+        raise_error!(
+            "{}",
+            failure_message(&failure, toolchain, driver, TOOL_VERSION)
+        )
     };
 
     // Is the pinned toolchain installed? Doing this first tells a missing toolchain apart
     // from a bad driver, and yields the compiler identity to compare the driver against.
     let installed_rustc = match self.rustc_version(toolchain) {
         Ok(version) => version,
-        Err(error) => return Err(toolchain_failure(error).map_or_else(|error| error, fail)),
+        Err(error) => return Err(Self::toolchain_failure(error).map_or_else(|error| error, fail)),
     };
 
     // The sysroot the check will force, also used as the driver's dylib search path below.

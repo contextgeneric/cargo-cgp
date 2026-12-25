@@ -1,16 +1,16 @@
-//! Tests for building the dynamic-library search path ([`cargo_cgp_front_end::dylib_search_path`]).
+//! Tests for building the dynamic-library search path ([`cargo_cgp_front_end::CanJoinDylibPath`]).
 
 use std::ffi::OsString;
 use std::path::Path;
 
-use cargo_cgp_front_end::{CanReportError as _, DYLIB_PATH_VAR, dylib_search_path};
+use cargo_cgp_front_end::{CanJoinDylibPath, CanReportError as _, DYLIB_PATH_VAR};
 
 use crate::front_end::support::OsFrontEnd;
 
 #[test]
 fn the_sysroot_library_comes_first() {
     let existing = std::env::join_paths(["/usr/lib", "/opt/lib"]).unwrap();
-    let joined = dylib_search_path(Path::new("/sysroot/lib"), Some(&existing)).unwrap();
+    let joined = OsFrontEnd::dylib_search_path(Path::new("/sysroot/lib"), Some(&existing)).unwrap();
 
     let entries: Vec<_> = std::env::split_paths(&joined).collect();
     assert_eq!(
@@ -25,7 +25,7 @@ fn the_sysroot_library_comes_first() {
 
 #[test]
 fn an_unset_search_path_holds_the_sysroot_library_alone() {
-    let joined = dylib_search_path(Path::new("/sysroot/lib"), None).unwrap();
+    let joined = OsFrontEnd::dylib_search_path(Path::new("/sysroot/lib"), None).unwrap();
     assert_eq!(joined, OsString::from("/sysroot/lib"));
 }
 
@@ -33,7 +33,7 @@ fn an_unset_search_path_holds_the_sysroot_library_alone() {
 #[test]
 fn a_directory_holding_the_separator_is_an_error() {
     // A path with `:` in it cannot be one entry of a `:`-separated list.
-    let error = dylib_search_path(Path::new("/home/a:b/sysroot/lib"), None)
+    let error = OsFrontEnd::dylib_search_path(Path::new("/home/a:b/sysroot/lib"), None)
         .expect_err("an unjoinable directory is reported, not a panic");
     assert_eq!(
         OsFrontEnd.error_report(&error),

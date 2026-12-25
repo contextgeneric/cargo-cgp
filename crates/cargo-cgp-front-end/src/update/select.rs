@@ -1,6 +1,6 @@
 //! Choosing the version an update moves to.
 
-use anyhow::Context;
+use cgp::prelude::*;
 use semver::Version;
 
 /// Pick the highest version that `current`'s channel allows and that is strictly newer than
@@ -8,9 +8,11 @@ use semver::Version;
 /// only stable candidates, so it never jumps to a pre-release. A pre-release current considers
 /// every candidate, pre-release or stable: semver orders `1.1.0-beta` below `1.1.0`, so a
 /// pre-release install reaches the release it previewed, and moves on from there.
-pub fn select_update(versions: &[String], current: &str) -> anyhow::Result<Option<String>> {
+#[cgp_fn(CanSelectUpdate)]
+#[handle_error]
+pub fn select_update(versions: &[String], current: &str) -> Result<Option<String>, Error> {
     let current = Version::parse(current)
-        .with_context(|| format!("`{current}` is not a valid semver version"))?;
+        .raise_and_wrap_error::<semver::Error>("`{current}` is not a valid semver version")?;
     let accepts_prerelease = !current.pre.is_empty();
 
     let best = versions

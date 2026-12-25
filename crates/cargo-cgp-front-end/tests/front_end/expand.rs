@@ -5,8 +5,8 @@ use std::fs;
 use std::path::PathBuf;
 
 use cargo_cgp_front_end::{
-    CanReportError as _, ExpansionDir, expansion_exit_code, forwards_profile, read_expansion,
-    take_item,
+    CanReportError as _, CanTakeItem, ExpansionDir, expansion_exit_code, forwards_profile,
+    read_expansion,
 };
 
 use crate::front_end::support::OsFrontEnd;
@@ -160,11 +160,12 @@ fn only_this_user_can_enter_the_directory() {
 
 #[test]
 fn takes_the_item_filter_in_either_form() {
-    let (forwarded, item) = take_item(&args(&["--lib", "--item", "shapes::Rectangle"])).unwrap();
+    let (forwarded, item) =
+        OsFrontEnd::take_item(&args(&["--lib", "--item", "shapes::Rectangle"])).unwrap();
     assert_eq!(forwarded, ["--lib"]);
     assert_eq!(item.as_deref(), Some("shapes::Rectangle"));
 
-    let (forwarded, item) = take_item(&args(&["--item=shapes", "--lib"])).unwrap();
+    let (forwarded, item) = OsFrontEnd::take_item(&args(&["--item=shapes", "--lib"])).unwrap();
     assert_eq!(forwarded, ["--lib"]);
     assert_eq!(item.as_deref(), Some("shapes"));
 }
@@ -172,7 +173,7 @@ fn takes_the_item_filter_in_either_form() {
 #[test]
 fn everything_else_is_forwarded_untouched() {
     let given = args(&["-p", "app", "--lib", "--features", "extra"]);
-    let (forwarded, item) = take_item(&given).unwrap();
+    let (forwarded, item) = OsFrontEnd::take_item(&given).unwrap();
 
     assert_eq!(forwarded, given);
     assert!(item.is_none());
@@ -182,7 +183,7 @@ fn everything_else_is_forwarded_untouched() {
 fn a_bare_word_is_left_to_cargo() {
     // A positional cannot be told from a cargo flag's value (`--bin release` names a binary), so
     // the filter is only ever the explicit flag, and a bare word passes through.
-    let (forwarded, item) = take_item(&args(&["--bin", "my_module"])).unwrap();
+    let (forwarded, item) = OsFrontEnd::take_item(&args(&["--bin", "my_module"])).unwrap();
 
     assert_eq!(forwarded, ["--bin", "my_module"]);
     assert!(item.is_none());
@@ -191,7 +192,8 @@ fn a_bare_word_is_left_to_cargo() {
 #[test]
 fn an_item_filter_without_a_path_says_what_it_needs() {
     for bad in [vec!["--item"], vec!["--item="], vec!["--lib", "--item"]] {
-        let error = take_item(&args(&bad)).expect_err(&format!("{bad:?} should be rejected"));
+        let error =
+            OsFrontEnd::take_item(&args(&bad)).expect_err(&format!("{bad:?} should be rejected"));
         assert_eq!(
             OsFrontEnd.error_report(&error),
             "error: `--item` needs the path of a module or item to expand",
@@ -202,7 +204,7 @@ fn an_item_filter_without_a_path_says_what_it_needs() {
 
 #[test]
 fn a_repeated_item_filter_says_what_to_do_in_a_help() {
-    let error = take_item(&args(&["--item", "a", "--item", "b"])).unwrap_err();
+    let error = OsFrontEnd::take_item(&args(&["--item", "a", "--item", "b"])).unwrap_err();
     assert_eq!(
         OsFrontEnd.error_report(&error),
         "error: `--item` was given twice (`a` and `b`)\n\nhelp: expand one path at a time"
@@ -217,7 +219,7 @@ fn a_crate_rooted_item_path_is_accepted() {
         "::contexts::app",
         "self::contexts::app",
     ] {
-        let (_, item) = take_item(&args(&["--item", spelling])).expect("a valid path");
+        let (_, item) = OsFrontEnd::take_item(&args(&["--item", spelling])).expect("a valid path");
         assert_eq!(item.as_deref(), Some(spelling));
     }
 }
@@ -232,8 +234,8 @@ fn a_malformed_item_path_names_the_path() {
         "shapes::<T>",
         "::",
     ] {
-        let error =
-            take_item(&args(&["--item", bad])).expect_err(&format!("{bad:?} should be rejected"));
+        let error = OsFrontEnd::take_item(&args(&["--item", bad]))
+            .expect_err(&format!("{bad:?} should be rejected"));
         assert_eq!(
             OsFrontEnd.error_report(&error),
             format!(

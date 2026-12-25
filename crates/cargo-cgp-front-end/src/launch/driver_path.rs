@@ -1,10 +1,9 @@
 //! Locating the driver executable.
 
-use std::env;
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
+use std::{env, io};
 
-use anyhow::Context;
 use cgp::prelude::*;
 
 use crate::config::DRIVER_ENV;
@@ -55,8 +54,9 @@ impl DriverLocation {
 /// running front-end, else `PATH`; `driver_bin` gets the platform suffix here. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
 #[cgp_fn(CanFindDriver)]
+#[handle_error]
 #[uses(CanReadEnv, CanLocateSelf, CanLocateDriver)]
-pub fn driver_path(&self, driver_bin: &str) -> anyhow::Result<DriverLocation> {
+pub fn driver_path(&self, driver_bin: &str) -> Result<DriverLocation, Error> {
     let file_name = format!("{driver_bin}{}", env::consts::EXE_SUFFIX);
     if let Some(explicit) = self.env_var(DRIVER_ENV) {
         return Ok(self.locate_driver(Some(explicit), None, None, &file_name));
@@ -64,7 +64,7 @@ pub fn driver_path(&self, driver_bin: &str) -> anyhow::Result<DriverLocation> {
 
     let current = self
         .current_exe()
-        .context("failed to locate the running cargo-cgp executable")?;
+        .raise_and_wrap_error::<io::Error>("failed to locate the running cargo-cgp executable")?;
     let path_var = self.env_var("PATH");
     Ok(self.locate_driver(None, current.parent(), path_var.as_deref(), &file_name))
 }

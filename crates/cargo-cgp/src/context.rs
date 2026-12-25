@@ -37,6 +37,8 @@ delegate_components! {
     }
 }
 
+// Two more errors are raised through this table. The check of `IndexFetcherComponent` covers
+// `ureq`'s, and the binary's call of `run` covers `semver`'s, so this crate depends on neither.
 check_components! {
     <'a> CargoCgp {
         EnvReaderComponent,

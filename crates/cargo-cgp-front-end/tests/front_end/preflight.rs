@@ -5,8 +5,8 @@
 use std::path::Path;
 
 use cargo_cgp_front_end::{
-    CanReportError as _, DriverLocation, DriverOrigin, PINNED_TOOLCHAIN, PreflightFailure,
-    ToolchainError, evaluate, failure_message, judge_driver_answer, toolchain_failure,
+    CanJudgeToolchain, CanReportError as _, DriverLocation, DriverOrigin, PINNED_TOOLCHAIN,
+    PreflightFailure, ToolchainError, evaluate, failure_message, judge_driver_answer,
 };
 use cargo_cgp_handshake::{DriverVersion, version_record};
 
@@ -248,11 +248,11 @@ fn a_driver_answer_is_compared_with_the_front_end_and_the_toolchain() {
 #[test]
 fn a_toolchain_query_failure_maps_to_its_preflight_failure() {
     assert_eq!(
-        toolchain_failure(ToolchainError::RustupMissing).unwrap(),
+        OsFrontEnd::toolchain_failure(ToolchainError::<OsFrontEnd>::RustupMissing).unwrap(),
         PreflightFailure::RustupMissing
     );
     assert_eq!(
-        toolchain_failure(ToolchainError::QueryFailed {
+        OsFrontEnd::toolchain_failure(ToolchainError::<OsFrontEnd>::QueryFailed {
             stderr: "error: toolchain 'x' is not installed".to_owned()
         })
         .unwrap(),
@@ -261,7 +261,9 @@ fn a_toolchain_query_failure_maps_to_its_preflight_failure() {
         }
     );
     // Any other failure has no `setup` to suggest, so it passes through as an error.
-    let error = toolchain_failure(ToolchainError::Other(anyhow::anyhow!("unreadable")))
-        .expect_err("another failure is not a preflight failure");
+    let error = OsFrontEnd::toolchain_failure(ToolchainError::<OsFrontEnd>::Other(
+        anyhow::anyhow!("unreadable"),
+    ))
+    .expect_err("another failure is not a preflight failure");
     assert_eq!(OsFrontEnd.error_report(&error), "error: unreadable");
 }

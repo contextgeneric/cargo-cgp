@@ -1,6 +1,6 @@
 //! Taking the `--item <path>` filter out of the arguments bound for cargo.
 
-use anyhow::bail;
+use cgp::prelude::*;
 
 use crate::config::ITEM_FLAG;
 use crate::launch::scan_flag;
@@ -8,14 +8,19 @@ use crate::launch::scan_flag;
 /// Split the forwarded arguments into the ones cargo gets and the `--item` path, removing
 /// `--item <path>` and `--item=<path>`; a bare positional path is not accepted. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/expand-command.md`.
-pub fn take_item(args: &[String]) -> anyhow::Result<(Vec<String>, Option<String>)> {
+#[cgp_fn(CanTakeItem)]
+#[handle_error]
+#[uses(CanSetItem)]
+pub fn take_item(args: &[String]) -> Result<(Vec<String>, Option<String>), Error> {
     let scan = scan_flag(args, ITEM_FLAG);
     let mut item = None;
     for value in scan.values {
         let Some(path) = value else {
-            bail!("`{ITEM_FLAG}` needs the path of a module or item to expand");
+            return Err(raise_error!(
+                "`{ITEM_FLAG}` needs the path of a module or item to expand"
+            ));
         };
-        set_item(&mut item, path)?;
+        Self::set_item(&mut item, path)?;
     }
 
     Ok((scan.remainder, item))
@@ -23,20 +28,24 @@ pub fn take_item(args: &[String]) -> anyhow::Result<(Vec<String>, Option<String>
 
 /// Record the path, rejecting an empty one and a second `--item`, since either would leave what
 /// gets expanded ambiguous, and guessing is worse than asking.
-fn set_item(item: &mut Option<String>, path: String) -> anyhow::Result<()> {
+#[cgp_fn(CanSetItem)]
+#[handle_error]
+pub fn set_item(item: &mut Option<String>, path: String) -> Result<(), Error> {
     if path.is_empty() {
-        bail!("`{ITEM_FLAG}` needs the path of a module or item to expand");
+        return Err(raise_error!(
+            "`{ITEM_FLAG}` needs the path of a module or item to expand"
+        ));
     }
     if let Some(previous) = item {
-        bail!(
+        return Err(raise_error!(
             "`{ITEM_FLAG}` was given twice (`{previous}` and `{path}`)\n\n\
              help: expand one path at a time"
-        );
+        ));
     }
     if !is_item_path(&path) {
-        bail!(
+        return Err(raise_error!(
             "`{path}` is not an item path: expected `::`-separated identifiers, as in `shapes::Rectangle`"
-        );
+        ));
     }
 
     *item = Some(path);

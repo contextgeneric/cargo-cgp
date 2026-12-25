@@ -2,7 +2,7 @@
 //! override, queried through rustup; see
 //! `cgp-knowledge-base/cargo-cgp/implementation/distribution/provisioning.md`.
 
-use std::io::ErrorKind;
+use std::io::{self, ErrorKind};
 
 use cgp::prelude::*;
 
@@ -17,34 +17,43 @@ pub fn pinned_toolchain(&self) -> String {
     self.env_text_or(TOOLCHAIN_ENV, PINNED_TOOLCHAIN)
 }
 
-/// Why `CanReadRustcVersion` could not read a toolchain's compiler.
-#[derive(Debug)]
-pub enum ToolchainError {
-    /// `rustup` could not be started, so no toolchain can be queried or installed.
-    RustupMissing,
-    /// rustup ran but the query failed, usually because the toolchain is not installed.
-    QueryFailed {
-        /// rustup's stderr, which says why.
-        stderr: String,
-    },
-    /// Any other failure to run the query or read its output.
-    Other(anyhow::Error),
+/// The failures of a toolchain query, over the context's error.
+#[cgp_module(HasToolchainErrorType)]
+#[use_type(HasErrorType.Error)]
+pub mod toolchain_error_types {
+    use super::HasErrorType;
+
+    /// Why `CanReadRustcVersion` could not read a toolchain's compiler.
+    #[derive(Debug)]
+    pub enum ToolchainError {
+        /// `rustup` could not be started, so no toolchain can be queried or installed.
+        RustupMissing,
+        /// rustup ran but the query failed, usually because the toolchain is not installed.
+        QueryFailed {
+            /// rustup's stderr, which says why.
+            stderr: String,
+        },
+        /// Any other failure to run the query or read its output.
+        Other(Error),
+    }
 }
 
 /// The `rustc --version` line of `toolchain`, run as `rustup run <toolchain> rustc --version`; see
 /// `cgp-knowledge-base/cargo-cgp/implementation/distribution/provisioning.md`.
 #[cgp_fn(CanReadRustcVersion)]
+#[handle_error]
+#[use_type(HasToolchainErrorType.{open ToolchainError})]
 #[uses(CanRunProcess)]
 pub fn rustc_version(&self, toolchain: &str) -> Result<String, ToolchainError> {
     let request = ProcessRequest::new("rustup").args(["run", toolchain, "rustc", "--version"]);
-    let output = self
-        .run_process(&request, OutputMode::Capture)
-        .map_err(|error| match error.kind() {
-            ErrorKind::NotFound => ToolchainError::RustupMissing,
-            _ => ToolchainError::Other(
-                anyhow::Error::new(error).context("failed to run `rustup run … rustc --version`"),
-            ),
-        })?;
+    let output = match self.run_process(&request, OutputMode::Capture) {
+        Err(error) if error.kind() == ErrorKind::NotFound => {
+            return Err(ToolchainError::RustupMissing);
+        }
+        started => started
+            .raise_and_wrap_error::<io::Error>("failed to run `rustup run … rustc --version`")
+            .map_err(ToolchainError::Other)?,
+    };
 
     if !output.success {
         return Err(ToolchainError::QueryFailed {
@@ -55,8 +64,6 @@ pub fn rustc_version(&self, toolchain: &str) -> Result<String, ToolchainError> {
     String::from_utf8(output.stdout)
         .map(|version| version.trim().to_owned())
         .map_err(|_| {
-            ToolchainError::Other(anyhow::anyhow!(
-                "`rustc --version` produced non-UTF-8 output"
-            ))
+            ToolchainError::Other(raise_error!("`rustc --version` produced non-UTF-8 output"))
         })
 }

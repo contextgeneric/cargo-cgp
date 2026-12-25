@@ -16,13 +16,14 @@ categories   = { workspace = true }
 cargo-cgp-handshake = { workspace = true }
 # The subcommands are functions over a context, which chooses how each effect is done.
 cgp = { workspace = true }
-anyhow = { workspace = true }
 semver = { workspace = true }
 serde_json = { workspace = true }
 ureq = { workspace = true }
+# The error that `ReportAnyhowChain` words. Beside it, only the tests name `anyhow`.
+anyhow = { workspace = true }
 
 [dev-dependencies]
-# The backend for the errors of the tests' context.
+# The backend for the errors of the contexts that the tests and the README's example run on.
 cgp-error-anyhow = { workspace = true }
 
 [lints]

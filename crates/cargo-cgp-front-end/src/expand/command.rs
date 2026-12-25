@@ -1,11 +1,12 @@
 //! Running the wrapped `cargo rustc` that produces an expansion.
 
-use anyhow::Context;
+use std::io;
+
 use cargo_cgp_handshake::{EXPAND_FLAG, EXPAND_ITEM_FLAG};
 use cgp::prelude::*;
 
 use crate::effect::{CanRunProcess, CanStoreExpansion, CanTellUser, OutputMode};
-use crate::expand::item::take_item;
+use crate::expand::item::CanTakeItem;
 use crate::expand::profile::forwards_profile;
 use crate::help::{expand_help_text, is_help_flag};
 use crate::launch::{CanWrapCargo, split_forwarded};
@@ -13,23 +14,32 @@ use crate::launch::{CanWrapCargo, split_forwarded};
 /// Expand one target's CGP macros through `cargo rustc` and print the result, returning the exit
 /// code to propagate; see `cgp-knowledge-base/cargo-cgp/implementation/expand-command.md`.
 #[cgp_fn(CanRunExpand)]
-#[uses(CanWrapCargo, CanRunProcess, CanStoreExpansion, CanTellUser)]
-pub fn run_expand(&self, forwarded_args: &[String]) -> anyhow::Result<i32> {
+#[handle_error]
+#[uses(
+    CanTakeItem,
+    CanWrapCargo,
+    CanRunProcess,
+    CanStoreExpansion,
+    CanTellUser
+)]
+pub fn run_expand(&self, forwarded_args: &[String]) -> Result<i32, Error> {
     // Answer a help request here rather than forwarding it: `cargo rustc --help` would describe
     // cargo's options and never mention `--item`, the one flag that is ours.
     if asks_for_help(forwarded_args) {
         self.print_answer(&format!("{}\n", expand_help_text()))
-            .context("failed to write the help to stdout")?;
+            .raise_and_wrap_error::<io::Error>("failed to write the help to stdout")?;
         return Ok(0);
     }
 
-    let (cargo_args, item) = take_item(forwarded_args)?;
+    let (cargo_args, item) = Self::take_item(forwarded_args)?;
 
     // A directory of this run's own, so nobody else can redirect the driver's write, and no
     // previous run's output can be printed. It is removed when it goes out of scope.
     let directory = self
         .create_expansion_dir()
-        .context("failed to create a private directory for the expansion")?;
+        .raise_and_wrap_error::<io::Error>(
+            "failed to create a private directory for the expansion",
+        )?;
     let output = directory.output_path();
 
     // Expansion needs no codegen, so build under the `check` profile unless the caller chose a
@@ -51,13 +61,13 @@ pub fn run_expand(&self, forwarded_args: &[String]) -> anyhow::Result<i32> {
 
     let ended = self
         .run_process(&request, OutputMode::PassThrough)
-        .context("failed to run `cargo rustc` (is cargo on PATH?)")?;
+        .raise_and_wrap_error::<io::Error>("failed to run `cargo rustc` (is cargo on PATH?)")?;
 
     let expansion = self.read_expansion(&output);
     match &expansion {
         Some(expansion) => {
             self.print_answer(expansion)
-                .context("failed to write the expansion to stdout")?;
+                .raise_and_wrap_error::<io::Error>("failed to write the expansion to stdout")?;
         }
         None => {
             // Whatever went wrong, the layer that knows has already said so above, cargo when it

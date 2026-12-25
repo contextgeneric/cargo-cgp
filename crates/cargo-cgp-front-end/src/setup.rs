@@ -2,10 +2,9 @@
 //! mutates; see `cgp-knowledge-base/cargo-cgp/implementation/distribution/provisioning.md`.
 
 use std::ffi::OsString;
-use std::io::ErrorKind;
+use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, bail};
 use cgp::prelude::*;
 
 use crate::config::{DRIVER_CRATE, RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
@@ -17,13 +16,14 @@ use crate::toolchain::CanReadPinnedToolchain;
 /// propagate (0 on success). Progress streams to the terminal, since both steps can take a
 /// while.
 #[cgp_fn(CanRunSetup)]
+#[handle_error]
 #[uses(
     CanReadPinnedToolchain,
     CanInstallToolchain,
     CanInstallDriver,
     CanTellUser
 )]
-pub fn run_setup(&self) -> anyhow::Result<i32> {
+pub fn run_setup(&self) -> Result<i32, Error> {
     let toolchain = self.pinned_toolchain();
 
     self.print_message(&status(
@@ -45,29 +45,29 @@ pub fn run_setup(&self) -> anyhow::Result<i32> {
 /// Install the toolchain with the components the driver needs, via rustup. Idempotent:
 /// rustup makes it a no-op when the toolchain and components are already present.
 #[cgp_fn(CanInstallToolchain)]
+#[handle_error]
 #[uses(CanRunProcess)]
-pub fn install_toolchain(&self, toolchain: &str) -> anyhow::Result<()> {
+pub fn install_toolchain(&self, toolchain: &str) -> Result<(), Error> {
     let request = ProcessRequest::new("rustup")
         .args(["toolchain", "install", toolchain])
         .args(["-c", "rustc-dev", "-c", "llvm-tools"]);
-    let output = self
-        .run_process(&request, OutputMode::PassThrough)
-        .map_err(|e| {
-            if e.kind() == ErrorKind::NotFound {
-                anyhow::anyhow!(
-                    "rustup was not found on PATH, and `cargo cgp setup` installs the toolchain \
-                     `{toolchain}` through rustup\n\n{INSTALL_RUSTUP_HELP}"
-                )
-            } else {
-                anyhow::Error::new(e).context("failed to run `rustup toolchain install`")
-            }
-        })?;
+    let output = match self.run_process(&request, OutputMode::PassThrough) {
+        Err(error) if error.kind() == ErrorKind::NotFound => {
+            return Err(raise_error!(
+                "rustup was not found on PATH, and `cargo cgp setup` installs the toolchain \
+                 `{toolchain}` through rustup\n\n{INSTALL_RUSTUP_HELP}"
+            ));
+        }
+        started => {
+            started.raise_and_wrap_error::<io::Error>("failed to run `rustup toolchain install`")?
+        }
+    };
 
     if !output.success {
-        bail!(
+        return Err(raise_error!(
             "`rustup toolchain install {toolchain}` failed ({})",
             output.status
-        );
+        ));
     }
     Ok(())
 }
@@ -76,21 +76,24 @@ pub fn install_toolchain(&self, toolchain: &str) -> anyhow::Result<()> {
 /// the front-end. `cargo install` is idempotent here: it exits successfully (a no-op) when
 /// that exact version is already installed, and replaces an older one when it is not.
 #[cgp_fn(CanInstallDriver)]
+#[handle_error]
 #[uses(CanChooseInstallRoot, CanRunProcess)]
-pub fn install_driver(&self, toolchain: &str) -> anyhow::Result<()> {
+pub fn install_driver(&self, toolchain: &str) -> Result<(), Error> {
     let root = self.install_root();
     let request = ProcessRequest::new("cargo")
         .env(RUSTUP_TOOLCHAIN_ENV, toolchain)
         .args(driver_install_args(TOOL_VERSION, root.as_deref()));
     let output = self
         .run_process(&request, OutputMode::PassThrough)
-        .context("failed to run `cargo install` for the driver (is cargo on PATH?)")?;
+        .raise_and_wrap_error::<io::Error>(
+            "failed to run `cargo install` for the driver (is cargo on PATH?)",
+        )?;
 
     if !output.success {
-        bail!(
+        return Err(raise_error!(
             "installing {DRIVER_CRATE} {TOOL_VERSION} failed ({})",
             output.status
-        );
+        ));
     }
     Ok(())
 }

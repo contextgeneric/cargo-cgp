@@ -17,7 +17,7 @@ mod stdout;
 mod toolchain;
 mod update;
 
-pub use args::{strip_subcommand, utf8_args};
+pub use args::{CanDecodeArgs, strip_subcommand};
 pub use config::PINNED_TOOLCHAIN;
 pub use effect::{
     CanFetchIndex, CanFindFile, CanLocateSelf, CanReadEnv, CanReadEnvText, CanRunProcess,
@@ -29,18 +29,18 @@ pub use effect::{
 };
 pub use exit::exit_code;
 pub use expand::{
-    ExpansionDir, asks_for_help, expansion_exit_code, forwards_profile, read_expansion, take_item,
+    CanTakeItem, ExpansionDir, asks_for_help, expansion_exit_code, forwards_profile, read_expansion,
 };
 pub use help::{
     expand_help_text, help_text, is_help_flag, is_version_flag, setup_help_text, update_help_text,
     version_text,
 };
 pub use launch::{
-    CanFindSysroot, CanLocateDriver, DYLIB_PATH_VAR, DriverLocation, DriverOrigin, FlagScan,
-    PreflightFailure, cargo_invocation, cgp_target_dir, dylib_search_path, evaluate,
-    failure_message, format_stderr, forwarded_config, forwarded_manifest_path, forwards_target_dir,
-    judge_driver_answer, metadata_query_args, parse_target_directory, scan_flag, split_forwarded,
-    sysroot_command, toolchain_failure, workspace_wrapper_warning,
+    CanFindSysroot, CanJoinDylibPath, CanJudgeToolchain, CanLocateDriver, DYLIB_PATH_VAR,
+    DriverLocation, DriverOrigin, FlagScan, PreflightFailure, cargo_invocation, cgp_target_dir,
+    evaluate, failure_message, format_stderr, forwarded_config, forwarded_manifest_path,
+    forwards_target_dir, judge_driver_answer, metadata_query_args, parse_target_directory,
+    scan_flag, split_forwarded, sysroot_command, workspace_wrapper_warning,
 };
 pub use report::{
     CanReportError, ErrorReporter, ErrorReporterComponent, INSTALL_RUSTUP_HELP, RUN_SETUP_HELP,
@@ -49,5 +49,5 @@ pub use report::{
 pub use run::{CanDispatch, CanRunFrontEnd};
 pub use setup::driver_install_args;
 pub use stdout::write_output;
-pub use toolchain::ToolchainError;
-pub use update::{frontend_install_args, parse_versions, select_update, sparse_index_path};
+pub use toolchain::{HasToolchainErrorType, ToolchainError};
+pub use update::{CanSelectUpdate, frontend_install_args, parse_versions, sparse_index_path};
