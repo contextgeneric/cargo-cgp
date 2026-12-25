@@ -1,0 +1,31 @@
+error[E0119]: [CGP-E015] `check_components!` checks `GreeterComponent` twice for `App`
+  --> src/main.rs:41:1
+   |
+39 |   impl CheckApp<GreeterComponent, ()> for App {}
+   |   ------------------------------------------- first implementation here
+40 |
+41 | / check_components! {
+42 | |     #[check_trait(CheckApp)]
+43 | |     App {
+44 | |         GreeterComponent,
+   | |________________________^ conflicting implementation for `App`
+   |
+   = help: remove one of the two `GreeterComponent` entries
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] `check_components!` checks `GreeterComponent` twice for `Shop`
+  --> src/main.rs:56:1
+   |
+56 | / check_components! {
+57 | |     #[check_trait(CheckShop)]
+58 | |     Shop {
+59 | |         GreeterComponent,
+   | |________________________^ conflicting implementation for `Shop`
+...
+64 |   impl CheckShop<GreeterComponent, ()> for Shop {}
+   |   --------------------------------------------- first implementation here
+   |
+   = help: remove one of the two `GreeterComponent` entries
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.
