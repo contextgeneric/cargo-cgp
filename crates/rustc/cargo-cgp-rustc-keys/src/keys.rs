@@ -172,21 +172,13 @@ pub fn redirect_path<'tcx>(tcx: TyCtxt<'tcx>, delegate: Ty<'tcx>) -> Option<Stri
     render_path(tcx, args.type_at(1))
 }
 
-/// Render a provider (a `DelegateComponent` entry's `Delegate`, when it is a plain provider rather
-/// than a `RedirectLookup`) to the surface name the fix message uses, e.g. `GreetHello` or
-/// `UseType<String>`. The post-processing chain that runs after strips its module qualifiers,
-/// except where they tell two items apart.
-pub fn render_provider<'tcx>(tcx: TyCtxt<'tcx>, delegate: Ty<'tcx>) -> String {
-    tcx.erase_and_anonymize_regions(delegate).to_string()
-}
-
-/// Prints a type with its lifetimes erased, as [`render_provider`] does.
+/// Prints a type with its lifetimes erased.
 #[cgp_impl(new PrintErasedTy)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasTyType.{Ty = Ty<'tcx>})]
 impl<'tcx> TyPrinter {
     fn print_ty(&self, ty: Ty) -> String {
-        render_provider(self.tcx(), ty)
+        self.tcx().erase_and_anonymize_regions(ty).to_string()
     }
 }
 

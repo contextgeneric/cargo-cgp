@@ -14,5 +14,5 @@ mod keys;
 pub use keys::{
     DescribeKeyByShortestPath, DescribeKeyTrimmed, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased,
     RecognizeRedirectLookup, RenderRedirectPath, bounding_trait_ref, describe_key, redirect_path,
-    render_lookup_trait, render_path, render_provider,
+    render_lookup_trait, render_path,
 };
