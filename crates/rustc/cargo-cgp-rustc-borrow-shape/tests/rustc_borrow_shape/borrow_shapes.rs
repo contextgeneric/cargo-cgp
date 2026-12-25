@@ -3,7 +3,7 @@
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_facts::CanReadBorrowShape as _;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_borrow_shape::support::with_subject;
 
 // Property: exactly the standard `String`, and an `Option` of it, have a form of their own.
 #[test]

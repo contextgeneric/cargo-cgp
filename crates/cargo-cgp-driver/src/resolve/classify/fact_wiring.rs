@@ -38,6 +38,7 @@ use cargo_cgp_providers::{
     ProviderSlotReaderComponent, RecognizeLookupWithoutShape, SlotCheckerComponent,
     TraitNamerComponent, UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
+use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_render::RenderTyWithMacros;
@@ -54,7 +55,7 @@ use crate::resolve::classify::{
     PrintFoldedBound, ReadAdaptingImpls, ReadBoundOfJoin, ReadBuilderTarget, ReadConstraintOfImpl,
     ReadCopyClause, ReadDataTraitBound, ReadDeclaredKind, ReadDelegateBound, ReadFieldDeclaration,
     ReadHasFieldBound, ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound, ReadOwnedGetter,
-    ReadRaiserDelegate, ReadRaiserObligation, ReadRequiredMapper, ReadShapeOfTy, ReadStructKind,
+    ReadRaiserDelegate, ReadRaiserObligation, ReadRequiredMapper, ReadStructKind,
     ReadTuplePosition, ReadUnexpandedImpl, ReadUseDynObligation, ReadVariantNames,
     RecognizeByDefinition, RecognizeByWalkImpl, RecognizeDeadEndByOwnImpl, RecognizeFundamental,
     RecognizeTableInParent, RecognizeUseContextByDefId, SearchAsDynImpl, SearchBuilderSteps,

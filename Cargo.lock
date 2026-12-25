@@ -237,6 +237,7 @@ dependencies = [
  "cargo-cgp-rustc-ambiguous-names",
  "cargo-cgp-rustc-blanket-traits",
  "cargo-cgp-rustc-bodies",
+ "cargo-cgp-rustc-borrow-shape",
  "cargo-cgp-rustc-builder-steps",
  "cargo-cgp-rustc-check-impls",
  "cargo-cgp-rustc-components",
@@ -523,6 +524,17 @@ dependencies = [
  "cargo-cgp-facts",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-impls",
+ "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-borrow-shape"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-borrow-shape",
+ "cargo-cgp-facts",
+ "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
  "cgp",
 ]

@@ -9,7 +9,6 @@
 //! what it needs. `fact_wiring` wires these answers on the context, and the other modules give
 //! them, those on a fix in `fix`.
 
-mod borrow_shape;
 mod copied_field;
 mod data;
 mod dispatch_payload;
@@ -23,7 +22,6 @@ mod namespace_lookup;
 mod printed_bound;
 mod reportable;
 
-pub use borrow_shape::*;
 pub use copied_field::*;
 pub use data::*;
 pub use dispatch_payload::*;
