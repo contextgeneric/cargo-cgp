@@ -26,7 +26,8 @@ use crate::resolve::walk::{ResolveLeaves, class_for};
 /// through a CGP consumer trait or a blanket trait, whose class [`class_for`] gives. A receiver
 /// typed by a type parameter fails for the bound that its item lacks, as [`UnboundedReceiver`]
 /// says. `None` when no method call sits at the primary spans, the receiver's type is not
-/// syntactically recoverable, or no placeholder-free root cause is found. Tried after the check,
+/// syntactically recoverable, or is no context without type parameters, the obligation of each
+/// trait holds, or no placeholder-free root cause is found. Tried after the check,
 /// impl, and wrapper anchors, and before the use-site ones.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/call-site.md`.

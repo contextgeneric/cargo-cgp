@@ -16,8 +16,7 @@ use crate::resolve::anchors::{
 use crate::resolve::walk::ResolveLeaves;
 
 /// The `check_components!` anchor: resolves the root cause(s) of the check failure whose entry the
-/// caret is on, or `None` if this is not a resolvable one (in which case the caller leaves the
-/// original diagnostic to the text-rewrite fallback).
+/// caret is on. `None` when no entry is there, or when the walk finds no cause behind it.
 ///
 /// The check impl's supertrait is the user's own `CanUseComponent<Marker, Params>` assertion, which
 /// this reads to learn *which* component the entry checks, but it then walks the real consumer
@@ -54,7 +53,8 @@ impl HasAnchorRule for CheckEntry {
 }
 
 /// The consumer obligation the `check_components!` entry whose caret sits at `primary_span`
-/// asserts, read as [`CheckEntry`] reads it. `None` when no check impl is there.
+/// asserts, read as [`CheckEntry`] reads it, from the first check impl there. `None` when no check
+/// impl is there, or when its component has no consumer trait that its parameters fit.
 pub fn check_entry_obligation<'tcx>(
     tcx: TyCtxt<'tcx>,
     primary_span: Span,

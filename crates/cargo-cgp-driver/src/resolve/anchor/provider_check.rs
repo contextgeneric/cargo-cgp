@@ -18,7 +18,7 @@ use crate::resolve::anchors::{
 use crate::resolve::walk::ResolveProviderLeaves;
 
 /// The `#[check_providers]` anchor: resolves the root cause(s) of the entry that the caret is on,
-/// or `None` if no such entry is there.
+/// or `None` if no such entry is there, or if the walk finds no cause behind any.
 ///
 /// One caret can carry several entries: `check_components!` re-spans every entry onto the token the
 /// attribute names, so a table listing two components under one `#[check_providers(P)]` puts both

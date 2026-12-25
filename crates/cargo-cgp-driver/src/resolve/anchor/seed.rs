@@ -1,4 +1,4 @@
-//! Building the real consumer obligation an anchor seeds the walk with.
+//! Building the obligation of a component's consumer or provider trait.
 
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, LIFE_TYPE};
 use cargo_cgp_rustc_handle::is_cgp_item;
@@ -16,7 +16,7 @@ use rustc_span::def_id::DefId;
 /// slot's shape alone would hand the solver a malformed obligation, spreading a single tuple-typed
 /// parameter into two, or a `Life<'a>` *type* where a region belongs, the latter aborting the
 /// compiler when the solver relates it. `None` when the slot cannot be matched to the trait's
-/// parameters, so the caller declines to the fallback instead.
+/// parameters, and for a trait with a const parameter, which no component has.
 pub fn consumer_obligation<'tcx>(
     tcx: TyCtxt<'tcx>,
     context: Ty<'tcx>,
@@ -64,8 +64,9 @@ fn life_region<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<ty::Region<'tcx>
 /// consumer traits, the context, and the component's `Params` slot. The slot is ungrouped against
 /// the consumer trait by [`consumer_obligation`], whose arguments the provider trait shares: a
 /// `#[cgp_component]` provider trait takes the consumer's lifetimes first, then the context, then
-/// the consumer's type parameters. `None` when that layout does not match the provider trait's
-/// own generics, so the caller declines rather than hand the solver a malformed obligation.
+/// the consumer's type parameters. `None` when the slot does not match the consumer trait, or when
+/// that layout does not match the provider trait's own generics, since the solver must not be
+/// handed a malformed obligation.
 pub fn provider_obligation<'tcx>(
     tcx: TyCtxt<'tcx>,
     provider: Ty<'tcx>,

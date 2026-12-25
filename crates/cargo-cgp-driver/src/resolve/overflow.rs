@@ -31,8 +31,8 @@ pub trait CanExplainOverflow {
     ///   the check entry holds a type parameter, whose wiring is not read.
     /// - `Claim::Take`: the lookup meets an obligation again, or grows, as the reason says.
     ///
-    /// Precondition: that of
-    /// [`resolve_failure`](crate::resolve::CanResolveFailure::resolve_failure).
+    /// Precondition: the trait solver may run, as it may not for a diagnostic of the compiler's
+    /// type lowering, and the compiler has worked out the shortest paths of its types.
     fn explain_overflow(
         &self,
         primary_span: Span,
@@ -61,9 +61,9 @@ impl<'tcx> OverflowExplainer {
 }
 
 /// The consumer obligation of the method call at `primary_span`, when the call's consumer trait is
-/// the one `requirement` (`Context: Trait<…>`) names. The call is recovered as the call-site anchor
-/// recovers a failing call: a context read off the receiver, and the consumer's parameters from the
-/// argument types the expression typer reads.
+/// the one `requirement` (`Context: Trait<…>`) names. The context is read off the
+/// receiver, and the consumer's parameters from the argument types the expression typer reads. The
+/// first call at the span that gives such an obligation decides.
 fn call_obligation<'tcx>(
     tcx: TyCtxt<'tcx>,
     primary_span: Span,

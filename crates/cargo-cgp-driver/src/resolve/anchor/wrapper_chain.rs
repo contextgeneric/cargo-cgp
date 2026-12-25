@@ -26,6 +26,10 @@ use crate::resolve::walk::ResolveLeaves;
 /// unmet supertrait through each impl's `where` clauses to a CGP consumer on a context. `None` when
 /// no such chain reaches one.
 ///
+/// The anchor does not ask whether `Self` is foreign, and names it plainly. A list of anchors tries
+/// [`ImplSite`](super::ImplSite) before it, which takes an impl on a context whose own supertrait
+/// is the CGP trait.
+///
 /// The diagnostic's primary spans are gated by `is_about_impl` as the impl-site anchor's are. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 #[cgp_impl(new WrapperChain)]
@@ -187,12 +191,13 @@ fn collect_wrapper_chain_causes<'tcx>(
 }
 
 /// Recover a cause per root cause of `obligation` when it *is* a CGP consumer trait on a context
-/// (`App: CanHandleApi<GreetApi>`): the handoff the wrapper-chain descent hands off to the
-/// ordinary [walk](crate::resolve::walk). `obligation` already is the consumer obligation the walk
-/// wants, with its concrete component parameters preserved, so it is walked directly, with no
+/// (`App: CanHandleApi<GreetApi>`): the handoff the wrapper-chain descent hands off to the ordinary
+/// walk. `obligation` already is the consumer obligation the walk wants, with its concrete
+/// component parameters preserved, so it is walked directly, with no
 /// `CanUseComponent`/`IsProviderFor` detour, and the returned trees are already headed by the
-/// consumer node. `None` when `obligation`'s `Self` is not a context ADT or its trait is not a CGP
-/// consumer, so the descent keeps walking rather than stopping on an ordinary bound.
+/// consumer node. `None` when `obligation`'s `Self` is not a context ADT, when its trait is not a
+/// CGP consumer, or when the walk finds no cause, so the descent keeps walking rather than
+/// stopping.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
 fn consumer_handoff_causes<'tcx>(
@@ -219,9 +224,10 @@ fn consumer_handoff_causes<'tcx>(
 /// is exactly why the ordinary
 /// [`impl_where_obligations`](cargo_cgp_rustc_solver::impl_where_obligations) (which normalizes,
 /// turning the projection into an inference variable it then drops) cannot surface it. `None` when
-/// no impl matches. Matches each impl as `impl_where_obligations` does ([`match_impl`]), in the
-/// order the compiler lists them, but reads the impl's predicates un-normalized so an
-/// associated-type `Self` survives long enough to read its base.
+/// no impl matches. A bound that the impl leaves with an unknown type is left out. Matches each
+/// impl as `impl_where_obligations` does ([`match_impl`]), in the order the compiler lists them,
+/// but reads the impl's predicates un-normalized so an associated-type `Self` survives long enough
+/// to read its base.
 fn wrapper_chain_children<'tcx>(
     tcx: TyCtxt<'tcx>,
     obligation: ty::PolyTraitClause<'tcx>,

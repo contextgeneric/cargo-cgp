@@ -31,7 +31,10 @@ pub enum CallForm {
 /// pinned to the recovered context; each argument whose type [`ExprTyper`] reads is unified with
 /// its declared input; and each parameter left unconstrained is folded into a rigid
 /// [placeholder](Ty::new_placeholder) the walk treats as unknown ([`unknowns_to_placeholders`]).
-/// `None` when the consumer carries a const parameter, which this recovery cannot supply.
+/// Every lifetime is erased. `None` when the consumer carries a const parameter, which this
+/// recovery cannot supply.
+///
+/// Precondition: `method_did` is a function that the trait `consumer_did` declares.
 pub fn seed_from_call<'tcx>(
     tcx: TyCtxt<'tcx>,
     context: Ty<'tcx>,

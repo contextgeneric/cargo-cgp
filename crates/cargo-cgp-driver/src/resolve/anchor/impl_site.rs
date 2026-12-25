@@ -24,9 +24,10 @@ use crate::resolve::anchors::{
 use crate::resolve::walk::ResolveLeaves;
 
 /// The impl-site anchor: resolves the root cause(s) of a CGP wiring failure reported *inside a
-/// hand-written `impl Trait for Context` block*, from the impl's unmet CGP consumer supertrait, or
-/// a bound of its own `where` clause at the caret, with the tree headed by the impl's own trait.
-/// `None` when no enclosing impl on a context carries such a supertrait or bound.
+/// hand-written `impl` block*. A bound of the impl's own `where` clause at the caret comes first,
+/// when it requires a CGP consumer trait of a context. Its failure is that context's own. Otherwise
+/// an impl on a context fails for its unmet supertraits that are CGP consumer traits or blanket
+/// traits, with the tree headed by the impl's own trait. `None` when no enclosing impl has either.
 ///
 /// An impl counts only when one of the diagnostic's primary spans is about the impl itself
 /// (`is_about_impl`). See
@@ -112,10 +113,11 @@ impl HasAnchorRule for ImplSite {
 /// primary `spans` lies on: an unmet `Ctx: Consumer` bound whose `Ctx` is a *concrete* context
 /// ([`is_context_adt`]) and whose trait is a CGP consumer (`where Inner: CanCompute` on a provider,
 /// `where App: CanRun` on a wrapper of another type). Walked as the consumer obligation it is, it
-/// yields that context's own root-cause tree: the same `Resolved` the context's
-/// `check_components!` entry produces, so the two de-duplicate. `None` when no such bound lies at
-/// the caret. A normal provider's dependencies bind the *generic* context (`Ctx: HasName`, `Self` a
-/// type parameter), which is no context ADT, so this fires only on a concrete one.
+/// yields that context's own root-cause tree: the same `Resolved` the context's `check_components!`
+/// entry produces, so the two de-duplicate. `None` when no such bound lies at the caret, or when
+/// the walk finds no cause behind one. A normal provider's dependencies bind the *generic* context
+/// (`Ctx: HasName`, `Self` a type parameter), which is no context ADT, so this fires only on a
+/// concrete one.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
 fn where_bound_on_context<'tcx>(&self, impl_did: DefId, spans: &[Span]) -> Option<Resolved> {
@@ -144,11 +146,12 @@ fn where_bound_on_context<'tcx>(&self, impl_did: DefId, spans: &[Span]) -> Optio
     None
 }
 
-/// Recover a cause per unmet CGP consumer supertrait of a wrapper obligation `Self: Wrapper` whose
-/// `Self` is the `context` [`ImplSite`] read, each tree headed by the wrapper's own
-/// `trait impl` node. Returns whether the wrapper is itself a CGP consumer, as a class (for the
-/// header wording), and the causes, or `None` when no CGP consumer supertrait is unmet, so a plain
-/// bound like `Send` is skipped rather than mis-recovered.
+/// Recover the causes of each unmet supertrait of a wrapper obligation `Self: Wrapper` that is a
+/// CGP consumer trait or a blanket trait, whose `Self` is the `context` [`ImplSite`] read, each
+/// tree headed by the wrapper's own `trait impl` node. Returns whether the wrapper is itself a CGP
+/// consumer, as a class (for the header wording), and the causes, or `None` when no such supertrait
+/// is unmet for a cause that the walk finds, so a plain bound like `Send` is skipped rather than
+/// mis-recovered.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>, CanMergeCauses)]
 #[use_type(

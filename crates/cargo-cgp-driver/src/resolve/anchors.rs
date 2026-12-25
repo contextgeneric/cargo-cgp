@@ -2,8 +2,8 @@
 //! list of them is tried.
 //!
 //! Each anchor recovers the obligation to walk from one failure shape, and the first that succeeds
-//! wins, so the order of a list is part of the behaviour. The list of the compiler's context is in
-//! `anchor_list`.
+//! wins, so the order of a list is part of the behaviour. Which anchors are tried, and in which
+//! order, is the choice of the context that wires the list.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 
@@ -36,8 +36,7 @@ pub struct AnchorInput<'d> {
     pub data_call_only: bool,
 }
 
-/// Which anchor a rule is of, so that the order of a list can be stated by name. The variants
-/// follow the order of the list on the compiler's context.
+/// Which anchor a rule is of, so that the order of a list can be stated by name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AnchorKind {
     /// A `check_components!` entry.

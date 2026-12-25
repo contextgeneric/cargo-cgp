@@ -8,10 +8,10 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode};
 use rustc_span::Span;
 
 /// The context type a call's receiver expression names: the *receiver* carries the context in a
-/// consumer-method call, so this is the anchor's one source of it. [`ExprTyper`] reads the
+/// consumer-method call, so this is the one source of it. [`ExprTyper`] reads the
 /// receiver's type, and the receiver's policy then peels its references, since a consumer is
 /// implemented on the ADT beneath them. `None` when the typer does not read the type, or reads it
-/// only in part, and for a type that is no ADT.
+/// only in part, and for a type that is no ADT. The lifetimes of the type are erased.
 pub fn receiver_context<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<Ty<'tcx>> {
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
     let typer = ExprTyper::new(&infcx);

@@ -39,10 +39,11 @@ pub fn enclosing_trait_impls(tcx: TyCtxt<'_>, spans: &[Span]) -> Vec<DefId> {
 /// "method not found for this struct" span on the receiver's type. Each ADT is returned with
 /// identity arguments (so a generic context keeps its generic form). A provider struct that merely
 /// shares a span (rustc names it in a "required for … to implement …" note) is excluded, since a
-/// provider is never a context; the caller then picks the candidate that actually wires a failing
-/// component. A span on the ADT's generics is left out too: rustc's "required by a bound in
-/// `Holder`" note lands on a bound of `struct Holder<T: Trait>`, which `Holder` asks of what it
-/// holds.
+/// provider is never a context. A component marker is excluded too, since its definition sits under
+/// the macro's attribute, which the notes point at. The caller then picks the candidate that
+/// actually wires a failing component. A span on the ADT's generics is left out too: rustc's
+/// "required by a bound in `Holder`" note lands on a bound of `struct Holder<T: Trait>`, which
+/// `Holder` asks of what it holds.
 pub fn context_candidates_from_spans<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<Ty<'tcx>> {
     let mut candidates = Vec::new();
     for local in tcx.hir_crate_items(()).definitions() {
@@ -57,9 +58,6 @@ pub fn context_candidates_from_spans<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) ->
         };
         if spans.iter().any(|&span| names_adt(span)) {
             let ty = tcx.type_of(did).instantiate_identity().skip_norm_wip();
-            // A provider struct or a component marker is never a context; exclude both so an
-            // anchor does not mis-recover one as the failing context. A marker's definition sits
-            // under the component macro's attribute, which rustc's notes point at.
             if !is_provider_struct(tcx, ty) && !is_component_marker(tcx, ty) {
                 candidates.push(ty);
             }
@@ -70,9 +68,10 @@ pub fn context_candidates_from_spans<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) ->
 
 /// Whether one of the diagnostic's primary `spans` is about the impl itself rather than about other
 /// code its methods run: a caret on the impl outside every method body (its header), or a caret on
-/// a call inside a body to a method that the impl's trait or one of its supertraits declares (a
-/// forwarding `self.greet()`, which fails because the supertrait does). An unrelated error inside
-/// a body, such as an `Rc` passed to a `Send` bound, is neither, so it keeps its own diagnostic.
+/// a call inside a body to a method with the name of one that the impl's trait or a supertrait
+/// declares (a forwarding `self.greet()`, which fails because the supertrait does). An unrelated
+/// error inside a body, such as an `Rc` passed to a `Send` bound, is neither, so it keeps its own
+/// diagnostic. No span is about an impl of another crate.
 pub fn is_about_impl(tcx: TyCtxt<'_>, impl_did: DefId, trait_did: DefId, spans: &[Span]) -> bool {
     let Some(local) = impl_did.as_local() else {
         return false;

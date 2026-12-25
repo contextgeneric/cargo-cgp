@@ -38,7 +38,7 @@ impl SeedClass {
     }
 }
 
-/// The class that an anchor's walk of `top` heads its diagnostic with, decided from the seed's
+/// The class that heads the diagnostic of a walk from `top`, decided from the seed's
 /// trait and its `Self`. One of CGP's extensible-data operations is a data operation. A trait with
 /// a builder-step marker is a builder step. Its `Self` reads in words as a builder, or plainly as
 /// the context type of an initializer. A CGP consumer trait is a consumer, whose `Self` is named as
@@ -74,7 +74,11 @@ pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> See
 /// ConsumerTrait<Params…>` the failure stands for, not a `CanUseComponent` wrapper, and, for each
 /// distinct terminal unmet bound it bottoms out on, return that leaf with its rendered dependency
 /// chain. The walk descends the consumer trait to its provider trait and on to the provider's real
-/// `where` bounds, never through `IsProviderFor`. `None` when no branch reaches a resolvable leaf.
+/// `where` bounds, never through `IsProviderFor`. `None` when no branch reaches a resolvable leaf,
+/// and for a seed holding a type parameter.
+///
+/// The result has the class of a consumer trait, on a context. A caller whose seed may be of
+/// another kind of trait applies [`class_for`].
 ///
 /// The descent is memoized at **every node** through the context's cache: one CGP mistake surfaces
 /// the same failure at many sites (all seeding the same obligation), and a shared trait is a
@@ -100,7 +104,7 @@ pub fn resolve_leaves<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Res
 /// `#[check_providers]` entry or a call to the provider's own method asserts, with `context` as the
 /// walk's root context. The result is the provider class: its trait is the provider trait (named
 /// without the provider and the context), and its class holds that provider. `None` when no branch
-/// reaches a resolvable leaf.
+/// reaches a resolvable leaf, and for a seed holding a type parameter.
 ///
 /// Precondition: that of [`resolve_node`](CanWalk::resolve_node) on the compiler's paths.
 #[cgp_fn]
@@ -155,11 +159,11 @@ pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Wiri
 }
 
 /// Fold the root node's owned sub-causes into a [`Resolved`]: group by leaf into one
-/// [`Cause`](cargo_cgp_cause::Cause) per distinct root cause, each holding every path
-/// that reaches it (so a shared trait's diamond survives to the renderer). Merging happens in the
-/// rustc-free [dependency graph](cargo_cgp_graph::DependencyGraph) at render time, not
-/// here. `top` is already region-erased and `context` is its self type. `None` for a seed holding a
-/// type parameter, as well as for a walk that reaches no resolvable leaf.
+/// [`Cause`](cargo_cgp_cause::Cause) per distinct root cause, each holding every path that reaches
+/// it (so a shared trait's diamond survives to the renderer). The paths are merged into one graph
+/// when the causes are rendered, not here. `top` is already region-erased and `context` is its self
+/// type. `None` for a seed holding a type parameter, as well as for a walk that reaches no
+/// resolvable leaf.
 ///
 /// Precondition: that of [`resolve_node`](CanWalk::resolve_node) on the compiler's paths.
 #[cgp_fn]
@@ -215,9 +219,7 @@ pub fn compute_leaves<'tcx>(
     Some(Resolved {
         context: context.to_string(),
         consumers: vec![consumer],
-        // The class defaults to a consumer's. An anchor whose seed may name another kind of trait
-        // applies [`class_for`]. The impl-site and wrapper-chain anchors choose a class from the
-        // trait of the impl they start at.
+        // The class defaults to a consumer's, which a caller replaces for another kind of seed.
         class: ResolvedClass::Consumer(ConsumerFailure),
         // The subject is the checked context itself.
         subject_is_context: true,
