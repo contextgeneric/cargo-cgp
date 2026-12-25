@@ -53,6 +53,7 @@ fn only_the_redirect_lookup_of_cgp_is_a_redirect() {
         ("own::RedirectLookup<App, Route>", false),
         ("&'static RedirectLookup<App, Route>", false),
         ("App", false),
+        ("u8", false),
     ] {
         with_subject(items, &format!("Subject = {ty}"), |cx, ty, _| {
             assert_eq!(cx.is_redirect(ty), expected, "`{ty}`");

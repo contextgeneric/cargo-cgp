@@ -9,10 +9,7 @@ use cargo_cgp_entry_generics::{
     CanListNamedParams as _, CanListParamBounds as _, CanListParamImpls as _,
     CanReadEntryTrait as _, CanReplaceParam as _, EntryTrait, ParamKind,
 };
-use cargo_cgp_facts::{
-    CanListWiringEntries as _, CanPrintTyByOwnName as _, CanReadDelegate as _,
-    CanRecognizeRedirect as _,
-};
+use cargo_cgp_facts::{CanListWiringEntries as _, CanPrintTyByOwnName as _, CanReadDelegate as _};
 use cargo_cgp_rustc_handle::byte_range;
 use rustc_middle::ty::Ty;
 use rustc_span::Span;
@@ -201,29 +198,6 @@ fn a_trait_of_the_name_alone_is_no_entry_trait() {
         }
         assert_eq!(cx.entry_trait(trait_named(cx.tcx, "Greeter")), None);
     });
-}
-
-// Property: only CGP's `RedirectLookup` is a redirect.
-#[test]
-fn a_redirect_is_told_from_a_provider() {
-    let items = "pub mod own { pub struct RedirectLookup<T>(pub T); }\n\
-                 #[cgp_component(Greeter)]\n\
-                 pub trait CanGreet { fn greet(&self); }\n\
-                 pub struct App;\n\
-                 delegate_components! { App { GreeterComponent => @app.greeter } }";
-    with_subject(
-        items,
-        "Subject = (App, own::RedirectLookup<u8>, u8)",
-        |cx, types, _| {
-            let [app, own, primitive] = types.tuple_fields()[..] else {
-                panic!("the subject is three types");
-            };
-            let redirect = cx.delegate_of(only_entry(cx, app)).expect("the value");
-            assert!(cx.is_redirect(redirect));
-            assert!(!cx.is_redirect(own));
-            assert!(!cx.is_redirect(primitive));
-        },
-    );
 }
 
 // Property: a namespace reads by its trait and the arguments before the table, with each type by
