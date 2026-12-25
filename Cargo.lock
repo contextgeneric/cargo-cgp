@@ -238,6 +238,7 @@ dependencies = [
  "cargo-cgp-rustc-blanket-traits",
  "cargo-cgp-rustc-bodies",
  "cargo-cgp-rustc-borrow-shape",
+ "cargo-cgp-rustc-bounds",
  "cargo-cgp-rustc-builder-steps",
  "cargo-cgp-rustc-check-impls",
  "cargo-cgp-rustc-components",
@@ -537,6 +538,24 @@ dependencies = [
  "cargo-cgp-borrow-shape",
  "cargo-cgp-facts",
  "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-bounds"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-bounds",
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-partial",
+ "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-keys",
+ "cargo-cgp-rustc-partial",
+ "cargo-cgp-rustc-render",
+ "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
  "cgp",
 ]

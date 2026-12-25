@@ -9,7 +9,7 @@ use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, GenericArg};
 
-use crate::driver::subject::{trait_named, with_subject};
+use crate::rustc_bounds::support::{trait_named, with_subject};
 
 /// `Shower` has a dyn trait that `#[derive_dyn]` generates. `DynBare` has an impl for `AsDyn` too,
 /// and `Bare` has the form of a provider trait, but no macro wrote either. `Lender` takes a

@@ -39,6 +39,7 @@ use cargo_cgp_providers::{
     TraitNamerComponent, UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
+use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_providers::{
@@ -59,13 +60,12 @@ use cgp::prelude::*;
 
 use crate::resolve::classify::{
     AskSolverForClone, AskSolverForFormat, CompareDeclaredNames, CompareVariantNames, DecodeTag,
-    FindToOptional, LookUpCounterpart, LookUpImplsOfKind, PrintFoldedBound, ReadBuilderTarget,
-    ReadConstraintOfImpl, ReadCopyClause, ReadDataTraitBound, ReadDeclaredKind,
-    ReadFieldDeclaration, ReadHasFieldBound, ReadOwnedGetter, ReadRaiserDelegate,
-    ReadRaiserObligation, ReadRequiredMapper, ReadStructKind, ReadTuplePosition,
-    ReadUseDynObligation, ReadVariantNames, RecognizeByWalkImpl, RecognizeFundamental,
-    RecognizeUseContextByDefId, SearchAsDynImpl, SearchBuilderSteps, SearchDerefImpls,
-    SearchNamedFields, SearchTraitItems,
+    FindToOptional, LookUpCounterpart, LookUpImplsOfKind, ReadBuilderTarget, ReadConstraintOfImpl,
+    ReadCopyClause, ReadDataTraitBound, ReadDeclaredKind, ReadFieldDeclaration, ReadHasFieldBound,
+    ReadOwnedGetter, ReadRaiserDelegate, ReadRaiserObligation, ReadRequiredMapper, ReadStructKind,
+    ReadTuplePosition, ReadVariantNames, RecognizeByWalkImpl, RecognizeFundamental,
+    RecognizeUseContextByDefId, SearchBuilderSteps, SearchDerefImpls, SearchNamedFields,
+    SearchTraitItems,
 };
 use crate::resolve::ctx::RustcCx;
 

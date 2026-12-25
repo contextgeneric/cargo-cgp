@@ -87,6 +87,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-borrow-shape",
     "crates/rustc/cargo-cgp-rustc-wiring",
     "crates/rustc/cargo-cgp-rustc-providers",
+    "crates/rustc/cargo-cgp-rustc-bounds",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -343,6 +344,8 @@ cargo-cgp-rustc-borrow-shape = { version = "0.1.0", path = "crates/rustc/cargo-c
 cargo-cgp-rustc-wiring = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-wiring" }
 # What the decisions on a provider that does not serve its component ask of the compiler.
 cargo-cgp-rustc-providers = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-providers" }
+# What the decisions on an ordinary unmet bound ask of the compiler.
+cargo-cgp-rustc-bounds = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-bounds" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.
