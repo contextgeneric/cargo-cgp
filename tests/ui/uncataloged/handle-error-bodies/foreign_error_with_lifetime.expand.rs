@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
 //! The three mistakes of a `#[handle_error]` body on a foreign error that borrows from an argument.
 //!
-//! The help writes the type as `Misread<'_>`, which compiles neither at the call nor in the
-//! attribute. The way to raise such an error is a bound over every lifetime, as `ask_declared` has
-//! it, and a `.raise_error()` without a type. The tool does not find the source in that bound, so
-//! its help for `ask_declared` names the type too.
+//! The help writes the type as `Misread<'_>`, whose `'_` is rejected at the call and in the
+//! attribute. A lifetime that the function declares works in its place, and so does a bound over
+//! every lifetime with an untyped `.raise_error()`. The tool does not find the source in such a
+//! bound, so its help for `ask_declared` names the type too.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
