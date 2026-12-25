@@ -35,8 +35,8 @@ assert_eq!(diag.children.len(), 1);
 
 The other functions read a diagnostic's text, code, and places, merge the places of several
 diagnostics, and keep or drop its suggestions. One of them runs the text passes of a context over
-every message and label. A function that reads text passes over a message that the compiler still
-has to translate.
+every message and label. The functions that read or rewrite text leave out a message that the
+compiler still has to translate.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. This crate is published so that the tool's other

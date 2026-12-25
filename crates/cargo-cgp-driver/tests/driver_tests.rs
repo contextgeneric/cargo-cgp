@@ -1,5 +1,5 @@
 //! The unit tests of the driver: rustc argument preparation, the expand marker flags, the help
-//! answer, and each output format of a direct run.
+//! answer, and runs of the binary, among them one in each output format.
 //!
 //! One test target per crate, with a module per subject, keeps the crate to a single test binary.
 
