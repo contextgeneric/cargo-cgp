@@ -30,7 +30,9 @@ cargo-cgp-rustc-wiring-entries = { workspace = true }
 
 [dev-dependencies]
 # The compilation that a test of a reader runs.
+cargo-cgp-bounds = { workspace = true }
 cargo-cgp-rustc-testing = { workspace = true }
+cargo-cgp-wording-wiring = { workspace = true }
 
 [lints]
 workspace = true

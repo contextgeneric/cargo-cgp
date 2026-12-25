@@ -5,6 +5,7 @@
 #![feature(rustc_private)]
 
 extern crate rustc_errors;
+extern crate rustc_middle;
 extern crate rustc_span;
 
 pub mod rustc_call_anchors;

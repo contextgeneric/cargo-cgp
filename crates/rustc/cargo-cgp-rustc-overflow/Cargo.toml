@@ -30,6 +30,7 @@ cargo-cgp-wiring-overflow = { workspace = true }
 cargo-cgp-cause = { workspace = true }
 cargo-cgp-leaf = { workspace = true }
 cargo-cgp-rustc-check-impls = { workspace = true }
+cargo-cgp-rustc-bodies = { workspace = true }
 cargo-cgp-rustc-testing = { workspace = true }
 cargo-cgp-walk = { workspace = true }
 
