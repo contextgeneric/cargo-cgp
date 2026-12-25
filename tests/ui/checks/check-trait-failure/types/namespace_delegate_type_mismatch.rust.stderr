@@ -1,0 +1,28 @@
+error[E0271]: type mismatch resolving `<PathCons<Symbol<3, _>, _> as ShopNs<App>>::Delegate == Wanted`
+  --> src/main.rs:42:27
+   |
+42 | check_components! { App { GreeterComponent } }
+   |                           ^^^^^^^^^^^^^^^^ type mismatch resolving `<PathCons<Symbol<3, _>, _> as ShopNs<App>>::Delegate == Wanted`
+   |
+note: expected this to be `Wanted`
+  --> src/main.rs:25:21
+   |
+25 |         @app.Label: Given,
+   |                     ^^^^^
+note: required for `GreetByLabel` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:29:1
+   |
+29 | #[cgp_impl(new GreetByLabel)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+32 |     Path!(@app.Label): ShopNs<Self, Delegate = Wanted>,
+   |                                     ----------------- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:42:1
+   |
+42 | check_components! { App { GreeterComponent } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.
