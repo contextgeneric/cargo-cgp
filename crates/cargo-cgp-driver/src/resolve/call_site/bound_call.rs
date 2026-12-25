@@ -27,8 +27,8 @@ use crate::resolve::walk::{ResolveLeaves, class_for};
 /// those its arguments write, are the obligations the call asserts, so a CGP consumer trait or a
 /// `#[cgp_fn]`/`#[blanket_trait]` blanket trait among them, on a context, that does not hold is
 /// seeded and walked as a call through the trait would be. A consumer trait heads the block as
-/// `[CGP-E001]`, a blanket trait as `[CGP-E003]`. `None` when no such call sits at the diagnostic's
-/// primary spans, or no bound on a context fails resolvably.
+/// `[CGP-E001]`, a blanket trait as `[CGP-E003]`, and a builder step as `[CGP-E051]`. `None` when
+/// no such call sits at the diagnostic's primary spans, or no bound on a context fails resolvably.
 #[cgp_impl(new BoundCall)]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
 impl<'tcx> AnchorResolver {

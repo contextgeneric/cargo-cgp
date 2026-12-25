@@ -41,9 +41,9 @@ impl HasAnchorRule for UseSiteConsumer {
 }
 
 /// The by-blanket-trait use-site anchor: resolves a use-site failure from a `#[cgp_fn]` /
-/// `#[blanket_trait]` **blanket trait** the diagnostic names, headed `[CGP-E003]` by changing
-/// [`Resolved::class`]. Tried after the call-site anchor. `None` when the diagnostic names no local
-/// blanket trait, or no candidate context fails one resolvably.
+/// `#[blanket_trait]` **blanket trait** the diagnostic names, headed `[CGP-E003]`, or `[CGP-E051]`
+/// for a builder step ([`class_for`]). Tried after the call anchors. `None` when the diagnostic
+/// names no local blanket trait, or no candidate context fails one resolvably.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 #[cgp_impl(new UseSiteBlanketTrait)]
@@ -72,13 +72,13 @@ enum TraitKind {
     /// A CGP consumer trait: walked as-is, headed `[CGP-E001] the consumer trait …`.
     CgpConsumer,
     /// A `#[cgp_fn]`/`#[blanket_trait]` blanket trait that is not a CGP component: headed
-    /// `[CGP-E003] the trait …`.
+    /// `[CGP-E003] the trait …`, or `[CGP-E051]` for a builder step.
     Blanket,
 }
 
 /// Recover the context and the named trait of `kind` from the diagnostic's spans, seed
 /// `Ctx: Trait`, and walk it: the shared body of the two anchors above. A [`TraitKind::Blanket`]
-/// result has the wrapper class, since such a trait is not a CGP component.
+/// result has the wrapper class or a builder step's, since such a trait is not a CGP component.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
 fn resolve_from_named_trait<'tcx>(&self, spans: &[Span], kind: TraitKind) -> Option<Resolved> {

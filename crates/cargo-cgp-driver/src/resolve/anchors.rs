@@ -30,8 +30,9 @@ pub struct AnchorInput<'d> {
     /// The diagnostic's main message. The `#[check_providers]` anchor reads it to tell apart the
     /// entries that share one caret, which rustc's message names one component at a time.
     pub message: Option<&'d str>,
-    /// Whether the diagnostic is a shape only the data-call anchor reads: a "no method named"
-    /// `E0599`, or an `E0308` on a call's argument.
+    /// Whether the diagnostic reports no unmet obligation: a "no method named" `E0599`, which the
+    /// data-call and the dispatch-call anchors alone read, or an `E0308` on a call's argument,
+    /// which the data-call anchor alone reads.
     pub data_call_only: bool,
 }
 
@@ -116,7 +117,8 @@ impl<Head: HasAnchorRule, Tail: HasAnchorRules> HasAnchorRules for Cons<Head, Ta
     }
 }
 
-/// A diagnostic reporting an unmet obligation, which every shape but the data-call one is.
+/// A diagnostic reporting an unmet obligation, as every one does that is not
+/// [`data_call_only`](AnchorInput::data_call_only).
 pub fn unmet_obligation(input: &AnchorInput<'_>) -> bool {
     !input.data_call_only
 }

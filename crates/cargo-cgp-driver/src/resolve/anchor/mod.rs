@@ -1,5 +1,5 @@
 //! Recovering the starting obligation of a check failure: each anchor reads one failure shape and
-//! feeds the same [walk](crate::resolve::walk), with four more in
+//! feeds the same [walk](crate::resolve::walk), with five more in
 //! [`call_site`](crate::resolve::call_site). `seed` builds the obligation each anchor feeds the
 //! walk, and `spans` finds the local items the diagnostic's spans land on.
 //!

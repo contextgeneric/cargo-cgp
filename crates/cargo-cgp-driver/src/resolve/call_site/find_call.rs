@@ -21,10 +21,10 @@ use crate::resolve::query::{
 use crate::resolve::walk::{ResolveLeaves, class_for};
 
 /// The call-site anchor: resolves a use-site failure by re-reading the failing *call expression*
-/// through a CGP consumer trait or a blanket trait, the latter headed `[CGP-E003]` by changing
-/// [`Resolved::class`]. `None` when no method call sits at the primary spans, the receiver's type
-/// is not syntactically recoverable, or no placeholder-free root cause is found. Tried after the
-/// span-matching anchors.
+/// through a CGP consumer trait or a blanket trait, whose class [`class_for`] gives. `None` when no
+/// method call sits at the primary spans, the receiver's type is not syntactically recoverable, or
+/// no placeholder-free root cause is found. Tried after the check, impl, and wrapper anchors, and
+/// before the use-site ones.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/call-site.md`.
 #[cgp_impl(new CallSite)]
@@ -109,8 +109,8 @@ fn resolve_call_site_through<'tcx>(
             if let Some(mut resolved) = self.resolve_leaves(top) {
                 // A `#[cgp_fn]` / `#[blanket_trait]` blanket trait is consumed like a consumer
                 // trait but is not a CGP *component*, so it heads the diagnostic as `[CGP-E003] the
-                // trait …`, the same wording the impl-site anchor gives such a trait reached
-                // through a wrapper; [`class_for`] decides the class.
+                // trait …`, or as `[CGP-E051]` when it is a builder step. [`class_for`] decides the
+                // class.
                 class_for(tcx, top).apply(&mut resolved);
                 return Some(resolved);
             }

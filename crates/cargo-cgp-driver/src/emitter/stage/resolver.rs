@@ -161,10 +161,10 @@ pub fn restates_cgp_impl_misuse(&self, resolved: &Resolved) -> bool {
 /// cannot trace it to a CGP component failure, so the caller falls back to the text rewrite.
 /// Returns the primary span alongside the resolution so the caret can be re-aimed at the entry.
 ///
-/// A candidate is an `E0271`, an `E0277`, or a method-bounds `E0599`, and the data-call anchor
-/// alone also takes a "no method named" `E0599` and an argument's `E0308`. A resolution-class
-/// `E0599` is declined before any solving, since it arrives during type lowering and solving there
-/// would re-enter the held `DiagCtxt` lock.
+/// A candidate is an `E0271`, an `E0277`, or a method-bounds `E0599`. The data-call anchor also
+/// takes an argument's `E0308` and a "no method named" `E0599`, and the dispatch-call anchor the
+/// latter. A resolution-class `E0599` is declined before any solving, since it arrives during type
+/// lowering and solving there would re-enter the held `DiagCtxt` lock.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md` for the gate.
 pub fn try_resolve(
@@ -179,8 +179,10 @@ pub fn try_resolve(
     // checked: the method probe finds no impl of the operation's trait at all (a builder
     // finalized too early has no `finalize_build`), or settles on the one impl left and rejects
     // the call's tag argument (a variant extracted twice is an `E0308`). Both are reported while
-    // the calling body is type-checked, as the method-bounds `E0599` is, so the solver may run,
-    // and only the data-call anchor takes them (the anchor list's gates).
+    // the calling body is type-checked, as the method-bounds `E0599` is, so the solver may run. The
+    // first is also what a call through a `#[cgp_auto_dispatch]` trait gives when the enum lacks a
+    // data derive. The gates of the anchors let these two shapes reach only the anchors that read
+    // them.
     let data_call_only = is_no_matching_item(diag) || diag.code == Some(E0308);
     // Only a diagnostic reporting an unmet obligation has a chain to walk: a projection or
     // trait-bound failure, or a method whose bounds fail. A coherence conflict (`E0119`) names

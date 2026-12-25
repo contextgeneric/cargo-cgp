@@ -46,7 +46,8 @@ pub type Anchors = Product![
     DispatchCall,
     // A call to one of CGP's extensible-data operations, whose value is often another data
     // operation's result (a builder chain, a remainder bound by a pattern) or named by a
-    // type-relative path (`Shape::from_variant(…)`). The one entry a data-call-only shape reaches.
+    // type-relative path (`Shape::from_variant(…)`). A data-call-only shape reaches this entry, and
+    // a method that the probe did not find the one before it too.
     DataCall,
     // A provider trait's method called through the provider's own path
     // (`PipeHandlers::<…>::compute(&(), …)`), which asserts the provider trait directly.
