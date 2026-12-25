@@ -1,0 +1,81 @@
+//! Deciding what a `?` on a foreign error needs (`[CGP-E080]`).
+//!
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
+
+use cargo_cgp_body_mistakes::QuestionMarkOnForeignError;
+use cargo_cgp_facts::{
+    CanNameTypeParam, CanRecognizeMacroImpl, CanRenderTy, HasDefIdType, HasSpanType, HasTyType,
+};
+use cgp::prelude::*;
+
+use crate::detect::{
+    BodySite, CanListQuestionMarks, CanListRaisedSources, CanReadReturnedError,
+    CanReadWrittenAlias, CanRecognizeErrorTrait, HasBodySiteType, HasErrorBodyTypes,
+    HasWrittenAliasType, QuestionMark, WrittenAlias,
+};
+
+/// The foreign error that the `?` at `caret` cannot convert, or `None` when the error is about
+/// something else.
+///
+/// Postcondition: `Some` exactly when all of these hold for the first `?` at `caret`:
+///
+/// - it stands in the impl of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`, and outside a
+///   closure. An `async` body counts as a closure.
+/// - its function returns a `Result` whose error is an [abstract error](IsAbstractError).
+/// - the error type of its own `Result` can be read.
+///
+/// A `?` in a closure returns from the closure, whose type only the compiler's type check gives.
+///
+/// The error is `declared` when a bound that the impl states raises exactly that type, on whatever
+/// type the bound is.
+#[cgp_fn]
+#[uses(
+    CanListQuestionMarks,
+    CanRecognizeMacroImpl,
+    CanReadReturnedError,
+    IsAbstractError,
+    CanListRaisedSources,
+    CanRenderTy
+)]
+#[use_type(
+    HasSpanType.Span,
+    HasBodySiteType.{open BodySite},
+    HasErrorBodyTypes.{open QuestionMark},
+)]
+pub fn classify_question_mark_on_foreign_error(
+    &self,
+    caret: Span,
+) -> Option<QuestionMarkOnForeignError> {
+    let marks: Vec<QuestionMark> = self.question_marks_at(caret);
+    let mark = marks.first()?;
+    let site: BodySite = mark.site;
+    let impl_did = site.impl_did?;
+    let source = mark.error?;
+    if site.in_closure
+        || !self.is_definition_impl(impl_did)
+        || !self.is_abstract_error(self.returned_error(site.function)?)
+    {
+        return None;
+    }
+    Some(QuestionMarkOnForeignError {
+        source: self.render_ty(source),
+        declared: self.raised_sources(impl_did).contains(&source),
+    })
+}
+
+/// Whether `ty` is the abstract error of a type parameter, `HasErrorType::Error` of CGP's trait.
+///
+/// Any type parameter counts as the context, so the error of another one, `Other::Error`, is taken
+/// for the context's.
+#[cgp_fn]
+#[uses(CanReadWrittenAlias, CanRecognizeErrorTrait, CanNameTypeParam)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty, HasWrittenAliasType.{open WrittenAlias})]
+pub fn is_abstract_error(&self, ty: Ty) -> bool {
+    let Some(WrittenAlias::Associated {
+        trait_did, self_ty, ..
+    }) = self.written_alias(ty)
+    else {
+        return false;
+    };
+    self.is_error_type_trait(trait_did) && self.type_param_name(self_ty).is_some()
+}

@@ -1,4 +1,4 @@
-//! The rustc-free decision, model, and wording for a mistake in a body that `#[handle_error]` or
+//! The rustc-free model and wording for a mistake in a body that `#[handle_error]` or
 //! `#[handle_log]` rewrites (`[CGP-E080]` to `[CGP-E083]`).
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
@@ -10,63 +10,6 @@ use crate::code::{
     LOG_FIELD_NOT_LOG_VALUE, QUESTION_MARK_ON_FOREIGN_ERROR, UNTYPED_RAISE_ERROR,
     WRAP_ERROR_ON_FOREIGN_ERROR,
 };
-
-/// The rustc error a body mistake arrives as, read from the diagnostic's code and message.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BodySignal {
-    /// The `E0277` of a `?` that cannot convert its error with `From`.
-    QuestionMarkConversion,
-    /// An `E0277` on `CanRaiseErrorWithContext<_>` or `CanRaiseError<_>`.
-    UntypedRaise,
-    /// An `E0308` at a `.wrap_error` call.
-    WrapErrorMismatch,
-    /// An `E0277` on `LogValue`.
-    LogValueBound,
-}
-
-/// What the driver reads about a body mistake's signal, each by `DefId`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct BodyMistakeFacts {
-    /// The signal the diagnostic carries.
-    pub signal: BodySignal,
-    /// Whether the caret sits in an impl that `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`
-    /// lowered, the hosts of `#[handle_error]` and `#[handle_log]`.
-    pub in_host_body: bool,
-    /// Whether the signal's own confirmation holds: the `?`'s target is the projection
-    /// `HasErrorType::Error` on the impl's context; the bound's trait is `cgp-error`'s raise trait
-    /// over an inference variable; the call at the caret names `cgp-error`'s wrap trait; or the
-    /// bound's trait is `cgp-log-extra`'s `LogValue` on a field of a log call at the caret.
-    pub confirmed: bool,
-}
-
-/// The code a body mistake reads as.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BodyMistakeKind {
-    /// `[CGP-E080]`: `?` on a foreign error.
-    QuestionMarkOnForeignError,
-    /// `[CGP-E081]`: an untyped `.raise_error()` whose source nothing declares.
-    UntypedRaise,
-    /// `[CGP-E082]`: `.wrap_error()` on a foreign error.
-    WrapForeignError,
-    /// `[CGP-E083]`: a log field that is not a `LogValue`.
-    LogFieldNotLogValue,
-}
-
-/// The body mistake that the facts confirm, or `None`.
-///
-/// Postcondition: `Some` exactly when `facts.in_host_body && facts.confirmed`, and then the kind
-/// that `facts.signal` names, one kind for each signal.
-pub fn body_mistake(facts: BodyMistakeFacts) -> Option<BodyMistakeKind> {
-    if !(facts.in_host_body && facts.confirmed) {
-        return None;
-    }
-    Some(match facts.signal {
-        BodySignal::QuestionMarkConversion => BodyMistakeKind::QuestionMarkOnForeignError,
-        BodySignal::UntypedRaise => BodyMistakeKind::UntypedRaise,
-        BodySignal::WrapErrorMismatch => BodyMistakeKind::WrapForeignError,
-        BodySignal::LogValueBound => BodyMistakeKind::LogFieldNotLogValue,
-    })
-}
 
 /// `[CGP-E080]`: `?` on a `Result` whose error is the foreign `source`.
 #[derive(Debug, Clone, PartialEq, Eq)]

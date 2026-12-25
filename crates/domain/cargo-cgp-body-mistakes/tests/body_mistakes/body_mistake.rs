@@ -1,59 +1,15 @@
 //! Tests for the mistakes in a body that `#[handle_error]` or `#[handle_log]` rewrites
 //! (`[CGP-E080]` to `[CGP-E083]`).
 //!
-//! `body_mistake` decides the kind from plain facts, and each mistake's header and help are pure
-//! functions over its rustc-free model, so each is driven over hand-built values. The driver reads
-//! the facts and fills the models in from the diagnostic and the body.
+//! Each mistake's header and help are pure functions over its rustc-free model, driven here over
+//! hand-built values. The decisions fill the models in from the body.
 
 use cargo_cgp_body_mistakes::{
-    BodyMistakeFacts, BodyMistakeKind, BodySignal, LogFieldForm, LogFieldNotLogValue,
-    QuestionMarkOnForeignError, UntypedRaise, WrapForeignError, body_mistake,
+    LogFieldForm, LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
     log_field_not_log_value_help, plan_log_field_not_log_value,
     plan_question_mark_on_foreign_error, plan_untyped_raise, plan_wrap_foreign_error,
     question_mark_on_foreign_error_help, untyped_raise_help, wrap_foreign_error_help,
 };
-
-const SIGNALS: [BodySignal; 4] = [
-    BodySignal::QuestionMarkConversion,
-    BodySignal::UntypedRaise,
-    BodySignal::WrapErrorMismatch,
-    BodySignal::LogValueBound,
-];
-
-/// The model of `body_mistake`'s postcondition, written apart from the code: a body mistake only in
-/// a host's body whose signal is confirmed, of the kind its signal names.
-fn expected_kind(facts: BodyMistakeFacts) -> Option<BodyMistakeKind> {
-    match (facts.in_host_body, facts.confirmed, facts.signal) {
-        (true, true, BodySignal::QuestionMarkConversion) => {
-            Some(BodyMistakeKind::QuestionMarkOnForeignError)
-        }
-        (true, true, BodySignal::UntypedRaise) => Some(BodyMistakeKind::UntypedRaise),
-        (true, true, BodySignal::WrapErrorMismatch) => Some(BodyMistakeKind::WrapForeignError),
-        (true, true, BodySignal::LogValueBound) => Some(BodyMistakeKind::LogFieldNotLogValue),
-        _ => None,
-    }
-}
-
-// Property: the postcondition of body_mistake, over every combination of its facts.
-#[test]
-fn body_mistake_follows_its_signal_only_when_confirmed_in_a_host() {
-    for signal in SIGNALS {
-        for in_host_body in [false, true] {
-            for confirmed in [false, true] {
-                let facts = BodyMistakeFacts {
-                    signal,
-                    in_host_body,
-                    confirmed,
-                };
-                assert_eq!(
-                    body_mistake(facts),
-                    expected_kind(facts),
-                    "kind for {facts:?}"
-                );
-            }
-        }
-    }
-}
 
 // Property: a `?` on a foreign error names the error, and its help raises it with the magic
 //   method, typed when the impl declares no raise bound for the source, since an untyped call

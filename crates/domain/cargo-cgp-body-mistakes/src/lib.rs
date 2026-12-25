@@ -7,10 +7,9 @@ mod code;
 mod signals;
 
 pub use body_mistake::{
-    BodyMistakeFacts, BodyMistakeKind, BodySignal, LogFieldForm, LogFieldNotLogValue,
-    PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError, PlanUntypedRaise,
-    PlanWrapForeignError, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError, body_mistake,
-    log_field_not_log_value_help, plan_log_field_not_log_value,
+    LogFieldForm, LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError,
+    PlanUntypedRaise, PlanWrapForeignError, QuestionMarkOnForeignError, UntypedRaise,
+    WrapForeignError, log_field_not_log_value_help, plan_log_field_not_log_value,
     plan_question_mark_on_foreign_error, plan_untyped_raise, plan_wrap_foreign_error,
     question_mark_on_foreign_error_help, untyped_raise_help, wrap_foreign_error_help,
 };

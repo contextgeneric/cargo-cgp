@@ -8,6 +8,7 @@
 mod ambiguous_names;
 mod auto_dispatch_overlap;
 mod body_mistake;
+mod body_mistakes;
 mod check_tables;
 mod composite_step;
 mod conflict;
@@ -22,10 +23,8 @@ mod wiring_name;
 
 pub use ambiguous_names::ambiguous_type_names;
 pub use auto_dispatch_overlap::ReadWalkClauses;
-pub use body_mistake::{
-    detect_log_field_not_log_value, detect_question_mark_on_foreign_error, detect_untyped_raise,
-    detect_wrap_foreign_error,
-};
+pub use body_mistake::*;
+pub use body_mistakes::*;
 pub use check_tables::{
     CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckMacroOfExpansion,
     ReadCheckSupertrait, RecognizeCheckMacroDefinition, check_macro_at,
