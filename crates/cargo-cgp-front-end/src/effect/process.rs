@@ -91,8 +91,8 @@ impl ProcessOutput {
 /// Running another program.
 #[cgp_component(ProcessRunner)]
 pub trait CanRunProcess {
-    /// Run `request` to its end. The error is the operating system's own, for a program that does
-    /// not start: a program that fails is an `Ok` whose output says so.
+    /// Run `request` to its end. The error is the operating system's own, for a program that could
+    /// not be started or waited for: one that ran and failed is an `Ok` whose output says so.
     fn run_process(&self, request: &ProcessRequest, mode: OutputMode) -> io::Result<ProcessOutput>;
 }
 
