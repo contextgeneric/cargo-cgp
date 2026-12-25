@@ -3,12 +3,16 @@
 use cargo_cgp_caret::Operand;
 use cargo_cgp_leaf::Resolved;
 use cgp::prelude::*;
+use rustc_errors::codes::E0599;
 use rustc_hir::{Expr, ExprKind, HirId};
 use rustc_middle::ty::{TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol};
 
-use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
+use crate::resolve::anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    unmet_obligation,
+};
 use crate::resolve::call_site::{CallForm, UnboundedReceiver, receiver_context, seed_from_call};
 use crate::resolve::query::{
     HasTcx, byte_range, holds, is_auto_dispatch_trait, is_context_adt, local_body_exprs,
@@ -31,6 +35,14 @@ impl<'tcx> AnchorResolver {
     }
 }
 
+impl HasAnchorRule for CallSite {
+    const RULE: AnchorRule = AnchorRule {
+        kind: AnchorKind::CallSite,
+        gate: unmet_obligation,
+        at_call: true,
+    };
+}
+
 /// The dispatch-call anchor: [`CallSite`] for a call through a `#[cgp_auto_dispatch]` trait alone,
 /// for the "no method named" `E0599` rustc gives when the trait's blanket impl fails on the enum's
 /// own bounds, such as a missing data derive. Only such a trait is tried, so a misspelled method
@@ -44,6 +56,14 @@ impl<'tcx> AnchorResolver {
             is_auto_dispatch_trait(tcx, trait_did)
         })
     }
+}
+
+impl HasAnchorRule for DispatchCall {
+    const RULE: AnchorRule = AnchorRule {
+        kind: AnchorKind::DispatchCall,
+        gate: |input| input.data_call_only && input.code == Some(E0599),
+        at_call: true,
+    };
 }
 
 /// What [`CallSite`] resolves, through the traits that `admits` accepts.

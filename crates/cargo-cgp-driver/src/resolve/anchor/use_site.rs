@@ -6,7 +6,10 @@ use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
 use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
-use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
+use crate::resolve::anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    unmet_obligation,
+};
 use crate::resolve::query::{
     HasTcx, component_params, holds, is_nil, is_path_cons, marker_to_consumer, path_cons_parts,
     wiring_entries,
@@ -77,6 +80,14 @@ impl<'tcx> AnchorResolver {
         }
         None
     }
+}
+
+impl HasAnchorRule for UseSite {
+    const RULE: AnchorRule = AnchorRule {
+        kind: AnchorKind::UseSite,
+        gate: unmet_obligation,
+        at_call: false,
+    };
 }
 
 /// The `(marker, params)` pairs a use-site failure re-checks (each mapped to its real consumer

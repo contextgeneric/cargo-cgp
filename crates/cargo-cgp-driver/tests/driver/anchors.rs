@@ -4,7 +4,8 @@
 use cargo_cgp_bounds::Bound;
 use cargo_cgp_cause::{CanMergeCauses as _, ChainNode};
 use cargo_cgp_data::{FieldAlreadySet, StepsFix};
-use cargo_cgp_driver::resolve::{ANCHORS, AcceptDataCall as _, AnchorInput, AnchorKind};
+use cargo_cgp_driver::resolve::call_site::AcceptDataCall as _;
+use cargo_cgp_driver::resolve::{AnchorInput, AnchorKind, Anchors, HasAnchorRules as _};
 use cargo_cgp_leaf::{DataOperationFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use rustc_errors::ErrCode;
 use rustc_errors::codes::{E0271, E0277, E0308, E0599};
@@ -14,9 +15,9 @@ use crate::driver::leaf_cx::LeafCx;
 
 /// The position of `kind`'s entry in the list.
 fn position(kind: AnchorKind) -> usize {
-    ANCHORS
+    Anchors::rules()
         .iter()
-        .position(|anchor| anchor.kind == kind)
+        .position(|rule| rule.kind == kind)
         .unwrap_or_else(|| panic!("the list holds an entry for {kind:?}"))
 }
 
@@ -33,10 +34,10 @@ fn input(code: ErrCode, data_call_only: bool) -> AnchorInput<'static> {
 
 /// The positions in the list whose gate lets `input` through.
 fn reached(input: &AnchorInput<'_>) -> Vec<usize> {
-    ANCHORS
+    Anchors::rules()
         .iter()
         .enumerate()
-        .filter(|(_, anchor)| (anchor.gate)(input))
+        .filter(|(_, rule)| (rule.gate)(input))
         .map(|(position, _)| position)
         .collect()
 }
@@ -47,7 +48,7 @@ fn reached(input: &AnchorInput<'_>) -> Vec<usize> {
 // diagnostic give another cause or chain when they change places.
 #[test]
 fn the_anchors_are_tried_in_their_documented_order() {
-    let kinds: Vec<AnchorKind> = ANCHORS.iter().map(|anchor| anchor.kind).collect();
+    let kinds: Vec<AnchorKind> = Anchors::rules().iter().map(|rule| rule.kind).collect();
     assert_eq!(
         kinds,
         [
@@ -72,10 +73,10 @@ fn the_anchors_are_tried_in_their_documented_order() {
 // anchor reads a call expression, or a wiring entry that fails as the consumer it wires.
 #[test]
 fn the_anchors_at_a_call_plan_a_use_site_failure() {
-    let at_call: Vec<AnchorKind> = ANCHORS
+    let at_call: Vec<AnchorKind> = Anchors::rules()
         .iter()
-        .filter(|anchor| anchor.at_call)
-        .map(|anchor| anchor.kind)
+        .filter(|rule| rule.at_call)
+        .map(|rule| rule.kind)
         .collect();
     assert_eq!(
         at_call,
@@ -128,8 +129,9 @@ fn a_data_call_only_shape_reaches_the_data_call_anchors_alone() {
 
 /// The positions of every entry but those of `shut`.
 fn every_but(shut: &[AnchorKind]) -> Vec<usize> {
-    (0..ANCHORS.len())
-        .filter(|&at| !shut.contains(&ANCHORS[at].kind))
+    let kinds: Vec<AnchorKind> = Anchors::rules().iter().map(|rule| rule.kind).collect();
+    (0..kinds.len())
+        .filter(|&at| !shut.contains(&kinds[at]))
         .collect()
 }
 
@@ -168,7 +170,7 @@ fn a_projection_mismatch_reaches_the_bound_call_anchor() {
 // Property: an `E0277` reaches every entry but the dispatch-call anchor.
 #[test]
 fn a_trait_bound_failure_reaches_every_anchor_but_the_dispatch_call() {
-    let every: Vec<usize> = (0..ANCHORS.len())
+    let every: Vec<usize> = (0..Anchors::rules().len())
         .filter(|&at| at != position(AnchorKind::DispatchCall))
         .collect();
     assert_eq!(
@@ -207,7 +209,7 @@ fn plain_bound() -> Leaf {
 // reads is explained by whatever it resolved.
 // Concern: a mismatched argument is usually a plain type error, which a resolution must not
 // replace.
-// Handled: the entry's `accept` reads each cause's leaf. It asks `accept_data_call`, as
+// Handled: the anchor keeps only what `accept_data_call` accepts, which reads each cause's leaf, as
 // `tests/ui/data/extensible-data/build_field_misspelled_last_field.rs` pins.
 #[test]
 fn the_data_call_anchor_accepts_a_mismatch_only_for_a_data_state() {

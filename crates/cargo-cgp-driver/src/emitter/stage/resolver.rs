@@ -28,7 +28,7 @@ use crate::emitter::edit::{
     diag_kind, diagnostic_spans, is_no_matching_item, is_question_mark_cascade, main_message_text,
     mentions_wiring, rewrite_messages, strip_method_probe_advice, subdiag,
 };
-use crate::resolve::{self, AnchorInput, RustcCx};
+use crate::resolve::{self, AnchorInput, CanResolveFailure as _, RustcCx};
 
 /// What the resolver's step made of a diagnostic that no stage claimed.
 pub enum Resolution {
@@ -201,7 +201,7 @@ pub fn try_resolve(
         message: main_message_text(diag),
         data_call_only,
     };
-    let (resolved, at_call) = resolve::resolve(cx?, &input)?;
+    let (resolved, at_call) = cx?.resolve_failure(&input)?;
     Some((resolved, primary_span, at_call))
 }
 
@@ -209,8 +209,8 @@ pub fn try_resolve(
 /// [`PlanResolved::plan_resolved`]: replace the main message when the plan carries a coded header
 /// (re-aiming the caret at the failing entry), then replace the sub-messages with the plan's fix
 /// `help`s, dropping rustc's own suggestions; the `root cause:` note is returned for the flush to
-/// render. A resolution whose anchor sets [`at_call`](crate::resolve::Anchor::at_call) plans as a
-/// use-site failure whatever its rustc code, so its class is the consumer the call or the wiring
+/// render. A resolution whose anchor sets [`at_call`](crate::resolve::AnchorRule::at_call) plans as
+/// a use-site failure whatever its rustc code, so its class is the consumer the call or the wiring
 /// entry needs, except a genuine field-type mismatch, whose `E0271` class is the more specific
 /// `[CGP-E004]`.
 #[cgp_fn]

@@ -11,7 +11,10 @@ use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast a
 use rustc_trait_selection::traits::ObligationCtxt;
 
 use crate::resolve::anchor::{enclosing_trait_impls, is_about_impl};
-use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
+use crate::resolve::anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    unmet_obligation,
+};
 use crate::resolve::query::{
     HasTcx, consumer_provider_trait, holds, is_context_adt, is_provider_trait, match_impl,
 };
@@ -102,6 +105,14 @@ impl<'tcx> AnchorResolver {
         }
         None
     }
+}
+
+impl HasAnchorRule for WrapperChain {
+    const RULE: AnchorRule = AnchorRule {
+        kind: AnchorKind::WrapperChain,
+        gate: unmet_obligation,
+        at_call: false,
+    };
 }
 
 /// Bound on how deep the wrapper-chain descent walks before giving up. Real wrapper chains

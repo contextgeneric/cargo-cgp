@@ -2,6 +2,7 @@
 
 use cargo_cgp_leaf::Resolved;
 use cgp::prelude::*;
+use rustc_errors::codes::{E0271, E0277};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{Expr, ExprKind, QPath};
 use rustc_infer::infer::TyCtxtInferExt as _;
@@ -10,7 +11,9 @@ use rustc_span::def_id::DefId;
 use rustc_span::{DUMMY_SP, Span};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
+use crate::resolve::anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+};
 use crate::resolve::call_site::is_about_call;
 use crate::resolve::query::{
     ExprTyper, HasTcx, WrittenArg, holds, is_blanket_trait, is_consumer_trait, is_context_adt,
@@ -41,6 +44,20 @@ impl<'tcx> AnchorResolver {
         }
         None
     }
+}
+
+impl HasAnchorRule for BoundCall {
+    const RULE: AnchorRule = AnchorRule {
+        kind: AnchorKind::BoundCall,
+        gate: called_function_bound,
+        at_call: true,
+    };
+}
+
+/// A failing bound of a call's generic function: on its trait (`E0277`), or on an associated type
+/// it constrains (`E0271`).
+fn called_function_bound(input: &AnchorInput<'_>) -> bool {
+    matches!(input.code, Some(E0277) | Some(E0271))
 }
 
 /// One call to a generic function named by path, found at the diagnostic's primary spans.

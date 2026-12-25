@@ -8,7 +8,10 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::{consumer_obligation, context_candidates_from_spans};
-use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
+use crate::resolve::anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    trait_bound, unmet_obligation,
+};
 use crate::resolve::call_site::contexts_at_spans;
 use crate::resolve::query::{
     HasTcx, builder_step_marker, consumer_provider_trait, holds, is_blanket_trait, is_local_adt,
@@ -29,6 +32,14 @@ impl<'tcx> AnchorResolver {
     }
 }
 
+impl HasAnchorRule for UseSiteConsumer {
+    const RULE: AnchorRule = AnchorRule {
+        kind: AnchorKind::UseSiteConsumer,
+        gate: unmet_obligation,
+        at_call: false,
+    };
+}
+
 /// The by-blanket-trait use-site anchor: resolves a use-site failure from a `#[cgp_fn]` /
 /// `#[blanket_trait]` **blanket trait** the diagnostic names, headed `[CGP-E003]` by changing
 /// [`Resolved::class`]. Tried after the call-site anchor. `None` when the diagnostic names no local
@@ -41,6 +52,18 @@ impl<'tcx> AnchorResolver {
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
         self.resolve_from_named_trait(&input.spans, TraitKind::Blanket)
     }
+}
+
+impl HasAnchorRule for UseSiteBlanketTrait {
+    const RULE: AnchorRule = AnchorRule {
+        kind: AnchorKind::UseSiteBlanketTrait,
+        // The gate is deliberate: an `E0599` method call is the call-site anchor's, and a generic
+        // consumer's method call whose deep trait bound is only a note must stay declined when its
+        // dispatch parameter is unrecoverable, rather than latch onto that transitive trait (see
+        // `generic_consumer_unwritten_arg`).
+        gate: trait_bound,
+        at_call: false,
+    };
 }
 
 /// Which local trait an anchor recovers from the diagnostic's spans.

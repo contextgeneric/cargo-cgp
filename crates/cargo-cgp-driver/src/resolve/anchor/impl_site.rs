@@ -11,7 +11,10 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::{enclosing_trait_impls, is_about_impl};
-use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
+use crate::resolve::anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    unmet_obligation,
+};
 use crate::resolve::query::{
     HasTcx, can_use_component_supertrait, consumer_provider_trait, holds, is_blanket_trait,
     is_context_adt, is_provider_trait,
@@ -93,6 +96,14 @@ impl<'tcx> AnchorResolver {
         }
         None
     }
+}
+
+impl HasAnchorRule for ImplSite {
+    const RULE: AnchorRule = AnchorRule {
+        kind: AnchorKind::ImplSite,
+        gate: unmet_obligation,
+        at_call: false,
+    };
 }
 
 /// Recover a dependency named directly in an impl's own `where` clause, at the bound one of the

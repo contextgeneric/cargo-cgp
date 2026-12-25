@@ -6,7 +6,10 @@ use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::Span;
 
 use crate::resolve::anchor::consumer_obligation;
-use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
+use crate::resolve::anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    unmet_obligation,
+};
 use crate::resolve::query::{
     HasTcx, can_use_component_supertrait, check_impls_at, marker_to_consumer,
 };
@@ -40,6 +43,14 @@ impl<'tcx> AnchorResolver {
         }
         None
     }
+}
+
+impl HasAnchorRule for CheckEntry {
+    const RULE: AnchorRule = AnchorRule {
+        kind: AnchorKind::CheckEntry,
+        gate: unmet_obligation,
+        at_call: false,
+    };
 }
 
 /// The consumer obligation the `check_components!` entry whose caret sits at `primary_span`

@@ -1,10 +1,19 @@
-//! What the anchors read from a diagnostic, and which anchors there are.
+//! The anchors: what each reads from a diagnostic, what it says apart from a context, and how a
+//! list of them is tried.
+//!
+//! Each anchor recovers the obligation to walk from one failure shape, and the first that succeeds
+//! wins, so the order of a list is part of the behaviour. The list of the compiler's context is in
+//! `anchor_list`.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 
+use std::marker::PhantomData;
+
 use cargo_cgp_leaf::Resolved;
+use cgp::core::field::types::{Cons, Nil};
 use cgp::prelude::*;
 use rustc_errors::ErrCode;
+use rustc_errors::codes::E0277;
 use rustc_span::Span;
 
 /// What the anchors read from a diagnostic.
@@ -26,8 +35,8 @@ pub struct AnchorInput<'d> {
     pub data_call_only: bool,
 }
 
-/// Which anchor an entry of the list is, so the list's order can be stated by name. The variants
-/// follow the list's order.
+/// Which anchor a rule is of, so that the order of a list can be stated by name. The variants
+/// follow the order of the list on the compiler's context.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AnchorKind {
     /// A `check_components!` entry.
@@ -69,4 +78,90 @@ pub trait CanResolveAnchor {
     /// type lowering. The diagnostic names a type, so the compiler has worked out its shortest
     /// paths.
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved>;
+}
+
+/// What an anchor says that no context changes.
+pub struct AnchorRule {
+    /// Which anchor this is.
+    pub kind: AnchorKind,
+    /// Whether the anchor may read this diagnostic.
+    pub gate: fn(&AnchorInput<'_>) -> bool,
+    /// Whether the resolution plans as a use-site failure whatever its rustc code: set by the
+    /// anchors at a call expression, and by the forwarding-entry anchor, whose wiring entry fails
+    /// as the consumer it wires.
+    pub at_call: bool,
+}
+
+/// The rule of an anchor.
+pub trait HasAnchorRule {
+    /// The rule.
+    const RULE: AnchorRule;
+}
+
+/// The rules of a type-level list of anchors.
+pub trait HasAnchorRules {
+    /// The rule of each anchor, in the order of the list.
+    fn rules() -> Vec<AnchorRule>;
+}
+
+impl HasAnchorRules for Nil {
+    fn rules() -> Vec<AnchorRule> {
+        Vec::new()
+    }
+}
+
+impl<Head: HasAnchorRule, Tail: HasAnchorRules> HasAnchorRules for Cons<Head, Tail> {
+    fn rules() -> Vec<AnchorRule> {
+        std::iter::once(Head::RULE).chain(Tail::rules()).collect()
+    }
+}
+
+/// A diagnostic reporting an unmet obligation, which every shape but the data-call one is.
+pub fn unmet_obligation(input: &AnchorInput<'_>) -> bool {
+    !input.data_call_only
+}
+
+/// A trait used as a bound, rather than a method call or a projection.
+pub fn trait_bound(input: &AnchorInput<'_>) -> bool {
+    input.code == Some(E0277)
+}
+
+/// Recovering the failure behind a diagnostic, from whichever shape it has.
+#[cgp_component(FailureResolver)]
+pub trait CanResolveFailure {
+    /// The failure behind the diagnostic that `input` was read from, and whether it plans as a
+    /// use-site failure whatever its rustc code ([`AnchorRule::at_call`]). `None` when it traces to
+    /// no failure of CGP's wiring.
+    ///
+    /// Precondition: that of [`resolve_anchor`](CanResolveAnchor::resolve_anchor).
+    fn resolve_failure(&self, input: &AnchorInput<'_>) -> Option<(Resolved, bool)>;
+}
+
+/// Tries each anchor of a type-level list whose gate admits the diagnostic.
+///
+/// Property: for all lists, `resolve_failure` returns the first resolution in the order of the
+/// list, with its anchor's `at_call`. It asks no anchor whose gate is shut, and none after the one
+/// that resolves.
+pub struct GatedAnchors<Anchors>(pub PhantomData<Anchors>);
+
+#[cgp_impl(GatedAnchors<Nil>)]
+impl FailureResolver {
+    fn resolve_failure(&self, _input: &AnchorInput<'_>) -> Option<(Resolved, bool)> {
+        None
+    }
+}
+
+#[cgp_impl(GatedAnchors<Cons<Head, Tail>>)]
+#[use_provider(Head: AnchorResolver)]
+#[use_provider(GatedAnchors<Tail>: FailureResolver)]
+impl<Head: HasAnchorRule, Tail> FailureResolver {
+    fn resolve_failure(&self, input: &AnchorInput<'_>) -> Option<(Resolved, bool)> {
+        let rule = Head::RULE;
+        if (rule.gate)(input)
+            && let Some(resolved) = Head::resolve_anchor(self, input)
+        {
+            return Some((resolved, rule.at_call));
+        }
+        GatedAnchors::<Tail>::resolve_failure(self, input)
+    }
 }

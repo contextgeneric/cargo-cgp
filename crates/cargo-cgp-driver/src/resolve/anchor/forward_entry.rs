@@ -6,7 +6,10 @@ use cgp::prelude::*;
 use rustc_middle::ty::TypeVisitableExt as _;
 
 use crate::resolve::anchor::consumer_obligation;
-use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
+use crate::resolve::anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    trait_bound,
+};
 use crate::resolve::query::{
     HasTcx, byte_range, component_params, holds, is_cgp_item, local_wiring_entries,
     marker_to_consumer,
@@ -66,4 +69,12 @@ impl<'tcx> AnchorResolver {
         }
         None
     }
+}
+
+impl HasAnchorRule for ForwardingEntry {
+    const RULE: AnchorRule = AnchorRule {
+        kind: AnchorKind::ForwardingEntry,
+        gate: trait_bound,
+        at_call: true,
+    };
 }

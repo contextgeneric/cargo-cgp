@@ -8,7 +8,10 @@ use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
 use crate::resolve::anchor::provider_obligation;
-use crate::resolve::anchors::{AnchorInput, AnchorResolver, AnchorResolverComponent};
+use crate::resolve::anchors::{
+    AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
+    unmet_obligation,
+};
 use crate::resolve::query::{HasTcx, check_impls_at, is_cgp_item, marker_to_consumer};
 use crate::resolve::walk::ResolveProviderLeaves;
 
@@ -66,6 +69,14 @@ impl<'tcx> AnchorResolver {
         }
         first_resolved
     }
+}
+
+impl HasAnchorRule for ProviderCheck {
+    const RULE: AnchorRule = AnchorRule {
+        kind: AnchorKind::ProviderCheck,
+        gate: unmet_obligation,
+        at_call: false,
+    };
 }
 
 /// The path that rustc gives the component marker `marker`, or `None` for a type that
