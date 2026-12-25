@@ -1,0 +1,22 @@
+error[E0277]: [CGP-E001] missing wiring for `@app.EmptyLabel.Nil` on `App`
+  --> src/main.rs:63:9
+   |
+63 |         EncoderComponent: Msg,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@app.EmptyLabel.Nil` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanEncode<Msg>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Encoder<Msg>` with context `App` for provider `UseDispatch`
+                 └─ [CGP-E105] the dispatch of `encode` to the variant `Empty`
+                   └─ [CGP-E102] provider trait impl `Encoder<Nil>` with context `App` for provider `UseContext`
+                     └─ [CGP-E101] consumer trait impl `CanEncode<Nil>` for context `App`
+                       └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+                         └─ [CGP-E102] provider trait impl `Encoder<Nil>` with context `App` for provider `EncodeEmpty`
+                           └─ [CGP-E113] missing wiring for `@app.EmptyLabel.Nil` on `App`
+   = help: a similar key exists in the wiring of `App`: `@App.EmptyLabel.Nil`
+   = help: the variant `Empty` has no fields, so it dispatches its payload as `Nil`, which `use cgp::core::field::types::Nil;` imports
+   = help: wire `@app.EmptyLabel.Nil` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0277`.

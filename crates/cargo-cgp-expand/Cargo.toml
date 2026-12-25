@@ -13,9 +13,9 @@ categories   = { workspace = true }
 
 # The syntax-tree half of the `cargo cgp expand` command: it takes the source the compiler's
 # pretty-printer produced for an expanded crate and rewrites CGP's type-level spines back to
-# the surface macros the programmer wrote. Like `cargo-cgp-error-processing`, on which it depends,
-# it links no compiler internals (it works on text and a `syn` tree), so it builds and its tests
-# run on any toolchain. See `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
+# the surface macros the programmer wrote. Like the text crates on which it depends, it links no
+# compiler internals (it works on text and a `syn` tree), so it builds and its tests run on any
+# toolchain. See `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
 # The crate doc is the README, whose Rust lines are fragments of an expansion, and the crate has no
 # doctests of its own.
@@ -33,8 +33,20 @@ proc-macro2 = { workspace = true }
 # formatting a user sees matches what they are used to from that tool.
 prettyplease = { workspace = true }
 # The spelling rules the text resugaring also follows, so a name is spelled the same in an expansion
-# and in a diagnostic. The agreement test also compares the two resugarings' results.
-cargo-cgp-error-processing = { workspace = true }
+# and in a diagnostic.
+cargo-cgp-syntax = { workspace = true }
+# The names of the types that CGP's macros expand to, which the passes match on.
+cargo-cgp-item-names = { workspace = true }
+# The names that a `Struct!` or `Enum!` body can write.
+cargo-cgp-shape = { workspace = true }
+
+# The text resugaring, whose results the agreement test compares with this crate's.
+[dev-dependencies]
+cargo-cgp-postprocess = { workspace = true }
+cargo-cgp-resugar-text = { workspace = true }
+cargo-cgp-strip-paths = { workspace = true }
+cargo-cgp-text-pass = { workspace = true }
+cgp = { workspace = true }
 
 [lints]
 workspace = true

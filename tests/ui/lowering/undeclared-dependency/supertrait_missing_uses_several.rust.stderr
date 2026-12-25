@@ -1,0 +1,187 @@
+error[E0425]: cannot find type `Error` in this scope
+  --> src/main.rs:53:38
+   |
+53 |     fn load(&self) -> Result<String, Error> {
+   |                                      ^^^^^ not found in this scope
+   |
+help: consider importing one of these items
+   |
+14 + use std::error::Error;
+   |
+14 + use std::fmt::Error;
+   |
+14 + use std::io::Error;
+   |
+
+error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
+  --> src/main.rs:32:1
+   |
+32 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
+   |
+   = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
+note: required by a bound in `Greeter`
+  --> src/main.rs:27:27
+   |
+26 | #[cgp_component(Greeter)]
+27 | #[extend(HasName, HasAge, HasErrorType)]
+   |                           ^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasAge` is not satisfied
+  --> src/main.rs:32:1
+   |
+32 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<3, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasAge`
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+22 | pub trait HasAge {
+   |           ^^^^^^
+note: required by a bound in `Greeter`
+  --> src/main.rs:27:19
+   |
+26 | #[cgp_component(Greeter)]
+27 | #[extend(HasName, HasAge, HasErrorType)]
+   |                   ^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasName` is not satisfied
+  --> src/main.rs:32:1
+   |
+32 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Greeter`
+  --> src/main.rs:27:10
+   |
+26 | #[cgp_component(Greeter)]
+27 | #[extend(HasName, HasAge, HasErrorType)]
+   |          ^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
+  --> src/main.rs:37:1
+   |
+37 | #[cgp_impl(new GreetOrFail)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
+   |
+   = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
+note: required by a bound in `Greeter`
+  --> src/main.rs:27:27
+   |
+26 | #[cgp_component(Greeter)]
+27 | #[extend(HasName, HasAge, HasErrorType)]
+   |                           ^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasAge` is not satisfied
+  --> src/main.rs:37:1
+   |
+37 | #[cgp_impl(new GreetOrFail)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<3, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasAge`
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+22 | pub trait HasAge {
+   |           ^^^^^^
+note: required by a bound in `Greeter`
+  --> src/main.rs:27:19
+   |
+26 | #[cgp_component(Greeter)]
+27 | #[extend(HasName, HasAge, HasErrorType)]
+   |                   ^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasName` is not satisfied
+  --> src/main.rs:37:1
+   |
+37 | #[cgp_impl(new GreetOrFail)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Greeter`
+  --> src/main.rs:27:10
+   |
+26 | #[cgp_component(Greeter)]
+27 | #[extend(HasName, HasAge, HasErrorType)]
+   |          ^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
+  --> src/main.rs:53:5
+   |
+53 |     fn load(&self) -> Result<String, Error> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
+   |
+   = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
+
+error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
+  --> src/main.rs:51:1
+   |
+51 | #[cgp_impl(new LoadNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
+   |
+   = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
+note: required by a bound in `Loader`
+  --> src/main.rs:46:12
+   |
+44 | #[cgp_component(Loader)]
+45 | #[extend(HasName)]
+46 | #[use_type(HasErrorType.Error)]
+   |            ^^^^^^^^^^^^ required by this bound in `Loader`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasName` is not satisfied
+  --> src/main.rs:51:1
+   |
+51 | #[cgp_impl(new LoadNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Loader`
+  --> src/main.rs:45:10
+   |
+44 | #[cgp_component(Loader)]
+45 | #[extend(HasName)]
+   |          ^^^^^^^ required by this bound in `Loader`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0220]: associated type `Error` not found for `__Context__`
+  --> src/main.rs:40:34
+   |
+40 |         let _error: Option<Self::Error> = None;
+   |                                  ^^^^^ associated type `Error` not found
+
+Some errors have detailed explanations: E0220, E0277, E0425.
+For more information about an error, try `rustc --explain E0220`.

@@ -1,0 +1,23 @@
+[package]
+name         = "cargo-cgp-rustc-anchors"
+description  = "The interface of the parts of cargo-cgp that recover a failed requirement from a diagnostic."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-leaf = { workspace = true }
+
+[dev-dependencies]
+# The causes of the failures that the tests build.
+cargo-cgp-cause = { workspace = true }
+
+[lints]
+workspace = true

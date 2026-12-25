@@ -1,0 +1,31 @@
+error[E0599]: no method named `build_database` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:49:10
+   |
+46 | #[cgp_builder]
+   | -------------- method `build_database` not found for this type parameter
+...
+49 |     self.build_database().build_config()
+   |          ^^^^^^^^^^^^^^ method cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+46 | #[cgp_builder]: BuildDatabase
+   |               +++++++++++++++
+
+error[E0599]: no method named `build_cache` found for type parameter `__Chain0Step0__` in the current scope
+  --> src/main.rs:62:25
+   |
+58 | #[cgp_builder]
+   | -------------- method `build_cache` not found for this type parameter
+...
+62 |     Self::init_config().build_cache().build_database()
+   |                         ^^^^^^^^^^^ method cannot be called on `__Chain0Step0__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_cache`, perhaps you need to restrict type parameter `__Chain0Step0__` with it:
+   |
+58 | #[cgp_builder]: BuildCache
+   |               ++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

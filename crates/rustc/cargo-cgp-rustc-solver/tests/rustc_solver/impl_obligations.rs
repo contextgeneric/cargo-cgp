@@ -1,0 +1,111 @@
+//! `CanReadImplObligations` and `CanReadTraitRef` on the compiler's context, over impls that the
+//! compiler collected.
+
+use cargo_cgp_facts::{CanReadImplObligations as _, CanReadTraitRef as _};
+use rustc_middle::ty::print::with_forced_trimmed_paths;
+use rustc_middle::ty::{self, Upcast as _};
+
+use crate::rustc_solver::support::{obligation, trait_named, with_subject};
+
+/// `Store` is priced by an impl of its own, and any other type by the impl for a parameter. Nothing
+/// is `IsLost`. The impls of the other traits have no bound, a lifetime, a bound over every
+/// lifetime, and a parameter that only an associated type settles, which `u8` does not have.
+const SHOP: &str = "pub trait IsPriced {}\n\
+                    pub trait IsSold {}\n\
+                    pub trait IsLost {}\n\
+                    pub trait HasUnit { type Unit; }\n\
+                    pub struct App;\n\
+                    impl HasUnit for App { type Unit = u64; }\n\
+                    pub struct Store<T>(pub T);\n\
+                    impl<T> IsPriced for Store<T>\n\
+                    where Vec<T>: IsSold, T: HasUnit + Iterator<Item = u8>, T::Unit: IsSold {}\n\
+                    impl<T: IsSold> IsPriced for T {}\n\
+                    pub trait IsLent<T> {}\n\
+                    impl<'a, T: ?Sized> IsLent<&'a T> for App where &'a T: IsSold {}\n\
+                    pub trait IsKept {}\n\
+                    impl IsKept for App {}\n\
+                    pub trait IsHeld {}\n\
+                    impl<T> IsHeld for T where T: for<'a> IsLent<&'a str> {}\n\
+                    pub trait IsOpen {}\n\
+                    impl<T: HasUnit<Unit = U>, U: IsSold> IsOpen for Store<T> {}";
+
+/// Check the bounds of the impl for the trait `name` over the types of the tuple `types`, as the
+/// compiler prints them.
+fn check_bounds(name: &str, types: &str, expected: Option<&[&str]>) {
+    with_subject(SHOP, &format!("Subject = ({types},)"), |cx, tuple, _| {
+        let bound = obligation(cx, name, tuple.tuple_fields());
+        let found = cx.impl_obligations(ty::Binder::dummy(bound).upcast(cx.tcx));
+        let print = |bound: &ty::PolyTraitClause<'_>| with_forced_trimmed_paths!(bound.to_string());
+        let shown = found.map(|bounds| bounds.iter().map(print).collect::<Vec<_>>());
+        let expected = expected.map(<[&str]>::to_vec);
+        let shown = shown
+            .as_ref()
+            .map(|bounds| bounds.iter().map(String::as_str).collect());
+        assert_eq!(shown, expected, "`{name}` of `{types}`");
+    });
+}
+
+// Property: the bounds are those of the impl for the types, in the program's order apart from one
+//   with a constraint on an associated type, which comes first. The impl for the type itself is
+//   read, also where its bounds do not hold, and the one for a parameter for any other type.
+#[test]
+fn an_obligation_has_the_bounds_of_its_impl() {
+    let store = [
+        "App: Iterator",
+        "Vec<App>: IsSold",
+        "App: HasUnit",
+        "App: Sized",
+        "u64: IsSold",
+    ];
+    check_bounds("IsPriced", "Store<App>", Some(&store));
+    check_bounds("IsPriced", "u8", Some(&["u8: Sized", "u8: IsSold"]));
+}
+
+// Property: an impl without a bound has none, which is another answer than that of no impl.
+#[test]
+fn an_impl_without_a_bound_is_not_a_missing_impl() {
+    check_bounds("IsKept", "App", Some(&[]));
+    check_bounds("IsLost", "App", None);
+    check_bounds("IsKept", "u8", None);
+}
+
+// Property: lifetimes are erased from a bound, and those that it is generic over stay in it.
+#[test]
+fn a_bound_loses_its_lifetimes() {
+    check_bounds(
+        "IsLent",
+        "App, &'static u8",
+        Some(&["u8: MetaSized", "&u8: IsSold"]),
+    );
+    check_bounds("IsHeld", "App", Some(&["App: Sized", "App: IsLent<&str>"]));
+    with_subject(SHOP, "Subject = (App,)", |cx, tuple, _| {
+        let held = obligation(cx, "IsHeld", tuple.tuple_fields());
+        let bounds = cx.impl_obligations(ty::Binder::dummy(held).upcast(cx.tcx));
+        let lent = *bounds.expect("an impl").last().expect("a bound");
+        assert_eq!(lent.bound_vars().len(), 1, "{lent:?}");
+        // The bound is generic over a lifetime itself, which the bounds of its impl do not keep.
+        let inner = cx.impl_obligations(lent).expect("an impl");
+        let sold = *inner.last().expect("a bound");
+        assert_eq!(sold.bound_vars().len(), 0, "{sold:?}");
+        assert_eq!(sold.def_id(), trait_named(cx.tcx, "IsSold"));
+        let asked = cx.trait_ref_of(lent);
+        assert_eq!(asked.def_id, trait_named(cx.tcx, "IsLent"));
+        assert_eq!(asked.self_ty(), tuple.tuple_fields()[0]);
+    });
+}
+
+// Property: a parameter that an associated type settles is that type, and it stays open where the
+//   type has none.
+#[test]
+fn an_unsettled_parameter_stays_open() {
+    let settled = ["App: HasUnit", "u64: Sized", "App: Sized", "u64: IsSold"];
+    check_bounds("IsOpen", "Store<App>", Some(&settled));
+    with_subject(SHOP, "Subject = (Store<u8>,)", |cx, tuple, _| {
+        let open = obligation(cx, "IsOpen", tuple.tuple_fields());
+        let bounds = cx.impl_obligations(ty::Binder::dummy(open).upcast(cx.tcx));
+        let sold = *bounds.expect("an impl").last().expect("a bound");
+        let asked = cx.trait_ref_of(sold);
+        assert_eq!(asked.def_id, trait_named(cx.tcx, "IsSold"));
+        assert!(matches!(asked.self_ty().kind(), ty::Placeholder(_)));
+    });
+}

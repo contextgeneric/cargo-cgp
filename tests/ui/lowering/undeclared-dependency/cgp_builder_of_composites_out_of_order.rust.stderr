@@ -1,0 +1,31 @@
+error[E0599]: no method named `build_cache` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:53:10
+   |
+50 | #[cgp_builder]
+   | -------------- method `build_cache` not found for this type parameter
+...
+53 |     self.build_cache().build_storage()
+   |          ^^^^^^^^^^^
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_cache`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+50 | #[cgp_builder]: BuildCache
+   |               ++++++++++++
+
+error[E0599]: no method named `build_storage` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:59:10
+   |
+56 | #[cgp_builder]
+   | -------------- method `build_storage` not found for this type parameter
+...
+59 |     self.build_storage().build_cache()
+   |          ^^^^^^^^^^^^^ method cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_storage`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+56 | #[cgp_builder]: BuildStorage
+   |               ++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

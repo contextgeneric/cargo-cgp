@@ -1,0 +1,37 @@
+error[E0599]: [CGP-E001] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl
+  --> src/main.rs:85:9
+   |
+85 |     App.greet();
+   |         ^^^^^
+   |
+   = note: root cause: [CGP-E128] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E128] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl
+   = help: replace the hand-written `DelegateComponent` impl with `delegate_components! { App { GreeterComponent: GreetHi } }`
+
+error[E0599]: [CGP-E001] the wiring of `GreeterComponent` on `Service<u16>` has no `IsProviderFor` impl
+  --> src/main.rs:86:33
+   |
+86 |     Service::<u16>(PhantomData).greet();
+   |                                 ^^^^^
+   |
+   = note: root cause: [CGP-E128] the wiring of `GreeterComponent` on `Service<u16>` has no `IsProviderFor` impl
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Service<u16>`
+             └─ [CGP-E128] the wiring of `GreeterComponent` on `Service<u16>` has no `IsProviderFor` impl
+   = help: replace the hand-written `DelegateComponent` impl with `delegate_components! { Service<u16> { GreeterComponent: GreetHello } }`
+
+error[E0599]: [CGP-E001] the wiring of `GreeterComponent` on `Every` has no `IsProviderFor` impl
+  --> src/main.rs:87:11
+   |
+87 |     Every.greet();
+   |           ^^^^^
+   |
+   = note: root cause: [CGP-E128] the wiring of `GreeterComponent` on `Every` has no `IsProviderFor` impl
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Every`
+             └─ [CGP-E128] the wiring of `GreeterComponent` on `Every` has no `IsProviderFor` impl
+   = help: replace the hand-written `DelegateComponent` impl with `delegate_components! { Every { GreeterComponent: GreetHello } }`
+
+For more information about this error, try `rustc --explain E0599`.

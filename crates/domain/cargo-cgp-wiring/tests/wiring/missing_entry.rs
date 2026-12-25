@@ -1,0 +1,121 @@
+//! The cause that a missing entry is, with what its `help`s state, over a program given as a list.
+
+use cargo_cgp_wiring::{
+    CanNameMissingComponent as _, CanNameMissingEntry as _, CanNameMissingPath as _, KeySegment,
+    MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,
+    MissingWiringFix, NilPayloadFix, RoutingHint,
+};
+
+use crate::wiring::fact_cx::TestTy::{self, Named, Path, Primitive};
+use crate::wiring::fact_cx::{APP, DRAWER, NIL, OTHER, TestFactCx, UNSPELLED, entry};
+
+const THIN: TestTy = Named("Thin");
+const CIRCLE: TestTy = Named("Circle");
+
+// Property: a missing component is named by its declaration, with the near miss of that name and
+//   the statement that would route it.
+#[test]
+fn a_missing_component_has_its_near_miss_and_its_route() {
+    let entries = vec![
+        entry(APP, Named("DRAWERComponent")),
+        entry(APP, Path(&[DRAWER, THIN])),
+    ];
+    let cause = MissingWiring {
+        component: "DrawerComponent".to_owned(),
+        owner: "App".to_owned(),
+        fix: MissingWiringFix {
+            similar: Some("DRAWERComponent".to_owned()),
+            routing: Some(RoutingHint::Open),
+        },
+    };
+    let cx = TestFactCx { entries };
+    assert_eq!(cx.missing_component(APP, DRAWER), cause);
+}
+
+// Property: a key that is no struct reads as it prints.
+#[test]
+fn a_key_that_is_no_struct_reads_as_it_prints() {
+    let cause = MissingWiring {
+        component: "u8".to_owned(),
+        owner: "App".to_owned(),
+        fix: MissingWiringFix::default(),
+    };
+    let cx = TestFactCx { entries: vec![] };
+    assert_eq!(cx.missing_component(APP, Primitive("u8")), cause);
+}
+
+/// The cause that `App` does not wire a path that prints as `path`, with `fix`.
+fn unwired(path: &str, fix: MissingRedirectWiringFix) -> MissingRedirectWiring {
+    MissingRedirectWiring {
+        path: path.to_owned(),
+        context: "App".to_owned(),
+        fix,
+    }
+}
+
+// Property: a missing path has its near miss, and the generic key where the near miss lacks a
+//   parameter's segment.
+#[test]
+fn a_missing_path_has_its_near_miss_and_the_lacking_segment() {
+    let entries = vec![entry(APP, Path(&[DRAWER, CIRCLE]))];
+    let cx = TestFactCx { entries };
+    let fix = MissingRedirectWiringFix {
+        similar: Some("@DrawerComponent.Circle".to_owned()),
+        segment: Some(KeySegment {
+            param: "Style".to_owned(),
+            key: "@DrawerComponent.<Style> Style.Circle".to_owned(),
+        }),
+        nil_payload: NilPayloadFix::default(),
+    };
+    assert_eq!(
+        cx.missing_path(APP, Path(&[DRAWER, THIN, CIRCLE])),
+        unwired("PathCons<DrawerComponent, Thin, Circle>", fix)
+    );
+}
+
+// Property: a path without a spelling has no near miss, and is still named as it prints.
+#[test]
+fn a_path_without_a_spelling_has_no_near_miss() {
+    let entries = vec![entry(APP, Path(&[Named("app"), CIRCLE]))];
+    let cx = TestFactCx { entries };
+    assert_eq!(
+        cx.missing_path(APP, Path(&[UNSPELLED, CIRCLE])),
+        unwired("PathCons<?, Circle>", MissingRedirectWiringFix::default())
+    );
+}
+
+// Property: a path tells whether its last segment is `Nil`, and names no variant. A `Nil` before
+//   the last segment does not count.
+#[test]
+fn only_a_last_segment_can_be_the_payload_of_a_fieldless_variant() {
+    let cx = TestFactCx { entries: vec![] };
+    for (segments, nil_key) in [
+        (&[DRAWER, NIL] as &'static [TestTy], true),
+        (&[NIL, DRAWER], false),
+        (&[DRAWER, CIRCLE], false),
+    ] {
+        let fix = cx.missing_path(APP, Path(segments)).fix;
+        let expected = NilPayloadFix {
+            nil_key,
+            variant: None,
+        };
+        assert_eq!(fix.nil_payload, expected, "{segments:?}");
+    }
+}
+
+// Property: an entry that a provider's table lacks is named in full, whatever kind its key is.
+#[test]
+fn a_missing_entry_is_named_in_full() {
+    let cx = TestFactCx { entries: vec![] };
+    for (key, printed) in [
+        (DRAWER, "DrawerComponent"),
+        (Primitive("u8"), "u8"),
+        (Path(&[DRAWER, CIRCLE]), "PathCons<DrawerComponent, Circle>"),
+    ] {
+        let cause = MissingDispatchEntry {
+            key: printed.to_owned(),
+            table: "Other".to_owned(),
+        };
+        assert_eq!(cx.missing_entry(OTHER, key), cause);
+    }
+}

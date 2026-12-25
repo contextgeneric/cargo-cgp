@@ -11,7 +11,7 @@ links each class to the fixtures here that pin it.
 
 For how the fixtures fit into the project's testing (the unit tests, the harness mechanics, the
 toolchain caveat, and the comparison with Clippy), see the
-[Testing](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/testing.md)
+[Testing](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/testing/README.md)
 implementation document. This README is the quick operational guide.
 
 ## Layout
@@ -57,7 +57,9 @@ Three more directories hold fixtures that belong to no error class:
   the tool must render exactly as plain `cargo check` does.
 - [`ui/robustness/`](ui/robustness): how the tool degrades when the compilation fails under it, such
   as a compiler crash or a fatal error while it holds diagnostics, which must still print every
-  error. A panic in the tool's own emitter is pinned by the driver's unit tests instead.
+  error. The unit tests of `cargo-cgp-emitter` pin how the tool recovers from a panic of its own. A
+  program that makes the emitter panic is a defect, so its fixture is under its error class, as
+  [`enum_context_field.rs`](ui/checks/check-trait-failure/fields/enum_context_field.rs) is.
 
 Every fixture name is unique across the tree, so `find tests/ui -name '<name>.rs'` locates any
 fixture.
@@ -86,10 +88,11 @@ Five more directives are used where they apply:
 - `//@rewrites-falsely: <reason>`: a `pass-through/` fixture whose output still differs from plain
   rustc's, for a fix still to come or a documented limitation; its snapshots pin today's output, and
   a fix that closes the difference removes the marker.
-- `//@varies-under-threads: <reason>`: a fixture whose own compiler output rustc varies between
-  runs when its front end runs on several threads, such as a query cycle that starts from whichever
-  item a thread reached first; a run under `--threads` other than one skips the tool's snapshots
-  for it and keeps its checks.
+- `//@varies-under-threads: <reason>`: a fixture whose output varies between runs when rustc's front
+  end runs on several threads, such as a query cycle that starts from whichever item a thread
+  reached first, or two errors that the tool cannot order, of which it reports the one that arrives
+  first; a run under `--threads` other than one skips the tool's snapshots for it and keeps its
+  checks.
 - `//@json`: also run the JSON pass.
 - `//@env: <KEY>=<VALUE>`: set an environment variable for the tool's runs. A `robustness/`
   fixture sets `RUSTFLAGS=-Ztreat-err-as-bug=2` this way to make the compiler crash.
@@ -141,7 +144,10 @@ declare several. The auxiliary crates and the fixtures they back:
   `#[cgp_computer]` and a `#[cgp_producer]`) and `cgp-test-dispatch-shapes` (payloads implementing
   those traits and an enum over them). They back the clean
   [`ui/ok/cross_crate_dispatch_enum.rs`](ui/ok/cross_crate_dispatch_enum.rs) and
-  [`ui/ok/cross_crate_dispatch_payloads.rs`](ui/ok/cross_crate_dispatch_payloads.rs).
+  [`ui/ok/cross_crate_dispatch_payloads.rs`](ui/ok/cross_crate_dispatch_payloads.rs). The first one
+  alone backs
+  [`ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`](ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs),
+  which implements its `HasShape` for an extensible enum.
 - `cgp-test-component-library` (a user library over `cgp-test-crate-a`: a component in its own
   `direct` module, and `cgp-test-crate-a` re-exported whole as `core`). It backs
   [`ui/wiring/unresolved-wiring-name/provider_header_dependency_key_not_imported.rs`](ui/wiring/unresolved-wiring-name/provider_header_dependency_key_not_imported.rs),
@@ -149,6 +155,19 @@ declare several. The auxiliary crates and the fixtures they back:
   `cgp-test-crate-a` beside it,
   [`ui/wiring/unresolved-wiring-name/component_import_fix.rs`](ui/wiring/unresolved-wiring-name/component_import_fix.rs),
   whose import fix is only maybe correct for a key two public paths reach.
+  Its private module `sealed` holds a component whose provider trait alone is public, for
+  [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs).
+  Its private module `tallies` holds a component whose consumer trait is public under a new name, for
+  [`ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`](ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs).
+  Its public module `counts` holds one whose consumer trait the root re-exports under a second name, for
+  [`ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`](ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs).
+  Its private module `parcels` holds a component whose provider trait is public under a new name, for
+  [`ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs`](ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs).
+  Its private module `freights` holds a component that requires a getter and an abstract type, whose
+  traits and provider trait are public under new names, for
+  [`ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`](ui/lowering/undeclared-dependency/self_type_reexported_trait.rs),
+  [`ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`](ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs), and
+  [`ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`](ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs).
 - `cgp-test-plain-macros`: attribute macros of a crate with no `cgp` dependency, whose expansions
   fail the way a CGP macro's can. They back
   [`ui/pass-through/generated_lifetime_without_cgp.rs`](ui/pass-through/generated_lifetime_without_cgp.rs)
@@ -176,7 +195,7 @@ Stable `rustc` rejects it with an `E0275` overflow, but on the pinned nightly bo
 solver and the next-generation solver accept it, so both snapshots are empty. It is a *missing*
 error rather than a suppressed cause, and a documented limitation of checking with the next solver
 (see
-[The driver](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/driver/program.md#choosing-the-trait-solver)).
+[The injected flags](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/driver/flags.md#choosing-the-trait-solver)).
 Its exit-status check fails if a later nightly makes the two compilers disagree.
 
 ## Running
@@ -201,7 +220,7 @@ cargo test -q -p cargo-cgp-ui-tests --test ui -- --list | grep ^usability       
 ```
 
 Fixtures are checked in parallel across a pool of workers, one throwaway crate each, with
-`--jobs`/`-j` setting the count (default: the machine's parallelism, capped at 8). Each fixture's
+`--jobs`/`-j` setting the count (default: the machine's parallelism, capped at 16). Each fixture's
 result prints the moment it finishes, so the run streams in completion order. Snapshots are blessed
 under the toolchain the repository pins, so a toolchain bump can require a re-bless.
 
@@ -233,8 +252,18 @@ fixture, so a fixture may `use cgp::prelude::*;` with no setup.
 Then run `cargo test -p cargo-cgp-ui-tests --test ui -- --bless`, which writes the snapshots, and
 review them before committing. The `.expand.rs` is worth reading as carefully as the `.stderr` pair:
 it shows the code the fixture's macros generate, so a surprise there, such as a construct left as a
-raw type-level spine, is a finding of its own. When a `cgp` change alters one of these error
-classes, update the fixture here and the class document in the error catalog together.
+raw type-level spine, is a finding of its own.
+
+Two catalogs in the knowledge base describe what a fixture shows, so a new fixture changes them too:
+
+- **The error catalog:** list the fixture in its class document, and correct each sentence there
+  that its output contradicts. When a `cgp` change alters the class, update the fixture and the
+  class document together.
+- **The tool's
+  [error codes](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/error-code.md):**
+  compare the entry of each code that the fixture shows with the output, such as its `help`, and
+  correct the entry where they differ. An entry names no single fixture, so search the catalog for
+  the code.
 
 ## Rules for the fixtures
 

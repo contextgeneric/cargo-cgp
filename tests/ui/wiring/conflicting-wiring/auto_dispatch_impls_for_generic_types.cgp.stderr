@@ -1,0 +1,49 @@
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `Vec<T>` overlaps it
+  --> src/main.rs:18:11
+   |
+18 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `Vec<_>`
+...
+22 | impl<T> HasArea for Vec<T> {
+   | -------------------------- first implementation here
+   |
+   = note: `Vec<T>` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `Vec<T>` in a local payload struct, and implement `HasArea` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasSize` for every extensible type, so the impl for `Cow<'a, str>` overlaps it
+  --> src/main.rs:29:11
+   |
+29 | pub trait HasSize {
+   |           ^^^^^^^ conflicting implementation for `Cow<'_, str>`
+...
+33 | impl<'a> HasSize for Cow<'a, str> {
+   | --------------------------------- first implementation here
+   |
+   = note: `Cow<'a, str>` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `Cow<'a, str>` in a local payload struct, and implement `HasSize` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasWeight` for every extensible type, so the impl for `Box<dyn Fn() -> f64>` overlaps it
+  --> src/main.rs:40:11
+   |
+40 | pub trait HasWeight {
+   |           ^^^^^^^^^ conflicting implementation for `Box<(dyn Fn() -> f64 + 'static)>`
+...
+44 | impl HasWeight for Box<dyn Fn() -> f64> {
+   | --------------------------------------- first implementation here
+   |
+   = note: `Box<dyn Fn() -> f64>` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `Box<dyn Fn() -> f64>` in a local payload struct, and implement `HasWeight` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasDepth` for every extensible type, so the impl for `Range<Circle>` overlaps it
+  --> src/main.rs:51:11
+   |
+51 | pub trait HasDepth {
+   |           ^^^^^^^^ conflicting implementation for `std::ops::Range<Circle>`
+...
+55 | impl HasDepth for core::ops::Range<Circle> {
+   | ------------------------------------------ first implementation here
+   |
+   = note: `Range<Circle>` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `Range<Circle>` in a local payload struct, and implement `HasDepth` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+For more information about this error, try `rustc --explain E0119`.

@@ -1,0 +1,17 @@
+error[E0107]: missing generics for struct `AreaCalculatorComponent`
+  --> src/main.rs:43:15
+   |
+43 | impl<Context> AreaCalculator<Context, Square> for SquareArea {
+   |               ^^^^^^^^^^^^^^ expected 1 generic argument
+   |
+note: struct defined here, with 1 generic parameter: `Shape`
+  --> src/main.rs:24:11
+   |
+24 |     name: AreaCalculatorComponent<Shape>,
+   |           ^^^^^^^^^^^^^^^^^^^^^^^ -----
+help: add missing generic argument
+   |
+43 | impl<Context, Shape> AreaCalculator<Shape><Context, Square> for SquareArea {
+   |             +++++++                +++++++
+
+For more information about this error, try `rustc --explain E0107`.

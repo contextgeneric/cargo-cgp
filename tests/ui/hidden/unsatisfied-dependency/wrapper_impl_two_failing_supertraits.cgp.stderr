@@ -1,0 +1,20 @@
+error[E0277]: [CGP-E003] missing fields `name` and `title` on `App`
+  --> src/main.rs:57:18
+   |
+57 | impl CanMeet for App {}
+   |                  ^^^
+   |
+   = note: root causes:
+             - [CGP-E110] missing field `name` on `App`
+             - [CGP-E110] missing field `title` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `CanMeet` for `App`
+             ├─ [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             │ └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetByName`
+             │   └─ [CGP-E110] missing field `name` on `App`
+             └─ [CGP-E101] consumer trait impl `CanSayFarewell` for context `App`
+               └─ [CGP-E102] provider trait impl `FarewellSayer` with context `App` for provider `SayFarewellByTitle`
+                 └─ [CGP-E110] missing field `title` on `App`
+   = help: add the fields `name` and `title` to `App`
+
+For more information about this error, try `rustc --explain E0277`.

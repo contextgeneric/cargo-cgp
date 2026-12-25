@@ -1,19 +1,40 @@
 //! The syntax-tree resugaring (this crate) and the diagnostic text resugaring
-//! (`cargo-cgp-error-processing`) agree on every construct both can show; see
+//! (`cargo-cgp-postprocess`) agree on every construct both can show; see
 //! `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
-use cargo_cgp_error_processing::{AmbiguousNames, Origin, postprocess_message};
 use cargo_cgp_expand::{ExpandOptions, resugar_expanded_source};
+use cargo_cgp_postprocess::{HasAmbiguousNames, PostprocessText as _};
+use cargo_cgp_resugar_text::{ResugarLists, ResugarPath, ResugarSymbol};
+use cargo_cgp_strip_paths::AmbiguousNames;
+use cargo_cgp_text_pass::{EachPass, Origin, TextPassComponent};
+use cgp::prelude::*;
+
+/// The context of a message that the tool left alone, over the passes that resugar.
+#[derive(HasField)]
+struct ResugarCx {
+    origin: Origin,
+    ambiguous: AmbiguousNames,
+}
+
+impl HasAmbiguousNames for ResugarCx {
+    fn ambiguous_names(&self) -> &AmbiguousNames {
+        &self.ambiguous
+    }
+}
+
+delegate_components! {
+    ResugarCx {
+        TextPassComponent: EachPass<Product![ResugarSymbol, ResugarPath, ResugarLists]>,
+    }
+}
 
 /// The type as the diagnostic text resugaring shows it.
 fn text_pass(raw: &str) -> String {
-    postprocess_message(
-        raw,
-        false,
-        Origin::Untransformed,
-        &AmbiguousNames::new(Vec::new(), Vec::new()),
-    )
-    .unwrap_or_else(|| raw.to_owned())
+    let cx = ResugarCx {
+        origin: Origin::Untransformed,
+        ambiguous: AmbiguousNames::new(Vec::new(), Vec::new()),
+    };
+    cx.postprocess_text(raw).unwrap_or_else(|| raw.to_owned())
 }
 
 /// The type as this crate's resugaring prints it, read back out of `type T = …;`.

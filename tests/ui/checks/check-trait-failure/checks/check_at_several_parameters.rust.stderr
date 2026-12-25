@@ -1,0 +1,37 @@
+error[E0277]: the trait bound `ShowSome: IsProviderFor<ShowerComponent, App>` is not satisfied
+  --> src/main.rs:60:9
+   |
+60 |         ShowerComponent,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App>` is not implemented for `ShowSome`
+  --> src/main.rs:23:1
+   |
+23 | pub struct ShowSome;
+   | ^^^^^^^^^^^^^^^^^^^
+help: `ShowSome` implements trait `IsProviderFor<Component, Context, Params>`
+  --> src/main.rs:26:1
+   |
+26 |   impl<Context> Shower<Context, String> for ShowSome {
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<ShowerComponent, Context, String>`
+...
+33 |   impl<Context> Shower<Context, u8> for ShowSome {
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<ShowerComponent, Context, u8>`
+...
+40 | / impl<Context> Shower<Context, bool> for ShowSome
+41 | | where
+42 | |     Context: CanGreet,
+   | |______________________^ `IsProviderFor<ShowerComponent, Context, bool>`
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:58:1
+   |
+58 | / check_components! {
+59 | |     App {
+60 | |         ShowerComponent,
+61 | |     }
+62 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

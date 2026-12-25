@@ -1,0 +1,22 @@
+[package]
+name         = "cargo-cgp-missing-field"
+description  = "Rewording an unmet HasField bound as a missing field, where a diagnostic's text shows it, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-item-names = { workspace = true }
+cargo-cgp-macro-names = { workspace = true }
+cargo-cgp-strip-paths = { workspace = true }
+cargo-cgp-text-pass = { workspace = true }
+cgp = { workspace = true }
+
+[lints]
+workspace = true

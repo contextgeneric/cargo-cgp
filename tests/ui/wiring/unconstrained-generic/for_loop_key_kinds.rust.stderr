@@ -1,0 +1,73 @@
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:40:14
+   |
+40 |         for <T, Provider> in TableA {
+   |              ^--
+   |              |
+   |              unconstrained type parameter
+   |              help: remove the unused type parameter `T`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:40:17
+   |
+40 |         for <T, Provider> in TableA {
+   |                 ^^^^^^^^ unconstrained type parameter
+   |
+help: use the type parameter `Provider` in the `App` type and use it in the type definition
+   |
+35 ~ pub struct App<Provider>;
+36 |
+37 | // MISTAKE: the key is the component, and not `T`.
+38 | delegate_components! {
+39 ~     App<Provider> {
+   |
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:40:17
+   |
+38 | / delegate_components! {
+39 | |     App {
+40 | |         for <T, Provider> in TableA {
+   | |                 ^^^^^^^^ unconstrained type parameter
+41 | |             GreeterComponent: Provider,
+...  |
+44 | | }
+   | |_- help: remove the unused type parameter `Provider`
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:51:14
+   |
+51 |         for <T, Provider> in TableA {
+   |              ^--
+   |              |
+   |              unconstrained type parameter
+   |              help: remove the unused type parameter `T`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:51:17
+   |
+51 |         for <T, Provider> in TableA {
+   |                 ^^^^^^^^ unconstrained type parameter
+   |
+help: use the type parameter `Provider` in the `Shop` type and use it in the type definition
+   |
+46 ~ pub struct Shop<Provider>;
+47 |
+48 | // MISTAKE: the key is `String`, and not `T`.
+49 | delegate_components! {
+50 ~     Shop<Provider> {
+   |
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:51:17
+   |
+49 | / delegate_components! {
+50 | |     Shop {
+51 | |         for <T, Provider> in TableA {
+   | |                 ^^^^^^^^ unconstrained type parameter
+52 | |             String: Provider,
+...  |
+55 | | }
+   | |_- help: remove the unused type parameter `Provider`
+
+For more information about this error, try `rustc --explain E0207`.

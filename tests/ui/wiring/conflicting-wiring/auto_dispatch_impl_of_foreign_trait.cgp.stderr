@@ -1,0 +1,11 @@
+error[E0119]: conflicting implementations of trait `HasShape` for type `Shape`
+  --> src/main.rs:40:1
+   |
+40 | impl HasShape for Shape {
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: conflicting implementation in crate `cgp_test_dispatch_traits`:
+           - impl<__Variants__> HasShape for __Variants__
+             where __Variants__: HasFields, __Variants__: HasExtractorRef, __Variants__: HasExtractorMut, __Variants__: HasExtractor, for<'__a__> <__Variants__ as HasFields>::Fields: cgp_test_dispatch_traits::__CgpDispatchWalk__HasShape__area<'__a__, <__Variants__ as HasExtractorRef>::ExtractorRef<'__a__>>, for<'__a__> <__Variants__ as HasFields>::Fields: cgp_test_dispatch_traits::__CgpDispatchWalk__HasShape__scale<'__a__, <__Variants__ as HasExtractorMut>::ExtractorMut<'__a__>>, <__Variants__ as HasFields>::Fields: cgp_test_dispatch_traits::__CgpDispatchWalk__HasShape__into_name<<__Variants__ as HasExtractor>::Extractor>, for<'__a__> <__Variants__ as HasFields>::Fields: cgp_test_dispatch_traits::__CgpDispatchWalk__HasShape__label<'__a__, <__Variants__ as HasExtractorRef>::ExtractorRef<'__a__>>, <__Variants__ as HasFields>::Fields: ?Sized;
+
+For more information about this error, try `rustc --explain E0119`.

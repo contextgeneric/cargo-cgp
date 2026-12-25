@@ -1,0 +1,29 @@
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:16:31
+   |
+16 |     Ok(vec![raw.parse::<u16>()?])
+   |                 --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |                 |
+   |                 this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+15 | pub fn parse_ports(&self, raw: &str) -> Result<Vec<u16>, Error> where <__Context__ as HasErrorType>::Error: From<ParseIntError> {
+   |                                                                 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:22:40
+   |
+22 |     Ok(format!("{}", raw.parse::<u16>()?))
+   |                          --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |                          |
+   |                          this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+21 | pub fn parse_label(&self, raw: &str) -> Result<String, Error> where <__Context__ as HasErrorType>::Error: From<ParseIntError> {
+   |                                                               +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,0 +1,44 @@
+error[E0271]: [CGP-E005] associated type `Delegate` of `DelegateComponent` on `App` is `NameBob`, but `NameAda` is required
+  --> src/main.rs:86:9
+   |
+86 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetPolitely`
+               └─ [CGP-E116] associated type `Delegate` of `DelegateComponent` on `App` is `NameBob`, but `NameAda` is required
+
+error[E0271]: type mismatch resolving `<SignWith<Polite> as DelegateComponent<NamerComponent>>::Delegate == NameAda`
+  --> src/main.rs:87:9
+   |
+87 |         SignerComponent,
+   |         ^^^^^^^^^^^^^^^ type mismatch resolving `<SignWith<Polite> as DelegateComponent<NamerComponent>>::Delegate == NameAda`
+   |
+note: expected this to be `NameAda`
+  --> src/main.rs:68:25
+   |
+68 |         NamerComponent: NameBob,
+   |                         ^^^^^^^
+note: required for the provider `SignWith<Polite>` to implement the provider trait `Signer` for the context `App`
+  --> src/main.rs:56:1
+   |
+56 | #[cgp_impl(new SignWith<Tone>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+59 |     SignWith<Tone>: DelegateComponent<NamerComponent, Delegate = NameAda>,
+   |                                                       ------------------ unsatisfied trait bound introduced here
+   = note: required for the context `App` to implement the consumer trait `CanSign`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:84:1
+   |
+84 | / check_components! {
+85 | |     App {
+86 | |         GreeterComponent,
+87 | |         SignerComponent,
+88 | |     }
+89 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

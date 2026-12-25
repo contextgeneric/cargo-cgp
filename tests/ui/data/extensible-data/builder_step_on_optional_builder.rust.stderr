@@ -1,0 +1,25 @@
+error[E0599]: the method `build_port` exists for struct `__PartialApp<IsOptional>`, but its trait bounds were not satisfied
+  --> src/main.rs:31:42
+   |
+20 | pub struct App {
+   | -------------- method `build_port` not found for this struct because it doesn't satisfy `<_ as UpdateField<Symbol<4, Chars<..>>, IsPresent>>::Mapper = IsNothing` or `__PartialApp<IsOptional>: BuildPort`
+...
+31 |     let _ = App::builder().to_optional().build_port();
+   |                                          ^^^^^^^^^^
+   |
+   = note: the following trait bounds were not satisfied:
+           `<__PartialApp<IsOptional> as UpdateField<Symbol<4, cgp::macro_prelude::Chars<..>>, IsPresent>>::Mapper = IsNothing`
+           which is required by `__PartialApp<IsOptional>: BuildPort`
+           `&__PartialApp<IsOptional>: UpdateField<Symbol<4, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&__PartialApp<IsOptional>: BuildPort`
+           `&mut __PartialApp<IsOptional>: UpdateField<Symbol<4, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&mut __PartialApp<IsOptional>: BuildPort`
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildPort` defines an item `build_port`, perhaps you need to implement it
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

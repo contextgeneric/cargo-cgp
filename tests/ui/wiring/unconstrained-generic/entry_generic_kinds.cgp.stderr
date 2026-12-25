@@ -1,0 +1,33 @@
+error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the wiring of `App` binds `N`, but its key does not use it
+  --> src/main.rs:45:10
+   |
+45 |         <const N: usize> GreeterComponent: GreetTimes<N>,
+   |          ^^^^^^^^^^^^^^
+   |
+   = help: write a concrete type in place of `N` in `GreetTimes<N>`, and remove `N` from the entry's generic parameters
+
+error[E0207]: [CGP-E019] the entry for `String` in the wiring of `Shop` binds `T`, but its key does not use it
+  --> src/main.rs:54:10
+   |
+54 |         <T> String: GreetWith<T>,
+   |          ^
+   |
+   = help: write a concrete type in place of `T` in `GreetWith<T>`, and remove `T` from the entry's generic parameters
+
+error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the wiring of `Kiosk` binds `Provider`, but its key does not use it
+  --> src/main.rs:63:10
+   |
+63 |         <Provider> GreeterComponent: Provider,
+   |          ^^^^^^^^
+   |
+   = help: write a concrete type in place of `Provider` where the entry uses it, and remove `Provider` from the entry's generic parameters
+
+error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the namespace `Table` binds `Provider`, but its key does not use it
+  --> src/main.rs:70:10
+   |
+70 |         <Provider> GreeterComponent: Provider,
+   |          ^^^^^^^^
+   |
+   = help: write a concrete type in place of `Provider` where the entry uses it, and remove `Provider` from the entry's generic parameters
+
+For more information about this error, try `rustc --explain E0207`.

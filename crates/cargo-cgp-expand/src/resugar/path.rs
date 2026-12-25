@@ -1,7 +1,8 @@
 //! Resugaring `Path!`, the type-level path a namespace or an `open` statement dispatches on; see
 //! `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
-use cargo_cgp_error_processing::{is_ident, is_primitive_type};
+use cargo_cgp_item_names::{NIL_TYPE, PATH_CONS_TYPE};
+use cargo_cgp_syntax::{is_ident, is_primitive_type};
 use proc_macro2::{Punct, Spacing, TokenStream, TokenTree};
 use quote::ToTokens;
 use syn::visit_mut::{self, VisitMut};
@@ -22,7 +23,7 @@ impl VisitMut for Paths {
         // first leaves the outer links unmatched, and without recursing when the fold declines,
         // since folding a *part* of a declining chain would print a `Path!` nested inside a
         // `PathCons`, which is no path at all.
-        if type_args(ty, "PathCons").is_some() {
+        if type_args(ty, PATH_CONS_TYPE).is_some() {
             if let Some(segments) = self.path_spine(ty) {
                 *ty = path_macro(&segments);
             }
@@ -55,7 +56,7 @@ impl Paths {
         let mut current = ty.clone();
 
         loop {
-            let args = type_args(&current, "PathCons")?;
+            let args = type_args(&current, PATH_CONS_TYPE)?;
             let [GenericArgument::Type(head), GenericArgument::Type(tail)] = args.as_slice() else {
                 return None;
             };
@@ -66,7 +67,7 @@ impl Paths {
             visit_mut::visit_type_mut(self, &mut head);
             segments.push(render_segment(&head)?);
 
-            if is_terminator(tail, "Nil") {
+            if is_terminator(tail, NIL_TYPE) {
                 return Some(segments);
             }
             current = tail.clone();

@@ -1,0 +1,17 @@
+error[E0119]: conflicting implementations of trait `Encoder<_, String>` for type `UseDispatch`
+  --> src/main.rs:25:1
+   |
+18 |   #[cgp_component(Encoder)]
+   |   ------------------------- first implementation here
+...
+25 | / impl Encoder<String> {
+26 | |     fn encode(&self, value: &String) -> String {
+27 | |         value.clone()
+28 | |     }
+29 | | }
+   | |_^ conflicting implementation for `UseDispatch`
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::string::String` in future versions
+
+For more information about this error, try `rustc --explain E0119`.

@@ -1,0 +1,48 @@
+error[E0425]: [CGP-E041] the component `GreeterComponent` is not in scope
+  --> src/main.rs:57:14
+   |
+57 |         @app.GreeterComponent: GreetHello,
+   |              ^^^^^^^^^^^^^^^^
+   |
+help: import the component
+   |
+16 + use crate::parts::GreeterComponent;
+   |
+
+error[E0425]: cannot find type `FarewellComponent` in this scope
+  --> src/main.rs:66:14
+   |
+66 |         @app.FarewellComponent: GreetHello,
+   |              ^^^^^^^^^^^^^^^^^ not found in this scope
+   |
+help: consider importing one of these structs
+   |
+16 + use crate::other::FarewellComponent;
+   |
+16 + use crate::parts::FarewellComponent;
+   |
+
+error[E0425]: cannot find type `WaverComponent` in this scope
+  --> src/main.rs:74:18
+   |
+74 |         @app.Vec<WaverComponent>: GreetHello,
+   |                  ^^^^^^^^^^^^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+16 + use crate::parts::WaverComponent;
+   |
+
+error[E0425]: [CGP-E044] the type `Gone` in a wiring path is not declared
+  --> src/main.rs:75:22
+   |
+75 |         @web.Vec<Vec<Gone>>: GreetHello,
+   |                      ^^^^ not found in this scope
+
+error[E0425]: cannot find type `Lost` in this scope
+  --> src/main.rs:76:15
+   |
+76 |         @tui.(Lost, u32): GreetHello,
+   |               ^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.

@@ -1,0 +1,32 @@
+error[E0271]: type mismatch resolving `<Pair as HasField<Index<0>>>::Value == u64`
+  --> src/main.rs:44:9
+   |
+44 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ type mismatch resolving `<Pair as HasField<Index<0>>>::Value == u64`
+   |
+note: expected this to be `u64`
+  --> src/main.rs:34:21
+   |
+34 | pub struct Pair(pub u32, pub u32);
+   |                     ^^^
+note: required for `GreetFirst` to implement `IsProviderFor<GreeterComponent, Pair>`
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_impl(new GreetFirst)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+26 |     Self: HasField<Index<0>, Value = u64>,
+   |                              ----------- unsatisfied trait bound introduced here
+   = note: required for `Pair` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckPair`
+  --> src/main.rs:42:1
+   |
+42 | / check_components! {
+43 | |     Pair {
+44 | |         GreeterComponent,
+45 | |     }
+46 | | }
+   | |_^ required by this bound in `__CheckPair`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

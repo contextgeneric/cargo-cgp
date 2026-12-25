@@ -1,0 +1,14 @@
+#![doc = include_str!("../README.md")]
+// Every public item carries a doc line, which the crate's clippy and doc runs hold.
+#![warn(missing_docs)]
+
+mod names;
+mod phrasings;
+
+pub use names::{
+    names_component, overflow_requirement_in_text, required_trait_name, unresolved_type_in_text,
+};
+pub use phrasings::{
+    is_method_bounds_text, is_method_probe_advice_text, is_question_mark_cascade_text,
+    is_unbounded_type_param_item_text, mentions_wiring_text,
+};

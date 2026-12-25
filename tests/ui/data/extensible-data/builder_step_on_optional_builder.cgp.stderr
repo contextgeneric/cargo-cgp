@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E051] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional>` is `IsOptional`, but `IsNothing` is required
+  --> src/main.rs:31:42
+   |
+31 |     let _ = App::builder().to_optional().build_port();
+   |                                          ^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E116] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional>` is `IsOptional`, but `IsNothing` is required
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildPort` for the builder of `App` with `port` optional
+             └─ [CGP-E104] trait impl `BuildField<Symbol!("port")>` for the builder of `App` with `port` optional
+               └─ [CGP-E116] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional>` is `IsOptional`, but `IsNothing` is required
+
+For more information about this error, try `rustc --explain E0599`.

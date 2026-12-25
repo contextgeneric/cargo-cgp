@@ -1,0 +1,63 @@
+error[E0277]: the trait bound `__Context__: HasName` is not satisfied
+  --> src/main.rs:33:14
+   |
+30 | / macro_rules! greeter {
+31 | |     ($provider:ident) => {
+32 | |         #[cgp_impl(new $provider)]
+33 | |         impl Greeter {
+   | |              ^^^^^^^ unsatisfied trait bound
+...  |
+36 | |     };
+37 | | }
+   | |_- this error originates in the macro `greeter` which comes from the expansion of the attribute macro `cgp_auto_getter`
+38 |
+39 |   greeter!(GreetFirst);
+   |   -------------------- in this macro invocation
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:19:1
+   |
+19 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+20 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Greeter`
+  --> src/main.rs:25:10
+   |
+24 | #[cgp_component(Greeter)]
+25 | #[extend(HasName)]
+   |          ^^^^^^^ required by this bound in `Greeter`
+
+error[E0277]: the trait bound `__Context__: HasName` is not satisfied
+  --> src/main.rs:33:14
+   |
+30 | / macro_rules! greeter {
+31 | |     ($provider:ident) => {
+32 | |         #[cgp_impl(new $provider)]
+33 | |         impl Greeter {
+   | |              ^^^^^^^ unsatisfied trait bound
+...  |
+36 | |     };
+37 | | }
+   | |_- this error originates in the macro `greeter` which comes from the expansion of the attribute macro `cgp_auto_getter`
+...
+40 |   greeter!(GreetSecond);
+   |   --------------------- in this macro invocation
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:19:1
+   |
+19 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+20 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Greeter`
+  --> src/main.rs:25:10
+   |
+24 | #[cgp_component(Greeter)]
+25 | #[extend(HasName)]
+   |          ^^^^^^^ required by this bound in `Greeter`
+
+For more information about this error, try `rustc --explain E0277`.

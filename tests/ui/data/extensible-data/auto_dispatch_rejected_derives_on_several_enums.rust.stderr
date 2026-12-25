@@ -1,0 +1,140 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:32:5
+   |
+32 |     Rect { width: f64, height: f64 },
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: the variant `Edge` holds 2 unnamed fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Edge(Edge)`
+  --> src/main.rs:39:5
+   |
+39 |     Edge(f64, f64),
+   |     ^^^^^^^^^^^^^^
+
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:51:5
+   |
+51 |     Rect { width: f64, height: f64 },
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:63:9
+   |
+63 |         Rect { width: f64, height: f64 },
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `area` found for enum `Shape` in the current scope
+  --> src/main.rs:55:35
+   |
+30 | pub enum Shape {
+   | -------------- method `area` not found for this enum
+...
+55 |     let _ = Shape::Circle(Circle).area();
+   |                                   ^^^^ method not found in `Shape`
+   |
+note: the method `area` exists on the type `Circle`
+  --> src/main.rs:17:5
+   |
+17 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasArea` defines an item `area`, perhaps you need to implement it
+  --> src/main.rs:16:1
+   |
+16 | pub trait HasArea {
+   | ^^^^^^^^^^^^^^^^^
+17 |     fn area(&self) -> f64;
+   |
+
+error[E0599]: no method named `area` found for enum `Tile` in the current scope
+  --> src/main.rs:56:34
+   |
+37 | pub enum Tile {
+   | ------------- method `area` not found for this enum
+...
+56 |     let _ = Tile::Circle(Circle).area();
+   |                                  ^^^^ method not found in `Tile`
+   |
+note: the method `area` exists on the type `Circle`
+  --> src/main.rs:17:5
+   |
+17 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasArea` defines an item `area`, perhaps you need to implement it
+  --> src/main.rs:16:1
+   |
+16 | pub trait HasArea {
+   | ^^^^^^^^^^^^^^^^^
+17 |     fn area(&self) -> f64;
+   |
+
+error[E0599]: no method named `area` found for enum `Slab` in the current scope
+  --> src/main.rs:57:34
+   |
+43 | pub enum Slab {
+   | ------------- method `area` not found for this enum
+...
+57 |     let _ = Slab::Circle(Circle).area();
+   |                                  ^^^^ method not found in `Slab`
+   |
+note: the method `area` exists on the type `Circle`
+  --> src/main.rs:17:5
+   |
+17 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasArea` defines an item `area`, perhaps you need to implement it
+  --> src/main.rs:16:1
+   |
+16 | pub trait HasArea {
+   | ^^^^^^^^^^^^^^^^^
+17 |     fn area(&self) -> f64;
+   |
+
+error[E0599]: no method named `area` found for enum `Pair<T>` in the current scope
+  --> src/main.rs:58:34
+   |
+49 | pub enum Pair<T> {
+   | ---------------- method `area` not found for this enum
+...
+58 |     let _ = Pair::Circle(Circle).area();
+   |                                  ^^^^ method not found in `Pair<Circle>`
+   |
+note: the method `area` exists on the type `Circle`
+  --> src/main.rs:17:5
+   |
+17 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasArea` defines an item `area`, perhaps you need to implement it
+  --> src/main.rs:16:1
+   |
+16 | pub trait HasArea {
+   | ^^^^^^^^^^^^^^^^^
+17 |     fn area(&self) -> f64;
+   |
+
+error[E0599]: no method named `area` found for enum `Local` in the current scope
+  --> src/main.rs:65:35
+   |
+61 |     pub enum Local {
+   |     -------------- method `area` not found for this enum
+...
+65 |     let _ = Local::Circle(Circle).area();
+   |                                   ^^^^ method not found in `Local`
+   |
+note: the method `area` exists on the type `Circle`
+  --> src/main.rs:17:5
+   |
+17 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasArea` defines an item `area`, perhaps you need to implement it
+  --> src/main.rs:16:1
+   |
+16 | pub trait HasArea {
+   | ^^^^^^^^^^^^^^^^^
+17 |     fn area(&self) -> f64;
+   |
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E051] the trait bound `__PartialApp: UpdateField<Symbol!("config"), IsPresent>` is not satisfied
+  --> src/main.rs:27:28
+   |
+27 |     let _ = App::builder().build_config();
+   |                            ^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `__PartialApp: UpdateField<Symbol!("config"), IsPresent>` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildConfig` for `__PartialApp`
+             └─ [CGP-E104] trait impl `BuildField<Symbol!("config")>` for `__PartialApp`
+               └─ [CGP-E117] the trait bound `__PartialApp: UpdateField<Symbol!("config"), IsPresent>` is not satisfied
+
+For more information about this error, try `rustc --explain E0599`.

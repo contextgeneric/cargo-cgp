@@ -1,0 +1,125 @@
+//! Deciding which requirements of its component a provider does not declare (`[CGP-E036]`).
+//!
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
+
+use cargo_cgp_byte_range::ByteRange;
+use cargo_cgp_facts::{
+    CanCheckHoldsUnder, CanNameItem, CanPrintTyByOwnName, CanReadByteRange, CanReadComponentKey,
+    CanReadImplHeader, CanRecognizeParam, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType,
+    ImplHeader,
+};
+use cgp::prelude::*;
+
+use crate::{
+    CanListContextParamImpls, CanListTraitRequirements, CanPrintContextBound, ContextParamImpl,
+    HasDefinitionTypes, ImportableType, TraitRequirement,
+};
+
+/// A provider with the requirements that it does not declare.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DetectedUndeclaredRequirement<DefId> {
+    /// The name of the provider trait.
+    pub provider_trait: String,
+    /// The provider, with its arguments.
+    pub provider: String,
+    /// The provider's impl.
+    pub impl_did: DefId,
+    /// The whole impl, which holds every use of a type in it.
+    pub impl_range: ByteRange,
+    /// The requirements, at least one.
+    pub requirements: Vec<UnmetRequirement<DefId>>,
+}
+
+/// A requirement that a provider does not declare.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnmetRequirement<DefId> {
+    /// The required trait.
+    pub trait_did: DefId,
+    /// The trait with its arguments, as a bound writes it.
+    pub bound: String,
+    /// The name of the abstract type that the trait declares, when `#[use_type]` can import it.
+    pub type_name: Option<String>,
+}
+
+/// The provider at `caret` with the requirements of its component that it does not declare, or
+/// `None` when the bound that fails there has another cause.
+///
+/// The caret is on the provider's impl, outside the bodies of its methods, where an error is about
+/// the code of the body. Or it is on the call of the macro behind the impl. Of several such impls,
+/// the first that is a provider's decides: the impl of a provider trait, for a type of its own,
+/// over a context that is a parameter.
+#[cgp_fn]
+#[uses(
+    CanListContextParamImpls,
+    CanReadByteRange,
+    CanReadImplHeader,
+    CanReadComponentKey,
+    CanRecognizeParam,
+    UnmetRequirements,
+    CanNameItem,
+    CanPrintTyByOwnName
+)]
+#[use_type(
+    HasSpanType.Span,
+    HasDefIdType.DefId,
+    HasTyType.Ty,
+    HasImplHeaderType.{open ImplHeader},
+    HasDefinitionTypes.{open ContextParamImpl},
+)]
+pub fn classify_undeclared_requirement(
+    &self,
+    caret: Span,
+) -> Option<DetectedUndeclaredRequirement<DefId>> {
+    let caret = Self::byte_range(caret);
+    let impls: Vec<ContextParamImpl> = self.context_param_impls();
+    let mut at_caret = impls.into_iter().filter(|found| {
+        (found.range.contains(caret) || found.context_param.overlaps(caret))
+            && !found.method_bodies.iter().any(|body| body.contains(caret))
+    });
+    let (provider, header, context) = at_caret.find_map(|found| {
+        let header: ImplHeader = self.impl_header(found.impl_did);
+        if self.component_key_of(header.trait_did).is_none() || self.is_type_param(header.self_type)
+        {
+            return None;
+        }
+        let context = header.first_argument.filter(|&ty| self.is_type_param(ty))?;
+        Some((found, header, context))
+    })?;
+    let requirements = self.unmet_requirements(provider.impl_did, context);
+    if requirements.is_empty() {
+        return None;
+    }
+    Some(DetectedUndeclaredRequirement {
+        provider_trait: self.item_name(header.trait_did),
+        provider: self.print_ty_by_own_name(header.self_type),
+        impl_did: provider.impl_did,
+        impl_range: provider.range,
+        requirements,
+    })
+}
+
+/// The bounds on `context` that the trait of the impl `impl_did` requires and that do not hold
+/// under the impl's own declarations, in the order of
+/// [`trait_requirements`](CanListTraitRequirements::trait_requirements).
+#[cgp_fn]
+#[uses(
+    CanListTraitRequirements,
+    CanCheckHoldsUnder,
+    CanPrintContextBound,
+    ImportableType
+)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty, HasDefinitionTypes.{open TraitRequirement})]
+pub fn unmet_requirements(&self, impl_did: DefId, context: Ty) -> Vec<UnmetRequirement<DefId>> {
+    let requirements: Vec<TraitRequirement> = self.trait_requirements(impl_did);
+    requirements
+        .into_iter()
+        .filter(|required| {
+            required.bounded == context && !self.holds_under(required.obligation, impl_did)
+        })
+        .map(|required| UnmetRequirement {
+            trait_did: required.trait_did,
+            bound: self.print_context_bound(required.obligation, context),
+            type_name: self.importable_type(required.trait_did),
+        })
+        .collect()
+}

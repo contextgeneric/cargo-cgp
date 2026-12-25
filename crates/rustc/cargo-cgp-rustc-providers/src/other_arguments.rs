@@ -1,0 +1,84 @@
+//! What the decision on a provider for other arguments asks of the compiler.
+
+use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
+use cargo_cgp_providers::{HasProviderSlotType, ImplMatcher, ImplMatcherComponent, ProviderSlot};
+use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_render::render_ty;
+use cargo_cgp_rustc_solver::fresh_impl_ref;
+use cgp::prelude::*;
+use rustc_infer::infer::TyCtxtInferExt as _;
+use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode};
+use rustc_span::def_id::DefId;
+use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
+
+/// Matches one argument at a time, with fresh variables for the impl's parameters.
+#[cgp_impl(new MatchOneArgument)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasProviderSlotType.{open ProviderSlot},
+)]
+impl<'tcx> ImplMatcher {
+    fn own_impls(&self, slot: &ProviderSlot) -> Vec<DefId> {
+        let tcx = self.tcx();
+        let Some(provider_def) = slot.provider.ty_adt_def() else {
+            return Vec::new();
+        };
+        tcx.all_impls(slot.provider_trait)
+            .filter(|&impl_did| {
+                tcx.impl_trait_ref(impl_did)
+                    .skip_binder()
+                    .self_ty()
+                    .ty_adt_def()
+                    .is_some_and(|def| def.did() == provider_def.did())
+            })
+            .collect()
+    }
+
+    fn slot_arguments(&self, slot: &ProviderSlot) -> Vec<(usize, Ty)> {
+        slot.obligation
+            .args
+            .iter()
+            .enumerate()
+            .skip(1)
+            .filter_map(|(position, arg)| Some((position, arg.as_type()?)))
+            .collect()
+    }
+
+    fn accepts(&self, impl_did: DefId, position: usize, ty: Ty) -> bool {
+        accepts(self.tcx(), impl_did, position, ty)
+    }
+
+    fn written_argument(&self, impl_did: DefId, position: usize) -> String {
+        let tcx = self.tcx();
+        // The impl's own parameters stay open, so they print as `_` (`Result<_, _>`) rather than
+        // as the names a library's impl gives them.
+        let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+        let written = fresh_impl_ref(&infcx, impl_did).1.args.type_at(position);
+        render_ty(tcx, tcx.erase_and_anonymize_regions(written))
+    }
+
+    fn parameter_name(&self, trait_did: DefId, position: usize) -> String {
+        let tcx = self.tcx();
+        let param = tcx.generics_of(trait_did).param_at(position, tcx);
+        param.name.to_string()
+    }
+}
+
+/// Whether the impl `impl_did` takes `required` as the type argument at `index` of its trait
+/// reference, its own generic parameters standing for any type. The other arguments are not
+/// considered, so each position is judged on its own.
+fn accepts<'tcx>(tcx: TyCtxt<'tcx>, impl_did: DefId, index: usize, required: Ty<'tcx>) -> bool {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let ocx = ObligationCtxt::new(&infcx);
+    let (_, impl_ref) = fresh_impl_ref(&infcx, impl_did);
+    ocx.eq(
+        &ObligationCause::dummy(),
+        ty::ParamEnv::empty(),
+        impl_ref.args.type_at(index),
+        required,
+    )
+    .is_ok()
+}

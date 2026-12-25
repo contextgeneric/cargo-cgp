@@ -1,0 +1,174 @@
+//! The requirement that each kind of failing call stands for.
+
+use cargo_cgp_leaf::{ConsumerFailure, DataOperationFailure, ResolvedClass, WrapperFailure};
+use cargo_cgp_rustc_call_anchors::{BoundCall, CallSite, DataCall, DispatchCall, ProviderCall};
+
+use crate::rustc_call_anchors::support::{starts, with_program};
+
+/// `App` lacks all that the calls need, but for `CanWave`.
+const CALLS: &str = "
+    use cgp::core::field::traits::{BuildField, HasBuilder};
+    #[cgp_component(Greeter)]
+    pub trait CanGreet { fn greet(&self); }
+    #[cgp_component(Shower)]
+    pub trait CanShow<T> { fn show(&self, value: &T); }
+    pub trait CanWave { fn wave(&self) {} }
+    #[cgp_fn]
+    pub fn print_name(&self, #[implicit] name: &str) { let _ = name; }
+    #[cgp_auto_dispatch]
+    pub trait HasArea { fn area(&self) -> u8; }
+    #[derive(HasField)]
+    pub struct App {}
+    impl CanWave for App {}
+    pub struct Greets;
+    pub struct Circle;
+    pub enum Shape { Circle(Circle) }
+    #[derive(CgpData)]
+    pub struct Person { pub age: u8 }
+    pub fn needs<C: CanGreet + Clone>(_context: &C) {}
+    pub fn needs_two<C: CanGreet, D: CanShow<C>>(_context: &D) {}
+    pub fn on_app(app: &App, shape: &Shape) {
+        app.greet();
+        app.show(&1u8);
+        app.print_name();
+        app.wave();
+        shape.area();
+        needs(app);
+        needs_two::<App, App>(app);
+        Greets::greet(app);
+        Greets::show(app, &2u8);
+        Person::builder()
+            .build_field(PhantomData::<Symbol!(\"age\")>, 1u8)
+            .build_field(PhantomData::<Symbol!(\"age\")>, 2u8);
+    }
+    pub struct Held<T>(pub T);
+    pub mod apart {
+        #[cgp::prelude::cgp_component(Hider)]
+        pub trait CanHide { fn hide(&self); }
+    }
+    pub fn on_others<T>(app: &App, held: &Held<T>) { needs(held); Greets::hide(app) }
+    pub fn hiding<C>(context: &C) { context.hide () }
+    pub fn unbounded<C>(context: &C) { context.greet () }
+    pub fn unbounded_two<C>(context: &C) { context.show (&1u8) }
+    pub fn bounded<C: CanGreet>(context: &C) { context.greet  () }
+";
+
+// Property: a method of a consumer trait or of a `#[cgp_fn]` stands for its trait on the receiver,
+//   with the types that the arguments fix. One that holds gives nothing.
+#[test]
+fn a_method_stands_for_its_trait() {
+    let consumer = ResolvedClass::Consumer(ConsumerFailure);
+    with_program(CALLS, |program| {
+        for (text, expected, class) in [
+            ("app.greet()", "App: CanGreet", consumer.clone()),
+            ("app.show(&1u8)", "App: CanShow<u8>", consumer),
+            (
+                "app.print_name()",
+                "App: PrintName",
+                ResolvedClass::Wrapper(WrapperFailure),
+            ),
+        ] {
+            let found = program.read::<CallSite>(program.place(text), &[]);
+            assert_eq!(starts(&found), [expected], "`{text}`");
+            assert_eq!(found.expect("a failure").class, class, "`{text}`");
+        }
+        for text in ["app.wave()", "needs(app)"] {
+            let found = program.read::<CallSite>(program.place(text), &[]);
+            assert_eq!(found, None, "`{text}`");
+        }
+    });
+}
+
+// Property: a method called on a type parameter that lacks the bound stands for the bound, when the
+//   one consumer trait of the method takes no parameters. A parameter with the bound gives nothing,
+//   and neither does a trait that is not in scope. The anchor for a method that the compiler did
+//   not find reads such a call too.
+#[test]
+fn a_method_of_a_type_parameter_stands_for_the_bound() {
+    with_program(CALLS, |program| {
+        for (text, expected) in [
+            ("context.greet ()", &["C in unbounded: CanGreet"][..]),
+            ("context.show (&1u8)", &[]),
+            ("context.greet  ()", &[]),
+            ("context.hide ()", &[]),
+        ] {
+            let found = program.read::<CallSite>(program.place(text), &[]);
+            assert_eq!(starts(&found), expected, "`{text}`");
+            let found = program.read::<DispatchCall>(program.place(text), &[]);
+            assert_eq!(starts(&found), expected, "`{text}`");
+        }
+    });
+}
+
+// Property: the anchor for a method that the compiler did not find takes a trait of
+//   `#[cgp_auto_dispatch]` alone.
+#[test]
+fn a_dispatched_method_stands_for_its_trait() {
+    with_program(CALLS, |program| {
+        let found = program.read::<DispatchCall>(program.place("shape.area()"), &[]);
+        assert_eq!(starts(&found), ["Shape: HasArea"]);
+        let found = program.read::<DispatchCall>(program.place("app.greet()"), &[]);
+        assert_eq!(found, None);
+    });
+}
+
+// Property: an operation on extensible data stands for its trait on the partial value that the
+//   calls before it made.
+#[test]
+fn a_data_operation_stands_for_its_trait_on_the_partial_value() {
+    with_program(CALLS, |program| {
+        let last = program.place(".build_field(PhantomData::<Symbol!(\"age\")>, 2u8)");
+        let found = program.read::<DataCall>(last, &[]);
+        let [start] = &starts(&found)[..] else {
+            panic!("one start");
+        };
+        assert!(
+            start.starts_with("__PartialPerson<IsPresent>: BuildField<"),
+            "{start}"
+        );
+        let class = found.expect("a failure").class;
+        assert_eq!(class, ResolvedClass::DataOperation(DataOperationFailure));
+        let found = program.read::<DataCall>(program.place("app.greet()"), &[]);
+        assert_eq!(found, None, "a method of a consumer trait");
+    });
+}
+
+// Property: a function called on a provider stands for the provider trait, with the context that
+//   the call passes. A trait that is not in scope at the call is not one of them.
+#[test]
+fn a_call_on_a_provider_starts_at_the_provider() {
+    with_program(CALLS, |program| {
+        for (text, expected) in [
+            ("Greets::greet(app)", "Greets: Greeter<App>"),
+            ("Greets::show(app, &2u8)", "Greets: Shower<App, u8>"),
+        ] {
+            let found = program.read::<ProviderCall>(program.place(text), &[]);
+            assert_eq!(starts(&found), [expected], "`{text}`");
+            assert_eq!(found.expect("a failure").context, "App");
+        }
+        for text in ["app.greet()", "Greets::hide(app)"] {
+            let found = program.read::<ProviderCall>(program.place(text), &[]);
+            assert_eq!(found, None, "`{text}`");
+        }
+    });
+}
+
+// Property: a call of a generic function stands for the first of its bounds on a trait of CGP that
+//   fails for a context, with the types that the call writes or passes. An ordinary bound is not
+//   one of them, and neither is a bound on a type with a type parameter.
+#[test]
+fn a_generic_function_stands_for_its_bounds() {
+    with_program(CALLS, |program| {
+        for (text, expected) in [
+            ("needs(app)", "App: CanGreet"),
+            ("needs_two::<App, App>(app)", "App: CanGreet"),
+        ] {
+            let found = program.read::<BoundCall>(program.place(text), &[]);
+            assert_eq!(starts(&found), [expected], "`{text}`");
+        }
+        for text in ["app.greet()", "needs(held)"] {
+            let found = program.read::<BoundCall>(program.place(text), &[]);
+            assert_eq!(found, None, "`{text}`");
+        }
+    });
+}

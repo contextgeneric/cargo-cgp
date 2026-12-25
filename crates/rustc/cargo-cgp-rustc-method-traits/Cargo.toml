@@ -1,0 +1,26 @@
+[package]
+name         = "cargo-cgp-rustc-method-traits"
+description  = "Finds the CGP traits that a method call can mean, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-rustc-blanket-traits = { workspace = true }
+cargo-cgp-rustc-components = { workspace = true }
+cargo-cgp-rustc-handle = { workspace = true }
+
+[dev-dependencies]
+# The compilation that a test of a reader runs.
+cargo-cgp-rustc-testing = { workspace = true }
+
+[lints]
+workspace = true

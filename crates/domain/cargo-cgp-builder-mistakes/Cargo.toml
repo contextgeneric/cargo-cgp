@@ -1,0 +1,23 @@
+[package]
+name         = "cargo-cgp-builder-mistakes"
+description  = "The class of CGP error in a composite builder's body, with its wording, its decision, and its stage, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-claim = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-plan = { workspace = true }
+cargo-cgp-signals = { workspace = true }
+cargo-cgp-stage = { workspace = true }
+cgp = { workspace = true }
+
+[lints]
+workspace = true

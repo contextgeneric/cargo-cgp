@@ -1,0 +1,64 @@
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:32:26
+   |
+32 |     Ok(raw.parse::<u16>()?)
+   |                          ^
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:41:26
+   |
+41 |     Ok(raw.parse::<u16>()?)
+   |                          ^
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:50:26
+   |
+50 |     Ok(raw.parse::<u16>()?)
+   |                          ^
+   |
+   = help: raise it with `.raise_error()?`, a magic method of `#[handle_error]`
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:56:24
+   |
+56 |     Ok(raw.parse::<T>()?)
+   |            ------------^ the trait `From<<T as FromStr>::Err>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |            |
+   |            this can't be annotated with `?` because it has type `Result<_, <T as FromStr>::Err>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `raise_any` does not declare
+  --> src/main.rs:62:22
+   |
+62 |     raw.parse::<T>().raise_error()
+   |                      ^^^^^^^^^^^
+   |
+   = help: list the type in the attribute, as `#[handle_error(E)]`, or name it at the call, as `.raise_error::<E>()`
+
+error[E0308]: mismatched types
+  --> src/main.rs:68:21
+   |
+68 |     raw.parse::<T>().wrap_error("any")
+   |                     ^----------
+   |                     |
+   |                     expected `cgp::prelude::HasErrorType::Error`, found `std::str::FromStr::Err`
+   |                     arguments to this function are incorrect
+   |
+   = note: expected associated type `<__Context__ as HasErrorType>::Error`
+              found associated type `<T as FromStr>::Err`
+   = note: an associated type was expected, but a different one was found
+note: method defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+   |
+18 | pub trait CanWrapErrorWithContext<Detail> {
+...
+22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

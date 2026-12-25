@@ -1,0 +1,37 @@
+error[E0277]: the trait bound `PathCons<Symbol<3, Chars<..>>, _>: DefaultNamespace<Labels>` is not satisfied
+  --> src/main.rs:43:9
+   |
+43 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ the trait `cgp::prelude::DefaultNamespace<Labels>` is not implemented for `PathCons<Symbol<3, Chars<..>>, _>`
+   |
+   = help: the following other types implement trait `cgp::prelude::DefaultNamespace<Components>`:
+             AsyncComputerComponent
+             AsyncComputerRefComponent
+             CommonLogFieldsGetterComponent
+             ComputerComponent
+             ComputerRefComponent
+             ErrorRaiserComponent
+             ErrorRaiserWithContextComponent
+             ErrorTypeProviderComponent
+           and 10 others
+note: required for `GreetByLabel<Labels>` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_impl(new GreetByLabel<Table>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+26 |     Path!(@app.Label): DefaultNamespace<Table>,
+   |                        ----------------------- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:41:1
+   |
+41 | / check_components! {
+42 | |     App {
+43 | |         GreeterComponent,
+44 | |     }
+45 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

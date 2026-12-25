@@ -1,0 +1,30 @@
+[package]
+name         = "cargo-cgp-rustc-undeclared-traits"
+description  = "Answers from the compiler what cargo-cgp asks about a trait that CGP code uses without declaring it."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-rustc-blanket-traits = { workspace = true }
+cargo-cgp-rustc-bodies = { workspace = true }
+cargo-cgp-rustc-exprs = { workspace = true }
+cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-method-traits = { workspace = true }
+cargo-cgp-undeclared-traits = { workspace = true }
+
+[dev-dependencies]
+cargo-cgp-rustc-impls = { workspace = true }
+# The compilation that a test of a reader runs.
+cargo-cgp-rustc-testing = { workspace = true }
+
+[lints]
+workspace = true

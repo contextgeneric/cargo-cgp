@@ -1,0 +1,103 @@
+//! The rustc-free model and wording for a component requirement a provider does not declare
+//! (`[CGP-E036]`).
+//!
+//! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
+
+use cargo_cgp_phrase::quoted_list;
+use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cgp::prelude::*;
+
+use crate::code::UNDECLARED_REQUIREMENT;
+
+/// The requirements a provider trait places on the context that a provider does not declare.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UndeclaredRequirement {
+    /// The provider trait whose `where` clause requires them (`Greeter`).
+    pub provider_trait: String,
+    /// The provider that does not declare them (`GreetHello`).
+    pub provider: String,
+    /// Each requirement, in the order in which the provider trait has them, which can differ from
+    /// that of the component's source.
+    pub requirements: Vec<Requirement>,
+}
+
+/// One requirement a provider does not declare.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Requirement {
+    /// The required trait, with its arguments (`HasName`, `TagFor<u32>`).
+    pub bound: String,
+    /// For an abstract-type component, the `#[use_type(…)]` spec that imports its type
+    /// (`HasErrorType.Error`); `None` for any other trait, which `#[uses(…)]` declares.
+    pub import: Option<String>,
+}
+
+/// The `[CGP-E036]` header naming the requirements the provider does not declare.
+pub fn plan_undeclared_requirement(undeclared: &UndeclaredRequirement) -> String {
+    let bounds: Vec<String> = undeclared
+        .requirements
+        .iter()
+        .map(|requirement| requirement.bound.clone())
+        .collect();
+    let pronoun = if bounds.len() == 1 { "it" } else { "them" };
+    format!(
+        "[{UNDECLARED_REQUIREMENT}] the provider trait `{}` requires {} of the context, but the provider `{}` does not declare {pronoun}",
+        undeclared.provider_trait,
+        quoted_list(&bounds),
+        undeclared.provider,
+    )
+}
+
+/// The `help`s naming the declarations: one `#[uses(…)]` for the traits it declares, and one
+/// `#[use_type(…)]` for the abstract types it imports.
+pub fn undeclared_requirement_helps(undeclared: &UndeclaredRequirement) -> Vec<String> {
+    let uses: Vec<&str> = undeclared
+        .requirements
+        .iter()
+        .filter(|requirement| requirement.import.is_none())
+        .map(|requirement| requirement.bound.as_str())
+        .collect();
+    let imports: Vec<&str> = undeclared
+        .requirements
+        .iter()
+        .filter_map(|requirement| requirement.import.as_deref())
+        .collect();
+    let mut helps = Vec::new();
+    match uses.len() {
+        0 => {}
+        1 => helps.push(format!(
+            "declare it as a dependency with `#[uses({})]`",
+            uses[0]
+        )),
+        _ => helps.push(format!(
+            "declare them as dependencies with `#[uses({})]`",
+            uses.join(", ")
+        )),
+    }
+    match imports.len() {
+        0 => {}
+        1 => helps.push(format!("import it with `#[use_type({})]`", imports[0])),
+        _ => helps.push(format!(
+            "import them with `#[use_type({})]`",
+            imports.join(", ")
+        )),
+    }
+    helps
+}
+
+/// Plans the requirements that a provider does not declare (`[CGP-E036]`), with a help for each
+/// kind of declaration.
+#[cgp_impl(new PlanUndeclaredRequirement)]
+impl ClassPlanner<UndeclaredRequirement> {
+    fn plan_class(&self, class: &UndeclaredRequirement) -> ClassPlan {
+        ClassPlan {
+            header: plan_undeclared_requirement(class),
+            notes: Vec::new(),
+            helps: undeclared_requirement_helps(class),
+        }
+    }
+
+    fn span_policy(&self, _class: &UndeclaredRequirement) -> SpanPolicy {
+        // The caret moves to the call of the macro that wrote the impl.
+        SpanPolicy::PrimaryCallSite
+    }
+}

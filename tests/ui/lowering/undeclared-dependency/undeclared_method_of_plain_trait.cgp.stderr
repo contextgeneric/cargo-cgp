@@ -1,0 +1,33 @@
+error[E0599]: the method `to_string` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:23:10
+   |
+23 |     self.to_string()
+   |          ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `__Context__: std::fmt::Display`
+           which is required by `__Context__: ToString`
+           `__Context__: std::fmt::Display`
+           which is required by `&__Context__: ToString`
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+
+error[E0599]: no associated function or constant named `default` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:29:23
+   |
+26 | #[cgp_impl(new GreetDefault)]
+   | ----------------------------- associated function or constant `default` not found for this type parameter
+...
+29 |         let _ = Self::default();
+   |                       ^^^^^^^ associated function or constant not found in `__Context__`
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+
+error[E0599]: no method named `weigh` found for reference `&__Context__` in the current scope
+  --> src/main.rs:41:14
+   |
+41 |         self.weigh()
+   |              ^^^^^ method not found in `&__Context__`
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+
+For more information about this error, try `rustc --explain E0599`.

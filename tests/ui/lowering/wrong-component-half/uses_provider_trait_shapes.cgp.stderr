@@ -1,0 +1,55 @@
+error[E0107]: [CGP-E037] `Mapper` is a provider trait and cannot be a `#[uses]` dependency; a dependency names its consumer trait `CanMap`
+  --> src/main.rs:38:18
+   |
+38 | #[uses(CanGreet, Mapper<u8, Output = u16>)]
+   |                  ^^^^^^
+   |
+   = help: name the consumer trait instead: `#[uses(CanMap<u8, Output = u16>)]` (not the provider trait `Mapper`)
+
+error[E0107]: [CGP-E037] `Greeter` is a provider trait and cannot be a `#[uses]` dependency; a dependency names its consumer trait `CanGreet`
+  --> src/main.rs:42:8
+   |
+42 | #[uses(Greeter)]
+   |        ^^^^^^^
+   |
+   = help: name the consumer trait instead: `#[uses(CanGreet)]` (not the provider trait `Greeter`)
+
+error[E0107]: [CGP-E037] `Greeter` is a provider trait and cannot be a `#[uses]` dependency; a dependency names its consumer trait `CanGreet`
+  --> src/main.rs:52:11
+   |
+52 |     Self: Greeter,
+   |           ^^^^^^^
+   |
+   = help: name the consumer trait instead: `#[uses(CanGreet)]` (not the provider trait `Greeter`)
+
+error[E0107]: trait takes 2 generic arguments but 3 generic arguments were supplied
+  --> src/main.rs:57:8
+   |
+57 | #[uses(AreaCalculator<u8, u16, u32>)]
+   |        ^^^^^^^^^^^^^^        ----- help: remove the unnecessary generic argument
+   |        |
+   |        expected 2 generic arguments
+   |
+note: trait defined here, with 2 generic parameters: `__Context__`, `Shape`
+  --> src/main.rs:25:17
+   |
+25 | #[cgp_component(AreaCalculator)]
+   | ----------------^^^^^^^^^^^^^^--
+26 | pub trait CanCalculateArea<Shape> {
+   |                            -----
+
+error[E0107]: missing generics for trait `AreaCalculator`
+  --> src/main.rs:61:8
+   |
+61 | #[uses(AreaCalculator)]
+   |        ^^^^^^^^^^^^^^ expected 2 generic arguments
+   |
+note: trait defined here, with 2 generic parameters: `__Context__`, `Shape`
+  --> src/main.rs:25:17
+   |
+25 | #[cgp_component(AreaCalculator)]
+   | ----------------^^^^^^^^^^^^^^--
+26 | pub trait CanCalculateArea<Shape> {
+   |                            -----
+
+For more information about this error, try `rustc --explain E0107`.

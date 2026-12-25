@@ -1,0 +1,82 @@
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:31:42
+   |
+25 |         <Self as HasScalarType>::$name
+   |                                  ----- due to this macro variable
+...
+31 | pub fn get_scalar(&self) -> scalar_path!(Scalr) {
+   |                                          ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:20:5
+   |
+20 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:20:5
+   |
+20 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+31 | pub fn get_scalar(&self) -> scalar_path!(Scalar) {
+   |                                              +
+help: maybe you meant this associated type
+   |
+31 | pub fn get_scalar(&self) -> scalar_path!(Scalar) {
+   |                                              +
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:31:42
+   |
+31 | pub fn get_scalar(&self) -> scalar_path!(Scalr) {
+   |                                          ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:20:5
+   |
+20 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:20:5
+   |
+20 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+31 | pub fn get_scalar(&self) -> scalar_path!(Scalar) {
+   |                                              +
+help: maybe you meant this associated type
+   |
+31 | pub fn get_scalar(&self) -> scalar_path!(Scalar) {
+   |                                              +
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:36:37
+   |
+25 |         <Self as HasScalarType>::$name
+   |                                  ----- due to this macro variable
+...
+36 |     fn value(&self) -> scalar_path!(Scalr);
+   |                                     ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:20:5
+   |
+20 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:20:5
+   |
+20 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+36 |     fn value(&self) -> scalar_path!(Scalar);
+   |                                         +
+help: maybe you meant this associated type
+   |
+36 |     fn value(&self) -> scalar_path!(Scalar);
+   |                                         +
+
+For more information about this error, try `rustc --explain E0576`.

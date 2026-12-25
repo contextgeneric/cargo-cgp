@@ -1,0 +1,23 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `CanBorrow<'text>` of the context, but the provider `GreetHello` does not declare it
+  --> src/main.rs:27:1
+   |
+27 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanBorrow<'text>)]`
+
+error[E0277]: the trait bound `for<'b> __Context__: CanBorrow<'b>` is not satisfied
+  --> src/main.rs:38:1
+   |
+38 | #[cgp_impl(new WaveHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanBorrow<'b>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Waver`
+  --> src/main.rs:33:10
+   |
+32 | #[cgp_component(Waver)]
+33 | #[extend(for<'b> CanBorrow<'b>)]
+   |          ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Waver`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

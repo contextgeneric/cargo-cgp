@@ -1,0 +1,34 @@
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:26:31
+   |
+26 |         Ok(text.parse::<u16>()?)
+   |                               ^
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_port` does not declare
+  --> src/main.rs:34:29
+   |
+34 |         text.parse::<u16>().raise_error()
+   |                             ^^^^^^^^^^^
+   |
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
+
+error[E0277]: `?` couldn't convert the error to `String`
+  --> src/main.rs:51:31
+   |
+51 |         Ok(text.parse::<u16>()?)
+   |                 --------------^ the trait `From<ParseIntError>` is not implemented for `String`
+   |                 |
+   |                 this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+   = help: `String` implements trait `From<T>`:
+             From<&String>
+             From<&mut str>
+             From<&str>
+             From<Box<str>>
+             From<Cow<'_, str>>
+             From<char>
+
+For more information about this error, try `rustc --explain E0277`.

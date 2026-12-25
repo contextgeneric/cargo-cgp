@@ -1,0 +1,17 @@
+error[E0107]: [CGP-E034] `CanLeave` is a consumer trait and cannot bound an inner provider; a higher-order provider imports its provider trait `Farewell`
+  --> src/main.rs:25:23
+   |
+25 | #[use_provider(Inner: CanLeave)]
+   |                       ^^^^^^^^
+   |
+   = help: name the provider trait in the bound, idiomatically `#[use_provider(… : Farewell)]` (not the consumer trait `CanLeave`)
+
+error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
+  --> src/main.rs:26:13
+   |
+26 | impl<Inner> CanGreet {
+   |             ^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
+
+For more information about this error, try `rustc --explain E0107`.

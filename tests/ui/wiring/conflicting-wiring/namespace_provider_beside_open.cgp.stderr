@@ -1,0 +1,12 @@
+error[E0119]: [CGP-E013] conflicting wiring: `App` wires component `GreeterComponent` directly, but it is redirected to `@GreeterComponent`
+  --> src/main.rs:39:14
+   |
+37 |         namespace Base;
+   |                   ---- first implementation here
+38 |
+39 |         open GreeterComponent;
+   |              ^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+   |
+   = help: wire the provider `GreetHello` with the key `@GreeterComponent`
+
+For more information about this error, try `rustc --explain E0119`.

@@ -1,0 +1,9 @@
+error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
+  --> src/main.rs:23:16
+   |
+23 |         Inner::weigh(self, Package)
+   |                ^^^^^
+   |
+   = help: import it with `#[use_provider(Inner: Weigher<Package>)]`
+
+For more information about this error, try `rustc --explain E0599`.

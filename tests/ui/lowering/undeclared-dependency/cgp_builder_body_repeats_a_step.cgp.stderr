@@ -1,0 +1,16 @@
+error[E0599]: no method named `build_config` found for type parameter `WithConfig` in the current scope
+  --> src/main.rs:49:25
+   |
+47 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => Built)]
+   |                              ---------- method `build_config` not found for this type parameter
+48 | pub fn build_twice(self) -> Built {
+49 |     self.build_config().build_config().build_database()
+   |                         ^^^^^^^^^^^^ method cannot be called on `WithConfig` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_config`, perhaps you need to restrict type parameter `WithConfig` with it:
+   |
+47 | #[use_builder(BuildConfig => WithConfig: BuildConfig, BuildDatabase => Built)]
+   |                                        +++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

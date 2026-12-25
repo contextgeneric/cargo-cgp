@@ -1,0 +1,155 @@
+//! Finding the wiring entry or the `#[cgp_impl]` header a name sits in.
+//!
+//! `delegate_components!` keeps the key and the value the user wrote as the spans of the generated
+//! `impl DelegateComponent<Key> for Context { type Delegate = Value; }`, and
+//! `#[cgp_impl(Provider)]` keeps the provider's span as the impl's `Self` type. A name that does
+//! not resolve carries no trace of the macro in its own span, so the position is read back from the
+//! HIR.
+
+use cargo_cgp_item_names::{
+    CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, PATH_CONS_TYPE,
+};
+use cargo_cgp_rustc_handle::{RustcFactTypes, is_cgp_item, same_range};
+use cargo_cgp_rustc_impls::local_trait_impls;
+use cargo_cgp_rustc_macro_impls::has_context_param;
+use cargo_cgp_wiring_names::{EntryKey, NameSlot};
+use rustc_hir::def::{DefKind, Res};
+use rustc_hir::{GenericArg, ImplItemKind, ItemKind, QPath, TyKind};
+use rustc_middle::ty::TyCtxt;
+use rustc_span::Span;
+use rustc_span::def_id::DefId;
+
+/// The places in the wiring entries and the `#[cgp_impl]` headers that are exactly the type at
+/// `span`: the trait argument or the `Delegate` type of a `DelegateComponent` impl (by `DefId`,
+/// from the `cgp-component` crate), a type inside the `@`-path of either, or the unresolved `Self`
+/// type of an impl declaring the reserved `__Context__` parameter.
+pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcFactTypes<'tcx>>> {
+    let mut slots: Vec<NameSlot<RustcFactTypes<'tcx>>> = Vec::new();
+    for local in local_trait_impls(tcx) {
+        let ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
+            continue;
+        };
+        let Some(header) = imp.of_trait else {
+            continue;
+        };
+        let impl_did = local.to_def_id();
+        let trait_path = header.trait_ref.path;
+        let is_wiring = trait_path.res.opt_def_id().is_some_and(|trait_did| {
+            is_cgp_item(
+                tcx,
+                trait_did,
+                DELEGATE_COMPONENT_TRAIT,
+                CGP_COMPONENT_CRATE,
+            )
+        });
+        if is_wiring {
+            let Some(key_ty) = trait_path
+                .segments
+                .last()
+                .and_then(|segment| segment.args)
+                .and_then(|args| {
+                    args.args.iter().find_map(|arg| match arg {
+                        GenericArg::Type(ty) => Some(ty.as_unambig_ty()),
+                        _ => None,
+                    })
+                })
+            else {
+                continue;
+            };
+            let key = entry_key(key_ty);
+            if same_range(key_ty.span, span) {
+                slots.push(NameSlot::<RustcFactTypes<'tcx>>::Key { key, impl_did });
+            }
+            let values =
+                imp.items
+                    .iter()
+                    .filter_map(|&item_id| match tcx.hir_impl_item(item_id).kind {
+                        ImplItemKind::Type(value) => Some(value),
+                        _ => None,
+                    });
+            if values.clone().any(|value| same_range(value.span, span)) {
+                slots.push(NameSlot::<RustcFactTypes<'tcx>>::Value { key, impl_did });
+            }
+            let paths = std::iter::once((key_ty, false)).chain(values.map(|value| (value, true)));
+            for (path, in_value) in paths {
+                if let Some(whole_segment) = path_segment_at(tcx, path, span, false) {
+                    slots.push(NameSlot::<RustcFactTypes<'tcx>>::Inside {
+                        key,
+                        impl_did,
+                        in_value,
+                        whole_segment,
+                    });
+                }
+            }
+        } else if has_context_param(tcx, local)
+            && same_range(imp.self_ty.span, span)
+            && matches!(imp.self_ty.kind, TyKind::Path(QPath::Resolved(None, path)) if path.res == Res::Err)
+        {
+            slots.push(NameSlot::<RustcFactTypes<'tcx>>::CgpImplProvider);
+        }
+    }
+    slots
+}
+
+/// The key `ty` of an entry, with what it names.
+fn entry_key<'tcx>(ty: &rustc_hir::Ty<'_>) -> EntryKey<RustcFactTypes<'tcx>> {
+    // A bare trait in a type position lowers to a trait object, or to a path in an edition that
+    // still accepts one.
+    let res = match ty.kind {
+        TyKind::TraitObject([bound], _) => Some(bound.trait_ref.path.res),
+        TyKind::Path(QPath::Resolved(None, path)) => Some(path.res),
+        _ => None,
+    };
+    let (item, trait_did): (Option<DefId>, Option<DefId>) = match res {
+        Some(Res::Def(DefKind::Trait, did)) => (None, Some(did)),
+        Some(Res::Def(_, did)) => (Some(did), None),
+        _ => (None, None),
+    };
+    EntryKey::<RustcFactTypes<'tcx>> {
+        item,
+        trait_did,
+        span: ty.span,
+    }
+}
+
+/// Whether the unresolved type at `span` sits inside the path spine of `ty`, a `PathCons` chain
+/// that `delegate_components!` builds from an `@`-path, and if so whether it is a whole segment of
+/// the path (the first argument of a `PathCons`) rather than nested in a segment's generic
+/// arguments. The macro gives the spine its own span and each segment the span the user wrote, so
+/// the unresolved type is found by its own span, as a path that resolves to nothing. `in_spine`
+/// says whether an enclosing type is already a `PathCons`.
+fn path_segment_at(
+    tcx: TyCtxt<'_>,
+    ty: &rustc_hir::Ty<'_>,
+    span: Span,
+    in_spine: bool,
+) -> Option<bool> {
+    let TyKind::Path(QPath::Resolved(None, path)) = ty.kind else {
+        return None;
+    };
+    if path.res == Res::Err && same_range(ty.span, span) {
+        return in_spine.then_some(false);
+    }
+    let is_spine = path
+        .res
+        .opt_def_id()
+        .is_some_and(|did| is_cgp_item(tcx, did, PATH_CONS_TYPE, CGP_BASE_TYPES_CRATE));
+    let args = path.segments.iter().filter_map(|segment| segment.args);
+    let mut types = args.flat_map(|args| args.args).filter_map(|arg| match arg {
+        GenericArg::Type(arg) => Some(arg.as_unambig_ty()),
+        _ => None,
+    });
+    let in_spine = in_spine || is_spine;
+    if is_spine && let Some(segment) = types.next() {
+        if let TyKind::Path(QPath::Resolved(None, segment_path)) = segment.kind
+            && segment_path.res == Res::Err
+            && same_range(segment.span, span)
+        {
+            return Some(true);
+        }
+        if let found @ Some(_) = path_segment_at(tcx, segment, span, in_spine) {
+            return found;
+        }
+    }
+    types.find_map(|arg| path_segment_at(tcx, arg, span, in_spine))
+}

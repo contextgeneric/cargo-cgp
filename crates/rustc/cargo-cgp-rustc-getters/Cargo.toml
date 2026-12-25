@@ -1,0 +1,28 @@
+[package]
+name         = "cargo-cgp-rustc-getters"
+description  = "Answers from the compiler what cargo-cgp asks about a CGP getter that returns its field by value."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-getters = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
+cargo-cgp-rustc-bodies = { workspace = true }
+cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-solver = { workspace = true }
+
+[dev-dependencies]
+# The compilation that a test of a reader runs.
+cargo-cgp-rustc-testing = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,22 @@
+error[E0207]: the lifetime parameter `'a` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:30:6
+   |
+30 | impl<'a> ShowImpl<String> {
+   |      ^^ unconstrained lifetime parameter
+
+error[E0207]: the lifetime parameter `'a` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:50:10
+   |
+50 |         <'a> GreeterComponent: GreetRef<'a>,
+   |          ^^ unconstrained lifetime parameter
+   |
+help: use the lifetime parameter `'a` in the `GreeterComponent` type and use it in the type definition
+   |
+36 ~ #[cgp_component(Greeter<'a>)]
+37 | pub trait CanGreet {
+...
+49 |     new ShopNamespace {
+50 ~         <'a> GreeterComponent<'a>: GreetRef<'a>,
+   |
+
+For more information about this error, try `rustc --explain E0207`.

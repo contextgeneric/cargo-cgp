@@ -1,0 +1,10 @@
+error[E0119]: [CGP-E012] conflicting wiring: `App` joins both `Base` and `Base`, but a target type in `delegate_components!` can join only one namespace
+  --> src/main.rs:42:19
+   |
+35 |         namespace Base;
+   |                   ---- first implementation here
+...
+42 |         namespace Base;
+   |                   ^^^^ conflicting implementation for `App`
+
+For more information about this error, try `rustc --explain E0119`.

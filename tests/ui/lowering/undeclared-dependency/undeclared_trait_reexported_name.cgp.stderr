@@ -1,0 +1,9 @@
+error[E0599]: [CGP-E030] the trait `CanTally` is used but not declared as a dependency
+  --> src/main.rs:19:10
+   |
+19 |     self.tally() * 2
+   |          ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Tally)]`
+
+For more information about this error, try `rustc --explain E0599`.

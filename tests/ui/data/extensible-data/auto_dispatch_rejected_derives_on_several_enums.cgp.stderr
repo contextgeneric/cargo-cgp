@@ -1,0 +1,37 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:32:5
+   |
+32 |     Rect { width: f64, height: f64 },
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: the variant `Edge` holds 2 unnamed fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Edge(Edge)`
+  --> src/main.rs:39:5
+   |
+39 |     Edge(f64, f64),
+   |     ^^^^^^^^^^^^^^
+
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:51:5
+   |
+51 |     Rect { width: f64, height: f64 },
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: [CGP-E003] `Slab` does not implement `HasExtractorRef`
+  --> src/main.rs:57:34
+   |
+57 |     let _ = Slab::Circle(Circle).area();
+   |                                  ^^^^
+   |
+   = note: root cause: [CGP-E123] `Slab` does not implement `HasExtractorRef`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Slab`
+             └─ [CGP-E123] `Slab` does not implement `HasExtractorRef`
+   = help: add `#[derive(ExtractField)]` to `Slab`
+
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:63:9
+   |
+63 |         Rect { width: f64, height: f64 },
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,33 @@
+error[E0119]: conflicting implementations of trait `DelegateComponent<Wrap<u64>>` for type `App`
+  --> src/main.rs:31:9
+   |
+30 |         <T> Wrap<T>: First,
+   |             ------- first implementation here
+31 |         Wrap<u64>: Second,
+   |         ^^^^^^^^^ conflicting implementation for `App`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<Wrap<u64>>` for type `Shop`
+  --> src/main.rs:40:13
+   |
+39 |         Wrap<u64>: Second,
+   |         --------- first implementation here
+40 |         <T> Wrap<T>: First,
+   |             ^^^^^^^ conflicting implementation for `Shop`
+
+error[E0119]: conflicting implementations of trait `GenericFirst<_>` for type `Wrap<u64>`
+  --> src/main.rs:48:9
+   |
+47 |         <T> Wrap<T>: First,
+   |             ------- first implementation here
+48 |         Wrap<u64>: Second,
+   |         ^^^^^^^^^ conflicting implementation for `Wrap<u64>`
+
+error[E0119]: conflicting implementations of trait `GenericLast<_>` for type `Wrap<u64>`
+  --> src/main.rs:56:13
+   |
+55 |         Wrap<u64>: Second,
+   |         --------- first implementation here
+56 |         <T> Wrap<T>: First,
+   |             ^^^^^^^ conflicting implementation for `Wrap<u64>`
+
+For more information about this error, try `rustc --explain E0119`.

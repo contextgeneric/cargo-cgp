@@ -1,0 +1,27 @@
+[package]
+name         = "cargo-cgp-leaf"
+description  = "The model of a resolved CGP failure: every root cause as one enum, and the failure with its class, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-bounds = { workspace = true }
+cargo-cgp-cause = { workspace = true }
+cargo-cgp-data = { workspace = true }
+cargo-cgp-dispatch = { workspace = true }
+cargo-cgp-errors = { workspace = true }
+cargo-cgp-fields = { workspace = true }
+cargo-cgp-partial = { workspace = true }
+cargo-cgp-providers = { workspace = true }
+cargo-cgp-wiring = { workspace = true }
+cgp = { workspace = true }
+
+[lints]
+workspace = true

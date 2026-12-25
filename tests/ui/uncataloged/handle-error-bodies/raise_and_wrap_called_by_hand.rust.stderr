@@ -1,0 +1,66 @@
+error[E0277]: the trait bound `__Context__: cgp::prelude::CanRaiseError<_>` is not satisfied
+  --> src/main.rs:20:28
+   |
+20 |         Err(error) => Err(<Self as CanRaiseError<_>>::raise_error(error)),
+   |                            ^^^^ the trait `ErrorRaiser<__Context__, _>` is not implemented for `__Context__`
+   |
+help: the trait `ErrorRaiser<__Context__, SourceError>` is conditionally implemented for `__Provider__`
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error.rs:10:1
+   |
+10 |   #[cgp_component(ErrorRaiser)]
+   |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^
+   | | |
+   | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserComponent>`
+   | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserComponent, _, _>`
+11 | | #[prefix(@cgp.core.error in DefaultNamespace)]
+12 | | #[derive_delegate(UseDelegate<SourceError>)]
+13 | | #[use_type(HasErrorType.Error)]
+14 | | pub trait CanRaiseError<SourceError> {
+   | |____________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<ErrorRaiserComponent>>::Delegate: ErrorRaiser<_, _>`
+   = note: required for `__Context__` to implement `cgp::prelude::CanRaiseError<_>`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: cgp::prelude::CanRaiseError<_>` is not satisfied
+  --> src/main.rs:28:27
+   |
+28 |         .map_err(|error| <Self as CanRaiseError<_>>::raise_error(error))
+   |                           ^^^^ the trait `ErrorRaiser<__Context__, _>` is not implemented for `__Context__`
+   |
+help: the trait `ErrorRaiser<__Context__, SourceError>` is conditionally implemented for `__Provider__`
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error.rs:10:1
+   |
+10 |   #[cgp_component(ErrorRaiser)]
+   |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^
+   | | |
+   | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserComponent>`
+   | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserComponent, _, _>`
+11 | | #[prefix(@cgp.core.error in DefaultNamespace)]
+12 | | #[derive_delegate(UseDelegate<SourceError>)]
+13 | | #[use_type(HasErrorType.Error)]
+14 | | pub trait CanRaiseError<SourceError> {
+   | |____________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<ErrorRaiserComponent>>::Delegate: ErrorRaiser<_, _>`
+   = note: required for `__Context__` to implement `cgp::prelude::CanRaiseError<_>`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0308]: mismatched types
+  --> src/main.rs:38:13
+   |
+37 |         Err(error) => Err(<Self as CanWrapError<String>>::wrap_error(
+   |                           ------------------------------------------ arguments to this function are incorrect
+38 |             error,
+   |             ^^^^^ expected associated type, found `ParseIntError`
+   |
+   = note: expected associated type `<__Context__ as cgp::prelude::HasErrorType>::Error`
+                       found struct `ParseIntError`
+   = help: consider constraining the associated type `<__Context__ as cgp::prelude::HasErrorType>::Error` to `ParseIntError` or calling a method that returns `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
+note: associated function defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error.rs:18:8
+   |
+14 | pub trait CanWrapError<Detail> {
+...
+18 |     fn wrap_error(error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

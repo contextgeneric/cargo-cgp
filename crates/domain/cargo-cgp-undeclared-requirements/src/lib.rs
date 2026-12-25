@@ -1,0 +1,51 @@
+#![doc = include_str!("../README.md")]
+// Every public item carries a doc line, which the crate's clippy and doc runs hold.
+#![warn(missing_docs)]
+
+mod code;
+mod definition_facts;
+mod enclosing_definition;
+mod misspelling_decision;
+mod requirement;
+mod requirement_decision;
+mod requirement_stage;
+mod signals;
+mod unimported;
+mod unimported_decision;
+mod unimported_memory;
+mod unimported_stage;
+mod use_type_misspelling;
+
+pub use code::{ABSTRACT_TYPE_NOT_IMPORTED, UNDECLARED_REQUIREMENT};
+pub use definition_facts::{
+    AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
+    BlanketImplListerComponent, CanListAssociatedItems, CanListBlanketImpls,
+    CanListContextParamImpls, CanListMethodOwners, CanListTraitRequirements, CanPrintContextBound,
+    CanReadPrecedingText, CanSearchTraits, ContextBoundPrinter, ContextBoundPrinterComponent,
+    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
+    MethodOwner, MethodOwnerLister, MethodOwnerListerComponent, PrecedingTextReader,
+    PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
+    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+};
+pub use enclosing_definition::{EnclosingDefinition, ImportableType};
+pub use misspelling_decision::{ClassifyUseTypeMisspelling, MeantAssociatedType};
+pub use requirement::{
+    PlanUndeclaredRequirement, Requirement, UndeclaredRequirement, plan_undeclared_requirement,
+    undeclared_requirement_helps,
+};
+pub use requirement_decision::{
+    ClassifyUndeclaredRequirement, DetectedUndeclaredRequirement, UnmetRequirement,
+    UnmetRequirements,
+};
+pub use requirement_stage::{ConvertUnresolvedType, IsExplainedByUse, UndeclaredRequirementStage};
+pub use signals::unresolved_assoc_type_in_text;
+pub use unimported::{
+    PlanUnimportedAbstractType, UnimportedAbstractType, plan_unimported_abstract_type,
+    unimported_abstract_type_help,
+};
+pub use unimported_decision::{
+    ClassifyUnimportedAbstractType, DetectedUnimportedAbstractType, ImportedTypeTrait,
+};
+pub use unimported_memory::{AbstractTypeUse, HasUnimportedMemory, UnimportedMemory};
+pub use unimported_stage::{DetectUnimported, UnimportedAbstractTypeStage};
+pub use use_type_misspelling::{UseTypeMisspelling, use_type_misspelling_help};

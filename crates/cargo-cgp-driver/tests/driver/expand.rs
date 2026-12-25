@@ -3,8 +3,8 @@
 //! Printing the expansion needs a live compiler, so only the flag handling is pinned here;
 //! the printing is exercised end to end.
 
-use cargo_cgp_driver::config::{EXPAND_FLAG, EXPAND_ITEM_FLAG};
 use cargo_cgp_driver::expand::take_expand_request;
+use cargo_cgp_handshake::{EXPAND_FLAG, EXPAND_ITEM_FLAG};
 
 fn args(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| s.to_string()).collect()

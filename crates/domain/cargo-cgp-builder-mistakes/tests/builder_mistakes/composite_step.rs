@@ -1,0 +1,26 @@
+//! Tests for the wording of a composite step called out of order (`[CGP-E072]`).
+
+use cargo_cgp_builder_mistakes::{
+    CompositeStepOutOfOrder, composite_step_out_of_order_help, plan_composite_step_out_of_order,
+};
+
+// Property: for all m: CompositeStepOutOfOrder, the header names m.step, m.input, and m.producer
+//   each once and in that role, and the help names m.producer as the step to call first.
+// The input and the producer differ from the step in every role, so a swapped field shows.
+#[test]
+fn the_out_of_order_step_names_its_input_and_the_step_that_produces_it() {
+    let model = CompositeStepOutOfOrder {
+        step: "build_database".to_owned(),
+        input: "WithConfig".to_owned(),
+        producer: "build_config".to_owned(),
+    };
+    assert_eq!(
+        plan_composite_step_out_of_order(&model),
+        "[CGP-E072] the builder step `build_database` runs on `WithConfig`, the output of \
+         `build_config` in the chain that `#[use_builder]` declares",
+    );
+    assert_eq!(
+        composite_step_out_of_order_help(&model),
+        "call `build_config` first, as the chain declares",
+    );
+}

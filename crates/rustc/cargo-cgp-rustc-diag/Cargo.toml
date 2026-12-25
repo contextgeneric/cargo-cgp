@@ -1,0 +1,30 @@
+[package]
+name         = "cargo-cgp-rustc-diag"
+description  = "Reads and edits a diagnostic of the compiler for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-candidate-list = { workspace = true }
+cargo-cgp-missing-field = { workspace = true }
+cargo-cgp-plan = { workspace = true }
+cargo-cgp-postprocess = { workspace = true }
+cargo-cgp-signals = { workspace = true }
+cargo-cgp-text-pass = { workspace = true }
+
+[dev-dependencies]
+cargo-cgp-resugar-text = { workspace = true }
+cargo-cgp-strip-paths = { workspace = true }
+# The source map that the tests build spans over.
+cargo-cgp-rustc-testing = { workspace = true }
+
+[lints]
+workspace = true

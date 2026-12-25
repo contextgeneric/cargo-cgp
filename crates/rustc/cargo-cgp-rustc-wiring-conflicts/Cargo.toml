@@ -1,0 +1,32 @@
+[package]
+name         = "cargo-cgp-rustc-wiring-conflicts"
+description  = "Answers from the compiler what cargo-cgp asks about wiring entries that collide."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
+cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-impls = { workspace = true }
+cargo-cgp-rustc-keys = { workspace = true }
+cargo-cgp-rustc-macro-impls = { workspace = true }
+cargo-cgp-rustc-namespaces = { workspace = true }
+cargo-cgp-wiring-conflicts = { workspace = true }
+
+[dev-dependencies]
+cargo-cgp-rustc-wiring-entries = { workspace = true }
+cargo-cgp-wiring-key = { workspace = true }
+# The compilation that a test of a reader runs.
+cargo-cgp-rustc-testing = { workspace = true }
+
+[lints]
+workspace = true

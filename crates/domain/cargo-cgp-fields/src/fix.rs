@@ -1,0 +1,37 @@
+//! The facts that causes in a struct's field carry for their `help`s alone, which are not part of a
+//! cause's identity.
+
+use cargo_cgp_borrow_shape::BorrowShape;
+
+/// What a missing field's `help`s can name. It rides on a [`Field`](crate::Field) but is not part
+/// of the leaf's identity, which [`CauseIdentity`](cargo_cgp_cause::CauseIdentity) gives without
+/// it. So one missing field reached through requirements that state its type differently stays one
+/// cause, and [`CanReconcileCause`](cargo_cgp_cause::CanReconcileCause) keeps only what every route
+/// agrees on.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct FieldFix {
+    /// Whether adding the field is confirmed to fix the cause: its struct implements `HasField` for
+    /// another field, so it derives it. A struct with no `HasField` impl may lack the derive too.
+    pub confirmed: bool,
+    /// The type the requirement gives the field (the `f64` of
+    /// `HasField<Symbol!("height"), Value = f64>`), or `None` when no requirement states a concrete
+    /// one.
+    pub ty: Option<String>,
+    /// A field the struct carries whose name is a likely slip of the missing one (`similar_name` in
+    /// `cargo-cgp-similar`), such as `first_name` for `frist_name`.
+    pub similar: Option<String>,
+    /// The `Index<N>` tag of the tuple field the missing field's name is the position of, when the
+    /// struct is a tuple struct and the tag was written as `Symbol!("N")`.
+    pub index_tag: Option<String>,
+}
+
+/// What a `help` names for a [`CopiedFieldNotCopy`](crate::CopiedFieldNotCopy): the borrowed form
+/// of the field's type, and whether `CloneField` serves it. It is carried for the `help` and is not
+/// part of the leaf's identity.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct CopiedFieldFix {
+    /// The borrowed form of the field's type.
+    pub borrow: BorrowShape,
+    /// Whether the solver confirms that the field's type is `Clone`, so `CloneField` reads it.
+    pub clone: bool,
+}

@@ -1,0 +1,72 @@
+error[E0277]: the trait bound `__Context__: HasField<Symbol!("name")>` is not satisfied
+  --> src/main.rs:34:19
+   |
+34 |     type Output = Named<Self>;
+   |                   ^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol!("name")>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+19 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:23:21
+   |
+23 | pub struct Named<T: HasName>(pub T);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol!("name")>` is not satisfied
+  --> src/main.rs:36:23
+   |
+36 |     fn make(&self) -> Option<Self::Output> {
+   |                       ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol!("name")>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+19 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:23:21
+   |
+23 | pub struct Named<T: HasName>(pub T);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol!("name")>` is not satisfied
+  --> src/main.rs:37:9
+   |
+37 |         None
+   |         ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol!("name")>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+19 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:23:21
+   |
+23 | pub struct Named<T: HasName>(pub T);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E036] the provider trait `AgedMaker` requires `HasAge` of the context, but the provider `MakeAged` does not declare it
+  --> src/main.rs:54:1
+   |
+54 | #[cgp_impl(new MakeAged)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasAge)]`
+
+For more information about this error, try `rustc --explain E0277`.

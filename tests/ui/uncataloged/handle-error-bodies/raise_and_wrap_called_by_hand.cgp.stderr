@@ -1,0 +1,26 @@
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_port` does not declare
+  --> src/main.rs:20:28
+   |
+20 |         Err(error) => Err(<Self as CanRaiseError<_>>::raise_error(error)),
+   |                            ^^^^
+   |
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_level` does not declare
+  --> src/main.rs:28:27
+   |
+28 |         .map_err(|error| <Self as CanRaiseError<_>>::raise_error(error))
+   |                           ^^^^
+   |
+   = help: list the type in the attribute, as `#[handle_error(E)]`, or name it at the call, as `.raise_error::<E>()`
+
+error[E0308]: [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `ParseIntError`
+  --> src/main.rs:38:13
+   |
+38 |             error,
+   |             ^^^^^
+   |
+   = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error::<ParseIntError>(…)`
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

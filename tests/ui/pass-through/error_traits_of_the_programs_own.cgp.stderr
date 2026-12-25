@@ -1,0 +1,54 @@
+error[E0277]: `?` couldn't convert the error to `<Context as own::HasErrorType>::Error`
+  --> src/main.rs:38:31
+   |
+38 |         Ok(text.parse::<u16>()?)
+   |                 --------------^ the trait `From<ParseIntError>` is not implemented for `<Context as own::HasErrorType>::Error`
+   |                 |
+   |                 this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+37 |     fn parse_port(&self, text: &str) -> Result<u16, Error> where <Context as own::HasErrorType>::Error: From<ParseIntError> {
+   |                                                            ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `Context: own::CanRaiseError<_>` is not satisfied
+  --> src/main.rs:44:30
+   |
+44 | impl<Context> PortParser for Context {
+   |                              ^^^^^^^ the trait `own::CanRaiseError<_>` is not implemented for `Context`
+   |
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:19:5
+   |
+19 |     pub trait CanRaiseError<Source>: HasErrorType {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+  --> src/main.rs:61:17
+   |
+56 |   impl<Context> PortParser for Context {
+   |  ______________________________-
+57 | |     fn parse_port(&self, text: &str) -> Result<u16, Error> {
+58 | |         match text.parse::<u16>() {
+59 | |             Ok(port) => Ok(port),
+60 | |             Err(error) => Err(<Self as own::CanWrapError<&'static str>>::wrap_error(
+   | |___________________________________________________________________________________- arguments to this function are incorrect
+61 |                   error, "port",
+   |                   ^^^^^ expected associated type, found `ParseIntError`
+   |
+   = note: expected associated type `<Context as own::HasErrorType>::Error`
+                       found struct `ParseIntError`
+note: associated function defined here
+  --> src/main.rs:24:12
+   |
+23 |     pub trait CanWrapError<Detail>: HasErrorType {
+24 |         fn wrap_error(error: Self::Error, detail: Detail) -> Self::Error;
+   |            ^^^^^^^^^^ ------------------
+help: consider constraining the associated type `<Context as own::HasErrorType>::Error` to `ParseIntError`
+   |
+54 | #[use_type(own::HasErrorType<Error = ParseIntError>.Error)]
+   |                             +++++++++++++++++++++++
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

@@ -1,0 +1,30 @@
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: String` twice for `App`
+  --> src/main.rs:53:1
+   |
+53 | // check_components! {
+54 | ||     App {
+55 | ||         ShowerComponent: u8,
+   | ||_______________________- first implementation here
+56 | |          [ShowerComponent, PricerComponent]: [String, u8],
+   | |_________________________^ conflicting implementation for `App`
+   |
+   = help: remove one of the two `ShowerComponent: String` entries
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `Shop`
+  --> src/main.rs:71:13
+   |
+71 | //             check_components! {
+72 | ||                 $context {
+73 | ||                     ShowerComponent: u8,
+   | ||___________________________________- first implementation here
+74 | |                      ShowerComponent: u8,
+   | |____________________________________^ conflicting implementation for `Mall`
+...
+82 |    show_and_check!(Shop, Mall);
+   |    --------------------------- in this macro invocation
+   |
+   = help: remove one of the two `ShowerComponent: u8` entries
+   = note: this error originates in the macro `check_components` which comes from the expansion of the macro `show_and_check` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.

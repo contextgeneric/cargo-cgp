@@ -1,0 +1,12 @@
+error[E0277]: [CGP-E002] `ShowText` implements `Shower` only with `T = String`, not `T = ()`
+  --> src/main.rs:35:23
+   |
+35 |     #[check_providers(ShowText)]
+   |                       ^^^^^^^^
+   |
+   = note: root cause: [CGP-E127] `ShowText` implements `Shower` only with `T = String`, not `T = ()`
+           this is required through the dependency chain:
+             [CGP-E102] provider trait impl `Shower<()>` with context `App` for provider `ShowText`
+             └─ [CGP-E127] `ShowText` implements `Shower` only with `T = String`, not `T = ()`
+
+For more information about this error, try `rustc --explain E0277`.

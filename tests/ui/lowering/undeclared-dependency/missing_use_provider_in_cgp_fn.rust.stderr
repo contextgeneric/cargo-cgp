@@ -1,0 +1,33 @@
+error[E0599]: no method named `area` found for type parameter `Inner` in the current scope
+  --> src/main.rs:26:12
+   |
+25 | pub fn doubled_area<Inner>(&self) -> f64 {
+   |                     ----- associated function or constant `area` not found for this type parameter
+26 |     Inner::area(self) * 2.0
+   |            ^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `area`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+25 | pub fn doubled_area<Inner: AreaCalculator</* __Context__ */>>(&self) -> f64 {
+   |                          +++++++++++++++++++++++++++++++++++
+25 | pub fn doubled_area<Inner: CanCalculateArea>(&self) -> f64 {
+   |                          ++++++++++++++++++
+
+error[E0599]: no method named `shape_area` found for type parameter `Inner` in the current scope
+  --> src/main.rs:31:12
+   |
+30 | pub fn doubled_shape_area<Inner, Shape>(&self, shape: &Shape) -> f64 {
+   |                           ----- associated function or constant `shape_area` not found for this type parameter
+31 |     Inner::shape_area(self, shape) * 2.0
+   |            ^^^^^^^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `shape_area`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+30 | pub fn doubled_shape_area<Inner: CanCalculateShapeArea</* Shape */>, Shape>(&self, shape: &Shape) -> f64 {
+   |                                ++++++++++++++++++++++++++++++++++++
+30 | pub fn doubled_shape_area<Inner: ShapeAreaCalculator</* __Context__, Shape */>, Shape>(&self, shape: &Shape) -> f64 {
+   |                                +++++++++++++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.
