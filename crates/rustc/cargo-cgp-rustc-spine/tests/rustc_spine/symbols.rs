@@ -2,7 +2,7 @@
 
 use cargo_cgp_facts::CanDecodeSymbol as _;
 
-use crate::driver::subject::with_subject;
+use crate::rustc_spine::support::with_subject;
 
 /// Check that the compiler's context decodes `ty`, a type as a source writes it, to `expected`.
 ///

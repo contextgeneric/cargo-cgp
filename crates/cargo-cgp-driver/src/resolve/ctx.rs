@@ -38,6 +38,7 @@ use cargo_cgp_rustc_handle::{
     ReadContextArgument, ReadDefSpan, ReadRangeOfSpan, ReadSourceMap, ReadTraitGenerics,
     RecognizeParamByKind,
 };
+use cargo_cgp_rustc_spine::{DecodeSymbolFromTy, RecognizeNilByDefId, SplitPathCons};
 use cargo_cgp_walk::HasResolveCache;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -48,15 +49,14 @@ use rustc_span::def_id::DefId;
 
 use crate::resolve::cache::{RustcCache, RustcWalkTypes};
 use crate::resolve::query::{
-    AskSolver, AskSolverUnder, DecodeSymbolFromTy, DescribeKeyByShortestPath, DescribeKeyTrimmed,
-    FindOwnerAmongImpls, ListEntriesFromImpls, ListImplsBySpan, MatchImplHeader, NameMethodOfStep,
-    NormalizeProjection, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased, ReadAbstractTypeImpls,
-    ReadCallsFromHir, ReadConsumerBlanket, ReadContextParam, ReadDelegateItem, ReadFirstVariant,
-    ReadImplClauses, ReadImplTraitRef, ReadMarkerSupertrait, ReadProviderBlanket,
-    ReadProviderGenerics, ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt,
-    RecognizeNamespaceByImpls, RecognizeNilByDefId, RecognizeRedirectLookup, RenderRedirectPath,
-    ResolveForwarding, SearchConsumerBlankets, SearchModules, SearchProviderBlankets,
-    SearchTraitsWithMethod, SkipObligationBinder, SplitPathCons,
+    AskSolver, AskSolverUnder, DescribeKeyByShortestPath, DescribeKeyTrimmed, FindOwnerAmongImpls,
+    ListEntriesFromImpls, ListImplsBySpan, MatchImplHeader, NameMethodOfStep, NormalizeProjection,
+    PrintErasedTy, PrintTyTrimmed, PrintTyUnerased, ReadAbstractTypeImpls, ReadCallsFromHir,
+    ReadConsumerBlanket, ReadContextParam, ReadDelegateItem, ReadFirstVariant, ReadImplClauses,
+    ReadImplTraitRef, ReadMarkerSupertrait, ReadProviderBlanket, ReadProviderGenerics,
+    ReadWalkName, RecognizeByExpansion, RecognizeLocalAdt, RecognizeNamespaceByImpls,
+    RecognizeRedirectLookup, RenderRedirectPath, ResolveForwarding, SearchConsumerBlankets,
+    SearchModules, SearchProviderBlankets, SearchTraitsWithMethod, SkipObligationBinder,
 };
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the

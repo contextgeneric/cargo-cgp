@@ -5,12 +5,12 @@ use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_FIELD_CRATE, CONS_TYPE, EITHER_TYPE, FIELD_TYPE, NIL_TYPE, VOID_TYPE,
 };
 use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
+use cargo_cgp_rustc_spine::{decode_index, decode_symbol, is_nil};
 use cargo_cgp_shape::{ShapeTag, render_enum_shape, render_struct_shape};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
 use crate::resolve::label::fold_empty_lists;
-use crate::resolve::query::{decode_index, decode_symbol, is_nil};
 
 /// Render a type to its dependency-tree form, resugaring CGP's list and sum spines, anchored by
 /// `DefId`, to `Product!`, `Sum!`, `Struct!`, or `Enum!`, with a standalone empty list written by

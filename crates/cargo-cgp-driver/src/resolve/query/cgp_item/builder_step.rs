@@ -10,12 +10,11 @@ use cargo_cgp_item_names::{
     IS_FIELD_BUILDER_STEP_TRAIT, IS_RECORD_BUILDER_STEP_TRAIT, VALUE_ASSOC,
 };
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, is_cgp_item};
+use cargo_cgp_rustc_spine::decode_symbol;
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::def_id::DefId;
-
-use crate::resolve::query::decode_symbol;
 
 /// The marker of the builder step that `def_id` names, or `None` for any other trait. A builder
 /// step's trait has one of `cgp-field`'s three builder-step markers among its supertraits. The

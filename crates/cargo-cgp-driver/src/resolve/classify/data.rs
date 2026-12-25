@@ -21,13 +21,14 @@ use cargo_cgp_item_names::{
 };
 use cargo_cgp_partial::{Marker, PartialKind};
 use cargo_cgp_rustc_handle::{HasTcx, find_cgp_trait, is_cgp_item};
+use cargo_cgp_rustc_spine::{decode_index, decode_symbol};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
 
 use crate::resolve::classify::similar_variant;
 use crate::resolve::data::{is_data_trait, marker, read_partial};
-use crate::resolve::query::{builder_steps_setting, decode_index, decode_symbol};
+use crate::resolve::query::builder_steps_setting;
 
 /// Recognizes each operation's trait by its definition, and reads the bound's arguments.
 #[cgp_impl(new ReadDataTraitBound)]
