@@ -62,10 +62,11 @@ These are the questions:
   provider only looks the entry up elsewhere.
 - **Contexts:** `CanRecognizeContext` asks whether a type can have wiring of its own, so that a
   requirement on it is followed there.
-- **Nodes that it has met:** `CanEraseLifetimes` leaves out what two equal requirements may differ
-  in. `CanFingerprint` gives a short stand-in for a requirement, by which the walk notices that it
-  meets one again. `CanBuildNodeKey` gives the key by which the walk keeps what it found below a
-  requirement for one context.
+- **Nodes that it has met:** `CanEraseLifetimes` leaves the lifetimes out of a requirement, so the
+  walk notices that it meets one again also when a lifetime differs. `CanBuildNodeKey` gives the key
+  by which the walk keeps what it found below a requirement for one context. `CanFingerprint` gives a
+  short stand-in for a requirement, by which the walk tells whether a result that it kept went
+  through a requirement that it is now below.
 - **Types that nothing settles:** `CanRecognizeOpenType` asks whether a requirement is on a type
   that a call leaves open, and `CanRecognizeTypeError` whether it is on one that another error
   spoiled.
