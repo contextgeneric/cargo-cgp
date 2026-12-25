@@ -33,7 +33,7 @@ pub mod body_call_types {
         Param(DefId),
         /// The `Self` of an impl, which is given.
         ImplSelf(DefId),
-        /// Another path that names a definition, such as a struct or an associated type.
+        /// Another path that names a definition, such as a struct or a type alias.
         Definition,
         /// Any other type, such as a primitive or a reference.
         Other,
@@ -227,9 +227,9 @@ pub trait CanPrintTraitBound {
     /// bound writes it: `CanFormatPair<(u32, u64)>`. A parameter without an argument stands by its
     /// name.
     ///
-    /// Each name is without its path, and a definition that its crate makes public under another
-    /// name has that one. The last arguments are left out where they equal the defaults of their
-    /// parameters.
+    /// Each name is without its path. A definition of another crate that is public there under a
+    /// new name alone has that name. Arguments at the end are left out where they equal the
+    /// defaults of their parameters.
     ///
     /// Precondition: each parameter of the trait is a type.
     fn print_trait_bound(&self, trait_did: DefId, arguments: &[Option<Ty>]) -> String;
