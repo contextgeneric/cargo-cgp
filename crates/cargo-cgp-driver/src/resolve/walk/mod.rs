@@ -3,8 +3,7 @@
 //! `cargo-cgp-walk` has the recursion, over the facts that its context answers. Here, `entry`
 //! starts it at an obligation and folds what it finds into a `Resolved`. `identity`, `machinery`,
 //! `open_lookup`, and `unsettled` answer what the walk alone asks of the compiler, and
-//! `fact_wiring` wires these answers. The other readers behind them are in crates of their own, and
-//! in the [labels](crate::resolve::label).
+//! `fact_wiring` wires these answers. The other readers behind them are in crates of their own.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/walk.md`.
 

@@ -1,13 +1,12 @@
 //! The hop that a requirement reads as, and the requirements without one.
 
 use cargo_cgp_cause::{DepNode, Subject};
-use cargo_cgp_driver::resolve::label::trait_generics;
 use cargo_cgp_facts::CanResolveProjection as _;
+use cargo_cgp_rustc_labels::trait_generics;
 use cargo_cgp_walk::CanLabelObligation as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::subject::{trait_named, with_subject};
-use crate::driver::walked::{clause, unknown};
+use crate::rustc_labels::support::{clause, trait_named, unknown, with_subject};
 
 /// `App` has wiring, and `Plain` has none. `GreetHello` provides `Greeter`, and `CanLend` takes a
 /// lifetime.

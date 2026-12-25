@@ -45,6 +45,5 @@ pub mod undeclared_traits;
 pub mod walk_children;
 pub mod walk_facts;
 pub mod walk_guards;
-pub mod walk_labels;
 pub mod walked;
 pub mod wiring_names;

@@ -3,10 +3,10 @@
 //! [`plan_resolved`](cargo_cgp_diagnosis_plan::PlanResolved::plan_resolved). See
 //! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md`.
 //!
-//! A resolver module imports only modules earlier in this order: `cache` and `ctx`; `label`;
-//! `classify`; `walk`; `anchors`, what an anchor is; `call_site`; `anchor`; `overflow`; and
-//! `anchor_list`, the ordered list of the [`Anchors`]. Below all of them are the crates of readers
-//! under `crates/rustc/`, which import nothing of the driver, and which the readers in
+//! A resolver module imports only modules earlier in this order: `cache` and `ctx`; `classify`;
+//! `walk`; `anchors`, what an anchor is; `call_site`; `anchor`; `overflow`; and `anchor_list`, the
+//! ordered list of the [`Anchors`]. Below all of them are the crates of readers under
+//! `crates/rustc/`, which import nothing of the driver, and which the readers in
 //! [`detect`](crate::detect) share.
 
 pub mod anchor;
@@ -16,7 +16,6 @@ pub mod cache;
 pub mod call_site;
 pub mod classify;
 mod ctx;
-pub mod label;
 mod overflow;
 pub mod walk;
 

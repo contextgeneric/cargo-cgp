@@ -6,6 +6,7 @@ use cargo_cgp_facts::CallTrait;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_rustc_exprs::{declared_binding_ty, local_binding, peel_hir_refs};
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_labels::label_for;
 use cargo_cgp_rustc_method_traits::traits_with_method;
 use cargo_cgp_rustc_render::render_ty;
 use cgp::prelude::*;
@@ -14,7 +15,6 @@ use rustc_hir::{self as hir, QPath};
 use rustc_middle::ty::{self, Upcast as _};
 
 use crate::resolve::call_site::MethodCall;
-use crate::resolve::label::label_for;
 
 /// The cause of a consumer-method call whose receiver is a binding typed by a type parameter of
 /// the enclosing item (`context.greet()` for `context: &Context` in `fn run<Context>`), when the
