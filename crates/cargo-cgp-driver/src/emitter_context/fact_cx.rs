@@ -55,11 +55,11 @@ use crate::detect::{
     ReadImplsWithContextParam, ReadMethodsAround, ReadMisusedDependency, ReadOwnGenerics,
     ReadParamBounds, ReadProjectionClauses, ReadReceiverBinding, ReadSlotsFromHir,
     ReadSourceBefore, ReadTextBeforeImpl, ReadTraitClauses, ReadTriggerOfTableParam, ReadUseItems,
-    RecognizeBlanketByImpls, RecognizeBuilderExpansion, RecognizeByMacroDefinition,
-    RecognizeCheckMacroDefinition, RecognizeEntryTraits, RecognizeIsProviderFor,
-    RecognizeRedirectLookup, ScanLocalEnums, SearchDefinitions, SearchMarkerImpls,
-    SearchProviderTraits, SearchTraitFunctions, SearchTraits, UnifyCallWithSignature,
-    WalkForParams,
+    ReadWalkClauses, RecognizeBlanketByImpls, RecognizeBuilderExpansion,
+    RecognizeByMacroDefinition, RecognizeCheckMacroDefinition, RecognizeEntryTraits,
+    RecognizeIsProviderFor, RecognizeRedirectLookup, ScanLocalEnums, SearchDefinitions,
+    SearchMarkerImpls, SearchProviderTraits, SearchTraitFunctions, SearchTraits,
+    UnifyCallWithSignature, WalkBoundRecognizerComponent, WalkForParams,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::ResolveCache;
@@ -126,6 +126,7 @@ delegate_components! {
         CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
         OutputTraitListerComponent: ReadProjectionClauses,
         LocalEnumListerComponent: ScanLocalEnums,
+        WalkBoundRecognizerComponent: ReadWalkClauses,
         ReceiverTypeReaderComponent: ReadReceiverBinding,
         TypeParamNamerComponent: NameParamByKind,
         ImplParamFinderComponent: FindAmongImplGenerics,
@@ -189,6 +190,7 @@ check_components! {
         CompositeImplRecognizerComponent,
         OutputTraitListerComponent,
         LocalEnumListerComponent,
+        WalkBoundRecognizerComponent,
         ReceiverTypeReaderComponent,
         TypeParamNamerComponent,
         ImplParamFinderComponent,

@@ -12,6 +12,7 @@ mod check_tables;
 mod composite_step;
 mod conflict;
 mod definition;
+mod dispatch_overlaps;
 mod entry_generics;
 mod getter_copy;
 mod orphan;
@@ -21,7 +22,7 @@ mod undeclared;
 mod wiring_name;
 
 pub use ambiguous_names::ambiguous_type_names;
-pub use auto_dispatch_overlap::classify_auto_dispatch_overlap;
+pub use auto_dispatch_overlap::ReadWalkClauses;
 pub use body_mistake::{
     detect_log_field_not_log_value, detect_question_mark_on_foreign_error, detect_untyped_raise,
     detect_wrap_foreign_error,
@@ -33,6 +34,7 @@ pub use check_tables::{
 pub use composite_step::*;
 pub use conflict::{CompareKeysByUnifying, DescribeLookupTrait, RecognizeIsProviderFor};
 pub use definition::*;
+pub use dispatch_overlaps::*;
 pub use entry_generics::{
     DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
     ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, RecognizeRedirectLookup,
