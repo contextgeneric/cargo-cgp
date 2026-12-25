@@ -85,6 +85,7 @@ cargo-cgp-rustc-render = { workspace = true }
 cargo-cgp-rustc-solver = { workspace = true }
 cargo-cgp-rustc-spine = { workspace = true }
 cargo-cgp-rustc-wired-types = { workspace = true }
+cargo-cgp-rustc-wiring = { workspace = true }
 cargo-cgp-rustc-wiring-entries = { workspace = true }
 # The text crates that the driver calls itself, each of a single subject.
 cargo-cgp-byte-range = { workspace = true }

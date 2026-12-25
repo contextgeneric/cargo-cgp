@@ -2,7 +2,7 @@
 
 use cargo_cgp_wiring::{CanDecideMissingRoute as _, RoutingHint};
 
-use crate::driver::subject::with_subject;
+use crate::rustc_wiring::support::with_subject;
 
 /// `Logger` registers a path in `DefaultNamespace`, and `Encoder` registers none. `ShopNs` routes
 /// neither, and `ChildNs` inherits `DefaultNamespace`. The tables differ in what they join.

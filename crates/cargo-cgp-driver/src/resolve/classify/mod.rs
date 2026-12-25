@@ -18,7 +18,6 @@ mod field;
 mod fix;
 mod known;
 mod leaf;
-mod namespace_lookup;
 mod printed_bound;
 mod reportable;
 
@@ -29,6 +28,5 @@ pub use error_kind::*;
 pub use field::*;
 pub use fix::*;
 pub use known::*;
-pub use namespace_lookup::*;
 pub use printed_bound::*;
 pub use reportable::*;

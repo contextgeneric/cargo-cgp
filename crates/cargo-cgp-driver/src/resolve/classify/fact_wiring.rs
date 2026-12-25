@@ -42,6 +42,9 @@ use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_render::RenderTyWithMacros;
+use cargo_cgp_rustc_wiring::{
+    CompareWithoutLifetimes, ReadBoundOfJoin, ReadLookupOfBound, SearchRegistrations, SpellPathCons,
+};
 use cargo_cgp_wiring::{
     NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
     RegisteredPathFinderComponent, SegmentComparerComponent,
@@ -50,17 +53,16 @@ use cgp::prelude::*;
 
 use crate::resolve::classify::{
     AskSolverForClone, AskSolverForFormat, AskWithProvider, CompareDeclaredNames,
-    CompareKeyDefinitions, CompareVariantNames, CompareWithoutLifetimes, DecodeTag, FindToOptional,
-    LookUpCounterpart, LookUpImplsOfKind, MatchOneArgument, NameTraitOfObligation,
-    PrintFoldedBound, ReadAdaptingImpls, ReadBoundOfJoin, ReadBuilderTarget, ReadConstraintOfImpl,
-    ReadCopyClause, ReadDataTraitBound, ReadDeclaredKind, ReadDelegateBound, ReadFieldDeclaration,
-    ReadHasFieldBound, ReadIsProviderFor, ReadKnownObligation, ReadLookupOfBound, ReadOwnedGetter,
-    ReadRaiserDelegate, ReadRaiserObligation, ReadRequiredMapper, ReadStructKind,
-    ReadTuplePosition, ReadUnexpandedImpl, ReadUseDynObligation, ReadVariantNames,
-    RecognizeByDefinition, RecognizeByWalkImpl, RecognizeDeadEndByOwnImpl, RecognizeFundamental,
-    RecognizeTableInParent, RecognizeUseContextByDefId, SearchAsDynImpl, SearchBuilderSteps,
-    SearchDerefImpls, SearchEveryTrait, SearchNamedFields, SearchProviderForImpls,
-    SearchRegistrations, SearchTraitItems, SpellPathCons,
+    CompareKeyDefinitions, CompareVariantNames, DecodeTag, FindToOptional, LookUpCounterpart,
+    LookUpImplsOfKind, MatchOneArgument, NameTraitOfObligation, PrintFoldedBound,
+    ReadAdaptingImpls, ReadBuilderTarget, ReadConstraintOfImpl, ReadCopyClause, ReadDataTraitBound,
+    ReadDeclaredKind, ReadDelegateBound, ReadFieldDeclaration, ReadHasFieldBound,
+    ReadIsProviderFor, ReadKnownObligation, ReadOwnedGetter, ReadRaiserDelegate,
+    ReadRaiserObligation, ReadRequiredMapper, ReadStructKind, ReadTuplePosition,
+    ReadUnexpandedImpl, ReadUseDynObligation, ReadVariantNames, RecognizeByDefinition,
+    RecognizeByWalkImpl, RecognizeDeadEndByOwnImpl, RecognizeFundamental, RecognizeTableInParent,
+    RecognizeUseContextByDefId, SearchAsDynImpl, SearchBuilderSteps, SearchDerefImpls,
+    SearchEveryTrait, SearchNamedFields, SearchProviderForImpls, SearchTraitItems,
 };
 use crate::resolve::ctx::RustcCx;
 

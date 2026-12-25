@@ -6,7 +6,7 @@ use cargo_cgp_wiring::{
     WiredSegment,
 };
 
-use crate::driver::subject::with_subject;
+use crate::rustc_wiring::support::with_subject;
 
 /// `Keyed` has an entry for a component and one for a type, `Pathed` one for a path, and `Joined`
 /// joins a namespace. `Loose<u8>` and `Tight` each lack the style's segment in one key, beside
