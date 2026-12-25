@@ -9,7 +9,7 @@ use cgp::prelude::*;
 use crate::config::{RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
 use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
 use crate::launch::driver_path::DriverLocation;
-use crate::launch::dylib::{DYLIB_PATH_VAR, extended_dylib_path};
+use crate::launch::dylib::{CanExtendDylibPath, DYLIB_PATH_VAR};
 use crate::launch::preflight::{
     PreflightFailure, failure_message, judge_driver_answer, toolchain_failure,
 };
@@ -20,7 +20,7 @@ use crate::toolchain::CanReadRustcVersion;
 /// reuses it rather than discovering it again). `driver` is the located driver and `toolchain`
 /// the effective pinned toolchain. Any failure is an error worded by [`failure_message`].
 #[cgp_fn(CanRunPreflight)]
-#[uses(CanReadRustcVersion, CanFindSysroot, CanRunProcess)]
+#[uses(CanReadRustcVersion, CanFindSysroot, CanExtendDylibPath, CanRunProcess)]
 pub fn run_preflight(&self, driver: &DriverLocation, toolchain: &str) -> anyhow::Result<PathBuf> {
     let fail = |failure: PreflightFailure| {
         anyhow!(failure_message(&failure, toolchain, driver, TOOL_VERSION))
@@ -42,7 +42,10 @@ pub fn run_preflight(&self, driver: &DriverLocation, toolchain: &str) -> anyhow:
     let request = ProcessRequest::new(&driver.path)
         .env(RUSTUP_TOOLCHAIN_ENV, toolchain)
         .env(SYSROOT_ENV, &sysroot)
-        .env(DYLIB_PATH_VAR, extended_dylib_path(&sysroot.join("lib"))?)
+        .env(
+            DYLIB_PATH_VAR,
+            self.extended_dylib_path(&sysroot.join("lib"))?,
+        )
         .args(["--version"]);
 
     let output = self

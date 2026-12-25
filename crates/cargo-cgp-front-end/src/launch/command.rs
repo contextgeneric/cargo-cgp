@@ -1,14 +1,12 @@
 //! Building the request for the wrapped cargo that both diagnostic subcommands run.
 
-use std::env;
-
 use cargo_cgp_handshake::{NO_MANAGE_ENV, SYSROOT_ENV};
 use cgp::prelude::*;
 
 use crate::config::{DRIVER_BIN, RUSTUP_TOOLCHAIN_ENV, WORKSPACE_WRAPPER_ENV};
-use crate::effect::ProcessRequest;
+use crate::effect::{CanReadEnv, CanReadEnvText, ProcessRequest};
 use crate::launch::driver_path::CanFindDriver;
-use crate::launch::dylib::{DYLIB_PATH_VAR, extended_dylib_path};
+use crate::launch::dylib::{CanExtendDylibPath, DYLIB_PATH_VAR};
 use crate::launch::invocation::cargo_invocation;
 use crate::launch::preflight::CanRunPreflight;
 use crate::launch::sysroot::CanFindSysroot;
@@ -25,7 +23,10 @@ use crate::toolchain::CanReadPinnedToolchain;
     CanFindSysroot,
     CanReadPinnedToolchain,
     CanRunPreflight,
-    CanChooseTargetDir
+    CanChooseTargetDir,
+    CanExtendDylibPath,
+    CanReadEnv,
+    CanReadEnvText
 )]
 pub fn wrapped_cargo(
     &self,
@@ -34,7 +35,7 @@ pub fn wrapped_cargo(
     tool_cargo_args: &[String],
     tool_rustc_args: &[String],
 ) -> anyhow::Result<ProcessRequest> {
-    let managed = env::var_os(NO_MANAGE_ENV).is_none();
+    let managed = self.env_var(NO_MANAGE_ENV).is_none();
     let driver = self.driver_path(DRIVER_BIN)?;
 
     // Resolve the sysroot and, when managing, the toolchain to force. The preflight
@@ -44,7 +45,7 @@ pub fn wrapped_cargo(
         let sysroot = self.run_preflight(&driver, &toolchain)?;
         (sysroot, Some(toolchain))
     } else {
-        let rustc = env::var("RUSTC").unwrap_or_else(|_| "rustc".to_owned());
+        let rustc = self.env_text_or("RUSTC", "rustc");
         (self.sysroot(&rustc, None)?, None)
     };
 
@@ -52,14 +53,17 @@ pub fn wrapped_cargo(
     // rustc), exactly as `cargo clippy` does with `clippy-driver`. A wrapper of the user's own in
     // the same variable cannot run as well, so the user is told.
     if let Some(warning) =
-        workspace_wrapper_warning(env::var_os(WORKSPACE_WRAPPER_ENV).as_deref(), &driver.path)
+        workspace_wrapper_warning(self.env_var(WORKSPACE_WRAPPER_ENV).as_deref(), &driver.path)
     {
         eprintln!("{warning}");
     }
     let mut request = ProcessRequest::new("cargo")
         .env(WORKSPACE_WRAPPER_ENV, &driver.path)
         .env(SYSROOT_ENV, &sysroot)
-        .env(DYLIB_PATH_VAR, extended_dylib_path(&sysroot.join("lib"))?);
+        .env(
+            DYLIB_PATH_VAR,
+            self.extended_dylib_path(&sysroot.join("lib"))?,
+        );
 
     // Force the pinned nightly so the whole build runs under the compiler the driver
     // embeds, whatever the project pins. Skipped in unmanaged mode.

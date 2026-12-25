@@ -20,8 +20,8 @@ mod update;
 pub use args::{strip_subcommand, utf8_args};
 pub use config::PINNED_TOOLCHAIN;
 pub use effect::{
-    CanRunProcess, OutputMode, ProcessOutput, ProcessRequest, ProcessRunner,
-    ProcessRunnerComponent, RunOsProcess,
+    CanReadEnv, CanReadEnvText, CanRunProcess, EnvReader, EnvReaderComponent, OutputMode,
+    ProcessOutput, ProcessRequest, ProcessRunner, ProcessRunnerComponent, ReadOsEnv, RunOsProcess,
 };
 pub use exit::exit_code;
 pub use expand::{

@@ -9,6 +9,9 @@ use std::ffi::{OsStr, OsString};
 use std::path::Path;
 
 use anyhow::Context;
+use cgp::prelude::*;
+
+use crate::effect::CanReadEnv;
 
 /// The variable the platform's dynamic loader searches for the driver's compiler libraries.
 #[cfg(target_os = "macos")]
@@ -22,8 +25,10 @@ pub const DYLIB_PATH_VAR: &str = "LD_LIBRARY_PATH";
 
 /// The front end's own dynamic-library search path with `dir` in front, for a program that has to
 /// load `librustc_driver` from the sysroot.
-pub fn extended_dylib_path(dir: &Path) -> anyhow::Result<OsString> {
-    let existing = env::var_os(DYLIB_PATH_VAR);
+#[cgp_fn(CanExtendDylibPath)]
+#[uses(CanReadEnv)]
+pub fn extended_dylib_path(&self, dir: &Path) -> anyhow::Result<OsString> {
+    let existing = self.env_var(DYLIB_PATH_VAR);
     dylib_search_path(dir, existing.as_deref())
 }
 

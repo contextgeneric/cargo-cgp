@@ -7,13 +7,14 @@ use std::io::ErrorKind;
 use cgp::prelude::*;
 
 use crate::config::{PINNED_TOOLCHAIN, TOOLCHAIN_ENV};
-use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
+use crate::effect::{CanReadEnvText, CanRunProcess, OutputMode, ProcessRequest};
 
 /// The toolchain cargo-cgp manages: the [`TOOLCHAIN_ENV`] override if set, else the
 /// [`PINNED_TOOLCHAIN`] baked in at build time.
 #[cgp_fn(CanReadPinnedToolchain)]
+#[uses(CanReadEnvText)]
 pub fn pinned_toolchain(&self) -> String {
-    std::env::var(TOOLCHAIN_ENV).unwrap_or_else(|_| PINNED_TOOLCHAIN.to_owned())
+    self.env_text_or(TOOLCHAIN_ENV, PINNED_TOOLCHAIN)
 }
 
 /// Why `CanReadRustcVersion` could not read a toolchain's compiler.
