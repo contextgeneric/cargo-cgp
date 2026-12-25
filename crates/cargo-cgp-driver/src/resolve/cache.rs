@@ -83,8 +83,8 @@ impl SubResult {
 }
 
 /// A `StableHash` fingerprint of an already region-erased obligation *alone* (no context), used for
-/// the subtree reachable sets and the ancestor-disjointness check: the context is constant within a
-/// walk, so it need not enter these fingerprints.
+/// the subtree reachable sets and the ancestor-disjointness check. The cycle guard compares
+/// obligations without their contexts too, so both take the same ones for repeats.
 pub fn pred_fingerprint<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitClause<'tcx>) -> Fingerprint {
     tcx.with_stable_hashing_context(|mut hcx| {
         let mut hasher = StableHasher::new();

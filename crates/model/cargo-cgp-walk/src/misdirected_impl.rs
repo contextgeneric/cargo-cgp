@@ -19,11 +19,15 @@ pub trait CanReadMisdirectedImpl {
     /// it to serve another type than itself. The type has no impl of that trait for any of its
     /// arguments, and exactly one `#[cgp_impl]` impl of the component's consumer trait that is
     /// generic over its context and over lifetimes alone. That impl is for the type with the
-    /// arguments that `obligation` gives it.
+    /// arguments that `obligation` gives it. The arguments of the two traits are not compared, so
+    /// an impl of `CanShow<u8>` answers for `CanShow<u16>` too.
     fn misdirected_obligations(&self, obligation: Obligation) -> Option<Vec<Obligation>>;
 
     /// An associated type that such an impl requires to be another type than it is, or `None` when
     /// there is none, or no such impl. Among several, it is the one that
     /// [`CanFindProjectionMismatch`](crate::CanFindProjectionMismatch) would choose.
+    ///
+    /// Precondition: the context of `obligation` holds no lifetime that a `for<'a>` around it
+    /// introduces, since the solver cannot be asked about such a type.
     fn misdirected_mismatch(&self, obligation: Obligation) -> Option<ProjectionMismatch>;
 }
