@@ -3,8 +3,7 @@
 use cargo_cgp_builder_mistakes::{CanListOutputTraits as _, CanRecognizeCompositeImpl as _};
 use cargo_cgp_facts::{CanListBoundedTypes as _, CanNameItem as _};
 
-use crate::driver::subject::trait_named;
-use crate::driver::undeclared_traits::{impl_of, with_items};
+use crate::rustc_builder_mistakes::support::{trait_named, with_items};
 
 /// A context with two steps.
 const APP: &str = "
@@ -74,7 +73,8 @@ fn a_type_is_given_by_the_bounds_that_set_it() {
             fn go(&self) {}
         }";
     with_items(items, |cx, _| {
-        let impl_did = impl_of(cx, "Go", "Holder<A, B, C>");
+        let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, "Go"));
+        let impl_did = impls.next().expect("the trait has an impl");
         let types = |name: &str| cx.types_bounded_by(impl_did, trait_named(cx.tcx, name));
         let given = |ty| {
             let traits = cx.output_traits(impl_did, ty);

@@ -22,6 +22,7 @@ use cargo_cgp_entry_generics::{
 use cargo_cgp_facts::MisusedDependencyRecognizerComponent;
 use cargo_cgp_getters::{CopiedReturnListerComponent, CopyCheckerComponent};
 use cargo_cgp_rejected_derives::LocalEnumListerComponent;
+use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
 use cargo_cgp_rustc_check_tables::{
     CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckSupertrait,
     RecognizeCheckMacroDefinition,
@@ -73,12 +74,11 @@ use crate::detect::{
     FindAmongImplGenerics, FindConsumerOfMarker, FindFirstUse, ListImplementors, PrintAsCompiler,
     PrintBoundOnSelf, PrintTraitRefTrimmed, ReadAliasKind, ReadAssociatedItems, ReadBlanketImpls,
     ReadHeaderFromHir, ReadImplsWithContextParam, ReadLogKeyConsts, ReadLogValueCasts,
-    ReadMatchOverCall, ReadMethodsAround, ReadOwnGenerics, ReadProjectionClauses,
-    ReadQualifiedCalls, ReadRaiseClauses, ReadReceiverBinding, ReadSignatureOutput,
-    ReadSlotsFromHir, ReadSourceBefore, ReadTextBeforeImpl, ReadTraitClauses, ReadTryDesugarings,
-    ReadUseItems, ReadWalkClauses, RecognizeBlanketByImpls, RecognizeBuilderExpansion,
-    RecognizeErrorTraitByCrate, ScanLocalEnums, SearchDefinitions, SearchProviderTraits,
-    SearchTraitFunctions, SearchTraits, UnifyCallWithSignature,
+    ReadMatchOverCall, ReadMethodsAround, ReadOwnGenerics, ReadQualifiedCalls, ReadRaiseClauses,
+    ReadReceiverBinding, ReadSignatureOutput, ReadSlotsFromHir, ReadSourceBefore,
+    ReadTextBeforeImpl, ReadTraitClauses, ReadTryDesugarings, ReadUseItems, ReadWalkClauses,
+    RecognizeBlanketByImpls, RecognizeErrorTraitByCrate, ScanLocalEnums, SearchDefinitions,
+    SearchProviderTraits, SearchTraitFunctions, SearchTraits, UnifyCallWithSignature,
 };
 use crate::resolve::RustcCx;
 use crate::resolve::cache::RustcCache;

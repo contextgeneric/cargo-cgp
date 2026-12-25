@@ -238,6 +238,7 @@ dependencies = [
  "cargo-cgp-rustc-bodies",
  "cargo-cgp-rustc-borrow-shape",
  "cargo-cgp-rustc-bounds",
+ "cargo-cgp-rustc-builder-mistakes",
  "cargo-cgp-rustc-builder-steps",
  "cargo-cgp-rustc-call-anchors",
  "cargo-cgp-rustc-check-anchors",
@@ -579,6 +580,19 @@ dependencies = [
  "cargo-cgp-rustc-partial",
  "cargo-cgp-rustc-render",
  "cargo-cgp-rustc-spine",
+ "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-builder-mistakes"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-builder-mistakes",
+ "cargo-cgp-facts",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-impls",
+ "cargo-cgp-rustc-macro-impls",
  "cargo-cgp-rustc-testing",
  "cgp",
 ]

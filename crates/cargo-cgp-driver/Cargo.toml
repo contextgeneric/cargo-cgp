@@ -67,6 +67,7 @@ cargo-cgp-rustc-blanket-traits = { workspace = true }
 cargo-cgp-rustc-bodies = { workspace = true }
 cargo-cgp-rustc-borrow-shape = { workspace = true }
 cargo-cgp-rustc-bounds = { workspace = true }
+cargo-cgp-rustc-builder-mistakes = { workspace = true }
 cargo-cgp-rustc-builder-steps = { workspace = true }
 cargo-cgp-rustc-call-anchors = { workspace = true }
 cargo-cgp-rustc-check-anchors = { workspace = true }
