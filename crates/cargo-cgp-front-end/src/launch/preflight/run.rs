@@ -1,15 +1,15 @@
 //! Gathering the facts a preflight decides on.
 
 use std::path::PathBuf;
-use std::process::Command;
 
 use anyhow::anyhow;
 use cargo_cgp_handshake::SYSROOT_ENV;
 use cgp::prelude::*;
 
 use crate::config::{RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
+use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
 use crate::launch::driver_path::DriverLocation;
-use crate::launch::dylib::prepend_dylib_path;
+use crate::launch::dylib::{DYLIB_PATH_VAR, extended_dylib_path};
 use crate::launch::preflight::{
     PreflightFailure, failure_message, judge_driver_answer, toolchain_failure,
 };
@@ -20,7 +20,7 @@ use crate::toolchain::CanReadRustcVersion;
 /// reuses it rather than discovering it again). `driver` is the located driver and `toolchain`
 /// the effective pinned toolchain. Any failure is an error worded by [`failure_message`].
 #[cgp_fn(CanRunPreflight)]
-#[uses(CanReadRustcVersion, CanFindSysroot)]
+#[uses(CanReadRustcVersion, CanFindSysroot, CanRunProcess)]
 pub fn run_preflight(&self, driver: &DriverLocation, toolchain: &str) -> anyhow::Result<PathBuf> {
     let fail = |failure: PreflightFailure| {
         anyhow!(failure_message(&failure, toolchain, driver, TOOL_VERSION))
@@ -39,20 +39,22 @@ pub fn run_preflight(&self, driver: &DriverLocation, toolchain: &str) -> anyhow:
     // Does the driver run and match? Running `--version` under the check's own environment
     // is both a load test (a driver built against another nightly cannot find its
     // `librustc_driver` here and fails to launch) and a version handshake.
-    let mut command = Command::new(&driver.path);
-    command.env(RUSTUP_TOOLCHAIN_ENV, toolchain);
-    command.env(SYSROOT_ENV, &sysroot);
-    prepend_dylib_path(&mut command, &sysroot.join("lib"))?;
-    command.arg("--version");
+    let request = ProcessRequest::new(&driver.path)
+        .env(RUSTUP_TOOLCHAIN_ENV, toolchain)
+        .env(SYSROOT_ENV, &sysroot)
+        .env(DYLIB_PATH_VAR, extended_dylib_path(&sysroot.join("lib"))?)
+        .args(["--version"]);
 
-    let output = command.output().map_err(|error| {
-        fail(PreflightFailure::DriverDidNotStart {
-            error: error.to_string(),
-        })
-    })?;
+    let output = self
+        .run_process(&request, OutputMode::Capture)
+        .map_err(|error| {
+            fail(PreflightFailure::DriverDidNotStart {
+                error: error.to_string(),
+            })
+        })?;
 
     judge_driver_answer(
-        output.status.success(),
+        output.success,
         &output.stdout,
         &output.stderr,
         TOOL_VERSION,

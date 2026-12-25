@@ -1,21 +1,25 @@
 //! The isolated target directory a wrapped build uses.
 
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
 
 use cgp::prelude::*;
 
 use crate::config::{CHECK_TARGET_DIR, CHECK_TARGET_SUBDIR, RUSTUP_TOOLCHAIN_ENV};
+use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
 use crate::launch::forwarded_flag::{
     forwarded_config, forwarded_manifest_path, forwards_target_dir,
 };
 
 /// The target directory the tool chooses for a wrapped command, or `None` when the caller forwarded
-/// a `--target-dir`; `wrapped` is the command whose toolchain the query runs under. See
+/// a `--target-dir`; `wrapped` is the request whose toolchain the query runs under. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
 #[cgp_fn(CanChooseTargetDir)]
 #[uses(CanAskTargetDir)]
-pub fn default_target_dir(&self, wrapped: &Command, forwarded_args: &[String]) -> Option<PathBuf> {
+pub fn default_target_dir(
+    &self,
+    wrapped: &ProcessRequest,
+    forwarded_args: &[String],
+) -> Option<PathBuf> {
     if forwards_target_dir(forwarded_args) {
         return None;
     }
@@ -39,25 +43,22 @@ pub fn parse_target_directory(metadata_json: &str) -> Option<PathBuf> {
     value.get("target_directory")?.as_str().map(PathBuf::from)
 }
 
-/// Ask cargo, through `cargo metadata --no-deps` under the wrapped command's toolchain, for the
+/// Ask cargo, through `cargo metadata --no-deps` under the wrapped request's toolchain, for the
 /// target directory of the package the forwarded arguments select; any failure is `None`. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
 #[cgp_fn(CanAskTargetDir)]
+#[uses(CanRunProcess)]
 pub fn cargo_target_directory(
     &self,
-    wrapped: &Command,
+    wrapped: &ProcessRequest,
     forwarded_args: &[String],
 ) -> Option<PathBuf> {
-    let mut command = Command::new("cargo");
-    command.args(metadata_query_args(forwarded_args));
-    if let Some((_, Some(toolchain))) = wrapped
-        .get_envs()
-        .find(|(key, _)| *key == RUSTUP_TOOLCHAIN_ENV)
-    {
-        command.env(RUSTUP_TOOLCHAIN_ENV, toolchain);
+    let mut request = ProcessRequest::new("cargo").args(metadata_query_args(forwarded_args));
+    if let Some(toolchain) = wrapped.env_value(RUSTUP_TOOLCHAIN_ENV) {
+        request = request.env(RUSTUP_TOOLCHAIN_ENV, toolchain);
     }
-    let output = command.stderr(Stdio::null()).output().ok()?;
-    if !output.status.success() {
+    let output = self.run_process(&request, OutputMode::Capture).ok()?;
+    if !output.success {
         return None;
     }
     parse_target_directory(&String::from_utf8_lossy(&output.stdout))

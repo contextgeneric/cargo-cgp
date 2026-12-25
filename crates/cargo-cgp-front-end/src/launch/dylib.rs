@@ -7,7 +7,6 @@
 use std::env;
 use std::ffi::{OsStr, OsString};
 use std::path::Path;
-use std::process::Command;
 
 use anyhow::Context;
 
@@ -21,12 +20,11 @@ pub const DYLIB_PATH_VAR: &str = "PATH";
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub const DYLIB_PATH_VAR: &str = "LD_LIBRARY_PATH";
 
-/// Prepend `dir` to the dynamic-library search path of `command`, preserving any existing
-/// value, so the spawned driver can load `librustc_driver` from the sysroot.
-pub fn prepend_dylib_path(command: &mut Command, dir: &Path) -> anyhow::Result<()> {
+/// The front end's own dynamic-library search path with `dir` in front, for a program that has to
+/// load `librustc_driver` from the sysroot.
+pub fn extended_dylib_path(dir: &Path) -> anyhow::Result<OsString> {
     let existing = env::var_os(DYLIB_PATH_VAR);
-    command.env(DYLIB_PATH_VAR, dylib_search_path(dir, existing.as_deref())?);
-    Ok(())
+    dylib_search_path(dir, existing.as_deref())
 }
 
 /// The search path with `dir` in front of the `existing` entries. An error when `dir` cannot be

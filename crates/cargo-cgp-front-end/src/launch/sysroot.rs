@@ -1,25 +1,28 @@
 //! Discovering the toolchain sysroot.
 
 use std::path::PathBuf;
-use std::process::Command;
 
 use anyhow::{Context, bail};
 use cgp::prelude::*;
 
+use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
 use crate::report::quoted_output;
 
 /// Query a toolchain's sysroot by running `rustc --print sysroot`, through `rustup run <toolchain>`
 /// when `toolchain` is `Some`, so the driver gets the pinned sysroot; see
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
 #[cgp_fn(CanFindSysroot)]
+#[uses(CanRunProcess)]
 pub fn sysroot(&self, rustc: &str, toolchain: Option<&str>) -> anyhow::Result<PathBuf> {
     let (program, args) = sysroot_command(rustc, toolchain);
-    let output = Command::new(program)
-        .args(args)
-        .output()
+    let output = self
+        .run_process(
+            &ProcessRequest::new(program).args(args),
+            OutputMode::Capture,
+        )
         .with_context(|| format!("failed to run `{rustc} --print sysroot`"))?;
 
-    if !output.status.success() {
+    if !output.success {
         // Include the compiler's own stderr: when this probe fails it is almost never
         // rustc rejecting the query but the process failing to start, and the reason is
         // only ever in that stream. A dynamic-loader failure is the archetype: it exits
@@ -38,7 +41,7 @@ pub fn sysroot(&self, rustc: &str, toolchain: Option<&str>) -> anyhow::Result<Pa
     Ok(PathBuf::from(path.trim()))
 }
 
-/// The program and arguments `CanFindSysroot` runs: `<rustc> --print sysroot`, through
+/// The program and arguments [`CanFindSysroot`] runs: `<rustc> --print sysroot`, through
 /// `rustup run <toolchain>` when a toolchain is forced.
 pub fn sysroot_command(rustc: &str, toolchain: Option<&str>) -> (String, Vec<String>) {
     let print = ["--print", "sysroot"].map(str::to_owned);

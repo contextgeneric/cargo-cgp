@@ -5,12 +5,12 @@ use std::env;
 use std::ffi::OsString;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use anyhow::{Context, bail};
 use cgp::prelude::*;
 
 use crate::config::{DRIVER_CRATE, RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
+use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
 use crate::report::{INSTALL_RUSTUP_HELP, status, warning};
 use crate::toolchain::CanReadPinnedToolchain;
 
@@ -47,11 +47,13 @@ pub fn run_setup(&self) -> anyhow::Result<i32> {
 /// Install the toolchain with the components the driver needs, via rustup. Idempotent:
 /// rustup makes it a no-op when the toolchain and components are already present.
 #[cgp_fn(CanInstallToolchain)]
+#[uses(CanRunProcess)]
 pub fn install_toolchain(&self, toolchain: &str) -> anyhow::Result<()> {
-    let status = Command::new("rustup")
+    let request = ProcessRequest::new("rustup")
         .args(["toolchain", "install", toolchain])
-        .args(["-c", "rustc-dev", "-c", "llvm-tools"])
-        .status()
+        .args(["-c", "rustc-dev", "-c", "llvm-tools"]);
+    let output = self
+        .run_process(&request, OutputMode::PassThrough)
         .map_err(|e| {
             if e.kind() == ErrorKind::NotFound {
                 anyhow::anyhow!(
@@ -63,8 +65,11 @@ pub fn install_toolchain(&self, toolchain: &str) -> anyhow::Result<()> {
             }
         })?;
 
-    if !status.success() {
-        bail!("`rustup toolchain install {toolchain}` failed ({status})");
+    if !output.success {
+        bail!(
+            "`rustup toolchain install {toolchain}` failed ({})",
+            output.status
+        );
     }
     Ok(())
 }
@@ -73,17 +78,21 @@ pub fn install_toolchain(&self, toolchain: &str) -> anyhow::Result<()> {
 /// the front-end. `cargo install` is idempotent here: it exits successfully (a no-op) when
 /// that exact version is already installed, and replaces an older one when it is not.
 #[cgp_fn(CanInstallDriver)]
-#[uses(CanChooseInstallRoot)]
+#[uses(CanChooseInstallRoot, CanRunProcess)]
 pub fn install_driver(&self, toolchain: &str) -> anyhow::Result<()> {
     let root = self.install_root();
-    let status = Command::new("cargo")
+    let request = ProcessRequest::new("cargo")
         .env(RUSTUP_TOOLCHAIN_ENV, toolchain)
-        .args(driver_install_args(TOOL_VERSION, root.as_deref()))
-        .status()
+        .args(driver_install_args(TOOL_VERSION, root.as_deref()));
+    let output = self
+        .run_process(&request, OutputMode::PassThrough)
         .context("failed to run `cargo install` for the driver (is cargo on PATH?)")?;
 
-    if !status.success() {
-        bail!("installing {DRIVER_CRATE} {TOOL_VERSION} failed ({status})");
+    if !output.success {
+        bail!(
+            "installing {DRIVER_CRATE} {TOOL_VERSION} failed ({})",
+            output.status
+        );
     }
     Ok(())
 }

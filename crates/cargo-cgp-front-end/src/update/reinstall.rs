@@ -1,13 +1,12 @@
 //! Reinstalling the front-end and handing off to its new `setup`.
 
 use std::path::Path;
-use std::process::Command;
 
 use anyhow::{Context, bail};
 use cgp::prelude::*;
 
 use crate::config::FRONTEND_CRATE;
-use crate::exit::exit_code;
+use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
 
 /// Reinstall the front-end from crates.io at exactly `version`. The version is named because a
 /// bare `cargo install` picks the newest *stable* release, which is the wrong target for a
@@ -15,19 +14,21 @@ use crate::exit::exit_code;
 /// and this fails; we translate that into the manual commands the user can run from a shell
 /// where `cargo-cgp` is not running.
 #[cgp_fn(CanReinstallFrontEnd)]
+#[uses(CanRunProcess)]
 pub fn reinstall_frontend(&self, version: &str) -> anyhow::Result<()> {
-    let status = Command::new("cargo")
-        .args(frontend_install_args(version))
-        .status()
+    let request = ProcessRequest::new("cargo").args(frontend_install_args(version));
+    let output = self
+        .run_process(&request, OutputMode::PassThrough)
         .context("failed to run `cargo install` (is cargo on PATH?)")?;
 
-    if !status.success() {
+    if !output.success {
         bail!(
-            "`cargo install {FRONTEND_CRATE} --version {version} --locked` failed ({status})\n\n\
+            "`cargo install {FRONTEND_CRATE} --version {version} --locked` failed ({})\n\n\
              note: on Windows the running executable is locked and cannot be replaced in place\n\
              help: from a shell where cargo-cgp is not running, update by hand with:\n\
              \x20   cargo install {FRONTEND_CRATE} --version {version} --locked\n\
-             \x20   cargo cgp setup"
+             \x20   cargo cgp setup",
+            output.status
         );
     }
     Ok(())
@@ -45,10 +46,11 @@ pub fn frontend_install_args(version: &str) -> Vec<String> {
 /// at, read before the reinstall; the binary there is now the new version (cargo replaced the
 /// file), so its `setup` knows the new pinned toolchain.
 #[cgp_fn(CanRunNewSetup)]
+#[uses(CanRunProcess)]
 pub fn run_new_setup(&self, exe: &Path) -> anyhow::Result<i32> {
-    let status = Command::new(exe)
-        .arg("setup")
-        .status()
+    let request = ProcessRequest::new(exe).args(["setup"]);
+    let output = self
+        .run_process(&request, OutputMode::PassThrough)
         .context("failed to run the updated `cargo cgp setup`")?;
-    Ok(exit_code(status))
+    Ok(output.code)
 }

@@ -13,23 +13,35 @@ it. This crate does that work. It holds the four subcommands: `check` and `expan
 the driver, `setup` installs the driver and its compiler, and `update` moves the whole tool to a
 newer release.
 
-The `cargo-cgp` binary runs the subcommand that its arguments name, and prints the error when one
-comes back:
+Each subcommand is a function over a context, and the context decides how a program is run. The
+`cargo-cgp` binary has a context that starts real programs. A context can also answer by itself,
+which lets a function run without a compiler. This one stands in for `rustc`:
 
 ```rust
-use cargo_cgp_front_end::{CanDispatch, error_report, strip_subcommand};
+use std::io;
+use std::path::Path;
 
-struct FrontEnd;
+use cargo_cgp_front_end::{
+    CanFindSysroot, CanRunProcess, OutputMode, ProcessOutput, ProcessRequest,
+};
 
-// Cargo runs `cargo cgp chekc` as `cargo-cgp cgp chekc`.
-let args = strip_subcommand(["cargo-cgp", "cgp", "chekc"].map(String::from), "cgp");
-let error = FrontEnd.dispatch(&args).unwrap_err();
-assert_eq!(
-    error_report(&error),
-    "error: no such command: `chekc`
+struct FakeCompiler;
 
-help: the commands are `check`, `expand`, `setup`, and `update`"
-);
+impl CanRunProcess for FakeCompiler {
+    fn run_process(&self, request: &ProcessRequest, _: OutputMode) -> io::Result<ProcessOutput> {
+        assert_eq!(request.args, ["--print", "sysroot"]);
+        Ok(ProcessOutput {
+            success: true,
+            code: 0,
+            status: "exit status: 0".into(),
+            stdout: b"/toolchains/nightly\n".to_vec(),
+            stderr: Vec::new(),
+        })
+    }
+}
+
+let sysroot = FakeCompiler.sysroot("rustc", None).unwrap();
+assert_eq!(sysroot, Path::new("/toolchains/nightly"));
 ```
 
 The crate links no compiler internals, so it builds on stable Rust 1.96 or newer. The driver needs

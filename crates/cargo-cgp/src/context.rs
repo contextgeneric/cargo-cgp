@@ -4,6 +4,7 @@ use std::env::JoinPathsError;
 use std::io;
 use std::string::FromUtf8Error;
 
+use cargo_cgp_front_end::{ProcessRunnerComponent, RunOsProcess};
 use cgp::core::error::{
     ErrorRaiserComponent, ErrorRaiserWithContextComponent, ErrorTypeProviderComponent,
     ErrorWrapperComponent, ErrorWrapperWithContextComponent,
@@ -19,11 +20,13 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cgp.core.error: UseAnyhowError,
+        ProcessRunnerComponent: RunOsProcess,
     }
 }
 
 check_components! {
     <'a> CargoCgp {
+        ProcessRunnerComponent,
         ErrorTypeProviderComponent,
         [ErrorRaiserComponent, ErrorRaiserWithContextComponent]: [
             io::Error,

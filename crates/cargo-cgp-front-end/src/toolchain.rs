@@ -3,11 +3,11 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/distribution/provisioning.md`.
 
 use std::io::ErrorKind;
-use std::process::Command;
 
 use cgp::prelude::*;
 
 use crate::config::{PINNED_TOOLCHAIN, TOOLCHAIN_ENV};
+use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
 
 /// The toolchain cargo-cgp manages: the [`TOOLCHAIN_ENV`] override if set, else the
 /// [`PINNED_TOOLCHAIN`] baked in at build time.
@@ -33,10 +33,11 @@ pub enum ToolchainError {
 /// The `rustc --version` line of `toolchain`, run as `rustup run <toolchain> rustc --version`; see
 /// `cgp-knowledge-base/cargo-cgp/implementation/distribution/provisioning.md`.
 #[cgp_fn(CanReadRustcVersion)]
+#[uses(CanRunProcess)]
 pub fn rustc_version(&self, toolchain: &str) -> Result<String, ToolchainError> {
-    let output = Command::new("rustup")
-        .args(["run", toolchain, "rustc", "--version"])
-        .output()
+    let request = ProcessRequest::new("rustup").args(["run", toolchain, "rustc", "--version"]);
+    let output = self
+        .run_process(&request, OutputMode::Capture)
         .map_err(|error| match error.kind() {
             ErrorKind::NotFound => ToolchainError::RustupMissing,
             _ => ToolchainError::Other(
@@ -44,7 +45,7 @@ pub fn rustc_version(&self, toolchain: &str) -> Result<String, ToolchainError> {
             ),
         })?;
 
-    if !output.status.success() {
+    if !output.success {
         return Err(ToolchainError::QueryFailed {
             stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
         });

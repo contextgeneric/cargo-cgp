@@ -9,6 +9,7 @@ pub mod forwarded_flag;
 pub mod help;
 pub mod invocation;
 pub mod preflight;
+pub mod process;
 pub mod report;
 pub mod setup;
 pub mod stdout;

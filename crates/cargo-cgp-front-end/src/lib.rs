@@ -5,6 +5,7 @@
 mod args;
 mod check;
 mod config;
+mod effect;
 mod exit;
 mod expand;
 mod help;
@@ -18,6 +19,10 @@ mod update;
 
 pub use args::{strip_subcommand, utf8_args};
 pub use config::PINNED_TOOLCHAIN;
+pub use effect::{
+    CanRunProcess, OutputMode, ProcessOutput, ProcessRequest, ProcessRunner,
+    ProcessRunnerComponent, RunOsProcess,
+};
 pub use exit::exit_code;
 pub use expand::{
     ExpansionDir, asks_for_help, expansion_exit_code, forwards_profile, read_expansion, take_item,
@@ -27,11 +32,11 @@ pub use help::{
     version_text,
 };
 pub use launch::{
-    DYLIB_PATH_VAR, DriverLocation, DriverOrigin, FlagScan, PreflightFailure, cargo_invocation,
-    cgp_target_dir, dylib_search_path, evaluate, failure_message, format_stderr, forwarded_config,
-    forwarded_manifest_path, forwards_target_dir, judge_driver_answer, locate_driver,
-    metadata_query_args, parse_target_directory, scan_flag, split_forwarded, sysroot_command,
-    toolchain_failure, workspace_wrapper_warning,
+    CanFindSysroot, DYLIB_PATH_VAR, DriverLocation, DriverOrigin, FlagScan, PreflightFailure,
+    cargo_invocation, cgp_target_dir, dylib_search_path, evaluate, failure_message, format_stderr,
+    forwarded_config, forwarded_manifest_path, forwards_target_dir, judge_driver_answer,
+    locate_driver, metadata_query_args, parse_target_directory, scan_flag, split_forwarded,
+    sysroot_command, toolchain_failure, workspace_wrapper_warning,
 };
 pub use report::{
     INSTALL_RUSTUP_HELP, RUN_SETUP_HELP, error_report, quoted_output, status, warning,
