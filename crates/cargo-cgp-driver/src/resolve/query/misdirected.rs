@@ -1,12 +1,18 @@
 //! Reading the requirements of a provider impl whose `#[cgp_impl]` header names the consumer trait.
 
+use cargo_cgp_facts::{
+    HasDefIdType, HasObligationType, HasProjectionMismatchType, HasTraitRefType, HasTyType,
+    ProjectionMismatch,
+};
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
-use rustc_middle::ty::{self, TyCtxt};
+use cargo_cgp_walk::{MisdirectedImplReader, MisdirectedImplReaderComponent};
+use cgp::prelude::*;
+use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
 use crate::resolve::query::{
-    consumer_provider_trait, is_provider_trait, local_trait_impls, owner_has_impl_of,
-    written_order_clauses,
+    HasTcx, consumer_provider_trait, is_provider_trait, local_trait_impls, owner_has_impl_of,
+    unmet_projection, written_order_clauses,
 };
 
 /// The requirements the provider of `provider_ref` states in an impl it wrote with the component's
@@ -105,4 +111,27 @@ fn is_misdirected_impl(
     }
     let header = tcx.impl_trait_ref(impl_did).skip_binder().def_id;
     consumer_provider_trait(tcx, header) == Some(provider_trait)
+}
+
+/// Reads the clauses of the impl, as [`misdirected_impl_clauses`] does.
+#[cgp_impl(new ReadMisdirectedClauses)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
+    HasProjectionMismatchType.{open ProjectionMismatch},
+)]
+impl<'tcx> MisdirectedImplReader {
+    fn misdirected_obligations(&self, obligation: Obligation) -> Option<Vec<Obligation>> {
+        let clauses = misdirected_impl_clauses(self.tcx(), obligation.skip_binder().trait_ref)?;
+        let bounds = clauses.iter().filter_map(|clause| clause.as_trait_clause());
+        Some(bounds.collect())
+    }
+
+    fn misdirected_mismatch(&self, obligation: Obligation) -> Option<ProjectionMismatch> {
+        let clauses = misdirected_impl_clauses(self.tcx(), obligation.skip_binder().trait_ref)?;
+        unmet_projection(self.tcx(), clauses)
+    }
 }

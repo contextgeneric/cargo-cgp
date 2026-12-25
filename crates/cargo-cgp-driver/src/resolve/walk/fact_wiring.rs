@@ -2,9 +2,9 @@
 
 use cargo_cgp_walk::{
     ContextRecognizerComponent, FieldAccessRecognizerComponent, FingerprintTypeProviderComponent,
-    LifetimeEraserComponent, NodeKeyBuilderComponent, NodeKeyTypeProviderComponent,
-    ObligationFingerprinterComponent, ObligationLabelerComponent, OpenLookupTrimmerComponent,
-    OpenTypeRecognizerComponent, ProjectionMismatchFinderComponent,
+    LifetimeEraserComponent, MisdirectedImplReaderComponent, NodeKeyBuilderComponent,
+    NodeKeyTypeProviderComponent, ObligationFingerprinterComponent, ObligationLabelerComponent,
+    OpenLookupTrimmerComponent, OpenTypeRecognizerComponent, ProjectionMismatchFinderComponent,
     ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TypeErrorRecognizerComponent,
 };
 use cgp::prelude::*;
@@ -13,7 +13,7 @@ use rustc_data_structures::fingerprint::Fingerprint;
 use crate::resolve::cache::NodeKey;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::LabelByTrait;
-use crate::resolve::query::{CheckProjectionsOfImpl, RecognizeContextAdt};
+use crate::resolve::query::{CheckProjectionsOfImpl, ReadMisdirectedClauses, RecognizeContextAdt};
 use crate::resolve::walk::{
     EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, RecognizeCheckTraits,
     RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
@@ -35,6 +35,7 @@ delegate_components! {
         ObligationLabelerComponent: LabelByTrait,
         OpenLookupTrimmerComponent: TrimUnknownTail,
         ProjectionMismatchFinderComponent: CheckProjectionsOfImpl,
+        MisdirectedImplReaderComponent: ReadMisdirectedClauses,
     }
 }
 
@@ -54,5 +55,6 @@ check_components! {
         ObligationLabelerComponent,
         OpenLookupTrimmerComponent,
         ProjectionMismatchFinderComponent,
+        MisdirectedImplReaderComponent,
     }
 }

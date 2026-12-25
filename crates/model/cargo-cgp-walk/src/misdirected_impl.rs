@@ -1,0 +1,27 @@
+//! The questions of what a provider needs whose impl is written for the wrong trait.
+
+use cargo_cgp_facts::{HasObligationType, HasProjectionMismatchType};
+use cgp::prelude::*;
+
+/// Reading the impl of a provider whose header names the consumer trait.
+///
+/// Such a provider has no impl of the provider trait. What its impl asks of the context is still
+/// needed once the header is corrected, so what fails there is a mistake of its own.
+#[cgp_component(MisdirectedImplReader)]
+#[use_type(HasObligationType.Obligation, HasProjectionMismatchType.ProjectionMismatch)]
+pub trait CanReadMisdirectedImpl {
+    /// The trait bounds of such an impl for the context that `obligation` asks the provider to
+    /// serve, in the order that
+    /// [`CanReadImplObligations`](cargo_cgp_facts::CanReadImplObligations) gives, with their
+    /// lifetimes erased.
+    ///
+    /// `None` unless `obligation` is a provider trait on a struct or an enum that the program
+    /// defines, which has no impl of that trait itself, and exactly one `#[cgp_impl]` impl of the
+    /// component's consumer trait. The only type parameter of that impl is its context.
+    fn misdirected_obligations(&self, obligation: Obligation) -> Option<Vec<Obligation>>;
+
+    /// An associated type that such an impl requires to be another type than it is, or `None` when
+    /// there is none, or no such impl. Among several, it is the one that
+    /// [`CanFindProjectionMismatch`](crate::CanFindProjectionMismatch) would choose.
+    fn misdirected_mismatch(&self, obligation: Obligation) -> Option<ProjectionMismatch>;
+}

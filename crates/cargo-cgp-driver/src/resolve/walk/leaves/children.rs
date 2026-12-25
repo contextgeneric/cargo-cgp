@@ -1,9 +1,10 @@
 //! Choosing what a node of the dependency graph descends into, or the result it ends in.
 
+use cargo_cgp_facts::CanCheckHolds as _;
 use cargo_cgp_fields::CanNameCopiedField as _;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::CanDecideHandWiring as _;
-use cargo_cgp_walk::CanFindProjectionMismatch as _;
+use cargo_cgp_walk::{CanFindProjectionMismatch as _, CanReadMisdirectedImpl as _};
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
@@ -11,9 +12,7 @@ use crate::resolve::cache::SubResult;
 use crate::resolve::classify::derive_applies;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{data_derive, is_data_trait};
-use crate::resolve::query::{
-    holds, impl_where_obligations, misdirected_impl_clauses, unmet_projection,
-};
+use crate::resolve::query::{holds, impl_where_obligations};
 use crate::resolve::walk::{
     cause_result, delegated_table_lookups, is_context_side, is_descendable,
     is_other_context_provider, is_workaround_plumbing, missing_context_wiring, projection_result,
@@ -83,16 +82,15 @@ pub fn select_children<'tcx>(
 
     let mut misdirected: Vec<ty::PolyTraitClause<'tcx>> = Vec::new();
     if delegated.is_empty()
-        && let Some(clauses) = misdirected_impl_clauses(tcx, leaf_ref)
+        && let Some(obligations) = cx.misdirected_obligations(erased)
     {
-        let failing: Vec<_> = clauses
-            .iter()
-            .filter_map(|clause| clause.as_trait_clause())
-            .filter(|nested| !holds(tcx, *nested))
+        let failing: Vec<_> = obligations
+            .into_iter()
+            .filter(|nested| !cx.holds(*nested))
             .collect();
         misdirected = unmet_clauses(cx, &failing);
         if misdirected.is_empty()
-            && let Some(mismatch) = unmet_projection(tcx, clauses)
+            && let Some(mismatch) = cx.misdirected_mismatch(erased)
         {
             return NodeStep::Complete(projection_result(
                 cx, erased, leaf_ref, context, mismatch, self_fp,

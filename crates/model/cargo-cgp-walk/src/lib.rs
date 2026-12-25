@@ -6,6 +6,7 @@ mod context;
 mod identity;
 mod label;
 mod machinery;
+mod misdirected_impl;
 mod open_lookup;
 mod projection_mismatch;
 mod unsettled;
@@ -22,6 +23,9 @@ pub use machinery::{
     CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup,
     FieldAccessRecognizer, FieldAccessRecognizerComponent, ProviderCheckRecognizer,
     ProviderCheckRecognizerComponent, TableLookupRecognizer, TableLookupRecognizerComponent,
+};
+pub use misdirected_impl::{
+    CanReadMisdirectedImpl, MisdirectedImplReader, MisdirectedImplReaderComponent,
 };
 pub use open_lookup::{CanTrimOpenLookup, OpenLookupTrimmer, OpenLookupTrimmerComponent};
 pub use projection_mismatch::{

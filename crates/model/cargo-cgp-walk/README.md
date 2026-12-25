@@ -72,6 +72,8 @@ These are the questions:
   entry that a look-up misses, when a call leaves the end of the key open.
 - **Associated types:** `CanFindProjectionMismatch` asks which associated type keeps an impl from
   applying, by being another type than the impl requires.
+- **Providers written for the wrong trait:** `CanReadMisdirectedImpl` asks what a provider needs
+  whose impl names the consumer trait in place of the provider trait.
 - **Steps to the cause:** `CanLabelObligation` asks what a requirement reads as in the chain that
   `cargo-cgp` prints, which leaves out the steps of CGP's machinery.
 
