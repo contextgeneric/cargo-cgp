@@ -8,9 +8,10 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
 
 use cargo_cgp_emitter::drop_generated_name_suggestions;
+use cargo_cgp_rustc_wiring_names::ReshapeNameResolutionErrors as _;
 use rustc_middle::ty::TyCtxt;
 
-use crate::emitter::{ReshapeNameResolutionErrors as _, ReshapeUseTypeMisspellings as _};
+use crate::emitter::ReshapeUseTypeMisspellings as _;
 use crate::resolve::RustcCx;
 use crate::resolve::cache::RustcCache;
 

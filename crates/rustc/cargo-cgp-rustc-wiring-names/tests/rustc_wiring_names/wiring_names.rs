@@ -3,10 +3,8 @@
 //! The harness stops after name resolution here, as the tool's own pass over these names runs then,
 //! so a source can hold a name that nothing declares.
 
-use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::cache::RustcCache;
 use cargo_cgp_facts::{CanNameItem as _, CanReadSourceText as _};
-use cargo_cgp_rustc_testing::{definition_of, last_place_of, with_expanded_tcx};
+use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_wiring_names::{
     AttributePlace, AttributeSource, CanFindKeyedConsumer as _, CanFindNamedDefinitions as _,
     CanFindProviderHeader as _, CanFindUsePlace as _, CanListComponents as _,
@@ -17,33 +15,10 @@ use cargo_cgp_wiring_names::{
 use rustc_span::BytePos;
 use rustc_span::def_id::DefId;
 
-use crate::driver::subject::trait_named;
-
-/// A module with a component, a provider of it, and a component with parameters.
-const SHOP: &str = "pub mod shop {
-    use cgp::prelude::*;
-    #[cgp_component(Greeter)]
-    pub trait CanGreet { fn greet(&self); }
-    pub struct GreetHello;
-    #[cgp_impl(GreetHello)]
-    impl Greeter { fn greet(&self) {} }
-    #[cgp_component { name: ReaderComponent<'a, T>, provider: Reader }]
-    pub trait CanRead<'a, T> { fn read(&self, from: &'a T); }
-}
-";
-
-/// Resolve the names of `items`, after [`SHOP`], and run `check` with the compiler's context and
-/// the whole source.
-pub fn with_names(items: &str, check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, &str) + Send) {
-    let source = format!("{SHOP}{items}\n");
-    with_expanded_tcx(&source, |tcx| {
-        let cache = RustcCache::default();
-        check(RustcCx { tcx, cache: &cache }, &source);
-    });
-}
+use crate::rustc_wiring_names::support::{ReaderCx, trait_named, with_names};
 
 /// The first impl of `trait_name` in the program for a type whose text is `for_type`.
-fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str, for_type: &str) -> DefId {
+fn impl_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> DefId {
     let mut impls = cx.tcx.hir_crate_items(()).definitions().filter(|&local| {
         let rustc_hir::def::DefKind::Impl { of_trait: true } = cx.tcx.def_kind(local) else {
             return false;
@@ -63,19 +38,19 @@ fn impl_of(cx: RustcCx<'_, '_>, trait_name: &str, for_type: &str) -> DefId {
 
 /// What a place in the wiring is, with the key's text, the definition that the key names, and, for
 /// a type in a path, whether it is in the value and whether it is a whole segment.
-fn read_slots(cx: RustcCx<'_, '_>, source: &str, text: &str) -> Vec<String> {
+fn read_slots(cx: ReaderCx<'_>, source: &str, text: &str) -> Vec<String> {
     let name = |item: Option<DefId>| item.map(|item| cx.item_name(item));
     let slots = cx.name_slots_at(last_place_of(cx.tcx, source, text));
     let read = slots.into_iter().map(|slot| match slot {
-        NameSlot::<RustcCx<'_, '_>>::Key { key, .. } => {
+        NameSlot::<ReaderCx<'_>>::Key { key, .. } => {
             format!("key {:?} trait {:?}", name(key.item), name(key.trait_did))
         }
-        NameSlot::<RustcCx<'_, '_>>::Value { key, .. } => {
+        NameSlot::<ReaderCx<'_>>::Value { key, .. } => {
             let text = cx.source_text(key.span).expect("the key's source");
             format!("value of `{text}` {:?}", name(key.item))
         }
-        NameSlot::<RustcCx<'_, '_>>::CgpImplProvider => "provider".to_owned(),
-        NameSlot::<RustcCx<'_, '_>>::Inside {
+        NameSlot::<ReaderCx<'_>>::CgpImplProvider => "provider".to_owned(),
+        NameSlot::<ReaderCx<'_>>::Inside {
             in_value,
             whole_segment,
             ..
@@ -146,7 +121,7 @@ fn a_key_names_the_definition_of_its_type() {
             ("GreetPair", None),
         ] {
             let slots = cx.name_slots_at(last_place_of(cx.tcx, source, value));
-            let [NameSlot::<RustcCx<'_, '_>>::Value { key, .. }] = slots[..] else {
+            let [NameSlot::<ReaderCx<'_>>::Value { key, .. }] = slots[..] else {
                 panic!("`{value}` is the value of one entry");
             };
             let item = key.item.map(|item| cx.item_name(item));

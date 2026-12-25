@@ -26,10 +26,10 @@ use rustc_middle::ty::{self, GenericParamDefKind};
 use rustc_span::def_id::DefId;
 use rustc_span::{BytePos, Span};
 
-use crate::detect::wiring_name::provider_header::provider_header_at;
-use crate::detect::wiring_name::scope::module_imports;
-use crate::detect::wiring_name::slot::name_slots_at;
-use crate::detect::wiring_name::use_place::use_place;
+use crate::provider_header::provider_header_at;
+use crate::scope::module_imports;
+use crate::slot::name_slots_at;
+use crate::use_place::use_place;
 
 /// Reads the places back from the HIR of the crate's impls.
 #[cgp_impl(new ReadSlotsFromHir)]

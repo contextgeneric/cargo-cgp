@@ -8,7 +8,5 @@
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/README.md`.
 
 mod definition;
-mod wiring_name;
 
 pub use definition::*;
-pub use wiring_name::*;

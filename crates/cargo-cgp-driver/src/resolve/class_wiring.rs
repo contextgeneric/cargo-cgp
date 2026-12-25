@@ -52,6 +52,11 @@ use cargo_cgp_rustc_wiring_conflicts::{
     CompareKeysByUnifying, DescribeLookupTrait, ListOrphanImpls, ReadTriggerOfTableParam,
     RecognizeByMacroDefinition, RecognizeIsProviderFor,
 };
+use cargo_cgp_rustc_wiring_names::{
+    CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse, ListImplementors,
+    PrintAsCompiler, ReadHeaderFromHir, ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl,
+    ReadUseItems, SearchDefinitions, SearchProviderTraits,
+};
 use cargo_cgp_trait_misuse::{
     ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
     TypeParamCounterComponent,
@@ -81,11 +86,8 @@ use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 
 use crate::detect::{
-    CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse, ListImplementors,
-    PrintAsCompiler, PrintBoundOnSelf, ReadAssociatedItems, ReadBlanketImpls, ReadHeaderFromHir,
-    ReadImplsWithContextParam, ReadMethodsAround, ReadOwnGenerics, ReadSlotsFromHir,
-    ReadSourceBefore, ReadTextBeforeImpl, ReadTraitClauses, ReadUseItems, SearchDefinitions,
-    SearchProviderTraits, SearchTraits,
+    PrintBoundOnSelf, ReadAssociatedItems, ReadBlanketImpls, ReadImplsWithContextParam,
+    ReadMethodsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
 };
 use crate::resolve::ctx::RustcCx;
 

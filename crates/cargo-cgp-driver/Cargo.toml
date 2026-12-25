@@ -71,7 +71,6 @@ cargo-cgp-rustc-builder-mistakes = { workspace = true }
 cargo-cgp-rustc-builder-steps = { workspace = true }
 cargo-cgp-rustc-call-anchors = { workspace = true }
 cargo-cgp-rustc-check-anchors = { workspace = true }
-cargo-cgp-rustc-check-impls = { workspace = true }
 cargo-cgp-rustc-check-tables = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-data = { workspace = true }
@@ -109,6 +108,7 @@ cargo-cgp-rustc-wired-types = { workspace = true }
 cargo-cgp-rustc-wiring = { workspace = true }
 cargo-cgp-rustc-wiring-conflicts = { workspace = true }
 cargo-cgp-rustc-wiring-entries = { workspace = true }
+cargo-cgp-rustc-wiring-names = { workspace = true }
 # The parts of the emitter, each of a single subject. They link the compiler as well.
 cargo-cgp-buffer = { workspace = true }
 cargo-cgp-emitter = { workspace = true }
