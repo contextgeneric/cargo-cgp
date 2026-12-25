@@ -1,5 +1,4 @@
-//! Tests for the `expand` subcommand's pure helpers. Running the command itself spawns cargo and
-//! the driver, so it is exercised end to end rather than here.
+//! Tests for the `expand` subcommand's helpers. `expand_run.rs` runs the command on a mock.
 
 use std::fs;
 use std::path::PathBuf;
