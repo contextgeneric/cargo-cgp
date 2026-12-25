@@ -7,6 +7,7 @@ mod identity;
 mod label;
 mod machinery;
 mod open_lookup;
+mod projection_mismatch;
 mod unsettled;
 
 pub use context::{CanRecognizeContext, ContextRecognizer, ContextRecognizerComponent};
@@ -23,6 +24,9 @@ pub use machinery::{
     ProviderCheckRecognizerComponent, TableLookupRecognizer, TableLookupRecognizerComponent,
 };
 pub use open_lookup::{CanTrimOpenLookup, OpenLookupTrimmer, OpenLookupTrimmerComponent};
+pub use projection_mismatch::{
+    CanFindProjectionMismatch, ProjectionMismatchFinder, ProjectionMismatchFinderComponent,
+};
 pub use unsettled::{
     CanRecognizeOpenType, CanRecognizeTypeError, OpenTypeRecognizer, OpenTypeRecognizerComponent,
     TypeErrorRecognizer, TypeErrorRecognizerComponent,

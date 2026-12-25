@@ -1,14 +1,19 @@
 //! Surfacing an associated-type mismatch the trait-clause walk cannot see.
 
-use cargo_cgp_facts::ProjectionMismatch;
+use cargo_cgp_facts::{
+    HasDefIdType, HasObligationType, HasProjectionMismatchType, HasTraitRefType, HasTyType,
+    ProjectionMismatch,
+};
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, HAS_FIELD_TRAIT};
+use cargo_cgp_walk::{ProjectionMismatchFinder, ProjectionMismatchFinderComponent};
+use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode};
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCtxt;
 
 use crate::resolve::query::{
-    RustcFactTypes, holds_projection, impls_concrete_first, is_cgp_item, match_impl,
+    HasTcx, RustcFactTypes, holds_projection, impls_concrete_first, is_cgp_item, match_impl,
 };
 
 /// When the impl that satisfies `pred`'s trait obligation carries an unmet associated-type
@@ -123,4 +128,21 @@ pub fn unmet_projection<'tcx>(
         fallback.get_or_insert(mismatch);
     }
     fallback
+}
+
+/// Asks the solver about each associated type that the impl requires, as [`projection_mismatch`]
+/// does.
+#[cgp_impl(new CheckProjectionsOfImpl)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
+    HasProjectionMismatchType.{open ProjectionMismatch},
+)]
+impl<'tcx> ProjectionMismatchFinder {
+    fn projection_mismatch(&self, obligation: Obligation) -> Option<ProjectionMismatch> {
+        projection_mismatch(self.tcx(), obligation)
+    }
 }

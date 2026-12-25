@@ -3,6 +3,7 @@
 use cargo_cgp_fields::CanNameCopiedField as _;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::CanDecideHandWiring as _;
+use cargo_cgp_walk::CanFindProjectionMismatch as _;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 
@@ -11,7 +12,7 @@ use crate::resolve::classify::derive_applies;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::data::{data_derive, is_data_trait};
 use crate::resolve::query::{
-    holds, impl_where_obligations, misdirected_impl_clauses, projection_mismatch, unmet_projection,
+    holds, impl_where_obligations, misdirected_impl_clauses, unmet_projection,
 };
 use crate::resolve::walk::{
     cause_result, delegated_table_lookups, is_context_side, is_descendable,
@@ -232,7 +233,6 @@ pub fn result_without_unmet_clause<'tcx>(
     failing: &[ty::PolyTraitClause<'tcx>],
     self_fp: Fingerprint,
 ) -> SubResult {
-    let tcx = cx.tcx;
     // Only scaffolding fails: the context's own `IsProviderFor` beside its delegate, which a
     // hand-written `DelegateComponent` impl leaves out.
     if let Some(cause) = cx.wiring_without_provider_for(failing, context) {
@@ -245,7 +245,7 @@ pub fn result_without_unmet_clause<'tcx>(
     // requires (a CGP abstract type, typically). Either way the node matched an impl, so it is a
     // complete non-terminal and is cached.
     let leaf_ref = erased.skip_binder().trait_ref;
-    match projection_mismatch(tcx, erased) {
+    match cx.projection_mismatch(erased) {
         Some(mismatch) => projection_result(cx, erased, leaf_ref, context, mismatch, self_fp),
         None => SubResult::empty(self_fp),
     }

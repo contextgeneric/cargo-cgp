@@ -70,6 +70,8 @@ These are the questions:
   spoiled.
 - **Entries that are missing:** `CanTrimOpenLookup` asks by which key a program would write the
   entry that a look-up misses, when a call leaves the end of the key open.
+- **Associated types:** `CanFindProjectionMismatch` asks which associated type keeps an impl from
+  applying, by being another type than the impl requires.
 - **Steps to the cause:** `CanLabelObligation` asks what a requirement reads as in the chain that
   `cargo-cgp` prints, which leaves out the steps of CGP's machinery.
 

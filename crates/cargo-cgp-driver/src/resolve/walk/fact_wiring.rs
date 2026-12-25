@@ -4,8 +4,8 @@ use cargo_cgp_walk::{
     ContextRecognizerComponent, FieldAccessRecognizerComponent, FingerprintTypeProviderComponent,
     LifetimeEraserComponent, NodeKeyBuilderComponent, NodeKeyTypeProviderComponent,
     ObligationFingerprinterComponent, ObligationLabelerComponent, OpenLookupTrimmerComponent,
-    OpenTypeRecognizerComponent, ProviderCheckRecognizerComponent, TableLookupRecognizerComponent,
-    TypeErrorRecognizerComponent,
+    OpenTypeRecognizerComponent, ProjectionMismatchFinderComponent,
+    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TypeErrorRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
@@ -13,7 +13,7 @@ use rustc_data_structures::fingerprint::Fingerprint;
 use crate::resolve::cache::NodeKey;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::label::LabelByTrait;
-use crate::resolve::query::RecognizeContextAdt;
+use crate::resolve::query::{CheckProjectionsOfImpl, RecognizeContextAdt};
 use crate::resolve::walk::{
     EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, RecognizeCheckTraits,
     RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
@@ -34,6 +34,7 @@ delegate_components! {
         ContextRecognizerComponent: RecognizeContextAdt,
         ObligationLabelerComponent: LabelByTrait,
         OpenLookupTrimmerComponent: TrimUnknownTail,
+        ProjectionMismatchFinderComponent: CheckProjectionsOfImpl,
     }
 }
 
@@ -52,5 +53,6 @@ check_components! {
         ContextRecognizerComponent,
         ObligationLabelerComponent,
         OpenLookupTrimmerComponent,
+        ProjectionMismatchFinderComponent,
     }
 }

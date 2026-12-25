@@ -6,6 +6,7 @@ use cargo_cgp_driver::resolve::walk::{
     NodeStep, followable_children, missing_context_wiring, needs_underivable_data_trait,
     resolve_node,
 };
+use cargo_cgp_walk::CanFindProjectionMismatch as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, BottomUpFolder, Ty, TyCtxt, TypeFoldable as _};
 
@@ -91,6 +92,36 @@ fn a_missing_trait_comes_before_another_associated_type() {
         let walked = walk(SHOP, "CanShow", types);
         let causes: Vec<_> = walked.paths.iter().filter_map(|path| path.last()).collect();
         assert_eq!(causes, [cause], "{types}");
+    }
+}
+
+// Property: the associated type of a provider's impl that is another one is found whether the
+//   traits that the impl asks for are there or not. The type of a field comes before the first that
+//   the program wrote. A provider whose types are all right has none, and neither has a type
+//   without an impl.
+#[test]
+fn an_associated_type_of_another_type_is_found_by_the_impl() {
+    let unit = Some(("HasUnit", "Unit"));
+    for (provider, shown, expected) in [
+        ("ShowSettled", "Settled", unit),
+        ("ShowPriced", "Priced", unit),
+        ("ShowWeighed", "Weighed", Some(("HasField", "Value"))),
+        ("ShowHeld", "Held", None),
+        ("ShowHeld", "Settled", None),
+        ("Plain", "Held", None),
+    ] {
+        let subject = format!("Subject = ({provider}, App, {shown}, u8)");
+        with_subject(SHOP, &subject, |cx, tuple, _| {
+            let types = tuple.tuple_fields();
+            let found = cx.projection_mismatch(clause(cx, "Shower", &types[..3]));
+            let named = found.map(|found| {
+                assert_eq!((found.owner, found.expected), (types[1], types[3]));
+                assert_eq!(found.trait_ref.def_id, found.trait_did);
+                [found.trait_did, found.assoc_did].map(|item| cx.tcx.item_name(item).to_string())
+            });
+            let expected = expected.map(|(name, assoc)| [name.to_owned(), assoc.to_owned()]);
+            assert_eq!(named, expected, "`{provider}` of `{shown}`");
+        });
     }
 }
 
