@@ -1,6 +1,8 @@
-//! `CanCheckHolds` and `CanCheckHoldsUnder` on the compiler's context.
+//! `CanCheckHolds` and `CanCheckHoldsUnder` on the compiler's context, and the question of whether
+//! a requirement could hold for what a call leaves open.
 
 use cargo_cgp_facts::{CanCheckHolds as _, CanCheckHoldsUnder as _};
+use cargo_cgp_rustc_solver::may_hold_for_some_unknown;
 use rustc_middle::ty::{self, Ty, Upcast as _};
 
 use crate::rustc_solver::support::{ReaderCx, trait_named, with_subject};
@@ -93,6 +95,36 @@ fn a_declared_bound_satisfies_a_requirement() {
                 "`{trait_name}` in `sell`"
             );
             assert!(!cx.holds(bound), "`{trait_name}` without a bound");
+        }
+    });
+}
+
+// Property: a requirement on an open type itself may hold, also without any impl, and one on a type
+//   around it may only when an impl could meet it. Either holds only by an impl for every type.
+#[test]
+fn a_requirement_on_an_open_type_may_hold_for_some_type() {
+    let items = "pub trait IsPriced {}\n\
+                 impl IsPriced for u8 {}\n\
+                 impl<T: IsPriced> IsPriced for Vec<T> {}\n\
+                 pub trait IsLost {}\n\
+                 pub trait Anything {}\n\
+                 impl<T> Anything for T {}";
+    with_subject(items, "Subject = u8", |cx, _, _| {
+        let bound = ty::BoundVar::from_u32(0);
+        let open = ty::PlaceholderType::new_anon(ty::UniverseIndex::ROOT, bound);
+        let open = Ty::new_placeholder(cx.tcx, open);
+        let inside = Ty::new_imm_ref(cx.tcx, cx.tcx.lifetimes.re_erased, open);
+        for (trait_name, ty, may_hold, holds) in [
+            ("IsPriced", open, true, false),
+            ("IsPriced", inside, false, false),
+            ("IsLost", open, true, false),
+            ("IsLost", inside, false, false),
+            ("Anything", inside, true, true),
+        ] {
+            let asked = requirement(cx, trait_name, ty);
+            let found = may_hold_for_some_unknown(cx.tcx, asked);
+            assert_eq!(found, may_hold, "`{trait_name}` of {ty} for some type");
+            assert_eq!(cx.holds(asked), holds, "`{trait_name}` of {ty}");
         }
     });
 }

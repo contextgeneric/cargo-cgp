@@ -58,7 +58,7 @@ const AREAS: &str = "
 // Property: the blanket impl that the macro writes has a bound on a walk when the trait has a
 //   method, and an impl of the program has one only when it names the walk of such a trait.
 // Concern: a trait that only takes the name of a walk could make the program's impl the macro's.
-// Handled: a walk is known by its impls, as `dispatch_walks.rs` tests.
+// Handled: a walk is known by its impls, as the tests of `cargo-cgp-rustc-dispatch-walks` hold.
 #[test]
 fn a_walk_tells_the_impl_of_the_macro() {
     let areas = [("__Variants__", true), ("Circle", false), ("Own<T>", true)];
