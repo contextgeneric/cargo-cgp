@@ -1,11 +1,11 @@
 //! The transform of one diagnostic.
 
+use cargo_cgp_buffer::BufEntry;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_rustc_diag::{apply_reshape, bound_candidate_lists, push_suggestion};
 use cargo_cgp_stage::{CanRunStage, HasDiagnosticType, HasReshapeType, Reshape};
 use cgp::prelude::*;
 
-use crate::emitter::buffer::BufEntry;
 use crate::emitter::crate_facts::{CanDropMacroSuggestions, CanPostprocess};
 use crate::emitter::diagnostic_resolver::CanResolveDiagnostic;
 use crate::emitter::emitter_core::{EmitterCore, HasEmitterCore, HasEmitterCoreType};

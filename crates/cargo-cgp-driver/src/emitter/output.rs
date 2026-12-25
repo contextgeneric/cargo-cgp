@@ -12,10 +12,10 @@
 use std::cell::RefCell;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use cargo_cgp_buffer::BufEntry;
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::emitter::Emitter;
 
-use crate::emitter::buffer::BufEntry;
 use crate::emitter::deferred::take_queued;
 use crate::emitter::registry::{LocalSlot, Registry};
 

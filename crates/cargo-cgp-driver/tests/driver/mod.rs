@@ -20,7 +20,6 @@ pub mod leaf_cx;
 pub mod leaf_order;
 pub mod leaves;
 pub mod order;
-pub mod pending;
 pub mod placement;
 pub mod postprocess;
 pub mod registry;

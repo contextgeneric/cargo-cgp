@@ -1,7 +1,7 @@
 //! Tests for settling the buffered entries whose fate depends on another diagnostic
-//! ([`cargo_cgp_driver::emitter::settle_pending`]), in either arrival order.
+//! ([`cargo_cgp_buffer::settle_pending`]), in either arrival order.
 
-use cargo_cgp_driver::emitter::{BufEntry, PendingEntry, PendingKind, settle_pending};
+use cargo_cgp_buffer::{BufEntry, PendingEntry, PendingKind, settle_pending};
 use cargo_cgp_rustc_testing::with_source;
 use rustc_errors::{DiagInner, Level, MultiSpan};
 use rustc_span::Span;

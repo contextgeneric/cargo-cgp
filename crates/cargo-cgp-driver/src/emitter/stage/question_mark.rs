@@ -14,7 +14,7 @@ use crate::emitter::core_field::CoreField;
 /// Drops a `?`-operator error on an expression where a CGP wiring failure was already reported (a
 /// primary span overlapping one of the spans that the core recorded). A cascade that arrives before
 /// its failure is buffered as a pending entry, which the flush drops on the same test
-/// ([`settle_pending`](crate::emitter::settle_pending)).
+/// ([`settle_pending`](cargo_cgp_buffer::settle_pending)).
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/dropped-suggestions.md` for why only
 /// the `?` cascade is dropped.

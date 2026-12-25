@@ -65,8 +65,8 @@ The tool reads `cgp` and the skill describes the tool, so each dependency runs o
 
 ## Toolchain
 
-The driver and the crates under `crates/rustc/` link the compiler, so they build only on the nightly
-the repository pins:
+The driver and the crates under `crates/rustc/` and `crates/emitter/` link the compiler, so they
+build only on the nightly the repository pins:
 
 - Build with the pinned nightly in [rust-toolchain.toml](rust-toolchain.toml), which carries
   `rustc-dev` and `llvm-tools`.
@@ -90,7 +90,7 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
 - Use a newtype, a small enum, or a function-pointer seam rather than dragging a compiler type into
   code that does not need it.
 - Keep the front-end free of compiler linkage; only the driver and the crates under `crates/rustc/`
-  link the compiler internals.
+  and `crates/emitter/` link the compiler internals.
 - Keep the two binaries in the same directory, since the front-end locates the driver as its sibling.
 - Put a new reader of the compiler in a crate under `crates/rustc/`, which imports nothing of the
   driver, and a decision over what it reads in a rustc-free crate.

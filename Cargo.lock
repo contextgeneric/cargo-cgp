@@ -72,6 +72,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-buffer"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-diagnosis-plan",
+ "cargo-cgp-leaf",
+ "cargo-cgp-rustc-diag",
+ "cargo-cgp-rustc-testing",
+]
+
+[[package]]
 name = "cargo-cgp-builder-mistakes"
 version = "0.1.0"
 dependencies = [
@@ -200,6 +210,7 @@ dependencies = [
  "cargo-cgp-body-mistakes",
  "cargo-cgp-borrow-shape",
  "cargo-cgp-bounds",
+ "cargo-cgp-buffer",
  "cargo-cgp-builder-mistakes",
  "cargo-cgp-byte-range",
  "cargo-cgp-cause",

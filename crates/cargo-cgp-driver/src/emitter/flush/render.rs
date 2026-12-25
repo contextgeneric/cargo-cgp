@@ -2,13 +2,13 @@
 
 use std::collections::{HashMap, HashSet};
 
+use cargo_cgp_buffer::BufEntry;
 use cargo_cgp_diagnosis_plan::GroupBySharedCause;
 use cargo_cgp_leaf::Resolved;
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::source_map::SourceMap;
 
-use crate::emitter::buffer::BufEntry;
 use crate::emitter::flush::{ChainNodeSet, InsertNote, MergedDiag, rebuild_explain_footers};
 use crate::emitter::repeats::merge_repeats;
 

@@ -2,6 +2,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use cargo_cgp_buffer::{BufEntry, PendingEntry, PendingKind, ResolvedEntry};
 use cargo_cgp_coded_header::carries_class_code;
 use cargo_cgp_dedup::DedupLedger;
 use cargo_cgp_rustc_diag::{is_question_mark_cascade, main_message_text, message_signature};
@@ -10,7 +11,6 @@ use rustc_errors::DiagInner;
 use rustc_errors::emitter::Emitter;
 use rustc_span::source_map::SourceMap;
 
-use crate::emitter::buffer::{BufEntry, PendingEntry, PendingKind, ResolvedEntry};
 use crate::emitter::crate_facts::CrateFacts;
 use crate::emitter::output::{Output, lock_output};
 use crate::emitter::placement::{Placement, placement};
@@ -58,8 +58,8 @@ pub mod emitter_core_types {
         /// compilation, written by the tails and read by the `?`-cascade stage
         /// ([`QuestionMarkCascade`](crate::emitter::stage::QuestionMarkCascade)) to drop a
         /// downstream `?`-operator cascade on the same expression as it arrives, and by the flush
-        /// ([`settle_pending`](crate::emitter::settle_pending)) to drop one that arrived before its
-        /// failure.
+        /// ([`settle_pending`](cargo_cgp_buffer::settle_pending)) to drop one that arrived before
+        /// its failure.
         pub cgp_spans: Vec<Span>,
         /// The crate facts that the post-processing and the flush read, decided once the compiler
         /// can answer.

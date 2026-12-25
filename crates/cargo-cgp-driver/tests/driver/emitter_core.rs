@@ -5,9 +5,8 @@
 //! headlines. These tests hold that the tails record the right ones, by settling the buffer as the
 //! flush does.
 
-use cargo_cgp_driver::emitter::{
-    BufEntry, EmitterCore, HasEmitterType, Resolution, settle_pending,
-};
+use cargo_cgp_buffer::{BufEntry, settle_pending};
+use cargo_cgp_driver::emitter::{EmitterCore, HasEmitterType, Resolution};
 use cargo_cgp_rustc_testing::with_source;
 use rustc_errors::emitter::Emitter;
 use rustc_errors::{DiagInner, Level, MultiSpan};

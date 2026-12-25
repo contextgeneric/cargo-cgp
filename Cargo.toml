@@ -114,6 +114,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-body-mistakes",
     "crates/rustc/cargo-cgp-rustc-undeclared-traits",
     "crates/rustc/cargo-cgp-rustc-diag",
+    "crates/emitter/cargo-cgp-buffer",
 ]
 # The UI snapshot harness lives in its own crate (`cargo-cgp-ui-tests`), a full workspace
 # member, so `cargo test` runs the whole suite alongside the unit tests. The fixtures it
@@ -427,6 +428,8 @@ cargo-cgp-rustc-undeclared-traits = { version = "0.1.0", path = "crates/rustc/ca
 # Reading a diagnostic of the compiler, and editing its messages, spans, notes, and suggestions in
 # place.
 cargo-cgp-rustc-diag = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-diag" }
+# The diagnostics that the emitter holds until it writes them, and which of them restate another.
+cargo-cgp-buffer = { version = "0.1.0", path = "crates/emitter/cargo-cgp-buffer" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.

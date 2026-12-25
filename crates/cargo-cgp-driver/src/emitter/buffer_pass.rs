@@ -1,6 +1,7 @@
 //! The shape the after-expansion passes share over the buffered diagnostics.
 
-use crate::emitter::buffer::BufEntry;
+use cargo_cgp_buffer::BufEntry;
+
 use crate::emitter::containment::contain;
 use crate::emitter::output::with_registered_buffer;
 
