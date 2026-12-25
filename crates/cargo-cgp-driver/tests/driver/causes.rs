@@ -1,11 +1,12 @@
 //! The cause that the compiler's context names for an unmet obligation, for the tests of the leaf
 //! classifier.
 
+use cargo_cgp_claim::Claim;
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_driver::resolve::classify::classify_leaf;
 use cargo_cgp_driver::resolve::query::RustcFactTypes;
 use cargo_cgp_facts::{CanResolveProjection as _, ProjectionMismatch};
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_leaf_case::CanClassifyLeafCase as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, GenericArg, GenericArgs, Ty};
 
@@ -97,6 +98,21 @@ pub fn mismatch<'tcx>(
         assoc_did,
         alias: Ty::new_projection(cx.tcx, ty::IsRigid::No, assoc_did, bound.args),
         expected,
+    }
+}
+
+/// The cause that the classifier names for the obligation `bound`, or `None` where it is no cause.
+pub fn classify_leaf<'tcx>(
+    cx: RustcCx<'_, 'tcx>,
+    bound: ty::TraitRef<'tcx>,
+    context: Ty<'tcx>,
+    parent: Option<ty::TraitRef<'tcx>>,
+    mismatch: Option<ProjectionMismatch<RustcFactTypes<'tcx>>>,
+) -> Option<Leaf> {
+    match cx.classify_leaf_case(bound, context, parent, mismatch.as_ref()) {
+        Some(Claim::Take(leaf)) => Some(leaf),
+        Some(Claim::Drop) => None,
+        None => panic!("the last case takes any obligation"),
     }
 }
 

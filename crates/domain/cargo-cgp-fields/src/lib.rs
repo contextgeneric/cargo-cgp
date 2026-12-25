@@ -12,6 +12,7 @@ mod find_issue;
 mod fix;
 mod groups;
 mod help;
+mod leaf_cases;
 mod leaves;
 mod owned_read;
 mod reconcile;
@@ -38,6 +39,7 @@ pub use field_issue::FieldIssue;
 pub use find_issue::CanFindFieldIssue;
 pub use fix::{CopiedFieldFix, FieldFix};
 pub use help::{HelpCopiedFieldNotCopy, HelpField, HelpUnderivedFields};
+pub use leaf_cases::{ClassifyCopiedField, ClassifyField};
 pub use leaves::{CopiedFieldNotCopy, Field, FieldLeaf, FieldTypeMismatch, UnderivedFields};
 pub use owned_read::{
     CanCheckClone, CanReadCopiedType, CanReadOwnedRead, CloneChecker, CloneCheckerComponent,

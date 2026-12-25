@@ -3,6 +3,7 @@
 //! `delegate_leaf_shape.rs` holds the choice over every combination of its facts, and these tests
 //! hold which cause each shape gives, and what the cause names.
 
+use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{CanRecognizeDeadEndLookup as _, WiringEntry};
 use cargo_cgp_providers::{
     Adapter, CanNameUnmetLookup as _, CanReadUnmetLookup as _, CoreProviderHint, NotAProvider,
@@ -62,7 +63,10 @@ fn program(impls: &[TestBound]) -> TestFactCx {
 /// exactly a lookup without a cause.
 fn cause(cx: &TestFactCx, bound: TestBound, parent: Option<TestBound>) -> Option<TestLeaf> {
     let lookup = cx.unmet_lookup(bound, APP, parent);
-    let cause = cx.unmet_lookup_cause(&lookup.expect("the bound is a lookup"));
+    let cause = match cx.unmet_lookup_cause(&lookup.expect("the bound is a lookup")) {
+        Claim::Take(cause) => Some(cause),
+        Claim::Drop => None,
+    };
     assert_eq!(cx.is_dead_end_lookup(bound, APP, parent), cause.is_none());
     cause
 }

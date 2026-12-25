@@ -1,5 +1,6 @@
 //! Naming the cause that an associated type is another type than the required one.
 
+use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     CanNameItem, CanNameType, CanPrintTy, CanReadAbstractType, CanRecognizeDeadEndLookup,
     CanResolveProjection, HasDefIdType, HasProjectionMismatchType, HasTraitRefType, HasTyType,
@@ -46,8 +47,8 @@ pub trait CanFindDispatchedOwner {
 }
 
 /// The cause that the associated type of `mismatch` is another type than the required one, for a
-/// failure that is about `context` and under the obligation `parent`. `None` when the type is the
-/// `Delegate` of a lookup that is a dead-end, which is no cause.
+/// failure that is about `context` and under the obligation `parent`. It is dropped when the type
+/// is the `Delegate` of a lookup that is a dead-end, which is no cause.
 ///
 /// Postcondition:
 ///
@@ -82,7 +83,7 @@ pub fn assoc_type_mismatch(
     mismatch: &ProjectionMismatch,
     context: Ty,
     parent: Option<TraitRef>,
-) -> Option<AssocTypeMismatch> {
+) -> Claim<AssocTypeMismatch> {
     let ProjectionMismatch {
         trait_ref,
         trait_did,
@@ -92,7 +93,7 @@ pub fn assoc_type_mismatch(
         expected,
     } = *mismatch;
     if self.is_dead_end_lookup(trait_ref, context, parent) {
-        return None;
+        return Claim::Drop;
     }
     let dispatched: Option<DispatchedOwner> =
         parent.and_then(|parent| self.dispatched_owner(trait_ref, parent));
@@ -103,7 +104,7 @@ pub fn assoc_type_mismatch(
     let resolved = |ty| self.resolve_projection(ty).map(|ty| self.print_ty(ty));
     let required = self.print_ty(expected);
     let component = self.abstract_type_key(trait_did);
-    Some(AssocTypeMismatch {
+    Claim::Take(AssocTypeMismatch {
         assoc: self.item_name(assoc_did),
         trait_name: self.item_name(named_trait),
         owner: self.print_ty(owner),

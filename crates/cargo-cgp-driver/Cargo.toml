@@ -34,6 +34,7 @@ cargo-cgp-diagnosis-plan = { workspace = true }
 cargo-cgp-facts = { workspace = true }
 cargo-cgp-graph = { workspace = true }
 cargo-cgp-leaf = { workspace = true }
+cargo-cgp-leaf-case = { workspace = true }
 cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-stage = { workspace = true }

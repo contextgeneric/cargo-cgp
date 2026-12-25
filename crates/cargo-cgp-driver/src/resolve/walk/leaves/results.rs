@@ -1,8 +1,10 @@
 //! Building the sub-result of a node that ends a path: a terminal leaf, a cause, or a projection
 //! mismatch.
 
+use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{CanBuildObligation as _, ProjectionMismatch};
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_leaf_case::CanClassifyLeafCase as _;
 use cargo_cgp_walk::{
     CanFingerprint as _, CanLabelObligation as _, CanRecognizeOpenType as _,
     CanRecognizeTypeError as _,
@@ -11,7 +13,6 @@ use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty};
 
 use crate::resolve::cache::SubResult;
-use crate::resolve::classify::classify_leaf;
 use crate::resolve::ctx::RustcCx;
 use crate::resolve::query::RustcFactTypes;
 
@@ -34,7 +35,7 @@ pub fn terminal_result<'tcx>(
         return SubResult::empty(self_fp);
     }
     // A path that bottoms out on pure wiring plumbing (a routing dead-end) is not a root cause.
-    let Some(leaf) = classify_leaf(cx, leaf_ref, context, parent, None) else {
+    let Some(Claim::Take(leaf)) = cx.classify_leaf_case(leaf_ref, context, parent, None) else {
         return SubResult::empty(self_fp);
     };
     // A seed that is itself the cause (a data operation with no impl at all, such as a finalize on
@@ -79,7 +80,8 @@ pub fn projection_result<'tcx>(
     if cx.holds_open_type(leaf_poly) || cx.holds_type_error(leaf_poly) {
         return SubResult::empty(self_fp);
     }
-    let Some(leaf) = classify_leaf(cx, leaf_ref, context, Some(parent_ref), Some(mismatch)) else {
+    let claim = cx.classify_leaf_case(leaf_ref, context, Some(parent_ref), Some(&mismatch));
+    let Some(Claim::Take(leaf)) = claim else {
         return SubResult::empty(self_fp);
     };
     // The leaf's own obligation is covered too, so a reuse of this node is checked against it.

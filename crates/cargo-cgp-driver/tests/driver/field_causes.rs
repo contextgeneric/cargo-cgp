@@ -1,12 +1,11 @@
 //! The cause of a field that is absent, underived, or of another type, over structs that the
 //! compiler built.
 
-use cargo_cgp_driver::resolve::classify::classify_leaf;
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue, FieldTypeMismatch};
 use cargo_cgp_leaf::Leaf;
 use rustc_middle::ty::{self, Ty};
 
-use crate::driver::causes::{Unmet, cause_of, obligation};
+use crate::driver::causes::{Unmet, cause_of, classify_leaf, obligation};
 use crate::driver::subject::with_subject;
 
 /// `App` derives `HasField` and `Plain` does not. `Outer` reaches `Plain` through `Middle`, and

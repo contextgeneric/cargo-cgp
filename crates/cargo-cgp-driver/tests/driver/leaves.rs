@@ -1,7 +1,6 @@
 //! The causes that no program of the UI suite shows, classified over types that the compiler built.
 
 use cargo_cgp_bounds::AssocTypeMismatch;
-use cargo_cgp_driver::resolve::classify::classify_leaf;
 use cargo_cgp_driver::resolve::query::RustcFactTypes;
 use cargo_cgp_facts::ProjectionMismatch;
 use cargo_cgp_leaf::Leaf;
@@ -9,6 +8,7 @@ use cargo_cgp_wiring::{MissingDispatchEntry, MissingWiring, MissingWiringFix};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty};
 
+use crate::driver::causes::classify_leaf;
 use crate::driver::subject::{trait_named, with_subject};
 
 /// `Registry` has the form of a namespace and an entry for a component, but no table. `HasUnit` is

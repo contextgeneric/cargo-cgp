@@ -6,6 +6,7 @@ mod code;
 mod describe;
 mod fix;
 mod help;
+mod leaf_cases;
 mod leaves;
 mod raised_source;
 mod raiser_route;
@@ -16,6 +17,7 @@ pub use code::DEP_SOURCE_WITHOUT_ERROR_KIND;
 pub use describe::DescribeSourceWithoutErrorKind;
 pub use fix::{ErrorKindFix, ErrorRoute, FormatTrait};
 pub use help::HelpSourceWithoutErrorKind;
+pub use leaf_cases::ClassifySource;
 pub use leaves::{ErrorLeaf, SourceWithoutErrorKind};
 pub use raised_source::{
     CanCheckFormat, CanReadRaisedSource, FormatChecker, FormatCheckerComponent,

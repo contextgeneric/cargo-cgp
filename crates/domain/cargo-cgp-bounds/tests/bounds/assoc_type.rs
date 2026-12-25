@@ -3,6 +3,7 @@
 use cargo_cgp_bounds::{
     AssocTypeMismatch, CanNameAssocTypeMismatch as _, DispatchMismatchOwner, DispatchedOwner,
 };
+use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::ProjectionMismatch;
 
 use super::fact_cx::TestTy::{self, Key, Named};
@@ -60,7 +61,10 @@ fn found(
     mismatch: &ProjectionMismatch<TestFactCx>,
     parent: Option<TestBound>,
 ) -> Option<AssocTypeMismatch> {
-    cx.assoc_type_mismatch(mismatch, Named("App"), parent)
+    match cx.assoc_type_mismatch(mismatch, Named("App"), parent) {
+        Claim::Take(cause) => Some(cause),
+        Claim::Drop => None,
+    }
 }
 
 // Property: the cause names the owner, the type that it gives, and the required one. The key that

@@ -1,6 +1,7 @@
 //! Naming the cause that an unmet lookup in a wiring table is.
 
 use cargo_cgp_cause::HasLeafType;
+use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     CanPrintTy, DeadEndLookupRecognizer, DeadEndLookupRecognizerComponent, HasTraitRefType,
     HasTyType,
@@ -45,7 +46,7 @@ pub fn not_a_provider(&self, wired: Ty, parent: TraitRef) -> NotAProvider {
     }
 }
 
-/// The cause that `lookup` is, or `None` when it is a dead-end.
+/// The cause that `lookup` is, which is dropped when it is a dead-end.
 ///
 /// Postcondition: the cause is the one that [`delegate_leaf_shape`] gives the shape of, about the
 /// owner and the key of `lookup`. The table of the context lacks a component or a path, that of a
@@ -66,14 +67,17 @@ pub fn not_a_provider(&self, wired: Ty, parent: TraitRef) -> NotAProvider {
     CanNameNotAProvider
 )]
 #[use_type(HasLeafType.Leaf, HasUnmetLookupType.{open UnmetLookup})]
-pub fn unmet_lookup_cause(&self, lookup: &UnmetLookup) -> Option<Leaf>
+pub fn unmet_lookup_cause(&self, lookup: &UnmetLookup) -> Claim<Leaf>
 where
     WiringLeaf: CanUpcast<Leaf>,
     ProviderLeaf: CanUpcast<Leaf>,
 {
     let UnmetLookup { owner, key, .. } = *lookup;
     let leaf = PhantomData::<Leaf>;
-    Some(match self.delegate_leaf_shape(lookup)? {
+    let Some(shape) = self.delegate_leaf_shape(lookup) else {
+        return Claim::Drop;
+    };
+    Claim::Take(match shape {
         DelegateLeafShape::Wiring => {
             WiringLeaf::MissingWiring(self.missing_component(owner, key)).upcast(leaf)
         }
@@ -88,7 +92,10 @@ where
         }
         // The shape is decided only under a parent.
         DelegateLeafShape::NotAProvider => {
-            ProviderLeaf::NotAProvider(self.not_a_provider(owner, lookup.parent?)).upcast(leaf)
+            let Some(parent) = lookup.parent else {
+                return Claim::Drop;
+            };
+            ProviderLeaf::NotAProvider(self.not_a_provider(owner, parent)).upcast(leaf)
         }
     })
 }

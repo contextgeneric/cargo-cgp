@@ -12,6 +12,7 @@ mod describe;
 mod fix;
 mod groups;
 mod help;
+mod leaf_cases;
 mod leaves;
 mod member;
 mod missing_trait;
@@ -46,6 +47,7 @@ pub use help::{
     HelpDataTraitUnimplemented, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldsNotSet,
     HelpMissingVariant, HelpPartialLacksDataTrait,
 };
+pub use leaf_cases::{ClassifyDataBound, ClassifyUnknownField, ClassifyUnsetField};
 pub use leaves::{
     DataLeaf, DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsNotSet,
     MissingVariant, PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch,

@@ -11,6 +11,7 @@ mod describe;
 mod fix;
 mod hand_wiring;
 mod help;
+mod leaf_cases;
 mod leaves;
 mod other_arguments;
 mod provided_components;
@@ -43,6 +44,7 @@ pub use hand_wiring::{
     WrittenDelegateReader, WrittenDelegateReaderComponent,
 };
 pub use help::{HelpNotAProvider, HelpWiringWithoutProviderFor};
+pub use leaf_cases::ClassifyUnmetLookup;
 pub use leaves::{NotAProvider, ProviderForOtherArguments, ProviderLeaf, WiringWithoutProviderFor};
 pub use other_arguments::{CanMatchImpls, ImplMatcher, ImplMatcherComponent, JudgeEachArgument};
 pub use provided_components::{

@@ -9,6 +9,7 @@ mod dispatched_trait;
 mod fix;
 mod groups;
 mod help;
+mod leaf_cases;
 mod leaves;
 mod payload;
 mod payload_cause;
@@ -26,6 +27,7 @@ pub use dispatched_trait::{
 };
 pub use fix::PayloadFix;
 pub use help::{HelpFieldlessVariant, HelpPayloadWithoutTrait};
+pub use leaf_cases::ClassifyPayload;
 pub use leaves::{DispatchLeaf, FieldlessVariant, PayloadWithoutTrait};
 pub use payload::{
     CanCheckVariant, CanFindPayloadImpl, CanRecognizeLocalPayload, LocalPayloadRecognizer,

@@ -1,8 +1,9 @@
 //! Classifying the terminal leaf a dependency chain bottoms out on.
 //!
 //! Once the [walk](crate::resolve::walk) reaches a terminal predicate, this module turns it into
-//! the rustc-free [`Leaf`](cargo_cgp_leaf::Leaf) the emitter words. `leaf` performs the
-//! classification, dropping a terminal that is a routing dead-end rather than a root cause.
+//! the rustc-free [`Leaf`](cargo_cgp_leaf::Leaf) the emitter words. `leaf` lists the cases of the
+//! domains in the order in which they are asked. One of them drops a terminal that is a routing
+//! dead-end rather than a root cause.
 //!
 //! The crates of missing wiring, of provider problems, of fields, of extensible data, of dispatched
 //! payloads, of source errors, and of unmet bounds decide their own leaves, and ask the compiler's
@@ -38,7 +39,6 @@ pub use error_kind::*;
 pub use field::*;
 pub use fix::*;
 pub use known::*;
-pub use leaf::*;
 pub use namespace_lookup::*;
 pub use printed_bound::*;
 pub use reportable::*;

@@ -63,7 +63,9 @@ name = "cargo-cgp-bounds"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-cause",
+ "cargo-cgp-claim",
  "cargo-cgp-facts",
+ "cargo-cgp-leaf-case",
  "cargo-cgp-partial",
  "cargo-cgp-phrase",
  "cgp",
@@ -132,8 +134,10 @@ name = "cargo-cgp-data"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-cause",
+ "cargo-cgp-claim",
  "cargo-cgp-facts",
  "cargo-cgp-fields",
+ "cargo-cgp-leaf-case",
  "cargo-cgp-partial",
  "cargo-cgp-phrase",
  "cgp",
@@ -170,7 +174,9 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-bounds",
  "cargo-cgp-cause",
+ "cargo-cgp-claim",
  "cargo-cgp-facts",
+ "cargo-cgp-leaf-case",
  "cargo-cgp-phrase",
  "cgp",
 ]
@@ -217,6 +223,7 @@ dependencies = [
  "cargo-cgp-graph",
  "cargo-cgp-item-names",
  "cargo-cgp-leaf",
+ "cargo-cgp-leaf-case",
  "cargo-cgp-macro-names",
  "cargo-cgp-missing-field",
  "cargo-cgp-order",
@@ -267,7 +274,9 @@ name = "cargo-cgp-errors"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-cause",
+ "cargo-cgp-claim",
  "cargo-cgp-facts",
+ "cargo-cgp-leaf-case",
  "cargo-cgp-wiring-key",
  "cgp",
 ]
@@ -310,7 +319,9 @@ version = "0.1.0"
 dependencies = [
  "cargo-cgp-borrow-shape",
  "cargo-cgp-cause",
+ "cargo-cgp-claim",
  "cargo-cgp-facts",
+ "cargo-cgp-leaf-case",
  "cargo-cgp-phrase",
  "cgp",
 ]
@@ -355,6 +366,16 @@ dependencies = [
  "cargo-cgp-partial",
  "cargo-cgp-providers",
  "cargo-cgp-wiring",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-leaf-case"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-cause",
+ "cargo-cgp-claim",
+ "cargo-cgp-facts",
  "cgp",
 ]
 
@@ -416,7 +437,9 @@ name = "cargo-cgp-providers"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-cause",
+ "cargo-cgp-claim",
  "cargo-cgp-facts",
+ "cargo-cgp-leaf-case",
  "cargo-cgp-partial",
  "cargo-cgp-wiring",
  "cargo-cgp-wiring-key",
@@ -584,7 +607,9 @@ name = "cargo-cgp-wiring"
 version = "0.1.0"
 dependencies = [
  "cargo-cgp-cause",
+ "cargo-cgp-claim",
  "cargo-cgp-facts",
+ "cargo-cgp-leaf-case",
  "cargo-cgp-phrase",
  "cargo-cgp-similar",
  "cargo-cgp-wiring-key",

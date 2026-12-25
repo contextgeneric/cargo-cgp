@@ -14,7 +14,9 @@ categories   = { workspace = true }
 [dependencies]
 cargo-cgp-bounds = { workspace = true }
 cargo-cgp-cause = { workspace = true }
+cargo-cgp-claim = { workspace = true }
 cargo-cgp-facts = { workspace = true }
+cargo-cgp-leaf-case = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
 cgp = { workspace = true }
 

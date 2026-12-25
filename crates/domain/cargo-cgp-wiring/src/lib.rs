@@ -9,6 +9,7 @@ mod fix;
 mod groups;
 mod help;
 mod key_segment_fix;
+mod leaf_cases;
 mod leaves;
 mod missing_entry;
 mod missing_route;
@@ -29,6 +30,7 @@ pub use help::{HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingW
 pub use key_segment_fix::{
     KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
 };
+pub use leaf_cases::ClassifyNamespaceLookup;
 pub use leaves::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring, WiringLeaf};
 pub use missing_entry::{
     CanFindSimilarPath, CanNameMissingComponent, CanNameMissingEntry, CanNameMissingPath,
