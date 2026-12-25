@@ -17,7 +17,8 @@ use crate::toolchain::CanReadRustcVersion;
 
 /// Run the preflight and, on success, return the discovered pinned sysroot (so the caller
 /// reuses it rather than discovering it again). `driver` is the located driver and `toolchain`
-/// the effective pinned toolchain. Any failure is an error worded by [`failure_message`].
+/// the effective pinned toolchain. A [`PreflightFailure`] is an error worded by
+/// [`failure_message`], and any other failure, such as of the sysroot query, keeps its own message.
 #[cgp_fn(CanRunPreflight)]
 #[handle_error]
 #[uses(
