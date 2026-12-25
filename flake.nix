@@ -87,13 +87,13 @@
           };
 
           # Build only the two shipped binaries, with the workspace's other published crates
-          # as their dependencies. The two crates that are never published, which only the
-          # tests use, are left out.
+          # as their dependencies. The two crates that are never published, which serve the
+          # tests alone, are left out.
           cargoBuildFlags = [ "-p" "cargo-cgp" "-p" "cargo-cgp-driver" ];
 
-          # For the same reason the UI suite is out of scope, the package build does not
-          # run the tests: they need the pinned toolchain at run time and the `../cgp`
-          # checkout that a sandboxed build does not have.
+          # The package build does not run the tests: the UI suite drives a live toolchain,
+          # and needs the sibling `cgp` and `cgp-crates` checkouts, which a sandboxed build
+          # does not have.
           doCheck = false;
 
           nativeBuildInputs = [ pkgs.makeWrapper ];

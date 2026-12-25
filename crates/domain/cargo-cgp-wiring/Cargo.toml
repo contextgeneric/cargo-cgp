@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-wiring"
-description  = "The causes of a CGP error in the wiring, with their wording, for cargo-cgp."
+description  = "The causes of a CGP error in the wiring, with their wording and the decisions that find them, for cargo-cgp."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }

@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-providers"
-description  = "The causes of a CGP error in what a component is wired to, with their wording, for cargo-cgp."
+description  = "The causes of a CGP error in what a component is wired to, with their wording and the decisions that find them, for cargo-cgp."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }
