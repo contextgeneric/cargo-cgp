@@ -58,9 +58,12 @@ pub trait CanListContextParamImpls {
 #[cgp_component(TraitRequirementLister)]
 #[use_type(HasDefIdType.DefId, HasDefinitionTypes.TraitRequirement)]
 pub trait CanListTraitRequirements {
-    /// The trait bounds that the trait of the impl `impl_did` declares, its supertraits among them,
-    /// written over the parameters of the impl. The constraint on an associated type, such as
-    /// `Error = String`, is left out.
+    /// The trait bounds that come with the trait of the impl `impl_did`, written over the
+    /// parameters of the impl: its supertraits, the bounds on its parameters, and those that the
+    /// compiler adds, such as `Sized` on a parameter and the trait itself on the type of the impl.
+    /// The constraint on an associated type, such as `Error = String`, is left out.
+    ///
+    /// The bounds that the trait declares stand in the order of its declaration.
     ///
     /// Precondition: `impl_did` is the impl of a trait.
     fn trait_requirements(&self, impl_did: DefId) -> Vec<TraitRequirement>;

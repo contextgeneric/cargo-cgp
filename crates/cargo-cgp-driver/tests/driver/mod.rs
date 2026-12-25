@@ -67,6 +67,7 @@ pub mod symbols;
 pub mod trait_misuse;
 pub mod transform;
 pub mod type_names;
+pub mod undeclared_requirements;
 pub mod undeclared_traits;
 pub mod unmet_lookups;
 pub mod wiring_entries;
