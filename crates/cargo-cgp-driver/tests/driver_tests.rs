@@ -1,17 +1,10 @@
-//! The unit tests of the driver: rustc argument preparation, the expand marker flags, the help and
-//! version answers, the panic containment, the step that applies a stage's reshape, the text
-//! rewrite of a declined diagnostic, the
-//! transform and the flush, the calls that the session's emitter forwards, each output format of a
-//! direct run, the post-processing of span labels, the merge of a diagnostic rustc reports twice,
-//! the flush's coalescing, the rebuilt explanation footer, the anchor list's gates, and the facts
-//! that the compiler's context reads.
+//! The unit tests of the driver: rustc argument preparation, the expand marker flags, the help
+//! answer, and each output format of a direct run.
 //!
 //! One test target per crate, with a module per subject, keeps the crate to a single test binary.
 
 // Linking `cargo-cgp-driver` links the compiler's `rustc_driver` dylib, which a crate may do only
 // with the same `rustc_private` gate the driver binary carries.
 #![feature(rustc_private)]
-
-extern crate rustc_errors;
 
 pub mod driver;

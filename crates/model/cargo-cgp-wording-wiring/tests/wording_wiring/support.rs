@@ -21,7 +21,7 @@ use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::core::field::traits::HasField;
 use cgp::prelude::*;
 
-/// A context over the shipped leaf, wired as the driver's contexts are.
+/// A context over the shipped leaf, wired as the emitter's contexts are.
 pub struct LeafCx;
 
 delegate_components! {
@@ -42,7 +42,7 @@ delegate_components! {
     }
 }
 
-/// A context over the shipped leaf that also holds a name map, as the driver's contexts do. It
+/// A context over the shipped leaf that also holds a name map, as the emitter's contexts do. It
 /// borrows the map, so a test can use one map for several calls.
 pub struct NamesCx<'a> {
     /// The traits behind each component marker.

@@ -1,6 +1,6 @@
 //! Tests for the rustc-free diagnosis model and its diagnostic plan.
 //!
-//! These exercise the wording and planning apart from the driver's emitter, so each case is a
+//! These exercise the wording and planning apart from the emitter, so each case is a
 //! plain unit test over a hand-built [`Resolved`], with no compiler in the loop. The dependency
 //! chain each note carries is drawn from a dependency graph over structured node paths; the
 //! graph's own rendering is pinned in the tests of `cargo-cgp-graph`, so here the focus is the note

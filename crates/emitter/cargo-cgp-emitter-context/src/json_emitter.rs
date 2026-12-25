@@ -30,7 +30,8 @@ use rustc_errors::json::JsonEmitter;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::source_map::SourceMap;
 
-use crate::emitter_context::{EmitterMemory, SharedEmitterComponents};
+use crate::SharedEmitterComponents;
+use crate::memory::EmitterMemory;
 
 /// Transforms CGP diagnostics before handing them to the compiler's emitter for JSON output.
 /// The session holds it through [`DeferringEmitter`](cargo_cgp_emitter::DeferringEmitter), which

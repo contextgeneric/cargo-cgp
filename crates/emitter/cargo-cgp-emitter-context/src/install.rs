@@ -18,7 +18,7 @@ use rustc_errors::json::JsonEmitter;
 use rustc_interface::interface::Config;
 use rustc_session::output::ErrorOutputType;
 
-use crate::emitter_context::{HumanCgpEmitter, JsonCgpEmitter};
+use crate::{HumanCgpEmitter, JsonCgpEmitter};
 
 /// Install the transforming emitter on the compiler session, replicating how rustc builds its
 /// default emitter so cargo's output matches vanilla `rustc`'s apart from the CGP transforms.

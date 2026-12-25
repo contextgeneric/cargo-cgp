@@ -53,9 +53,10 @@ use rustc_errors::DiagInner;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-use crate::emitter_context::{
-    BuildMessageCx, BuildRustcCx, PreferEntryWithObligation, ReadCrateFactsFromTls,
-};
+use crate::BuildMessageCx;
+use crate::check_entry::PreferEntryWithObligation;
+use crate::crate_facts::ReadCrateFactsFromTls;
+use crate::fact_cx::BuildRustcCx;
 
 /// What every context wires alike. A context delegates each component here, and fixes the type of
 /// its inner emitter itself.

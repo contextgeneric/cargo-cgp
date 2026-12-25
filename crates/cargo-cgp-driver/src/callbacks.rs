@@ -1,21 +1,19 @@
 //! The compiler callbacks the driver installs.
 
 use cargo_cgp_emitter::{override_required_analysis, transform_deferred};
+use cargo_cgp_emitter_context::{install, run_after_expansion};
 use rustc_driver::Compilation;
 use rustc_interface::interface::{Compiler, Config};
 use rustc_middle::ty::TyCtxt;
 
 use crate::config::BUG_REPORT_URL;
-use crate::emitter_context;
 use crate::expand::{ExpandRequest, print_expansion};
 
 /// The driver's [`rustc_driver::Callbacks`] implementation: `config` installs the emitter
-/// ([`emitter_context::install`]) and wraps the `required_analysis` query
-/// ([`override_required_analysis`]),
+/// ([`install`]) and wraps the `required_analysis` query ([`override_required_analysis`]),
 /// `after_expansion` runs the passes over the name-resolution errors in a check
-/// ([`emitter_context::run_after_expansion`]) or prints the expansion ([`crate::expand`]), and
-/// `after_analysis` transforms the diagnostics the analysis queued
-/// ([`transform_deferred`]).
+/// ([`run_after_expansion`]) or prints the expansion ([`crate::expand`]), and `after_analysis`
+/// transforms the diagnostics the analysis queued ([`transform_deferred`]).
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md`.
 pub struct CgpCallbacks {
@@ -29,7 +27,7 @@ impl rustc_driver::Callbacks for CgpCallbacks {
         // `std::option::Option<std::string::String>`), as rustc's own driver does; a compiler
         // embedded through `rustc_driver` otherwise prints full paths.
         config.opts.trimmed_def_paths = true;
-        emitter_context::install(config, BUG_REPORT_URL);
+        install(config, BUG_REPORT_URL);
         if self.expand.is_none() {
             // Queue the diagnostics of rustc's analysis, to transform them once it ends, with no
             // lock held.
@@ -39,7 +37,7 @@ impl rustc_driver::Callbacks for CgpCallbacks {
 
     fn after_expansion(&mut self, compiler: &Compiler, tcx: TyCtxt<'_>) -> Compilation {
         let Some(request) = &self.expand else {
-            emitter_context::run_after_expansion(tcx);
+            run_after_expansion(tcx);
             return Compilation::Continue;
         };
 

@@ -3,10 +3,10 @@
 
 use std::cell::RefCell;
 
-use cargo_cgp_driver::emitter_context::BuildMessageCx;
 use cargo_cgp_emitter::{
     CanPostprocess as _, CrateFactReader, CrateFactReaderComponent, CrateFacts,
 };
+use cargo_cgp_emitter_context::BuildMessageCx;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_strip_paths::AmbiguousNames;
 use cargo_cgp_text_pass::Origin;
