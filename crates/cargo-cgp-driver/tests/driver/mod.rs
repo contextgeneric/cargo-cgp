@@ -9,7 +9,6 @@ pub mod crate_facts;
 pub mod data_causes;
 pub mod deferred;
 pub mod dispatch_causes;
-pub mod dispatch_overlaps;
 pub mod emitter_core;
 pub mod error_causes;
 pub mod expand;

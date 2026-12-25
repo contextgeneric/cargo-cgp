@@ -6,7 +6,7 @@ use cargo_cgp_dispatch_overlaps::CanRecognizeWalkBound as _;
 use cargo_cgp_rustc_impls::local_trait_impls;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::driver::undeclared_traits::with_items;
+use crate::rustc_dispatch_overlaps::support::with_items;
 
 /// Check which impls of the trait `trait_name` in `items` have a bound on a walk, each with the
 /// type that it is for, in the order of the program.

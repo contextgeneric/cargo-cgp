@@ -27,6 +27,7 @@ use cargo_cgp_rustc_check_tables::{
     CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckSupertrait,
     RecognizeCheckMacroDefinition,
 };
+use cargo_cgp_rustc_dispatch_overlaps::ReadWalkClauses;
 use cargo_cgp_rustc_entry_generics::{
     DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
     ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, WalkForParams,
@@ -77,7 +78,7 @@ use crate::detect::{
     ReadHeaderFromHir, ReadImplsWithContextParam, ReadLogKeyConsts, ReadLogValueCasts,
     ReadMatchOverCall, ReadMethodsAround, ReadOwnGenerics, ReadQualifiedCalls, ReadRaiseClauses,
     ReadReceiverBinding, ReadSignatureOutput, ReadSlotsFromHir, ReadSourceBefore,
-    ReadTextBeforeImpl, ReadTraitClauses, ReadTryDesugarings, ReadUseItems, ReadWalkClauses,
+    ReadTextBeforeImpl, ReadTraitClauses, ReadTryDesugarings, ReadUseItems,
     RecognizeBlanketByImpls, RecognizeErrorTraitByCrate, SearchDefinitions, SearchProviderTraits,
     SearchTraitFunctions, SearchTraits, UnifyCallWithSignature,
 };

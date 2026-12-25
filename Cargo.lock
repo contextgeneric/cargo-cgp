@@ -248,6 +248,7 @@ dependencies = [
  "cargo-cgp-rustc-data",
  "cargo-cgp-rustc-data-traits",
  "cargo-cgp-rustc-dispatch",
+ "cargo-cgp-rustc-dispatch-overlaps",
  "cargo-cgp-rustc-dispatch-walks",
  "cargo-cgp-rustc-entry-generics",
  "cargo-cgp-rustc-errors",
@@ -749,6 +750,19 @@ dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-rustc-dispatch-walks",
  "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-testing",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-dispatch-overlaps"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-dispatch-overlaps",
+ "cargo-cgp-facts",
+ "cargo-cgp-rustc-dispatch-walks",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-impls",
  "cargo-cgp-rustc-testing",
  "cgp",
 ]

@@ -6,13 +6,11 @@
 //! resolver. See
 //! `cgp-knowledge-base/cargo-cgp/implementation/reshapes/README.md`.
 
-mod auto_dispatch_overlap;
 mod body_mistake;
 mod definition;
 mod undeclared;
 mod wiring_name;
 
-pub use auto_dispatch_overlap::ReadWalkClauses;
 pub use body_mistake::*;
 pub use definition::*;
 pub use undeclared::*;
