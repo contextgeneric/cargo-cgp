@@ -18,13 +18,14 @@ pub mod definition_types {
         pub impl_did: DefId,
         /// The whole impl.
         pub range: ByteRange,
-        /// The parameter, which stands where the macro behind the impl was called.
+        /// The parameter, which stands at the call of the macro that wrote it, or in the source of
+        /// an impl by hand.
         pub context_param: ByteRange,
         /// The body of each method.
         pub method_bodies: Vec<ByteRange>,
     }
 
-    /// A trait bound that a trait declares, for the types that an impl gives the trait.
+    /// A trait bound that comes with a trait, for the types that an impl gives the trait.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub struct TraitRequirement {
         /// The bound.
@@ -45,7 +46,7 @@ pub mod definition_types {
     }
 }
 
-/// Listing the impls that a macro of CGP gives a context of its own.
+/// Listing the impls with the parameter that CGP's macros give a context.
 #[cgp_component(ContextParamImplLister)]
 #[use_type(HasDefinitionTypes.ContextParamImpl)]
 pub trait CanListContextParamImpls {

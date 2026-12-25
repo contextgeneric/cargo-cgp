@@ -20,7 +20,8 @@ pub trait CanRecognizeMacroImpl {
 pub trait CanFindContextParam {
     /// The place of the parameter `__Context__`, which CGP's macros give an impl whose definition
     /// names no context, or `None` when the impl `impl_did` has none or is of another crate. The
-    /// place is that of the macro's call.
+    /// place is that of the macro's call. A parameter that the program names `__Context__` itself
+    /// counts too, with its own place.
     ///
     /// The answer reads the impl's source alone, so it can be asked while the compiler still works
     /// out the impl.
