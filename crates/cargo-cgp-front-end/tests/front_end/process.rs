@@ -66,20 +66,24 @@ mod unix {
         }
     }
 
-    // Property: a program whose output passes through answers with its code and its status alone.
+    // Property: a program whose output passes through answers with its code and its status alone,
+    //   whether it succeeds or fails, also when it printed something.
     #[test]
     fn a_passed_through_program_answers_with_its_status() {
-        let request = ProcessRequest::new("sh").args(["-c", "exit 3"]);
-        let output = OsFrontEnd.run_process(&request, OutputMode::PassThrough);
-        assert_eq!(
-            output.expect("the shell starts"),
-            ProcessOutput {
-                success: false,
-                code: 3,
-                status: "exit status: 3".into(),
-                stdout: Vec::new(),
-                stderr: Vec::new(),
-            }
-        );
+        for (code, success) in [(0, true), (3, false)] {
+            let script = format!("echo passed through; exit {code}");
+            let request = ProcessRequest::new("sh").args(["-c", &script]);
+            let output = OsFrontEnd.run_process(&request, OutputMode::PassThrough);
+            assert_eq!(
+                output.expect("the shell starts"),
+                ProcessOutput {
+                    success,
+                    code,
+                    status: format!("exit status: {code}"),
+                    stdout: Vec::new(),
+                    stderr: Vec::new(),
+                }
+            );
+        }
     }
 }

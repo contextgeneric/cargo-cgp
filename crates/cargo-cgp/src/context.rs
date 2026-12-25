@@ -16,7 +16,8 @@ use cgp::core::error::{
 use cgp::prelude::*;
 use cgp_error_anyhow::UseAnyhowError;
 
-/// The context of the `cargo-cgp` binary, whose errors are `anyhow`'s.
+/// The context of the `cargo-cgp` binary, whose errors are `anyhow`'s, and which asks the operating
+/// system for every effect.
 pub struct CargoCgp;
 
 delegate_components! {

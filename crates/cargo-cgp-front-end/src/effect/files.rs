@@ -11,7 +11,7 @@ use crate::expand::{ExpansionDir, read_expansion};
 #[cgp_component(FileFinder)]
 pub trait CanFindFile {
     /// Whether `path` names a file, or a link to one. A directory is none, and neither is a path
-    /// that cannot be read.
+    /// that cannot be looked up.
     fn is_file(&self, path: &Path) -> bool;
 }
 

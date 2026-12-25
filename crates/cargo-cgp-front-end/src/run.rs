@@ -27,8 +27,8 @@ pub fn run(&self, raw_args: Vec<OsString>) -> anyhow::Result<i32> {
     self.dispatch(&args)
 }
 
-/// Route already-normalized arguments (`["check", ...]`) to a subcommand handler, split out from
-/// [`CanRunFrontEnd`] so dispatch is testable without the real arguments; see
+/// Route already-normalized arguments (`["check", ...]`) to a subcommand handler, the half of
+/// [`CanRunFrontEnd`] that follows the normalization; see
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
 #[cgp_fn(CanDispatch)]
 #[uses(
