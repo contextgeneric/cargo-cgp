@@ -1,4 +1,10 @@
-//! What a driver's `--version` reports.
+//! What a driver's `--version` reports, written by the driver and read by the front end.
+
+/// The driver's name, which opens the record.
+const DRIVER: &str = "cargo-cgp-driver";
+
+/// The key of the line that names the compiler that built the driver.
+const BUILT_AGAINST_KEY: &str = "built-against-rustc:";
 
 /// The identity a `cargo-cgp-driver --version` reports, parsed from its output: the two fields the
 /// front end's preflight compares. The driver also prints its `pinned-toolchain:`, for a reader;
@@ -12,22 +18,38 @@ pub struct DriverVersion {
     pub built_against_rustc: String,
 }
 
-/// Parse the driver's `--version` output into a [`DriverVersion`]. Returns `None` if the
-/// shape is not what the tool's driver prints (an old or foreign binary).
+/// The record that the driver prints for `--version`: its name and version on the first line, then
+/// one `key: value` line for the toolchain it is pinned to and one for the compiler that built it.
+/// That last value contains spaces, hence one field per line rather than one packed line.
+///
+/// Property: for all v and toolchains t, `parse_driver_version(&version_record(&v, t)) == Some(v)`.
+///
+/// Precondition: no value holds a line break or has white space at an end, and the version is not
+/// empty.
+pub fn version_record(version: &DriverVersion, pinned_toolchain: &str) -> String {
+    let DriverVersion {
+        tool_version,
+        built_against_rustc,
+    } = version;
+    format!(
+        "{DRIVER} {tool_version}\n\
+         pinned-toolchain: {pinned_toolchain}\n\
+         {BUILT_AGAINST_KEY} {built_against_rustc}"
+    )
+}
+
+/// Parse the driver's `--version` output, a [`version_record`], into a [`DriverVersion`]. Returns
+/// `None` if the shape is not what the tool's driver prints (an old or foreign binary).
 pub fn parse_driver_version(output: &str) -> Option<DriverVersion> {
     let mut lines = output.lines();
 
-    let tool_version = lines
-        .next()?
-        .strip_prefix("cargo-cgp-driver")?
-        .trim()
-        .to_owned();
+    let tool_version = lines.next()?.strip_prefix(DRIVER)?.trim().to_owned();
     if tool_version.is_empty() {
         return None;
     }
 
     let built_against_rustc = lines
-        .find_map(|line| line.strip_prefix("built-against-rustc:"))?
+        .find_map(|line| line.strip_prefix(BUILT_AGAINST_KEY))?
         .trim()
         .to_owned();
 

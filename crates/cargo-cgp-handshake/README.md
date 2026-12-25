@@ -11,25 +11,27 @@ explains the compiler errors that a mistake in wiring them gives. It does so wit
 front end is the cargo subcommand that you run, and the driver takes the place of `rustc` for the
 crates of your workspace. Because they are separate processes, they talk through an environment
 variable, two flags, and the text that the driver prints for `--version`. This crate holds the names
-of the first three and reads the last, so that both programs take them from one place:
+of the first three, and writes and reads the last, so that both programs take them from one place:
 
 ```rust
-use cargo_cgp_handshake::{DriverVersion, EXPAND_FLAG, parse_driver_version};
+use cargo_cgp_handshake::{DriverVersion, EXPAND_FLAG, parse_driver_version, version_record};
 
 // The front end asks the driver for an expansion with this flag.
 assert_eq!(format!("{EXPAND_FLAG}=/tmp/out.rs"), "--cgp-expand=/tmp/out.rs");
 
 // Before a check, it asks the driver which release it is, and which compiler built it.
-let answer = "cargo-cgp-driver 0.1.0
-pinned-toolchain: nightly-2026-12-18
-built-against-rustc: rustc 1.102.0-nightly (781473635 2026-12-17)";
+let version = DriverVersion {
+    tool_version: "0.1.0".to_owned(),
+    built_against_rustc: "rustc 1.102.0-nightly (781473635 2026-12-17)".to_owned(),
+};
+let answer = version_record(&version, "nightly-2026-12-18");
 assert_eq!(
-    parse_driver_version(answer),
-    Some(DriverVersion {
-        tool_version: "0.1.0".to_owned(),
-        built_against_rustc: "rustc 1.102.0-nightly (781473635 2026-12-17)".to_owned(),
-    })
+    answer,
+    "cargo-cgp-driver 0.1.0
+pinned-toolchain: nightly-2026-12-18
+built-against-rustc: rustc 1.102.0-nightly (781473635 2026-12-17)"
 );
+assert_eq!(parse_driver_version(&answer), Some(version));
 ```
 
 The front end refuses a driver whose answer does not match its own release and the installed

@@ -1,24 +1,48 @@
-//! Tests for reading the driver's `--version` output ([`parse_driver_version`]).
+//! Tests for the driver's `--version` record: its writer ([`version_record`]) and its reader
+//! ([`parse_driver_version`]).
 
-use cargo_cgp_handshake::{DriverVersion, parse_driver_version};
+use cargo_cgp_handshake::{DriverVersion, parse_driver_version, version_record};
 
-/// The exact line format the driver prints (mirrors `cargo-cgp-driver`'s `version_string`).
-const DRIVER_OUTPUT: &str = "cargo-cgp-driver 0.1.0\n\
-     pinned-toolchain: nightly-2026-07-02\n\
-     built-against-rustc: rustc 1.98.0-nightly (4c9d2bfe4 2026-07-01)";
-
-fn sample() -> DriverVersion {
-    parse_driver_version(DRIVER_OUTPUT).expect("driver output should parse")
+/// The record's text, which a user reads as well as the front end.
+#[test]
+fn the_record_has_a_line_for_each_value() {
+    let version = DriverVersion {
+        tool_version: "0.1.0".to_owned(),
+        built_against_rustc: "rustc 1.98.0-nightly (4c9d2bfe4 2026-07-01)".to_owned(),
+    };
+    assert_eq!(
+        version_record(&version, "nightly-2026-07-02"),
+        "cargo-cgp-driver 0.1.0\n\
+         pinned-toolchain: nightly-2026-07-02\n\
+         built-against-rustc: rustc 1.98.0-nightly (4c9d2bfe4 2026-07-01)"
+    );
 }
 
+// Property: the round trip of `version_record`. The values include each part of the record itself,
+//   so that a value which looks like another line is not read as that line, and empty ones where
+//   the precondition allows them.
 #[test]
-fn parses_driver_version() {
-    let parsed = sample();
-    assert_eq!(parsed.tool_version, "0.1.0");
-    assert_eq!(
-        parsed.built_against_rustc,
-        "rustc 1.98.0-nightly (4c9d2bfe4 2026-07-01)"
-    );
+fn the_front_end_reads_what_the_driver_writes() {
+    let parts = [
+        "0.1.0",
+        "0.2.0-alpha.1",
+        "rustc 1.98.0-nightly (4c9d2bfe4 2026-07-01)",
+        "cargo-cgp-driver",
+        "pinned-toolchain: x",
+        "built-against-rustc: x",
+    ];
+    for tool_version in parts {
+        for built_against_rustc in parts.into_iter().chain([""]) {
+            for toolchain in parts.into_iter().chain([""]) {
+                let version = DriverVersion {
+                    tool_version: tool_version.to_owned(),
+                    built_against_rustc: built_against_rustc.to_owned(),
+                };
+                let record = version_record(&version, toolchain);
+                assert_eq!(parse_driver_version(&record), Some(version), "{record}");
+            }
+        }
+    }
 }
 
 #[test]

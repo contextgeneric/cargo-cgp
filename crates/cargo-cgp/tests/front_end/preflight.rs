@@ -11,15 +11,13 @@ use cargo_cgp::launch::{
 };
 use cargo_cgp::report::error_report;
 use cargo_cgp::toolchain::ToolchainError;
-use cargo_cgp_handshake::{DriverVersion, parse_driver_version};
-
-/// The exact line format the driver prints (mirrors `cargo-cgp-driver`'s `version_string`).
-const DRIVER_OUTPUT: &str = "cargo-cgp-driver 0.1.0\n\
-     pinned-toolchain: nightly-2026-07-02\n\
-     built-against-rustc: rustc 1.98.0-nightly (4c9d2bfe4 2026-07-01)";
+use cargo_cgp_handshake::{DriverVersion, version_record};
 
 fn sample() -> DriverVersion {
-    parse_driver_version(DRIVER_OUTPUT).expect("driver output should parse")
+    DriverVersion {
+        tool_version: "0.1.0".to_owned(),
+        built_against_rustc: "rustc 1.98.0-nightly (4c9d2bfe4 2026-07-01)".to_owned(),
+    }
 }
 
 #[test]
@@ -235,12 +233,13 @@ fn a_driver_answer_in_another_shape_is_unparsable() {
 #[test]
 fn a_driver_answer_is_compared_with_the_front_end_and_the_toolchain() {
     let installed = "rustc 1.98.0-nightly (4c9d2bfe4 2026-07-01)";
+    let answer = version_record(&sample(), "nightly-2026-07-02");
     assert_eq!(
-        judge_driver_answer(true, DRIVER_OUTPUT.as_bytes(), b"", "0.1.0", installed),
+        judge_driver_answer(true, answer.as_bytes(), b"", "0.1.0", installed),
         Ok(())
     );
     assert_eq!(
-        judge_driver_answer(true, DRIVER_OUTPUT.as_bytes(), b"", "0.2.0", installed),
+        judge_driver_answer(true, answer.as_bytes(), b"", "0.2.0", installed),
         Err(PreflightFailure::VersionMismatch {
             driver_version: "0.1.0".to_owned()
         })

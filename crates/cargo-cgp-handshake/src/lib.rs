@@ -6,4 +6,4 @@ mod names;
 mod version;
 
 pub use names::{EXPAND_FLAG, EXPAND_ITEM_FLAG, NO_MANAGE_ENV, SYSROOT_ENV};
-pub use version::{DriverVersion, parse_driver_version};
+pub use version::{DriverVersion, parse_driver_version, version_record};

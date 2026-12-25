@@ -9,6 +9,7 @@
 //! In *wrapper* mode the same flags belong to the real compiler (cargo probes it with
 //! `rustc -vV` / `--version`), so [`crate::run`] answers here only when not in wrapper mode.
 
+use cargo_cgp_handshake::{DriverVersion, version_record};
 use rustc_errors::DiagCtxtHandle;
 
 /// The driver's crate version, kept equal to the front-end's by the shared
@@ -26,16 +27,13 @@ pub fn wants_version(args: &[String]) -> bool {
     args.iter().any(|arg| arg == "--version" || arg == "-V")
 }
 
-/// The multi-line version record the front-end's preflight parses. The first line names
-/// the tool and its version; the two `key: value` lines carry the pinned toolchain and the
-/// compiler the driver was built against (whose value contains spaces, hence one field per
-/// line rather than one packed line).
+/// The [`version_record`] of this driver, which the front-end's preflight parses.
 pub fn version_string() -> String {
-    format!(
-        "cargo-cgp-driver {TOOL_VERSION}\n\
-         pinned-toolchain: {PINNED_TOOLCHAIN}\n\
-         built-against-rustc: {BUILT_AGAINST_RUSTC}"
-    )
+    let version = DriverVersion {
+        tool_version: TOOL_VERSION.to_owned(),
+        built_against_rustc: BUILT_AGAINST_RUSTC.to_owned(),
+    };
+    version_record(&version, PINNED_TOOLCHAIN)
 }
 
 /// The extra line the ICE report carries, naming the driver version that crashed.
