@@ -1,13 +1,11 @@
 //! What the compiler's context answers to the questions that the walk alone asks.
 
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_facts::CanReadTraitRef as _;
 use cargo_cgp_walk::{
     CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _,
     CanRecognizeFieldAccess as _, CanRecognizeOpenType as _, CanRecognizeProviderCheck as _,
-    CanRecognizeTableLookup as _, CanRecognizeTypeError as _, CanRenderTrait as _,
+    CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
 };
-use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
 
@@ -128,29 +126,6 @@ fn an_open_type_is_found_at_any_depth() {
             let node = clause(cx, "IsLent", &types);
             assert_eq!(cx.holds_open_type(node), expected, "{node}");
             assert!(!cx.holds_type_error(node), "{node}");
-        }
-    });
-}
-
-// Property: a trait reads as its name with the arguments after the skipped types. A lifetime is not
-//   skipped, wherever the types start, and a list of types reads as its macro.
-#[test]
-fn a_trait_reads_with_the_arguments_that_are_not_skipped() {
-    let items = "pub trait CanLend<'a, C, T> {}\npub trait CanGreet {}\npub struct App;";
-    let subject = "Subject = (App, App, Product![u8])";
-    with_subject(items, subject, |cx, tuple, _| {
-        let types = tuple.tuple_fields();
-        for (name, count, skip, expected) in [
-            ("CanLend", 3, 0, "CanLend<App, '_, App, Product![u8]>"),
-            ("CanLend", 3, 1, "CanLend<'_, App, Product![u8]>"),
-            ("CanLend", 3, 2, "CanLend<'_, Product![u8]>"),
-            ("CanLend", 3, 3, "CanLend<'_>"),
-            ("CanGreet", 1, 1, "CanGreet"),
-            ("CanGreet", 1, 2, "CanGreet"),
-        ] {
-            let bound = cx.trait_ref_of(clause(cx, name, &types[..count]));
-            let found = with_forced_trimmed_paths!(cx.render_trait(bound, skip));
-            assert_eq!(found, expected, "`{name}` after {skip} types");
         }
     });
 }

@@ -1,7 +1,6 @@
-//! `CanPrintTy` and `CanPrintTyByOwnName` on the compiler's context, over types that the compiler
-//! built.
+//! The three ways to print a type on the compiler's context, over types that the compiler built.
 
-use cargo_cgp_facts::{CanPrintTy as _, CanPrintTyByOwnName as _};
+use cargo_cgp_facts::{CanPrintTy as _, CanPrintTyByOwnName as _, CanPrintTyWithLifetimes as _};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::rustc_keys::support::with_subject;
@@ -40,6 +39,22 @@ fn a_type_prints_by_its_own_name() {
     ] {
         with_subject(items, &format!("Subject = {ty}"), |cx, subject, _| {
             assert_eq!(cx.print_ty_by_own_name(subject), expected, "`{ty}`");
+        });
+    }
+}
+
+// Property: a type prints with each of its lifetimes, that of a reference included, at any depth.
+#[test]
+fn a_type_prints_with_its_lifetimes() {
+    let items = "pub struct Borrowed<'a>(pub &'a str);";
+    for ty in [
+        "&'static str",
+        "Borrowed<'static>",
+        "(Borrowed<'static>, &'static u8)",
+        "u8",
+    ] {
+        with_subject(items, &format!("Subject = {ty}"), |cx, found, _| {
+            assert_eq!(cx.print_ty_with_lifetimes(found), ty);
         });
     }
 }

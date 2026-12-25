@@ -6,19 +6,17 @@ use cargo_cgp_data::{
     MissingVariant, PartialLacksDataTrait, StepsFix, SuggestedCall, VariantAlreadyExtracted,
     VariantTypeMismatch, VariantsNotExtracted,
 };
-use cargo_cgp_facts::CanCheckDerive as _;
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_partial::PartialKind;
 
 use crate::driver::causes::{Unmet, cause_of};
-use crate::driver::subject::with_subject;
 
 /// `App` is a record with a step for each field, and `Shape` an enum, each with the types of its
 /// partial values. `Empty`, `Named`, and `Full` are builders without a field, with the first, and
 /// with both. `Loose` holds each field as optional, and `Mixed` the second alone. `Whole`, `Rest`,
 /// and `Done` are extractors with both variants, with the second, and with none, and `Small` is one
-/// of another enum. `Plain`, `Side`, and `Bits` derive nothing.
+/// of another enum. `Plain` and `Side` derive nothing.
 const SHOP: &str = "use cgp::core::field::traits::{\n\
                     BuildField, ExtractField, HasBuilder, HasExtractor, IntoBuilder, UpdateField,\n\
                     };\n\
@@ -52,8 +50,7 @@ const SHOP: &str = "use cgp::core::field::traits::{\n\
                     #[derive(CgpData)]\n\
                     pub enum Other { Circle(String) }\n\
                     pub struct Plain { pub name: String }\n\
-                    pub enum Side { Left(u8) }\n\
-                    pub union Bits { pub byte: u8 }";
+                    pub enum Side { Left(u8) }";
 
 /// The cause of `unmet` in the shop.
 fn cause(unmet: Unmet<'_>) -> Option<Leaf> {
@@ -386,35 +383,6 @@ fn a_missing_data_trait_gets_the_derive_that_applies() {
             no_trait(owner, name, derive),
             "`{name}` of `{owner}`"
         );
-    }
-}
-
-// Property: a derive applies to the kinds that it accepts, each of the crate's own. A union is no
-//   kind that one accepts.
-#[test]
-fn a_derive_applies_to_its_kinds() {
-    for (ty, fields, builds, extracts) in [
-        ("Plain", true, true, false),
-        ("Side", true, false, true),
-        ("Bits", false, false, false),
-        ("Vec<u8>", false, false, false),
-        ("Option<u8>", false, false, false),
-        ("&'static Plain", false, false, false),
-    ] {
-        with_subject(SHOP, &format!("Subject = {ty}"), |cx, subject, _| {
-            for (derive, expected) in [
-                ("HasFields", fields),
-                ("BuildField", builds),
-                ("ExtractField", extracts),
-                ("FromVariant", extracts),
-            ] {
-                assert_eq!(
-                    cx.derive_applies(subject, derive),
-                    expected,
-                    "`{derive}` on `{ty}`"
-                );
-            }
-        });
     }
 }
 

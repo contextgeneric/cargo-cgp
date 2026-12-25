@@ -3,10 +3,10 @@
 use cargo_cgp_cause::{DepNode, Subject};
 use cargo_cgp_facts::CanResolveProjection as _;
 use cargo_cgp_rustc_labels::trait_generics;
-use cargo_cgp_walk::CanLabelObligation as _;
+use cargo_cgp_walk::{CanLabelObligation as _, CanRenderTrait as _};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::rustc_labels::support::{clause, trait_named, unknown, with_subject};
+use crate::rustc_labels::support::{clause, obligation, trait_named, unknown, with_subject};
 
 /// `App` has wiring, and `Plain` has none. `GreetHello` provides `Greeter`, and `CanLend` takes a
 /// lifetime.
@@ -194,5 +194,28 @@ fn an_open_provider_has_no_hop() {
         let app = tuple.tuple_fields()[0];
         let node = clause(cx, "Greeter", &[unknown(cx.tcx), app]);
         assert_eq!(cx.label_obligation(node, app), None);
+    });
+}
+
+// Property: a trait reads as its name with the arguments after the skipped types. A lifetime is not
+//   skipped, wherever the types start, and a list of types reads as its macro.
+#[test]
+fn a_trait_reads_with_the_arguments_that_are_not_skipped() {
+    let items = "pub trait CanLend<'a, C, T> {}\npub trait CanGreet {}\npub struct App;";
+    let subject = "Subject = (App, App, Product![u8])";
+    with_subject(items, subject, |cx, tuple, _| {
+        let types = tuple.tuple_fields();
+        for (name, count, skip, expected) in [
+            ("CanLend", 3, 0, "CanLend<App, '_, App, Product![u8]>"),
+            ("CanLend", 3, 1, "CanLend<'_, App, Product![u8]>"),
+            ("CanLend", 3, 2, "CanLend<'_, Product![u8]>"),
+            ("CanLend", 3, 3, "CanLend<'_>"),
+            ("CanGreet", 1, 1, "CanGreet"),
+            ("CanGreet", 1, 2, "CanGreet"),
+        ] {
+            let bound = obligation(cx, name, &types[..count]);
+            let found = with_forced_trimmed_paths!(cx.render_trait(bound, skip));
+            assert_eq!(found, expected, "`{name}` after {skip} types");
+        }
     });
 }

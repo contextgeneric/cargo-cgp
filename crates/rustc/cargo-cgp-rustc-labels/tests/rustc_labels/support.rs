@@ -2,13 +2,13 @@
 
 use cargo_cgp_facts::{
     CanResolveProjection as _, ObligationTypeProviderComponent, ProjectionResolverComponent,
-    TyTypeProviderComponent,
+    TraitRefTypeProviderComponent, TyTypeProviderComponent,
 };
-use cargo_cgp_rustc_labels::LabelByTrait;
+use cargo_cgp_rustc_labels::{LabelByTrait, RenderTraitGenerics};
 use cargo_cgp_rustc_solver::NormalizeProjection;
 use cargo_cgp_rustc_testing::bound_on;
 pub use cargo_cgp_rustc_testing::trait_named;
-use cargo_cgp_walk::ObligationLabelerComponent;
+use cargo_cgp_walk::{ObligationLabelerComponent, TraitRendererComponent};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -23,9 +23,11 @@ pub struct ReaderCx<'tcx> {
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
         TyTypeProviderComponent: UseType<Ty<'tcx>>,
+        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         ObligationLabelerComponent: LabelByTrait,
         ProjectionResolverComponent: NormalizeProjection,
+        TraitRendererComponent: RenderTraitGenerics,
     }
 }
 

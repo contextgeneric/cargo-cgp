@@ -6,13 +6,13 @@ use cargo_cgp_data::{
     RequiredStateReaderComponent, SimilarVariantFinderComponent,
 };
 use cargo_cgp_facts::{
-    CanResolveProjection as _, DefIdTypeProviderComponent, ObligationTypeProviderComponent,
-    ProjectionMismatch, ProjectionResolverComponent, TraitRefTypeProviderComponent,
-    TyTypeProviderComponent,
+    CanResolveProjection as _, DefIdTypeProviderComponent, DeriveCheckerComponent,
+    ObligationTypeProviderComponent, ProjectionMismatch, ProjectionResolverComponent,
+    TraitRefTypeProviderComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_rustc_data::{
     CompareVariantNames, DecodeTag, FindToOptional, LookUpCounterpart, ReadDataTraitBound,
-    ReadRequiredMapper, SearchTraitItems,
+    ReadDeclaredKind, ReadRequiredMapper, SearchTraitItems,
 };
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_solver::NormalizeProjection;
@@ -36,6 +36,7 @@ delegate_components! {
         TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         DataBoundReaderComponent: ReadDataTraitBound,
+        DeriveCheckerComponent: ReadDeclaredKind,
         MemberNamerComponent: DecodeTag,
         OnlyMethodNamerComponent: SearchTraitItems,
         OptionalConversionFinderComponent: FindToOptional,

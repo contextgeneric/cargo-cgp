@@ -1,12 +1,12 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, KeyDescriberComponent, OwnNameKeyDescriberComponent,
-    OwnNameTyPrinterComponent, RedirectReaderComponent, RedirectRecognizerComponent,
-    TyPrinterComponent, TyTypeProviderComponent,
+    DefIdTypeProviderComponent, KeyDescriberComponent, LifetimeTyPrinterComponent,
+    OwnNameKeyDescriberComponent, OwnNameTyPrinterComponent, RedirectReaderComponent,
+    RedirectRecognizerComponent, TyPrinterComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_rustc_keys::{
-    DescribeKeyByShortestPath, DescribeKeyTrimmed, PrintErasedTy, PrintTyTrimmed,
+    DescribeKeyByShortestPath, DescribeKeyTrimmed, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased,
     RecognizeRedirectLookup, RenderRedirectPath,
 };
 pub use cargo_cgp_rustc_testing::trait_named;
@@ -26,6 +26,7 @@ delegate_components! {
         TyTypeProviderComponent: UseType<Ty<'tcx>>,
         DefIdTypeProviderComponent: UseType<DefId>,
         KeyDescriberComponent: DescribeKeyByShortestPath,
+        LifetimeTyPrinterComponent: PrintTyUnerased,
         OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
         OwnNameTyPrinterComponent: PrintTyTrimmed,
         RedirectReaderComponent: RenderRedirectPath,

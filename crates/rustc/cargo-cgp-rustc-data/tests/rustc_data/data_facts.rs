@@ -6,7 +6,7 @@ use cargo_cgp_data::{
     CanNameMember as _, CanNameOnlyMethod as _, CanReadDataBound as _, CanReadRequiredState as _,
     DataBound, DataOperation,
 };
-use cargo_cgp_facts::CanResolveProjection as _;
+use cargo_cgp_facts::{CanCheckDerive as _, CanResolveProjection as _};
 use cargo_cgp_partial::Marker;
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty;
@@ -209,4 +209,36 @@ fn only_a_downcast_has_a_counterpart() {
             assert_eq!(cx.partial_counterpart(other), None, "`{name}`");
         }
     });
+}
+
+// Property: a derive applies to the kinds that it accepts, each of the crate's own. A union is no
+//   kind that one accepts.
+#[test]
+fn a_derive_applies_to_its_kinds() {
+    let items = "pub struct Plain { pub name: String }\n\
+                 pub enum Side { Left(u8) }\n\
+                 pub union Bits { pub byte: u8 }";
+    for (ty, fields, builds, extracts) in [
+        ("Plain", true, true, false),
+        ("Side", true, false, true),
+        ("Bits", false, false, false),
+        ("Vec<u8>", false, false, false),
+        ("Option<u8>", false, false, false),
+        ("&'static Plain", false, false, false),
+    ] {
+        with_subject(items, &format!("Subject = {ty}"), |cx, subject, _| {
+            for (derive, expected) in [
+                ("HasFields", fields),
+                ("BuildField", builds),
+                ("ExtractField", extracts),
+                ("FromVariant", extracts),
+            ] {
+                assert_eq!(
+                    cx.derive_applies(subject, derive),
+                    expected,
+                    "`{derive}` on `{ty}`"
+                );
+            }
+        });
+    }
 }

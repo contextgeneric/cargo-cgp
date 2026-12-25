@@ -9,9 +9,7 @@ use cargo_cgp_check_tables::{
 };
 use cargo_cgp_driver::detect::check_macro_at;
 use cargo_cgp_driver::resolve::RustcCx;
-use cargo_cgp_facts::{
-    CanPrintTyByOwnName as _, CanPrintTyWithLifetimes as _, CanReadSourceText as _,
-};
+use cargo_cgp_facts::{CanPrintTyByOwnName as _, CanReadSourceText as _};
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
@@ -411,20 +409,4 @@ fn a_check_of_a_table_is_known_by_its_macro() {
         }
         assert!(!cx.is_table_check(impl_of(cx, "DelegateComponent")));
     });
-}
-
-// Property: a type prints with each of its lifetimes, that of a reference included, at any depth.
-#[test]
-fn a_type_prints_with_its_lifetimes() {
-    let items = "pub struct Borrowed<'a>(pub &'a str);";
-    for ty in [
-        "&'static str",
-        "Borrowed<'static>",
-        "(Borrowed<'static>, &'static u8)",
-        "u8",
-    ] {
-        with_subject(items, &format!("Subject = {ty}"), |cx, found, _| {
-            assert_eq!(cx.print_ty_with_lifetimes(found), ty);
-        });
-    }
 }
