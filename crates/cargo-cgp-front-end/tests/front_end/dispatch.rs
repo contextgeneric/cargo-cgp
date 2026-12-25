@@ -6,7 +6,8 @@ use cargo_cgp_front_end::{help_text, setup_help_text, update_help_text, version_
 
 use crate::front_end::mock::{Event, MockFrontEnd};
 
-/// Check that the front end answers `args` with `text` and a line break, and does nothing else.
+/// Check that the front end answers `args` with `text` and a line break, and neither runs a program
+/// nor prints anything else.
 fn check_answers(args: &str, text: &str) {
     let front_end = MockFrontEnd::healthy();
     assert_eq!(front_end.dispatch_line(args), Ok(0), "{args:?}");

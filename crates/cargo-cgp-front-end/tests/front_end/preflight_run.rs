@@ -1,7 +1,10 @@
 //! Tests for the order of the preflight's questions, and for what each answer that stops a run
 //! makes the front end report. `preflight.rs` tests the decisions and the messages alone.
 
-use cargo_cgp_front_end::PINNED_TOOLCHAIN;
+// The mock's machine has the paths of a Unix system, which the launch joins and compares.
+#![cfg(unix)]
+
+use cargo_cgp_front_end::{DYLIB_PATH_VAR, PINNED_TOOLCHAIN};
 
 use crate::front_end::mock::{
     DENIED, DRIVER, MockFrontEnd, NOT_FOUND, RUSTC, Run, VERSION, driver_query, driver_record,
@@ -75,9 +78,10 @@ fn a_toolchain_that_cannot_be_queried_stops_the_run_first() {
 }
 
 // Property: a run stops at the second question, for the toolchain's sysroot, before the driver is
-//   asked, when the answer cannot be had or read.
+//   asked, when the answer cannot be had or read, and when its libraries cannot be an entry of the
+//   loader's search path.
 #[test]
-fn a_sysroot_that_cannot_be_queried_stops_the_run_before_the_driver() {
+fn a_sysroot_that_cannot_be_used_stops_the_run_before_the_driver() {
     let question = sysroot_query(PINNED_TOOLCHAIN);
     check_stops_at(
         &question,
@@ -95,6 +99,14 @@ fn a_sysroot_that_cannot_be_queried_stops_the_run_before_the_driver() {
         prints(*b"/sysroot\xff"),
         "error: `rustc --print sysroot` produced non-UTF-8 output\n\n\
          Caused by:\n  invalid utf-8 sequence of 1 bytes from index 8",
+    );
+    check_stops_at(
+        &question,
+        prints("/a:b\n"),
+        &format!(
+            "error: the toolchain library directory /a:b/lib cannot be added to {DYLIB_PATH_VAR}\n\n\
+             Caused by:\n  path segment contains separator `:`"
+        ),
     );
 }
 
@@ -144,9 +156,10 @@ fn a_driver_that_does_not_match_stops_the_run_before_cargo() {
 //   system to refuse by its bare name, and the report says where it was looked for.
 #[test]
 fn a_missing_driver_is_reported_with_the_places_that_were_searched() {
-    let mut front_end =
-        MockFrontEnd::healthy().with_program("cargo-cgp-driver --version", NOT_FOUND);
-    front_end.files.clear();
+    let mut front_end = MockFrontEnd::healthy()
+        .with_env("PATH", "/usr/bin")
+        .with_program("cargo-cgp-driver --version", NOT_FOUND);
+    front_end.files = vec!["/usr/bin/cargo".into()];
     assert_eq!(
         front_end.dispatch_line("check"),
         Err(

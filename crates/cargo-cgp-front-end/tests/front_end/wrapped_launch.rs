@@ -1,6 +1,9 @@
 //! Tests for the cargo that `check` starts, managed and unmanaged, and for what the front end does
 //! when a question before it has no answer. `expand` shares this launch.
 
+// The mock's machine has the paths of a Unix system, which the launch joins and compares.
+#![cfg(unix)]
+
 use cargo_cgp_front_end::{
     CanReportError as _, CanRunFrontEnd as _, DYLIB_PATH_VAR, OutputMode, PINNED_TOOLCHAIN,
 };
@@ -233,10 +236,12 @@ fn a_driver_on_path_serves_when_none_is_beside_the_front_end() {
         );
     front_end.files = vec![on_path.into()];
     assert_eq!(front_end.dispatch_line("check"), Ok(0));
+    assert_eq!(front_end.programs()[2], format!("{on_path} --version"));
     assert_eq!(wrapper_of_cargo(&front_end), on_path);
 }
 
-/// The wrapper that the last program, the wrapped cargo, got.
+/// The wrapper that the wrapped cargo got. It panics when the start of that cargo is not the last
+/// event.
 fn wrapper_of_cargo(front_end: &MockFrontEnd) -> String {
     match front_end.events().pop() {
         Some(Event::Ran { line, envs, .. }) if line.starts_with("cargo check") => {
@@ -252,13 +257,10 @@ fn wrapper_of_cargo(front_end: &MockFrontEnd) -> String {
 fn a_replaced_wrapper_is_warned_about_before_cargo_starts() {
     let front_end = MockFrontEnd::healthy().with_env("RUSTC_WORKSPACE_WRAPPER", "clippy-driver");
     assert_eq!(front_end.dispatch_line("check"), Ok(0));
-    assert_eq!(
-        front_end.messages(),
-        [
-            "warning: RUSTC_WORKSPACE_WRAPPER is set to `clippy-driver`; cargo-cgp replaces it with \
-             its driver for this run, so that wrapper does not run"
-        ]
-    );
+    let warning = "warning: RUSTC_WORKSPACE_WRAPPER is set to `clippy-driver`; cargo-cgp replaces it \
+                   with its driver for this run, so that wrapper does not run";
+    assert_eq!(front_end.messages(), [warning]);
+    // `wrapper_of_cargo` checks that cargo is the last event, so the warning came before it.
     assert_eq!(wrapper_of_cargo(&front_end), DRIVER);
 
     let front_end = MockFrontEnd::healthy().with_env("RUSTC_WORKSPACE_WRAPPER", DRIVER);

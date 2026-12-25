@@ -1,6 +1,9 @@
 //! Tests for running `expand`: the cargo that it starts, the expansion that it prints, and each
 //! failure. `expand.rs` tests its helpers alone.
 
+// The mock's machine has the paths of a Unix system, which the launch joins and compares.
+#![cfg(unix)]
+
 use std::path::{Path, PathBuf};
 
 use cargo_cgp_front_end::expand_help_text;
