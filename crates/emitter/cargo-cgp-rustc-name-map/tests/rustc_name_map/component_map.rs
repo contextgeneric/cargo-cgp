@@ -6,7 +6,7 @@ use cargo_cgp_rewrite::ComponentTraitNames;
 use cargo_cgp_rustc_name_map::{build_component_name_map, build_name_map_from_tls};
 use cargo_cgp_rustc_testing::with_tcx;
 
-/// The names that the program `items` gives the keys in its own modules, by the end of their paths.
+/// The names that the program `items` gives each of `keys`, which are whole paths.
 fn names_of(items: &str, keys: &[&str]) -> Vec<Option<(String, String, usize)>> {
     let source = format!("use cgp::prelude::*;\n{items}\n");
     let mut found = Vec::new();

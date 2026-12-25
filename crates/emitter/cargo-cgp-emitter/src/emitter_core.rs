@@ -112,9 +112,9 @@ impl<InnerEmitter> __EmitterCore<InnerEmitter> {
     }
 
     /// Record the primary spans of a recognized CGP wiring failure, so a later `?`-operator
-    /// cascade on the same expression can be suppressed. Called for every diagnostic the emitter
-    /// transforms, before de-duplication, so even a re-report that is itself dropped still anchors
-    /// its cascade.
+    /// cascade on the same expression can be suppressed. Called for every diagnostic that the tool
+    /// rewrote, apart from a `?`-operator error, before de-duplication, so even a re-report that is
+    /// itself dropped still anchors its cascade.
     pub fn record_cgp_spans(&mut self, diag: &DiagInner) {
         self.cgp_spans
             .extend(diag.span.primary_spans().iter().copied());

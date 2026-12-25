@@ -135,7 +135,7 @@ fn a_resolved_failure_drops_a_declined_one_of_its_class() {
     with_source(SOURCE, |_, span| {
         let class_header = "[CGP-E001] `App` cannot implement `CanGreet`";
         let messages = printed(|core| {
-            let resolved = error("[CGP-E101] missing field `name`", span(CALL));
+            let resolved = error("[CGP-E110] missing field `name`", span(CALL));
             let headers = [class_header.to_owned()];
             assert!(!core.is_repeat_report(&resolved, Some("the cause"), &headers));
             finish(core, class_header, span(OTHER_CALL), true);

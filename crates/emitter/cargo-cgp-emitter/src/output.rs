@@ -5,9 +5,9 @@
 //! them only afterwards. To keep rustc's order, the panic hook must be able to emit the buffer
 //! before the report, so this state lives behind a shared lock that the emitter registers for the
 //! hook to reach from whichever thread panics ([`register_output`], [`flush_registered_output`]).
-//! The pass that reshapes the name-resolution errors after resolution reaches the buffer the same
-//! way ([`with_registered_buffer`]), and records there the requirements the emitter's overflow
-//! stage reads.
+//! The passes that run after name resolution reach the buffer the same way
+//! ([`with_registered_buffer`]). The one over the wiring's names also records there the
+//! requirements that the emitter's overflow stage reads.
 
 use std::cell::RefCell;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -28,7 +28,8 @@ pub struct Output<E> {
     /// at a time with no end-of-compilation hook, so a headline listing every consumer one mistake
     /// breaks can only be built once they have all arrived, which is why the emitter flushes from
     /// its `Drop`. A coalescible [`BufEntry::Resolved`] joins the group of every failure it shares
-    /// a root cause with; anything else is a [`BufEntry::Plain`] emitted at its original position.
+    /// a root cause with, and a [`BufEntry::Pending`] goes when another states its mistake.
+    /// Anything else is emitted at its own place in the flush's order.
     pub buffer: Vec<BufEntry>,
     /// The requirements that wiring entries with an unresolved value leave unprovable, recorded by
     /// the name-resolution pass after expansion, so the emitter drops a later `E0275` overflow on
@@ -42,8 +43,8 @@ pub fn lock_output<T: ?Sized>(output: &Mutex<T>) -> MutexGuard<'_, T> {
     output.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// What the panic hook and the name-resolution pass can do with a registered output without knowing
-/// its emitter type.
+/// What the panic hook and the passes after name resolution can do with a registered output without
+/// knowing its emitter type.
 trait RegisteredOutput {
     /// Emit every buffered diagnostic as rustc built it, emptying the buffer.
     fn flush_on_crash(&mut self);

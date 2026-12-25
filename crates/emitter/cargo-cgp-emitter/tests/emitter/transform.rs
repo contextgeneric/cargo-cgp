@@ -2,7 +2,8 @@
 //! ([`cargo_cgp_emitter::CanTransform`], [`cargo_cgp_emitter::CanFlush`]), and for
 //! what the emitter that the session holds does with one still queued and with every other call
 //! ([`cargo_cgp_emitter::DeferringEmitter`]), over a context whose one stage reads its
-//! decision off the message.
+//! decision off the message. The last test runs a pass over the buffer
+//! ([`cargo_cgp_emitter::buffer_pass`]).
 //!
 //! The fixtures under `tests/ui/` pin the same steps with every stage and the compiler. These tests
 //! cover what no fixture shows
