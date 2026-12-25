@@ -1,0 +1,55 @@
+error[E0277]: the trait bound `App: CanRaiseErrorWithContext<_>` is not satisfied
+  --> src/main.rs:32:28
+   |
+32 |         raw.parse::<u16>().raise_error()
+   |                            ^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `ErrorRaiserWithContext<App, _>` is not implemented for `App`
+  --> src/main.rs:22:1
+   |
+22 | pub struct App;
+   | ^^^^^^^^^^^^^^
+help: the following other types implement trait `ErrorRaiserWithContext<__Context__, SourceError>`
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:14:1
+   |
+14 |   #[cgp_component(ErrorRaiserWithContext)]
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |   |
+   |   `RedirectLookup<__Components__, __Path__>`
+   |   `UseContext`
+   |   `UseDelegate<__Components__>`
+   |
+  ::: $CGP/crates/core/cgp-error/src/providers.rs:15:1
+   |
+15 | / impl<SourceError> ErrorRaiserWithContext<SourceError> {
+16 | |     fn raise_error_with_context(&self, error: SourceError) -> Error {
+17 | |         Self::raise_error(error)
+18 | |     }
+19 | | }
+   | |_^ `RaiseErrorWithoutContext`
+   = note: required for `App` to implement `CanRaiseErrorWithContext<_>`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0308]: mismatched types
+  --> src/main.rs:40:27
+   |
+40 |         raw.parse::<u16>().wrap_error("port")
+   |                           ^----------
+   |                           |
+   |                           expected `String`, found `ParseIntError`
+   |                           arguments to this function are incorrect
+   |
+note: method defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+   |
+18 | pub trait CanWrapErrorWithContext<Detail> {
+...
+22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^
+help: try using a conversion method
+   |
+40 |         raw.parse::<u16>()..to_string()wrap_error("port")
+   |                            ++++++++++++
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
