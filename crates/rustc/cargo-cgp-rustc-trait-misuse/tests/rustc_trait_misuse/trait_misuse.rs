@@ -3,7 +3,6 @@
 //! The harness stops after name resolution here, since the compiler rejects the impls that the
 //! decisions are about.
 
-use cargo_cgp_driver::resolve::RustcCx;
 use cargo_cgp_facts::{
     CanNameItem as _, CanReadComponentKey as _, CanReadSourceText as _,
     CanRecognizeMisusedDependency as _,
@@ -16,42 +15,38 @@ use cargo_cgp_trait_misuse::{
 };
 use rustc_span::Span;
 
-use crate::driver::subject::trait_named;
-use crate::driver::wiring_names::with_names;
+use crate::rustc_trait_misuse::support::{ReaderCx, trait_named, with_names};
 
 /// The names that a program takes from the module of [`with_names`].
 const IMPORTS: &str = "use cgp::prelude::*;
     use shop::{CanGreet, CanRead, Greeter, GreeterComponent, Reader, ReaderComponent};\n";
 
 /// The text of the program at `span`.
-fn text(cx: RustcCx<'_, '_>, span: Span) -> String {
+fn text(cx: ReaderCx<'_>, span: Span) -> String {
     cx.source_text(span).expect("the place has a source")
 }
 
 /// The impls with a context parameter that the program writes the trait of, by their providers.
-fn written_for<'a, 'tcx>(
-    cx: RustcCx<'a, 'tcx>,
-    provider: &str,
-) -> Vec<ContextImpl<RustcCx<'a, 'tcx>>> {
+fn written_for<'tcx>(cx: ReaderCx<'tcx>, provider: &str) -> Vec<ContextImpl<ReaderCx<'tcx>>> {
     let mut impls = cx.context_impls();
     impls.retain(|found| found.is_header_written && self_name(cx, &found.self_type) == provider);
     impls
 }
 
 /// The name of a provider, or what else the type of an impl is.
-fn self_name<'a, 'tcx>(cx: RustcCx<'a, 'tcx>, self_type: &SelfType<RustcCx<'a, 'tcx>>) -> String {
+fn self_name<'tcx>(cx: ReaderCx<'tcx>, self_type: &SelfType<ReaderCx<'tcx>>) -> String {
     match self_type {
-        SelfType::<RustcCx<'_, '_>>::Provider(provider) => cx.item_name(*provider),
-        SelfType::<RustcCx<'_, '_>>::NoDefinition => "no definition".to_owned(),
-        SelfType::<RustcCx<'_, '_>>::Other => "other".to_owned(),
+        SelfType::<ReaderCx<'_>>::Provider(provider) => cx.item_name(*provider),
+        SelfType::<ReaderCx<'_>>::NoDefinition => "no definition".to_owned(),
+        SelfType::<ReaderCx<'_>>::Other => "other".to_owned(),
     }
 }
 
 /// The name of a trait as the source has it, with the kind and the text of each argument. A
 /// context has no text, since its place is the macro's.
-fn read_trait<'a, 'tcx>(
-    cx: RustcCx<'a, 'tcx>,
-    written: &WrittenTrait<RustcCx<'a, 'tcx>>,
+fn read_trait<'tcx>(
+    cx: ReaderCx<'tcx>,
+    written: &WrittenTrait<ReaderCx<'tcx>>,
 ) -> (String, Vec<(ArgumentKind, String)>) {
     let arguments = written.arguments.iter().map(|argument| {
         let text = match argument.kind {
@@ -164,7 +159,7 @@ fn a_functions_dependency_is_a_bound_on_the_context() {
         let greeter = trait_named(cx.tcx, "Greeter");
         let own = trait_named(cx.tcx, "Wave");
         let impls = cx.context_impls();
-        let of_wave = |found: &&ContextImpl<RustcCx<'_, '_>>| {
+        let of_wave = |found: &&ContextImpl<ReaderCx<'_>>| {
             let header = found.header.as_ref();
             header.is_some_and(|header| header.trait_did == own)
         };
@@ -288,7 +283,7 @@ fn an_impl_is_found_by_the_place_of_its_type() {
     with_names(&items, |cx, source| {
         let at = |text: &str| {
             let found = cx.impls_for_type_at(last_place_of(cx.tcx, source, text));
-            let read = |found: &ImplForType<RustcCx<'_, '_>>| {
+            let read = |found: &ImplForType<ReaderCx<'_>>| {
                 let name = found.trait_did.map(|trait_did| cx.item_name(trait_did));
                 let self_type = self_name(cx, &found.self_type);
                 (self_type, name, found.is_header_from_macro)

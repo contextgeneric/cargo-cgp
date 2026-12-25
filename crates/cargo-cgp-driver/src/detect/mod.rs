@@ -12,7 +12,6 @@ mod composite_step;
 mod definition;
 mod getter_copy;
 mod rejected_derive;
-mod trait_misuse;
 mod undeclared;
 mod wiring_name;
 
@@ -22,6 +21,5 @@ pub use composite_step::*;
 pub use definition::*;
 pub use getter_copy::{AskSolverForCopy, ReadCopyCallsFromHir};
 pub use rejected_derive::ScanLocalEnums;
-pub use trait_misuse::*;
 pub use undeclared::*;
 pub use wiring_name::*;

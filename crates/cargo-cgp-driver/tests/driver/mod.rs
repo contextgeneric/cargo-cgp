@@ -34,7 +34,6 @@ pub mod repeats;
 pub mod rewrite_diagnostic;
 pub mod run;
 pub mod subject;
-pub mod trait_misuse;
 pub mod transform;
 pub mod undeclared_requirements;
 pub mod undeclared_traits;

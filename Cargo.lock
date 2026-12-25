@@ -269,6 +269,7 @@ dependencies = [
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-trait-misuse",
  "cargo-cgp-rustc-use-site-anchors",
  "cargo-cgp-rustc-walk",
  "cargo-cgp-rustc-wired-types",
@@ -1065,6 +1066,21 @@ version = "0.1.0"
 dependencies = [
  "cgp",
  "serde_json",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-trait-misuse"
+version = "0.1.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-impls",
+ "cargo-cgp-rustc-macro-impls",
+ "cargo-cgp-rustc-testing",
+ "cargo-cgp-trait-misuse",
+ "cgp",
 ]
 
 [[package]]
