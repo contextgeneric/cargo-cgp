@@ -125,7 +125,7 @@ fn every_driver_message_names_the_driver_and_where_it_was_found() {
         path: "/nix/profile/bin/cargo-cgp-driver".into(),
         origin: DriverOrigin::Path,
     };
-    // How each message names that driver, from `DriverLocation::describe`'s own test.
+    // How `DriverLocation::describe` names that driver, which `driver_path.rs` tests.
     let driver = "the cargo-cgp-driver at /nix/profile/bin/cargo-cgp-driver (found on PATH, since \
                   none is beside cargo-cgp)";
     for (failure, expected) in [

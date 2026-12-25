@@ -51,6 +51,7 @@ fn a_non_unicode_argument_is_an_error_naming_it() {
         OsString::from("cargo-cgp"),
         OsString::from("check"),
         OsString::from_vec(b"--manifest-path=\xff".to_vec()),
+        OsString::from_vec(b"\xfe".to_vec()),
     ])
     .expect_err("a non-Unicode argument is rejected, not a panic");
     assert_eq!(

@@ -45,6 +45,18 @@ fn the_front_end_reads_what_the_driver_writes() {
     }
 }
 
+/// A driver that prints nothing, or its name alone, is an old or foreign binary.
+#[test]
+fn rejects_a_record_without_a_version() {
+    for output in [
+        "",
+        "cargo-cgp-driver",
+        "cargo-cgp-driver \npinned-toolchain: x\nbuilt-against-rustc: y",
+    ] {
+        assert_eq!(parse_driver_version(output), None, "{output:?}");
+    }
+}
+
 #[test]
 fn rejects_foreign_first_line() {
     assert!(

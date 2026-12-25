@@ -4,7 +4,9 @@
 use std::fs;
 use std::path::PathBuf;
 
-use cargo_cgp::expand::{ExpansionDir, expansion_exit_code, forwards_profile, take_item};
+use cargo_cgp::expand::{
+    ExpansionDir, expansion_exit_code, forwards_profile, read_expansion, take_item,
+};
 use cargo_cgp::report::error_report;
 
 fn args(list: &[&str]) -> Vec<String> {
@@ -112,6 +114,31 @@ fn a_parent_with_every_name_taken_is_an_error() {
             parent.display()
         )
     );
+    let _ = fs::remove_dir_all(&parent);
+}
+
+// Property: `create_in` returns any other failure at once, as the operating system gives it.
+#[test]
+fn a_missing_parent_is_the_systems_own_error() {
+    let parent = scratch("no-parent");
+    let error = ExpansionDir::create_in(&parent.join("absent"))
+        .err()
+        .expect("a directory needs its parent");
+    assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+    let _ = fs::remove_dir_all(&parent);
+}
+
+// Property: `read_expansion` gives the file's text as it stands, and `None` for a file that is
+//   missing or blank, which the caller reports as no expansion.
+#[test]
+fn only_a_file_with_text_is_an_expansion() {
+    let parent = scratch("read");
+    let file = parent.join("expansion.rs");
+    assert_eq!(read_expansion(&file), None);
+    fs::write(&file, " \n\n").unwrap();
+    assert_eq!(read_expansion(&file), None);
+    fs::write(&file, "\nstruct App;\n").unwrap();
+    assert_eq!(read_expansion(&file).as_deref(), Some("\nstruct App;\n"));
     let _ = fs::remove_dir_all(&parent);
 }
 
