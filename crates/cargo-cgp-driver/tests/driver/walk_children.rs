@@ -1,0 +1,208 @@
+//! What a node of the walk goes into, and what it ends in.
+
+use cargo_cgp_driver::resolve::RustcCx;
+use cargo_cgp_driver::resolve::cache::pred_fingerprint;
+use cargo_cgp_driver::resolve::walk::{
+    NodeStep, followable_children, missing_context_wiring, needs_underivable_data_trait,
+    resolve_node,
+};
+use rustc_middle::ty::print::with_forced_trimmed_paths;
+use rustc_middle::ty::{self, BottomUpFolder, Ty, TyCtxt, TypeFoldable as _};
+
+use crate::driver::subject::with_subject;
+use crate::driver::walked::{clause, paths, unknown, walk};
+
+/// `App` looks its types up by paths. A `Both` needs a trait of the type that it is over and the
+/// name of `App`, and a `Held` needs nothing that fails.
+const SHOP: &str = "\
+    use cgp::core::component::DelegateComponent;\n\
+    use cgp::core::field::traits::{HasBuilder, HasExtractor};\n\
+    #[cgp_component(Shower)]\n\
+    pub trait CanShow<T> { fn show(&self); }\n\
+    #[cgp_auto_getter]\n\
+    pub trait HasName { fn name(&self) -> &str; }\n\
+    pub trait IsPriced {}\n\
+    pub trait HasUnit { type Unit; }\n\
+    impl<T> HasUnit for T { type Unit = u16; }\n\
+    pub struct Both<T>(pub T);\n\
+    pub struct Held;\n\
+    pub struct Measured<T>(pub T);\n\
+    #[cgp_impl(new ShowMeasured)]\n\
+    impl<T> Shower<Measured<T>> where T: HasUnit<Unit = u8> { fn show(&self) {} }\n\
+    #[cgp_impl(new ShowBoth)]\n\
+    #[uses(HasName)]\n\
+    impl<T> Shower<Both<T>> where T: IsPriced { fn show(&self) {} }\n\
+    #[cgp_impl(new ShowHeld)]\n\
+    impl Shower<Held> { fn show(&self) {} }\n\
+    #[derive(HasField)]\n\
+    pub struct App {}\n\
+    #[derive(CgpData)]\n\
+    pub enum Shape { Round(u8) }\n\
+    pub struct Plain;\n\
+    pub enum Kind { One }\n\
+    pub type Route<T> = Path!(@ShowerComponent.T);\n\
+    pub type Unwired = Path!(@ShowerComponent.Plain);\n\
+    pub type Other<T> = Path!(@Plain.T);\n\
+    pub type OtherPrefix = Path!(@Plain);\n\
+    delegate_components! {\n\
+        App {\n\
+            open ShowerComponent;\n\
+            @ShowerComponent.<T> Both<T>: ShowBoth,\n\
+            @ShowerComponent.Held: ShowHeld,\n\
+            @ShowerComponent.<T> Measured<T>: ShowMeasured,\n\
+        }\n\
+    }";
+
+// Property: a requirement that holds leads to no cause, and the walk of it is complete.
+#[test]
+fn a_requirement_that_holds_has_no_cause() {
+    let walked = walk(SHOP, "CanShow", "App, Held");
+    assert_eq!(walked.paths, Vec::<Vec<String>>::new());
+    assert!(!walked.incomplete && walked.cached, "{walked:?}");
+}
+
+// Property: a cause on a type that the call leaves open is left out, and the causes beside it stay.
+#[test]
+fn a_cause_on_an_open_type_is_left_out() {
+    let subject = "Subject = (App, Both<u8>, Measured<u8>)";
+    with_subject(SHOP, subject, |cx, tuple, _| {
+        let [app, both, measured] = tuple.tuple_fields()[..] else {
+            panic!("the alias is a triple");
+        };
+        let name = "missing field `name` on `App`";
+        let priced = "the trait bound `u8: IsPriced` is not satisfied";
+        let unit = "associated type `Unit` of `HasUnit` on `u8` is `u16`, but `u8` is required";
+        let open = |ty| replace_u8(cx.tcx, ty, unknown(cx.tcx));
+        for (shown, causes) in [
+            (both, vec![name, priced]),
+            (open(both), vec![name]),
+            (measured, vec![unit]),
+            (open(measured), vec![]),
+        ] {
+            let seed = clause(cx, "CanShow", &[app, shown]);
+            let found = with_forced_trimmed_paths!(resolve_node(cx, seed, None, app, &[], 0));
+            let found = paths(&found);
+            let mut last: Vec<_> = found.iter().filter_map(|path| path.last()).collect();
+            last.sort();
+            assert_eq!(last, causes, "{shown}");
+        }
+    });
+}
+
+/// `ty` with each `u8` in it replaced by `other`.
+fn replace_u8<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, other: Ty<'tcx>) -> Ty<'tcx> {
+    ty.fold_with(&mut BottomUpFolder {
+        tcx,
+        ty_op: |inner| if inner == tcx.types.u8 { other } else { inner },
+        lt_op: |lifetime| lifetime,
+        ct_op: |constant| constant,
+    })
+}
+
+// Property: a look-up that `App` misses names its key. When the call leaves the end of a path open,
+//   the path ends before it, unless an entry could answer the look-up for some type. No other
+//   requirement is such a look-up.
+#[test]
+fn a_missing_look_up_names_what_an_entry_could_have() {
+    let subject = "Subject = (App, Held, Unwired, Route<u8>, Other<u8>, OtherPrefix)";
+    with_subject(SHOP, subject, |cx, tuple, _| {
+        let [app, plain, unwired, route, other, prefix] = tuple.tuple_fields()[..] else {
+            panic!("the alias has six types");
+        };
+        let open = |path| replace_u8(cx.tcx, path, unknown(cx.tcx));
+        let look_up = |owner, key| clause(cx, "DelegateComponent", &[owner, key]);
+        for (key, named) in [
+            (plain, plain),
+            (unwired, unwired),
+            (open(route), open(route)),
+            (open(other), prefix),
+        ] {
+            let found = missing_context_wiring(cx.tcx, look_up(app, key), app);
+            assert_eq!(found, Some(look_up(app, named)), "{key}");
+        }
+        for node in [look_up(plain, unwired), clause(cx, "HasName", &[app])] {
+            assert_eq!(missing_context_wiring(cx.tcx, node, app), None, "{node}");
+        }
+    });
+}
+
+/// Run `check` with the trait and the types of each of `bounds`, as obligations, after `App`.
+fn with_bounds(
+    bounds: &[(&str, &str)],
+    check: impl for<'a, 'tcx> FnOnce(RustcCx<'a, 'tcx>, Ty<'tcx>, Vec<ty::PolyTraitClause<'tcx>>) + Send,
+) {
+    let types: Vec<_> = bounds
+        .iter()
+        .map(|(_, types)| format!("({types},)"))
+        .collect();
+    let subject = format!("Subject = (App, ({},))", types.join(", "));
+    with_subject(SHOP, &subject, |cx, tuple, _| {
+        let [app, types] = tuple.tuple_fields()[..] else {
+            panic!("the alias is a pair");
+        };
+        let nodes = std::iter::zip(bounds, types.tuple_fields())
+            .map(|((name, _), types)| clause(cx, name, types.tuple_fields()))
+            .collect();
+        check(cx, app, nodes);
+    });
+}
+
+// Property: a requirement on another type leads on to the same trait, and to what belongs to the
+//   context. A provider for another context, a data trait, and any other bound are not followed. A
+//   requirement that leads to none of the first kinds is itself the cause.
+#[test]
+fn a_requirement_on_another_type_leads_to_the_context_alone() {
+    let bounds = [
+        ("IsPriced", "Plain"),
+        ("IsPriced", "Kind"),
+        ("HasName", "App"),
+        ("Shower", "ShowHeld, App, Held"),
+        ("Shower", "ShowHeld, (), Held"),
+        ("HasBuilder", "Plain"),
+        ("Clone", "Plain"),
+    ];
+    with_bounds(&bounds, |cx, app, nodes| {
+        let node = nodes[0];
+        let print = pred_fingerprint(cx.tcx, node);
+        let step = followable_children(cx, node, None, app, print, nodes[1..].to_vec());
+        let NodeStep::Descend(followed) = step else {
+            panic!("some requirement is followed");
+        };
+        assert_eq!(followed, nodes[1..4]);
+        let step = followable_children(cx, node, None, app, print, nodes[4..].to_vec());
+        let NodeStep::Terminal(end) = step else {
+            panic!("no requirement is followed");
+        };
+        let cause = "the trait bound `Plain: IsPriced` is not satisfied";
+        assert_eq!(paths(&end)[0].last().expect("a cause"), cause);
+    });
+}
+
+// Property: an impl is of no use to a type exactly when it asks that type itself for a data trait
+//   whose derive the type cannot have.
+#[test]
+fn an_impl_is_of_no_use_where_no_derive_applies() {
+    let bounds = [
+        ("HasExtractor", "Plain"),
+        ("HasBuilder", "Plain"),
+        ("HasExtractor", "Kind"),
+        ("HasBuilder", "Kind"),
+        ("Clone", "Plain"),
+    ];
+    with_bounds(&bounds, |cx, _, nodes| {
+        let [plain, kind] = [0, 2].map(|at: usize| nodes[at].skip_binder().self_ty());
+        let useless = |ty, bounds: &[_]| needs_underivable_data_trait(cx.tcx, ty, bounds);
+        for (at, on_plain, on_kind) in [
+            (0, true, false),
+            (1, false, false),
+            (2, false, false),
+            (3, false, true),
+            (4, false, false),
+        ] {
+            assert_eq!(useless(plain, &nodes[at..=at]), on_plain, "{}", nodes[at]);
+            assert_eq!(useless(kind, &nodes[at..=at]), on_kind, "{}", nodes[at]);
+        }
+        assert!(useless(plain, &nodes), "one of several is enough");
+        assert!(!useless(plain, &[]));
+    });
+}
