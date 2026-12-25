@@ -41,6 +41,55 @@ fn reached(input: &AnchorInput<'_>) -> Vec<usize> {
         .collect()
 }
 
+// Property: the anchors are tried in the order that `typed-resolution/anchors.md` gives in the
+// knowledge base.
+// Concern: the first anchor that succeeds decides the failure, so two anchors that both read a
+// diagnostic give another cause or chain when they change places.
+#[test]
+fn the_anchors_are_tried_in_their_documented_order() {
+    let kinds: Vec<AnchorKind> = ANCHORS.iter().map(|anchor| anchor.kind).collect();
+    assert_eq!(
+        kinds,
+        [
+            AnchorKind::CheckEntry,
+            AnchorKind::ProviderCheck,
+            AnchorKind::ImplSite,
+            AnchorKind::WrapperChain,
+            AnchorKind::CallSite,
+            AnchorKind::UseSite,
+            AnchorKind::UseSiteConsumer,
+            AnchorKind::DispatchCall,
+            AnchorKind::DataCall,
+            AnchorKind::ProviderCall,
+            AnchorKind::BoundCall,
+            AnchorKind::UseSiteBlanketTrait,
+            AnchorKind::ForwardingEntry,
+        ],
+    );
+}
+
+// Property: a resolution plans as a use-site failure, whatever its rustc code, exactly when its
+// anchor reads a call expression, or a wiring entry that fails as the consumer it wires.
+#[test]
+fn the_anchors_at_a_call_plan_a_use_site_failure() {
+    let at_call: Vec<AnchorKind> = ANCHORS
+        .iter()
+        .filter(|anchor| anchor.at_call)
+        .map(|anchor| anchor.kind)
+        .collect();
+    assert_eq!(
+        at_call,
+        [
+            AnchorKind::CallSite,
+            AnchorKind::DispatchCall,
+            AnchorKind::DataCall,
+            AnchorKind::ProviderCall,
+            AnchorKind::BoundCall,
+            AnchorKind::ForwardingEntry,
+        ],
+    );
+}
+
 // Property: the call-site anchor runs before the use-site anchors by component and by consumer,
 // which take the context from the diagnostic's spans and guess the obligation.
 // Concern: a by-component re-check can name an entry that fails on its own. The call does not need
