@@ -1,4 +1,4 @@
-//! The question of which trait a bound asks for, and of which type.
+//! The questions of which trait a bound asks for, of which type, and for which context.
 
 use cgp::prelude::*;
 
@@ -26,4 +26,17 @@ pub mod bound_parts_types {
 pub trait CanReadBoundParts {
     /// The trait that `bound` asks for, and the type that it is on.
     fn bound_parts(&self, bound: TraitRef) -> BoundParts;
+}
+
+/// Reading the context that a provider has to serve.
+#[cgp_component(ProviderContextReader)]
+#[use_type(HasTraitRefType.TraitRef, HasTyType.Ty)]
+pub trait CanReadProviderContext {
+    /// The context that `bound`, a bound of a provider trait, asks the provider to serve, with its
+    /// lifetimes erased: the first type argument of the trait after the provider. `None` when the
+    /// trait takes no type.
+    ///
+    /// Any other trait with a type argument has an answer too, that argument. So a decision has to
+    /// know that the trait is a component's.
+    fn provider_context(&self, bound: TraitRef) -> Option<Ty>;
 }

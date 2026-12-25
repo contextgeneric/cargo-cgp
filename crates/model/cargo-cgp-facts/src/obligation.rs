@@ -16,6 +16,17 @@ pub trait CanReadTraitRef {
     fn trait_ref_of(&self, obligation: Obligation) -> TraitRef;
 }
 
+/// Asking for a bound as an obligation.
+#[cgp_component(ObligationBuilder)]
+#[use_type(HasObligationType.Obligation, HasTraitRefType.TraitRef)]
+pub trait CanBuildObligation {
+    /// The obligation that `bound` holds, with its lifetimes erased.
+    ///
+    /// Precondition: `bound` holds no lifetime that a `for<'a>` around it introduces, as the answer
+    /// of [`CanReadTraitRef`] can.
+    fn obligation_of(&self, bound: TraitRef) -> Obligation;
+}
+
 /// Reading what an obligation depends on.
 #[cgp_component(ImplObligationReader)]
 #[use_type(HasObligationType.Obligation)]

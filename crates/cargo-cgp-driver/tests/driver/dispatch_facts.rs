@@ -1,12 +1,10 @@
-//! What the compiler's context answers about the traits that are dispatched, about a payload, and
-//! about a bound on a provider.
+//! What the compiler's context answers about the traits that are dispatched, and about a payload.
 
 use cargo_cgp_dispatch::{
-    CanCheckVariant as _, CanFindPayloadImpl as _, CanReadProviderBound as _,
-    CanRecognizeAutoDispatch as _, CanRecognizeLocalPayload as _, CanRecognizeUseContext as _,
+    CanCheckVariant as _, CanFindPayloadImpl as _, CanRecognizeAutoDispatch as _,
+    CanRecognizeLocalPayload as _, CanRecognizeUseContext as _,
 };
 
-use crate::driver::causes::obligation;
 use crate::driver::subject::{trait_named, with_subject};
 
 // Property: a trait is dispatched by `#[cgp_auto_dispatch]` exactly when an impl for a parameter
@@ -50,29 +48,6 @@ fn only_the_use_context_of_cgp_stands_for_the_context() {
             assert_eq!(cx.is_use_context(ty), expected, "`{ty}`");
         });
     }
-}
-
-// Property: a bound on a provider is an obligation for the first type that its trait takes, past a
-//   lifetime of the component, with every lifetime erased. A trait without a type has no context.
-#[test]
-fn a_bound_on_a_provider_names_its_context() {
-    let items = "pub struct Lent<'a>(pub &'a str);\n\
-                 #[cgp_component(BookReader)]\n\
-                 pub trait CanReadBook<'a, T> { fn read(&self, value: &'a T); }\n\
-                 pub struct ReadIt;\n\
-                 pub trait IsPriced {}";
-    let alias = "Subject = (ReadIt, Lent<'static>, u8)";
-    with_subject(items, alias, |cx, tuple, _| {
-        let types = tuple.tuple_fields();
-        let bound = obligation(cx, "BookReader", types);
-        let (asked, context) = cx.provider_bound(bound).expect("a context");
-        assert_eq!(context, cx.tcx.erase_and_anonymize_regions(types[1]));
-        assert_ne!(context, types[1], "the context has a lifetime");
-        let erased = cx.tcx.erase_and_anonymize_regions(bound);
-        assert_eq!(asked.skip_binder().trait_ref, erased);
-        let without = obligation(cx, "IsPriced", &types[..1]);
-        assert_eq!(cx.provider_bound(without), None);
-    });
 }
 
 // Property: an impl counts for every type of the kind that it is written for: a struct with other

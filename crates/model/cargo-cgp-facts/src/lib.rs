@@ -43,7 +43,9 @@ pub use body_call::{
 };
 pub use borrow::{BorrowShapeReader, BorrowShapeReaderComponent, CanReadBorrowShape};
 pub use bound_parts::{
-    BoundParts, BoundPartsReader, BoundPartsReaderComponent, CanReadBoundParts, HasBoundPartsType,
+    BoundParts, BoundPartsReader, BoundPartsReaderComponent, CanReadBoundParts,
+    CanReadProviderContext, HasBoundPartsType, ProviderContextReader,
+    ProviderContextReaderComponent,
 };
 pub use bounded_type::{BoundedTypeLister, BoundedTypeListerComponent, CanListBoundedTypes};
 pub use builder_step::{
@@ -102,8 +104,9 @@ pub use misused_dependency::{
 };
 pub use namespace::{CanRecognizeNamespace, NamespaceRecognizer, NamespaceRecognizerComponent};
 pub use obligation::{
-    CanReadImplObligations, CanReadTraitRef, ImplObligationReader, ImplObligationReaderComponent,
-    TraitRefReader, TraitRefReaderComponent,
+    CanBuildObligation, CanReadImplObligations, CanReadTraitRef, ImplObligationReader,
+    ImplObligationReaderComponent, ObligationBuilder, ObligationBuilderComponent, TraitRefReader,
+    TraitRefReaderComponent,
 };
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};
 pub use param::{

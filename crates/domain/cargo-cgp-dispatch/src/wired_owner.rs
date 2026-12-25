@@ -2,27 +2,15 @@
 
 use cargo_cgp_bounds::{DispatchMismatchOwner, DispatchedOwner, HasDispatchedOwnerType};
 use cargo_cgp_facts::{
-    BoundParts, CanFindConsumerTrait, CanFindOwnerImpl, CanReadBoundParts, CanReadImplObligations,
-    CanReadTraitRef, CanRecognizeLocalType, HasBoundPartsType, HasDefIdType, HasObligationType,
-    HasTraitRefType, HasTyType,
+    BoundParts, CanBuildObligation, CanFindConsumerTrait, CanFindOwnerImpl, CanReadBoundParts,
+    CanReadImplObligations, CanReadProviderContext, CanReadTraitRef, CanRecognizeLocalType,
+    HasBoundPartsType, HasDefIdType, HasObligationType, HasTraitRefType,
 };
 use cgp::prelude::*;
 
 /// The most impls that a search follows from `UseContext` to what the context wires: the consumer,
 /// the delegation, a redirect, and the provider, with room for the hops of a namespace.
 const MAX_HOPS: usize = 8;
-
-/// Reading a bound on a provider as the start of a search in the wiring.
-#[cgp_component(ProviderBoundReader)]
-#[use_type(HasTraitRefType.TraitRef, HasObligationType.Obligation, HasTyType.Ty)]
-pub trait CanReadProviderBound {
-    /// The obligation that `bound` is, with its lifetimes erased, and the context that it asks the
-    /// provider to serve: the first type argument of its trait after the provider. `None` when the
-    /// trait takes no type, and so has no context.
-    ///
-    /// Precondition: `bound` holds no lifetime that a `for<'a>` around it introduces.
-    fn provider_bound(&self, bound: TraitRef) -> Option<(Obligation, Ty)>;
-}
 
 /// What the context's wiring reaches from `bound`, a bound of a provider trait on `UseContext`: a
 /// provider that the program defines, or the context itself where it implements the consumer trait,
@@ -38,10 +26,11 @@ pub trait CanReadProviderBound {
 /// It is another type than the context for the provider trait, and the context for the consumer
 /// trait.
 ///
-/// Precondition: that of [`CanReadProviderBound`].
+/// Precondition: that of [`CanBuildObligation`].
 #[cgp_fn(CanFindWiredOwner)]
 #[uses(
-    CanReadProviderBound,
+    CanReadProviderContext,
+    CanBuildObligation,
     CanReadBoundParts,
     CanReadTraitRef,
     CanReadImplObligations,
@@ -57,7 +46,8 @@ pub trait CanReadProviderBound {
     HasDispatchedOwnerType.{open DispatchedOwner},
 )]
 pub fn wired_owner(&self, bound: TraitRef) -> Option<DispatchedOwner> {
-    let (mut current, context) = self.provider_bound(bound)?;
+    let context = self.provider_context(bound)?;
+    let mut current = self.obligation_of(bound);
     let provider_trait = self.bound_parts(bound).trait_did;
     let consumer_trait = self.consumer_trait_of(provider_trait, None);
     let parts = |obligation: Obligation| self.bound_parts(self.trait_ref_of(obligation));

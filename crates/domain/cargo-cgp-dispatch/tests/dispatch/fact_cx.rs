@@ -4,8 +4,8 @@ use cargo_cgp_bounds::DispatchedOwnerFinderComponent;
 use cargo_cgp_dispatch::{
     AutoDispatchRecognizer, AutoDispatchRecognizerComponent, LocalPayloadRecognizer,
     LocalPayloadRecognizerComponent, PayloadImplFinder, PayloadImplFinderComponent,
-    ProviderBoundReader, ProviderBoundReaderComponent, SearchDispatchedOwner, UseContextRecognizer,
-    UseContextRecognizerComponent, VariantChecker, VariantCheckerComponent,
+    SearchDispatchedOwner, UseContextRecognizer, UseContextRecognizerComponent, VariantChecker,
+    VariantCheckerComponent,
 };
 use cargo_cgp_facts::{
     BoundParts, BoundPartsReader, BoundPartsReaderComponent, ComponentKeyReader,
@@ -14,10 +14,11 @@ use cargo_cgp_facts::{
     DispatchWalkReader, DispatchWalkReaderComponent, HasBoundPartsType, HasDefIdType,
     HasObligationType, HasTraitRefType, HasTyType, ImplObligationReader,
     ImplObligationReaderComponent, ItemNamer, ItemNamerComponent, LocalTypeRecognizer,
-    LocalTypeRecognizerComponent, NilRecognizer, NilRecognizerComponent,
-    ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent, TraitRefReader,
-    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
-    TyTypeProviderComponent,
+    LocalTypeRecognizerComponent, NilRecognizer, NilRecognizerComponent, ObligationBuilder,
+    ObligationBuilderComponent, ObligationTypeProviderComponent, OwnerImplFinder,
+    OwnerImplFinderComponent, ProviderContextReader, ProviderContextReaderComponent,
+    TraitRefReader, TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinter,
+    TyPrinterComponent, TyTypeProviderComponent,
 };
 use cgp::prelude::*;
 
@@ -161,14 +162,21 @@ impl ConsumerTraitFinder {
 }
 
 #[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy}, HasTraitRefType.{TraitRef = TestBound})]
+impl ProviderContextReader {
+    fn provider_context(&self, bound: TraitRef) -> Option<Ty> {
+        bound.context
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
 #[use_type(
-    HasTyType.{Ty = TestTy},
     HasTraitRefType.{TraitRef = TestBound},
     HasObligationType.{Obligation = TestBound},
 )]
-impl ProviderBoundReader {
-    fn provider_bound(&self, bound: TraitRef) -> Option<(Obligation, Ty)> {
-        Some((bound, bound.context?))
+impl ObligationBuilder {
+    fn obligation_of(&self, bound: TraitRef) -> Obligation {
+        bound
     }
 }
 
@@ -310,7 +318,8 @@ delegate_components! {
             UseContextRecognizerComponent,
             ComponentKeyReaderComponent,
             ConsumerTraitFinderComponent,
-            ProviderBoundReaderComponent,
+            ProviderContextReaderComponent,
+            ObligationBuilderComponent,
             TraitRefReaderComponent,
             ImplObligationReaderComponent,
             LocalTypeRecognizerComponent,

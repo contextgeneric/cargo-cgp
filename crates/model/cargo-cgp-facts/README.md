@@ -101,11 +101,12 @@ More questions have a trait each:
   `CanListBoundedTypes` which types it bounds by a trait. `CanCheckHolds` asks whether the impls
   satisfy a requirement, and `CanCheckHoldsUnder` whether they do together with the bounds that a
   definition declares. `CanReadTraitRef` asks which trait a requirement is about,
-  `CanReadBoundParts` which type it is on, and `CanReadImplObligations` what the impl behind it
-  requires in turn. `CanRecognizeMacroImpl` asks whether one of CGP's macros wrote an impl, and
-  `CanFindContextParam` where that macro was called. `CanRecognizeMisusedDependency` asks whether an
-  impl declares a component by its provider trait. `CanFindCallTraits` asks which traits a method
-  call can resolve through.
+  `CanReadBoundParts` which type it is on, and `CanReadProviderContext` which context a provider has
+  to serve. `CanBuildObligation` makes such a trait a requirement again, and
+  `CanReadImplObligations` what the impl behind it requires in turn. `CanRecognizeMacroImpl` asks
+  whether one of CGP's macros wrote an impl, and `CanFindContextParam` where that macro was called.
+  `CanRecognizeMisusedDependency` asks whether an impl declares a component by its provider trait.
+  `CanFindCallTraits` asks which traits a method call can resolve through.
 - **Extensible data:** `CanReadBuilderStep` asks what a builder step builds, and
   `CanNameBuilderStepMethod` which method runs the step. `CanReadDispatchWalk` asks which method a
   hidden trait runs on the variants of an enum, and `CanReadDispatchStep` which variant is next.

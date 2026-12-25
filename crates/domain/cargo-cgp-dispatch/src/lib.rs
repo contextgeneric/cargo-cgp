@@ -34,4 +34,3 @@ pub use payload::{
 };
 pub use payload_cause::CanNamePayloadCause;
 pub use reconcile::ReconcilePayloadWithoutTrait;
-pub use wired_owner::{CanReadProviderBound, ProviderBoundReader, ProviderBoundReaderComponent};
