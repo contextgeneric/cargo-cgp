@@ -140,14 +140,14 @@ The flake at the repository root builds both binaries against the pinned nightly
 they run without rustup:
 
 ```sh
-nix profile install github:contextgeneric/cargo-cgp/v0.1.0
+nix profile install github:contextgeneric/cargo-cgp/v0.2.0
 ```
 
 To try the tool without installing it, run the flake from your project's directory. Everything after
 `--` goes to the check, and your project's toolchain and `target/` stay untouched:
 
 ```sh
-nix run github:contextgeneric/cargo-cgp/v0.1.0 -- check
+nix run github:contextgeneric/cargo-cgp/v0.2.0 -- check
 ```
 
 The [installation guide](https://contextgeneric.dev/docs/tooling/cargo-cgp/installation) covers updating,

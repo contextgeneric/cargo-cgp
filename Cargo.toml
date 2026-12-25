@@ -134,9 +134,11 @@ members  = [
 
 # Versions are kept in lockstep at the workspace level, mirroring the cgp
 # workspace: shared package metadata lives in `[workspace.package]` and each
-# crate references it with `{ workspace = true }`.
+# crate references it with `{ workspace = true }`. The crates are parts of one tool,
+# whose APIs may change in any release, so each requirement on one of them below names
+# this exact version. A bump changes the version here and in every such line.
 [workspace.package]
-version      = "0.1.0"
+version      = "0.2.0"
 edition      = "2024"
 rust-version = "1.96"
 license      = "MIT"
@@ -176,308 +178,308 @@ ureq = { version = "3.5.2" }
 serde_json = { version = "1.0.154" }
 # The phrases that several messages share: a quoted list, a required type, and a name with its
 # arguments.
-cargo-cgp-phrase = { version = "0.1.0", path = "crates/text/cargo-cgp-phrase" }
+cargo-cgp-phrase = { version = "=0.2.0", path = "crates/text/cargo-cgp-phrase" }
 # Reading rendered Rust text by its syntax, without a parser: where a string literal ends, how a name
 # is spelled, and where a generic type opens. The text passes and the expand crate share it, so a name
 # is spelled the same in a diagnostic and in an expansion.
-cargo-cgp-syntax = { version = "0.1.0", path = "crates/text/cargo-cgp-syntax" }
+cargo-cgp-syntax = { version = "=0.2.0", path = "crates/text/cargo-cgp-syntax" }
 # Whether a list of fields has a `Struct!` or `Enum!` spelling, and that spelling. The text passes,
 # the renderer of the compiler's types, and the expand crate share it, so they cannot disagree.
-cargo-cgp-shape = { version = "0.1.0", path = "crates/text/cargo-cgp-shape" }
+cargo-cgp-shape = { version = "=0.2.0", path = "crates/text/cargo-cgp-shape" }
 # The names that CGP's macros generate: the reserved identifiers and lifetimes, a dispatch walk's
 # name, and a macro invocation's path.
-cargo-cgp-macro-names = { version = "0.1.0", path = "crates/text/cargo-cgp-macro-names" }
+cargo-cgp-macro-names = { version = "=0.2.0", path = "crates/text/cargo-cgp-macro-names" }
 # A range of source bytes, with the comparisons of rustc's spans.
-cargo-cgp-byte-range = { version = "0.1.0", path = "crates/text/cargo-cgp-byte-range" }
+cargo-cgp-byte-range = { version = "=0.2.0", path = "crates/text/cargo-cgp-byte-range" }
 # Where a caret sits: whether it is about a call, and its place in an impl.
-cargo-cgp-caret = { version = "0.1.0", path = "crates/text/cargo-cgp-caret" }
+cargo-cgp-caret = { version = "=0.2.0", path = "crates/text/cargo-cgp-caret" }
 # Finding a near miss: the name or the wiring key that the program probably meant.
-cargo-cgp-similar = { version = "0.1.0", path = "crates/text/cargo-cgp-similar" }
+cargo-cgp-similar = { version = "=0.2.0", path = "crates/text/cargo-cgp-similar" }
 # The form of a headline that carries a `[CGP-Exxx]` code.
-cargo-cgp-coded-header = { version = "0.1.0", path = "crates/text/cargo-cgp-coded-header" }
+cargo-cgp-coded-header = { version = "=0.2.0", path = "crates/text/cargo-cgp-coded-header" }
 # The rustc phrasings that the edits of a diagnostic, or more than one stage, recognize a message by
 # or read its subject out of.
-cargo-cgp-signals = { version = "0.1.0", path = "crates/text/cargo-cgp-signals" }
+cargo-cgp-signals = { version = "=0.2.0", path = "crates/text/cargo-cgp-signals" }
 # The footer lines that list the explainable codes and point at `rustc --explain`, read and written.
-cargo-cgp-explain-footer = { version = "0.1.0", path = "crates/text/cargo-cgp-explain-footer" }
+cargo-cgp-explain-footer = { version = "=0.2.0", path = "crates/text/cargo-cgp-explain-footer" }
 # The list of a trait's implementors, cut back to the length that rustc prints without `--verbose`.
-cargo-cgp-candidate-list = { version = "0.1.0", path = "crates/text/cargo-cgp-candidate-list" }
+cargo-cgp-candidate-list = { version = "=0.2.0", path = "crates/text/cargo-cgp-candidate-list" }
 # Drawing a dependency chain as a `cargo tree`-style tree.
-cargo-cgp-tree = { version = "0.1.0", path = "crates/text/cargo-cgp-tree" }
+cargo-cgp-tree = { version = "=0.2.0", path = "crates/text/cargo-cgp-tree" }
 # The ledger that recognizes a report of a failure that was reported before.
-cargo-cgp-dedup = { version = "0.1.0", path = "crates/text/cargo-cgp-dedup" }
+cargo-cgp-dedup = { version = "=0.2.0", path = "crates/text/cargo-cgp-dedup" }
 # The canonical order of diagnostics, which does not depend on the compiler's threads.
-cargo-cgp-order = { version = "0.1.0", path = "crates/text/cargo-cgp-order" }
+cargo-cgp-order = { version = "=0.2.0", path = "crates/text/cargo-cgp-order" }
 # The names of CGP's crates, items, and macros, by which the readers of the compiler find them in a
 # compilation and the text passes find them in a message.
-cargo-cgp-item-names = { version = "0.1.0", path = "crates/text/cargo-cgp-item-names" }
+cargo-cgp-item-names = { version = "=0.2.0", path = "crates/text/cargo-cgp-item-names" }
 # Shortening each path in a message to the item it names, except where the qualifier tells two items
 # apart.
-cargo-cgp-strip-paths = { version = "0.1.0", path = "crates/text/cargo-cgp-strip-paths" }
+cargo-cgp-strip-paths = { version = "=0.2.0", path = "crates/text/cargo-cgp-strip-paths" }
 # Folding the raw `Symbol`, `PathCons`, and `Cons`/`Either` types in a message back to the macros
 # that a program writes.
-cargo-cgp-resugar-text = { version = "0.1.0", path = "crates/text/cargo-cgp-resugar-text" }
+cargo-cgp-resugar-text = { version = "=0.2.0", path = "crates/text/cargo-cgp-resugar-text" }
 # Rewording an unmet `HasField` bound as a missing field, where the text shows that the field is
 # missing.
-cargo-cgp-missing-field = { version = "0.1.0", path = "crates/text/cargo-cgp-missing-field" }
+cargo-cgp-missing-field = { version = "=0.2.0", path = "crates/text/cargo-cgp-missing-field" }
 # The post-processing of a message, which strips its paths and then runs the passes that the
 # message's context lists.
-cargo-cgp-postprocess = { version = "0.1.0", path = "crates/text/cargo-cgp-postprocess" }
+cargo-cgp-postprocess = { version = "=0.2.0", path = "crates/text/cargo-cgp-postprocess" }
 # Rewording a wiring message to name the traits behind a component marker, with the map of those
 # traits' names.
-cargo-cgp-rewrite = { version = "0.1.0", path = "crates/text/cargo-cgp-rewrite" }
+cargo-cgp-rewrite = { version = "=0.2.0", path = "crates/text/cargo-cgp-rewrite" }
 # The component of one step over a message's text, the list that runs several in order, and who built
 # the message.
-cargo-cgp-text-pass = { version = "0.1.0", path = "crates/text/cargo-cgp-text-pass" }
+cargo-cgp-text-pass = { version = "=0.2.0", path = "crates/text/cargo-cgp-text-pass" }
 # What a handler makes of an input that is its own, and the list that tries handlers in order.
-cargo-cgp-claim = { version = "0.1.0", path = "crates/model/cargo-cgp-claim" }
+cargo-cgp-claim = { version = "=0.2.0", path = "crates/model/cargo-cgp-claim" }
 # The plan of a reshaped diagnostic: its header, notes, and helps, which of rustc's spans stay, and
 # the component that asks for it.
-cargo-cgp-plan = { version = "0.1.0", path = "crates/model/cargo-cgp-plan" }
+cargo-cgp-plan = { version = "=0.2.0", path = "crates/model/cargo-cgp-plan" }
 # The key of a wiring entry, and whether a rendered key can be pasted as one.
-cargo-cgp-wiring-key = { version = "0.1.0", path = "crates/model/cargo-cgp-wiring-key" }
+cargo-cgp-wiring-key = { version = "=0.2.0", path = "crates/model/cargo-cgp-wiring-key" }
 # How a type is borrowed in place of a copy, for the helps on a field that is not `Copy`.
-cargo-cgp-borrow-shape = { version = "0.1.0", path = "crates/model/cargo-cgp-borrow-shape" }
+cargo-cgp-borrow-shape = { version = "=0.2.0", path = "crates/model/cargo-cgp-borrow-shape" }
 # What a decision asks of the compiler: the abstract types of the compiler's values, and a component
 # for each question that several domains ask.
-cargo-cgp-facts = { version = "0.1.0", path = "crates/model/cargo-cgp-facts" }
+cargo-cgp-facts = { version = "=0.2.0", path = "crates/model/cargo-cgp-facts" }
 # The step that recognizes one class of mistake and reshapes its diagnostic, what it reads and edits
 # through its context, and the list that runs several in order.
-cargo-cgp-stage = { version = "0.1.0", path = "crates/model/cargo-cgp-stage" }
+cargo-cgp-stage = { version = "=0.2.0", path = "crates/model/cargo-cgp-stage" }
 # A partial value of extensible data, a builder or an extractor: what it holds, as a question to the
 # compiler, and its name in words.
-cargo-cgp-partial = { version = "0.1.0", path = "crates/model/cargo-cgp-partial" }
+cargo-cgp-partial = { version = "=0.2.0", path = "crates/model/cargo-cgp-partial" }
 # The causes of a failure with the chains that lead to them, and the components that a context
 # answers about a cause.
-cargo-cgp-cause = { version = "0.1.0", path = "crates/model/cargo-cgp-cause" }
+cargo-cgp-cause = { version = "=0.2.0", path = "crates/model/cargo-cgp-cause" }
 # The graph of the chains that lead to a failure's causes, drawn as a tree that shows each shared
 # step once.
-cargo-cgp-graph = { version = "0.1.0", path = "crates/model/cargo-cgp-graph" }
+cargo-cgp-graph = { version = "=0.2.0", path = "crates/model/cargo-cgp-graph" }
 # Why a wiring lookup never resolves, and the header and help that say so.
-cargo-cgp-wiring-overflow = { version = "0.1.0", path = "crates/model/cargo-cgp-wiring-overflow" }
+cargo-cgp-wiring-overflow = { version = "=0.2.0", path = "crates/model/cargo-cgp-wiring-overflow" }
 # The causes in a context's wiring or a provider's table: an entry that is missing, with its wording
 # and its helps.
-cargo-cgp-wiring = { version = "0.1.0", path = "crates/domain/cargo-cgp-wiring" }
+cargo-cgp-wiring = { version = "=0.2.0", path = "crates/domain/cargo-cgp-wiring" }
 # The causes in what a component is wired to: a type that is no provider, a provider for other
 # arguments, or a hand-written entry that lacks an impl.
-cargo-cgp-providers = { version = "0.1.0", path = "crates/domain/cargo-cgp-providers" }
+cargo-cgp-providers = { version = "=0.2.0", path = "crates/domain/cargo-cgp-providers" }
 # The causes in a bound: an ordinary one that fails, one that a type parameter lacks, or an
 # associated type of another type than the required one.
-cargo-cgp-bounds = { version = "0.1.0", path = "crates/domain/cargo-cgp-bounds" }
+cargo-cgp-bounds = { version = "=0.2.0", path = "crates/domain/cargo-cgp-bounds" }
 # The causes in a struct's field: one that is absent, underived, of another type, or not `Copy`.
-cargo-cgp-fields = { version = "0.1.0", path = "crates/domain/cargo-cgp-fields" }
+cargo-cgp-fields = { version = "=0.2.0", path = "crates/domain/cargo-cgp-fields" }
 # The causes in extensible data: the state of a builder or an extractor, the variants of an enum, or
 # a missing data trait.
-cargo-cgp-data = { version = "0.1.0", path = "crates/domain/cargo-cgp-data" }
+cargo-cgp-data = { version = "=0.2.0", path = "crates/domain/cargo-cgp-data" }
 # The causes in the payload of a dispatched variant: one without the dispatched trait, or a variant
 # that holds none.
-cargo-cgp-dispatch = { version = "0.1.0", path = "crates/domain/cargo-cgp-dispatch" }
+cargo-cgp-dispatch = { version = "=0.2.0", path = "crates/domain/cargo-cgp-dispatch" }
 # The causes in a source error that an error raiser takes: one without the kind that the raiser
 # dispatches on.
-cargo-cgp-errors = { version = "0.1.0", path = "crates/domain/cargo-cgp-errors" }
+cargo-cgp-errors = { version = "=0.2.0", path = "crates/domain/cargo-cgp-errors" }
 # The classes of mistake in entries that collide: one key wired or redirected twice, keys that
 # overlap, or an entry that the orphan rule rejects.
-cargo-cgp-wiring-conflicts = { version = "0.1.0", path = "crates/domain/cargo-cgp-wiring-conflicts" }
+cargo-cgp-wiring-conflicts = { version = "=0.2.0", path = "crates/domain/cargo-cgp-wiring-conflicts" }
 # The classes of mistake in a check table: an entry checked twice, two tables whose check traits
 # share a name, or an entry without its component's parameters.
-cargo-cgp-check-tables = { version = "0.1.0", path = "crates/domain/cargo-cgp-check-tables" }
+cargo-cgp-check-tables = { version = "=0.2.0", path = "crates/domain/cargo-cgp-check-tables" }
 # The classes of mistake in the generic parameters of a wiring entry or a registration, which its
 # key does not use.
-cargo-cgp-entry-generics = { version = "0.1.0", path = "crates/domain/cargo-cgp-entry-generics" }
+cargo-cgp-entry-generics = { version = "=0.2.0", path = "crates/domain/cargo-cgp-entry-generics" }
 # The classes of mistake in a name that wiring uses and that does not resolve: a key, a provider, a
 # type in a path, or the component that a provider's header derives.
-cargo-cgp-wiring-names = { version = "0.1.0", path = "crates/domain/cargo-cgp-wiring-names" }
+cargo-cgp-wiring-names = { version = "=0.2.0", path = "crates/domain/cargo-cgp-wiring-names" }
 # The classes of mistake in a trait that a provider uses in the wrong place, such as a consumer
 # trait where its provider trait belongs.
-cargo-cgp-trait-misuse = { version = "0.1.0", path = "crates/domain/cargo-cgp-trait-misuse" }
+cargo-cgp-trait-misuse = { version = "=0.2.0", path = "crates/domain/cargo-cgp-trait-misuse" }
 # The class of mistake in a composite builder's body: a step called before the one whose output it
 # runs on.
-cargo-cgp-builder-mistakes = { version = "0.1.0", path = "crates/domain/cargo-cgp-builder-mistakes" }
+cargo-cgp-builder-mistakes = { version = "=0.2.0", path = "crates/domain/cargo-cgp-builder-mistakes" }
 # The classes of mistake in a trait or an inner provider that a body uses without declaring it.
-cargo-cgp-undeclared-traits = { version = "0.1.0", path = "crates/domain/cargo-cgp-undeclared-traits" }
+cargo-cgp-undeclared-traits = { version = "=0.2.0", path = "crates/domain/cargo-cgp-undeclared-traits" }
 # The classes of mistake in what a definition must declare: a requirement of its component, or an
 # abstract type that it uses.
-cargo-cgp-undeclared-requirements = { version = "0.1.0", path = "crates/domain/cargo-cgp-undeclared-requirements" }
+cargo-cgp-undeclared-requirements = { version = "=0.2.0", path = "crates/domain/cargo-cgp-undeclared-requirements" }
 # The class of mistake in a getter trait: a field returned by value whose type is not `Copy`.
-cargo-cgp-getters = { version = "0.1.0", path = "crates/domain/cargo-cgp-getters" }
+cargo-cgp-getters = { version = "=0.2.0", path = "crates/domain/cargo-cgp-getters" }
 # The error of a data derive that rejects an enum's variant, whose consequences are dropped.
-cargo-cgp-rejected-derives = { version = "0.1.0", path = "crates/domain/cargo-cgp-rejected-derives" }
+cargo-cgp-rejected-derives = { version = "=0.2.0", path = "crates/domain/cargo-cgp-rejected-derives" }
 # The class of mistake in a hand-written impl that overlaps the blanket impl of a dispatched trait.
-cargo-cgp-dispatch-overlaps = { version = "0.1.0", path = "crates/domain/cargo-cgp-dispatch-overlaps" }
+cargo-cgp-dispatch-overlaps = { version = "=0.2.0", path = "crates/domain/cargo-cgp-dispatch-overlaps" }
 # The classes of mistake in a body that `#[handle_error]` or `#[handle_log]` rewrites.
-cargo-cgp-body-mistakes = { version = "0.1.0", path = "crates/domain/cargo-cgp-body-mistakes" }
+cargo-cgp-body-mistakes = { version = "=0.2.0", path = "crates/domain/cargo-cgp-body-mistakes" }
 # The model of a resolved failure: the enum of every root cause, and the failure with its class and
 # its causes.
-cargo-cgp-leaf = { version = "0.1.0", path = "crates/model/cargo-cgp-leaf" }
+cargo-cgp-leaf = { version = "=0.2.0", path = "crates/model/cargo-cgp-leaf" }
 # The message of a resolved failure: its headline, its fixes, and the note on its causes, and which
 # failures share a cause.
-cargo-cgp-diagnosis-plan = { version = "0.1.0", path = "crates/model/cargo-cgp-diagnosis-plan" }
+cargo-cgp-diagnosis-plan = { version = "=0.2.0", path = "crates/model/cargo-cgp-diagnosis-plan" }
 # The table that chooses the provider of each root cause, each class of mistake, and each class of
 # failure.
-cargo-cgp-wording-wiring = { version = "0.1.0", path = "crates/model/cargo-cgp-wording-wiring" }
+cargo-cgp-wording-wiring = { version = "=0.2.0", path = "crates/model/cargo-cgp-wording-wiring" }
 # What the tests of the crates that link the compiler share. It is not published, so its line has no
 # version: cargo then leaves the dev-dependency out of the manifest of a crate that it packages.
 cargo-cgp-rustc-testing = { path = "crates/rustc/cargo-cgp-rustc-testing" }
 # What the walk from an unmet requirement down to its causes asks of the compiler, beside the
 # questions that the domains share.
-cargo-cgp-walk = { version = "0.1.0", path = "crates/model/cargo-cgp-walk" }
+cargo-cgp-walk = { version = "=0.2.0", path = "crates/model/cargo-cgp-walk" }
 # One case of the search for the cause that an unmet requirement is, and the list that tries the
 # cases in order.
-cargo-cgp-leaf-case = { version = "0.1.0", path = "crates/model/cargo-cgp-leaf-case" }
+cargo-cgp-leaf-case = { version = "=0.2.0", path = "crates/model/cargo-cgp-leaf-case" }
 # The compiler handle, as the readers of the compiler take it from their context, with the facts
 # that it answers by itself, and the test of whether an item is CGP's.
-cargo-cgp-rustc-handle = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-handle" }
+cargo-cgp-rustc-handle = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-handle" }
 # Reading the names, the paths, and the positions that CGP writes as types.
-cargo-cgp-rustc-spine = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-spine" }
+cargo-cgp-rustc-spine = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-spine" }
 # Finding the two traits and the key of a component by the impls that `#[cgp_component]` writes.
-cargo-cgp-rustc-components = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-components" }
+cargo-cgp-rustc-components = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-components" }
 # Finding the impls of a program: those at a place, those of a type, and what one implements and
 # bounds.
-cargo-cgp-rustc-impls = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-impls" }
+cargo-cgp-rustc-impls = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-impls" }
 # Telling the impls that CGP's macros write from the program's own, by the macro calls behind their
 # source.
-cargo-cgp-rustc-macro-impls = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-macro-impls" }
+cargo-cgp-rustc-macro-impls = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-macro-impls" }
 # Recognizing the steps that `#[builder]` and `#[cgp_builder]` write, and finding those that set a
 # field.
-cargo-cgp-rustc-builder-steps = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-builder-steps" }
+cargo-cgp-rustc-builder-steps = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-builder-steps" }
 # Recognizing the hidden trait by which a dispatched method goes through the variants of an enum.
-cargo-cgp-rustc-dispatch-walks = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-dispatch-walks" }
+cargo-cgp-rustc-dispatch-walks = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-dispatch-walks" }
 # Recognizing the trait of a `#[cgp_fn]` or a `#[blanket_trait]` by what its one impl requires.
-cargo-cgp-rustc-blanket-traits = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-blanket-traits" }
+cargo-cgp-rustc-blanket-traits = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-blanket-traits" }
 # Recognizing the lookup trait of a namespace by its form and by what its entries are keyed by.
-cargo-cgp-rustc-namespaces = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-namespaces" }
+cargo-cgp-rustc-namespaces = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-namespaces" }
 # Telling a type that can be a context from a provider and from an ordinary type, by its wiring.
-cargo-cgp-rustc-wired-types = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-wired-types" }
+cargo-cgp-rustc-wired-types = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-wired-types" }
 # Asking the compiler's trait solver whether a requirement holds, what the impl that should meet it
 # requires, and what an associated type is.
-cargo-cgp-rustc-solver = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-solver" }
+cargo-cgp-rustc-solver = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-solver" }
 # Reading the requirements of a provider whose impl names the trait that callers use, in place of
 # the one for providers.
-cargo-cgp-rustc-misdirected-impls = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-misdirected-impls" }
+cargo-cgp-rustc-misdirected-impls = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-misdirected-impls" }
 # Writing a type as the program wrote it, with CGP's lists as the macros that make them.
-cargo-cgp-rustc-render = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-render" }
+cargo-cgp-rustc-render = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-render" }
 # Describing the key of a wiring entry, the path that a redirect looks up, and a provider, as the
 # program wrote them.
-cargo-cgp-rustc-keys = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-keys" }
+cargo-cgp-rustc-keys = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-keys" }
 # Which traits are those of CGP's extensible data, and which derive implements one.
-cargo-cgp-rustc-data-traits = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-data-traits" }
+cargo-cgp-rustc-data-traits = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-data-traits" }
 # The expressions in the bodies of a program, and the calls at a place.
-cargo-cgp-rustc-bodies = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-bodies" }
+cargo-cgp-rustc-bodies = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-bodies" }
 # The type of an expression, read from its syntax and from declared signatures without type
 # checking.
-cargo-cgp-rustc-exprs = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-exprs" }
+cargo-cgp-rustc-exprs = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-exprs" }
 # The traits that declare an item of a name, and those of CGP that a method call can mean.
-cargo-cgp-rustc-method-traits = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-method-traits" }
+cargo-cgp-rustc-method-traits = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-method-traits" }
 # The path by which a program can import an item, through the modules that its crates publish.
-cargo-cgp-rustc-import-paths = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-import-paths" }
+cargo-cgp-rustc-import-paths = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-import-paths" }
 # Which names of a program's types say too little without their module.
-cargo-cgp-rustc-ambiguous-names = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-ambiguous-names" }
+cargo-cgp-rustc-ambiguous-names = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-ambiguous-names" }
 # The fields that a builder holds and the variants that an extractor has left, read from its type.
-cargo-cgp-rustc-partial = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-partial" }
+cargo-cgp-rustc-partial = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-partial" }
 # The entries of a program's wiring tables, and what each maps its key to.
-cargo-cgp-rustc-wiring-entries = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-wiring-entries" }
+cargo-cgp-rustc-wiring-entries = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-wiring-entries" }
 # The impls that CGP's check macros write, found by the place of their entries.
-cargo-cgp-rustc-check-impls = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-check-impls" }
+cargo-cgp-rustc-check-impls = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-check-impls" }
 # How a type is borrowed in place of a copy, read from the compiler's type.
-cargo-cgp-rustc-borrow-shape = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-borrow-shape" }
+cargo-cgp-rustc-borrow-shape = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-borrow-shape" }
 # What the decisions on a missing wiring entry ask of the compiler.
-cargo-cgp-rustc-wiring = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-wiring" }
+cargo-cgp-rustc-wiring = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-wiring" }
 # What the decisions on a provider that does not serve its component ask of the compiler.
-cargo-cgp-rustc-providers = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-providers" }
+cargo-cgp-rustc-providers = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-providers" }
 # What the decisions on an ordinary unmet bound ask of the compiler.
-cargo-cgp-rustc-bounds = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-bounds" }
+cargo-cgp-rustc-bounds = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-bounds" }
 # What the decisions on a field that is missing or of another type ask of the compiler.
-cargo-cgp-rustc-fields = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-fields" }
+cargo-cgp-rustc-fields = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-fields" }
 # What the decisions on an unmet operation of extensible data ask of the compiler.
-cargo-cgp-rustc-data = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-data" }
+cargo-cgp-rustc-data = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-data" }
 # What the decisions on a dispatched variant ask of the compiler.
-cargo-cgp-rustc-dispatch = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-dispatch" }
+cargo-cgp-rustc-dispatch = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-dispatch" }
 # What the decisions on a source error ask of the compiler.
-cargo-cgp-rustc-errors = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-errors" }
+cargo-cgp-rustc-errors = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-errors" }
 # How a requirement of the compiler reads as a step of the chain that leads to a root cause.
-cargo-cgp-rustc-labels = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-labels" }
+cargo-cgp-rustc-labels = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-labels" }
 # The start of the walk to a failure's root causes, and what it alone asks of the compiler.
-cargo-cgp-rustc-walk = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-walk" }
+cargo-cgp-rustc-walk = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-walk" }
 # What a part that recovers a failed requirement from a diagnostic reads and states, and how a list
 # of them is tried.
-cargo-cgp-rustc-anchors = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-anchors" }
+cargo-cgp-rustc-anchors = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-anchors" }
 # The requirement of a component's consumer or provider trait, built from the parameters that a
 # check groups.
-cargo-cgp-rustc-seeds = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-seeds" }
+cargo-cgp-rustc-seeds = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-seeds" }
 # The method calls of a program that the carets of a diagnostic are about.
-cargo-cgp-rustc-method-calls = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-method-calls" }
+cargo-cgp-rustc-method-calls = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-method-calls" }
 # The context that a call is made on, and the requirement that the call makes of it.
-cargo-cgp-rustc-call-seeds = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-call-seeds" }
+cargo-cgp-rustc-call-seeds = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-call-seeds" }
 # The anchors that read an entry of a check or of a wiring table.
-cargo-cgp-rustc-check-anchors = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-check-anchors" }
+cargo-cgp-rustc-check-anchors = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-check-anchors" }
 # The anchors that read a hand-written impl around the caret.
-cargo-cgp-rustc-impl-anchors = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-impl-anchors" }
+cargo-cgp-rustc-impl-anchors = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-impl-anchors" }
 # The anchors that read the items that any place of a diagnostic touches.
-cargo-cgp-rustc-use-site-anchors = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-use-site-anchors" }
+cargo-cgp-rustc-use-site-anchors = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-use-site-anchors" }
 # The anchors that read a failing call from its own source.
-cargo-cgp-rustc-call-anchors = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-call-anchors" }
+cargo-cgp-rustc-call-anchors = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-call-anchors" }
 # Why the lookup behind an overflow never resolves.
-cargo-cgp-rustc-overflow = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-overflow" }
+cargo-cgp-rustc-overflow = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-overflow" }
 # What the decisions on colliding entries and on orphan registrations ask of the compiler.
-cargo-cgp-rustc-wiring-conflicts = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-wiring-conflicts" }
+cargo-cgp-rustc-wiring-conflicts = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-wiring-conflicts" }
 # What the decisions on a check table ask of the compiler.
-cargo-cgp-rustc-check-tables = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-check-tables" }
+cargo-cgp-rustc-check-tables = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-check-tables" }
 # What the decisions on an entry's generic parameters ask of the compiler.
-cargo-cgp-rustc-entry-generics = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-entry-generics" }
+cargo-cgp-rustc-entry-generics = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-entry-generics" }
 # What the decisions on a misused trait ask of the compiler.
-cargo-cgp-rustc-trait-misuse = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-trait-misuse" }
+cargo-cgp-rustc-trait-misuse = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-trait-misuse" }
 # What the decision on a getter's owned return asks of the compiler.
-cargo-cgp-rustc-getters = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-getters" }
+cargo-cgp-rustc-getters = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-getters" }
 # What the decision on a composite's steps asks of the compiler.
-cargo-cgp-rustc-builder-mistakes = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-builder-mistakes" }
+cargo-cgp-rustc-builder-mistakes = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-builder-mistakes" }
 # What the decision on a rejected derive asks of the compiler.
-cargo-cgp-rustc-rejected-derives = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-rejected-derives" }
+cargo-cgp-rustc-rejected-derives = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-rejected-derives" }
 # What the decision on an overlap with a dispatched trait asks of the compiler.
-cargo-cgp-rustc-dispatch-overlaps = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-dispatch-overlaps" }
+cargo-cgp-rustc-dispatch-overlaps = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-dispatch-overlaps" }
 # What the decisions on a mistake in a rewritten body ask of the compiler.
-cargo-cgp-rustc-body-mistakes = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-body-mistakes" }
+cargo-cgp-rustc-body-mistakes = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-body-mistakes" }
 # What the decisions on an undeclared trait and an inner provider ask of the compiler.
-cargo-cgp-rustc-undeclared-traits = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-undeclared-traits" }
+cargo-cgp-rustc-undeclared-traits = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-undeclared-traits" }
 # Reading a diagnostic of the compiler, and editing its messages, spans, notes, and suggestions in
 # place.
-cargo-cgp-rustc-diag = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-diag" }
+cargo-cgp-rustc-diag = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-diag" }
 # The diagnostics that the emitter holds until it writes them, and which of them restate another.
-cargo-cgp-buffer = { version = "0.1.0", path = "crates/emitter/cargo-cgp-buffer" }
+cargo-cgp-buffer = { version = "=0.2.0", path = "crates/emitter/cargo-cgp-buffer" }
 # Rendering the buffered diagnostics: one block for the failures that share a cause, and one for an
 # error that rustc repeats.
-cargo-cgp-flush = { version = "0.1.0", path = "crates/emitter/cargo-cgp-flush" }
+cargo-cgp-flush = { version = "=0.2.0", path = "crates/emitter/cargo-cgp-flush" }
 # The emitter that takes each diagnostic of the compiler: when one is transformed, what it goes
 # through, and what is written when a panic interrupts it.
-cargo-cgp-emitter = { version = "0.1.0", path = "crates/emitter/cargo-cgp-emitter" }
+cargo-cgp-emitter = { version = "=0.2.0", path = "crates/emitter/cargo-cgp-emitter" }
 # What the decisions on a wiring name that does not resolve ask of the compiler, and the pass that
 # rewords such names.
-cargo-cgp-rustc-wiring-names = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-wiring-names" }
+cargo-cgp-rustc-wiring-names = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-wiring-names" }
 # What the decisions on an undeclared requirement and an unimported type ask of the compiler, and
 # the pass that rewords a misspelled import.
-cargo-cgp-rustc-undeclared-requirements = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-undeclared-requirements" }
+cargo-cgp-rustc-undeclared-requirements = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-undeclared-requirements" }
 # Listing the two traits behind each component of a program, for the rewording of a message that
 # names the component's key.
-cargo-cgp-rustc-name-map = { version = "0.1.0", path = "crates/emitter/cargo-cgp-rustc-name-map" }
+cargo-cgp-rustc-name-map = { version = "=0.2.0", path = "crates/emitter/cargo-cgp-rustc-name-map" }
 # The step that traces a diagnostic to its root causes and words them, or rewords its wiring terms
 # when it cannot.
-cargo-cgp-rustc-resolver = { version = "0.1.0", path = "crates/emitter/cargo-cgp-rustc-resolver" }
+cargo-cgp-rustc-resolver = { version = "=0.2.0", path = "crates/emitter/cargo-cgp-rustc-resolver" }
 # The compiler's context: the handle and the cache of the search for root causes, with the provider
 # that answers each question.
-cargo-cgp-rustc-context = { version = "0.1.0", path = "crates/rustc/cargo-cgp-rustc-context" }
+cargo-cgp-rustc-context = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-context" }
 # The emitter's contexts, one for each output format: the order of the stages and of the text
 # passes, and the installation on a compiler session.
-cargo-cgp-emitter-context = { version = "0.1.0", path = "crates/emitter/cargo-cgp-emitter-context" }
+cargo-cgp-emitter-context = { version = "=0.2.0", path = "crates/emitter/cargo-cgp-emitter-context" }
 # The front end's subcommands, over the user's own cargo and rustup. It links no compiler internals,
 # so `cargo install` builds it on stable Rust.
-cargo-cgp-front-end = { version = "0.1.0", path = "crates/cargo-cgp-front-end" }
+cargo-cgp-front-end = { version = "=0.2.0", path = "crates/cargo-cgp-front-end" }
 # The tool's own environment variables and flags that more than one of the front end, the driver, and
 # the UI harness names, and the record that the driver prints for `--version`. It has no
 # dependencies, so the front end stays free of compiler linkage.
-cargo-cgp-handshake = { version = "0.1.0", path = "crates/cargo-cgp-handshake" }
+cargo-cgp-handshake = { version = "=0.2.0", path = "crates/cargo-cgp-handshake" }
 # The rustc-free resugaring library `cargo cgp expand` drives: it turns the source the compiler
 # printed for an expanded crate back into the CGP syntax the programmer wrote. Like the crates above,
 # it links no compiler internals, so it builds and its tests run on any toolchain.
-cargo-cgp-expand = { version = "0.1.0", path = "crates/cargo-cgp-expand" }
+cargo-cgp-expand = { version = "=0.2.0", path = "crates/cargo-cgp-expand" }
 # The parser, printer, and token plumbing the resugaring works over. `syn` gives it a parsed
 # syntax tree to match on, which is what keeps the passes immune to how the compiler's printer
 # broke a long type across lines; `prettyplease` prints the result, as `cargo-expand` does.

@@ -43,7 +43,7 @@
         };
 
         # The OS variable that lists directories searched for dynamic libraries, matching
-        # the driver's own `dylib` module: macOS uses the DYLD fallback path, everywhere
+        # the front-end's `dylib` module: macOS uses the DYLD fallback path, everywhere
         # else `LD_LIBRARY_PATH`. (Windows is not a Nix target, so it is not handled here.)
         dylibPathVar = if pkgs.stdenv.isDarwin then "DYLD_FALLBACK_LIBRARY_PATH" else "LD_LIBRARY_PATH";
 
@@ -73,7 +73,8 @@
 
         cargo-cgp = rustPlatform.buildRustPackage {
           pname = "cargo-cgp";
-          version = "0.1.0";
+          # The one version that every crate of the workspace takes.
+          version = (lib.importTOML ./Cargo.toml).workspace.package.version;
           inherit src;
           cargoLock = {
             lockFile = ./Cargo.lock;
@@ -85,9 +86,9 @@
             outputHashes."cgp-error-anyhow-0.8.0" = "sha256-MFiE3zNPYVva07n/jn7+6jpqaRvls+DAKw1/Oo1djok=";
           };
 
-          # Build only the two shipped binaries. The rustc-free crates build as
-          # dependencies of the two; `cargo-cgp-ui-tests` (the snapshot harness) is left
-          # out, since it drives a live toolchain and expects a sibling `cgp` checkout.
+          # Build only the two shipped binaries, with the workspace's other published crates
+          # as their dependencies. The two crates that are never published, which only the
+          # tests use, are left out.
           cargoBuildFlags = [ "-p" "cargo-cgp" "-p" "cargo-cgp-driver" ];
 
           # For the same reason the UI suite is out of scope, the package build does not
