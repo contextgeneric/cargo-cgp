@@ -10,7 +10,7 @@ use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty};
 
-use crate::resolve::cache::{NodeKey, pred_fingerprint};
+use crate::resolve::node_key::{NodeKey, pred_fingerprint};
 
 /// Erases the lifetimes, and gives those of a binder the compiler's own names.
 #[cgp_impl(new EraseRegions)]

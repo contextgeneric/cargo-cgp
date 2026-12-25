@@ -16,8 +16,8 @@ use cargo_cgp_walk::{
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 
-use crate::resolve::cache::NodeKey;
 use crate::resolve::ctx::RustcCx;
+use crate::resolve::node_key::NodeKey;
 use crate::resolve::walk::{
     EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, RecognizeCheckTraits,
     RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
