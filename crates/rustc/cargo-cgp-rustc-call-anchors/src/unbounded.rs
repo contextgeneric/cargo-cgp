@@ -22,9 +22,10 @@ use rustc_middle::ty::{self, Upcast as _};
 /// alone, whatever any context wires. The block is the consumer class `[CGP-E001]`, its cause a
 /// [`Leaf::UnboundedParameter`] whose `help` names the bound to add.
 ///
-/// `None` for any other receiver, when no consumer trait or more than one declares the method, when
-/// the trait takes parameters besides `Self` (the bound to add would need arguments the call does
-/// not show), or when the item already declares the bound.
+/// `None` for any other receiver, for a parameter of an impl, which has no name for the `help` and
+/// where rustc's own help writes the bound, when no consumer trait or more than one declares the
+/// method, when the trait takes parameters besides `Self` (the bound to add would need arguments
+/// the call does not show), or when the item already declares the bound.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, CanMergeCauses)]
 #[use_type(
@@ -43,6 +44,7 @@ pub fn unbounded_receiver<'tcx>(&self, call: &MethodCall<'tcx>) -> Option<Resolv
         return None;
     };
     let item_did = tcx.parent(param_did);
+    let item = tcx.opt_item_name(item_did)?;
     // The parameter's type is built from the item's generics: `type_of` is not defined on a type
     // parameter without a default, and the bug it reports would re-enter the diagnostic context.
     let index = tcx
@@ -78,7 +80,7 @@ pub fn unbounded_receiver<'tcx>(&self, call: &MethodCall<'tcx>) -> Option<Resolv
     let leaf = Leaf::UnboundedParameter(UnboundedParameter {
         param: render_ty(tcx, param_ty),
         trait_name: trait_name(tcx, trait_did),
-        item: tcx.item_name(item_did).to_string(),
+        item: item.to_string(),
     });
     let mut chain = Vec::new();
     if let Some(hop) = label_for(tcx, ty::Binder::dummy(trait_ref).upcast(tcx), param_ty) {

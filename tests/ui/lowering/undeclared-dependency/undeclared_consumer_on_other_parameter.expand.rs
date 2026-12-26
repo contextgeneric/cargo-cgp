@@ -1,10 +1,9 @@
 #![feature(prelude_import)]
 //! Bodies that call a component's method on another parameter than the context.
 //!
-//! `GreetGuest` and `welcome` call `guest.greet()`, and `Guest` lacks the bound
-//! `Guest: CanGreet`. The tool asks for the name of the item that declares `Guest`. The impl that
-//! each macro writes has none, so an internal error follows, and rustc's error is shown with a note
-//! on it.
+//! `GreetGuest` and `welcome` call `guest.greet()`, and `Guest` lacks the bound `Guest: CanGreet`.
+//! The parameter is one of the impl that the macro writes, so the tool leaves rustc's error. Its
+//! last suggestion writes the bound. The one before it, `Guest::greet()`, does not fix the call.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!
