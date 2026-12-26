@@ -161,6 +161,7 @@ fn a_trait_requires_its_bounds_of_an_impl() {
 //   provider here declares is the text that is printed.
 // Concern: the compiler's trimmed printing leaves out the lifetime of a reference and of a trait
 //   object, and `#[uses(TagFor<&K>)]` does not compile.
+// Handled: the lifetimes that the trimmed printing leaves out are written before it runs.
 #[test]
 fn a_bound_has_the_lifetimes_that_its_declaration_needs() {
     let bounds = [
@@ -377,6 +378,7 @@ fn a_bound_has_the_types_that_its_trait_gives() {
 //   settles it to, from an impl of the program or from a declaration, and alone when it stays open.
 // Concern: the compiler checks a header with its associated types resolved, so the error on
 //   `TagFor<Item>` of a provider for `<u8 as HasOut>::Out` names the type behind it.
+// Handled: the bound is also written with the types that its associated types stand for.
 #[test]
 fn a_bound_over_an_associated_type_is_written_in_both_forms() {
     let items = "
@@ -430,8 +432,10 @@ fn a_bound_over_an_associated_type_is_written_in_both_forms() {
 //   each impl with an item around it or a name at it in its header.
 // Concern: a component's default method is in its two traits and in no impl of the program, and a
 //   bound of a component is copied into impls.
+// Handled: the names in the bounds of an impl are searched too.
 // Concern: a macro gives `Self` another place than the name after it, so the place of the whole
 //   path does not hold the name.
+// Handled: the place of the name itself decides.
 #[test]
 fn a_place_is_in_the_items_around_it() {
     let items = "
@@ -497,6 +501,7 @@ fn a_place_is_in_the_items_around_it() {
 //   item alone, whatever kinds of items the two are.
 // Concern: the inner item cannot use the context of the outer one, so an import on one of them does
 //   not serve the other.
+// Handled: an item with another one of them inside it is left out.
 #[test]
 fn an_inner_item_hides_the_one_around_it() {
     let items = "
@@ -707,6 +712,7 @@ fn the_text_before_a_place_ends_at_it() {
 //   in each part of the item, and none of a name that resolves, has arguments, stands behind a
 //   path, is no type, or is in an item inside a body.
 // Concern: a definition inside a method cannot use the context, so the import leaves its names.
+// Handled: the search does not enter an item inside a body.
 #[test]
 fn a_bare_type_is_listed_by_its_place() {
     let items = "

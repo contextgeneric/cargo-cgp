@@ -34,6 +34,7 @@ fn a_type_is_reported_on_the_context_alone() {
 // Property: the postcondition of `bare_uses`: for a use in a trait or in an impl, the bare uses of
 //   the same type in it and in each impl that the same macro call wrote, and no other.
 // Concern: a program can write an impl of a definition's trait by hand, beside the macro's.
+// Handled: the other impls count only when their context parameter is of the same call.
 #[test]
 fn the_bare_uses_are_those_that_one_import_fixes() {
     let call = at(400, 410);

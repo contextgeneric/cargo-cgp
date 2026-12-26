@@ -98,6 +98,7 @@ fn a_provider_attribute_takes_the_component_as_its_argument() {
 //   is left.
 // Concern: a macro of the program can pass the provider to the attribute, which then stands above
 //   the impl in the macro and does not hold the text of the provider.
+// Handled: the attribute is searched for in the text above the impl, as a `#[cgp_provider]` is.
 #[test]
 fn an_impl_attribute_above_takes_the_component_after_its_provider() {
     for (attribute, named) in [

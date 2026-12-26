@@ -196,6 +196,7 @@ fn the_size_of_a_type_that_doubles_is_known() {
 //   one remains, with each part in its place. It holds itself. A part that is lost, swapped, or
 //   another one is not held, however much is added elsewhere.
 // Concern: a chain that uses up a list grows in its other part, which must not count as growth.
+// Handled: each argument has to hold the earlier one in its place, and a shorter list does not.
 #[test]
 fn a_requirement_holds_what_it_grew_out_of() {
     let items = "pub trait IsShown<T> {} pub struct Own; pub struct Two<A, B>(pub A, pub B);\n\

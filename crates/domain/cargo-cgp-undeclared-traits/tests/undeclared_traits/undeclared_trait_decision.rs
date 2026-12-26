@@ -194,6 +194,7 @@ fn a_receiver_is_declared_as_the_context_by_its_name_or_its_type() {
 //   alike, the last one is taken.
 // Concern: a macro writes a call on the context beside one on another type, and rustc reports each
 //   at the same place. The help writes the arguments of the call that is taken.
+// Handled: the calls are ranked by what their receivers are declared as.
 #[test]
 fn the_call_that_is_declared_on_the_context_is_taken() {
     type Receiver = ReceiverType<ProgramCx>;
@@ -342,6 +343,7 @@ fn the_first_undeclared_candidate_is_reported() {
 //   changes nothing.
 // Concern: for `Self::greet(self)`, rustc points at no trait, and the first consumer trait can be
 //   one that the module does not import.
+// Handled: the traits in scope at the call are read, whatever the diagnostic points at.
 #[test]
 fn a_candidate_in_scope_is_reported_before_the_others() {
     let of_self = Some(WrittenType::<ProgramCx>::ImplSelf(FN_IMPL));
@@ -409,6 +411,7 @@ fn a_trait_declared_under_its_provider_trait_drops_the_error() {
 // Property: the message and the bound have the name that the module around the impl has for the
 //   trait, and that of its declaration where the module has none.
 // Concern: `use GetCount as Counted` leaves the module without the name `GetCount`.
+// Handled: the name is looked up among those of the module around the impl.
 #[test]
 fn a_trait_has_the_name_that_the_module_gives_it() {
     let named = |module_names: &[_]| {

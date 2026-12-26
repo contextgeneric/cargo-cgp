@@ -72,7 +72,7 @@ fn a_namespace_reads_as_a_program_names_it() {
 // Property: two impls overlap exactly when they are of one trait and some choice of their
 //   parameters gives them one type and the same arguments, whichever is asked first. A parameter
 //   stands for one type wherever it is written.
-// Sample: a bound keeps the impls of `Holder` apart, which their headers do not show.
+// Reaches: a bound keeps the impls of `Holder` apart, so the program compiles.
 #[test]
 fn two_impls_overlap_by_their_headers() {
     let items = "pub struct App<T, U = T>(pub T, pub U);\n\

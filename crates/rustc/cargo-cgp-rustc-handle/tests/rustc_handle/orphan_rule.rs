@@ -48,7 +48,8 @@ const WRAPPERS: [(&str, &str, bool); 8] = [
 // Property: `is_local_to_orphan_rule` holds exactly for what the Rust reference calls a local type,
 //   looked at through the fundamental types, for every kind of type inside up to two wrappers. A
 //   wrapper that is itself of this crate is local whatever it holds.
-// Sample: an alias need not be well-formed, so a `Pin` or a tuple of an unsized type is a type too.
+// Reaches: an alias need not be well-formed, so a `Pin` or a tuple of an unsized type is a type
+//   too.
 #[test]
 fn a_type_is_local_as_the_orphan_rule_counts_it() {
     let inside = |(open, close, looks_through): (&str, &str, bool),

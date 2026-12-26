@@ -246,6 +246,7 @@ fn redirected(context: &str, first: &str, second: &str) -> Option<Claim<WiringCo
 //   entry has leaves the first pair.
 // Concern: a macro of the program writes the entries of several tables at one place, and a pair of
 //   two tables would name a conflict that the program does not have.
+// Handled: a pair whose impls overlap comes before any other.
 #[test]
 fn the_entries_that_overlap_and_are_named_are_the_pair() {
     let labels = [span(LATER), span(FIRST)];
@@ -276,6 +277,7 @@ fn the_entries_that_overlap_and_are_named_are_the_pair() {
 //   overlap. The error on their `IsProviderFor` impls is then dropped.
 // Concern: a macro writes the entries of two contexts at one place too, which do not conflict, and
 //   dropping an error beside them would leave a failing build without one.
+// Handled: without two that overlap there is no pair, and the error is left.
 #[test]
 fn two_entries_at_one_place_are_a_pair_when_they_overlap() {
     let cx = ConflictCx::default()
@@ -306,6 +308,7 @@ fn two_entries_at_one_place_are_a_pair_when_they_overlap() {
 //   whichever call comes first. Of two pairs of one call, the named one is.
 // Concern: the calls of one macro write their impls at one place, and the message names one type
 //   for the entries of one key in two namespaces, or of two keys in one table.
+// Handled: the call of the later impl is compared before the name.
 #[test]
 fn the_pair_is_of_the_macro_call_of_the_caret() {
     let caret = |call| TestSpan {

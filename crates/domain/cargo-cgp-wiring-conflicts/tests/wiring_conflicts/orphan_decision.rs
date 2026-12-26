@@ -67,6 +67,7 @@ fn a_caret_on_a_registration_decides_for_it() {
 // Property: of several registrations at the caret, the one of the caret's macro call is reported,
 //   in every order, and the first where none is of that call.
 // Concern: the calls of one macro write their impls at one place.
+// Handled: the call that wrote each impl is compared with that of the caret.
 #[test]
 fn a_caret_decides_for_the_registration_of_its_macro_call() {
     let range = bytes(10, 20);

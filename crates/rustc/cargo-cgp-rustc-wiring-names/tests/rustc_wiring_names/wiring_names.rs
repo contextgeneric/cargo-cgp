@@ -412,6 +412,7 @@ fn a_provider_is_marked_for_the_key_that_its_macro_read() {
 //   that its own macro marked.
 // Concern: an error on the header of the second call was read as a repeat of the first one's, which
 //   lost it.
+// Handled: an impl of the place's own call comes before one of another call.
 #[test]
 fn a_header_is_of_the_macro_call_of_its_place() {
     with_names(
@@ -758,6 +759,7 @@ fn the_source_of_an_attribute_ends_at_its_provider_or_its_impl() {
 //   attribute is the one in the macro.
 // Concern: an argument of the call stands after the macro, or before it in another file, so its
 //   place does not tell what holds it.
+// Handled: the provider counts as in the attribute only where one text holds it and the impl.
 #[test]
 fn an_attribute_in_a_macro_is_told_by_the_impl_beside_it() {
     let items = "

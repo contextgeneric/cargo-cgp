@@ -416,6 +416,7 @@ fn both_errors_on_another_struct_are_one_mistake() {
 // Property: a key whose name another struct has where the header is goes by its path, in the
 //   message, the attribute, and the fix, which imports nothing.
 // Concern: an import of the key would clash with the struct.
+// Handled: the attribute names the key by its path, which needs no import.
 #[test]
 fn a_key_whose_name_is_taken_goes_by_its_path() {
     let provider = At(400, "GreetHello");
