@@ -217,6 +217,9 @@ fn another_entry_wires_the_same_key_for_the_same_type() {
         delegate_components! { Once { Missing: GreetHello } }
         pub struct Path;
         delegate_components! { Path { Missing: GreetHello, @app.GreeterComponent: GreetHello } }
+        cgp_namespace! { new Names { GreeterComponent: GreetHello } }
+        pub struct Joined;
+        delegate_components! { Joined { namespace Names; Missing: GreetHello } }
         pub struct Of<T>(T);
         delegate_components! { Of<u8> { Missing: GreetHello } }
         delegate_components! { Of<u16> { GreeterComponent: GreetHello, Missing: GreetHello } }";
@@ -226,6 +229,7 @@ fn another_entry_wires_the_same_key_for_the_same_type() {
             ("Twice", true),
             ("Once", false),
             ("Path", false),
+            ("Joined", false),
             ("Of<u8>", false),
             ("Of<u16>", true),
         ] {
