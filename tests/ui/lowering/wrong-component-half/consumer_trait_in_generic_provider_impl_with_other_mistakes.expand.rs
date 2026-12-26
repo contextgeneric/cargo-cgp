@@ -3,11 +3,14 @@
 //! that do not meet the needs of the providers.
 //!
 //! Each header is `[CGP-E032]`. No context here has a field `name`, which `GreetNamed`,
-//! `GreetWith<u8>`, and `ShowAny` read, and `String` is not `Copy` for `GreetCopied`. These
-//! mistakes stay once the headers are fixed, so each has a report of its own. The check of `Second`
-//! fails for its header alone, and the tool drops it.
+//! `GreetWith<u8>`, and `ShowAny` read, and `String` is not `Copy` for `GreetCopied`, nor `Vec<u8>`
+//! for `ShowCopied`. These mistakes stay once the headers are fixed. Each has a report of its own
+//! but the last one, whose bound is on the component's parameter. The check of `Second` fails for
+//! its header alone, and the tool drops it.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
+//!
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -236,6 +239,13 @@ where
 {}
 ///Provider `ShowAny` for [`CanShow`].
 pub struct ShowAny;
+impl<__Context__, Value: Copy> CanShow<__Context__, Value> for ShowCopied {
+    fn show(__context__: &__Context__, _value: Value) {}
+}
+impl<__Context__, Value: Copy> IsProviderFor<CanShowComponent, __Context__, (Value)>
+for ShowCopied {}
+///Provider `ShowCopied` for [`CanShow`].
+pub struct ShowCopied;
 pub struct Named;
 impl DelegateComponent<GreeterComponent> for Named {
     type Delegate = GreetNamed<'static, u8, 3>;
@@ -274,11 +284,22 @@ impl<
 where
     GreetCopied<String>: IsProviderFor<GreeterComponent, __Context__, __Params__>,
 {}
+impl DelegateComponent<ShowerComponent> for Copied {
+    type Delegate = ShowCopied;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ShowerComponent, __Context__, __Params__> for Copied
+where
+    ShowCopied: IsProviderFor<ShowerComponent, __Context__, __Params__>,
+{}
 trait __CheckCopied<
     __Component__,
     __Params__: ?Sized,
 >: CanUseComponent<__Component__, __Params__> {}
 impl __CheckCopied<GreeterComponent, ()> for Copied {}
+impl __CheckCopied<ShowerComponent, Vec<u8>> for Copied {}
 pub struct First;
 impl DelegateComponent<GreeterComponent> for First {
     type Delegate = GreetWith<u8>;
