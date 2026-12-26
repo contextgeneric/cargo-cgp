@@ -1,0 +1,31 @@
+error[E0277]: the trait bound `Wrapper<App>: Served` is not satisfied
+  --> src/main.rs:52:17
+   |
+52 | impl Serves for Wrapper<App> {}
+   |                 ^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `Served` is not implemented for `Wrapper<App>`
+  --> src/main.rs:39:1
+   |
+39 | pub struct Wrapper<C>(pub C);
+   | ^^^^^^^^^^^^^^^^^^^^^
+help: the trait `Served` is conditionally implemented for `Wrapper<C>`
+  --> src/main.rs:43:1
+   |
+43 | / impl<C> Served for Wrapper<C>
+44 | | where
+45 | |     C: for<'a> CanView<'a>,
+   | |        ------------------- unsatisfied requirement introduced here: `for<'a> _: CanView<'a>`
+46 | |     for<'a> <C as CanView<'a>>::Out: Send,
+   | |______________________________________----^
+   |                                        |
+   |                                        unsatisfied requirement introduced here: `for<'a> <_ as CanView<'a>>::Out: Send`
+note: required by a bound in `Serves`
+  --> src/main.rs:50:19
+   |
+50 | pub trait Serves: Served {}
+   |                   ^^^^^^ required by this bound in `Serves`
+   = note: cargo-cgp could not transform this diagnostic because of an internal error, so it is shown as the compiler reported it: `<App as CanView<'_>>` has escaping bound vars, so it cannot be wrapped in a dummy binder. (at crates/rustc/cargo-cgp-rustc-impl-anchors/src/wrapper_chain.rs:258:21)
+           this is a bug in cargo-cgp; please report it at https://github.com/contextgeneric/cargo-cgp/issues
+
+For more information about this error, try `rustc --explain E0277`.
