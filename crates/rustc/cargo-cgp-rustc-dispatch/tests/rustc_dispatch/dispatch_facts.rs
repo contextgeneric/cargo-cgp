@@ -1,9 +1,10 @@
 //! What the compiler's context answers about the payload of a dispatched variant.
 
 use cargo_cgp_dispatch::{
-    CanCheckVariant as _, CanFindPayloadImpl as _, CanRecognizeLocalPayload as _,
-    CanRecognizeUseContext as _,
+    CanCheckVariant as _, CanFindPayloadImpl as _, CanReadFirstPayload as _,
+    CanRecognizeLocalPayload as _, CanRecognizeUseContext as _,
 };
+use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::rustc_dispatch::support::{trait_named, with_subject};
 
@@ -113,6 +114,41 @@ fn a_payload_is_local_by_the_type_that_it_holds() {
     ] {
         with_subject(items, &format!("Subject = {ty}"), |cx, subject, _| {
             assert_eq!(cx.is_local_payload(subject), expected, "`{ty}`");
+        });
+    }
+}
+
+// Property: exactly an enum whose first variant holds one value has a first payload, which is the
+//   type of that value with the arguments of the enum, whatever the later variants hold.
+#[test]
+fn the_first_variant_of_an_enum_gives_its_payload() {
+    let items = "pub struct Line(pub u8);\n\
+                 pub enum Shape { Line(Line), Other(u8, u8), Empty }\n\
+                 pub enum Held<'a, T> { First(&'a T), Second(Line) }\n\
+                 pub enum Named { Line { line: Line } }\n\
+                 pub enum Empty { Empty, Line(Line) }\n\
+                 pub enum Two { Two(Line, u8) }\n\
+                 pub enum Never {}\n\
+                 pub union Bits { pub byte: u8 }";
+    for (ty, expected) in [
+        ("Shape", Some("Line")),
+        ("Held<'static, u8>", Some("&u8")),
+        ("Held<'static, Shape>", Some("&Shape")),
+        ("Named", Some("Line")),
+        ("Result<u16, Line>", Some("u16")),
+        ("Option<Line>", None),
+        ("Empty", None),
+        ("Two", None),
+        ("Never", None),
+        ("Line", None),
+        ("Bits", None),
+        ("&'static Shape", None),
+        ("u8", None),
+    ] {
+        with_subject(items, &format!("Subject = {ty}"), |cx, subject, _| {
+            let found = cx.first_payload(subject);
+            let found = found.map(|ty| with_forced_trimmed_paths!(ty.to_string()));
+            assert_eq!(found.as_deref(), expected, "`{ty}`");
         });
     }
 }

@@ -53,10 +53,10 @@ assert_eq!(
 It also finds these causes. `CanNamePayloadCause` names the variant whose payload lacks the trait,
 and tells whether the program can implement the trait for that payload. Where an associated type of
 a dispatched variant is another type than the program requires, the provider `SearchDispatchedOwner`
-finds the implementation that gives it, through the wiring of a context if need be. Each asks its
-context for the facts about the program that it needs, such as what an impl requires. The compiler
-side of `cargo-cgp` answers them, so this crate never sees a compiler type. Each kind of cause is a
-plain struct, and a context chooses the provider that words it.
+finds the implementation that gives it, if need be through the wiring of a context or an enum inside
+the variant. Each asks its context for the facts about the program that it needs, such as what an
+impl requires. The compiler side of `cargo-cgp` answers them, so this crate never sees a compiler
+type. Each kind of cause is a plain struct, and a context chooses the provider that words it.
 
 `cargo-cgp` asks about each kind of cause in turn. `ClassifyPayload` is the case for a payload
 without the trait, as [`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case)

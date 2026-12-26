@@ -2,10 +2,10 @@
 
 use cargo_cgp_bounds::DispatchedOwnerFinderComponent;
 use cargo_cgp_dispatch::{
-    AutoDispatchRecognizer, AutoDispatchRecognizerComponent, LocalPayloadRecognizer,
-    LocalPayloadRecognizerComponent, PayloadImplFinder, PayloadImplFinderComponent,
-    SearchDispatchedOwner, UseContextRecognizer, UseContextRecognizerComponent, VariantChecker,
-    VariantCheckerComponent,
+    AutoDispatchRecognizer, AutoDispatchRecognizerComponent, FirstPayloadReader,
+    FirstPayloadReaderComponent, LocalPayloadRecognizer, LocalPayloadRecognizerComponent,
+    PayloadImplFinder, PayloadImplFinderComponent, SearchDispatchedOwner, UseContextRecognizer,
+    UseContextRecognizerComponent, VariantChecker, VariantCheckerComponent,
 };
 use cargo_cgp_facts::{
     BoundParts, BoundPartsReader, BoundPartsReaderComponent, ComponentKeyReader,
@@ -15,10 +15,10 @@ use cargo_cgp_facts::{
     HasObligationType, HasTraitRefType, HasTyType, ImplObligationReader,
     ImplObligationReaderComponent, LocalTypeRecognizer, LocalTypeRecognizerComponent,
     NilRecognizer, NilRecognizerComponent, ObligationBuilder, ObligationBuilderComponent,
-    ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent,
-    ProviderContextReader, ProviderContextReaderComponent, TraitNamer, TraitNamerComponent,
-    TraitRefReader, TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinter,
-    TyPrinterComponent, TyTypeProviderComponent,
+    ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent, ProjectionResolver,
+    ProjectionResolverComponent, ProviderContextReader, ProviderContextReaderComponent, TraitNamer,
+    TraitNamerComponent, TraitRefReader, TraitRefReaderComponent, TraitRefTypeProviderComponent,
+    TyPrinter, TyPrinterComponent, TyTypeProviderComponent,
 };
 use cgp::prelude::*;
 
@@ -77,6 +77,12 @@ pub struct TestFactCx {
     pub impls: Vec<(&'static str, &'static str)>,
     /// The variants of the enums: the enum and the variant.
     pub variants: Vec<(&'static str, &'static str)>,
+    /// The enums whose first variant holds one value: the enum and the type of the value.
+    pub firsts: Vec<(&'static str, &'static str)>,
+    /// The associated types that the program settles: the name of one and what it stands for.
+    pub settled: Vec<(&'static str, &'static str)>,
+    /// The associated types that the program leaves open.
+    pub open: Vec<&'static str>,
 }
 
 /// Answers each fact from the values above.
@@ -271,6 +277,38 @@ impl VariantChecker {
 
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasTyType.{Ty = TestTy})]
+impl FirstPayloadReader {
+    fn first_payload(
+        &self,
+        #[implicit] firsts: &Vec<(&'static str, &'static str)>,
+        ty: Ty,
+    ) -> Option<Ty> {
+        let mut firsts = firsts.iter();
+        firsts
+            .find(|(owner, _)| ty == TestTy::Named(owner))
+            .map(|(_, payload)| TestTy::Named(payload))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl ProjectionResolver {
+    fn resolve_projection(
+        &self,
+        #[implicit] settled: &Vec<(&'static str, &'static str)>,
+        #[implicit] open: &Vec<&'static str>,
+        ty: Ty,
+    ) -> Option<Ty> {
+        if open.iter().any(|name| ty == TestTy::Named(name)) {
+            return None;
+        }
+        let stands_for = settled.iter().find(|(name, _)| ty == TestTy::Named(name));
+        Some(stands_for.map_or(ty, |(_, ty)| TestTy::Named(ty)))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
 impl LocalPayloadRecognizer {
     fn is_local_payload(&self, #[implicit] local: &Vec<&'static str>, payload: Ty) -> bool {
         local.iter().any(|name| payload == TestTy::Named(name))
@@ -328,6 +366,8 @@ delegate_components! {
             PayloadImplFinderComponent,
             VariantCheckerComponent,
             LocalPayloadRecognizerComponent,
+            FirstPayloadReaderComponent,
+            ProjectionResolverComponent,
             NilRecognizerComponent,
             TraitNamerComponent,
             TyPrinterComponent,

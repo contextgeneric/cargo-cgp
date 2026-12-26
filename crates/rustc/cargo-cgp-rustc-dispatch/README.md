@@ -49,7 +49,7 @@ borrowed or boxed type of the program counts as its own. A trait object counts f
 The decisions are in the crate `cargo-cgp-dispatch`, which uses no compiler. It asks its context for
 each fact, and the providers of this crate answer. They tell whether a trait is dispatched by
 `#[cgp_auto_dispatch]`, whether a payload has an impl of the trait for any arguments, whether an
-enum declares a variant, and whether a provider is `UseContext`.
+enum declares a variant, what its first variant holds, and whether a provider is `UseContext`.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

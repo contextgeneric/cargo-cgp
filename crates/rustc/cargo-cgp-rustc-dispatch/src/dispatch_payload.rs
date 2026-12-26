@@ -1,9 +1,9 @@
 //! What the decisions on a dispatched payload ask of the compiler.
 
 use cargo_cgp_dispatch::{
-    AutoDispatchRecognizer, AutoDispatchRecognizerComponent, LocalPayloadRecognizer,
-    LocalPayloadRecognizerComponent, PayloadImplFinder, PayloadImplFinderComponent, VariantChecker,
-    VariantCheckerComponent,
+    AutoDispatchRecognizer, AutoDispatchRecognizerComponent, FirstPayloadReader,
+    FirstPayloadReaderComponent, LocalPayloadRecognizer, LocalPayloadRecognizerComponent,
+    PayloadImplFinder, PayloadImplFinderComponent, VariantChecker, VariantCheckerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
 use cargo_cgp_rustc_dispatch_walks::is_auto_dispatch_trait;
@@ -45,6 +45,27 @@ impl<'tcx> VariantChecker {
             ty::Adt(def, _)
                 if def.is_enum() && def.variants().iter().any(|v| v.name.as_str() == variant)
         )
+    }
+}
+
+/// Reads the first variant off the enum's declaration.
+#[cgp_impl(new ReadFirstPayload)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> FirstPayloadReader {
+    fn first_payload(&self, ty: Ty) -> Option<Ty> {
+        let ty::Adt(def, args) = ty.kind() else {
+            return None;
+        };
+        if !def.is_enum() {
+            return None;
+        }
+        let first = def.variants().iter().next()?;
+        let [field] = first.fields.raw.as_slice() else {
+            return None;
+        };
+        let payload = field.ty(self.tcx(), args).skip_norm_wip();
+        Some(self.tcx().erase_and_anonymize_regions(payload))
     }
 }
 

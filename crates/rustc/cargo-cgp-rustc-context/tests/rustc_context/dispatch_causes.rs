@@ -133,7 +133,8 @@ fn a_bound_below_no_step_is_an_ordinary_one() {
 /// An enum's payload `Pen` is dispatched to the provider that the context wires for it. `App` wires
 /// it by `open`, `Joined` by a namespace, and `Bundled` through an aggregate provider. `Direct`
 /// implements the consumer trait itself, `Looped` wires `Pen` back to itself, and `Ink` wires
-/// nothing. `HasUnit` is dispatched by the other macro, and `HasPlain` by none.
+/// nothing. `HasUnit` is dispatched by the other macro, also for `Pens`, whose variant holds `Pen`
+/// behind an associated type, and `HasPlain` by none.
 const ITEMS: &str = "use cgp::core::component::UseContext;\n\
                      #[cgp_component(Summarizer)]\n\
                      #[derive_dispatch]\n\
@@ -158,6 +159,10 @@ const ITEMS: &str = "use cgp::core::component::UseContext;\n\
                      #[cgp_auto_dispatch]\n\
                      pub trait HasUnit { type Unit; fn unit(&self) -> Self::Unit; }\n\
                      impl HasUnit for Pen { type Unit = u32; fn unit(&self) -> u32 { 1 } }\n\
+                     #[derive(CgpData)]\n\
+                     pub enum Pens { Pen(<App as HasTool>::Tool) }\n\
+                     pub trait HasTool { type Tool; }\n\
+                     impl HasTool for App { type Tool = Pen; }\n\
                      pub trait HasPlain { type Plain; }\n\
                      impl HasPlain for Pen { type Plain = u32; }";
 
@@ -266,6 +271,17 @@ fn a_payload_gives_the_type_of_a_dispatched_trait() {
     let expected = owner("Pen", DispatchMismatchOwner::PayloadImpl, "HasUnit");
     assert_eq!(owner_of(("HasUnit", "Pen"), above), expected);
     assert_eq!(owner_of(("HasPlain", "Pen"), above), None);
+}
+
+// Property: a payload that is a dispatched enum itself gives the type by its own first payload.
+#[test]
+fn the_payload_of_an_inner_enum_gives_the_type() {
+    let above = (
+        "__CgpDispatchWalk__HasUnit__unit",
+        "Enum! { Pens(Pens) }, Pens, u32",
+    );
+    let expected = owner("Pen", DispatchMismatchOwner::PayloadImpl, "HasUnit");
+    assert_eq!(owner_of(("HasUnit", "Pens"), above), expected);
 }
 
 // Property: nothing gives the type below a trait that is no walk.

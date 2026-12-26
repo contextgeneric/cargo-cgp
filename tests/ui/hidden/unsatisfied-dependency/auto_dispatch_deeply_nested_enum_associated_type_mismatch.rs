@@ -2,13 +2,12 @@
 //! type another type.
 //!
 //! `Group<Core>` takes `Unit` from its first variant, which holds the enum `Core`, and `Core` takes
-//! it from `Line`, whose `Unit` is `u64`. The tool names the mismatch on `Group<Core>`. Its `help`
-//! says to make that enum's impl give `u32`, although the macro writes the impl.
+//! it from `Line`, whose `Unit` is `u64`. The macro writes the impls for both enums, so the tool
+//! names the mismatch on `Line`, and its `help` names the impl for `Line` to change.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E003 CGP-E104 CGP-E105 CGP-E116
 
 use cgp::prelude::*;

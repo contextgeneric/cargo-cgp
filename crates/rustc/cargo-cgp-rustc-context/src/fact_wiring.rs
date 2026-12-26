@@ -11,8 +11,9 @@ use cargo_cgp_data::{
     RequiredStateReaderComponent, SimilarVariantFinderComponent,
 };
 use cargo_cgp_dispatch::{
-    AutoDispatchRecognizerComponent, LocalPayloadRecognizerComponent, PayloadImplFinderComponent,
-    SearchDispatchedOwner, UseContextRecognizerComponent, VariantCheckerComponent,
+    AutoDispatchRecognizerComponent, FirstPayloadReaderComponent, LocalPayloadRecognizerComponent,
+    PayloadImplFinderComponent, SearchDispatchedOwner, UseContextRecognizerComponent,
+    VariantCheckerComponent,
 };
 use cargo_cgp_errors::{
     FormatCheckerComponent, RaisedSourceReaderComponent, RaiserEntryReaderComponent,
@@ -44,8 +45,8 @@ use cargo_cgp_rustc_data::{
 };
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_dispatch::{
-    LookUpImplsOfKind, ReadVariantNames, RecognizeByOrphanRule, RecognizeByWalkImpl,
-    RecognizeUseContextByDefId,
+    LookUpImplsOfKind, ReadFirstPayload, ReadVariantNames, RecognizeByOrphanRule,
+    RecognizeByWalkImpl, RecognizeUseContextByDefId,
 };
 use cargo_cgp_rustc_errors::{AskSolverForFormat, ReadRaiserDelegate, ReadRaiserObligation};
 use cargo_cgp_rustc_fields::{
@@ -125,6 +126,7 @@ delegate_components! {
         PayloadImplFinderComponent: LookUpImplsOfKind,
         VariantCheckerComponent: ReadVariantNames,
         LocalPayloadRecognizerComponent: RecognizeByOrphanRule,
+        FirstPayloadReaderComponent: ReadFirstPayload,
         RaisedSourceReaderComponent: ReadRaiserObligation,
         FormatCheckerComponent: AskSolverForFormat,
         RaiserEntryReaderComponent: ReadRaiserDelegate,
@@ -185,6 +187,7 @@ check_components! {
         PayloadImplFinderComponent,
         VariantCheckerComponent,
         LocalPayloadRecognizerComponent,
+        FirstPayloadReaderComponent,
         RaisedSourceReaderComponent,
         FormatCheckerComponent,
         RaiserEntryReaderComponent,

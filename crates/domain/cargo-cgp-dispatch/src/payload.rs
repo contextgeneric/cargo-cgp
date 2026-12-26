@@ -28,6 +28,19 @@ pub trait CanCheckVariant {
     fn declares_variant(&self, ty: Ty, variant: &str) -> bool;
 }
 
+/// Reading what the first variant of an enum holds.
+#[cgp_component(FirstPayloadReader)]
+#[use_type(HasTyType.Ty)]
+pub trait CanReadFirstPayload {
+    /// The type that the first variant of the enum `ty` holds, as the enum declares it, with the
+    /// arguments of `ty` in place of its parameters and its lifetimes erased. An associated type
+    /// in it is not resolved.
+    ///
+    /// `None` where `ty` is no enum or has no variant, and where its first variant has no field or
+    /// several.
+    fn first_payload(&self, ty: Ty) -> Option<Ty>;
+}
+
 /// Telling a payload that the program can implement a trait for from any other.
 #[cgp_component(LocalPayloadRecognizer)]
 #[use_type(HasTyType.Ty)]
