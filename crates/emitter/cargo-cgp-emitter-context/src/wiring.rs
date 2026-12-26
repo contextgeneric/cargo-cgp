@@ -41,7 +41,9 @@ use cargo_cgp_stage::{
 use cargo_cgp_trait_misuse::{
     CgpImplMisuseStage, DropMacrolessConsequence, ProviderTraitInUsesStage, ReportMacrolessProvider,
 };
-use cargo_cgp_undeclared_requirements::{UndeclaredRequirementStage, UnimportedAbstractTypeStage};
+use cargo_cgp_undeclared_requirements::{
+    IllFormedTypeStage, UndeclaredRequirementStage, UnimportedAbstractTypeStage,
+};
 use cargo_cgp_undeclared_traits::{MissingUseProviderStage, UndeclaredTraitStage};
 use cargo_cgp_wiring_conflicts::{OrphanConflictStage, WiringConflictStage};
 use cargo_cgp_wiring_names::{
@@ -117,6 +119,7 @@ delegate_components! {
             ReportMacrolessProvider,
             UnimportedAbstractTypeStage,
             UndeclaredRequirementStage,
+            IllFormedTypeStage,
             WrapForeignErrorStage,
             QuestionMarkOnForeignErrorStage,
             UntypedRaiseStage,

@@ -1,296 +1,296 @@
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:39:5
+  --> src/main.rs:37:5
    |
-39 | /     fn load(
-40 | |         &self,
-41 | |         last: Option<<Self as HasErrorType>::Error>,
-42 | |     ) -> Vec<<Self as HasErrorType>::Error> {
+37 | /     fn load(
+38 | |         &self,
+39 | |         last: Option<<Self as HasErrorType>::Error>,
+40 | |     ) -> Vec<<Self as HasErrorType>::Error> {
    | |___________________________________________^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0276]: impl has stricter requirements than trait
-  --> src/main.rs:39:5
+  --> src/main.rs:37:5
    |
-28 |       fn load(&self, last: Option<Error>) -> Vec<Error>;
+26 |       fn load(&self, last: Option<Error>) -> Vec<Error>;
    |       -------------------------------------------------- definition of `load` from trait
 ...
-39 | /     fn load(
-40 | |         &self,
-41 | |         last: Option<<Self as HasErrorType>::Error>,
-42 | |     ) -> Vec<<Self as HasErrorType>::Error> {
+37 | /     fn load(
+38 | |         &self,
+39 | |         last: Option<<Self as HasErrorType>::Error>,
+40 | |     ) -> Vec<<Self as HasErrorType>::Error> {
    | |___________________________________________^ impl has extra requirement `Option<<__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
 
 error[E0276]: impl has stricter requirements than trait
-  --> src/main.rs:39:5
+  --> src/main.rs:37:5
    |
-28 |       fn load(&self, last: Option<Error>) -> Vec<Error>;
+26 |       fn load(&self, last: Option<Error>) -> Vec<Error>;
    |       -------------------------------------------------- definition of `load` from trait
 ...
-39 | /     fn load(
-40 | |         &self,
-41 | |         last: Option<<Self as HasErrorType>::Error>,
-42 | |     ) -> Vec<<Self as HasErrorType>::Error> {
+37 | /     fn load(
+38 | |         &self,
+39 | |         last: Option<<Self as HasErrorType>::Error>,
+40 | |     ) -> Vec<<Self as HasErrorType>::Error> {
    | |___________________________________________^ impl has extra requirement `Vec<<__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
 
 error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
-  --> src/main.rs:37:1
+  --> src/main.rs:35:1
    |
-37 | #[cgp_impl(new LoadLast)]
+35 | #[cgp_impl(new LoadLast)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 note: required by a bound in `Loader`
-  --> src/main.rs:26:12
+  --> src/main.rs:24:12
    |
-25 | #[cgp_component(Loader)]
-26 | #[use_type(HasErrorType.Error)]
+23 | #[cgp_component(Loader)]
+24 | #[use_type(HasErrorType.Error)]
    |            ^^^^^^^^^^^^ required by this bound in `Loader`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: HasItem<u8>` is not satisfied
-  --> src/main.rs:50:5
+  --> src/main.rs:48:5
    |
-50 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
+48 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `HasItem<u8>` is not implemented for `__Context__`
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:50:5
+  --> src/main.rs:48:5
    |
-50 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
+48 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0276]: impl has stricter requirements than trait
-  --> src/main.rs:50:5
+  --> src/main.rs:48:5
    |
-34 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error>;
+32 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error>;
    |     ------------------------------------------------------------------------------------- definition of `pick` from trait
 ...
-50 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
+48 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ impl has extra requirement `Result<<__Context__ as HasItem<u8>>::Item, <__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
 
 error[E0277]: the trait bound `__Context__: CanFail` is not satisfied
-  --> src/main.rs:48:1
+  --> src/main.rs:46:1
    |
-48 | #[cgp_impl(new PickNothing)]
+46 | #[cgp_impl(new PickNothing)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `CanFail` is not implemented for `__Context__`
    |
 note: required by a bound in `Picker`
-  --> src/main.rs:32:23
+  --> src/main.rs:30:23
    |
-31 | #[cgp_component(Picker)]
-32 | #[extend(HasItem<u8>, CanFail)]
+29 | #[cgp_component(Picker)]
+30 | #[extend(HasItem<u8>, CanFail)]
    |                       ^^^^^^^ required by this bound in `Picker`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
-  --> src/main.rs:48:1
+  --> src/main.rs:46:1
    |
-48 | #[cgp_impl(new PickNothing)]
+46 | #[cgp_impl(new PickNothing)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 note: required for `__Context__` to implement `CanFail`
-  --> src/main.rs:23:11
+  --> src/main.rs:21:11
    |
-23 | pub trait CanFail: HasErrorType {}
+21 | pub trait CanFail: HasErrorType {}
    |           ^^^^^^^
 note: required by a bound in `Picker`
-  --> src/main.rs:32:23
+  --> src/main.rs:30:23
    |
-31 | #[cgp_component(Picker)]
-32 | #[extend(HasItem<u8>, CanFail)]
+29 | #[cgp_component(Picker)]
+30 | #[extend(HasItem<u8>, CanFail)]
    |                       ^^^^^^^ required by this bound in `Picker`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: HasItem<u8>` is not satisfied
-  --> src/main.rs:48:1
+  --> src/main.rs:46:1
    |
-48 | #[cgp_impl(new PickNothing)]
+46 | #[cgp_impl(new PickNothing)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `HasItem<u8>` is not implemented for `__Context__`
    |
 note: required by a bound in `Picker`
-  --> src/main.rs:32:10
+  --> src/main.rs:30:10
    |
-31 | #[cgp_component(Picker)]
-32 | #[extend(HasItem<u8>, CanFail)]
+29 | #[cgp_component(Picker)]
+30 | #[extend(HasItem<u8>, CanFail)]
    |          ^^^^^^^^^^^ required by this bound in `Picker`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:57:5
+  --> src/main.rs:55:5
    |
-57 | /     fn load(
-58 | |         &self,
-59 | |         last: Option<<Self as HasErrorType>::Error>,
-60 | |     ) -> Vec<<Self as HasErrorType>::Error> {
+55 | /     fn load(
+56 | |         &self,
+57 | |         last: Option<<Self as HasErrorType>::Error>,
+58 | |     ) -> Vec<<Self as HasErrorType>::Error> {
    | |___________________________________________^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0276]: impl has stricter requirements than trait
-  --> src/main.rs:57:5
+  --> src/main.rs:55:5
    |
-28 |       fn load(&self, last: Option<Error>) -> Vec<Error>;
+26 |       fn load(&self, last: Option<Error>) -> Vec<Error>;
    |       -------------------------------------------------- definition of `load` from trait
 ...
-57 | /     fn load(
-58 | |         &self,
-59 | |         last: Option<<Self as HasErrorType>::Error>,
-60 | |     ) -> Vec<<Self as HasErrorType>::Error> {
+55 | /     fn load(
+56 | |         &self,
+57 | |         last: Option<<Self as HasErrorType>::Error>,
+58 | |     ) -> Vec<<Self as HasErrorType>::Error> {
    | |___________________________________________^ impl has extra requirement `Option<<__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
 
 error[E0276]: impl has stricter requirements than trait
-  --> src/main.rs:57:5
+  --> src/main.rs:55:5
    |
-28 |       fn load(&self, last: Option<Error>) -> Vec<Error>;
+26 |       fn load(&self, last: Option<Error>) -> Vec<Error>;
    |       -------------------------------------------------- definition of `load` from trait
 ...
-57 | /     fn load(
-58 | |         &self,
-59 | |         last: Option<<Self as HasErrorType>::Error>,
-60 | |     ) -> Vec<<Self as HasErrorType>::Error> {
+55 | /     fn load(
+56 | |         &self,
+57 | |         last: Option<<Self as HasErrorType>::Error>,
+58 | |     ) -> Vec<<Self as HasErrorType>::Error> {
    | |___________________________________________^ impl has extra requirement `Vec<<__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
 
 error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
-  --> src/main.rs:55:1
+  --> src/main.rs:53:1
    |
-55 | #[cgp_impl(new LoadBoth)]
+53 | #[cgp_impl(new LoadBoth)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 note: required by a bound in `Loader`
-  --> src/main.rs:26:12
+  --> src/main.rs:24:12
    |
-25 | #[cgp_component(Loader)]
-26 | #[use_type(HasErrorType.Error)]
+23 | #[cgp_component(Loader)]
+24 | #[use_type(HasErrorType.Error)]
    |            ^^^^^^^^^^^^ required by this bound in `Loader`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:41:22
+  --> src/main.rs:39:22
    |
-41 |         last: Option<<Self as HasErrorType>::Error>,
+39 |         last: Option<<Self as HasErrorType>::Error>,
    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error: the type `Option<<__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
-  --> src/main.rs:41:15
+  --> src/main.rs:39:15
    |
-41 |         last: Option<<Self as HasErrorType>::Error>,
+39 |         last: Option<<Self as HasErrorType>::Error>,
    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error: the type `Vec<<__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
-  --> src/main.rs:42:10
+  --> src/main.rs:40:10
    |
-42 |     ) -> Vec<<Self as HasErrorType>::Error> {
+40 |     ) -> Vec<<Self as HasErrorType>::Error> {
    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `__Context__: HasItem<u8>` is not satisfied
-  --> src/main.rs:50:30
+  --> src/main.rs:48:30
    |
-50 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
+48 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `HasItem<u8>` is not implemented for `__Context__`
 
 error: the type `Result<<__Context__ as HasItem<u8>>::Item, <__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
-  --> src/main.rs:50:23
+  --> src/main.rs:48:23
    |
-50 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
+48 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:59:22
+  --> src/main.rs:57:22
    |
-59 |         last: Option<<Self as HasErrorType>::Error>,
+57 |         last: Option<<Self as HasErrorType>::Error>,
    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error: the type `Option<<__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
-  --> src/main.rs:59:15
+  --> src/main.rs:57:15
    |
-59 |         last: Option<<Self as HasErrorType>::Error>,
+57 |         last: Option<<Self as HasErrorType>::Error>,
    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error: the type `Vec<<__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
-  --> src/main.rs:60:10
+  --> src/main.rs:58:10
    |
-60 |     ) -> Vec<<Self as HasErrorType>::Error> {
+58 |     ) -> Vec<<Self as HasErrorType>::Error> {
    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:42:10
+  --> src/main.rs:40:10
    |
-42 |     ) -> Vec<<Self as HasErrorType>::Error> {
+40 |     ) -> Vec<<Self as HasErrorType>::Error> {
    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:41:15
+  --> src/main.rs:39:15
    |
-41 |         last: Option<<Self as HasErrorType>::Error>,
+39 |         last: Option<<Self as HasErrorType>::Error>,
    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
-  --> src/main.rs:37:1
+  --> src/main.rs:35:1
    |
-37 | #[cgp_impl(new LoadLast)]
+35 | #[cgp_impl(new LoadLast)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:43:18
+  --> src/main.rs:41:18
    |
-43 |         let all: Vec<<Self as HasErrorType>::Error> = last.into_iter().collect();
+41 |         let all: Vec<<Self as HasErrorType>::Error> = last.into_iter().collect();
    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error: the type `Vec<<__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
-  --> src/main.rs:43:18
+  --> src/main.rs:41:18
    |
-43 |         let all: Vec<<Self as HasErrorType>::Error> = last.into_iter().collect();
+41 |         let all: Vec<<Self as HasErrorType>::Error> = last.into_iter().collect();
    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `__Context__: HasItem<u8>` is not satisfied
-  --> src/main.rs:50:23
+  --> src/main.rs:48:23
    |
-50 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
+48 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `HasItem<u8>` is not implemented for `__Context__`
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:50:23
+  --> src/main.rs:48:23
    |
-50 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
+48 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:61:33
+  --> src/main.rs:59:33
    |
-61 |         let first: Option<Self::Error> = last;
+59 |         let first: Option<Self::Error> = last;
    |                                 ^^^^^ associated type `Error` not found
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:60:10
+  --> src/main.rs:58:10
    |
-60 |     ) -> Vec<<Self as HasErrorType>::Error> {
+58 |     ) -> Vec<<Self as HasErrorType>::Error> {
    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:59:15
+  --> src/main.rs:57:15
    |
-59 |         last: Option<<Self as HasErrorType>::Error>,
+57 |         last: Option<<Self as HasErrorType>::Error>,
    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`

@@ -5,12 +5,10 @@
 //! The types stand in a method's arguments, its result, and its body, and one comes from a trait
 //! behind the required one. The `[CGP-E036]` names what to declare for `LoadLast` and
 //! `PickNothing`, and the `[CGP-E035]` for `LoadBoth`, which writes `Self::Error` too. rustc also
-//! reports each such type as not well-formed, and each method as stricter than its trait. These
-//! errors have the same cause and stay beside the reports, on the generated `__Context__`.
+//! reports each such type as not well-formed, and each method as stricter than its trait. The
+//! declaration clears these errors as well, so the tool drops them.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

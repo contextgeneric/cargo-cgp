@@ -332,6 +332,47 @@ fn a_bound_is_written_as_an_error_writes_it() {
     });
 }
 
+// Property: a bound has the types that its own trait gives on the type, with the trait's arguments,
+//   and those of its supertraits stand with them. A type with a parameter of its own is left out,
+//   and so are the types of a bound over every lifetime.
+#[test]
+fn a_bound_has_the_types_that_its_trait_gives() {
+    let items = "
+        pub mod parts { pub trait HasPart { type Part; type PartOf<T>; const LAST: u8; } }
+        pub trait HasItem<Kind>: parts::HasPart { type Item; type Rest; }
+        pub trait IsLent<'a> { type Lent; }
+        #[cgp_component(Greeter)]
+        #[extend(HasItem<Vec<u8>>, for<'b> IsLent<'b>)]
+        pub trait CanGreet { fn greet(&self); }
+        #[cgp_impl(new GreetHello)]
+        #[uses(HasItem<Vec<u8>>, for<'b> IsLent<'b>)]
+        impl Greeter { fn greet(&self) {} }
+        ";
+    with_items(items, |cx, _| {
+        let impl_did = impl_of(cx, "Greeter", "GreetHello");
+        let types_of = |name: &str| {
+            let mut requirements = cx.trait_requirements(impl_did).into_iter();
+            let found = requirements
+                .find(|found| cx.item_name(found.trait_did) == name)
+                .expect("the component requires the trait");
+            let bounds = cx.error_bounds(found.obligation, impl_did);
+            let types = bounds.into_iter().map(|bound| bound.types);
+            types.filter(|types| !types.is_empty()).collect::<Vec<_>>()
+        };
+        assert_eq!(
+            types_of("HasItem"),
+            [
+                vec![
+                    "<__Context__ as HasItem<std::vec::Vec<u8>>>::Item",
+                    "<__Context__ as HasItem<std::vec::Vec<u8>>>::Rest"
+                ],
+                vec!["<__Context__ as parts::HasPart>::Part"],
+            ]
+        );
+        assert_eq!(types_of("IsLent"), [[""; 0]; 0]);
+    });
+}
+
 // Property: a bound with an associated type is written as it stands and with the type that the impl
 //   settles it to, from an impl of the program or from a declaration, and alone when it stays open.
 // Concern: the compiler checks a header with its associated types resolved, so the error on

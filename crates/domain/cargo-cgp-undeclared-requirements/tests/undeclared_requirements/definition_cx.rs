@@ -134,13 +134,20 @@ pub fn requires(
     }
 }
 
-/// How an error writes the bound `bound` on `bounded`. The context `?Context` of the test programs
-/// is the parameter that CGP's macros write.
+/// How an error writes the type `Error` of the context.
+pub const ERROR_OF_CONTEXT: &str = "<__Context__ as cgp::HasErrorType>::Error";
+
+/// How an error writes the bound `bound` on `bounded`, with the type that `HasErrorType` gives. The
+/// context `?Context` of the test programs is the parameter that CGP's macros write.
 pub fn error_bound(bound: &str, bounded: &str) -> ErrorBound {
     let written = |text: &str| text.replace("?Context", "__Context__").replace('?', "");
     ErrorBound {
         bound: format!("{}: {}", written(bounded), written(bound)),
         trait_path: written(bound),
+        types: match bound {
+            "HasErrorType" => vec![ERROR_OF_CONTEXT.to_owned()],
+            _ => Vec::new(),
+        },
     }
 }
 

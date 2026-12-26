@@ -98,13 +98,18 @@ pub trait CanPrintContextBound {
     ) -> String;
 }
 
-/// A bound as the compiler's errors write it, in each of the two forms that they have for one.
+/// A bound as the compiler's errors write it, in each of the two forms that they have for one, with
+/// the types that need it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ErrorBound {
     /// The whole bound, `__Context__: HasName`.
     pub bound: String,
     /// Its trait with the arguments alone, `HasName`.
     pub trait_path: String,
+    /// The types that the trait gives, `<__Context__ as cgp::prelude::HasErrorType>::Error`. A type
+    /// that takes arguments of its own is left out, and so are those of a bound over every
+    /// lifetime.
+    pub types: Vec<String>,
 }
 
 /// Writing a bound as the compiler's errors do.

@@ -1,209 +1,209 @@
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:44:5
+  --> src/main.rs:45:5
    |
-44 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
+45 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error[E0276]: impl has stricter requirements than trait
-  --> src/main.rs:44:5
+  --> src/main.rs:45:5
    |
-39 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>;
+40 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>;
    |     ---------------------------------------------------------- definition of `pick` from trait
 ...
-44 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
+45 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ impl has extra requirement `Option<<__Context__ as polite::HasPart>::Part> well-formed`
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:42:1
+  --> src/main.rs:43:1
    |
-42 | #[cgp_impl(new PickCasually)]
+43 | #[cgp_impl(new PickCasually)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
    |
 note: required by a bound in `Picker`
-  --> src/main.rs:37:10
+  --> src/main.rs:38:10
    |
-36 | #[cgp_component(Picker)]
-37 | #[extend(polite::HasPart)]
+37 | #[cgp_component(Picker)]
+38 | #[extend(polite::HasPart)]
    |          ^^^^^^^^^^^^^^^ required by this bound in `Picker`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0276]: impl has stricter requirements than trait
-  --> src/main.rs:54:15
+  --> src/main.rs:55:15
    |
-39 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>;
+40 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>;
    |     ---------------------------------------------------------- definition of `pick` from trait
 ...
-54 |         Self: HasName,
+55 |         Self: HasName,
    |               ^^^^^^^ impl has extra requirement `__Context__: HasName`
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:52:5
+  --> src/main.rs:53:5
    |
-52 | /     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>
-53 | |     where
-54 | |         Self: HasName,
+53 | /     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>
+54 | |     where
+55 | |         Self: HasName,
    | |______________________^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error[E0276]: impl has stricter requirements than trait
-  --> src/main.rs:52:5
+  --> src/main.rs:53:5
    |
-39 |       fn pick(&self) -> Option<<Self as polite::HasPart>::Part>;
+40 |       fn pick(&self) -> Option<<Self as polite::HasPart>::Part>;
    |       ---------------------------------------------------------- definition of `pick` from trait
 ...
-52 | /     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>
-53 | |     where
-54 | |         Self: HasName,
+53 | /     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>
+54 | |     where
+55 | |         Self: HasName,
    | |______________________^ impl has extra requirement `Option<<__Context__ as polite::HasPart>::Part> well-formed`
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:50:1
+  --> src/main.rs:51:1
    |
-50 | #[cgp_impl(new PickByName)]
+51 | #[cgp_impl(new PickByName)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
    |
 note: required by a bound in `Picker`
-  --> src/main.rs:37:10
+  --> src/main.rs:38:10
    |
-36 | #[cgp_component(Picker)]
-37 | #[extend(polite::HasPart)]
+37 | #[cgp_component(Picker)]
+38 | #[extend(polite::HasPart)]
    |          ^^^^^^^^^^^^^^^ required by this bound in `Picker`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:62:5
+  --> src/main.rs:63:5
    |
-62 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
+63 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error[E0276]: impl has stricter requirements than trait
-  --> src/main.rs:62:5
+  --> src/main.rs:63:5
    |
-39 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>;
+40 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>;
    |     ---------------------------------------------------------- definition of `pick` from trait
 ...
-62 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
+63 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ impl has extra requirement `Option<<__Context__ as polite::HasPart>::Part> well-formed`
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:60:1
+  --> src/main.rs:61:1
    |
-60 | #[cgp_impl(new PickNamed)]
+61 | #[cgp_impl(new PickNamed)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
    |
 note: required by a bound in `Picker`
-  --> src/main.rs:37:10
+  --> src/main.rs:38:10
    |
-36 | #[cgp_component(Picker)]
-37 | #[extend(polite::HasPart)]
+37 | #[cgp_component(Picker)]
+38 | #[extend(polite::HasPart)]
    |          ^^^^^^^^^^^^^^^ required by this bound in `Picker`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:44:30
+  --> src/main.rs:45:30
    |
-44 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
+45 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error: the type `Option<<__Context__ as polite::HasPart>::Part>` is not well-formed
-  --> src/main.rs:44:23
+  --> src/main.rs:45:23
    |
-44 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
+45 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:52:30
+  --> src/main.rs:53:30
    |
-52 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>
+53 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>
    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error: the type `Option<<__Context__ as polite::HasPart>::Part>` is not well-formed
-  --> src/main.rs:52:23
+  --> src/main.rs:53:23
    |
-52 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>
+53 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:62:30
+  --> src/main.rs:63:30
    |
-62 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
+63 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error: the type `Option<<__Context__ as polite::HasPart>::Part>` is not well-formed
-  --> src/main.rs:62:23
+  --> src/main.rs:63:23
    |
-62 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
+63 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:44:23
+  --> src/main.rs:45:23
    |
-44 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
+45 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error[E0277]: the trait bound `__Context__: casual::HasPart` is not satisfied
-  --> src/main.rs:42:1
+  --> src/main.rs:43:1
    |
-42 | #[cgp_impl(new PickCasually)]
+43 | #[cgp_impl(new PickCasually)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `casual::HasPart` is not implemented for `__Context__`
 
 error[E0277]: the trait bound `__Context__: casual::HasPart` is not satisfied
-  --> src/main.rs:45:19
+  --> src/main.rs:46:19
    |
-45 |         let part: Option<<Self as casual::HasPart>::Part> = None;
+46 |         let part: Option<<Self as casual::HasPart>::Part> = None;
    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `casual::HasPart` is not implemented for `__Context__`
 
 error: the type `Option<<__Context__ as casual::HasPart>::Part>` is not well-formed
-  --> src/main.rs:45:19
+  --> src/main.rs:46:19
    |
-45 |         let part: Option<<Self as casual::HasPart>::Part> = None;
+46 |         let part: Option<<Self as casual::HasPart>::Part> = None;
    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:52:23
+  --> src/main.rs:53:23
    |
-52 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>
+53 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:62:23
+  --> src/main.rs:63:23
    |
-62 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
+63 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:60:1
+  --> src/main.rs:61:1
    |
-60 | #[cgp_impl(new PickNamed)]
+61 | #[cgp_impl(new PickNamed)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:63:27
+  --> src/main.rs:64:27
    |
-63 |         let named: Option<(Named<Self>, <Self as polite::HasPart>::Part)> = None;
+64 |         let named: Option<(Named<Self>, <Self as polite::HasPart>::Part)> = None;
    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error[E0277]: the trait bound `__Context__: polite::HasPart` is not satisfied
-  --> src/main.rs:63:20
+  --> src/main.rs:64:20
    |
-63 |         let named: Option<(Named<Self>, <Self as polite::HasPart>::Part)> = None;
+64 |         let named: Option<(Named<Self>, <Self as polite::HasPart>::Part)> = None;
    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `polite::HasPart` is not implemented for `__Context__`
 
 error: the type `Option<(Named<__Context__>, <__Context__ as polite::HasPart>::Part)>` is not well-formed
-  --> src/main.rs:63:20
+  --> src/main.rs:64:20
    |
-63 |         let named: Option<(Named<Self>, <Self as polite::HasPart>::Part)> = None;
+64 |         let named: Option<(Named<Self>, <Self as polite::HasPart>::Part)> = None;
    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `__Context__: HasName` is not satisfied
-  --> src/main.rs:63:77
+  --> src/main.rs:64:77
    |
-63 |         let named: Option<(Named<Self>, <Self as polite::HasPart>::Part)> = None;
+64 |         let named: Option<(Named<Self>, <Self as polite::HasPart>::Part)> = None;
    |                                                                             ^^^^ the trait `HasName` is not implemented for `__Context__`
    |
 note: required by a bound in `Named`
-  --> src/main.rs:34:21
+  --> src/main.rs:35:21
    |
-34 | pub struct Named<T: HasName>(pub T);
+35 | pub struct Named<T: HasName>(pub T);
    |                     ^^^^^^^ required by this bound in `Named`
 
 Some errors have detailed explanations: E0276, E0277.

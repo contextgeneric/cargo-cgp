@@ -12,7 +12,7 @@ use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_signals::unmet_bound_in_text;
 use cgp::prelude::*;
 
-use crate::signals::required_impl_in_text;
+use crate::signals::{ill_formed_type_in_text, required_impl_in_text};
 use crate::{
     BareUses, CanListContextParamImpls, CanListTraitRequirements, CanPrintContextBound,
     CanPrintErrorBounds, ContextParamImpl, ErrorBound, HasDefinitionTypes, ImportableType,
@@ -199,4 +199,43 @@ pub fn names_requirement_text<DefId>(text: &str, requirements: &[UnmetRequiremen
         for_type == CGP_IMPL_CONTEXT_PARAM
             && declared.any(|declared| declared.trait_path == trait_path)
     })
+}
+
+/// Whether `text` says that a type is not well-formed, and the declarations of `requirements` make
+/// it so: the type holds one that the required traits give, and names the context nowhere else.
+///
+/// A type such as `(Named<__Context__>, <__Context__ as HasErrorType>::Error)` may have a second
+/// fault, on `Named`, so it does not count. A fault in a part that does not name the context is not
+/// seen here.
+pub fn is_ill_formed_by_requirements<DefId>(
+    text: &str,
+    requirements: &[UnmetRequirement<DefId>],
+) -> bool {
+    let Some(ty) = ill_formed_type_in_text(text) else {
+        return false;
+    };
+    let bounds = requirements.iter().flat_map(|unmet| &unmet.error_bounds);
+    let mut given: Vec<&str> = bounds
+        .flat_map(|bound| bound.types.iter().map(String::as_str))
+        .collect();
+    // A type can stand in the arguments of another one, which has to go as a whole first.
+    given.sort_by_key(|ty| std::cmp::Reverse(ty.len()));
+    let mut rest = ty.to_owned();
+    for given in given {
+        rest = without_type(&rest, given);
+    }
+    rest != ty && !rest.contains(CGP_IMPL_CONTEXT_PARAM)
+}
+
+/// `text` with `_` for each place of the type `ty`. A longer name that starts with that of `ty` is
+/// another type.
+fn without_type(text: &str, ty: &str) -> String {
+    let mut parts = text.split(ty);
+    let mut rest = parts.next().unwrap_or_default().to_owned();
+    for part in parts {
+        let goes_on = part.starts_with(|next: char| next == '_' || next.is_alphanumeric());
+        rest.push_str(if goes_on { ty } else { "_" });
+        rest.push_str(part);
+    }
+    rest
 }

@@ -16,9 +16,9 @@ use cargo_cgp_stage::{
     MessageSearcherComponent, Reshape, StageComponent,
 };
 use cargo_cgp_undeclared_requirements::{
-    PlanUndeclaredRequirement, PlanUnimportedAbstractType, UndeclaredRequirement,
-    UndeclaredRequirementStage, UnimportedAbstractType, UnimportedAbstractTypeStage,
-    UnimportedMemory,
+    IllFormedTypeStage, PlanUndeclaredRequirement, PlanUnimportedAbstractType,
+    UndeclaredRequirement, UndeclaredRequirementStage, UnimportedAbstractType,
+    UnimportedAbstractTypeStage, UnimportedMemory,
 };
 use cgp::prelude::*;
 
@@ -65,7 +65,11 @@ delegate_components! {
         [DiagnosticReaderComponent, ArgumentReaderComponent, MessageSearcherComponent]: ReadTestDiag,
         FactCxBuilderComponent: CountProgramCx,
         StageComponent:
-            FirstTake<Product![UnimportedAbstractTypeStage, UndeclaredRequirementStage]>,
+            FirstTake<Product![
+                UnimportedAbstractTypeStage,
+                UndeclaredRequirementStage,
+                IllFormedTypeStage,
+            ]>,
 
         @ClassPlannerComponent.UnimportedAbstractType: PlanUnimportedAbstractType,
         @ClassPlannerComponent.UndeclaredRequirement: PlanUndeclaredRequirement,
@@ -367,6 +371,99 @@ fn a_report_drops_the_bare_uses_of_its_type() {
     assert_eq!(emitter.buffered, kept);
 }
 
+/// The error on a type of the test provider that needs the import of `Error`, without a code.
+fn ill_formed(caret: ByteRange) -> TestDiag {
+    TestDiag {
+        code: None,
+        message: Some(
+            "the type `Option<<__Context__ as cgp::HasErrorType>::Error>` is not well-formed",
+        ),
+        ..unmet_bound(caret)
+    }
+}
+
+/// The `E0276` on the method with such a type, whose label names it.
+fn stricter_method() -> TestDiag {
+    TestDiag {
+        code: Some(276),
+        message: Some("impl has stricter requirements than trait"),
+        notes: vec![
+            "impl has extra requirement \
+             `Option<<__Context__ as cgp::HasErrorType>::Error> well-formed`",
+        ],
+        ..unmet_bound(at(140, 148))
+    }
+}
+
+// Property: an error on a type that needs a requirement is dropped once an error stands for the
+//   requirement, or for the use of its type, reported or collected. Before that, it is left.
+// Concern: a build that fails without any error, when the one that names the cause is lost.
+// Relies on: the tests of `is_ill_formed_by_requirements` in `requirement_decision.rs`.
+#[test]
+fn a_type_that_needs_a_reported_requirement_is_dropped() {
+    let causes = [unmet_bound(HEADER), missing_type("Error", IN_METHOD)];
+    for follows in [ill_formed(IN_METHOD), stricter_method()] {
+        for cause in &causes {
+            let mut collected = emitter(shop());
+            assert_eq!(collected.run_stage(Some(()), &follows), None, "no cause");
+            collected.collect_stage(Some(()), cause);
+            let claim = collected.run_stage(Some(()), &follows);
+            assert_eq!(claim, Some(Claim::Drop), "{follows:?} after {cause:?}");
+
+            let mut reported = emitter(shop());
+            let claim = reported.run_stage(Some(()), cause);
+            assert!(matches!(claim, Some(Claim::Take(_))), "{cause:?}");
+            let claim = reported.run_stage(Some(()), &follows);
+            assert_eq!(claim, Some(Claim::Drop), "{follows:?} after {cause:?}");
+        }
+    }
+}
+
+// Property: an error of the same kinds stays when a requirement does not explain it: on another
+//   type, on a bound of the method's own, under another code, or in another provider.
+#[test]
+fn a_type_with_another_fault_is_left() {
+    let mut program = shop();
+    program
+        .context_impls
+        .push(context_impl("impl Second", 400, at(380, 395)));
+    let second = header("shop::Greeter", "GreetSecond", Some("?Context"));
+    program.headers.push(("impl Second", second));
+    let requirement = requires("cgp::HasErrorType", "HasErrorType", "?Context");
+    program.required.push(("impl Second", requirement));
+    let mut emitter = emitter(program);
+    emitter.collect_stage(Some(()), &unmet_bound(HEADER));
+    for (diag, why) in [
+        (
+            TestDiag {
+                message: Some("the type `Named<__Context__>` is not well-formed"),
+                ..ill_formed(IN_METHOD)
+            },
+            "another type",
+        ),
+        (
+            TestDiag {
+                notes: vec!["impl has extra requirement `__Context__: HasAge`"],
+                ..stricter_method()
+            },
+            "a bound of the method",
+        ),
+        (
+            TestDiag {
+                code: Some(308),
+                ..ill_formed(IN_METHOD)
+            },
+            "another code",
+        ),
+        (
+            ill_formed(at(460, 465)),
+            "another provider, whose requirement has no error",
+        ),
+    ] {
+        assert_eq!(emitter.run_stage(Some(()), &diag), None, "{why}");
+    }
+}
+
 // Property: a diagnostic outside both gates is left, and no fact is asked about it, neither when it
 //   is collected nor when it is decided.
 // Concern: a query under an error of an early phase takes the diagnostic lock again.
@@ -428,6 +525,27 @@ fn a_failure_outside_the_gate_asks_no_fact() {
                 diag.message = Some("the trait bound `Context: HasName` is not satisfied");
             }),
             "another type",
+        ),
+        (
+            None,
+            ill_formed(IN_METHOD),
+            "an ill-formed type without a handle",
+        ),
+        (
+            Some(()),
+            TestDiag {
+                caret: None,
+                ..ill_formed(IN_METHOD)
+            },
+            "an ill-formed type without a caret",
+        ),
+        (
+            Some(()),
+            TestDiag {
+                message: Some("the type `Named<App>` is not well-formed"),
+                ..ill_formed(IN_METHOD)
+            },
+            "a type without the context",
         ),
     ] {
         let mut emitter = emitter(shop());

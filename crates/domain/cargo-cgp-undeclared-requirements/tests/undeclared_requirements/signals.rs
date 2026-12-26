@@ -1,7 +1,10 @@
-//! The rustc phrasings about an associated type that its trait does not declare, and about a bound
-//! that fails since another one does.
+//! The rustc phrasings about an associated type that its trait does not declare, about a bound that
+//! fails since another one does, and about a type that is not well-formed.
 
-use cargo_cgp_undeclared_requirements::{required_impl_in_text, unresolved_assoc_type_in_text};
+use cargo_cgp_undeclared_requirements::{
+    ill_formed_type_in_text, names_ill_formed_context_type_text, required_impl_in_text,
+    unresolved_assoc_type_in_text,
+};
 
 // Property: `unresolved_assoc_type_in_text` returns the associated type and the trait of rustc's
 //   `cannot find associated type` message and `None` for any other message (its doc).
@@ -31,5 +34,42 @@ fn reads_the_impl_that_needs_the_bound() {
         ("the trait bound `App: HasName` is not satisfied", None),
     ] {
         assert_eq!(required_impl_in_text(text), expected, "{text}");
+    }
+}
+
+// Property: the type of rustc's two texts on one that is not well-formed is read whole, and that of
+//   any other text is none. Only a type with the generated context in it counts as the context's.
+#[test]
+fn reads_the_type_that_is_not_well_formed() {
+    for (text, expected, of_context) in [
+        (
+            "the type `Option<<__Context__ as HasErrorType>::Error>` is not well-formed",
+            Some("Option<<__Context__ as HasErrorType>::Error>"),
+            true,
+        ),
+        (
+            "impl has extra requirement `Vec<<__Context__ as HasErrorType>::Error> well-formed`",
+            Some("Vec<<__Context__ as HasErrorType>::Error>"),
+            true,
+        ),
+        (
+            "the type `Named<App>` is not well-formed",
+            Some("Named<App>"),
+            false,
+        ),
+        (
+            "impl has extra requirement `__Context__: HasName`",
+            None,
+            false,
+        ),
+        ("the type `__Context__` is fine", None, false),
+        ("", None, false),
+    ] {
+        assert_eq!(ill_formed_type_in_text(text), expected, "{text}");
+        assert_eq!(
+            names_ill_formed_context_type_text(text),
+            of_context,
+            "{text}"
+        );
     }
 }

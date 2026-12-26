@@ -137,6 +137,7 @@ impl<'tcx> ErrorBoundPrinter {
                 let bound = ErrorBound {
                     bound: text_in_error(tcx, bound.print_with_bound_constness(None)),
                     trait_path: text_in_error(tcx, bound.print_modifiers_and_trait_path()),
+                    types: types_given_by(tcx, bound),
                 };
                 if !written.contains(&bound) {
                     written.push(bound);
@@ -266,6 +267,24 @@ impl<'tcx> PrecedingTextReader {
         let source_map = self.tcx().sess.source_map();
         source_map.span_to_prev_source(span).ok()
     }
+}
+
+/// The associated types of the trait of `bound` on its type, as an error writes a type. One with
+/// parameters of its own is left out, and a bound over every lifetime gives none.
+fn types_given_by<'tcx>(tcx: TyCtxt<'tcx>, bound: ty::PolyTraitClause<'tcx>) -> Vec<String> {
+    let Some(bound) = bound.no_bound_vars() else {
+        return Vec::new();
+    };
+    let items = tcx.associated_items(bound.def_id());
+    items
+        .in_definition_order()
+        .filter(|item| item.is_type() && item.opt_name().is_some())
+        .filter(|item| tcx.generics_of(item.def_id).own_params.is_empty())
+        .map(|item| {
+            let args = bound.trait_ref.args;
+            Ty::new_projection(tcx, ty::IsRigid::No, item.def_id, args).to_string()
+        })
+        .collect()
 }
 
 /// `bound` with the type that each associated type in it stands for under the declarations of

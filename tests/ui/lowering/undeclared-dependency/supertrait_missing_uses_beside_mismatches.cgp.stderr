@@ -1,0 +1,69 @@
+error[E0277]: [CGP-E036] the provider trait `Loader` requires `HasErrorType` of the context, but the provider `LoadLater` does not declare it
+  --> src/main.rs:33:1
+   |
+33 | #[cgp_impl(new LoadLater)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0271]: expected `impl Future<Output = Result<u8, <__Context__ as HasErrorType>::Error>>` to be a future that resolves to `Result<u8, _>`, but it resolves to `<impl Future<Output = Result<u8, <__Context__ as HasErrorType>::Error>> as Future>::Output`
+  --> src/main.rs:36:29
+   |
+36 |     async fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+   |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<u8, _>`, found associated type
+   |
+   = note:         expected enum `Result<u8, _>`
+           found associated type `<impl Future<Output = Result<u8, <__Context__ as cgp::prelude::HasErrorType>::Error>> as Future>::Output`
+note: required by a bound in `Loader::load::{anon_assoc#0}`
+  --> src/main.rs:19:1
+   |
+19 | #[async_trait]
+   | ^^^^^^^^^^^^^^ required by this bound in `Loader::load::{anon_assoc#0}`
+20 | #[use_type(HasErrorType.Error)]
+21 | pub trait CanLoad {
+   = note: this error originates in the attribute macro `async_trait` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider constraining the associated type `<impl Future<Output = Result<u8, <__Context__ as cgp::prelude::HasErrorType>::Error>> as Future>::Output` to `Result<u8, _>`
+   |
+36 |     async fn load(&self) -> Result<u8, <Self as HasErrorType>::Error, Output = Result<u8, _>> {
+   |                                                                     ++++++++++++++++++++++++
+
+error[E0271]: type mismatch resolving `<LoadLater as Loader<__Context__>>::load::{opaque#0}<'_> == _`
+  --> src/main.rs:36:29
+   |
+36 |     async fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+   |     ------------------------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |     |                       |
+   |     |                       types differ
+   |     value returned here
+
+error[E0277]: [CGP-E036] the provider trait `Runner` requires `HasErrorType` of the context, but the provider `RunHere` does not declare it
+  --> src/main.rs:41:1
+   |
+41 | #[cgp_impl(new RunHere)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0271]: type mismatch resolving `<RunHere as Runner<__Context__>>::Output == _`
+  --> src/main.rs:43:19
+   |
+43 |     type Output = Vec<<Self as HasErrorType>::Error>;
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |                   |
+   |                   types differ
+   |                   type mismatch resolving `<RunHere as Runner<__Context__>>::Output == _`
+
+error[E0271]: type mismatch resolving `<RunHere as Runner<__Context__>>::Output == Vec<_>`
+  --> src/main.rs:45:5
+   |
+45 |     fn run(&self, last: <Self as HasErrorType>::Error) -> Vec<<Self as HasErrorType>::Error> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<RunHere as Runner<__Context__>>::Output == Vec<_>`
+   |
+note: types differ
+  --> src/main.rs:43:19
+   |
+43 |     type Output = Vec<<Self as HasErrorType>::Error>;
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0271, E0277.
+For more information about an error, try `rustc --explain E0271`.

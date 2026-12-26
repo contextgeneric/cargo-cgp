@@ -12,9 +12,9 @@ use cargo_cgp_stage::{
 use cgp::prelude::*;
 
 use crate::{
-    AbstractTypeUse, ClassifyUndeclaredRequirement, HasUnimportedMemory, IsUnresolvedTypeAt,
-    Requirement, UndeclaredRequirement, UnimportedAbstractType, UnmetRequirement,
-    names_requirement_text,
+    AbstractTypeUse, ClassifyUndeclaredRequirement, DetectedUndeclaredRequirement,
+    HasUnimportedMemory, IsUnresolvedTypeAt, Requirement, UndeclaredRequirement,
+    UnimportedAbstractType, UnmetRequirement, names_requirement_text,
 };
 
 /// Rewords the first `E0277` on the generated `__Context__` that a provider gets for a requirement
@@ -24,47 +24,29 @@ use crate::{
 /// among them that the provider uses without importing is reported as that use instead
 /// ([`IsExplainedByUse`]). The caret moves to the macro's call site, without rustc's note that the
 /// error originates in the macro.
+///
+/// The stage collects the provider's impl before any diagnostic is transformed, so
+/// [`IllFormedTypeStage`](crate::IllFormedTypeStage) drops an error on a type that follows from the
+/// requirement also when that error comes first.
 #[cgp_impl(new UndeclaredRequirementStage)]
 #[uses(
     HasUnimportedMemory,
-    CanReadDiagnostic,
-    CanSearchMessages,
+    DetectUndeclared<Handle>,
     IsExplainedByUse,
     CanPlanClass<UndeclaredRequirement>,
 )]
-#[use_type(
-    HasDiagnosticType.Diagnostic,
-    HasSpanType.Span,
-    HasDefIdType.DefId,
-    HasReshapeType.Reshape,
-)]
-impl<Handle> Stage<Handle>
-where
-    Self: for<'a> HasFactCx<
-            'a,
-            Handle,
-            FactCx: ClassifyUndeclaredRequirement
-                        + HasSpanType<Span = Span>
-                        + HasDefIdType<DefId = DefId>,
-        >,
-{
+#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
+impl<Handle> Stage<Handle> {
+    fn collect_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) {
+        if let Some(detected) = self.detect_undeclared(handle, diag) {
+            self.unimported_memory()
+                .collected_impls
+                .push(detected.impl_did);
+        }
+    }
+
     fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
-        if Self::code(diag) != Some(277)
-            || !Self::main_message(diag)
-                .is_some_and(|text| text.contains(&format!("`{CGP_IMPL_CONTEXT_PARAM}: ")))
-        {
-            return None;
-        }
-        let caret = Self::primary_span(diag)?;
-        // The facts are asked before the buffer is read, so no query runs under the output's lock.
-        let detected = self
-            .fact_cx(handle?)
-            .classify_undeclared_requirement(caret)?;
-        if !Self::has_message(diag, &|text| {
-            names_requirement_text(text, &detected.requirements)
-        }) {
-            return None;
-        }
+        let detected = self.detect_undeclared(handle, diag)?;
         let reported_impls = &mut self.unimported_memory().requirement_impls;
         if reported_impls.contains(&detected.impl_did) {
             return Some(Claim::Drop);
@@ -93,6 +75,42 @@ where
         };
         Some(Claim::Take(self.reshape_of(&undeclared)))
     }
+}
+
+/// The provider and the requirements that `diag` is about: an `E0277` on the generated context, on
+/// a bound that the declaration of one of them makes hold.
+#[cgp_fn]
+#[uses(CanReadDiagnostic, CanSearchMessages)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasDefIdType.DefId)]
+pub fn detect_undeclared<Handle>(
+    &self,
+    handle: Option<Handle>,
+    diag: &Diagnostic,
+) -> Option<DetectedUndeclaredRequirement<DefId>>
+where
+    Self: for<'a> HasFactCx<
+            'a,
+            Handle,
+            FactCx: ClassifyUndeclaredRequirement
+                        + HasSpanType<Span = Span>
+                        + HasDefIdType<DefId = DefId>,
+        >,
+{
+    if Self::code(diag) != Some(277)
+        || !Self::main_message(diag)
+            .is_some_and(|text| text.contains(&format!("`{CGP_IMPL_CONTEXT_PARAM}: ")))
+    {
+        return None;
+    }
+    let caret = Self::primary_span(diag)?;
+    // The facts are asked before the buffer is read, so no query runs under the output's lock.
+    let detected = self
+        .fact_cx(handle?)
+        .classify_undeclared_requirement(caret)?;
+    Self::has_message(diag, &|text| {
+        names_requirement_text(text, &detected.requirements)
+    })
+    .then_some(detected)
 }
 
 /// Whether `required` is an abstract type that the impl `impl_did` uses without importing it, so

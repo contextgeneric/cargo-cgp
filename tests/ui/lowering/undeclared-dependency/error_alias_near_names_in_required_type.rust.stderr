@@ -1,258 +1,258 @@
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:27:34
+  --> src/main.rs:26:34
    |
-27 |     fn load(&self) -> Result<u8, Error> {
+26 |     fn load(&self) -> Result<u8, Error> {
    |                                  ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-17 + use std::error::Error;
+16 + use std::error::Error;
    |
-17 + use std::fmt::Error;
+16 + use std::fmt::Error;
    |
-17 + use std::io::Error;
+16 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:28:27
+  --> src/main.rs:27:27
    |
-28 |         let _late: Option<Error<u8>> = None;
+27 |         let _late: Option<Error<u8>> = None;
    |                           ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-17 + use std::error::Error;
+16 + use std::error::Error;
    |
-17 + use std::fmt::Error;
+16 + use std::fmt::Error;
    |
-17 + use std::io::Error;
+16 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:35:34
+  --> src/main.rs:34:34
    |
-35 |     fn load(&self) -> Result<Vec<Error<u8>>, Error> {
+34 |     fn load(&self) -> Result<Vec<Error<u8>>, Error> {
    |                                  ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-17 + use std::error::Error;
+16 + use std::error::Error;
    |
-17 + use std::fmt::Error;
+16 + use std::fmt::Error;
    |
-17 + use std::io::Error;
+16 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:35:46
+  --> src/main.rs:34:46
    |
-35 |     fn load(&self) -> Result<Vec<Error<u8>>, Error> {
+34 |     fn load(&self) -> Result<Vec<Error<u8>>, Error> {
    |                                              ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-17 + use std::error::Error;
+16 + use std::error::Error;
    |
-17 + use std::fmt::Error;
+16 + use std::fmt::Error;
    |
-17 + use std::io::Error;
+16 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:43:31
+  --> src/main.rs:42:31
    |
-43 |         fn helper() -> Option<Error> {
+42 |         fn helper() -> Option<Error> {
    |                               ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-17 + use std::error::Error;
+16 + use std::error::Error;
    |
-17 + use std::fmt::Error;
+16 + use std::fmt::Error;
    |
-17 + use std::io::Error;
+16 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:55:42
+  --> src/main.rs:54:42
    |
-55 |             fn load(&self) -> Result<u8, Error> {
+54 |             fn load(&self) -> Result<u8, Error> {
    |                                          ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-17 + use std::error::Error;
+16 + use std::error::Error;
    |
-17 + use std::fmt::Error;
+16 + use std::fmt::Error;
    |
-17 + use std::io::Error;
+16 + use std::io::Error;
    |
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:27:5
+  --> src/main.rs:26:5
    |
-27 |     fn load(&self) -> Result<u8, Error> {
+26 |     fn load(&self) -> Result<u8, Error> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
-  --> src/main.rs:25:1
+  --> src/main.rs:24:1
    |
-25 | #[cgp_impl(new LoadWithArgument)]
+24 | #[cgp_impl(new LoadWithArgument)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 note: required by a bound in `Loader`
-  --> src/main.rs:20:12
+  --> src/main.rs:19:12
    |
-19 | #[cgp_component(Loader)]
-20 | #[use_type(HasErrorType.Error)]
+18 | #[cgp_component(Loader)]
+19 | #[use_type(HasErrorType.Error)]
    |            ^^^^^^^^^^^^ required by this bound in `Loader`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
-  --> src/main.rs:33:1
+  --> src/main.rs:32:1
    |
-33 | #[cgp_impl(new LoadWithEarlyArgument)]
+32 | #[cgp_impl(new LoadWithEarlyArgument)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 note: required by a bound in `Loader`
-  --> src/main.rs:20:12
+  --> src/main.rs:19:12
    |
-19 | #[cgp_component(Loader)]
-20 | #[use_type(HasErrorType.Error)]
+18 | #[cgp_component(Loader)]
+19 | #[use_type(HasErrorType.Error)]
    |            ^^^^^^^^^^^^ required by this bound in `Loader`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:42:5
+  --> src/main.rs:41:5
    |
-42 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+41 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0276]: impl has stricter requirements than trait
-  --> src/main.rs:42:5
+  --> src/main.rs:41:5
    |
-22 |     fn load(&self) -> Result<u8, Error>;
+21 |     fn load(&self) -> Result<u8, Error>;
    |     ------------------------------------ definition of `load` from trait
 ...
-42 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+41 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ impl has extra requirement `Result<u8, <__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
 
 error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
-  --> src/main.rs:40:1
+  --> src/main.rs:39:1
    |
-40 | #[cgp_impl(new LoadBesideHelper)]
+39 | #[cgp_impl(new LoadBesideHelper)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 note: required by a bound in `Loader`
-  --> src/main.rs:20:12
+  --> src/main.rs:19:12
    |
-19 | #[cgp_component(Loader)]
-20 | #[use_type(HasErrorType.Error)]
+18 | #[cgp_component(Loader)]
+19 | #[use_type(HasErrorType.Error)]
    |            ^^^^^^^^^^^^ required by this bound in `Loader`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:52:5
+  --> src/main.rs:51:5
    |
-52 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+51 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0276]: impl has stricter requirements than trait
-  --> src/main.rs:52:5
+  --> src/main.rs:51:5
    |
-22 |     fn load(&self) -> Result<u8, Error>;
+21 |     fn load(&self) -> Result<u8, Error>;
    |     ------------------------------------ definition of `load` from trait
 ...
-52 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+51 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ impl has extra requirement `Result<u8, <__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
 
 error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
-  --> src/main.rs:50:1
+  --> src/main.rs:49:1
    |
-50 | #[cgp_impl(new LoadAround)]
+49 | #[cgp_impl(new LoadAround)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 note: required by a bound in `Loader`
-  --> src/main.rs:20:12
+  --> src/main.rs:19:12
    |
-19 | #[cgp_component(Loader)]
-20 | #[use_type(HasErrorType.Error)]
+18 | #[cgp_component(Loader)]
+19 | #[use_type(HasErrorType.Error)]
    |            ^^^^^^^^^^^^ required by this bound in `Loader`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:55:13
+  --> src/main.rs:54:13
    |
-55 |             fn load(&self) -> Result<u8, Error> {
+54 |             fn load(&self) -> Result<u8, Error> {
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0277]: the trait bound `__Context__: cgp::prelude::HasErrorType` is not satisfied
-  --> src/main.rs:53:9
+  --> src/main.rs:52:9
    |
-53 |         #[cgp_impl(new LoadInside)]
+52 |         #[cgp_impl(new LoadInside)]
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 note: required by a bound in `Loader`
-  --> src/main.rs:20:12
+  --> src/main.rs:19:12
    |
-19 | #[cgp_component(Loader)]
-20 | #[use_type(HasErrorType.Error)]
+18 | #[cgp_component(Loader)]
+19 | #[use_type(HasErrorType.Error)]
    |            ^^^^^^^^^^^^ required by this bound in `Loader`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:42:34
+  --> src/main.rs:41:34
    |
-42 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+41 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error: the type `Result<u8, <__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
-  --> src/main.rs:42:23
+  --> src/main.rs:41:23
    |
-42 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+41 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:52:34
+  --> src/main.rs:51:34
    |
-52 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+51 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error: the type `Result<u8, <__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
-  --> src/main.rs:52:23
+  --> src/main.rs:51:23
    |
-52 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+51 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:42:23
+  --> src/main.rs:41:23
    |
-42 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+41 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`
 
 error[E0277]: the trait bound `__Context__: ErrorTypeProvider<__Context__>` is not satisfied
-  --> src/main.rs:52:23
+  --> src/main.rs:51:23
    |
-52 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
+51 |     fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `ErrorTypeProvider<__Context__>` is not implemented for `__Context__`
    |
    = note: required for `__Context__` to implement `cgp::prelude::HasErrorType`

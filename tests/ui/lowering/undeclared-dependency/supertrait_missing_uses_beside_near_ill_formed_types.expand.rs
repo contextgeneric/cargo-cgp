@@ -4,8 +4,9 @@
 //!
 //! `PickCasually` writes a type of another trait of the same name. `PickByName` has a method with a
 //! bound of its own, and `PickNamed` a type that needs `HasName` of the context as well. None of
-//! these three goes away with the `[CGP-E036]`. rustc's errors on them stay, and so do those on the
-//! type of the requirement alone, which the declaration fixes.
+//! these three goes away with the declaration that the `[CGP-E036]` names, so rustc's errors on
+//! them stay, on the generated `__Context__`. The errors on the type of the requirement alone are
+//! dropped.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

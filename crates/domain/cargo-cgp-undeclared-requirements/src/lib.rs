@@ -5,6 +5,7 @@
 mod code;
 mod definition_facts;
 mod enclosing_definition;
+mod ill_formed_type_stage;
 mod misspelling_decision;
 mod requirement;
 mod requirement_decision;
@@ -30,6 +31,7 @@ pub use definition_facts::{
     TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 pub use enclosing_definition::{EnclosingDefinition, ImportableType};
+pub use ill_formed_type_stage::IllFormedTypeStage;
 pub use misspelling_decision::{ClassifyUseTypeMisspelling, MeantAssociatedType, imports_type};
 pub use requirement::{
     PlanUndeclaredRequirement, Requirement, UndeclaredRequirement, plan_undeclared_requirement,
@@ -37,10 +39,15 @@ pub use requirement::{
 };
 pub use requirement_decision::{
     ClassifyUndeclaredRequirement, ContextImplsAt, DetectedUndeclaredRequirement, UnmetRequirement,
-    UnmetRequirements, names_requirement_text,
+    UnmetRequirements, is_ill_formed_by_requirements, names_requirement_text,
 };
-pub use requirement_stage::{ConvertUnresolvedType, IsExplainedByUse, UndeclaredRequirementStage};
-pub use signals::{required_impl_in_text, unresolved_assoc_type_in_text};
+pub use requirement_stage::{
+    ConvertUnresolvedType, DetectUndeclared, IsExplainedByUse, UndeclaredRequirementStage,
+};
+pub use signals::{
+    ill_formed_type_in_text, names_ill_formed_context_type_text, required_impl_in_text,
+    unresolved_assoc_type_in_text,
+};
 pub use unimported::{
     PlanUnimportedAbstractType, UnimportedAbstractType, plan_unimported_abstract_type,
     unimported_abstract_type_help,

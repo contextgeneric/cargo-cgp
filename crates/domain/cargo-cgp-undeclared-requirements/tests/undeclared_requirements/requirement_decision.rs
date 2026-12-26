@@ -4,7 +4,7 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::TraitParam;
 use cargo_cgp_undeclared_requirements::{
     ClassifyUndeclaredRequirement as _, DetectedUndeclaredRequirement, UnmetRequirement,
-    names_requirement_text,
+    is_ill_formed_by_requirements, names_requirement_text,
 };
 
 use crate::undeclared_requirements::definition_cx::{
@@ -367,4 +367,55 @@ fn a_message_names_a_requirement_by_its_whole_bound() {
         "the trait bound `__Context__: HasBase` is not satisfied",
         &[]
     ));
+}
+
+/// The requirement whose trait gives `types`, as an error writes them.
+fn giving(types: &[&str]) -> UnmetRequirement<&'static str> {
+    let mut bound = error_bound("HasItem", "?Context");
+    bound.types = types.iter().map(|&ty| ty.to_owned()).collect();
+    UnmetRequirement {
+        trait_did: "shop::HasItem",
+        bound: "HasItem".to_owned(),
+        type_name: None,
+        bare_uses: Vec::new(),
+        error_bounds: vec![bound],
+    }
+}
+
+// Property: a type is ill-formed by the requirements exactly when it holds a type that they give
+//   and names the context nowhere else.
+// Concern: the declaration of the requirements leaves a second fault of the type, whose error is
+//   then the only one that names it.
+// Handled: any other place of the context keeps the error, also inside a type that only starts with
+//   the name of a given one.
+#[test]
+fn a_type_is_ill_formed_by_the_requirements_that_give_its_parts() {
+    const ERROR: &str = "<__Context__ as HasErrorType>::Error";
+    const ITEM: &str = "<__Context__ as HasItem<<__Context__ as HasErrorType>::Error>>::Item";
+    let requirements = [giving(&[ERROR]), giving(&[ITEM])];
+    for (ty, expected) in [
+        (ERROR.to_owned(), true),
+        (format!("Result<{ERROR}, Vec<{ERROR}>>"), true),
+        (format!("Result<{ITEM}, {ERROR}>"), true),
+        (format!("(Named<__Context__>, {ERROR})"), false),
+        (format!("Option<{ERROR}Kind>"), false),
+        (format!("Option<({ERROR}, {ERROR}_2)>"), false),
+        (
+            format!("(<__Context__ as HasItem<u8>>::Item, {ERROR})"),
+            false,
+        ),
+        ("Option<u8>".to_owned(), false),
+    ] {
+        for text in [
+            format!("the type `{ty}` is not well-formed"),
+            format!("impl has extra requirement `{ty} well-formed`"),
+        ] {
+            let found = is_ill_formed_by_requirements(&text, &requirements);
+            assert_eq!(found, expected, "{text}");
+        }
+    }
+    let of_error = "the type `<__Context__ as HasErrorType>::Error` is not well-formed";
+    assert!(!is_ill_formed_by_requirements(of_error, &requirements[1..]));
+    let bound = "the trait bound `__Context__: HasErrorType` is not satisfied";
+    assert!(!is_ill_formed_by_requirements(bound, &requirements));
 }
