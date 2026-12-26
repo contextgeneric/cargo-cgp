@@ -1,0 +1,62 @@
+error[E0425]: [CGP-E043] the provider `GreetHi` wired for `GreeterComponent` is not declared
+  --> src/main.rs:38:27
+   |
+38 |         GreeterComponent: GreetHi,
+   |                           ^^^^^^^
+
+error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context `List<u32>` never resolves, because the lookup leads back to itself
+  --> src/main.rs:49:10
+   |
+49 |     list.greet();
+   |          ^^^^^
+   |
+   = help: wire a provider in place of `GreetAgain`, which provides `Greeter` for `List<u32>` by requiring `CanGreet` on `List<u32>` again
+
+error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context `ListStore<Vec<u8>>` never resolves, because the lookup leads back to itself
+  --> src/main.rs:61:11
+   |
+61 |     store.greet();
+   |           ^^^^^
+   |
+   = help: wire a provider in place of `GreetAgain`, which provides `Greeter` for `ListStore<Vec<u8>>` by requiring `CanGreet` on `ListStore<Vec<u8>>` again
+
+error[E0425]: [CGP-E042] the wiring key `GreeterComponet` names no component
+  --> src/main.rs:68:9
+   |
+68 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^
+   |
+help: a component with a similar name exists
+   |
+68 |         GreeterComponent: GreetHello,
+   |                       +
+
+error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context `Shop<u32>` never resolves, because the lookup leads back to itself
+  --> src/main.rs:79:10
+   |
+79 |     shop.greet();
+   |          ^^^^^
+   |
+   = help: wire the component to a provider that does not require the consumer trait it provides
+
+error[E0425]: [CGP-E042] the wiring key `GreeterComponet` names no component
+  --> src/main.rs:92:9
+   |
+92 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^
+   |
+help: a component with a similar name exists
+   |
+92 |         GreeterComponent: GreetHello,
+   |                       +
+
+error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context `Robot<Vec<u32>>` never resolves, because the lookup leads back to itself
+   --> src/main.rs:103:11
+    |
+103 |     robot.greet();
+    |           ^^^^^
+    |
+    = help: wire the component to a provider that does not require the consumer trait it provides
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

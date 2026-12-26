@@ -1,0 +1,89 @@
+error[E0425]: cannot find type `GreetHi` in this scope
+  --> src/main.rs:27:27
+   |
+27 |         GreeterComponent: GreetHi,
+   |                           ^^^^^^^ not found in this scope
+   |
+note: similarly named trait `Greeter` defined here
+  --> src/main.rs:19:1
+   |
+19 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+help: a trait with a similar name exists
+   |
+27 -         GreeterComponent: GreetHi,
+27 +         GreeterComponent: Greeter,
+   |
+
+error[E0425]: cannot find type `GreetHi` in this scope
+  --> src/main.rs:51:27
+   |
+51 |         GreeterComponent: GreetHi,
+   |                           ^^^^^^^ not found in this scope
+   |
+note: similarly named trait `Greeter` defined here
+  --> src/main.rs:19:1
+   |
+19 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+help: a trait with a similar name exists
+   |
+51 -         GreeterComponent: GreetHi,
+51 +         GreeterComponent: Greeter,
+   |
+
+error[E0425]: cannot find type `GreetHi` in this scope
+  --> src/main.rs:63:27
+   |
+63 |         GreeterComponent: GreetHi,
+   |                           ^^^^^^^ not found in this scope
+   |
+note: similarly named trait `Greeter` defined here
+  --> src/main.rs:19:1
+   |
+19 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+help: a trait with a similar name exists
+   |
+63 -         GreeterComponent: GreetHi,
+63 +         GreeterComponent: Greeter,
+   |
+
+error[E0275]: overflow evaluating the requirement `App<Vec<(u8, &str)>>: CanGreet`
+  --> src/main.rs:32:28
+   |
+32 |     App(vec![(1_u8, "a")]).greet();
+   |                            ^^^^^
+
+error[E0275]: overflow evaluating the requirement `App<Box<dyn Fn(u8) -> Option<u8>>>: CanGreet`
+  --> src/main.rs:36:19
+   |
+36 |     App(function).greet();
+   |                   ^^^^^
+
+error[E0275]: overflow evaluating the requirement `App<std::marker::PhantomData<cgp::macro_prelude::Symbol<5, cgp::macro_prelude::Chars<..>>>>>: CanGreet`
+  --> src/main.rs:40:42
+   |
+40 |     App(PhantomData::<Symbol!("a>, b")>).greet();
+   |                                          ^^^^^
+
+error[E0275]: overflow evaluating the requirement `App<U>: CanGreet`
+  --> src/main.rs:44:9
+   |
+44 |     app.greet();
+   |         ^^^^^
+
+error[E0275]: overflow evaluating the requirement `View<'_, Vec<u8>, (u16, u8)>: CanGreet`
+  --> src/main.rs:56:10
+   |
+56 |     view.greet();
+   |          ^^^^^
+
+error[E0275]: overflow evaluating the requirement `Grid<3>: CanGreet`
+  --> src/main.rs:68:10
+   |
+68 |     grid.greet();
+   |          ^^^^^
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.
