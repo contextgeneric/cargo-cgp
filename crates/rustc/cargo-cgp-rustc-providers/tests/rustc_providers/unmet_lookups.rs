@@ -2,8 +2,7 @@
 //! the compiler collected.
 
 use cargo_cgp_providers::{
-    CanFindOtherArguments as _, CanNameTrait as _, CanReadUnmetLookup as _,
-    ProviderForOtherArguments, UnmetLookup,
+    CanFindOtherArguments as _, CanReadUnmetLookup as _, ProviderForOtherArguments, UnmetLookup,
 };
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_testing::bound_on;
@@ -200,6 +199,5 @@ fn a_bound_on_a_table_is_a_look_up() {
         assert_ne!(expected.owner, table, "the table has a lifetime");
         assert_eq!(cx.unmet_lookup(bound, context, Some(plain)), Some(expected));
         assert_eq!(cx.unmet_lookup(plain, context, None), None);
-        assert_eq!(cx.trait_name(plain), "Plain");
     });
 }

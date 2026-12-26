@@ -2,7 +2,7 @@
 //! A wiring cycle found by a check, in a component that shares its name with another one.
 //!
 //! `App` wires `metric::MeasurerComponent` to `UseContext`, which needs `metric::CanMeasure` again.
-//! The message names the consumer trait and the provider trait without their module.
+//! The headline and the `help` name both traits of the component with their module.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
 extern crate std;

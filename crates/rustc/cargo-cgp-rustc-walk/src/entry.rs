@@ -11,7 +11,7 @@ use cargo_cgp_leaf::{
 use cargo_cgp_rustc_builder_steps::{builder_step_marker, builder_step_method};
 use cargo_cgp_rustc_components::is_consumer_trait;
 use cargo_cgp_rustc_data_traits::is_data_operation;
-use cargo_cgp_rustc_handle::{HasTcx, trait_ref_outside_binder};
+use cargo_cgp_rustc_handle::{HasTcx, trait_name, trait_ref_outside_binder};
 use cargo_cgp_rustc_labels::trait_generics;
 use cargo_cgp_rustc_partial::{partial_value, read_partial};
 use cargo_cgp_rustc_render::render_ty;
@@ -121,7 +121,7 @@ pub fn resolve_provider_leaves<'tcx>(
     let top_ref = top.skip_binder().trait_ref;
     resolved.consumers = vec![format!(
         "{}{}",
-        tcx.item_name(top_ref.def_id),
+        trait_name(tcx, top_ref.def_id),
         trait_generics(tcx, top_ref, 2)
     )];
     resolved.class = ResolvedClass::Provider(ProviderFailure {
@@ -212,7 +212,7 @@ pub fn compute_leaves<'tcx>(
     // cannot be confused.
     let consumer = format!(
         "{}{}",
-        tcx.item_name(top_ref.def_id),
+        trait_name(tcx, top_ref.def_id),
         trait_generics(tcx, top_ref, 1)
     );
 

@@ -2,8 +2,8 @@
 //! A `UseDyn` field that holds the dyn trait of another component of the same name.
 //!
 //! `App` wires `metric::MeasurerComponent` to its field `measurer`, which holds a
-//! `dyn imperial::DynMeasurer<App>`. The cause tells the two dyn traits apart. The `help` says that
-//! the attribute is on `CanMeasure`, without saying on which of the two.
+//! `dyn imperial::DynMeasurer<App>`. The cause and the `help` tell the two dyn traits and the two
+//! consumer traits apart.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

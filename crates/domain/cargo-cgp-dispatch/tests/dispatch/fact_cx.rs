@@ -13,10 +13,10 @@ use cargo_cgp_facts::{
     DefIdTypeProviderComponent, DispatchStepReader, DispatchStepReaderComponent,
     DispatchWalkReader, DispatchWalkReaderComponent, HasBoundPartsType, HasDefIdType,
     HasObligationType, HasTraitRefType, HasTyType, ImplObligationReader,
-    ImplObligationReaderComponent, ItemNamer, ItemNamerComponent, LocalTypeRecognizer,
-    LocalTypeRecognizerComponent, NilRecognizer, NilRecognizerComponent, ObligationBuilder,
-    ObligationBuilderComponent, ObligationTypeProviderComponent, OwnerImplFinder,
-    OwnerImplFinderComponent, ProviderContextReader, ProviderContextReaderComponent,
+    ImplObligationReaderComponent, LocalTypeRecognizer, LocalTypeRecognizerComponent,
+    NilRecognizer, NilRecognizerComponent, ObligationBuilder, ObligationBuilderComponent,
+    ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent,
+    ProviderContextReader, ProviderContextReaderComponent, TraitNamer, TraitNamerComponent,
     TraitRefReader, TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinter,
     TyPrinterComponent, TyTypeProviderComponent,
 };
@@ -287,9 +287,9 @@ impl NilRecognizer {
 
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
-impl ItemNamer {
-    fn item_name(&self, item: DefId) -> String {
-        item.to_owned()
+impl TraitNamer {
+    fn trait_name(&self, trait_did: DefId) -> String {
+        trait_did.to_owned()
     }
 }
 
@@ -329,7 +329,7 @@ delegate_components! {
             VariantCheckerComponent,
             LocalPayloadRecognizerComponent,
             NilRecognizerComponent,
-            ItemNamerComponent,
+            TraitNamerComponent,
             TyPrinterComponent,
         ]: AnswerFromLists,
     }

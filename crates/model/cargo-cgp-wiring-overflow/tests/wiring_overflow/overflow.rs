@@ -36,6 +36,14 @@ fn names() -> HashMap<String, ComponentTraitNames> {
             params: 0,
         },
     );
+    map.insert(
+        "metric::MeasurerComponent".to_owned(),
+        ComponentTraitNames {
+            consumer: "metric::CanMeasure".to_owned(),
+            provider: "metric::Measurer".to_owned(),
+            params: 0,
+        },
+    );
     map
 }
 
@@ -172,7 +180,7 @@ fn the_wiring_overflow_help_names_the_provider_that_closes_or_grows_the_lookup()
 }
 
 // Property: a requirement on a consumer trait the map knows is a wiring lookup, with or without
-// arguments.
+// arguments, and the header names the trait as the message writes it.
 #[test]
 fn rewrites_a_consumer_overflow_at_a_call_into_its_cycle_header() {
     // A call reports the overflow on the consumer trait itself, with or without its arguments.
@@ -195,7 +203,18 @@ fn rewrites_a_consumer_overflow_at_a_call_into_its_cycle_header() {
         )
         .as_deref(),
         Some(
-            "[CGP-E020] the wiring for the consumer trait `CanCalculateArea<Square>` on context `Person` never resolves, because the lookup leads back to itself"
+            "[CGP-E020] the wiring for the consumer trait `app::CanCalculateArea<Square>` on context `Person` never resolves, because the lookup leads back to itself"
+        )
+    );
+    assert_eq!(
+        rewrite_wiring_overflow(
+            "overflow evaluating the requirement `Person: metric::CanMeasure`",
+            &name_map(),
+            &use_context_cycle(),
+        )
+        .as_deref(),
+        Some(
+            "[CGP-E020] the wiring for the consumer trait `metric::CanMeasure` on context `Person` never resolves, because the lookup leads back to itself"
         )
     );
 }

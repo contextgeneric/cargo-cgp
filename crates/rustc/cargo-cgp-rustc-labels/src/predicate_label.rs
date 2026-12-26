@@ -9,7 +9,7 @@ use cargo_cgp_item_names::{
 use cargo_cgp_rustc_components::{is_consumer_trait, is_provider_trait};
 use cargo_cgp_rustc_data_traits::is_data_list_recursion;
 use cargo_cgp_rustc_dispatch_walks::dispatch_walk_method;
-use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item, trait_ref_outside_binder};
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item, trait_name, trait_ref_outside_binder};
 use cargo_cgp_rustc_namespaces::is_namespace_lookup_trait;
 use cargo_cgp_rustc_partial::{partial_value, read_partial};
 use cargo_cgp_rustc_render::render_ty;
@@ -93,7 +93,7 @@ pub fn label_for<'tcx>(
         let subject = hop_subject(tcx, self_ty);
         let is_context = matches!(subject, Subject::Type(_)) && carries_wiring(tcx, self_ty);
         return Some(DepNode::Consumer {
-            trait_ref: format!("{}{generics}", tcx.item_name(did)),
+            trait_ref: format!("{}{generics}", trait_name(tcx, did)),
             subject,
             is_context,
         });
@@ -103,7 +103,7 @@ pub fn label_for<'tcx>(
     Some(DepNode::Trait {
         trait_ref: format!(
             "{}{}",
-            tcx.item_name(did),
+            trait_name(tcx, did),
             trait_generics(tcx, trait_ref, 1)
         ),
         subject: hop_subject(tcx, self_ty),
@@ -148,7 +148,7 @@ fn provider_label<'tcx>(tcx: TyCtxt<'tcx>, trait_ref: ty::TraitRef<'tcx>) -> Opt
     if let Some(provider_context) = trait_ref.args.types().nth(1) {
         let generics = trait_generics(tcx, trait_ref, 2);
         return Some(DepNode::Provider {
-            trait_ref: format!("{}{generics}", tcx.item_name(trait_ref.def_id)),
+            trait_ref: format!("{}{generics}", trait_name(tcx, trait_ref.def_id)),
             subject: hop_subject(tcx, provider_context),
             provider: render_ty(tcx, self_ty),
         });
@@ -226,7 +226,7 @@ impl<'tcx> ObligationLabeler {
 #[use_type(HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
 impl<'tcx> TraitRenderer {
     fn render_trait(&self, bound: TraitRef, skip: usize) -> String {
-        let name = self.tcx().item_name(bound.def_id);
+        let name = trait_name(self.tcx(), bound.def_id);
         format!("{name}{}", trait_generics(self.tcx(), bound, skip))
     }
 }

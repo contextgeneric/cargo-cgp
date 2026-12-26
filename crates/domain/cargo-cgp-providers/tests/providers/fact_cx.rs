@@ -6,9 +6,9 @@ use cargo_cgp_facts::{
     ComponentKeyReaderComponent, ComponentParamsReader, ComponentParamsReaderComponent,
     ConsumerTraitFinder, ConsumerTraitFinderComponent, DefIdTypeProviderComponent,
     HasBoundPartsType, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
-    HasWiringEntryType, ItemNamer, ItemNamerComponent, JoinedDelegateReaderComponent,
-    KeyDescriberComponent, NilRecognizerComponent, ObligationTypeProviderComponent,
-    OwnerImplFinder, OwnerImplFinderComponent, PathSplitterComponent,
+    HasWiringEntryType, JoinedDelegateReaderComponent, KeyDescriberComponent,
+    NilRecognizerComponent, ObligationTypeProviderComponent, OwnerImplFinder,
+    OwnerImplFinderComponent, PathSplitterComponent, TraitNamer, TraitNamerComponent,
     TraitRefTypeProviderComponent, TyPrinterComponent, TyRenderer, TyRendererComponent,
     TyTypeProviderComponent, TypeNamerComponent, WiringEntry, WiringEntryLister,
     WiringEntryListerComponent,
@@ -20,9 +20,9 @@ use cargo_cgp_providers::{
     OtherArgumentsFinderComponent, ProvidedTraitFinder, ProvidedTraitFinderComponent,
     ProviderForImplFinder, ProviderForImplFinderComponent, ProviderForOtherArguments,
     ProviderRequirementReader, ProviderRequirementReaderComponent, ProviderSlot,
-    ProviderSlotReader, ProviderSlotReaderComponent, SlotChecker, SlotCheckerComponent, TraitNamer,
-    TraitNamerComponent, UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
-    WiringWithoutProviderFor, WrittenDelegateReader, WrittenDelegateReaderComponent,
+    ProviderSlotReader, ProviderSlotReaderComponent, SlotChecker, SlotCheckerComponent,
+    UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent, WiringWithoutProviderFor,
+    WrittenDelegateReader, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_wiring::{
     MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NamespaceJoinReaderComponent,
@@ -243,9 +243,9 @@ impl WrittenDelegateReader {
 
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
-impl ItemNamer {
-    fn item_name(&self, item: DefId) -> String {
-        item.to_owned()
+impl TraitNamer {
+    fn trait_name(&self, trait_did: DefId) -> String {
+        trait_did.to_owned()
     }
 }
 
@@ -496,14 +496,6 @@ impl UnmetLookupReader {
     }
 }
 
-#[cgp_impl(AnswerFromLists)]
-#[use_type(HasTraitRefType.{TraitRef = TestBound})]
-impl TraitNamer {
-    fn trait_name(&self, obligation: TraitRef) -> String {
-        obligation.trait_name.to_owned()
-    }
-}
-
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -519,7 +511,6 @@ delegate_components! {
             ProviderForImplFinderComponent,
             KeyMatcherComponent,
             WrittenDelegateReaderComponent,
-            ItemNamerComponent,
             ComponentKeyReaderComponent,
             ProviderSlotReaderComponent,
             ImplMatcherComponent,

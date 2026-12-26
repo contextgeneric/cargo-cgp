@@ -28,7 +28,9 @@ pub use byte_range::{ReadRangeOfSpan, byte_range, same_range};
 pub use cgp_crates::{crate_uses_cgp, is_cgp_crate_trait, links_cgp};
 pub use definition_span::ReadDefSpan;
 pub use fact_types::RustcFactTypes;
-pub use item_name::{NameItemByDefId, NameTypeByDefinition, type_name};
+pub use item_name::{
+    NameItemByDefId, NameTraitByPath, NameTypeByDefinition, trait_name, type_name,
+};
 pub use name_anchor::{find_cgp_trait, is_cgp_item};
 pub use orphan_rule::is_local_to_orphan_rule;
 pub use outside_binder::trait_ref_outside_binder;

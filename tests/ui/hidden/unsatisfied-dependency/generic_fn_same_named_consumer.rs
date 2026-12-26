@@ -1,11 +1,11 @@
 //! A generic function that calls a consumer method without its bound, beside a trait of one name.
 //!
 //! `run` needs `C: metric::CanMeasure`, and `imperial` declares another `CanMeasure`. The message
-//! and its `help` name the bound to add without its module.
+//! and its `help` name the bound `metric::CanMeasure`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E129
 
 pub mod metric {

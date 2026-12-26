@@ -1,13 +1,13 @@
-error[E0599]: [CGP-E001] the type parameter `C` of `run` is not bounded by `CanMeasure`
+error[E0599]: [CGP-E001] the type parameter `C` of `run` is not bounded by `metric::CanMeasure`
   --> src/main.rs:32:13
    |
 32 |     context.measure()
    |             ^^^^^^^
    |
-   = note: root cause: [CGP-E129] the type parameter `C` of `run` is not bounded by `CanMeasure`
+   = note: root cause: [CGP-E129] the type parameter `C` of `run` is not bounded by `metric::CanMeasure`
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanMeasure` for `C`
-             └─ [CGP-E129] the type parameter `C` of `run` is not bounded by `CanMeasure`
-   = help: add the bound `C: CanMeasure` to `run`
+             [CGP-E101] consumer trait impl `metric::CanMeasure` for `C`
+             └─ [CGP-E129] the type parameter `C` of `run` is not bounded by `metric::CanMeasure`
+   = help: add the bound `C: metric::CanMeasure` to `run`
 
 For more information about this error, try `rustc --explain E0599`.

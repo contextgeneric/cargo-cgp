@@ -1,4 +1,4 @@
-error[E0277]: [CGP-E001] the consumer trait `CanMeasure` is not implemented for context `App`: 3 root causes
+error[E0277]: [CGP-E001] the consumer traits `metric::CanMeasure` and `imperial::CanMeasure` are not implemented for context `App`: 3 root causes
   --> src/main.rs:68:9
    |
 68 |         metric::MeasurerComponent,
@@ -11,17 +11,18 @@ error[E0277]: [CGP-E001] the consumer trait `CanMeasure` is not implemented for 
              - [CGP-E117] the trait bound `App: Plain` is not satisfied
              - [CGP-E110] missing field `feet` on `App`
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanMeasure` for context `App`
-             ├─ [CGP-E102] provider trait impl `Measurer` with context `App` for provider `MeasureHeight`
-             │ ├─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("height")>` for `CopyField`
-             │ │ └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("height")>` for `UseContext`
-             │ │   └─ [CGP-E110] missing field `height` on `App`
-             │ └─ [CGP-E117] the trait bound `App: Plain` is not satisfied
-             └─ [CGP-E102] provider trait impl `Measurer` with context `App` for provider `MeasureFeet`
-               ├─ [CGP-E117] the trait bound `App: Plain` is not satisfied
-               └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("feet")>` for `CopyField`
-                 └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("feet")>` for `UseContext`
-                   └─ [CGP-E110] missing field `feet` on `App`
+             ├─ [CGP-E101] consumer trait impl `metric::CanMeasure` for context `App`
+             │ └─ [CGP-E102] provider trait impl `metric::Measurer` with context `App` for provider `MeasureHeight`
+             │   ├─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("height")>` for `CopyField`
+             │   │ └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("height")>` for `UseContext`
+             │   │   └─ [CGP-E110] missing field `height` on `App`
+             │   └─ [CGP-E117] the trait bound `App: Plain` is not satisfied
+             └─ [CGP-E101] consumer trait impl `imperial::CanMeasure` for context `App`
+               └─ [CGP-E102] provider trait impl `imperial::Measurer` with context `App` for provider `MeasureFeet`
+                 ├─ [CGP-E117] the trait bound `App: Plain` is not satisfied
+                 └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("feet")>` for `CopyField`
+                   └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("feet")>` for `UseContext`
+                     └─ [CGP-E110] missing field `feet` on `App`
    = help: add the fields `height` and `feet` to `App`
 
 For more information about this error, try `rustc --explain E0277`.

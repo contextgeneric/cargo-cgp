@@ -108,6 +108,9 @@ pub fn wiring_overflow_help(overflow: &WiringOverflow) -> String {
 /// `overflow` says how it never resolves, as the walk to its causes found it: a cycle
 /// ([`WIRING_CYCLE`]) or a growing lookup ([`GROWING_LOOKUP`]). The fix rides in
 /// [`wiring_overflow_help`], kept out of the header so the headline stays one sentence.
+///
+/// The header names the trait of a call as the message writes it, with its module where the message
+/// has one, and that of a check as the map does.
 #[cgp_fn]
 pub fn rewrite_wiring_overflow(
     &self,
@@ -126,15 +129,10 @@ pub fn rewrite_wiring_overflow(
         let generics = render_trait_generics(&[], &args[1..], entry.params);
         format!("{}{generics}", entry.consumer)
     } else {
-        let name = last_segment(path);
-        if !names.is_consumer(name) {
+        if !names.is_consumer(path) {
             return None;
         }
-        if args_str.is_empty() {
-            name.to_owned()
-        } else {
-            format!("{name}<{args_str}>")
-        }
+        trait_ref.to_owned()
     };
     let code = match overflow {
         WiringOverflow::Cycle { .. } => WIRING_CYCLE,

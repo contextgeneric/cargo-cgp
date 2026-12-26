@@ -11,7 +11,7 @@ help: missing field `height` on `App<T>`
    |         ^^^^^
    = note: required for `UseContext` to implement `FieldGetter<App<T>, Symbol!("height")>`
    = note: required for `CopyField` to implement `ValueGetter<App<T>, Symbol!("height")>`
-note: required for the provider `MeasureHeight` to implement the provider trait `Measurer` for the context `App<T>`
+note: required for the provider `MeasureHeight` to implement the provider trait `metric::Measurer` for the context `App<T>`
   --> src/main.rs:31:1
    |
 31 | #[cgp_impl(new MeasureHeight)]

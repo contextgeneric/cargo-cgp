@@ -1,11 +1,11 @@
 //! A component without `#[derive_dyn]` that is wired to `UseDyn`, beside another one of its name.
 //!
 //! `App` wires `metric::MeasurerComponent`, whose trait is not dispatched at runtime. The `help`
-//! asks for the attribute on `CanMeasure`, without saying on which of the two.
+//! asks for the attribute on `metric::CanMeasure`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E115
 
 use cgp::core::component::UseDyn;

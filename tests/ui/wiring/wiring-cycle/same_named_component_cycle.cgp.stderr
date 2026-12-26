@@ -1,9 +1,9 @@
-error[E0275]: [CGP-E020] the wiring for the consumer trait `CanMeasure` on context `App` never resolves, because the lookup leads back to itself
+error[E0275]: [CGP-E020] the wiring for the consumer trait `metric::CanMeasure` on context `App` never resolves, because the lookup leads back to itself
   --> src/main.rs:42:9
    |
 42 |         metric::MeasurerComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = help: wire a provider in place of `UseContext`, which provides `Measurer` for `App` by requiring `CanMeasure` on `App` again
+   = help: wire a provider in place of `UseContext`, which provides `metric::Measurer` for `App` by requiring `metric::CanMeasure` on `App` again
 
 For more information about this error, try `rustc --explain E0275`.

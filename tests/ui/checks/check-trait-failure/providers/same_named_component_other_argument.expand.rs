@@ -2,7 +2,7 @@
 //! A provider for another argument of a component that shares its name with a second one.
 //!
 //! `ShowNumber` provides `text::Shower<u8>`, and `App` checks `text::ShowerComponent` with a `u16`.
-//! The message names the provider trait `Shower` without its module.
+//! The cause names the provider trait `text::Shower`, as the step above it does.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

@@ -1,14 +1,14 @@
-error[E0599]: [CGP-E003] the payload `Square` of the variant `Square` does not implement `HasArea`
+error[E0599]: [CGP-E003] the payload `Square` of the variant `Square` does not implement `metric::HasArea`
   --> src/main.rs:62:27
    |
 62 |     Shape::Square(Square).area();
    |                           ^^^^
    |
-   = note: root cause: [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasArea`
+   = note: root cause: [CGP-E130] the payload `Square` of the variant `Square` does not implement `metric::HasArea`
            this is required through the dependency chain:
-             [CGP-E104] trait impl `HasArea` for `Shape`
+             [CGP-E104] trait impl `metric::HasArea` for `Shape`
              └─ [CGP-E105] the dispatch of `area` to the variant `Square`
-               └─ [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasArea`
-   = help: implement `HasArea` for `Square`: `#[cgp_auto_dispatch]` implements it for `Shape` by calling each variant's payload
+               └─ [CGP-E130] the payload `Square` of the variant `Square` does not implement `metric::HasArea`
+   = help: implement `metric::HasArea` for `Square`: `#[cgp_auto_dispatch]` implements it for `Shape` by calling each variant's payload
 
 For more information about this error, try `rustc --explain E0599`.

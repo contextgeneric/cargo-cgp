@@ -1,10 +1,9 @@
-//! Reading an unmet `DelegateComponent`, and the name of the trait above it.
+//! Reading an unmet `DelegateComponent`.
 
 use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use cargo_cgp_providers::{
-    HasUnmetLookupType, TraitNamer, TraitNamerComponent, UnmetLookup, UnmetLookupReader,
-    UnmetLookupReaderComponent,
+    HasUnmetLookupType, UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
 };
 use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cgp::prelude::*;
@@ -42,15 +41,5 @@ impl<'tcx> UnmetLookupReader {
             context,
             parent,
         })
-    }
-}
-
-/// Asks the compiler for the name of the obligation's trait.
-#[cgp_impl(new NameTraitOfObligation)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
-impl<'tcx> TraitNamer {
-    fn trait_name(&self, obligation: TraitRef) -> String {
-        self.tcx().item_name(obligation.def_id).to_string()
     }
 }

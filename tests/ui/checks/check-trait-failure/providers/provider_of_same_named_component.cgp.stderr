@@ -1,14 +1,14 @@
-error[E0277]: [CGP-E001] `MeasureFeet` is not a provider of `Measurer`
+error[E0277]: [CGP-E001] `MeasureFeet` is not a provider of `metric::Measurer`
   --> src/main.rs:49:9
    |
 49 |         metric::MeasurerComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E115] `MeasureFeet` is not a provider of `Measurer`
+   = note: root cause: [CGP-E115] `MeasureFeet` is not a provider of `metric::Measurer`
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanMeasure` for context `App`
-             └─ [CGP-E102] provider trait `Measurer` required of provider `MeasureFeet` with context `App`
-               └─ [CGP-E115] `MeasureFeet` is not a provider of `Measurer`
-   = help: `MeasureFeet` provides `Measurer`: wire it under `imperial::MeasurerComponent`, or wire a provider of `Measurer` here
+             [CGP-E101] consumer trait impl `metric::CanMeasure` for context `App`
+             └─ [CGP-E102] provider trait `metric::Measurer` required of provider `MeasureFeet` with context `App`
+               └─ [CGP-E115] `MeasureFeet` is not a provider of `metric::Measurer`
+   = help: `MeasureFeet` provides `imperial::Measurer`: wire it under `imperial::MeasurerComponent`, or wire a provider of `metric::Measurer` here
 
 For more information about this error, try `rustc --explain E0277`.

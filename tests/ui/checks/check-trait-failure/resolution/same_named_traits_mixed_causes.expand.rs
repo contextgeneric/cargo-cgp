@@ -2,8 +2,8 @@
 //! Two checked components of one name, from two modules, which share one of their causes.
 //!
 //! Both providers need `Plain`, which `App` lacks, and each reads a field of its own that `App`
-//! lacks. The headline names `CanMeasure` alone, and the chain draws both providers below one step
-//! for it.
+//! lacks. The headline names both consumer traits with their modules, and the chain has a step for
+//! each.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

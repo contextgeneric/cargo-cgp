@@ -4,7 +4,7 @@
 //! `legacy` declares another trait named `CanGreet`, so the overflow's message names the
 //! requirement `Person: greeting::CanGreet`. The tool reads the trait's own name from that path to
 //! find the call's consumer trait. The block is the `[CGP-E020]` that `use_context_cycle_call`
-//! gives for a trait named alone.
+//! gives for a trait named alone, with the trait's module in the headline and in the `help`.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
 extern crate std;

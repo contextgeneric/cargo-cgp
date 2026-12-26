@@ -1,7 +1,7 @@
 //! Deciding what serves a place that one of CGP's own providers cannot.
 
 use cargo_cgp_facts::{
-    CanFindConsumerTrait, CanNameItem, CanReadComponentKey, CanReadComponentParams, CanRenderTy,
+    CanFindConsumerTrait, CanNameTrait, CanReadComponentKey, CanReadComponentParams, CanRenderTy,
     HasDefIdType, HasTraitRefType, HasTyType,
 };
 use cgp::prelude::*;
@@ -63,7 +63,7 @@ pub trait CanReadCoreProvider {
     CanReadComponentParams,
     CanFindConsumerTrait,
     CanRenderTy,
-    CanNameItem
+    CanNameTrait
 )]
 #[use_type(
     HasDefIdType.DefId,
@@ -76,7 +76,7 @@ pub fn core_provider_hint(&self, parent: TraitRef) -> Option<CoreProviderHint> {
     let provider_trait = slot.provider_trait;
     let consumer = || {
         let consumer = self.consumer_trait_of(provider_trait, None)?;
-        Some(self.item_name(consumer))
+        Some(self.trait_name(consumer))
     };
     match self.core_provider(slot.provider)? {
         CoreProvider::UseField => {

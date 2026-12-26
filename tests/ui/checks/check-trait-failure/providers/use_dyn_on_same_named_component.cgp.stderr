@@ -1,14 +1,14 @@
-error[E0277]: [CGP-E001] `UseDyn<Symbol!("measurer")>` is not a provider of `Measurer`
+error[E0277]: [CGP-E001] `UseDyn<Symbol!("measurer")>` is not a provider of `metric::Measurer`
   --> src/main.rs:45:9
    |
 45 |         metric::MeasurerComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E115] `UseDyn<Symbol!("measurer")>` is not a provider of `Measurer`
+   = note: root cause: [CGP-E115] `UseDyn<Symbol!("measurer")>` is not a provider of `metric::Measurer`
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanMeasure` for context `App`
-             └─ [CGP-E102] provider trait `Measurer` required of provider `UseDyn<Symbol!("measurer")>` with context `App`
-               └─ [CGP-E115] `UseDyn<Symbol!("measurer")>` is not a provider of `Measurer`
-   = help: add `#[derive_dyn]` to `CanMeasure`
+             [CGP-E101] consumer trait impl `metric::CanMeasure` for context `App`
+             └─ [CGP-E102] provider trait `metric::Measurer` required of provider `UseDyn<Symbol!("measurer")>` with context `App`
+               └─ [CGP-E115] `UseDyn<Symbol!("measurer")>` is not a provider of `metric::Measurer`
+   = help: add `#[derive_dyn]` to `metric::CanMeasure`
 
 For more information about this error, try `rustc --explain E0277`.

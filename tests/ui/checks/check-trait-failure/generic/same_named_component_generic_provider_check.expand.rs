@@ -2,7 +2,7 @@
 //! A provider check of a generic context, for a component that shares its name with another one.
 //!
 //! The walk leaves a check with a type parameter to the text rewrite, so rustc's headline stays.
-//! The note that names the provider trait behind the key leaves its module out.
+//! The note names the provider trait `metric::Measurer` behind the key.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

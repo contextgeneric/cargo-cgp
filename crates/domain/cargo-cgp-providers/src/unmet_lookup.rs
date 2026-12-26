@@ -44,15 +44,6 @@ pub trait CanReadUnmetLookup {
     ) -> Option<UnmetLookup>;
 }
 
-/// Naming the trait of an obligation.
-#[cgp_component(TraitNamer)]
-#[use_type(HasTraitRefType.TraitRef)]
-pub trait CanNameTrait {
-    /// The name of the trait of `obligation` as its declaration writes it, without its path and its
-    /// arguments, also where `obligation` holds a type that is not known.
-    fn trait_name(&self, obligation: TraitRef) -> String;
-}
-
 /// Finding the arguments for which a provider implements its trait, when they are not the wanted
 /// ones.
 #[cgp_component(OtherArgumentsFinder)]

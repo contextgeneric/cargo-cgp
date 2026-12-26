@@ -81,7 +81,8 @@ pub use impl_header::{
 };
 pub use import_path::{CanFindImportPath, ImportPathFinder, ImportPathFinderComponent};
 pub use item_name::{
-    CanNameItem, CanNameType, ItemNamer, ItemNamerComponent, TypeNamer, TypeNamerComponent,
+    CanNameItem, CanNameTrait, CanNameType, ItemNamer, ItemNamerComponent, TraitNamer,
+    TraitNamerComponent, TypeNamer, TypeNamerComponent,
 };
 pub use key::{
     CanDescribeKey, CanDescribeKeyByOwnName, KeyDescriber, KeyDescriberComponent,

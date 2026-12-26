@@ -28,9 +28,9 @@ use cargo_cgp_facts::{
     PathSplitterComponent, ProjectionResolverComponent, ProviderContextReaderComponent,
     ProviderTraitFinderComponent, RedirectReaderComponent, RedirectRecognizerComponent,
     SourceTextReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
-    TraitParamListerComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
-    TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
-    WiringEntryListerComponent,
+    TraitNamerComponent, TraitParamListerComponent, TraitRefReaderComponent,
+    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent,
+    TypeParamNamerComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_rustc_bodies::ReadCallsFromHir;
@@ -41,9 +41,9 @@ use cargo_cgp_rustc_components::{
 };
 use cargo_cgp_rustc_dispatch_walks::{ReadFirstVariant, ReadWalkName};
 use cargo_cgp_rustc_handle::{
-    BindBound, NameItemByDefId, NameParamByKind, NameTypeByDefinition, ReadBoundParts,
-    ReadContextArgument, ReadDefSpan, ReadRangeOfSpan, ReadSourceMap, ReadTraitGenerics,
-    RecognizeParamByKind,
+    BindBound, NameItemByDefId, NameParamByKind, NameTraitByPath, NameTypeByDefinition,
+    ReadBoundParts, ReadContextArgument, ReadDefSpan, ReadRangeOfSpan, ReadSourceMap,
+    ReadTraitGenerics, RecognizeParamByKind,
 };
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
@@ -146,6 +146,7 @@ delegate_components! {
         RedirectRecognizerComponent: RecognizeRedirectLookup,
         TyPrinterComponent: PrintErasedTy,
         OwnNameTyPrinterComponent: PrintTyTrimmed,
+        TraitNamerComponent: NameTraitByPath,
         TypeNamerComponent: NameTypeByDefinition,
         KeyDescriberComponent: DescribeKeyByShortestPath,
         MacroImplRecognizerComponent: RecognizeByExpansion,
@@ -215,6 +216,7 @@ check_components! {
         RedirectRecognizerComponent,
         TyPrinterComponent,
         OwnNameTyPrinterComponent,
+        TraitNamerComponent,
         TypeNamerComponent,
         KeyDescriberComponent,
         MacroImplRecognizerComponent,

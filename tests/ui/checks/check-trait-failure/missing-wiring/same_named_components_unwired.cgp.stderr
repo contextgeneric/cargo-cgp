@@ -8,7 +8,9 @@ error[E0277]: [CGP-E001] missing wiring for `MeasurerComponent` on `App`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanReport` for context `App`
              └─ [CGP-E102] provider trait impl `Reporter` with context `App` for provider `ReportBoth`
-               └─ [CGP-E101] consumer trait impl `CanMeasure` for context `App`
+               ├─ [CGP-E101] consumer trait impl `metric::CanMeasure` for context `App`
+               │ └─ [CGP-E113] missing wiring for `MeasurerComponent` on `App`
+               └─ [CGP-E101] consumer trait impl `imperial::CanMeasure` for context `App`
                  └─ [CGP-E113] missing wiring for `MeasurerComponent` on `App`
    = help: wire `MeasurerComponent` to a provider in the wiring of `App`
 

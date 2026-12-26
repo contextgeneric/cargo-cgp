@@ -9,8 +9,9 @@ use cargo_cgp_facts::{
     AbstractTypeReader, AbstractTypeReaderComponent, ConsumerTraitFinder,
     ConsumerTraitFinderComponent, DefIdTypeProviderComponent, HasDefIdType, HasTraitRefType,
     HasTyType, ItemNamer, ItemNamerComponent, ProjectionResolver, ProjectionResolverComponent,
-    SymbolDecoder, SymbolDecoderComponent, TraitRefTypeProviderComponent, TyPrinter,
-    TyPrinterComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
+    SymbolDecoder, SymbolDecoderComponent, TraitNamer, TraitNamerComponent,
+    TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyTypeProviderComponent,
+    TypeNamer, TypeNamerComponent,
 };
 use cargo_cgp_partial::{
     HasPartialReadType, Marker, PartialKind, PartialMembers, PartialRead, PartialReader,
@@ -165,6 +166,14 @@ impl ItemNamer {
 }
 
 #[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl TraitNamer {
+    fn trait_name(&self, trait_did: DefId) -> String {
+        trait_did.to_owned()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
 #[use_type(HasTyType.{Ty = TestTy})]
 impl TyPrinter {
     fn print_ty(&self, ty: Ty) -> String {
@@ -259,7 +268,7 @@ delegate_components! {
             PartialReaderComponent,
             SymbolDecoderComponent,
             ConsumerTraitFinderComponent,
-            ItemNamerComponent,
+            ItemNamerComponent, TraitNamerComponent,
             TyPrinterComponent,
             BoundPrinterComponent,
             TypeNamerComponent,

@@ -1,4 +1,4 @@
-error[E0271]: [CGP-E005] abstract type `Unit` of `HasUnitType` on `App` is `u8`, but `u32` is required
+error[E0271]: [CGP-E005] abstract type `Unit` of `imperial::HasUnitType` on `App` is `u8`, but `u32` is required
   --> src/main.rs:55:9
    |
 55 |         ReporterComponent,
@@ -7,7 +7,7 @@ error[E0271]: [CGP-E005] abstract type `Unit` of `HasUnitType` on `App` is `u8`,
    = note: this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanReport` for context `App`
              └─ [CGP-E102] provider trait impl `Reporter` with context `App` for provider `ReportBoth`
-               └─ [CGP-E116] abstract type `Unit` of `HasUnitType` on `App` is `u8`, but `u32` is required
+               └─ [CGP-E116] abstract type `Unit` of `imperial::HasUnitType` on `App` is `u8`, but `u32` is required
    = help: wire `UnitTypeProviderComponent` to `UseType<u32>` in the wiring for `App`, or change the provider to work with `u8`
 
 For more information about this error, try `rustc --explain E0271`.

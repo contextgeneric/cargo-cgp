@@ -2,7 +2,7 @@
 
 use cargo_cgp_facts::{
     ComponentKeyReaderComponent, ComponentParamsReaderComponent, ConsumerTraitFinderComponent,
-    DefIdTypeProviderComponent, ItemNamerComponent, ObligationTypeProviderComponent,
+    DefIdTypeProviderComponent, ObligationTypeProviderComponent, TraitNamerComponent,
     TraitRefTypeProviderComponent, TyRendererComponent, TyTypeProviderComponent,
     WiringEntryListerComponent,
 };
@@ -10,17 +10,17 @@ use cargo_cgp_providers::{
     AdapterReaderComponent, CoreProviderReaderComponent, ImplMatcherComponent, JudgeEachArgument,
     KeyMatcherComponent, OtherArgumentsFinderComponent, ProvidedTraitFinderComponent,
     ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
-    ProviderSlotReaderComponent, SlotCheckerComponent, TraitNamerComponent,
-    UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
+    ProviderSlotReaderComponent, SlotCheckerComponent, UnmetLookupReaderComponent,
+    WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_components::{
     ReadProviderBlanket, ReadProviderGenerics, SearchConsumerBlankets,
 };
-use cargo_cgp_rustc_handle::NameItemByDefId;
+use cargo_cgp_rustc_handle::NameTraitByPath;
 use cargo_cgp_rustc_providers::{
-    AskWithProvider, CompareKeyDefinitions, MatchOneArgument, NameTraitOfObligation,
-    ReadAdaptingImpls, ReadDelegateBound, ReadIsProviderFor, ReadKnownObligation,
-    ReadUnexpandedImpl, RecognizeByDefinition, SearchEveryTrait, SearchProviderForImpls,
+    AskWithProvider, CompareKeyDefinitions, MatchOneArgument, ReadAdaptingImpls, ReadDelegateBound,
+    ReadIsProviderFor, ReadKnownObligation, ReadUnexpandedImpl, RecognizeByDefinition,
+    SearchEveryTrait, SearchProviderForImpls,
 };
 use cargo_cgp_rustc_render::RenderTyWithMacros;
 pub use cargo_cgp_rustc_testing::trait_named;
@@ -48,7 +48,7 @@ delegate_components! {
         ConsumerTraitFinderComponent: SearchConsumerBlankets,
         CoreProviderReaderComponent: RecognizeByDefinition,
         ImplMatcherComponent: MatchOneArgument,
-        ItemNamerComponent: NameItemByDefId,
+        TraitNamerComponent: NameTraitByPath,
         KeyMatcherComponent: CompareKeyDefinitions,
         OtherArgumentsFinderComponent: JudgeEachArgument,
         ProvidedTraitFinderComponent: SearchEveryTrait,
@@ -60,7 +60,6 @@ delegate_components! {
         WiringEntryListerComponent: ListEntriesFromImpls,
         WrittenDelegateReaderComponent: ReadUnexpandedImpl,
         UnmetLookupReaderComponent: ReadDelegateBound,
-        TraitNamerComponent: NameTraitOfObligation,
     }
 }
 

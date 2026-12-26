@@ -1,9 +1,9 @@
-error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context `Person` never resolves, because the lookup leads back to itself
+error[E0275]: [CGP-E020] the wiring for the consumer trait `greeting::CanGreet` on context `Person` never resolves, because the lookup leads back to itself
   --> src/main.rs:40:12
    |
 40 |     Person.greet();
    |            ^^^^^
    |
-   = help: wire a provider in place of `UseContext`, which provides `Greeter` for `Person` by requiring `CanGreet` on `Person` again
+   = help: wire a provider in place of `UseContext`, which provides `Greeter` for `Person` by requiring `greeting::CanGreet` on `Person` again
 
 For more information about this error, try `rustc --explain E0275`.

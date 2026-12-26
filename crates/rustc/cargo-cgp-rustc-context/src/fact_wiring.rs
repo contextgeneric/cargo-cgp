@@ -33,8 +33,8 @@ use cargo_cgp_providers::{
     AdapterReaderComponent, CoreProviderReaderComponent, ImplMatcherComponent, JudgeEachArgument,
     KeyMatcherComponent, OtherArgumentsFinderComponent, ProvidedTraitFinderComponent,
     ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
-    ProviderSlotReaderComponent, SlotCheckerComponent, TraitNamerComponent,
-    UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
+    ProviderSlotReaderComponent, SlotCheckerComponent, UnmetLookupReaderComponent,
+    WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
 use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
@@ -55,9 +55,9 @@ use cargo_cgp_rustc_fields::{
 };
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_providers::{
-    AskWithProvider, CompareKeyDefinitions, MatchOneArgument, NameTraitOfObligation,
-    ReadAdaptingImpls, ReadDelegateBound, ReadIsProviderFor, ReadKnownObligation,
-    ReadUnexpandedImpl, RecognizeByDefinition, SearchEveryTrait, SearchProviderForImpls,
+    AskWithProvider, CompareKeyDefinitions, MatchOneArgument, ReadAdaptingImpls, ReadDelegateBound,
+    ReadIsProviderFor, ReadKnownObligation, ReadUnexpandedImpl, RecognizeByDefinition,
+    SearchEveryTrait, SearchProviderForImpls,
 };
 use cargo_cgp_rustc_render::RenderTyWithMacros;
 use cargo_cgp_rustc_wiring::{
@@ -111,7 +111,6 @@ delegate_components! {
         ProvidedTraitFinderComponent: SearchEveryTrait,
         CoreProviderReaderComponent: RecognizeByDefinition,
         UnmetLookupReaderComponent: ReadDelegateBound,
-        TraitNamerComponent: NameTraitOfObligation,
         PathRendererComponent: SpellPathCons,
         SegmentComparerComponent: CompareWithoutLifetimes,
         NamespaceJoinReaderComponent: ReadBoundOfJoin,
@@ -172,7 +171,6 @@ check_components! {
         ProvidedTraitFinderComponent,
         CoreProviderReaderComponent,
         UnmetLookupReaderComponent,
-        TraitNamerComponent,
         PathRendererComponent,
         SegmentComparerComponent,
         NamespaceJoinReaderComponent,

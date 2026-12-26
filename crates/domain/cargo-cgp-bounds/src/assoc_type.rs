@@ -1,8 +1,8 @@
 //! Naming the cause that an associated type is another type than the required one.
 
 use cargo_cgp_facts::{
-    CanNameItem, CanNameType, CanPrintTy, CanReadAbstractType, CanResolveProjection, HasDefIdType,
-    HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
+    CanNameItem, CanNameTrait, CanNameType, CanPrintTy, CanReadAbstractType, CanResolveProjection,
+    HasDefIdType, HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
 };
 use cgp::prelude::*;
 
@@ -69,6 +69,7 @@ pub trait CanFindDispatchedOwner {
     CanResolveProjection,
     CanReadAbstractType,
     CanNameItem,
+    CanNameTrait,
     CanNameType,
     CanPrintTy
 )]
@@ -102,7 +103,7 @@ pub fn assoc_type_mismatch(
     let component = self.abstract_type_key(trait_did);
     AssocTypeMismatch {
         assoc: self.item_name(assoc_did),
-        trait_name: self.item_name(named_trait),
+        trait_name: self.trait_name(named_trait),
         owner: self.print_ty(owner),
         // A required type can name another associated type, so what it resolves to goes beside the
         // form that the provider wrote.

@@ -1,11 +1,11 @@
 //! Two dispatched traits of one name, and a payload that implements one of them.
 //!
 //! `Square` implements `imperial::HasArea` and not `metric::HasArea`, which the call needs. The
-//! message says that `Square` does not implement `HasArea`, although it implements one of the two.
+//! message says that `Square` does not implement `metric::HasArea`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E003 CGP-E104 CGP-E105 CGP-E130
 
 use cgp::prelude::*;

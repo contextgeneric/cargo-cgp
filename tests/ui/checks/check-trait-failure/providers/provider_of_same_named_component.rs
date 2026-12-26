@@ -1,12 +1,12 @@
 //! A provider wired to a component that shares its name with the one that it provides.
 //!
 //! `MeasureFeet` provides `imperial::Measurer`, and `App` wires it under
-//! `metric::MeasurerComponent`. The message says that `MeasureFeet` is not a provider of
-//! `Measurer`, and its `help` that it provides `Measurer`.
+//! `metric::MeasurerComponent`. The message says which of the two it provides, and which one the
+//! entry needs.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E115
 
 use cgp::prelude::*;

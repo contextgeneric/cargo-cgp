@@ -6,9 +6,9 @@ error[E0277]: [CGP-E001] the trait bound `dyn imperial::DynMeasurer<App>: metric
    |
    = note: root cause: [CGP-E117] the trait bound `dyn imperial::DynMeasurer<App>: metric::DynMeasurer<App>` is not satisfied
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanMeasure` for context `App`
-             └─ [CGP-E102] provider trait impl `Measurer` with context `App` for provider `UseDyn<Symbol!("measurer")>`
+             [CGP-E101] consumer trait impl `metric::CanMeasure` for context `App`
+             └─ [CGP-E102] provider trait impl `metric::Measurer` with context `App` for provider `UseDyn<Symbol!("measurer")>`
                └─ [CGP-E117] the trait bound `dyn imperial::DynMeasurer<App>: metric::DynMeasurer<App>` is not satisfied
-   = help: the field `measurer` must hold `dyn metric::DynMeasurer<App>`, the trait `#[derive_dyn]` generates for `CanMeasure`
+   = help: the field `measurer` must hold `dyn metric::DynMeasurer<App>`, the trait `#[derive_dyn]` generates for `metric::CanMeasure`
 
 For more information about this error, try `rustc --explain E0277`.

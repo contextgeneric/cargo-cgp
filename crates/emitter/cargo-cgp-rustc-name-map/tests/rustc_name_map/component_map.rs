@@ -59,7 +59,8 @@ fn a_component_is_listed_by_the_path_of_its_key() {
 
 // Concern: two modules can each have a component of one name, and a list by the bare names would
 //   give both the traits of one.
-// Handled: a key stands under its whole path.
+// Handled: a key stands under its whole path, and its traits are named with their module, so two
+//   provider traits of one name differ too.
 #[test]
 fn two_components_of_one_name_are_kept_apart() {
     let items = "
@@ -84,8 +85,8 @@ fn two_components_of_one_name_are_kept_apart() {
             ]
         ),
         [
-            names("CanSell", "Greeter", 0),
-            names("CanVisit", "Greeter", 0),
+            names("shop::CanSell", "shop::Greeter", 0),
+            names("home::CanVisit", "home::Greeter", 0),
             None
         ]
     );

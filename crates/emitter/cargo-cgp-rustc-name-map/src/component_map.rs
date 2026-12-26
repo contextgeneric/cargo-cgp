@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_rewrite::ComponentTraitNames;
 use cargo_cgp_rustc_components::provider_blanket_marker;
-use cargo_cgp_rustc_handle::is_cgp_item;
+use cargo_cgp_rustc_handle::{is_cgp_item, trait_name};
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
@@ -108,7 +108,7 @@ fn provider_names(tcx: TyCtxt<'_>, all_traits: &[DefId]) -> HashMap<DefId, (Stri
                         // Full path, not the bare name, so same-named markers in different
                         // modules key distinct entries.
                         tcx.def_path_str(marker.did()),
-                        tcx.item_name(trait_did).to_string(),
+                        trait_name(tcx, trait_did),
                     ),
                 );
             }
@@ -139,7 +139,7 @@ fn consumer_names(
                 let trait_ref = predicate.skip_binder().trait_ref;
                 if providers.contains_key(&trait_ref.def_id) && trait_ref.self_ty() == impl_self_ty
                 {
-                    consumers.insert(trait_ref.def_id, tcx.item_name(consumer_did).to_string());
+                    consumers.insert(trait_ref.def_id, trait_name(tcx, consumer_did));
                 }
             }
         }

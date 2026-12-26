@@ -2,7 +2,10 @@
 
 use cargo_cgp_cause::HasLeafType;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::{CanPrintTy, HasTraitRefType, HasTyType};
+use cargo_cgp_facts::{
+    BoundParts, CanNameTrait, CanPrintTy, CanReadBoundParts, HasBoundPartsType, HasTraitRefType,
+    HasTyType,
+};
 use cargo_cgp_wiring::{
     CanNameMissingComponent, CanNameMissingEntry, CanNameMissingPath, WiringLeaf,
 };
@@ -11,8 +14,8 @@ use cgp::prelude::*;
 
 use crate::{
     CanDecideCoreProviderHint, CanDecideDelegateLeaf, CanFindProvidedComponents,
-    CanFindWrappingAdapters, CanNameTrait, DelegateLeafShape, HasUnmetLookupType, NotAProvider,
-    NotAProviderFix, ProviderLeaf, UnmetLookup,
+    CanFindWrappingAdapters, DelegateLeafShape, HasUnmetLookupType, NotAProvider, NotAProviderFix,
+    ProviderLeaf, UnmetLookup,
 };
 
 /// The cause that `wired`, a type that the obligation `parent` needs as a provider, is none, with
@@ -25,16 +28,18 @@ use crate::{
 #[cgp_fn(CanNameNotAProvider)]
 #[uses(
     CanPrintTy,
+    CanReadBoundParts,
     CanNameTrait,
     CanFindWrappingAdapters,
     CanFindProvidedComponents,
     CanDecideCoreProviderHint
 )]
-#[use_type(HasTyType.Ty, HasTraitRefType.TraitRef)]
+#[use_type(HasTyType.Ty, HasTraitRefType.TraitRef, HasBoundPartsType.{open BoundParts})]
 pub fn not_a_provider(&self, wired: Ty, parent: TraitRef) -> NotAProvider {
+    let BoundParts { trait_did, .. } = self.bound_parts(parent);
     NotAProvider {
         provider: self.print_ty(wired),
-        provider_trait: self.trait_name(parent),
+        provider_trait: self.trait_name(trait_did),
         fix: NotAProviderFix {
             adapters: self.wrapping_adapters(parent),
             provides: self.provided_components(parent),

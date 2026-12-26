@@ -1,7 +1,7 @@
 //! Deciding which argument a provider does not implement its trait for.
 
 use cargo_cgp_facts::{
-    CanNameItem, CanReadComponentKey, CanRenderTy, HasDefIdType, HasTraitRefType, HasTyType,
+    CanNameTrait, CanReadComponentKey, CanRenderTy, HasDefIdType, HasTraitRefType, HasTyType,
 };
 use cgp::prelude::*;
 
@@ -50,7 +50,7 @@ pub trait CanMatchImpls {
     CanReadProviderSlot,
     CanMatchImpls,
     CanRenderTy,
-    CanNameItem
+    CanNameTrait
 )]
 #[use_type(HasTraitRefType.TraitRef, HasProviderSlotType.{open ProviderSlot})]
 impl OtherArgumentsFinder {
@@ -87,7 +87,7 @@ impl OtherArgumentsFinder {
         }
         Some(ProviderForOtherArguments {
             provider: self.render_ty(slot.provider),
-            provider_trait: self.item_name(slot.provider_trait),
+            provider_trait: self.trait_name(slot.provider_trait),
             param,
             provided,
             required: self.render_ty(required),

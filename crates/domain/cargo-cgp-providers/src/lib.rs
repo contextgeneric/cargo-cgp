@@ -59,8 +59,7 @@ pub use provider_slot::{
 };
 pub use reconcile::ReconcileNotAProvider;
 pub use unmet_lookup::{
-    CanFindOtherArguments, CanNameTrait, CanReadUnmetLookup, HasUnmetLookupType,
-    OtherArgumentsFinder, OtherArgumentsFinderComponent, TraitNamer, TraitNamerComponent,
-    UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
+    CanFindOtherArguments, CanReadUnmetLookup, HasUnmetLookupType, OtherArgumentsFinder,
+    OtherArgumentsFinderComponent, UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
 };
 pub use unmet_lookup_cause::{CanNameNotAProvider, CanNameUnmetLookup};
