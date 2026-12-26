@@ -28,7 +28,7 @@ pub use definition_facts::{
     TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 pub use enclosing_definition::{EnclosingDefinition, ImportableType};
-pub use misspelling_decision::{ClassifyUseTypeMisspelling, MeantAssociatedType};
+pub use misspelling_decision::{ClassifyUseTypeMisspelling, MeantAssociatedType, imports_type};
 pub use requirement::{
     PlanUndeclaredRequirement, Requirement, UndeclaredRequirement, plan_undeclared_requirement,
     undeclared_requirement_helps,

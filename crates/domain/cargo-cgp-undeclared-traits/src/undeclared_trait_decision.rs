@@ -287,10 +287,10 @@ pub fn qualified_call_traits(&self, name: &str) -> Vec<TraitFunction> {
 }
 
 /// The bound that `#[uses(…)]` declares for the trait of `candidate` on `context`, by the `name`
-/// that the module has for the trait, with the
-/// arguments that `call` fixes, and the names of the parameters that stay in it for the reader to
-/// replace. Such a parameter is open, or its argument holds a generic parameter. `#[uses]` can name
-/// one of the impl, and not one of a method, and the two are not told apart here.
+/// that the module has for the trait, with the arguments that `call` fixes, and the names of the
+/// parameters that stay in it for the reader to replace. Such a parameter is open, or its argument
+/// holds a generic parameter. `#[uses]` can name one of the impl, and not one of a method, and the
+/// two are not told apart here.
 ///
 /// A call by a path, as `Self::format(self, 1)`, writes the receiver of a method as its first
 /// argument, and a method call does not.

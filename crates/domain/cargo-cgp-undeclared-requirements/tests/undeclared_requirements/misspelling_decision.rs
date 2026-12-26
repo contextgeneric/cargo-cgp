@@ -2,14 +2,14 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_undeclared_requirements::{
-    ClassifyUseTypeMisspelling as _, MeantAssociatedType as _, UseTypeMisspelling,
+    ClassifyUseTypeMisspelling as _, MeantAssociatedType as _, UseTypeMisspelling, imports_type,
 };
 
 use crate::undeclared_requirements::definition_cx::{Kind, ProgramCx, at, declares, shop};
 
 /// The text of the test program up to a name in its method.
 const BEFORE: &str = "                                                                                \
-                      #[cgp_impl(new GreetHello)]                               fn greet(&self) -> ";
+                      #[cgp_impl(new GreetHello)]#[use_type(HasErrorType.Eror)] fn greet(&self) -> ";
 
 /// A program whose method names `written` after `BEFORE` and `qualifier`, with the place of the
 /// name.
@@ -62,9 +62,41 @@ fn a_name_without_an_import_to_correct_is_left() {
     let mut outside = program.clone();
     outside.methods.clear();
     assert_eq!(classify(&outside, "HasErrorType"), None, "no definition");
-    let mut unread = program;
+    let mut unread = program.clone();
     unread.source = None;
     assert_eq!(classify(&unread, "HasErrorType"), None, "no source");
+    // The path is then the program's own, as one that its macro writes around the name.
+    let mut without = program;
+    let source = without.source.expect("the source is at hand");
+    without.source = Some(source.replace("Eror)]", "Text)]").leak());
+    assert_eq!(classify(&without, "HasErrorType"), None, "no import of it");
+}
+
+// Property: a text imports a type when the arguments of a `#[use_type]` in it hold the type's name
+//   as a whole word, whatever other arguments stand there.
+#[test]
+fn an_import_names_the_type_among_its_arguments() {
+    for (text, expected) in [
+        ("#[use_type(HasErrorType.Eror)]", true),
+        ("#[use_type(HasErrorType.Eror)] fn", true),
+        (
+            "#[use_type(HasNameType.Name, HasErrorType.{Eror as E})]",
+            true,
+        ),
+        ("#[use_type(\n    HasErrorType.{open Eror},\n)]", true),
+        (
+            "#[use_type(HasNameType.Name)] #[use_type(HasErrorType.Eror)]",
+            true,
+        ),
+        ("", false),
+        ("Eror", false),
+        ("#[uses(Eror)]", false),
+        ("#[use_type(HasErrorType.Erors)]", false),
+        ("#[use_type(HasErrorType.My_Eror)]", false),
+        ("#[use_type(HasErrorType.Error)] fn eror() -> Eror", false),
+    ] {
+        assert_eq!(imports_type(text, "Eror"), expected, "`{text}`");
+    }
 }
 
 /// The type that an import of `type_name` from `trait_name` means in `program`.

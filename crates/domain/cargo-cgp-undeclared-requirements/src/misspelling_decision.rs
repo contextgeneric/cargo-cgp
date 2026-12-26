@@ -18,7 +18,9 @@ use crate::{
 /// notes point at.
 ///
 /// `None` when the program qualified the name there itself, as `<Self as Trait>::Name`, since that
-/// path is respelled where it stands, or when nothing says which type the import means.
+/// path is respelled where it stands, also inside a macro of the program's own. No `#[use_type]`
+/// before the place then [names the type](imports_type). `None` as well when nothing says which
+/// type the import means.
 #[cgp_fn]
 #[uses(
     CanReadPrecedingText,
@@ -34,7 +36,8 @@ pub fn classify_use_type_misspelling(
     trait_name: &str,
     notes: &[Span],
 ) -> Option<UseTypeMisspelling> {
-    if self.text_before(caret)?.trim_end().ends_with("::") {
+    let before = self.text_before(caret)?;
+    if before.trim_end().ends_with("::") || !imports_type(&before, type_name) {
         return None;
     }
     let alias = self.source_text(caret)?;
@@ -45,6 +48,15 @@ pub fn classify_use_type_misspelling(
         trait_name: trait_name.to_owned(),
         similar,
         alias_is_name: alias == type_name,
+    })
+}
+
+/// Whether a `#[use_type(…)]` in the source `text` has the name `type_name` among its arguments.
+pub fn imports_type(text: &str, type_name: &str) -> bool {
+    text.split("#[use_type(").skip(1).any(|rest| {
+        let arguments = rest.split(")]").next().unwrap_or_default();
+        let mut names = arguments.split(|part: char| !part.is_alphanumeric() && part != '_');
+        names.any(|name| name == type_name)
     })
 }
 

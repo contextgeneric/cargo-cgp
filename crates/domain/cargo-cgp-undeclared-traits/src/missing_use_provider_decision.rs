@@ -130,11 +130,10 @@ pub fn called_provider_trait(&self, own_trait: DefId, call: &BodyCall) -> Option
 }
 
 /// The bound that `#[use_provider(…)]` writes for the provider trait of `called`, by the name
-/// `name`, without the
-/// context, which the attribute supplies: `AreaCalculator<Shape>`. Each further parameter has the
-/// argument that `call` fixes. It may name a parameter of the impl, since the attribute stands on
-/// that impl. The names of those that stay open are given beside the bound. `leading` holds the
-/// inner provider and the context, in the impl of a provider.
+/// `name`, without the context, which the attribute supplies: `AreaCalculator<Shape>`. Each further
+/// parameter has the argument that `call` fixes. It may name a parameter of the impl, since the
+/// attribute stands on that impl. The names of those that stay open are given beside the bound.
+/// `leading` holds the inner provider and the context, in the impl of a provider.
 ///
 /// `(None, [])` when the trait takes parameters beside the context, and one of them is a lifetime
 /// or a constant, or `leading` is not given.
