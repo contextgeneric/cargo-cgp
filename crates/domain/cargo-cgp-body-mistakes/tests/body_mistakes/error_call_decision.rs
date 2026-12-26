@@ -9,7 +9,7 @@ use cargo_cgp_body_mistakes::{
 };
 
 use crate::body_mistakes::body_cx::{
-    ABSTRACT, BY_HAND, CARET, FOREIGN, HOST, ProgramCx, call, site,
+    ABSTRACT, BY_HAND, CARET, FOREIGN, HOST, ProgramCx, call, named, site,
 };
 
 /// The number of the call of `kind` that the caret is about.
@@ -74,11 +74,7 @@ fn a_call_outside_a_definition_ends_the_search() {
 #[test]
 fn an_untyped_raise_names_its_function_and_its_source() {
     for in_closure in [false, true] {
-        for (source, written) in [
-            (Some(FOREIGN), Some("written ParseIntError")),
-            (Some("?Source"), Some("written ?Source")),
-            (None, None),
-        ] {
+        for source in [Some(FOREIGN), Some("?Source"), None] {
             let place = BodySite::<ProgramCx> {
                 in_closure,
                 ..site(Some(HOST))
@@ -90,7 +86,7 @@ fn an_untyped_raise_names_its_function_and_its_source() {
             };
             let expected = UntypedRaise {
                 function: "parse_port".to_owned(),
-                source: written.map(str::to_owned),
+                source: source.map(named),
                 wraps: false,
             };
             assert_eq!(program.classify_untyped_raise(CARET), Some(expected));
@@ -124,24 +120,24 @@ fn a_wrapped_raise_is_reported_as_one() {
 // Handled: the decision leaves the error.
 #[test]
 fn a_wrap_is_reported_on_a_foreign_error_alone() {
-    for (source, written) in [
-        (Some(FOREIGN), Some("written ParseIntError")),
-        (Some("?Source"), Some("written ?Source")),
-        (
-            Some("<?Other as cgp::HasErrorType>::cgp::Error"),
-            Some("written <?Other as cgp::HasErrorType>::cgp::Error"),
-        ),
-        (Some(ABSTRACT), None),
-        (None, None),
+    let of_other = "<?Other as cgp::HasErrorType>::cgp::Error";
+    for (source, is_reported) in [
+        (Some(FOREIGN), true),
+        (Some("?Source"), true),
+        (Some(of_other), true),
+        (Some(ABSTRACT), false),
+        (None, false),
     ] {
         let program = ProgramCx {
             calls: vec![call(1, Wrap, 12, site(Some(HOST)))],
             matched: source.map(|source| (1, source)).into_iter().collect(),
             ..ProgramCx::default()
         };
-        let expected = written.map(|source| WrapForeignError {
-            source: source.to_owned(),
-        });
+        let expected = source
+            .filter(|_| is_reported)
+            .map(|source| WrapForeignError {
+                source: named(source),
+            });
         let found = program.classify_wrap_foreign_error(CARET);
         assert_eq!(found, expected, "{source:?}");
         assert_eq!(program.classify_untyped_raise(CARET), None);

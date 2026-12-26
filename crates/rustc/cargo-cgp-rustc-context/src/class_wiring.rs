@@ -4,9 +4,9 @@
 
 use cargo_cgp_body_mistakes::{
     ErrorCallListerComponent, ErrorTraitRecognizerComponent, FormattingCheckerComponent,
-    LogFieldListerComponent, LogKeyListerComponent, LogValueCheckerComponent,
-    MatchedErrorReaderComponent, QuestionMarkListerComponent, RaisedSourceListerComponent,
-    ReturnedErrorReaderComponent, WrittenAliasReaderComponent,
+    LifetimeNamerComponent, LogFieldListerComponent, LogKeyListerComponent,
+    LogValueCheckerComponent, MatchedErrorReaderComponent, QuestionMarkListerComponent,
+    RaisedSourceListerComponent, ReturnedErrorReaderComponent, WrittenAliasReaderComponent,
 };
 use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputTraitListerComponent};
 use cargo_cgp_check_tables::{
@@ -26,9 +26,9 @@ use cargo_cgp_getters::{
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_rejected_derives::LocalEnumListerComponent;
 use cargo_cgp_rustc_body_mistakes::{
-    AskSolverForFormatting, AskSolverForLogValue, ReadAliasKind, ReadLogKeyConsts,
-    ReadLogValueCasts, ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
-    ReadTryDesugarings, RecognizeErrorTraitByCrate,
+    AskSolverForFormatting, AskSolverForLogValue, NameErasedLifetimes, ReadAliasKind,
+    ReadLogKeyConsts, ReadLogValueCasts, ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses,
+    ReadSignatureOutput, ReadTryDesugarings, RecognizeErrorTraitByCrate,
 };
 use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
 use cargo_cgp_rustc_check_tables::{
@@ -155,6 +155,7 @@ delegate_components! {
         ReturnedErrorReaderComponent: ReadSignatureOutput,
         ErrorTraitRecognizerComponent: RecognizeErrorTraitByCrate,
         RaisedSourceListerComponent: ReadRaiseClauses,
+        LifetimeNamerComponent: NameErasedLifetimes,
         LogFieldListerComponent: ReadLogValueCasts,
         LogKeyListerComponent: ReadLogKeyConsts,
         LogValueCheckerComponent: AskSolverForLogValue,
@@ -240,6 +241,7 @@ check_components! {
         ReturnedErrorReaderComponent,
         ErrorTraitRecognizerComponent,
         RaisedSourceListerComponent,
+        LifetimeNamerComponent,
         LogFieldListerComponent,
         LogKeyListerComponent,
         LogValueCheckerComponent,

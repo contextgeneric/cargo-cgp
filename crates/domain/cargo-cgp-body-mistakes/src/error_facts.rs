@@ -118,12 +118,23 @@ pub trait CanRecognizeErrorTrait {
 pub trait CanListRaisedSources {
     /// The source types of the bounds that the impl `impl_did` states by one of CGP's two traits
     /// that raise an error, in the compiler's order of the bounds, and one for each bound, so a
-    /// source can stand there twice. Lifetimes are erased, except one that the bound itself ranges
-    /// over, as in `for<'a> CanRaiseError<Misread<'a>>`. Such a source is equal to none that a body
-    /// gives.
+    /// source can stand there twice. Lifetimes are erased, also one that the bound itself ranges
+    /// over, as in `for<'a> CanRaiseError<Misread<'a>>`.
     ///
     /// The type that a bound is on does not count. A bound that only follows from another one, as
     /// from the supertrait of a trait in `#[uses]`, is not listed. A source that the bound writes
     /// as an associated type stays that associated type, whatever it stands for.
     fn raised_sources(&self, impl_did: DefId) -> Vec<Ty>;
+}
+
+/// Writing a type that borrows as a bound can.
+#[cgp_component(LifetimeNamer)]
+#[use_type(HasTyType.Ty)]
+pub trait CanNameLifetimes {
+    /// `source` with a name in place of each lifetime that was erased from it, and those names, as
+    /// `'a`, in the order of the type. `None` for a type without an erased lifetime.
+    ///
+    /// The type of an owned trait object, as `Box<dyn Error>`, borrows nothing, so its lifetime
+    /// stays out. The result is for a message alone.
+    fn with_named_lifetimes(&self, source: Ty) -> Option<(Vec<String>, Ty)>;
 }

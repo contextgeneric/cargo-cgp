@@ -5,4 +5,5 @@ pub mod log_field_decision;
 pub mod plan;
 pub mod question_mark_decision;
 pub mod signals;
+pub mod source_error;
 pub mod stages;

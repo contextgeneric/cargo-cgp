@@ -1,14 +1,12 @@
 //! The three mistakes of a `#[handle_error]` body on a foreign error that borrows from an argument.
 //!
-//! The help writes the type as `Misread<'_>`, whose `'_` is rejected at the call and in the
-//! attribute. A lifetime that the function declares works in its place, and so does a bound over
-//! every lifetime with an untyped `.raise_error()`. The tool does not find the source in such a
-//! bound, so its help for `ask_declared` names the type too.
+//! rustc rejects a type with a `'_` at the call and in the attribute. So each help calls the magic
+//! method without a type and declares the bound over every lifetime. `ask_declared` has that bound
+//! already, and its help is the call alone.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E080 CGP-E081 CGP-E082
 
 use cgp::prelude::*;

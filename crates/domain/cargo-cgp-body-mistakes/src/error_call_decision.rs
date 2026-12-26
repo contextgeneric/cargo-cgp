@@ -2,12 +2,13 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
-use cargo_cgp_facts::{CanNameItem, CanRecognizeMacroImpl, CanRenderTy, HasSpanType};
+use cargo_cgp_facts::{CanNameItem, CanRecognizeMacroImpl, HasSpanType};
 use cgp::prelude::*;
 
 use crate::{
-    BodySite, CanListErrorCalls, CanReadMatchedError, ErrorCall, ErrorCallKind, HasBodySiteType,
-    HasErrorBodyTypes, IsContextError, UntypedRaise, WrapForeignError,
+    BodySite, CanListErrorCalls, CanReadMatchedError, DescribeSource, DescribeUndeclaredSource,
+    ErrorCall, ErrorCallKind, HasBodySiteType, HasErrorBodyTypes, IsContextError, UntypedRaise,
+    WrapForeignError,
 };
 
 /// The untyped `.raise_error()` or `.raise_and_wrap_error()` at `caret` whose source type nothing
@@ -16,7 +17,12 @@ use crate::{
 /// The function is the one that holds the call through any closure, since its attribute lists the
 /// sources. The source is left out when it cannot be read.
 #[cgp_fn]
-#[uses(HostErrorCallAt, CanNameItem, CanReadMatchedError, CanRenderTy)]
+#[uses(
+    HostErrorCallAt,
+    CanNameItem,
+    CanReadMatchedError,
+    DescribeUndeclaredSource
+)]
 #[use_type(
     HasSpanType.Span,
     HasBodySiteType.{open BodySite},
@@ -33,7 +39,7 @@ pub fn classify_untyped_raise(&self, caret: Span) -> Option<UntypedRaise> {
         function: self.item_name(site.function),
         source: self
             .matched_error(call.call)
-            .map(|source| self.render_ty(source)),
+            .map(|source| self.describe_undeclared_source(source, site)),
         wraps: call.kind == ErrorCallKind::UntypedRaiseAndWrap,
     })
 }
@@ -45,7 +51,7 @@ pub fn classify_untyped_raise(&self, caret: Span) -> Option<UntypedRaise> {
 /// context's](IsContextError) already. `.wrap_error()` takes such a `Result`, so the mismatch is
 /// then another one.
 #[cgp_fn]
-#[uses(HostErrorCallAt, CanReadMatchedError, IsContextError, CanRenderTy)]
+#[uses(HostErrorCallAt, CanReadMatchedError, IsContextError, DescribeSource)]
 #[use_type(
     HasSpanType.Span,
     HasBodySiteType.{open BodySite},
@@ -59,7 +65,7 @@ pub fn classify_wrap_foreign_error(&self, caret: Span) -> Option<WrapForeignErro
         return None;
     }
     Some(WrapForeignError {
-        source: self.render_ty(source),
+        source: self.describe_source(source, site),
     })
 }
 

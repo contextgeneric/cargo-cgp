@@ -4,11 +4,12 @@ use cargo_cgp_body_mistakes::{
     BodySite, ErrorCall, ErrorCallKind, ErrorCallLister, ErrorCallListerComponent,
     ErrorTraitRecognizer, ErrorTraitRecognizerComponent, FormattingChecker,
     FormattingCheckerComponent, HasBodySiteType, HasErrorBodyTypes, HasLogFieldType,
-    HasWrittenAliasType, LogField, LogFieldLister, LogFieldListerComponent, LogKeyLister,
-    LogKeyListerComponent, LogValueChecker, LogValueCheckerComponent, MatchedErrorReader,
-    MatchedErrorReaderComponent, QuestionMark, QuestionMarkLister, QuestionMarkListerComponent,
-    RaisedSourceLister, RaisedSourceListerComponent, ReturnedErrorReader,
-    ReturnedErrorReaderComponent, WrittenAlias, WrittenAliasReader, WrittenAliasReaderComponent,
+    HasWrittenAliasType, LifetimeNamer, LifetimeNamerComponent, LogField, LogFieldLister,
+    LogFieldListerComponent, LogKeyLister, LogKeyListerComponent, LogValueChecker,
+    LogValueCheckerComponent, MatchedErrorReader, MatchedErrorReaderComponent, QuestionMark,
+    QuestionMarkLister, QuestionMarkListerComponent, RaisedBy, RaisedSourceLister,
+    RaisedSourceListerComponent, ReturnedErrorReader, ReturnedErrorReaderComponent, SourceError,
+    WrittenAlias, WrittenAliasReader, WrittenAliasReaderComponent,
 };
 use cargo_cgp_facts::{
     CallTypeProviderComponent, DefIdTypeProviderComponent, HasCallType, HasDefIdType,
@@ -63,6 +64,8 @@ pub const BY_HAND: &str = "an impl by hand";
 pub const ABSTRACT: &str = "<?Self as cgp::HasErrorType>::cgp::Error";
 /// A foreign error.
 pub const FOREIGN: &str = "ParseIntError";
+/// A foreign error that borrows.
+pub const BORROWING: &str = "Misread<'_>";
 
 /// A place in [`FUNCTION`] itself, with `impl_did` around it.
 pub fn site(impl_did: Option<&'static str>) -> BodySite<ProgramCx> {
@@ -70,6 +73,7 @@ pub fn site(impl_did: Option<&'static str>) -> BodySite<ProgramCx> {
         function: FUNCTION,
         impl_did,
         in_closure: false,
+        takes_context: true,
     }
 }
 
@@ -158,6 +162,15 @@ impl RaisedSourceLister {
         impl_did: DefId,
     ) -> Vec<Ty> {
         at(raised, impl_did).copied().collect()
+    }
+}
+
+/// Only [`BORROWING`] has a lifetime.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl LifetimeNamer {
+    fn with_named_lifetimes(&self, source: Ty) -> Option<(Vec<String>, Ty)> {
+        (source == BORROWING).then(|| (vec!["'a".to_owned()], "Misread<'a>"))
     }
 }
 
@@ -348,6 +361,14 @@ pub fn field(position: usize, ty: Option<&'static str>) -> (&'static str, LogFie
     )
 }
 
+/// The report on the source `ty` that a call can name.
+pub fn named(ty: &str) -> SourceError {
+    SourceError {
+        ty: format!("written {ty}"),
+        raised_by: RaisedBy::NamedType,
+    }
+}
+
 /// The `?` at [`CARET`] on a `Result` with `error`, in `site`.
 pub fn mark(
     site: BodySite<ProgramCx>,
@@ -371,6 +392,7 @@ delegate_components! {
             ReturnedErrorReaderComponent,
             ErrorTraitRecognizerComponent,
             RaisedSourceListerComponent,
+            LifetimeNamerComponent,
             LogFieldListerComponent,
             LogKeyListerComponent,
             LogValueCheckerComponent,

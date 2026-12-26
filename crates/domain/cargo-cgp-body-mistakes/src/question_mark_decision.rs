@@ -3,13 +3,13 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
 use cargo_cgp_facts::{
-    CanRecognizeMacroImpl, CanRenderTy, GeneratedContext, HasDefIdType, HasSpanType, HasTyType,
+    CanRecognizeMacroImpl, GeneratedContext, HasDefIdType, HasSpanType, HasTyType,
 };
 use cgp::prelude::*;
 
 use crate::{
-    BodySite, CanListQuestionMarks, CanListRaisedSources, CanReadReturnedError,
-    CanReadWrittenAlias, CanRecognizeErrorTrait, HasBodySiteType, HasErrorBodyTypes,
+    BodySite, CanListQuestionMarks, CanReadReturnedError, CanReadWrittenAlias,
+    CanRecognizeErrorTrait, DescribeSource, HasBodySiteType, HasErrorBodyTypes,
     HasWrittenAliasType, QuestionMark, QuestionMarkOnForeignError, WrittenAlias,
 };
 
@@ -27,9 +27,6 @@ use crate::{
 /// A `?` in a closure or a block returns from there, whose type only the compiler's type check
 /// gives.
 ///
-/// The error is `declared` when a bound that the impl states raises exactly that type, on whatever
-/// type the bound is. A bound over every lifetime does not count.
-///
 /// One macro of the program can write several `?`s at one place. The error is on a conversion into
 /// the error of a `Result`, so a `?` in a constant, or in a function that returns another type, is
 /// passed over.
@@ -39,8 +36,7 @@ use crate::{
     CanRecognizeMacroImpl,
     CanReadReturnedError,
     IsContextError,
-    CanListRaisedSources,
-    CanRenderTy
+    DescribeSource
 )]
 #[use_type(
     HasSpanType.Span,
@@ -66,8 +62,7 @@ pub fn classify_question_mark_on_foreign_error(
         return None;
     }
     Some(QuestionMarkOnForeignError {
-        source: self.render_ty(source),
-        declared: self.raised_sources(impl_did).contains(&source),
+        source: self.describe_source(source, site),
     })
 }
 

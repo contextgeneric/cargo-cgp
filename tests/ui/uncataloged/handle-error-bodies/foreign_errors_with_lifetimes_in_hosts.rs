@@ -1,14 +1,14 @@
 //! Errors that borrow from an argument, in functions with and without a receiver, in providers, and
 //! in a module, and two errors that borrow nothing.
 //!
-//! The help writes each borrowed type with a `'_` or a bare `&`, which rustc rejects in the bound
-//! that the call adds. The same holds for the `&'static str` of `ask_static`. The type of
-//! `ask_boxed` compiles as it stands.
+//! Each help declares the borrowed type for every lifetime, by the trait with a context for a
+//! function with a receiver and by the plain one otherwise. The tool does not tell a `&'static str`
+//! from another `&str`, and the bound over every lifetime holds for both. The type of `ask_boxed`
+//! is named at the call.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E080 CGP-E081 CGP-E082
 
 use core::error::Error as StdError;

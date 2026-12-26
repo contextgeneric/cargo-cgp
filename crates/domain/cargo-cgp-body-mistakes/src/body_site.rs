@@ -22,5 +22,9 @@ pub mod body_site_types {
         /// that a `?` there does not return from the function. The body of an `async` function is
         /// its own.
         pub in_closure: bool,
+        /// Whether the function takes the context as its first parameter, as one with a receiver
+        /// does, also in the impl of a provider. The magic methods in it raise and wrap errors by
+        /// the traits with a context.
+        pub takes_context: bool,
     }
 }

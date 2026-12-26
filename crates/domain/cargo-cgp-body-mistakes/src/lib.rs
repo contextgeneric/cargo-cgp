@@ -12,14 +12,16 @@ mod log_facts;
 mod log_field_decision;
 mod question_mark_decision;
 mod signals;
+mod source_error;
 mod written_alias;
 
 pub use body_mistake::{
     LogFieldForm, LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError,
-    PlanUntypedRaise, PlanWrapForeignError, QuestionMarkOnForeignError, UntypedRaise,
-    WrapForeignError, log_field_not_log_value_help, plan_log_field_not_log_value,
+    PlanUntypedRaise, PlanWrapForeignError, QuestionMarkOnForeignError, RaisedBy, SourceError,
+    UntypedRaise, WrapForeignError, log_field_not_log_value_help, plan_log_field_not_log_value,
     plan_question_mark_on_foreign_error, plan_untyped_raise, plan_wrap_foreign_error,
-    question_mark_on_foreign_error_help, untyped_raise_help, wrap_foreign_error_help,
+    question_mark_on_foreign_error_help, raise_bound_text, untyped_raise_help,
+    wrap_foreign_error_help,
 };
 pub use body_mistake_stages::{
     LogFieldNotLogValueStage, QuestionMarkOnForeignErrorStage, UntypedRaiseStage,
@@ -32,12 +34,13 @@ pub use code::{
 };
 pub use error_call_decision::{ClassifyUntypedRaise, ClassifyWrapForeignError, HostErrorCallAt};
 pub use error_facts::{
-    CanListErrorCalls, CanListQuestionMarks, CanListRaisedSources, CanReadMatchedError,
-    CanReadReturnedError, CanRecognizeErrorTrait, ErrorCall, ErrorCallKind, ErrorCallLister,
-    ErrorCallListerComponent, ErrorTraitRecognizer, ErrorTraitRecognizerComponent,
-    HasErrorBodyTypes, MatchedErrorReader, MatchedErrorReaderComponent, QuestionMark,
-    QuestionMarkLister, QuestionMarkListerComponent, RaisedSourceLister,
-    RaisedSourceListerComponent, ReturnedErrorReader, ReturnedErrorReaderComponent,
+    CanListErrorCalls, CanListQuestionMarks, CanListRaisedSources, CanNameLifetimes,
+    CanReadMatchedError, CanReadReturnedError, CanRecognizeErrorTrait, ErrorCall, ErrorCallKind,
+    ErrorCallLister, ErrorCallListerComponent, ErrorTraitRecognizer, ErrorTraitRecognizerComponent,
+    HasErrorBodyTypes, LifetimeNamer, LifetimeNamerComponent, MatchedErrorReader,
+    MatchedErrorReaderComponent, QuestionMark, QuestionMarkLister, QuestionMarkListerComponent,
+    RaisedSourceLister, RaisedSourceListerComponent, ReturnedErrorReader,
+    ReturnedErrorReaderComponent,
 };
 pub use log_facts::{
     CanCheckFormatting, CanCheckLogValue, CanListLogFields, CanListLogKeys, FormattingChecker,
@@ -49,6 +52,7 @@ pub use question_mark_decision::{ClassifyQuestionMarkOnForeignError, IsContextEr
 pub use signals::{
     is_log_value_bound_text, is_question_mark_conversion_text, is_untyped_raise_bound_text,
 };
+pub use source_error::{DescribeSource, DescribeUndeclaredSource};
 pub use written_alias::{
     CanReadWrittenAlias, HasWrittenAliasType, WrittenAlias, WrittenAliasReader,
     WrittenAliasReaderComponent,

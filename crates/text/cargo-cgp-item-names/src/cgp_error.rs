@@ -17,7 +17,13 @@ pub const HAS_ERROR_TYPE_TRAIT: &str = "HasErrorType";
 
 /// The traits (defined by [`CGP_ERROR_CRATE`]) whose bound declares a source type for
 /// `.raise_error()`.
-pub const RAISE_TRAITS: [&str; 2] = ["CanRaiseErrorWithContext", "CanRaiseError"];
+pub const RAISE_TRAITS: [&str; 2] = [CAN_RAISE_ERROR_WITH_CONTEXT_TRAIT, CAN_RAISE_ERROR_TRAIT];
+
+/// The one of [`RAISE_TRAITS`] whose function takes the context, for a call with a receiver.
+pub const CAN_RAISE_ERROR_WITH_CONTEXT_TRAIT: &str = "CanRaiseErrorWithContext";
+
+/// The one of [`RAISE_TRAITS`] for a call without a receiver.
+pub const CAN_RAISE_ERROR_TRAIT: &str = "CanRaiseError";
 
 /// The traits (defined by [`CGP_ERROR_CRATE`]) whose call `.wrap_error()` lowers to.
 pub const WRAP_TRAITS: [&str; 2] = ["CanWrapErrorWithContext", "CanWrapError"];

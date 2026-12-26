@@ -15,8 +15,8 @@ use cargo_cgp_body_mistakes::{
 };
 use cargo_cgp_facts::{HasCallType, HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
-    CGP_ERROR_CRATE, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT, LOG_KEYS_CONST,
-    LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
+    CGP_ERROR_CRATE, CGP_IMPL_CONTEXT_ARGUMENT, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT,
+    LOG_KEYS_CONST, LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
 };
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_exprs::{ExprTyper, local_binding};
@@ -33,7 +33,7 @@ use rustc_hir::{
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};
 use rustc_span::def_id::DefId;
-use rustc_span::{Span, Symbol, sym};
+use rustc_span::{Span, Symbol, kw, sym};
 
 /// What is around the expression `expr`: the function, through any closure, and the trait impl that
 /// it is an item of.
@@ -45,7 +45,20 @@ fn body_site<'tcx>(tcx: TyCtxt<'tcx>, expr: HirId) -> BodySite<RustcFactTypes<'t
         impl_did: enclosing_trait_impl(tcx, function)
             .filter(|&impl_did| tcx.opt_parent(function) == Some(impl_did)),
         in_closure: tcx.is_closure_like(owner) && !is_body_of_async_fn(tcx, owner),
+        takes_context: takes_context(tcx, function),
     }
+}
+
+/// Whether the first parameter of `function` is a receiver, or the context that `#[cgp_impl]`
+/// writes in place of one.
+fn takes_context(tcx: TyCtxt<'_>, function: DefId) -> bool {
+    // A constant has no parameters to read.
+    tcx.def_kind(function).is_fn_like()
+        && matches!(
+            tcx.fn_arg_idents(function).first(),
+            Some(Some(first))
+                if first.name == kw::SelfLower || first.as_str() == CGP_IMPL_CONTEXT_ARGUMENT
+        )
 }
 
 /// Whether `owner` is the coroutine that the compiler makes of the body of an `async` function.
@@ -291,7 +304,7 @@ impl<'tcx> RaisedSourceLister {
             .clauses
             .iter()
             .filter_map(|(clause, _)| clause.as_trait_clause())
-            .map(|clause| clause.skip_binder().trait_ref)
+            .map(|clause| tcx.instantiate_bound_regions_with_erased(clause).trait_ref)
             .filter(|trait_ref| is_raise_trait(tcx, trait_ref.def_id))
             .filter_map(|trait_ref| trait_ref.args.types().nth(1))
             .map(|source| tcx.erase_and_anonymize_regions(source))

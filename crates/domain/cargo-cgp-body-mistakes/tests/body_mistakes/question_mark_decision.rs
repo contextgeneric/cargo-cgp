@@ -7,7 +7,7 @@ use cargo_cgp_body_mistakes::{
 
 use crate::body_mistakes::body_cx::{
     ABSTRACT, BY_HAND, CARET, CONCRETE_PROVIDER, FOREIGN, FUNCTION, HOST, PROVIDER, ProgramCx,
-    mark, site,
+    mark, named, site,
 };
 
 /// A program whose [`FUNCTION`] returns the abstract error and has a `?` on a foreign one.
@@ -19,11 +19,10 @@ fn asking() -> ProgramCx {
     }
 }
 
-/// The report on a `?` on a `source`, which is `declared` or not.
-fn report(source: &str, declared: bool) -> QuestionMarkOnForeignError {
+/// The report on a `?` on a `source` that a call can name.
+fn report(source: &str) -> QuestionMarkOnForeignError {
     QuestionMarkOnForeignError {
-        source: format!("written {source}"),
-        declared,
+        source: named(source),
     }
 }
 
@@ -46,7 +45,7 @@ fn a_question_mark_is_reported_only_with_each_of_its_signs() {
                     };
                     let signs = (impl_did, in_closure, error, returned);
                     let expected = (signs == (Some(HOST), false, Some(FOREIGN), Some(ABSTRACT)))
-                        .then(|| report(FOREIGN, false));
+                        .then(|| report(FOREIGN));
                     let found = program.classify_question_mark_on_foreign_error(CARET);
                     assert_eq!(found, expected, "{signs:?}");
                 }
@@ -66,9 +65,9 @@ fn the_first_question_mark_at_the_caret_decides() {
     let other = mark(site(Some(HOST)), Some("String"));
     program.marks.push(other);
     let first = |program: &ProgramCx| program.classify_question_mark_on_foreign_error(CARET);
-    assert_eq!(first(&program), Some(report(FOREIGN, false)));
+    assert_eq!(first(&program), Some(report(FOREIGN)));
     program.marks.reverse();
-    assert_eq!(first(&program), Some(report("String", false)));
+    assert_eq!(first(&program), Some(report("String")));
     program.marks[0] = mark(site(Some(BY_HAND)), Some("String"));
     assert_eq!(first(&program), None);
     program.marks[0] = mark(site(Some(HOST)), None);
@@ -81,31 +80,9 @@ fn the_first_question_mark_at_the_caret_decides() {
         mark(in_constant, Some("String")),
         mark(site(Some(HOST)), Some(FOREIGN)),
     ];
-    assert_eq!(first(&program), Some(report(FOREIGN, false)));
+    assert_eq!(first(&program), Some(report(FOREIGN)));
     let found = program.classify_question_mark_on_foreign_error("another place");
     assert_eq!(found, None);
-}
-
-// Property: a source is declared exactly when a bound of the impl around the `?` raises that type.
-#[test]
-fn a_source_is_declared_by_a_bound_of_its_impl() {
-    for (raised, declared) in [
-        (vec![], false),
-        (vec![(HOST, "String")], false),
-        (vec![(BY_HAND, FOREIGN)], false),
-        (vec![(HOST, FOREIGN)], true),
-        (
-            vec![(HOST, "String"), (HOST, FOREIGN), (HOST, FOREIGN)],
-            true,
-        ),
-    ] {
-        let program = ProgramCx {
-            raised: raised.clone(),
-            ..asking()
-        };
-        let found = program.classify_question_mark_on_foreign_error(CARET);
-        assert_eq!(found, Some(report(FOREIGN, declared)), "{raised:?}");
-    }
 }
 
 // Property: an error is the context's exactly when it is an associated type of the impl's context

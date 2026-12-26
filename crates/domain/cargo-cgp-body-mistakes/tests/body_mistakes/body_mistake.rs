@@ -5,11 +5,28 @@
 //! hand-built values. The decisions fill the models in from the body.
 
 use cargo_cgp_body_mistakes::{
-    LogFieldForm, LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
-    log_field_not_log_value_help, plan_log_field_not_log_value,
+    LogFieldForm, LogFieldNotLogValue, QuestionMarkOnForeignError, RaisedBy, SourceError,
+    UntypedRaise, WrapForeignError, log_field_not_log_value_help, plan_log_field_not_log_value,
     plan_question_mark_on_foreign_error, plan_untyped_raise, plan_wrap_foreign_error,
-    question_mark_on_foreign_error_help, untyped_raise_help, wrap_foreign_error_help,
+    question_mark_on_foreign_error_help, raise_bound_text, untyped_raise_help,
+    wrap_foreign_error_help,
 };
+
+/// The source `ParseIntError`, which `raised_by` makes a magic method raise.
+fn parse_int_error(raised_by: RaisedBy) -> SourceError {
+    SourceError {
+        ty: "ParseIntError".to_owned(),
+        raised_by,
+    }
+}
+
+/// A source that borrows, with the bound that it needs.
+fn misread() -> SourceError {
+    SourceError {
+        ty: "Misread<'_>".to_owned(),
+        raised_by: RaisedBy::BoundOverLifetimes("for<'a> CanRaiseError<Misread<'a>>".to_owned()),
+    }
+}
 
 // Property: a `?` on a foreign error names the error, and its help raises it with the magic
 //   method, typed when the impl declares no raise bound for the source, since an untyped call
@@ -17,8 +34,7 @@ use cargo_cgp_body_mistakes::{
 #[test]
 fn question_mark_on_foreign_error_raises_the_error_typed_when_undeclared() {
     let declared = QuestionMarkOnForeignError {
-        source: "ParseIntError".to_owned(),
-        declared: true,
+        source: parse_int_error(RaisedBy::DeclaredBound),
     };
     assert_eq!(
         plan_question_mark_on_foreign_error(&declared),
@@ -29,8 +45,7 @@ fn question_mark_on_foreign_error_raises_the_error_typed_when_undeclared() {
         "raise it with `.raise_error()?`, a magic method of `#[handle_error]`",
     );
     let undeclared = QuestionMarkOnForeignError {
-        source: "ParseIntError".to_owned(),
-        declared: false,
+        source: parse_int_error(RaisedBy::NamedType),
     };
     assert_eq!(
         question_mark_on_foreign_error_help(&undeclared),
@@ -44,7 +59,7 @@ fn question_mark_on_foreign_error_raises_the_error_typed_when_undeclared() {
 fn untyped_raise_names_the_source_or_a_placeholder() {
     let read = UntypedRaise {
         function: "parse_level".to_owned(),
-        source: Some("ParseIntError".to_owned()),
+        source: Some(parse_int_error(RaisedBy::NamedType)),
         wraps: false,
     };
     assert_eq!(
@@ -68,12 +83,72 @@ fn untyped_raise_names_the_source_or_a_placeholder() {
     );
 }
 
+// Property: for a source that borrows, each help declares the bound over its lifetimes and calls
+//   the magic method without a type, while the header names the type as it is.
+#[test]
+fn a_source_that_borrows_is_declared_by_a_bound() {
+    let question = QuestionMarkOnForeignError { source: misread() };
+    assert_eq!(
+        plan_question_mark_on_foreign_error(&question),
+        "[CGP-E080] `?` cannot convert a `Misread<'_>` into the context's abstract `Error`",
+    );
+    assert_eq!(
+        question_mark_on_foreign_error_help(&question),
+        "raise it with `.raise_error()?`, a magic method of `#[handle_error]`, and declare the type \
+         for every lifetime, as `#[uses(for<'a> CanRaiseError<Misread<'a>>)]`",
+    );
+    for wraps in [false, true] {
+        let raise = UntypedRaise {
+            function: "ask".to_owned(),
+            source: Some(misread()),
+            wraps,
+        };
+        assert_eq!(
+            untyped_raise_help(&raise),
+            "declare the type for every lifetime, as `#[uses(for<'a> CanRaiseError<Misread<'a>>)]`",
+        );
+    }
+    let wrap = WrapForeignError { source: misread() };
+    assert_eq!(
+        wrap_foreign_error_help(&wrap),
+        "raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error(…)`, \
+         and declare the type for every lifetime, as `#[uses(for<'a> CanRaiseError<Misread<'a>>)]`",
+    );
+}
+
+// Property: a `.wrap_error()` on a source that a bound declares becomes a call without a type.
+#[test]
+fn a_declared_source_is_wrapped_without_its_type() {
+    let wrap = WrapForeignError {
+        source: parse_int_error(RaisedBy::DeclaredBound),
+    };
+    assert_eq!(
+        wrap_foreign_error_help(&wrap),
+        "raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error(…)`",
+    );
+}
+
+// Property: the bound ranges over each lifetime, by the trait that fits the function.
+#[test]
+fn a_raise_bound_ranges_over_each_lifetime() {
+    let one = ["'a".to_owned()];
+    let two = ["'a".to_owned(), "'b".to_owned()];
+    assert_eq!(
+        raise_bound_text(&one, "&'a str", true),
+        "for<'a> CanRaiseErrorWithContext<&'a str>",
+    );
+    assert_eq!(
+        raise_bound_text(&two, "Pair<'a, 'b>", false),
+        "for<'a, 'b> CanRaiseError<Pair<'a, 'b>>",
+    );
+}
+
 // Property: an untyped `.raise_and_wrap_error()` is named so, and its help keeps the message.
 #[test]
 fn untyped_raise_and_wrap_keeps_its_message() {
     let mistake = UntypedRaise {
         function: "parse_level".to_owned(),
-        source: Some("ParseIntError".to_owned()),
+        source: Some(parse_int_error(RaisedBy::NamedType)),
         wraps: true,
     };
     assert_eq!(
@@ -93,7 +168,7 @@ fn untyped_raise_and_wrap_keeps_its_message() {
 #[test]
 fn wrap_error_on_foreign_error_raises_and_wraps_it() {
     let mistake = WrapForeignError {
-        source: "ParseIntError".to_owned(),
+        source: parse_int_error(RaisedBy::NamedType),
     };
     assert_eq!(
         plan_wrap_foreign_error(&mistake),

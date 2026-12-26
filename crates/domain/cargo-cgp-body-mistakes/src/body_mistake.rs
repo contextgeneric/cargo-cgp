@@ -3,6 +3,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
+use cargo_cgp_item_names::{CAN_RAISE_ERROR_TRAIT, CAN_RAISE_ERROR_WITH_CONTEXT_TRAIT};
 use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cgp::prelude::*;
 
@@ -11,14 +12,33 @@ use crate::code::{
     WRAP_ERROR_ON_FOREIGN_ERROR,
 };
 
+/// A foreign error, which the context's trait has to raise.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SourceError {
+    /// The type, e.g. `ParseIntError`.
+    pub ty: String,
+    /// How a magic method comes to raise it.
+    pub raised_by: RaisedBy,
+}
+
+/// How a magic method comes to raise a source error.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RaisedBy {
+    /// The impl declares a raise bound for the source, so a call without a type resolves.
+    DeclaredBound,
+    /// The call or the attribute can name the type.
+    NamedType,
+    /// The source borrows, and a type at the call or in the attribute cannot leave a lifetime out.
+    /// The function has to declare this bound, e.g. `for<'a> CanRaiseError<Misread<'a>>`, and call
+    /// the method without a type.
+    BoundOverLifetimes(String),
+}
+
 /// `[CGP-E080]`: `?` on a `Result` whose error is the foreign `source`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuestionMarkOnForeignError {
-    /// The error type the `?` cannot convert, e.g. `ParseIntError`.
-    pub source: String,
-    /// Whether the impl declares a raise bound for `source`, so an untyped `.raise_error()`
-    /// resolves.
-    pub declared: bool,
+    /// The error that the `?` cannot convert.
+    pub source: SourceError,
 }
 
 /// `[CGP-E081]`: an untyped `.raise_error()` or `.raise_and_wrap_error()` whose source type nothing
@@ -28,8 +48,8 @@ pub struct UntypedRaise {
     /// The function or method whose body holds the call, e.g. `parse_level`, or the constant whose
     /// value does.
     pub function: String,
-    /// The receiver's error type, when the tool reads it.
-    pub source: Option<String>,
+    /// The receiver's error, when the tool reads its type. No bound declares it.
+    pub source: Option<SourceError>,
     /// Whether the call also wraps the error, as `.raise_and_wrap_error()` does.
     pub wraps: bool,
 }
@@ -37,8 +57,8 @@ pub struct UntypedRaise {
 /// `[CGP-E082]`: `.wrap_error()` on a `Result` whose error is the foreign `source`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WrapForeignError {
-    /// The error type the `Result` holds, e.g. `ParseIntError`.
-    pub source: String,
+    /// The error that the `Result` holds.
+    pub source: SourceError,
 }
 
 /// `[CGP-E083]`: a log field whose type is not a `LogValue`.
@@ -81,7 +101,7 @@ pub fn plan_question_mark_on_foreign_error(mistake: &QuestionMarkOnForeignError)
     format!(
         "[{QUESTION_MARK_ON_FOREIGN_ERROR}] `?` cannot convert a `{}` into the context's abstract \
          `Error`",
-        mistake.source
+        mistake.source.ty
     )
 }
 
@@ -89,14 +109,38 @@ pub fn plan_question_mark_on_foreign_error(mistake: &QuestionMarkOnForeignError)
 /// method it uses, so it holds whether or not the body already carries the attribute, as each of a
 /// body mistake's helps does.
 pub fn question_mark_on_foreign_error_help(mistake: &QuestionMarkOnForeignError) -> String {
-    let QuestionMarkOnForeignError { source, declared } = mistake;
-    // An untyped `.raise_error()` would fail next without a declared source.
-    let call = if *declared {
-        ".raise_error()?".to_owned()
-    } else {
-        format!(".raise_error::<{source}>()?")
+    let source = &mistake.source;
+    let call = match source.raised_by {
+        // An untyped `.raise_error()` would fail next without a declared source.
+        RaisedBy::NamedType => format!(".raise_error::<{}>()?", source.ty),
+        RaisedBy::DeclaredBound | RaisedBy::BoundOverLifetimes(_) => ".raise_error()?".to_owned(),
     };
-    format!("raise it with `{call}`, a magic method of `#[handle_error]`")
+    format!(
+        "raise it with `{call}`, a magic method of `#[handle_error]`{}",
+        declare_bound_text(source)
+    )
+}
+
+/// The end of a `help` that says to declare the bound over the lifetimes of `source`, or an empty
+/// text when it needs none.
+fn declare_bound_text(source: &SourceError) -> String {
+    match &source.raised_by {
+        RaisedBy::BoundOverLifetimes(bound) => {
+            format!(", and declare the type for every lifetime, as `#[uses({bound})]`")
+        }
+        RaisedBy::DeclaredBound | RaisedBy::NamedType => String::new(),
+    }
+}
+
+/// The bound by which a context raises the source `ty`, over each of `lifetimes`, as
+/// `for<'a> CanRaiseErrorWithContext<Misread<'a>>` for a function that takes the context.
+pub fn raise_bound_text(lifetimes: &[String], ty: &str, takes_context: bool) -> String {
+    let trait_name = if takes_context {
+        CAN_RAISE_ERROR_WITH_CONTEXT_TRAIT
+    } else {
+        CAN_RAISE_ERROR_TRAIT
+    };
+    format!("for<{}> {trait_name}<{ty}>", lifetimes.join(", "))
 }
 
 /// The coded header that replaces rustc's message for an untyped `.raise_error()`.
@@ -114,7 +158,14 @@ pub fn plan_untyped_raise(mistake: &UntypedRaise) -> String {
 
 /// The `help` that names the fixes for an untyped `.raise_error()`.
 pub fn untyped_raise_help(mistake: &UntypedRaise) -> String {
-    let source = mistake.source.as_deref().unwrap_or("E");
+    if let Some(SourceError {
+        raised_by: RaisedBy::BoundOverLifetimes(bound),
+        ..
+    }) = &mistake.source
+    {
+        return format!("declare the type for every lifetime, as `#[uses({bound})]`");
+    }
+    let source = mistake.source.as_ref().map_or("E", |source| &source.ty);
     let call = if mistake.wraps {
         format!(".raise_and_wrap_error::<{source}>(…)")
     } else {
@@ -131,16 +182,22 @@ pub fn plan_wrap_foreign_error(mistake: &WrapForeignError) -> String {
     format!(
         "[{WRAP_ERROR_ON_FOREIGN_ERROR}] `.wrap_error()` wraps the context's abstract `Error`, but \
          this `Result` holds a `{}`",
-        mistake.source
+        mistake.source.ty
     )
 }
 
 /// The `help` that names the fix for `.wrap_error()` on a foreign error.
 pub fn wrap_foreign_error_help(mistake: &WrapForeignError) -> String {
+    let source = &mistake.source;
+    let call = match source.raised_by {
+        RaisedBy::NamedType => format!(".raise_and_wrap_error::<{}>(…)", source.ty),
+        RaisedBy::DeclaredBound | RaisedBy::BoundOverLifetimes(_) => {
+            ".raise_and_wrap_error(…)".to_owned()
+        }
+    };
     format!(
-        "raise and wrap it in one call: replace `.wrap_error(…)` with \
-         `.raise_and_wrap_error::<{}>(…)`",
-        mistake.source
+        "raise and wrap it in one call: replace `.wrap_error(…)` with `{call}`{}",
+        declare_bound_text(source)
     )
 }
 

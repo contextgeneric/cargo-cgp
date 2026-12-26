@@ -3,8 +3,9 @@
 use cargo_cgp_body_mistakes::{
     BodySite, CanCheckFormatting as _, CanCheckLogValue as _, CanListErrorCalls as _,
     CanListLogFields as _, CanListLogKeys as _, CanListQuestionMarks as _,
-    CanListRaisedSources as _, CanReadMatchedError as _, CanReadReturnedError as _,
-    CanReadWrittenAlias as _, CanRecognizeErrorTrait as _, ErrorCallKind, WrittenAlias,
+    CanListRaisedSources as _, CanNameLifetimes as _, CanReadMatchedError as _,
+    CanReadReturnedError as _, CanReadWrittenAlias as _, CanRecognizeErrorTrait as _,
+    ErrorCallKind, WrittenAlias,
 };
 use cargo_cgp_facts::CanNameItem as _;
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
@@ -361,8 +362,8 @@ fn impl_of(cx: ReaderCx<'_>, trait_name: &str) -> DefId {
 }
 
 // Property: the sources are those of the impl's own bounds by CGP's two traits, one for each bound.
-//   A supertrait's is not listed, and an associated type stays one. A lifetime is erased unless the
-//   bound itself ranges over it.
+//   A supertrait's is not listed, and an associated type stays one. Every lifetime is erased, one
+//   that the bound ranges over included.
 #[test]
 fn an_impl_raises_the_sources_of_its_own_bounds() {
     let items = "
@@ -386,7 +387,7 @@ fn an_impl_raises_the_sources_of_its_own_bounds() {
             ("&str", false),
             ("<u16 as FromStr>::Err", false),
             ("String", false),
-            ("&u8", true),
+            ("&u8", false),
         ];
         assert_eq!(found, expected.map(|(of, bound)| (of.to_owned(), bound)));
     });
@@ -659,5 +660,83 @@ fn a_type_is_read_as_the_program_writes_it() {
         let output = output.instantiate_identity().skip_norm_wip().output();
         let found = cx.written_alias(output.skip_binder());
         assert!(matches!(found, Some(WrittenAlias::<ReaderCx<'_>>::Other)));
+    });
+}
+
+// Property: each lifetime that was erased from a type has a name of its own, in the order of the
+//   type, apart from that of a trait object. A type without one is left.
+// Concern: a function pointer binds lifetimes itself.
+// Handled: only an erased one is named.
+#[test]
+fn the_erased_lifetimes_of_a_type_are_named() {
+    let items = "pub struct Two<'a, 'b>(pub &'a str, pub &'b str);";
+    for (alias, expected) in [
+        ("Subject<'a> = &'a str", Some((vec!["'a"], "&'a str"))),
+        ("Subject = &'static str", Some((vec!["'a"], "&'a str"))),
+        (
+            "Subject<'x> = Two<'x, 'x>",
+            Some((vec!["'a", "'b"], "Two<'a, 'b>")),
+        ),
+        (
+            "Subject<'x> = Option<Vec<&'x u8>>",
+            Some((vec!["'a"], "std::option::Option<std::vec::Vec<&'a u8>>")),
+        ),
+        ("Subject = Box<dyn core::fmt::Debug>", None),
+        ("Subject = fn(&u8) -> &u8", None),
+        ("Subject = String", None),
+    ] {
+        with_subject(items, alias, |cx, ty, _| {
+            let erased = cx.tcx.erase_and_anonymize_regions(ty);
+            let found = cx.with_named_lifetimes(erased);
+            let found = found.map(|(names, ty)| (names, ty.to_string()));
+            let expected = expected.map(|(names, ty)| {
+                (
+                    names.into_iter().map(str::to_owned).collect(),
+                    ty.to_owned(),
+                )
+            });
+            assert_eq!(found, expected, "`{alias}`");
+        });
+    }
+}
+
+// Property: a function takes the context when it has a receiver, also in a provider, where
+//   `#[cgp_impl]` renames it, and not when its first parameter is another one.
+#[test]
+fn a_function_with_a_receiver_takes_the_context() {
+    let items = "
+        use core::num::ParseIntError;
+        type Port = Result<u16, ParseIntError>;
+        #[cgp_component(PortParser)]
+        pub trait CanParsePort {
+            fn with(&self, raw: &str) -> Port;
+            fn without(raw: &str) -> Port;
+        }
+        #[cgp_impl(new Ask)]
+        impl PortParser {
+            fn with(&self, raw: &str) -> Port { Ok(raw.parse::<u16>()/*a*/?) }
+            fn without(raw: &str) -> Port { Ok(raw.parse::<u16>()/*b*/?) }
+        }
+        #[cgp_impl(new AskNamed)]
+        impl<Context> PortParser for Context {
+            fn with(&self, raw: &str) -> Port { Ok(raw.parse::<u16>()/*c*/?) }
+            fn without(raw: &str) -> Port { Ok(raw.parse::<u16>()/*d*/?) }
+        }
+        #[cgp_fn]
+        pub fn receiver(&self, raw: &str) -> Port { Ok(raw.parse::<u16>()/*e*/?) }
+        #[cgp_fn]
+        pub fn free(raw: &str) -> Port { Ok(raw.parse::<u16>()/*f*/?) }";
+    with_items(items, |cx, source| {
+        for (mark, expected) in [
+            ("/*a*/?", true),
+            ("/*b*/?", false),
+            ("/*c*/?", true),
+            ("/*d*/?", false),
+            ("/*e*/?", true),
+            ("/*f*/?", false),
+        ] {
+            let found = cx.question_marks_at(end_of(cx, source, mark));
+            assert_eq!(found[0].site.takes_context, expected, "`{mark}`");
+        }
     });
 }

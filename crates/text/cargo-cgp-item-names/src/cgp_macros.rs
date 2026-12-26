@@ -45,6 +45,10 @@ pub const WILDCARD_PARAM: &str = "__Wildcard__";
 /// apart from a legitimate hand-written direct consumer-trait impl (`impl CanGreet for Person`).
 pub const CGP_IMPL_CONTEXT_PARAM: &str = "__Context__";
 
+/// The name that `#[cgp_impl]` gives the first argument of a provider's method, in place of the
+/// receiver that the program writes.
+pub const CGP_IMPL_CONTEXT_ARGUMENT: &str = "__context__";
+
 /// The reserved generic parameter of the lookup trait `cgp_namespace!` defines, the table a lookup
 /// runs in. The impls `cgp_namespace!` writes for its own entries are generic over it, where a
 /// `#[default_impl]` or `#[prefix]` registration names its table `__Components__`.
