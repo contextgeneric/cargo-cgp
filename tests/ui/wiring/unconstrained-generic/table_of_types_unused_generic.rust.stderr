@@ -1,0 +1,7 @@
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:32:10
+   |
+32 |         <T> String: ShowWith<T>,
+   |          ^ unconstrained type parameter
+
+For more information about this error, try `rustc --explain E0207`.

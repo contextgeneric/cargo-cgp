@@ -1,0 +1,9 @@
+error[E0119]: conflicting implementations of trait `TableA<_>` for type `String`
+  --> src/main.rs:38:9
+   |
+37 |         String: ShowText,
+   |         ------ first implementation here
+38 |         String: ShowUpper,
+   |         ^^^^^^ conflicting implementation for `String`
+
+For more information about this error, try `rustc --explain E0119`.

@@ -134,7 +134,9 @@ declare several. The auxiliary crates and the fixtures they back:
 
 - `cgp-test-crate-a` (upstream: a foreign namespace, component, and getter) and `cgp-test-crate-b`
   (downstream: the orphan-safe wirings against it). They back the foreign registrations in
-  [`ui/wiring/orphan-rule/`](ui/wiring/orphan-rule), the `upstream_*` fixtures, and the clean [`ui/ok/cross_crate_wiring.rs`](ui/ok/cross_crate_wiring.rs).
+  [`ui/wiring/orphan-rule/`](ui/wiring/orphan-rule), the `upstream_*` fixtures,
+  [`ui/wiring/unconstrained-generic/for_loop_upstream_table_of_types.rs`](ui/wiring/unconstrained-generic/for_loop_upstream_table_of_types.rs),
+  and the clean [`ui/ok/cross_crate_wiring.rs`](ui/ok/cross_crate_wiring.rs).
 - `cgp-test-foreign-pipeline`: a pipeline context and its wiring for the `foreign_context_*` fixtures
   in [`ui/hidden/unsatisfied-dependency/`](ui/hidden/unsatisfied-dependency), whose root cause the
   tool recovers though the context is defined in another crate, and for

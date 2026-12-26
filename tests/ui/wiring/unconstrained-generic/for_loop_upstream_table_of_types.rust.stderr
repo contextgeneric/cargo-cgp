@@ -1,0 +1,37 @@
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:25:14
+   |
+25 |         for <T, Provider> in TextNamespace {
+   |              ^--
+   |              |
+   |              unconstrained type parameter
+   |              help: remove the unused type parameter `T`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:25:17
+   |
+25 |         for <T, Provider> in TextNamespace {
+   |                 ^^^^^^^^ unconstrained type parameter
+   |
+help: use the type parameter `Provider` in the `App` type and use it in the type definition
+   |
+20 ~ pub struct App<Provider>;
+21 |
+22 | // MISTAKE: the key does not use `T`.
+23 | delegate_components! {
+24 ~     App<Provider> {
+   |
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:25:17
+   |
+23 | / delegate_components! {
+24 | |     App {
+25 | |         for <T, Provider> in TextNamespace {
+   | |                 ^^^^^^^^ unconstrained type parameter
+26 | |             @app.Greeting: Provider,
+...  |
+29 | | }
+   | |_- help: remove the unused type parameter `Provider`
+
+For more information about this error, try `rustc --explain E0207`.
