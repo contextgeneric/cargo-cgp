@@ -165,7 +165,7 @@ impl<'tcx> ItemsAroundLister {
                         .iter()
                         .any(|item| holds(tcx, item.owner_id.def_id, caret))
                     {
-                        traits.push(ItemAround::Trait(item));
+                        traits.push((item, ItemAround::Trait(item)));
                     }
                 }
                 ItemKind::Impl(ref imp) => {
@@ -173,14 +173,19 @@ impl<'tcx> ItemsAroundLister {
                     if members.any(|item| holds(tcx, item.owner_id.def_id, caret))
                         || is_in_header(imp, caret)
                     {
-                        impls.push(ItemAround::Impl(item));
+                        impls.push((item, ItemAround::Impl(item)));
                     }
                 }
                 _ => {}
             }
         }
         traits.append(&mut impls);
-        traits
+        let holds_another = |outer: DefId| {
+            let mut others = traits.iter();
+            others.any(|&(inner, _)| inner != outer && tcx.is_descendant_of(inner, outer))
+        };
+        let innermost = traits.iter().filter(|&&(item, _)| !holds_another(item));
+        innermost.map(|&(_, item)| item).collect()
     }
 }
 

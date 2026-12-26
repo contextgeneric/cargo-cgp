@@ -131,6 +131,10 @@ pub trait CanListItemsAround {
     /// no trait, and in each impl that a macro copied the bound into.
     /// A name that a macro writes stands at the call of the macro.
     ///
+    /// An item with another one of the list inside it is left out, such as the impl around a
+    /// provider that stands in the body of its method. The inner item cannot use the parameters of
+    /// the outer one.
+    ///
     /// The answer reads the program's source alone, so it can be asked while the compiler still
     /// works out the item.
     fn items_around(&self, caret: Span) -> Vec<ItemAround>;

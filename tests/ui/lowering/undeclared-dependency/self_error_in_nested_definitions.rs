@@ -1,9 +1,9 @@
 //! Definitions inside the body of a provider that lack the import of an abstract type too.
 //!
 //! An import on the outer provider does not reach a `Self::Error` of the inner definition, and one
-//! on the inner definition does not reach the outer provider. So each of them needs a report of its
-//! own. The tool takes the inner uses for uses of the outer provider. It reports one of the two and
-//! drops the other, and it drops the bare `Error` of an outer provider for an inner report.
+//! on the inner definition does not reach the outer provider. So each of them gets a `[CGP-E035]`
+//! of its own. The bare `Error` of an outer provider keeps rustc's `E0425` beside the report on the
+//! inner one, since no requirement of its own names the type.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

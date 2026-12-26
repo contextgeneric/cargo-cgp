@@ -395,6 +395,62 @@ fn a_place_is_in_the_items_around_it() {
     });
 }
 
+// Property: an item inside the body of another one hides the outer one, for a place in the inner
+//   item alone, whatever kinds of items the two are.
+// Concern: the inner item cannot use the context of the outer one, so an import on one of them does
+//   not serve the other.
+#[test]
+fn an_inner_item_hides_the_one_around_it() {
+    let items = "
+        pub struct Bag;
+        #[cgp_component(Greeter)]
+        pub trait CanGreet {
+            fn greet(&self) {
+                #[cgp_impl(new GreetInside)]
+                impl Greeter { fn greet(&self) { let _in_default = 1; } }
+                let _after_default = 1;
+            }
+        }
+        #[cgp_impl(new GreetAround)]
+        impl Greeter {
+            fn greet(&self) {
+                let _before = 1;
+                let _closure = || {
+                    impl Bag { fn own(&self) { let _by_hand = 1; } }
+                };
+                #[cgp_fn]
+                fn wave(&self, _argument: u16) { let _in_function = 1; }
+                fn helper() { let _in_helper = 1; }
+            }
+        }
+    ";
+    with_items(items, |cx, source| {
+        let around = |text: &str| -> Vec<String> {
+            let found = cx.items_around(last_place_of(cx.tcx, source, text));
+            let names = found.into_iter().map(|item| match item {
+                ItemAround::<ReaderCx<'_>>::Trait(did) => cx.item_name(did),
+                ItemAround::<ReaderCx<'_>>::Impl(did) => {
+                    format!("impl {}", cx.tcx.type_of(did).skip_binder())
+                }
+            });
+            names.collect()
+        };
+        for (text, expected) in [
+            ("_by_hand", &["impl Bag"][..]),
+            ("u16", &["impl __Context__"]),
+            ("_in_function", &["impl __Context__"]),
+            ("_before", &["impl GreetAround"]),
+            ("_in_helper", &["impl GreetAround"]),
+        ] {
+            assert_eq!(around(text), expected, "at `{text}`");
+        }
+        // The macro copies the default body, and what stands in it, into the provider trait.
+        let inside = ["CanGreet", "Greeter"].map(|of| format!("impl {of}::greet::GreetInside"));
+        assert_eq!(around("_in_default"), inside);
+        assert_eq!(around("_after_default")[0], "CanGreet");
+    });
+}
+
 // Property: a name in a bound that a component has on its context is in the impls that the macro
 //   copies the bound into, and in no trait.
 #[test]
