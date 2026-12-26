@@ -1,0 +1,23 @@
+error[E0271]: [CGP-E004] field `steps` on `App` has type `u32`, but `Cons<fn(u8) -> u8, Nil>` is required
+  --> src/main.rs:56:9
+   |
+56 |         RunnerComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRunSteps` for context `App`
+             └─ [CGP-E102] provider trait impl `Runner` with context `App` for provider `RunSteps`
+               └─ [CGP-E112] field `steps` on `App` has type `u32`, but `Cons<fn(u8) -> u8, Nil>` is required
+
+error[E0271]: [CGP-E004] field `finish` on `App` has type `u32`, but `Cons<fn(u8) -> Vec<u8>, Product![String]>` is required
+  --> src/main.rs:57:9
+   |
+57 |         FinisherComponent,
+   |         ^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanFinish` for context `App`
+             └─ [CGP-E102] provider trait impl `Finisher` with context `App` for provider `FinishAll`
+               └─ [CGP-E112] field `finish` on `App` has type `u32`, but `Cons<fn(u8) -> Vec<u8>, Product![String]>` is required
+
+For more information about this error, try `rustc --explain E0271`.

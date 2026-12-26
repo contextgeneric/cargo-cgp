@@ -1,0 +1,23 @@
+error[E0271]: [CGP-E004] field `name` on `App` has type `u32`, but `My@u8` is required
+  --> src/main.rs:64:9
+   |
+64 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetHello`
+               └─ [CGP-E112] field `name` on `App` has type `u32`, but `My@u8` is required
+
+error[E0271]: [CGP-E004] field `label` on `App` has type `u32`, but `MySymbol!("")` is required
+  --> src/main.rs:65:9
+   |
+65 |         LabelerComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanLabel` for context `App`
+             └─ [CGP-E102] provider trait impl `Labeler` with context `App` for provider `PrintLabel`
+               └─ [CGP-E112] field `label` on `App` has type `u32`, but `MySymbol!("")` is required
+
+For more information about this error, try `rustc --explain E0271`.

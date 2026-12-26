@@ -1,0 +1,65 @@
+error[E0271]: type mismatch resolving `<App as HasField<Symbol<4, _>>>::Value == MyPathCons<u8, Nil>`
+  --> src/main.rs:64:9
+   |
+64 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ type mismatch resolving `<App as HasField<Symbol<4, _>>>::Value == MyPathCons<u8, Nil>`
+   |
+note: expected this to be `MyPathCons<u8, Nil>`
+  --> src/main.rs:51:15
+   |
+51 |     pub name: u32,
+   |               ^^^
+   = note: expected struct `MyPathCons<u8, Nil>`
+                found type `u32`
+note: required for `GreetHello` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:30:1
+   |
+30 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:62:1
+   |
+62 | / check_components! {
+63 | |     App {
+64 | |         GreeterComponent,
+65 | |         LabelerComponent,
+66 | |     }
+67 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0271]: type mismatch resolving `<App as HasField<Symbol<5, Chars<..>>>>::Value == MySymbol<0, Nil>`
+  --> src/main.rs:65:9
+   |
+65 |         LabelerComponent,
+   |         ^^^^^^^^^^^^^^^^ type mismatch resolving `<App as HasField<Symbol<5, Chars<..>>>>::Value == MySymbol<0, Nil>`
+   |
+note: expected this to be `MySymbol<0, Nil>`
+  --> src/main.rs:52:16
+   |
+52 |     pub label: u32,
+   |                ^^^
+   = note: expected struct `MySymbol<0, Nil>`
+                found type `u32`
+note: required for `PrintLabel` to implement `IsProviderFor<LabelerComponent, App>`
+  --> src/main.rs:42:1
+   |
+42 | #[cgp_impl(new PrintLabel)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `App` to implement `CanUseComponent<LabelerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:62:1
+   |
+62 | / check_components! {
+63 | |     App {
+64 | |         GreeterComponent,
+65 | |         LabelerComponent,
+66 | |     }
+67 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.
