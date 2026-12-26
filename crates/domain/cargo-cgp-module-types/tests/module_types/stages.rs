@@ -116,6 +116,7 @@ fn emitter() -> TestEmitter {
     };
     TestEmitter {
         program: ProgramCx {
+            definition_context: Some("__Context__".to_owned()),
             module_types: shapes_and_tags(),
             aliases: vec![("Slot", slot)],
             uses: vec![(SLOT, used)],
@@ -164,7 +165,7 @@ fn each_mistake_is_reshaped() {
     }
 }
 
-// Property: a diagnostic without the code, the text, a caret where one is read, or a handle is
+// Property: a diagnostic without the code, the text, a caret, or a handle is
 //   left, and no fact is asked about it.
 // Concern: every ordinary mismatch is an `E0308`, and the types of the modules are listed from
 //   every trait of every crate.
@@ -179,6 +180,8 @@ fn a_failure_outside_the_gates_asks_no_fact() {
     other_code.code = Some(271);
     let mut no_code = NOT_OPEN;
     no_code.code = None;
+    let mut not_open_nowhere = NOT_OPEN;
+    not_open_nowhere.caret = None;
     let mut other_param = WITHOUT_CONTEXT;
     other_param.label = "cannot infer type for type parameter `T` declared on the type alias `Tag`";
     let mut no_caret = WITHOUT_CONTEXT;
@@ -190,6 +193,7 @@ fn a_failure_outside_the_gates_asks_no_fact() {
         (Some(()), no_types),
         (Some(()), other_code),
         (Some(()), no_code),
+        (Some(()), not_open_nowhere),
         (Some(()), other_param),
         (Some(()), no_caret),
     ] {

@@ -11,7 +11,9 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 mod alias_use;
+mod definition_context;
 mod module_type;
 
 pub use alias_use::ReadAliasPaths;
+pub use definition_context::ReadImplHeader;
 pub use module_type::{ReadAliasOfModule, ScanModuleTraits};

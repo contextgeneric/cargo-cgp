@@ -16,11 +16,13 @@ mistake such an error is about, and says it in the program's own terms.
 
 A function that uses `Label` without opening it is one of them. The compiler then compares the
 associated type with the hidden item, as if they were two types, and the decision needs no more than
-its text and a list of the program's module types:
+its text, the context of the function, and a list of the program's module types:
 
 ```rust
+use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
 use cargo_cgp_module_types::{
-    ClassifyModuleTypeNotOpen as _, ModuleType, ModuleTypeLister, ModuleTypeListerComponent,
+    ClassifyModuleTypeNotOpen as _, DefinitionContextReader, DefinitionContextReaderComponent,
+    ModuleType, ModuleTypeLister, ModuleTypeListerComponent,
     module_type_not_open_help,
 };
 use cgp::prelude::*;
@@ -39,13 +41,24 @@ impl ModuleTypeLister {
     }
 }
 
+#[cgp_impl(new NameTheContext)]
+#[use_type(HasSpanType.{Span = &'static str})]
+impl DefinitionContextReader {
+    fn definition_context_at(&self, _caret: Span) -> Option<String> {
+        Some("__Context__".to_owned())
+    }
+}
+
 delegate_components! {
     Program {
+        SpanTypeProviderComponent: UseType<&'static str>,
+        DefinitionContextReaderComponent: NameTheContext,
         ModuleTypeListerComponent: ListOneType,
     }
 }
 
 let mistake = Program.classify_module_type_not_open(
+    "the call of is_blank",
     "&<__Context__ as shapes::HasShapeTypes>::Label",
     "&shapes::__Label<<__Context__ as HasName>::Name>",
 );

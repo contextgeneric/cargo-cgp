@@ -4,6 +4,7 @@
 
 mod alias_use;
 mod code;
+mod definition_context;
 mod module_type;
 mod not_open;
 mod not_open_decision;
@@ -18,6 +19,9 @@ pub use alias_use::{
     AliasUse, AliasUseFinder, AliasUseFinderComponent, CanFindAliasUse, HasAliasUseType,
 };
 pub use code::{MODULE_TYPE_NOT_OPEN, MODULE_TYPE_WITHOUT_CONTEXT};
+pub use definition_context::{
+    CanReadDefinitionContext, DefinitionContextReader, DefinitionContextReaderComponent,
+};
 pub use module_type::{
     CanListModuleTypes, CanReadModuleAlias, ModuleAlias, ModuleAliasReader,
     ModuleAliasReaderComponent, ModuleType, ModuleTypeLister, ModuleTypeListerComponent,

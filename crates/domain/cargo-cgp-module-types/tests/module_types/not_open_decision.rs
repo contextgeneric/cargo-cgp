@@ -4,6 +4,8 @@ use cargo_cgp_module_types::{ClassifyModuleTypeNotOpen as _, UnopenedType};
 
 use crate::module_types::program_cx::{module_type, shapes_and_tags, with_types};
 
+/// A place in the body of the definition.
+const CARET: &str = "the body";
 /// The associated type `Label` on the context of a definition.
 const LABEL: &str = "<__Context__ as shapes::HasShapeTypes>::Label";
 /// The associated type `Color`.
@@ -19,7 +21,7 @@ fn check(expected: &str, found: &str, unopened: &[(&str, &str)]) {
     let program = with_types(shapes_and_tags());
     for (one, other) in [(expected, found), (found, expected)] {
         let types = program
-            .classify_module_type_not_open(one, other)
+            .classify_module_type_not_open(CARET, one, other)
             .map_or_else(Vec::new, |mistake| mistake.types);
         assert_eq!(types, unopened_types(unopened), "{one} and {other}");
     }
@@ -126,6 +128,7 @@ fn traits_that_share_a_name_have_their_paths() {
     ]);
     let mistake = |of: &str, behind: &str| {
         program.classify_module_type_not_open(
+            CARET,
             &format!("<__Context__ as {of}::slot_types::HasSlotTypes>::Slot"),
             &format!("{behind}::slot_types::__Slot<<__Context__ as HasUnit>::Unit>"),
         )
@@ -136,4 +139,24 @@ fn traits_that_share_a_name_have_their_paths() {
         assert_eq!(types, unopened_types(&[("Slot", &trait_name)]));
     }
     assert_eq!(mistake("shop", "mall"), None);
+}
+
+// Property: the context is the one of the definition around the place, whatever its name, and
+//   outside a definition nothing is to open.
+#[test]
+fn the_context_is_that_of_the_definition() {
+    let decide = |context: Option<&str>| {
+        let mut program = with_types(shapes_and_tags());
+        program.definition_context = context.map(str::to_owned);
+        let mistake = program.classify_module_type_not_open(
+            CARET,
+            "<Shop as shapes::HasShapeTypes>::Label",
+            "shapes::__Label<<Shop as HasName>::Name>",
+        );
+        mistake.map(|mistake| mistake.types)
+    };
+    let label = unopened_types(&[("Label", "HasShapeTypes")]);
+    assert_eq!(decide(Some("Shop")), Some(label));
+    assert_eq!(decide(Some("__Context__")), None);
+    assert_eq!(decide(None), None);
 }

@@ -26,7 +26,8 @@ use cargo_cgp_getters::{
     CopiedReturnListerComponent, MethodParamListerComponent, ReturnCopyCheckerComponent,
 };
 use cargo_cgp_module_types::{
-    AliasUseFinderComponent, ModuleAliasReaderComponent, ModuleTypeListerComponent,
+    AliasUseFinderComponent, DefinitionContextReaderComponent, ModuleAliasReaderComponent,
+    ModuleTypeListerComponent,
 };
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_rejected_derives::LocalEnumListerComponent;
@@ -46,7 +47,9 @@ use cargo_cgp_rustc_entry_generics::{
     ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
 use cargo_cgp_rustc_getters::{AskSolverForReturn, ReadCopyCallsFromHir, ReadParamsOfSignature};
-use cargo_cgp_rustc_module_types::{ReadAliasOfModule, ReadAliasPaths, ScanModuleTraits};
+use cargo_cgp_rustc_module_types::{
+    ReadAliasOfModule, ReadAliasPaths, ReadImplHeader, ScanModuleTraits,
+};
 use cargo_cgp_rustc_rejected_derives::ScanLocalEnums;
 use cargo_cgp_rustc_trait_misuse::{
     CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
@@ -157,6 +160,7 @@ delegate_components! {
         ModuleTypeListerComponent: ScanModuleTraits,
         ModuleAliasReaderComponent: ReadAliasOfModule,
         AliasUseFinderComponent: ReadAliasPaths,
+        DefinitionContextReaderComponent: ReadImplHeader,
         AutoDispatchImplRecognizerComponent: RecognizeAutoDispatchExpansion,
         BuiltInTypeRecognizerComponent: ReadBuiltInKind,
         QuestionMarkListerComponent: ReadTryDesugarings,
@@ -246,6 +250,7 @@ check_components! {
         ModuleTypeListerComponent,
         ModuleAliasReaderComponent,
         AliasUseFinderComponent,
+        DefinitionContextReaderComponent,
         AutoDispatchImplRecognizerComponent,
         BuiltInTypeRecognizerComponent,
         QuestionMarkListerComponent,

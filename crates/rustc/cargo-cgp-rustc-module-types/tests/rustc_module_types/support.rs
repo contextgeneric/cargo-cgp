@@ -2,9 +2,12 @@
 
 use cargo_cgp_facts::{DefIdTypeProviderComponent, SpanTypeProviderComponent};
 use cargo_cgp_module_types::{
-    AliasUseFinderComponent, ModuleAliasReaderComponent, ModuleTypeListerComponent,
+    AliasUseFinderComponent, DefinitionContextReaderComponent, ModuleAliasReaderComponent,
+    ModuleTypeListerComponent,
 };
-use cargo_cgp_rustc_module_types::{ReadAliasOfModule, ReadAliasPaths, ScanModuleTraits};
+use cargo_cgp_rustc_module_types::{
+    ReadAliasOfModule, ReadAliasPaths, ReadImplHeader, ScanModuleTraits,
+};
 use cargo_cgp_rustc_testing::with_tcx;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -25,6 +28,7 @@ delegate_components! {
         ModuleTypeListerComponent: ScanModuleTraits,
         ModuleAliasReaderComponent: ReadAliasOfModule,
         AliasUseFinderComponent: ReadAliasPaths,
+        DefinitionContextReaderComponent: ReadImplHeader,
     }
 }
 

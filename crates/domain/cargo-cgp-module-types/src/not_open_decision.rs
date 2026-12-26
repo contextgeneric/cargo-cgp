@@ -2,29 +2,34 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/module-types.md`.
 
-use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
+use cargo_cgp_facts::HasSpanType;
 use cgp::prelude::*;
 
 use crate::type_text::{Mention, has_name, qualifying_types, read_type};
-use crate::{CanListModuleTypes, ModuleType, ModuleTypeNotOpen, UnopenedType};
+use crate::{
+    CanListModuleTypes, CanReadDefinitionContext, ModuleType, ModuleTypeNotOpen, UnopenedType,
+};
 
-/// The module types whose opening makes the types `expected` and `found` one, or `None` when the
-/// two differ in another way.
+/// The module types whose opening makes the types `expected` and `found` one, in the CGP definition
+/// whose body holds `caret`, or `None` when the two differ in another way.
 ///
 /// Each text is a type as the compiler prints it. A place counts where one has the associated type
-/// of a module's trait on the context of a CGP definition, and the other the hidden item behind it.
+/// of a module's trait on the context of the definition, and the other the hidden item behind it.
 ///
 /// Postcondition: `Some` only when the two are equal apart from such places, and each hidden item
 /// is one of the same context: its arguments name that context, and no associated type of another.
 /// So a hidden item over concrete types alone gives `None`, since they can come from another
 /// context.
 #[cgp_fn]
-#[uses(CanListModuleTypes)]
+#[uses(CanReadDefinitionContext, CanListModuleTypes)]
+#[use_type(HasSpanType.Span)]
 pub fn classify_module_type_not_open(
     &self,
+    caret: Span,
     expected: &str,
     found: &str,
 ) -> Option<ModuleTypeNotOpen> {
+    let context = self.definition_context_at(caret)?;
     let module_types = self.module_types();
     let [expected, found] = [expected, found].map(|text| read_type(text, &module_types));
     if expected.between != found.between {
@@ -38,7 +43,7 @@ pub fn classify_module_type_not_open(
         let unopened = match (one, other) {
             (projection @ Mention::Projection { .. }, Mention::Hidden { args })
             | (Mention::Hidden { args }, projection @ Mention::Projection { .. }) => {
-                unopened_type(projection, args, index, &module_types)?
+                unopened_type(&context, projection, args, index, &module_types)?
             }
             _ if one == other => continue,
             _ => return None,
@@ -51,8 +56,9 @@ pub fn classify_module_type_not_open(
 }
 
 /// The type at `index` of `module_types`, whose associated type is `projection` and whose hidden
-/// item has the arguments `hidden_args`, when both are of the context of a CGP definition.
+/// item has the arguments `hidden_args`, when both are of the context `of_definition`.
 fn unopened_type(
+    of_definition: &str,
     projection: Mention<'_>,
     hidden_args: &str,
     index: usize,
@@ -66,28 +72,28 @@ fn unopened_type(
     else {
         return None;
     };
-    let is_of_context = context == CGP_IMPL_CONTEXT_PARAM
+    let is_of_context = context == of_definition
         && has_name(hidden_args, context)
         && qualifying_types(hidden_args)
             .iter()
             .all(|&ty| ty == context);
     let ty = &module_types[index];
     is_of_context.then(|| UnopenedType {
-        name: format!("{}{}", ty.name, writable_args(args)),
+        name: format!("{}{}", ty.name, writable_args(args, context)),
         trait_name: format!(
             "{}{}",
             shortest_trait_name(ty, module_types),
-            writable_args(trait_args)
+            writable_args(trait_args, context)
         ),
     })
 }
 
 /// The arguments `args` as the program can write them, or `<…>` when they hold what it cannot: a
-/// lifetime that the compiler erased, a part that it left out, or a name that a macro wrote.
-fn writable_args(args: &str) -> &str {
-    let is_writable = !args.contains(['\'', '…'])
-        && !has_name(args, "_")
-        && !has_name(args, CGP_IMPL_CONTEXT_PARAM);
+/// lifetime that the compiler erased, a part that it left out, or a type of `context`, which
+/// `#[use_type]` names by an alias.
+fn writable_args<'a>(args: &'a str, context: &str) -> &'a str {
+    let is_writable =
+        !args.contains(['\'', '…']) && !has_name(args, "_") && !has_name(args, context);
     if is_writable { args } else { "<…>" }
 }
 

@@ -27,6 +27,7 @@ fn decide(
         macro_call: Some("matches".to_owned()),
     };
     let program = ProgramCx {
+        definition_context: None,
         module_types: Vec::new(),
         aliases: vec![("Slot", slot)],
         uses: vec![(CARET, used)],

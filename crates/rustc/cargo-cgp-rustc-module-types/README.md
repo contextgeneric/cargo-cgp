@@ -61,9 +61,10 @@ with_tcx(program, |tcx| {
 
 `ScanModuleTraits` starts from the traits, since the compiler lists those of every crate, so it also
 finds the types of a module in a dependency. `ReadAliasOfModule` recognizes the alias, and
-`ReadAliasPaths` finds the path at a place that names one, with the contexts that the signature
-around it gives. Both know what the macro wrote by the macro's own definition. So they hold under a
-renaming import, and an alias that a program writes itself over an abstract type does not count.
+`ReadImplHeader` reads which type parameter is the context of a definition, and `ReadAliasPaths`
+finds the path at a place that names one, with the contexts that the signature around it gives. Both
+know what the macro wrote by the macro's own definition. So they hold under a renaming import, and
+an alias that a program writes itself over an abstract type does not count.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

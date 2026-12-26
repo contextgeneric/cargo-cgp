@@ -5,9 +5,9 @@ use cargo_cgp_facts::{
     MacroImplRecognizerComponent, SpanTypeProviderComponent,
 };
 use cargo_cgp_module_types::{
-    AliasUse, AliasUseFinder, AliasUseFinderComponent, HasAliasUseType, ModuleAlias,
-    ModuleAliasReader, ModuleAliasReaderComponent, ModuleType, ModuleTypeLister,
-    ModuleTypeListerComponent,
+    AliasUse, AliasUseFinder, AliasUseFinderComponent, DefinitionContextReader,
+    DefinitionContextReaderComponent, HasAliasUseType, ModuleAlias, ModuleAliasReader,
+    ModuleAliasReaderComponent, ModuleType, ModuleTypeLister, ModuleTypeListerComponent,
 };
 use cgp::prelude::*;
 
@@ -17,6 +17,8 @@ pub const DEFINITION: &str = "the impl of a definition";
 /// A program. A place and a definition are named by a text.
 #[derive(Clone, HasField)]
 pub struct ProgramCx {
+    /// The context of the definition that every place is in.
+    pub definition_context: Option<String>,
     /// The types of its modules.
     pub module_types: Vec<ModuleType>,
     /// The aliases of its modules' types.
@@ -29,6 +31,18 @@ pub struct ProgramCx {
 impl ModuleTypeLister {
     fn module_types(&self, #[implicit] module_types: &Vec<ModuleType>) -> Vec<ModuleType> {
         module_types.clone()
+    }
+}
+
+#[cgp_impl(new GiveOneContext)]
+#[use_type(HasSpanType.{Span = &'static str})]
+impl DefinitionContextReader {
+    fn definition_context_at(
+        &self,
+        #[implicit] definition_context: &Option<String>,
+        _caret: Span,
+    ) -> Option<String> {
+        definition_context.clone()
     }
 }
 
@@ -67,6 +81,7 @@ delegate_components! {
         SpanTypeProviderComponent: UseType<&'static str>,
         DefIdTypeProviderComponent: UseType<&'static str>,
         ModuleTypeListerComponent: ListGivenTypes,
+        DefinitionContextReaderComponent: GiveOneContext,
         ModuleAliasReaderComponent: FindGivenAlias,
         AliasUseFinderComponent: FindGivenUse,
         MacroImplRecognizerComponent: RecognizeGivenImpl,
@@ -83,9 +98,10 @@ pub fn module_type(name: &str, module: &str, trait_name: &str) -> ModuleType {
     }
 }
 
-/// A program with the types `module_types` alone.
+/// A program with the types `module_types`, whose places are in a definition on `__Context__`.
 pub fn with_types(module_types: Vec<ModuleType>) -> ProgramCx {
     ProgramCx {
+        definition_context: Some("__Context__".to_owned()),
         module_types,
         aliases: Vec::new(),
         uses: Vec::new(),

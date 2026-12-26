@@ -476,7 +476,6 @@ version = "0.2.0"
 dependencies = [
  "cargo-cgp-claim",
  "cargo-cgp-facts",
- "cargo-cgp-item-names",
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
  "cargo-cgp-stage",
