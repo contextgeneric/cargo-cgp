@@ -119,8 +119,7 @@ fn a_mistake_names_the_traits_as_the_module_of_its_impl() {
 }
 
 // Property: a mistake holds the places of the misused name, of the impl, and of the macro's call.
-//   The header's mistake comes before those of the bounds, which come in
-//   the written order.
+//   The header's mistake comes before those of the bounds, which come in the written order.
 #[test]
 fn each_mistake_of_an_impl_stands_at_its_own_name() {
     let header = written("shop::CanGreet", at(105, 113), &[]);
