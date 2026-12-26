@@ -17,8 +17,8 @@ use crate::{argument_ty, unify_call_inputs};
 /// with its input where [`argument_ty`](fn@argument_ty) reads its type; an argument that does not
 /// unify (a coerced one) leaves its parameters unknown. A resolved type is kept unless it holds an
 /// inference variable or a lifetime. A kept type holds neither, so it outlives the inference
-/// context. It may hold a generic parameter, which a `#[use_provider]` bound can name and a
-/// `#[uses]` bound cannot.
+/// context. It may hold a generic parameter, also one of a method, which no bound on the impl can
+/// name.
 ///
 /// Precondition: each of `params` is a type parameter of the method's trait.
 pub fn call_fixed_arguments<'tcx>(

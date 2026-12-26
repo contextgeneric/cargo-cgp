@@ -3,14 +3,12 @@
 //! of different kinds.
 //!
 //! The tool reports `[CGP-E030]` for each one, and writes a type of another module by its own name,
-//! `Circle`. In the path form it matches the written `self` with the method's first argument after
-//! the receiver, so it does not read the type of `1_u32`, and the help asks for the type in place
-//! of `T`. The help asks for it too when the argument is a parameter of the function or the context
-//! itself.
+//! `Circle`. In the path form, the written `self` is the receiver, so the help reads the type of
+//! `1_u32`. The help asks for the type in place of `T` when the argument is a parameter of the
+//! function or the context itself. The bounds `CanFormatPair<Shape>` and
+//! `for<'a> CanFormatPair<&'a Self>` then compile.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

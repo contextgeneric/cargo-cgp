@@ -21,7 +21,7 @@ fn greeting() -> ProgramCx {
     program
 }
 
-/// What the call `call` of a method of `path` on `context` fixes.
+/// What the call `call` of a method of `path` on `context` fixes, in the form `context.method(…)`.
 fn fixes(
     call: usize,
     path: &'static str,
@@ -275,7 +275,7 @@ fn crowded(qualifier: Option<WrittenType<ProgramCx>>, is_method: bool) -> Progra
     for found in &mut program.traits {
         found.functions[0].1 = is_method;
         let mut fixed = fixes(1, found.path, "?Self", &[]);
-        fixed.skip_receiver = is_method;
+        fixed.skip_receiver = is_method && qualifier.is_none();
         program.fixed.push(fixed);
     }
     program
@@ -355,6 +355,36 @@ fn a_trait_declared_under_its_provider_trait_drops_the_error() {
         Some("Greet"),
         "another impl's"
     );
+}
+
+// Property: the arguments of a call are compared with the function's inputs after the receiver
+//   exactly when the call is a method call, since only a call by a path writes the receiver.
+#[test]
+fn a_call_by_a_path_writes_its_receiver() {
+    let of_self = Some(WrittenType::<ProgramCx>::ImplSelf(FN_IMPL));
+    for (qualifier, has_receiver, skip_receiver) in [
+        (None, true, true),
+        (of_self, true, false),
+        (of_self, false, false),
+    ] {
+        let mut program = greeting();
+        program.calls = vec![call_in(FN_IMPL, 1, "greet", qualifier)];
+        program.traits[1].params = types(&["A"]);
+        program.traits[1].functions[0].1 = has_receiver;
+        let mut wrong = fixes(1, "shop::CanGreet", "?Self", &[None]);
+        wrong.skip_receiver = !skip_receiver;
+        let mut right = fixes(1, "shop::CanGreet", "?Self", &[Some("u8")]);
+        right.skip_receiver = skip_receiver;
+        program.fixed = vec![wrong, right];
+        match classify(&program, &[]) {
+            Some(Claim::Take(found)) => assert_eq!(
+                found.bound.as_deref(),
+                Some("CanGreet<u8>"),
+                "{qualifier:?}, with a receiver: {has_receiver}"
+            ),
+            other => panic!("{other:?}"),
+        }
+    }
 }
 
 // Property: the bound has each argument that the call fixes, and a parameter stands by its name,

@@ -12,7 +12,7 @@ error[E0599]: [CGP-E030] the trait `CanFormat` is used but not declared as a dep
 48 |             Self::format(self, true)
    |                   ^^^^^^
    |
-   = help: declare it as a dependency with `#[uses(CanFormat<Value>)]`, with the type the call uses in place of `Value`
+   = help: declare it as a dependency with `#[uses(CanFormat<bool>)]`
 
 error[E0599]: [CGP-E030] the trait `CanFormat` is used but not declared as a dependency
   --> src/main.rs:60:14

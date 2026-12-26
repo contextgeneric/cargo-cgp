@@ -7,8 +7,8 @@ use cargo_cgp_facts::{
     BodyCall, CanFindCallTraits, CanFindProviderTrait, CanListBodyCalls, CanListBoundedTypes,
     CanListTraitParams, CanLocateDefinition, CanNameItem, CanNameTypeParam, CanReadByteRange,
     CanReadComponentKey, CanReadImplHeader, CanRecognizeMacroImpl, CanRecognizeMisusedDependency,
-    CanRecognizeParam, HasBodyCallTypes, HasCallType, HasDefIdType, HasImplHeaderType, HasSpanType,
-    HasTyType, ImplHeader, TraitParam, WrittenType,
+    CanRecognizeParam, HasBodyCallTypes, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType,
+    ImplHeader, TraitParam, WrittenType,
 };
 use cgp::prelude::*;
 
@@ -69,7 +69,7 @@ pub fn classify_undeclared_trait(
         {
             continue;
         }
-        let (bound, unresolved) = self.write_uses_bound(call.call, candidate, context);
+        let (bound, unresolved) = self.write_uses_bound(&call, candidate, context);
         return Some(Claim::Take(UndeclaredTrait {
             trait_name: self.item_name(trait_did),
             bound,
@@ -272,8 +272,11 @@ pub fn qualified_call_traits(&self, name: &str) -> Vec<TraitFunction> {
 
 /// The bound that `#[uses(…)]` declares for the trait of `candidate` on `context`, with the
 /// arguments that `call` fixes, and the names of the parameters that stay in it for the reader to
-/// replace. Such a parameter is open, or its argument holds a generic parameter, which `#[uses]`
-/// cannot name.
+/// replace. Such a parameter is open, or its argument holds a generic parameter. `#[uses]` can name
+/// one of the impl, and not one of a method, and the two are not told apart here.
+///
+/// A call by a path, as `Self::format(self, 1)`, writes the receiver of a method as its first
+/// argument, and a method call does not.
 ///
 /// `(None, [])` when the trait takes a lifetime or a constant, which no help writes.
 #[cgp_fn]
@@ -283,10 +286,14 @@ pub fn qualified_call_traits(&self, name: &str) -> Vec<TraitFunction> {
     CanRecognizeParam,
     CanPrintTraitBound
 )]
-#[use_type(HasCallType.Call, HasTyType.Ty, HasTraitFunctionType.{open TraitFunction})]
+#[use_type(
+    HasTyType.Ty,
+    HasBodyCallTypes.{open BodyCall},
+    HasTraitFunctionType.{open TraitFunction},
+)]
 pub fn write_uses_bound(
     &self,
-    call: Call,
+    call: &BodyCall,
     candidate: &TraitFunction,
     context: Ty,
 ) -> (Option<String>, Vec<String>) {
@@ -294,7 +301,8 @@ pub fn write_uses_bound(
     if params.iter().any(|param| !param.is_type) {
         return (None, Vec::new());
     }
-    let fixed = self.fixed_arguments(call, candidate.function, &[context], candidate.has_receiver);
+    let skips_receiver = candidate.has_receiver && call.qualifier.is_none();
+    let fixed = self.fixed_arguments(call.call, candidate.function, &[context], skips_receiver);
     let arguments: Vec<Option<Ty>> = fixed
         .into_iter()
         .map(|argument| argument.filter(|&ty| !self.holds_param(ty)))
