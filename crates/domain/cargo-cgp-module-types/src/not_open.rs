@@ -53,17 +53,31 @@ fn names_and_traits(mistake: &ModuleTypeNotOpen) -> (Vec<String>, Vec<String>) {
     (names, traits)
 }
 
+/// The import that opens `ty`, after those that open `earlier`. An attribute takes each name once,
+/// so a type whose name an earlier one has is renamed, as `open Tagged<u32> as Tagged2`.
+fn open_import(ty: &UnopenedType, earlier: &[UnopenedType]) -> String {
+    let own_name = |ty: &UnopenedType| ty.name.split('<').next().map(str::to_owned);
+    let name = own_name(ty).unwrap_or_default();
+    let same_named = earlier
+        .iter()
+        .filter(|other| own_name(other).as_ref() == Some(&name));
+    match same_named.count() {
+        0 => format!("open {}", ty.name),
+        count => format!("open {} as {name}{}", ty.name, count + 1),
+    }
+}
+
 /// The `help` that opens the types, with one import for each trait.
 pub fn module_type_not_open_help(mistake: &ModuleTypeNotOpen) -> String {
     let (_, traits) = names_and_traits(mistake);
     let imports: Vec<String> = traits
         .iter()
         .map(|trait_name| {
-            let of_trait = mistake
-                .types
-                .iter()
-                .filter(|ty| ty.trait_name == *trait_name);
-            let opened: Vec<String> = of_trait.map(|ty| format!("open {}", ty.name)).collect();
+            let types = mistake.types.iter().enumerate();
+            let opened: Vec<String> = types
+                .filter(|(_, ty)| ty.trait_name == *trait_name)
+                .map(|(index, ty)| open_import(ty, &mistake.types[..index]))
+                .collect();
             format!("{trait_name}.{{{}}}", opened.join(", "))
         })
         .collect();

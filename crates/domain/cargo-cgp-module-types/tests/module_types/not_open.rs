@@ -15,6 +15,24 @@ fn not_open(types: &[(&str, &str)]) -> ModuleTypeNotOpen {
     }
 }
 
+// Concern: `#[use_type]` refuses two imports under one name, as those of `Tagged<u8>` and
+//   `Tagged<u32>`, or of the `Slot` of two modules.
+// Handled: each but the first is renamed.
+#[test]
+fn types_that_share_a_name_are_opened_under_different_names() {
+    let mistake = not_open(&[
+        ("Tagged<u8>", "Tags"),
+        ("Tagged<u32>", "Tags"),
+        ("Tag", "Tags"),
+        ("Tagged", "Badges"),
+    ]);
+    assert_eq!(
+        module_type_not_open_help(&mistake),
+        "open them in the definition's `#[use_type]`, as `#[use_type(Tags.{open Tagged<u8>, open \
+         Tagged<u32> as Tagged2, open Tag}, Badges.{open Tagged as Tagged3})]`"
+    );
+}
+
 // Property: the header names each type and each trait once, and the help opens every type, with one
 //   import for each trait.
 #[test]
