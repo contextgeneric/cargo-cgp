@@ -269,16 +269,17 @@ impl<'tcx> AttributeReader {
             return None;
         };
         let source_map = tcx.sess.source_map();
-        let trait_name = imp.of_trait?.trait_ref.path.segments.last()?.ident.span;
-        if imp.self_ty.span.lo() < trait_name.lo() {
+        imp.of_trait?;
+        let impl_span = tcx.def_span(impl_did);
+        // In a macro of the program, the provider can be an argument of the call, which stands at
+        // another place of the source than the attribute.
+        if imp.self_ty.span.ctxt() == impl_span.ctxt() && imp.self_ty.span.lo() < impl_span.lo() {
             return Some(AttributeSource::HoldsProvider {
                 provider: source_map.span_to_snippet(imp.self_ty.span).ok()?,
                 before: source_map.span_to_prev_source(imp.self_ty.span).ok()?,
             });
         }
-        let before = source_map
-            .span_to_prev_source(tcx.def_span(impl_did))
-            .ok()?;
+        let before = source_map.span_to_prev_source(impl_span).ok()?;
         Some(AttributeSource::AboveImpl { before })
     }
 

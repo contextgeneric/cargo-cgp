@@ -93,6 +93,39 @@ fn a_provider_attribute_takes_the_component_as_its_argument() {
     }
 }
 
+// Property: a `#[cgp_impl]` above the impl takes the component after its provider, in the spelling
+//   of the program, also under another attribute whose name ends in `impl`. One of an earlier impl
+//   is left.
+// Concern: a macro of the program can pass the provider to the attribute, which then stands above
+//   the impl in the macro and does not hold the text of the provider.
+#[test]
+fn an_impl_attribute_above_takes_the_component_after_its_provider() {
+    for (attribute, named) in [
+        (
+            "cgp_impl(new $provider)",
+            "cgp_impl(new $provider: GreeterComponent)",
+        ),
+        (
+            "cgp_impl($provider)",
+            "cgp_impl($provider: GreeterComponent)",
+        ),
+        (
+            "cgp::prelude::cgp_impl(new Fixed<($value, [u8; 2])>)",
+            "cgp::prelude::cgp_impl(new Fixed<($value, [u8; 2])>: GreeterComponent)",
+        ),
+    ] {
+        for own in ["\n", "\n#[default_impl(String in Table)]\n/// Greets.\n"] {
+            check_above_impl(
+                &format!("#[cgp_provider]\nimpl A {{}}\n#[{attribute}]{own}"),
+                &format!("#[{named}]"),
+                Some(&format!("#[cgp_provider]\nimpl A {{}}\n#[{named}]{own}")),
+            );
+        }
+    }
+    let earlier = "#[cgp_impl(new First)]\nimpl A {}\n";
+    check_above_impl(earlier, "#[cgp_provider(GreeterComponent)]", None);
+}
+
 // Property: an attribute with an argument is not edited, and a source without a provider attribute
 //   gives `#[cgp_provider]` as the text alone.
 #[test]

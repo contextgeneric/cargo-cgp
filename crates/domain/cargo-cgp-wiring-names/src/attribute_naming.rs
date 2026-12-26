@@ -2,6 +2,8 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
+use cargo_cgp_item_names::CGP_IMPL_MACRO;
+
 /// The source that the attribute of a provider's impl is found in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AttributeSource {
@@ -12,7 +14,9 @@ pub enum AttributeSource {
         /// The provider.
         provider: String,
     },
-    /// The impl names its provider after `for`, under an attribute such as `#[cgp_provider]`.
+    /// The attribute is above the impl: a `#[cgp_provider]`, whose impl names its provider after
+    /// `for`, or a `#[cgp_impl(new $provider)]` in a macro of the program, whose provider is an
+    /// argument of the macro's call.
     AboveImpl {
         /// The file up to the impl.
         before: String,
@@ -42,11 +46,12 @@ pub struct AttributeNaming {
 /// `None` when no attribute opens before the provider that one has to hold.
 ///
 /// An attribute that holds its provider keeps its text up to there, and the component follows:
-/// `#[cgp_impl(new GreetHello: GreeterComponent)]`. The attribute of another impl takes the
-/// component as its argument: `#[cgp_provider(GreeterComponent)]`. It is the last one before the
-/// impl whose path ends in `provider`, with nothing but attributes and comments between the two.
-/// `#[cgp_provider]` stands in the text, without an edit, when there is none, such as for an impl
-/// whose own attribute is inside a `cfg_attr`.
+/// `#[cgp_impl(new GreetHello: GreeterComponent)]`. A `#[cgp_impl]` above the impl takes it at the
+/// end of its argument in the same way. A provider attribute above the impl takes the component as
+/// its argument: `#[cgp_provider(GreeterComponent)]`. The one above is the last before the impl
+/// whose path ends in `cgp_impl` or `provider`, with nothing but attributes and comments between
+/// the two. `#[cgp_provider]` stands in the text, without an edit, when there is none, such as for
+/// an impl whose own attribute is inside a `cfg_attr`.
 ///
 /// Postcondition: neither an attribute of an earlier item nor one in a `//` comment is edited, as
 /// long as no raw string with a quote or a backslash in it stands in an attribute between.
@@ -61,36 +66,54 @@ pub fn attribute_naming(source: &AttributeSource, component: &str) -> Option<Att
         }
         AttributeSource::AboveImpl { before } => before,
     };
-    let found = before.rmatch_indices("#[").find_map(|(start, _)| {
+    let named = before.rmatch_indices("#[").find_map(|(start, _)| {
         if is_in_line_comment(&before[..start]) || !leads_to_the_end(&before[start..]) {
             return None;
         }
-        let attribute = &before[start + 2..];
-        let path = attribute.split(['(', ']']).next()?;
-        let macro_path = path.trim();
-        macro_path
-            .ends_with("provider")
-            .then_some((start + 2 + path.len(), macro_path))
+        name_in_attribute(&before[start + 2..], component)
+            .map(|(text, edit)| (text, edit.map(|(at, insert)| (start + 2 + at, insert))))
     });
-    let macro_path = found.map_or("cgp_provider", |(_, macro_path)| macro_path);
-    let insertion = found.and_then(|(path_end, _)| {
-        let after = &before[path_end..];
-        let (offset, text) = if after.starts_with(']') {
-            (path_end, format!("({component})"))
-        } else if let Some(inside) = after.strip_prefix('(')
-            && inside.split(')').next()?.trim().is_empty()
-        {
-            (path_end + 1, component.to_owned())
-        } else {
-            return None;
-        };
+    let Some((text, edit)) = named else {
+        return Some(AttributeNaming {
+            text: format!("#[cgp_provider({component})]"),
+            insertion: None,
+        });
+    };
+    let insertion = edit.and_then(|(offset, insert)| {
         let back = u32::try_from(before.len() - offset).ok()?;
-        Some((AttributePlace::BeforeImpl(back), text))
+        Some((AttributePlace::BeforeImpl(back), insert))
     });
-    Some(AttributeNaming {
-        text: format!("#[{macro_path}({component})]"),
-        insertion,
-    })
+    Some(AttributeNaming { text, insertion })
+}
+
+/// The attribute that opens before `attribute`, naming `component`, with the offset in `attribute`
+/// of the text that names it and that text. There is no edit for a provider attribute that has an
+/// argument. `None` for an attribute of another macro.
+fn name_in_attribute(
+    attribute: &str,
+    component: &str,
+) -> Option<(String, Option<(usize, String)>)> {
+    let path = attribute.split(['(', ']']).next()?;
+    let macro_path = path.trim();
+    if macro_path.ends_with(CGP_IMPL_MACRO) {
+        let end = attribute[..closing_bracket(attribute)?].rfind(')')?;
+        let text = format!("#[{}: {component})]", &attribute[..end]);
+        return Some((text, Some((end, format!(": {component}")))));
+    }
+    if !macro_path.ends_with("provider") {
+        return None;
+    }
+    let after = &attribute[path.len()..];
+    let edit = if after.starts_with(']') {
+        Some((path.len(), format!("({component})")))
+    } else if let Some(inside) = after.strip_prefix('(')
+        && inside.split(')').next()?.trim().is_empty()
+    {
+        Some((path.len() + 1, component.to_owned()))
+    } else {
+        None
+    };
+    Some((format!("#[{macro_path}({component})]"), edit))
 }
 
 /// Whether what follows `before` on its line is in a `//` comment. A `//` inside a string counts as

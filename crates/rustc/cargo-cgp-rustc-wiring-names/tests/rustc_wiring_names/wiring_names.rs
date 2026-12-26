@@ -699,3 +699,51 @@ fn the_source_of_an_attribute_ends_at_its_provider_or_its_impl() {
         }
     });
 }
+
+// Property: in a macro of the program, the attribute holds the provider when the macro writes both.
+//   When the call gives the provider or the trait, the source up to the impl is given, whose last
+//   attribute is the one in the macro.
+// Concern: an argument of the call stands after the macro, or before it in another file, so its
+//   place does not tell what holds it.
+#[test]
+fn an_attribute_in_a_macro_is_told_by_the_impl_beside_it() {
+    let items = "
+        use cgp::prelude::*;
+        use shop::{Greeter, GreeterComponent};
+        pub struct Written;
+        pub struct Fixed<T>(pub T);
+        macro_rules! both { ($name:ident) => {
+            #[cgp_impl(Written)]
+            impl Greeter { fn $name(&self) {} }
+        } }
+        both!(greet);
+        macro_rules! by_impl { ($provider:ident) => {
+            #[cgp_impl(new $provider)]
+            impl Greeter { fn greet(&self) {} }
+        } }
+        by_impl!(Given);
+        macro_rules! by_trait { ($provider_trait:ident) => {
+            #[cgp_provider]
+            impl<Context> $provider_trait<Context> for Fixed<u8> { fn greet(_context: &Context) {} }
+        } }
+        by_trait!(Greeter);";
+    with_names(items, |cx, _| {
+        let source_of = |provider| {
+            cx.attribute_source(impl_of(cx, "Greeter", provider))
+                .expect(provider)
+        };
+        let AttributeSource::HoldsProvider { before, provider } = source_of("Written") else {
+            panic!("the attribute in the macro holds the provider");
+        };
+        assert!(before.ends_with("#[cgp_impl(") && provider == "Written");
+        for (provider, attribute) in [
+            ("Given", "#[cgp_impl(new $provider)]"),
+            ("Fixed<u8>", "#[cgp_provider]"),
+        ] {
+            let AttributeSource::AboveImpl { before } = source_of(provider) else {
+                panic!("the attribute stands above the impl of `{provider}`");
+            };
+            assert!(before.trim_end().ends_with(attribute), "{before}");
+        }
+    });
+}

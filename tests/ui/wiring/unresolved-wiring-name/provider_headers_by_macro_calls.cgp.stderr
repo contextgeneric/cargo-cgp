@@ -9,8 +9,7 @@ error[E0277]: [CGP-E070] the header derives the component `AreaCalculatorCompone
 50 | area_and_size!(AreaCalculator, u8);
    | ---------------------------------- in this macro invocation
    |
-   = help: name the component in the attribute: `#[cgp_provider]
-                   impl<Context> $provider_trait<Context> for Fixed<$value>: AreaKey)]`
+   = help: name the component in the attribute: `#[cgp_provider(AreaKey)]`
 
 error[E0277]: [CGP-E070] the header derives the component `SizeCalculatorComponent` from the trait name `SizeCalculator`, but the component of `SizeCalculator` is `SizeKey`
   --> src/main.rs:41:52
@@ -23,8 +22,7 @@ error[E0277]: [CGP-E070] the header derives the component `SizeCalculatorCompone
 51 | area_and_size!(SizeCalculator, u16);
    | ----------------------------------- in this macro invocation
    |
-   = help: name the component in the attribute: `#[cgp_provider]
-                   impl<Context> $provider_trait<Context> for Fixed<$value>: SizeKey)]`
+   = help: name the component in the attribute: `#[cgp_provider(SizeKey)]`
 
 error[E0107]: [CGP-E070] the header derives the component `DrawerComponent` from the trait name `Drawer`, but the component of `Drawer` is `DrawerComponent<Shape>`
   --> src/main.rs:68:23
@@ -58,7 +56,7 @@ error[E0277]: [CGP-E070] the header derives the component `AreaCalculatorCompone
 90 | by_impl!(One);
    |          ^^^
    |
-   = help: name the component in the attribute: `#[cgp_provider(AreaKey)]`
+   = help: name the component in the attribute: `#[cgp_impl(new $provider: AreaKey)]`
 
 error[E0277]: [CGP-E070] the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaKey`
   --> src/main.rs:91:10
@@ -66,7 +64,7 @@ error[E0277]: [CGP-E070] the header derives the component `AreaCalculatorCompone
 91 | by_impl!(Two);
    |          ^^^
    |
-   = help: name the component in the attribute: `#[cgp_provider(AreaKey)]`
+   = help: name the component in the attribute: `#[cgp_impl(new $provider: AreaKey)]`
 
 Some errors have detailed explanations: E0107, E0277.
 For more information about an error, try `rustc --explain E0107`.

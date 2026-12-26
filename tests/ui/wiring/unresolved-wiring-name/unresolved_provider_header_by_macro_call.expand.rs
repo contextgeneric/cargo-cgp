@@ -2,7 +2,7 @@
 //! A header that a macro of the program writes, whose derived name does not resolve.
 //!
 //! The provider is an argument of the macro, and the `#[cgp_impl]` that takes it stands in the
-//! macro's body. Today, the help writes a `#[cgp_provider]` that the program does not have.
+//! macro's body. The help shows that attribute, with the key after the provider.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 extern crate std;

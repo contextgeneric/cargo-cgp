@@ -9,6 +9,6 @@ error[E0425]: [CGP-E070] the header derives the component `AreaCalculatorCompone
 33 | provide!(UnitArea);
    | ------------------ in this macro invocation
    |
-   = help: name the component in the attribute: `#[cgp_provider(AreaKey)]`
+   = help: name the component in the attribute: `#[cgp_impl(new $provider: AreaKey)]`
 
 For more information about this error, try `rustc --explain E0425`.
