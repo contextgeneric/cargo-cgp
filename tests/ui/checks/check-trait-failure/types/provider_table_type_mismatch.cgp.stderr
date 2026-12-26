@@ -1,29 +1,41 @@
 error[E0271]: [CGP-E005] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
-  --> src/main.rs:92:9
-   |
-92 |         SignerComponent,
-   |         ^^^^^^^^^^^^^^^
-   |
-   = note: this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanSign` for context `Letter`
-             └─ [CGP-E102] provider trait impl `Signer` with context `Letter` for provider `SignTwice<SignWith<Polite>>`
-               └─ [CGP-E102] provider trait impl `Signer` with context `Letter` for provider `SignWith<Polite>`
-                 └─ [CGP-E116] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
+   --> src/main.rs:122:9
+    |
+122 |         SignerComponent,
+    |         ^^^^^^^^^^^^^^^
+    |
+    = note: this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanSign` for context `Letter`
+              └─ [CGP-E102] provider trait impl `Signer` with context `Letter` for provider `SignTwice<SignWith<Polite>>`
+                └─ [CGP-E102] provider trait impl `Signer` with context `Letter` for provider `SignWith<Polite>`
+                  └─ [CGP-E116] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
 
 error[E0271]: [CGP-E005] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
-  --> src/main.rs:97:23
-   |
-97 |     #[check_providers(SignWith<Polite>)]
-   |                       ^^^^^^^^^^^^^^^^
-   |
-   = note: this is required through the dependency chain:
-             [CGP-E102] provider trait impl `Signer` with context `Memo` for provider `SignWith<Polite>`
-             └─ [CGP-E116] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
+   --> src/main.rs:127:23
+    |
+127 |     #[check_providers(SignWith<Polite>)]
+    |                       ^^^^^^^^^^^^^^^^
+    |
+    = note: this is required through the dependency chain:
+              [CGP-E102] provider trait impl `Signer` with context `Memo` for provider `SignWith<Polite>`
+              └─ [CGP-E116] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
+
+error[E0277]: [CGP-E001] associated type `Delegate` of `DelegateComponent` on `SignShared<Polite>` is `NameBob`, but `NameAda` is required
+   --> src/main.rs:135:9
+    |
+135 |         SignerComponent,
+    |         ^^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E116] associated type `Delegate` of `DelegateComponent` on `SignShared<Polite>` is `NameBob`, but `NameAda` is required
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanSign` for context `Card`
+              └─ [CGP-E102] provider trait impl `Signer` with context `Card` for provider `SignShared<Polite>`
+                └─ [CGP-E116] associated type `Delegate` of `DelegateComponent` on `SignShared<Polite>` is `NameBob`, but `NameAda` is required
 
 error[E0599]: [CGP-E001] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
-   --> src/main.rs:104:10
+   --> src/main.rs:140:10
     |
-104 |     Note.sign();
+140 |     Note.sign();
     |          ^^^^
     |
     = note: root cause: [CGP-E116] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
@@ -32,5 +44,5 @@ error[E0599]: [CGP-E001] associated type `Delegate` of `DelegateComponent` on `S
               └─ [CGP-E102] provider trait impl `Signer` with context `Note` for provider `SignWith<Polite>`
                 └─ [CGP-E116] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
 
-Some errors have detailed explanations: E0271, E0599.
+Some errors have detailed explanations: E0271, E0277, E0599.
 For more information about an error, try `rustc --explain E0271`.

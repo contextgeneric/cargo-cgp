@@ -1,9 +1,9 @@
-//! A provider that pins an entry of its own table, reached in three other ways than a plain check.
+//! A provider that pins an entry of its own table, reached in other ways than a plain check.
 //!
 //! `SignWith` requires that its own table map `NamerComponent` to `NameAda`, and the table maps it
 //! to `NameBob`. `Letter` uses the provider as an inner one, `Memo` checks it through
-//! `#[check_providers]`, and `Note` is called without a check. The output names both providers for
-//! each.
+//! `#[check_providers]`, and `Note` is called without a check. `SignShared` requires the same, and
+//! its table takes `NameBob` from a namespace. The output names both providers for each.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
@@ -53,6 +53,28 @@ delegate_components! {
     }
 }
 
+cgp_namespace! {
+    new SharedNames {
+        NamerComponent: NameBob,
+    }
+}
+
+#[cgp_impl(new SignShared<Tone>)]
+impl<Tone> Signer
+where
+    SignShared<Tone>: DelegateComponent<NamerComponent, Delegate = NameAda>,
+{
+    fn sign(&self) -> String {
+        "ours".to_owned()
+    }
+}
+
+delegate_components! {
+    <Tone> SignShared<Tone> {
+        namespace SharedNames;
+    }
+}
+
 #[cgp_impl(new SignTwice<Inner>)]
 #[use_provider(Inner: Signer)]
 impl<Inner> Signer {
@@ -68,6 +90,8 @@ pub struct Letter;
 pub struct Memo;
 
 pub struct Note;
+
+pub struct Card;
 
 delegate_components! {
     Letter {
@@ -87,6 +111,12 @@ delegate_components! {
     }
 }
 
+delegate_components! {
+    Card {
+        SignerComponent: SignShared<Polite>,
+    }
+}
+
 check_components! {
     Letter {
         SignerComponent,
@@ -96,6 +126,12 @@ check_components! {
 check_components! {
     #[check_providers(SignWith<Polite>)]
     Memo {
+        SignerComponent,
+    }
+}
+
+check_components! {
+    Card {
         SignerComponent,
     }
 }
