@@ -1,0 +1,49 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:36:9
+   |
+36 |         Rect { width: f64, height: f64 },
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: the variant `Line` holds 2 unnamed fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Line(Line)`
+  --> src/main.rs:55:9
+   |
+55 |         Line(f64, f64),
+   |         ^^^^^^^^^^^^^^
+
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:80:13
+   |
+80 |             Rect { width: f64, height: f64 },
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: [CGP-E003] `<App as CanMeasure>::measure_rejected::Piece` does not implement `HasFields` and `HasExtractorRef`
+  --> src/main.rs:82:39
+   |
+82 |         let _ = Piece::Circle(Circle).area();
+   |                                       ^^^^
+   |
+   = note: root causes:
+             - [CGP-E123] `<App as CanMeasure>::measure_rejected::Piece` does not implement `HasFields`
+             - [CGP-E123] `<App as CanMeasure>::measure_rejected::Piece` does not implement `HasExtractorRef`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `<App as CanMeasure>::measure_rejected::Piece`
+             ├─ [CGP-E123] `<App as CanMeasure>::measure_rejected::Piece` does not implement `HasFields`
+             └─ [CGP-E123] `<App as CanMeasure>::measure_rejected::Piece` does not implement `HasExtractorRef`
+   = help: add `#[derive(HasFields, ExtractField)]` to `<App as CanMeasure>::measure_rejected::Piece`
+
+error[E0599]: [CGP-E003] `<App as CanMeasure>::measure_plain::Piece` does not implement `HasFields` and `HasExtractorRef`
+  --> src/main.rs:89:39
+   |
+89 |         let _ = Piece::Circle(Circle).area();
+   |                                       ^^^^
+   |
+   = note: root causes:
+             - [CGP-E123] `<App as CanMeasure>::measure_plain::Piece` does not implement `HasFields`
+             - [CGP-E123] `<App as CanMeasure>::measure_plain::Piece` does not implement `HasExtractorRef`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `<App as CanMeasure>::measure_plain::Piece`
+             ├─ [CGP-E123] `<App as CanMeasure>::measure_plain::Piece` does not implement `HasFields`
+             └─ [CGP-E123] `<App as CanMeasure>::measure_plain::Piece` does not implement `HasExtractorRef`
+   = help: add `#[derive(HasFields, ExtractField)]` to `<App as CanMeasure>::measure_plain::Piece`
+
+For more information about this error, try `rustc --explain E0599`.
