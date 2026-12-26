@@ -1,0 +1,88 @@
+error[E0277]: the trait bound `for<'b> __Context__: TagFor<&'b str>` is not satisfied
+  --> src/main.rs:31:1
+   |
+31 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> TagFor<&'b str>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Greeter`
+  --> src/main.rs:26:56
+   |
+25 | #[cgp_component(Greeter)]
+26 | #[extend(HasName, for<'x, 'y> CanPair<'x, 'y, &'x u8>, for<'b> TagFor<&'b str>)]
+   |                                                        ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'x, 'y> __Context__: CanPair<'x, 'y, &'x u8>` is not satisfied
+  --> src/main.rs:31:1
+   |
+31 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'x, 'y> CanPair<'x, 'y, &'x u8>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Greeter`
+  --> src/main.rs:26:19
+   |
+25 | #[cgp_component(Greeter)]
+26 | #[extend(HasName, for<'x, 'y> CanPair<'x, 'y, &'x u8>, for<'b> TagFor<&'b str>)]
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasName` is not satisfied
+  --> src/main.rs:31:1
+   |
+31 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Greeter`
+  --> src/main.rs:26:10
+   |
+25 | #[cgp_component(Greeter)]
+26 | #[extend(HasName, for<'x, 'y> CanPair<'x, 'y, &'x u8>, for<'b> TagFor<&'b str>)]
+   |          ^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasName` is not satisfied
+  --> src/main.rs:45:1
+   |
+45 | #[cgp_impl(new BowHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Bower`
+  --> src/main.rs:37:10
+   |
+36 | #[cgp_component(Bower)]
+37 | #[extend(HasName, for<'b> TagFor<&'b str>)]
+   |          ^^^^^^^ required by this bound in `Bower`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'b> __Context__: TagFor<&'b str>` is not satisfied
+  --> src/main.rs:45:1
+   |
+45 | #[cgp_impl(new BowHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> TagFor<&'b str>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Bower`
+  --> src/main.rs:40:11
+   |
+36 | #[cgp_component(Bower)]
+...
+40 |     Self: for<'b> TagFor<&'b str>,
+   |           ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Bower`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

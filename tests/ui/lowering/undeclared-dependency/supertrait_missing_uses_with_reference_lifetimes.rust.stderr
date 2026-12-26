@@ -1,0 +1,85 @@
+error[E0277]: the trait bound `__Context__: TagFor<Box<(dyn Local + 's)>>` is not satisfied
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_impl(new KeepNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<Box<(dyn Local + 's)>>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Keeper`
+  --> src/main.rs:23:58
+   |
+22 | #[cgp_component(Keeper)]
+23 | #[extend(TagFor<&'a K>, TagFor<(&'a mut K, Vec<&'b K>)>, TagFor<Box<dyn Local + 'a>>)]
+   |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Keeper`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: TagFor<(&'s mut K, Vec<&'t K>)>` is not satisfied
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_impl(new KeepNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<(&'s mut K, Vec<&'t K>)>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Keeper`
+  --> src/main.rs:23:25
+   |
+22 | #[cgp_component(Keeper)]
+23 | #[extend(TagFor<&'a K>, TagFor<(&'a mut K, Vec<&'b K>)>, TagFor<Box<dyn Local + 'a>>)]
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Keeper`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: TagFor<&'s K>` is not satisfied
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_impl(new KeepNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<&'s K>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Keeper`
+  --> src/main.rs:23:10
+   |
+22 | #[cgp_component(Keeper)]
+23 | #[extend(TagFor<&'a K>, TagFor<(&'a mut K, Vec<&'b K>)>, TagFor<Box<dyn Local + 'a>>)]
+   |          ^^^^^^^^^^^^^ required by this bound in `Keeper`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: TagFor<for<'x, 'a> fn(&'x u8, &'a u8) -> &'x u8>` is not satisfied
+  --> src/main.rs:39:1
+   |
+39 | #[cgp_impl(new CallNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<for<'x, 'a> fn(&'x u8, &'a u8) -> &'x u8>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Caller`
+  --> src/main.rs:34:56
+   |
+33 | #[cgp_component(Caller)]
+34 | #[extend(TagFor<&'static str>, TagFor<fn(&u8) -> &u8>, TagFor<for<'x> fn(&'x u8, &u8) -> &'x u8>)]
+   |                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Caller`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: TagFor<for<'a> fn(&'a u8) -> &'a u8>` is not satisfied
+  --> src/main.rs:39:1
+   |
+39 | #[cgp_impl(new CallNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<for<'a> fn(&'a u8) -> &'a u8>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Caller`
+  --> src/main.rs:34:32
+   |
+33 | #[cgp_component(Caller)]
+34 | #[extend(TagFor<&'static str>, TagFor<fn(&u8) -> &u8>, TagFor<for<'x> fn(&'x u8, &u8) -> &'x u8>)]
+   |                                ^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Caller`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: TagFor<&'static str>` is not satisfied
+  --> src/main.rs:39:1
+   |
+39 | #[cgp_impl(new CallNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<&'static str>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Caller`
+  --> src/main.rs:34:10
+   |
+33 | #[cgp_component(Caller)]
+34 | #[extend(TagFor<&'static str>, TagFor<fn(&u8) -> &u8>, TagFor<for<'x> fn(&'x u8, &u8) -> &'x u8>)]
+   |          ^^^^^^^^^^^^^^^^^^^^ required by this bound in `Caller`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

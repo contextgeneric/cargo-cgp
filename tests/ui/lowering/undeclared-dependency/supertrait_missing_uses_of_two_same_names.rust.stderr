@@ -1,0 +1,57 @@
+error[E0277]: the trait bound `__Context__: TagFor<two::Red>` is not satisfied
+  --> src/main.rs:37:1
+   |
+37 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<two::Red>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Greeter`
+  --> src/main.rs:32:54
+   |
+31 | #[cgp_component(Greeter)]
+32 | #[extend(one::HasTag, two::HasTag, TagFor<one::Red>, TagFor<two::Red>)]
+   |                                                      ^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: TagFor<one::Red>` is not satisfied
+  --> src/main.rs:37:1
+   |
+37 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<one::Red>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Greeter`
+  --> src/main.rs:32:36
+   |
+31 | #[cgp_component(Greeter)]
+32 | #[extend(one::HasTag, two::HasTag, TagFor<one::Red>, TagFor<two::Red>)]
+   |                                    ^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: two::HasTag` is not satisfied
+  --> src/main.rs:37:1
+   |
+37 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `two::HasTag` is not implemented for `__Context__`
+   |
+note: required by a bound in `Greeter`
+  --> src/main.rs:32:23
+   |
+31 | #[cgp_component(Greeter)]
+32 | #[extend(one::HasTag, two::HasTag, TagFor<one::Red>, TagFor<two::Red>)]
+   |                       ^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: one::HasTag` is not satisfied
+  --> src/main.rs:37:1
+   |
+37 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `one::HasTag` is not implemented for `__Context__`
+   |
+note: required by a bound in `Greeter`
+  --> src/main.rs:32:10
+   |
+31 | #[cgp_component(Greeter)]
+32 | #[extend(one::HasTag, two::HasTag, TagFor<one::Red>, TagFor<two::Red>)]
+   |          ^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
