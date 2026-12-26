@@ -1,0 +1,14 @@
+error[E0425]: [CGP-E070] the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaKey`
+  --> src/main.rs:24:14
+   |
+21 | macro_rules! provide {
+...
+24 |         impl AreaCalculator {
+   |              ^^^^^^^^^^^^^^
+...
+33 | provide!(UnitArea);
+   | ------------------ in this macro invocation
+   |
+   = help: name the component in the attribute: `#[cgp_provider(AreaKey)]`
+
+For more information about this error, try `rustc --explain E0425`.
