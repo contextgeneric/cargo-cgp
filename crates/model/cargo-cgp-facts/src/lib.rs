@@ -77,7 +77,8 @@ pub use field::{
     FieldBoundReaderComponent, HasFieldBoundType, SimilarFieldFinder, SimilarFieldFinderComponent,
 };
 pub use impl_header::{
-    CanReadImplHeader, HasImplHeaderType, ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent,
+    CanReadImplHeader, GeneratedContext, HasImplHeaderType, ImplHeader, ImplHeaderReader,
+    ImplHeaderReaderComponent,
 };
 pub use import_path::{
     CanFindImportPath, CanNameInScope, ImportPathFinder, ImportPathFinderComponent, ScopeNamer,

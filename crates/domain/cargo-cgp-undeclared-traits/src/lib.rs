@@ -35,7 +35,7 @@ pub use undeclared_trait::{
 };
 pub use undeclared_trait_decision::{
     CallOnContext, CandidateTraits, ClassifyUndeclaredTrait, DeclaredAs, DeclaredReceiver,
-    GeneratedContext, IsNamedContext, QualifiedCallTraits, WriteUsesBound,
+    IsNamedContext, QualifiedCallTraits, WriteUsesBound,
 };
 pub use undeclared_trait_stage::{
     FailingReceiver, UndeclaredTraitStage, behind_pointers, bounded_receiver_in_text,
