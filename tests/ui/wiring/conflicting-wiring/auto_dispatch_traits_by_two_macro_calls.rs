@@ -2,15 +2,13 @@
 //! called twice.
 //!
 //! Each call gives a conflict of its own, and both have the same two places in the macro. The tool
-//! finds the impls of both calls at the carets, four in all, and keeps rustc's `E0119`s. They name
-//! neither `#[cgp_auto_dispatch]` nor a fix. One call alone gets a `[CGP-E023]`.
+//! finds the impls of both calls at the carets. Each `[CGP-E023]` names its trait by the path of
+//! rustc's message, so the two do not read alike, and neither is dropped as a repeat.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
-//@varies-under-threads: two errors at one place differ only in the macro call that wrote them
+//@quality: acceptable
+//@codes: CGP-E023
 
 use cgp::prelude::*;
 

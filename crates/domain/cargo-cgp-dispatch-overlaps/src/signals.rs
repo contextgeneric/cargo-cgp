@@ -1,11 +1,14 @@
-//! What the messages of an `E0119` say of the type that both impls are for.
+//! What the messages of an `E0119` say of the two impls.
 
-/// The type that an `E0119` is on, as its messages describe it.
+/// The conflict of two impls, as the messages of an `E0119` describe it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct ConflictingType<'a> {
+pub struct NamedConflict<'a> {
+    /// The trait as the compiler prints it, without its arguments. It has a path where its own name
+    /// is not enough, as `first::HasArea`.
+    pub trait_name: Option<&'a str>,
     /// The type as the compiler prints it, without the associated types that an impl names it by,
     /// or `None` for a conflict that covers many types.
-    pub text: Option<&'a str>,
+    pub self_ty: Option<&'a str>,
     /// Whether the conflict rests on what another crate may do. The impls of a type that the
     /// program defines conflict for what they are.
     pub is_open: bool,

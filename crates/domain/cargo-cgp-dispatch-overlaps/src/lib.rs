@@ -13,11 +13,11 @@ pub use auto_dispatch_overlap::{
     AutoDispatchOverlap, OverlapTarget, PlanAutoDispatchOverlap, auto_dispatch_overlap_help,
     auto_dispatch_overlap_note, plan_auto_dispatch_overlap,
 };
-pub use auto_dispatch_overlap_decision::{ClassifyAutoDispatchOverlap, OverlapOf};
+pub use auto_dispatch_overlap_decision::{ClassifyAutoDispatchOverlap, ImplOverlap, OverlapOf};
 pub use auto_dispatch_overlap_stage::AutoDispatchOverlapStage;
 pub use code::AUTO_DISPATCH_OVERLAP;
 pub use impl_facts::{
     AutoDispatchImplRecognizer, AutoDispatchImplRecognizerComponent, BuiltInTypeRecognizer,
     BuiltInTypeRecognizerComponent, CanRecognizeAutoDispatchImpl, CanRecognizeBuiltInType,
 };
-pub use signals::{ConflictingType, is_open_conflict_text};
+pub use signals::{NamedConflict, is_open_conflict_text};

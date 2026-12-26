@@ -3,7 +3,7 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
-use cargo_cgp_signals::conflicting_type_in_text;
+use cargo_cgp_signals::{conflicting_trait_in_text, conflicting_type_in_text};
 use cargo_cgp_stage::{
     CanReadDiagnostic, CanReadSpans, CanSearchMessages, HasDiagnosticType, HasFactCx,
     HasReshapeType, ReshapeOf, Stage, StageComponent,
@@ -11,7 +11,7 @@ use cargo_cgp_stage::{
 use cgp::prelude::*;
 
 use crate::{
-    AutoDispatchOverlap, ClassifyAutoDispatchOverlap, ConflictingType, is_open_conflict_text,
+    AutoDispatchOverlap, ClassifyAutoDispatchOverlap, NamedConflict, is_open_conflict_text,
 };
 
 /// Rewords the `E0119` between a hand-written impl of a `#[cgp_auto_dispatch]` trait and the
@@ -34,8 +34,12 @@ where
         if Self::code(diag) != Some(119) {
             return None;
         }
-        let conflict = ConflictingType {
-            text: Self::main_message(diag).and_then(conflicting_type_in_text),
+        let message = Self::main_message(diag);
+        let conflict = NamedConflict {
+            trait_name: message
+                .and_then(conflicting_trait_in_text)
+                .and_then(|trait_ref| trait_ref.split('<').next()),
+            self_ty: message.and_then(conflicting_type_in_text),
             is_open: Self::has_text(diag, &is_open_conflict_text),
         };
         let overlap = self

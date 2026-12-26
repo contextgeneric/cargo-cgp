@@ -1,12 +1,11 @@
 #![feature(prelude_import)]
 //! Impls of `#[cgp_auto_dispatch]` traits that a macro of the program writes.
 //!
-//! `no_area!` writes the impls for `String` and `Vec<u8>` at one place, in its definition. The tool
-//! then finds three impls at an error's carets, and keeps rustc's `E0119`. `no_size!` writes one
-//! impl, whose overlap is a `[CGP-E023]`.
+//! `no_area!` writes the impls for `String` and `Vec<u8>` at one place, in its definition, so each
+//! error has both of them at its caret. The tool takes the one for the type that rustc's message
+//! names. `no_size!` writes one impl.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
