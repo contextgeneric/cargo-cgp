@@ -1,0 +1,15 @@
+error[E0277]: the trait bound `__Context__: TagFor<&K>` is not satisfied
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_impl(new KeepNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<&K>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Keeper`
+  --> src/main.rs:19:10
+   |
+18 | #[cgp_component(Keeper)]
+19 | #[extend(TagFor<&'a K>)]
+   |          ^^^^^^^^^^^^^ required by this bound in `Keeper`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
