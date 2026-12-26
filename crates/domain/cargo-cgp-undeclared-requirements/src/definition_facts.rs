@@ -119,10 +119,8 @@ pub trait CanListAssociatedItems {
     fn associated_items(&self, trait_did: DefId) -> Vec<DefId>;
 
     /// The names of the associated types that the trait `trait_did` declares itself, in the order
-    /// of the declaration.
-    ///
-    /// Precondition: no method of the trait returns an `impl Trait` or is an `async fn`. The
-    /// compiler gives the trait a type without a name for each, and the reader panics on it.
+    /// of the declaration. The type without a name that the compiler gives the trait for a method
+    /// that returns an `impl Trait` or is an `async fn` is left out.
     fn associated_types(&self, trait_did: DefId) -> Vec<String>;
 }
 

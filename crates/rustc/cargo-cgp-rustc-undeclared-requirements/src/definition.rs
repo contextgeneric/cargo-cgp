@@ -161,7 +161,9 @@ impl<'tcx> AssociatedItemLister {
         items
             .in_definition_order()
             .filter(|item| item.kind.tag() == ty::AssocTag::Type)
-            .map(|item| item.name().to_string())
+            // A method that returns an `impl Trait` gives the trait a type without a name.
+            .filter_map(|item| item.opt_name())
+            .map(|name| name.to_string())
             .collect()
     }
 }

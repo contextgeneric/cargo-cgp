@@ -284,13 +284,16 @@ fn an_impl_for_every_type_is_a_blanket_impl() {
 }
 
 // Property: the items of a trait are listed in the order of its declaration, and its types by name.
-// Concern: a method that returns an `impl Trait` gives a type without a name, whose name the
-//   compiler panics on. `associated_types` excludes it by its precondition.
+// Concern: a method that returns an `impl Trait` or is an `async fn` gives a type without a name,
+//   and the compiler panics when it is asked for one.
+// Handled: `associated_types` leaves such a type out.
 #[test]
 fn the_items_of_a_trait_stand_in_the_order_of_its_declaration() {
     let items = "
         pub trait Shape { fn area(&self); type Unit; const SIDES: usize; type Scalar; }
         pub trait Scale: Shape { fn scales(&self) -> impl Iterator<Item = u8>; }
+        #[allow(async_fn_in_trait)]
+        pub trait Load { fn list(&self) -> impl Iterator<Item = u8>; type Item; async fn load(&self); }
         pub trait Empty {}
     ";
     with_items(items, |cx, _| {
@@ -304,6 +307,8 @@ fn the_items_of_a_trait_stand_in_the_order_of_its_declaration() {
             2,
             "the method and its result"
         );
+        assert_eq!(cx.associated_types(of("Scale")), Vec::<String>::new());
+        assert_eq!(cx.associated_types(of("Load")), ["Item"]);
         assert_eq!(cx.associated_items(of("Empty")), []);
         assert_eq!(cx.associated_types(of("Empty")), Vec::<String>::new());
     });
