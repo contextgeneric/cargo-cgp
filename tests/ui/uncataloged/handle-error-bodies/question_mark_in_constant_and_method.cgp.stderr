@@ -12,8 +12,6 @@ error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::H
    |            ---------- in this macro invocation
    |
    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
-   = note: cargo-cgp could not transform this diagnostic because of an internal error, so it is shown as the compiler reported it: a panic with a non-string payload (at /rustc-dev/78147363537551730187a46a130ed2bc2b08a8bd/compiler/rustc_hir_analysis/src/collect.rs:1341:13)
-           this is a bug in cargo-cgp; please report it at https://github.com/contextgeneric/cargo-cgp/issues
 help: consider further restricting the associated type
    |
 39 |     fn parse_port(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
@@ -29,8 +27,6 @@ error[E0572]: return statement outside of function body
 ...
 37 |     const PORT: Result<u16, ParseIntError> = Ok(port!("80"));
    |                                                 ----------- in this macro invocation
-
-error: internal compiler error: /rustc-dev/78147363537551730187a46a130ed2bc2b08a8bd/compiler/rustc_hir_analysis/src/collect.rs:1341:13: unexpected sort of node in fn_sig(): ImplItem(ImplItem { ident: PORT#0, owner_id: DefId(0:43 ~ ui[631a]::{impl#6}::PORT), generics: Generics { params: [], predicates: [], has_where_clause_predicates: false, where_clause_span: src/main.rs:37:43: 37:43 (#0), span: src/main.rs:37:15: 37:15 (#0) }, kind: Const(Ty { hir_id: HirId(DefId(0:43 ~ ui[631a]::{impl#6}::PORT).1), span: src/main.rs:37:17: 37:43 (#0), kind: Path(Resolved(None, Path { span: src/main.rs:37:17: 37:43 (#0), res: Def(Enum, DefId(2:55022 ~ core[e8ec]::result::Result)), segments: [PathSegment { ident: Result#0, hir_id: HirId(DefId(0:43 ~ ui[631a]::{impl#6}::PORT).2), res: Def(Enum, DefId(2:55022 ~ core[e8ec]::result::Result)), args: Some(GenericArgs { args: [Type(Ty { hir_id: HirId(DefId(0:43 ~ ui[631a]::{impl#6}::PORT).3), span: src/main.rs:37:24: 37:27 (#0), kind: Path(Resolved(None, Path { span: src/main.rs:37:24: 37:27 (#0), res: PrimTy(Uint(u16)), segments: [PathSegment { ident: u16#0, hir_id: HirId(DefId(0:43 ~ ui[631a]::{impl#6}::PORT).4), res: PrimTy(Uint(u16)), args: None, infer_args: false, delegation_child_segment: false }] })) }), Type(Ty { hir_id: HirId(DefId(0:43 ~ ui[631a]::{impl#6}::PORT).5), span: src/main.rs:37:29: 37:42 (#0), kind: Path(Resolved(None, Path { span: src/main.rs:37:29: 37:42 (#0), res: Def(Struct, DefId(2:30350 ~ core[e8ec]::num::error::ParseIntError)), segments: [PathSegment { ident: ParseIntError#0, hir_id: HirId(DefId(0:43 ~ ui[631a]::{impl#6}::PORT).6), res: Def(Struct, DefId(2:30350 ~ core[e8ec]::num::error::ParseIntError)), args: None, infer_args: false, delegation_child_segment: false }] })) })], constraints: [], parenthesized: No, span_ext: src/main.rs:37:23: 37:43 (#0) }), infer_args: false, delegation_child_segment: false }] })) }, Body(BodyId { hir_id: HirId(DefId(0:43 ~ ui[631a]::{impl#6}::PORT).7) })), impl_kind: Trait { defaultness: Final, trait_item_def_id: Ok(DefId(0:16 ~ ui[631a]::PortParser::PORT)) }, span: src/main.rs:37:5: 37:62 (#0) })
 
 Some errors have detailed explanations: E0277, E0572.
 For more information about an error, try `rustc --explain E0277`.

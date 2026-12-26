@@ -188,6 +188,10 @@ fn error_of_result<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<Ty<'tcx>> {
 impl<'tcx> ReturnedErrorReader {
     fn returned_error(&self, function: DefId) -> Option<Ty> {
         let tcx = self.tcx();
+        // A constant has no signature to read.
+        if !tcx.def_kind(function).is_fn_like() {
+            return None;
+        }
         let output = tcx
             .fn_sig(function)
             .instantiate_identity()

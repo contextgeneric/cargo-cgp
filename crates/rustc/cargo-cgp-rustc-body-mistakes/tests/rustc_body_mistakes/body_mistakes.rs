@@ -247,6 +247,9 @@ fn a_magic_method_reads_its_own_receiver() {
 // Property: the error that a function returns is the second type of its `Result`, also through an
 //   alias, and there is none for another type or for a `Result` behind an associated type. It keeps
 //   its lifetimes, and one that a call of the function chooses is bound outside it.
+// Concern: a constant can hold a `?` too, and the compiler panics when it is asked for the
+//   signature of one.
+// Handled: a definition without a signature has no such error, whatever its type is.
 #[test]
 fn a_function_returns_the_error_of_its_result() {
     let items = "
@@ -260,7 +263,9 @@ fn a_function_returns_the_error_of_its_result() {
         pub fn lent<'a>(raw: &'a str) -> Result<u16, &'a str> { Err(raw) }
         pub fn kept<'a>(raw: &'a str) -> Result<u16, &'a str> where 'a: 'a { Err(raw) }
         pub fn optional() -> Option<u16> { None }
-        pub fn nothing() {}";
+        pub fn nothing() {}
+        pub const PORT: Port<u8> = Ok(1);
+        pub static SHARED: Port<u8> = Ok(1);";
     with_items(items, |cx, _| {
         for (function, expected) in [
             ("plain", Some("String")),
@@ -269,6 +274,8 @@ fn a_function_returns_the_error_of_its_result() {
             ("projected", None),
             ("optional", None),
             ("nothing", None),
+            ("PORT", None),
+            ("SHARED", None),
         ] {
             let error = cx.returned_error(definition_of(cx.tcx, function)).map(text);
             assert_eq!(error.as_deref(), expected, "`{function}`");

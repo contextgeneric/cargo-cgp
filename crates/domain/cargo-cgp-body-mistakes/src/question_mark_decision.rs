@@ -29,9 +29,8 @@ use crate::{
 /// type the bound is. A bound over every lifetime does not count.
 ///
 /// The value of a constant can hold a `?` too, which is an error of its own. When one macro of the
-/// program writes that `?` and one in a function, the constant's can be the first. It then breaks
-/// the precondition of [`returned_error`](CanReadReturnedError::returned_error), and the compiler
-/// panics.
+/// program writes that `?` and one in a function, the constant's can be the first. The answer is
+/// then `None`, also for the error on the function's.
 #[cgp_fn]
 #[uses(
     CanListQuestionMarks,

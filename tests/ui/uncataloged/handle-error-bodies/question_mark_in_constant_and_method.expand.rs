@@ -5,8 +5,8 @@
 //! no `?`, is plain Rust. The method's `?` is on a foreign error, which gets a `[CGP-E080]` where
 //! it stands alone.
 //!
-//! Today, the tool asks the compiler for the signature of the constant, which panics. rustc's error
-//! stays, with a note on an internal error.
+//! The first `?` at the place decides, so rustc's error on the method's stays too, on the generated
+//! `__Context__`. The tool drops only the help that writes a bound for `__Context__`.
 //!
 //! CGP error class: none yet; a `?` on a foreign error.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
