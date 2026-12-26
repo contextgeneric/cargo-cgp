@@ -4,7 +4,7 @@ use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
 use cargo_cgp_providers::{HasProviderSlotType, ImplMatcher, ImplMatcherComponent, ProviderSlot};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_render::render_ty;
-use cargo_cgp_rustc_solver::fresh_impl_ref;
+use cargo_cgp_rustc_solver::{fresh_impl_ref, impl_accepts};
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode, Unnormalized};
@@ -48,7 +48,7 @@ impl<'tcx> ImplMatcher {
     }
 
     fn accepts(&self, impl_did: DefId, position: usize, ty: Ty) -> bool {
-        accepts(self.tcx(), impl_did, position, ty)
+        impl_accepts(self.tcx(), impl_did, position, ty)
     }
 
     fn written_argument(&self, impl_did: DefId, position: usize) -> String {
@@ -61,20 +61,6 @@ impl<'tcx> ImplMatcher {
         let param = tcx.generics_of(trait_did).param_at(position, tcx);
         param.name.to_string()
     }
-}
-
-/// Whether the impl `impl_did` takes `required` as the type argument at `index` of its trait
-/// reference, its own generic parameters standing for any type. The other arguments are not
-/// considered, so each position is judged on its own. An associated type counts as the type that it
-/// stands for, and as any type where a parameter decides it that `required` does not settle.
-fn accepts<'tcx>(tcx: TyCtxt<'tcx>, impl_did: DefId, index: usize, required: Ty<'tcx>) -> bool {
-    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-    let ocx = ObligationCtxt::new(&infcx);
-    let (_, impl_ref) = fresh_impl_ref(&infcx, impl_did);
-    let (cause, env) = (ObligationCause::dummy(), ty::ParamEnv::empty());
-    let written = Unnormalized::new_wip(impl_ref.args.type_at(index));
-    let written = ocx.normalize(&cause, env, written);
-    ocx.eq(&cause, env, written, required).is_ok() && ocx.try_evaluate_obligations().no_errors()
 }
 
 /// The type argument at `index` of the trait reference of the impl `impl_did`. Its own parameters

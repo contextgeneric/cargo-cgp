@@ -8,7 +8,7 @@ use cargo_cgp_rustc_handle::{HasTcx, trait_ref_outside_binder};
 use cgp::prelude::*;
 use rustc_infer::infer::{InferCtxt, TyCtxtInferExt};
 use rustc_infer::traits::Obligation;
-use rustc_middle::ty::{self, GenericArgs, TyCtxt, TypeVisitableExt, TypingMode, Unnormalized};
+use rustc_middle::ty::{self, GenericArgs, Ty, TyCtxt, TypeVisitableExt, TypingMode, Unnormalized};
 use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
@@ -178,6 +178,25 @@ pub fn fresh_impl_ref<'tcx>(
         .instantiate(tcx, impl_args)
         .skip_norm_wip();
     (impl_args, impl_ref)
+}
+
+/// Whether the impl `impl_did` takes `required` as the type argument at `index` of its trait
+/// reference, its own generic parameters standing for any type. The other arguments are not
+/// considered, so each position is judged on its own. An associated type counts as the type that it
+/// stands for, and as any type where a parameter decides it that `required` does not settle.
+pub fn impl_accepts<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    impl_did: DefId,
+    index: usize,
+    required: Ty<'tcx>,
+) -> bool {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let ocx = ObligationCtxt::new(&infcx);
+    let (_, impl_ref) = fresh_impl_ref(&infcx, impl_did);
+    let (cause, env) = (ObligationCause::dummy(), ty::ParamEnv::empty());
+    let written = Unnormalized::new_wip(impl_ref.args.type_at(index));
+    let written = ocx.normalize(&cause, env, written);
+    ocx.eq(&cause, env, written, required).is_ok() && ocx.try_evaluate_obligations().no_errors()
 }
 
 /// The clauses of `impl_did` instantiated with `args`, in the order the program wrote them

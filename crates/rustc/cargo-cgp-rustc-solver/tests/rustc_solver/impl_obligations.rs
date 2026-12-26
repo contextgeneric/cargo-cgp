@@ -2,6 +2,7 @@
 //! compiler collected.
 
 use cargo_cgp_facts::{CanReadImplObligations as _, CanReadTraitRef as _};
+use cargo_cgp_rustc_solver::impl_accepts;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Upcast as _};
 
@@ -137,4 +138,43 @@ fn a_bound_of_an_open_type_may_hold_a_lifetime() {
         assert!(traits.contains(&trait_named(cx.tcx, "HasEntry")));
         assert!(traits.contains(&trait_named(cx.tcx, "IsRead")));
     });
+}
+
+// Property: an impl takes a type at a place when some types for its own parameters give that type
+//   there, one for each parameter. An associated type is the type that it stands for, and any type
+//   where the rest of the argument does not settle its parameter. Bounds do not count.
+#[test]
+fn an_impl_takes_the_types_that_its_parameters_allow() {
+    let items = "pub trait IsKept<T> {}\n\
+                 pub trait HasUnit { type Unit; }\n\
+                 pub struct App;\n\
+                 impl HasUnit for App { type Unit = u64; }\n\
+                 pub struct Pair<T, U>(pub T, pub U);\n\
+                 impl<T: Copy> IsKept<(T, <App as HasUnit>::Unit)> for Pair<T, T> {}\n\
+                 pub struct Open<T>(pub T);\n\
+                 impl<T: HasUnit> IsKept<T::Unit> for Open<T> {}";
+    for (types, takes_self, takes_argument) in [
+        ("Pair<u8, u8>, (u8, u64)", true, true),
+        ("Pair<String, String>, (String, u64)", true, true),
+        ("Pair<u8, u16>, (u8, u16)", false, false),
+        ("Open<App>, String", true, true),
+    ] {
+        with_subject(items, &format!("Subject = ({types})"), |cx, tuple, _| {
+            let [ty, argument] = tuple.tuple_fields()[..] else {
+                panic!("the alias has two types");
+            };
+            let kept = trait_named(cx.tcx, "IsKept");
+            let impl_did = cx
+                .tcx
+                .all_impls(kept)
+                .find(|&did| {
+                    let own = cx.tcx.type_of(did).skip_binder();
+                    own.ty_adt_def() == ty.ty_adt_def()
+                })
+                .expect("the impl for the type");
+            assert_eq!(impl_accepts(cx.tcx, impl_did, 0, ty), takes_self, "{types}");
+            let found = impl_accepts(cx.tcx, impl_did, 1, argument);
+            assert_eq!(found, takes_argument, "{types}");
+        });
+    }
 }
