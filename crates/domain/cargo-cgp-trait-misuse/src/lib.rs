@@ -15,7 +15,7 @@ mod provider_trait_in_uses;
 mod uses_decision;
 mod uses_stage;
 
-pub use bound_instance::is_instance_of_bound;
+pub use bound_instance::{is_instance_of_bound, is_instance_of_type};
 pub use cgp_impl_decision::{
     CgpImplMisusesOf, ClassifyHeaderTrait, ClassifyInnerBound, DetectCgpImplMisuses,
     DetectedCgpImplMisuse, TraitNameAround, WrittenArguments,

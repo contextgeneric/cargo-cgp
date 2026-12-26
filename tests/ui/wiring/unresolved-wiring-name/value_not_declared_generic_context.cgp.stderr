@@ -1,20 +1,13 @@
 error[E0425]: [CGP-E043] the provider `GreetHi` wired for `GreeterComponent` is not declared
-  --> src/main.rs:32:27
+  --> src/main.rs:29:27
    |
-32 |         GreeterComponent: GreetHi,
+29 |         GreeterComponent: GreetHi,
    |                           ^^^^^^^
 
 error[E0425]: [CGP-E043] the provider `GreetHi` wired for `GreeterComponent` is not declared
-  --> src/main.rs:40:27
+  --> src/main.rs:37:27
    |
-40 |         GreeterComponent: GreetHi,
+37 |         GreeterComponent: GreetHi,
    |                           ^^^^^^^
 
-error[E0275]: overflow evaluating the requirement `App<u32>: CanGreet`
-  --> src/main.rs:51:16
-   |
-51 |     App(1_u32).greet();
-   |                ^^^^^
-
-Some errors have detailed explanations: E0275, E0425.
-For more information about an error, try `rustc --explain E0275`.
+For more information about this error, try `rustc --explain E0425`.

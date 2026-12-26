@@ -37,7 +37,7 @@ pub use name_facts::{
     HasNameSlotType, HasProviderHeaderType, HasUsePlaceType, ImportPathCounter,
     ImportPathCounterComponent, KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader,
     MarkedKeyReaderComponent, NameSlot, NameSlotLister, NameSlotListerComponent,
-    NamedDefinitionFinder, NamedDefinitionFinderComponent, OtherEntryFinder,
+    NamedDefinitionFinder, NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder,
     OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent, ProviderHeader,
     ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
     ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,

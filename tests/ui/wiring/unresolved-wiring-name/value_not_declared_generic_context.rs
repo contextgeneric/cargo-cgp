@@ -1,15 +1,12 @@
 //! A wiring value that names no provider, on a context with a parameter and on one without.
 //!
 //! Each entry leaves its context unable to use the component, whose consumer trait another module
-//! declares. The tool expects the overflow (`E0275`) of a call or a check by the context as the
-//! entry writes it. It therefore drops the one that rustc reports on `Shop`, and keeps the one of
-//! the call on `App<u32>`, since the entry is written for `App<T>`.
+//! declares. The overflow (`E0275`) of a call or a check follows from the entry, so the tool drops
+//! it. The entry of `App<T>` explains the one on `App<u32>` too.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E043
 
 use cgp::prelude::*;

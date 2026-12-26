@@ -14,10 +14,11 @@ use cargo_cgp_wiring_names::{
     HasUsePlaceType, ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
     KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
     NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
-    OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent,
-    ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
-    ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,
-    ScopeReaderComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent,
+    OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
+    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
+    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
+    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
+    UsePlaceFinderComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::ItemKind;
@@ -30,7 +31,7 @@ use crate::provider_header::{
     header_of_path_at, header_of_provider_at, marked_key, provider_header_at,
 };
 use crate::scope::module_imports;
-use crate::slot::{has_other_entry, name_slots_at};
+use crate::slot::{name_slots_at, other_entry};
 use crate::use_place::use_place;
 
 /// Reads the places back from the HIR of the crate's impls.
@@ -48,8 +49,8 @@ impl<'tcx> NameSlotLister {
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId})]
 impl<'tcx> OtherEntryFinder {
-    fn has_other_entry(&self, impl_did: DefId, item: DefId) -> bool {
-        has_other_entry(self.tcx(), impl_did, item)
+    fn other_entry(&self, impl_did: DefId, item: DefId) -> OtherEntry {
+        other_entry(self.tcx(), impl_did, item)
     }
 }
 

@@ -5,7 +5,7 @@ use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_rustc_diag::apply_reshape;
 use cargo_cgp_stage::{
     BufferEditor, BufferEditorComponent, EarlyHeaderReader, EarlyHeaderReaderComponent,
-    HasDiagnosticType, HasReshapeType, Reshape, UnprovableRequirementReader,
+    HasDiagnosticType, HasReshapeType, Reshape, UnprovableRequirement, UnprovableRequirementReader,
     UnprovableRequirementReaderComponent,
 };
 use cgp::prelude::*;
@@ -66,7 +66,10 @@ impl BufferEditor {
 #[cgp_impl(new ReadRequirementsFromCore)]
 #[use_type(HasEmitterCoreType.{open EmitterCore})]
 impl UnprovableRequirementReader {
-    fn unprovable_requirements(&self, #[implicit] emitter_core: &EmitterCore) -> Vec<String> {
+    fn unprovable_requirements(
+        &self,
+        #[implicit] emitter_core: &EmitterCore,
+    ) -> Vec<UnprovableRequirement> {
         emitter_core.output().unprovable_requirements.clone()
     }
 }

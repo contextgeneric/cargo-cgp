@@ -11,7 +11,7 @@ use cargo_cgp_wiring_names::{
     CanFindOtherEntry as _, CanFindProviderHeader as _, CanFindUsePlace as _,
     CanListComponents as _, CanListNameSlots as _, CanListParamNames as _,
     CanListProviderNames as _, CanPrintRequirement as _, CanReadAttribute as _,
-    CanReadMarkedKey as _, CanReadScope as _, CanRecognizeEditablePlace as _, NameSlot,
+    CanReadMarkedKey as _, CanReadScope as _, CanRecognizeEditablePlace as _, NameSlot, OtherEntry,
 };
 use rustc_span::BytePos;
 use rustc_span::def_id::DefId;
@@ -206,11 +206,12 @@ fn the_entries_of_one_macro_share_a_place() {
     );
 }
 
-// Property: another entry counts when it has the component as its key, or an alias of it, for the
-//   same type with the same arguments. A key that does not resolve, one in a path, one that is an
-//   alias of another type, and a joined namespace do not.
+// Property: another entry counts for the same type with the same arguments when it has the
+//   component as its key, or an alias of it, and for some types when an instance of both contexts
+//   exists. A joined namespace counts for some types. A key that does not resolve, one in a path,
+//   and one that is an alias of another type do not count.
 #[test]
-fn another_entry_wires_the_same_key_for_the_same_type() {
+fn another_entry_counts_for_the_types_that_it_shares() {
     let items = "use cgp::prelude::*;
         use shop::{GreeterComponent, GreetHello};
         pub struct Twice;
@@ -230,18 +231,30 @@ fn another_entry_wires_the_same_key_for_the_same_type() {
         delegate_components! { Joined { namespace Names; Missing: GreetHello } }
         pub struct Of<T>(T);
         delegate_components! { Of<u8> { Missing: GreetHello } }
-        delegate_components! { Of<u16> { GreeterComponent: GreetHello, Missing: GreetHello } }";
+        delegate_components! { Of<u16> { GreeterComponent: GreetHello, Missing: GreetHello } }
+        pub struct Any<T>(T);
+        delegate_components! { Any<u16> { GreeterComponent: GreetHello } }
+        delegate_components! { <T> Any<T> { Missing: GreetHello } }
+        delegate_components! { <T> Any<Vec<T>> { Missing: GreetHello } }
+        pub struct AnyJoined<T>(T);
+        delegate_components! { AnyJoined<Vec<u16>> { namespace Names; } }
+        delegate_components! { <T> AnyJoined<Vec<T>> { Missing: GreetHello } }
+        delegate_components! { AnyJoined<u8> { Missing: GreetHello } }";
     with_names(items, |cx, _| {
         let greeter = definition_of(cx.tcx, "shop::GreeterComponent");
         for (context, expected) in [
-            ("Twice", true),
-            ("Aliased", true),
-            ("Counted", false),
-            ("Once", false),
-            ("Path", false),
-            ("Joined", false),
-            ("Of<u8>", false),
-            ("Of<u16>", true),
+            ("Twice", OtherEntry::ForSame),
+            ("Aliased", OtherEntry::ForSame),
+            ("Counted", OtherEntry::None),
+            ("Once", OtherEntry::None),
+            ("Path", OtherEntry::None),
+            ("Joined", OtherEntry::ForSome),
+            ("Of<u8>", OtherEntry::None),
+            ("Of<u16>", OtherEntry::ForSame),
+            ("Any<T>", OtherEntry::ForSome),
+            ("Any<Vec<T>>", OtherEntry::None),
+            ("AnyJoined<Vec<T>>", OtherEntry::ForSome),
+            ("AnyJoined<u8>", OtherEntry::None),
         ] {
             let entries: Vec<DefId> = impls_of(cx, "DelegateComponent", context);
             let missing = *entries.last().expect("the context has an entry");
@@ -250,14 +263,11 @@ fn another_entry_wires_the_same_key_for_the_same_type() {
             } else {
                 missing
             };
-            assert_eq!(
-                cx.has_other_entry(missing, greeter),
-                expected,
-                "`{context}`"
-            );
+            assert_eq!(cx.other_entry(missing, greeter), expected, "`{context}`");
         }
         let only = impls_of(cx, "DelegateComponent", "Twice")[0];
-        assert!(!cx.has_other_entry(only, greeter), "the entry itself");
+        let itself = cx.other_entry(only, greeter);
+        assert_eq!(itself, OtherEntry::None, "the entry itself");
     });
 }
 

@@ -17,11 +17,11 @@ use cargo_cgp_wiring_names::{
     HasProviderHeaderType, HasUsePlaceType, ImportPathCounter, ImportPathCounterComponent,
     KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent,
     NameSlot, NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder,
-    NamedDefinitionFinderComponent, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
-    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
-    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
-    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
-    UsePlaceFinderComponent,
+    NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder, OtherEntryFinderComponent,
+    ParamNameLister, ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder,
+    ProviderHeaderFinderComponent, ProviderNameLister, ProviderNameListerComponent,
+    RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace,
+    UsePlaceFinder, UsePlaceFinderComponent,
 };
 use cgp::prelude::*;
 
@@ -60,8 +60,8 @@ pub struct NamesCx {
     pub provider_headers: Vec<(At, ProviderHeader<NamesCx>)>,
     /// The key that the macro of a provider's impl marked it for, by the impl.
     pub marked: Vec<(&'static str, &'static str)>,
-    /// The keys that an entry elsewhere wires, each with its context.
-    pub other_entries: Vec<(&'static str, &'static str)>,
+    /// The keys that an entry elsewhere wires, each with its context and for how many of its types.
+    pub other_entries: Vec<(&'static str, &'static str, OtherEntry)>,
     pub trios: Vec<Trio>,
     /// The names of the types that the program could import.
     pub declared: Vec<&'static str>,
@@ -127,8 +127,13 @@ impl NameSlotLister for NamesCx {
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl OtherEntryFinder for NamesCx {
-    fn has_other_entry(&self, impl_did: DefId, item: DefId) -> bool {
-        self.other_entries.contains(&(impl_did, item))
+    fn other_entry(&self, impl_did: DefId, item: DefId) -> OtherEntry {
+        let entries = self.other_entries.iter();
+        let of_key = entries.filter(|(context, key, _)| (*context, *key) == (impl_did, item));
+        of_key
+            .map(|(.., other)| *other)
+            .max()
+            .unwrap_or(OtherEntry::None)
     }
 }
 

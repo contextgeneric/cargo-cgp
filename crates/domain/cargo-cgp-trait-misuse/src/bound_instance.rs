@@ -1,4 +1,4 @@
-//! Recognizing the text of a bound as an instance of a bound with parameters.
+//! Recognizing the text of a bound or a type as an instance of one with parameters.
 
 use cargo_cgp_rewrite::{split_generics, split_top_level};
 
@@ -26,6 +26,17 @@ pub fn is_instance_of_bound(bound: &str, general: &str, params: &[String]) -> bo
         given: Vec::new(),
     };
     matcher.takes(general_ty, ty) && matcher.takes(general_trait, trait_ref)
+}
+
+/// Whether the type `ty`, as in `App<u8>`, is an instance of `general`, as in `App<T>`, where
+/// `params` are the names of the parameters, such as `T`. Both are the compiler's text, and they
+/// compare as the types of [`is_instance_of_bound`] do.
+pub fn is_instance_of_type(ty: &str, general: &str, params: &[String]) -> bool {
+    let mut matcher = Matcher {
+        params,
+        given: Vec::new(),
+    };
+    matcher.takes(general, ty)
 }
 
 /// The text of an argument that the compiler leaves out. Only a parameter takes it.

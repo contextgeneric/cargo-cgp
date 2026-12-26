@@ -1,10 +1,12 @@
 //! Tests for the plan over the names that do not resolve.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_stage::{UnprovableContext, UnprovableRequirement};
 use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, ComponentNotImported, EntryKey, KeyNamesNoComponent, MisspelledKey,
-    NameAction, NameSlot, PathTypeNotDeclared, PlanUnresolvedNames as _, ProviderHeader,
-    ProviderNotDeclared, UnresolvedNameCandidate, UnresolvedNamesPlan, UnresolvedWiringName,
+    NameAction, NameSlot, OtherEntry, PathTypeNotDeclared, PlanUnresolvedNames as _,
+    ProviderHeader, ProviderNotDeclared, UnresolvedNameCandidate, UnresolvedNamesPlan,
+    UnresolvedWiringName,
 };
 
 use crate::wiring_names::names_cx::{At, GREETER, NamesCx, Trio, key, last, program};
@@ -81,11 +83,18 @@ fn path_type(name: &str, whole_segment: bool) -> UnresolvedWiringName {
 }
 
 /// The requirements that an entry of [`GREETER`] in the wiring of `context` leaves unprovable.
-fn requirements(context: &str) -> Vec<String> {
-    vec![
-        format!("{context}: CanGreet"),
-        format!("{context}: CanUseComponent<GreeterComponent"),
-    ]
+fn requirements(context: &str) -> Vec<UnprovableRequirement> {
+    requirements_of(UnprovableContext::Exactly(context.to_owned()))
+}
+
+/// The requirements that an entry of `context` leaves unprovable for the component of [`GREETER`].
+fn requirements_of(context: UnprovableContext) -> Vec<UnprovableRequirement> {
+    ["CanGreet", "CanUseComponent<GreeterComponent"]
+        .map(|required| UnprovableRequirement {
+            context: context.clone(),
+            required: required.to_owned(),
+        })
+        .to_vec()
 }
 
 /// Another component with the names of [`GREETER`], in another module.
@@ -208,7 +217,7 @@ fn a_component_wired_by_another_entry_keeps_its_overflow() {
         for (context, unprovable) in [("Person", vec![]), ("Robot", requirements("Person"))] {
             let cx = NamesCx {
                 slots: vec![(at, as_key())],
-                other_entries: vec![(context, GREETER.marker)],
+                other_entries: vec![(context, GREETER.marker, OtherEntry::ForSame)],
                 ..program(&[GREETER])
             };
             let plan = plan(&cx, &[at]);
@@ -216,6 +225,48 @@ fn a_component_wired_by_another_entry_keeps_its_overflow() {
             assert_eq!(
                 plan.overflow_requirements, unprovable,
                 "`{written}` beside an entry of `{context}`"
+            );
+        }
+    }
+}
+
+// Property: the context of an entry with parameters stands for each of its instances, for a key and
+//   for a value, unless another entry wires the component for some of them. It then stands for
+//   itself alone. A context without parameters always does.
+// Concern: the cycle of an entry for `App<u32>` would be dropped as the consequence of a wrong name
+//   on `App<T>`.
+// Handled: an instance counts only where no other entry can be for it.
+#[test]
+fn a_context_with_parameters_stands_for_its_instances() {
+    let exactly = UnprovableContext::Exactly("App<T>".to_owned());
+    let any = UnprovableContext::AnyInstanceOf {
+        context: "App<T>".to_owned(),
+        params: vec!["T".to_owned()],
+    };
+    let as_key = NameSlot::<NamesCx>::Key {
+        key: key(KEY, None),
+        impl_did: "App<T>",
+    };
+    for (written, slot) in [
+        ("GreetHi", as_value(Some(GREETER.marker), "App<T>")),
+        ("GreeterComponet", as_key),
+    ] {
+        let at = At(10, written);
+        for (params, other, expected) in [
+            (vec!["T"], OtherEntry::None, &any),
+            (vec!["T"], OtherEntry::ForSome, &exactly),
+            (vec![], OtherEntry::None, &exactly),
+        ] {
+            let cx = NamesCx {
+                slots: vec![(at, slot)],
+                params: vec![("App<T>", params)],
+                other_entries: vec![("App<T>", GREETER.marker, other)],
+                ..program(&[GREETER])
+            };
+            assert_eq!(
+                plan(&cx, &[at]).overflow_requirements,
+                requirements_of(expected.clone()),
+                "`{written}` beside {other:?}"
             );
         }
     }

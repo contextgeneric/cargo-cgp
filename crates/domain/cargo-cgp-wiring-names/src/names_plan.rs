@@ -9,24 +9,26 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, COMPONENT_MARKER_SUFFIX};
 use cargo_cgp_similar::similar_name;
-use cargo_cgp_stage::{HasReshapeType, Suggestion};
+use cargo_cgp_stage::{HasReshapeType, Suggestion, UnprovableContext, UnprovableRequirement};
 use cgp::prelude::*;
 
 use crate::{
     CanFindKeyedConsumer, CanFindNamedDefinitions, CanFindOtherEntry, CanFindProviderHeader,
-    CanListComponents, CanListNameSlots, CanListProviderNames, CanNameComponentOfConsumer,
-    CanPrintRequirement, CanReadScope, CgpImplProviderNotDeclared, Component, ComponentNotImported,
-    DerivedComponentFix, EntryKey, HasComponentType, HasNameSlotType, HasProviderHeaderType,
-    HeaderComponentMistake, ImportFix, KeyNamesNoComponent, MisspelledKey, NameSlot, NameSlotAt,
-    PathTypeNotDeclared, ProviderHeader, ProviderNotDeclared, SimilarComponentFix,
-    UnresolvedWiringName,
+    CanListComponents, CanListNameSlots, CanListParamNames, CanListProviderNames,
+    CanNameComponentOfConsumer, CanPrintRequirement, CanReadScope, CgpImplProviderNotDeclared,
+    Component, ComponentNotImported, DerivedComponentFix, EntryKey, HasComponentType,
+    HasNameSlotType, HasProviderHeaderType, HeaderComponentMistake, ImportFix, KeyNamesNoComponent,
+    MisspelledKey, NameSlot, NameSlotAt, OtherEntry, PathTypeNotDeclared, ProviderHeader,
+    ProviderNotDeclared, SimilarComponentFix, UnresolvedWiringName,
 };
 
 /// A name that does not resolve, and what to do with the error on it, over the context's types.
 #[cgp_module(HasNamesPlanType)]
 #[use_type(HasSpanType.Span, HasReshapeType.{open Suggestion})]
 pub mod names_plan_types {
-    use super::{Claim, HasReshapeType, HasSpanType, Suggestion, UnresolvedWiringName};
+    use super::{
+        Claim, HasReshapeType, HasSpanType, Suggestion, UnprovableRequirement, UnresolvedWiringName,
+    };
 
     /// One name-resolution `E0425` "cannot find type `name`".
     #[derive(Debug, Clone, PartialEq, Eq)]
@@ -70,9 +72,9 @@ pub mod names_plan_types {
         /// diagnostic at the same span, or the consequence of another's mistake.
         pub actions: Vec<Option<Claim<NameAction>>>,
         /// The requirements (`Person: CanGreet`) that a wiring entry leaves unprovable when its key
-        /// or its value does not resolve, as the compiler prints them: a later `E0275` overflow on
-        /// one is that entry's consequence.
-        pub overflow_requirements: Vec<String>,
+        /// or its value does not resolve: a later `E0275` overflow on one is that entry's
+        /// consequence.
+        pub overflow_requirements: Vec<UnprovableRequirement>,
     }
 }
 
@@ -107,7 +109,7 @@ impl MeantComponent {
 #[cgp_module(HasNamesPlannerType)]
 #[use_type(HasComponentType.{open Component})]
 pub mod names_planner_types {
-    use super::{Component, HasComponentType};
+    use super::{Component, HasComponentType, UnprovableRequirement};
 
     /// The answers that several names need, each asked once, and what the plan has seen so far.
     #[derive(Debug, Clone, PartialEq, Eq)]
@@ -119,7 +121,7 @@ pub mod names_planner_types {
         /// The components of the program, once a name needed them.
         pub components: Option<Vec<Component>>,
         /// The requirements that the entries leave unprovable.
-        pub overflow_requirements: Vec<String>,
+        pub overflow_requirements: Vec<UnprovableRequirement>,
         /// The types in paths that are reported.
         pub reported_in_paths: Vec<String>,
     }
@@ -221,7 +223,9 @@ pub fn plan_unresolved_names(&self, candidates: &[UnresolvedNameCandidate]) -> U
 /// module of one of them. That entry is wired, so it records nothing.
 ///
 /// A component that the context also wires by another entry is left out for a key: its overflow has
-/// a cause of its own, such as a cycle.
+/// a cause of its own, such as a cycle. Where another entry wires it for some types of the context
+/// alone, the requirement is recorded for the context as the entry writes it, and for no other
+/// instance ([`UnprovableRequirements`]).
 #[cgp_fn]
 #[uses(
     CanListNameSlots,
@@ -257,7 +261,7 @@ pub fn record_unprovable(&self, planner: &mut NamesPlanner, candidate: &Unresolv
                     .iter()
                     .map(|component| component.marker)
                     .filter(|&marker| self.item_name(marker) == meant.name())
-                    .filter(|&marker| !self.has_other_entry(impl_did, marker));
+                    .filter(|&marker| self.other_entry(impl_did, marker) != OtherEntry::ForSame);
                 (impl_did, markers.collect())
             }
             _ => continue,
@@ -593,22 +597,44 @@ pub fn plan_path_name(
 }
 
 /// The requirements that the wiring entry `impl_did` leaves unprovable when it wires the component
-/// of the key `marker` to nothing, as the compiler prints them up to the component's parameters.
-/// The entry's context implements the consumer trait (`Person: CanGreet`, what a call reports), and
-/// uses the component (`Person: CanUseComponent<GreeterComponent`, what a check reports, closed by
-/// `>` or followed by the parameters it checks). None for a key that names no component.
+/// of the key `marker` to nothing. The entry's context implements the consumer trait (`Person:
+/// CanGreet`, what a call reports), and uses the component (`Person:
+/// CanUseComponent<GreeterComponent`, what a check reports, closed by `>` or followed by the
+/// parameters it checks). None for a key that names no component.
+///
+/// Postcondition: a context with parameters stands for each of its instances, unless another entry
+/// wires the component for some of them. An overflow on such an instance can have a cause of its
+/// own, so the context then stands for itself alone.
 #[cgp_fn]
-#[uses(CanFindKeyedConsumer, CanPrintRequirement)]
+#[uses(
+    CanFindKeyedConsumer,
+    CanPrintRequirement,
+    CanListParamNames,
+    CanFindOtherEntry
+)]
 #[use_type(HasDefIdType.DefId)]
-pub fn unprovable_requirements(&self, marker: DefId, impl_did: DefId) -> Vec<String> {
+pub fn unprovable_requirements(
+    &self,
+    marker: DefId,
+    impl_did: DefId,
+) -> Vec<UnprovableRequirement> {
     let Some(consumer) = self.consumer_trait_keyed_by(marker) else {
         return Vec::new();
     };
     let context = self.print_self_type(impl_did);
+    let params = self.param_names(impl_did);
+    let context = if params.is_empty() || self.other_entry(impl_did, marker) != OtherEntry::None {
+        UnprovableContext::Exactly(context)
+    } else {
+        UnprovableContext::AnyInstanceOf { context, params }
+    };
     let consumer = self.print_item(consumer);
     let marker = self.print_item(marker);
-    vec![
-        format!("{context}: {consumer}"),
-        format!("{context}: {CAN_USE_COMPONENT_TRAIT}<{marker}"),
-    ]
+    let use_of_component = format!("{CAN_USE_COMPONENT_TRAIT}<{marker}");
+    [consumer, use_of_component]
+        .map(|required| UnprovableRequirement {
+            context: context.clone(),
+            required,
+        })
+        .to_vec()
 }

@@ -1,6 +1,6 @@
 //! Tests for recognizing the text of a bound as an instance of one with parameters.
 
-use cargo_cgp_trait_misuse::is_instance_of_bound;
+use cargo_cgp_trait_misuse::{is_instance_of_bound, is_instance_of_type};
 
 /// The names of the parameters of every bound here.
 fn params() -> Vec<String> {
@@ -167,5 +167,34 @@ fn an_argument_that_is_the_default_may_be_missing() {
     ] {
         let found = is_instance_of_bound(bound, general, &params());
         assert_eq!(found, is_instance, "`{bound}` of `{general}`");
+    }
+}
+
+// Property: a type is an instance of one with parameters by the rules of a bound, and a type of
+//   another name or with another argument is none.
+// Relies on: the tests of `is_instance_of_bound`, whose comparison of a type this is.
+#[test]
+fn a_type_is_an_instance_by_the_rules_of_a_bound() {
+    for (ty, general, is_instance) in [
+        ("App<Vec<(u8, &str)>>", "App<T>", true),
+        (
+            "View<'_, Vec<u8>, (u16, u8)>",
+            "View<'a, Vec<T>, (U, T)>",
+            true,
+        ),
+        ("Grid<3>", "Grid<N>", true),
+        ("App", "App", true),
+        ("AppStore<u8>", "App<T>", false),
+        ("other::App<u8>", "App<T>", false),
+        ("App", "AppStore", false),
+        ("App<u32>", "App<Vec<T>>", false),
+        (
+            "View<'_, Vec<u8>, (u16, u16)>",
+            "View<'a, Vec<T>, (U, T)>",
+            false,
+        ),
+    ] {
+        let found = is_instance_of_type(ty, general, &params());
+        assert_eq!(found, is_instance, "`{ty}` of `{general}`");
     }
 }

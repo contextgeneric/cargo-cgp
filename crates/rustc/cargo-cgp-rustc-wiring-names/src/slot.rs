@@ -12,10 +12,11 @@ use cargo_cgp_item_names::{
 use cargo_cgp_rustc_handle::{RustcFactTypes, is_cgp_item, same_range};
 use cargo_cgp_rustc_impls::local_trait_impls;
 use cargo_cgp_rustc_macro_impls::has_context_param;
-use cargo_cgp_wiring_names::{EntryKey, NameSlot};
+use cargo_cgp_wiring_names::{EntryKey, NameSlot, OtherEntry};
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{GenericArg, ImplItemKind, ItemKind, QPath, TyKind};
 use rustc_middle::ty::TyCtxt;
+use rustc_middle::ty::fast_reject::DeepRejectCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
@@ -72,22 +73,31 @@ pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcF
     slots
 }
 
-/// Whether an entry of the crate other than `impl_did` has the key `item`, also by an alias of it,
-/// for the same type.
-pub fn has_other_entry(tcx: TyCtxt<'_>, impl_did: DefId, item: DefId) -> bool {
+/// The most that an entry of the crate other than `impl_did` wires the key `item`, also by an alias
+/// of it, for the types of `impl_did`'s. An entry whose key is a parameter is for every key.
+pub fn other_entry(tcx: TyCtxt<'_>, impl_did: DefId, item: DefId) -> OtherEntry {
     let table = |did: DefId| tcx.type_of(did).instantiate_identity().skip_norm_wip();
-    local_trait_impls(tcx).any(|local| {
+    let of_impl = table(impl_did);
+    let others = local_trait_impls(tcx).filter_map(|local| {
         let other = local.to_def_id();
         let ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
-            return false;
+            return None;
         };
-        let key = imp
-            .of_trait
-            .and_then(|header| trait_key(tcx, &header.trait_ref, DELEGATE_COMPONENT_TRAIT));
-        other != impl_did
-            && key.is_some_and(|key| keyed_item(tcx, key) == Some(item))
-            && table(other) == table(impl_did)
-    })
+        let key = trait_key(tcx, &imp.of_trait?.trait_ref, DELEGATE_COMPONENT_TRAIT)?;
+        let key = keyed_item(tcx, key)?;
+        let for_every_key = tcx.def_kind(key) == DefKind::TyParam;
+        if other == impl_did || (key != item && !for_every_key) {
+            return None;
+        }
+        let of_other = table(other);
+        if of_other == of_impl && !for_every_key {
+            return Some(OtherEntry::ForSame);
+        }
+        DeepRejectCtxt::relate_infer_infer(tcx)
+            .types_may_unify(of_impl, of_other)
+            .then_some(OtherEntry::ForSome)
+    });
+    others.max().unwrap_or(OtherEntry::None)
 }
 
 /// The definition that the key `ty` names, behind an alias of it.

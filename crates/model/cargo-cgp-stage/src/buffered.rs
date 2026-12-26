@@ -24,11 +24,36 @@ pub trait CanEditBuffer {
     ) -> Option<Span>;
 }
 
+/// The types that a wiring entry leaves without a component, as the compiler prints them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UnprovableContext {
+    /// This type alone.
+    Exactly(String),
+    /// Every type that `context` gives with a type, a lifetime, or a constant for each of `params`.
+    AnyInstanceOf {
+        /// The type as the entry writes it, such as `App<T>`.
+        context: String,
+        /// The names of its parameters, such as `T`.
+        params: Vec<String>,
+    },
+}
+
+/// A requirement that no type of a wiring entry can meet, since the entry's key or value does not
+/// resolve.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnprovableRequirement {
+    /// The types that the entry is for.
+    pub context: UnprovableContext,
+    /// The trait that they do not implement, up to the component's parameters: `CanGreet`, which a
+    /// call reports, or `CanUseComponent<GreeterComponent`, which a check does.
+    pub required: String,
+}
+
 /// Reading the requirements that the name-resolution pass recorded.
 #[cgp_component(UnprovableRequirementReader)]
 pub trait CanReadUnprovableRequirements {
     /// The requirements that wiring entries with an unresolved key or value leave unprovable.
-    fn unprovable_requirements(&self) -> Vec<String>;
+    fn unprovable_requirements(&self) -> Vec<UnprovableRequirement>;
 }
 
 /// Reading the provider headers that the name-resolution pass reported.

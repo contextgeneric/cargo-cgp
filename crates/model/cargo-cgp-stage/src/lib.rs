@@ -14,7 +14,8 @@ mod stage;
 pub use buffered::{
     BufferEditor, BufferEditorComponent, CanEditBuffer, CanReadEarlyHeaders,
     CanReadUnprovableRequirements, EarlyHeaderReader, EarlyHeaderReaderComponent,
-    UnprovableRequirementReader, UnprovableRequirementReaderComponent,
+    UnprovableContext, UnprovableRequirement, UnprovableRequirementReader,
+    UnprovableRequirementReaderComponent,
 };
 pub use class_reshape::{ReshapeBesideFix, ReshapeOf};
 pub use fact_cx::{FactCxBuilder, FactCxBuilderComponent, HasFactCx};

@@ -4,12 +4,10 @@
 //!
 //! The parameters are a type, a lifetime with two types, one of them written twice, and a constant.
 //! Each entry leaves its context unable to use the component, whatever the arguments are, so each
-//! call overflows (`E0275`). Each overflow only follows from the `[CGP-E043]` on the entry. The
-//! tool drops it only where the context reads as the entry writes it, so these stay.
+//! call overflows (`E0275`). Each overflow only follows from the `[CGP-E043]` on the entry, so the
+//! tool drops it.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

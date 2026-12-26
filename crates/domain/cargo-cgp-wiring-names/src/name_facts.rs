@@ -134,17 +134,30 @@ pub trait CanListNameSlots {
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot>;
 }
 
-/// Finding whether a context wires a component twice.
+/// For which types another entry than one at hand wires its component.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum OtherEntry {
+    /// For none that the entry at hand is for.
+    None,
+    /// For some of them, as an entry of `App<u32>` does beside one of `App<T>`.
+    ForSome,
+    /// For the same type with the same arguments.
+    ForSame,
+}
+
+/// Finding whether another entry wires the component of an entry.
 #[cgp_component(OtherEntryFinder)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanFindOtherEntry {
-    /// Whether another entry than the one of the impl `impl_did` has the key `item`, in the wiring
-    /// of the same type with the same arguments. An entry that names the key by a type alias
-    /// counts. One that this crate does not write out for the key, such as a joined namespace,
-    /// does not.
+    /// For which types of the entry of the impl `impl_did` another entry of this crate has the key
+    /// `item`, the most that one does. An entry that names the key by a type alias counts.
+    ///
+    /// An entry for every key, such as a joined namespace, gives [`OtherEntry::ForSome`], also for
+    /// the same type, since the key can be among those that it wires. Two types with parameters
+    /// count as sharing one unless their other parts tell them apart.
     ///
     /// Precondition: `impl_did` is the impl of a wiring entry of this crate.
-    fn has_other_entry(&self, impl_did: DefId, item: DefId) -> bool;
+    fn other_entry(&self, impl_did: DefId, item: DefId) -> OtherEntry;
 }
 
 /// Finding the header of a provider's impl.

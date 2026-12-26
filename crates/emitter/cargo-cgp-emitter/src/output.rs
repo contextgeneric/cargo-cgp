@@ -13,6 +13,7 @@ use std::cell::RefCell;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use cargo_cgp_buffer::BufEntry;
+use cargo_cgp_stage::UnprovableRequirement;
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::emitter::Emitter;
 use rustc_span::def_id::DefId;
@@ -35,7 +36,7 @@ pub struct Output<E> {
     /// The requirements that wiring entries with an unresolved key or value leave unprovable,
     /// recorded by the name-resolution pass after expansion, so the emitter drops a later `E0275`
     /// overflow on one as that entry's consequence.
-    pub unprovable_requirements: Vec<String>,
+    pub unprovable_requirements: Vec<UnprovableRequirement>,
     /// The impls of the provider headers whose derived component a pass after expansion reported,
     /// so the emitter drops a later error on the same header.
     pub early_headers: Vec<DefId>,
@@ -57,7 +58,7 @@ trait RegisteredOutput {
     fn buffer_mut(&mut self) -> &mut Vec<BufEntry>;
 
     /// The requirements recorded as unprovable, to add to.
-    fn unprovable_requirements_mut(&mut self) -> &mut Vec<String>;
+    fn unprovable_requirements_mut(&mut self) -> &mut Vec<UnprovableRequirement>;
 
     /// The headers recorded as reported, to add to.
     fn early_headers_mut(&mut self) -> &mut Vec<DefId>;
@@ -76,7 +77,7 @@ impl<E: Emitter> RegisteredOutput for Output<E> {
         &mut self.buffer
     }
 
-    fn unprovable_requirements_mut(&mut self) -> &mut Vec<String> {
+    fn unprovable_requirements_mut(&mut self) -> &mut Vec<UnprovableRequirement> {
         &mut self.unprovable_requirements
     }
 
@@ -132,7 +133,7 @@ pub fn with_registered_buffer<R>(f: impl FnOnce(&mut Vec<BufEntry>) -> R) -> Opt
 
 /// Add `requirements` to the unprovable requirements of the registered output, if one is
 /// registered.
-pub fn record_unprovable_requirements(requirements: Vec<String>) {
+pub fn record_unprovable_requirements(requirements: Vec<UnprovableRequirement>) {
     with_registered_output(|output| output.unprovable_requirements_mut().extend(requirements));
 }
 
