@@ -217,6 +217,35 @@ fn the_requirements_of_a_provider_are_reported_once() {
     assert_eq!(emitter.run_stage(Some(()), &behind), Some(Claim::Drop));
 }
 
+// Property: an error on a requirement over every lifetime is one on the requirement, collected and
+//   reported like any other, and one on another such bound is left.
+#[test]
+fn a_requirement_over_every_lifetime_is_reported() {
+    let mut program = shop();
+    let borrows = requires("shop::CanBorrow", "for<'b> CanBorrow<'b>", "?Context");
+    program.required = vec![(PROVIDER_IMPL, borrows)];
+    let over_lifetimes = |message| TestDiag {
+        message: Some(message),
+        ..unmet_bound(HEADER)
+    };
+    let unmet =
+        over_lifetimes("the trait bound `for<'b> __Context__: CanBorrow<'b>` is not satisfied");
+    let other =
+        over_lifetimes("the trait bound `for<'b> __Context__: CanLend<'b>` is not satisfied");
+    let mut emitter = emitter(program);
+    emitter.collect_stage(Some(()), &other);
+    assert!(emitter.unimported_memory.collected_impls.is_empty());
+    emitter.collect_stage(Some(()), &unmet);
+    assert_eq!(emitter.unimported_memory.collected_impls, [PROVIDER_IMPL]);
+    let claim = emitter.run_stage(Some(()), &unmet);
+    assert_eq!(
+        plan_of(claim, SpanPolicy::PrimaryCallSite).helps,
+        ["declare it as a dependency with `#[uses(for<'b> CanBorrow<'b>)]`"]
+    );
+    assert_eq!(emitter.run_stage(Some(()), &unmet), Some(Claim::Drop));
+    assert_eq!(emitter.run_stage(Some(()), &other), None);
+}
+
 // Property: an error on another bound of the context is left, before the report and after it, and
 //   does not count as the report.
 // Concern: a declaration of the requirements leaves that error, so nothing else would report it.

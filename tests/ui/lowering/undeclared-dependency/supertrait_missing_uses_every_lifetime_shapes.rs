@@ -3,13 +3,10 @@
 //! The lifetimes stand among the arguments of the trait and in a reference, and one requirement has
 //! two of them. The `[CGP-E036]` writes each with its `for<…>`, so the help compiles. `CanBow`
 //! writes one requirement in its `where` clause and in `#[extend]`, and the report lists it once.
-//! rustc's own errors on these requirements stay beside the reports.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E036
 
 use cgp::prelude::*;

@@ -2,13 +2,10 @@
 //! Providers whose components require a trait with a lifetime of the context, `CanBorrow<'a>` and
 //! `for<'b> CanBorrow<'b>`.
 //!
-//! The tool reports the first as `[CGP-E036]` and writes the lifetime as the provider names it,
-//! `'text`. rustc's message on the second starts with the `for<'b>` binder, which the tool does not
-//! look for, so its `E0277` stays.
+//! The tool reports each as `[CGP-E036]`. The help writes the lifetime of the first as the provider
+//! names it, `'text`, and the second with its `for<'b>`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -45,8 +45,8 @@ pub use requirement_stage::{
     ConvertUnresolvedType, DetectUndeclared, IsExplainedByUse, UndeclaredRequirementStage,
 };
 pub use signals::{
-    ill_formed_type_in_text, names_ill_formed_context_type_text, required_impl_in_text,
-    unresolved_assoc_type_in_text,
+    ill_formed_type_in_text, names_context_bound_text, names_ill_formed_context_type_text,
+    required_impl_in_text, unresolved_assoc_type_in_text,
 };
 pub use unimported::{
     PlanUnimportedAbstractType, UnimportedAbstractType, plan_unimported_abstract_type,

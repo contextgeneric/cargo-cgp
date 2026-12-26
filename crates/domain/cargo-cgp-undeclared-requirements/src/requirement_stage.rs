@@ -3,7 +3,6 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
-use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_stage::{
     CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx,
@@ -14,7 +13,7 @@ use cgp::prelude::*;
 use crate::{
     AbstractTypeUse, ClassifyUndeclaredRequirement, DetectedUndeclaredRequirement,
     HasUnimportedMemory, IsUnresolvedTypeAt, Requirement, UndeclaredRequirement,
-    UnimportedAbstractType, UnmetRequirement, names_requirement_text,
+    UnimportedAbstractType, UnmetRequirement, names_context_bound_text, names_requirement_text,
 };
 
 /// Rewords the first `E0277` on the generated `__Context__` that a provider gets for a requirement
@@ -97,8 +96,7 @@ where
         >,
 {
     if Self::code(diag) != Some(277)
-        || !Self::main_message(diag)
-            .is_some_and(|text| text.contains(&format!("`{CGP_IMPL_CONTEXT_PARAM}: ")))
+        || !Self::main_message(diag).is_some_and(names_context_bound_text)
     {
         return None;
     }

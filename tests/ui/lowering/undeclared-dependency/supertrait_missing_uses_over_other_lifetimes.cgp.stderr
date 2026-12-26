@@ -1,16 +1,10 @@
-error[E0277]: the trait bound `for<'b> __Context__: CanBorrow<'b>` is not satisfied
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> CanBorrow<'b>` of the context, but the provider `GreetOnce` does not declare it
   --> src/main.rs:42:1
    |
 42 | #[cgp_impl(new GreetOnce)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanBorrow<'b>` is not implemented for `__Context__`
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-note: required by a bound in `Greeter`
-  --> src/main.rs:35:10
-   |
-34 | #[cgp_component(Greeter)]
-35 | #[extend(for<'b> CanBorrow<'b>)]
-   |          ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
-   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: declare it as a dependency with `#[uses(for<'b> CanBorrow<'b>)]`
 
 error[E0277]: the trait bound `__Context__: CanBorrow<'static>` is not satisfied
   --> src/main.rs:44:5
@@ -24,19 +18,13 @@ note: required by a bound in `Once`
 28 | pub struct Once<T: CanBorrow<'static>>(pub T);
    |                    ^^^^^^^^^^^^^^^^^^ required by this bound in `Once`
 
-error[E0277]: the trait bound `for<'b> __Context__: CanBorrow<'b>` is not satisfied
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> CanBorrow<'b>` of the context, but the provider `GreetAlways<Item>` does not declare it
   --> src/main.rs:49:1
    |
 49 | #[cgp_impl(new GreetAlways<Item>)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanBorrow<'b>` is not implemented for `__Context__`
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-note: required by a bound in `Greeter`
-  --> src/main.rs:35:10
-   |
-34 | #[cgp_component(Greeter)]
-35 | #[extend(for<'b> CanBorrow<'b>)]
-   |          ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
-   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: declare it as a dependency with `#[uses(for<'b> CanBorrow<'b>)]`
 
 error[E0277]: the trait bound `for<'c> __Context__: CanBorrow<'c>` is not satisfied
   --> src/main.rs:51:5
@@ -62,19 +50,13 @@ note: required by a bound in `Once`
 28 | pub struct Once<T: CanBorrow<'static>>(pub T);
    |                    ^^^^^^^^^^^^^^^^^^ required by this bound in `Once`
 
-error[E0277]: the trait bound `for<'x, 'y> __Context__: CanPair<'x, 'y>` is not satisfied
+error[E0277]: [CGP-E036] the provider trait `Pairer` requires `for<'x, 'y> CanPair<'x, 'y>` of the context, but the provider `JoinWithin` does not declare it
   --> src/main.rs:64:1
    |
 64 | #[cgp_impl(new JoinWithin)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'x, 'y> CanPair<'x, 'y>` is not implemented for `__Context__`
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-note: required by a bound in `Pairer`
-  --> src/main.rs:59:10
-   |
-58 | #[cgp_component(Pairer)]
-59 | #[extend(for<'x, 'y> CanPair<'x, 'y>)]
-   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Pairer`
-   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: declare it as a dependency with `#[uses(for<'x, 'y> CanPair<'x, 'y>)]`
 
 error[E0277]: the trait bound `for<'c> __Context__: CanPair<'c, 'static>` is not satisfied
   --> src/main.rs:67:22
@@ -96,39 +78,12 @@ error[E0277]: [CGP-E036] the provider trait `Failer` requires `for<'b> CanFail<'
    |
    = help: declare it as a dependency with `#[uses(for<'b> CanFail<'b>)]`
 
-error[E0277]: the trait bound `for<'b> __Context__: CanFail<'b>` is not satisfied
-  --> src/main.rs:77:1
-   |
-77 | #[cgp_impl(new StopOnError)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanFail<'b>` is not implemented for `__Context__`
-   |
-note: required by a bound in `Failer`
-  --> src/main.rs:72:10
-   |
-71 | #[cgp_component(Failer)]
-72 | #[extend(for<'b> CanFail<'b>)]
-   |          ^^^^^^^^^^^^^^^^^^^ required by this bound in `Failer`
-   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: the trait bound `for<'b> __Context__: CanLend<'b>` is not satisfied
+error[E0277]: [CGP-E036] the provider trait `Lender` requires `for<'b> CanLend<'b>` of the context, but the provider `OfferNothing` does not declare it
   --> src/main.rs:90:1
    |
 90 | #[cgp_impl(new OfferNothing)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanBorrow<'b>` is not implemented for `__Context__`
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-note: required for `__Context__` to implement `for<'b> CanLend<'b>`
-  --> src/main.rs:22:28
-   |
-22 | impl<'a, T: CanBorrow<'a>> CanLend<'a> for T {}
-   |             -------------  ^^^^^^^^^^^     ^
-   |             |
-   |             unsatisfied trait bound introduced here
-note: required by a bound in `Lender`
-  --> src/main.rs:85:10
-   |
-84 | #[cgp_component(Lender)]
-85 | #[extend(for<'b> CanLend<'b>)]
-   |          ^^^^^^^^^^^^^^^^^^^ required by this bound in `Lender`
-   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: declare it as a dependency with `#[uses(for<'b> CanLend<'b>)]`
 
 For more information about this error, try `rustc --explain E0277`.

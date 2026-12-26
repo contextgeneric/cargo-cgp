@@ -1,60 +1,17 @@
 error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasName`, `for<'x, 'y> CanPair<'x, 'y, &'x u8>`, and `for<'b> TagFor<&'b str>` of the context, but the provider `GreetHello` does not declare them
-  --> src/main.rs:32:1
+  --> src/main.rs:29:1
    |
-32 | #[cgp_impl(new GreetHello)]
+29 | #[cgp_impl(new GreetHello)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare them as dependencies with `#[uses(HasName, for<'x, 'y> CanPair<'x, 'y, &'x u8>, for<'b> TagFor<&'b str>)]`
 
-error[E0277]: the trait bound `for<'b> __Context__: TagFor<&'b str>` is not satisfied
-  --> src/main.rs:32:1
-   |
-32 | #[cgp_impl(new GreetHello)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> TagFor<&'b str>` is not implemented for `__Context__`
-   |
-note: required by a bound in `Greeter`
-  --> src/main.rs:27:56
-   |
-26 | #[cgp_component(Greeter)]
-27 | #[extend(HasName, for<'x, 'y> CanPair<'x, 'y, &'x u8>, for<'b> TagFor<&'b str>)]
-   |                                                        ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
-   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: the trait bound `for<'x, 'y> __Context__: CanPair<'x, 'y, &'x u8>` is not satisfied
-  --> src/main.rs:32:1
-   |
-32 | #[cgp_impl(new GreetHello)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'x, 'y> CanPair<'x, 'y, &'x u8>` is not implemented for `__Context__`
-   |
-note: required by a bound in `Greeter`
-  --> src/main.rs:27:19
-   |
-26 | #[cgp_component(Greeter)]
-27 | #[extend(HasName, for<'x, 'y> CanPair<'x, 'y, &'x u8>, for<'b> TagFor<&'b str>)]
-   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
-   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
-
 error[E0277]: [CGP-E036] the provider trait `Bower` requires `for<'b> TagFor<&'b str>` and `HasName` of the context, but the provider `BowHello` does not declare them
-  --> src/main.rs:46:1
+  --> src/main.rs:43:1
    |
-46 | #[cgp_impl(new BowHello)]
+43 | #[cgp_impl(new BowHello)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare them as dependencies with `#[uses(for<'b> TagFor<&'b str>, HasName)]`
-
-error[E0277]: the trait bound `for<'b> __Context__: TagFor<&'b str>` is not satisfied
-  --> src/main.rs:46:1
-   |
-46 | #[cgp_impl(new BowHello)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> TagFor<&'b str>` is not implemented for `__Context__`
-   |
-note: required by a bound in `Bower`
-  --> src/main.rs:41:11
-   |
-37 | #[cgp_component(Bower)]
-...
-41 |     Self: for<'b> TagFor<&'b str>,
-   |           ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Bower`
-   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0277`.

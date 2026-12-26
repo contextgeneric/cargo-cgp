@@ -1,5 +1,6 @@
-//! The rustc phrasings of an associated type that its trait does not declare, of a bound that fails
-//! since another one does, and of a type that is not well-formed.
+//! The rustc phrasings of an associated type that its trait does not declare, of a bound on the
+//! generated context, of a bound that fails since another one does, and of a type that is not
+//! well-formed.
 //!
 //! A match on the first only makes a diagnostic a candidate.
 //! [`ClassifyUseTypeMisspelling`](crate::ClassifyUseTypeMisspelling) still has to confirm the
@@ -14,6 +15,24 @@ pub fn unresolved_assoc_type_in_text(text: &str) -> Option<(&str, &str)> {
     text.strip_prefix("cannot find associated type `")?
         .strip_suffix('`')?
         .split_once("` in trait `")
+}
+
+/// Whether `text` quotes a bound on the generated context itself, `__Context__: HasName`, or
+/// `for<'b> __Context__: CanBorrow<'b>` for one over every lifetime.
+pub fn names_context_bound_text(text: &str) -> bool {
+    text.split('`').skip(1).step_by(2).any(|quoted| {
+        without_binder(quoted)
+            .strip_prefix(CGP_IMPL_CONTEXT_PARAM)
+            .is_some_and(|rest| rest.starts_with(": "))
+    })
+}
+
+/// `bound` without the `for<'a, 'b>` that it starts with, if any.
+fn without_binder(bound: &str) -> &str {
+    let after_binder = bound
+        .strip_prefix("for<")
+        .and_then(|rest| rest.split_once("> "));
+    after_binder.map_or(bound, |(_, rest)| rest)
 }
 
 /// The type and the trait of a ``required for `App` to implement `HasName` `` note, which names a
