@@ -2,14 +2,12 @@
 //! The private key of a dependency's component, reached by each other form of a header and by a
 //! macro.
 //!
-//! No path imports `SealerComponent`. A header that names the trait through its crate keeps rustc's
-//! `E0425`, and so do the entries that `wire_sealer!` writes. `Stamper` renames the trait, so its
-//! header derives another name. The message there suggests an attribute with `SealerComponent`,
-//! which does not resolve either.
+//! No path imports `SealerComponent`, so each error says that the component is private: on the
+//! headers that name the trait through its crate, on the entries that `wire_sealer!` writes, once
+//! for both, and on the header of `Stamper`. That one renames the trait and derives another name,
+//! but an attribute that names the key would not resolve either.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

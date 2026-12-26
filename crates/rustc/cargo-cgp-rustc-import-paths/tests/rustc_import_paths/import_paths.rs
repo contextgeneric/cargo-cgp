@@ -2,7 +2,7 @@
 //! of its crates.
 
 use cargo_cgp_facts::CanFindImportPath as _;
-use cargo_cgp_rustc_import_paths::has_one_import_path;
+use cargo_cgp_rustc_import_paths::{has_one_import_path, hiding_crate};
 
 use crate::rustc_import_paths::support::with_subject;
 
@@ -71,4 +71,33 @@ fn an_item_has_one_import_path_or_more() {
         true,
     );
     check_one_path("", "UseType<u8>", false);
+}
+
+// Property: only an item of another crate that no public path of that crate holds is hidden by it.
+//   One that is exported under any path is not, and neither is one of this crate, private or not.
+#[test]
+fn a_crate_hides_the_items_that_it_exports_by_no_path() {
+    let items = "mod back { pub struct Coin; }";
+    for (ty, expected) in [
+        ("back::Coin", None),
+        ("Vec<u8>", None),
+        ("cgp::core::error::ErrorTypeProviderComponent", None),
+        ("std::iter::Map<std::vec::IntoIter<u8>, fn(u8)>", None),
+    ] {
+        with_subject(items, &format!("Subject = {ty}"), |cx, subject, _| {
+            let item = subject.ty_adt_def().expect("the type is a struct").did();
+            let hidden = hiding_crate(cx.tcx, item);
+            assert_eq!(hidden.as_ref().map(|by| by.as_str()), expected, "`{ty}`");
+        });
+    }
+    // A `Vec` holds a `RawVec`, whose module is private in `alloc`.
+    with_subject("", "Subject = Vec<u8>", |cx, subject, _| {
+        let vec = subject.ty_adt_def().expect("the type is a struct");
+        let buffer = vec.all_fields().next().expect("the struct has a field");
+        let raw_vec = cx.tcx.type_of(buffer.did).skip_binder();
+        let item = raw_vec.ty_adt_def().expect("the field is a struct").did();
+        assert_eq!(cx.tcx.item_name(item).as_str(), "RawVec");
+        let hidden = hiding_crate(cx.tcx, item).expect("no path exports it");
+        assert_eq!(hidden.as_str(), "alloc");
+    });
 }

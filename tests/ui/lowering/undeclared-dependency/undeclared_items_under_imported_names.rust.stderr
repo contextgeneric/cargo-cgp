@@ -137,12 +137,12 @@ error[E0599]: the method `count_all` exists for reference `&__Context__`, but it
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `cgp_test_component_library::counts::Counter`
-  --> $AUX/cgp-test-component-library/src/lib.rs:67:9
+  --> $AUX/cgp-test-component-library/src/lib.rs:82:9
    |
-66 |     pub trait CanCount {
-67 |         fn count_all(&self) -> u64;
+81 |     pub trait CanCount {
+82 |         fn count_all(&self) -> u64;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-68 |     }
+83 |     }
    = note: the following trait bounds were not satisfied:
            `__Context__: cgp_test_component_library::counts::Counter<__Context__>`
            which is required by `__Context__: Count`

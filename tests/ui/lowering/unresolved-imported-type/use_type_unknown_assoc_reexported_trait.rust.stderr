@@ -1,26 +1,26 @@
 error[E0576]: cannot find associated type `Freigt` in trait `FreightType`
-  --> src/main.rs:19:26
-   |
-19 |     let _freight: Option<Freigt> = None;
-   |                          ^^^^^^ not found in `FreightType`
-   |
+   --> src/main.rs:19:26
+    |
+ 19 |     let _freight: Option<Freigt> = None;
+    |                          ^^^^^^ not found in `FreightType`
+    |
 note: similarly named associated type `Freight` defined here
-  --> $AUX/cgp-test-component-library/src/lib.rs:96:9
-   |
-96 |         type Freight;
-   |         ^^^^^^^^^^^^
+   --> $AUX/cgp-test-component-library/src/lib.rs:111:9
+    |
+111 |         type Freight;
+    |         ^^^^^^^^^^^^
 note: associated type `Freight` defined here
-  --> $AUX/cgp-test-component-library/src/lib.rs:96:9
-   |
-96 |         type Freight;
-   |         ^^^^^^^^^^^^
+   --> $AUX/cgp-test-component-library/src/lib.rs:111:9
+    |
+111 |         type Freight;
+    |         ^^^^^^^^^^^^
 help: an associated type with a similar name exists
-   |
-19 |     let _freight: Option<Freight> = None;
-   |                               +
+    |
+ 19 |     let _freight: Option<Freight> = None;
+    |                               +
 help: maybe you meant this associated type
-   |
-19 |     let _freight: Option<Freight> = None;
-   |                               +
+    |
+ 19 |     let _freight: Option<Freight> = None;
+    |                               +
 
 For more information about this error, try `rustc --explain E0576`.

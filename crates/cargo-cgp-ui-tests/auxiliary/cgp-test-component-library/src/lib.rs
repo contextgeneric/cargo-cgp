@@ -9,6 +9,8 @@
 //! `Sealer` is re-exported from the private module `sealed` without its key, so no path reaches the
 //! key of that component.
 //!
+//! `Minter` is re-exported at the root without its key, which is public in the module `mints`.
+//!
 //! `CanTally` is re-exported from the private module `tallies` as `Tally`, so a downstream crate
 //! can name that trait only by its new name. `CanCount` is public in the module `counts`, and the
 //! root re-exports it as `Count`.
@@ -44,6 +46,19 @@ mod sealed {
 }
 
 pub use sealed::Sealer;
+
+/// A component whose provider trait alone is public at the root too.
+pub mod mints {
+    use cgp::prelude::*;
+
+    /// Mints, as a component whose key is public beside its traits alone.
+    #[cgp_component(Minter)]
+    pub trait CanMint {
+        fn mint(&self) -> u64;
+    }
+}
+
+pub use mints::Minter;
 
 mod tallies {
     use cgp::prelude::*;

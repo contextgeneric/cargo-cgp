@@ -21,6 +21,8 @@ pub enum UnresolvedWiringName {
     ComponentNotImported(ComponentNotImported),
     /// `[CGP-E041]`: the module a provider header names its trait through lacks the component.
     ComponentNotInModule(ComponentNotInModule),
+    /// `[CGP-E041]`: the crate that defines a component does not export it.
+    ComponentPrivate(ComponentPrivate),
     /// `[CGP-E070]`: a provider header derives a name that is not its component's.
     DerivedComponentName(DerivedComponentName),
     /// `[CGP-E042]`: a key guessed from a consumer trait's name names no component.
@@ -66,6 +68,18 @@ pub struct ComponentNotInModule {
     pub module: String,
     /// The trait's path through the module that defines its component.
     pub trait_path: String,
+}
+
+/// A key, or a provider header, names the component `component`, which its crate `crate_name` does
+/// not export, so that no `use` can import it; `provider_trait` is the component's provider trait.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ComponentPrivate {
+    /// The component.
+    pub component: String,
+    /// The crate that defines the component.
+    pub crate_name: String,
+    /// The provider trait of the component.
+    pub provider_trait: String,
 }
 
 /// A provider header derives the component `derived` from the trait name `written`, but the
@@ -210,6 +224,27 @@ pub fn component_not_in_module_help(name: &ComponentNotInModule) -> String {
         "name the trait as `{trait_path}`, through the module that defines its component, or \
          re-export `{component}` from `{module}` beside the trait"
     )
+}
+
+/// The coded header for a component that its crate does not export.
+pub fn plan_component_private(name: &ComponentPrivate) -> String {
+    let ComponentPrivate {
+        component,
+        crate_name,
+        ..
+    } = name;
+    format!("[{COMPONENT_NOT_IMPORTED}] the component `{component}` is private in `{crate_name}`")
+}
+
+/// The `help` that asks the crate to export the component, since no edit of the program can name
+/// it.
+pub fn component_private_help(name: &ComponentPrivate) -> String {
+    let ComponentPrivate {
+        component,
+        crate_name,
+        provider_trait,
+    } = name;
+    format!("export `{component}` from `{crate_name}` beside its provider trait `{provider_trait}`")
 }
 
 /// The coded header for a derived name that is not the component's.
@@ -377,6 +412,22 @@ impl ClassPlanner<ComponentNotInModule> {
     }
 
     fn span_policy(&self, _class: &ComponentNotInModule) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a component that its crate does not export (`[CGP-E041]`).
+#[cgp_impl(new PlanComponentPrivate)]
+impl ClassPlanner<ComponentPrivate> {
+    fn plan_class(&self, class: &ComponentPrivate) -> ClassPlan {
+        ClassPlan {
+            header: plan_component_private(class),
+            notes: Vec::new(),
+            helps: vec![component_private_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &ComponentPrivate) -> SpanPolicy {
         SpanPolicy::Primary
     }
 }

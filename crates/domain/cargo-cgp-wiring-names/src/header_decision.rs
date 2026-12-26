@@ -15,10 +15,10 @@ use cargo_cgp_stage::{HasReshapeType, Suggestion};
 use cgp::prelude::*;
 
 use crate::{
-    CanCountImportPaths, CanFindProviderHeader, CanListParamNames, CanReadAttribute,
-    CanReadMarkedKey, CanReadScope, ComponentNotImported, ComponentNotInModule,
-    DerivedComponentName, HasProviderHeaderType, ImportEdit, NameFix, ProviderHeader,
-    UnresolvedWiringName, attribute_naming, derived_component_name_fix_message,
+    CanCountImportPaths, CanFindHidingCrate, CanFindProviderHeader, CanListParamNames,
+    CanReadAttribute, CanReadMarkedKey, CanReadScope, ComponentNotImported, ComponentNotInModule,
+    ComponentPrivate, DerivedComponentName, HasProviderHeaderType, ImportEdit, NameFix,
+    ProviderHeader, UnresolvedWiringName, attribute_naming, derived_component_name_fix_message,
     is_missing_generics_text, is_unmarked_provider_text,
 };
 
@@ -31,14 +31,16 @@ pub fn derived_component(written: &str) -> String {
 /// rustc's message, has to be the derived name, and `module` is the module that rustc says lacks
 /// it, when the header names the trait by a path.
 ///
-/// Postcondition: a component of the derived name, without parameters, is not imported, or not
-/// re-exported by `module`. Any other component means that the header derives the wrong name.
-/// `None` when the component has no import path, which leaves the diagnostic as rustc wrote it.
+/// Postcondition: a component that its crate does not export is private, whatever name the header
+/// derives. One of the derived name, without parameters, is not imported, or not re-exported by
+/// `module`. Any other component means that the header derives the wrong name. `None` when an
+/// exported component has no import path, which leaves the diagnostic as rustc wrote it.
 #[cgp_fn]
 #[uses(
     CanNameItem,
     CanListParamNames,
     CanFindImportPath,
+    PrivateComponent,
     WordDerivedComponentName
 )]
 #[use_type(HasProviderHeaderType.{open ProviderHeader})]
@@ -50,6 +52,9 @@ pub fn header_component_mistake(
 ) -> Option<UnresolvedWiringName> {
     if name != derived_component(&header.written) {
         return None;
+    }
+    if let Some(private) = self.private_component(header.marker, header.provider_trait) {
+        return Some(UnresolvedWiringName::ComponentPrivate(private));
     }
     if self.item_name(header.marker) != name || !self.param_names(header.marker).is_empty() {
         return self
@@ -71,6 +76,20 @@ pub fn header_component_mistake(
                 trait_path: format!("{defining_module}::{provider_trait}"),
             })
         }
+    })
+}
+
+/// The component of the key `marker` and the provider trait `provider_trait` as one that its crate
+/// does not export, or `None` when it does.
+#[cgp_fn]
+#[uses(CanFindHidingCrate, CanNameItem)]
+#[use_type(HasDefIdType.DefId)]
+pub fn private_component(&self, marker: DefId, provider_trait: DefId) -> Option<ComponentPrivate> {
+    let crate_name = self.hiding_crate(marker)?;
+    Some(ComponentPrivate {
+        component: self.item_name(marker),
+        crate_name,
+        provider_trait: self.item_name(provider_trait),
     })
 }
 

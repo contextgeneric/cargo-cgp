@@ -1,0 +1,17 @@
+error[E0425]: cannot find type `MinterComponent` in crate `cgp_test_component_library`
+  --> src/main.rs:17:34
+   |
+17 | impl cgp_test_component_library::Minter {
+   |                                  ^^^^^^ not found in `cgp_test_component_library`
+   |
+help: consider importing this struct
+   |
+14 + use cgp_test_component_library::mints::MinterComponent;
+   |
+help: if you import `MinterComponent`, refer to it directly
+   |
+17 - impl cgp_test_component_library::Minter {
+17 + impl Minter {
+   |
+
+For more information about this error, try `rustc --explain E0425`.

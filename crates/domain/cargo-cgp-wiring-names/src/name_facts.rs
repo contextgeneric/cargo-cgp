@@ -296,6 +296,18 @@ pub trait CanReadScope {
     fn is_in_scope(&self, item: DefId, owner: DefId) -> bool;
 }
 
+/// Finding the crate that holds an item back.
+#[cgp_component(HidingCrateFinder)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanFindHidingCrate {
+    /// The name of the crate that defines `item` when it exports the item by no path, at any depth,
+    /// or `None` when it does. An item of this crate has none.
+    ///
+    /// An exported item can still have no path to import it by, as one of a crate that this one
+    /// does not depend on directly.
+    fn hiding_crate(&self, item: DefId) -> Option<String>;
+}
+
 /// Counting the ways to import an item.
 #[cgp_component(ImportPathCounter)]
 #[use_type(HasDefIdType.DefId)]

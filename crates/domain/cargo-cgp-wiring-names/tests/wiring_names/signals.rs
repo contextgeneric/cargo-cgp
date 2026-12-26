@@ -21,8 +21,8 @@ fn the_missing_type_parameter_signal_matches_only_that_help() {
 }
 
 // Property: `unresolved_module_type_in_text` returns the type and the module of rustc's
-//   `cannot find type … in module …` message, the form a qualified path gets, and nothing for the
-//   in-scope form.
+//   `cannot find type … in module …` message, the form a qualified path gets, and of the one that
+//   names a crate for its root module, and nothing for the in-scope form.
 #[test]
 fn reads_the_type_and_the_module_of_the_qualified_form() {
     assert_eq!(
@@ -30,6 +30,10 @@ fn reads_the_type_and_the_module_of_the_qualified_form() {
             "cannot find type `GreeterComponent` in module `crate::facade`"
         ),
         Some(("GreeterComponent", "crate::facade")),
+    );
+    assert_eq!(
+        unresolved_module_type_in_text("cannot find type `GreeterComponent` in crate `shop`"),
+        Some(("GreeterComponent", "shop")),
     );
     assert_eq!(
         unresolved_module_type_in_text("cannot find type `GreeterComponent` in this scope"),

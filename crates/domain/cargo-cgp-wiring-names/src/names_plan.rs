@@ -17,7 +17,8 @@ use crate::{
     CgpImplProviderNotDeclared, Component, ComponentNotImported, DerivedComponentFix, EntryKey,
     HasComponentType, HasNameSlotType, HasProviderHeaderType, HeaderComponentMistake, ImportFix,
     KeyNamesNoComponent, MisspelledKey, NameSlot, NameSlotAt, OtherEntry, PathTypeNotDeclared,
-    ProviderHeader, ProviderNotDeclared, SimilarComponentFix, UnresolvedWiringName,
+    PrivateComponent, ProviderHeader, ProviderNotDeclared, SimilarComponentFix,
+    UnresolvedWiringName,
 };
 
 /// A name that does not resolve, and what to do with the error on it, over the context's types.
@@ -141,13 +142,13 @@ pub mod names_planner_types {
 /// component gets `None` and stays as the compiler wrote it, repeats included. A provider header's
 /// derived component is one not imported, not re-exported by the module the header names, or not
 /// the trait's component at all. Only that position takes the ``in module`` form, since a path
-/// written in a wiring entry is the reader's own. Within them, a repeat of an earlier
-/// diagnostic at the same span is dropped, a wiring value naming the provider a `#[cgp_impl]`
-/// header also fails to declare is dropped as that header's consequence, and a name no rule
-/// explains gets `None`. A type inside an `@`-path of a key or value is a component that needs an
-/// import or a type never declared, and a later one of the same name is dropped as a repeat. A
-/// value, a `#[cgp_impl]` provider, or a path type that names a type declared elsewhere was not
-/// imported, so it gets `None`, and so does a key that is only close to a component's name.
+/// written in a wiring entry is the reader's own. Within them, a repeat of an earlier diagnostic at
+/// the same span is dropped, a wiring value naming the provider a `#[cgp_impl]` header also fails
+/// to declare is dropped as that header's consequence, and a name no rule explains gets `None`. A
+/// type inside an `@`-path of a key or value is a component that needs an import, one that its
+/// crate does not export, or a type never declared, and a later one of the same name is dropped as
+/// a repeat. A value, a `#[cgp_impl]` provider, or a path type that names a type declared elsewhere
+/// was not imported, so it gets `None`, and so does a key that is only close to a component's name.
 #[cgp_fn]
 #[uses(
     NameSlotAt,
@@ -388,11 +389,12 @@ pub fn plan_header_name(
     Some(Claim::Take(Self::new_name_action(mistake, fix)))
 }
 
-/// The action for a name that is the key of the wiring entry `impl_did`, at `span`, by
-/// [the component that it means](ComponentMeant::component_meant). One of the key's own name needs
-/// an import. One of a consumer trait is named, and so is one with a similar name, as an edit where
-/// the component is in scope. `None` when the key means no component, when several have its name,
-/// and when the one that has it has no import path.
+/// The action for a name that is the key of the wiring entry `impl_did`, at `span`, by [the
+/// component that it means](ComponentMeant::component_meant). One of the key's own name needs an
+/// import, or is private in its crate. One of a consumer trait is named, and so is one with a
+/// similar name, as an edit where the component is in scope. `None` when the key means no
+/// component, when several have its name, and when [the one that has
+/// it](PlanComponentNamed::plan_component_named) is left.
 #[cgp_fn]
 #[uses(
     CanListComponents,
@@ -400,7 +402,7 @@ pub fn plan_header_name(
     CanReadScope,
     ComponentMeant,
     SimilarComponentFix,
-    PlanMissingImport
+    PlanComponentNamed
 )]
 #[use_type(
     HasDefIdType.DefId,
@@ -418,9 +420,8 @@ pub fn plan_key_name(
     span: Span,
 ) -> Option<NameAction> {
     let meant = self.component_meant(planner, name)?;
-    let components = planner.components.get_or_insert_with(|| self.components());
     match meant {
-        MeantComponent::Named(_) => self.plan_missing_import(components, name, impl_did, span),
+        MeantComponent::Named(_) => self.plan_component_named(planner, name, impl_did, span),
         MeantComponent::OfConsumer {
             consumer,
             component,
@@ -432,6 +433,7 @@ pub fn plan_key_name(
             }),
         )),
         MeantComponent::Similar(component) => {
+            let components = planner.components.get_or_insert_with(|| self.components());
             let in_scope = components.iter().any(|known| {
                 self.item_name(known.marker) == component
                     && self.is_in_scope(known.marker, impl_did)
@@ -448,34 +450,52 @@ pub fn plan_key_name(
     }
 }
 
-/// The import of the component named `name`, for a name in the wiring entry `impl_did`, at `span`.
-/// `None` when no component or several have the name, or when the one has no import path.
+/// The report on the one component named `name`, for a name in the wiring entry `impl_did`, at
+/// `span`: it needs an import, or its crate does not export it. `None` when no component or several
+/// have the name, and when the one is exported without an import path.
+///
+/// A private one is also passed when a type of that name is declared where the crate could import
+/// it, since the name can stand for that type.
 #[cgp_fn]
-#[uses(CanNameItem, CanFindImportPath, ImportFix)]
+#[uses(
+    CanListComponents,
+    CanNameItem,
+    CanFindImportPath,
+    ImportFix,
+    IsNameDeclared,
+    PrivateComponent
+)]
 #[use_type(
     HasDefIdType.DefId,
     HasSpanType.Span,
     HasReshapeType.{open Suggestion},
     HasComponentType.{open Component},
+    HasNamesPlannerType.{open NamesPlanner},
     HasNamesPlanType.{open NameAction},
 )]
-pub fn plan_missing_import(
+pub fn plan_component_named(
     &self,
-    components: &[Component],
+    planner: &mut NamesPlanner,
     name: &str,
     impl_did: DefId,
     span: Span,
 ) -> Option<NameAction> {
+    let components = planner.components.get_or_insert_with(|| self.components());
     let mut named = components
         .iter()
         .filter(|component| self.item_name(component.marker) == name);
-    let marker = named.next()?.marker;
+    let (marker, provider_trait) = named.next().map(|one| (one.marker, one.provider_trait))?;
     if named.next().is_some() {
         return None;
     }
+    let Some(path) = self.import_path(marker) else {
+        let private = self.private_component(marker, provider_trait)?;
+        let mistake = UnresolvedWiringName::ComponentPrivate(private);
+        return (!self.is_name_declared(planner, name)).then_some(NameAction::Reword(mistake));
+    };
     let not_imported = ComponentNotImported {
         component: name.to_owned(),
-        path: self.import_path(marker)?,
+        path,
     };
     let fix: Option<Suggestion> = self.import_fix(impl_did, marker, &not_imported, span);
     let mistake = UnresolvedWiringName::ComponentNotImported(not_imported);
@@ -552,11 +572,10 @@ pub fn plan_provider_name(&self, planner: &mut NamesPlanner, name: &str) -> Opti
 ///
 /// Precondition: `slot` is a place inside a path. Any other gives `None`.
 #[cgp_fn]
-#[uses(IsNameDeclared, CanListComponents, PlanMissingImport)]
+#[uses(IsNameDeclared, PlanComponentNamed)]
 #[use_type(
     HasSpanType.Span,
     HasNameSlotType.{open NameSlot, open EntryKey},
-    HasComponentType.{open Component},
     HasNamesPlannerType.{open NamesPlanner},
     HasNamesPlanType.{open NameAction},
 )]
@@ -578,12 +597,11 @@ pub fn plan_path_name(
     if planner.reported_in_paths.iter().any(|known| known == name) {
         return Some(Claim::Drop);
     }
-    if *whole_segment {
-        let components = planner.components.get_or_insert_with(|| self.components());
-        if let Some(action) = self.plan_missing_import(components, name, *impl_did, span) {
-            planner.reported_in_paths.push(name.to_owned());
-            return Some(Claim::Take(action));
-        }
+    if *whole_segment
+        && let Some(action) = self.plan_component_named(planner, name, *impl_did, span)
+    {
+        planner.reported_in_paths.push(name.to_owned());
+        return Some(Claim::Take(action));
     }
     if self.is_name_declared(planner, name) {
         return None;

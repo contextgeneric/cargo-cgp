@@ -11,6 +11,7 @@ pub const CONSUMER_TRAIT_AS_KEY: &str = "CGP-E040";
 
 /// `CGP-E041`: a wiring key, or the component a `#[cgp_impl]` or `#[cgp_provider]` header derives
 /// from its provider trait, names a component that exists but is not in scope where it is named.
+/// Another crate can also hold it back, as one that exports the provider trait without its key.
 /// The Rust code stays `E0425`.
 pub const COMPONENT_NOT_IMPORTED: &str = "CGP-E041";
 

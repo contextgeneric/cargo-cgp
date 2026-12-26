@@ -14,14 +14,15 @@ use cargo_cgp_wiring_names::{
     AttributePlace, AttributeReader, AttributeReaderComponent, AttributeSource, Component,
     ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
     EditablePlaceRecognizerComponent, EntryKey, HasComponentType, HasNameSlotType,
-    HasProviderHeaderType, HasUsePlaceType, ImportPathCounter, ImportPathCounterComponent,
-    KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent,
-    NameSlot, NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder,
-    NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder, OtherEntryFinderComponent,
-    ParamNameLister, ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder,
-    ProviderHeaderFinderComponent, ProviderNameLister, ProviderNameListerComponent,
-    RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace,
-    UsePlaceFinder, UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
+    HasProviderHeaderType, HasUsePlaceType, HidingCrateFinder, HidingCrateFinderComponent,
+    ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
+    KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
+    NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
+    OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
+    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
+    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
+    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
+    UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 
@@ -74,7 +75,9 @@ pub struct NamesCx {
     /// What the module of the wiring has in scope, and whether by an import that names it.
     pub scope: Vec<(&'static str, bool)>,
     /// The definitions that no path imports.
-    pub private: Vec<&'static str>,
+    pub unreachable: Vec<&'static str>,
+    /// The definitions that their crate does not export, each with the crate.
+    pub private: Vec<(&'static str, &'static str)>,
     /// The definitions that more than one path imports.
     pub several_paths: Vec<&'static str>,
     pub use_place: Option<UsePlace<NamesCx>>,
@@ -282,7 +285,22 @@ impl ScopeReader for NamesCx {
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl ImportPathFinder for NamesCx {
     fn import_path(&self, item: DefId) -> Option<String> {
-        (!self.private.contains(&item)).then(|| format!("crate::{item}"))
+        let is_private = self.private.iter().any(|(known, _)| *known == item);
+        let is_reachable = !is_private && !self.unreachable.contains(&item);
+        is_reachable.then(|| format!("crate::{item}"))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl HidingCrateFinder {
+    fn hiding_crate(
+        &self,
+        #[implicit] private: &Vec<(&'static str, &'static str)>,
+        item: DefId,
+    ) -> Option<String> {
+        let mut hidden = private.iter().filter(|(known, _)| *known == item);
+        hidden.next().map(|(_, by)| (*by).to_owned())
     }
 }
 
@@ -290,7 +308,7 @@ impl ImportPathFinder for NamesCx {
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl ImportPathCounter for NamesCx {
     fn has_one_import_path(&self, item: DefId, _owner: DefId) -> bool {
-        !self.private.contains(&item) && !self.several_paths.contains(&item)
+        !self.unreachable.contains(&item) && !self.several_paths.contains(&item)
     }
 }
 
@@ -404,6 +422,7 @@ delegate_components! {
             ParamNameListerComponent,
             ScopeReaderComponent,
             ImportPathFinderComponent,
+            HidingCrateFinderComponent,
             ImportPathCounterComponent,
             UsePlaceFinderComponent,
             EditablePlaceRecognizerComponent,

@@ -1,26 +1,25 @@
-error[E0425]: cannot find type `SealerComponent` in this scope
-  --> src/main.rs:20:6
+error[E0425]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:17:6
    |
-20 | impl Sealer {
-   |      ^^^^^^ not found in this scope
+17 | impl Sealer {
+   |      ^^^^^^
+   |
+   = help: export `SealerComponent` from `cgp_test_component_library` beside its provider trait `Sealer`
 
-error[E0425]: cannot find type `SealerComponent` in this scope
-  --> src/main.rs:28:9
+error[E0425]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:25:9
    |
-28 |         SealerComponent: SealByWax,
-   |         ^^^^^^^^^^^^^^^ not found in this scope
+25 |         SealerComponent: SealByWax,
+   |         ^^^^^^^^^^^^^^^
    |
-help: you might be missing a type parameter
-   |
-28 |         SealerComponent<SealerComponent>: SealByWax,
-   |                        +++++++++++++++++
+   = help: export `SealerComponent` from `cgp_test_component_library` beside its provider trait `Sealer`
 
-error[E0425]: [CGP-E044] the type `SealerComponent` in a wiring path is not declared
-  --> src/main.rs:29:14
+error[E0425]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:26:14
    |
-29 |         @app.SealerComponent: SealByWax,
-   |              ^^^^^^^^^^^^^^^ not found in this scope
+26 |         @app.SealerComponent: SealByWax,
+   |              ^^^^^^^^^^^^^^^
    |
-   = help: declare or import the type `SealerComponent`, or write the segment in lowercase to make it a symbol
+   = help: export `SealerComponent` from `cgp_test_component_library` beside its provider trait `Sealer`
 
 For more information about this error, try `rustc --explain E0425`.

@@ -18,11 +18,12 @@ pub fn is_missing_type_parameter_help_text(text: &str) -> bool {
 
 /// The type and the module an `E0425` ``cannot find type `Name` in module `path` `` message names,
 /// the form rustc gives a qualified path whose module lacks the type, or `None` for any other
-/// message.
+/// message. The root module of another crate reads as ``in crate `name` ``.
 pub fn unresolved_module_type_in_text(text: &str) -> Option<(&str, &str)> {
-    text.strip_prefix("cannot find type `")?
-        .strip_suffix('`')?
+    let names = text.strip_prefix("cannot find type `")?.strip_suffix('`')?;
+    names
         .split_once("` in module `")
+        .or_else(|| names.split_once("` in crate `"))
 }
 
 /// Whether `text` is rustc's `E0107` on the struct `name` without the arguments that it takes.

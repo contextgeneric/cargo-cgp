@@ -7,13 +7,14 @@
 //! and `component_import_line` the line the import's fix inserts.
 
 use cargo_cgp_wiring_names::{
-    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ConsumerTraitAsKey,
-    DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared, ProviderNotDeclared,
-    cgp_impl_provider_not_declared_help, component_import_line, component_not_imported_help,
-    component_not_in_module_help, component_not_in_module_note, consumer_trait_as_key_help,
-    derived_component_name_fix_message, derived_component_name_help, derived_component_name_note,
-    key_names_no_component_help, path_type_not_declared_help, plan_cgp_impl_provider_not_declared,
-    plan_component_not_imported, plan_component_not_in_module, plan_consumer_trait_as_key,
+    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ComponentPrivate,
+    ConsumerTraitAsKey, DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared,
+    ProviderNotDeclared, cgp_impl_provider_not_declared_help, component_import_line,
+    component_not_imported_help, component_not_in_module_help, component_not_in_module_note,
+    component_private_help, consumer_trait_as_key_help, derived_component_name_fix_message,
+    derived_component_name_help, derived_component_name_note, key_names_no_component_help,
+    path_type_not_declared_help, plan_cgp_impl_provider_not_declared, plan_component_not_imported,
+    plan_component_not_in_module, plan_component_private, plan_consumer_trait_as_key,
     plan_derived_component_name, plan_key_names_no_component, plan_path_type_not_declared,
     plan_provider_not_declared, provider_not_declared_help,
 };
@@ -173,6 +174,23 @@ fn a_header_through_a_module_without_the_component_names_the_defining_module() {
         component_not_in_module_help(&name),
         "name the trait as `crate::components::Greeter`, through the module that defines its \
          component, or re-export `GreeterComponent` from `crate::facade` beside the trait",
+    );
+}
+
+#[test]
+fn a_private_component_names_the_crate_that_can_export_it() {
+    let name = ComponentPrivate {
+        component: "GreeterComponent".to_owned(),
+        crate_name: "shop".to_owned(),
+        provider_trait: "Greeter".to_owned(),
+    };
+    assert_eq!(
+        plan_component_private(&name),
+        "[CGP-E041] the component `GreeterComponent` is private in `shop`",
+    );
+    assert_eq!(
+        component_private_help(&name),
+        "export `GreeterComponent` from `shop` beside its provider trait `Greeter`",
     );
 }
 

@@ -1,0 +1,10 @@
+error[E0425]: [CGP-E041] the component `MinterComponent` is not in module `cgp_test_component_library`
+  --> src/main.rs:17:34
+   |
+17 | impl cgp_test_component_library::Minter {
+   |                                  ^^^^^^
+   |
+   = note: the header names its provider trait through `cgp_test_component_library`, so the macro names the trait's component through that module too
+   = help: name the trait as `cgp_test_component_library::mints::Minter`, through the module that defines its component, or re-export `MinterComponent` from `cgp_test_component_library` beside the trait
+
+For more information about this error, try `rustc --explain E0425`.

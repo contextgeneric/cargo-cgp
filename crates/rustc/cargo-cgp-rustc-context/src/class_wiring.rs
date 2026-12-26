@@ -60,8 +60,8 @@ use cargo_cgp_rustc_wiring_conflicts::{
 use cargo_cgp_rustc_wiring_names::{
     CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
     ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadKeyFromSource, ReadMarkerImplBeside,
-    ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems, SearchDefinitions,
-    SearchProviderTraits,
+    ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems, SearchDefiningCrate,
+    SearchDefinitions, SearchProviderTraits,
 };
 use cargo_cgp_trait_misuse::{
     ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
@@ -85,11 +85,11 @@ use cargo_cgp_wiring_conflicts::{
 };
 use cargo_cgp_wiring_names::{
     AttributeReaderComponent, ComponentListerComponent, EditablePlaceRecognizerComponent,
-    ImportPathCounterComponent, KeyedConsumerFinderComponent, MarkedKeyReaderComponent,
-    NameSlotListerComponent, NamedDefinitionFinderComponent, OtherEntryFinderComponent,
-    ParamNameListerComponent, ProviderHeaderFinderComponent, ProviderNameListerComponent,
-    RequirementPrinterComponent, ScopeReaderComponent, UnresolvedWiringName,
-    UsePlaceFinderComponent, WrittenKeyReaderComponent,
+    HidingCrateFinderComponent, ImportPathCounterComponent, KeyedConsumerFinderComponent,
+    MarkedKeyReaderComponent, NameSlotListerComponent, NamedDefinitionFinderComponent,
+    OtherEntryFinderComponent, ParamNameListerComponent, ProviderHeaderFinderComponent,
+    ProviderNameListerComponent, RequirementPrinterComponent, ScopeReaderComponent,
+    UnresolvedWiringName, UsePlaceFinderComponent, WrittenKeyReaderComponent,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -130,6 +130,7 @@ delegate_components! {
         RequirementPrinterComponent: PrintAsCompiler,
         ParamNameListerComponent: ReadOwnGenerics,
         ScopeReaderComponent: ReadUseItems,
+        HidingCrateFinderComponent: SearchDefiningCrate,
         ImportPathCounterComponent: CountPathsInModules,
         UsePlaceFinderComponent: FindFirstUse,
         EditablePlaceRecognizerComponent: CompareSourceFiles,
@@ -213,6 +214,7 @@ check_components! {
         RequirementPrinterComponent,
         ParamNameListerComponent,
         ScopeReaderComponent,
+        HidingCrateFinderComponent,
         ImportPathCounterComponent,
         UsePlaceFinderComponent,
         EditablePlaceRecognizerComponent,

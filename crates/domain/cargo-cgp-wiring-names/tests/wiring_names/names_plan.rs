@@ -3,10 +3,10 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_stage::{UnprovableContext, UnprovableRequirement};
 use cargo_cgp_wiring_names::{
-    CgpImplProviderNotDeclared, ComponentNotImported, EntryKey, KeyNamesNoComponent, MisspelledKey,
-    NameAction, NameSlot, OtherEntry, PathTypeNotDeclared, PlanUnresolvedNames as _,
-    ProviderHeader, ProviderNotDeclared, UnresolvedNameCandidate, UnresolvedNamesPlan,
-    UnresolvedWiringName,
+    CgpImplProviderNotDeclared, ComponentNotImported, ComponentPrivate, EntryKey,
+    KeyNamesNoComponent, MisspelledKey, NameAction, NameSlot, OtherEntry, PathTypeNotDeclared,
+    PlanUnresolvedNames as _, ProviderHeader, ProviderNotDeclared, UnresolvedNameCandidate,
+    UnresolvedNamesPlan, UnresolvedWiringName,
 };
 
 use crate::wiring_names::names_cx::{At, GREETER, NamesCx, Trio, key, last, program};
@@ -113,7 +113,7 @@ fn a_key_leaves_the_component_that_it_names_unprovable() {
     });
     let imported = || Some((not_imported(GREETER.marker), true));
     let greeter = || requirements("Person");
-    for (written, trios, private, expected, unprovable) in [
+    for (written, trios, unreachable, expected, unprovable) in [
         (
             "GreeterComponent",
             vec![GREETER],
@@ -155,7 +155,7 @@ fn a_key_leaves_the_component_that_it_names_unprovable() {
         let at = At(10, written);
         let cx = NamesCx {
             slots: vec![(at, as_key())],
-            private,
+            unreachable,
             ..program(&trios)
         };
         let plan = plan(&cx, &[at]);
@@ -456,6 +456,44 @@ fn a_type_in_a_path_is_imported_or_declared() {
         }
         assert!(plan.overflow_requirements.is_empty(), "a path in a key");
     }
+}
+
+// Property: the one component of a name that its crate does not export is private, as a key and as
+//   a whole segment of a path. The name is left to the compiler when a type of the program has it,
+//   or when another component does.
+#[test]
+fn a_component_that_is_not_exported_is_private() {
+    let private = UnresolvedWiringName::ComponentPrivate(ComponentPrivate {
+        component: "GreeterComponent".to_owned(),
+        crate_name: "shop".to_owned(),
+        provider_trait: "Greeter".to_owned(),
+    });
+    let at = At(10, "GreeterComponent");
+    for slot in [as_key(), in_path(false, true)] {
+        for (trios, declared, is_private) in [
+            (vec![GREETER], vec![], true),
+            (vec![GREETER], vec!["GreeterComponent"], false),
+            (vec![GREETER, TWIN], vec![], false),
+        ] {
+            let cx = NamesCx {
+                slots: vec![(at, slot)],
+                private: vec![(GREETER.marker, "shop")],
+                declared,
+                ..program(&trios)
+            };
+            let plan = plan(&cx, &[at]);
+            let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
+            assert_eq!(found == Some((&private, false)), is_private, "{found:?}");
+        }
+    }
+    let nested = NamesCx {
+        slots: vec![(at, in_path(false, false))],
+        private: vec![(GREETER.marker, "shop")],
+        ..program(&[GREETER])
+    };
+    let plan = plan(&nested, &[at]);
+    let undeclared = path_type("GreeterComponent", false);
+    assert_eq!(mistake(&plan.actions[0]), (&undeclared, false), "nested");
 }
 
 // Property: a name that one path reported is dropped in every later path, nested or not, and a path

@@ -26,6 +26,6 @@ pub use name_resolution::ReshapeNameResolutionErrors;
 pub use readers::{
     CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
     ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadKeyFromSource, ReadMarkerImplBeside,
-    ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems, SearchDefinitions,
-    SearchProviderTraits,
+    ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems, SearchDefiningCrate,
+    SearchDefinitions, SearchProviderTraits,
 };

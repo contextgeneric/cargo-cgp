@@ -2,9 +2,9 @@
 
 use cargo_cgp_wiring_names::{
     AttributeSource, ClassifyDerivedComponentName as _, ClassifyKeyWithoutLifetimes as _,
-    ComponentNotImported, ComponentNotInModule, DerivedComponentFix as _, DerivedComponentName,
-    DerivesAnotherStruct as _, HeaderArgs as _, HeaderComponentMistake as _, ProviderHeader,
-    UnresolvedWiringName,
+    ComponentNotImported, ComponentNotInModule, ComponentPrivate, DerivedComponentFix as _,
+    DerivedComponentName, DerivesAnotherStruct as _, HeaderArgs as _, HeaderComponentMistake as _,
+    ProviderHeader, UnresolvedWiringName,
 };
 
 use crate::wiring_names::names_cx::{At, GREETER, IMPL_START, NamesCx, PROVIDER_END, program};
@@ -98,27 +98,52 @@ fn a_header_is_told_what_its_derived_component_lacks() {
     );
 }
 
-// Property: a name that the header does not derive, and a component that nothing can import, leave
-//   the error to the compiler.
+// Property: a name that the header does not derive, and an exported component that nothing can
+//   import, leave the error to the compiler.
 #[test]
 fn a_header_without_a_known_mistake_is_left() {
     let cx = with_params(&[], &["Context"]);
     let header = header("Greeter", &[Some("__Context__")]);
     let other = cx.header_component_mistake(&header, "OtherComponent", None);
     assert_eq!(other, None, "another name");
-    let private = NamesCx {
-        private: vec![GREETER.marker],
+    let unreachable = NamesCx {
+        unreachable: vec![GREETER.marker],
         ..cx
     };
-    let mistake = private.header_component_mistake(&header, "GreeterComponent", None);
+    let mistake = unreachable.header_component_mistake(&header, "GreeterComponent", None);
     assert_eq!(mistake, None, "no import path");
+}
+
+// Property: a component that its crate does not export is private under each name that a header can
+//   derive, through each path, since an attribute that names the key would not resolve either.
+#[test]
+fn a_component_that_is_not_exported_is_private() {
+    let expected = UnresolvedWiringName::ComponentPrivate(ComponentPrivate {
+        component: "GreeterComponent".to_owned(),
+        crate_name: "shop".to_owned(),
+        provider_trait: "Greeter".to_owned(),
+    });
+    for (written, name, params, module) in [
+        ("Greeter", "GreeterComponent", vec![], None),
+        ("Greeter", "GreeterComponent", vec![], Some("shop")),
+        ("Hello", "HelloComponent", vec![], None),
+        ("Greeter", "GreeterComponent", vec!["T"], None),
+    ] {
+        let cx = NamesCx {
+            private: vec![(GREETER.marker, "shop")],
+            ..with_params(&params, &["Context"])
+        };
+        let header = header(written, &[Some("__Context__")]);
+        let mistake = cx.header_component_mistake(&header, name, module);
+        assert_eq!(mistake.as_ref(), Some(&expected), "`{written}`, {params:?}");
+    }
 }
 
 // Property: a key goes by its name where it is in scope and by its path elsewhere, or by its name
 //   when it has no path, and an import by name is told from one by a glob.
 #[test]
 fn a_key_is_written_as_the_header_can_name_it() {
-    for (scope, private, key, imports_component) in [
+    for (scope, unreachable, key, imports_component) in [
         (vec![], vec![], "crate::shop::GreeterComponent", false),
         (vec![], vec![GREETER.marker], "GreeterComponent", false),
         (
@@ -136,7 +161,7 @@ fn a_key_is_written_as_the_header_can_name_it() {
     ] {
         let cx = NamesCx {
             scope: scope.clone(),
-            private: private.clone(),
+            unreachable: unreachable.clone(),
             ..with_params(&[], &["Context"])
         };
         let header = header("Hello", &[Some("__Context__")]);
@@ -149,7 +174,7 @@ fn a_key_is_written_as_the_header_can_name_it() {
         assert_eq!(
             mistake,
             Some(UnresolvedWiringName::DerivedComponentName(expected)),
-            "scope {scope:?}, private {private:?}",
+            "scope {scope:?}, unreachable {unreachable:?}",
         );
     }
 }
@@ -302,11 +327,14 @@ fn a_header_without_an_editable_attribute_has_no_fix() {
         conditional.derived_component_fix(&header, NAME, false),
         None
     );
-    let private = NamesCx {
-        private: vec![GREETER.marker],
+    let unreachable = NamesCx {
+        unreachable: vec![GREETER.marker],
         ..above("#[cgp_provider]\n")
     };
-    assert_eq!(private.derived_component_fix(&header, NAME, false), None);
+    assert_eq!(
+        unreachable.derived_component_fix(&header, NAME, false),
+        None
+    );
 }
 
 /// The struct of the derived name that is no component's key.

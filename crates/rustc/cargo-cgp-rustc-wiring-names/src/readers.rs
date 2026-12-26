@@ -6,19 +6,20 @@ use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
 use cargo_cgp_rustc_components::{is_consumer_trait, marker_to_consumer, provider_blanket_marker};
 use cargo_cgp_rustc_handle::HasTcx;
-use cargo_cgp_rustc_import_paths::{has_one_import_path, public_dependency_path};
+use cargo_cgp_rustc_import_paths::{has_one_import_path, hiding_crate, public_dependency_path};
 use cargo_cgp_wiring_names::{
     AttributePlace, AttributeReader, AttributeReaderComponent, AttributeSource, Component,
     ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
     EditablePlaceRecognizerComponent, HasComponentType, HasNameSlotType, HasProviderHeaderType,
-    HasUsePlaceType, ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
-    KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
-    NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
-    OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
-    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
-    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
-    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
-    UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
+    HasUsePlaceType, HidingCrateFinder, HidingCrateFinderComponent, ImportPathCounter,
+    ImportPathCounterComponent, KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader,
+    MarkedKeyReaderComponent, NameSlot, NameSlotLister, NameSlotListerComponent,
+    NamedDefinitionFinder, NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder,
+    OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent, ProviderHeader,
+    ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
+    ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,
+    ScopeReaderComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent, WrittenKeyReader,
+    WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::ItemKind;
@@ -228,6 +229,16 @@ impl<'tcx> ScopeReader {
                 .is_some_and(|item| tcx.parent_module_from_def_id(item) == module)
                 || module_imports(tcx, module, item, true)
         })
+    }
+}
+
+/// Searches the public modules of the item's crate, as [`hiding_crate`] does.
+#[cgp_impl(new SearchDefiningCrate)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> HidingCrateFinder {
+    fn hiding_crate(&self, item: DefId) -> Option<String> {
+        hiding_crate(self.tcx(), item).map(|name| name.to_string())
     }
 }
 

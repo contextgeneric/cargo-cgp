@@ -12,11 +12,12 @@
 
 use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlannerComponent};
 use cargo_cgp_wiring_names::{
-    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ConsumerTraitAsKey,
-    DerivedComponentName, KeyNamesNoComponent, MisspelledKey, PathTypeNotDeclared,
-    PlanCgpImplProviderNotDeclared, PlanComponentNotImported, PlanComponentNotInModule,
-    PlanConsumerTraitAsKey, PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey,
-    PlanPathTypeNotDeclared, PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
+    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ComponentPrivate,
+    ConsumerTraitAsKey, DerivedComponentName, KeyNamesNoComponent, MisspelledKey,
+    PathTypeNotDeclared, PlanCgpImplProviderNotDeclared, PlanComponentNotImported,
+    PlanComponentNotInModule, PlanComponentPrivate, PlanConsumerTraitAsKey,
+    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared,
+    PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -31,6 +32,7 @@ delegate_components! {
         @ClassPlannerComponent.ConsumerTraitAsKey: PlanConsumerTraitAsKey,
         @ClassPlannerComponent.ComponentNotImported: PlanComponentNotImported,
         @ClassPlannerComponent.ComponentNotInModule: PlanComponentNotInModule,
+        @ClassPlannerComponent.ComponentPrivate: PlanComponentPrivate,
         @ClassPlannerComponent.DerivedComponentName: PlanDerivedComponentName,
         @ClassPlannerComponent.KeyNamesNoComponent: PlanKeyNamesNoComponent,
         @ClassPlannerComponent.MisspelledKey: PlanMisspelledKey,

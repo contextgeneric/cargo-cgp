@@ -1,32 +1,38 @@
-error[E0425]: cannot find type `SealerComponent` in crate `library`
-  --> src/main.rs:24:15
+error[E0425]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:22:15
    |
-24 | impl library::Sealer {
-   |               ^^^^^^ not found in `library`
+22 | impl library::Sealer {
+   |               ^^^^^^
+   |
+   = help: export `SealerComponent` from `cgp_test_component_library` beside its provider trait `Sealer`
 
-error[E0425]: cannot find type `SealerComponent` in crate `cgp_test_component_library`
-  --> src/main.rs:29:43
+error[E0425]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:27:43
    |
-29 | impl<Context> cgp_test_component_library::Sealer<Context> for SealByInk {
-   |                                           ^^^^^^ not found in `cgp_test_component_library`
+27 | impl<Context> cgp_test_component_library::Sealer<Context> for SealByInk {
+   |                                           ^^^^^^
+   |
+   = help: export `SealerComponent` from `cgp_test_component_library` beside its provider trait `Sealer`
 
-error[E0425]: [CGP-E070] the header derives the component `StamperComponent` from the trait name `Stamper`, but the component of `Sealer` is `SealerComponent`
-  --> src/main.rs:34:6
+error[E0425]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:32:6
    |
-34 | impl Stamper {
+32 | impl Stamper {
    |      ^^^^^^^
    |
-   = help: name the component in the attribute: `#[cgp_impl(new SealByStamp: SealerComponent)]`
+   = help: export `SealerComponent` from `cgp_test_component_library` beside its provider trait `Sealer`
 
-error[E0425]: cannot find type `SealerComponent` in this scope
-  --> src/main.rs:44:45
+error[E0425]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:42:45
    |
-42 | macro_rules! wire_sealer {
-43 |     ($($context:ident)*) => {
-44 |         $(delegate_components! { $context { SealerComponent: SealByWax } })*
-   |                                             ^^^^^^^^^^^^^^^ not found in this scope
+40 | macro_rules! wire_sealer {
+41 |     ($($context:ident)*) => {
+42 |         $(delegate_components! { $context { SealerComponent: SealByWax } })*
+   |                                             ^^^^^^^^^^^^^^^
 ...
-48 | wire_sealer!(Letter Parcel);
+46 | wire_sealer!(Letter Parcel);
    | --------------------------- in this macro invocation
+   |
+   = help: export `SealerComponent` from `cgp_test_component_library` beside its provider trait `Sealer`
 
 For more information about this error, try `rustc --explain E0425`.
