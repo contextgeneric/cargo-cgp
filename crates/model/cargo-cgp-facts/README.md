@@ -69,7 +69,7 @@ More questions have a trait each:
   `CanLocateDefinition` asks where a definition stands. `CanReadByteRange` asks for the bytes that a
   place in the source covers. `CanReadSourceText` asks for the text there, and `CanListBodyCalls`
   which calls stand there, each as a `BodyCall`. `CanFindImportPath` asks by which path a program
-  can import a definition.
+  can import a definition, and `CanNameInScope` by which name a module has one already.
 - **Types:** `CanDecodeSymbol` asks which name a type spells, as above, and `CanNameMember` which
   field or variant a tag names, by a name or by a position. `CanRecognizeLocalType` asks whether the
   program defines a type itself. `CanResolveProjection` asks which type an associated type stands

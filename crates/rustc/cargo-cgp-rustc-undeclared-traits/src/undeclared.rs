@@ -157,12 +157,18 @@ impl<'tcx> FixedArgumentReader {
 }
 
 /// Prints the trait reference under `with_forced_trimmed_paths!`, with its own parameters in place
-/// of `Self` and of each argument that is not given.
+/// of `Self` and of each argument that is not given. A given name replaces the one before the
+/// arguments.
 #[cgp_impl(new PrintTraitRefTrimmed)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
 impl<'tcx> TraitBoundPrinter {
-    fn print_trait_bound(&self, trait_did: DefId, arguments: &[Option<Ty>]) -> String {
+    fn print_trait_bound(
+        &self,
+        trait_did: DefId,
+        name: Option<&str>,
+        arguments: &[Option<Ty>],
+    ) -> String {
         let tcx = self.tcx();
         let args = ty::GenericArgs::for_item(tcx, trait_did, |param, _| {
             // The parameters begin with `Self`.
@@ -172,7 +178,12 @@ impl<'tcx> TraitBoundPrinter {
             given.map_or_else(|| tcx.mk_param_from_def(param), Into::into)
         });
         let trait_ref = ty::TraitRef::new(tcx, trait_did, args);
-        with_forced_trimmed_paths!(trait_ref.print_only_trait_path().to_string())
+        let printed = with_forced_trimmed_paths!(trait_ref.print_only_trait_path().to_string());
+        let Some(name) = name else {
+            return printed;
+        };
+        let arguments = printed.find('<').map_or("", |start| &printed[start..]);
+        format!("{name}{arguments}")
     }
 }
 

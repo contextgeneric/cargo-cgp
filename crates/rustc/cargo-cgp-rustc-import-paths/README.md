@@ -29,6 +29,9 @@ private. The search goes through a few levels of modules and stops there, so an 
 only deeper has no path. `has_one_import_path` tells whether the choice is clear, and
 `public_dependency_path` searches by a condition of the caller.
 
+A program may also have imported the item already, under a name of its own choice. `name_in_module`
+finds the name that a module has for an item, whether a `use` writes it or a glob brings it in.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

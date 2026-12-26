@@ -27,10 +27,11 @@ use cargo_cgp_facts::{
     OwnNameTyPrinterComponent, OwnerImplFinderComponent, ParamRecognizerComponent,
     PathSplitterComponent, ProjectionResolverComponent, ProviderContextReaderComponent,
     ProviderTraitFinderComponent, RedirectReaderComponent, RedirectRecognizerComponent,
-    SourceTextReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
-    TraitNamerComponent, TraitParamListerComponent, TraitRefReaderComponent,
-    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent,
-    TypeParamNamerComponent, WiringEntryListerComponent,
+    ScopeNamerComponent, SourceTextReaderComponent, SpanTypeProviderComponent,
+    SymbolDecoderComponent, TraitNamerComponent, TraitParamListerComponent,
+    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
+    TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_rustc_bodies::ReadCallsFromHir;
@@ -48,7 +49,7 @@ use cargo_cgp_rustc_handle::{
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
 };
-use cargo_cgp_rustc_import_paths::SearchModules;
+use cargo_cgp_rustc_import_paths::{ReadModuleNames, SearchModules};
 use cargo_cgp_rustc_keys::{
     DescribeKeyByShortestPath, DescribeKeyTrimmed, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased,
     RecognizeRedirectLookup, RenderRedirectPath,
@@ -153,6 +154,7 @@ delegate_components! {
         ContextParamFinderComponent: ReadContextParam,
         CallTraitFinderComponent: SearchTraitsWithMethod,
         ImportPathFinderComponent: SearchModules,
+        ScopeNamerComponent: ReadModuleNames,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -223,6 +225,7 @@ check_components! {
         ContextParamFinderComponent,
         CallTraitFinderComponent,
         ImportPathFinderComponent,
+        ScopeNamerComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,

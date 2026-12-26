@@ -141,12 +141,17 @@ pub trait CanReadFixedArguments {
 pub trait CanPrintTraitBound {
     /// The trait `trait_did` with `arguments`, one for each of its parameters after `Self`, as a
     /// bound writes it: `CanFormatPair<(u32, u64)>`. A parameter without an argument stands by its
-    /// name.
+    /// name. The trait has the name `name` where one is given.
     ///
-    /// Each name is without its path. A definition of another crate has the name on the shortest
-    /// public path to it, which a re-export can change, whatever name the program imports it by.
-    /// Arguments at the end are left out where they equal the defaults of their parameters.
+    /// Every other name is without its path. A definition of another crate has the name on the
+    /// shortest public path to it, which a re-export can change, whatever name the program imports
+    /// it by. Arguments at the end are left out where they equal the defaults of their parameters.
     ///
     /// Precondition: each parameter of the trait is a type.
-    fn print_trait_bound(&self, trait_did: DefId, arguments: &[Option<Ty>]) -> String;
+    fn print_trait_bound(
+        &self,
+        trait_did: DefId,
+        name: Option<&str>,
+        arguments: &[Option<Ty>],
+    ) -> String;
 }

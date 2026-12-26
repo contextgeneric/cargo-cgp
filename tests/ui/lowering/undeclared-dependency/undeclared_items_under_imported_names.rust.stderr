@@ -1,82 +1,82 @@
 warning: unused import: `super::traits::HasNameType as NameType`
-  --> src/main.rs:92:9
+  --> src/main.rs:91:9
    |
-92 |     use super::traits::HasNameType as NameType;
+91 |     use super::traits::HasNameType as NameType;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
 error[E0599]: no method named `format` found for type parameter `&__Context__` in the current scope
-  --> src/main.rs:40:14
+  --> src/main.rs:39:14
    |
-40 |         self.format(1_u8)
+39 |         self.format(1_u8)
    |              ^^^^^^
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: traits::Formatter<&__Context__, _>`
       `__Context__: traits::Formatter<__Context__, _>`
-  --> src/main.rs:18:21
+  --> src/main.rs:17:21
    |
-18 |       #[cgp_component(Formatter)]
+17 |       #[cgp_component(Formatter)]
    |  _____----------------^----------
-19 | |     pub trait CanFormat<Value> {
+18 | |     pub trait CanFormat<Value> {
    | |               ---------------^
    | |______________________________|
    |                                unsatisfied trait bound introduced here
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `format`, perhaps you need to restrict type parameter `__Context__` with one of them:
    |
-38 |     #[cgp_fn]: CanFormat</* Value */>
+37 |     #[cgp_fn]: CanFormat</* Value */>
    |              ++++++++++++++++++++++++
-38 |     #[cgp_fn]: traits::Formatter</* __Context__, Value */>
+37 |     #[cgp_fn]: traits::Formatter</* __Context__, Value */>
    |              +++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0599]: no method named `format` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:48:19
+  --> src/main.rs:47:19
    |
-46 |         #[cgp_fn]
+45 |         #[cgp_fn]
    |         --------- associated function or constant `format` not found for this type parameter
-47 |         pub fn format_flag(&self) -> String {
-48 |             Self::format(self, true)
+46 |         pub fn format_flag(&self) -> String {
+47 |             Self::format(self, true)
    |                   ^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `format`, perhaps you need to restrict type parameter `__Context__` with one of them:
    |
-46 |         #[cgp_fn]: CanFormat</* Value */>
+45 |         #[cgp_fn]: CanFormat</* Value */>
    |                  ++++++++++++++++++++++++
-46 |         #[cgp_fn]: traits::Formatter</* __Context__, Value */>
+45 |         #[cgp_fn]: traits::Formatter</* __Context__, Value */>
    |                  +++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0599]: no method named `format` found for type parameter `&__Context__` in the current scope
-  --> src/main.rs:60:14
+  --> src/main.rs:59:14
    |
-60 |         self.format('a')
+59 |         self.format('a')
    |              ^^^^^^
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: traits::Formatter<&__Context__, _>`
       `__Context__: traits::Formatter<__Context__, _>`
-  --> src/main.rs:18:21
+  --> src/main.rs:17:21
    |
-18 |       #[cgp_component(Formatter)]
+17 |       #[cgp_component(Formatter)]
    |  _____----------------^----------
-19 | |     pub trait CanFormat<Value> {
+18 | |     pub trait CanFormat<Value> {
    | |               ---------------^
    | |______________________________|
    |                                unsatisfied trait bound introduced here
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `format`, perhaps you need to restrict type parameter `__Context__` with one of them:
    |
-58 |     #[cgp_fn]: CanFormat</* Value */>
+57 |     #[cgp_fn]: CanFormat</* Value */>
    |              ++++++++++++++++++++++++
-58 |     #[cgp_fn]: traits::Formatter</* __Context__, Value */>
+57 |     #[cgp_fn]: traits::Formatter</* __Context__, Value */>
    |              +++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0599]: the method `count_all` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:70:14
+  --> src/main.rs:69:14
    |
-70 |         self.count_all() * 2
+69 |         self.count_all() * 2
    |              ^^^^^^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
@@ -95,21 +95,21 @@ note: the candidate is defined in the trait `cgp_test_component_library::counts:
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: use associated function syntax instead
    |
-70 -         self.count_all() * 2
-70 +         __Context__::count_all() * 2
+69 -         self.count_all() * 2
+69 +         __Context__::count_all() * 2
    |
 help: the following trait defines an item `count_all`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-68 |     #[cgp_fn]: Count
+67 |     #[cgp_fn]: Count
    |              +++++++
 
 error[E0599]: no method named `format` found for type parameter `Inner` in the current scope
-    --> src/main.rs:84:20
+    --> src/main.rs:83:20
      |
-  82 |     impl<Inner> FormatProvider<u16> {
+  81 |     impl<Inner> FormatProvider<u16> {
      |          ----- associated function or constant `format` not found for this type parameter
-  83 |         fn format(&self, _value: u16) -> String {
-  84 |             Inner::format(self, 2_u8)
+  82 |         fn format(&self, _value: u16) -> String {
+  83 |             Inner::format(self, 2_u8)
      |                    ^^^^^^ associated function or constant not found in `Inner`
      |
      = help: items from traits can only be used if the type parameter is bounded by the trait
@@ -122,15 +122,15 @@ help: there is a method `fmt` with a similar name, but with different arguments
      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 help: the following traits define an item `format`, perhaps you need to restrict type parameter `Inner` with one of them:
      |
-  82 |     impl<Inner: CanFormat</* Value */>> FormatProvider<u16> {
+  81 |     impl<Inner: CanFormat</* Value */>> FormatProvider<u16> {
      |               ++++++++++++++++++++++++
-  82 |     impl<Inner: traits::Formatter</* __Context__, Value */>> FormatProvider<u16> {
+  81 |     impl<Inner: traits::Formatter</* __Context__, Value */>> FormatProvider<u16> {
      |               +++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0220]: associated type `Name` not found for `Self`
-  --> src/main.rs:96:32
+  --> src/main.rs:95:32
    |
-96 |         let name: Option<Self::Name> = None;
+95 |         let name: Option<Self::Name> = None;
    |                                ^^^^ associated type `Name` not found
 
 Some errors have detailed explanations: E0220, E0599.

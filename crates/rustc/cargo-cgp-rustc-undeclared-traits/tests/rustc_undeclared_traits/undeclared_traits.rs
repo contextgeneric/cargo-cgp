@@ -387,12 +387,20 @@ fn a_bound_is_printed_as_an_attribute_writes_it() {
             ([Some(text), None, Some(types.u8)], "Show<Text, B>"),
             ([None, None, None], "Show<A, B, C>"),
         ] {
-            assert_eq!(cx.print_trait_bound(show, &arguments), expected);
+            assert_eq!(cx.print_trait_bound(show, None, &arguments), expected);
         }
         assert_eq!(
-            cx.print_trait_bound(trait_named(cx.tcx, "Plain"), &[]),
+            cx.print_trait_bound(trait_named(cx.tcx, "Plain"), None, &[]),
             "Plain"
         );
+        // A given name stands in place of the trait's, and leaves the arguments.
+        let pair = [Some(types.u8), Some(text), Some(types.u8)];
+        assert_eq!(
+            cx.print_trait_bound(show, Some("Shown"), &pair),
+            "Shown<u8, Text>"
+        );
+        let plain = trait_named(cx.tcx, "Plain");
+        assert_eq!(cx.print_trait_bound(plain, Some("Simple"), &[]), "Simple");
     });
 }
 

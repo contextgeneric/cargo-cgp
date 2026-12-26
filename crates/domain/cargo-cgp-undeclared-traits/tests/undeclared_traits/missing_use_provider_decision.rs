@@ -183,10 +183,11 @@ fn the_provider_trait_is_the_impls_own_or_the_only_one() {
     );
 }
 
-// Property: a provider trait with the context alone is written by its name, whatever kind its
-//   parameter is. One with further parameters has the argument that the call fixes for each, a
-//   generic parameter of the impl included, and the name of each that stays open. It is not written
-//   when a parameter is a lifetime or a constant, or in the impl of another kind of trait.
+// Property: a provider trait is written by the name that the module has for it, or else by that of
+//   its declaration. One with the context alone has no arguments, whatever kind its parameter is.
+//   One with further parameters has the argument that the call fixes for each, a generic parameter
+//   of the impl included, and the name of each that stays open. It is not written when a parameter
+//   is a lifetime or a constant, or in the impl of another kind of trait.
 #[test]
 fn a_provider_trait_is_written_with_its_further_arguments() {
     let with_params = |params: Vec<TraitParam>, arguments: &[Option<&'static str>]| {
@@ -202,6 +203,10 @@ fn a_provider_trait_is_written_with_its_further_arguments() {
         program
     };
     let params = || types(&["Context", "A", "B"]);
+    let mut renamed = with_params(params(), &[Some("u8"), None]);
+    renamed.module_names = vec![(PROVIDER_IMPL, "shop::Greeter", "Greets")];
+    let expected = mistake("Inner", Some("Greets<u8, B>"), &["B"]);
+    assert_eq!(classify(&renamed), Some(expected), "by the module's name");
     for (arguments, written, unresolved) in [
         (
             [Some("u8"), Some("Vec<?T>")],

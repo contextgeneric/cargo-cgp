@@ -1,8 +1,16 @@
-error[E0599]: [CGP-E030] the trait `CanTally` is used but not declared as a dependency
-  --> src/main.rs:19:10
+error[E0599]: [CGP-E030] the trait `Tally` is used but not declared as a dependency
+  --> src/main.rs:20:10
    |
-19 |     self.tally() * 2
+20 |     self.tally() * 2
    |          ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Tally)]`
+
+error[E0599]: [CGP-E030] the trait `CanTally` is used but not declared as a dependency
+  --> src/main.rs:28:15
+   |
+28 |         Self::tally(self) * 3
+   |               ^^^^^
    |
    = help: declare it as a dependency with `#[uses(Tally)]`
 

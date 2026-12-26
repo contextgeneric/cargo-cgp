@@ -30,6 +30,22 @@ fn a_type_is_reported_on_the_context_alone() {
     }
 }
 
+// Property: the import has the name that the module around the definition has for the trait, and
+//   that of its declaration where the module has none.
+#[test]
+fn an_import_names_the_trait_as_the_module_does() {
+    for (owner, expected) in [
+        (PROVIDER_IMPL, "FailsWith"),
+        ("another impl", "HasErrorType"),
+    ] {
+        let mut program = shop();
+        program.module_names = vec![(owner, "cgp::HasErrorType", "FailsWith")];
+        let found = program.classify_unimported_abstract_type(IN_METHOD, "Error", "Self");
+        let found = found.expect("the type is not imported");
+        assert_eq!(found.unimported.trait_name, expected, "names of `{owner}`");
+    }
+}
+
 // Property: for all programs, a type is reported exactly when one trait alone declares an abstract
 //   type of its name and takes no parameter.
 #[test]

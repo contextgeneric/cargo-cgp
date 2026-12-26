@@ -5,10 +5,10 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     BodyCall, CanFindCallTraits, CanFindProviderTrait, CanListBodyCalls, CanListBoundedTypes,
-    CanListTraitParams, CanLocateDefinition, CanNameItem, CanNameTypeParam, CanReadByteRange,
-    CanReadComponentKey, CanReadImplHeader, CanRecognizeMacroImpl, CanRecognizeMisusedDependency,
-    CanRecognizeParam, HasBodyCallTypes, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType,
-    ImplHeader, TraitParam, WrittenType,
+    CanListTraitParams, CanLocateDefinition, CanNameInScope, CanNameItem, CanNameTypeParam,
+    CanReadByteRange, CanReadComponentKey, CanReadImplHeader, CanRecognizeMacroImpl,
+    CanRecognizeMisusedDependency, CanRecognizeParam, HasBodyCallTypes, HasDefIdType,
+    HasImplHeaderType, HasSpanType, HasTyType, ImplHeader, TraitParam, WrittenType,
 };
 use cgp::prelude::*;
 
@@ -37,6 +37,7 @@ use crate::{
     CanFindProviderTrait,
     CanRecognizeMisusedDependency,
     CanListBoundedTypes,
+    CanNameInScope,
     CanNameItem,
     WriteUsesBound
 )]
@@ -69,9 +70,10 @@ pub fn classify_undeclared_trait(
         {
             continue;
         }
-        let (bound, unresolved) = self.write_uses_bound(&call, candidate, context);
+        let name = self.name_in_scope(trait_did, impl_did);
+        let (bound, unresolved) = self.write_uses_bound(&call, candidate, context, name.as_deref());
         return Some(Claim::Take(UndeclaredTrait {
-            trait_name: self.item_name(trait_did),
+            trait_name: name.unwrap_or_else(|| self.item_name(trait_did)),
             bound,
             unresolved,
         }));
@@ -284,7 +286,8 @@ pub fn qualified_call_traits(&self, name: &str) -> Vec<TraitFunction> {
     found
 }
 
-/// The bound that `#[uses(…)]` declares for the trait of `candidate` on `context`, with the
+/// The bound that `#[uses(…)]` declares for the trait of `candidate` on `context`, by the `name`
+/// that the module has for the trait, with the
 /// arguments that `call` fixes, and the names of the parameters that stay in it for the reader to
 /// replace. Such a parameter is open, or its argument holds a generic parameter. `#[uses]` can name
 /// one of the impl, and not one of a method, and the two are not told apart here.
@@ -310,6 +313,7 @@ pub fn write_uses_bound(
     call: &BodyCall,
     candidate: &TraitFunction,
     context: Ty,
+    name: Option<&str>,
 ) -> (Option<String>, Vec<String>) {
     let params: Vec<TraitParam> = self.trait_params(candidate.trait_did);
     if params.iter().any(|param| !param.is_type) {
@@ -325,6 +329,6 @@ pub fn write_uses_bound(
         .filter(|(_, argument)| argument.is_none())
         .map(|(param, _)| param.name)
         .collect();
-    let bound = self.print_trait_bound(candidate.trait_did, &arguments);
+    let bound = self.print_trait_bound(candidate.trait_did, name, &arguments);
     (Some(bound), unresolved)
 }

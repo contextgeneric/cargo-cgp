@@ -3,8 +3,8 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md`.
 
 use cargo_cgp_facts::{
-    BodyCall, CanListBodyCalls, CanListBoundedTypes, CanListTraitParams, CanNameItem,
-    CanNameTypeParam, CanPrintTyByOwnName, CanReadComponentKey, CanReadImplHeader,
+    BodyCall, CanListBodyCalls, CanListBoundedTypes, CanListTraitParams, CanNameInScope,
+    CanNameItem, CanNameTypeParam, CanPrintTyByOwnName, CanReadComponentKey, CanReadImplHeader,
     CanRecognizeMacroImpl, HasBodyCallTypes, HasCallType, HasDefIdType, HasImplHeaderType,
     HasSpanType, HasTyType, ImplHeader, TraitParam, WrittenType,
 };
@@ -39,6 +39,7 @@ use crate::{
     CanFindImplParam,
     CanRecognizeHeldType,
     CanListBoundedTypes,
+    CanNameInScope,
     WriteUseProviderBound
 )]
 #[use_type(
@@ -86,7 +87,11 @@ pub fn classify_missing_use_provider(&self, caret: Span) -> Option<MissingUsePro
         return None;
     }
     let leading = context.map(|context| (inner_type, context));
-    let (provider_trait, unresolved) = self.write_use_provider_bound(call.call, &called, leading);
+    let name = self
+        .name_in_scope(called.trait_did, impl_did)
+        .unwrap_or_else(|| self.item_name(called.trait_did));
+    let (provider_trait, unresolved) =
+        self.write_use_provider_bound(call.call, &called, name, leading);
     Some(MissingUseProvider {
         inner,
         provider_trait,
@@ -124,32 +129,26 @@ pub fn called_provider_trait(&self, own_trait: DefId, call: &BodyCall) -> Option
     in_scope.next().is_none().then_some(only)
 }
 
-/// The bound that `#[use_provider(…)]` writes for the provider trait of `called`, without the
+/// The bound that `#[use_provider(…)]` writes for the provider trait of `called`, by the name
+/// `name`, without the
 /// context, which the attribute supplies: `AreaCalculator<Shape>`. Each further parameter has the
 /// argument that `call` fixes. It may name a parameter of the impl, since the attribute stands on
 /// that impl. The names of those that stay open are given beside the bound. `leading` holds the
 /// inner provider and the context, in the impl of a provider.
 ///
-/// The trait has the name of its declaration, also where its crate makes it public under another.
-///
 /// `(None, [])` when the trait takes parameters beside the context, and one of them is a lifetime
 /// or a constant, or `leading` is not given.
 #[cgp_fn]
-#[uses(
-    CanListTraitParams,
-    CanReadFixedArguments,
-    CanNameItem,
-    CanPrintTyByOwnName
-)]
+#[uses(CanListTraitParams, CanReadFixedArguments, CanPrintTyByOwnName)]
 #[use_type(HasCallType.Call, HasTyType.Ty, HasTraitFunctionType.{open TraitFunction})]
 pub fn write_use_provider_bound(
     &self,
     call: Call,
     called: &TraitFunction,
+    name: String,
     leading: Option<(Ty, Ty)>,
 ) -> (Option<String>, Vec<String>) {
     let params: Vec<TraitParam> = self.trait_params(called.trait_did);
-    let name = self.item_name(called.trait_did);
     if params.len() <= 1 {
         return (Some(name), Vec::new());
     }

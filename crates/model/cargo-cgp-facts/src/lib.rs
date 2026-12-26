@@ -79,7 +79,10 @@ pub use field::{
 pub use impl_header::{
     CanReadImplHeader, HasImplHeaderType, ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent,
 };
-pub use import_path::{CanFindImportPath, ImportPathFinder, ImportPathFinderComponent};
+pub use import_path::{
+    CanFindImportPath, CanNameInScope, ImportPathFinder, ImportPathFinderComponent, ScopeNamer,
+    ScopeNamerComponent,
+};
 pub use item_name::{
     CanNameItem, CanNameTrait, CanNameType, ItemNamer, ItemNamerComponent, TraitNamer,
     TraitNamerComponent, TypeNamer, TypeNamerComponent,

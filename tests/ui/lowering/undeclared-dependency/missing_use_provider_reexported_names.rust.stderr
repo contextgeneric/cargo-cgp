@@ -1,18 +1,18 @@
 error[E0599]: no method named `weigh` found for type parameter `Inner` in the current scope
-  --> src/main.rs:23:16
+  --> src/main.rs:20:16
    |
-21 | impl<Inner> WeightProvider<u8> {
+18 | impl<Inner> WeightProvider<u8> {
    |      ----- associated function or constant `weigh` not found for this type parameter
-22 |     fn weigh(&self, _item: u8) -> u64 {
-23 |         Inner::weigh(self, Package)
+19 |     fn weigh(&self, _item: u8) -> u64 {
+20 |         Inner::weigh(self, Package)
    |                ^^^^^ associated function or constant not found in `Inner`
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `weigh`, perhaps you need to restrict type parameter `Inner` with one of them:
    |
-21 | impl<Inner: WeightProvider</* __Context__, Item */>> WeightProvider<u8> {
+18 | impl<Inner: WeightProvider</* __Context__, Item */>> WeightProvider<u8> {
    |           +++++++++++++++++++++++++++++++++++++++++
-21 | impl<Inner: cgp_test_component_library::parcels::CanWeigh</* Item */>> WeightProvider<u8> {
+18 | impl<Inner: cgp_test_component_library::parcels::CanWeigh</* Item */>> WeightProvider<u8> {
    |           +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

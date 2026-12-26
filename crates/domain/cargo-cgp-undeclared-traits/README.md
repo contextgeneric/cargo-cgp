@@ -50,8 +50,8 @@ The crate also decides which of these mistakes a compiler error is about. `Undec
 takes the errors on a call of an undeclared trait, and `MissingUseProviderStage` those on an inner
 provider. Each reads the error itself first, such as the type that the failing call is on. It then
 asks about the program: which call stands where the error points, which traits have a function of
-that name, and which bounds the implementation around it declares. A test can answer that from
-lists, since neither the questions nor the answers name a compiler type.
+that name, which of them are in scope, and which bounds the implementation around it declares. A
+test can answer that from lists, since neither the questions nor the answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

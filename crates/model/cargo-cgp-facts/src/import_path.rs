@@ -1,4 +1,4 @@
-//! The question of how a program can import an item.
+//! The questions of how a program can import an item, and what it calls one that it has imported.
 
 use cgp::prelude::*;
 
@@ -16,4 +16,20 @@ pub trait CanFindImportPath {
     /// `cgp::core::error::ErrorTypeProviderComponent`. The search goes six modules deep, the crate
     /// included, and leaves out the module that CGP's macros import from.
     fn import_path(&self, item: DefId) -> Option<String>;
+}
+
+/// Naming an item as a module of this crate writes it.
+#[cgp_component(ScopeNamer)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanNameInScope {
+    /// The name, without a path, by which the module around `owner` has the type, the trait, or
+    /// the module `item`: that of its declaration there, or that of a `use`, which can rename it.
+    /// A glob counts, also one that reaches the item through further globs. The first name counts
+    /// when the module has several, and one from a glob comes last.
+    ///
+    /// `None` when the module has no name for the item, also after `use … as _`. Neither the
+    /// names of the prelude nor those that only the body of a function has are found.
+    ///
+    /// Precondition: `owner` is a definition of this crate.
+    fn name_in_scope(&self, item: DefId, owner: DefId) -> Option<String>;
 }

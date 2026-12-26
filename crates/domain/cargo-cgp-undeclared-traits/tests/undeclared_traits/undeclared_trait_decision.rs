@@ -406,6 +406,29 @@ fn a_trait_declared_under_its_provider_trait_drops_the_error() {
     );
 }
 
+// Property: the message and the bound have the name that the module around the impl has for the
+//   trait, and that of its declaration where the module has none.
+// Concern: `use GetCount as Counted` leaves the module without the name `GetCount`.
+#[test]
+fn a_trait_has_the_name_that_the_module_gives_it() {
+    let named = |module_names: &[_]| {
+        let mut program = greeting();
+        program.traits[1].params = types(&["A"]);
+        program.fixed = vec![fixes(1, "shop::CanGreet", "?Self", &[Some("u8")])];
+        program.module_names = module_names.to_vec();
+        match classify(&program, &[]) {
+            Some(Claim::Take(found)) => (found.trait_name, found.bound.expect("a bound")),
+            other => panic!("{other:?}"),
+        }
+    };
+    let own = ("CanGreet".to_owned(), "CanGreet<u8>".to_owned());
+    let renamed = ("Greets".to_owned(), "Greets<u8>".to_owned());
+    assert_eq!(named(&[]), own);
+    assert_eq!(named(&[(FN_IMPL, "shop::CanGreet", "Greets")]), renamed);
+    assert_eq!(named(&[(PROVIDER_IMPL, "shop::CanGreet", "Greets")]), own);
+    assert_eq!(named(&[(FN_IMPL, "shop::Greeter", "Greets")]), own);
+}
+
 // Property: the arguments of a call are compared with the function's inputs after the receiver
 //   exactly when the call is a method call, since only a call by a path writes the receiver.
 #[test]

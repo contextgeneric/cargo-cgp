@@ -2,14 +2,12 @@
 //! public under two names.
 //!
 //! The program imports the trait as `counts::CanCount`, the name of its declaration. The root of
-//! `cgp-test-component-library` re-exports it as `Count`. The help writes `Count`, the name on the
-//! shorter path, which this module does not have in scope.
+//! `cgp-test-component-library` re-exports it as `Count`, on a shorter path. The help writes
+//! `CanCount`, the name that this module has in scope.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E030
 //@aux-build: cgp-test-component-library
 

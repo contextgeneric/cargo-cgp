@@ -1,14 +1,13 @@
 //! Undeclared items whose modules have the trait under another name than its declaration's.
 //!
 //! The name comes from a `use … as`, through a glob of the parent module, through a glob of a
-//! module that re-exports the trait, or through a glob of another crate's module. Each help has to
-//! write that name, with the arguments that the call fixes, since the module has no other.
+//! module that re-exports the trait, or through a glob of another crate's module. Each help writes
+//! the name that the module has, with the arguments that the call fixes, so each attribute compiles
+//! as it stands.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E030 CGP-E031 CGP-E035
 //@aux-build: cgp-test-component-library
 

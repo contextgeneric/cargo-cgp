@@ -11,9 +11,9 @@ use cargo_cgp_facts::{
     ItemNamerComponent, MacroImplRecognizer, MacroImplRecognizerComponent,
     MisusedDependencyRecognizer, MisusedDependencyRecognizerComponent, OwnNameTyPrinter,
     OwnNameTyPrinterComponent, ParamRecognizer, ParamRecognizerComponent, ProviderTraitFinder,
-    ProviderTraitFinderComponent, SpanTypeProviderComponent, TraitParam, TraitParamLister,
-    TraitParamListerComponent, TyTypeProviderComponent, TypeParamNamer, TypeParamNamerComponent,
-    WrittenType,
+    ProviderTraitFinderComponent, ScopeNamer, ScopeNamerComponent, SpanTypeProviderComponent,
+    TraitParam, TraitParamLister, TraitParamListerComponent, TyTypeProviderComponent,
+    TypeParamNamer, TypeParamNamerComponent, WrittenType,
 };
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, CallScopeReader,
@@ -80,6 +80,8 @@ pub struct ProgramCx {
     pub traits: Vec<Trait>,
     /// The traits in scope at each call.
     pub in_scope: Vec<(usize, &'static str)>,
+    /// The names that the module around an impl has: the impl, the trait, and the name.
+    pub module_names: Vec<(&'static str, &'static str, &'static str)>,
     pub fixed: Vec<Fixed>,
 }
 
@@ -182,6 +184,7 @@ pub fn shop() -> ProgramCx {
             ),
         ],
         in_scope: Vec::new(),
+        module_names: Vec::new(),
         fixed: Vec::new(),
     }
 }
@@ -432,6 +435,7 @@ impl TraitBoundPrinter {
         &self,
         #[implicit] traits: &Vec<Trait>,
         trait_did: DefId,
+        name: Option<&str>,
         arguments: &[Option<Ty>],
     ) -> String {
         let mut found = traits.iter().filter(|declared| declared.path == trait_did);
@@ -444,7 +448,7 @@ impl TraitBoundPrinter {
         let written: Vec<_> = std::iter::zip(params, arguments)
             .map(|(param, argument)| argument.unwrap_or(&param.name))
             .collect();
-        let name = last_segment(trait_did);
+        let name = name.map_or_else(|| last_segment(trait_did), str::to_owned);
         if written.is_empty() {
             name
         } else {
@@ -519,6 +523,21 @@ impl OwnNameTyPrinter {
     }
 }
 
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ScopeNamer {
+    fn name_in_scope(
+        &self,
+        #[implicit] module_names: &Vec<(&'static str, &'static str, &'static str)>,
+        item: DefId,
+        owner: DefId,
+    ) -> Option<String> {
+        let mut names = module_names.iter();
+        let found = names.find(|(of, named, _)| (*of, *named) == (owner, item))?;
+        Some(found.2.to_owned())
+    }
+}
+
 /// Gives the place back, which is its bytes.
 #[cgp_impl(new ReadRange)]
 #[use_type(HasSpanType.{Span = ByteRange})]
@@ -557,6 +576,7 @@ delegate_components! {
             ProviderTraitFinderComponent,
             ComponentKeyReaderComponent,
             ItemNamerComponent,
+            ScopeNamerComponent,
             OwnNameTyPrinterComponent,
         ]: AnswerFromProgram,
     }

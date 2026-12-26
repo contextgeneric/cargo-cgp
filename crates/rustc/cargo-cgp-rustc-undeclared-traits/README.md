@@ -48,18 +48,20 @@ let program = "
 
 with_subject(program, "Subject = shapes::Circle", |tcx, circle, _| {
     let scale = trait_named(tcx, "CanScale");
-    let bound = Cx { tcx }.print_trait_bound(scale, &[Some(circle), None]);
+    let bound = Cx { tcx }.print_trait_bound(scale, None, &[Some(circle), None]);
     assert_eq!(bound, "CanScale<Circle, Factor>");
 });
 ```
 
 An argument that the call does not fix stands by the name of its parameter, for the reader to
-replace.
+replace. The second argument of the method gives another name for the trait, such as the one that
+the program imports it by.
 
 The other providers read what the receiver of a call is declared with, which arguments a call fixes,
-and which traits have a function of a name. They also find an impl's own parameter, tell whether a
-type holds it, and recognize a blanket trait, such as that of a `#[cgp_fn]`. All of them work
-without the compiler's type check, which has failed on the call.
+which traits have a function of a name, and whether one of them is in scope at the call. They also
+find an impl's own parameter, tell whether a type holds it, and recognize a blanket trait, such as
+that of a `#[cgp_fn]`. All of them work without the compiler's type check, which has failed on the
+call.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

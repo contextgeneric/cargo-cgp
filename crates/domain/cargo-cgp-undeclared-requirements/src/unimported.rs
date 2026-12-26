@@ -12,7 +12,8 @@ use crate::code::ABSTRACT_TYPE_NOT_IMPORTED;
 pub struct UnimportedAbstractType {
     /// The associated type's name, as the definition uses it (`Error`).
     pub type_name: String,
-    /// The abstract-type trait that declares it (`HasErrorType`).
+    /// The abstract-type trait that declares it (`HasErrorType`), by the name that the import
+    /// takes.
     pub trait_name: String,
 }
 

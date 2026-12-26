@@ -2,7 +2,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
-use cargo_cgp_facts::{CanNameItem, HasDefIdType, HasSpanType};
+use cargo_cgp_facts::{CanNameInScope, CanNameItem, HasDefIdType, HasSpanType};
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cgp::prelude::*;
 
@@ -11,7 +11,8 @@ use crate::{CanSearchTraits, EnclosingDefinition, ImportableType, UnimportedAbst
 /// An abstract type that a definition uses without importing it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DetectedUnimportedAbstractType<DefId> {
-    /// The type and its trait, by their names.
+    /// The type and its trait, which has the name of the module around the use for it, or else that
+    /// of its declaration.
     pub unimported: UnimportedAbstractType,
     /// The impl or trait that the use is in.
     pub item: DefId,
@@ -26,7 +27,7 @@ pub struct DetectedUnimportedAbstractType<DefId> {
 /// has to declare an [importable](ImportableType) type of the name. A second one leaves open which
 /// to import.
 #[cgp_fn]
-#[uses(EnclosingDefinition, ImportedTypeTrait, CanNameItem)]
+#[uses(EnclosingDefinition, ImportedTypeTrait, CanNameInScope, CanNameItem)]
 #[use_type(HasSpanType.Span, HasDefIdType.DefId)]
 pub fn classify_unimported_abstract_type(
     &self,
@@ -42,7 +43,9 @@ pub fn classify_unimported_abstract_type(
     Some(DetectedUnimportedAbstractType {
         unimported: UnimportedAbstractType {
             type_name: type_name.to_owned(),
-            trait_name: self.item_name(trait_did),
+            trait_name: self
+                .name_in_scope(trait_did, item)
+                .unwrap_or_else(|| self.item_name(trait_did)),
         },
         item,
         trait_did,

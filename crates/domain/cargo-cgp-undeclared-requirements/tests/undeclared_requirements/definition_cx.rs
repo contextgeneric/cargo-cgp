@@ -9,9 +9,9 @@ use cargo_cgp_facts::{
     HasTyType, HoldsUnderChecker, HoldsUnderCheckerComponent, ImplHeader, ImplHeaderReader,
     ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent, ObligationTypeProviderComponent,
     OwnNameTyPrinter, OwnNameTyPrinterComponent, ParamRecognizer, ParamRecognizerComponent,
-    ProviderTraitFinder, ProviderTraitFinderComponent, SourceTextReader, SourceTextReaderComponent,
-    SpanTypeProviderComponent, TraitParam, TraitParamLister, TraitParamListerComponent,
-    TyTypeProviderComponent,
+    ProviderTraitFinder, ProviderTraitFinderComponent, ScopeNamer, ScopeNamerComponent,
+    SourceTextReader, SourceTextReaderComponent, SpanTypeProviderComponent, TraitParam,
+    TraitParamLister, TraitParamListerComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_undeclared_requirements::{
     AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
@@ -64,6 +64,8 @@ pub struct ProgramCx {
     /// The impls for a type parameter: the trait, and the impl.
     pub blanket: Vec<(&'static str, &'static str)>,
     pub traits: Vec<Trait>,
+    /// The names that the module around a definition has: the definition, the trait, and the name.
+    pub module_names: Vec<(&'static str, &'static str, &'static str)>,
     /// The text of the program, or `None` when it is not at hand.
     pub source: Option<&'static str>,
 }
@@ -166,6 +168,7 @@ pub fn shop() -> ProgramCx {
             declares("shop::HasName", Kind::Plain, 30, &[]),
             declares("cgp::HasErrorType", Kind::AbstractType, 40, &["Error"]),
         ],
+        module_names: Vec::new(),
         source: None,
     }
 }
@@ -434,6 +437,21 @@ impl OwnNameTyPrinter {
     }
 }
 
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ScopeNamer {
+    fn name_in_scope(
+        &self,
+        #[implicit] module_names: &Vec<(&'static str, &'static str, &'static str)>,
+        item: DefId,
+        owner: DefId,
+    ) -> Option<String> {
+        let mut names = module_names.iter();
+        let found = names.find(|(of, named, _)| (*of, *named) == (owner, item))?;
+        Some(found.2.to_owned())
+    }
+}
+
 /// Gives the place back, which is its bytes.
 #[cgp_impl(new ReadRange)]
 #[use_type(HasSpanType.{Span = ByteRange})]
@@ -470,6 +488,7 @@ delegate_components! {
             TraitParamListerComponent,
             ParamRecognizerComponent,
             ItemNamerComponent,
+            ScopeNamerComponent,
             OwnNameTyPrinterComponent,
         ]: AnswerFromProgram,
     }
