@@ -1,0 +1,165 @@
+error[E0277]: the trait bound `App: CanUseComponent<NotAKey, u8>` is not satisfied
+  --> src/main.rs:51:38
+   |
+51 |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+   |                                      ^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<NotAKey, u8>` is not implemented for `App`
+  --> src/main.rs:41:1
+   |
+41 | pub struct App;
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:49:1
+   |
+49 | / check_components! {
+50 | |     App {
+51 | |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+52 | |     }
+53 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `App: CanUseComponent<NotAKey, u16>` is not satisfied
+  --> src/main.rs:51:42
+   |
+51 |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+   |                                          ^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<NotAKey, u16>` is not implemented for `App`
+  --> src/main.rs:41:1
+   |
+41 | pub struct App;
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:49:1
+   |
+49 | / check_components! {
+50 | |     App {
+51 | |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+52 | |     }
+53 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `App: CanUseComponent<NotAKey, u32>` is not satisfied
+  --> src/main.rs:51:47
+   |
+51 |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+   |                                               ^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<NotAKey, u32>` is not implemented for `App`
+  --> src/main.rs:41:1
+   |
+41 | pub struct App;
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:49:1
+   |
+49 | / check_components! {
+50 | |     App {
+51 | |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+52 | |     }
+53 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowByte: IsProviderFor<ShowerComponent, App, u16>` is not satisfied
+  --> src/main.rs:51:42
+   |
+51 |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+   |                                          ^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, u16>` is not implemented for `ShowByte`
+      but trait `IsProviderFor<ShowerComponent, App, u8>` is implemented for it
+  --> src/main.rs:35:1
+   |
+35 | / impl Shower<u8> {
+36 | |     fn show(&self, _value: &u8) {}
+37 | | }
+   | |_^
+   = help: for that trait implementation, expected `u8`, found `u16`
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent, u16>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:49:1
+   |
+49 | / check_components! {
+50 | |     App {
+51 | |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+52 | |     }
+53 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowByte: IsProviderFor<ShowerComponent, App, u32>` is not satisfied
+  --> src/main.rs:51:47
+   |
+51 |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+   |                                               ^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, u32>` is not implemented for `ShowByte`
+      but trait `IsProviderFor<ShowerComponent, App, u8>` is implemented for it
+  --> src/main.rs:35:1
+   |
+35 | / impl Shower<u8> {
+36 | |     fn show(&self, _value: &u8) {}
+37 | | }
+   | |_^
+   = help: for that trait implementation, expected `u8`, found `u32`
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent, u32>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:49:1
+   |
+49 | / check_components! {
+50 | |     App {
+51 | |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+52 | |     }
+53 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Shop: CanUseComponent<NotAKey>` is not satisfied
+  --> src/main.rs:59:20
+   |
+59 | impl CheckShop for Shop {}
+   |                    ^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<NotAKey>` is not implemented for `Shop`
+  --> src/main.rs:55:1
+   |
+55 | pub struct Shop;
+   | ^^^^^^^^^^^^^^^
+note: required by a bound in `CheckShop`
+  --> src/main.rs:57:22
+   |
+57 | pub trait CheckShop: CanUseComponent<NotAKey> {}
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `CheckShop`
+
+error[E0277]: the trait bound `GreetHello: IsProviderFor<NotAKey, Mall>` is not satisfied
+  --> src/main.rs:64:23
+   |
+64 |     #[check_providers(GreetHello)]
+   |                       ^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<NotAKey, Mall, ()>` is not implemented for `GreetHello`
+      but trait `IsProviderFor<GreeterComponent, Mall, ()>` is implemented for it
+  --> src/main.rs:25:1
+   |
+25 | / impl Greeter {
+26 | |     fn greet(&self) {}
+27 | | }
+   | |_^
+   = help: for that trait implementation, expected `GreeterComponent`, found `NotAKey`
+note: required by a bound in `__CheckMall`
+  --> src/main.rs:63:1
+   |
+63 | / check_components! {
+64 | |     #[check_providers(GreetHello)]
+65 | |     Mall {
+66 | |         NotAKey,
+67 | |     }
+68 | | }
+   | |_^ required by this bound in `__CheckMall`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

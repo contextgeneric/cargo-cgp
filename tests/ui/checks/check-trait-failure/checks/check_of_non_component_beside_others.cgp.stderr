@@ -1,0 +1,91 @@
+error[E0277]: the trait bound `App: CanUseComponent<NotAKey, u8>` is not satisfied
+  --> src/main.rs:51:38
+   |
+51 |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+   |                                      ^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<NotAKey, u8>` is not implemented for `App`
+  --> src/main.rs:41:1
+   |
+41 | pub struct App;
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:49:1
+   |
+49 | / check_components! {
+50 | |     App {
+51 | |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+52 | |     }
+53 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E001] `ShowByte` implements `Shower` only with `T = u8`, not `T = u16`
+  --> src/main.rs:51:42
+   |
+51 |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+   |                                          ^^^
+   |
+   = note: root cause: [CGP-E127] `ShowByte` implements `Shower` only with `T = u8`, not `T = u16`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<u16>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<u16>` with context `App` for provider `ShowByte`
+               └─ [CGP-E127] `ShowByte` implements `Shower` only with `T = u8`, not `T = u16`
+
+error[E0277]: [CGP-E001] `ShowByte` implements `Shower` only with `T = u8`, not `T = u32`
+  --> src/main.rs:51:47
+   |
+51 |         [NotAKey, ShowerComponent]: [u8, u16, u32],
+   |                                               ^^^
+   |
+   = note: root cause: [CGP-E127] `ShowByte` implements `Shower` only with `T = u8`, not `T = u32`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<u32>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<u32>` with context `App` for provider `ShowByte`
+               └─ [CGP-E127] `ShowByte` implements `Shower` only with `T = u8`, not `T = u32`
+
+error[E0277]: the trait bound `Shop: CanUseComponent<NotAKey>` is not satisfied
+  --> src/main.rs:59:20
+   |
+59 | impl CheckShop for Shop {}
+   |                    ^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<NotAKey>` is not implemented for `Shop`
+  --> src/main.rs:55:1
+   |
+55 | pub struct Shop;
+   | ^^^^^^^^^^^^^^^
+note: required by a bound in `CheckShop`
+  --> src/main.rs:57:22
+   |
+57 | pub trait CheckShop: CanUseComponent<NotAKey> {}
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `CheckShop`
+
+error[E0277]: the trait bound `GreetHello: IsProviderFor<NotAKey, Mall>` is not satisfied
+  --> src/main.rs:64:23
+   |
+64 |     #[check_providers(GreetHello)]
+   |                       ^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<NotAKey, Mall, ()>` is not implemented for `GreetHello`
+      but trait `IsProviderFor<GreeterComponent, Mall, ()>` is implemented for it
+  --> src/main.rs:25:1
+   |
+25 | / impl Greeter {
+26 | |     fn greet(&self) {}
+27 | | }
+   | |_^
+   = help: for that trait implementation, expected `GreeterComponent`, found `NotAKey`
+note: required by a bound in `__CheckMall`
+  --> src/main.rs:63:1
+   |
+63 | / check_components! {
+64 | |     #[check_providers(GreetHello)]
+65 | |     Mall {
+66 | |         NotAKey,
+67 | |     }
+68 | | }
+   | |_^ required by this bound in `__CheckMall`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
