@@ -1,0 +1,38 @@
+error[E0599]: no method named `describe` found for type parameter `Value` in the current scope
+  --> src/main.rs:32:58
+   |
+30 | impl<Inner, Value> Shower<Vec<Value>> {
+   |             ----- associated function or constant `describe` not found for this type parameter
+31 |     fn show(&self, values: &Vec<Value>) -> u32 {
+32 |         Inner::describe(self) + values.iter().map(Value::describe).sum::<u32>()
+   |                                                          ^^^^^^^^ associated function or constant cannot be called on `Value` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `Value` with one of them:
+   |
+30 | impl<Inner, Value: CanDescribe> Shower<Vec<Value>> {
+   |                  +++++++++++++
+30 | impl<Inner, Value: Describer</* __Context__ */>> Shower<Vec<Value>> {
+   |                  ++++++++++++++++++++++++++++++
+
+error[E0599]: no method named `describe` found for type parameter `Value` in the current scope
+  --> src/main.rs:39:16
+   |
+38 |     pub fn describe_one<Value>(&self, value: &Value) -> u32 {
+   |                         ----- associated function or constant `describe` not found for this type parameter
+39 |         Value::describe(value)
+   |                ^^^^^^^^ associated function or constant not found in `Value`
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `Value` with one of them:
+   |
+38 |     pub fn describe_one<Value: CanDescribe>(&self, value: &Value) -> u32 {
+   |                              +++++++++++++
+38 |     pub fn describe_one<Value: Describer</* __Context__ */>>(&self, value: &Value) -> u32 {
+   |                              ++++++++++++++++++++++++++++++
+help: there is a method `describe_one` with a similar name
+   |
+39 |         Value::describe_one(value)
+   |                        ++++
+
+For more information about this error, try `rustc --explain E0599`.
