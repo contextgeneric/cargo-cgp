@@ -1,87 +1,87 @@
 error[E0425]: cannot find type `CanGreetComponent` in this scope
-  --> src/main.rs:24:20
+  --> src/main.rs:21:20
    |
-24 | impl<'a, T: 'a, U> CanGreet {
+21 | impl<'a, T: 'a, U> CanGreet {
    |                    ^^^^^^^^ not found in this scope
    |
 note: similarly named struct `GreeterComponent` defined here
-  --> src/main.rs:18:17
+  --> src/main.rs:15:17
    |
-18 | #[cgp_component(Greeter)]
+15 | #[cgp_component(Greeter)]
    |                 ^^^^^^^
 help: a struct with a similar name exists
    |
-24 - impl<'a, T: 'a, U> CanGreet {
-24 + impl<'a, T: 'a, U> GreeterComponent {
+21 - impl<'a, T: 'a, U> CanGreet {
+21 + impl<'a, T: 'a, U> GreeterComponent {
    |
 help: you might be missing a type parameter
    |
-24 | impl<'a, T: 'a, U, CanGreetComponent> CanGreet {
+21 | impl<'a, T: 'a, U, CanGreetComponent> CanGreet {
    |                  +++++++++++++++++++
 
 error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
-  --> src/main.rs:24:20
+  --> src/main.rs:21:20
    |
-23 |   #[cgp_impl(new GreetNamed<'a, T, U>)]
+20 |   #[cgp_impl(new GreetNamed<'a, T, U>)]
    |  ______________________________________-
-24 | | impl<'a, T: 'a, U> CanGreet {
+21 | | impl<'a, T: 'a, U> CanGreet {
    | |                    ^^^^^^^-
    | |____________________|______|
    |                      |      help: remove the unnecessary generics
    |                      expected 0 generic arguments
    |
 note: trait defined here, with 0 generic parameters
-  --> src/main.rs:19:11
+  --> src/main.rs:16:11
    |
-19 | pub trait CanGreet {
+16 | pub trait CanGreet {
    |           ^^^^^^^^
 
 error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
-  --> src/main.rs:25:5
+  --> src/main.rs:22:5
    |
-20 |     fn greet(&self);
+17 |     fn greet(&self);
    |     ---------------- `&self` used in trait
 ...
-25 |     fn greet(&self, #[implicit] name: &str) {
+22 |     fn greet(&self, #[implicit] name: &str) {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&self` in impl
 
 error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:23:1
+  --> src/main.rs:20:1
    |
-23 | #[cgp_impl(new GreetNamed<'a, T, U>)]
+20 | #[cgp_impl(new GreetNamed<'a, T, U>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
    |
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use the type parameter `__Context__` in the `GreetNamed` type and use it in the type definition
    |
-23 | #[cgp_impl(new GreetNamed<'a, T, U, __Context__>)]
+20 | #[cgp_impl(new GreetNamed<'a, T, U, __Context__>)]
    |                                   +++++++++++++
 
 error[E0277]: the trait bound `GreetNamed<'static, u8, u8>: IsProviderFor<GreeterComponent, Nested>` is not satisfied
-  --> src/main.rs:66:9
+  --> src/main.rs:63:9
    |
-66 |         GreeterComponent,
+63 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<GreeterComponent, Nested>` is not implemented for `GreetNamed<'static, u8, u8>`
-  --> src/main.rs:23:16
+  --> src/main.rs:20:16
    |
-23 | #[cgp_impl(new GreetNamed<'a, T, U>)]
+20 | #[cgp_impl(new GreetNamed<'a, T, U>)]
    |                ^^^^^^^^^^
 note: required for `GreetTwice<GreetNamed<'static, u8, u8>>` to implement `IsProviderFor<GreeterComponent, Nested>`
-  --> src/main.rs:30:1
+  --> src/main.rs:27:1
    |
-30 | #[cgp_impl(new GreetTwice<Inner>)]
+27 | #[cgp_impl(new GreetTwice<Inner>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: required for `Nested` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `__CheckNested`
-  --> src/main.rs:64:1
+  --> src/main.rs:61:1
    |
-64 | / check_components! {
-65 | |     Nested {
-66 | |         GreeterComponent,
-67 | |     }
-68 | | }
+61 | / check_components! {
+62 | |     Nested {
+63 | |         GreeterComponent,
+64 | |     }
+65 | | }
    | |_^ required by this bound in `__CheckNested`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

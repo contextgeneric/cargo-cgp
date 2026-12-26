@@ -100,7 +100,7 @@ pub fn impl_where_obligations<'tcx>(
 ///
 /// The recovery and the placeholder steps change nothing in a clause with neither placeholders nor
 /// stray inference variables, the common concrete-input case.
-fn read_where_clause<'tcx>(
+pub fn read_where_clause<'tcx>(
     ocx: &ObligationCtxt<'_, 'tcx>,
     clause: Unnormalized<'tcx, ty::Clause<'tcx>>,
 ) -> Option<ty::PolyTraitClause<'tcx>> {

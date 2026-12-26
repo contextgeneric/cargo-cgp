@@ -1,365 +1,365 @@
 error[E0425]: cannot find type `CanGreetComponent` in this scope
-  --> src/main.rs:32:29
+  --> src/main.rs:29:29
    |
-32 | impl<'a, T, const N: usize> CanGreet {
+29 | impl<'a, T, const N: usize> CanGreet {
    |                             ^^^^^^^^ not found in this scope
    |
 note: similarly named struct `GreeterComponent` defined here
-  --> src/main.rs:19:17
+  --> src/main.rs:16:17
    |
-19 | #[cgp_component(Greeter)]
+16 | #[cgp_component(Greeter)]
    |                 ^^^^^^^
 help: a struct with a similar name exists
    |
-32 - impl<'a, T, const N: usize> CanGreet {
-32 + impl<'a, T, const N: usize> GreeterComponent {
+29 - impl<'a, T, const N: usize> CanGreet {
+29 + impl<'a, T, const N: usize> GreeterComponent {
    |
 help: you might be missing a type parameter
    |
-32 | impl<'a, T, const N: usize, CanGreetComponent> CanGreet {
+29 | impl<'a, T, const N: usize, CanGreetComponent> CanGreet {
    |                           +++++++++++++++++++
 
 error[E0425]: cannot find type `CanGreetComponent` in this scope
-  --> src/main.rs:39:15
+  --> src/main.rs:36:15
    |
-39 | impl<T: Copy> CanGreet {
+36 | impl<T: Copy> CanGreet {
    |               ^^^^^^^^ not found in this scope
    |
 note: similarly named struct `GreeterComponent` defined here
-  --> src/main.rs:19:17
+  --> src/main.rs:16:17
    |
-19 | #[cgp_component(Greeter)]
+16 | #[cgp_component(Greeter)]
    |                 ^^^^^^^
 help: a struct with a similar name exists
    |
-39 - impl<T: Copy> CanGreet {
-39 + impl<T: Copy> GreeterComponent {
+36 - impl<T: Copy> CanGreet {
+36 + impl<T: Copy> GreeterComponent {
    |
 help: you might be missing a type parameter
    |
-39 | impl<T: Copy, CanGreetComponent> CanGreet {
+36 | impl<T: Copy, CanGreetComponent> CanGreet {
    |             +++++++++++++++++++
 
 error[E0425]: cannot find type `CanGreetComponent` in this scope
-  --> src/main.rs:46:6
+  --> src/main.rs:43:6
    |
-46 | impl CanGreet {
+43 | impl CanGreet {
    |      ^^^^^^^^ not found in this scope
    |
 note: similarly named struct `GreeterComponent` defined here
-  --> src/main.rs:19:17
+  --> src/main.rs:16:17
    |
-19 | #[cgp_component(Greeter)]
+16 | #[cgp_component(Greeter)]
    |                 ^^^^^^^
 help: a struct with a similar name exists
    |
-46 - impl CanGreet {
-46 + impl GreeterComponent {
+43 - impl CanGreet {
+43 + impl GreeterComponent {
    |
 
 error[E0425]: cannot find type `CanGreetComponent` in this scope
-  --> src/main.rs:53:6
+  --> src/main.rs:50:6
    |
-53 | impl CanGreet {
+50 | impl CanGreet {
    |      ^^^^^^^^ not found in this scope
    |
 note: similarly named struct `GreeterComponent` defined here
-  --> src/main.rs:19:17
+  --> src/main.rs:16:17
    |
-19 | #[cgp_component(Greeter)]
+16 | #[cgp_component(Greeter)]
    |                 ^^^^^^^
 help: a struct with a similar name exists
    |
-53 - impl CanGreet {
-53 + impl GreeterComponent {
+50 - impl CanGreet {
+50 + impl GreeterComponent {
    |
 
 error[E0425]: cannot find type `CanShowComponent` in this scope
-  --> src/main.rs:58:13
+  --> src/main.rs:55:13
    |
-58 | impl<Value> CanShow<Value> {
+55 | impl<Value> CanShow<Value> {
    |             ^^^^^^^ not found in this scope
    |
 note: similarly named struct `ShowerComponent` defined here
-  --> src/main.rs:24:17
+  --> src/main.rs:21:17
    |
-24 | #[cgp_component(Shower)]
+21 | #[cgp_component(Shower)]
    |                 ^^^^^^
 help: a struct with a similar name exists
    |
-58 - impl<Value> CanShow<Value> {
-58 + impl<Value> ShowerComponent<Value> {
+55 - impl<Value> CanShow<Value> {
+55 + impl<Value> ShowerComponent<Value> {
    |
 help: you might be missing a type parameter
    |
-58 | impl<Value, CanShowComponent> CanShow<Value> {
+55 | impl<Value, CanShowComponent> CanShow<Value> {
    |           ++++++++++++++++++
 
 error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
-  --> src/main.rs:32:29
+  --> src/main.rs:29:29
    |
-31 |   #[cgp_impl(GreetNamed<'a, T, N>)]
+28 |   #[cgp_impl(GreetNamed<'a, T, N>)]
    |  __________________________________-
-32 | | impl<'a, T, const N: usize> CanGreet {
+29 | | impl<'a, T, const N: usize> CanGreet {
    | |                             ^^^^^^^-
    | |_____________________________|______|
    |                               |      help: remove the unnecessary generics
    |                               expected 0 generic arguments
    |
 note: trait defined here, with 0 generic parameters
-  --> src/main.rs:20:11
+  --> src/main.rs:17:11
    |
-20 | pub trait CanGreet {
+17 | pub trait CanGreet {
    |           ^^^^^^^^
 
 error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
-  --> src/main.rs:39:15
+  --> src/main.rs:36:15
    |
-38 |   #[cgp_impl(new GreetCopied<T>)]
+35 |   #[cgp_impl(new GreetCopied<T>)]
    |  ________________________________-
-39 | | impl<T: Copy> CanGreet {
+36 | | impl<T: Copy> CanGreet {
    | |               ^^^^^^^-
    | |_______________|______|
    |                 |      help: remove the unnecessary generics
    |                 expected 0 generic arguments
    |
 note: trait defined here, with 0 generic parameters
-  --> src/main.rs:20:11
+  --> src/main.rs:17:11
    |
-20 | pub trait CanGreet {
+17 | pub trait CanGreet {
    |           ^^^^^^^^
 
 error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
-  --> src/main.rs:46:6
+  --> src/main.rs:43:6
    |
-45 |   #[cgp_impl(GreetWith<u8>)]
+42 |   #[cgp_impl(GreetWith<u8>)]
    |  ___________________________-
-46 | | impl CanGreet {
+43 | | impl CanGreet {
    | |      ^^^^^^^-
    | |______|______|
    |        |      help: remove the unnecessary generics
    |        expected 0 generic arguments
    |
 note: trait defined here, with 0 generic parameters
-  --> src/main.rs:20:11
+  --> src/main.rs:17:11
    |
-20 | pub trait CanGreet {
+17 | pub trait CanGreet {
    |           ^^^^^^^^
 
 error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
-  --> src/main.rs:53:6
+  --> src/main.rs:50:6
    |
-52 |   #[cgp_impl(GreetWith<u16>)]
+49 |   #[cgp_impl(GreetWith<u16>)]
    |  ____________________________-
-53 | | impl CanGreet {
+50 | | impl CanGreet {
    | |      ^^^^^^^-
    | |______|______|
    |        |      help: remove the unnecessary generics
    |        expected 0 generic arguments
    |
 note: trait defined here, with 0 generic parameters
-  --> src/main.rs:20:11
+  --> src/main.rs:17:11
    |
-20 | pub trait CanGreet {
+17 | pub trait CanGreet {
    |           ^^^^^^^^
 
 error[E0107]: trait takes 1 generic argument but 2 generic arguments were supplied
-  --> src/main.rs:58:13
+  --> src/main.rs:55:13
    |
-58 | impl<Value> CanShow<Value> {
+55 | impl<Value> CanShow<Value> {
    |             ^^^^^^^ expected 1 generic argument
    |
 note: trait defined here, with 1 generic parameter: `Value`
-  --> src/main.rs:25:11
+  --> src/main.rs:22:11
    |
-25 | pub trait CanShow<Value> {
+22 | pub trait CanShow<Value> {
    |           ^^^^^^^ -----
 
 error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
-  --> src/main.rs:33:5
+  --> src/main.rs:30:5
    |
-21 |     fn greet(&self);
+18 |     fn greet(&self);
    |     ---------------- `&self` used in trait
 ...
-33 |     fn greet(&self, #[implicit] name: &str) {
+30 |     fn greet(&self, #[implicit] name: &str) {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&self` in impl
 
 error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:31:1
+  --> src/main.rs:28:1
    |
-31 | #[cgp_impl(GreetNamed<'a, T, N>)]
+28 | #[cgp_impl(GreetNamed<'a, T, N>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
    |
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use the type parameter `__Context__` in the `GreetNamed` type and use it in the type definition
    |
-29 ~ pub struct GreetNamed<'a, T, const N: usize, __Context__>(pub &'a [T; N]);
-30 |
-31 ~ #[cgp_impl(GreetNamed<'a, T, N, __Context__>)]
+26 ~ pub struct GreetNamed<'a, T, const N: usize, __Context__>(pub &'a [T; N]);
+27 |
+28 ~ #[cgp_impl(GreetNamed<'a, T, N, __Context__>)]
    |
 
 error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
-  --> src/main.rs:40:5
+  --> src/main.rs:37:5
    |
-21 |     fn greet(&self);
+18 |     fn greet(&self);
    |     ---------------- `&self` used in trait
 ...
-40 |     fn greet(&self) {}
+37 |     fn greet(&self) {}
    |     ^^^^^^^^^^^^^^^ expected `&self` in impl
 
 error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:38:1
+  --> src/main.rs:35:1
    |
-38 | #[cgp_impl(new GreetCopied<T>)]
+35 | #[cgp_impl(new GreetCopied<T>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
    |
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use the type parameter `__Context__` in the `GreetCopied` type and use it in the type definition
    |
-38 | #[cgp_impl(new GreetCopied<T, __Context__>)]
+35 | #[cgp_impl(new GreetCopied<T, __Context__>)]
    |                             +++++++++++++
 
 error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
-  --> src/main.rs:47:5
+  --> src/main.rs:44:5
    |
-21 |     fn greet(&self);
+18 |     fn greet(&self);
    |     ---------------- `&self` used in trait
 ...
-47 |     fn greet(&self, #[implicit] name: &str) {
+44 |     fn greet(&self, #[implicit] name: &str) {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&self` in impl
 
 error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:45:1
+  --> src/main.rs:42:1
    |
-45 | #[cgp_impl(GreetWith<u8>)]
+42 | #[cgp_impl(GreetWith<u8>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
    |
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use the type parameter `__Context__` in the `GreetWith` type and use it in the type definition
    |
-43 ~ pub struct GreetWith<T, __Context__>(pub T);
-44 |
-45 ~ #[cgp_impl(GreetWith<u8, __Context__>)]
+40 ~ pub struct GreetWith<T, __Context__>(pub T);
+41 |
+42 ~ #[cgp_impl(GreetWith<u8, __Context__>)]
    |
 
 error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
-  --> src/main.rs:54:5
+  --> src/main.rs:51:5
    |
-21 |     fn greet(&self);
+18 |     fn greet(&self);
    |     ---------------- `&self` used in trait
 ...
-54 |     fn greet(&self) {}
+51 |     fn greet(&self) {}
    |     ^^^^^^^^^^^^^^^ expected `&self` in impl
 
 error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:52:1
+  --> src/main.rs:49:1
    |
-52 | #[cgp_impl(GreetWith<u16>)]
+49 | #[cgp_impl(GreetWith<u16>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
    |
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use the type parameter `__Context__` in the `GreetWith` type and use it in the type definition
    |
-43 ~ pub struct GreetWith<T, __Context__>(pub T);
-44 |
+40 ~ pub struct GreetWith<T, __Context__>(pub T);
+41 |
 ...
-51 |
-52 ~ #[cgp_impl(GreetWith<u16, __Context__>)]
+48 |
+49 ~ #[cgp_impl(GreetWith<u16, __Context__>)]
    |
 
 error[E0277]: the trait bound `GreetNamed<'static, u8, 3>: IsProviderFor<GreeterComponent, Named>` is not satisfied
-  --> src/main.rs:75:9
+  --> src/main.rs:72:9
    |
-75 |         GreeterComponent,
+72 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<GreeterComponent, Named>` is not implemented for `GreetNamed<'static, u8, 3>`
-  --> src/main.rs:29:1
+  --> src/main.rs:26:1
    |
-29 | pub struct GreetNamed<'a, T, const N: usize>(pub &'a [T; N]);
+26 | pub struct GreetNamed<'a, T, const N: usize>(pub &'a [T; N]);
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: required for `Named` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `__CheckNamed`
-  --> src/main.rs:73:1
+  --> src/main.rs:70:1
    |
-73 | / check_components! {
-74 | |     Named {
-75 | |         GreeterComponent,
-76 | |         ShowerComponent: u8,
-77 | |     }
-78 | | }
+70 | / check_components! {
+71 | |     Named {
+72 | |         GreeterComponent,
+73 | |         ShowerComponent: u8,
+74 | |     }
+75 | | }
    | |_^ required by this bound in `__CheckNamed`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `ShowAny: IsProviderFor<ShowerComponent, Named, u8>` is not satisfied
-  --> src/main.rs:76:9
+  --> src/main.rs:73:9
    |
-76 |         ShowerComponent: u8,
+73 |         ShowerComponent: u8,
    |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<ShowerComponent, Named, u8>` is not implemented for `ShowAny`
-  --> src/main.rs:57:16
+  --> src/main.rs:54:16
    |
-57 | #[cgp_impl(new ShowAny)]
+54 | #[cgp_impl(new ShowAny)]
    |                ^^^^^^^
    = note: required for `Named` to implement `CanUseComponent<ShowerComponent, u8>`
 note: required by a bound in `__CheckNamed`
-  --> src/main.rs:73:1
+  --> src/main.rs:70:1
    |
-73 | / check_components! {
-74 | |     Named {
-75 | |         GreeterComponent,
-76 | |         ShowerComponent: u8,
-77 | |     }
-78 | | }
+70 | / check_components! {
+71 | |     Named {
+72 | |         GreeterComponent,
+73 | |         ShowerComponent: u8,
+74 | |     }
+75 | | }
    | |_^ required by this bound in `__CheckNamed`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `String: Copy` is not satisfied
-  --> src/main.rs:90:9
+  --> src/main.rs:87:9
    |
-90 |         GreeterComponent,
+87 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
    |
 note: required for `GreetCopied<String>` to implement `IsProviderFor<GreeterComponent, Copied>`
-  --> src/main.rs:38:1
+  --> src/main.rs:35:1
    |
-38 | #[cgp_impl(new GreetCopied<T>)]
+35 | #[cgp_impl(new GreetCopied<T>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-39 | impl<T: Copy> CanGreet {
+36 | impl<T: Copy> CanGreet {
    |         ---- unsatisfied trait bound introduced here
    = note: required for `Copied` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `__CheckCopied`
-  --> src/main.rs:88:1
+  --> src/main.rs:85:1
    |
-88 | / check_components! {
-89 | |     Copied {
-90 | |         GreeterComponent,
-91 | |     }
-92 | | }
+85 | / check_components! {
+86 | |     Copied {
+87 | |         GreeterComponent,
+88 | |     }
+89 | | }
    | |_^ required by this bound in `__CheckCopied`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `GreetWith<u8>: IsProviderFor<GreeterComponent, First>` is not satisfied
-   --> src/main.rs:104:9
+   --> src/main.rs:101:9
     |
-104 |         GreeterComponent,
+101 |         GreeterComponent,
     |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
     |
 help: the trait `IsProviderFor<GreeterComponent, First>` is not implemented for `GreetWith<u8>`
-   --> src/main.rs:43:1
+   --> src/main.rs:40:1
     |
- 43 | pub struct GreetWith<T>(pub T);
+ 40 | pub struct GreetWith<T>(pub T);
     | ^^^^^^^^^^^^^^^^^^^^^^^
     = note: required for `First` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `__CheckFirst`
-   --> src/main.rs:102:1
+   --> src/main.rs:99:1
     |
-102 | / check_components! {
-103 | |     First {
-104 | |         GreeterComponent,
-105 | |     }
-106 | | }
+ 99 | / check_components! {
+100 | |     First {
+101 | |         GreeterComponent,
+102 | |     }
+103 | | }
     | |_^ required by this bound in `__CheckFirst`
     = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

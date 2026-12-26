@@ -11,9 +11,9 @@ use cgp::prelude::*;
 #[use_type(HasObligationType.Obligation, HasProjectionMismatchType.ProjectionMismatch)]
 pub trait CanReadMisdirectedImpl {
     /// The trait bounds of such an impl for the context that `obligation` asks the provider to
-    /// serve, in the order that
-    /// [`CanReadImplObligations`](cargo_cgp_facts::CanReadImplObligations) gives. Their lifetimes
-    /// are erased, also one of a context that is served over every lifetime, as
+    /// serve, in the order that [`CanReadImplObligations`](cargo_cgp_facts::CanReadImplObligations)
+    /// gives. An associated type in one is written as the type that it stands for. The lifetimes of
+    /// the bounds are erased, also one of a context that is served over every lifetime, as
     /// `Inner: for<'a> Greeter<View<'a>>` asks.
     ///
     /// `None` unless `obligation` is a provider trait on a type that the program defines, and asks

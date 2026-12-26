@@ -3,15 +3,12 @@
 //!
 //! The header is `[CGP-E032]`. The check of `App` fails for that alone, so the tool drops it.
 //! `Nested` has no field `name` either, which stays once the header is fixed, so its check has a
-//! report. Beside the missing field stands a second cause, the `AsRef<str>` bound on the type of
-//! that field, which goes away with the field.
+//! report.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E001 CGP-E032 CGP-E101 CGP-E102 CGP-E110 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E032 CGP-E101 CGP-E102 CGP-E110
 
 use cgp::prelude::*;
 

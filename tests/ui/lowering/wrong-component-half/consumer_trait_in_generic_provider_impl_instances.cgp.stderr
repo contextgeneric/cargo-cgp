@@ -1,26 +1,23 @@
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:24:20
+  --> src/main.rs:21:20
    |
-24 | impl<'a, T: 'a, U> CanGreet {
+21 | impl<'a, T: 'a, U> CanGreet {
    |                    ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
 
-error[E0277]: [CGP-E001] the consumer trait `CanGreet` is not implemented for context `Nested`: 2 root causes
-  --> src/main.rs:66:9
+error[E0277]: [CGP-E001] missing field `name` on `Nested`
+  --> src/main.rs:63:9
    |
-66 |         GreeterComponent,
+63 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^
    |
-   = note: root causes:
-             - [CGP-E110] missing field `name` on `Nested`
-             - [CGP-E117] the trait bound `<Nested as HasField<Symbol!("name")>>::Value: AsRef<str>` is not satisfied
+   = note: root cause: [CGP-E110] missing field `name` on `Nested`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanGreet` for context `Nested`
              └─ [CGP-E102] provider trait impl `Greeter` with context `Nested` for provider `GreetTwice<GreetNamed<'_, u8, u8>>`
                └─ [CGP-E102] provider trait impl `Greeter` with context `Nested` for provider `GreetNamed<'_, u8, u8>`
-                 ├─ [CGP-E110] missing field `name` on `Nested`
-                 └─ [CGP-E117] the trait bound `<Nested as HasField<Symbol!("name")>>::Value: AsRef<str>` is not satisfied
+                 └─ [CGP-E110] missing field `name` on `Nested`
 
 Some errors have detailed explanations: E0107, E0277.
 For more information about an error, try `rustc --explain E0107`.

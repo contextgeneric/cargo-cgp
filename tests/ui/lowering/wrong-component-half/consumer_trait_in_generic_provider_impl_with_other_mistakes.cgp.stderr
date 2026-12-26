@@ -1,68 +1,64 @@
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:32:29
+  --> src/main.rs:29:29
    |
-32 | impl<'a, T, const N: usize> CanGreet {
+29 | impl<'a, T, const N: usize> CanGreet {
    |                             ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
 
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:39:15
+  --> src/main.rs:36:15
    |
-39 | impl<T: Copy> CanGreet {
+36 | impl<T: Copy> CanGreet {
    |               ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
 
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:46:6
+  --> src/main.rs:43:6
    |
-46 | impl CanGreet {
+43 | impl CanGreet {
    |      ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
 
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:53:6
+  --> src/main.rs:50:6
    |
-53 | impl CanGreet {
+50 | impl CanGreet {
    |      ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
 
 error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
-  --> src/main.rs:58:13
+  --> src/main.rs:55:13
    |
-58 | impl<Value> CanShow<Value> {
+55 | impl<Value> CanShow<Value> {
    |             ^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Shower<Value>` (not `impl CanShow<Value>`)
 
-error[E0277]: [CGP-E001] the consumer traits `CanGreet` and `CanShow<u8>` are not implemented for context `Named`: 2 root causes
-  --> src/main.rs:75:9
+error[E0277]: [CGP-E001] missing field `name` on `Named`
+  --> src/main.rs:72:9
    |
-75 |         GreeterComponent,
+72 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^
-76 |         ShowerComponent: u8,
+73 |         ShowerComponent: u8,
    |         --------------- also required here
    |
-   = note: root causes:
-             - [CGP-E110] missing field `name` on `Named`
-             - [CGP-E117] the trait bound `<Named as HasField<Symbol!("name")>>::Value: AsRef<str>` is not satisfied
+   = note: root cause: [CGP-E110] missing field `name` on `Named`
            this is required through the dependency chain:
              ├─ [CGP-E101] consumer trait impl `CanGreet` for context `Named`
              │ └─ [CGP-E102] provider trait impl `Greeter` with context `Named` for provider `GreetNamed<'_, u8, 3>`
-             │   ├─ [CGP-E110] missing field `name` on `Named`
-             │   └─ [CGP-E117] the trait bound `<Named as HasField<Symbol!("name")>>::Value: AsRef<str>` is not satisfied
+             │   └─ [CGP-E110] missing field `name` on `Named`
              └─ [CGP-E101] consumer trait impl `CanShow<u8>` for context `Named`
                └─ [CGP-E102] provider trait impl `Shower<u8>` with context `Named` for provider `ShowAny`
-                 ├─ [CGP-E110] missing field `name` on `Named`
-                 └─ [CGP-E117] the trait bound `<Named as HasField<Symbol!("name")>>::Value: AsRef<str>` is not satisfied
+                 └─ [CGP-E110] missing field `name` on `Named`
 
 error[E0277]: the trait bound `String: Copy` is not satisfied
-  --> src/main.rs:90:9
+  --> src/main.rs:87:9
    |
-90 |         GreeterComponent,
+87 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
    |
    = note: this is required through the dependency chain:
@@ -70,20 +66,17 @@ error[E0277]: the trait bound `String: Copy` is not satisfied
              └─ [CGP-E102] provider trait impl `Greeter` with context `Copied` for provider `GreetCopied<String>`
                └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
 
-error[E0277]: [CGP-E001] the consumer trait `CanGreet` is not implemented for context `First`: 2 root causes
-   --> src/main.rs:104:9
+error[E0277]: [CGP-E001] missing field `name` on `First`
+   --> src/main.rs:101:9
     |
-104 |         GreeterComponent,
+101 |         GreeterComponent,
     |         ^^^^^^^^^^^^^^^^
     |
-    = note: root causes:
-              - [CGP-E110] missing field `name` on `First`
-              - [CGP-E117] the trait bound `<First as HasField<Symbol!("name")>>::Value: AsRef<str>` is not satisfied
+    = note: root cause: [CGP-E110] missing field `name` on `First`
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanGreet` for context `First`
               └─ [CGP-E102] provider trait impl `Greeter` with context `First` for provider `GreetWith<u8>`
-                ├─ [CGP-E110] missing field `name` on `First`
-                └─ [CGP-E117] the trait bound `<First as HasField<Symbol!("name")>>::Value: AsRef<str>` is not satisfied
+                └─ [CGP-E110] missing field `name` on `First`
 
 Some errors have detailed explanations: E0107, E0277.
 For more information about an error, try `rustc --explain E0107`.

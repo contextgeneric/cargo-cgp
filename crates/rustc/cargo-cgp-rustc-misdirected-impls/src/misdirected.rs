@@ -12,7 +12,7 @@ use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
 use cargo_cgp_rustc_handle::{HasTcx, byte_range, trait_ref_outside_binder};
 use cargo_cgp_rustc_impls::local_trait_impls;
 use cargo_cgp_rustc_solver::{
-    fresh_impl_ref, impl_accepts, unmet_projection, written_order_clauses,
+    fresh_impl_ref, impl_accepts, read_where_clause, unmet_projection, written_order_clauses,
 };
 use cargo_cgp_walk::{MisdirectedImplReader, MisdirectedImplReaderComponent};
 use cgp::prelude::*;
@@ -179,7 +179,14 @@ impl<'tcx> MisdirectedImplReader {
     fn misdirected_obligations(&self, obligation: Obligation) -> Option<Vec<Obligation>> {
         let provider_ref = trait_ref_outside_binder(self.tcx(), obligation);
         let clauses = misdirected_impl_clauses(self.tcx(), provider_ref)?;
-        let bounds = clauses.iter().filter_map(|clause| clause.as_trait_clause());
+        let infcx = self
+            .tcx()
+            .infer_ctxt()
+            .build(TypingMode::non_body_analysis());
+        let ocx = ObligationCtxt::new(&infcx);
+        let bounds = clauses
+            .into_iter()
+            .filter_map(|clause| read_where_clause(&ocx, Unnormalized::new_wip(clause)));
         Some(bounds.collect())
     }
 
