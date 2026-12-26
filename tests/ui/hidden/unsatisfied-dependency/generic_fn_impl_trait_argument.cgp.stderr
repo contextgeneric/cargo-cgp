@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E001] the type parameter `impl HasPort` of `run` is not bounded by `CanGreet`
+  --> src/main.rs:26:13
+   |
+26 |     context.greet() + u32::from(context.port())
+   |             ^^^^^
+   |
+   = note: root cause: [CGP-E129] the type parameter `impl HasPort` of `run` is not bounded by `CanGreet`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for `impl HasPort`
+             └─ [CGP-E129] the type parameter `impl HasPort` of `run` is not bounded by `CanGreet`
+   = help: add the bound `impl HasPort: CanGreet` to `run`
+
+For more information about this error, try `rustc --explain E0599`.

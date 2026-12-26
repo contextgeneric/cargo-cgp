@@ -1,0 +1,37 @@
+error[E0599]: the method `greet` exists for reference `&impl HasPort`, but its trait bounds were not satisfied
+  --> src/main.rs:26:13
+   |
+26 |     context.greet() + u32::from(context.port())
+   |             ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Greeter`
+  --> src/main.rs:22:5
+   |
+21 | pub trait CanGreet {
+22 |     fn greet(&self) -> u32;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+23 | }
+   |
+note: the following trait bounds were not satisfied:
+      `&impl HasPort: Greeter<&impl HasPort>`
+      `impl HasPort: Greeter<impl HasPort>`
+  --> src/main.rs:20:1
+   |
+20 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+21 | pub trait CanGreet {
+   |           ^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+26 -     context.greet() + u32::from(context.port())
+26 +     impl HasPort::greet() + u32::from(context.port())
+   |
+help: the following trait defines an item `greet`, perhaps you need to restrict type parameter `impl HasPort` with it:
+   |
+25 | pub fn run(context: &(impl HasPort + CanGreet)) -> u32 {
+   |                      +             +++++++++++
+
+For more information about this error, try `rustc --explain E0599`.
