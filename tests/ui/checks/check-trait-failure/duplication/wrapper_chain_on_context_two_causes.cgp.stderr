@@ -1,0 +1,19 @@
+error[E0277]: [CGP-E003] the trait `OpensApp` is not implemented for `App`: 2 root causes
+  --> src/main.rs:48:19
+   |
+48 | impl OpensApp for App {}
+   |                   ^^^
+   |
+   = note: root causes:
+             - [CGP-E110] missing field `name` on `App`
+             - [CGP-E117] the trait bound `App: Plain` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `OpensApp` for `App`
+             └─ [CGP-E104] trait impl `Opens<App>` for `App`
+               └─ [CGP-E104] trait impl `CanServe` for `Vec<App>`
+                 └─ [CGP-E101] consumer trait impl `CanGreet` for context `App`
+                   └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetHello`
+                     ├─ [CGP-E110] missing field `name` on `App`
+                     └─ [CGP-E117] the trait bound `App: Plain` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.

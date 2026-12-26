@@ -1,0 +1,36 @@
+error[E0599]: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied
+  --> src/main.rs:62:27
+   |
+33 | pub struct Square;
+   | ----------------- doesn't satisfy `Square: metric::HasArea`
+...
+54 | pub enum Shape {
+   | -------------- method `area` not found for this enum because it doesn't satisfy `Shape: metric::HasArea`
+...
+62 |     Shape::Square(Square).area();
+   |                           ^^^^ method cannot be called on `Shape` due to unsatisfied trait bounds
+   |
+note: trait bound `Square: metric::HasArea` was not satisfied
+  --> src/main.rs:17:15
+   |
+16 |     #[cgp_auto_dispatch]
+   |     --------------------
+17 |     pub trait HasArea {
+   |               ^^^^^^^ unsatisfied trait bound introduced here
+note: the trait `metric::HasArea` must be implemented
+  --> src/main.rs:17:5
+   |
+17 |     pub trait HasArea {
+   |     ^^^^^^^^^^^^^^^^^
+note: the method `area` exists on the type `Circle`
+  --> src/main.rs:18:9
+   |
+18 |         fn area(&self) -> f64;
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is in scope
+help: trait `HasArea` which provides `area` is implemented but not in scope; perhaps you want to import it
+   |
+11 + use crate::imperial::HasArea;
+   |
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] `ShowNumber` implements `Shower` only with `T = u8`, not `T = u16`
+  --> src/main.rs:48:9
+   |
+48 |         text::ShowerComponent: u16,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E127] `ShowNumber` implements `Shower` only with `T = u8`, not `T = u16`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<u16>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<u16>` with context `App` for provider `ShowNumber`
+               └─ [CGP-E127] `ShowNumber` implements `Shower` only with `T = u8`, not `T = u16`
+
+For more information about this error, try `rustc --explain E0277`.

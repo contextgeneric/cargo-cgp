@@ -1,0 +1,65 @@
+error[E0277]: the trait bound `App: CanUseComponent<metric::MeasurerComponent>` is not satisfied
+  --> src/main.rs:68:9
+   |
+68 |         metric::MeasurerComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<Symbol<6, Chars<..>>>` is not implemented for `App`
+      but trait `HasField<Symbol<4, Chars<..>>>` is implemented for it
+  --> src/main.rs:56:9
+   |
+56 |     pub name: String,
+   |         ^^^^
+   = note: required for `UseContext` to implement `FieldGetter<App, Symbol<6, Chars<..>>>`
+   = note: required for `CopyField` to implement `ValueGetter<App, Symbol<6, Chars<..>>>`
+note: required for `MeasureHeight` to implement `IsProviderFor<metric::MeasurerComponent, App>`
+  --> src/main.rs:37:5
+   |
+37 |     #[cgp_impl(new MeasureHeight)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<metric::MeasurerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:66:1
+   |
+66 | / check_components! {
+67 | |     App {
+68 | |         metric::MeasurerComponent,
+69 | |         imperial::MeasurerComponent,
+70 | |     }
+71 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `App: CanUseComponent<imperial::MeasurerComponent>` is not satisfied
+  --> src/main.rs:69:9
+   |
+69 |         imperial::MeasurerComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<Symbol<_, Chars<..>>>` is not implemented for `App`
+      but trait `HasField<Symbol<_, Chars<..>>>` is implemented for it
+  --> src/main.rs:56:9
+   |
+56 |     pub name: String,
+   |         ^^^^
+   = note: required for `UseContext` to implement `FieldGetter<App, Symbol<4, Chars<..>>>`
+   = note: required for `CopyField` to implement `ValueGetter<App, Symbol<4, Chars<..>>>`
+note: required for `MeasureFeet` to implement `IsProviderFor<imperial::MeasurerComponent, App>`
+  --> src/main.rs:45:5
+   |
+45 |     #[cgp_impl(new MeasureFeet)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<imperial::MeasurerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:66:1
+   |
+66 | / check_components! {
+67 | |     App {
+68 | |         metric::MeasurerComponent,
+69 | |         imperial::MeasurerComponent,
+70 | |     }
+71 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
