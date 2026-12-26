@@ -1,0 +1,36 @@
+error[E0726]: implicit elided lifetime not allowed here
+  --> src/main.rs:31:1
+   |
+31 | #[cgp_impl(new ReadLength)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected lifetime parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: indicate the anonymous lifetime
+   |
+31 | #'_, [cgp_impl(new ReadLength)]
+   |  +++
+
+error[E0726]: implicit elided lifetime not allowed here
+  --> src/main.rs:38:1
+   |
+38 | #[cgp_impl(new ScanLength)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected lifetime parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: indicate the anonymous lifetime
+   |
+38 | #'_, [cgp_impl(new ScanLength)]
+   |  +++
+
+error[E0726]: implicit elided lifetime not allowed here
+  --> src/main.rs:39:6
+   |
+39 | impl Scanner {
+   |      ^^^^^^^ expected lifetime parameter
+   |
+help: indicate the anonymous lifetime
+   |
+39 | impl Scanner<'_> {
+   |             ++++
+
+For more information about this error, try `rustc --explain E0726`.
