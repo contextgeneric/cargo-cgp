@@ -21,12 +21,12 @@ pub use definition_facts::{
     AssociatedTypeLister, AssociatedTypeListerComponent, BlanketImplLister,
     BlanketImplListerComponent, CanListAssociatedTypes, CanListBlanketImpls,
     CanListContextParamImpls, CanListItemsAround, CanListTraitRequirements, CanPrintContextBound,
-    CanReadPathTrait, CanReadPrecedingText, CanSearchTraits, ContextBoundPrinter,
-    ContextBoundPrinterComponent, ContextParamImpl, ContextParamImplLister,
-    ContextParamImplListerComponent, HasDefinitionTypes, ItemAround, ItemsAroundLister,
-    ItemsAroundListerComponent, PathTraitReader, PathTraitReaderComponent, PrecedingTextReader,
-    PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
-    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+    CanPrintErrorBounds, CanReadPathTrait, CanReadPrecedingText, CanSearchTraits,
+    ContextBoundPrinter, ContextBoundPrinterComponent, ContextParamImpl, ContextParamImplLister,
+    ContextParamImplListerComponent, ErrorBound, ErrorBoundPrinter, ErrorBoundPrinterComponent,
+    HasDefinitionTypes, ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader,
+    PathTraitReaderComponent, PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement,
+    TraitRequirementLister, TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 pub use enclosing_definition::{EnclosingDefinition, ImportableType};
 pub use misspelling_decision::{ClassifyUseTypeMisspelling, MeantAssociatedType, imports_type};
@@ -36,10 +36,10 @@ pub use requirement::{
 };
 pub use requirement_decision::{
     ClassifyUndeclaredRequirement, DetectedUndeclaredRequirement, UnmetRequirement,
-    UnmetRequirements,
+    UnmetRequirements, names_requirement_text,
 };
 pub use requirement_stage::{ConvertUnresolvedType, IsExplainedByUse, UndeclaredRequirementStage};
-pub use signals::unresolved_assoc_type_in_text;
+pub use signals::{required_impl_in_text, unmet_bound_in_text, unresolved_assoc_type_in_text};
 pub use unimported::{
     PlanUnimportedAbstractType, UnimportedAbstractType, plan_unimported_abstract_type,
     unimported_abstract_type_help,

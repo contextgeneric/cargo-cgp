@@ -45,8 +45,9 @@ use cargo_cgp_rustc_trait_misuse::{
     SearchMarkerImpls,
 };
 use cargo_cgp_rustc_undeclared_requirements::{
-    PrintBoundOnSelf, ReadAssociatedTypes, ReadBlanketImpls, ReadImplsWithContextParam,
-    ReadItemsAround, ReadResolvedPaths, ReadSourceBefore, ReadTraitClauses, SearchTraits,
+    PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes, ReadBlanketImpls,
+    ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths, ReadSourceBefore,
+    ReadTraitClauses, SearchTraits,
 };
 use cargo_cgp_rustc_undeclared_traits::{
     FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
@@ -67,8 +68,9 @@ use cargo_cgp_trait_misuse::{
 };
 use cargo_cgp_undeclared_requirements::{
     AssociatedTypeListerComponent, BlanketImplListerComponent, ContextBoundPrinterComponent,
-    ContextParamImplListerComponent, ItemsAroundListerComponent, PathTraitReaderComponent,
-    PrecedingTextReaderComponent, TraitRequirementListerComponent, TraitSearcherComponent,
+    ContextParamImplListerComponent, ErrorBoundPrinterComponent, ItemsAroundListerComponent,
+    PathTraitReaderComponent, PrecedingTextReaderComponent, TraitRequirementListerComponent,
+    TraitSearcherComponent,
 };
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizerComponent, CallScopeReaderComponent, FixedArgumentReaderComponent,
@@ -163,6 +165,7 @@ delegate_components! {
         ContextParamImplListerComponent: ReadImplsWithContextParam,
         TraitRequirementListerComponent: ReadTraitClauses,
         ContextBoundPrinterComponent: PrintBoundOnSelf,
+        ErrorBoundPrinterComponent: PrintBoundsAsErrors,
         ItemsAroundListerComponent: ReadItemsAround,
         BlanketImplListerComponent: ReadBlanketImpls,
         AssociatedTypeListerComponent: ReadAssociatedTypes,
@@ -243,6 +246,7 @@ check_components! {
         ContextParamImplListerComponent,
         TraitRequirementListerComponent,
         ContextBoundPrinterComponent,
+        ErrorBoundPrinterComponent,
         ItemsAroundListerComponent,
         BlanketImplListerComponent,
         AssociatedTypeListerComponent,

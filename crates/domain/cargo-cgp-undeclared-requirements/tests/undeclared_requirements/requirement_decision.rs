@@ -4,10 +4,12 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::TraitParam;
 use cargo_cgp_undeclared_requirements::{
     ClassifyUndeclaredRequirement as _, DetectedUndeclaredRequirement, UnmetRequirement,
+    names_requirement_text,
 };
 
 use crate::undeclared_requirements::definition_cx::{
-    CALL, Change, IN_METHOD, PROVIDER_IMPL, ProgramCx, at, context_impl, header, requires, shop,
+    CALL, Change, IN_METHOD, PROVIDER_IMPL, ProgramCx, at, context_impl, error_bound, header,
+    requires, shop,
 };
 
 /// The header of the test provider, outside its method.
@@ -20,9 +22,11 @@ fn with(change: Change) -> ProgramCx {
     program
 }
 
-/// The requirement that the bound `bound` by `trait_did` leaves, with the type it imports.
+/// The requirement that the bound `in_error` by `trait_did` leaves, written `bound`, with the type
+/// that it imports.
 fn unmet(
     trait_did: &'static str,
+    in_error: &str,
     bound: &str,
     type_name: Option<&str>,
 ) -> UnmetRequirement<&'static str> {
@@ -30,6 +34,7 @@ fn unmet(
         trait_did,
         bound: bound.to_owned(),
         type_name: type_name.map(str::to_owned),
+        error_bounds: vec![error_bound(in_error, "?Context")],
     }
 }
 
@@ -44,8 +49,13 @@ fn a_provider_is_found_outside_the_bodies_of_its_methods() {
         impl_did: PROVIDER_IMPL,
         impl_range: at(100, 200),
         requirements: vec![
-            unmet("shop::HasName", "HasName", None),
-            unmet("cgp::HasErrorType", "HasErrorType", Some("Error")),
+            unmet("shop::HasName", "HasName", "HasName", None),
+            unmet(
+                "cgp::HasErrorType",
+                "HasErrorType",
+                "HasErrorType",
+                Some("Error"),
+            ),
         ],
     };
     for caret in [HEADER, at(100, 200), at(142, 148), CALL, at(90, 99)] {
@@ -149,8 +159,18 @@ fn a_requirement_has_the_name_that_the_module_gives_it() {
     assert_eq!(
         found.requirements,
         [
-            unmet("shop::CanCompare", "Compares<Self>", None),
-            unmet("cgp::HasErrorType", "HasErrorType", Some("Error")),
+            unmet(
+                "shop::CanCompare",
+                "CanCompare<?Context>",
+                "Compares<Self>",
+                None
+            ),
+            unmet(
+                "cgp::HasErrorType",
+                "HasErrorType",
+                "HasErrorType",
+                Some("Error")
+            ),
         ]
     );
 }
@@ -178,8 +198,57 @@ fn a_requirement_says_whether_an_import_declares_it() {
     assert_eq!(
         found.requirements,
         [
-            unmet("shop::CanCompare", "CanCompare<Self>", None),
-            unmet("cgp::HasErrorType", "HasErrorType", None),
+            unmet(
+                "shop::CanCompare",
+                "CanCompare<?Context>",
+                "CanCompare<Self>",
+                None
+            ),
+            unmet("cgp::HasErrorType", "HasErrorType", "HasErrorType", None),
         ]
     );
+}
+
+// Property: for all messages of an error, `names_requirement_text` holds exactly when the bound
+//   that fails, or one that fails for that reason, is a requirement or a supertrait of one, with
+//   the same arguments and on the context.
+#[test]
+fn a_message_names_a_requirement_by_its_whole_bound() {
+    let mut program = shop();
+    program.required = vec![
+        (
+            PROVIDER_IMPL,
+            requires("shop::TagFor", "TagFor<?Context, u32>", "?Context"),
+        ),
+        (
+            PROVIDER_IMPL,
+            requires("shop::HasMore", "one::HasMore", "?Context"),
+        ),
+    ];
+    program.supertraits = vec![("one::HasMore", "HasBase"), ("HasOther", "HasName")];
+    let found = program.classify_undeclared_requirement(HEADER);
+    let requirements = found.expect("two requirements are unmet").requirements;
+    let names = |text: &str| names_requirement_text(text, &requirements);
+    for bound in ["TagFor<__Context__, u32>", "one::HasMore", "HasBase"] {
+        let unmet = format!("the trait bound `__Context__: {bound}` is not satisfied");
+        assert!(names(&unmet), "{unmet}");
+        assert!(names(&format!("{unmet} in `Named<__Context__>`")));
+        let behind = format!("required for `__Context__` to implement `{bound}`");
+        assert!(names(&behind), "{behind}");
+        let on_other = format!("the trait bound `Item: {bound}` is not satisfied");
+        assert!(!names(&on_other), "{on_other}");
+        let of_other = format!("required for `Item` to implement `{bound}`");
+        assert!(!names(&of_other), "{of_other}");
+        assert!(!names(&format!("required by a bound in `{bound}`")));
+    }
+    for bound in ["TagFor<__Context__, u8>", "two::HasMore", "HasName"] {
+        let unmet = format!("the trait bound `__Context__: {bound}` is not satisfied");
+        assert!(!names(&unmet), "{unmet}");
+        let behind = format!("required for `__Context__` to implement `{bound}`");
+        assert!(!names(&behind), "{behind}");
+    }
+    assert!(!names_requirement_text::<&str>(
+        "the trait bound `__Context__: HasBase` is not satisfied",
+        &[]
+    ));
 }

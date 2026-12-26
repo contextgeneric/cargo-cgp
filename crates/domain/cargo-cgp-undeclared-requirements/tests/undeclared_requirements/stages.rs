@@ -12,8 +12,8 @@ use cargo_cgp_facts::{
 use cargo_cgp_plan::{ClassPlan, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     ArgumentReaderComponent, CanEditBuffer, CanRunStage, DiagnosticReaderComponent,
-    DiagnosticTypeProviderComponent, FactCxBuilder, FactCxBuilderComponent, Reshape,
-    StageComponent,
+    DiagnosticTypeProviderComponent, FactCxBuilder, FactCxBuilderComponent,
+    MessageSearcherComponent, Reshape, StageComponent,
 };
 use cargo_cgp_undeclared_requirements::{
     PlanUndeclaredRequirement, PlanUnimportedAbstractType, UndeclaredRequirement,
@@ -62,7 +62,7 @@ delegate_components! {
         SpanTypeProviderComponent: UseType<ByteRange>,
         DefIdTypeProviderComponent: UseType<&'static str>,
         ByteRangeReaderComponent: ReadRange,
-        [DiagnosticReaderComponent, ArgumentReaderComponent]: ReadTestDiag,
+        [DiagnosticReaderComponent, ArgumentReaderComponent, MessageSearcherComponent]: ReadTestDiag,
         FactCxBuilderComponent: CountProgramCx,
         StageComponent:
             FirstTake<Product![UnimportedAbstractTypeStage, UndeclaredRequirementStage]>,
@@ -107,6 +107,7 @@ fn missing_type(type_name: &'static str, caret: ByteRange) -> TestDiag {
     TestDiag {
         code: Some(220),
         message: None,
+        notes: Vec::new(),
         arguments: vec![
             ("assoc_kind", "type"),
             ("assoc_ident", type_name),
@@ -121,6 +122,7 @@ fn unmet_bound(caret: ByteRange) -> TestDiag {
     TestDiag {
         code: Some(277),
         message: Some("the trait bound `__Context__: HasName` is not satisfied"),
+        notes: Vec::new(),
         arguments: Vec::new(),
         caret: Some(caret),
     }
@@ -131,6 +133,7 @@ fn unresolved(message: &'static str, caret: ByteRange) -> TestDiag {
     TestDiag {
         code: Some(425),
         message: Some(message),
+        notes: Vec::new(),
         arguments: Vec::new(),
         caret: Some(caret),
     }
@@ -187,7 +190,7 @@ fn a_type_is_reported_once_for_a_definition() {
 }
 
 // Property: a provider's requirements are reported once, at the call of its macro, and each later
-//   error on the context in its impl is dropped.
+//   error on one of them in its impl is dropped, whether its message or a note names it.
 // Relies on: the decision's tests in `requirement_decision.rs`.
 #[test]
 fn the_requirements_of_a_provider_are_reported_once() {
@@ -202,6 +205,29 @@ fn the_requirements_of_a_provider_are_reported_once() {
     assert_eq!(plan.helps, [USES, IMPORT]);
     let repeat = emitter.run_stage(Some(()), &unmet_bound(at(142, 148)));
     assert_eq!(repeat, Some(Claim::Drop));
+    let behind = TestDiag {
+        message: Some("the trait bound `__Context__: HasField<Name>` is not satisfied"),
+        notes: vec!["required for `__Context__` to implement `HasName`"],
+        ..unmet_bound(HEADER)
+    };
+    assert_eq!(emitter.run_stage(Some(()), &behind), Some(Claim::Drop));
+}
+
+// Property: an error on another bound of the context is left, before the report and after it, and
+//   does not count as the report.
+// Concern: a declaration of the requirements leaves that error, so nothing else would report it.
+#[test]
+fn an_error_on_another_bound_is_left() {
+    let mut emitter = emitter(shop());
+    let other = TestDiag {
+        message: Some("the trait bound `__Context__: HasAge` is not satisfied"),
+        notes: vec!["required for `__Context__` to implement `HasAges`"],
+        ..unmet_bound(HEADER)
+    };
+    assert_eq!(emitter.run_stage(Some(()), &other), None);
+    let claim = emitter.run_stage(Some(()), &unmet_bound(HEADER));
+    assert!(matches!(claim, Some(Claim::Take(_))), "{claim:?}");
+    assert_eq!(emitter.run_stage(Some(()), &other), None);
 }
 
 // Property: a requirement that an import satisfies is left out when the use in the same impl is
@@ -211,6 +237,10 @@ fn the_requirements_of_a_provider_are_reported_once() {
 #[test]
 fn a_use_of_the_type_explains_its_requirement() {
     let use_of_error = missing_type("Error", IN_METHOD);
+    let unmet_type = TestDiag {
+        message: Some("the trait bound `__Context__: HasErrorType` is not satisfied"),
+        ..unmet_bound(HEADER)
+    };
     type Seen = fn(&mut TestEmitter, &TestDiag);
     let seen: [(&str, Seen); 2] = [
         ("collected", |emitter, diag| {
@@ -231,9 +261,9 @@ fn a_use_of_the_type_explains_its_requirement() {
         only_type.required.remove(0);
         let mut emitter = self::emitter(only_type);
         see(&mut emitter, &use_of_error);
-        let claim = emitter.run_stage(Some(()), &unmet_bound(HEADER));
+        let claim = emitter.run_stage(Some(()), &unmet_type);
         assert_eq!(claim, Some(Claim::Drop), "{how}");
-        let repeat = emitter.run_stage(Some(()), &unmet_bound(HEADER));
+        let repeat = emitter.run_stage(Some(()), &unmet_type);
         assert_eq!(repeat, Some(Claim::Drop), "{how}");
     }
     // The second provider lacks the same requirement and does not use the type.
@@ -247,7 +277,11 @@ fn a_use_of_the_type_explains_its_requirement() {
     program.required.push(("impl Second", requirement));
     let mut emitter = emitter(program);
     emitter.collect_stage(Some(()), &use_of_error);
-    let claim = emitter.run_stage(Some(()), &unmet_bound(at(405, 410)));
+    let unmet_type = TestDiag {
+        caret: Some(at(405, 410)),
+        ..unmet_type
+    };
+    let claim = emitter.run_stage(Some(()), &unmet_type);
     assert_eq!(plan_of(claim, SpanPolicy::PrimaryCallSite).helps, [IMPORT]);
 }
 

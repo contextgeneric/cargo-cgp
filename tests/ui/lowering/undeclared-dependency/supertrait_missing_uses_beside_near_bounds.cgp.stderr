@@ -6,6 +6,18 @@ error[E0277]: [CGP-E036] the provider trait `TagMaker` requires `TagFor<u32>` of
    |
    = help: declare it as a dependency with `#[uses(TagFor<u32>)]`
 
+error[E0277]: the trait bound `__Context__: TagFor<u8>` is not satisfied
+  --> src/main.rs:33:19
+   |
+33 |     type Output = Tagged<Self>;
+   |                   ^^^^^^^^^^^^ the trait `TagFor<u8>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Tagged`
+  --> src/main.rs:21:22
+   |
+21 | pub struct Tagged<T: TagFor<u8>>(pub T);
+   |                      ^^^^^^^^^^ required by this bound in `Tagged`
+
 error[E0277]: [CGP-E036] the provider trait `LabelMaker` requires `HasLabel` of the context, but the provider `MakeLabelled` does not declare it
   --> src/main.rs:60:1
    |
@@ -14,6 +26,18 @@ error[E0277]: [CGP-E036] the provider trait `LabelMaker` requires `HasLabel` of 
    |
    = help: declare it as a dependency with `#[uses(HasLabel)]`
 
+error[E0277]: the trait bound `__Context__: second::HasLabel` is not satisfied
+  --> src/main.rs:62:19
+   |
+62 |     type Output = Labelled<Self>;
+   |                   ^^^^^^^^^^^^^^ the trait `second::HasLabel` is not implemented for `__Context__`
+   |
+note: required by a bound in `Labelled`
+  --> src/main.rs:50:24
+   |
+50 | pub struct Labelled<T: second::HasLabel>(pub T);
+   |                        ^^^^^^^^^^^^^^^^ required by this bound in `Labelled`
+
 error[E0277]: [CGP-E036] the provider trait `NameMaker` requires `Describe` of the context, but the provider `MakeNamed` does not declare it
   --> src/main.rs:88:1
    |
@@ -21,6 +45,27 @@ error[E0277]: [CGP-E036] the provider trait `NameMaker` requires `Describe` of t
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(Describe)]`
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol!("name")>` is not satisfied
+  --> src/main.rs:90:19
+   |
+90 |     type Output = Named<Self>;
+   |                   ^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol!("name")>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:67:1
+   |
+67 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+68 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:78:21
+   |
+78 | pub struct Named<T: HasName>(pub T);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: [CGP-E036] the provider trait `BaseMaker` requires `HasMore` of the context, but the provider `MakeBased` does not declare it
    --> src/main.rs:113:1

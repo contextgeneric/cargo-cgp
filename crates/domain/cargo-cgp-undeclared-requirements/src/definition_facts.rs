@@ -94,6 +94,28 @@ pub trait CanPrintContextBound {
     ) -> String;
 }
 
+/// A bound as the compiler's errors write it, in each of the two forms that they have for one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ErrorBound {
+    /// The whole bound, `__Context__: HasName`.
+    pub bound: String,
+    /// Its trait with the arguments alone, `HasName`.
+    pub trait_path: String,
+}
+
+/// Writing a bound as the compiler's errors do.
+#[cgp_component(ErrorBoundPrinter)]
+#[use_type(HasObligationType.Obligation)]
+pub trait CanPrintErrorBounds {
+    /// The bounds that hold wherever `obligation` is declared, on the type that it is on:
+    /// `obligation` itself, and one for each supertrait, however far up.
+    ///
+    /// Each is written as an error on it is, with the path of a trait whose name is not the only
+    /// one, and shortened in the same way where it is too long for the output. Two long bounds can
+    /// therefore read alike.
+    fn error_bounds(&self, obligation: Obligation) -> Vec<ErrorBound>;
+}
+
 /// Finding the traits and impls around a place.
 #[cgp_component(ItemsAroundLister)]
 #[use_type(HasSpanType.Span, HasDefinitionTypes.ItemAround)]

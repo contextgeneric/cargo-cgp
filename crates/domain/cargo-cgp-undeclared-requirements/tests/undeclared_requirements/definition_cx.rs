@@ -15,10 +15,11 @@ use cargo_cgp_facts::{
 use cargo_cgp_undeclared_requirements::{
     AssociatedTypeLister, AssociatedTypeListerComponent, BlanketImplLister,
     BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
-    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
-    ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader,
-    PathTraitReaderComponent, PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement,
-    TraitRequirementLister, TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, ErrorBound,
+    ErrorBoundPrinter, ErrorBoundPrinterComponent, HasDefinitionTypes, ItemAround,
+    ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader, PathTraitReaderComponent,
+    PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
+    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 use cgp::prelude::*;
 
@@ -56,6 +57,8 @@ pub struct ProgramCx {
     pub headers: Vec<(&'static str, ImplHeader<ProgramCx>)>,
     /// What the trait of each impl requires.
     pub required: Vec<(&'static str, TraitRequirement<ProgramCx>)>,
+    /// What each trait with supertraits brings along: the text of a bound, and that of another one.
+    pub supertraits: Vec<(&'static str, &'static str)>,
     /// What holds under the declarations of each impl.
     pub declared: Vec<(&'static str, Bound)>,
     /// The impls and traits, each with a place in it.
@@ -128,6 +131,16 @@ pub fn requires(
     }
 }
 
+/// How an error writes the bound `bound` on `bounded`. The context `?Context` of the test programs
+/// is the parameter that CGP's macros write.
+pub fn error_bound(bound: &str, bounded: &str) -> ErrorBound {
+    let written = |text: &str| text.replace("?Context", "__Context__").replace('?', "");
+    ErrorBound {
+        bound: format!("{}: {}", written(bounded), written(bound)),
+        trait_path: written(bound),
+    }
+}
+
 /// The trait `path` with the types `types`.
 pub fn declares(path: &'static str, kind: Kind, types: &[&'static str]) -> Trait {
     Trait {
@@ -157,6 +170,7 @@ pub fn shop() -> ProgramCx {
                 requires("cgp::HasErrorType", "HasErrorType", "?Context"),
             ),
         ],
+        supertraits: Vec::new(),
         declared: Vec::new(),
         around: vec![(at(140, 180), ItemAround::<ProgramCx>::Impl(PROVIDER_IMPL))],
         blanket: Vec::new(),
@@ -265,6 +279,24 @@ impl ContextBoundPrinter {
         let bound = obligation.0.replace(context, "Self");
         let arguments = bound.find('<').map_or("", |start| &bound[start..]);
         name.map_or(bound.clone(), |name| format!("{name}{arguments}"))
+    }
+}
+
+/// Writes a bound with the parameters as the program names them, and with the path of its trait
+/// where the bound has one.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasObligationType.{Obligation = Bound})]
+impl ErrorBoundPrinter {
+    fn error_bounds(
+        &self,
+        #[implicit] supertraits: &Vec<(&'static str, &'static str)>,
+        obligation: Obligation,
+    ) -> Vec<ErrorBound> {
+        let above = supertraits.iter().filter(|(of, _)| *of == obligation.0);
+        let bounds = std::iter::once(obligation.0).chain(above.map(|(_, bound)| *bound));
+        bounds
+            .map(|bound| error_bound(bound, obligation.1))
+            .collect()
     }
 }
 
@@ -466,6 +498,7 @@ delegate_components! {
             TraitRequirementListerComponent,
             HoldsUnderCheckerComponent,
             ContextBoundPrinterComponent,
+            ErrorBoundPrinterComponent,
             ItemsAroundListerComponent,
             BlanketImplListerComponent,
             ContextParamFinderComponent,

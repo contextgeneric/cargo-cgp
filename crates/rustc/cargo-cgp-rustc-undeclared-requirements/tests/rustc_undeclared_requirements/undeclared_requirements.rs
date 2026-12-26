@@ -7,7 +7,8 @@ use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_requirements::{
     CanListAssociatedTypes as _, CanListBlanketImpls as _, CanListContextParamImpls as _,
     CanListItemsAround as _, CanListTraitRequirements as _, CanPrintContextBound as _,
-    CanReadPathTrait as _, CanReadPrecedingText as _, CanSearchTraits as _, ItemAround,
+    CanPrintErrorBounds as _, CanReadPathTrait as _, CanReadPrecedingText as _,
+    CanSearchTraits as _, ItemAround,
 };
 use rustc_hir::def_id::DefId;
 use rustc_middle::ty::Ty;
@@ -216,6 +217,61 @@ fn the_requirements_of_a_component_stand_in_the_order_of_its_provider_trait() {
             !all.iter().any(|bound| bound.ends_with("Default")),
             "{all:?}"
         );
+    });
+}
+
+// Property: the postcondition of `error_bounds`: a bound is followed by its supertraits on the same
+//   type, each once, and is written with its arguments and by the compiler's own printing of paths.
+//   Only the UI suite shows the paths that an error leaves out, since a test compiles without that.
+// Concern: the compiler shortens a long bound in an error, which then differs from its whole text.
+// Handled: the text is shortened as `short_string` does, whose limit a long bound here passes.
+#[test]
+fn a_bound_is_written_as_an_error_writes_it() {
+    let long = ["Vec<Vec<Vec<Vec<Vec<Vec<Vec<Vec<u8>>>>>>>>"; 6].join(", ");
+    let items = format!(
+        "
+        pub mod one {{ pub trait HasTag {{}} }}
+        pub mod two {{ pub trait HasTag {{}} }}
+        pub trait HasBase {{}}
+        pub trait HasMiddle: HasBase + Clone {{}}
+        pub trait HasMore: HasMiddle + HasBase where u8: Copy {{}}
+        pub trait TagFor<Tag> {{}}
+        #[cgp_component(Greeter)]
+        #[extend(HasMore, one::HasTag, TagFor<Vec<Self>>, for<'b> TagFor<&'b u8>, TagFor<({long})>)]
+        pub trait CanGreet {{ fn greet(&self); }}
+        #[cgp_impl(new GreetHello)]
+        #[uses(HasMore, one::HasTag, TagFor<Vec<Self>>, for<'b> TagFor<&'b u8>, TagFor<({long})>)]
+        impl Greeter {{ fn greet(&self) {{}} }}
+        "
+    );
+    with_items(&items, |cx, _| {
+        let impl_did = impl_of(cx, "Greeter", "GreetHello");
+        let context = cx.impl_header(impl_did).first_argument.expect("a context");
+        let requirements = cx.trait_requirements(impl_did).into_iter();
+        let on_context: Vec<_> = requirements
+            .filter(|found| found.bounded == context && cx.item_name(found.trait_did) != "Sized")
+            .map(|found| cx.error_bounds(found.obligation))
+            .collect();
+        let [more, tag, own, borrowed, long] = &on_context[..] else {
+            panic!("the component requires five traits: {on_context:?}");
+        };
+        let mut supertraits: Vec<_> = more.iter().map(|one| &*one.trait_path).collect();
+        assert_eq!(supertraits.remove(0), "HasMore");
+        supertraits.retain(|name| !name.ends_with("Sized"));
+        supertraits.sort_unstable();
+        assert_eq!(supertraits, ["HasBase", "HasMiddle", "std::clone::Clone"]);
+        assert!(
+            more.iter()
+                .all(|one| one.bound == format!("__Context__: {}", one.trait_path))
+        );
+        assert_eq!(tag[0].trait_path, "one::HasTag");
+        assert_eq!(
+            own[0].bound,
+            "__Context__: TagFor<std::vec::Vec<__Context__>>"
+        );
+        assert_eq!(borrowed[0].bound, "for<'b> __Context__: TagFor<&'b u8>");
+        assert!(long[0].bound.ends_with(", _, _)>"), "{:?}", long[0]);
+        assert!(long[0].bound.starts_with("__Context__: TagFor<"));
     });
 }
 

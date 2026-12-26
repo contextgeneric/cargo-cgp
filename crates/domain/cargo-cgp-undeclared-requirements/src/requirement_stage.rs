@@ -7,25 +7,28 @@ use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_signals::unresolved_type_in_text;
 use cargo_cgp_stage::{
-    CanEditBuffer, CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
-    Stage, StageComponent,
+    CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx,
+    HasReshapeType, ReshapeOf, Stage, StageComponent,
 };
 use cgp::prelude::*;
 
 use crate::{
     AbstractTypeUse, ClassifyUndeclaredRequirement, HasUnimportedMemory, Requirement,
-    UndeclaredRequirement, UnimportedAbstractType, UnmetRequirement,
+    UndeclaredRequirement, UnimportedAbstractType, UnmetRequirement, names_requirement_text,
 };
 
 /// Rewords the first `E0277` on the generated `__Context__` that a provider gets for a requirement
 /// of its component that it does not declare, naming the provider trait, the provider, and each
-/// declaration, and drops the rest. An abstract type among them that the provider uses without
-/// importing is reported as that use instead ([`IsExplainedByUse`]). The caret moves to the macro's
-/// call site, without rustc's note that the error originates in the macro.
+/// declaration, and drops the later ones that a declaration makes hold too
+/// ([`names_requirement_text`]). An error on another bound of the context is left. An abstract type
+/// among them that the provider uses without importing is reported as that use instead
+/// ([`IsExplainedByUse`]). The caret moves to the macro's call site, without rustc's note that the
+/// error originates in the macro.
 #[cgp_impl(new UndeclaredRequirementStage)]
 #[uses(
     HasUnimportedMemory,
     CanReadDiagnostic,
+    CanSearchMessages,
     IsExplainedByUse,
     CanPlanClass<UndeclaredRequirement>,
 )]
@@ -57,6 +60,11 @@ where
         let detected = self
             .fact_cx(handle?)
             .classify_undeclared_requirement(caret)?;
+        if !Self::has_message(diag, &|text| {
+            names_requirement_text(text, &detected.requirements)
+        }) {
+            return None;
+        }
         let reported_impls = &mut self.unimported_memory().requirement_impls;
         if reported_impls.contains(&detected.impl_did) {
             return Some(Claim::Drop);

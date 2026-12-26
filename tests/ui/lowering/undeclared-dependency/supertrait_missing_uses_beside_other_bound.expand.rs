@@ -3,9 +3,9 @@
 //! declare.
 //!
 //! The bound is `Named`'s and not the component's. `MakeNamed`'s component requires nothing, so the
-//! tool leaves its `E0277`s. `MakeAged` also lacks the `HasAge` that its component requires. The
-//! tool reports that as `[CGP-E036]` and drops every later `E0277` on `__Context__` outside the
-//! provider's method bodies. So the missing `HasName` shows only once `HasAge` is declared.
+//! tool leaves its `E0277`s, which name the generated `__Context__`. `MakeAged` also lacks the
+//! `HasAge` that its component requires. The tool reports that as `[CGP-E036]`, and the missing
+//! `HasName` stays beside it.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

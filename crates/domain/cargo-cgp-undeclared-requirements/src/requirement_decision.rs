@@ -8,11 +8,13 @@ use cargo_cgp_facts::{
     CanReadComponentKey, CanReadImplHeader, CanRecognizeParam, HasDefIdType, HasImplHeaderType,
     HasSpanType, HasTyType, ImplHeader,
 };
+use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cgp::prelude::*;
 
+use crate::signals::{required_impl_in_text, unmet_bound_in_text};
 use crate::{
-    CanListContextParamImpls, CanListTraitRequirements, CanPrintContextBound, ContextParamImpl,
-    HasDefinitionTypes, ImportableType, TraitRequirement,
+    CanListContextParamImpls, CanListTraitRequirements, CanPrintContextBound, CanPrintErrorBounds,
+    ContextParamImpl, ErrorBound, HasDefinitionTypes, ImportableType, TraitRequirement,
 };
 
 /// A provider with the requirements that it does not declare.
@@ -41,6 +43,8 @@ pub struct UnmetRequirement<DefId> {
     pub bound: String,
     /// The name of the abstract type that the trait declares, when `#[use_type]` can import it.
     pub type_name: Option<String>,
+    /// The bounds that the declaration makes hold, as the compiler's errors write them.
+    pub error_bounds: Vec<ErrorBound>,
 }
 
 /// The provider at `caret` with the requirements of its component that it does not declare, or
@@ -111,6 +115,7 @@ pub fn classify_undeclared_requirement(
     CanListTraitRequirements,
     CanCheckHoldsUnder,
     CanPrintContextBound,
+    CanPrintErrorBounds,
     CanNameInScope,
     ImportableType
 )]
@@ -128,7 +133,26 @@ pub fn unmet_requirements(&self, impl_did: DefId, context: Ty) -> Vec<UnmetRequi
                 trait_did: required.trait_did,
                 bound: self.print_context_bound(required.obligation, context, name.as_deref()),
                 type_name: self.importable_type(required.trait_did),
+                error_bounds: self.error_bounds(required.obligation),
             }
         })
         .collect()
+}
+
+/// Whether the message `text` of an error is about a bound that the declaration of one of
+/// `requirements` makes hold.
+///
+/// The main message of an error names the bound that fails, and each note above it a bound that
+/// fails for that reason. A missing getter fails at its field, so the getter stands in a note
+/// alone. An error on another bound of the context has no such message, also one on the same trait
+/// with other arguments.
+pub fn names_requirement_text<DefId>(text: &str, requirements: &[UnmetRequirement<DefId>]) -> bool {
+    let mut declared = requirements.iter().flat_map(|unmet| &unmet.error_bounds);
+    if let Some(bound) = unmet_bound_in_text(text) {
+        return declared.any(|declared| declared.bound == bound);
+    }
+    required_impl_in_text(text).is_some_and(|(for_type, trait_path)| {
+        for_type == CGP_IMPL_CONTEXT_PARAM
+            && declared.any(|declared| declared.trait_path == trait_path)
+    })
 }

@@ -17,17 +17,20 @@ use cargo_cgp_rustc_method_traits::trait_items_named;
 use cargo_cgp_undeclared_requirements::{
     AssociatedTypeLister, AssociatedTypeListerComponent, BlanketImplLister,
     BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
-    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
-    ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader,
-    PathTraitReaderComponent, PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement,
-    TraitRequirementLister, TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, ErrorBound,
+    ErrorBoundPrinter, ErrorBoundPrinterComponent, HasDefinitionTypes, ItemAround,
+    ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader, PathTraitReaderComponent,
+    PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
+    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 use cgp::prelude::*;
-use rustc_hir::def::{DefKind, Res};
+use rustc_hir::def::{DefKind, Namespace, Res};
 use rustc_hir::intravisit::{self, Visitor};
 use rustc_hir::{HirId, Impl, ImplItemKind, ItemKind, Path, PathSegment};
 use rustc_middle::hir::nested_filter;
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeFoldable as _};
+use rustc_middle::ty::elaborate::elaborate;
+use rustc_middle::ty::print::{FmtPrinter, Print, PrintPolyTraitClauseExt as _};
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeFoldable as _, Upcast as _};
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::{Span, Symbol, kw};
 
@@ -100,6 +103,25 @@ impl<'tcx> ContextBoundPrinter {
     ) -> String {
         let bound = context_as_self(self.tcx(), obligation.skip_binder().trait_ref, context);
         trait_path_named(bound, name)
+    }
+}
+
+/// Writes each bound as the compiler's own reports of an unmet bound do.
+#[cgp_impl(new PrintBoundsAsErrors)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>})]
+impl<'tcx> ErrorBoundPrinter {
+    fn error_bounds(&self, obligation: Obligation) -> Vec<ErrorBound> {
+        let tcx = self.tcx();
+        let on_type = obligation.skip_binder().self_ty();
+        elaborate(tcx, [obligation.upcast(tcx)])
+            .filter_map(|clause: ty::Clause<'tcx>| clause.as_trait_clause())
+            .filter(|bound| bound.skip_binder().self_ty() == on_type)
+            .map(|bound| ErrorBound {
+                bound: text_in_error(tcx, bound.print_with_bound_constness(None)),
+                trait_path: text_in_error(tcx, bound.print_modifiers_and_trait_path()),
+            })
+            .collect()
     }
 }
 
@@ -207,6 +229,23 @@ impl<'tcx> PrecedingTextReader {
         let source_map = self.tcx().sess.source_map();
         source_map.span_to_prev_source(span).ok()
     }
+}
+
+/// `value` as an error of the compiler writes it, shortened when it is too long for the width of
+/// the output, as `TyCtxt::short_string` does. That function also writes each shortened text to a
+/// file, which only the error itself should.
+fn text_in_error<'tcx, T>(tcx: TyCtxt<'tcx>, value: T) -> String
+where
+    T: Copy + for<'a> Print<FmtPrinter<'a, 'tcx>>,
+{
+    let width = tcx.sess.diagnostic_width();
+    let whole = tcx.string_with_limit(value, usize::MAX, Namespace::TypeNS);
+    let options = &tcx.sess.opts;
+    let is_shortened = options.unstable_opts.write_long_types_to_disk && !options.verbose;
+    if whole.len() <= width * 2 / 3 || !is_shortened {
+        return whole;
+    }
+    tcx.string_with_limit(value, width / 2, Namespace::TypeNS)
 }
 
 /// The trait before the name at `caret` in the first path of the crate that goes through one.
