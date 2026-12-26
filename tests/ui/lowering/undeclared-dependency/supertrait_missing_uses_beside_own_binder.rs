@@ -1,16 +1,15 @@
 //! An error over every lifetime, whose `for<'c>` has the name of a lifetime of the provider.
 //!
-//! `#[uses(CanBorrow<'c>)]` declares the trait for the provider's own `'c` alone, and
-//! `#[uses(for<'b> CanPair<'b, 'c>)]` leaves that `'c` open in the same way. The types need
-//! `for<'c> CanBorrow<'c>` and `for<'c> CanPair<'static, 'c>`, which no declaration of the
-//! requirement gives. The errors on them are lost beside the `[CGP-E036]`s, and show once the
-//! requirement is declared, as for `KeepDeclared`.
+//! `#[uses(CanBorrow<'c>)]` and `#[uses(for<'b> CanPair<'b, 'c>)]` declare their traits for the
+//! provider's own `'c` alone. The types need `for<'c> CanBorrow<'c>` and
+//! `for<'c> CanPair<'static, 'c>`, which neither declaration gives. rustc's errors on them stay,
+//! beside the `[CGP-E036]`s and for `KeepDeclared` alone.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: hidden
+//@quality: usability
 //@codes: CGP-E036
 
 use cgp::prelude::*;

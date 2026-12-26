@@ -7,7 +7,8 @@
 ///
 /// Postcondition: the two are the same text after their binders, once each lifetime of the binder
 /// of `declared` stands for one lifetime in all of its places. Each other lifetime has to be the
-/// same. A reference without a lifetime has the lifetime `'_`. Two places of `'_` can be two
+/// same, and none of the binder of `bound`: one `'c` of the program does not stand for every `'c`.
+/// A reference without a lifetime has the lifetime `'_`. Two places of `'_` can be two
 /// lifetimes, so they do not count as one. A lifetime that a type in `bound` binds itself, as in
 /// `for<'a> fn(&'a u8)`, is known there alone, so none of the binder stands for it.
 ///
@@ -15,7 +16,7 @@
 /// as one.
 pub fn is_instance_over_lifetimes(bound: &str, declared: &str) -> bool {
     let (names, declared) = split_binder(declared);
-    let (_, bound) = split_binder(bound);
+    let (every, bound) = split_binder(bound);
     let ((declared_text, declared_lifetimes), (text, lifetimes)) =
         (split_lifetimes(declared), split_lifetimes(bound));
     if declared_text != text || declared_lifetimes.len() != lifetimes.len() {
@@ -28,7 +29,7 @@ pub fn is_instance_over_lifetimes(bound: &str, declared: &str) -> bool {
         .zip(lifetimes)
         .all(|(name, lifetime)| {
             if !names.contains(&name) {
-                return name == lifetime;
+                return name == lifetime && !every.contains(&lifetime);
             }
             if bound_inside.contains(&lifetime) {
                 return false;

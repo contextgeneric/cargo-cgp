@@ -52,6 +52,31 @@ fn a_bound_is_an_instance_by_the_lifetimes_of_the_binder_alone() {
     }
 }
 
+// Property: a lifetime that the declaration names on its own stands for that one alone, and not for
+//   every lifetime, whatever name the bound gives those.
+// Concern: a provider can call its own lifetime as the bound of a type calls every one.
+#[test]
+fn a_lifetime_of_the_provider_does_not_stand_for_every_one() {
+    for (bound, declared, expected) in [
+        ("for<'c> C: Borrow<'c>", "C: Borrow<'c>", false),
+        ("C: Borrow<'c>", "C: Borrow<'c>", true),
+        (
+            "for<'c> C: Pair<'static, 'c>",
+            "for<'b> C: Pair<'b, 'c>",
+            false,
+        ),
+        ("for<'d> C: Pair<'d, 'c>", "for<'b> C: Pair<'b, 'c>", true),
+        (
+            "for<'c> C: Pair<'c, 'text>",
+            "for<'b> C: Pair<'b, 'text>",
+            true,
+        ),
+    ] {
+        let found = is_instance_over_lifetimes(bound, declared);
+        assert_eq!(found, expected, "`{bound}` of `{declared}`");
+    }
+}
+
 // Property: a character of a field's name is no lifetime, so it is compared as it is.
 // Concern: the compiler writes a name as `Chars<'b', …>`, in the quotes of a lifetime's start.
 #[test]
