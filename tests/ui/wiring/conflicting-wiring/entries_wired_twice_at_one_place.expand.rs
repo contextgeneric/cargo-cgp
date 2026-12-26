@@ -1,12 +1,12 @@
 #![feature(prelude_import)]
 //! Two conflicting entries that a macro of the program writes at one place.
 //!
-//! rustc puts both of its labels on the caret then, and the tool finds no second place to compare.
-//! It keeps both of rustc's `E0119`s, on `DelegateComponent` and on `IsProviderFor`.
+//! rustc puts both of its labels on the caret then. The tool takes the two entries there that
+//! overlap, and drops the second `E0119`, on their `IsProviderFor` impls. For a provider that the
+//! macro implements twice, rustc's error on the provider trait stays, and only the one on
+//! `IsProviderFor` is dropped.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

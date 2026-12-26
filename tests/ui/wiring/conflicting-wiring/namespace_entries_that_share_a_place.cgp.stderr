@@ -1,43 +1,43 @@
-error[E0119]: [CGP-E010] conflicting wiring: `ShopNamespace` wires component `GreeterComponent` twice
-  --> src/main.rs:43:17
+error[E0119]: [CGP-E010] conflicting wiring: `MallNamespace` wires component `GreeterComponent` twice
+  --> src/main.rs:42:17
    |
-39 | macro_rules! register {
+38 | macro_rules! register {
 ...
-43 |                 GreeterComponent: GreetHello,
+42 |                 GreeterComponent: GreetHello,
    |                 ^^^^^^^^^^^^^^^^ conflicting implementation for `GreeterComponent`
 ...
-66 |         GreeterComponent: GreetHello,
+65 |         GreeterComponent: GreetHello,
    |         ---------------- first implementation here
 ...
-72 | register!(MallNamespace, two);
+71 | register!(MallNamespace, two);
    | ----------------------------- in this macro invocation
 
-error[E0119]: conflicting implementations of trait `MallNamespace<_>` for type `PathCons<Symbol!("app"), PathCons<Symbol!("two"), _>>`
-  --> src/main.rs:44:18
+error[E0119]: [CGP-E010] conflicting wiring: `MallNamespace` wires `@app.two` twice
+  --> src/main.rs:43:18
    |
-39 | macro_rules! register {
+38 | macro_rules! register {
 ...
-44 |                 @app.$key: GreetHello,
-   |                  ^^^^^^^^ conflicting implementation for `PathCons<Symbol!("app"), PathCons<Symbol!("two"), _>>`
+43 |                 @app.$key: GreetHello,
+   |                  ^^^^^^^^ conflicting implementation for `@app.two`
 ...
-67 |         @app.two: GreetBye,
+66 |         @app.two: GreetBye,
    |          ------- first implementation here
 ...
-72 | register!(MallNamespace, two);
+71 | register!(MallNamespace, two);
    | ----------------------------- in this macro invocation
 
-error[E0119]: conflicting implementations of trait `ShopNamespace<_>` for type `PathCons<Symbol!("shop"), PathCons<Symbol!("one"), _>>`
-  --> src/main.rs:78:21
+error[E0119]: [CGP-E010] conflicting wiring: `ShopNamespace` wires `@shop.one` twice
+  --> src/main.rs:77:21
    |
-74 | macro_rules! register_twice {
+73 | macro_rules! register_twice {
 ...
-78 |                 $( @shop.$key: GreetHello, )*
+77 |                 $( @shop.$key: GreetHello, )*
    |                     ^^^^^^^^^
    |                     |
    |                     first implementation here
-   |                     conflicting implementation for `PathCons<Symbol!("shop"), PathCons<Symbol!("one"), _>>`
+   |                     conflicting implementation for `@shop.one`
 ...
-85 | register_twice!(two one one);
+84 | register_twice!(two one one);
    | ---------------------------- in this macro invocation
 
 For more information about this error, try `rustc --explain E0119`.

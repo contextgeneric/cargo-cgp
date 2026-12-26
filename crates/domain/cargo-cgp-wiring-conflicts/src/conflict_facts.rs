@@ -27,6 +27,19 @@ pub trait CanRecognizeProviderMarker {
     fn is_provider_marker(&self, trait_did: DefId) -> bool;
 }
 
+/// Recognizing two impls that the compiler can reject as conflicting.
+#[cgp_component(ImplOverlapRecognizer)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanRecognizeImplOverlap {
+    /// Whether the impls `one` and `other` are of one trait and cover a common case, with some
+    /// choice of the parameters of each.
+    ///
+    /// The headers of the impls alone decide. A bound of an impl is not asked, so two impls that a
+    /// bound keeps apart overlap here. An associated type in a header is not replaced by the type
+    /// that it stands for, and nothing is promised of an impl with one.
+    fn do_impls_overlap(&self, one: DefId, other: DefId) -> bool;
+}
+
 /// Describing the namespace that an entry is in.
 #[cgp_component(NamespaceDescriber)]
 #[use_type(HasDefIdType.DefId)]

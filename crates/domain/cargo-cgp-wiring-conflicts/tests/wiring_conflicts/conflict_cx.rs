@@ -13,8 +13,9 @@ use cargo_cgp_facts::{
     WiringEntryListerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
-    ConflictSide, HasConflictSideType, KeyComparer, KeyComparerComponent, NamespaceDescriber,
-    NamespaceDescriberComponent, ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
+    ConflictSide, HasConflictSideType, ImplOverlapRecognizer, ImplOverlapRecognizerComponent,
+    KeyComparer, KeyComparerComponent, NamespaceDescriber, NamespaceDescriberComponent,
+    ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -48,6 +49,8 @@ pub struct ConflictCx {
     pub covering: Vec<(&'static str, &'static str)>,
     /// The key that two entries share, by the two impls, the earlier one first.
     pub shared: Vec<(&'static str, &'static str, &'static str)>,
+    /// The impls that do not overlap, by the two, in either order. Any others do.
+    pub apart: Vec<(&'static str, &'static str)>,
 }
 
 impl ConflictCx {
@@ -144,6 +147,19 @@ impl WiringEntryLister {
 impl ProviderMarkerRecognizer {
     fn is_provider_marker(&self, trait_did: DefId) -> bool {
         trait_did == "IsProviderFor"
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ImplOverlapRecognizer {
+    fn do_impls_overlap(
+        &self,
+        #[implicit] apart: &Vec<(&'static str, &'static str)>,
+        one: DefId,
+        other: DefId,
+    ) -> bool {
+        !apart.contains(&(one, other)) && !apart.contains(&(other, one))
     }
 }
 
@@ -302,6 +318,7 @@ delegate_components! {
             DelegateReaderComponent,
             JoinedDelegateReaderComponent,
             KeyComparerComponent,
+            ImplOverlapRecognizerComponent,
         ]: AnswerFromProgram,
     }
 }

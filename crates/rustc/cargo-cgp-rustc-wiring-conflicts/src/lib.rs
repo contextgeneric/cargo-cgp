@@ -14,5 +14,7 @@ extern crate rustc_trait_selection;
 mod conflict;
 mod orphan;
 
-pub use conflict::{CompareKeysByUnifying, DescribeLookupTrait, RecognizeIsProviderFor};
+pub use conflict::{
+    CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait, RecognizeIsProviderFor,
+};
 pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};

@@ -3,6 +3,7 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_signals::conflicting_type_in_text;
 use cargo_cgp_stage::{
     CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
     Stage, StageComponent,
@@ -27,12 +28,13 @@ where
         if Self::code(diag) != Some(119) {
             return None;
         }
-        let conflict_trait = conflict_trait_of(Self::main_message(diag)?);
+        let message = Self::main_message(diag)?;
         let caret = Self::primary_span(diag)?;
         let claim = self.fact_cx(handle?).classify_wiring_conflict(
-            conflict_trait,
+            conflict_trait_of(message),
             caret,
             &Self::labelled_spans(diag),
+            conflicting_type_in_text(message),
         )?;
         Some(claim.map(|conflict| self.reshape_of(&conflict)))
     }

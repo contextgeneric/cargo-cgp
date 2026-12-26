@@ -1,4 +1,4 @@
-error[E0119]: conflicting implementations of trait `DelegateComponent<GreeterComponent>` for type `App<Vec<u8>>`
+error[E0119]: [CGP-E010] conflicting wiring: `App<Vec<u8>>` wires component `GreeterComponent` twice
   --> src/main.rs:38:17
    |
 34 | macro_rules! wire {
@@ -12,21 +12,7 @@ error[E0119]: conflicting implementations of trait `DelegateComponent<GreeterCom
 53 | wire!(App<Vec<u8>>);
    | ------------------- in this macro invocation
 
-error[E0119]: conflicting implementations of trait `IsProviderFor<GreeterComponent, _, _>` for type `App<Vec<u8>>`
-  --> src/main.rs:38:17
-   |
-34 | macro_rules! wire {
-...
-38 |                 GreeterComponent: GreetHello,
-   |                 ^^^^^^^^^^^^^^^^
-   |                 |
-   |                 first implementation here
-   |                 conflicting implementation for `App<Vec<u8>>`
-...
-53 | wire!(App<Vec<u8>>);
-   | ------------------- in this macro invocation
-
-error[E0119]: conflicting implementations of trait `DelegateComponent<GreeterComponent>` for type `Mall`
+error[E0119]: [CGP-E010] conflicting wiring: `Mall` wires component `GreeterComponent` twice
   --> src/main.rs:69:17
    |
 69 | wire_key_twice!(GreeterComponent);
@@ -35,16 +21,7 @@ error[E0119]: conflicting implementations of trait `DelegateComponent<GreeterCom
    |                 first implementation here
    |                 conflicting implementation for `Mall`
 
-error[E0119]: conflicting implementations of trait `IsProviderFor<GreeterComponent, _, _>` for type `Mall`
-  --> src/main.rs:69:17
-   |
-69 | wire_key_twice!(GreeterComponent);
-   |                 ^^^^^^^^^^^^^^^^
-   |                 |
-   |                 first implementation here
-   |                 conflicting implementation for `Mall`
-
-error[E0119]: conflicting implementations of trait `DelegateComponent<GreeterComponent>` for type `Park`
+error[E0119]: [CGP-E014] conflicting wiring: `Park` redirects component `GreeterComponent` twice, to `@app.first` and to `@app.second`
   --> src/main.rs:75:17
    |
 71 | macro_rules! redirect {
@@ -57,43 +34,8 @@ error[E0119]: conflicting implementations of trait `DelegateComponent<GreeterCom
 ...
 86 | redirect!(Park, second);
    | ----------------------- in this macro invocation
-
-error[E0119]: conflicting implementations of trait `IsProviderFor<GreeterComponent, _, _>` for type `Park`
-  --> src/main.rs:75:17
-   |
-71 | macro_rules! redirect {
-...
-75 |                 GreeterComponent => @app.$path,
-   |                 ^^^^^^^^^^^^^^^^
-   |                 |
-   |                 first implementation here
-   |                 conflicting implementation for `Park`
-...
-86 | redirect!(Park, second);
-   | ----------------------- in this macro invocation
-   |
-   = note: downstream crates may implement trait `IsProviderFor<GreeterComponent, _, _>` for type `RedirectLookup<Park, Path!(@app.first)>`
-   = note: downstream crates may implement trait `IsProviderFor<GreeterComponent, _, _>` for type `RedirectLookup<Park, Path!(@app.second)>`
 
 error[E0119]: conflicting implementations of trait `Greeter<_>` for type `GreetTwice`
-   --> src/main.rs:91:9
-    |
- 88 |   macro_rules! provide {
-...
- 91 | /         impl Greeter {
- 92 | |             fn greet(&self) -> String {
- 93 | |                 "provided".to_owned()
- 94 | |             }
- 95 | |         }
-    | |         ^
-    | |         |
-    | |_________first implementation here
-    |           conflicting implementation for `GreetTwice`
-...
-104 |   provide!(GreetTwice);
-    |   -------------------- in this macro invocation
-
-error[E0119]: conflicting implementations of trait `IsProviderFor<GreeterComponent, _>` for type `GreetTwice`
    --> src/main.rs:91:9
     |
  88 |   macro_rules! provide {

@@ -1642,6 +1642,7 @@ dependencies = [
  "cargo-cgp-facts",
  "cargo-cgp-item-names",
  "cargo-cgp-plan",
+ "cargo-cgp-signals",
  "cargo-cgp-stage",
  "cargo-cgp-wiring-key",
  "cgp",

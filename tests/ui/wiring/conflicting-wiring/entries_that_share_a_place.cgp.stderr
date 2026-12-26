@@ -1,4 +1,4 @@
-error[E0119]: [CGP-E010] conflicting wiring: `Shop` wires component `GreeterComponent` twice
+error[E0119]: [CGP-E010] conflicting wiring: `App<u16>` wires component `GreeterComponent` twice
   --> src/main.rs:38:17
    |
 34 | macro_rules! wire {
@@ -12,7 +12,35 @@ error[E0119]: [CGP-E010] conflicting wiring: `Shop` wires component `GreeterComp
 58 | wire!(App<u16>);
    | --------------- in this macro invocation
 
-error[E0119]: [CGP-E014] conflicting wiring: `Mall` redirects component `GreeterComponent` twice, to `@app.first` and to `@app.third`
+error[E0119]: [CGP-E010] conflicting wiring: `Generic<bool>` wires component `GreeterComponent` twice
+  --> src/main.rs:38:17
+   |
+34 | macro_rules! wire {
+...
+38 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^ conflicting implementation for `Generic<bool>`
+...
+83 |         GreeterComponent: GreetHello,
+   |         ---------------- first implementation here
+...
+88 | wire!(Generic<bool>);
+   | -------------------- in this macro invocation
+
+error[E0119]: [CGP-E010] conflicting wiring: `downstairs::Desk` wires component `GreeterComponent` twice
+  --> src/main.rs:38:17
+   |
+34 | macro_rules! wire {
+...
+38 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^ conflicting implementation for `downstairs::Desk`
+...
+72 |         GreeterComponent: GreetHello,
+   |         ---------------- first implementation here
+...
+77 | wire!(downstairs::Desk);
+   | ----------------------- in this macro invocation
+
+error[E0119]: [CGP-E014] conflicting wiring: `Mall` redirects component `GreeterComponent` twice, to `@app.second` and to `@app.third`
    --> src/main.rs:110:9
     |
  94 |                 GreeterComponent => @app.$path,
@@ -21,7 +49,7 @@ error[E0119]: [CGP-E014] conflicting wiring: `Mall` redirects component `Greeter
 110 |         GreeterComponent => @app.third,
     |         ^^^^^^^^^^^^^^^^ conflicting implementation for `Mall`
 
-error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<Symbol!("app"), PathCons<Symbol!("two"), _>>>` for type `Tower`
+error[E0119]: [CGP-E010] conflicting wiring: `Tower` wires `@app.two` twice
    --> src/main.rs:131:10
     |
 118 |                 $( @app.$key: GreetHello, )*

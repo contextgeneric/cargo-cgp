@@ -53,8 +53,8 @@ use cargo_cgp_rustc_undeclared_traits::{
     SearchTraitFunctions, UnifyCallWithSignature,
 };
 use cargo_cgp_rustc_wiring_conflicts::{
-    CompareKeysByUnifying, DescribeLookupTrait, ListOrphanImpls, ReadTriggerOfTableParam,
-    RecognizeByMacroDefinition, RecognizeIsProviderFor,
+    CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait, ListOrphanImpls,
+    ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
 };
 use cargo_cgp_rustc_wiring_names::{
     CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
@@ -75,8 +75,8 @@ use cargo_cgp_undeclared_traits::{
     ReceiverTypeReaderComponent, TraitBoundPrinterComponent, TraitFunctionListerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
-    CgpMacroSpanRecognizerComponent, KeyComparerComponent, NamespaceDescriberComponent,
-    OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
+    CgpMacroSpanRecognizerComponent, ImplOverlapRecognizerComponent, KeyComparerComponent,
+    NamespaceDescriberComponent, OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
     ProviderMarkerRecognizerComponent,
 };
 use cargo_cgp_wiring_names::{
@@ -99,6 +99,7 @@ delegate_components! {
         ProviderMarkerRecognizerComponent: RecognizeIsProviderFor,
         NamespaceDescriberComponent: DescribeLookupTrait,
         KeyComparerComponent: CompareKeysByUnifying,
+        ImplOverlapRecognizerComponent: CompareImplsByUnifying,
         CheckImplFinderComponent: FindCheckImplBySelfTy,
         ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
         PassingParamsListerComponent: MatchProviderImpls,
@@ -174,6 +175,7 @@ check_components! {
         ProviderMarkerRecognizerComponent,
         NamespaceDescriberComponent,
         KeyComparerComponent,
+        ImplOverlapRecognizerComponent,
         CheckImplFinderComponent,
         ParameterizedComponentRecognizerComponent,
         PassingParamsListerComponent,

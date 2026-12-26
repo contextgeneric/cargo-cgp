@@ -5,6 +5,7 @@
 mod code;
 mod conflict_decision;
 mod conflict_facts;
+mod conflict_pair;
 mod conflict_relation;
 mod conflict_stage;
 mod orphan;
@@ -23,10 +24,12 @@ pub use conflict_decision::{
     ClassifyWiringConflict, ConflictTrait, conflict_trait_of,
 };
 pub use conflict_facts::{
-    CanCompareKeys, CanDescribeNamespace, CanRecognizeProviderMarker, ConflictSide,
-    HasConflictSideType, KeyComparer, KeyComparerComponent, NamespaceDescriber,
-    NamespaceDescriberComponent, ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
+    CanCompareKeys, CanDescribeNamespace, CanRecognizeImplOverlap, CanRecognizeProviderMarker,
+    ConflictSide, HasConflictSideType, ImplOverlapRecognizer, ImplOverlapRecognizerComponent,
+    KeyComparer, KeyComparerComponent, NamespaceDescriber, NamespaceDescriberComponent,
+    ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
 };
+pub use conflict_pair::CanChooseConflictingPair;
 pub use conflict_relation::{
     CanReadEntryTarget, CanRelateDirectEntries, CanRelateRedirects, EntryTarget,
 };

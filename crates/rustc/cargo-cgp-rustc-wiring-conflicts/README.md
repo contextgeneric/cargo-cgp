@@ -67,8 +67,8 @@ with_tcx(program, |tcx| {
 });
 ```
 
-The other providers of this kind recognize the trait that stands beside every entry, and write a
-namespace as the program names it.
+The other providers of this kind tell whether two impls overlap, recognize the trait that stands
+beside every entry, and write a namespace as the program names it.
 
 The rest answer for an error of the orphan rule, which rejects the registration of another crate's
 key in another crate's namespace. They list the registrations that it can be about, tell which

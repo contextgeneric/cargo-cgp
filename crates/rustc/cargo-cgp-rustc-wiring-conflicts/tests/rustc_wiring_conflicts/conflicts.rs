@@ -5,7 +5,8 @@
 
 use cargo_cgp_facts::{CanDescribeKeyByOwnName as _, CanListWiringEntries as _};
 use cargo_cgp_wiring_conflicts::{
-    CanCompareKeys as _, CanDescribeNamespace as _, CanRecognizeProviderMarker as _, ConflictSide,
+    CanCompareKeys as _, CanDescribeNamespace as _, CanRecognizeImplOverlap as _,
+    CanRecognizeProviderMarker as _, ConflictSide,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
@@ -64,6 +65,61 @@ fn a_namespace_reads_as_a_program_names_it() {
                 expected
             );
         }
+    });
+}
+
+// Property: two impls overlap exactly when they are of one trait and some choice of their
+//   parameters gives them one type and the same arguments, whichever is asked first. A parameter
+//   stands for one type wherever it is written.
+// Sample: a bound keeps the impls of `Holder` apart, which their headers do not show.
+#[test]
+fn two_impls_overlap_by_their_headers() {
+    let items = "pub struct App<T, U = T>(pub T, pub U);\n\
+                 pub struct Lent<'a>(pub &'a u8);\n\
+                 pub struct Grid<const N: usize>;\n\
+                 pub trait One<T> {}\n\
+                 pub trait Two<T> {}\n\
+                 pub trait Three<T> {}\n\
+                 pub trait Bounded {}\n\
+                 pub trait Never {}\n\
+                 pub trait Holder<T> {}\n\
+                 impl One<u8> for App<u8> {}\n\
+                 impl One<u16> for App<u8> {}\n\
+                 impl<T> Two<T> for App<T> {}\n\
+                 impl Three<u8> for App<u16> {}\n\
+                 impl<T> Three<T> for App<T, u8> {}\n\
+                 impl<'a> One<u8> for Lent<'a> {}\n\
+                 impl One<u8> for Grid<1> {}\n\
+                 impl One<u8> for Grid<2> {}\n\
+                 impl<const N: usize> Two<u8> for Grid<N> {}\n\
+                 impl<T: Never> Holder<T> for T {}\n\
+                 impl<T> Holder<T> for Vec<T> {}\n\
+                 impl Holder<u8> for u8 {}";
+    with_subject(items, "Subject = App<u8>", |cx, _, _| {
+        let header = |did: DefId| {
+            let of = cx.tcx.impl_trait_ref(did).skip_binder();
+            with_forced_trimmed_paths!(of.to_string())
+        };
+        let local = |name: &str| {
+            let impls = cx.tcx.all_impls(trait_named(cx.tcx, name));
+            impls.filter(|did| did.is_local()).collect::<Vec<DefId>>()
+        };
+        let impls = ["One", "Two", "Three", "Holder"].map(local).concat();
+        let mut overlapping = Vec::new();
+        for (place, &one) in impls.iter().enumerate() {
+            assert!(cx.do_impls_overlap(one, one), "`{}`", header(one));
+            for &other in &impls[place + 1..] {
+                let found = cx.do_impls_overlap(one, other);
+                assert_eq!(cx.do_impls_overlap(other, one), found);
+                if found {
+                    overlapping.push((header(one), header(other)));
+                }
+            }
+        }
+        // `T` in `Holder<T> for T` is `u8` for the last impl, and nothing is a `Vec` of itself.
+        let expected = ("<T as Holder<T>>", "<u8 as Holder<u8>>");
+        let expected = vec![(expected.0.to_owned(), expected.1.to_owned())];
+        assert_eq!(overlapping, expected);
     });
 }
 

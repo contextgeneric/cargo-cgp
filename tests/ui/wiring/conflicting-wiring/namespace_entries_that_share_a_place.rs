@@ -1,13 +1,12 @@
 //! Conflicts of a namespace's entry that shares its place with entries of other namespaces.
 //!
 //! A macro of the program writes its entries at one place, so the caret does not tell which of them
-//! collides. The tool takes the first one there, whatever the error is about.
+//! collides. The tool takes the one that overlaps the entry at rustc's other label, or the two at
+//! the caret that overlap when rustc marks no other place.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E010
 
 use cgp::prelude::*;

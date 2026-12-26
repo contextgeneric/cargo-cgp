@@ -14,8 +14,9 @@ use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
 use crate::{
-    CanDescribeNamespace, CanRecognizeProviderMarker, CanRelateDirectEntries, CanRelateRedirects,
-    ConflictSide, HasConflictSideType, MultipleNamespaces, WiringConflict,
+    CanChooseConflictingPair, CanDescribeNamespace, CanRecognizeImplOverlap,
+    CanRecognizeProviderMarker, CanRelateDirectEntries, CanRelateRedirects, ConflictSide,
+    HasConflictSideType, MultipleNamespaces, WiringConflict,
 };
 
 /// The trait whose impls an `E0119` says conflict.
@@ -48,7 +49,8 @@ pub fn conflict_trait_of(message: &str) -> ConflictTrait {
 }
 
 /// What to make of an `E0119` on `conflict_trait` at `caret`, where `labels` are the labelled spans
-/// of the diagnostic, the caret among them or not. `None` leaves the diagnostic to the ordinary
+/// of the diagnostic, the caret among them or not, and `conflicting` is the type that its message
+/// says both impls are for, when it names one. `None` leaves the diagnostic to the ordinary
 /// fallback.
 ///
 /// Postcondition: a conflict of `IsProviderFor` impls is dropped or left. Any other is reworded or
@@ -66,6 +68,7 @@ pub fn classify_wiring_conflict(
     conflict_trait: ConflictTrait,
     caret: Span,
     labels: &[Span],
+    conflicting: Option<&str>,
 ) -> Option<Claim<WiringConflict>> {
     let caret = Self::byte_range(caret);
     let others: Vec<ByteRange> = labels
@@ -78,25 +81,26 @@ pub fn classify_wiring_conflict(
             .has_twin_conflict(caret, &others)
             .then_some(Claim::Drop),
         ConflictTrait::Delegate => self
-            .classify_table_conflict(caret, &others)
+            .classify_table_conflict(caret, &others, conflicting)
             .map(Claim::Take),
         ConflictTrait::Other => self
-            .classify_namespace_conflict(caret, &others)
+            .classify_namespace_conflict(caret, &others, conflicting)
             .map(Claim::Take),
     }
 }
 
 /// Whether the compiler reports the conflict of the `IsProviderFor` impls at `caret` and at one of
-/// `others` on another trait too, so that dropping this error leaves one.
+/// `others`, or of two at `caret` when there are no `others`, on another trait too. Dropping this
+/// error then leaves one.
 ///
 /// A macro writes an `IsProviderFor` impl beside each entry and each provider's impl, all at one
 /// place. Two such impls conflict when the impls beside them do.
 ///
-/// Postcondition: `true` only when an impl of CGP's `IsProviderFor` is at `caret`, and when an impl
-/// of one other trait is at `caret` and at one of `others`. An entry that collides with a
+/// Postcondition: `true` only when an impl of CGP's `IsProviderFor` is at `caret`, and when two
+/// impls of one other trait that overlap stand at these places. An entry that collides with a
 /// provider's impl shares no other trait with it, so its error stays.
 #[cgp_fn(CanConfirmTwinConflict)]
-#[uses(CanListLocalImpls, CanRecognizeProviderMarker)]
+#[uses(CanListLocalImpls, CanRecognizeProviderMarker, CanRecognizeImplOverlap)]
 #[use_type(HasLocalImplType.{open LocalImpl})]
 pub fn has_twin_conflict(&self, caret: ByteRange, others: &[ByteRange]) -> bool {
     let (markers, twins): (Vec<LocalImpl>, Vec<LocalImpl>) = self
@@ -106,27 +110,39 @@ pub fn has_twin_conflict(&self, caret: ByteRange, others: &[ByteRange]) -> bool 
     if markers.is_empty() || twins.is_empty() {
         return false;
     }
+    let conflicts = |one: &LocalImpl, other: &LocalImpl| {
+        one.trait_did == other.trait_did && self.do_impls_overlap(one.impl_did, other.impl_did)
+    };
+    if others.is_empty() {
+        let mut earlier = twins.iter().enumerate();
+        return earlier.any(|(place, one)| {
+            let mut later = twins[place + 1..].iter();
+            later.any(|other| conflicts(one, other))
+        });
+    }
     others.iter().any(|&other| {
         self.local_impls_at(other)
             .iter()
-            .any(|found| twins.iter().any(|twin| twin.trait_did == found.trait_did))
+            .any(|found| twins.iter().any(|twin| conflicts(found, twin)))
     })
 }
 
 /// The conflict of the entry at `caret` with one at one of `others`, both of wiring tables, or
-/// `None` when either place holds no entry, or when a key that the conflict would name has no
+/// `None` when no two such entries are there, or when a key that the conflict would name has no
 /// wording.
 ///
 /// The compiler labels the earlier impl only when it is local. It names one of another crate, such
 /// as a join there, in a note alone, and the decision then cannot say what the key collides with.
 ///
-/// Postcondition: of several entries at one place, the first in the order of
-/// [`local_wiring_entries`](CanListWiringEntries::local_wiring_entries) counts, whichever table it
-/// is in. The conflict is reported on the table of the entry at `caret`.
+/// Postcondition: the two entries are those that
+/// [`conflicting_pair`](CanChooseConflictingPair::conflicting_pair) chooses, of the entries at each
+/// place in the order of [`local_wiring_entries`](CanListWiringEntries::local_wiring_entries). The
+/// conflict is reported on the table of the later one.
 #[cgp_fn(CanClassifyTableConflict)]
 #[uses(
     CanListWiringEntries,
     CanListLocalImpls,
+    CanChooseConflictingPair,
     CanDescribeKey,
     CanPrintTy,
     CanRelateRedirects,
@@ -141,23 +157,34 @@ pub fn classify_table_conflict(
     &self,
     caret: ByteRange,
     others: &[ByteRange],
+    conflicting: Option<&str>,
 ) -> Option<WiringConflict> {
     let entries = self.local_wiring_entries();
-    let entry_at = |range: ByteRange| {
+    let entries_at = |range: ByteRange| -> Vec<LocalImpl> {
         let impls = self.local_impls_at(range);
         entries
             .iter()
-            .find(|entry| impls.iter().any(|found| found.impl_did == entry.impl_did))
+            .filter_map(|entry| {
+                let mut found = impls.iter();
+                found.find(|found| found.impl_did == entry.impl_did)
+            })
+            .copied()
+            .collect()
     };
-    let later = entry_at(caret)?;
-    let earlier = others.iter().find_map(|&other| entry_at(other))?;
-    let side = |entry: &WiringEntry| ConflictSide {
-        impl_did: entry.impl_did,
-        key: entry.key,
+    let elsewhere: Vec<LocalImpl> = others.iter().flat_map(|&other| entries_at(other)).collect();
+    let (earlier, later): (LocalImpl, LocalImpl) =
+        self.conflicting_pair(&entries_at(caret), &elsewhere, conflicting)?;
+    let side = |chosen: &LocalImpl| {
+        let mut entries = entries.iter();
+        let entry: &WiringEntry = entries.find(|entry| entry.impl_did == chosen.impl_did)?;
+        Some(ConflictSide {
+            impl_did: entry.impl_did,
+            key: entry.key,
+        })
     };
-    let (first, conflicting) = (side(earlier), side(later));
+    let (first, conflicting) = (side(&earlier)?, side(&later)?);
 
-    let table = self.print_ty(later.table);
+    let table = self.print_ty(later.self_ty);
     if let Some(conflict) = self.relate_redirects(&table, &first, &conflicting) {
         return Some(conflict);
     }
@@ -181,13 +208,14 @@ pub fn classify_table_conflict(
 /// `None` when no two such entries are there, or when a key that the conflict would name, or that
 /// of the later entry, has no wording.
 ///
-/// Postcondition: of several entries at one place, the first counts. When none of `others` has an
-/// entry, the two are the first and the second at `caret`: two attributes of one site, such as two
-/// `#[prefix]`, give impls with one span, and the compiler puts both carets there. The conflict is
-/// reported on the namespace.
+/// Postcondition: the two entries are those that
+/// [`conflicting_pair`](CanChooseConflictingPair::conflicting_pair) chooses. Two attributes of one
+/// site, such as two `#[prefix]`, give impls with one span, as the entries of a macro do. The
+/// conflict is reported on the namespace of the later one.
 #[cgp_fn(CanClassifyNamespaceConflict)]
 #[uses(
     CanListLocalImpls,
+    CanChooseConflictingPair,
     CanRecognizeNamespace,
     CanDescribeNamespace,
     CanDescribeKey,
@@ -199,22 +227,22 @@ pub fn classify_namespace_conflict(
     &self,
     caret: ByteRange,
     others: &[ByteRange],
+    conflicting: Option<&str>,
 ) -> Option<WiringConflict> {
-    let entries_at = |range: ByteRange| {
-        self.local_impls_at(range)
-            .into_iter()
+    let entries_at = |range: ByteRange| -> Vec<LocalImpl> {
+        let impls = self.local_impls_at(range).into_iter();
+        impls
             .filter(|found| self.is_namespace(found.trait_did))
-            .map(|found| ConflictSide {
-                impl_did: found.impl_did,
-                key: found.self_ty,
-            })
+            .collect()
     };
-    let mut at_caret = entries_at(caret);
-    let first_at_caret = at_caret.next()?;
-    let (first, conflicting) = match others.iter().find_map(|&other| entries_at(other).next()) {
-        Some(first) => (first, first_at_caret),
-        None => (first_at_caret, at_caret.next()?),
+    let elsewhere: Vec<LocalImpl> = others.iter().flat_map(|&other| entries_at(other)).collect();
+    let (earlier, later): (LocalImpl, LocalImpl) =
+        self.conflicting_pair(&entries_at(caret), &elsewhere, conflicting)?;
+    let side = |chosen: LocalImpl| ConflictSide {
+        impl_did: chosen.impl_did,
+        key: chosen.self_ty,
     };
+    let (first, conflicting) = (side(earlier), side(later));
 
     let key = self.describe_key(conflicting.key, conflicting.impl_did)?;
     let namespace = self.describe_namespace(conflicting.impl_did);
