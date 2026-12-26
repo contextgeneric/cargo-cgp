@@ -3,7 +3,9 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
-use cargo_cgp_signals::{is_method_bounds_text, is_unbounded_type_param_item_text};
+use cargo_cgp_signals::{
+    behind_pointers, is_method_bounds_text, is_unbounded_type_param_item_text,
+};
 use cargo_cgp_stage::{
     CanReadArgument, CanReadDiagnostic, CanReadSpans, CanSearchMessages, HasDiagnosticType,
     HasFactCx, HasReshapeType, ReshapeOf, Stage, StageComponent,
@@ -70,28 +72,4 @@ pub fn bounded_receiver_in_text(text: &str) -> Option<&str> {
     let (_, ty) = kind_and_type.split_once('`')?;
     let (ty, _) = ty.split_once("`, but its trait bounds")?;
     Some(ty)
-}
-
-/// The type that `ty` points to, through every reference and every `Box`, `Rc`, `Arc`, and `Pin`:
-/// `App` for `&'a mut Arc<App>`. A method is looked up through these pointers, so a call on one can
-/// need a trait of the type behind it. The pointers are known by their names.
-pub fn behind_pointers(mut ty: &str) -> &str {
-    loop {
-        let behind = match ty.strip_prefix('&') {
-            Some(referent) => {
-                let without_lifetime = match referent.strip_prefix('\'') {
-                    Some(lifetime) => lifetime.split_once(' ').map(|(_, rest)| rest),
-                    None => Some(referent),
-                };
-                without_lifetime.map(|rest| rest.strip_prefix("mut ").unwrap_or(rest))
-            }
-            None => ["Box<", "Rc<", "Arc<", "Pin<"]
-                .iter()
-                .find_map(|pointer| ty.strip_prefix(pointer)?.strip_suffix('>')),
-        };
-        let Some(behind) = behind else {
-            return ty;
-        };
-        ty = behind;
-    }
 }

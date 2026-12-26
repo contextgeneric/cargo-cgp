@@ -51,6 +51,30 @@ pub fn conflicting_trait_in_text(text: &str) -> Option<&str> {
     Some(trait_ref)
 }
 
+/// The type that `ty` points to, through every reference and every `Box`, `Rc`, `Arc`, and `Pin`:
+/// `App` for `&'a mut Arc<App>`. A method is looked up through these pointers, so a call on one can
+/// need a trait of the type behind it. The pointers are known by their names.
+pub fn behind_pointers(mut ty: &str) -> &str {
+    loop {
+        let behind = match ty.strip_prefix('&') {
+            Some(referent) => {
+                let without_lifetime = match referent.strip_prefix('\'') {
+                    Some(lifetime) => lifetime.split_once(' ').map(|(_, rest)| rest),
+                    None => Some(referent),
+                };
+                without_lifetime.map(|rest| rest.strip_prefix("mut ").unwrap_or(rest))
+            }
+            None => ["Box<", "Rc<", "Arc<", "Pin<"]
+                .iter()
+                .find_map(|pointer| ty.strip_prefix(pointer)?.strip_suffix('>')),
+        };
+        let Some(behind) = behind else {
+            return ty;
+        };
+        ty = behind;
+    }
+}
+
 /// Whether `message` names the component `marker` in an `IsProviderFor<…>` bound, which is how an
 /// `E0277` on a `#[check_providers]` entry reports the component it is about. `marker` is the path
 /// that rustc gives the component's marker.

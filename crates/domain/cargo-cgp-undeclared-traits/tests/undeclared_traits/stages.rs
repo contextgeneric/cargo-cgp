@@ -14,7 +14,7 @@ use cargo_cgp_stage::{
 };
 use cargo_cgp_undeclared_traits::{
     MissingUseProvider, MissingUseProviderStage, PlanMissingUseProvider, PlanUndeclaredTrait,
-    ReceiverType, UndeclaredTrait, UndeclaredTraitStage, behind_pointers, bounded_receiver_in_text,
+    ReceiverType, UndeclaredTrait, UndeclaredTraitStage, bounded_receiver_in_text,
 };
 use cgp::prelude::*;
 
@@ -194,45 +194,6 @@ fn a_method_bounds_message_names_its_type() {
         ("trait bounds were not satisfied", None),
     ] {
         assert_eq!(bounded_receiver_in_text(message), expected, "{message}");
-    }
-}
-
-// Property: every reference goes, with its lifetime and its `mut`, and every standard pointer
-//   around the whole type, in any order and at any depth. Nothing else goes (the doc of
-//   `behind_pointers`).
-// Concern: a type that only holds a pointer, or whose name ends like one, is no pointer itself.
-#[test]
-fn a_type_is_read_behind_its_pointers() {
-    let types = [
-        "App",
-        "Option<&'a App>",
-        "Vec<Box<App>>",
-        "MyBox<App>",
-        "dyn Fn(&App) -> Box<u8>",
-        "mutable",
-        "[u8]",
-    ];
-    let pointers = [
-        ("&", ""),
-        ("&mut ", ""),
-        ("&'a ", ""),
-        ("&'static mut ", ""),
-        ("&'_ ", ""),
-        ("Box<", ">"),
-        ("Rc<", ">"),
-        ("Arc<", ">"),
-        ("Pin<", ">"),
-    ];
-    for ty in types {
-        assert_eq!(behind_pointers(ty), ty);
-        for (open, close) in pointers {
-            let once = format!("{open}{ty}{close}");
-            assert_eq!(behind_pointers(&once), ty, "{once}");
-            for (open, close) in pointers {
-                let twice = format!("{open}{once}{close}");
-                assert_eq!(behind_pointers(&twice), ty, "{twice}");
-            }
-        }
     }
 }
 

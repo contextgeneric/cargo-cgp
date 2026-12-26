@@ -1,7 +1,7 @@
 //! Tests for the subjects read out of rustc's messages.
 
 use cargo_cgp_signals::{
-    conflicting_trait_in_text, conflicting_type_in_text, names_component,
+    behind_pointers, conflicting_trait_in_text, conflicting_type_in_text, names_component,
     overflow_requirement_in_text, required_trait_name, unmet_bound_in_text,
     unresolved_type_in_text,
 };
@@ -166,5 +166,44 @@ fn reads_the_bound_that_does_not_hold() {
         ("", None),
     ] {
         assert_eq!(unmet_bound_in_text(text), expected, "{text}");
+    }
+}
+
+// Property: every reference goes, with its lifetime and its `mut`, and every standard pointer
+//   around the whole type, in any order and at any depth. Nothing else goes (the doc of
+//   `behind_pointers`).
+// Concern: a type that only holds a pointer, or whose name ends like one, is no pointer itself.
+#[test]
+fn a_type_is_read_behind_its_pointers() {
+    let types = [
+        "App",
+        "Option<&'a App>",
+        "Vec<Box<App>>",
+        "MyBox<App>",
+        "dyn Fn(&App) -> Box<u8>",
+        "mutable",
+        "[u8]",
+    ];
+    let pointers = [
+        ("&", ""),
+        ("&mut ", ""),
+        ("&'a ", ""),
+        ("&'static mut ", ""),
+        ("&'_ ", ""),
+        ("Box<", ">"),
+        ("Rc<", ">"),
+        ("Arc<", ">"),
+        ("Pin<", ">"),
+    ];
+    for ty in types {
+        assert_eq!(behind_pointers(ty), ty);
+        for (open, close) in pointers {
+            let once = format!("{open}{ty}{close}");
+            assert_eq!(behind_pointers(&once), ty, "{once}");
+            for (open, close) in pointers {
+                let twice = format!("{open}{once}{close}");
+                assert_eq!(behind_pointers(&twice), ty, "{twice}");
+            }
+        }
     }
 }
