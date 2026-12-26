@@ -1,0 +1,34 @@
+error[E0599]: [CGP-E072] the builder step `build_database` runs on `WithConfig`, the output of `build_config` in the chain that `#[use_builder]` declares
+  --> src/main.rs:51:10
+   |
+51 |         .build_database()
+   |          ^^^^^^^^^^^^^^
+   |
+   = help: call `build_config` first, as the chain declares
+
+error[E0599]: [CGP-E072] the builder step `build_cache` runs on `WithDatabase`, the output of `build_database` in the chain that `#[use_builder]` declares
+  --> src/main.rs:61:10
+   |
+61 |         .build_cache()
+   |          ^^^^^^^^^^^
+   |
+   = help: call `build_database` first, as the chain declares
+
+error[E0599]: no method named `build_config` found for type parameter `WithDatabase` in the current scope
+  --> src/main.rs:69:10
+   |
+65 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => WithDatabase, BuildCache => Built)]
+   |                                                           ------------ method `build_config` not found for this type parameter
+66 | pub fn repeat_first_later(self) -> Built {
+67 |     self.build_config()
+68 |         .build_database()
+69 |         .build_config()
+   |          ^^^^^^^^^^^^ method cannot be called on `WithDatabase` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_config`, perhaps you need to restrict type parameter `WithDatabase` with it:
+   |
+65 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => WithDatabase: BuildConfig, BuildCache => Built)]
+   |                                                                       +++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.
