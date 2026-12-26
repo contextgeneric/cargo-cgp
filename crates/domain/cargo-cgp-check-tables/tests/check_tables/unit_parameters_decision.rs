@@ -13,14 +13,26 @@ fn classify(program: &CheckCx) -> CheckAtUnitParameters {
         .expect("the entry names no parameters")
 }
 
-// Property: a mistake is read exactly when the caret is on a check, the entry names no parameters,
-//   the component takes some, the check would pass at some, and the text of the entry is at hand.
+// Property: a mistake is read exactly when the caret is on a check, a check macro of CGP's wrote
+//   it, the entry names no parameters, the component takes some, the check would pass at some, and
+//   the text of the entry is at hand.
+// Concern: the caret of a check by hand is on its context, which a report would name as the entry.
+// Handled: a check that no macro wrote has no form, and is left.
 #[test]
 fn a_mistake_is_read_only_with_each_of_its_signs() {
-    for signs in 0..32_u32 {
-        let [on_check, names_none, takes_some, would_pass, has_text] =
-            [0, 1, 2, 3, 4].map(|place| signs & (1 << place) != 0);
+    for signs in 0..64_u32 {
+        let [
+            on_check,
+            of_table,
+            names_none,
+            takes_some,
+            would_pass,
+            has_text,
+        ] = [0, 1, 2, 3, 4, 5].map(|place| signs & (1 << place) != 0);
         let mut program = unit_check(if would_pass { &["String"] } else { &[] });
+        if !of_table {
+            program.check.form = None;
+        }
         if !names_none {
             program.check.params = Some("u8");
         }
@@ -33,10 +45,10 @@ fn a_mistake_is_read_only_with_each_of_its_signs() {
         let caret = if on_check { ENTRY } else { "elsewhere" };
         assert_eq!(
             program.classify_check_at_unit_parameters(caret).is_some(),
-            on_check && names_none && takes_some && would_pass && has_text,
-            "on a check: {on_check}, names no parameters: {names_none}, the component takes some: \
-             {takes_some}, the check would pass at some: {would_pass}, the text is at hand: \
-             {has_text}"
+            on_check && of_table && names_none && takes_some && would_pass && has_text,
+            "on a check: {on_check}, of a table: {of_table}, names no parameters: {names_none}, \
+             the component takes some: {takes_some}, the check would pass at some: {would_pass}, \
+             the text is at hand: {has_text}"
         );
     }
 }
@@ -52,19 +64,15 @@ fn each_parameter_is_offered_once() {
 }
 
 // Property: the mistake names the context by its own name and the entry as the program wrote it,
-//   with the macro of the check trait, or `check_components!` for a trait that no macro wrote.
+//   with the macro of its table.
 #[test]
 fn a_mistake_says_how_the_entry_is_written() {
-    for (form, expected) in [
-        (Some(CheckForm::CheckComponents), CheckForm::CheckComponents),
-        (
-            Some(CheckForm::DelegateAndCheckComponents),
-            CheckForm::DelegateAndCheckComponents,
-        ),
-        (None, CheckForm::CheckComponents),
+    for form in [
+        CheckForm::CheckComponents,
+        CheckForm::DelegateAndCheckComponents,
     ] {
         let mut program = unit_check(&["String"]);
-        program.check.form = form;
+        program.check.form = Some(form.clone());
         program.entry_text = Some("shop::ShowerComponent");
         assert_eq!(
             classify(&program),
@@ -72,7 +80,7 @@ fn a_mistake_says_how_the_entry_is_written() {
                 context: "App".to_owned(),
                 entry: "shop::ShowerComponent".to_owned(),
                 parameters: vec!["String".to_owned()],
-                form: expected,
+                form,
             }
         );
     }

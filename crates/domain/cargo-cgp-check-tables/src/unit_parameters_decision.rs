@@ -7,7 +7,7 @@ use cgp::prelude::*;
 
 use crate::{
     CanFindCheckImpls, CanListPassingParams, CanRecognizeParameterizedComponent,
-    CheckAtUnitParameters, CheckForm, CheckImpl, HasCheckImplType,
+    CheckAtUnitParameters, CheckImpl, HasCheckImplType,
 };
 
 /// The check entry at `caret` that names no parameters for a component that takes some, or `None`
@@ -21,8 +21,8 @@ use crate::{
 /// Postcondition: the mistake offers one or more parameters, and the context passes the check at
 /// each, lifetimes apart. They are listed once each, by how they read, in the order that the
 /// compiler gives their impls. Without any, the parameters are not known to be what the entry
-/// lacks, so the answer is `None`. A check trait that no macro wrote is read as one of
-/// `check_components!`.
+/// lacks, so the answer is `None`. It is `None` too for a check that the program writes by hand,
+/// which has no entry to correct.
 #[cgp_fn]
 #[uses(
     CanFindCheckImpls,
@@ -37,6 +37,7 @@ pub fn classify_check_at_unit_parameters(&self, caret: Span) -> Option<CheckAtUn
     if check.params.is_some() || !self.takes_params(check.component) {
         return None;
     }
+    let form = check.form.clone()?;
     let mut parameters = Vec::new();
     for params in self.passing_params(&check) {
         let written = self.print_ty_by_own_name(params);
@@ -51,6 +52,6 @@ pub fn classify_check_at_unit_parameters(&self, caret: Span) -> Option<CheckAtUn
         context: self.print_ty_by_own_name(check.context),
         entry: self.source_text(caret)?,
         parameters,
-        form: check.form.unwrap_or(CheckForm::CheckComponents),
+        form,
     })
 }

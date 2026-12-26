@@ -1,14 +1,15 @@
 //! Checks that the program writes by hand, without parameters for a component that takes one.
 //!
-//! The tool takes each impl for an entry of a table. Its `[CGP-E060]` names the context as the
-//! entry, as in "the check of `App` on `App`", and its help, `App: String`, is no code that the
-//! program can write. The impls are one of the program's own check trait, one of the trait that a
-//! table generates, and one by a macro of the program that has the name of CGP's.
+//! The impls are one of the program's own check trait, one of the trait that a table generates, and
+//! one by a macro of the program that has the name of CGP's. None is an entry of a table, so no
+//! `[CGP-E060]` asks for parameters at an entry. The tool names the cause instead: the provider
+//! implements the component for `String`, and the checks ask for `()`. The three share it, so one
+//! report has them all.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
-//@quality: usability
-//@codes: CGP-E060
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E127
 
 use cgp::core::component::CanUseComponent;
 use cgp::prelude::*;
