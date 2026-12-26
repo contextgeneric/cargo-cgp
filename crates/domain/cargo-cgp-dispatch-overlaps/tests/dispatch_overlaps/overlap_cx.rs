@@ -1,6 +1,7 @@
 //! A program with conflicting impls, given as a list, in place of the compiler.
 
 use cargo_cgp_byte_range::ByteRange;
+use cargo_cgp_dispatch::{AutoDispatchRecognizer, AutoDispatchRecognizerComponent};
 use cargo_cgp_dispatch_overlaps::{
     AutoDispatchImplRecognizer, AutoDispatchImplRecognizerComponent, BuiltInTypeRecognizer,
     BuiltInTypeRecognizerComponent,
@@ -113,6 +114,20 @@ impl AutoDispatchImplRecognizer {
     }
 }
 
+/// The traits of the crate `shapes` are dispatched, and so is one that the macro has an impl of.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl AutoDispatchRecognizer {
+    fn is_auto_dispatch_trait(
+        &self,
+        #[implicit] impls: &Vec<PlacedImpl>,
+        trait_did: DefId,
+    ) -> bool {
+        let mut of_macro = impls.iter().filter(|found| found.is_macros);
+        trait_did.starts_with("shapes::") || of_macro.any(|found| found.trait_did == trait_did)
+    }
+}
+
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasTyType.{Ty = &'static str})]
 impl BuiltInTypeRecognizer {
@@ -196,6 +211,7 @@ delegate_components! {
             ByteRangeReaderComponent,
             LocalImplListerComponent,
             AutoDispatchImplRecognizerComponent,
+            AutoDispatchRecognizerComponent,
             BuiltInTypeRecognizerComponent,
             ParamRecognizerComponent,
             ItemNamerComponent,

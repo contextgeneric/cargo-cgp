@@ -273,3 +273,30 @@ fn an_impl_elsewhere_does_not_count() {
         overlap("String", OverlapTarget::Foreign),
     );
 }
+
+// Property: an impl alone at the carets is reported when another crate's trait is dispatched and
+//   the impl is for a type of the program. One of a trait that is not dispatched is left, and so is
+//   one beside another impl of the program, which it can conflict with.
+#[test]
+fn an_impl_of_another_crates_trait_overlaps_alone() {
+    let of_trait = |trait_did, self_ty| PlacedImpl {
+        trait_did,
+        ..written(self_ty)
+    };
+    let dispatched = of_trait("shapes::HasArea", "shop::Shape");
+    assert_eq!(
+        reported(&[dispatched], &[20]),
+        overlap("Shape", OverlapTarget::Extensible),
+    );
+    for self_ty in ["std::String", "f64", "T"] {
+        let program = [of_trait("shapes::HasArea", self_ty)];
+        assert_eq!(reported(&program, &[20]), None, "`{self_ty}`");
+    }
+    let plain = of_trait("plain::HasArea", "shop::Shape");
+    assert_eq!(reported(&[plain], &[20]), None);
+    let another = PlacedImpl {
+        impl_did: "another impl",
+        ..dispatched
+    };
+    assert_eq!(reported(&[dispatched, another], &[20]), None);
+}

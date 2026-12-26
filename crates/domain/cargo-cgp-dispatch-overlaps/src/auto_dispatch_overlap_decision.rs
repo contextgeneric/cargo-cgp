@@ -3,6 +3,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/dispatch-overlaps.md`.
 
+use cargo_cgp_dispatch::CanRecognizeAutoDispatch;
 use cargo_cgp_facts::{
     CanListLocalImpls, CanNameItem, CanNameType, CanPrintTyByOwnName, CanReadByteRange,
     CanRecognizeLocalType, CanRecognizeNil, CanRecognizeParam, HasLocalImplType, HasSpanType,
@@ -34,6 +35,10 @@ use crate::{
 /// Two errors at one place would otherwise read alike where only a path tells them apart, as
 /// `first::HasArea` and `second::HasArea`, and one of them would be dropped as a repeat.
 ///
+/// The blanket impl of another crate's trait stands at no caret. An impl of the program alone there
+/// overlaps it when `#[cgp_auto_dispatch]` dispatches the trait and the impl is for a type of the
+/// program, which no other impl of that crate can cover (assumed from the orphan rule).
+///
 /// Neither the order of the carets nor that of the impls matters, and an impl that stands at
 /// several carets counts once.
 #[cgp_fn]
@@ -41,6 +46,7 @@ use crate::{
     CanReadByteRange,
     CanListLocalImpls,
     CanRecognizeAutoDispatchImpl,
+    CanRecognizeAutoDispatch,
     OverlapOf
 )]
 #[use_type(HasSpanType.Span, HasLocalImplType.{open LocalImpl})]
@@ -60,6 +66,13 @@ pub fn classify_auto_dispatch_overlap(
     let (blankets, written): (Vec<LocalImpl>, Vec<LocalImpl>) = impls
         .into_iter()
         .partition(|found| self.is_auto_dispatch_impl(found.impl_did));
+    if let ([], [only]) = (&blankets[..], &written[..]) {
+        if !self.is_auto_dispatch_trait(only.trait_did) {
+            return None;
+        }
+        let overlap = self.overlap_of(only, conflict)?.overlap;
+        return (overlap.target == OverlapTarget::Extensible).then_some(overlap);
+    }
     let overlaps: Vec<Option<ImplOverlap>> = written
         .iter()
         .filter(|found| {
