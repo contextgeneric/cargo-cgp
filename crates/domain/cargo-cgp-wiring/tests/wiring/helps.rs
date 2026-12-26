@@ -133,6 +133,11 @@ fn missing_entries_share_one_help_per_table() {
 fn a_key_holding_a_reference_gets_no_help() {
     // The lifetime is erased, so the key cannot be pasted as written.
     let causes = [
+        app_cause(Leaf::MissingWiring(MissingWiring {
+            component: "ReaderComponent<'_>".to_owned(),
+            owner: "App".to_owned(),
+            fix: MissingWiringFix::default(),
+        })),
         app_cause(Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@ItemEncoderComponent.&u64".to_owned(),
             context: "App".to_owned(),

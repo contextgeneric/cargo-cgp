@@ -109,3 +109,32 @@ fn an_unsettled_parameter_stays_open() {
         assert!(matches!(asked.self_ty().kind(), ty::Placeholder(_)));
     });
 }
+
+// Concern: the bound of an open type can hold a lifetime that the impl leaves to inference, as the
+//   key of a table does that a component with a lifetime is looked up by. Asking for an associated
+//   type of the open type in another inference context then fails on the lifetime's variable.
+// Handled: the lifetimes are erased before the type crosses. The bound stays open.
+#[test]
+fn a_bound_of_an_open_type_may_hold_a_lifetime() {
+    let items = "pub trait HasUnit { type Unit; }\n\
+                 pub struct Key<'a>(pub &'a u8);\n\
+                 pub trait HasEntry<K> { type Entry; }\n\
+                 pub trait IsRead<'a> {}\n\
+                 impl<'a, T: HasEntry<Key<'a>>> IsRead<'a> for T where T::Entry: IsRead<'a> {}\n\
+                 pub trait IsOpen {}\n\
+                 pub struct Store<T>(pub T);\n\
+                 impl<T: HasUnit<Unit = U>, U: IsRead<'static>> IsOpen for Store<T> {}";
+    with_subject(items, "Subject = (Store<u8>,)", |cx, tuple, _| {
+        let open = obligation(cx, "IsOpen", tuple.tuple_fields());
+        let bounds = cx.impl_obligations(ty::Binder::dummy(open).upcast(cx.tcx));
+        let read = *bounds.expect("an impl").last().expect("a bound");
+        assert!(matches!(
+            cx.trait_ref_of(read).self_ty().kind(),
+            ty::Placeholder(_)
+        ));
+        let below = cx.impl_obligations(read).expect("an impl");
+        let traits: Vec<_> = below.iter().map(|bound| bound.def_id()).collect();
+        assert!(traits.contains(&trait_named(cx.tcx, "HasEntry")));
+        assert!(traits.contains(&trait_named(cx.tcx, "IsRead")));
+    });
+}

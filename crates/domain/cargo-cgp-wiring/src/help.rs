@@ -20,7 +20,9 @@ impl CauseHelper<MissingWiring> {
         helps.extend(similar_key_fix(owner, fix.similar.as_deref()));
         let routing = fix.routing.as_ref();
         helps.extend(routing.map(|hint| Help::Whole(routing_help(owner, component, hint))));
-        helps.push(Help::Grouped(wire_help(owner, component)));
+        if is_typeable_key(component) {
+            helps.push(Help::Grouped(wire_help(owner, component)));
+        }
         helps
     }
 

@@ -1,12 +1,13 @@
 //! A component whose key takes a lifetime, needed over every lifetime and not wired.
 //!
 //! `ReportText` needs `for<'a> CanRead<'a>`, and `App` lacks an entry for `ReaderComponent<'a>`.
-//! The tool fails with an internal error, and prints rustc's error with a note that says so.
+//! The message names the missing key. It has no `help`, since an entry has to name the lifetime
+//! that the compiler erased.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E113
 
 use cgp::prelude::*;
 

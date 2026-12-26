@@ -1,52 +1,52 @@
 error[E0277]: the trait bound `App: CanUseComponent<ReporterComponent>` is not satisfied
-  --> src/main.rs:46:9
+  --> src/main.rs:47:9
    |
-46 |         ReporterComponent,
+47 |         ReporterComponent,
    |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `for<'a> Reader<'a, App>` is not implemented for `App`
-  --> src/main.rs:36:1
+  --> src/main.rs:37:1
    |
-36 | pub struct App;
+37 | pub struct App;
    | ^^^^^^^^^^^^^^
 help: the following other types implement trait `Reader<'a, __Context__>`
-  --> src/main.rs:13:1
+  --> src/main.rs:14:1
    |
-13 | / #[cgp_component {
-14 | |     name: ReaderComponent<'a>,
-15 | |     provider: Reader,
-16 | | }]
+14 | / #[cgp_component {
+15 | |     name: ReaderComponent<'a>,
+16 | |     provider: Reader,
+17 | | }]
    | |  ^
    | |  |
    | |__`RedirectLookup<__Components__, __Path__>`
    |    `UseContext`
 note: required for `App` to implement `for<'a> CanRead<'a>`
-  --> src/main.rs:13:1
+  --> src/main.rs:14:1
    |
-13 | / #[cgp_component {
-14 | |     name: ReaderComponent<'a>,
-15 | |     provider: Reader,
-16 | | }]
+14 | / #[cgp_component {
+15 | |     name: ReaderComponent<'a>,
+16 | |     provider: Reader,
+17 | | }]
    | |__^
-17 |   pub trait CanRead<'a> {
+18 |   pub trait CanRead<'a> {
    |             ^^^^^^^^^^^
 note: required for `ReportText` to implement `IsProviderFor<ReporterComponent, App>`
-  --> src/main.rs:26:1
+  --> src/main.rs:27:1
    |
-26 | #[cgp_impl(new ReportText)]
+27 | #[cgp_impl(new ReportText)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ...
-29 |     Context: for<'a> CanRead<'a>,
+30 |     Context: for<'a> CanRead<'a>,
    |              ------------------- unsatisfied trait bound introduced here
    = note: required for `App` to implement `CanUseComponent<ReporterComponent>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:44:1
+  --> src/main.rs:45:1
    |
-44 | / check_components! {
-45 | |     App {
-46 | |         ReporterComponent,
-47 | |     }
-48 | | }
+45 | / check_components! {
+46 | |     App {
+47 | |         ReporterComponent,
+48 | |     }
+49 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

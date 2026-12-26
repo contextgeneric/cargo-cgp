@@ -1,55 +1,14 @@
-error[E0277]: the trait bound `App: CanUseComponent<ReporterComponent>` is not satisfied
-  --> src/main.rs:46:9
+error[E0277]: [CGP-E001] missing wiring for `ReaderComponent<'_>` on `App`
+  --> src/main.rs:47:9
    |
-46 |         ReporterComponent,
-   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+47 |         ReporterComponent,
+   |         ^^^^^^^^^^^^^^^^^
    |
-help: the trait `for<'a> Reader<'a, App>` is not implemented for `App`
-  --> src/main.rs:36:1
-   |
-36 | pub struct App;
-   | ^^^^^^^^^^^^^^
-help: the following other types implement trait `Reader<'a, __Context__>`
-  --> src/main.rs:13:1
-   |
-13 | / #[cgp_component {
-14 | |     name: ReaderComponent<'a>,
-15 | |     provider: Reader,
-16 | | }]
-   | |  ^
-   | |  |
-   | |__`RedirectLookup<__Components__, __Path__>`
-   |    `UseContext`
-note: required for `App` to implement `for<'a> CanRead<'a>`
-  --> src/main.rs:13:1
-   |
-13 | / #[cgp_component {
-14 | |     name: ReaderComponent<'a>,
-15 | |     provider: Reader,
-16 | | }]
-   | |__^
-17 |   pub trait CanRead<'a> {
-   |             ^^^^^^^^^^^
-note: required for `ReportText` to implement `IsProviderFor<ReporterComponent, App>`
-  --> src/main.rs:26:1
-   |
-26 | #[cgp_impl(new ReportText)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-...
-29 |     Context: for<'a> CanRead<'a>,
-   |              ------------------- unsatisfied trait bound introduced here
-   = note: required for `App` to implement `CanUseComponent<ReporterComponent>`
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:44:1
-   |
-44 | / check_components! {
-45 | |     App {
-46 | |         ReporterComponent,
-47 | |     }
-48 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: cargo-cgp could not transform this diagnostic because of an internal error, so it is shown as the compiler reported it: index out of bounds: the len is 0 but the index is 0 (at /cargo/registry/25cdd57fae9f0462/ena-0.14.4/src/snapshot_vec.rs:199:10)
-           this is a bug in cargo-cgp; please report it at https://github.com/contextgeneric/cargo-cgp/issues
-   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: root cause: [CGP-E113] missing wiring for `ReaderComponent<'_>` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanReport` for context `App`
+             └─ [CGP-E102] provider trait impl `Reporter` with context `App` for provider `ReportText`
+               └─ [CGP-E101] consumer trait impl `CanRead<'_>` for context `App`
+                 └─ [CGP-E113] missing wiring for `ReaderComponent<'_>` on `App`
 
 For more information about this error, try `rustc --explain E0277`.
