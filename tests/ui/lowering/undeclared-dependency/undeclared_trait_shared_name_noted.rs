@@ -1,16 +1,13 @@
 //! Calls of `describe` where the `#[cgp_fn]` trait `Describe` and the consumer trait `CanDescribe`
 //! both declare it.
 //!
-//! In `by_method`, a note of rustc's error points at `Describe`, so the tool names that trait. A
-//! consumer trait comes first otherwise, as in `by_path`, where the tool names `CanDescribe`
-//! although only `Describe` is in scope. The receiver in `declared_first` is a clone of `Value`,
-//! which `#[uses]` cannot bound, so rustc's error stays.
+//! In `by_method`, a note of rustc's error points at `Describe`. In `by_path`, no note does, and
+//! the tool names `Describe` as well, since the module has that trait alone in scope. The receiver
+//! in `declared_first` is a clone of `Value`, which `#[uses]` cannot bound, so rustc's error stays.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E030
 
 pub mod counted {

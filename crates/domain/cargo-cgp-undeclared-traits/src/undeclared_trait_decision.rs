@@ -13,9 +13,9 @@ use cargo_cgp_facts::{
 use cgp::prelude::*;
 
 use crate::{
-    CanListTraitFunctions, CanPrintTraitBound, CanReadFixedArguments, CanReadReceiverType,
-    CanRecognizeBlanketTrait, HasReceiverType, HasTraitFunctionType, ReceiverType, TraitFunction,
-    UndeclaredTrait,
+    CanListTraitFunctions, CanPrintTraitBound, CanReadCallScope, CanReadFixedArguments,
+    CanReadReceiverType, CanRecognizeBlanketTrait, HasReceiverType, HasTraitFunctionType,
+    ReceiverType, TraitFunction, UndeclaredTrait,
 };
 
 /// The trait that the call at `caret` needs and that its impl does not declare, or `None` when the
@@ -206,15 +206,18 @@ pub fn is_named_context(
     }
 }
 
-/// The traits that `call` can mean, each with its function: those that `spans` point at, or all of
-/// them when the spans point at none. Consumer traits come first, and then blanket traits.
+/// The traits that `call` can mean, each with its function. Consumer traits come first, and then
+/// blanket traits.
 ///
-/// Traits of different modules can share a method's name, and rustc's note on the bound that does
-/// not hold is on the definition of the one that it means.
+/// Traits of different modules can share a method's name. Those in scope at the call are meant, or
+/// all of them when none is. Of these, the ones that `spans` point at are meant, or all of them
+/// when the spans point at none, since rustc's note on a bound that does not hold is on the
+/// definition of the trait that has it.
 #[cgp_fn]
 #[uses(
     CanFindCallTraits,
     QualifiedCallTraits,
+    CanReadCallScope,
     CanLocateDefinition,
     CanReadByteRange
 )]
@@ -242,8 +245,19 @@ pub fn candidate_traits(&self, call: &BodyCall, spans: &[Span]) -> Vec<TraitFunc
             .iter()
             .any(|&span| definition.overlaps(Self::byte_range(span)))
     };
-    let noted: Vec<TraitFunction> = candidates.iter().filter(is_noted).copied().collect();
-    if noted.is_empty() { candidates } else { noted }
+    let in_scope = |candidate: &&TraitFunction| self.is_in_scope_at(candidate.trait_did, call.call);
+    narrowed(narrowed(candidates, in_scope), is_noted)
+}
+
+/// The items of `candidates` that `accepts` takes, in their order, or all of them when it takes
+/// none.
+fn narrowed<Item: Copy>(candidates: Vec<Item>, accepts: impl Fn(&&Item) -> bool) -> Vec<Item> {
+    let accepted: Vec<Item> = candidates.iter().filter(accepts).copied().collect();
+    if accepted.is_empty() {
+        candidates
+    } else {
+        accepted
+    }
 }
 
 /// The traits whose function `name` a call `Self::name(…)` can mean: the consumer traits, and then

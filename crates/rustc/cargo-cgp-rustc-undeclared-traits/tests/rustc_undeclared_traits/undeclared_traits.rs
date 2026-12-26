@@ -8,8 +8,8 @@ use cargo_cgp_facts::{
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_traits::{
     CanFindImplParam as _, CanListTraitFunctions as _, CanPrintTraitBound as _,
-    CanReadFixedArguments as _, CanReadReceiverType as _, CanRecognizeBlanketTrait as _,
-    CanRecognizeHeldType as _, ReceiverType,
+    CanReadCallScope as _, CanReadFixedArguments as _, CanReadReceiverType as _,
+    CanRecognizeBlanketTrait as _, CanRecognizeHeldType as _, ReceiverType,
 };
 use rustc_hir::def_id::DefId;
 
@@ -304,6 +304,60 @@ fn a_call_fixes_the_arguments_that_it_writes() {
             fixed("/*f*/ Inner::", &[inner, context], "Pairer", false),
             [None, None]
         );
+    });
+}
+
+// Property: a trait is in scope at a call when its module declares it or imports it, by any name,
+//   without one, or through a glob, and when the function around the call imports it. The form of
+//   the call does not matter: a method call, a call by a path, or a function that is passed on.
+#[test]
+fn a_trait_is_in_scope_where_the_program_imports_it() {
+    for (import, inside, expected) in [
+        ("", "", false),
+        ("use super::one::CanGreet;", "", true),
+        ("use super::one::CanGreet as Greets;", "", true),
+        ("use super::one::CanGreet as _;", "", true),
+        ("use super::one::*;", "", true),
+        ("use super::two::CanGreet;", "", false),
+        ("use super::one;", "", false),
+        ("", "use super::one::CanGreet;", true),
+    ] {
+        let items = format!(
+            "
+            pub mod one {{ pub trait CanGreet {{ fn greet(&self); }} impl<T> CanGreet for T {{}} }}
+            pub mod two {{ pub trait CanGreet {{ fn greet(&self); }} }}
+            pub mod user {{
+                {import}
+                pub struct App;
+                impl App {{ pub fn greet(&self) {{}} }}
+                pub fn run(app: App) {{
+                    {inside}
+                    /*a*/ app.greet();
+                    /*b*/ App::greet(&app);
+                    let _: fn(&App) = /*c*/ App::greet;
+                }}
+            }}"
+        )
+        .replace("for T {}", "for T { fn greet(&self) {} }");
+        with_items(&items, |cx, source| {
+            let one = definition_of(cx.tcx, "one::CanGreet");
+            for before in ["/*a*/ app.", "/*b*/ App::", "/*c*/ App::"] {
+                let call = call_of(cx, source, before, "greet").call;
+                assert_eq!(
+                    cx.is_in_scope_at(one, call),
+                    expected,
+                    "`{import}`, `{inside}`, {before}"
+                );
+            }
+        });
+    }
+    let own = "
+        pub trait CanGreet { fn greet(&self); }
+        impl CanGreet for u8 { fn greet(&self) {} }
+        pub fn run() { /*a*/ 1_u8.greet(); }";
+    with_items(own, |cx, source| {
+        let call = call_of(cx, source, "/*a*/ 1_u8.", "greet").call;
+        assert!(cx.is_in_scope_at(trait_named(cx.tcx, "CanGreet"), call));
     });
 }
 

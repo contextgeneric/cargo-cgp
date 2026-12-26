@@ -95,6 +95,18 @@ pub trait CanListTraitFunctions {
     fn trait_functions(&self, name: &str) -> Vec<TraitFunction>;
 }
 
+/// Telling whether a trait is in scope at a call.
+#[cgp_component(CallScopeReader)]
+#[use_type(HasCallType.Call, HasDefIdType.DefId)]
+pub trait CanReadCallScope {
+    /// Whether the trait `trait_did` is in scope at `call`, as the compiler's look-up of a method
+    /// takes it: the module declares it or imports it, or the function around the call imports it.
+    /// An import under another name counts, and so does one without a name, `as _`.
+    ///
+    /// Precondition: the trait declares an item with the name of the function that `call` calls.
+    fn is_in_scope_at(&self, trait_did: DefId, call: Call) -> bool;
+}
+
 /// Reading the arguments that a call gives a trait.
 #[cgp_component(FixedArgumentReader)]
 #[use_type(HasCallType.Call, HasDefIdType.DefId, HasTyType.Ty)]

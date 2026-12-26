@@ -49,8 +49,8 @@ use cargo_cgp_rustc_undeclared_requirements::{
     ReadMethodsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
 };
 use cargo_cgp_rustc_undeclared_traits::{
-    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, RecognizeBlanketByImpls,
-    SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
+    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
+    RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
 };
 use cargo_cgp_rustc_wiring_conflicts::{
     CompareExpansions, CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait,
@@ -71,9 +71,9 @@ use cargo_cgp_undeclared_requirements::{
     TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizerComponent, FixedArgumentReaderComponent, HeldTypeRecognizerComponent,
-    ImplParamFinderComponent, ReceiverTypeReaderComponent, TraitBoundPrinterComponent,
-    TraitFunctionListerComponent,
+    BlanketTraitRecognizerComponent, CallScopeReaderComponent, FixedArgumentReaderComponent,
+    HeldTypeRecognizerComponent, ImplParamFinderComponent, ReceiverTypeReaderComponent,
+    TraitBoundPrinterComponent, TraitFunctionListerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, ImplOverlapRecognizerComponent, KeyComparerComponent,
@@ -157,6 +157,7 @@ delegate_components! {
         HeldTypeRecognizerComponent: SearchTypeArguments,
         BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
         TraitFunctionListerComponent: SearchTraitFunctions,
+        CallScopeReaderComponent: ReadTraitsInScope,
         FixedArgumentReaderComponent: UnifyCallWithSignature,
         TraitBoundPrinterComponent: PrintTraitRefTrimmed,
         ContextParamImplListerComponent: ReadImplsWithContextParam,
@@ -235,6 +236,7 @@ check_components! {
         HeldTypeRecognizerComponent,
         BlanketTraitRecognizerComponent,
         TraitFunctionListerComponent,
+        CallScopeReaderComponent,
         FixedArgumentReaderComponent,
         TraitBoundPrinterComponent,
         ContextParamImplListerComponent,

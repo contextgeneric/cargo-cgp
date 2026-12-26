@@ -16,11 +16,12 @@ use cargo_cgp_facts::{
     WrittenType,
 };
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
-    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, HeldTypeRecognizer,
-    HeldTypeRecognizerComponent, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
-    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
-    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent,
+    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, CallScopeReader,
+    CallScopeReaderComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
+    HasTraitFunctionType, HeldTypeRecognizer, HeldTypeRecognizerComponent, ImplParamFinder,
+    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
+    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
+    TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 
@@ -77,6 +78,8 @@ pub struct ProgramCx {
     /// The generic parameters of each impl.
     pub impl_params: Vec<(&'static str, &'static str)>,
     pub traits: Vec<Trait>,
+    /// The traits in scope at each call.
+    pub in_scope: Vec<(usize, &'static str)>,
     pub fixed: Vec<Fixed>,
 }
 
@@ -178,6 +181,7 @@ pub fn shop() -> ProgramCx {
                 "greet",
             ),
         ],
+        in_scope: Vec::new(),
         fixed: Vec::new(),
     }
 }
@@ -381,6 +385,19 @@ impl TraitParamLister {
     }
 }
 
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasCallType.{Call = usize}, HasDefIdType.{DefId = &'static str})]
+impl CallScopeReader {
+    fn is_in_scope_at(
+        &self,
+        #[implicit] in_scope: &Vec<(usize, &'static str)>,
+        trait_did: DefId,
+        call: Call,
+    ) -> bool {
+        in_scope.contains(&(call, trait_did))
+    }
+}
+
 /// Only the question that the program lists has an answer.
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(
@@ -532,6 +549,7 @@ delegate_components! {
             CallTraitFinderComponent,
             DefinitionLocatorComponent,
             TraitParamListerComponent,
+            CallScopeReaderComponent,
             FixedArgumentReaderComponent,
             TraitBoundPrinterComponent,
             MacroImplRecognizerComponent,

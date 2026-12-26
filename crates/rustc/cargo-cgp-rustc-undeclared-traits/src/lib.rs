@@ -13,6 +13,6 @@ extern crate rustc_span;
 mod undeclared;
 
 pub use undeclared::{
-    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, RecognizeBlanketByImpls,
-    SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
+    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
+    RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
 };

@@ -1,17 +1,17 @@
 error[E0599]: no method named `describe` found for type parameter `&__Context__` in the current scope
-  --> src/main.rs:37:10
+  --> src/main.rs:36:10
    |
-37 |     self.describe()
+36 |     self.describe()
    |          ^^^^^^^^ method not found in `&__Context__`
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `describe`, perhaps you need to restrict type parameter `__Context__` with one of them:
    |
-35 | #[cgp_fn]: CanDescribe
+34 | #[cgp_fn]: CanDescribe
    |          +++++++++++++
-35 | #[cgp_fn]: Describe
+34 | #[cgp_fn]: Describe
    |          ++++++++++
-35 | #[cgp_fn]: Describer</* __Context__ */>
+34 | #[cgp_fn]: Describer</* __Context__ */>
    |          ++++++++++++++++++++++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

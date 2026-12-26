@@ -12,11 +12,12 @@ use cargo_cgp_rustc_exprs::{
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_method_traits::trait_items_named;
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
-    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, HeldTypeRecognizer,
-    HeldTypeRecognizerComponent, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
-    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
-    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent,
+    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, CallScopeReader,
+    CallScopeReaderComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
+    HasTraitFunctionType, HeldTypeRecognizer, HeldTypeRecognizerComponent, ImplParamFinder,
+    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
+    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
+    TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::{Expr, ExprKind, HirId};
@@ -105,6 +106,23 @@ impl<'tcx> TraitFunctionLister {
             has_receiver: tcx.associated_item(function).is_method(),
         })
         .collect()
+    }
+}
+
+/// Asks the compiler for the traits that its name resolution found in scope at the call. They are
+/// recorded for a method call, and otherwise for the path that is called or passed on.
+#[cgp_impl(new ReadTraitsInScope)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasCallType.{Call = HirId})]
+impl<'tcx> CallScopeReader {
+    fn is_in_scope_at(&self, trait_did: DefId, call: Call) -> bool {
+        let tcx = self.tcx();
+        let scope = match tcx.hir_expect_expr(call).kind {
+            ExprKind::Call(callee, _) => callee.hir_id,
+            _ => call,
+        };
+        let in_scope = tcx.in_scope_traits(scope).unwrap_or_default();
+        in_scope.iter().any(|found| found.def_id == trait_did)
     }
 }
 

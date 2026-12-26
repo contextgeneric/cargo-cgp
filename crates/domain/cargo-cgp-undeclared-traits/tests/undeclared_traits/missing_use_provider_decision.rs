@@ -149,8 +149,9 @@ fn the_context_is_no_inner_provider() {
 }
 
 // Property: the provider trait is that of the impl when it has the function, whatever other
-//   provider traits have it, and otherwise the only provider trait that does. Two others are
-//   ambiguous.
+//   provider traits have it, and otherwise the only provider trait that does, or the only one of
+//   several that is in scope at the call. Two others are ambiguous when both are in scope or
+//   neither is.
 #[test]
 fn the_provider_trait_is_the_impls_own_or_the_only_one() {
     let other = |path, lo| declared(path, Kind::Provider, lo, "greet");
@@ -163,6 +164,17 @@ fn the_provider_trait_is_the_impls_own_or_the_only_one() {
     let mut own = own.filter(|declared| declared.path == "shop::Greeter");
     own.next().expect("the trait is declared").functions[0].0 = "wave";
     assert_eq!(classify(&program), None, "two others");
+    for (in_scope, expected) in [
+        (&[(1, "mall::AllGreeter")][..], Some("AllGreeter")),
+        (&[(1, "mall::LoudGreeter")], Some("LoudGreeter")),
+        (&[(1, "mall::AllGreeter"), (1, "mall::LoudGreeter")], None),
+        (&[(1, "shop::CanGreet")], None),
+        (&[(2, "mall::AllGreeter")], None),
+    ] {
+        program.in_scope = in_scope.to_vec();
+        assert_eq!(named(&program).as_deref(), expected, "{in_scope:?}");
+    }
+    program.in_scope.clear();
     program.traits.pop();
     assert_eq!(
         named(&program).as_deref(),

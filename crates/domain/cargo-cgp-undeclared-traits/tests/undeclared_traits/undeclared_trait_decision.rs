@@ -337,6 +337,55 @@ fn the_first_undeclared_candidate_is_reported() {
     }
 }
 
+// Property: with a trait in scope at the call, only such candidates count, in their order, and a
+//   place in the diagnostic chooses among them alone. A trait in scope that is no candidate
+//   changes nothing.
+// Concern: for `Self::greet(self)`, rustc points at no trait, and the first consumer trait can be
+//   one that the module does not import.
+#[test]
+fn a_candidate_in_scope_is_reported_before_the_others() {
+    let of_self = Some(WrittenType::<ProgramCx>::ImplSelf(FN_IMPL));
+    for (qualifier, is_method) in [(None, true), (of_self, true), (of_self, false)] {
+        for (in_scope, noted, expected) in [
+            (&[(1, "fns::Greet")][..], None, Some("Greet")),
+            (
+                &[(1, "fns::GreetAgain"), (1, "mall::CanGreetAll")],
+                None,
+                Some("CanGreetAll"),
+            ),
+            (
+                &[(1, "fns::GreetAgain"), (1, "mall::CanGreetAll")],
+                Some("fns::GreetAgain"),
+                Some("GreetAgain"),
+            ),
+            (&[(1, "fns::Greet")], Some("shop::CanGreet"), Some("Greet")),
+            (&[(1, "shop::Plain")], None, Some("CanGreet")),
+            (&[(1, "shop::Greeter")], None, Some("CanGreet")),
+            (&[(2, "fns::Greet")], None, Some("CanGreet")),
+        ] {
+            let mut program = crowded(qualifier, is_method);
+            program.in_scope = in_scope.to_vec();
+            let at_noted = program.traits.iter();
+            let at_noted = at_noted.filter(|declared| Some(declared.path) == noted);
+            let spans: Vec<_> = at_noted.map(|declared| declared.at).collect();
+            let found = reported(&program, &spans);
+            assert_eq!(
+                found.as_deref(),
+                expected,
+                "{qualifier:?}, {in_scope:?}, {noted:?}"
+            );
+        }
+        let mut program = crowded(qualifier, is_method);
+        program.in_scope = vec![(1, "fns::Greet")];
+        program.bounds = vec![(FN_IMPL, "fns::Greet", "?Self")];
+        assert_eq!(
+            classify(&program, &[]),
+            None,
+            "the one in scope is declared"
+        );
+    }
+}
+
 // Property: a trait that is declared under its provider trait drops the error, also when it is
 //   declared by itself as well. A candidate before it that is not declared is reported, and one
 //   that is declared is passed.

@@ -1,10 +1,9 @@
 #![feature(prelude_import)]
-//! A `#[cgp_fn]` body calls `self.describe()` without `#[uses]`, where two CGP traits declare a
-//! `describe` method: the `#[cgp_fn]` trait `Describe`, imported, and the consumer trait
-//! `CanDescribe` in another module.
+//! Two CGP traits that declare the method `describe`: the consumer trait `CanDescribe`, and the
+//! `#[cgp_fn]` trait `Describe`, which the module imports.
 //!
-//! The tool reports `[CGP-E030]` for `CanDescribe`. rustc's error has no note at either trait, so
-//! the first candidate is named, and consumer traits come before blanket traits.
+//! The notes of rustc's error point at neither. The tool names `Describe`, since that trait alone
+//! is in scope.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 extern crate std;

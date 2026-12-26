@@ -11,8 +11,8 @@ use cargo_cgp_facts::{
 use cgp::prelude::*;
 
 use crate::{
-    CanFindImplParam, CanListTraitFunctions, CanReadFixedArguments, CanRecognizeHeldType,
-    HasTraitFunctionType, MissingUseProvider, TraitFunction,
+    CanFindImplParam, CanListTraitFunctions, CanReadCallScope, CanReadFixedArguments,
+    CanRecognizeHeldType, HasTraitFunctionType, MissingUseProvider, TraitFunction,
 };
 
 /// The type parameter that the call at `caret` takes for an inner provider, with the provider trait
@@ -76,7 +76,7 @@ pub fn classify_missing_use_provider(&self, caret: Span) -> Option<MissingUsePro
     if context.is_some() && !self.holds_type(header.self_type, inner_type) {
         return None;
     }
-    let called: TraitFunction = self.called_provider_trait(header.trait_did, &call.function)?;
+    let called: TraitFunction = self.called_provider_trait(header.trait_did, call)?;
     let bounded = self.types_bounded_by(impl_did, called.trait_did);
     // Imported already, so the call fails for another reason.
     if bounded
@@ -94,25 +94,34 @@ pub fn classify_missing_use_provider(&self, caret: Span) -> Option<MissingUsePro
     })
 }
 
-/// The provider trait whose function `name` an inner provider is called for: `own_trait`, which the
-/// impl around the call implements, when it is a provider trait with that function, or else the
-/// only provider trait that has one.
+/// The provider trait whose function an inner provider is called for by `call`: `own_trait`, which
+/// the impl around the call implements, when it is a provider trait with that function. Otherwise
+/// it is the only provider trait that has one, or the only one of several that is in scope.
 #[cgp_fn]
-#[uses(CanListTraitFunctions, CanReadComponentKey)]
-#[use_type(HasDefIdType.DefId, HasTraitFunctionType.{open TraitFunction})]
-pub fn called_provider_trait(&self, own_trait: DefId, name: &str) -> Option<TraitFunction> {
-    let functions: Vec<TraitFunction> = self.trait_functions(name);
-    let mut of_providers = functions
-        .iter()
-        .filter(|declared| self.component_key_of(declared.trait_did).is_some());
-    let own = of_providers
-        .clone()
-        .find(|declared| declared.trait_did == own_trait);
-    if let Some(own) = own {
+#[uses(CanListTraitFunctions, CanReadComponentKey, CanReadCallScope)]
+#[use_type(
+    HasDefIdType.DefId,
+    HasBodyCallTypes.{open BodyCall},
+    HasTraitFunctionType.{open TraitFunction},
+)]
+pub fn called_provider_trait(&self, own_trait: DefId, call: &BodyCall) -> Option<TraitFunction> {
+    let functions: Vec<TraitFunction> = self.trait_functions(&call.function);
+    let of_providers: Vec<TraitFunction> = functions
+        .into_iter()
+        .filter(|declared| self.component_key_of(declared.trait_did).is_some())
+        .collect();
+    let mut own = of_providers.iter();
+    if let Some(own) = own.find(|declared| declared.trait_did == own_trait) {
         return Some(*own);
     }
-    let only = of_providers.next()?;
-    of_providers.next().is_none().then_some(*only)
+    if let [only] = of_providers[..] {
+        return Some(only);
+    }
+    let mut in_scope = of_providers
+        .into_iter()
+        .filter(|declared| self.is_in_scope_at(declared.trait_did, call.call));
+    let only = in_scope.next()?;
+    in_scope.next().is_none().then_some(only)
 }
 
 /// The bound that `#[use_provider(…)]` writes for the provider trait of `called`, without the
