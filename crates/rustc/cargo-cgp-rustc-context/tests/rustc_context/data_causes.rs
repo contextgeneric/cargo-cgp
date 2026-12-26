@@ -2,9 +2,9 @@
 //! generate.
 
 use cargo_cgp_data::{
-    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldSteps, FieldsNotSet,
-    MissingVariant, PartialLacksDataTrait, StepsFix, SuggestedCall, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted,
+    DataTraitUnimplemented, FieldAlreadySet, FieldIsOptional, FieldNotOptional, FieldSteps,
+    FieldsNotSet, MissingVariant, NeededState, PartialLacksDataTrait, StepsFix, SuggestedCall,
+    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_leaf::Leaf;
@@ -134,6 +134,17 @@ fn an_update_names_the_state_of_the_field() {
     let plain = not_optional("name", true);
     assert_eq!(update("Empty", "name", "IsOptional"), plain);
     assert_eq!(update("Named", "name", "IsOptional"), plain);
+    for (state, needed) in [
+        ("IsNothing", NeededState::Unset),
+        ("IsPresent", NeededState::Set),
+    ] {
+        let optional = Leaf::FieldIsOptional(FieldIsOptional {
+            name: "name".to_owned(),
+            owner: "App".to_owned(),
+            needed,
+        });
+        assert_eq!(update("Loose", "name", state), Some(optional), "`{state}`");
+    }
 }
 
 // Property: the conversion to an optional builder is named only where the builder takes it, which
@@ -193,8 +204,6 @@ fn an_update_that_the_state_does_not_explain_is_passed_on() {
     check_passed(on_name.giving("Value", "u8"), is_assoc_type);
     check_passed(on_name.giving("Mapper", "IsNothing"), is_assoc_type);
     check_passed(on_name.giving("Mapper", "u8"), is_assoc_type);
-    let optional = Unmet::bound("UpdateField", "Loose, Symbol!(\"name\"), IsPresent");
-    check_passed(optional.giving("Mapper", "IsNothing"), is_assoc_type);
     let unknown = Unmet::bound("UpdateField", "Empty, Symbol!(\"colour\"), IsPresent");
     check_passed(unknown.giving("Mapper", "IsPresent"), is_assoc_type);
 }

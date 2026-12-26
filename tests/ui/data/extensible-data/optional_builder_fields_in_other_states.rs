@@ -1,14 +1,12 @@
 //! Calls on an optional builder that need a field unset or set.
 //!
 //! `to_optional` holds every field as optional. `build_field` and `build_from` need `port` unset,
-//! and `take_field` needs it set. Each block names the generated type `__PartialApp` and the
-//! `Mapper` of its `UpdateField` impl.
+//! and one block says so for both. `take_field` needs it set, which the other block says.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E005 CGP-E050 CGP-E104 CGP-E116
+//@quality: acceptable
+//@codes: CGP-E050 CGP-E104 CGP-E133
 
 use cgp::core::field::impls::CanBuildFrom;
 use cgp::core::field::traits::{BuildField, HasBuilder, TakeField};
@@ -33,7 +31,9 @@ pub fn build_one() {
 }
 
 pub fn build_all() {
-    let _ = App::builder().to_optional().build_from(Address { port: 80 });
+    let _ = App::builder()
+        .to_optional()
+        .build_from(Address { port: 80 });
 }
 
 pub fn take_one() {

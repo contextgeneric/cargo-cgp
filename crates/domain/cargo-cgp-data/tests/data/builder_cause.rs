@@ -2,7 +2,8 @@
 
 use cargo_cgp_data::{
     CanNameDataCause as _, CanNameUnknownField as _, CanNameUnsetRead as _, DataLeaf,
-    FieldAlreadySet, FieldNotOptional, FieldSteps, FieldsNotSet, StepsFix, SuggestedCall,
+    FieldAlreadySet, FieldIsOptional, FieldNotOptional, FieldSteps, FieldsNotSet, NeededState,
+    StepsFix, SuggestedCall,
 };
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_partial::Marker::{self, Nothing, Optional, Other, Present, Void};
@@ -81,6 +82,17 @@ fn the_two_states_of_a_field_decide_the_cause() {
                             replaces: None,
                             trait_path: Some("cgp::ToOptional".to_owned()),
                         }),
+                    }))
+                }
+                (Nothing | Present, Optional) => {
+                    let needed = match required {
+                        Nothing => NeededState::Unset,
+                        _ => NeededState::Set,
+                    };
+                    Some(DataLeaf::FieldIsOptional(FieldIsOptional {
+                        name: name.clone(),
+                        owner: owner.clone(),
+                        needed,
                     }))
                 }
                 _ => None,

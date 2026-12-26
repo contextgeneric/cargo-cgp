@@ -1,9 +1,9 @@
 //! The sentence and the code of each cause in extensible data.
 
 use cargo_cgp_data::{
-    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsNotSet, MissingVariant,
-    PartialLacksDataTrait, StepsFix, SuggestedCall, VariantAlreadyExtracted, VariantTypeMismatch,
-    VariantsNotExtracted,
+    DataTraitUnimplemented, FieldAlreadySet, FieldIsOptional, FieldNotOptional, FieldsNotSet,
+    MissingVariant, NeededState, PartialLacksDataTrait, StepsFix, SuggestedCall,
+    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 use cargo_cgp_partial::PartialKind;
 
@@ -34,7 +34,7 @@ pub fn partial_lacks(kind: PartialKind, replacement: Option<&str>) -> Leaf {
 }
 
 // Property: each extensible-data leaf words the sentence and carries the tree code the error-code
-//   catalog's `CGP-E118` to `CGP-E126` give it.
+//   catalog's `CGP-E118` to `CGP-E126` and `CGP-E133` give it.
 #[test]
 fn data_leaves_have_their_sentences_and_codes() {
     let cases = [
@@ -111,6 +111,22 @@ fn data_leaves_have_their_sentences_and_codes() {
                 convert: None,
             }),
             "[CGP-E125] field `foo` of `Context` is not optional",
+        ),
+        (
+            Leaf::FieldIsOptional(FieldIsOptional {
+                name: "port".to_owned(),
+                owner: "App".to_owned(),
+                needed: NeededState::Unset,
+            }),
+            "[CGP-E133] field `port` of `App` is held as optional, but has to be unset",
+        ),
+        (
+            Leaf::FieldIsOptional(FieldIsOptional {
+                name: "port".to_owned(),
+                owner: "App".to_owned(),
+                needed: NeededState::Set,
+            }),
+            "[CGP-E133] field `port` of `App` is held as optional, but has to be set",
         ),
         (
             partial_lacks(PartialKind::Extractor, None),

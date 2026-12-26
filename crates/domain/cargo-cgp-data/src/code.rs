@@ -35,3 +35,7 @@ pub const DEP_FIELD_NOT_OPTIONAL: &str = "CGP-E125";
 /// `CGP-E126`: a builder or an extractor given to an operation that needs a trait only the struct
 /// or enum itself implements, `an extractor of \`T\` does not implement \`HasExtractor\``.
 pub const DEP_PARTIAL_LACKS_DATA_TRAIT: &str = "CGP-E126";
+
+/// `CGP-E133`: a field that an optional builder holds as optional, which an operation needs plainly
+/// unset or set, `field \`f\` of \`T\` is held as optional, but has to be unset`.
+pub const DEP_FIELD_IS_OPTIONAL: &str = "CGP-E133";

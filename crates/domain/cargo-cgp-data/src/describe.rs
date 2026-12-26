@@ -5,13 +5,14 @@ use cargo_cgp_phrase::quoted_list;
 use cgp::prelude::*;
 
 use crate::code::{
-    DEP_DATA_TRAIT_UNIMPLEMENTED, DEP_FIELD_ALREADY_SET, DEP_FIELD_NOT_OPTIONAL,
-    DEP_FIELDS_NOT_SET, DEP_MISSING_VARIANT, DEP_PARTIAL_LACKS_DATA_TRAIT,
+    DEP_DATA_TRAIT_UNIMPLEMENTED, DEP_FIELD_ALREADY_SET, DEP_FIELD_IS_OPTIONAL,
+    DEP_FIELD_NOT_OPTIONAL, DEP_FIELDS_NOT_SET, DEP_MISSING_VARIANT, DEP_PARTIAL_LACKS_DATA_TRAIT,
     DEP_VARIANT_ALREADY_EXTRACTED, DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED,
 };
 use crate::{
-    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsNotSet, MissingVariant,
-    PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    DataTraitUnimplemented, FieldAlreadySet, FieldIsOptional, FieldNotOptional, FieldsNotSet,
+    MissingVariant, NeededState, PartialLacksDataTrait, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted,
 };
 
 /// Words a builder's field that is set twice.
@@ -130,6 +131,25 @@ impl CauseDescriber<FieldNotOptional> {
 
     fn cause_code(&self, _cause: &FieldNotOptional) -> &'static str {
         DEP_FIELD_NOT_OPTIONAL
+    }
+}
+
+/// Words a builder's field that is held as optional, with the state that it has to be in.
+#[cgp_impl(new DescribeFieldIsOptional)]
+impl CauseDescriber<FieldIsOptional> {
+    fn describe_cause(&self, cause: &FieldIsOptional) -> String {
+        let needed = match cause.needed {
+            NeededState::Unset => "unset",
+            NeededState::Set => "set",
+        };
+        format!(
+            "field `{}` of `{}` is held as optional, but has to be {needed}",
+            cause.name, cause.owner
+        )
+    }
+
+    fn cause_code(&self, _cause: &FieldIsOptional) -> &'static str {
+        DEP_FIELD_IS_OPTIONAL
     }
 }
 

@@ -14,8 +14,8 @@ use crate::partial_kind::CanReadBuilder;
 use crate::steps::CanGatherSteps;
 use crate::{
     CanFindOptionalConversion, CanNameOnlyMethod, CanReadDataBound, CanReadRequiredState,
-    DataBound, DataLeaf, DataOperation, FieldAlreadySet, FieldNotOptional, FieldsNotSet,
-    HasDataBoundType,
+    DataBound, DataLeaf, DataOperation, FieldAlreadySet, FieldIsOptional, FieldNotOptional,
+    FieldsNotSet, HasDataBoundType, NeededState,
 };
 
 /// The cause that the update `bound` of a builder's field is, where the struct has no such field.
@@ -70,7 +70,9 @@ pub fn unknown_field_update(&self, bound: TraitRef) -> Option<Field> {
 /// - already set, where the update needs it unset and the builder holds it;
 /// - not set, where the update needs it set and the builder does not hold it;
 /// - not optional, where the update needs it optional and the builder holds it plainly or not at
-///   all. The conversion to an optional builder comes with it where the builder takes it.
+///   all. The conversion to an optional builder comes with it where the builder takes it;
+/// - optional, where the update needs it unset or set and the builder holds it as optional. The
+///   cause says which of the two the update needs.
 ///
 /// No other pair of states has a cause, and neither has a type that is no builder, or a tag that
 /// names no field of the struct.
@@ -123,6 +125,16 @@ pub fn field_state_cause(
                 convert: convert.and_then(|call| self.suggested_call(call, None)),
             }))
         }
+        (Marker::Nothing, Marker::Optional) => Some(DataLeaf::FieldIsOptional(FieldIsOptional {
+            name,
+            owner: owner_name,
+            needed: NeededState::Unset,
+        })),
+        (Marker::Present, Marker::Optional) => Some(DataLeaf::FieldIsOptional(FieldIsOptional {
+            name,
+            owner: owner_name,
+            needed: NeededState::Set,
+        })),
         _ => None,
     }
 }

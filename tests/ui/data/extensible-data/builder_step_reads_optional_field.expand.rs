@@ -2,8 +2,9 @@
 //! A builder step on an optional builder that reads one field and sets another.
 //!
 //! `to_optional` holds every field as optional. `build_url` needs `url` unset, and the function
-//! behind it reads `port`, which the builder has to hold as set. The block names the generated type
-//! `__PartialApp`, and its `help` asks to derive `HasField` for it.
+//! behind it reads `port`, which the builder has to hold as set. The cause on `url` says that it
+//! has to be unset. The one on `port` names the generated type `__PartialApp`, and the `help` asks
+//! to derive `HasField` for it.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md

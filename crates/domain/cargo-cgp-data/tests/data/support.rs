@@ -8,12 +8,13 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_data::{
     DataLeaf, DataTraitUnimplemented, DescribeDataTraitUnimplemented, DescribeFieldAlreadySet,
-    DescribeFieldNotOptional, DescribeFieldsNotSet, DescribeMissingVariant,
-    DescribePartialLacksDataTrait, DescribeVariantAlreadyExtracted, DescribeVariantTypeMismatch,
-    DescribeVariantsNotExtracted, FieldAlreadySet, FieldNotOptional, FieldsNotSet,
-    HelpDataTraitUnimplemented, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldsNotSet,
-    HelpMissingVariant, HelpPartialLacksDataTrait, MissingVariant, OmitUnsetFieldStep,
-    PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    DescribeFieldIsOptional, DescribeFieldNotOptional, DescribeFieldsNotSet,
+    DescribeMissingVariant, DescribePartialLacksDataTrait, DescribeVariantAlreadyExtracted,
+    DescribeVariantTypeMismatch, DescribeVariantsNotExtracted, FieldAlreadySet, FieldIsOptional,
+    FieldNotOptional, FieldsNotSet, HelpDataTraitUnimplemented, HelpFieldAlreadySet,
+    HelpFieldNotOptional, HelpFieldsNotSet, HelpMissingVariant, HelpPartialLacksDataTrait,
+    MissingVariant, OmitUnsetFieldStep, PartialLacksDataTrait, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -44,12 +45,14 @@ delegate_components! {
         @CauseDescriberComponent.VariantTypeMismatch: DescribeVariantTypeMismatch,
         @CauseDescriberComponent.DataTraitUnimplemented: DescribeDataTraitUnimplemented,
         @CauseDescriberComponent.FieldNotOptional: DescribeFieldNotOptional,
+        @CauseDescriberComponent.FieldIsOptional: DescribeFieldIsOptional,
         @CauseDescriberComponent.PartialLacksDataTrait: DescribePartialLacksDataTrait,
         @CauseDescriberComponent.DataLeaf: UseDispatch,
         @CauseHelperComponent.FieldAlreadySet: HelpFieldAlreadySet,
         @CauseHelperComponent.FieldsNotSet: HelpFieldsNotSet,
         @CauseHelperComponent.MissingVariant: HelpMissingVariant,
         @CauseHelperComponent.VariantAlreadyExtracted: NoHelp,
+        @CauseHelperComponent.FieldIsOptional: NoHelp,
         @CauseHelperComponent.VariantsNotExtracted: NoHelp,
         @CauseHelperComponent.VariantTypeMismatch: NoHelp,
         @CauseHelperComponent.DataTraitUnimplemented: HelpDataTraitUnimplemented,
@@ -64,6 +67,7 @@ delegate_components! {
         @FixClearerComponent.PartialLacksDataTrait: ResetField<Symbol!("replacement")>,
         @FixClearerComponent.[
             VariantAlreadyExtracted,
+            FieldIsOptional,
             VariantsNotExtracted,
             VariantTypeMismatch,
         ]: LeaveUnchanged,
@@ -82,6 +86,7 @@ delegate_components! {
             KeepAgreedField<Symbol!("PartialLacksDataTrait"), Symbol!("replacement")>,
         @CauseReconcilerComponent.[
             VariantAlreadyExtracted,
+            FieldIsOptional,
             VariantsNotExtracted,
             VariantTypeMismatch,
         ]: LeaveUnchanged,
@@ -91,6 +96,7 @@ delegate_components! {
             FieldAlreadySet,
             MissingVariant,
             VariantAlreadyExtracted,
+            FieldIsOptional,
             VariantsNotExtracted,
             VariantTypeMismatch,
             DataTraitUnimplemented,

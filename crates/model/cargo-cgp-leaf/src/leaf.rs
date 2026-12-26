@@ -8,8 +8,9 @@
 
 use cargo_cgp_bounds::{AssocTypeMismatch, Bound, UnboundedParameter};
 use cargo_cgp_data::{
-    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsNotSet, MissingVariant,
-    PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    DataTraitUnimplemented, FieldAlreadySet, FieldIsOptional, FieldNotOptional, FieldsNotSet,
+    MissingVariant, PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch,
+    VariantsNotExtracted,
 };
 use cargo_cgp_dispatch::{FieldlessVariant, PayloadWithoutTrait};
 use cargo_cgp_errors::SourceWithoutErrorKind;
@@ -59,6 +60,8 @@ pub enum Leaf {
     DataTraitUnimplemented(DataTraitUnimplemented),
     /// A builder's field that is not held as optional.
     FieldNotOptional(FieldNotOptional),
+    /// A builder's field that is held as optional.
+    FieldIsOptional(FieldIsOptional),
     /// A partial value given where its struct or enum belongs.
     PartialLacksDataTrait(PartialLacksDataTrait),
     /// A field read by value whose type is not `Copy`.

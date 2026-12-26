@@ -7,7 +7,10 @@ use cargo_cgp_cause::{
     CanClearFix as _, CanOmitStep as _, CanRecognizeUnimplementedProvider as _,
     CanReconcileCause as _,
 };
-use cargo_cgp_data::{VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted};
+use cargo_cgp_data::{
+    FieldIsOptional, NeededState, VariantAlreadyExtracted, VariantTypeMismatch,
+    VariantsNotExtracted,
+};
 use cargo_cgp_dispatch::FieldlessVariant;
 use cargo_cgp_errors::{ErrorKindFix, ErrorRoute, FormatTrait};
 use cargo_cgp_fields::{CopiedFieldFix, FieldFix, FieldTypeMismatch, UnderivedFields};
@@ -68,6 +71,11 @@ fn leaves_without_facts() -> Vec<Leaf> {
         Leaf::VariantAlreadyExtracted(VariantAlreadyExtracted {
             name: owned("Circle"),
             owner: owned("Shape"),
+        }),
+        Leaf::FieldIsOptional(FieldIsOptional {
+            name: owned("port"),
+            owner: owned("App"),
+            needed: NeededState::Unset,
         }),
         Leaf::VariantsNotExtracted(VariantsNotExtracted {
             names: vec![owned("Circle")],
@@ -443,6 +451,7 @@ fn the_data_states_are_exactly_these_kinds() {
         kinds(&states),
         [
             "FieldAlreadySet",
+            "FieldIsOptional",
             "FieldNotOptional",
             "FieldsNotSet",
             "MissingVariant",
@@ -466,6 +475,7 @@ fn these_kinds_of_cause_get_no_help() {
     assert_eq!(
         kinds(&silent),
         [
+            "FieldIsOptional",
             "FieldTypeMismatch",
             "ProviderForOtherArguments",
             "VariantAlreadyExtracted",
