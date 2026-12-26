@@ -22,8 +22,11 @@ struct TestEmitter {
     cgp_impl_misuses: CgpImplMisuses,
 }
 
-/// The context after the stage detected that `Unit`'s header names `CanGreet` in place of
-/// `Greeter`.
+/// Where the impl with the wrong header stands.
+const MISDIRECTED: ByteRange = ByteRange { lo: 40, hi: 90 };
+
+/// The context after the stage detected that the header of the impl at [`MISDIRECTED`] names
+/// `CanGreet` in place of `Greeter`.
 fn detected() -> TestEmitter {
     let nowhere = ByteRange { lo: 0, hi: 0 };
     TestEmitter {
@@ -33,19 +36,31 @@ fn detected() -> TestEmitter {
                 provider: "Greeter".to_owned(),
                 arguments: Vec::new(),
             }),
-            self_ty: "Unit".to_owned(),
             trait_name: nowhere,
-            impl_block: nowhere,
+            impl_block: MISDIRECTED,
             macro_call: nowhere,
         }]),
     }
 }
 
-/// The leaf for a `provider` that does not implement `provider_trait`.
-fn not_a_provider(provider: &str, provider_trait: &str) -> Leaf {
+/// The leaf for a type that does not implement `Greeter`, whose own impl with a wrong header stands
+/// at `misdirected_impl`.
+fn not_a_provider(misdirected_impl: Option<ByteRange>) -> Leaf {
     Leaf::NotAProvider(NotAProvider {
-        provider: provider.to_owned(),
-        provider_trait: provider_trait.to_owned(),
+        provider: "GreetWith<u8>".to_owned(),
+        provider_trait: "Greeter".to_owned(),
+        fix: NotAProviderFix {
+            misdirected_impl,
+            ..NotAProviderFix::default()
+        },
+    })
+}
+
+/// The leaf for a type that provides another component, and not `Runner`.
+fn no_runner() -> Leaf {
+    Leaf::NotAProvider(NotAProvider {
+        provider: "SayBye".to_owned(),
+        provider_trait: "Runner".to_owned(),
         fix: NotAProviderFix::default(),
     })
 }
@@ -65,19 +80,23 @@ fn failure(leaves: Vec<Leaf>) -> Resolved {
     }
 }
 
-// Property: a failure restates the mistake exactly when it has a cause and each of its causes is
-//   the misused provider not providing the trait that its header should name.
+// Property: a failure restates the mistake exactly when it has a cause and each of its causes is a
+//   type that is no provider because of the impl with the mistake.
 #[test]
-fn a_failure_restates_the_mistake_only_through_its_own_provider() {
+fn a_failure_restates_the_mistake_only_through_its_impl() {
     let emitter = detected();
-    let restated = || not_a_provider("Unit", "Greeter");
+    let restated = || not_a_provider(Some(MISDIRECTED));
     assert!(emitter.restates_cgp_impl_misuse(&failure(vec![restated()])));
+    let other = ByteRange { lo: 100, hi: 150 };
     for (leaves, why) in [
         (vec![], "no cause"),
-        (vec![not_a_provider("Other", "Greeter")], "another provider"),
-        (vec![not_a_provider("Unit", "Runner")], "another trait"),
+        (vec![not_a_provider(None)], "a type without such an impl"),
         (
-            vec![restated(), not_a_provider("Other", "Runner")],
+            vec![not_a_provider(Some(other))],
+            "an impl without a report",
+        ),
+        (
+            vec![restated(), no_runner()],
             "a cause of its own beside the restated one",
         ),
     ] {

@@ -1,6 +1,9 @@
 //! `CanReadMisdirectedImpl` on the compiler's context, over impls that the compiler collected.
 
-use cargo_cgp_rustc_testing::definition_of;
+use cargo_cgp_providers::CanFindMisdirectedImpl as _;
+use cargo_cgp_rustc_handle::byte_range;
+use cargo_cgp_rustc_impls::local_trait_impls;
+use cargo_cgp_rustc_testing::{bound_on, definition_of, trait_named};
 use cargo_cgp_walk::CanReadMisdirectedImpl as _;
 use rustc_middle::ty::TypeVisitableExt as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
@@ -122,4 +125,60 @@ fn a_context_over_every_lifetime_reads_as_one_of_its_instances() {
             assert_eq!(mismatch, cx.misdirected_mismatch(of_one));
         },
     );
+}
+
+// Property: the impl for a provider is the first with the consumer trait of the wanted component in
+//   its header that is for the provider's own type, whatever other parameters it has. There is none
+//   for another instance of the type, for a trait of no provider, and for an impl by hand.
+#[test]
+fn the_impl_with_a_wrong_header_is_found_for_its_own_instances() {
+    let items = "\
+        #[cgp_component(Shower)]\n\
+        pub trait CanShow<T> { fn show(&self); }\n\
+        #[cgp_component(Greeter)]\n\
+        pub trait CanGreet<T> { fn greet(&self); }\n\
+        pub struct App;\n\
+        pub struct ShowOne<T>(pub T);\n\
+        impl<__Context__> CanGreet<(__Context__,)> for ShowOne<u16> { fn greet(&self) {} }\n\
+        impl<__Context__> CanShow<(__Context__,)> for ShowOne<u8> { fn show(&self) {} }\n\
+        impl<__Context__> CanShow<(__Context__,)> for ShowOne<u16> { fn show(&self) {} }\n\
+        impl<__Context__> CanShow<[__Context__; 1]> for ShowOne<u16> { fn show(&self) {} }\n\
+        pub struct ShowAll<'a, T, U, const N: usize>(pub &'a T, pub U);\n\
+        impl<'a, __Context__, T, const N: usize> CanShow<(__Context__,)>\n\
+        for ShowAll<'a, T, T, N> { fn show(&self) {} }\n\
+        pub struct ShowByHand;\n\
+        impl<C> CanShow<(C,)> for ShowByHand { fn show(&self) {} }";
+    for (name, types, position) in [
+        ("Shower", "ShowOne<u8>, App, u8", Some(1)),
+        ("Shower", "ShowOne<u16>, App, u8", Some(2)),
+        ("Greeter", "ShowOne<u16>, App, u8", Some(0)),
+        ("Shower", "ShowOne<u32>, App, u8", None),
+        ("Greeter", "ShowOne<u8>, App, u8", None),
+        ("CanShow", "ShowOne<u8>, u8", None),
+        ("Shower", "ShowAll<'static, u8, u8, 3>, App, u8", Some(4)),
+        ("Shower", "ShowAll<'static, u8, u16, 3>, App, u8", None),
+        ("Shower", "ShowByHand, App, u8", None),
+        ("Shower", "App, App, u8", None),
+    ] {
+        with_subject(items, &format!("Subject = ({types},)"), |cx, tuple, _| {
+            // The impls of the program's own providers, without those that the macros write for
+            // CGP's.
+            let impls: Vec<_> = local_trait_impls(cx.tcx)
+                .filter(|&local| {
+                    let own = cx.tcx.type_of(local).skip_binder().ty_adt_def();
+                    let is_consumer = |name: &str| {
+                        let header = cx.tcx.impl_trait_ref(local).skip_binder();
+                        header.def_id == trait_named(cx.tcx, name)
+                    };
+                    own.is_some_and(|def| def.did().is_local())
+                        && (is_consumer("CanShow") || is_consumer("CanGreet"))
+                })
+                .map(|local| byte_range(cx.tcx.hir_expect_item(local).span))
+                .collect();
+            let parent = bound_on(cx.tcx, name, tuple.tuple_fields().iter());
+            let found = cx.misdirected_impl(parent);
+            let expected = position.map(|position: usize| impls[position]);
+            assert_eq!(found, expected, "`{name}` of `{types}`");
+        });
+    }
 }

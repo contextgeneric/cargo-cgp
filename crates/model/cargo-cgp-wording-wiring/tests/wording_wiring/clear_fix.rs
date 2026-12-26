@@ -2,6 +2,7 @@
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_bounds::{AssocTypeMismatch, Bound, BoundHint, DispatchMismatchOwner};
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_data::{
     DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldSteps, FieldsNotSet,
     MissingVariant, PartialLacksDataTrait, StepsFix, SuggestedCall,
@@ -105,6 +106,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                     component: owned("FarewellComponent"),
                 }],
                 core: Some(CoreProviderHint::UseFields),
+                misdirected_impl: Some(ByteRange { lo: 40, hi: 90 }),
             },
         ),
         with_and_without(

@@ -13,6 +13,7 @@ mod hand_wiring;
 mod help;
 mod leaf_cases;
 mod leaves;
+mod misdirected_impl;
 mod other_arguments;
 mod provided_components;
 mod provider_slot;
@@ -48,6 +49,9 @@ pub use hand_wiring::{
 pub use help::{HelpNotAProvider, HelpWiringWithoutProviderFor};
 pub use leaf_cases::{ClassifyUnmetLookup, ExplainHandWiring};
 pub use leaves::{NotAProvider, ProviderForOtherArguments, ProviderLeaf, WiringWithoutProviderFor};
+pub use misdirected_impl::{
+    CanFindMisdirectedImpl, MisdirectedImplFinder, MisdirectedImplFinderComponent,
+};
 pub use other_arguments::{CanMatchImpls, ImplMatcher, ImplMatcherComponent, JudgeEachArgument};
 pub use provided_components::{
     CanFindProvidedComponents, CanFindProvidedTraits, ProvidedTraitFinder,

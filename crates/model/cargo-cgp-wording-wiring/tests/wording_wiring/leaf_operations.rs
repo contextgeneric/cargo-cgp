@@ -3,6 +3,7 @@
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_bounds::UnboundedParameter;
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_cause::{
     CanClearFix as _, CanOmitStep as _, CanRecognizeUnimplementedProvider as _,
     CanReconcileCause as _,
@@ -216,6 +217,7 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
             component: owned("FarewellComponent"),
         }],
         core: Some(CoreProviderHint::UseFields),
+        misdirected_impl: Some(ByteRange { lo: 40, hi: 90 }),
     };
     let source = ErrorKindFix {
         local: true,
@@ -299,6 +301,10 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
                 },
                 NotAProviderFix {
                     core: None,
+                    ..provider.clone()
+                },
+                NotAProviderFix {
+                    misdirected_impl: None,
                     ..provider.clone()
                 },
             ]

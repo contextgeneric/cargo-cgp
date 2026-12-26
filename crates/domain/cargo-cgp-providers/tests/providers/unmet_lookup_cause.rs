@@ -3,6 +3,7 @@
 //! `delegate_leaf_shape.rs` holds the choice over every combination of its facts, and these tests
 //! hold which cause each shape gives, and what the cause names.
 
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::WiringEntry;
 use cargo_cgp_providers::{
@@ -186,6 +187,7 @@ fn any_other_type_is_no_provider() {
             component: "FarewellComponent".to_owned(),
         }],
         core: None,
+        misdirected_impl: None,
     };
     let find = |ty| cause(&cx, lookup(ty, GREETER), Some(greeter(ty, &[APP])));
     assert_eq!(find(ADA), not_a_provider("Ada", fix));
@@ -215,4 +217,26 @@ fn an_unknown_type_leaves_the_cause_without_a_fix() {
         cause(&cx, lookup(dispatch, GREETER), Some(unknown)),
         Some(expected)
     );
+}
+
+// Property: a type that is no provider has the place of its own impl whose header names the
+//   consumer trait of the wanted component, and no place for another type or another component.
+#[test]
+fn a_type_with_a_wrong_header_has_the_place_of_its_impl() {
+    let place = ByteRange { lo: 40, hi: 90 };
+    let mut cx = program(&[]);
+    cx.misdirected = vec![
+        (Named("Grace"), "Greeter", ByteRange { lo: 0, hi: 9 }),
+        (ADA, "Farewell", ByteRange { lo: 10, hi: 19 }),
+    ];
+    let find = |cx: &TestFactCx| {
+        let found = cause(cx, lookup(ADA, GREETER), Some(greeter(ADA, &[APP])));
+        let Some(TestLeaf::NotAProvider(cause)) = found else {
+            panic!("`Ada` is no provider: {found:?}");
+        };
+        cause.fix.misdirected_impl
+    };
+    assert_eq!(find(&cx), None);
+    cx.misdirected.push((ADA, "Greeter", place));
+    assert_eq!(find(&cx), Some(place));
 }

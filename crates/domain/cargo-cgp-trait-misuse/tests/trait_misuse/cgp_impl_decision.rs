@@ -90,7 +90,6 @@ fn each_mistake_of_an_impl_stands_at_its_own_name() {
         [at(105, 113), at(150, 158), at(170, 178)].map(|place| place.range)
     );
     for mistake in &found {
-        assert_eq!(mistake.self_ty, "Unit");
         assert_eq!(mistake.impl_block, IMPL.range);
         assert_eq!(mistake.macro_call, CALL.range);
     }

@@ -13,8 +13,10 @@ categories   = { workspace = true }
 
 [dependencies]
 cgp = { workspace = true }
+cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-facts = { workspace = true }
 cargo-cgp-item-names = { workspace = true }
+cargo-cgp-providers = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-impls = { workspace = true }

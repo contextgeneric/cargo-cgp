@@ -22,7 +22,7 @@ use cargo_cgp_rustc_diag::{
 };
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_in_text};
-use cargo_cgp_trait_misuse::IsMisusedProvider;
+use cargo_cgp_trait_misuse::IsMisdirectedImpl;
 use cargo_cgp_wiring_overflow::{
     RewriteWiringOverflow, WiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
 };
@@ -105,19 +105,19 @@ pub fn resolve_or_rewrite(
 }
 
 /// Whether `resolved` is the downstream check re-report of a detected consumer-trait mistake:
-/// every cause a `NotAProvider` leaf naming that mistake's provider struct and the provider trait
-/// its header should have targeted. Such a failure is a consequence of the `[CGP-E032]` already
+/// every cause a `NotAProvider` leaf of a type that is none because of the impl with that mistake.
+/// Such a failure is a consequence of the `[CGP-E032]` already
 /// shown. A requirement of that impl which fails on its own, such as a field the context lacks,
 /// resolves to its own cause through the impl as written, so a report carrying it is kept.
 #[cgp_fn]
-#[uses(IsMisusedProvider)]
+#[uses(IsMisdirectedImpl)]
 pub fn restates_cgp_impl_misuse(&self, resolved: &Resolved) -> bool {
     !resolved.causes.is_empty()
         && resolved.causes.iter().all(|cause| {
             matches!(
                 &cause.leaf,
-                Leaf::NotAProvider(NotAProvider { provider, provider_trait, .. })
-                    if self.is_misused_provider(provider, provider_trait)
+                Leaf::NotAProvider(NotAProvider { fix, .. })
+                    if fix.misdirected_impl.is_some_and(|place| self.is_misdirected_impl(place))
             )
         })
 }

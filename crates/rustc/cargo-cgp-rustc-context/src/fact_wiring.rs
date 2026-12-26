@@ -32,10 +32,10 @@ use cargo_cgp_fields::{
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
     AdapterReaderComponent, CoreProviderReaderComponent, ImplMatcherComponent, JudgeEachArgument,
-    KeyMatcherComponent, OtherArgumentsFinderComponent, ProvidedTraitFinderComponent,
-    ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
-    ProviderSlotReaderComponent, SlotCheckerComponent, UnmetLookupReaderComponent,
-    WrittenDelegateReaderComponent,
+    KeyMatcherComponent, MisdirectedImplFinderComponent, OtherArgumentsFinderComponent,
+    ProvidedTraitFinderComponent, ProviderForImplFinderComponent,
+    ProviderRequirementReaderComponent, ProviderSlotReaderComponent, SlotCheckerComponent,
+    UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
 use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
@@ -54,6 +54,7 @@ use cargo_cgp_rustc_fields::{
     ReadCopyClause, ReadFieldDeclaration, ReadHasFieldBound, ReadOwnedGetter, ReadStructKind,
     ReadTuplePosition, SearchDerefImpls, SearchNamedFields,
 };
+use cargo_cgp_rustc_misdirected_impls::FindMisdirectedImpl;
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_providers::{
     AskWithProvider, CompareKeyDefinitions, MatchOneArgument, ReadAdaptingImpls, ReadDelegateBound,
@@ -111,6 +112,7 @@ delegate_components! {
         SlotCheckerComponent: AskWithProvider,
         ProvidedTraitFinderComponent: SearchEveryTrait,
         CoreProviderReaderComponent: RecognizeByDefinition,
+        MisdirectedImplFinderComponent: FindMisdirectedImpl,
         UnmetLookupReaderComponent: ReadDelegateBound,
         PathRendererComponent: SpellPathCons,
         SegmentComparerComponent: CompareWithoutLifetimes,
@@ -172,6 +174,7 @@ check_components! {
         SlotCheckerComponent,
         ProvidedTraitFinderComponent,
         CoreProviderReaderComponent,
+        MisdirectedImplFinderComponent,
         UnmetLookupReaderComponent,
         PathRendererComponent,
         SegmentComparerComponent,

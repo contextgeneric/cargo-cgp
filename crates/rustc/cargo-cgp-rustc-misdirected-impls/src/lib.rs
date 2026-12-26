@@ -11,4 +11,6 @@ extern crate rustc_span;
 
 mod misdirected;
 
-pub use misdirected::{ReadMisdirectedClauses, misdirected_impl_clauses};
+pub use misdirected::{
+    FindMisdirectedImpl, ReadMisdirectedClauses, misdirected_impl, misdirected_impl_clauses,
+};

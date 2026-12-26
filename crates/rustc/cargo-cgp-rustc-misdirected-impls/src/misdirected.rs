@@ -1,18 +1,21 @@
-//! Reading the requirements of a provider impl whose `#[cgp_impl]` header names the consumer trait.
+//! Finding a provider impl whose `#[cgp_impl]` header names the consumer trait, and reading its
+//! requirements.
 
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
     HasDefIdType, HasObligationType, HasProjectionMismatchType, HasTraitRefType, HasTyType,
     ProjectionMismatch,
 };
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
+use cargo_cgp_providers::{MisdirectedImplFinder, MisdirectedImplFinderComponent};
 use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
-use cargo_cgp_rustc_handle::{HasTcx, trait_ref_outside_binder};
+use cargo_cgp_rustc_handle::{HasTcx, byte_range, trait_ref_outside_binder};
 use cargo_cgp_rustc_impls::{local_trait_impls, owner_has_impl_of};
-use cargo_cgp_rustc_solver::{unmet_projection, written_order_clauses};
+use cargo_cgp_rustc_solver::{impl_accepts, unmet_projection, written_order_clauses};
 use cargo_cgp_walk::{MisdirectedImplReader, MisdirectedImplReaderComponent};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
-use rustc_span::def_id::DefId;
+use rustc_span::def_id::{DefId, LocalDefId};
 
 /// The requirements the provider of `provider_ref` states in an impl it wrote with the component's
 /// consumer trait in its `#[cgp_impl]` header, the mistake `[CGP-E032]` reports: that impl's
@@ -79,40 +82,66 @@ pub fn misdirected_impl_clauses<'tcx>(
     )
 }
 
+/// The first impl that a `#[cgp_impl]` wrote for the provider of `provider_ref` with the
+/// component's consumer trait in its header, whatever parameters the impl has beside the context.
+/// The impl is for the provider itself, with some arguments for its own parameters. Those of the
+/// two traits are not compared. `None` when `provider_ref` is on no provider trait, or on no
+/// struct, enum, or union.
+pub fn misdirected_impl<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    provider_ref: ty::TraitRef<'tcx>,
+) -> Option<LocalDefId> {
+    if !is_provider_trait(tcx, provider_ref.def_id) {
+        return None;
+    }
+    let provider = provider_ref.self_ty();
+    let provider_did = provider.ty_adt_def()?.did();
+    local_trait_impls(tcx).find(|&local| {
+        let impl_did = local.to_def_id();
+        is_impl_for(tcx, impl_did, provider_did)
+            && names_consumer_trait(tcx, impl_did, provider_ref.def_id)
+            && impl_accepts(tcx, impl_did, 0, provider)
+    })
+}
+
 /// Whether the local trait impl `impl_did` is a `#[cgp_impl]` impl on the provider `provider_did`
-/// whose header names the consumer trait paired with `provider_trait`: its `Self` is the provider,
-/// its trait is that consumer trait, and its type parameters are the context parameter
-/// `#[cgp_impl]` inserts alone.
+/// whose header names the consumer trait paired with `provider_trait`, and its context parameter is
+/// its only one beside lifetimes.
 fn is_misdirected_impl(
     tcx: TyCtxt<'_>,
     impl_did: DefId,
     provider_trait: DefId,
     provider_did: DefId,
 ) -> bool {
-    let generics = tcx.generics_of(impl_did);
-    let mut has_context = false;
-    for param in &generics.own_params {
-        match param.kind {
-            ty::GenericParamDefKind::Lifetime => {}
-            ty::GenericParamDefKind::Type { .. }
-                if param.name.as_str() == CGP_IMPL_CONTEXT_PARAM =>
-            {
-                has_context = true
-            }
-            _ => return false,
-        }
+    let mut params = tcx.generics_of(impl_did).own_params.iter();
+    params.all(|param| match param.kind {
+        ty::GenericParamDefKind::Lifetime => true,
+        ty::GenericParamDefKind::Type { .. } => param.name.as_str() == CGP_IMPL_CONTEXT_PARAM,
+        ty::GenericParamDefKind::Const { .. } => false,
+    }) && is_impl_for(tcx, impl_did, provider_did)
+        && names_consumer_trait(tcx, impl_did, provider_trait)
+}
+
+/// Whether the impl `impl_did` is for the struct, enum, or union `provider_did`, with any
+/// arguments. The impls that a component's macro writes for every context are for a type parameter.
+fn is_impl_for(tcx: TyCtxt<'_>, impl_did: DefId, provider_did: DefId) -> bool {
+    let self_type = tcx.type_of(impl_did).skip_binder();
+    self_type
+        .ty_adt_def()
+        .is_some_and(|def| def.did() == provider_did)
+}
+
+/// Whether the trait impl `impl_did` has the context parameter that `#[cgp_impl]` inserts, and is
+/// of the consumer trait paired with `provider_trait`.
+fn names_consumer_trait(tcx: TyCtxt<'_>, impl_did: DefId, provider_trait: DefId) -> bool {
+    let mut params = tcx.generics_of(impl_did).own_params.iter();
+    params.any(|param| {
+        matches!(param.kind, ty::GenericParamDefKind::Type { .. })
+            && param.name.as_str() == CGP_IMPL_CONTEXT_PARAM
+    }) && {
+        let header = tcx.impl_trait_ref(impl_did).skip_binder().def_id;
+        consumer_provider_trait(tcx, header) == Some(provider_trait)
     }
-    if !has_context || generics.parent.is_some() {
-        return false;
-    }
-    if !matches!(
-        tcx.type_of(impl_did).skip_binder().kind(),
-        ty::Adt(def, _) if def.did() == provider_did
-    ) {
-        return false;
-    }
-    let header = tcx.impl_trait_ref(impl_did).skip_binder().def_id;
-    consumer_provider_trait(tcx, header) == Some(provider_trait)
 }
 
 /// Reads the clauses of the impl, as [`misdirected_impl_clauses`] does.
@@ -137,5 +166,16 @@ impl<'tcx> MisdirectedImplReader {
         let provider_ref = trait_ref_outside_binder(self.tcx(), obligation);
         let clauses = misdirected_impl_clauses(self.tcx(), provider_ref)?;
         unmet_projection(self.tcx(), clauses)
+    }
+}
+
+/// Finds the impl, as [`misdirected_impl`] does, and gives the place of its item.
+#[cgp_impl(new FindMisdirectedImpl)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
+impl<'tcx> MisdirectedImplFinder {
+    fn misdirected_impl(&self, parent: TraitRef) -> Option<ByteRange> {
+        let tcx = self.tcx();
+        misdirected_impl(tcx, parent).map(|local| byte_range(tcx.hir_expect_item(local).span))
     }
 }

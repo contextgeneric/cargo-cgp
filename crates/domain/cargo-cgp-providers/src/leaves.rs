@@ -29,7 +29,8 @@ pub struct NotAProvider {
     pub provider: String,
     /// The provider trait it fails to implement, e.g. `ApiHandler`.
     pub provider_trait: String,
-    /// What a `help` names. It is not part of the leaf's identity.
+    /// What a `help` names, and the impl with a wrong header. It is not part of the leaf's
+    /// identity.
     pub fix: NotAProviderFix,
 }
 

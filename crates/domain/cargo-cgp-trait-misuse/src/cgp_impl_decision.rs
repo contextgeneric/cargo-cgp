@@ -22,15 +22,13 @@ use crate::{
 pub struct DetectedCgpImplMisuse {
     /// The consumer/provider (or non-CGP trait) names, worded into the coded header and help.
     pub misuse: CgpImplMisuse,
-    /// The impl's self type (the provider struct `RectangleArea`), used to tie the downstream
-    /// `NotAProvider` check re-report back to this mistake.
-    pub self_ty: String,
     /// The misused trait's name, matched against the `E0107` whose caret lands there so that
     /// diagnostic is the one reshaped.
     pub trait_name: ByteRange,
     /// The whole impl block, matched against a sibling macro-lowering error whose caret lands
     /// *inside the impl body* (`E0186` on the method) so it is suppressed as a consequence of the
-    /// one mistake.
+    /// one mistake. The cause of a check that fails for the wrong header alone names this impl too,
+    /// which ties the check to the mistake.
     pub impl_block: ByteRange,
     /// The macro-inserted `__Context__` parameter: the `#[cgp_impl(…)]` attribute call-site every
     /// synthesized token shares. It is where the siblings landing *outside* the impl body sit
@@ -59,10 +57,10 @@ pub fn detect_cgp_impl_misuses(&self) -> Vec<DetectedCgpImplMisuse> {
 /// a blanket impl is for a type parameter, and the macro names the trait of a provider's
 /// `IsProviderFor` impl.
 #[cgp_fn]
-#[uses(CanNameItem, CanReadByteRange, ClassifyHeaderTrait, ClassifyInnerBound)]
+#[uses(CanReadByteRange, ClassifyHeaderTrait, ClassifyInnerBound)]
 #[use_type(HasWrittenImplTypes.{open ContextImpl, open SelfType, open WrittenTrait, open WrittenBound})]
 pub fn cgp_impl_misuses_of(&self, context_impl: &ContextImpl) -> Vec<DetectedCgpImplMisuse> {
-    let SelfType::Provider(provider) = context_impl.self_type else {
+    let SelfType::Provider(_) = context_impl.self_type else {
         return Vec::new();
     };
     let Some(header) = &context_impl.header else {
@@ -83,7 +81,6 @@ pub fn cgp_impl_misuses_of(&self, context_impl: &ContextImpl) -> Vec<DetectedCgp
         .chain(of_bounds)
         .map(|(misuse, name)| DetectedCgpImplMisuse {
             misuse,
-            self_ty: self.item_name(provider),
             trait_name: Self::byte_range(name),
             impl_block: Self::byte_range(context_impl.span),
             macro_call: Self::byte_range(context_impl.context_param),

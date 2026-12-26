@@ -3,6 +3,7 @@
 
 use std::cell::Cell;
 
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{ByteRangeReaderComponent, SpanTypeProviderComponent};
 use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
@@ -13,7 +14,7 @@ use cargo_cgp_stage::{
 use cargo_cgp_trait_misuse::{
     ArgumentKind, BoundedType, CgpImplMisuse, CgpImplMisuseStage, CgpImplMisuses,
     ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, DropMacrolessConsequence,
-    ImplForType, IsMisusedProvider as _, MissingMarkerImpl, NonCgpTraitInCgpImpl,
+    ImplForType, IsMisdirectedImpl as _, MissingMarkerImpl, NonCgpTraitInCgpImpl,
     PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
     PlanProviderImplWithoutMacro, PlanProviderTraitInUses, ProviderImplWithoutMacro,
     ProviderTraitInUses, ProviderTraitInUsesStage, ReportMacrolessProvider, SelfType,
@@ -260,22 +261,48 @@ fn only_an_arity_error_starts_the_look() {
     assert_eq!(emitter.built.get(), 1, "the mistakes are remembered");
 }
 
-// Property: a provider is a misused one exactly when a header that names a consumer trait is its
-//   own and should name the trait asked about. Nothing is before the look.
+// Property: an `E0107` that is collected starts the look too, so the mistakes are known before any
+//   diagnostic of the queue is transformed. Another error, and one without a handle, does not.
+// Concern: a check that fails for the wrong header alone can stand before the `E0107` in the queue.
+// Handled: the stage collects over the whole queue first.
 #[test]
-fn a_misused_provider_is_known_by_its_name_and_its_trait() {
-    assert!(!emitter().is_misused_provider("Unit", "Greeter"));
+fn a_collected_arity_error_starts_the_look() {
+    let mut emitter = emitter();
+    emitter.collect_stage(Some(()), &error(186, "no receiver", at(150, 151)));
+    emitter.collect_stage(None, &misused_header());
+    assert_eq!((emitter.built.get(), &emitter.cgp_impl_misuses), (0, &None));
+    emitter.collect_stage(Some(()), &misused_header());
+    let misuses = emitter.cgp_impl_misuses.as_ref().expect("the look");
+    let place = misuses[0].impl_block;
+    assert!(emitter.is_misdirected_impl(place));
+    assert!(reshaped(emitter.run_stage(Some(()), &misused_header())).is_some());
+    assert_eq!(emitter.built.get(), 1, "the mistakes are remembered");
+}
+
+// Property: an impl is a misdirected one exactly when a mistake of its header is that it names a
+//   consumer trait. None is before the look.
+#[test]
+fn a_misdirected_impl_is_known_by_its_place() {
     let mut emitter = reported();
-    assert!(emitter.is_misused_provider("Unit", "Greeter"));
-    assert!(!emitter.is_misused_provider("Unit", "Reader"));
-    assert!(!emitter.is_misused_provider("Other", "Greeter"));
+    let misuses = emitter.cgp_impl_misuses.as_mut().expect("the look");
+    let place = misuses[0].impl_block;
+    let elsewhere = ByteRange {
+        hi: place.hi + 1,
+        ..place
+    };
+    assert!(emitter.is_misdirected_impl(place));
+    assert!(!emitter.is_misdirected_impl(elsewhere));
+    assert!(
+        !self::emitter().is_misdirected_impl(place),
+        "before the look"
+    );
     let misuses = emitter.cgp_impl_misuses.as_mut().expect("the look");
     misuses[0].misuse = CgpImplMisuse::ConsumerTraitInProviderBound(ConsumerTraitInProviderBound {
         consumer: "CanGreet".to_owned(),
         provider: "Greeter".to_owned(),
         arguments: Vec::new(),
     });
-    assert!(!emitter.is_misused_provider("Unit", "Greeter"), "a bound's");
+    assert!(!emitter.is_misdirected_impl(place), "a bound's");
 }
 
 // Property: an `E0107` on a provider trait in a dependency is reshaped, and one elsewhere, of

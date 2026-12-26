@@ -505,6 +505,7 @@ dependencies = [
 name = "cargo-cgp-providers"
 version = "0.2.0"
 dependencies = [
+ "cargo-cgp-byte-range",
  "cargo-cgp-cause",
  "cargo-cgp-claim",
  "cargo-cgp-facts",
@@ -1124,8 +1125,10 @@ dependencies = [
 name = "cargo-cgp-rustc-misdirected-impls"
 version = "0.2.0"
 dependencies = [
+ "cargo-cgp-byte-range",
  "cargo-cgp-facts",
  "cargo-cgp-item-names",
+ "cargo-cgp-providers",
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-impls",
@@ -1688,6 +1691,7 @@ dependencies = [
  "cargo-cgp-borrow-shape",
  "cargo-cgp-bounds",
  "cargo-cgp-builder-mistakes",
+ "cargo-cgp-byte-range",
  "cargo-cgp-cause",
  "cargo-cgp-check-tables",
  "cargo-cgp-data",

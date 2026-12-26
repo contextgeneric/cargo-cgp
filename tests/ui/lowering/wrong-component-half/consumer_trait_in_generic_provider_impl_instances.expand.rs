@@ -2,12 +2,11 @@
 //! A `#[cgp_impl]` header that names the consumer trait, for a provider with a lifetime and two
 //! types, wired alone and inside another provider.
 //!
-//! The header is `[CGP-E032]`. The check of `Nested` fails for that alone and stays beside it,
-//! since the tool compares the provider's name without its arguments.
+//! The header is `[CGP-E032]`. The check of `Nested` fails for that alone, so the tool drops it.
+//! `Nested` has no field `name` either. That mistake shows once the header is fixed, since the tool
+//! reads what such an impl needs only when the impl has no parameter beside its context.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

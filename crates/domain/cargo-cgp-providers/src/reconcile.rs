@@ -22,5 +22,6 @@ where
         keep_agreed(&mut mine.adapters, &theirs.adapters);
         keep_agreed(&mut mine.provides, &theirs.provides);
         keep_agreed(&mut mine.core, &theirs.core);
+        keep_agreed(&mut mine.misdirected_impl, &theirs.misdirected_impl);
     }
 }

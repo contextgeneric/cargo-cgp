@@ -1,5 +1,6 @@
 //! A fact context that answers from lists, in place of the compiler.
 
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_cause::LeafTypeProviderComponent;
 use cargo_cgp_facts::{
     BoundParts, BoundPartsReader, BoundPartsReaderComponent, ComponentKeyReader,
@@ -16,7 +17,8 @@ use cargo_cgp_facts::{
 use cargo_cgp_providers::{
     AdapterReader, AdapterReaderComponent, CoreProvider, CoreProviderReader,
     CoreProviderReaderComponent, HasProviderSlotType, HasUnmetLookupType, ImplMatcher,
-    ImplMatcherComponent, JudgeEachArgument, KeyMatcher, KeyMatcherComponent, NotAProvider,
+    ImplMatcherComponent, JudgeEachArgument, KeyMatcher, KeyMatcherComponent,
+    MisdirectedImplFinder, MisdirectedImplFinderComponent, NotAProvider,
     OtherArgumentsFinderComponent, ProvidedTraitFinder, ProvidedTraitFinderComponent,
     ProviderForImplFinder, ProviderForImplFinderComponent, ProviderForOtherArguments,
     ProviderRequirementReader, ProviderRequirementReaderComponent, ProviderSlot,
@@ -108,6 +110,9 @@ pub struct TestFactCx {
     pub adapters: Vec<(&'static str, &'static str)>,
     /// The ordinary traits that take one parameter.
     pub ordinary_traits: Vec<&'static str>,
+    /// The types whose impl names a consumer trait, each with the provider trait that it should
+    /// name and the place of the impl.
+    pub misdirected: Vec<(TestTy, &'static str, ByteRange)>,
 }
 
 impl TestFactCx {
@@ -423,6 +428,19 @@ impl CoreProviderReader for TestFactCx {
 }
 
 #[cgp_impl(AnswerFromLists)]
+#[use_type(HasTraitRefType.{TraitRef = TestBound})]
+impl MisdirectedImplFinder for TestFactCx {
+    fn misdirected_impl(&self, parent: TraitRef) -> Option<ByteRange> {
+        let mut impls = self.misdirected.iter();
+        impls
+            .find(|(ty, provider_trait, _)| {
+                *ty == parent.ty && *provider_trait == parent.trait_name
+            })
+            .map(|(_, _, place)| *place)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
 #[use_type(HasTyType.{Ty = TestTy})]
 impl ComponentParamsReader for TestFactCx {
     fn component_params(&self, key: Ty) -> Vec<String> {
@@ -518,6 +536,7 @@ delegate_components! {
             SlotCheckerComponent,
             ProvidedTraitFinderComponent,
             CoreProviderReaderComponent,
+            MisdirectedImplFinderComponent,
             ComponentParamsReaderComponent,
             ConsumerTraitFinderComponent,
             OwnerImplFinderComponent,

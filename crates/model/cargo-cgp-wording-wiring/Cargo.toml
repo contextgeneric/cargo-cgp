@@ -37,6 +37,7 @@ cargo-cgp-wiring-names = { workspace = true }
 cgp = { workspace = true }
 
 [dev-dependencies]
+cargo-cgp-byte-range = { workspace = true }
 # The parts of a cause and of a failure that the tests build, the graph and the name map that they
 # read, and the crates that alone declare some codes.
 cargo-cgp-borrow-shape = { workspace = true }

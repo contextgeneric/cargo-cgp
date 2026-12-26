@@ -13,13 +13,13 @@ use cgp::core::field::impls::CanUpcast;
 use cgp::prelude::*;
 
 use crate::{
-    CanDecideCoreProviderHint, CanDecideDelegateLeaf, CanFindProvidedComponents,
-    CanFindWrappingAdapters, DelegateLeafShape, HasUnmetLookupType, NotAProvider, NotAProviderFix,
-    ProviderLeaf, UnmetLookup,
+    CanDecideCoreProviderHint, CanDecideDelegateLeaf, CanFindMisdirectedImpl,
+    CanFindProvidedComponents, CanFindWrappingAdapters, DelegateLeafShape, HasUnmetLookupType,
+    NotAProvider, NotAProviderFix, ProviderLeaf, UnmetLookup,
 };
 
 /// The cause that `wired`, a type that the obligation `parent` needs as a provider, is none, with
-/// what its `help`s name.
+/// what its `help`s name and the impl of `wired` whose header names the wrong trait.
 ///
 /// Precondition: `parent` is on `wired`, since each fix is found for the type that `parent` is on,
 /// and `wired` has no impl of its trait, as [`core_provider_hint`] asks.
@@ -32,7 +32,8 @@ use crate::{
     CanNameTrait,
     CanFindWrappingAdapters,
     CanFindProvidedComponents,
-    CanDecideCoreProviderHint
+    CanDecideCoreProviderHint,
+    CanFindMisdirectedImpl
 )]
 #[use_type(HasTyType.Ty, HasTraitRefType.TraitRef, HasBoundPartsType.{open BoundParts})]
 pub fn not_a_provider(&self, wired: Ty, parent: TraitRef) -> NotAProvider {
@@ -44,6 +45,7 @@ pub fn not_a_provider(&self, wired: Ty, parent: TraitRef) -> NotAProvider {
             adapters: self.wrapping_adapters(parent),
             provides: self.provided_components(parent),
             core: self.core_provider_hint(parent),
+            misdirected_impl: self.misdirected_impl(parent),
         },
     }
 }

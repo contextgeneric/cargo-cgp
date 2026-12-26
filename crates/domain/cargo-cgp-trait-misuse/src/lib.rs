@@ -28,7 +28,8 @@ pub use cgp_impl_misuse::{
     plan_consumer_trait_in_provider_impl, plan_non_cgp_trait_in_cgp_impl,
 };
 pub use cgp_impl_stage::{
-    CgpImplMisuseStage, CgpImplMisuses, HasCgpImplMisuses, IsCgpImplSibling, IsMisusedProvider,
+    CgpImplMisuseStage, CgpImplMisuses, DetectMisusesOnce, HasCgpImplMisuses, IsCgpImplSibling,
+    IsMisdirectedImpl,
 };
 pub use code::{
     CONSUMER_TRAIT_IN_PROVIDER_BOUND, CONSUMER_TRAIT_IN_PROVIDER_IMPL, NON_CGP_TRAIT_IN_CGP_IMPL,
