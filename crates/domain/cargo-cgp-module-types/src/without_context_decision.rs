@@ -35,6 +35,7 @@ pub fn classify_module_type_without_context(
     };
     Some(ModuleTypeWithoutContext {
         name: alias.name,
+        written: used.written,
         context,
         params_after_context: alias.params_after_context,
         // Outside a definition, no macro would have written the context.

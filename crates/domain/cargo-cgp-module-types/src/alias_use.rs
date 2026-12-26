@@ -14,6 +14,9 @@ pub mod alias_use_types {
     pub struct AliasUse {
         /// The alias.
         pub alias: DefId,
+        /// The path by which the program names the alias, such as `Slot`, `super::Slot`, or the
+        /// name that an import gives it.
+        pub written: String,
         /// The trait impl that the function around the path is an item of. `None` for any other
         /// function.
         pub impl_did: Option<DefId>,

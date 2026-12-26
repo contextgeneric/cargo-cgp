@@ -110,6 +110,7 @@ fn emitter() -> TestEmitter {
     };
     let used = AliasUse::<ProgramCx> {
         alias: "Slot",
+        written: "Slot".to_owned(),
         impl_did: None,
         contexts_around: vec!["App".to_owned()],
         macro_call: None,

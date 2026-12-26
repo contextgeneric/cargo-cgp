@@ -41,6 +41,7 @@ fn check(items: &str, contexts: &[&str], macro_call: Option<&str>) {
     with_last_slot(items, |cx, found| {
         let found = found.unwrap_or_else(|| panic!("a use of the alias in {items}"));
         assert_eq!(found.alias, definition_of(cx.tcx, "slot_types::Slot"));
+        assert_eq!(found.written, "Slot", "{items}");
         assert_eq!(found.contexts_around, contexts, "{items}");
         assert_eq!(found.macro_call.as_deref(), macro_call, "{items}");
     });
@@ -146,9 +147,33 @@ fn a_name_that_a_macro_takes_is_found_at_its_path() {
         let found = ReaderCx { tcx }.alias_use_at(caret);
         let found = found.expect("a use of the alias");
         assert_eq!(found.alias, definition_of(tcx, "slot_types::Slot"));
+        assert_eq!(found.written, "Slot");
         assert_eq!(found.contexts_around, ["App"]);
         assert_eq!(found.macro_call.as_deref(), Some("outside"));
     });
+}
+
+// Property: a name is found also when the body writes it by a path with several parts, or under the
+//   name of an import, and the use has the path as written.
+#[test]
+fn a_use_has_the_path_that_the_body_writes() {
+    for path in [
+        "super::Slot",
+        "crate::slot_types::Slot",
+        "Place",
+        "::core_slots::Slot",
+    ] {
+        let items = format!(
+            "extern crate self as core_slots;
+            pub mod inner {{ use super::Slot as Place; pub fn run() {{ let slot = {path}::Outside; }} }}"
+        );
+        let source = format!("{MODULE}{items}\n");
+        with_resolved_tcx(&source, |tcx| {
+            let caret = last_place_of(tcx, &source, path);
+            let found = ReaderCx { tcx }.alias_use_at(caret);
+            assert_eq!(found.expect(path).written, path);
+        });
+    }
 }
 
 // Concern: a macro of the program can write a whole definition, whose body CGP's macros still

@@ -12,6 +12,8 @@ use crate::code::MODULE_TYPE_WITHOUT_CONTEXT;
 pub struct ModuleTypeWithoutContext {
     /// The type, such as `Slot`.
     pub name: String,
+    /// The path by which the body names the type, such as `Slot` or `super::Slot`.
+    pub written: String,
     /// The context to write, when it is known, such as `App`.
     pub context: Option<String>,
     /// The number of type and const parameters that the type takes after its context.
@@ -41,7 +43,7 @@ pub fn module_type_without_context_note(mistake: &ModuleTypeWithoutContext) -> O
 pub fn module_type_without_context_help(mistake: &ModuleTypeWithoutContext) -> String {
     let context = mistake.context.as_deref().unwrap_or("…");
     let others = ", _".repeat(mistake.params_after_context);
-    let written = format!("`{}::<{context}{others}>`", mistake.name);
+    let written = format!("`{}::<{context}{others}>`", mistake.written);
     match mistake.context {
         Some(_) => format!("write the context after the type's name, as {written}"),
         None => format!(

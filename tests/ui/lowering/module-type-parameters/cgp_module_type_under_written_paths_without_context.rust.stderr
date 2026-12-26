@@ -1,0 +1,17 @@
+error[E0284]: type annotations needed
+  --> src/main.rs:40:16
+   |
+40 |         if let Place::Outside = place {
+   |                ^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Slot`
+   |
+   = note: cannot satisfy `<_ as HasUnitType>::Unit == _`
+
+error[E0284]: type annotations needed
+  --> src/main.rs:52:16
+   |
+52 |         if let super::Slot::Outside = slot {
+   |                ^^^^^^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Slot`
+   |
+   = note: cannot satisfy `<_ as HasUnitType>::Unit == _`
+
+For more information about this error, try `rustc --explain E0284`.

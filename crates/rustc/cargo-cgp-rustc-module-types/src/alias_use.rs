@@ -13,6 +13,7 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::hygiene::{ExpnData, ExpnKind, MacroKind};
+use rustc_span::symbol::kw;
 
 /// Finds the path in the HIR, and reads what is around it there too.
 #[cgp_impl(new ReadAliasPaths)]
@@ -25,7 +26,7 @@ use rustc_span::hygiene::{ExpnData, ExpnKind, MacroKind};
 impl<'tcx> AliasUseFinder {
     fn alias_use_at(&self, caret: Span) -> Option<AliasUse> {
         let tcx = self.tcx();
-        let (alias, path, name) = tcx.hir_body_owners().find_map(|owner| {
+        let (alias, path, name, written) = tcx.hir_body_owners().find_map(|owner| {
             let mut search = AliasSearch { caret, found: None };
             search.visit_expr(tcx.hir_body_owned_by(owner).value);
             search.found
@@ -37,6 +38,7 @@ impl<'tcx> AliasUseFinder {
             .filter(|&parent| matches!(tcx.def_kind(parent), DefKind::Impl { .. }));
         Some(AliasUse {
             alias,
+            written,
             impl_did: impl_did
                 .map(LocalDefId::to_def_id)
                 .filter(|&parent| tcx.def_kind(parent) == DefKind::Impl { of_trait: true }),
@@ -49,22 +51,36 @@ impl<'tcx> AliasUseFinder {
 /// Looks for a path that names an alias at a place.
 struct AliasSearch {
     caret: Span,
-    /// The alias, the path that names it, and the place of the name.
-    found: Option<(DefId, HirId, Span)>,
+    /// The alias, the path that names it, the place of the name, and the path as written.
+    found: Option<(DefId, HirId, Span, String)>,
 }
 
 impl<'tcx> Visitor<'tcx> for AliasSearch {
     fn visit_path(&mut self, path: &Path<'tcx>, id: HirId) {
         if let (Res::Def(DefKind::TyAlias, alias), Some(name)) = (path.res, path.segments.last())
             && name.args.is_none()
-            // A name that a macro takes as an argument has the place of the argument, and the path
-            // the one in the macro's text.
+            // The caret is on the name for a plain name, and on the whole path for one with several
+            // parts. It is on the path in a macro's text for a name that the macro takes.
             && (same_range(name.ident.span, self.caret) || same_range(path.span, self.caret))
         {
-            self.found.get_or_insert((alias, id, name.ident.span));
+            self.found
+                .get_or_insert_with(|| (alias, id, name.ident.span, written_path(path)));
         }
         intravisit::walk_path(self, path);
     }
+}
+
+/// `path` as the program writes it, without its arguments.
+fn written_path(path: &Path<'_>) -> String {
+    let names = path
+        .segments
+        .iter()
+        .map(|segment| match segment.ident.name {
+            // A path from the root begins with a part that the program does not write.
+            kw::PathRoot => String::new(),
+            name => name.to_string(),
+        });
+    names.collect::<Vec<_>>().join("::")
 }
 
 /// The first type argument of each alias of `module` that the header of `impl_did` and the

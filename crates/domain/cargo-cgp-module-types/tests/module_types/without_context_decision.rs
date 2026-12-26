@@ -22,6 +22,7 @@ fn decide(
     };
     let used = AliasUse::<ProgramCx> {
         alias,
+        written: "super::Slot".to_owned(),
         impl_did,
         contexts_around: contexts.iter().map(|&context| context.to_owned()).collect(),
         macro_call: Some("matches".to_owned()),
@@ -39,6 +40,7 @@ fn decide(
 fn mistake(context: Option<&str>, macro_call: Option<&str>) -> Option<ModuleTypeWithoutContext> {
     Some(ModuleTypeWithoutContext {
         name: "Slot".to_owned(),
+        written: "super::Slot".to_owned(),
         context: context.map(str::to_owned),
         params_after_context: 2,
         macro_call: macro_call.map(str::to_owned),
