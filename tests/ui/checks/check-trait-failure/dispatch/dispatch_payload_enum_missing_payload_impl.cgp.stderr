@@ -1,0 +1,22 @@
+error[E0277]: [CGP-E001] the payload `Square` of the variant `Square` does not implement `HasArea`
+  --> src/main.rs:69:9
+   |
+69 |         EncoderComponent: Shape,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasArea`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanEncode<Shape>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Encoder<Shape>` with context `App` for provider `UseDispatch`
+                 └─ [CGP-E105] the dispatch of `encode` to the variant `Group`
+                   └─ [CGP-E102] provider trait impl `Encoder<Group>` with context `App` for provider `UseContext`
+                     └─ [CGP-E101] consumer trait impl `CanEncode<Group>` for context `App`
+                       └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+                         └─ [CGP-E102] provider trait impl `Encoder<Group>` with context `App` for provider `EncodeArea`
+                           └─ [CGP-E104] trait impl `HasArea` for `Group`
+                             └─ [CGP-E105] the dispatch of `area` to the variant `Square`
+                               └─ [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasArea`
+   = help: implement `HasArea` for `Square`: `#[cgp_auto_dispatch]` implements it for the enum by calling each variant's payload
+
+For more information about this error, try `rustc --explain E0277`.

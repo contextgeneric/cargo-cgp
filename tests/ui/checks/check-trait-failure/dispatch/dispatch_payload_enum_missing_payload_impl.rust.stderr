@@ -1,0 +1,68 @@
+error[E0277]: the trait bound `EncodeArea: IsProviderFor<EncoderComponent, App, Group>` is not satisfied
+  --> src/main.rs:69:9
+   |
+69 |         EncoderComponent: Shape,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<EncoderComponent, App, Group>` is not implemented for `EncodeArea`
+  --> src/main.rs:49:16
+   |
+49 | #[cgp_impl(new EncodeArea)]
+   |                ^^^^^^^^^^
+help: the trait `IsProviderFor<EncoderComponent, __Context__, T>` is conditionally implemented for `EncodeArea`
+  --> src/main.rs:50:1
+   |
+50 |   impl<T: HasArea> Encoder<T> {
+   |   ^       ------- unsatisfied requirement introduced here: `_: HasArea`
+   |  _|
+   | |
+51 | |     fn encode(&self, value: &T) -> f64 {
+52 | |         value.area()
+53 | |     }
+54 | | }
+   | |_^
+note: required for `RedirectLookup<App, PathCons<EncoderComponent, Nil>>` to implement `IsProviderFor<EncoderComponent, App, Group>`
+  --> src/main.rs:43:1
+   |
+43 | #[cgp_component(Encoder)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `App` to implement `IsProviderFor<EncoderComponent, App, Group>`
+note: required for `App` to implement `Encoder<App, Group>`
+  --> src/main.rs:43:1
+   |
+43 |   #[cgp_component(Encoder)]
+   |  _^^^^^^^^^^^^^^^^^^^^^^^^^
+44 | | #[derive_dispatch]
+45 | | pub trait CanEncode<T> {
+   | |______________________^
+note: required for `App` to implement `CanEncode<Group>`
+  --> src/main.rs:43:1
+   |
+43 | #[cgp_component(Encoder)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+44 | #[derive_dispatch]
+45 | pub trait CanEncode<T> {
+   |           ^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `UseContext` to implement `Encoder<App, Group>`
+note: required for `Either<Field<Symbol<5, Chars<..>>, Group>, Void>` to implement `__CgpDispatchWalk__Encoder__encode<'__a__, App, UseContext, _>`
+  --> src/main.rs:43:1
+   |
+43 | #[cgp_component(Encoder)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<EncoderComponent, Nil>>` to implement `IsProviderFor<EncoderComponent, App, Shape>`
+   = note: required for `App` to implement `CanUseComponent<EncoderComponent, Shape>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:67:1
+   |
+67 | / check_components! {
+68 | |     App {
+69 | |         EncoderComponent: Shape,
+70 | |     }
+71 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

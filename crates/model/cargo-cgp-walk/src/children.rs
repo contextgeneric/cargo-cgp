@@ -48,6 +48,8 @@ pub mod node_step_types {
 )]
 #[uses(
     CanJudgeObligation,
+    CanReadDispatchWalk,
+    CanReadDispatchStep,
     CanFindMissingWiring,
     CanEndPath,
     CanReadTraitRef,
@@ -64,9 +66,9 @@ pub mod node_step_types {
 pub mod select_node_children {
     use cargo_cgp_cause::{ChainNode, HasChainTypes, HasLeafType};
     use cargo_cgp_facts::{
-        BoundParts, CanCheckDerive, CanCheckHolds, CanNameDataDerive, CanReadImplObligations,
-        CanReadTraitRef, CanRecognizeDataTrait, HasBoundPartsType, HasDefIdType, HasObligationType,
-        HasTraitRefType, HasTyType,
+        BoundParts, CanCheckDerive, CanCheckHolds, CanNameDataDerive, CanReadDispatchStep,
+        CanReadDispatchWalk, CanReadImplObligations, CanReadTraitRef, CanRecognizeDataTrait,
+        HasBoundPartsType, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
     };
     use cargo_cgp_leaf_case::{CanExplainFailedCheck, CanFindOwnCause};
 
@@ -242,14 +244,15 @@ pub mod select_node_children {
     /// below, or ends as a terminal leaf.
     ///
     /// A foreign-type bound is normally the terminal root cause, and the descent must not wander
-    /// into whatever `std` blanket impl happens to satisfy it. Two exceptions are followed: a CGP
-    /// getter or blanket trait on a non-context type whose blanket impl depends on the *context*
-    /// (so the real cause surfaces and de-duplicates), and a same-trait recursion over a
+    /// into whatever `std` blanket impl happens to satisfy it. Three exceptions are followed: a
+    /// CGP getter or blanket trait on a non-context type whose blanket impl depends on the
+    /// *context* (so the real cause surfaces and de-duplicates), a same-trait recursion over a
     /// type-level list (a record's `Cons<..>: HandleMapEntry<..>` whose tail is another
-    /// `Cons<.., Nil>: …`). A foreign `f64: FnPtr` step is neither, so the bound stays the leaf,
-    /// and so is a blanket impl that only reaches another context's provider: a dispatch payload
-    /// missing its own impl of the dispatched trait is the cause, not the enum-matching blanket
-    /// its type cannot use.
+    /// `Cons<.., Nil>: …`), and the first step of a dispatch walk, which leads an enum of
+    /// extensible data to the variant whose payload lacks the trait. A foreign `f64: FnPtr` step is
+    /// none of these, so the bound stays the leaf, and so is a blanket impl that only reaches
+    /// another context's provider: a dispatch payload missing its own impl of the dispatched trait
+    /// is the cause, not the enum-matching blanket its type cannot use.
     pub fn followable_children(
         &self,
         erased: Obligation,
@@ -263,6 +266,7 @@ pub mod select_node_children {
             .into_iter()
             .filter(|nested| {
                 self.asked_parts(*nested).trait_did == this_trait
+                    || self.is_step_at_variant(*nested)
                     || (self.is_context_side(*nested, context)
                         && !self.is_other_context_provider(*nested, context))
             })
@@ -274,6 +278,14 @@ pub mod select_node_children {
             );
         }
         NodeStep::Descend(followable)
+    }
+
+    /// Whether `pred` is a step of a dispatch walk at a variant that is known. The variants are not
+    /// known for an enum without the data derive, whose list of variants does not resolve.
+    pub fn is_step_at_variant(&self, pred: Obligation) -> bool {
+        let asked = self.asked_parts(pred);
+        self.dispatch_walk_method(asked.trait_did).is_some()
+            && self.dispatch_step_payload(asked.owner).is_some()
     }
 
     /// The result of a node that matched an impl whose trait clauses left nothing to walk.

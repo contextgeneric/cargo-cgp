@@ -2,13 +2,12 @@
 //! the trait.
 //!
 //! `Shape` holds the enum `Group`, whose variant `Square` holds a `Square` without `HasArea`. The
-//! macro implements `HasArea` for `Group` once `Square` has it. The tool ends at the payload
-//! `Group`, and its `help` says to implement `HasArea` for `Group`. Nothing names `Square`.
+//! macro implements `HasArea` for `Group` once `Square` has it. The tool goes on from `Group` to
+//! the dispatch over its own variants, and names the payload `Square`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 
-//@quality: hidden
+//@quality: acceptable
 //@codes: CGP-E003 CGP-E104 CGP-E105 CGP-E130
 
 use cgp::prelude::*;
