@@ -454,13 +454,15 @@ pub fn plan_key_name(
 /// `span`: it needs an import, or its crate does not export it. `None` when no component or several
 /// have the name, and when the one is exported without an import path.
 ///
-/// A private one is also passed when a type of that name is declared where the crate could import
-/// it, since the name can stand for that type.
+/// A private one is also passed when its crate exports neither of its traits, since the program
+/// then means no component that it could know. And it is passed when a type of that name is
+/// declared where the crate could import it, since the name can stand for that type.
 #[cgp_fn]
 #[uses(
     CanListComponents,
     CanNameItem,
     CanFindImportPath,
+    CanFindKeyedConsumer,
     ImportFix,
     IsNameDeclared,
     PrivateComponent
@@ -489,7 +491,10 @@ pub fn plan_component_named(
         return None;
     }
     let Some(path) = self.import_path(marker) else {
-        let private = self.private_component(marker, provider_trait)?;
+        let traits = [Some(provider_trait), self.consumer_trait_keyed_by(marker)];
+        let exported = |trait_did: &DefId| self.import_path(*trait_did).is_some();
+        let trait_did = traits.into_iter().flatten().find(exported)?;
+        let private = self.private_component(marker, trait_did)?;
         let mistake = UnresolvedWiringName::ComponentPrivate(private);
         return (!self.is_name_declared(planner, name)).then_some(NameAction::Reword(mistake));
     };

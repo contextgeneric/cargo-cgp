@@ -71,15 +71,16 @@ pub struct ComponentNotInModule {
 }
 
 /// A key, or a provider header, names the component `component`, which its crate `crate_name` does
-/// not export, so that no `use` can import it; `provider_trait` is the component's provider trait.
+/// not export, so that no `use` can import it; `exported_trait` is a trait of the component that
+/// the crate does export, or that the program names.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ComponentPrivate {
     /// The component.
     pub component: String,
     /// The crate that defines the component.
     pub crate_name: String,
-    /// The provider trait of the component.
-    pub provider_trait: String,
+    /// The provider trait or the consumer trait of the component, which the program can name.
+    pub exported_trait: String,
 }
 
 /// A provider header derives the component `derived` from the trait name `written`, but the
@@ -242,9 +243,9 @@ pub fn component_private_help(name: &ComponentPrivate) -> String {
     let ComponentPrivate {
         component,
         crate_name,
-        provider_trait,
+        exported_trait,
     } = name;
-    format!("export `{component}` from `{crate_name}` beside its provider trait `{provider_trait}`")
+    format!("export `{component}` from `{crate_name}` beside the trait `{exported_trait}`")
 }
 
 /// The coded header for a derived name that is not the component's.

@@ -459,31 +459,51 @@ fn a_type_in_a_path_is_imported_or_declared() {
 }
 
 // Property: the one component of a name that its crate does not export is private, as a key and as
-//   a whole segment of a path. The name is left to the compiler when a type of the program has it,
-//   or when another component does.
+//   a whole segment of a path, beside the trait of it that is exported. The name is left to the
+//   compiler when a type of the program has it, when another component does, or when the crate
+//   exports none of the traits.
+// Concern: a library's hidden component can have the name of one that the program forgot to
+//   declare.
+// Handled: a component is private only beside a trait that the program could know.
 #[test]
 fn a_component_that_is_not_exported_is_private() {
-    let private = UnresolvedWiringName::ComponentPrivate(ComponentPrivate {
-        component: "GreeterComponent".to_owned(),
-        crate_name: "shop".to_owned(),
-        provider_trait: "Greeter".to_owned(),
-    });
+    let private = |exported_trait: &str| {
+        UnresolvedWiringName::ComponentPrivate(ComponentPrivate {
+            component: "GreeterComponent".to_owned(),
+            crate_name: "shop".to_owned(),
+            exported_trait: exported_trait.to_owned(),
+        })
+    };
     let at = At(10, "GreeterComponent");
+    let (consumer, provider_trait) = (GREETER.consumer, GREETER.provider_trait);
     for slot in [as_key(), in_path(false, true)] {
-        for (trios, declared, is_private) in [
-            (vec![GREETER], vec![], true),
-            (vec![GREETER], vec!["GreeterComponent"], false),
-            (vec![GREETER, TWIN], vec![], false),
+        for (trios, hidden_traits, declared, expected) in [
+            (vec![GREETER], vec![], vec![], Some("Greeter")),
+            (
+                vec![GREETER],
+                vec![provider_trait],
+                vec![],
+                Some("CanGreet"),
+            ),
+            (vec![GREETER], vec![consumer], vec![], Some("Greeter")),
+            (vec![GREETER], vec![consumer, provider_trait], vec![], None),
+            (vec![GREETER], vec![], vec!["GreeterComponent"], None),
+            (vec![GREETER, TWIN], vec![], vec![], None),
         ] {
+            let hidden = hidden_traits.iter().chain([&GREETER.marker]);
             let cx = NamesCx {
                 slots: vec![(at, slot)],
-                private: vec![(GREETER.marker, "shop")],
+                private: hidden.map(|item| (*item, "shop")).collect(),
                 declared,
                 ..program(&trios)
             };
             let plan = plan(&cx, &[at]);
             let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
-            assert_eq!(found == Some((&private, false)), is_private, "{found:?}");
+            let found =
+                found.filter(|(name, _)| matches!(name, UnresolvedWiringName::ComponentPrivate(_)));
+            let expected = expected.map(private);
+            let expected = expected.as_ref().map(|name| (name, false));
+            assert_eq!(found, expected, "{trios:?} without {hidden_traits:?}");
         }
     }
     let nested = NamesCx {

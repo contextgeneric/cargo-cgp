@@ -79,17 +79,19 @@ pub fn header_component_mistake(
     })
 }
 
-/// The component of the key `marker` and the provider trait `provider_trait` as one that its crate
-/// does not export, or `None` when it does.
+/// The component of the key `marker` as one that its crate does not export, or `None` when it does.
+///
+/// Precondition: the program can name `trait_did`, the component's provider trait or consumer
+/// trait.
 #[cgp_fn]
 #[uses(CanFindHidingCrate, CanNameItem)]
 #[use_type(HasDefIdType.DefId)]
-pub fn private_component(&self, marker: DefId, provider_trait: DefId) -> Option<ComponentPrivate> {
+pub fn private_component(&self, marker: DefId, trait_did: DefId) -> Option<ComponentPrivate> {
     let crate_name = self.hiding_crate(marker)?;
     Some(ComponentPrivate {
         component: self.item_name(marker),
         crate_name,
-        provider_trait: self.item_name(provider_trait),
+        exported_trait: self.item_name(trait_did),
     })
 }
 

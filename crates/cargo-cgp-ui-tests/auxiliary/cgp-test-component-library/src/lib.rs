@@ -7,7 +7,7 @@
 //! `cgp_test_component_library::core::GreeterComponent`.
 //!
 //! `Sealer` is re-exported from the private module `sealed` without its key, so no path reaches the
-//! key of that component.
+//! key of that component. Of the two in the module `internals`, it exports one consumer trait.
 //!
 //! `Minter` is re-exported at the root without its key, which is public in the module `mints`.
 //!
@@ -129,3 +129,28 @@ pub use freights::{
     HasFreightType as FreightType, HasLabel as Labelled, Shipper as ShippingProvider,
     ShipperComponent as ShippingProviderComponent,
 };
+
+mod internals {
+    use cgp::prelude::*;
+
+    /// Caches, as a component that the crate keeps to itself.
+    #[cgp_component(Cacher)]
+    pub trait CanCache {
+        fn cache(&self);
+    }
+
+    /// Stamps, as a component whose consumer trait alone is public, with a provider.
+    #[cgp_component(Stamper)]
+    pub trait CanStamp {
+        fn stamp(&self);
+    }
+
+    pub struct StampNothing;
+
+    #[cgp_impl(StampNothing)]
+    impl Stamper {
+        fn stamp(&self) {}
+    }
+}
+
+pub use internals::{CanStamp, StampNothing};

@@ -1,30 +1,47 @@
 error[E0425]: cannot find type `SealerComponent` in crate `library`
-  --> src/main.rs:22:15
+  --> src/main.rs:23:15
    |
-22 | impl library::Sealer {
+23 | impl library::Sealer {
    |               ^^^^^^ not found in `library`
 
 error[E0425]: cannot find type `SealerComponent` in crate `cgp_test_component_library`
-  --> src/main.rs:27:43
+  --> src/main.rs:28:43
    |
-27 | impl<Context> cgp_test_component_library::Sealer<Context> for SealByInk {
+28 | impl<Context> cgp_test_component_library::Sealer<Context> for SealByInk {
    |                                           ^^^^^^ not found in `cgp_test_component_library`
 
-error[E0425]: cannot find type `StamperComponent` in this scope
-  --> src/main.rs:32:6
+error[E0425]: cannot find type `MarkerComponent` in this scope
+  --> src/main.rs:33:6
    |
-32 | impl Stamper {
-   |      ^^^^^^^ not found in this scope
+33 | impl Marker {
+   |      ^^^^^^ not found in this scope
 
 error[E0425]: cannot find type `SealerComponent` in this scope
-  --> src/main.rs:42:45
+  --> src/main.rs:43:45
    |
-40 | macro_rules! wire_sealer {
-41 |     ($($context:ident)*) => {
-42 |         $(delegate_components! { $context { SealerComponent: SealByWax } })*
+41 | macro_rules! wire_sealer {
+42 |     ($($context:ident)*) => {
+43 |         $(delegate_components! { $context { SealerComponent: SealByWax } })*
    |                                             ^^^^^^^^^^^^^^^ not found in this scope
 ...
-46 | wire_sealer!(Letter Parcel);
+47 | wire_sealer!(Letter Parcel);
    | --------------------------- in this macro invocation
+
+error[E0425]: cannot find type `StamperComponent` in this scope
+  --> src/main.rs:53:9
+   |
+53 |         StamperComponent: StampNothing,
+   |         ^^^^^^^^^^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+53 |         StamperComponent<StamperComponent>: StampNothing,
+   |                         ++++++++++++++++++
+
+error[E0425]: cannot find type `StamperComponent` in this scope
+  --> src/main.rs:53:9
+   |
+53 |         StamperComponent: StampNothing,
+   |         ^^^^^^^^^^^^^^^^ not found in this scope
 
 For more information about this error, try `rustc --explain E0425`.

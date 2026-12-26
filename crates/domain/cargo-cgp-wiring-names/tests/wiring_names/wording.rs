@@ -182,7 +182,7 @@ fn a_private_component_names_the_crate_that_can_export_it() {
     let name = ComponentPrivate {
         component: "GreeterComponent".to_owned(),
         crate_name: "shop".to_owned(),
-        provider_trait: "Greeter".to_owned(),
+        exported_trait: "Greeter".to_owned(),
     };
     assert_eq!(
         plan_component_private(&name),
@@ -190,7 +190,7 @@ fn a_private_component_names_the_crate_that_can_export_it() {
     );
     assert_eq!(
         component_private_help(&name),
-        "export `GreeterComponent` from `shop` beside its provider trait `Greeter`",
+        "export `GreeterComponent` from `shop` beside the trait `Greeter`",
     );
 }
 

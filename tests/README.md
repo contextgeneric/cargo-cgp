@@ -159,6 +159,9 @@ declare several. The auxiliary crates and the fixtures they back:
   Its private module `sealed` holds a component whose provider trait alone is public, for
   [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs),
   [`ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs`](ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs).
+  Its private module `internals` holds a component that nothing exports, for
+  [`ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`](ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs),
+  and one whose consumer trait alone is public, which `component_key_private_shapes.rs` wires.
   Its public module `mints` holds one whose provider trait alone is at the root too, for
   [`ui/wiring/unresolved-wiring-name/provider_header_crate_root.rs`](ui/wiring/unresolved-wiring-name/provider_header_crate_root.rs).
   Its private module `tallies` holds a component whose consumer trait is public under a new name, for

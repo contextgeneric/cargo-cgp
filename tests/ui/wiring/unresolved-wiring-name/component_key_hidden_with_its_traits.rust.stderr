@@ -1,0 +1,24 @@
+error[E0425]: cannot find type `CacherComponent` in this scope
+  --> src/main.rs:24:9
+   |
+24 |         CacherComponent: CacheNothing,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+24 |         CacherComponent<CacherComponent>: CacheNothing,
+   |                        +++++++++++++++++
+
+error[E0425]: cannot find type `CacherComponent` in this scope
+  --> src/main.rs:24:9
+   |
+24 |         CacherComponent: CacheNothing,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `CacherComponent` in this scope
+  --> src/main.rs:25:14
+   |
+25 |         @app.CacherComponent: CacheNothing,
+   |              ^^^^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.

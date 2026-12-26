@@ -121,7 +121,7 @@ fn a_component_that_is_not_exported_is_private() {
     let expected = UnresolvedWiringName::ComponentPrivate(ComponentPrivate {
         component: "GreeterComponent".to_owned(),
         crate_name: "shop".to_owned(),
-        provider_trait: "Greeter".to_owned(),
+        exported_trait: "Greeter".to_owned(),
     });
     for (written, name, params, module) in [
         ("Greeter", "GreeterComponent", vec![], None),
