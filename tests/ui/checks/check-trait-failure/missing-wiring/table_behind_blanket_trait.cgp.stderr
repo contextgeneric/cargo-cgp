@@ -1,14 +1,15 @@
-error[E0277]: [CGP-E001] `Numbers` is not a provider of `HoldsNumbers`
-  --> src/main.rs:55:9
+error[E0277]: [CGP-E001] missing entry for `u8` in provider `Numbers`
+  --> src/main.rs:54:9
    |
-55 |         GreeterComponent,
+54 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E115] `Numbers` is not a provider of `HoldsNumbers`
+   = note: root cause: [CGP-E114] missing entry for `u8` in provider `Numbers`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanGreet` for context `App`
              └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `Greet`
                └─ [CGP-E104] trait impl `HoldsNumbers` for `Numbers`
-                 └─ [CGP-E115] `Numbers` is not a provider of `HoldsNumbers`
+                 └─ [CGP-E114] missing entry for `u8` in provider `Numbers`
+   = help: add an entry for `u8` to `Numbers`
 
 For more information about this error, try `rustc --explain E0277`.

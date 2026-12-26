@@ -3,11 +3,10 @@
 //!
 //! `HoldsNumbers` holds for every type with an entry for `u8`, and `Numbers` has none. The lookup
 //! is on the type that `HoldsNumbers` is asked of, as the lookup of a wired provider is on that
-//! provider. The tool therefore says that `Numbers` is no provider of `HoldsNumbers`, which is no
-//! component, where an entry for `u8` is missing.
+//! provider. But `HoldsNumbers` is no component, so `Numbers` is a table that lacks an entry, and
+//! no type that was wired as a provider.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

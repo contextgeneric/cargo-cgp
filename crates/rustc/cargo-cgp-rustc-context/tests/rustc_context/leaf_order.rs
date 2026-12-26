@@ -61,6 +61,39 @@ fn a_lookup_that_is_a_dead_end_has_no_cause() {
     assert_eq!(cause_of(SHOP, unmet), None);
 }
 
+// Property: a lookup on a provider with an impl of its own is about that impl exactly when it is
+//   for the component of the obligation above it, whatever arguments the component's key and the
+//   provider take. A lookup for any other key is an entry that the provider's own table lacks.
+#[test]
+fn only_a_look_up_of_the_component_is_about_the_impl() {
+    let shop = "#[cgp_component { name: BookReaderComponent<Value>, provider: BookReader }]\n\
+                pub trait CanReadBook<Value> { fn read(&self, value: Value); }\n\
+                pub struct SpareComponent;\n\
+                pub struct App;\n\
+                pub struct ReadFrom<'a>(pub &'a str);\n\
+                #[cgp_impl(ReadFrom<'a>: BookReaderComponent<String>)]\n\
+                impl<'a> BookReader<String> for App { fn read(&self, _value: String) {} }";
+    let cause = |key: &str| {
+        let types = format!("ReadFrom<'static>, {key}");
+        let lookup = Unmet::bound("DelegateComponent", &types);
+        cause_of(
+            shop,
+            lookup.below("BookReader", "ReadFrom<'static>, App, u8"),
+        )
+    };
+    let of_component = cause("BookReaderComponent<u8>");
+    let is_about_the_impl = matches!(of_component, Some(Leaf::ProviderForOtherArguments(_)));
+    assert!(is_about_the_impl, "{of_component:?}");
+    for key in ["SpareComponent", "Path!(@app.SpareComponent)", "u8"] {
+        let found = cause(key);
+        let is_missing = matches!(
+            &found,
+            Some(Leaf::MissingDispatchEntry(cause)) if cause.table == "ReadFrom<'_>"
+        );
+        assert!(is_missing, "`{key}`: {found:?}");
+    }
+}
+
 // Property: an entry that is there with another provider than required is a mismatch, and no
 //   missing entry.
 #[test]

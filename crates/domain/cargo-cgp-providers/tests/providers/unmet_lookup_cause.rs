@@ -99,7 +99,8 @@ fn the_context_lacks_a_component_or_a_path() {
 }
 
 // Property: a lookup in another table is the entry that the table lacks, whether the type above it
-//   holds the table, only asks about it, or is the table.
+//   holds the table, only asks about it, or is the table. That holds for a provider with an impl of
+//   its own too, which asks for another entry than its component's.
 #[test]
 fn another_table_lacks_an_entry() {
     let mut cx = program(&[]);
@@ -124,6 +125,11 @@ fn another_table_lacks_an_entry() {
         cause(&cx, lookup(TABLE, HI_PATH), itself),
         lacks("PathCons<Hi>")
     );
+    let mut provider = program(&[greeter(TABLE, &[APP])]);
+    let waver = lookup(TABLE, &[Named("WaverComponent")]);
+    assert_eq!(cause(&provider, waver, itself), lacks("WaverComponent"));
+    provider.impls.clear();
+    assert_eq!(cause(&provider, waver, itself), lacks("WaverComponent"));
     let other_entry = entry(Named("WaverComponent"), "Wave");
     cx.entries = vec![WiringEntry::<TestFactCx> {
         table: TABLE,

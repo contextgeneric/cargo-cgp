@@ -450,11 +450,10 @@ impl ConsumerTraitFinder for TestFactCx {
 #[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
 impl OwnerImplFinder for TestFactCx {
     fn owner_has_impl_of(&self, trait_did: DefId, owner: Ty) -> bool {
-        assert_eq!(
-            trait_did, LOOKUP_TRAIT,
-            "the entries of a table are asked for alone"
-        );
-        self.entries.iter().any(|entry| entry.table == owner)
+        if trait_did == LOOKUP_TRAIT {
+            return self.entries.iter().any(|entry| entry.table == owner);
+        }
+        self.has_impl(owner, trait_did)
     }
 }
 

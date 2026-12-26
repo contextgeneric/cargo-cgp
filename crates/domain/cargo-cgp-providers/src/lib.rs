@@ -32,7 +32,9 @@ pub use core_provider::{
     CanDecideCoreProviderHint, CanReadCoreProvider, CoreProvider, CoreProviderReader,
     CoreProviderReaderComponent,
 };
-pub use delegate_leaf_shape::{CanDecideDelegateLeaf, DelegateLeafShape};
+pub use delegate_leaf_shape::{
+    CanDecideDelegateLeaf, CanRecognizeForwardedLookup, DelegateLeafShape,
+};
 pub use describe::{
     DescribeNotAProvider, DescribeProviderForOtherArguments, DescribeWiringWithoutProviderFor,
 };
