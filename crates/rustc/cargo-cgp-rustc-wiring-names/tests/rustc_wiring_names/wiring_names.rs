@@ -205,14 +205,21 @@ fn the_entries_of_one_macro_share_a_place() {
     );
 }
 
-// Property: another entry counts when it has the component as its key for the same type with the
-//   same arguments. A key that does not resolve, one in a path, and a joined namespace do not.
+// Property: another entry counts when it has the component as its key, or an alias of it, for the
+//   same type with the same arguments. A key that does not resolve, one in a path, one that is an
+//   alias of another type, and a joined namespace do not.
 #[test]
 fn another_entry_wires_the_same_key_for_the_same_type() {
     let items = "use cgp::prelude::*;
         use shop::{GreeterComponent, GreetHello};
         pub struct Twice;
         delegate_components! { Twice { GreeterComponent: GreetHello, Missing: GreetHello } }
+        pub type Salute = GreeterComponent;
+        pub type Number = u8;
+        pub struct Aliased;
+        delegate_components! { Aliased { Salute: GreetHello, Missing: GreetHello } }
+        pub struct Counted;
+        delegate_components! { Counted { Number: GreetHello, Missing: GreetHello } }
         pub struct Once;
         delegate_components! { Once { Missing: GreetHello } }
         pub struct Path;
@@ -227,6 +234,8 @@ fn another_entry_wires_the_same_key_for_the_same_type() {
         let greeter = definition_of(cx.tcx, "shop::GreeterComponent");
         for (context, expected) in [
             ("Twice", true),
+            ("Aliased", true),
+            ("Counted", false),
             ("Once", false),
             ("Path", false),
             ("Joined", false),

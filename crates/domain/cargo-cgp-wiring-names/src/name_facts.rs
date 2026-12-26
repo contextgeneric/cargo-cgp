@@ -138,8 +138,9 @@ pub trait CanListNameSlots {
 #[use_type(HasDefIdType.DefId)]
 pub trait CanFindOtherEntry {
     /// Whether another entry than the one of the impl `impl_did` has the key `item`, in the wiring
-    /// of the same type with the same arguments. An entry that this crate does not write out for
-    /// the key, such as a joined namespace, does not count.
+    /// of the same type with the same arguments. An entry that names the key by a type alias
+    /// counts. One that this crate does not write out for the key, such as a joined namespace,
+    /// does not.
     ///
     /// Precondition: `impl_did` is the impl of a wiring entry of this crate.
     fn has_other_entry(&self, impl_did: DefId, item: DefId) -> bool;

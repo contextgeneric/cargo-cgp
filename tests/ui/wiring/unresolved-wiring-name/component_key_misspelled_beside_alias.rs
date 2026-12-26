@@ -3,13 +3,12 @@
 //!
 //! The misspelled key is `[CGP-E042]`. The entry `Salute: UseContext` wires `GreeterComponent`, and
 //! makes the call of `greet` a cycle of its own, which the key beside it does not explain. The tool
-//! does not see that the alias is the key, so it drops the cycle's error, which shows only once
-//! the misspelled key is corrected.
+//! therefore keeps the `[CGP-E020]`.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 
-//@quality: usability
-//@codes: CGP-E042
+//@quality: acceptable
+//@codes: CGP-E020 CGP-E042
 
 use cgp::core::component::UseContext;
 use cgp::prelude::*;

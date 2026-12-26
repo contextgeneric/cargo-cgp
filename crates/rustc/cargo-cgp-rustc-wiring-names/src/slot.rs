@@ -72,7 +72,8 @@ pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcF
     slots
 }
 
-/// Whether an entry of the crate other than `impl_did` has the key `item`, for the same type.
+/// Whether an entry of the crate other than `impl_did` has the key `item`, also by an alias of it,
+/// for the same type.
 pub fn has_other_entry(tcx: TyCtxt<'_>, impl_did: DefId, item: DefId) -> bool {
     let table = |did: DefId| tcx.type_of(did).instantiate_identity().skip_norm_wip();
     local_trait_impls(tcx).any(|local| {
@@ -84,9 +85,22 @@ pub fn has_other_entry(tcx: TyCtxt<'_>, impl_did: DefId, item: DefId) -> bool {
             .of_trait
             .and_then(|header| wiring_key(tcx, &header.trait_ref));
         other != impl_did
-            && key.is_some_and(|key| entry_key(key).item == Some(item))
+            && key.is_some_and(|key| {
+                let named = entry_key(key).item;
+                named.is_some_and(|named| behind_alias(tcx, named) == item)
+            })
             && table(other) == table(impl_did)
     })
+}
+
+/// The struct or enum that the type alias `item` stands for, or `item` itself when it is no alias
+/// or stands for another kind of type.
+fn behind_alias(tcx: TyCtxt<'_>, item: DefId) -> DefId {
+    if tcx.def_kind(item) != DefKind::TyAlias {
+        return item;
+    }
+    let ty = tcx.type_of(item).instantiate_identity().skip_norm_wip();
+    ty.ty_adt_def().map_or(item, |def| def.did())
 }
 
 /// Whether `ty` is a path that resolves to nothing.
