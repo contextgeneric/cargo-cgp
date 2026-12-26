@@ -1,23 +1,23 @@
-error[E0271]: [CGP-E005] associated type `Value` of `ValueGetter` on `CopyField` is `i32`, but `f64` is required
-  --> src/main.rs:71:9
+error[E0271]: [CGP-E004] field `height` on `Square` has type `i32`, but `f64` is required
+  --> src/main.rs:70:9
    |
-71 |         HeightReaderComponent,
+70 |         HeightReaderComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^
    |
    = note: this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanReadHeight` for context `Square`
              └─ [CGP-E102] provider trait impl `HeightReader` with context `Square` for provider `ReadHeight`
-               └─ [CGP-E116] associated type `Value` of `ValueGetter` on `CopyField` is `i32`, but `f64` is required
+               └─ [CGP-E112] field `height` on `Square` has type `i32`, but `f64` is required
 
-error[E0271]: [CGP-E004] field `width` on `Square` has type `_`, but `f64` is required
-  --> src/main.rs:72:9
+error[E0271]: [CGP-E004] field `width` on `Square` has type `i32`, but `f64` is required
+  --> src/main.rs:71:9
    |
-72 |         WidthReaderComponent,
+71 |         WidthReaderComponent,
    |         ^^^^^^^^^^^^^^^^^^^^
    |
    = note: this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanReadWidth` for context `Square`
              └─ [CGP-E102] provider trait impl `WidthReader` with context `Square` for provider `ReadWidth`
-               └─ [CGP-E112] field `width` on `Square` has type `_`, but `f64` is required
+               └─ [CGP-E112] field `width` on `Square` has type `i32`, but `f64` is required
 
 For more information about this error, try `rustc --explain E0271`.

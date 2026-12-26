@@ -9,9 +9,13 @@ use cargo_cgp_fields::{
 use super::fact_cx::TestTy::{self, Builder, Index, Named, Symbol};
 use super::fact_cx::{TestBound, TestFactCx};
 
+/// The type of a field as its owner gives it, which each program below settles or leaves open.
+pub const GIVEN: TestTy = Named("<App as HasField>::Value");
+
 /// A program where `App` has the field `first_name`, and derives `HasField`.
 fn program() -> TestFactCx {
     TestFactCx {
+        settled: vec![(GIVEN, Named("String"))],
         fields: vec![("App", "first_name", Named("String"))],
         derived: vec!["App"],
         ..TestFactCx::default()
@@ -173,13 +177,13 @@ pub fn requiring(bound: TestBound, expected: TestTy) -> ProjectionMismatch<TestF
         trait_did: bound.trait_name,
         owner: bound.ty,
         assoc_did: "Value",
-        alias: Named("<App as HasField>::Value"),
+        alias: GIVEN,
         expected,
     }
 }
 
 // Property: with a mismatch, the cause names the type that the struct declares and the required
-//   one. A builder's field is named on its struct, and a field that is not declared has no type.
+//   one. A builder's field is named on its struct.
 #[test]
 fn a_mismatch_names_both_types_on_the_struct() {
     let cx = program();
@@ -193,8 +197,52 @@ fn a_mismatch_names_both_types_on_the_struct() {
     for owner in [Named("App"), Builder("App")] {
         assert_eq!(mismatched(&cx, owner, "first_name", Named("u8")), cause);
     }
-    let undeclared = mismatched(&cx, Named("App"), "age", Named("u8"));
-    assert_eq!(undeclared.actual, "_");
+}
+
+// Property: the postconditions of `field_type_mismatch`: the first type on the way that declares
+//   the field with the type that is given, then `App` with that type. Without a type that is given,
+//   the first declaration counts, and a field without one has no type.
+#[test]
+fn a_mismatch_is_on_the_type_that_declares_what_is_given() {
+    let string_of = |owner| (owner, "title", Named("String"));
+    let own = ("App", "title", Named("u8"));
+    let unit = ("Inner", "title", Named("Unit"));
+    let given = Some(Named("String"));
+    let cases = [
+        (
+            vec![string_of("App"), string_of("Inner")],
+            given,
+            ("App", "String"),
+        ),
+        (
+            vec![string_of("Inner"), string_of("Core")],
+            given,
+            ("Inner", "String"),
+        ),
+        (vec![own, string_of("Core")], given, ("Core", "String")),
+        (vec![own, unit], given, ("Inner", "Unit")),
+        (vec![own], given, ("App", "String")),
+        (vec![], given, ("App", "String")),
+        (vec![own, string_of("Inner")], None, ("App", "u8")),
+        (vec![], None, ("App", "_")),
+    ];
+    for (fields, given, expected) in cases {
+        let mut settled = vec![(Named("Unit"), Named("String"))];
+        settled.extend(given.map(|given| (GIVEN, given)));
+        let cx = TestFactCx {
+            open: given.map_or(vec![GIVEN], |_| Vec::new()),
+            derefs: vec![
+                (Named("App"), Named("Inner")),
+                (Named("Inner"), Named("Core")),
+            ],
+            fields,
+            settled,
+            ..TestFactCx::default()
+        };
+        let found = mismatched(&cx, Named("App"), "title", Named("u16"));
+        let found = (&found.owner[..], &found.actual[..]);
+        assert_eq!(found, expected, "{:?} with {given:?}", cx.fields);
+    }
 }
 
 // Property: a required type that names an associated type keeps that form, with the type that it
@@ -203,7 +251,7 @@ fn a_mismatch_names_both_types_on_the_struct() {
 fn a_required_type_has_its_resolved_form_beside_it() {
     let unit = Named("<App as HasUnitType>::Unit");
     let mut cx = program();
-    cx.settled = vec![(unit, Named("u64"))];
+    cx.settled.push((unit, Named("u64")));
     let resolved = mismatched(&cx, Named("App"), "first_name", unit);
     assert_eq!(resolved.expected, "<App as HasUnitType>::Unit");
     assert_eq!(resolved.expected_normalized.as_deref(), Some("u64"));
@@ -220,6 +268,7 @@ fn a_required_type_has_its_resolved_form_beside_it() {
 fn a_position_names_a_field_that_is_there() {
     let mut cx = program();
     cx.fields.push(("Pair", "1", Named("u32")));
+    cx.settled = vec![(GIVEN, Named("u32"))];
     let cause_of = |bound, is_mismatch: bool| {
         let mismatch = is_mismatch.then(|| requiring(bound, Named("u64")));
         cx.field_cause(bound, Some(PARENT), mismatch.as_ref())

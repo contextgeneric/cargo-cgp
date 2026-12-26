@@ -9,8 +9,8 @@ use cgp::prelude::*;
 
 use crate::type_mismatch::CanNameFieldTypeMismatch;
 use crate::{
-    CanFindFieldIssue, CanFindFieldOwner, CanNameTupleIndex, CanReadFieldType,
-    CanReadRequiredFieldType, CanRecognizeNamedFields, Field, FieldFix, FieldIssue, FieldLeaf,
+    CanFindFieldIssue, CanNameTupleIndex, CanReadRequiredFieldType, CanRecognizeNamedFields, Field,
+    FieldFix, FieldIssue, FieldLeaf,
 };
 
 /// The cause that the requirement `bound` on a field is, under the obligation `parent`. With a
@@ -22,8 +22,8 @@ use crate::{
 ///
 /// Postcondition:
 ///
-/// - With a `mismatch`, the cause names the type that the struct declares for the field, or `_`
-///   where it declares none. On a builder, it names the struct that the builder builds.
+/// - With a `mismatch`, the cause is on the struct that declares the field, as
+///   `field_type_mismatch` finds it.
 /// - Without one, the cause has the issue of [`field_issue`]. Only a field that is missing has
 ///   facts for its `help`s. Adding it is confirmed to help exactly when the struct declares its
 ///   fields by name, and has an impl of `HasField` for another one.
@@ -38,8 +38,6 @@ use crate::{
     CanReadFieldBound,
     CanDecodeSymbol,
     CanNameMember,
-    CanFindFieldOwner,
-    CanReadFieldType,
     CanNameFieldTypeMismatch,
     CanFindFieldIssue,
     CanRecognizeNamedFields,
@@ -67,14 +65,8 @@ pub fn field_cause(
     } = self.field_bound(bound)?;
     if let Some(mismatch) = mismatch {
         let name = self.member_name(tag)?;
-        let owner = self.field_owner(owner);
-        let actual = self.field_type(owner, &name);
-        return Some(FieldLeaf::FieldTypeMismatch(self.field_type_mismatch(
-            owner,
-            name,
-            actual,
-            mismatch.expected,
-        )));
+        let cause = self.field_type_mismatch(owner, name, mismatch);
+        return Some(FieldLeaf::FieldTypeMismatch(cause));
     }
     let name = self.decode_symbol(tag)?;
     let issue = self.field_issue(owner, &name);

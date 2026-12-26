@@ -3,12 +3,12 @@
 //!
 //! `Rectangle` dereferences to `Size`, which declares `height` and `width` as an `i32`.
 //! `ReadHeight` reads the first by value as an `f64`, and `ReadWidth` the second by reference. The
-//! tool names the getter `CopyField` for the first. For the second, it takes the type `u8` of the
-//! `width` that `Rectangle` declares itself, which nothing reads. Neither message names `Size`.
+//! tool names both fields on `Size`, which gives them. `Rectangle` declares a `width` of its own, a
+//! `u8` that nothing reads, so the message on `width` does not name it.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//@quality: usability
-//@codes: CGP-E004 CGP-E005 CGP-E101 CGP-E102 CGP-E112 CGP-E116
+//@quality: acceptable
+//@codes: CGP-E004 CGP-E101 CGP-E102 CGP-E112
 
 use core::ops::Deref;
 

@@ -4,8 +4,7 @@
 //!
 //! `Square` gives `height` and `width` from its `side`, as an `i32`. `ReadHeight` reads the first
 //! by value as an `f64`, and `ReadWidth` the second by reference. The struct declares neither
-//! field. The tool names the getter `CopyField` for the first, and says that the second has the
-//! type `_`.
+//! field, so the tool names both on `Square`, with the type that the impls give.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
