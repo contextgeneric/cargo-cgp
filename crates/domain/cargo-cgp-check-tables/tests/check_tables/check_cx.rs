@@ -5,8 +5,7 @@ use cargo_cgp_check_tables::{
     CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
     CheckImplReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
     ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
-    RepeatedWiringRecognizer, RepeatedWiringRecognizerComponent, TableCheckRecognizer,
-    TableCheckRecognizerComponent,
+    RepeatedWiringRecognizer, RepeatedWiringRecognizerComponent,
 };
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
@@ -34,8 +33,6 @@ pub struct PlacedImpl {
     pub trait_did: &'static str,
     /// The check that it stands for, when it is one.
     pub check: Option<CheckImpl<CheckCx>>,
-    /// Whether a check macro of CGP's wrote it.
-    pub is_of_table: bool,
 }
 
 /// What the compiler says of a program with one check that fails, and with conflicting impls. A
@@ -44,8 +41,6 @@ pub struct PlacedImpl {
 pub struct CheckCx {
     /// The impl of the check, which stands at [`ENTRY`].
     pub check: CheckImpl<CheckCx>,
-    /// Whether a check macro of CGP's wrote that impl.
-    pub is_check_of_table: bool,
     /// The checks that stand at [`ENTRY`] after it.
     pub beside: Vec<PlacedImpl>,
     /// The components, by their keys.
@@ -85,7 +80,6 @@ pub fn table_check(
             form: Some(CheckForm::CheckComponents),
             times: 2,
         }),
-        is_of_table: true,
     }
 }
 
@@ -98,7 +92,6 @@ pub fn hand_check(
 ) -> PlacedImpl {
     let mut found = table_check(impl_did, context, component, None);
     found.check.as_mut().expect("a check").form = None;
-    found.is_of_table = false;
     found
 }
 
@@ -114,7 +107,6 @@ pub fn unit_check(passing: &[&'static str]) -> CheckCx {
             form: Some(CheckForm::CheckComponents),
             times: 2,
         },
-        is_check_of_table: true,
         beside: Vec::new(),
         keys: vec!["shop::ShowerComponent"],
         associated: Vec::new(),
@@ -284,24 +276,6 @@ impl CheckImplReader {
     }
 }
 
-#[cgp_impl(AnswerFromProgram)]
-#[use_type(HasDefIdType.{DefId = &'static str}, HasCheckImplType.{open CheckImpl})]
-impl TableCheckRecognizer {
-    fn is_table_check(
-        &self,
-        #[implicit] check: &CheckImpl,
-        #[implicit] is_check_of_table: &bool,
-        #[implicit] beside: &Vec<PlacedImpl>,
-        #[implicit] placed: &Vec<PlacedImpl>,
-        #[implicit] earlier: &Vec<PlacedImpl>,
-        impl_did: DefId,
-    ) -> bool {
-        let mut named = placed.iter().chain(earlier).chain(beside);
-        (check.impl_did == impl_did && *is_check_of_table)
-            || named.any(|found| found.impl_did == impl_did && found.is_of_table)
-    }
-}
-
 /// A definition is its own name, after the last `::` of its path.
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
@@ -345,7 +319,6 @@ delegate_components! {
             ByteRangeReaderComponent,
             LocalImplListerComponent,
             CheckImplReaderComponent,
-            TableCheckRecognizerComponent,
             RepeatedWiringRecognizerComponent,
             ItemNamerComponent,
             LifetimeTyPrinterComponent,

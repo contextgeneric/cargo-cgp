@@ -109,17 +109,6 @@ pub trait CanReadCheckImpl {
     fn check_impl_of(&self, impl_did: DefId) -> Option<CheckImpl>;
 }
 
-/// Telling a check of a table from one that the program writes.
-#[cgp_component(TableCheckRecognizer)]
-#[use_type(HasDefIdType.DefId)]
-pub trait CanRecognizeTableCheck {
-    /// Whether `check_components!` or `delegate_and_check_components!` wrote the impl `impl_did`,
-    /// also where a macro of the program calls it. The macro is known by its definition, so an
-    /// import under another name changes nothing, and a program's own macro of the same name does
-    /// not count.
-    fn is_table_check(&self, impl_did: DefId) -> bool;
-}
-
 /// Telling whether the wiring of an entry conflicts with itself.
 #[cgp_component(RepeatedWiringRecognizer)]
 #[use_type(HasDefIdType.DefId)]

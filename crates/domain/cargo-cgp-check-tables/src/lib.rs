@@ -17,12 +17,11 @@ mod unit_parameters_stage;
 
 pub use check_facts::{
     CanFindCheckImpls, CanListPassingParams, CanReadCheckImpl, CanReadCheckMacro,
-    CanRecognizeParameterizedComponent, CanRecognizeRepeatedWiring, CanRecognizeTableCheck,
-    CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
-    CheckImplReaderComponent, CheckMacroReader, CheckMacroReaderComponent, HasCheckImplType,
-    ParameterizedComponentRecognizer, ParameterizedComponentRecognizerComponent,
-    PassingParamsLister, PassingParamsListerComponent, RepeatedWiringRecognizer,
-    RepeatedWiringRecognizerComponent, TableCheckRecognizer, TableCheckRecognizerComponent,
+    CanRecognizeParameterizedComponent, CanRecognizeRepeatedWiring, CheckImpl, CheckImplFinder,
+    CheckImplFinderComponent, CheckImplReader, CheckImplReaderComponent, CheckMacroReader,
+    CheckMacroReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
+    ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
+    RepeatedWiringRecognizer, RepeatedWiringRecognizerComponent,
 };
 pub use check_tables::{
     CheckAtUnitParameters, CheckConflict, CheckForm, CheckMistake, CheckOfNonComponent,

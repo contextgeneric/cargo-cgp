@@ -11,7 +11,7 @@ use cargo_cgp_body_mistakes::{
 use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputTraitListerComponent};
 use cargo_cgp_check_tables::{
     CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
-    PassingParamsListerComponent, RepeatedWiringRecognizerComponent, TableCheckRecognizerComponent,
+    PassingParamsListerComponent, RepeatedWiringRecognizerComponent,
 };
 use cargo_cgp_dispatch_overlaps::WalkBoundRecognizerComponent;
 use cargo_cgp_entry_generics::{
@@ -31,7 +31,7 @@ use cargo_cgp_rustc_body_mistakes::{
 use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
 use cargo_cgp_rustc_check_tables::{
     CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy, MatchProviderImpls,
-    ReadCheckSupertrait, RecognizeCheckMacroDefinition,
+    ReadCheckSupertrait,
 };
 use cargo_cgp_rustc_dispatch_overlaps::ReadWalkClauses;
 use cargo_cgp_rustc_entry_generics::{
@@ -103,7 +103,6 @@ delegate_components! {
         ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
         PassingParamsListerComponent: MatchProviderImpls,
         CheckImplReaderComponent: ReadCheckSupertrait,
-        TableCheckRecognizerComponent: RecognizeCheckMacroDefinition,
         RepeatedWiringRecognizerComponent: CountEntriesOfCheck,
         ParamImplListerComponent: ListImplsDeclaringParam,
         ParamBoundListerComponent: ReadParamBounds,
@@ -179,7 +178,6 @@ check_components! {
         ParameterizedComponentRecognizerComponent,
         PassingParamsListerComponent,
         CheckImplReaderComponent,
-        TableCheckRecognizerComponent,
         RepeatedWiringRecognizerComponent,
         ParamImplListerComponent,
         ParamBoundListerComponent,

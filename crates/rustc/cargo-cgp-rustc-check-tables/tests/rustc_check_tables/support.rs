@@ -2,7 +2,7 @@
 
 use cargo_cgp_check_tables::{
     CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
-    PassingParamsListerComponent, RepeatedWiringRecognizerComponent, TableCheckRecognizerComponent,
+    PassingParamsListerComponent, RepeatedWiringRecognizerComponent,
 };
 use cargo_cgp_facts::{
     DefIdTypeProviderComponent, OwnNameTyPrinterComponent, SourceTextReaderComponent,
@@ -10,7 +10,7 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_rustc_check_tables::{
     CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy, MatchProviderImpls,
-    ReadCheckSupertrait, RecognizeCheckMacroDefinition,
+    ReadCheckSupertrait,
 };
 use cargo_cgp_rustc_handle::ReadSourceMap;
 use cargo_cgp_rustc_keys::PrintTyTrimmed;
@@ -39,7 +39,6 @@ delegate_components! {
         PassingParamsListerComponent: MatchProviderImpls,
         SourceTextReaderComponent: ReadSourceMap,
         RepeatedWiringRecognizerComponent: CountEntriesOfCheck,
-        TableCheckRecognizerComponent: RecognizeCheckMacroDefinition,
     }
 }
 

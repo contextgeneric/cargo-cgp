@@ -7,7 +7,7 @@ use cargo_cgp_check_tables::{
     CheckImplReaderComponent, CheckMacroReader, CheckMacroReaderComponent, HasCheckImplType,
     ParameterizedComponentRecognizer, ParameterizedComponentRecognizerComponent,
     PassingParamsLister, PassingParamsListerComponent, RepeatedWiringRecognizer,
-    RepeatedWiringRecognizerComponent, TableCheckRecognizer, TableCheckRecognizerComponent,
+    RepeatedWiringRecognizerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
@@ -87,7 +87,7 @@ fn read_check<'tcx>(
     // A repeated entry gives an equal impl, whose parameters have the same names and places.
     let repeats = tcx
         .all_impls(checked.def_id)
-        .filter(|&other| trait_ref(other) == checked && is_table_check(tcx, other));
+        .filter(|&other| trait_ref(other) == checked && table_macro_of(tcx, other).is_some());
     // The args are `[Context, Component, Params]`.
     let params = can_use.args.type_at(2);
     Some(CheckImpl::<RustcFactTypes<'tcx>> {
@@ -98,21 +98,6 @@ fn read_check<'tcx>(
         form: table_macro_of(tcx, impl_did),
         times: repeats.count(),
     })
-}
-
-/// Reads the definition of each macro that the span of the impl comes from.
-#[cgp_impl(new RecognizeCheckMacroDefinition)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(HasDefIdType.{DefId = DefId})]
-impl<'tcx> TableCheckRecognizer {
-    fn is_table_check(&self, impl_did: DefId) -> bool {
-        is_table_check(self.tcx(), impl_did)
-    }
-}
-
-/// Whether one of CGP's check macros wrote the impl `impl_did`.
-fn is_table_check(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
-    table_macro_of(tcx, impl_did).is_some()
 }
 
 /// The check macro of CGP's that wrote the impl `impl_did`, known by the macro's definition.

@@ -7,9 +7,7 @@ use cargo_cgp_facts::{
 };
 use cgp::prelude::*;
 
-use crate::{
-    CanFindCheckImpls, CanRecognizeTableCheck, CheckImpl, CheckOfNonComponent, HasCheckImplType,
-};
+use crate::{CanFindCheckImpls, CheckImpl, CheckOfNonComponent, HasCheckImplType};
 
 /// The entry of a check table at `caret` that names a type which is no component's key, or `None`
 /// when the failed check there is no such entry, which leaves the diagnostic to the later stages.
@@ -28,7 +26,6 @@ use crate::{
 #[cgp_fn]
 #[uses(
     CanFindCheckImpls,
-    CanRecognizeTableCheck,
     CanResolveProjection,
     CanFindKeyedTrait,
     CanPrintTyByOwnName
@@ -38,9 +35,7 @@ pub fn classify_check_of_non_component(&self, caret: Span) -> Option<CheckOfNonC
     let checks: Vec<CheckImpl> = self.check_impls_at(caret);
     let first = checks.first()?;
     let is_one_mistake = checks.iter().all(|check| {
-        check.component == first.component
-            && check.context == first.context
-            && self.is_table_check(check.impl_did)
+        check.component == first.component && check.context == first.context && check.form.is_some()
     });
     if !is_one_mistake {
         return None;

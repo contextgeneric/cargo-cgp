@@ -5,8 +5,7 @@
 
 use cargo_cgp_check_tables::{
     CanFindCheckImpls as _, CanListPassingParams as _, CanReadCheckImpl as _,
-    CanRecognizeParameterizedComponent as _, CanRecognizeRepeatedWiring as _,
-    CanRecognizeTableCheck as _, CheckForm, CheckImpl,
+    CanRecognizeParameterizedComponent as _, CanRecognizeRepeatedWiring as _, CheckForm, CheckImpl,
 };
 use cargo_cgp_facts::{CanPrintTyByOwnName as _, CanReadSourceText as _};
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
@@ -430,15 +429,8 @@ fn a_check_of_a_table_is_known_by_its_macro() {
             let check = checks
                 .find(|check| cx.print_ty_by_own_name(check.context) == context)
                 .expect("the trait has a check of the context");
-            let is_table_check = cx.is_table_check(check.impl_did);
-            assert_eq!(
-                is_table_check,
-                expected.is_some(),
-                "`{check_trait}` for `{context}`"
-            );
             assert_eq!(check.form, expected, "`{check_trait}` for `{context}`");
         }
-        assert!(!cx.is_table_check(impl_of(cx, "DelegateComponent")));
     });
 }
 

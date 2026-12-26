@@ -193,7 +193,6 @@ fn the_first_of_equal_checks_at_the_caret_decides() {
         impl_did: "an impl",
         trait_did: "a trait",
         check: None,
-        is_of_table: true,
     };
     let another = || table_check("another", "Mall", "PricerComponent", Some("u8"));
     let by_hand = || hand_check("by hand", "Mall", "PricerComponent");

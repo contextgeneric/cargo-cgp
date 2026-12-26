@@ -20,19 +20,17 @@ fn mistake() -> Option<CheckOfNonComponent> {
 }
 
 // Property: a mistake is read exactly when the caret is on a check, a check macro of CGP's wrote
-//   it, and no component has its key. The macro counts under any name, so the form of the check
-//   changes nothing, and neither does the parameter that the entry names.
+//   it, and no component has its key. The parameter that the entry names changes nothing.
 #[test]
 fn a_mistake_is_read_only_with_each_of_its_signs() {
-    for signs in 0..32_u32 {
-        let [on_check, is_of_table, is_key, has_form, has_params] =
-            [0, 1, 2, 3, 4].map(|place| signs & (1 << place) != 0);
+    for signs in 0..16_u32 {
+        let [on_check, is_of_table, is_key, has_params] =
+            [0, 1, 2, 3].map(|place| signs & (1 << place) != 0);
         let mut program = program();
-        program.is_check_of_table = is_of_table;
         if is_key {
             program.keys.push("shop::NotAKey");
         }
-        if !has_form {
+        if !is_of_table {
             program.check.form = None;
         }
         program.check.params = has_params.then_some("u8");
@@ -45,8 +43,8 @@ fn a_mistake_is_read_only_with_each_of_its_signs() {
         assert_eq!(
             program.classify_check_of_non_component(caret),
             expected,
-            "on a check: {on_check}, of a table: {is_of_table}, a key: {is_key}, a form: \
-             {has_form}, parameters: {has_params}"
+            "on a check: {on_check}, of a table: {is_of_table}, a key: {is_key}, \
+             parameters: {has_params}"
         );
     }
 }
