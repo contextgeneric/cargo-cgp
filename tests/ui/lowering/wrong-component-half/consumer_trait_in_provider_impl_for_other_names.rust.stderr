@@ -1,0 +1,159 @@
+error[E0425]: cannot find type `CanShowComponent` in this scope
+  --> src/main.rs:24:6
+   |
+24 | impl CanShow<Symbol!("name")> {
+   |      ^^^^^^^ not found in this scope
+   |
+note: similarly named struct `ShowerComponent` defined here
+  --> src/main.rs:16:17
+   |
+16 | #[cgp_component(Shower)]
+   |                 ^^^^^^
+help: a struct with a similar name exists
+   |
+24 - impl CanShow<Symbol!("name")> {
+24 + impl ShowerComponent<Symbol!("name")> {
+   |
+
+error[E0425]: cannot find type `CanShowComponent` in this scope
+  --> src/main.rs:46:6
+   |
+46 | impl CanShow<Index<0>> {
+   |      ^^^^^^^ not found in this scope
+   |
+note: similarly named struct `ShowerComponent` defined here
+  --> src/main.rs:16:17
+   |
+16 | #[cgp_component(Shower)]
+   |                 ^^^^^^
+help: a struct with a similar name exists
+   |
+46 - impl CanShow<Index<0>> {
+46 + impl ShowerComponent<Index<0>> {
+   |
+
+error[E0425]: cannot find type `CanShowComponent` in this scope
+  --> src/main.rs:65:6
+   |
+65 | impl CanShow<Number> {
+   |      ^^^^^^^ not found in this scope
+   |
+note: similarly named struct `ShowerComponent` defined here
+  --> src/main.rs:16:17
+   |
+16 | #[cgp_component(Shower)]
+   |                 ^^^^^^
+help: a struct with a similar name exists
+   |
+65 - impl CanShow<Number> {
+65 + impl ShowerComponent<Number> {
+   |
+
+error[E0107]: trait takes 1 generic argument but 2 generic arguments were supplied
+  --> src/main.rs:24:6
+   |
+24 | impl CanShow<Symbol!("name")> {
+   |      ^^^^^^^ expected 1 generic argument
+   |
+note: trait defined here, with 1 generic parameter: `T`
+  --> src/main.rs:17:11
+   |
+17 | pub trait CanShow<T> {
+   |           ^^^^^^^ -
+
+error[E0107]: trait takes 1 generic argument but 2 generic arguments were supplied
+  --> src/main.rs:46:6
+   |
+46 | impl CanShow<Index<0>> {
+   |      ^^^^^^^ expected 1 generic argument
+   |
+note: trait defined here, with 1 generic parameter: `T`
+  --> src/main.rs:17:11
+   |
+17 | pub trait CanShow<T> {
+   |           ^^^^^^^ -
+
+error[E0107]: trait takes 1 generic argument but 2 generic arguments were supplied
+  --> src/main.rs:65:6
+   |
+65 | impl CanShow<Number> {
+   |      ^^^^^^^ expected 1 generic argument
+   |
+note: trait defined here, with 1 generic parameter: `T`
+  --> src/main.rs:17:11
+   |
+17 | pub trait CanShow<T> {
+   |           ^^^^^^^ -
+
+error[E0277]: the trait bound `ShowName: IsProviderFor<ShowerComponent, App, Symbol<4, _>>` is not satisfied
+  --> src/main.rs:40:13
+   |
+40 |             Symbol!("nama"),
+   |             ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, cgp::macro_prelude::Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `ShowName`
+  --> src/main.rs:23:16
+   |
+23 | #[cgp_impl(new ShowName)]
+   |                ^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent, Symbol<4, Chars<..>>>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:36:1
+   |
+36 | / check_components! {
+37 | |     App {
+38 | |         ShowerComponent: [
+39 | |             Symbol!("name"),
+...  |
+43 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowFirst: IsProviderFor<ShowerComponent, Shop, cgp::macro_prelude::Index<1>>` is not satisfied
+  --> src/main.rs:60:37
+   |
+60 |         ShowerComponent: [Index<0>, Index<1>],
+   |                                     ^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, Shop, cgp::macro_prelude::Index<1>>` is not implemented for `ShowFirst`
+  --> src/main.rs:45:16
+   |
+45 | #[cgp_impl(new ShowFirst)]
+   |                ^^^^^^^^^
+   = note: required for `Shop` to implement `CanUseComponent<ShowerComponent, cgp::macro_prelude::Index<1>>`
+note: required by a bound in `__CheckShop`
+  --> src/main.rs:58:1
+   |
+58 | / check_components! {
+59 | |     Shop {
+60 | |         ShowerComponent: [Index<0>, Index<1>],
+61 | |     }
+62 | | }
+   | |_^ required by this bound in `__CheckShop`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowNumber: IsProviderFor<ShowerComponent, Robot, u16>` is not satisfied
+  --> src/main.rs:79:32
+   |
+79 |         ShowerComponent: [u32, u16],
+   |                                ^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, Robot, u16>` is not implemented for `ShowNumber`
+  --> src/main.rs:64:16
+   |
+64 | #[cgp_impl(new ShowNumber)]
+   |                ^^^^^^^^^^
+   = note: required for `Robot` to implement `CanUseComponent<ShowerComponent, u16>`
+note: required by a bound in `__CheckRobot`
+  --> src/main.rs:77:1
+   |
+77 | / check_components! {
+78 | |     Robot {
+79 | |         ShowerComponent: [u32, u16],
+80 | |     }
+81 | | }
+   | |_^ required by this bound in `__CheckRobot`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0107, E0277, E0425.
+For more information about an error, try `rustc --explain E0107`.
