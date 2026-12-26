@@ -7,7 +7,7 @@ use cargo_cgp_providers::{
     ProviderRequirementReader, ProviderRequirementReaderComponent, WrittenDelegateReader,
     WrittenDelegateReaderComponent,
 };
-use cargo_cgp_rustc_handle::{HasTcx, find_cgp_trait, is_cgp_item};
+use cargo_cgp_rustc_handle::{HasTcx, find_cgp_trait, is_cgp_item, trait_ref_outside_binder};
 use cargo_cgp_rustc_wiring_entries::impl_delegate_type;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty};
@@ -23,7 +23,7 @@ use rustc_span::def_id::DefId;
 impl<'tcx> ProviderRequirementReader {
     fn provider_requirement(&self, requirement: Obligation) -> Option<(Ty, Ty)> {
         let tcx = self.tcx();
-        let trait_ref = requirement.skip_binder().trait_ref;
+        let trait_ref = trait_ref_outside_binder(tcx, requirement);
         is_cgp_item(
             tcx,
             trait_ref.def_id,

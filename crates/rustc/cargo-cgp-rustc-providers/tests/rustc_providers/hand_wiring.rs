@@ -65,3 +65,36 @@ fn a_component_wired_by_the_macro_is_no_cause() {
     let wired = ("IsProviderFor", "(App, WaverComponent, App, ())");
     check_cause(&[wired], None);
 }
+
+// Property: a requirement on a context over every lifetime is one on the context, whose lifetimes
+//   are erased.
+// Concern: the requirement names its lifetime by its own `for<'a>`, so its type would differ from
+//   the context.
+// Handled: the reader erases that lifetime with the others.
+#[test]
+fn a_requirement_over_every_lifetime_is_on_the_context() {
+    let items = "use cgp::core::component::{DelegateComponent, IsProviderFor};\n\
+                 #[cgp_component(Greeter)]\n\
+                 pub trait CanGreet { fn greet(&self); }\n\
+                 pub struct Hello;\n\
+                 pub struct View<'a>(pub &'a str);\n\
+                 impl<'a> DelegateComponent<GreeterComponent> for View<'a> { type Delegate = Hello; }\n\
+                 pub trait IsServed {}\n\
+                 impl<T> IsServed for T\n\
+                 where for<'a> View<'a>: IsProviderFor<GreeterComponent, View<'a>, ()> {}";
+    with_subject(items, "Subject = View<'static>", |cx, view, _| {
+        let tcx = cx.tcx;
+        let served = tcx.all_impls(trait_named(tcx, "IsServed"));
+        let requirement = served
+            .flat_map(|impl_did| tcx.clauses_of(impl_did).clauses)
+            .filter_map(|(clause, _)| clause.as_trait_clause())
+            .find(|clause| clause.def_id() == trait_named(tcx, "IsProviderFor"))
+            .expect("the impl has the bound");
+        let context = tcx.erase_and_anonymize_regions(view);
+        let found =
+            with_forced_trimmed_paths!(cx.wiring_without_provider_for(&[requirement], context));
+        let found = found.expect("the entry is written by hand");
+        assert_eq!(found.component, "GreeterComponent");
+        assert_eq!(found.delegate.as_deref(), Some("Hello"));
+    });
+}
