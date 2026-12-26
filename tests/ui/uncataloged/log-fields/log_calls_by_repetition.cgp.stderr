@@ -1,0 +1,95 @@
+error[E0277]: the trait bound `Shop: LogValue` is not satisfied
+  --> src/main.rs:28:25
+   |
+22 |   macro_rules! log_each {
+...
+28 |                   log_info!(id = id, $key = value; "each");
+   |                           ^ unsatisfied trait bound
+...
+34 | / log_each! {
+35 | |     log_port: port, u16;
+36 | |     log_user: user, User;
+37 | |     log_shop: shop, Shop;
+38 | | }
+   | |_- in this macro invocation
+   |
+help: the trait `LogValue` is not implemented for `Shop`
+  --> src/main.rs:20:1
+   |
+20 | pub struct Shop;
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&Shop` to implement `LogValue`
+   = note: required because it appears within the type `&Shop`
+   = note: required for the cast from `&&Shop` to `&dyn LogValue`
+
+error[E0277]: the trait bound `User: LogValue` is not satisfied
+  --> src/main.rs:28:25
+   |
+22 |   macro_rules! log_each {
+...
+28 |                   log_info!(id = id, $key = value; "each");
+   |                           ^ unsatisfied trait bound
+...
+34 | / log_each! {
+35 | |     log_port: port, u16;
+36 | |     log_user: user, User;
+37 | |     log_shop: shop, Shop;
+38 | | }
+   | |_- in this macro invocation
+   |
+help: the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:17:1
+   |
+17 | pub struct User;
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&User` to implement `LogValue`
+   = note: required because it appears within the type `&User`
+   = note: required for the cast from `&&User` to `&dyn LogValue`
+
+error[E0277]: [CGP-E083] the log field `branch` has the type `Shop`, which is not a `LogValue`
+  --> src/main.rs:45:21
+   |
+40 | macro_rules! log_one {
+...
+45 |             log_info!($key = value; "one");
+   |                     ^
+...
+51 | log_one!(log_branch, branch, Shop);
+   | ---------------------------------- in this macro invocation
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?branch`
+
+error[E0277]: [CGP-E083] the log field `seller` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:45:21
+   |
+40 | macro_rules! log_one {
+...
+45 |             log_info!($key = value; "one");
+   |                     ^
+...
+50 | log_one!(log_seller, seller, User);
+   | ---------------------------------- in this macro invocation
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?seller`
+
+For more information about this error, try `rustc --explain E0277`.

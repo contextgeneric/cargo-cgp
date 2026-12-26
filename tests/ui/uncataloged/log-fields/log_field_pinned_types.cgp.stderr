@@ -1,0 +1,52 @@
+error[E0277]: [CGP-E083] the log field `user` has the abstract type `User`, which `log_pinned` does not bound by `LogValue`
+  --> src/main.rs:36:13
+   |
+36 |     log_info!(user = user; "pinned");
+   |             ^
+   |
+   = help: bound it, as `#[uses(HasUserType<User: LogValue>)]` with `use cgp::core::log::LogValue;`, or as `#[uses(HasUserType<User: core::fmt::Debug>)]` and log it as `?user`
+
+error[E0277]: the trait bound `<__Context__ as HasUserType>::User: LogValue` is not satisfied
+  --> src/main.rs:43:13
+   |
+43 |     log_info!(user = user; "abstract");
+   |             ^ the trait `LogValue` is not implemented for `<__Context__ as HasUserType>::User`
+   |
+   = note: required for `&<__Context__ as HasUserType>::User` to implement `LogValue`
+   = note: required because it appears within the type `&<__Context__ as HasUserType>::User`
+   = note: required for the cast from `&&<__Context__ as HasUserType>::User` to `&dyn LogValue`
+
+error[E0277]: the trait bound `Account: LogValue` is not satisfied
+  --> src/main.rs:49:13
+   |
+49 |     log_info!(item = item, account = account; "same type");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `Account`
+  --> src/main.rs:17:1
+   |
+17 | pub struct Account;
+   | ^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&Account` to implement `LogValue`
+   = note: required because it appears within the type `&Account`
+   = note: required for the cast from `&&Account` to `&dyn LogValue`
+
+error[E0277]: [CGP-E083] the log field `copied` has the type `Account`, which is not a `LogValue`
+  --> src/main.rs:56:13
+   |
+56 |     log_info!(copied = copied; "copied");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?copied`
+
+For more information about this error, try `rustc --explain E0277`.

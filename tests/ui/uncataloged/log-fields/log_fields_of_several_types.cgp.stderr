@@ -1,0 +1,215 @@
+error[E0277]: the trait bound `Shop: LogValue` is not satisfied
+  --> src/main.rs:38:13
+   |
+38 |     log_info!(seller = seller, id = 1_u32, shop = shop, buyer = buyer; "sale");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `Shop`
+  --> src/main.rs:20:1
+   |
+20 | pub struct Shop;
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&Shop` to implement `LogValue`
+   = note: required because it appears within the type `&Shop`
+   = note: required for the cast from `&&Shop` to `&dyn LogValue`
+
+error[E0277]: the trait bound `User: LogValue` is not satisfied
+  --> src/main.rs:38:13
+   |
+38 |     log_info!(seller = seller, id = 1_u32, shop = shop, buyer = buyer; "sale");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:17:1
+   |
+17 | pub struct User;
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&User` to implement `LogValue`
+   = note: required because it appears within the type `&User`
+   = note: required for the cast from `&&User` to `&dyn LogValue`
+
+error[E0277]: the trait bound `<__Context__ as HasOwnerType>::Owner: LogValue` is not satisfied
+  --> src/main.rs:45:13
+   |
+45 |     log_info!(old = old, new = new; "owner");
+   |             ^ the trait `LogValue` is not implemented for `<__Context__ as HasOwnerType>::Owner`
+   |
+   = note: required for `&<__Context__ as HasOwnerType>::Owner` to implement `LogValue`
+   = note: required because it appears within the type `&<__Context__ as HasOwnerType>::Owner`
+   = note: required for the cast from `&&<__Context__ as HasOwnerType>::Owner` to `&dyn LogValue`
+
+error[E0277]: the trait bound `T: LogValue` is not satisfied
+  --> src/main.rs:51:13
+   |
+51 |     log_info!(first = first, second = second, third = third; "generic");
+   |             ^ the trait `LogValue` is not implemented for `T`
+   |
+   = note: required for `&T` to implement `LogValue`
+   = note: required because it appears within the type `&T`
+   = note: required for the cast from `&&T` to `&dyn LogValue`
+
+error[E0277]: the trait bound `U: LogValue` is not satisfied
+  --> src/main.rs:51:13
+   |
+51 |     log_info!(first = first, second = second, third = third; "generic");
+   |             ^ the trait `LogValue` is not implemented for `U`
+   |
+   = note: required for `&U` to implement `LogValue`
+   = note: required because it appears within the type `&U`
+   = note: required for the cast from `&&U` to `&dyn LogValue`
+
+error[E0277]: the trait bound `User: LogValue` is not satisfied
+  --> src/main.rs:57:13
+   |
+57 |     log_info!(user = user, old = old; "same name");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:17:1
+   |
+17 | pub struct User;
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&User` to implement `LogValue`
+   = note: required because it appears within the type `&User`
+   = note: required for the cast from `&&User` to `&dyn LogValue`
+
+error[E0277]: the trait bound `archive::User: LogValue` is not satisfied
+  --> src/main.rs:57:13
+   |
+57 |     log_info!(user = user, old = old; "same name");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `archive::User`
+  --> src/main.rs:24:5
+   |
+24 |     pub struct User;
+   |     ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&archive::User` to implement `LogValue`
+   = note: required because it appears within the type `&archive::User`
+   = note: required for the cast from `&&archive::User` to `&dyn LogValue`
+
+error[E0277]: the trait bound `Name<'_>: LogValue` is not satisfied
+  --> src/main.rs:63:13
+   |
+63 |     log_info!(name = name, nick = nick; "borrowed");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `Name<'_>`
+  --> src/main.rs:28:1
+   |
+28 | pub struct Name<'a>(pub &'a str);
+   | ^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&Name<'_>` to implement `LogValue`
+   = note: required because it appears within the type `&Name<'_>`
+   = note: required for the cast from `&&Name<'_>` to `&dyn LogValue`
+
+error[E0277]: the trait bound `Option<&str>: LogValue` is not satisfied in `Option<&str>`
+   --> src/main.rs:63:13
+    |
+ 63 |     log_info!(name = name, nick = nick; "borrowed");
+    |             ^ within `Option<&str>`, the trait `LogValue` is not implemented for `Option<&str>`
+    |
+    = help: the following other types implement trait `LogValue`:
+              &T
+              &mut T
+              (dyn std::error::Error + 'static)
+              (dyn std::error::Error + Send + 'static)
+              (dyn std::error::Error + Send + Sync + 'static)
+              (dyn std::error::Error + Sync + 'static)
+              Arguments<'_>
+              Box<T>
+            and 33 others
+note: required because it appears within the type `Option<&str>`
+   --> $SYSROOT/lib/rustlib/src/rust/library/core/src/option.rs:598:10
+    |
+598 | pub enum Option<T> {
+    |          ^^^^^^
+    = note: required for the cast from `&Option<&str>` to `&dyn LogValue`
+
+error[E0277]: the trait bound `User: LogValue` is not satisfied in `User`
+  --> src/main.rs:69:13
+   |
+69 |     log_info!(first = first, second = second; "owned");
+   |             ^ unsatisfied trait bound
+   |
+help: within `User`, the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:17:1
+   |
+17 | pub struct User;
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+note: required because it appears within the type `User`
+  --> src/main.rs:17:12
+   |
+17 | pub struct User;
+   |            ^^^^
+   = note: required for the cast from `&User` to `&dyn LogValue`
+
+error[E0277]: [CGP-E083] the log field `shop` has the type `Shop`, which is not a `LogValue`
+  --> src/main.rs:75:13
+   |
+75 |     log_info!(?user, shop = shop; "shorthand");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?shop`
+
+For more information about this error, try `rustc --explain E0277`.
