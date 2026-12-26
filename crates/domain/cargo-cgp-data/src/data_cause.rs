@@ -31,7 +31,7 @@ use crate::{CanReadDataBound, DataBound, DataLeaf, DataOperation, HasDataBoundTy
 ///
 /// `None` for a requirement that is on no extensible data, or that none of these explains. An
 /// update of a field that the struct lacks is a cause of the field, which
-/// [`unknown_field_update`](crate::CanNameUnknownField::unknown_field_update) names.
+/// [`unknown_field`](crate::CanNameUnknownField::unknown_field) names.
 ///
 /// Precondition: `bound` does not hold, or `mismatch` is the one on an associated type of it. No
 /// lifetime in `bound` or `parent` is one that a `for<'a>` around it introduces. Beside them, that

@@ -142,10 +142,9 @@ fn an_update_without_two_states_is_passed_on() {
     assert_eq!(cx.data_cause(unmet, None, None), None);
 }
 
-// Property: the postcondition of `unknown_field_update`. The name of a tuple's field is its
-//   position.
+// Property: the postcondition of `unknown_field`. The name of a tuple's field is its position.
 #[test]
-fn an_update_of_a_field_that_the_struct_lacks_names_it() {
+fn an_update_or_a_read_of_a_field_that_the_struct_lacks_names_it() {
     let mut cx = program(Nothing);
     cx.similar = vec![("App", "nmae", "name")];
     let tags = [
@@ -154,7 +153,6 @@ fn an_update_of_a_field_that_the_struct_lacks_names_it() {
         (Index(1), "1", None),
     ];
     for (tag, name, similar) in tags {
-        let update = bound(BUILDER, "UpdateField", tag);
         let expected = Field {
             name: name.to_owned(),
             owner: "App".to_owned(),
@@ -164,7 +162,10 @@ fn an_update_of_a_field_that_the_struct_lacks_names_it() {
                 ..FieldFix::default()
             },
         };
-        assert_eq!(cx.unknown_field_update(update), Some(expected));
+        let read = bound(BUILDER, "HasField", tag);
+        assert_eq!(cx.unknown_field(read), Some(expected.clone()));
+        let update = bound(BUILDER, "UpdateField", tag);
+        assert_eq!(cx.unknown_field(update), Some(expected));
         assert_eq!(cx.data_cause(update, None, None), None);
     }
     for (owner, trait_name, tag) in [
@@ -174,9 +175,13 @@ fn an_update_of_a_field_that_the_struct_lacks_names_it() {
         (Partial(Extractor, "App"), "UpdateField", Symbol("port")),
         (BUILDER, "ExtractField", Symbol("port")),
         (BUILDER, "Clone", Symbol("port")),
+        (BUILDER, "HasField", Symbol("name")),
+        (BUILDER, "HasField", Named("u8")),
+        (Named("App"), "HasField", Symbol("port")),
+        (Partial(Extractor, "App"), "HasField", Symbol("port")),
     ] {
         let other = bound(owner, trait_name, tag);
-        assert_eq!(cx.unknown_field_update(other), None, "{other:?}");
+        assert_eq!(cx.unknown_field(other), None, "{other:?}");
     }
 }
 
@@ -208,30 +213,48 @@ fn a_finalize_names_the_fields_that_are_not_set() {
 }
 
 // Property: the read of a field on a builder is a field that is not set exactly when the builder
-//   does not hold it in any form. The cause has the steps that set the field.
+//   does not hold it in any form, with the steps that set it. One that it holds as optional has to
+//   be set. A tuple's field is named by its position.
 #[test]
 fn a_read_of_a_field_that_is_not_set_names_it() {
     let read = bound(BUILDER, "HasField", Symbol("name"));
     for state in STATES {
-        let expected = (state == Nothing).then(|| FieldsNotSet {
-            names: vec!["name".to_owned()],
-            owner: "App".to_owned(),
-            steps: steps(&[("name", &["build_name"])], None),
-        });
+        let expected = match state {
+            Nothing => Some(DataLeaf::FieldsNotSet(FieldsNotSet {
+                names: vec!["name".to_owned()],
+                owner: "App".to_owned(),
+                steps: steps(&[("name", &["build_name"])], None),
+            })),
+            Optional => Some(DataLeaf::FieldIsOptional(FieldIsOptional {
+                name: "name".to_owned(),
+                owner: "App".to_owned(),
+                needed: NeededState::Set,
+            })),
+            Present | Void | Other => None,
+        };
         let found = program(state).unset_field_read(read);
         assert_eq!(found, expected, "a field that is {state:?}");
     }
+    let mut cx = program(Present);
+    cx.members.push(("1", Nothing));
+    let expected = DataLeaf::FieldsNotSet(FieldsNotSet {
+        names: vec!["1".to_owned()],
+        owner: "App".to_owned(),
+        steps: steps(&[("1", &[])], None),
+    });
+    let read = bound(BUILDER, "HasField", Index(1));
+    assert_eq!(cx.unset_field_read(read), Some(expected));
 }
 
-// Property: a read has no cause here for a field that the struct lacks, for a tag by position, on a
-//   type that is no builder, and for another trait.
+// Property: a read has no cause here for a field that the struct lacks, for a tag that names none,
+//   on a type that is no builder, and for another trait.
 #[test]
 fn another_read_is_passed_on() {
-    let mut cx = program(Nothing);
-    cx.members.push(("1", Nothing));
+    let cx = program(Nothing);
     for (owner, trait_name, tag) in [
         (BUILDER, "HasField", Symbol("port")),
         (BUILDER, "HasField", Index(1)),
+        (BUILDER, "HasField", Named("u8")),
         (Named("App"), "HasField", Symbol("name")),
         (Partial(Extractor, "App"), "HasField", Symbol("name")),
         (BUILDER, "HasFieldMut", Symbol("name")),

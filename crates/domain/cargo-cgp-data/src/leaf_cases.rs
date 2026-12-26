@@ -10,8 +10,9 @@ use cgp::prelude::*;
 
 use crate::{CanNameDataCause, CanNameUnknownField, CanNameUnsetRead, DataLeaf};
 
-/// Takes the update of a field that the struct lacks, which is a cause of the field. An update that
-/// finds its field in another state than it needs is left to [`ClassifyDataBound`].
+/// Takes the update or the read of a builder's field that the struct lacks, which is a cause of the
+/// field. An update that finds its field in another state than it needs is left to
+/// [`ClassifyDataBound`], and such a read to [`ClassifyUnsetField`].
 #[cgp_impl(new ClassifyUnknownField)]
 #[uses(CanNameUnknownField)]
 #[use_type(
@@ -34,7 +35,7 @@ where
         if mismatch.is_some() {
             return None;
         }
-        let cause = FieldLeaf::Field(self.unknown_field_update(bound)?);
+        let cause = FieldLeaf::Field(self.unknown_field(bound)?);
         Some(Claim::Take(cause.upcast(PhantomData::<Leaf>)))
     }
 }
@@ -67,9 +68,9 @@ where
     }
 }
 
-/// Takes the read of a field that a builder does not hold yet. The struct declares the field, so
-/// this case comes before the one of a field that is missing. A field of another type is left to
-/// that case.
+/// Takes the read of a field that a builder does not hold yet, or holds as optional. The struct
+/// declares the field, so this case comes before the one of a field that is missing. A field of
+/// another type is left to that case.
 #[cgp_impl(new ClassifyUnsetField)]
 #[uses(CanNameUnsetRead)]
 #[use_type(
@@ -92,7 +93,7 @@ where
         if mismatch.is_some() {
             return None;
         }
-        let cause = DataLeaf::FieldsNotSet(self.unset_field_read(bound)?);
+        let cause = self.unset_field_read(bound)?;
         Some(Claim::Take(cause.upcast(PhantomData::<Leaf>)))
     }
 }

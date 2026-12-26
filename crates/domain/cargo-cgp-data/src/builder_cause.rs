@@ -1,9 +1,8 @@
 //! Naming the causes that the state of a builder is.
 
 use cargo_cgp_facts::{
-    CanDecodeSymbol, CanFindSimilarField, CanNameMember, CanPrintTy, CanReadFieldBound, FieldBound,
-    HasDefIdType, HasFieldBoundType, HasProjectionMismatchType, HasTraitRefType, HasTyType,
-    ProjectionMismatch,
+    CanFindSimilarField, CanNameMember, CanPrintTy, CanReadFieldBound, FieldBound, HasDefIdType,
+    HasFieldBoundType, HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
 };
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_partial::{HasPartialReadType, Marker, PartialRead};
@@ -18,19 +17,21 @@ use crate::{
     FieldsNotSet, HasDataBoundType, NeededState,
 };
 
-/// The cause that the update `bound` of a builder's field is, where the struct has no such field.
+/// The cause that the update or the read `bound` of a builder's field is, where the struct has no
+/// such field.
 ///
-/// Postcondition: `Some` exactly when `bound` is an update on a builder, its tag names a field, and
-/// the struct declares none of that name. The cause names the struct that the builder builds, and
-/// a similar field of it. Adding the field is never confirmed to help. The update would then work,
-/// but a field that the struct needs from elsewhere can still be unset, as when a merged record has
-/// the field under another name.
+/// Postcondition: `Some` exactly when `bound` is an update or a read on a builder, its tag names a
+/// field, and the struct declares none of that name. The cause names the struct that the builder
+/// builds, and a similar field of it. Adding the field is never confirmed to help. A read would
+/// then find it unset. An update would work, but a field that the struct needs from elsewhere can
+/// still be unset, as when a merged record has the field under another name.
 ///
 /// Precondition: `bound` does not hold, and not only for an associated type of it. Beside it, that
 /// of [`CanPrintTy`].
 #[cgp_fn(CanNameUnknownField)]
 #[uses(
     CanReadDataBound,
+    CanReadFieldBound,
     CanReadBuilder,
     CanNameMember,
     CanFindSimilarField,
@@ -39,14 +40,21 @@ use crate::{
 #[use_type(
     HasTraitRefType.TraitRef,
     HasDataBoundType.{open DataBound, open DataOperation},
+    HasFieldBoundType.{open FieldBound},
     HasPartialReadType.{open PartialRead},
 )]
-pub fn unknown_field_update(&self, bound: TraitRef) -> Option<Field> {
-    let bound: DataBound = self.data_bound(bound)?;
-    let DataOperation::UpdateField(tag) = bound.operation else {
-        return None;
+pub fn unknown_field(&self, bound: TraitRef) -> Option<Field> {
+    let read: Option<FieldBound> = self.field_bound(bound);
+    let (owner, tag) = if let Some(read) = read {
+        (read.owner, read.tag)
+    } else {
+        let bound: DataBound = self.data_bound(bound)?;
+        let DataOperation::UpdateField(tag) = bound.operation else {
+            return None;
+        };
+        (bound.owner, tag)
     };
-    let builder: PartialRead = self.read_builder(bound.owner)?;
+    let builder: PartialRead = self.read_builder(owner)?;
     let name = self.member_name(tag)?;
     if builder.members.marker_of(&name).is_some() {
         return None;
@@ -170,18 +178,19 @@ pub fn unset_fields_cause(&self, owner: Ty, finalize: DefId) -> Option<FieldsNot
 }
 
 /// The cause that the read `bound` of a builder's field is, where the builder does not hold the
-/// field.
+/// field plainly.
 ///
 /// Postcondition: `Some` exactly when `bound` is a requirement on a field that its tag names, on a
-/// builder whose field of that name is not set. A field that the builder holds in any other state
-/// is judged on its own type, and one that the struct lacks is missing, as on any other type.
+/// builder whose field of that name is not set, or is held as optional and has to be set. A field
+/// that the builder holds in any other state is judged on its own type, and one that the struct
+/// lacks is the cause that [`unknown_field`](CanNameUnknownField::unknown_field) names.
 ///
 /// Precondition: `bound` does not hold, and not only for its `Value`. Beside it, that of
 /// [`CanPrintTy`].
 #[cgp_fn(CanNameUnsetRead)]
 #[uses(
     CanReadFieldBound,
-    CanDecodeSymbol,
+    CanNameMember,
     CanReadBuilder,
     CanGatherSteps,
     CanPrintTy
@@ -191,16 +200,22 @@ pub fn unset_fields_cause(&self, owner: Ty, finalize: DefId) -> Option<FieldsNot
     HasFieldBoundType.{open FieldBound},
     HasPartialReadType.{open PartialRead},
 )]
-pub fn unset_field_read(&self, bound: TraitRef) -> Option<FieldsNotSet> {
+pub fn unset_field_read(&self, bound: TraitRef) -> Option<DataLeaf> {
     let bound: FieldBound = self.field_bound(bound)?;
-    let name = self.decode_symbol(bound.tag)?;
+    let name = self.member_name(bound.tag)?;
     let builder: PartialRead = self.read_builder(bound.owner)?;
-    if builder.members.marker_of(&name)? != Marker::Nothing {
-        return None;
+    let owner = self.print_ty(builder.target);
+    match builder.members.marker_of(&name)? {
+        Marker::Nothing => Some(DataLeaf::FieldsNotSet(FieldsNotSet {
+            steps: self.steps_fix(builder.target, std::slice::from_ref(&name), None),
+            owner,
+            names: vec![name],
+        })),
+        Marker::Optional => Some(DataLeaf::FieldIsOptional(FieldIsOptional {
+            name,
+            owner,
+            needed: NeededState::Set,
+        })),
+        Marker::Present | Marker::Void | Marker::Other => None,
     }
-    Some(FieldsNotSet {
-        steps: self.steps_fix(builder.target, std::slice::from_ref(&name), None),
-        owner: self.print_ty(builder.target),
-        names: vec![name],
-    })
 }

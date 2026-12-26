@@ -3,11 +3,9 @@
 //!
 //! `build_report` sets a field that `App` does not declare. The function behind it audits through a
 //! component that `App` does not wire, and reads a field that `App` lacks. The block has a cause
-//! for each of the three. The one on the field that is read names the generated type
-//! `__PartialApp`.
+//! for each of the three, and each names `App`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

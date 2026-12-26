@@ -1,10 +1,10 @@
 error[E0599]: the method `build_report` exists for struct `__PartialApp`, but its trait bounds were not satisfied
-  --> src/main.rs:34:28
+  --> src/main.rs:32:28
    |
-23 | pub struct App;
+21 | pub struct App;
    | -------------- method `build_report` not found for this struct because it doesn't satisfy `_: UpdateField<Symbol<6, Chars<..>>, IsPresent>` or `__PartialApp: BuildReport`
 ...
-34 |     let _ = App::builder().build_report();
+32 |     let _ = App::builder().build_report();
    |                            ^^^^^^^^^^^^
    |
    = note: the following trait bounds were not satisfied:
@@ -21,9 +21,9 @@ note: the trait `UpdateField` must be implemented
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `BuildReport` defines an item `build_report`, perhaps you need to implement it
-  --> src/main.rs:25:1
+  --> src/main.rs:23:1
    |
-25 | #[cgp_fn]
+23 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 
