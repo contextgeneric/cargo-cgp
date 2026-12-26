@@ -1,35 +1,35 @@
 error[E0599]: no method named `raise_error` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:27:43
+  --> src/main.rs:26:43
    |
-23 | #[cgp_impl(new LoadNumber)]
+22 | #[cgp_impl(new LoadNumber)]
    | --------------------------- associated function or constant `raise_error` not found for this type parameter
 ...
-27 |         text.parse::<u32>().map_err(Self::raise_error)
+26 |         text.parse::<u32>().map_err(Self::raise_error)
    |                                           ^^^^^^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `raise_error`, perhaps you need to restrict type parameter `__Context__` with one of them:
    |
-24 | #[use_type(HasErrorType + ErrorRaiser</* __Context__, SourceError */>.Error)]
+23 | #[use_type(HasErrorType + ErrorRaiser</* __Context__, SourceError */>.Error)]
    |                         +++++++++++++++++++++++++++++++++++++++++++++
-24 | #[use_type(HasErrorType + cgp::prelude::CanRaiseError</* SourceError */>.Error)]
+23 | #[use_type(HasErrorType + cgp::prelude::CanRaiseError</* SourceError */>.Error)]
    |                         ++++++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0599]: no method named `area` found for type parameter `Inner` in the current scope
-  --> src/main.rs:39:45
+  --> src/main.rs:38:45
    |
-37 | impl<Inner> AreaCalculator {
+36 | impl<Inner> AreaCalculator {
    |      ----- associated function or constant `area` not found for this type parameter
-38 |     fn area(&self) -> f64 {
-39 |         [self, self].into_iter().map(Inner::area).sum()
+37 |     fn area(&self) -> f64 {
+38 |         [self, self].into_iter().map(Inner::area).sum()
    |                                             ^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `area`, perhaps you need to restrict type parameter `Inner` with one of them:
    |
-37 | impl<Inner: AreaCalculator</* __Context__ */>> AreaCalculator {
+36 | impl<Inner: AreaCalculator</* __Context__ */>> AreaCalculator {
    |           +++++++++++++++++++++++++++++++++++
-37 | impl<Inner: CanCalculateArea> AreaCalculator {
+36 | impl<Inner: CanCalculateArea> AreaCalculator {
    |           ++++++++++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

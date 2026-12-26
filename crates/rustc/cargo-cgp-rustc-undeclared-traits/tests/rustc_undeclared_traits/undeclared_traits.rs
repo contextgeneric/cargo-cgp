@@ -199,7 +199,7 @@ fn the_functions_of_a_name_are_listed() {
 // Property: a call fixes a parameter of the trait to the type of the argument that the function
 //   declares with it. A parameter stays open when the argument cannot be read, holds a lifetime, or
 //   stands for none. A receiver that the call writes is skipped on demand, and a leading argument
-//   is given.
+//   is given. A function that is passed on without a call leaves every parameter open.
 #[test]
 fn a_call_fixes_the_arguments_that_it_writes() {
     let items = "
@@ -218,6 +218,7 @@ fn a_call_fixes_the_arguments_that_it_writes() {
                 /*c*/ self.pair(1, true);
                 /*d*/ Self::pair(self, 1_u8, true);
                 /*e*/ Inner::pair(self, first, 1_u8);
+                let _passed: fn(&Self, T, u8) = /*f*/ Inner::pair;
                 /*a*/ self.pair(second.into_iter().next().unwrap(), Vec::new());
             }
         }";
@@ -268,6 +269,10 @@ fn a_call_fixes_the_arguments_that_it_writes() {
         assert_eq!(
             fixed("/*e*/ Inner::", &[inner, context], "Pairer", false),
             [own("T"), own("u8")]
+        );
+        assert_eq!(
+            fixed("/*f*/ Inner::", &[inner, context], "Pairer", false),
+            [None, None]
         );
     });
 }

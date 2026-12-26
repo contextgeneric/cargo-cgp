@@ -1,16 +1,14 @@
 //! More bodies that use an undeclared trait's function, or an inner provider's, as a value.
 //!
-//! `wave` binds `Self::greet` to a variable, and `CountGreets` does so in a closure. `SumShapes`
-//! never says which `Shape` its inner provider is for. In `wave_twice`, one macro writes a value
-//! and a call at one place. The tool reads calls alone, so only the last function gets a
-//! `[CGP-E030]`.
+//! `wave` binds `Self::greet` to a variable, and `CountGreets` passes it on in a closure.
+//! `SumShapes` never says which `Shape` its inner provider is for, so the help on `Inner` leaves it
+//! for the reader. In `wave_twice`, one macro writes a value and a call at one place, which give
+//! one error.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E030
+//@quality: acceptable
+//@codes: CGP-E030 CGP-E031
 
 use cgp::prelude::*;
 

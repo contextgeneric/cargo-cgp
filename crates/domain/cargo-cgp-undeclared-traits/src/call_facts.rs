@@ -96,7 +96,8 @@ pub trait CanReadFixedArguments {
     /// `leading` holds the trait's `Self` and the arguments after it that are known. Each argument
     /// that `call` writes is then compared with the type that `function` declares for it, where its
     /// type can be read without the compiler's type check. With `skip_receiver`, the first argument
-    /// is compared with the second declared type.
+    /// is compared with the second declared type. A function that is passed on without a call has
+    /// no arguments, and fixes nothing.
     ///
     /// `None` for a parameter that the call leaves open, or whose type holds an open part or a
     /// lifetime. A type can hold a generic parameter of the function around the call or of its

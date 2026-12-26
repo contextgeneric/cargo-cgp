@@ -51,8 +51,11 @@ const SHOP: &str = "
 ";
 
 // Property: a call is found by the bytes of its function's name alone, as a method's or through a
-//   type, with that type and the trait impl around it. A call by a plain path, one of a variable,
-//   and a function without a call are none.
+//   type, with that type and the trait impl around it. A function that is passed on through its
+//   type is found like a call, and so is a constant. A call by a plain path and one of a variable
+//   are none.
+// Concern: the path that a call calls is an expression of its own, and could be listed again.
+// Handled: each call through a type is found once.
 #[test]
 fn a_call_is_found_by_the_name_of_its_function() {
     let items = format!(
@@ -60,7 +63,7 @@ fn a_call_is_found_by_the_name_of_its_function() {
         #[cgp_impl(new GreetInner<Inner>)]
         #[uses(CanGreet)]
         #[use_provider(Inner: Greeter)]
-        impl<Inner> Greeter {{
+        impl<Inner: OneGreeting> Greeter {{
             fn greet(&self, count: u8) -> u8 {{
                 Inner::greet(self, count);
                 Self::greet(self, count);
@@ -72,9 +75,11 @@ fn a_call_is_found_by_the_name_of_its_function() {
                 let held = free;
                 held(count);
                 let _passed = Self::make_one;
-                count
+                [count].map(Inner::one_greeting);
+                count + u8::MAX
             }}
         }}
+        pub trait OneGreeting {{ fn one_greeting(count: u8) -> u8; }}
         pub trait MakeOne {{ fn make_one(count: u8) -> u8 {{ count }} }}
         impl<T> MakeOne for T {{}}
         #[cgp_fn]
@@ -107,6 +112,15 @@ fn a_call_is_found_by_the_name_of_its_function() {
             read("self.greet(Self::", "make_one"),
             through("param __Context__")
         );
+        assert_eq!(
+            read("let _passed = Self::", "make_one"),
+            through("param __Context__")
+        );
+        assert_eq!(
+            read("[count].map(Inner::", "one_greeting"),
+            through("param Inner")
+        );
+        assert_eq!(read("u8::", "MAX"), through("other"));
         assert_eq!(read("Text::", "new"), through("definition"));
         assert_eq!(read("<u8>::", "make"), through("other"));
         let wave = Some("Wave".to_owned());
@@ -117,7 +131,6 @@ fn a_call_is_found_by_the_name_of_its_function() {
             ("<Vec<u8> as Make>::", "make"),
             ("(count);\n                ", "free"),
             ("let held = free;\n                ", "held"),
-            ("let _passed = Self::", "make_one"),
         ] {
             assert_eq!(read(before, name), [], "`{before}{name}`");
         }
