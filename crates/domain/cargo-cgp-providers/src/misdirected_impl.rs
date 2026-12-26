@@ -15,8 +15,9 @@ pub trait CanFindMisdirectedImpl {
     /// The impl has to be for the type itself, with some types for its own parameters. An impl for
     /// `GreetWith<T>` counts for `GreetWith<u8>`, and one for `GreetWith<u16>` does not. An impl
     /// whose header plainly writes another argument than `parent` has does not fit either, as
-    /// `CanShow<u8>` for `Shower<App, u16>`. An argument that the header writes as an alias, an
-    /// associated type, or an array is not compared, and neither is the context.
+    /// `CanShow<u8>` for `Shower<App, u16>`. An argument that the header writes as an
+    /// associated type or an array is not compared, and neither are a constant beside a parameter
+    /// of the impl and the context.
     ///
     /// `None` when `parent` is on no provider trait of a component, and when no impl of this crate
     /// fits.

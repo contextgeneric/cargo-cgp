@@ -20,8 +20,8 @@ pub trait CanReadMisdirectedImpl {
     /// it to serve another type than itself. The type, with the arguments that `obligation` gives
     /// it, has no impl of that trait, and exactly one `#[cgp_impl]` impl of the component's
     /// consumer trait. An impl does not count whose header plainly writes other arguments, as
-    /// `CanShow<u8>` for `CanShow<u16>`. One that writes an alias, an associated type, or an array
-    /// there counts for every type.
+    /// `CanShow<u8>` for `CanShow<u16>`. One that writes an associated type or an array there
+    /// counts for every type.
     ///
     /// The type settles the parameters of the impl, and `obligation` those that the header writes
     /// alone as an argument, as `T` in `CanShow<T>`. A bound on any other parameter is left out.

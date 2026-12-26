@@ -3,12 +3,12 @@
 //!
 //! `Symbol!("name")` and `Symbol!("nama")` are one type over other constants, and so are `Index<0>`
 //! and `Index<1>`. `Number` stands for `u32`. The checks for `Symbol!("nama")`, `Index<1>`, and
-//! `u16` fail with the right header too. They are dropped with those that the headers explain.
+//! `u16` fail with the right header too, so each keeps a report beside those on the headers.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
 
-//@quality: hidden
-//@codes: CGP-E032
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E032 CGP-E101 CGP-E102 CGP-E115
 
 use cgp::core::field::types::Index;
 use cgp::prelude::*;

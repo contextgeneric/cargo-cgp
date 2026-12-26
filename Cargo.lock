@@ -1130,6 +1130,7 @@ dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-providers",
  "cargo-cgp-rustc-components",
+ "cargo-cgp-rustc-exprs",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-impls",
  "cargo-cgp-rustc-solver",

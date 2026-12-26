@@ -232,8 +232,8 @@ fn the_impl_with_a_wrong_header_is_found_for_its_own_instances() {
 //   and for the needs alike.
 // Concern: a check for `u16` fails with the right header too when the impl is for `u8`, and nothing
 //   else would say so.
-// Handled: a type that the source leaves open, such as a parameter, an alias, an associated type,
-//   or an array, never rules the impl out.
+// Handled: a type that the source leaves open, such as a parameter, an associated type, an array,
+//   or a constant beside a parameter, never rules the impl out.
 #[test]
 fn an_impl_is_ruled_out_by_an_argument_that_its_header_writes_otherwise() {
     for (written, asked, is_found) in [
@@ -257,10 +257,24 @@ fn an_impl_is_ruled_out_by_an_argument_that_its_header_writes_otherwise() {
         ("(u8, T)", "(u8, u16, u32)", false),
         ("()", "()", true),
         ("Number", "u32", true),
-        ("Number", "u16", true),
+        ("Number", "u16", false),
+        ("Unit", "u16", true),
+        ("Same<u8>", "Tag<u8>", true),
+        ("Same<u8>", "Tag<u16>", false),
+        ("Same<T>", "Tag<u16>", true),
         ("<App as HasUnit>::Unit", "u16", true),
+        ("Symbol!(\"name\")", "Symbol!(\"name\")", true),
+        ("Symbol!(\"name\")", "Symbol!(\"nama\")", false),
+        ("(T, Symbol!(\"name\"))", "(u8, Symbol!(\"nama\"))", false),
+        ("Many<u8, 1>", "Many<u8, 1>", true),
+        ("Many<u8, 1>", "Many<u8, 2>", false),
+        ("Many<u8, N>", "Many<u8, 2>", true),
+        ("Many<T, 1>", "Many<u8, 2>", true),
+        ("Many<T, 1>", "Tag<u8>", false),
+        ("Box<dyn Send>", "Box<dyn Sync>", true),
         ("[u8; 2]", "[u16; 2]", true),
-        ("u8", "[u8; 2]", true),
+        ("u8", "[u8; 2]", false),
+        ("(T, u8)", "(u8, [u8; 2])", false),
     ] {
         let source = format!(
             "use cgp::prelude::*;
@@ -268,13 +282,16 @@ fn an_impl_is_ruled_out_by_an_argument_that_its_header_writes_otherwise() {
             pub use tags::Tag;
             pub struct Other<T>(pub T);
             pub type Number = u32;
+            pub type Unit = <App as HasUnit>::Unit;
+            pub type Same<T> = Tag<T>;
+            pub struct Many<T, const N: usize>(pub T);
             pub trait HasUnit {{ type Unit; }}
             pub struct App;
             impl HasUnit for App {{ type Unit = u8; }}
             #[cgp_component(Shower)]
             pub trait CanShow<T: ?Sized> {{ fn show(&self); }}
             pub struct ShowOne;
-            impl<'a, __Context__, T> CanShow<__Context__, {written}> for ShowOne {{
+            impl<'a, __Context__, T, const N: usize> CanShow<__Context__, {written}> for ShowOne {{
                 fn show(&self) {{}}
             }}
             pub type Subject = (ShowOne, App, {asked});"

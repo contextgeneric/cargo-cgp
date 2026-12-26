@@ -9,6 +9,7 @@ use cargo_cgp_facts::{
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_providers::{MisdirectedImplFinder, MisdirectedImplFinderComponent};
 use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
+use cargo_cgp_rustc_exprs::lower_hir_ty;
 use cargo_cgp_rustc_handle::{HasTcx, byte_range, trait_ref_outside_binder};
 use cargo_cgp_rustc_impls::local_trait_impls;
 use cargo_cgp_rustc_solver::{
@@ -168,11 +169,20 @@ fn written_types<'tcx>(
 /// Whether the source shows that the type `written` in an impl is another one than `ty`, whatever
 /// the impl's own parameters are.
 ///
-/// Primitives, structs, enums, unions, references, and tuples are compared, each with the types
-/// inside it. Where either type has another form, such as an alias, an associated type, or an
-/// array, the two may be the same, so the answer is `false`. Lifetimes and constants are not
-/// compared, and neither is one parameter with itself in two places.
-fn is_plainly_other(written: &hir::Ty<'_>, ty: Ty<'_>) -> bool {
+/// A type that [`lower_hir_ty`] reads is compared as a whole, with its constants, and an alias as
+/// the type that it stands for. It reads none with a parameter of the impl, an associated type, or
+/// an array in it. In such a type, the parts are compared on their own: primitives, structs, enums,
+/// unions, references, and tuples. A part of any other form may be the same, so it does not count,
+/// and neither does a constant beside it or one parameter with itself in two places. Lifetimes are
+/// never compared.
+fn is_plainly_other<'tcx>(tcx: TyCtxt<'tcx>, written: &hir::Ty<'tcx>, ty: Ty<'tcx>) -> bool {
+    let is_settled = |ty: Ty<'_>| !ty.has_aliases() && !ty.has_param() && !ty.has_infer();
+    if let Some(whole) = lower_hir_ty(tcx, written)
+        && is_settled(whole)
+        && is_settled(ty)
+    {
+        return whole != tcx.erase_and_anonymize_regions(ty);
+    }
     if ty.primitive_symbol().is_none()
         && !matches!(ty.kind(), ty::Adt(..) | ty::Ref(..) | ty::Tuple(_))
     {
@@ -189,13 +199,13 @@ fn is_plainly_other(written: &hir::Ty<'_>, ty: Ty<'_>) -> bool {
                 def.did() != did
                     || written
                         .zip(args.types())
-                        .any(|(written, ty)| is_plainly_other(written, ty))
+                        .any(|(written, ty)| is_plainly_other(tcx, written, ty))
             }
             _ => false,
         },
         hir::TyKind::Ref(_, written, written_mutability) => match ty.kind() {
             ty::Ref(_, ty, mutability) => {
-                written_mutability != mutability || is_plainly_other(written, ty)
+                written_mutability != mutability || is_plainly_other(tcx, written, ty)
             }
             _ => true,
         },
@@ -203,7 +213,7 @@ fn is_plainly_other(written: &hir::Ty<'_>, ty: Ty<'_>) -> bool {
             ty::Tuple(types) => {
                 let mut pairs = written.iter().zip(types.iter());
                 written.len() != types.len()
-                    || pairs.any(|(written, ty)| is_plainly_other(written, ty))
+                    || pairs.any(|(written, ty)| is_plainly_other(tcx, written, ty))
             }
             _ => true,
         },
@@ -250,7 +260,7 @@ fn misdirected_impls<'tcx>(
             && !header_arguments(tcx, *local, provider_ref)
                 .into_iter()
                 .skip(1)
-                .any(|(written, ty)| is_plainly_other(written, ty))
+                .any(|(written, ty)| is_plainly_other(tcx, written, ty))
     })
 }
 
