@@ -35,6 +35,10 @@ pub const CGP_MODULE_MACRO: &str = "cgp_module";
 /// blanket impl, bounded by the steps its `#[use_builder]` chains declare.
 pub const CGP_BUILDER_MACRO: &str = "cgp_builder";
 
+/// The attribute macro that implements a trait for every extensible enum, by a call on the payload
+/// of the current variant.
+pub const CGP_AUTO_DISPATCH_MACRO: &str = "cgp_auto_dispatch";
+
 /// The generic parameter `cgp`'s macros end an `@`-path key or redirect target with, the open
 /// "rest of the path" a lookup's appended parameters slot into. The programmer never writes it,
 /// so a rendered path leaves it out.

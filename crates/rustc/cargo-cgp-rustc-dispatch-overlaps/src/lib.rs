@@ -10,4 +10,4 @@ extern crate rustc_span;
 
 mod auto_dispatch_overlap;
 
-pub use auto_dispatch_overlap::ReadWalkClauses;
+pub use auto_dispatch_overlap::RecognizeAutoDispatchExpansion;

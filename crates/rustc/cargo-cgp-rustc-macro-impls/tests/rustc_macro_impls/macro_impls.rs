@@ -1,6 +1,7 @@
 //! The questions on the impls that CGP's macros write, answered by the compiler's context.
 
 use cargo_cgp_facts::{CanFindContextParam as _, CanRecognizeMacroImpl as _};
+use cargo_cgp_rustc_macro_impls::is_cgp_auto_dispatch_impl;
 use rustc_span::def_id::DefId;
 
 use crate::rustc_macro_impls::support::{ReaderCx, trait_named, with_subject};
@@ -106,5 +107,49 @@ fn the_context_parameter_is_at_the_macros_call() {
         let foreign = cx.tcx.all_impls(trait_named(cx.tcx, "Clone")).next();
         let found = cx.context_param_span(foreign.expect("an impl of `Clone`"));
         assert!(found.is_none());
+    });
+}
+
+// Property: the impls that `#[cgp_auto_dispatch]` writes are told from every other impl of its
+//   trait, under a renamed import and for a trait without a method too.
+// Concern: the macro spans its blanket impl on the trait's name, which the program wrote, and a
+//   macro of the program can write the trait.
+// Handled: the type that the impl is for keeps the macro's place.
+#[test]
+fn a_dispatched_traits_impl_is_told_by_its_macro() {
+    let items = "use cgp::prelude::cgp_auto_dispatch as dispatched;\n\
+                 pub struct Own<T>(pub T);\n\
+                 #[cgp_auto_dispatch]\n\
+                 pub trait HasArea { fn area(&self) -> f64; }\n\
+                 impl<T> HasArea for Own<T> where for<'a> T: __CgpDispatchWalk__HasArea__area<'a, u8>\n\
+                 { fn area(&self) -> f64 { 0.0 } }\n\
+                 #[dispatched]\n\
+                 pub trait Marked {}\n\
+                 impl Marked for Own<u8> {}\n\
+                 macro_rules! sized { () => {\n\
+                     #[cgp_auto_dispatch] pub trait HasSize { fn size(&self) -> f64; }\n\
+                     impl<T> HasSize for Own<T> { fn size(&self) -> f64 { 0.0 } }\n\
+                 } }\n\
+                 sized!();\n\
+                 #[cgp_component(Encoder)]\n\
+                 #[derive_dispatch]\n\
+                 pub trait CanEncode<T> { fn encode(&self, #[dispatch] value: &T) -> String; }";
+    with_subject(items, "Subject = u8", |cx, _, _| {
+        for (trait_name, self_name, expected) in [
+            ("HasArea", "", true),
+            ("HasArea", "Own", false),
+            ("Marked", "", true),
+            ("Marked", "Own", false),
+            ("HasSize", "", true),
+            ("HasSize", "Own", false),
+            ("__CgpDispatchWalk__HasArea__area", "Void", true),
+            ("Encoder", "UseDispatch", false),
+        ] {
+            let found = is_cgp_auto_dispatch_impl(cx.tcx, impl_of(cx, trait_name, self_name));
+            assert_eq!(found, expected, "`{trait_name}` for `{self_name}`");
+        }
+        let foreign = cx.tcx.all_impls(trait_named(cx.tcx, "Clone")).next();
+        let foreign = foreign.expect("an impl of `Clone`");
+        assert!(!is_cgp_auto_dispatch_impl(cx.tcx, foreign));
     });
 }

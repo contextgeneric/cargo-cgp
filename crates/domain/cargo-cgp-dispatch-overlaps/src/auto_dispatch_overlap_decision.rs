@@ -9,29 +9,25 @@ use cargo_cgp_facts::{
 };
 use cgp::prelude::*;
 
-use crate::{AutoDispatchOverlap, CanRecognizeWalkBound, OverlapTarget};
+use crate::{AutoDispatchOverlap, CanRecognizeAutoDispatchImpl, OverlapTarget};
 
 /// The hand-written impl of a `#[cgp_auto_dispatch]` trait that an `E0119` with the carets `carets`
 /// is about, or `None` when the carets do not hold it and the macro's blanket impl alone, or when
 /// it is for another kind of type than those below.
 ///
-/// The macro's impl is known by its bound on a dispatch walk. An impl of the program that names the
-/// hidden walk itself is therefore taken for the macro's when it conflicts with another impl of the
-/// program.
-///
-/// Postcondition: `Some` exactly when two impls of this crate stand at the carets, one of them has
-/// a bound on a dispatch walk, and the other has none and is for a struct, an enum, or a union. A
+/// Postcondition: `Some` exactly when two impls of this crate stand at the carets, the macro wrote
+/// one of them, and the other is the program's and is for a struct, an enum, or a union. A
 /// type that the impl names through an associated type does not count, whatever it stands for.
 /// Neither the order of the carets nor that of the impls matters, and an impl that stands at
 /// several carets counts once.
 ///
-/// The trait is the one of the impl with the bound. Both impls are of one trait (assumed from
+/// The trait is the one of the macro's impl. Both impls are of one trait (assumed from
 /// rustc, whose `E0119` names one).
 #[cgp_fn]
 #[uses(
     CanReadByteRange,
     CanListLocalImpls,
-    CanRecognizeWalkBound,
+    CanRecognizeAutoDispatchImpl,
     CanNameType,
     CanRecognizeNil,
     CanRecognizeLocalType,
@@ -50,8 +46,8 @@ pub fn classify_auto_dispatch_overlap(&self, carets: &[Span]) -> Option<AutoDisp
     }
     let [first, second]: [LocalImpl; 2] = impls.try_into().ok()?;
     let (blanket, written) = match (
-        self.has_walk_bound(first.impl_did),
-        self.has_walk_bound(second.impl_did),
+        self.is_auto_dispatch_impl(first.impl_did),
+        self.is_auto_dispatch_impl(second.impl_did),
     ) {
         (true, false) => (first, second),
         (false, true) => (second, first),

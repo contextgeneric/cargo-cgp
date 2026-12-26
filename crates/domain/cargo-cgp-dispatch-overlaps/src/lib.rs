@@ -6,7 +6,7 @@ mod auto_dispatch_overlap;
 mod auto_dispatch_overlap_decision;
 mod auto_dispatch_overlap_stage;
 mod code;
-mod walk_facts;
+mod impl_facts;
 
 pub use auto_dispatch_overlap::{
     AutoDispatchOverlap, OverlapTarget, PlanAutoDispatchOverlap, auto_dispatch_overlap_help,
@@ -15,4 +15,6 @@ pub use auto_dispatch_overlap::{
 pub use auto_dispatch_overlap_decision::ClassifyAutoDispatchOverlap;
 pub use auto_dispatch_overlap_stage::AutoDispatchOverlapStage;
 pub use code::AUTO_DISPATCH_OVERLAP;
-pub use walk_facts::{CanRecognizeWalkBound, WalkBoundRecognizer, WalkBoundRecognizerComponent};
+pub use impl_facts::{
+    AutoDispatchImplRecognizer, AutoDispatchImplRecognizerComponent, CanRecognizeAutoDispatchImpl,
+};

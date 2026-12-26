@@ -33,9 +33,8 @@ with_tcx(program, |tcx| {
 ```
 
 The name alone does not make a trait a walk. It must also have the impls that the macros write over
-CGP's own types. `bounds_dispatch_walk` asks whether an impl has a bound on such a trait, which
-tells the impl that starts a walk. `dispatch_step_payload` gives the variant that a step tries, with
-the type that it holds.
+CGP's own types. `dispatch_step_payload` gives the variant that a step tries, with the type that
+it holds.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

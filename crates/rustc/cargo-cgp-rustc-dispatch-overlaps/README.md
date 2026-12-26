@@ -19,9 +19,11 @@ context that holds the compiler's handle:
 extern crate rustc_middle;
 extern crate rustc_span;
 
-use cargo_cgp_dispatch_overlaps::{CanRecognizeWalkBound as _, WalkBoundRecognizerComponent};
+use cargo_cgp_dispatch_overlaps::{
+    AutoDispatchImplRecognizerComponent, CanRecognizeAutoDispatchImpl as _,
+};
 use cargo_cgp_facts::DefIdTypeProviderComponent;
-use cargo_cgp_rustc_dispatch_overlaps::ReadWalkClauses;
+use cargo_cgp_rustc_dispatch_overlaps::RecognizeAutoDispatchExpansion;
 use cargo_cgp_rustc_testing::{trait_named, with_tcx};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -36,7 +38,7 @@ pub struct Cx<'tcx> {
 delegate_components! {
     <'tcx> Cx<'tcx> {
         DefIdTypeProviderComponent: UseType<DefId>,
-        WalkBoundRecognizerComponent: ReadWalkClauses,
+        AutoDispatchImplRecognizerComponent: RecognizeAutoDispatchExpansion,
     }
 }
 
@@ -53,14 +55,13 @@ with_tcx(program, |tcx| {
     assert_eq!(impls.len(), 2);
     for found in impls {
         let is_for_circle = tcx.type_of(found).skip_binder().is_adt();
-        assert_eq!(Cx { tcx }.has_walk_bound(found), !is_for_circle);
+        assert_eq!(Cx { tcx }.is_auto_dispatch_impl(found), !is_for_circle);
     }
 });
 ```
 
-The macro writes a hidden trait that tries the variants one after the other, and its own impl has a
-bound on that trait. The macro writes one for each method, so the impl for a trait without a method
-has no such bound.
+The macro is known by its definition, so the answer holds under a renamed import, and an impl of the
+program never counts, whatever its bounds name.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

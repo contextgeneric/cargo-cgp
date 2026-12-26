@@ -1,12 +1,12 @@
 error[E0119]: conflicting implementations of trait `HasArea` for type `Wrap<_>`
-  --> src/main.rs:32:1
+  --> src/main.rs:31:1
    |
-23 | / impl<T> HasArea for Wrap<T>
-24 | | where
-25 | |     for<'a> T: __CgpDispatchWalk__HasArea__area<'a, u8>,
+22 | / impl<T> HasArea for Wrap<T>
+23 | | where
+24 | |     for<'a> T: __CgpDispatchWalk__HasArea__area<'a, u8>,
    | |________________________________________________________- first implementation here
 ...
-32 |   impl<T> HasArea for Wrap<T> {
+31 |   impl<T> HasArea for Wrap<T> {
    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `Wrap<_>`
 
 For more information about this error, try `rustc --explain E0119`.

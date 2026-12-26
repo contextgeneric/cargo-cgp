@@ -78,11 +78,11 @@ fn a_conflict_without_that_pair_is_left() {
         ("three impls", vec![BLANKET, own, another], &[10, 20]),
         ("two of the program", vec![own, another], &[20]),
         (
-            "two with a walk",
+            "two of the macro",
             vec![
                 BLANKET,
                 PlacedImpl {
-                    has_walk: true,
+                    is_macros: true,
                     ..own
                 },
             ],
@@ -91,23 +91,6 @@ fn a_conflict_without_that_pair_is_left() {
     ] {
         assert_eq!(reported(&impls, carets), None, "{case}");
     }
-}
-
-// Property: an impl with a bound on a walk counts as the macro's, whoever wrote it.
-// Concern: a program can name the hidden walk in a `where` clause of its own.
-// Handled: nothing. The report is then wrong, and no program needs such a bound.
-#[test]
-fn an_impl_of_the_program_with_a_walk_counts_as_the_macros() {
-    let bounded = PlacedImpl {
-        impl_did: "the program's impl with a walk",
-        place: 30,
-        has_walk: true,
-        ..written("shop::Wrap")
-    };
-    assert_eq!(
-        reported(&[bounded, written("shop::Wrap")], &[20, 30]),
-        overlap("Wrap", OverlapTarget::Extensible),
-    );
 }
 
 // Property: only the impls at the carets count, so the impl of a payload elsewhere in the program

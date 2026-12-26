@@ -5,7 +5,8 @@ use cargo_cgp_facts::{
     MacroImplRecognizer, MacroImplRecognizerComponent,
 };
 use cargo_cgp_item_names::{
-    CGP_BUILDER_MACRO, CGP_FN_MACRO, CGP_IMPL_CONTEXT_PARAM, CGP_IMPL_MACRO, CGP_MODULE_MACRO,
+    CGP_AUTO_DISPATCH_MACRO, CGP_BUILDER_MACRO, CGP_FN_MACRO, CGP_IMPL_CONTEXT_PARAM,
+    CGP_IMPL_MACRO, CGP_MODULE_MACRO,
 };
 use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
@@ -71,6 +72,24 @@ pub fn is_cgp_builder_impl(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
     let item = tcx.hir_expect_item(local);
     matches!(item.kind, ItemKind::Impl(_))
         && is_from_macro_of_cgp(tcx, item.span, |name| name == CGP_BUILDER_MACRO)
+}
+
+/// Whether `impl_did` is an impl that `#[cgp_auto_dispatch]` wrote: the blanket impl of its trait,
+/// or one of the hidden traits that take an enum apart. The macro spans the blanket impl on the
+/// trait's name, a token of the program, so the type of the impl tells whose it is. The macro is
+/// known by its own definition.
+///
+/// Precondition: name resolution is over, as [`is_from_macro_of_cgp`] needs.
+pub fn is_cgp_auto_dispatch_impl(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
+    let Some(local) = impl_did.as_local() else {
+        return false;
+    };
+    let ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
+        return false;
+    };
+    is_from_macro_of_cgp(tcx, imp.self_ty.span, |name| {
+        name == CGP_AUTO_DISPATCH_MACRO
+    })
 }
 
 /// Recognizes an impl by the macros that its tokens come from, as [`is_cgp_definition_impl`] does.

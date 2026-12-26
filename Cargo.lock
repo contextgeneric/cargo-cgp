@@ -909,9 +909,9 @@ version = "0.2.0"
 dependencies = [
  "cargo-cgp-dispatch-overlaps",
  "cargo-cgp-facts",
- "cargo-cgp-rustc-dispatch-walks",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-impls",
+ "cargo-cgp-rustc-macro-impls",
  "cargo-cgp-rustc-testing",
  "cgp",
 ]

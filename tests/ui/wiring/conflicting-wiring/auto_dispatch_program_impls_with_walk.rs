@@ -2,14 +2,13 @@
 //! the macro's hidden walk in its `where` clause.
 //!
 //! The two are for `Wrap`, which is no extensible type, so the macro's blanket impl has no part in
-//! the conflict. The tool takes the impl with the walk for the macro's, and the `[CGP-E023]` blames
-//! `#[cgp_auto_dispatch]`. No program needs such a bound.
+//! the conflict. The tool knows that the program wrote both, and keeps rustc's error, which marks
+//! the two.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E023
+//@quality: acceptable
+//@codes: none
 
 use cgp::prelude::*;
 

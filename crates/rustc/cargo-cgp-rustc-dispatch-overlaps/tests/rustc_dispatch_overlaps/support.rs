@@ -1,8 +1,8 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_dispatch_overlaps::WalkBoundRecognizerComponent;
+use cargo_cgp_dispatch_overlaps::AutoDispatchImplRecognizerComponent;
 use cargo_cgp_facts::DefIdTypeProviderComponent;
-use cargo_cgp_rustc_dispatch_overlaps::ReadWalkClauses;
+use cargo_cgp_rustc_dispatch_overlaps::RecognizeAutoDispatchExpansion;
 use cargo_cgp_rustc_testing::with_tcx;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -18,7 +18,7 @@ pub struct ReaderCx<'tcx> {
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
         DefIdTypeProviderComponent: UseType<DefId>,
-        WalkBoundRecognizerComponent: ReadWalkClauses,
+        AutoDispatchImplRecognizerComponent: RecognizeAutoDispatchExpansion,
     }
 }
 

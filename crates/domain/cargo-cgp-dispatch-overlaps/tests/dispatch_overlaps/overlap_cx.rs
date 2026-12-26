@@ -1,7 +1,9 @@
 //! A program with conflicting impls, given as a list, in place of the compiler.
 
 use cargo_cgp_byte_range::ByteRange;
-use cargo_cgp_dispatch_overlaps::{WalkBoundRecognizer, WalkBoundRecognizerComponent};
+use cargo_cgp_dispatch_overlaps::{
+    AutoDispatchImplRecognizer, AutoDispatchImplRecognizerComponent,
+};
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
     HasLocalImplType, HasSpanType, HasTyType, ItemNamer, ItemNamerComponent, LocalImpl,
@@ -22,8 +24,8 @@ pub struct PlacedImpl {
     pub trait_did: &'static str,
     /// The type that it is for.
     pub self_ty: &'static str,
-    /// Whether it has a bound on a dispatch walk.
-    pub has_walk: bool,
+    /// Whether `#[cgp_auto_dispatch]` wrote it.
+    pub is_macros: bool,
 }
 
 /// What the compiler says of a program. A type is the path that it is written by. One without a
@@ -40,7 +42,7 @@ pub const BLANKET: PlacedImpl = PlacedImpl {
     place: 10,
     trait_did: "shop::HasArea",
     self_ty: "__Variants__",
-    has_walk: true,
+    is_macros: true,
 };
 
 /// An impl of `shop::HasArea` for `self_ty` that the program writes, at a place of its own.
@@ -50,7 +52,7 @@ pub fn written(self_ty: &'static str) -> PlacedImpl {
         place: 20,
         trait_did: "shop::HasArea",
         self_ty,
-        has_walk: false,
+        is_macros: false,
     }
 }
 
@@ -100,11 +102,11 @@ impl LocalImplLister {
 
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
-impl WalkBoundRecognizer {
-    fn has_walk_bound(&self, #[implicit] impls: &Vec<PlacedImpl>, impl_did: DefId) -> bool {
+impl AutoDispatchImplRecognizer {
+    fn is_auto_dispatch_impl(&self, #[implicit] impls: &Vec<PlacedImpl>, impl_did: DefId) -> bool {
         impls
             .iter()
-            .any(|found| found.impl_did == impl_did && found.has_walk)
+            .any(|found| found.impl_did == impl_did && found.is_macros)
     }
 }
 
@@ -165,7 +167,7 @@ delegate_components! {
         [
             ByteRangeReaderComponent,
             LocalImplListerComponent,
-            WalkBoundRecognizerComponent,
+            AutoDispatchImplRecognizerComponent,
             ItemNamerComponent,
             TypeNamerComponent,
             NilRecognizerComponent,
