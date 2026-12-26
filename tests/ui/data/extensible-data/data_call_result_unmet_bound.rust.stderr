@@ -1,0 +1,71 @@
+error[E0308]: mismatched types
+  --> src/main.rs:32:40
+   |
+32 |     show(Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned()));
+   |                            ----------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'a'`, found `'m'`
+   |                            |
+   |                            arguments to this method are incorrect
+   |
+   = note: expected struct `PhantomData<Symbol<_, Chars<..>>>`
+              found struct `PhantomData<Symbol<_, Chars<..>>>`
+note: method defined here
+  --> $CGP/crates/core/cgp-field/src/traits/build_field.rs:18:8
+   |
+10 | pub trait BuildField<Tag> {
+...
+18 |     fn build_field(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self::Output;
+   |        ^^^^^^^^^^^
+
+error[E0277]: `__PartialPerson<IsPresent>` doesn't implement `std::fmt::Display`
+  --> src/main.rs:32:10
+   |
+32 |     show(Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned()));
+   |     ---- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `std::fmt::Display` is not implemented for `__PartialPerson<IsPresent>`
+  --> src/main.rs:19:1
+   |
+19 | pub struct Person {
+   | ^^^^^^^^^^^^^^^^^
+note: required by a bound in `show`
+  --> src/main.rs:29:12
+   |
+29 | fn show<T: Display>(_value: T) {}
+   |            ^^^^^^^ required by this bound in `show`
+
+error[E0308]: mismatched types
+  --> src/main.rs:38:38
+   |
+38 |         show(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+   |                        ------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'S'`, found `'C'`
+   |                        |
+   |                        arguments to this method are incorrect
+   |
+   = note: expected struct `PhantomData<Symbol<_, Chars<..>>>`
+              found struct `PhantomData<Symbol<_, Chars<..>>>`
+note: method defined here
+  --> $CGP/crates/core/cgp-field/src/traits/extract_field.rs:65:8
+   |
+57 | pub trait ExtractField<Tag> {
+...
+65 |     fn extract_field(self, _tag: PhantomData<Tag>) -> Result<Self::Value, Self::Remainder>;
+   |        ^^^^^^^^^^^^^
+
+error[E0277]: `Result<u64, __PartialShape<IsVoid, IsVoid>>` doesn't implement `std::fmt::Display`
+  --> src/main.rs:38:14
+   |
+38 |         show(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+   |         ---- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `std::fmt::Display` is not implemented for `Result<u64, __PartialShape<IsVoid, IsVoid>>`
+   |         |
+   |         required by a bound introduced by this call
+   |
+note: required by a bound in `show`
+  --> src/main.rs:29:12
+   |
+29 | fn show<T: Display>(_value: T) {}
+   |            ^^^^^^^ required by this bound in `show`
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

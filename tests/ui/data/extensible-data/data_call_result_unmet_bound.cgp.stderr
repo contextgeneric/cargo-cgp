@@ -1,0 +1,24 @@
+error[E0308]: [CGP-E050] missing field `nmae` on `Person`
+  --> src/main.rs:32:40
+   |
+32 |     show(Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned()));
+   |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `nmae` on `Person`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildField<Symbol!("nmae")>` for the builder of `Person` with no field set
+             └─ [CGP-E110] missing field `nmae` on `Person`
+   = help: a similar field exists on `Person`: `name`
+
+error[E0308]: [CGP-E050] variant `Circle` of `Shape` is already extracted
+  --> src/main.rs:38:38
+   |
+38 |         show(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E124] variant `Circle` of `Shape` is already extracted
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `ExtractField<Symbol!("Circle")>` for the extractor of `Shape` with `Circle` ruled out
+             └─ [CGP-E124] variant `Circle` of `Shape` is already extracted
+
+For more information about this error, try `rustc --explain E0308`.
