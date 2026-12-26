@@ -1,0 +1,19 @@
+error[E0271]: [CGP-E001] missing wiring for `@EncoderComponent.Baz` on `App`
+  --> src/main.rs:69:9
+   |
+69 |         EncoderComponent: FooBarBaz,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@EncoderComponent.Baz` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanEncode<FooBarBaz>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Encoder<FooBarBaz>` with context `App` for provider `UseDispatch`
+                 └─ [CGP-E105] the dispatch of `encode` to the variant `Baz`
+                   └─ [CGP-E102] provider trait impl `Encoder<Baz>` with context `App` for provider `UseContext`
+                     └─ [CGP-E101] consumer trait impl `CanEncode<Baz>` for context `App`
+                       └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+                         └─ [CGP-E113] missing wiring for `@EncoderComponent.Baz` on `App`
+   = help: wire `@EncoderComponent.Baz` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0271`.

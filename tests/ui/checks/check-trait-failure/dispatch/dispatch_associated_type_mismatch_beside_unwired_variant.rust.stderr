@@ -1,0 +1,41 @@
+error[E0271]: type mismatch resolving `<UseContext as Encoder<App, Bar>>::Output == u8`
+  --> src/main.rs:69:9
+   |
+69 |         EncoderComponent: FooBarBaz,
+   |         ^^^^^^^^^^^^^^^^ type mismatch resolving `<UseContext as Encoder<App, Bar>>::Output == u8`
+   |
+note: expected this to be `u8`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_component(Encoder)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `Either<Field<Symbol<3, Chars<..>>, Bar>, _>` to implement `__CgpDispatchWalk__Encoder__encode<'__a__, App, UseContext, _, u8>`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_component(Encoder)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+19 |     type Output;
+   |          ------ unsatisfied trait bound introduced here
+   = note: 1 redundant requirement hidden
+   = note: required for `Either<Field<Symbol<3, Chars<..>>, Foo>, _>` to implement `__CgpDispatchWalk__Encoder__encode<'__a__, App, UseContext, _, u8>`
+note: required for `UseDispatch` to implement `IsProviderFor<EncoderComponent, App, FooBarBaz>`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_component(Encoder)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<EncoderComponent, Nil>>` to implement `IsProviderFor<EncoderComponent, App, FooBarBaz>`
+   = note: required for `App` to implement `CanUseComponent<EncoderComponent, FooBarBaz>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:67:1
+   |
+67 | / check_components! {
+68 | |     App {
+69 | |         EncoderComponent: FooBarBaz,
+70 | |     }
+71 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

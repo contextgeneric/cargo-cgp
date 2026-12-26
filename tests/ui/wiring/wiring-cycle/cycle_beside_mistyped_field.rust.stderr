@@ -1,0 +1,25 @@
+error[E0271]: type mismatch resolving `<CopyField as ValueGetter<App, Symbol<6, Chars<..>>>>::Value == u8`
+  --> src/main.rs:56:9
+   |
+56 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ expected `u8`, found `f32`
+   |
+note: required for `GreetByName` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:26:1
+   |
+26 | #[cgp_impl(new GreetByName)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:54:1
+   |
+54 | / check_components! {
+55 | |     App {
+56 | |         GreeterComponent,
+57 | |     }
+58 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.
