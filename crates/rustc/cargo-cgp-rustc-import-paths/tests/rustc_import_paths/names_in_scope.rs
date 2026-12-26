@@ -33,8 +33,9 @@ fn check_name(user: &str, expected: Option<&str>) {
     });
 }
 
-// Property: a `use` gives an item the name that it writes, also in a list and for a re-export that
-//   has another name. One without a name gives none, and of several names the first counts.
+// Property: a `use` gives an item the name that it writes, also in a list, for a re-export that has
+//   another name, and for a raw name with its `r#`. One without a name gives none, and of several
+//   names the first counts.
 #[test]
 fn an_import_gives_the_name_that_it_writes() {
     for (user, expected) in [
@@ -44,6 +45,7 @@ fn an_import_gives_the_name_that_it_writes() {
         ("use crate::shop::Bag as Coin;", None),
         ("use crate::shop::Coin;", Some("Coin")),
         ("use crate::shop::Coin as Money;", Some("Money")),
+        ("use crate::shop::Coin as r#type;", Some("r#type")),
         ("use crate::shop::Coin as _;", None),
         ("use crate::shop::{Bag, Coin as Money};", Some("Money")),
         ("use crate::{shop::{Bag, Coin}};", Some("Coin")),

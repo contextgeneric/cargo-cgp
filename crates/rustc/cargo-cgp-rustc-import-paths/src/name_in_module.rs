@@ -114,7 +114,8 @@ fn add_use_tree(tree: &UseTree<'_>, by: LocalDefId, names: &mut ModuleNames) {
     }
 }
 
-/// Reads the module around the owner, as [`name_in_module`] does.
+/// Reads the module around the owner, as [`name_in_module`] does, and writes the name as an
+/// identifier.
 #[cgp_impl(new ReadModuleNames)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId})]
@@ -122,6 +123,6 @@ impl<'tcx> ScopeNamer {
     fn name_in_scope(&self, item: DefId, owner: DefId) -> Option<String> {
         let tcx = self.tcx();
         let module = tcx.parent_module_from_def_id(owner.as_local()?);
-        name_in_module(tcx, item, module).map(|name| name.to_string())
+        name_in_module(tcx, item, module).map(|name| name.to_ident_string())
     }
 }
