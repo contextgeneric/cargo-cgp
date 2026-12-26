@@ -1,0 +1,44 @@
+error[E0425]: cannot find type `GreeterComponet` in this scope
+  --> src/main.rs:32:9
+   |
+32 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:17:17
+   |
+17 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+32 |         GreeterComponent: GreetHello,
+   |                       +
+help: you might be missing a type parameter
+   |
+32 |         GreeterComponet<GreeterComponet>: GreetHello,
+   |                        +++++++++++++++++
+
+error[E0425]: cannot find type `GreeterComponet` in this scope
+  --> src/main.rs:32:9
+   |
+32 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:17:17
+   |
+17 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+32 |         GreeterComponent: GreetHello,
+   |                       +
+
+error[E0275]: overflow evaluating the requirement `Person: CanGreet`
+  --> src/main.rs:37:12
+   |
+37 |     Person.greet();
+   |            ^^^^^
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

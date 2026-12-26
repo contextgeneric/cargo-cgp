@@ -1,0 +1,30 @@
+error[E0425]: cannot find type `GreetAround` in this scope
+  --> src/main.rs:40:35
+   |
+36 | macro_rules! wire_value {
+...
+40 |                 GreeterComponent: GreetAround,
+   |                                   ^^^^^^^^^^^ not found in this scope
+...
+64 |     wire_value!(Mall);
+   |     ----------------- in this macro invocation
+   |
+help: consider importing this struct
+   |
+58 +     use crate::parts::GreetAround;
+   |
+
+error[E0275]: overflow evaluating the requirement `Shop: CanGreet`
+  --> src/main.rs:68:16
+   |
+68 |     shop::Shop.greet();
+   |                ^^^^^
+
+error[E0275]: overflow evaluating the requirement `Mall: CanGreet`
+  --> src/main.rs:69:16
+   |
+69 |     mall::Mall.greet();
+   |                ^^^^^
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

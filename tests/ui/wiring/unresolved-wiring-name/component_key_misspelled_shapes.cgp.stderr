@@ -1,0 +1,53 @@
+error[E0425]: cannot find type `GreeterComponet` in this scope
+  --> src/main.rs:47:9
+   |
+47 |         GreeterComponet: parts::GreetHello,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+47 |         GreeterComponet<GreeterComponet>: parts::GreetHello,
+   |                        +++++++++++++++++
+
+error[E0425]: cannot find type `WelcomerComponet` in this scope
+  --> src/main.rs:55:17
+   |
+51 | macro_rules! wire_welcome {
+...
+55 |                 WelcomerComponet: WelcomeAll,
+   |                 ^^^^^^^^^^^^^^^^ not found in this scope
+...
+63 | wire_welcome!(Robot);
+   | -------------------- in this macro invocation
+   |
+note: similarly named struct `WelcomerComponent` defined here
+  --> src/main.rs:33:17
+   |
+33 | #[cgp_component(Welcomer)]
+   |                 ^^^^^^^^
+help: a struct with a similar name exists
+   |
+55 |                 WelcomerComponent: WelcomeAll,
+   |                                +
+
+error[E0425]: cannot find type `WelcomeComponent` in this scope
+  --> src/main.rs:69:9
+   |
+69 |         WelcomeComponent: WelcomeAll,
+   |         ^^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `WelcomerComponent` defined here
+  --> src/main.rs:33:17
+   |
+33 | #[cgp_component(Welcomer)]
+   |                 ^^^^^^^^
+help: a struct with a similar name exists
+   |
+69 |         WelcomerComponent: WelcomeAll,
+   |                +
+help: consider importing this struct
+   |
+15 + use crate::parts::WelcomeComponent;
+   |
+
+For more information about this error, try `rustc --explain E0425`.
