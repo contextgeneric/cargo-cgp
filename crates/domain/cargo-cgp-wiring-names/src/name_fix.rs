@@ -1,11 +1,13 @@
 //! The edits that repair a wiring name, as a fix an editor or `cargo fix` applies.
 //!
-//! A fix makes its edits and keeps the name the error points at unchanged, as a part of its own. An
-//! editor offers a check's fix only on the fix's own spans, and the edits are often elsewhere, so
-//! the unchanged part puts the fix where the reader looks. The import of a component not in scope
-//! ([`import_fix`](ImportFix::import_fix)) inserts its `use` line where rustc places its own import
-//! suggestion. The component named in a provider header's attribute is built beside the header,
-//! with the same `use` line when the key is not in scope there.
+//! A fix makes its edits and keeps the name the error points at unchanged, as a part of its own.
+//! An editor offers a check's fix only on the fix's own spans, and the edits are often elsewhere,
+//! so the unchanged part puts the fix where the reader looks. The import of a component not in
+//! scope ([`import_fix`](ImportFix::import_fix)) inserts its `use` line where rustc places its own
+//! import suggestion. The component named in a provider header's attribute is built beside the
+//! header, with the same `use` line when the key is not in scope there. The fix of a misspelled
+//! key ([`similar_component_fix`](SimilarComponentFix::similar_component_fix)) needs no such part,
+//! since it replaces the name itself.
 
 use cargo_cgp_facts::{CanReadByteRange, CanReadSourceText, HasDefIdType, HasSpanType};
 use cargo_cgp_stage::{HasReshapeType, Suggestion};

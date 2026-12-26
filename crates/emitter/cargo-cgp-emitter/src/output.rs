@@ -31,9 +31,9 @@ pub struct Output<E> {
     /// a root cause with, and a [`BufEntry::Pending`] goes when another states its mistake.
     /// Anything else is emitted at its own place in the flush's order.
     pub buffer: Vec<BufEntry>,
-    /// The requirements that wiring entries with an unresolved value leave unprovable, recorded by
-    /// the name-resolution pass after expansion, so the emitter drops a later `E0275` overflow on
-    /// one as that entry's consequence.
+    /// The requirements that wiring entries with an unresolved key or value leave unprovable,
+    /// recorded by the name-resolution pass after expansion, so the emitter drops a later `E0275`
+    /// overflow on one as that entry's consequence.
     pub unprovable_requirements: Vec<String>,
 }
 

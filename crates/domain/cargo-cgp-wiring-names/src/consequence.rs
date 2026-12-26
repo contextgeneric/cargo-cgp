@@ -3,7 +3,7 @@
 use cargo_cgp_signals::overflow_requirement_in_text;
 
 /// Whether `text` is the message of an overflow on one of the `unprovable` requirements that a
-/// wiring entry with an unresolved value left (`overflow evaluating the requirement `Person:
+/// wiring entry with an unresolved key or value left (`overflow evaluating the requirement `Person:
 /// CanGreet``), so that it follows from the entry's own error.
 ///
 /// A recorded requirement stops before the component's parameters, so the overflow's may go on with

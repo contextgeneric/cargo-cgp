@@ -73,9 +73,12 @@ where
     }
 }
 
-/// Drops an `E0275` overflow on a requirement that a wiring entry with an unresolved value left
-/// unprovable, which the name-resolution pass recorded, since the entry's own error, already
-/// reported at the value, explains it.
+/// Drops an `E0275` overflow on a requirement that a wiring entry with an unresolved key or value
+/// left unprovable, which the name-resolution pass recorded, since the entry's own error, already
+/// reported at the name, explains it.
+///
+/// The stage runs before the walk that finds a cycle. So the pass does not record the component of
+/// a wrong key when another entry of the context wires it, since that entry can hold a cycle.
 #[cgp_impl(new UnresolvedWiringOverflowStage)]
 #[uses(CanReadDiagnostic, CanReadUnprovableRequirements)]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]

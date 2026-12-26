@@ -147,7 +147,7 @@ pub mod names_planner_types {
 /// explains gets `None`. A type inside an `@`-path of a key or value is a component that needs an
 /// import or a type never declared, and a later one of the same name is dropped as a repeat. A
 /// value, a `#[cgp_impl]` provider, or a path type that names a type declared elsewhere was not
-/// imported, so it gets `None`.
+/// imported, so it gets `None`, and so does a key that is only close to a component's name.
 #[cgp_fn]
 #[uses(
     NameSlotAt,

@@ -1,14 +1,14 @@
-//! Tests for recognizing an overflow that follows from a wiring value that does not resolve.
+//! Tests for recognizing an overflow that follows from a wiring name that does not resolve.
 //!
-//! A wiring entry whose value names nothing leaves its context unable to use the component, and a
-//! later use reports an `E0275` overflow on that requirement. The name-resolution pass records the
-//! requirement without the component's parameters (`Person: CanGreet`), and the emitter drops an
-//! overflow on it, with whatever parameters the component takes, as the entry's consequence
+//! A wiring entry whose key or value names nothing leaves its context unable to use the component.
+//! A later use reports an `E0275` overflow on that requirement. The name-resolution pass records
+//! the requirement without the component's parameters (`Person: CanGreet`), and the emitter drops
+//! an overflow on it, with whatever parameters the component takes, as the entry's consequence
 //! (`cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`).
 
 use cargo_cgp_wiring_names::is_unresolved_wiring_overflow;
 
-/// The requirements recorded for one unresolved value: the consumer trait for a call, and the
+/// The requirements recorded for one unresolved name: the consumer trait for a call, and the
 /// check form for a check.
 fn recorded() -> Vec<String> {
     vec![

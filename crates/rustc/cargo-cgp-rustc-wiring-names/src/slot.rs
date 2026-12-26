@@ -45,7 +45,6 @@ pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcF
                         ImplItemKind::Type(value) => Some(value),
                         _ => None,
                     });
-            let is_unresolved = |value: &rustc_hir::Ty<'_>| matches!(value.kind, TyKind::Path(QPath::Resolved(None, path)) if path.res == Res::Err);
             if values
                 .clone()
                 .any(|value| same_range(value.span, span) && is_unresolved(value))
@@ -88,6 +87,11 @@ pub fn has_other_entry(tcx: TyCtxt<'_>, impl_did: DefId, item: DefId) -> bool {
             && key.is_some_and(|key| entry_key(key).item == Some(item))
             && table(other) == table(impl_did)
     })
+}
+
+/// Whether `ty` is a path that resolves to nothing.
+fn is_unresolved(ty: &rustc_hir::Ty<'_>) -> bool {
+    matches!(ty.kind, TyKind::Path(QPath::Resolved(None, path)) if path.res == Res::Err)
 }
 
 /// The key that `trait_ref` names when it is one of `DelegateComponent`, or `None` for another

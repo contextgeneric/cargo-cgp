@@ -27,6 +27,6 @@ pub trait CanEditBuffer {
 /// Reading the requirements that the name-resolution pass recorded.
 #[cgp_component(UnprovableRequirementReader)]
 pub trait CanReadUnprovableRequirements {
-    /// The requirements that wiring entries with an unresolved value leave unprovable.
+    /// The requirements that wiring entries with an unresolved key or value leave unprovable.
     fn unprovable_requirements(&self) -> Vec<String>;
 }

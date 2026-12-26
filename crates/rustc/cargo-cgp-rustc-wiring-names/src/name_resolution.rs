@@ -25,9 +25,9 @@ use rustc_errors::{DiagInner, DiagMessage, Style, Sublevel, Suggestions};
 use rustc_span::Span;
 
 /// Reshape the buffered name-resolution `E0425`s that a wiring entry or a provider header produced,
-/// and record in the output the requirements the entries with an unresolved value leave unprovable.
-/// Call once name resolution is over. A panic in the planning leaves every diagnostic as rustc
-/// wrote it.
+/// and record in the output the requirements that the entries with an unresolved key or value leave
+/// unprovable. Call once name resolution is over. A panic in the planning leaves every diagnostic
+/// as rustc wrote it.
 #[cgp_fn]
 #[uses(PlanUnresolvedNames, CanPlanClass<UnresolvedWiringName>)]
 #[use_type(
