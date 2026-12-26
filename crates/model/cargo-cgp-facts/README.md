@@ -63,8 +63,9 @@ and a requirement that such a trait holds.
 
 More questions have a trait each:
 
-- **Definitions and places:** `CanNameItem` asks for the name of a definition, and
-  `CanListTraitParams` for the generic parameters of a trait, each as a `TraitParam`.
+- **Definitions and places:** `CanNameItem` asks for the name of a definition, and `CanNameTrait`
+  for that of a trait as a message writes it, with its module where another item has the name.
+  `CanListTraitParams` asks for the generic parameters of a trait, each as a `TraitParam`.
   `CanLocateDefinition` asks where a definition stands. `CanReadByteRange` asks for the bytes that a
   place in the source covers. `CanReadSourceText` asks for the text there, and `CanListBodyCalls`
   which calls stand there, each as a `BodyCall`. `CanFindImportPath` asks by which path a program

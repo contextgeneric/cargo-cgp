@@ -1,0 +1,9 @@
+error[E0275]: [CGP-E021] the wiring for the consumer trait `text::CanShow<u8>` on context `App` never resolves, because the lookup grows at every step (`text::CanShow<Vec<u8>>`, …)
+  --> src/main.rs:50:9
+   |
+50 |         text::ShowerComponent: u8,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: wire a provider in place of `ShowNested`, which provides `text::Shower<u8>` for `App` by requiring `text::CanShow<Vec<u8>>` on `App`, a larger type at every step
+
+For more information about this error, try `rustc --explain E0275`.

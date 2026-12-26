@@ -1,0 +1,202 @@
+#![feature(prelude_import)]
+//! A provider check of a component that shares its name with another one, with two causes.
+//!
+//! `MeasureHeight` provides `metric::Measurer`. It needs the field `height` and the trait `Plain`,
+//! which `App` lacks. The headline and the chain name the provider trait `metric::Measurer`.
+//!
+//! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use cgp::prelude::*;
+pub mod metric {
+    use cgp::prelude::*;
+    pub trait CanMeasure {
+        fn measure(&self) -> f64;
+    }
+    impl<__Context__> CanMeasure for __Context__
+    where
+        __Context__: Measurer<__Context__>,
+    {
+        fn measure(&self) -> f64 {
+            __Context__::measure(self)
+        }
+    }
+    ///Provider trait for [`CanMeasure`]. A provider imports this trait's component key, [`MeasurerComponent`], beside it.
+    pub trait Measurer<__Context__>: IsProviderFor<MeasurerComponent, __Context__, ()> {
+        fn measure(__context__: &__Context__) -> f64;
+    }
+    impl<__Provider__, __Context__> Measurer<__Context__> for __Provider__
+    where
+        __Provider__: DelegateComponent<MeasurerComponent>
+            + IsProviderFor<MeasurerComponent, __Context__, ()>,
+        <__Provider__ as DelegateComponent<
+            MeasurerComponent,
+        >>::Delegate: Measurer<__Context__>,
+    {
+        fn measure(__context__: &__Context__) -> f64 {
+            <__Provider__ as DelegateComponent<
+                MeasurerComponent,
+            >>::Delegate::measure(__context__)
+        }
+    }
+    ///Component marker for [`CanMeasure`].
+    pub struct MeasurerComponent;
+    impl<__Context__> Measurer<__Context__> for UseContext
+    where
+        __Context__: CanMeasure,
+    {
+        fn measure(__context__: &__Context__) -> f64 {
+            __Context__::measure(__context__)
+        }
+    }
+    impl<__Context__> IsProviderFor<MeasurerComponent, __Context__, ()> for UseContext
+    where
+        __Context__: CanMeasure,
+    {}
+    impl<__Context__, __Components__, __Path__> Measurer<__Context__>
+    for RedirectLookup<__Components__, __Path__>
+    where
+        __Components__: DelegateComponent<__Path__>,
+        <__Components__ as DelegateComponent<__Path__>>::Delegate: Measurer<__Context__>,
+    {
+        fn measure(__context__: &__Context__) -> f64 {
+            <__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate::measure(__context__)
+        }
+    }
+    impl<
+        __Context__,
+        __Components__,
+        __Path__,
+    > IsProviderFor<MeasurerComponent, __Context__, ()>
+    for RedirectLookup<__Components__, __Path__>
+    where
+        __Components__: DelegateComponent<__Path__>,
+        <__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate: IsProviderFor<MeasurerComponent, __Context__, ()>
+            + Measurer<__Context__>,
+    {}
+}
+pub mod imperial {
+    use cgp::prelude::*;
+    pub trait CanMeasure {
+        fn measure(&self) -> u32;
+    }
+    impl<__Context__> CanMeasure for __Context__
+    where
+        __Context__: Measurer<__Context__>,
+    {
+        fn measure(&self) -> u32 {
+            __Context__::measure(self)
+        }
+    }
+    ///Provider trait for [`CanMeasure`]. A provider imports this trait's component key, [`MeasurerComponent`], beside it.
+    pub trait Measurer<__Context__>: IsProviderFor<MeasurerComponent, __Context__, ()> {
+        fn measure(__context__: &__Context__) -> u32;
+    }
+    impl<__Provider__, __Context__> Measurer<__Context__> for __Provider__
+    where
+        __Provider__: DelegateComponent<MeasurerComponent>
+            + IsProviderFor<MeasurerComponent, __Context__, ()>,
+        <__Provider__ as DelegateComponent<
+            MeasurerComponent,
+        >>::Delegate: Measurer<__Context__>,
+    {
+        fn measure(__context__: &__Context__) -> u32 {
+            <__Provider__ as DelegateComponent<
+                MeasurerComponent,
+            >>::Delegate::measure(__context__)
+        }
+    }
+    ///Component marker for [`CanMeasure`].
+    pub struct MeasurerComponent;
+    impl<__Context__> Measurer<__Context__> for UseContext
+    where
+        __Context__: CanMeasure,
+    {
+        fn measure(__context__: &__Context__) -> u32 {
+            __Context__::measure(__context__)
+        }
+    }
+    impl<__Context__> IsProviderFor<MeasurerComponent, __Context__, ()> for UseContext
+    where
+        __Context__: CanMeasure,
+    {}
+    impl<__Context__, __Components__, __Path__> Measurer<__Context__>
+    for RedirectLookup<__Components__, __Path__>
+    where
+        __Components__: DelegateComponent<__Path__>,
+        <__Components__ as DelegateComponent<__Path__>>::Delegate: Measurer<__Context__>,
+    {
+        fn measure(__context__: &__Context__) -> u32 {
+            <__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate::measure(__context__)
+        }
+    }
+    impl<
+        __Context__,
+        __Components__,
+        __Path__,
+    > IsProviderFor<MeasurerComponent, __Context__, ()>
+    for RedirectLookup<__Components__, __Path__>
+    where
+        __Components__: DelegateComponent<__Path__>,
+        <__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate: IsProviderFor<MeasurerComponent, __Context__, ()>
+            + Measurer<__Context__>,
+    {}
+}
+pub trait Plain {}
+impl<__Context__> metric::Measurer<__Context__> for MeasureHeight
+where
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
+    __Context__: Plain,
+{
+    fn measure(__context__: &__Context__) -> f64 {
+        let height: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("height"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
+        height
+    }
+}
+impl<__Context__> IsProviderFor<metric::MeasurerComponent, __Context__, ()>
+for MeasureHeight
+where
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
+    __Context__: Plain,
+{}
+///Provider `MeasureHeight` for [`Measurer`](metric::Measurer).
+pub struct MeasureHeight;
+pub struct App {
+    pub name: String,
+}
+impl HasField<Symbol!("name")> for App {
+    type Value = String;
+    fn get_field(
+        &self,
+        key: ::core::marker::PhantomData<Symbol!("name")>,
+    ) -> &Self::Value {
+        &self.name
+    }
+}
+impl HasFieldMut<Symbol!("name")> for App {
+    fn get_field_mut(
+        &mut self,
+        key: ::core::marker::PhantomData<Symbol!("name")>,
+    ) -> &mut Self::Value {
+        &mut self.name
+    }
+}
+trait __CheckApp<
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+>: IsProviderFor<__Component__, __Context__, __Params__> {}
+impl __CheckApp<metric::MeasurerComponent, App, ()> for MeasureHeight {}
+fn main() {}
