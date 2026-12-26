@@ -1,13 +1,12 @@
 //! A log call with two fields of different types that are not `LogValue`s.
 //!
-//! rustc reports each type at the call's one caret. The tool cannot tell which field an error is
-//! about, so it keeps both of rustc's errors.
+//! rustc reports each type at the call's one caret. The tool compares the type of each error with
+//! those of the fields, so each `[CGP-E083]` names the field of its own type.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E083
 
 use cgp::prelude::*;
 

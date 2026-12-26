@@ -3,12 +3,10 @@
 //!
 //! `log_local` logs a `User` that a `let` binds. rustc's `E0277` for it reads "the trait bound
 //! `User: LogValue` is not satisfied in `User`". `log_pair` logs two `User`s in one `log_info!`
-//! call. The two fields share the call's caret and rustc's message, so rustc reports one `E0277`
-//! for both. The tool rewords the local's error as `[CGP-E083]`, with the help to log it as
-//! `?user`. It keeps rustc's error for the pair, whose one error stands for two fields.
+//! call, for which rustc reports one `E0277`. The tool's `[CGP-E083]` for the pair names both
+//! fields, and its help writes the shorthand of each.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -41,7 +39,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                26u32,
+                24u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<
@@ -83,7 +81,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                32u32,
+                30u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["first", "second"];
             if <Self as CanFilterLog<

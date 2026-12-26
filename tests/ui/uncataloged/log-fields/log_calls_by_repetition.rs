@@ -2,13 +2,12 @@
 //! twice.
 //!
 //! `log_each!` writes three functions whose log calls share their place, and two of them log a
-//! wrong field. The tool counts the two fields as those of one call, and keeps rustc's errors. Each
-//! use of `log_one!` writes one call, whose field gets a `[CGP-E083]`.
+//! wrong field. The type of each error tells which of the two it is about. Each use of `log_one!`
+//! writes one call, which stands apart from that of the other use.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E083
 
 use cgp::prelude::*;

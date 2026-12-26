@@ -185,6 +185,7 @@ fn wrap_error_on_foreign_error_raises_and_wraps_it() {
 fn log_field(form: LogFieldForm) -> LogFieldNotLogValue {
     LogFieldNotLogValue {
         field: "user".to_owned(),
+        other_fields: Vec::new(),
         ty: "User".to_owned(),
         form,
     }
@@ -248,6 +249,7 @@ fn abstract_and_generic_log_fields_bound_their_type() {
     );
     let generic_field = LogFieldNotLogValue {
         field: "value".to_owned(),
+        other_fields: Vec::new(),
         ty: "T".to_owned(),
         form: LogFieldForm::Generic {
             function: "show_value".to_owned(),
@@ -265,4 +267,55 @@ fn abstract_and_generic_log_fields_bound_their_type() {
              `T: core::fmt::Debug` and log it as `?value`"
         ),
     );
+}
+
+// Property: several fields of one type are all named, in the header and in the shorthands of the
+//   help, whatever the form of the type is.
+#[test]
+fn several_log_fields_of_one_type_are_all_named() {
+    let of = |others: &[&str], form| LogFieldNotLogValue {
+        other_fields: others.iter().map(|other| (*other).to_owned()).collect(),
+        ..log_field(form)
+    };
+    let both = LogFieldForm::Concrete {
+        debug: true,
+        display: true,
+    };
+    let pair = of(&["buyer"], both.clone());
+    assert_eq!(
+        plan_log_field_not_log_value(&pair),
+        "[CGP-E083] the log fields `user` and `buyer` have the type `User`, which is not a \
+         `LogValue`",
+    );
+    assert_eq!(
+        log_field_not_log_value_help(&pair).as_deref(),
+        Some(
+            "with `#[handle_log]`'s macros, log them through `Debug`, as `?user` and `?buyer`, or \
+             through `Display`, as `%user` and `%buyer`"
+        ),
+    );
+    assert!(
+        plan_log_field_not_log_value(&of(&["buyer", "seller"], both))
+            .contains("the log fields `user`, `buyer`, and `seller` have the type")
+    );
+    let function = || "greet_user".to_owned();
+    let generic = LogFieldForm::Generic {
+        function: function(),
+    };
+    let abstract_type = LogFieldForm::Abstract {
+        function: function(),
+        trait_name: "HasUserType".to_owned(),
+    };
+    for (form, kind) in [(generic, "generic"), (abstract_type, "abstract")] {
+        let pair = of(&["buyer"], form);
+        assert_eq!(
+            plan_log_field_not_log_value(&pair),
+            format!(
+                "[CGP-E083] the log fields `user` and `buyer` have the {kind} type `User`, which \
+                 `greet_user` does not bound by `LogValue`"
+            ),
+        );
+        let help = log_field_not_log_value_help(&pair).expect("a bound can be written");
+        assert!(help.ends_with("log them as `?user` and `?buyer`"), "{help}");
+    }
 }

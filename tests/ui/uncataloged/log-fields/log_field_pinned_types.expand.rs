@@ -4,10 +4,9 @@
 //! `log_pinned` fixes the abstract `User` to `Account`, and `log_item_of_abstract` names the
 //! abstract type through another one. Each error names the type that the field has in the end, with
 //! the help for that type. The two fields of `log_item_beside_type` have one type under two names,
-//! and keep rustc's error.
+//! and one error names both.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -130,7 +129,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                36u32,
+                35u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<
@@ -179,7 +178,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                43u32,
+                42u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<
@@ -229,7 +228,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                49u32,
+                48u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["item", "account"];
             if <Self as CanFilterLog<
@@ -276,7 +275,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                56u32,
+                55u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["copied"];
             if <Self as CanFilterLog<

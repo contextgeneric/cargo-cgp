@@ -2,7 +2,7 @@
 //! unmet `LogValue` bound.
 
 use cargo_cgp_body_mistakes::{
-    is_log_value_bound_text, is_question_mark_conversion_text, is_untyped_raise_bound_text,
+    is_question_mark_conversion_text, is_untyped_raise_bound_text, unlogged_type_in_text,
 };
 
 // Property: `is_question_mark_conversion_text` holds for a `?` whose error has no `From`
@@ -40,17 +40,33 @@ fn untyped_raise_signal_matches_only_a_raise_bound_over_an_unknown_source() {
     ));
 }
 
-// Property: `is_log_value_bound_text` holds for an unmet `LogValue` bound, by reference or held by
-//   value, and not for another trait's bound (its doc).
+// Property: `unlogged_type_in_text` gives the type of an unmet `LogValue` bound, by reference or
+//   held by value, with the trait named bare or by its path, and nothing for the bound of another
+//   trait, also of one whose name ends the same.
 #[test]
-fn log_value_signal_matches_only_a_log_value_bound() {
-    assert!(is_log_value_bound_text(
-        "the trait bound `User: LogValue` is not satisfied"
-    ));
-    assert!(is_log_value_bound_text(
-        "the trait bound `User: LogValue` is not satisfied in `User`"
-    ));
-    assert!(!is_log_value_bound_text(
-        "the trait bound `User: Debug` is not satisfied"
-    ));
+fn log_value_signal_gives_the_type_of_a_log_value_bound() {
+    for (text, expected) in [
+        (
+            "the trait bound `User: LogValue` is not satisfied",
+            Some("User"),
+        ),
+        (
+            "the trait bound `User: LogValue` is not satisfied in `User`",
+            Some("User"),
+        ),
+        (
+            "the trait bound `Option<&str>: cgp::prelude::LogValue` is not satisfied",
+            Some("Option<&str>"),
+        ),
+        (
+            "the trait bound `<__Context__ as HasUserType>::User: LogValue` is not satisfied",
+            Some("<__Context__ as HasUserType>::User"),
+        ),
+        ("the trait bound `User: Debug` is not satisfied", None),
+        ("the trait bound `User: MyLogValue` is not satisfied", None),
+        ("the trait bound `LogValue: Debug` is not satisfied", None),
+        ("mismatched types", None),
+    ] {
+        assert_eq!(unlogged_type_in_text(text), expected, "{text}");
+    }
 }

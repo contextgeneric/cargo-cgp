@@ -1,11 +1,12 @@
-//! Deciding which log field has a type that cannot be logged (`[CGP-E083]`).
+//! Deciding which log fields have a type that cannot be logged (`[CGP-E083]`).
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
 use cargo_cgp_facts::{
-    CanNameItem, CanNameTypeParam, CanRecognizeMacroImpl, CanRenderTy, HasDefIdType, HasSpanType,
-    HasTyType,
+    CanNameItem, CanNameTypeParam, CanPrintTy, CanRecognizeMacroImpl, CanRenderTy, HasDefIdType,
+    HasSpanType, HasTyType,
 };
+use cargo_cgp_trait_misuse::is_instance_of_type;
 use cgp::prelude::*;
 
 use crate::{
@@ -14,18 +15,25 @@ use crate::{
     LogFieldNotLogValue, WrittenAlias,
 };
 
-/// The field of the log call at `caret` whose type is not a `LogValue`, or `None` when the error is
-/// about something else.
+/// The fields of the log call at `caret` that an error on the type `reported` is about, or `None`
+/// when it is about something else.
 ///
-/// Postcondition: `Some` only when exactly one of the fields at `caret` has a type that can be
-/// read and is no `LogValue`, in the impl of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`.
-/// The compiler reports one error for several such fields. A field whose type cannot be read is
-/// passed over, so its own error is taken for the other field's.
+/// The compiler gives one error at the caret for each type that is no `LogValue`, whatever number
+/// of fields have it, and `reported` is its text for the type.
+///
+/// Postcondition: `Some` only when a field at `caret` has a type that can be read and is no
+/// `LogValue`, in the impl of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`. The type is
+/// `reported`, or the only one that the error can be about: every field at `caret` can be read, and
+/// no field of another type fails. The report then has every field of the type in that function.
+///
+/// A field whose type prints otherwise than `reported` keeps the compiler's error beside one of
+/// another type. That holds for a wrapper, as `Box<User>`, whose error is on `User`.
 #[cgp_fn]
 #[uses(
     CanListLogCalls,
     CanCheckLogValue,
     CanRecognizeMacroImpl,
+    CanPrintTy,
     LogFieldTypeForm
 )]
 #[use_type(
@@ -34,24 +42,50 @@ use crate::{
     HasBodySiteType.{open BodySite},
     HasLogCallTypes.{open LogCall},
 )]
-pub fn classify_log_field_not_log_value(&self, caret: Span) -> Option<LogFieldNotLogValue> {
+pub fn classify_log_field_not_log_value(
+    &self,
+    caret: Span,
+    reported: &str,
+) -> Option<LogFieldNotLogValue> {
     let calls: Vec<LogCall> = self.log_calls_at(caret);
-    let fields = calls.iter().flat_map(|call| {
+    // The failing types, each with the place of its first field and the keys of all.
+    let mut failing: Vec<(BodySite, Ty, Vec<String>)> = Vec::new();
+    let mut is_all_read = true;
+    for call in &calls {
         let site: BodySite = call.site;
-        call.fields.iter().map(move |field| (site, field))
-    });
-    // The check goes no further than the second field that fails.
-    let mut failing = fields.filter_map(|(site, field)| {
-        let ty: Ty = field.ty?;
-        (!self.is_log_value(ty, site.function)).then_some((site, &field.key, ty))
-    });
-    let (site, key, ty) = failing.next()?;
-    if failing.next().is_some() || !self.is_definition_impl(site.impl_did?) {
+        for field in &call.fields {
+            let Some(ty) = field.ty else {
+                is_all_read = false;
+                continue;
+            };
+            if self.is_log_value(ty, site.function) {
+                continue;
+            }
+            let mut found = failing.iter_mut();
+            match found.find(|(of, other, _)| of.function == site.function && *other == ty) {
+                // A macro of the program can repeat a call with its keys.
+                Some((_, _, keys)) if keys.contains(&field.key) => {}
+                Some((_, _, keys)) => keys.push(field.key.clone()),
+                None => failing.push((site, ty, vec![field.key.clone()])),
+            }
+        }
+    }
+    let (site, ty, keys) = if is_all_read && failing.len() == 1 {
+        failing.pop()?
+    } else {
+        failing.into_iter().find(|(_, ty, _)| {
+            // The compiler's text can hold the name of a lifetime, which is not compared.
+            is_instance_of_type(reported, &self.print_ty(*ty), &[])
+        })?
+    };
+    if !self.is_definition_impl(site.impl_did?) {
         return None;
     }
     let (ty, form) = self.log_field_type_form(ty, site.function)?;
+    let mut keys = keys.into_iter();
     Some(LogFieldNotLogValue {
-        field: key.clone(),
+        field: keys.next()?,
+        other_fields: keys.collect(),
         ty,
         form,
     })

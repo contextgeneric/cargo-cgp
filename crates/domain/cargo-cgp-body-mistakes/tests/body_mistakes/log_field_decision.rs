@@ -20,43 +20,61 @@ fn logging(types: &[Option<&'static str>]) -> ProgramCx {
     }
 }
 
-/// The key and the type of the field that is reported.
-fn reported(program: &ProgramCx) -> Option<(String, String)> {
-    program
-        .classify_log_field_not_log_value(CARET)
-        .map(|mistake| (mistake.field, mistake.ty))
+/// The keys and the type of the report on an error about `ty`.
+fn reported(program: &ProgramCx, ty: &str) -> Option<(Vec<String>, String)> {
+    let mistake = program.classify_log_field_not_log_value(CARET, ty)?;
+    let keys = core::iter::once(mistake.field).chain(mistake.other_fields);
+    Some((keys.collect(), mistake.ty))
 }
 
-/// The answer of [`reported`] for the field `key` of the type `ty`.
-fn of(key: &str, ty: &str) -> Option<(String, String)> {
-    Some((key.to_owned(), format!("written {ty}")))
+/// The answer of [`reported`] for the fields `keys` of the type `ty`.
+fn of(keys: &[&str], ty: &str) -> Option<(Vec<String>, String)> {
+    let keys = keys.iter().map(|key| (*key).to_owned());
+    Some((keys.collect(), format!("written {ty}")))
 }
 
-// Property: a field is reported exactly when it alone, of those whose types can be read, is no
-//   `LogValue`.
-// Concern: rustc reports one error for two failing fields, which would blame one of them.
-// Handled: two that fail leave the error.
+// Property: an error on a type is reported for every field of that type, and left when no field of
+//   the call has it.
+// Concern: a call with a field that cannot be read has an error for it at the same place, and a
+//   report for the other field would hide it.
+// Handled: the type of the error is compared, unless one type alone fails and all are read.
 #[test]
-fn a_field_is_reported_when_it_alone_fails() {
-    let (good, bad, unread) = (Some("u32"), Some("User"), None);
-    for (types, expected) in [
-        (vec![], None),
-        (vec![good, good], None),
-        (vec![unread], None),
-        (vec![bad], of("a", "User")),
-        (vec![good, unread, bad], of("c", "User")),
-        (vec![bad, unread], of("a", "User")),
-        (vec![bad, bad], None),
-        (vec![bad, good, Some("Shop")], None),
+fn an_error_is_reported_for_the_fields_of_its_type() {
+    let (good, user, shop, unread) = (Some("u32"), Some("User"), Some("Shop"), None);
+    for (types, ty, expected) in [
+        (vec![], "User", None),
+        (vec![good, good], "User", None),
+        (vec![unread], "User", None),
+        (vec![user], "User", of(&["a"], "User")),
+        (vec![good, unread, user], "User", of(&["c"], "User")),
+        (vec![good, unread, user], "Shop", None),
+        (vec![user, good, user], "User", of(&["a", "c"], "User")),
+        (vec![user, shop, user], "User", of(&["a", "c"], "User")),
+        (vec![user, shop, user], "Shop", of(&["b"], "Shop")),
+        (vec![user, shop], "Id", None),
+        // The compiler's error on a wrapper is about the type inside.
+        (
+            vec![good, Some("Box<User>")],
+            "User",
+            of(&["b"], "Box<User>"),
+        ),
+        (vec![shop, Some("Box<User>")], "User", None),
     ] {
         let program = logging(&types);
-        assert_eq!(reported(&program), expected, "{types:?}");
+        assert_eq!(reported(&program, ty), expected, "`{ty}` in {types:?}");
     }
-    let program = logging(&[bad]);
-    assert_eq!(
-        program.classify_log_field_not_log_value("another place"),
-        None
-    );
+    let program = logging(&[user]);
+    let elsewhere = program.classify_log_field_not_log_value("another place", "User");
+    assert_eq!(elsewhere, None);
+}
+
+// Property: the lifetimes of the type are not compared.
+#[test]
+fn a_type_is_compared_without_its_lifetimes() {
+    let program = logging(&[Some("Name<'x>"), Some("Shop")]);
+    for ty in ["Name<'_>", "Name<'a>"] {
+        assert_eq!(reported(&program, ty), of(&["a"], "Name<'x>"), "`{ty}`");
+    }
 }
 
 // Property: a type that only another function can log is no `LogValue` here.
@@ -64,47 +82,44 @@ fn a_field_is_reported_when_it_alone_fails() {
 fn a_type_is_checked_in_the_function_of_its_field() {
     let mut program = logging(&[Some("?User")]);
     program.log_values = vec![("shop::other", "?User")];
-    assert!(program.classify_log_field_not_log_value(CARET).is_some());
+    assert!(reported(&program, "?User").is_some());
     program.log_values = vec![(FUNCTION, "?User")];
-    assert_eq!(program.classify_log_field_not_log_value(CARET), None);
+    assert_eq!(reported(&program, "?User"), None);
 }
 
-// Property: no field after the second one that fails is checked.
-// Concern: each check asks the trait solver, and two failing fields settle the answer.
-// Handled: the check runs as the search asks for the next failing field. The third type here would
-//   make the program panic.
+// Property: the fields of all calls at the caret count, each with the key of its own call. Those of
+//   one type and one function are reported together, each key once, and of several functions the
+//   first is.
+// Concern: a macro of the program can repeat a log call at one place, in one function or in
+//   several.
+// Handled: the function is compared with the type.
 #[test]
-fn the_check_ends_at_the_second_failing_field() {
-    let types = ["User", "Shop", "Option<&'_ str>"].map(Some);
-    assert_eq!(reported(&logging(&types)), None);
-}
-
-// Property: the fields of all calls at the caret count together, and the one that fails has the key
-//   of its own call.
-// Concern: a macro of the program can repeat a log call at one place.
-// Handled: each call has its own fields, with their keys.
-#[test]
-fn a_field_has_the_key_of_its_own_call() {
+fn the_calls_at_one_place_are_searched_together() {
     let mut program = logging(&[]);
     let good = log_call(&[("id", Some("u32")), ("port", Some("u32"))]);
-    let bad = log_call(&[("shop", Some("u32")), ("user", Some("User"))]);
-    program.log_calls = vec![good, bad.clone()];
-    assert_eq!(reported(&program), of("user", "User"));
-    program.log_calls.push(bad);
-    assert_eq!(reported(&program), None);
+    let first = log_call(&[("shop", Some("Shop")), ("user", Some("User"))]);
+    let second = log_call(&[("user", Some("User")), ("buyer", Some("User"))]);
+    program.log_calls = vec![good, first, second];
+    let both = of(&["user", "buyer"], "User");
+    assert_eq!(reported(&program, "User"), both);
+    assert_eq!(reported(&program, "Shop"), of(&["shop"], "Shop"));
+    program.log_calls[1].1.site.function = "shop::other";
+    assert_eq!(reported(&program, "User"), of(&["user"], "User"));
+    program.log_calls.swap(1, 2);
+    assert_eq!(reported(&program, "User"), both);
 }
 
 // Property: a field is reported only in the impl of a definition.
 #[test]
 fn a_field_outside_a_definition_is_left() {
     for (impl_did, expected) in [
-        (Some(HOST), of("a", "User")),
+        (Some(HOST), of(&["a"], "User")),
         (Some(BY_HAND), None),
         (None, None),
     ] {
         let mut program = logging(&[Some("User")]);
         program.log_calls[0].1.site = site(impl_did);
-        assert_eq!(reported(&program), expected, "{impl_did:?}");
+        assert_eq!(reported(&program, "User"), expected, "{impl_did:?}");
     }
 }
 
@@ -166,10 +181,11 @@ fn the_form_follows_from_how_the_type_is_written() {
         };
         let mistake = expected.map(|(ty, form)| LogFieldNotLogValue {
             field: "a".to_owned(),
+            other_fields: Vec::new(),
             ty,
             form,
         });
-        let found = whole.classify_log_field_not_log_value(CARET);
+        let found = whole.classify_log_field_not_log_value(CARET, ty);
         assert_eq!(found, mistake, "`{ty}`");
     }
 }

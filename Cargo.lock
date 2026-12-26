@@ -48,8 +48,11 @@ dependencies = [
  "cargo-cgp-claim",
  "cargo-cgp-facts",
  "cargo-cgp-item-names",
+ "cargo-cgp-phrase",
  "cargo-cgp-plan",
+ "cargo-cgp-signals",
  "cargo-cgp-stage",
+ "cargo-cgp-trait-misuse",
  "cgp",
 ]
 

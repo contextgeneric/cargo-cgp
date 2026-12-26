@@ -15,8 +15,11 @@ categories   = { workspace = true }
 cargo-cgp-claim = { workspace = true }
 cargo-cgp-facts = { workspace = true }
 cargo-cgp-item-names = { workspace = true }
+cargo-cgp-phrase = { workspace = true }
 cargo-cgp-plan = { workspace = true }
+cargo-cgp-signals = { workspace = true }
 cargo-cgp-stage = { workspace = true }
+cargo-cgp-trait-misuse = { workspace = true }
 cgp = { workspace = true }
 
 [lints]

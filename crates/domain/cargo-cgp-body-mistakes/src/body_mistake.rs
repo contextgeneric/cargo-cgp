@@ -4,6 +4,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
 use cargo_cgp_item_names::{CAN_RAISE_ERROR_TRAIT, CAN_RAISE_ERROR_WITH_CONTEXT_TRAIT};
+use cargo_cgp_phrase::quoted_list;
 use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cgp::prelude::*;
 
@@ -61,18 +62,20 @@ pub struct WrapForeignError {
     pub source: SourceError,
 }
 
-/// `[CGP-E083]`: a log field whose type is not a `LogValue`.
+/// `[CGP-E083]`: the fields of a log call that have one type, which is not a `LogValue`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogFieldNotLogValue {
-    /// The field's key, e.g. `user`.
+    /// The key of the first field, e.g. `user`.
     pub field: String,
-    /// The field's type as the body writes it, e.g. `User`.
+    /// The keys of the other fields with the type, in the order of the source.
+    pub other_fields: Vec<String>,
+    /// The type of the fields, e.g. `User`.
     pub ty: String,
     /// The form of the type, which decides the fix.
     pub form: LogFieldForm,
 }
 
-/// The form of a log field's type, which decides the fix.
+/// The form of the type of a log field, which decides the fix.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LogFieldForm {
     /// A concrete type, with the formatting traits the solver confirms for it.
@@ -84,14 +87,14 @@ pub enum LogFieldForm {
     },
     /// An abstract type that the function imports from `trait_name`.
     Abstract {
-        /// The function whose body logs the field.
+        /// The function whose body logs the fields.
         function: String,
         /// The trait that declares the type, e.g. `HasUserType`.
         trait_name: String,
     },
     /// A generic parameter of the function.
     Generic {
-        /// The function whose body logs the field.
+        /// The function whose body logs the fields.
         function: String,
     },
 }
@@ -201,39 +204,60 @@ pub fn wrap_foreign_error_help(mistake: &WrapForeignError) -> String {
     )
 }
 
-/// The coded header that replaces rustc's message for a log field that is not a `LogValue`.
+/// The coded header that replaces rustc's message for the log fields of a type that is not a
+/// `LogValue`.
 pub fn plan_log_field_not_log_value(mistake: &LogFieldNotLogValue) -> String {
-    let LogFieldNotLogValue { field, ty, form } = mistake;
+    let LogFieldNotLogValue { ty, form, .. } = mistake;
+    let keys = log_field_keys(mistake);
+    let fields = match mistake.other_fields.as_slice() {
+        [] => format!("the log field {} has", quoted_list(&keys)),
+        _ => format!("the log fields {} have", quoted_list(&keys)),
+    };
     match form {
         LogFieldForm::Concrete { .. } => format!(
-            "[{LOG_FIELD_NOT_LOG_VALUE}] the log field `{field}` has the type `{ty}`, which is \
-             not a `LogValue`"
+            "[{LOG_FIELD_NOT_LOG_VALUE}] {fields} the type `{ty}`, which is not a `LogValue`"
         ),
         LogFieldForm::Abstract { function, .. } => format!(
-            "[{LOG_FIELD_NOT_LOG_VALUE}] the log field `{field}` has the abstract type `{ty}`, \
-             which `{function}` does not bound by `LogValue`"
+            "[{LOG_FIELD_NOT_LOG_VALUE}] {fields} the abstract type `{ty}`, which `{function}` \
+             does not bound by `LogValue`"
         ),
         LogFieldForm::Generic { function } => format!(
-            "[{LOG_FIELD_NOT_LOG_VALUE}] the log field `{field}` has the generic type `{ty}`, \
-             which `{function}` does not bound by `LogValue`"
+            "[{LOG_FIELD_NOT_LOG_VALUE}] {fields} the generic type `{ty}`, which `{function}` does \
+             not bound by `LogValue`"
         ),
     }
 }
 
-/// The `help` that names the fix for a log field that is not a `LogValue`, by the form of its type.
-/// `None` for a concrete type that no formatting shorthand logs.
+/// The keys of the fields that `mistake` is about.
+fn log_field_keys(mistake: &LogFieldNotLogValue) -> Vec<String> {
+    let first = core::iter::once(&mistake.field);
+    first.chain(&mistake.other_fields).cloned().collect()
+}
+
+/// The `help` that names the fix for log fields whose type is not a `LogValue`, by the form of the
+/// type. `None` for a concrete type that no formatting shorthand logs.
 pub fn log_field_not_log_value_help(mistake: &LogFieldNotLogValue) -> Option<String> {
-    let LogFieldNotLogValue { field, ty, form } = mistake;
+    let LogFieldNotLogValue { ty, form, .. } = mistake;
+    let keys = log_field_keys(mistake);
+    let them = if mistake.other_fields.is_empty() {
+        "it"
+    } else {
+        "them"
+    };
+    let with_sigil = |sigil: char| {
+        let shorthands: Vec<String> = keys.iter().map(|key| format!("{sigil}{key}")).collect();
+        quoted_list(&shorthands)
+    };
     match form {
         LogFieldForm::Concrete { debug, display } => {
             let shorthands: Vec<String> = [(*debug, "Debug", '?'), (*display, "Display", '%')]
                 .into_iter()
                 .filter(|(holds, _, _)| *holds)
-                .map(|(_, name, sigil)| format!("through `{name}`, as `{sigil}{field}`"))
+                .map(|(_, name, sigil)| format!("through `{name}`, as {}", with_sigil(sigil)))
                 .collect();
             (!shorthands.is_empty()).then(|| {
                 format!(
-                    "with `#[handle_log]`'s macros, log it {}",
+                    "with `#[handle_log]`'s macros, log {them} {}",
                     shorthands.join(", or ")
                 )
             })
@@ -241,11 +265,13 @@ pub fn log_field_not_log_value_help(mistake: &LogFieldNotLogValue) -> Option<Str
         LogFieldForm::Abstract { trait_name, .. } => Some(format!(
             "bound it, as `#[uses({trait_name}<{ty}: LogValue>)]` with \
              `use cgp::core::log::LogValue;`, or as \
-             `#[uses({trait_name}<{ty}: core::fmt::Debug>)]` and log it as `?{field}`"
+             `#[uses({trait_name}<{ty}: core::fmt::Debug>)]` and log {them} as {}",
+            with_sigil('?')
         )),
         LogFieldForm::Generic { .. } => Some(format!(
             "bound it, as `{ty}: LogValue` with `use cgp::core::log::LogValue;`, or as \
-             `{ty}: core::fmt::Debug` and log it as `?{field}`"
+             `{ty}: core::fmt::Debug` and log {them} as {}",
+            with_sigil('?')
         )),
     }
 }
@@ -298,8 +324,8 @@ impl ClassPlanner<WrapForeignError> {
     }
 }
 
-/// Plans a log field that is not a `LogValue` (`[CGP-E083]`), with a help when the tool can state a
-/// fix.
+/// Plans the log fields of a type that is not a `LogValue` (`[CGP-E083]`), with a help when the
+/// tool can state a fix.
 #[cgp_impl(new PlanLogFieldNotLogValue)]
 impl ClassPlanner<LogFieldNotLogValue> {
     fn plan_class(&self, class: &LogFieldNotLogValue) -> ClassPlan {

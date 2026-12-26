@@ -3,11 +3,10 @@
 //! twice.
 //!
 //! `log_each!` writes three functions whose log calls share their place, and two of them log a
-//! wrong field. The tool counts the two fields as those of one call, and keeps rustc's errors. Each
-//! use of `log_one!` writes one call, whose field gets a `[CGP-E083]`.
+//! wrong field. The type of each error tells which of the two it is about. Each use of `log_one!`
+//! writes one call, which stands apart from that of the other use.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -52,7 +51,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                34u32,
+                33u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["id", "port"];
             if <Self as CanFilterLog<
@@ -98,7 +97,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                34u32,
+                33u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["id", "user"];
             if <Self as CanFilterLog<
@@ -144,7 +143,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                34u32,
+                33u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["id", "shop"];
             if <Self as CanFilterLog<
@@ -196,7 +195,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                50u32,
+                49u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["seller"];
             if <Self as CanFilterLog<
@@ -238,7 +237,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                51u32,
+                50u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["branch"];
             if <Self as CanFilterLog<

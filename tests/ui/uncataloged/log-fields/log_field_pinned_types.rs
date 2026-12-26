@@ -3,12 +3,11 @@
 //! `log_pinned` fixes the abstract `User` to `Account`, and `log_item_of_abstract` names the
 //! abstract type through another one. Each error names the type that the field has in the end, with
 //! the help for that type. The two fields of `log_item_beside_type` have one type under two names,
-//! and keep rustc's error.
+//! and one error names both.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E083
 
 use cgp::prelude::*;

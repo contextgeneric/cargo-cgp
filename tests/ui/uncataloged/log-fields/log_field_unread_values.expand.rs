@@ -3,8 +3,8 @@
 //! call.
 //!
 //! `log_struct_field` and `log_unread` keep rustc's `E0277`. `log_unread_beside_read` logs such a
-//! value beside one that the tool reads. Both errors stand at one place, so the tool words each one
-//! as the `[CGP-E083]` of `user`, and shows it once. Nothing tells that `shop` fails too.
+//! value beside one that the tool reads. The error on `User` is the `[CGP-E083]` of `user`, and the
+//! one on `Shop` stays as rustc gives it.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md

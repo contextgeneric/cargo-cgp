@@ -1,22 +1,22 @@
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:28:25
+  --> src/main.rs:27:25
    |
-22 |   macro_rules! log_each {
+21 |   macro_rules! log_each {
 ...
-28 |                   log_info!(id = id, $key = value; "each");
+27 |                   log_info!(id = id, $key = value; "each");
    |                           ^ unsatisfied trait bound
 ...
-34 | / log_each! {
-35 | |     log_port: port, u16;
-36 | |     log_user: user, User;
-37 | |     log_shop: shop, Shop;
-38 | | }
+33 | / log_each! {
+34 | |     log_port: port, u16;
+35 | |     log_user: user, User;
+36 | |     log_shop: shop, Shop;
+37 | | }
    | |_- in this macro invocation
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
+  --> src/main.rs:16:1
    |
-17 | pub struct User;
+16 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -33,24 +33,24 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `Shop: LogValue` is not satisfied
-  --> src/main.rs:28:25
+  --> src/main.rs:27:25
    |
-22 |   macro_rules! log_each {
+21 |   macro_rules! log_each {
 ...
-28 |                   log_info!(id = id, $key = value; "each");
+27 |                   log_info!(id = id, $key = value; "each");
    |                           ^ unsatisfied trait bound
 ...
-34 | / log_each! {
-35 | |     log_port: port, u16;
-36 | |     log_user: user, User;
-37 | |     log_shop: shop, Shop;
-38 | | }
+33 | / log_each! {
+34 | |     log_port: port, u16;
+35 | |     log_user: user, User;
+36 | |     log_shop: shop, Shop;
+37 | | }
    | |_- in this macro invocation
    |
 help: the trait `LogValue` is not implemented for `Shop`
-  --> src/main.rs:20:1
+  --> src/main.rs:19:1
    |
-20 | pub struct Shop;
+19 | pub struct Shop;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -67,20 +67,20 @@ help: the trait `LogValue` is not implemented for `Shop`
    = note: required for the cast from `&&Shop` to `&dyn LogValue`
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:45:21
+  --> src/main.rs:44:21
    |
-40 | macro_rules! log_one {
+39 | macro_rules! log_one {
 ...
-45 |             log_info!($key = value; "one");
+44 |             log_info!($key = value; "one");
    |                     ^ unsatisfied trait bound
 ...
-50 | log_one!(log_seller, seller, User);
+49 | log_one!(log_seller, seller, User);
    | ---------------------------------- in this macro invocation
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
+  --> src/main.rs:16:1
    |
-17 | pub struct User;
+16 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -97,20 +97,20 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `Shop: LogValue` is not satisfied
-  --> src/main.rs:45:21
+  --> src/main.rs:44:21
    |
-40 | macro_rules! log_one {
+39 | macro_rules! log_one {
 ...
-45 |             log_info!($key = value; "one");
+44 |             log_info!($key = value; "one");
    |                     ^ unsatisfied trait bound
 ...
-51 | log_one!(log_branch, branch, Shop);
+50 | log_one!(log_branch, branch, Shop);
    | ---------------------------------- in this macro invocation
    |
 help: the trait `LogValue` is not implemented for `Shop`
-  --> src/main.rs:20:1
+  --> src/main.rs:19:1
    |
-20 | pub struct Shop;
+19 | pub struct Shop;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T

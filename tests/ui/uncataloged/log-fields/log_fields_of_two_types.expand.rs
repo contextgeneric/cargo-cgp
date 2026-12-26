@@ -1,11 +1,10 @@
 #![feature(prelude_import)]
 //! A log call with two fields of different types that are not `LogValue`s.
 //!
-//! rustc reports each type at the call's one caret. The tool cannot tell which field an error is
-//! about, so it keeps both of rustc's errors.
+//! rustc reports each type at the call's one caret. The tool compares the type of each error with
+//! those of the fields, so each `[CGP-E083]` names the field of its own type.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -44,7 +43,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                23u32,
+                22u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["user", "shop"];
             if <Self as CanFilterLog<

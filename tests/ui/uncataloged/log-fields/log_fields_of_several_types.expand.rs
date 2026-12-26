@@ -1,13 +1,12 @@
 #![feature(prelude_import)]
 //! Log calls with several fields that are not `LogValue`s, of one type and of several.
 //!
-//! rustc reports each type once at the call's one caret, whichever fields have it. The tool keeps
-//! its errors for a call with two such fields. The message has to name the fields of the type that
-//! the error is about, as `seller` and `buyer`, and the two types named `User` have to stay apart.
-//! In `log_in_shorthand` only `shop` fails, and its error is worded already.
+//! rustc reports each type once at the call's one caret, whichever fields have it. Each
+//! `[CGP-E083]` names every field of its type, as `seller` and `buyer`, and the two types named
+//! `User` stay apart. A field held by value and one behind a reference count as one type, and
+//! `?user` is no field that can fail.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -152,7 +151,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                38u32,
+                37u32,
             );
             const __CGP_LOG_KEYS: &[&str; 4] = &["seller", "id", "shop", "buyer"];
             if <Self as CanFilterLog<
@@ -211,7 +210,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                45u32,
+                44u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["old", "new"];
             if <Self as CanFilterLog<
@@ -257,7 +256,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                51u32,
+                50u32,
             );
             const __CGP_LOG_KEYS: &[&str; 3] = &["first", "second", "third"];
             if <Self as CanFilterLog<
@@ -305,7 +304,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                57u32,
+                56u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["user", "old"];
             if <Self as CanFilterLog<
@@ -351,7 +350,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                63u32,
+                62u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["name", "nick"];
             if <Self as CanFilterLog<
@@ -397,7 +396,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                69u32,
+                68u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["first", "second"];
             if <Self as CanFilterLog<
@@ -443,7 +442,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                75u32,
+                74u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["user", "shop"];
             if <Self as CanFilterLog<

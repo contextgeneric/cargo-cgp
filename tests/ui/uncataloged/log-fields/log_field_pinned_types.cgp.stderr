@@ -1,48 +1,31 @@
 error[E0277]: [CGP-E083] the log field `user` has the type `Account`, which is not a `LogValue`
-  --> src/main.rs:36:13
+  --> src/main.rs:35:13
    |
-36 |     log_info!(user = user; "pinned");
+35 |     log_info!(user = user; "pinned");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
 error[E0277]: [CGP-E083] the log field `user` has the abstract type `User`, which `log_item_of_abstract` does not bound by `LogValue`
-  --> src/main.rs:43:13
+  --> src/main.rs:42:13
    |
-43 |     log_info!(user = user; "abstract");
+42 |     log_info!(user = user; "abstract");
    |             ^
    |
    = help: bound it, as `#[uses(HasUserType<User: LogValue>)]` with `use cgp::core::log::LogValue;`, or as `#[uses(HasUserType<User: core::fmt::Debug>)]` and log it as `?user`
 
-error[E0277]: the trait bound `Account: LogValue` is not satisfied
-  --> src/main.rs:49:13
+error[E0277]: [CGP-E083] the log fields `item` and `account` have the type `Account`, which is not a `LogValue`
+  --> src/main.rs:48:13
    |
-49 |     log_info!(item = item, account = account; "same type");
-   |             ^ unsatisfied trait bound
+48 |     log_info!(item = item, account = account; "same type");
+   |             ^
    |
-help: the trait `LogValue` is not implemented for `Account`
-  --> src/main.rs:17:1
-   |
-17 | pub struct Account;
-   | ^^^^^^^^^^^^^^^^^^
-   = help: the following other types implement trait `LogValue`:
-             &T
-             &mut T
-             (dyn std::error::Error + 'static)
-             (dyn std::error::Error + Send + 'static)
-             (dyn std::error::Error + Send + Sync + 'static)
-             (dyn std::error::Error + Sync + 'static)
-             Arguments<'_>
-             Box<T>
-           and 33 others
-   = note: required for `&Account` to implement `LogValue`
-   = note: required because it appears within the type `&Account`
-   = note: required for the cast from `&&Account` to `&dyn LogValue`
+   = help: with `#[handle_log]`'s macros, log them through `Debug`, as `?item` and `?account`
 
 error[E0277]: [CGP-E083] the log field `copied` has the type `Account`, which is not a `LogValue`
-  --> src/main.rs:56:13
+  --> src/main.rs:55:13
    |
-56 |     log_info!(copied = copied; "copied");
+55 |     log_info!(copied = copied; "copied");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?copied`

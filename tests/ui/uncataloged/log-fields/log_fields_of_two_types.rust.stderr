@@ -1,13 +1,13 @@
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:23:13
+  --> src/main.rs:22:13
    |
-23 |     log_info!(user = user, shop = shop; "both");
+22 |     log_info!(user = user, shop = shop; "both");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:15:1
+  --> src/main.rs:14:1
    |
-15 | pub struct User;
+14 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -24,15 +24,15 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `Shop: LogValue` is not satisfied
-  --> src/main.rs:23:13
+  --> src/main.rs:22:13
    |
-23 |     log_info!(user = user, shop = shop; "both");
+22 |     log_info!(user = user, shop = shop; "both");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `Shop`
-  --> src/main.rs:18:1
+  --> src/main.rs:17:1
    |
-18 | pub struct Shop;
+17 | pub struct Shop;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T

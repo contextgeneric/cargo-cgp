@@ -16,8 +16,8 @@ use cargo_cgp_facts::{
     HasImplHeaderType, HasSpanType, HasTyType, ImplHeader, ImplHeaderReader,
     ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent, MacroImplRecognizer,
     MacroImplRecognizerComponent, ParamRecognizer, ParamRecognizerComponent,
-    SpanTypeProviderComponent, TyRenderer, TyRendererComponent, TyTypeProviderComponent,
-    TypeParamNamer, TypeParamNamerComponent,
+    SpanTypeProviderComponent, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
+    TyTypeProviderComponent, TypeParamNamer, TypeParamNamerComponent,
 };
 use cgp::prelude::*;
 
@@ -301,6 +301,15 @@ impl ItemNamer {
     }
 }
 
+/// The compiler's messages print a type as the program has it.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl TyPrinter {
+    fn print_ty(&self, ty: Ty) -> String {
+        ty.to_owned()
+    }
+}
+
 /// Marks the text, so a test sees that the type is written for a message.
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasTyType.{Ty = &'static str})]
@@ -392,6 +401,7 @@ delegate_components! {
             ImplHeaderReaderComponent,
             MacroImplRecognizerComponent,
             ItemNamerComponent,
+            TyPrinterComponent,
             TyRendererComponent,
         ]: AnswerFromProgram,
     }
