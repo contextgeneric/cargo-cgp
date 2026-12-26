@@ -31,7 +31,7 @@ pub use children::{CanSelectChildren, HasNodeStepType, NodeStep};
 pub use context::{CanRecognizeContext, ContextRecognizer, ContextRecognizerComponent};
 pub use depth_cap::{DepthCapGetter, DepthCapGetterComponent, HasDepthCap, MAX_DEPTH, UseMaxDepth};
 pub use dispatch_step::CanNameDispatchStep;
-pub use growth::{CanFollowGrowth, GROWING_ROUNDS};
+pub use growth::{CanFollowGrowth, GROWING_ROUNDS, MAX_GROWTH};
 pub use identity::{
     CanBuildNodeKey, CanEraseLifetimes, CanFingerprint, FingerprintTypeProvider,
     FingerprintTypeProviderComponent, HasFingerprintType, HasNodeKeyType, LifetimeEraser,

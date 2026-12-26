@@ -64,12 +64,13 @@ each of them once it answers the questions that the trait needs.
 
 Wiring can lead back to itself, or on to ever larger types, so the walk has guards. It stops at a
 requirement that it is already below, and at the depth that `HasDepthCap` sets. `CanFollowGrowth`
-stops it long before that depth at a requirement that keeps growing and on which the compiler gives
-up. A lookup that grows in two branches would double the walk at each step, so once a guard has cut
-one, the walk goes through that loop no third time (`KnownLoops`). `CanNameCut` then names the
-provider that a program could change. `CanKeepNode` keeps what the walk found below a
-requirement, so that it follows a shared one once, and `ResolveCache` is the store for it. A result
-that a guard cut short is never kept, since another way to the same requirement could go further.
+stops it long before that depth at a requirement that keeps growing, once the compiler gives up on
+it or a few steps have made it much larger. A lookup that grows in two branches would double the
+walk at each step, so once a guard has cut one, the walk goes through that loop no third time
+(`KnownLoops`). `CanNameCut` then names the provider that a program could change. `CanKeepNode`
+keeps what the walk found below a requirement, so that it follows a shared one once, and
+`ResolveCache` is the store for it. A result that a guard cut short is never kept, since another way
+to the same requirement could go further.
 
 These are the questions:
 

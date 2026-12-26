@@ -1,6 +1,8 @@
 //! How far the walk follows a lookup that grows, over programs whose lookup grows in two branches.
 
-use cargo_cgp_walk::{CanFollowGrowth as _, CanKeepNode as _, CanWalk as _, KnownLoops, SubResult};
+use cargo_cgp_walk::{
+    CanFollowGrowth as _, CanKeepNode as _, CanWalk as _, KnownLoops, MAX_GROWTH, SubResult,
+};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 
 use crate::walk::fact_cx::TestTy::{Named, Nested, Pair};
@@ -164,6 +166,66 @@ fn a_requirement_grows_without_an_end_when_the_solver_gives_up_too() {
             "{above:?}, then {next}"
         );
     }
+}
+
+// Concern: a type that doubles at each step would be written out in full in the label of each, and
+//   the solver does not give up on it where the provider also lacks a field.
+// Handled: a requirement that has grown by more than `MAX_GROWTH` parts over three rounds ends its
+//   branch.
+// Property: without a sign from the solver, a requirement grows without an end exactly when it has
+//   grown over three rounds, by more than `MAX_GROWTH` parts in all. One that was as large before
+//   is followed.
+#[test]
+fn a_requirement_that_outgrows_the_limit_ends_its_branch() {
+    // The depth of a type stands for its size.
+    let cx = TestFactCx {
+        sizes: |ty| match ty {
+            Nested(size) => size as usize,
+            _ => 1,
+        },
+        ..program(branching)
+    };
+    let limit = u32::try_from(MAX_GROWTH).expect("a small limit");
+    for (above, next, expected) in [
+        ([10, 20, 30], 10 + limit + 1, true),
+        ([10, 20, 30], 10 + limit, false),
+        ([limit, 2 * limit, 3 * limit], 4 * limit, true),
+        ([3 * limit, 3 * limit, 3 * limit], 3 * limit, false),
+        ([4 * limit, 3 * limit, 2 * limit], limit, false),
+        ([0, 0, 10], 10 * limit, false),
+    ] {
+        let path = above.map(|size| shown(Nested(size)));
+        let found = cx.grows_without_end(&path, shown(Nested(next)));
+        assert_eq!(found, expected, "{above:?}, then {next}");
+    }
+}
+
+// Property: what the provider of a lookup that doubles lacks is reported by the route from the
+//   first step, though the solver never gives up, and the lookup is named by its first two steps.
+// Reaches: a cap at which the last type would have 2^33 parts.
+#[test]
+fn a_lookup_that_doubles_ends_by_its_size() {
+    let cx = TestFactCx {
+        sizes: |ty| match ty {
+            Nested(depth) => 1_usize << depth,
+            _ => 1,
+        },
+        depth_cap: 100,
+        ..program(lacking)
+    };
+    let result = walk(&cx, shown(Nested(0)));
+    assert!(is_named(&result), "{:?}", result.cut);
+    assert_eq!(causes(&result), ["HasField<size> of App"]);
+    let deepest = result.reachable.iter().flat_map(|node| node.args).flatten();
+    let deepest = deepest.filter_map(|arg| match arg {
+        Nested(depth) => Some(depth),
+        _ => None,
+    });
+    assert!(
+        deepest
+            .max()
+            .is_some_and(|depth| 1 << depth <= 8 * MAX_GROWTH)
+    );
 }
 
 // Property: a lookup that the solver gives up on has the same names and causes as one that the walk
