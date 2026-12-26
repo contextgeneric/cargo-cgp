@@ -133,6 +133,24 @@ fn a_name_in_a_macros_text_has_that_macro() {
     );
 }
 
+// Concern: a macro of the program can take the name as an argument, and the compiler's caret is
+//   then on the macro's text, away from the name.
+// Handled: the place of the path counts too, and that is where the caret is.
+#[test]
+fn a_name_that_a_macro_takes_is_found_at_its_path() {
+    let items = "macro_rules! outside { ($name:ident) => { $name::Outside } }
+        pub fn run(slot: &Slot<App>) { let slot = outside!(Slot); }";
+    let source = format!("{MODULE}{items}\n");
+    with_resolved_tcx(&source, |tcx| {
+        let caret = last_place_of(tcx, &source, "$name");
+        let found = ReaderCx { tcx }.alias_use_at(caret);
+        let found = found.expect("a use of the alias");
+        assert_eq!(found.alias, definition_of(tcx, "slot_types::Slot"));
+        assert_eq!(found.contexts_around, ["App"]);
+        assert_eq!(found.macro_call.as_deref(), Some("outside"));
+    });
+}
+
 // Property: a name with arguments of its own, one in a signature, and one that is no alias are no
 //   use.
 #[test]

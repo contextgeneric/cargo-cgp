@@ -57,7 +57,9 @@ impl<'tcx> Visitor<'tcx> for AliasSearch {
     fn visit_path(&mut self, path: &Path<'tcx>, id: HirId) {
         if let (Res::Def(DefKind::TyAlias, alias), Some(name)) = (path.res, path.segments.last())
             && name.args.is_none()
-            && same_range(name.ident.span, self.caret)
+            // A name that a macro takes as an argument has the place of the argument, and the path
+            // the one in the macro's text.
+            && (same_range(name.ident.span, self.caret) || same_range(path.span, self.caret))
         {
             self.found.get_or_insert((alias, id, name.ident.span));
         }
