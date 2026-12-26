@@ -1,0 +1,131 @@
+error[E0277]: the trait bound `__Context__: TagFor<u32>` is not satisfied
+  --> src/main.rs:31:1
+   |
+31 | #[cgp_impl(new MakeTagged)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<u32>` is not implemented for `__Context__`
+   |
+note: required by a bound in `TagMaker`
+  --> src/main.rs:24:10
+   |
+23 | #[cgp_component(TagMaker)]
+24 | #[extend(TagFor<u32>)]
+   |          ^^^^^^^^^^^ required by this bound in `TagMaker`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: first::HasLabel` is not satisfied
+  --> src/main.rs:60:1
+   |
+60 | #[cgp_impl(new MakeLabelled)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `first::HasLabel` is not implemented for `__Context__`
+   |
+note: required by a bound in `LabelMaker`
+  --> src/main.rs:53:10
+   |
+52 | #[cgp_component(LabelMaker)]
+53 | #[extend(first::HasLabel)]
+   |          ^^^^^^^^^^^^^^^ required by this bound in `LabelMaker`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: Describe` is not satisfied
+  --> src/main.rs:88:1
+   |
+88 | #[cgp_impl(new MakeNamed)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:67:1
+   |
+67 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+68 | pub trait HasName {
+   |           ^^^^^^^
+note: required for `__Context__` to implement `Describe`
+  --> src/main.rs:72:1
+   |
+72 | #[cgp_fn]
+   | ^^^^^^^^^
+73 | #[uses(HasName)]
+   |        ------- unsatisfied trait bound introduced here
+74 | pub fn describe(&self) -> bool {
+   |        ^^^^^^^^
+note: required by a bound in `NameMaker`
+  --> src/main.rs:81:10
+   |
+80 | #[cgp_component(NameMaker)]
+81 | #[extend(Describe)]
+   |          ^^^^^^^^ required by this bound in `NameMaker`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasMore` is not satisfied
+   --> src/main.rs:113:1
+    |
+113 | #[cgp_impl(new MakeBased)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `HasMore` is not implemented for `__Context__`
+    |
+note: required by a bound in `BaseMaker`
+   --> src/main.rs:106:10
+    |
+105 | #[cgp_component(BaseMaker)]
+106 | #[extend(HasMore)]
+    |          ^^^^^^^ required by this bound in `BaseMaker`
+    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: TagFor<u8>` is not satisfied
+  --> src/main.rs:33:19
+   |
+33 |     type Output = Tagged<Self>;
+   |                   ^^^^^^^^^^^^ the trait `TagFor<u8>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Tagged`
+  --> src/main.rs:21:22
+   |
+21 | pub struct Tagged<T: TagFor<u8>>(pub T);
+   |                      ^^^^^^^^^^ required by this bound in `Tagged`
+
+error[E0277]: the trait bound `__Context__: second::HasLabel` is not satisfied
+  --> src/main.rs:62:19
+   |
+62 |     type Output = Labelled<Self>;
+   |                   ^^^^^^^^^^^^^^ the trait `second::HasLabel` is not implemented for `__Context__`
+   |
+note: required by a bound in `Labelled`
+  --> src/main.rs:50:24
+   |
+50 | pub struct Labelled<T: second::HasLabel>(pub T);
+   |                        ^^^^^^^^^^^^^^^^ required by this bound in `Labelled`
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol<4, Chars<..>>>` is not satisfied
+  --> src/main.rs:90:19
+   |
+90 |     type Output = Named<Self>;
+   |                   ^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:67:1
+   |
+67 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+68 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Named`
+  --> src/main.rs:78:21
+   |
+78 | pub struct Named<T: HasName>(pub T);
+   |                     ^^^^^^^ required by this bound in `Named`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasBase` is not satisfied
+   --> src/main.rs:115:19
+    |
+115 |     type Output = Based<Self>;
+    |                   ^^^^^^^^^^^ the trait `HasBase` is not implemented for `__Context__`
+    |
+note: required by a bound in `Based`
+   --> src/main.rs:103:21
+    |
+103 | pub struct Based<T: HasBase>(pub T);
+    |                     ^^^^^^^ required by this bound in `Based`
+
+For more information about this error, try `rustc --explain E0277`.

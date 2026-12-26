@@ -1,0 +1,101 @@
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:30:5
+   |
+30 |     Scalr: Clone,
+   |     ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:18:5
+   |
+18 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:18:5
+   |
+18 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+30 |     Scalar: Clone,
+   |         +
+help: maybe you meant this associated type
+   |
+30 |     Scalar: Clone,
+   |         +
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:37:13
+   |
+37 | impl Loader<Scalr> {
+   |             ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:18:5
+   |
+18 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:18:5
+   |
+18 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+37 | impl Loader<Scalar> {
+   |                 +
+help: maybe you meant this associated type
+   |
+37 | impl Loader<Scalar> {
+   |                 +
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:45:5
+   |
+45 |     Scalr: Clone,
+   |     ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:18:5
+   |
+18 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:18:5
+   |
+18 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+45 |     Scalar: Clone,
+   |         +
+help: maybe you meant this associated type
+   |
+45 |     Scalar: Clone,
+   |         +
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:53:23
+   |
+53 |     type Output: From<Scalr>;
+   |                       ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:18:5
+   |
+18 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:18:5
+   |
+18 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+53 |     type Output: From<Scalar>;
+   |                           +
+help: maybe you meant this associated type
+   |
+53 |     type Output: From<Scalar>;
+   |                           +
+
+For more information about this error, try `rustc --explain E0576`.

@@ -1,0 +1,33 @@
+error[E0277]: [CGP-E036] the provider trait `TagMaker` requires `TagFor<u32>` of the context, but the provider `MakeTagged` does not declare it
+  --> src/main.rs:31:1
+   |
+31 | #[cgp_impl(new MakeTagged)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(TagFor<u32>)]`
+
+error[E0277]: [CGP-E036] the provider trait `LabelMaker` requires `HasLabel` of the context, but the provider `MakeLabelled` does not declare it
+  --> src/main.rs:60:1
+   |
+60 | #[cgp_impl(new MakeLabelled)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasLabel)]`
+
+error[E0277]: [CGP-E036] the provider trait `NameMaker` requires `Describe` of the context, but the provider `MakeNamed` does not declare it
+  --> src/main.rs:88:1
+   |
+88 | #[cgp_impl(new MakeNamed)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Describe)]`
+
+error[E0277]: [CGP-E036] the provider trait `BaseMaker` requires `HasMore` of the context, but the provider `MakeBased` does not declare it
+   --> src/main.rs:113:1
+    |
+113 | #[cgp_impl(new MakeBased)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: declare it as a dependency with `#[uses(HasMore)]`
+
+For more information about this error, try `rustc --explain E0277`.
