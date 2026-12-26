@@ -21,14 +21,19 @@ fn parameter(name: &str, kind: ParamKind) -> EntryParameter {
 
 #[test]
 fn a_loop_key_without_its_variable_names_both() {
-    let mistake = LoopKeyWithoutVariable {
-        context: "App".to_owned(),
+    let mut mistake = LoopKeyWithoutVariable {
+        table: EntryTable::Context("App".to_owned()),
         variable: "T".to_owned(),
         key: "@test.ShowImplComponent.String".to_owned(),
     };
     assert_eq!(
         plan_loop_key_without_variable(&mistake),
         "[CGP-E017] the `for` loop in the wiring of `App` binds `T`, but its key `@test.ShowImplComponent.String` does not use it",
+    );
+    mistake.table = EntryTable::Namespace("AppNamespace".to_owned());
+    assert_eq!(
+        plan_loop_key_without_variable(&mistake),
+        "[CGP-E017] the `for` loop in the namespace `AppNamespace` binds `T`, but its key `@test.ShowImplComponent.String` does not use it",
     );
     assert_eq!(
         loop_key_without_variable_help(&mistake),

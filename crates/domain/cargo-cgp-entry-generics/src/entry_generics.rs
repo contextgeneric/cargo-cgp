@@ -21,12 +21,12 @@ pub enum EntryMistake {
     EntryParametersNotInKey(EntryParametersNotInKey),
 }
 
-/// A `for <variable, …> in Table` loop in the wiring of `context` whose `key` does not use
-/// `variable`, the loop's key variable, so the variable is bound to nothing.
+/// A `for <variable, …> in Table` loop in `table` whose `key` does not use `variable`, the loop's
+/// key variable, so the variable is bound to nothing.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoopKeyWithoutVariable {
-    /// The context whose wiring holds the loop.
-    pub context: String,
+    /// The wiring or namespace that holds the loop.
+    pub table: EntryTable,
     /// The loop's key variable.
     pub variable: String,
     /// The key the loop writes.
@@ -96,6 +96,16 @@ pub enum EntryTable {
     Namespace(String),
 }
 
+impl EntryTable {
+    /// The table as a message names the place of an entry, such as "the wiring of `App`".
+    fn phrase(&self) -> String {
+        match self {
+            Self::Context(context) => format!("the wiring of `{context}`"),
+            Self::Namespace(namespace) => format!("the namespace `{namespace}`"),
+        }
+    }
+}
+
 /// What in an entry uses the generic parameters its key does not.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ParameterUse {
@@ -110,12 +120,13 @@ pub enum ParameterUse {
 /// The header that replaces the compiler's message for a loop whose key skips its variable.
 pub fn plan_loop_key_without_variable(mistake: &LoopKeyWithoutVariable) -> String {
     let LoopKeyWithoutVariable {
-        context,
+        table,
         variable,
         key,
     } = mistake;
     format!(
-        "[{LOOP_KEY_WITHOUT_VARIABLE}] the `for` loop in the wiring of `{context}` binds `{variable}`, but its key `{key}` does not use it"
+        "[{LOOP_KEY_WITHOUT_VARIABLE}] the `for` loop in {} binds `{variable}`, but its key `{key}` does not use it",
+        table.phrase(),
     )
 }
 
@@ -173,13 +184,10 @@ pub fn plan_entry_parameters_not_in_key(mistake: &EntryParametersNotInKey) -> St
         parameters,
         ..
     } = mistake;
-    let table = match table {
-        EntryTable::Context(context) => format!("the wiring of `{context}`"),
-        EntryTable::Namespace(namespace) => format!("the namespace `{namespace}`"),
-    };
     let pronoun = if parameters.len() == 1 { "it" } else { "them" };
     format!(
-        "[{ENTRY_PARAMETERS_NOT_IN_KEY}] the entry for `{key}` in {table} binds {}, but its key does not use {pronoun}",
+        "[{ENTRY_PARAMETERS_NOT_IN_KEY}] the entry for `{key}` in {} binds {}, but its key does not use {pronoun}",
+        table.phrase(),
         quoted_list(&names_of(parameters)),
     )
 }

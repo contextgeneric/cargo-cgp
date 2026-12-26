@@ -1,55 +1,25 @@
-error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:40:14
+error[E0207]: [CGP-E017] the `for` loop in the namespace `ByComponent` binds `T`, but its key `GreeterComponent` does not use it
+  --> src/main.rs:38:14
    |
-40 |         for <T, Provider> in TableA {
-   |              ^--
-   |              |
-   |              unconstrained type parameter
-   |              help: remove the unused type parameter `T`
+38 |         for <T, Provider> in TableA {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
 
-error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:40:17
+error[E0207]: [CGP-E017] the `for` loop in the namespace `ByPath` binds `T`, but its key `@app.Right` does not use it
+  --> src/main.rs:47:14
    |
-40 |         for <T, Provider> in TableA {
-   |                 ^^^^^^^^ unconstrained type parameter
+47 |         for <T, Provider> in TableA {
+   |              ^
    |
-help: use the type parameter `Provider` in the `GreeterComponent` type and use it in the type definition
-   |
-16 ~ #[cgp_component(Greeter<Provider>)]
-17 | pub trait CanGreet {
-...
-40 |         for <T, Provider> in TableA {
-41 ~             GreeterComponent<Provider>: Provider,
-   |
+   = help: write `T` in the key where the type the loop covers goes
 
-error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:49:14
+error[E0207]: [CGP-E017] the `for` loop in the namespace `ByType` binds `T`, but its key `String` does not use it
+  --> src/main.rs:57:14
    |
-49 |         for <T, Provider> in TableA {
-   |              ^--
-   |              |
-   |              unconstrained type parameter
-   |              help: remove the unused type parameter `T`
-
-error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:49:17
+57 |         for <T, Provider> in TableA {
+   |              ^
    |
-49 |         for <T, Provider> in TableA {
-   |                 ^^^^^^^^ unconstrained type parameter
-
-error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:59:14
-   |
-59 |         for <T, Provider> in TableA {
-   |              ^--
-   |              |
-   |              unconstrained type parameter
-   |              help: remove the unused type parameter `T`
-
-error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:59:17
-   |
-59 |         for <T, Provider> in TableA {
-   |                 ^^^^^^^^ unconstrained type parameter
+   = help: write `T` in the key where the type the loop covers goes
 
 For more information about this error, try `rustc --explain E0207`.

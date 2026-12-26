@@ -1,16 +1,12 @@
-//! Two `for` loops whose keys do not use the loop's variable, of which `[CGP-E017]` cannot report
-//! one.
+//! Two `for` loops whose keys do not use the loop's variable, one of a generic type and one in a
+//! namespace.
 //!
-//! `App`'s loop is keyed by `Wrap<U>`, which the code names. `Child`'s loop is in a
-//! `cgp_namespace!` body, and the code describes a loop in a context's wiring. An entry of a loop
-//! is no entry with generic parameters of its own, so `[CGP-E019]` declines it too, and rustc's
-//! `E0207`s stay.
+//! `App`'s loop is keyed by `Wrap<U>`, which the `[CGP-E017]` names with its parameter. `Child`'s
+//! loop is in a `cgp_namespace!` body, and the code names the namespace in place of a context.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E017
 
 use cgp::prelude::*;

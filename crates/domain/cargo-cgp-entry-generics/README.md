@@ -15,7 +15,7 @@ parameter, a `for` loop whose key skips its variable, and a default registered f
 implementation:
 
 ```rust
-use cargo_cgp_entry_generics::{LoopKeyWithoutVariable, PlanLoopKeyWithoutVariable};
+use cargo_cgp_entry_generics::{EntryTable, LoopKeyWithoutVariable, PlanLoopKeyWithoutVariable};
 use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
 use cgp::prelude::*;
 
@@ -29,7 +29,7 @@ delegate_components! {
 }
 
 let mistake = LoopKeyWithoutVariable {
-    context: "App".to_owned(),
+    table: EntryTable::Context("App".to_owned()),
     variable: "T".to_owned(),
     key: "@app.ShowerComponent.String".to_owned(),
 };

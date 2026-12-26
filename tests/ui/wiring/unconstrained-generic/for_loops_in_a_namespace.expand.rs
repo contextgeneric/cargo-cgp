@@ -1,13 +1,11 @@
 #![feature(prelude_import)]
 //! `for` loops in `cgp_namespace!` bodies whose key skips the loop's variable.
 //!
-//! `[CGP-E017]` reads the loops in the wiring of a context alone, and `[CGP-E019]` leaves a loop's
-//! own variable, so rustc's `E0207`s stay. The loop of `UsesVariable` uses its variable and is
+//! The key is a component, a path after one that uses the variable, and a type. Each `[CGP-E017]`
+//! names the namespace that the loop is in. The loop of `UsesVariable` uses its variable and is
 //! right.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
