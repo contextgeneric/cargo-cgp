@@ -1,0 +1,25 @@
+error[E0277]: [CGP-E062] the check of `<u8 as HasKey>::Key` on `App` names no component
+  --> src/main.rs:53:9
+   |
+53 |         <u8 as HasKey>::Key,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+error[E0277]: [CGP-E062] the check of `<u16 as HasKey>::Key` on `Mall` names no component
+  --> src/main.rs:61:9
+   |
+61 |         <u16 as HasKey>::Key,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+error[E0277]: [CGP-E062] the check of `<T as HasKey>::Key` on `Shop<T>` names no component
+  --> src/main.rs:69:9
+   |
+69 |         T::Key,
+   |         ^^^^^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+For more information about this error, try `rustc --explain E0277`.
