@@ -128,6 +128,8 @@ const RAISING: &str = "
         fn wrapped(raw: Result<u16, S>) -> Result<u16, S>;
         fn unmatched(raw: ParseIntError) -> S;
         fn in_match(raw: Option<u16>, error: ParseIntError) -> Result<u16, S>;
+        fn in_arm(outer: Result<u16, String>, raw: Result<u16, ParseIntError>) -> Result<u16, S>;
+        fn wrapped_raise(raw: Result<u16, ParseIntError>) -> Result<u16, S>;
     }
     impl<C: CanRaiseError<ParseIntError> + CanWrapError<u8>> Work<C::Error> for C {
         fn free(raw: Result<u16, ParseIntError>) -> Result<u16, C::Error> {
@@ -145,6 +147,18 @@ const RAISING: &str = "
         fn unmatched(raw: ParseIntError) -> C::Error { C::raise_error(/*e*/raw) }
         fn in_match(raw: Option<u16>, error: ParseIntError) -> Result<u16, C::Error> {
             match raw { Some(raw) => Ok(raw), None => Err(<C as CanRaiseError<_>>::raise_error(/*f*/error)) }
+        }
+        fn in_arm(outer: Result<u16, String>, raw: Result<u16, ParseIntError>) -> Result<u16, C::Error> {
+            match outer {
+                Ok(_) => match raw { Ok(raw) => Ok(raw), Err(e) => Err(<C as CanRaiseError<_>>::raise_error(/*k*/e)) },
+                Err(_) => Ok(0),
+            }
+        }
+        fn wrapped_raise(raw: Result<u16, ParseIntError>) -> Result<u16, C::Error> {
+            match raw {
+                Ok(raw) => Ok(raw),
+                Err(e) => Err(<C as CanWrapError<u8>>::wrap_error(<C as CanRaiseError<_>>::raise_error(/*l*/e), 1)),
+            }
         }
     }
     macro_rules! raised {
@@ -187,8 +201,9 @@ fn calls_at(cx: ReaderCx<'_>, source: &str, text_at: &str) -> Vec<FoundCall> {
 }
 
 // Property: a call counts when it goes through one of CGP's own traits by a qualified path, as a
-//   raise when its source is written as `_`, and as a wrap. The `match` around it gives the error
-//   when it takes a `Result` apart that can be read, as one that holds the abstract error cannot.
+//   raise when its source is written as `_`, and as a wrap. Its error is read from the `match` that
+//   binds it, when that takes a `Result` apart that can be read, as one that holds the abstract
+//   error cannot. Another `match` around the call does not count.
 // Concern: a program's own trait with a function of the name is no such trait.
 // Handled: the trait is compared with its crate.
 #[test]
@@ -204,6 +219,10 @@ fn a_call_is_found_by_the_trait_of_its_path() {
             ("/*e*/", None),
             ("/*f*/", Some((UntypedRaise, "in_match", false, None))),
             ("/*g*/", None),
+            (
+                "/*k*/",
+                Some((UntypedRaise, "in_arm", false, error.clone())),
+            ),
         ] {
             let expected = expected.map(|(kind, function, in_closure, error)| {
                 (kind, function.to_owned(), true, in_closure, error)
@@ -211,6 +230,26 @@ fn a_call_is_found_by_the_trait_of_its_path() {
             let expected: Vec<FoundCall> = expected.into_iter().collect();
             assert_eq!(calls_at(cx, source, at), expected, "`{at}`");
         }
+    });
+}
+
+// Property: a raise inside a wrap has the error of the `match`, and the wrap around it, which takes
+//   what the raise gives, has none.
+#[test]
+fn a_wrapped_raise_has_the_error() {
+    with_items(RAISING, |cx, source| {
+        let found: Vec<_> = calls_at(cx, source, "/*l*/")
+            .into_iter()
+            .map(|(kind, _, _, _, error)| (kind, error))
+            .collect();
+        let expected = [
+            (ErrorCallKind::Wrap, None),
+            (
+                ErrorCallKind::UntypedRaise,
+                Some("ParseIntError".to_owned()),
+            ),
+        ];
+        assert_eq!(found, expected);
     });
 }
 

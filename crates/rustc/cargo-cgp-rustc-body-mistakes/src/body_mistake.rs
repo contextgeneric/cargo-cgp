@@ -19,7 +19,7 @@ use cargo_cgp_item_names::{
     LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
 };
 use cargo_cgp_rustc_bodies::local_body_exprs;
-use cargo_cgp_rustc_exprs::ExprTyper;
+use cargo_cgp_rustc_exprs::{ExprTyper, local_binding};
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait, is_cgp_item};
 use cargo_cgp_rustc_impls::enclosing_trait_impl;
 use cargo_cgp_rustc_solver::{holds, holds_under, normalized_under};
@@ -28,7 +28,7 @@ use rustc_ast::LitKind;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{
     self as hir, CoroutineDesugaring, CoroutineKind, CoroutineSource, Expr, ExprKind, GenericArg,
-    HirId, MatchSource, Node, QPath,
+    HirId, MatchSource, Node, PatKind, QPath,
 };
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};
@@ -126,19 +126,13 @@ impl<'tcx> ErrorCallLister {
 /// Which call `callee` makes, when it is a qualified path to a function of one of `cgp-error`'s
 /// traits. `None` for any other callee, and for a raise whose source type the path names.
 fn error_call_kind(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> Option<ErrorCallKind> {
-    let ExprKind::Path(QPath::Resolved(Some(_), path)) = callee.kind else {
-        return None;
-    };
-    let Res::Def(DefKind::AssocFn, fn_did) = path.res else {
-        return None;
-    };
-    let trait_did = tcx.parent(fn_did);
-    if WRAP_TRAITS
-        .iter()
-        .any(|name| is_cgp_item(tcx, trait_did, name, CGP_ERROR_CRATE))
-    {
+    let trait_did = error_trait_of_call(tcx, callee)?;
+    if is_wrap_trait(tcx, trait_did) {
         return Some(ErrorCallKind::Wrap);
     }
+    let ExprKind::Path(QPath::Resolved(_, path)) = callee.kind else {
+        return None;
+    };
     let untyped = path
         .segments
         .iter()
@@ -146,7 +140,26 @@ fn error_call_kind(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> Option<ErrorCallKind> 
         .nth(1)
         .and_then(|segment| segment.args)
         .is_some_and(|args| matches!(args.args, [GenericArg::Infer(_)]));
-    (untyped && is_raise_trait(tcx, trait_did)).then_some(ErrorCallKind::UntypedRaise)
+    untyped.then_some(ErrorCallKind::UntypedRaise)
+}
+
+/// The one of `cgp-error`'s traits that `callee`, a qualified path, names a function of.
+fn error_trait_of_call(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> Option<DefId> {
+    let ExprKind::Path(QPath::Resolved(Some(_), path)) = callee.kind else {
+        return None;
+    };
+    let Res::Def(DefKind::AssocFn, fn_did) = path.res else {
+        return None;
+    };
+    let trait_did = tcx.parent(fn_did);
+    (is_wrap_trait(tcx, trait_did) || is_raise_trait(tcx, trait_did)).then_some(trait_did)
+}
+
+/// Whether `trait_did` is one of `cgp-error`'s traits that wrap an error.
+fn is_wrap_trait(tcx: TyCtxt<'_>, trait_did: DefId) -> bool {
+    WRAP_TRAITS
+        .iter()
+        .any(|name| is_cgp_item(tcx, trait_did, name, CGP_ERROR_CRATE))
 }
 
 /// Whether `trait_did` is one of `cgp-error`'s traits that raise an error.
@@ -156,26 +169,53 @@ fn is_raise_trait(tcx: TyCtxt<'_>, trait_did: DefId) -> bool {
         .any(|name| is_cgp_item(tcx, trait_did, name, CGP_ERROR_CRATE))
 }
 
-/// Finds the `match` by its place. The macro spans it on the magic method's `.`, so it overlaps the
-/// call rather than containing it.
-#[cgp_impl(new ReadMatchOverCall)]
+/// Finds the `match` by the name that the call takes the error by, which a pattern of it binds.
+#[cgp_impl(new ReadMatchOfError)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasCallType.{Call = HirId}, HasTyType.{Ty = Ty<'tcx>})]
 impl<'tcx> MatchedErrorReader {
     fn matched_error(&self, call: Call) -> Option<Ty> {
         let tcx = self.tcx();
-        let place = tcx.hir_span(call);
-        let owner = tcx.hir_enclosing_body_owner(call);
-        let scrutinee = local_body_exprs(tcx).find_map(|expr| match expr.kind {
-            ExprKind::Match(scrutinee, _, MatchSource::Normal)
-                if expr.span.overlaps(place)
-                    && tcx.hir_enclosing_body_owner(expr.hir_id) == owner =>
-            {
-                Some(scrutinee)
-            }
-            _ => None,
-        })?;
-        result_error_type(tcx, scrutinee)
+        let error = local_binding(handled_error(tcx, tcx.hir_expect_expr(call))?)?;
+        result_error_type(tcx, scrutinee_of_err(tcx, error)?)
+    }
+}
+
+/// The argument of `call` that holds the error, when it is a call of one of `cgp-error`'s traits. A
+/// function of the traits with a context takes the context before the error, and one that wraps
+/// takes the detail after it.
+fn handled_error<'tcx>(tcx: TyCtxt<'tcx>, call: &Expr<'tcx>) -> Option<&'tcx Expr<'tcx>> {
+    let ExprKind::Call(callee, args) = call.kind else {
+        return None;
+    };
+    let trait_did = error_trait_of_call(tcx, callee)?;
+    let after = usize::from(is_wrap_trait(tcx, trait_did));
+    args.iter().rev().nth(after)
+}
+
+/// The value of the `match` whose arm for an `Err` binds the whole error as `binding`.
+fn scrutinee_of_err<'tcx>(tcx: TyCtxt<'tcx>, binding: HirId) -> Option<&'tcx Expr<'tcx>> {
+    let Node::Pat(pat) = tcx.parent_hir_node(binding) else {
+        return None;
+    };
+    let PatKind::TupleStruct(QPath::Resolved(None, path), [_], _) = pat.kind else {
+        return None;
+    };
+    let Res::Def(DefKind::Ctor(..), ctor_did) = path.res else {
+        return None;
+    };
+    if tcx.lang_items().result_err_variant() != Some(tcx.parent(ctor_did)) {
+        return None;
+    }
+    let Node::Arm(arm) = tcx.parent_hir_node(pat.hir_id) else {
+        return None;
+    };
+    match tcx.parent_hir_node(arm.hir_id) {
+        Node::Expr(Expr {
+            kind: ExprKind::Match(scrutinee, _, MatchSource::Normal),
+            ..
+        }) => Some(scrutinee),
+        _ => None,
     }
 }
 

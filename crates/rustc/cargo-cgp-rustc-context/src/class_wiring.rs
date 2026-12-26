@@ -27,8 +27,8 @@ use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_rejected_derives::LocalEnumListerComponent;
 use cargo_cgp_rustc_body_mistakes::{
     AskSolverForFormatting, AskSolverForLogValue, ReadAliasKind, ReadLogKeyConsts,
-    ReadLogValueCasts, ReadMatchOverCall, ReadQualifiedCalls, ReadRaiseClauses,
-    ReadSignatureOutput, ReadTryDesugarings, RecognizeErrorTraitByCrate,
+    ReadLogValueCasts, ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
+    ReadTryDesugarings, RecognizeErrorTraitByCrate,
 };
 use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
 use cargo_cgp_rustc_check_tables::{
@@ -151,7 +151,7 @@ delegate_components! {
         WalkBoundRecognizerComponent: ReadWalkClauses,
         QuestionMarkListerComponent: ReadTryDesugarings,
         ErrorCallListerComponent: ReadQualifiedCalls,
-        MatchedErrorReaderComponent: ReadMatchOverCall,
+        MatchedErrorReaderComponent: ReadMatchOfError,
         ReturnedErrorReaderComponent: ReadSignatureOutput,
         ErrorTraitRecognizerComponent: RecognizeErrorTraitByCrate,
         RaisedSourceListerComponent: ReadRaiseClauses,

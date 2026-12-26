@@ -16,6 +16,6 @@ mod body_mistake;
 
 pub use body_mistake::{
     AskSolverForFormatting, AskSolverForLogValue, ReadAliasKind, ReadLogKeyConsts,
-    ReadLogValueCasts, ReadMatchOverCall, ReadQualifiedCalls, ReadRaiseClauses,
-    ReadSignatureOutput, ReadTryDesugarings, RecognizeErrorTraitByCrate,
+    ReadLogValueCasts, ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
+    ReadTryDesugarings, RecognizeErrorTraitByCrate,
 };

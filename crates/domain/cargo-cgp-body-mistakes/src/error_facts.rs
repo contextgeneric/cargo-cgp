@@ -74,14 +74,13 @@ pub trait CanListErrorCalls {
 #[cgp_component(MatchedErrorReader)]
 #[use_type(HasCallType.Call, HasTyType.Ty)]
 pub trait CanReadMatchedError {
-    /// The error type of the `Result` that the `match` around `call` takes apart, or `None` when
-    /// there is no `match`, its value is no `Result`, or the type cannot be read without the
-    /// compiler's type check. Lifetimes are erased.
+    /// The error type of the `Result` whose error `call` raises or wraps, or `None` when it cannot
+    /// be read. Lifetimes are erased.
     ///
-    /// `#[handle_error]` writes a magic method as a `match` on its receiver, with the call in one
-    /// of the arms. The first `match` counts that overlaps `call` in the same body, where a closure
-    /// has a body of its own. So for a call in an arm of the program's own `match`, that one is
-    /// read, and not the one that the macro writes inside the arm.
+    /// `#[handle_error]` writes a magic method as a `match` on its receiver, with the call on the
+    /// error that the arm of an `Err` binds. So the error has to be a name that such a pattern of a
+    /// `match` binds, and the value of that `match` a `Result` whose type can be read without the
+    /// compiler's type check. A `match` of the program around the call does not count.
     fn matched_error(&self, call: Call) -> Option<Ty>;
 }
 

@@ -12,8 +12,8 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_rustc_body_mistakes::{
     AskSolverForFormatting, AskSolverForLogValue, ReadAliasKind, ReadLogKeyConsts,
-    ReadLogValueCasts, ReadMatchOverCall, ReadQualifiedCalls, ReadRaiseClauses,
-    ReadSignatureOutput, ReadTryDesugarings, RecognizeErrorTraitByCrate,
+    ReadLogValueCasts, ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
+    ReadTryDesugarings, RecognizeErrorTraitByCrate,
 };
 use cargo_cgp_rustc_handle::NameItemByDefId;
 pub use cargo_cgp_rustc_testing::trait_named;
@@ -44,7 +44,7 @@ delegate_components! {
         LogFieldListerComponent: ReadLogValueCasts,
         LogKeyListerComponent: ReadLogKeyConsts,
         LogValueCheckerComponent: AskSolverForLogValue,
-        MatchedErrorReaderComponent: ReadMatchOverCall,
+        MatchedErrorReaderComponent: ReadMatchOfError,
         QuestionMarkListerComponent: ReadTryDesugarings,
         RaisedSourceListerComponent: ReadRaiseClauses,
         ReturnedErrorReaderComponent: ReadSignatureOutput,
