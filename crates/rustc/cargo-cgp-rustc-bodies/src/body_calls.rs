@@ -5,10 +5,10 @@ use cargo_cgp_facts::{
     HasSpanType, WrittenType,
 };
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes};
-use cargo_cgp_rustc_impls::enclosing_trait_impl;
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, HirId, QPath};
+use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
@@ -41,11 +41,18 @@ impl<'tcx> BodyCallLister {
                     call,
                     function: segment.ident.name.to_string(),
                     qualifier,
-                    impl_did: enclosing_trait_impl(tcx, owner.to_def_id()),
+                    impl_did: impl_of_function(tcx, owner.to_def_id()),
                 }
             })
             .collect()
     }
+}
+
+/// The trait impl that the function around the body of `owner` is an item of. A closure and an
+/// `async` block share the parameters of the function around them, and an item inside it does not.
+fn impl_of_function(tcx: TyCtxt<'_>, owner: DefId) -> Option<DefId> {
+    let parent = tcx.opt_parent(tcx.typeck_root_def_id(owner))?;
+    matches!(tcx.def_kind(parent), DefKind::Impl { of_trait: true }).then_some(parent)
 }
 
 /// What `written` names.

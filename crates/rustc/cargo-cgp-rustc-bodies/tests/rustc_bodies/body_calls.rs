@@ -137,6 +137,50 @@ fn a_call_is_found_by_the_name_of_its_function() {
     });
 }
 
+// Property: a call is in the trait impl whose function holds it, also inside a closure, an `async`
+//   block, or a constant's block. A call in an item inside that function is in none, and neither is
+//   one in an inherent impl.
+// Concern: a function inside a method can declare a parameter with the name of one of the impl's,
+//   and a decision that compares names would take it for that one.
+// Handled: such a call has no impl.
+#[test]
+fn a_call_is_in_the_impl_whose_function_holds_it() {
+    let items = format!(
+        "{SHOP}
+        #[cgp_impl(new GreetDeep)]
+        #[uses(CanGreet)]
+        impl Greeter {{
+            fn greet(&self, count: u8) -> u8 {{
+                fn inside<T: Trimmed>(text: &T) {{ /*a*/ text.trimmed(); let _ = || /*b*/ text.trimmed(); }}
+                inside(&1_u8);
+                let run = |one: u8| {{ let _ = async move {{ /*c*/ one.trimmed() }}; }};
+                run(count);
+                const {{ /*d*/ u8::MAX }}
+            }}
+        }}
+        pub trait Trimmed {{ fn trimmed(&self) {{}} }}
+        impl Trimmed for u8 {{}}
+        impl Text {{ pub fn go(&self) {{ let one = 1_u8; /*e*/ one.trimmed(); }} }}"
+    );
+    with_items(&items, |cx, source| {
+        for (before, name, expected) in [
+            ("/*a*/ text.", "trimmed", None),
+            ("/*b*/ text.", "trimmed", None),
+            ("/*c*/ one.", "trimmed", Some("Greeter")),
+            ("/*d*/ u8::", "MAX", Some("Greeter")),
+            ("/*e*/ one.", "trimmed", None),
+        ] {
+            let calls = calls_of(cx, source, before, name);
+            assert_eq!(calls.len(), 1, "`{before}{name}`");
+            let of_trait = calls[0].impl_did.map(|impl_did| {
+                let header = cx.impl_header(impl_did);
+                cx.item_name(header.trait_did)
+            });
+            assert_eq!(of_trait.as_deref(), expected, "`{before}{name}`");
+        }
+    });
+}
+
 // Property: the calls that a macro writes at one place are listed in the order of the bodies, an
 //   outer call before the ones in its arguments.
 #[test]

@@ -1,17 +1,27 @@
-error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
-  --> src/main.rs:26:19
+error[E0599]: [CGP-E001] the type parameter `Context` of `by_method` is not bounded by `CanGreet`
+  --> src/main.rs:24:19
    |
-26 |             value.greet()
+24 |             value.greet()
    |                   ^^^^^
    |
-   = help: declare it as a dependency with `#[uses(CanGreet)]`
+   = note: root cause: [CGP-E129] the type parameter `Context` of `by_method` is not bounded by `CanGreet`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for `Context`
+             └─ [CGP-E129] the type parameter `Context` of `by_method` is not bounded by `CanGreet`
+   = help: add the bound `Context: CanGreet` to `by_method`
 
-error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
-  --> src/main.rs:30:22
+error[E0599]: no method named `greet` found for type parameter `Context` in the current scope
+  --> src/main.rs:28:22
    |
-30 |             Context::greet(value)
-   |                      ^^^^^
+27 |         fn by_path<Context>(value: &Context) -> u32 {
+   |                    ------- associated function or constant `greet` not found for this type parameter
+28 |             Context::greet(value)
+   |                      ^^^^^ associated function or constant cannot be called on `Context` due to unsatisfied trait bounds
    |
-   = help: declare it as a dependency with `#[uses(CanGreet)]`
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `greet`, perhaps you need to restrict type parameter `Context` with one of them:
+   |
+27 |         fn by_path<Context: CanGreet>(value: &Context) -> u32 {
+   |                           ++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

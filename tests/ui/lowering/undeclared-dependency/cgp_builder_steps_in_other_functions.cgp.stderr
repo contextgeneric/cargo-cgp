@@ -1,23 +1,29 @@
-error[E0599]: [CGP-E072] the builder step `build_database` runs on `WithConfig`, the output of `build_config` in the chain that `#[use_builder]` declares
-  --> src/main.rs:51:17
+error[E0599]: no method named `build_database` found for type parameter `Builder` in the current scope
+  --> src/main.rs:49:17
    |
-51 |         builder.build_database();
-   |                 ^^^^^^^^^^^^^^
+48 |     fn run<Builder>(builder: Builder) {
+   |            ------- method `build_database` not found for this type parameter
+49 |         builder.build_database();
+   |                 ^^^^^^^^^^^^^^ method cannot be called on `Builder` due to unsatisfied trait bounds
    |
-   = help: call `build_config` first, as the chain declares
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `Builder` with it:
+   |
+48 |     fn run<Builder: BuildDatabase>(builder: Builder) {
+   |                   +++++++++++++++
 
 error[E0599]: no method named `build_database` found for type parameter `Builder` in the current scope
-  --> src/main.rs:58:13
+  --> src/main.rs:56:13
    |
-57 | pub fn open<Builder>(builder: Builder) {
+55 | pub fn open<Builder>(builder: Builder) {
    |             ------- method `build_database` not found for this type parameter
-58 |     builder.build_database();
+56 |     builder.build_database();
    |             ^^^^^^^^^^^^^^ method cannot be called on `Builder` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `Builder` with it:
    |
-57 | pub fn open<Builder: BuildDatabase>(builder: Builder) {
+55 | pub fn open<Builder: BuildDatabase>(builder: Builder) {
    |                    +++++++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

@@ -3,12 +3,10 @@
 //! own, which has the name of the provider's context.
 //!
 //! A function inside another one cannot use the parameters around it, so its `Context` is not the
-//! provider's, and `#[uses]` cannot bound it. The tool compares the two by name, and reports a
-//! `[CGP-E030]` for each call.
+//! provider's, and `#[uses]` cannot bound it. The tool asks for the bound on `by_method`, and
+//! rustc's suggestion writes it on `by_path`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

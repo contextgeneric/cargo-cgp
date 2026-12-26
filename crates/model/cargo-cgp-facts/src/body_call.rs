@@ -42,7 +42,9 @@ pub mod body_call_types {
         /// The type before the function's name, as in `Self::greet(…)`, or `None` for the call of a
         /// method, `self.greet()`.
         pub qualifier: Option<WrittenType>,
-        /// The nearest trait impl around the call, or `None` when it is in none.
+        /// The trait impl whose function holds the call, also in a closure or an `async` block, or
+        /// `None` when no impl's does. A function inside that one cannot use the parameters of the
+        /// impl, so its calls are in none.
         pub impl_did: Option<DefId>,
     }
 }
