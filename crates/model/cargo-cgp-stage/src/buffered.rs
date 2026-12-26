@@ -1,6 +1,6 @@
 //! What a stage does with what the emitter already holds, as components.
 
-use cargo_cgp_facts::HasSpanType;
+use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cgp::prelude::*;
 
 use crate::{HasDiagnosticType, HasReshapeType};
@@ -29,4 +29,13 @@ pub trait CanEditBuffer {
 pub trait CanReadUnprovableRequirements {
     /// The requirements that wiring entries with an unresolved key or value leave unprovable.
     fn unprovable_requirements(&self) -> Vec<String>;
+}
+
+/// Reading the provider headers that the name-resolution pass reported.
+#[cgp_component(EarlyHeaderReader)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanReadEarlyHeaders {
+    /// The impls of the headers whose derived component is reported before the analysis. A later
+    /// error on the derived component of one repeats that report.
+    fn early_headers(&self) -> Vec<DefId>;
 }

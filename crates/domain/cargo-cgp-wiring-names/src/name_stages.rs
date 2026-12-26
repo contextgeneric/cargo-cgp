@@ -6,8 +6,8 @@ use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_signals::unmet_bound_in_text;
 use cargo_cgp_stage::{
-    CanReadDiagnostic, CanReadUnprovableRequirements, HasDiagnosticType, HasFactCx, HasReshapeType,
-    ReshapeBesideFix, ReshapeOf, Stage, StageComponent, Suggestion,
+    CanReadDiagnostic, CanReadEarlyHeaders, CanReadUnprovableRequirements, HasDiagnosticType,
+    HasFactCx, HasReshapeType, ReshapeBesideFix, ReshapeOf, Stage, StageComponent, Suggestion,
 };
 use cargo_cgp_trait_misuse::{HasMissingMarkerImpls, MissingMarkerImpl, remember_missing_marker};
 use cgp::prelude::*;
@@ -39,7 +39,7 @@ where
     }
 }
 
-/// The provider headers whose derived name is reported.
+/// The provider headers whose derived name a stage reported.
 #[cgp_auto_getter]
 #[use_type(HasDefIdType.DefId)]
 pub trait HasReportedHeaders {
@@ -54,7 +54,10 @@ pub trait HasReportedHeaders {
 /// For a struct without its arguments rustc gives an `E0107`, which suggests adding them to the
 /// trait's name, where they do not reach the key. For another struct it gives an `E0277`, which
 /// says that the provider lacks the `IsProviderFor` impl for the real key. A struct that is another
-/// one and takes arguments gives both, and the second of the two is dropped.
+/// one and takes arguments gives both, and the second of the two is dropped. For a struct without
+/// its lifetimes it gives an `E0726` before the analysis, which the pass over those errors reports
+/// ([`PlanElidedLifetimes`](crate::PlanElidedLifetimes)). Both errors on such a header are dropped
+/// ([`CanReadEarlyHeaders`]).
 ///
 /// The `E0277` names the `IsProviderFor` impl that the right key would give the provider. The stage
 /// remembers it before any diagnostic is transformed, beside the impls that a missing macro leaves
@@ -64,6 +67,7 @@ pub trait HasReportedHeaders {
 #[uses(
     DetectDerivedName<Handle>,
     HasReportedHeaders,
+    CanReadEarlyHeaders,
     HasMissingMarkerImpls,
     CanPlanClass<DerivedComponentName>,
 )]
@@ -87,6 +91,9 @@ impl<Handle> Stage<Handle> {
         } = self.detect_derived_name(handle, diag)?;
         if let Some(missing) = missing {
             remember_missing_marker(self.missing_marker_impls(), missing);
+        }
+        if self.early_headers().contains(&header) {
+            return Some(Claim::Drop);
         }
         let reported = self.reported_headers();
         if reported.contains(&header) {

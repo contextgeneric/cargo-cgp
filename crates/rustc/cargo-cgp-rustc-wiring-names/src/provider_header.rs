@@ -26,6 +26,18 @@ pub fn provider_header_at<'tcx>(
     })
 }
 
+/// The header of the local impl of a provider trait whose trait's path, without its arguments, is
+/// at `span`.
+pub fn header_of_path_at<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    span: Span,
+) -> Option<ProviderHeader<RustcFactTypes<'tcx>>> {
+    header_at(tcx, span, |impl_did| {
+        let segments = trait_path(tcx, impl_did)?.segments;
+        Some(segments.first()?.ident.span.to(segments.last()?.ident.span))
+    })
+}
+
 /// The header of the local impl of a provider trait whose `Self` type is written at `span`.
 pub fn header_of_provider_at<'tcx>(
     tcx: TyCtxt<'tcx>,
@@ -103,10 +115,12 @@ fn header_of<'tcx>(
     })
 }
 
-/// The argument `arg` as the source spells it, or `None` when its source is not at hand.
+/// The argument `arg` as the source spells it, or `None` when its source is not at hand and for a
+/// lifetime that the path leaves out, which the compiler adds.
 fn arg_text(tcx: TyCtxt<'_>, arg: &GenericArg<'_>) -> Option<String> {
     let span = match arg {
         GenericArg::Type(ty) => ty.span,
+        GenericArg::Lifetime(lifetime) if lifetime.is_implicit() => return None,
         GenericArg::Lifetime(lifetime) => lifetime.ident.span,
         GenericArg::Const(constant) => constant.span,
         GenericArg::Infer(infer) => infer.span,

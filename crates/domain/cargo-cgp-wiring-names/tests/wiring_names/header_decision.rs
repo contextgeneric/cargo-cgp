@@ -1,9 +1,10 @@
 //! Tests for the component that a provider header derives.
 
 use cargo_cgp_wiring_names::{
-    AttributeSource, ClassifyDerivedComponentName as _, ComponentNotImported, ComponentNotInModule,
-    DerivedComponentFix as _, DerivedComponentName, DerivesAnotherStruct as _, HeaderArgs as _,
-    HeaderComponentMistake as _, ProviderHeader, UnresolvedWiringName,
+    AttributeSource, ClassifyDerivedComponentName as _, ClassifyKeyWithoutLifetimes as _,
+    ComponentNotImported, ComponentNotInModule, DerivedComponentFix as _, DerivedComponentName,
+    DerivesAnotherStruct as _, HeaderArgs as _, HeaderComponentMistake as _, ProviderHeader,
+    UnresolvedWiringName,
 };
 
 use crate::wiring_names::names_cx::{At, GREETER, IMPL_START, NamesCx, PROVIDER_END, program};
@@ -404,4 +405,53 @@ fn a_key_whose_name_is_taken_goes_by_its_path() {
         (At(PROVIDER_END, ""), format!(": {path}")),
     ];
     assert_eq!(parts, expected);
+}
+
+// Property: the postcondition of `classify_key_without_lifetimes`, with the report on the key that
+//   the header's arguments give, and with the key's path where another struct has its name.
+#[test]
+fn a_key_without_its_lifetimes_is_read_by_what_its_macro_marked() {
+    let path = At(690, "shop::Greeter");
+    let with_marked = |marked: Option<&'static str>, params: &[&'static str]| {
+        let mut cx = with_params(&["'a"], &["'a", "Context"]);
+        cx.path_headers = vec![(path, header("Greeter", &[Some("'x"), Some("C")]))];
+        cx.marked = marked.into_iter().map(|key| ("GreetHello", key)).collect();
+        cx.params.push((OTHER, params.to_vec()));
+        cx.params.push(("shop::WaverComponent", vec!["'a"]));
+        cx
+    };
+    for (marked, params, key) in [
+        (Some(GREETER.marker), &[][..], "GreeterComponent"),
+        (Some(OTHER), &["'b"], "crate::shop::GreeterComponent"),
+        (Some(OTHER), &["'b", "T"], "crate::shop::GreeterComponent"),
+    ] {
+        let mut cx = with_marked(marked, params);
+        cx.scope = vec![(GREETER.marker, false)];
+        if marked == Some(OTHER) {
+            cx.scope = Vec::new();
+        }
+        let found = cx.classify_key_without_lifetimes(path);
+        let (impl_did, mistake, fix) = found.expect("the derived name takes a lifetime");
+        let attribute = format!("#[cgp_impl(new GreetHello: {key}<'x>)]");
+        assert_eq!(impl_did, "GreetHello");
+        assert_eq!(
+            mistake,
+            derived("Greeter", &format!("{key}<'a>"), &attribute)
+        );
+        assert!(fix.is_some_and(|fix| fix.machine_applicable));
+        assert!(cx.classify_key_without_lifetimes(NAME).is_none(), "{key}");
+    }
+    for (marked, params, why) in [
+        (Some(OTHER), &["T"][..], "no lifetime is left out"),
+        (Some(OTHER), &[], "no parameter is left out"),
+        (
+            Some("shop::WaverComponent"),
+            &[],
+            "the attribute names a key",
+        ),
+        (None, &[], "no macro derives a key"),
+    ] {
+        let found = with_marked(marked, params).classify_key_without_lifetimes(path);
+        assert_eq!(found, None, "{why}");
+    }
 }

@@ -12,6 +12,7 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 mod apply_actions;
+mod elided_lifetimes;
 mod name_resolution;
 mod provider_header;
 mod readers;
@@ -20,6 +21,7 @@ mod slot;
 mod use_place;
 
 pub use apply_actions::ApplyNameActions;
+pub use elided_lifetimes::ReshapeElidedLifetimes;
 pub use name_resolution::ReshapeNameResolutionErrors;
 pub use readers::{
     CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,

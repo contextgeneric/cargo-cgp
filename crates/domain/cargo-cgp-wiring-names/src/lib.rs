@@ -6,6 +6,7 @@ mod attribute_naming;
 mod code;
 mod consequence;
 mod header_decision;
+mod lifetimes_plan;
 mod name_facts;
 mod name_fix;
 mod name_slot;
@@ -21,9 +22,11 @@ pub use code::{
 };
 pub use consequence::is_unresolved_wiring_overflow;
 pub use header_decision::{
-    ClassifyDerivedComponentName, DerivedComponentFix, DerivesAnotherStruct, HeaderArgs,
-    HeaderComponentMistake, WordDerivedComponentName, derived_component,
+    ClassifyDerivedComponentName, ClassifyKeyWithoutLifetimes, DerivedComponentFix,
+    DerivesAnotherStruct, HeaderArgs, HeaderComponentMistake, ReportDerivedName,
+    WordDerivedComponentName, derived_component,
 };
+pub use lifetimes_plan::{ElidedLifetimesPlan, HasLifetimesPlanType, PlanElidedLifetimes};
 pub use name_facts::{
     AttributeReader, AttributeReaderComponent, CanCountImportPaths, CanFindKeyedConsumer,
     CanFindNamedDefinitions, CanFindOtherEntry, CanFindProviderHeader, CanFindUsePlace,

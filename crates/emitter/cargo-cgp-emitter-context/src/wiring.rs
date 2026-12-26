@@ -19,7 +19,8 @@ use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_dispatch_overlaps::AutoDispatchOverlapStage;
 use cargo_cgp_emitter::{
     CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
-    EditBufferInCore, QuestionMarkCascade, ReadDiagInner, ReadRequirementsFromCore,
+    EditBufferInCore, QuestionMarkCascade, ReadDiagInner, ReadHeadersFromCore,
+    ReadRequirementsFromCore,
 };
 use cargo_cgp_entry_generics::{EntryParametersStage, GenericDefaultImplStage, LoopKeyStage};
 use cargo_cgp_facts::{
@@ -35,8 +36,9 @@ use cargo_cgp_rustc_handle::ReadRangeOfSpan;
 use cargo_cgp_rustc_resolver::ResolveThroughAnchors;
 use cargo_cgp_stage::{
     ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
-    DiagnosticTypeProviderComponent, FactCxBuilderComponent, MessageSearcherComponent,
-    SpanReaderComponent, StageComponent, UnprovableRequirementReaderComponent,
+    DiagnosticTypeProviderComponent, EarlyHeaderReaderComponent, FactCxBuilderComponent,
+    MessageSearcherComponent, SpanReaderComponent, StageComponent,
+    UnprovableRequirementReaderComponent,
 };
 use cargo_cgp_trait_misuse::{
     CgpImplMisuseStage, ProviderTraitInUsesStage, ReportMacrolessProvider,
@@ -78,6 +80,7 @@ delegate_components! {
         ByteRangeReaderComponent: ReadRangeOfSpan,
         BufferEditorComponent: EditBufferInCore,
         UnprovableRequirementReaderComponent: ReadRequirementsFromCore,
+        EarlyHeaderReaderComponent: ReadHeadersFromCore,
         CrateFactReaderComponent: ReadCrateFactsFromTls,
         CheckMacroReaderComponent: ReadCheckMacroOfExpansion,
         MessageCxBuilderComponent: BuildMessageCx,

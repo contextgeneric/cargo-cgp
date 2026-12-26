@@ -74,7 +74,8 @@ pub mod provider_header_types {
         /// The trait's name as written, from which the macro derives the component.
         pub written: String,
         /// The text of each argument that the trait has in the impl, the context's place and the
-        /// lifetimes included. `None` for one whose source is not at hand.
+        /// lifetimes included. `None` for one whose source is not at hand, and for a lifetime that
+        /// the header leaves out.
         pub args: Vec<Option<String>>,
         /// The provider trait that the name resolves to.
         pub provider_trait: DefId,
@@ -158,6 +159,11 @@ pub trait CanFindProviderHeader {
     /// the one of the call that `span` comes from is given, and else the first in the order of the
     /// crate's items.
     fn provider_header_at(&self, span: Span) -> Option<ProviderHeader>;
+
+    /// The header whose trait's path covers exactly the bytes of `span`, from its first segment to
+    /// the trait's name and without the arguments, or `None` when none does. Of several, one is
+    /// chosen as [`provider_header_at`](Self::provider_header_at) does.
+    fn header_of_path_at(&self, span: Span) -> Option<ProviderHeader>;
 
     /// The header of the impl of a provider trait whose provider is written on exactly the bytes of
     /// `span`, or `None` when none is. The attribute of a `#[cgp_impl]` holds that place, and the

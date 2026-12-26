@@ -239,8 +239,7 @@ pub fn derives_another_struct(&self, header: &ProviderHeader) -> bool {
     CanNameItem,
     CanListParamNames,
     DerivesAnotherStruct,
-    WordDerivedComponentName,
-    DerivedComponentFix
+    ReportDerivedName
 )]
 #[use_type(
     HasDefIdType.DefId,
@@ -269,9 +268,67 @@ pub fn classify_derived_component_name(
     if !is_another && (is_unmarked || !lacks_params) {
         return None;
     }
-    let is_name_taken = is_another && has_derived_name;
-    let mistake = self.word_derived_component_name(&header, is_name_taken)?;
-    let fix = self.derived_component_fix(&header, caret, is_name_taken);
+    self.report_derived_name(&header, caret, is_another && has_derived_name)
+}
+
+/// The mistake that an `E0726` at `path` is about, with its fix, when a provider header derives a
+/// name that resolves to a struct with lifetimes. The definition is the impl of the header, as for
+/// [`ClassifyDerivedComponentName`].
+///
+/// The compiler reports a path that leaves out its lifetimes at the whole path. The macro gives the
+/// derived key the path of the header's trait, without arguments. The trait always has the context
+/// as an argument, so an error on a lifetime of the trait itself is at a longer place.
+///
+/// Postcondition: the struct that the macro marked the provider for has the derived name and takes
+/// a lifetime. It is the component's key or another struct. `None` for any other error.
+#[cgp_fn]
+#[uses(
+    CanFindProviderHeader,
+    CanReadMarkedKey,
+    CanNameItem,
+    CanListParamNames,
+    ReportDerivedName
+)]
+#[use_type(
+    HasDefIdType.DefId,
+    HasSpanType.Span,
+    HasReshapeType.{open Suggestion},
+    HasProviderHeaderType.{open ProviderHeader},
+)]
+pub fn classify_key_without_lifetimes(
+    &self,
+    path: Span,
+) -> Option<(DefId, DerivedComponentName, Option<Suggestion>)> {
+    let header: ProviderHeader = self.header_of_path_at(path)?;
+    let derived = derived_component(&header.written);
+    let key = self.marked_key(header.impl_did)?;
+    let takes_lifetime = |param: &String| param.starts_with('\'');
+    if self.item_name(key) != derived || !self.param_names(key).iter().any(takes_lifetime) {
+        return None;
+    }
+    let is_name_taken = key != header.marker && self.item_name(header.marker) == derived;
+    self.report_derived_name(&header, path, is_name_taken)
+}
+
+/// The report on `header`, which derives a name that is not what its component's key needs, for an
+/// error at `caret`: the impl of the header, the mistake, and its fix. `is_name_taken` says that
+/// another struct has the key's name where the header is. `None` when the mistake has no wording.
+#[cgp_fn]
+#[uses(WordDerivedComponentName, DerivedComponentFix)]
+#[use_type(
+    HasDefIdType.DefId,
+    HasSpanType.Span,
+    HasReshapeType.{open Suggestion},
+    HasProviderHeaderType.{open ProviderHeader},
+)]
+pub fn report_derived_name(
+    &self,
+    header: &ProviderHeader,
+    caret: Span,
+    is_name_taken: bool,
+) -> Option<(DefId, DerivedComponentName, Option<Suggestion>)> {
+    let mistake = self.word_derived_component_name(header, is_name_taken)?;
+    let fix = self.derived_component_fix(header, caret, is_name_taken);
     Some((header.impl_did, mistake, fix))
 }
 

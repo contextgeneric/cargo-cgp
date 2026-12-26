@@ -3,12 +3,10 @@
 //!
 //! The keys are `TextKey<'a>` and `AreaKey<Shape>`, and the program declares structs of the two
 //! derived names. rustc reports the missing lifetime of such a struct as an `E0726` on the trait's
-//! name. It also reports the missing `IsProviderFor` impl for the real key as an `E0277`, which is
-//! `[CGP-E070]`. Both follow from the derived name, but the `E0726` stays beside the report.
+//! name, and the missing `IsProviderFor` impl for the real key as an `E0277`. Both follow from the
+//! derived name, so each header gives one `[CGP-E070]`.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

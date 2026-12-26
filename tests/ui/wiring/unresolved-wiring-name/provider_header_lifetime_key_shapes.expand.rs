@@ -2,13 +2,10 @@
 //! Provider headers in several forms, for components whose keys take lifetimes alone.
 //!
 //! Two headers name the trait by a path, one of them under `#[cgp_new_provider]`. A key takes two
-//! lifetimes, and one macro of the program writes two headers. Each header has to give one
-//! `[CGP-E070]`, whose help gives the key the lifetimes that the header writes. The tool does not
-//! take the `E0726`, so rustc's suggestions stand.
+//! lifetimes, and one macro of the program writes two headers. Each header gives one `[CGP-E070]`,
+//! whose fix or help gives the key the lifetimes that the header writes.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -54,6 +54,8 @@ pub const GREETER: Trio = Trio {
 pub struct NamesCx {
     pub slots: Vec<(At, NameSlot<NamesCx>)>,
     pub headers: Vec<(At, ProviderHeader<NamesCx>)>,
+    /// The headers by the place of their trait's path.
+    pub path_headers: Vec<(At, ProviderHeader<NamesCx>)>,
     /// The headers by the place of their provider.
     pub provider_headers: Vec<(At, ProviderHeader<NamesCx>)>,
     /// The key that the macro of a provider's impl marked it for, by the impl.
@@ -139,6 +141,13 @@ impl OtherEntryFinder for NamesCx {
 impl ProviderHeaderFinder for NamesCx {
     fn provider_header_at(&self, span: Span) -> Option<ProviderHeader> {
         let mut headers = self.headers.iter();
+        headers
+            .find(|(at, _)| at.0 == span.0)
+            .map(|(_, header)| header.clone())
+    }
+
+    fn header_of_path_at(&self, span: Span) -> Option<ProviderHeader> {
+        let mut headers = self.path_headers.iter();
         headers
             .find(|(at, _)| at.0 == span.0)
             .map(|(_, header)| header.clone())

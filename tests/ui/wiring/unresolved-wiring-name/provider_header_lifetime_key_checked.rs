@@ -1,16 +1,13 @@
 //! A checked provider whose header leaves out its key's lifetime, with a second mistake.
 //!
 //! `App` meets the provider's needs, so the header is its only mistake, and the check of `App`
-//! gives no error of its own. `Robot` also lacks the field `default`, which has to stay reported
-//! beside the header. The tool does not take the `E0726` of the header, so rustc's suggestion of
-//! `Reader<'_><'a>` stands.
+//! gives no error of its own. `Robot` also lacks the field `default`, which stays reported beside
+//! the `[CGP-E070]` of the header.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E110
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E070 CGP-E101 CGP-E102 CGP-E110
 
 use cgp::core::field::types::Life;
 use cgp::prelude::*;

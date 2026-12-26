@@ -7,9 +7,9 @@ use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{DefIdTypeProviderComponent, SpanTypeProviderComponent};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_stage::{
-    CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
-    FactCxBuilderComponent, StageComponent, UnprovableRequirementReader,
-    UnprovableRequirementReaderComponent,
+    CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, EarlyHeaderReader,
+    EarlyHeaderReaderComponent, FactCxBuilder, FactCxBuilderComponent, StageComponent,
+    UnprovableRequirementReader, UnprovableRequirementReaderComponent,
 };
 use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, MissingMarkerImpl};
 use cargo_cgp_wiring_names::{
@@ -27,6 +27,7 @@ use crate::wiring_names::names_cx::{At, GREETER, NamesCx, program};
 #[derive(HasField, Default)]
 struct TestEmitter {
     unprovable: Vec<String>,
+    early_headers: Vec<&'static str>,
     reported_headers: Vec<&'static str>,
     missing_marker_impls: Vec<MissingMarkerImpl>,
     built: Cell<usize>,
@@ -53,6 +54,15 @@ impl UnprovableRequirementReader for TestEmitter {
     }
 }
 
+/// Gives the headers that the context holds.
+#[cgp_impl(new CopyHeaders)]
+#[use_type(cargo_cgp_facts::HasDefIdType.{DefId = &'static str})]
+impl EarlyHeaderReader for TestEmitter {
+    fn early_headers(&self) -> Vec<DefId> {
+        self.early_headers.clone()
+    }
+}
+
 delegate_components! {
     TestEmitter {
         open { ClassPlannerComponent };
@@ -63,6 +73,7 @@ delegate_components! {
         DiagnosticReaderComponent: ReadTestDiag,
         FactCxBuilderComponent: CountNamesCx,
         UnprovableRequirementReaderComponent: CopyRequirements,
+        EarlyHeaderReaderComponent: CopyHeaders,
         StageComponent: FirstTake<Product![
             DerivedComponentNameStage,
             UnresolvedWiringOverflowStage,
@@ -149,7 +160,8 @@ fn each_mistake_is_reported_by_its_stage() {
 }
 
 // Property: of the two errors on one header, the first is reworded and the second dropped, in
-//   either order. An error on the header of another impl is reworded too.
+//   either order. An error on the header of another impl is reworded too. Both errors are dropped
+//   on a header that a pass before the analysis reported.
 #[test]
 fn a_header_is_reported_once() {
     let marked = |impl_did| {
@@ -168,6 +180,15 @@ fn a_header_is_reported_once() {
         let again = emitter.run_stage(marked("GreetHello"), second);
         assert_eq!(again, Some(Claim::Drop));
         let other = emitter.run_stage(marked("GreetBye"), second);
+        assert!(matches!(other, Some(Claim::Take(_))));
+
+        let mut emitter = TestEmitter {
+            early_headers: vec!["GreetHello"],
+            ..TestEmitter::default()
+        };
+        let claim = emitter.run_stage(marked("GreetHello"), first);
+        assert_eq!(claim, Some(Claim::Drop));
+        let other = emitter.run_stage(marked("GreetBye"), first);
         assert!(matches!(other, Some(Claim::Take(_))));
     }
 }

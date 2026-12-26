@@ -1,35 +1,23 @@
-error[E0107]: [CGP-E070] the header derives the component `ScannerComponent` from the trait name `Scanner`, but the component of `Scanner` is `ScannerComponent<'a, Source>`
-  --> src/main.rs:34:10
+error[E0726]: [CGP-E070] the header derives the component `ScannerComponent` from the trait name `Scanner`, but the component of `Scanner` is `ScannerComponent<'a, Source>`
+  --> src/main.rs:32:10
    |
-34 | impl<'a> Scanner<'a, u32> {
+32 | impl<'a> Scanner<'a, u32> {
    |          ^^^^^^^
    |
 help: name the component in the attribute
    |
-33 | #[cgp_impl(new ScanNumber: ScannerComponent<'a, u32>)]
+31 | #[cgp_impl(new ScanNumber: ScannerComponent<'a, u32>)]
    |                          +++++++++++++++++++++++++++
 
-error[E0726]: implicit elided lifetime not allowed here
-  --> src/main.rs:34:10
+error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from the trait name `Reader`, but the component of `Reader` is `ReaderComponent<'a>`
+  --> src/main.rs:39:10
    |
-34 | impl<'a> Scanner<'a, u32> {
-   |          ^^^^^^^ expected lifetime parameter
+39 | impl<'a> Reader<'a> {
+   |          ^^^^^^
    |
-help: indicate the anonymous lifetime
+help: name the component in the attribute
    |
-34 | impl<'a> Scanner<'_><'a, u32> {
-   |                 ++++
+38 | #[cgp_impl(new ReadText: ReaderComponent<'a>)]
+   |                        +++++++++++++++++++++
 
-error[E0726]: implicit elided lifetime not allowed here
-  --> src/main.rs:41:10
-   |
-41 | impl<'a> Reader<'a> {
-   |          ^^^^^^ expected lifetime parameter
-   |
-help: indicate the anonymous lifetime
-   |
-41 | impl<'a> Reader<'_><'a> {
-   |                ++++
-
-Some errors have detailed explanations: E0107, E0726.
-For more information about an error, try `rustc --explain E0107`.
+For more information about this error, try `rustc --explain E0726`.

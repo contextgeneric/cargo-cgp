@@ -12,7 +12,8 @@ mod reshape;
 mod stage;
 
 pub use buffered::{
-    BufferEditor, BufferEditorComponent, CanEditBuffer, CanReadUnprovableRequirements,
+    BufferEditor, BufferEditorComponent, CanEditBuffer, CanReadEarlyHeaders,
+    CanReadUnprovableRequirements, EarlyHeaderReader, EarlyHeaderReaderComponent,
     UnprovableRequirementReader, UnprovableRequirementReaderComponent,
 };
 pub use class_reshape::{ReshapeBesideFix, ReshapeOf};

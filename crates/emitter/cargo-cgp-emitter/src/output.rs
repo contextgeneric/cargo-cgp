@@ -7,7 +7,7 @@
 //! hook to reach from whichever thread panics ([`register_output`], [`flush_registered_output`]).
 //! The passes that run after name resolution reach the buffer the same way
 //! ([`with_registered_buffer`]). The one over the wiring's names also records there the
-//! requirements that the emitter's overflow stage reads.
+//! requirements that the emitter's overflow stage reads, and the provider headers that it reported.
 
 use std::cell::RefCell;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -15,6 +15,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use cargo_cgp_buffer::BufEntry;
 use rustc_data_structures::marker::DynSend;
 use rustc_errors::emitter::Emitter;
+use rustc_span::def_id::DefId;
 
 use crate::deferred::take_queued;
 use crate::{LocalSlot, Registry};
@@ -35,6 +36,9 @@ pub struct Output<E> {
     /// recorded by the name-resolution pass after expansion, so the emitter drops a later `E0275`
     /// overflow on one as that entry's consequence.
     pub unprovable_requirements: Vec<String>,
+    /// The impls of the provider headers whose derived component a pass after expansion reported,
+    /// so the emitter drops a later error on the same header.
+    pub early_headers: Vec<DefId>,
 }
 
 /// Lock `output`, recovering it if a panic poisoned the lock: the state stays usable, and the
@@ -54,6 +58,9 @@ trait RegisteredOutput {
 
     /// The requirements recorded as unprovable, to add to.
     fn unprovable_requirements_mut(&mut self) -> &mut Vec<String>;
+
+    /// The headers recorded as reported, to add to.
+    fn early_headers_mut(&mut self) -> &mut Vec<DefId>;
 }
 
 impl<E: Emitter> RegisteredOutput for Output<E> {
@@ -71,6 +78,10 @@ impl<E: Emitter> RegisteredOutput for Output<E> {
 
     fn unprovable_requirements_mut(&mut self) -> &mut Vec<String> {
         &mut self.unprovable_requirements
+    }
+
+    fn early_headers_mut(&mut self) -> &mut Vec<DefId> {
+        &mut self.early_headers
     }
 }
 
@@ -123,6 +134,12 @@ pub fn with_registered_buffer<R>(f: impl FnOnce(&mut Vec<BufEntry>) -> R) -> Opt
 /// registered.
 pub fn record_unprovable_requirements(requirements: Vec<String>) {
     with_registered_output(|output| output.unprovable_requirements_mut().extend(requirements));
+}
+
+/// Add the impls of `headers` to the headers that the registered output knows as reported, if one
+/// is registered.
+pub fn record_early_headers(headers: Vec<DefId>) {
+    with_registered_output(|output| output.early_headers_mut().extend(headers));
 }
 
 /// Run `f` on the registered output, under its lock, or return `None` when no output is registered.

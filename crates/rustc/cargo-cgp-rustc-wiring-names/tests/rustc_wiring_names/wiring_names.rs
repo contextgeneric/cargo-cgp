@@ -747,3 +747,54 @@ fn an_attribute_in_a_macro_is_told_by_the_impl_beside_it() {
         }
     });
 }
+
+// Property: a header is found by its trait's path without the arguments, from the first segment to
+//   the name, and by no shorter or longer place. Its key and its arguments are read though the key
+//   leaves out its lifetimes, and a lifetime that the header leaves out has no text.
+// Concern: the types of the `IsProviderFor` impl would report the key without its other arguments,
+//   while the pass over the resolver's errors runs.
+// Handled: the key is read from its path.
+#[test]
+fn a_header_is_found_by_the_path_of_its_trait() {
+    with_names(
+        "pub struct ReadAll;
+        #[cgp::prelude::cgp_provider]
+        impl<'a, Context> crate::shop::Reader<'a, Context, u8> for ReadAll {
+            fn read(_context: &Context, _from: &'a u8) {}
+        }
+        pub struct ReadAny;
+        #[cgp::prelude::cgp_provider]
+        impl<Context> shop::Reader<Context, u16> for ReadAny {
+            fn read(_context: &Context, _from: &u16) {}
+        }",
+        |cx, source| {
+            for (path, provider, args) in [
+                (
+                    "crate::shop::Reader",
+                    "ReadAll",
+                    [Some("'a"), Some("Context"), Some("u8")],
+                ),
+                (
+                    "shop::Reader<Context, u16",
+                    "ReadAny",
+                    [None, Some("Context"), Some("u16")],
+                ),
+            ] {
+                let place = last_place_of(cx.tcx, source, path);
+                let len = path.split('<').next().expect("a path").len();
+                let len = BytePos(u32::try_from(len).expect("a short path"));
+                let whole = place.with_hi(place.lo() + len);
+                let header = cx.header_of_path_at(whole).expect(path);
+                assert_eq!(header.impl_did, impl_of(cx, "Reader", provider));
+                let written: Vec<_> = header.args.iter().map(Option::as_deref).collect();
+                assert_eq!(written, args, "`{path}`");
+                let key = cx.marked_key(header.impl_did).expect(path);
+                assert_eq!(cx.tcx.def_path_str(key), "shop::ReaderComponent");
+                let name = whole.with_lo(whole.hi() - BytePos(6));
+                assert!(cx.header_of_path_at(name).is_none(), "the name alone");
+                let longer = whole.with_hi(whole.hi() + BytePos(4));
+                assert!(cx.header_of_path_at(longer).is_none(), "with an argument");
+            }
+        },
+    );
+}

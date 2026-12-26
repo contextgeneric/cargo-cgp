@@ -26,7 +26,9 @@ use rustc_middle::ty::{self, GenericParamDefKind};
 use rustc_span::def_id::DefId;
 use rustc_span::{BytePos, Span};
 
-use crate::provider_header::{header_of_provider_at, marked_key, provider_header_at};
+use crate::provider_header::{
+    header_of_path_at, header_of_provider_at, marked_key, provider_header_at,
+};
 use crate::scope::module_imports;
 use crate::slot::{has_other_entry, name_slots_at};
 use crate::use_place::use_place;
@@ -62,6 +64,10 @@ impl<'tcx> OtherEntryFinder {
 impl<'tcx> ProviderHeaderFinder {
     fn provider_header_at(&self, span: Span) -> Option<ProviderHeader> {
         provider_header_at(self.tcx(), span)
+    }
+
+    fn header_of_path_at(&self, span: Span) -> Option<ProviderHeader> {
+        header_of_path_at(self.tcx(), span)
     }
 
     fn header_of_provider_at(&self, span: Span) -> Option<ProviderHeader> {

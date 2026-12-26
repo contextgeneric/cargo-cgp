@@ -1,15 +1,13 @@
 //! Provider headers for a component whose key takes a lifetime, alone and beside a type.
 //!
-//! The macro derives each key without its parameters. For `ScannerComponent<'a, Source>`, rustc
-//! reports the missing type as an `E0107`, which is `[CGP-E070]`, and the missing lifetime as an
-//! `E0726` at the same name, which stays. `ReaderComponent<'a>` gives the `E0726` alone. The tool
-//! does not take that code, so rustc's suggestion of `Reader<'_><'a>` stands, which is no Rust.
+//! The macro derives each key without its parameters. rustc reports a missing lifetime as an
+//! `E0726`, whose suggestion of `Reader<'_><'a>` is no Rust, and the missing type of
+//! `ScannerComponent<'a, Source>` as an `E0107` at the same name. Each header gives one
+//! `[CGP-E070]`, whose fix names the key in the attribute with the header's arguments.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E070
 
 use cgp::prelude::*;

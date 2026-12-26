@@ -1,66 +1,70 @@
-error[E0726]: implicit elided lifetime not allowed here
-  --> src/main.rs:38:10
+error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from the trait name `Reader`, but the component of `Reader` is `ReaderComponent<'a>`
+  --> src/main.rs:35:10
    |
-38 | impl<'a> parts::Reader<'a> {
-   |          ^^^^^^^^^^^^^ expected lifetime parameter
+35 | impl<'a> parts::Reader<'a> {
+   |          ^^^^^^^^^^^^^
    |
-help: indicate the anonymous lifetime
+help: import the component and name it in the attribute
    |
-38 | impl<'a> parts::Reader<'_><'a> {
-   |                       ++++
-
-error[E0726]: implicit elided lifetime not allowed here
-  --> src/main.rs:45:19
-   |
-45 | impl<'a, Context> crate::parts::Reader<'a, Context> for ReadByContext {
-   |                   ^^^^^^^^^^^^^^^^^^^^ expected lifetime parameter
-   |
-help: indicate the anonymous lifetime
-   |
-45 | impl<'a, Context> crate::parts::Reader<'_><'a, Context> for ReadByContext {
-   |                                       ++++
-
-error[E0726]: implicit elided lifetime not allowed here
-  --> src/main.rs:52:10
-   |
-52 | impl<'x> Picker<'x, 'static> {
-   |          ^^^^^^ expected lifetime parameters
-   |
-help: indicate the anonymous lifetimes
-   |
-52 | impl<'x> Picker<'_, '_><'x, 'static> {
-   |                ++++++++
-
-error[E0726]: implicit elided lifetime not allowed here
-  --> src/main.rs:61:22
-   |
-58 | macro_rules! pick_by {
+12 + use crate::parts::ReaderComponent;
+13 | use cgp::prelude::*;
+14 |
 ...
-61 |         impl<'a, 'b> Picker<'a, 'b> {
-   |                      ^^^^^^ expected lifetime parameters
+34 |
+35 ~ #[cgp_impl(new ReadThroughModule: ReaderComponent<'a>)]
+   |
+
+error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from the trait name `Reader`, but the component of `Reader` is `ReaderComponent<'a>`
+  --> src/main.rs:42:19
+   |
+42 | impl<'a, Context> crate::parts::Reader<'a, Context> for ReadByContext {
+   |                   ^^^^^^^^^^^^^^^^^^^^
+   |
+help: import the component and name it in the attribute
+   |
+12 + use crate::parts::ReaderComponent;
+13 | use cgp::prelude::*;
+14 |
 ...
-69 | pick_by!(PickOnce);
+41 |
+42 ~ #[cgp_new_provider(ReaderComponent<'a>)]
+   |
+
+error[E0726]: [CGP-E070] the header derives the component `PickerComponent` from the trait name `Picker`, but the component of `Picker` is `PickerComponent<'a, 'b>`
+  --> src/main.rs:49:10
+   |
+49 | impl<'x> Picker<'x, 'static> {
+   |          ^^^^^^
+   |
+help: name the component in the attribute
+   |
+48 | #[cgp_impl(new PickFirst: PickerComponent<'x, 'static>)]
+   |                         ++++++++++++++++++++++++++++++
+
+error[E0726]: [CGP-E070] the header derives the component `PickerComponent` from the trait name `Picker`, but the component of `Picker` is `PickerComponent<'a, 'b>`
+  --> src/main.rs:58:22
+   |
+55 | macro_rules! pick_by {
+...
+58 |         impl<'a, 'b> Picker<'a, 'b> {
+   |                      ^^^^^^
+...
+66 | pick_by!(PickOnce);
    | ------------------ in this macro invocation
    |
-help: indicate the anonymous lifetimes
-   |
-61 |         impl<'a, 'b> Picker<'_, '_><'a, 'b> {
-   |                            ++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new $provider: PickerComponent<'a, 'b>)]`
 
-error[E0726]: implicit elided lifetime not allowed here
-  --> src/main.rs:61:22
+error[E0726]: [CGP-E070] the header derives the component `PickerComponent` from the trait name `Picker`, but the component of `Picker` is `PickerComponent<'a, 'b>`
+  --> src/main.rs:58:22
    |
-58 | macro_rules! pick_by {
+55 | macro_rules! pick_by {
 ...
-61 |         impl<'a, 'b> Picker<'a, 'b> {
-   |                      ^^^^^^ expected lifetime parameters
+58 |         impl<'a, 'b> Picker<'a, 'b> {
+   |                      ^^^^^^
 ...
-70 | pick_by!(PickAgain);
+67 | pick_by!(PickAgain);
    | ------------------- in this macro invocation
    |
-help: indicate the anonymous lifetimes
-   |
-61 |         impl<'a, 'b> Picker<'_, '_><'a, 'b> {
-   |                            ++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new $provider: PickerComponent<'a, 'b>)]`
 
 For more information about this error, try `rustc --explain E0726`.

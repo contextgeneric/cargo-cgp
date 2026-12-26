@@ -1,34 +1,34 @@
 error[E0726]: implicit elided lifetime not allowed here
-  --> src/main.rs:27:10
+  --> src/main.rs:24:10
    |
-27 | impl<'a> Reader<'a> {
+24 | impl<'a> Reader<'a> {
    |          ^^^^^^ expected lifetime parameter
    |
 help: indicate the anonymous lifetime
    |
-27 | impl<'a> Reader<'_><'a> {
+24 | impl<'a> Reader<'_><'a> {
    |                ++++
 
 error[E0277]: the trait bound `ReadText: IsProviderFor<ReaderComponent<'a>, Robot, Life<'a>>` is not satisfied
-  --> src/main.rs:64:9
+  --> src/main.rs:61:9
    |
-64 |         ReaderComponent<'a>: Life<'a>,
+61 |         ReaderComponent<'a>: Life<'a>,
    |         ^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<ReaderComponent<'a>, Robot, Life<'a>>` is not implemented for `ReadText`
-  --> src/main.rs:26:16
+  --> src/main.rs:23:16
    |
-26 | #[cgp_impl(new ReadText)]
+23 | #[cgp_impl(new ReadText)]
    |                ^^^^^^^^
    = note: required for `Robot` to implement `CanUseComponent<ReaderComponent<'a>, Life<'a>>`
 note: required by a bound in `__CheckRobot`
-  --> src/main.rs:62:1
+  --> src/main.rs:59:1
    |
-62 | / check_components! {
-63 | |     <'a> Robot {
-64 | |         ReaderComponent<'a>: Life<'a>,
-65 | |     }
-66 | | }
+59 | / check_components! {
+60 | |     <'a> Robot {
+61 | |         ReaderComponent<'a>: Life<'a>,
+62 | |     }
+63 | | }
    | |_^ required by this bound in `__CheckRobot`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

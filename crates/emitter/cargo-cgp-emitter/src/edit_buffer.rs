@@ -1,15 +1,17 @@
 //! The providers of what a stage does with the diagnostics that the emitter's core holds.
 
 use cargo_cgp_buffer::BufEntry;
-use cargo_cgp_facts::HasSpanType;
+use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_rustc_diag::apply_reshape;
 use cargo_cgp_stage::{
-    BufferEditor, BufferEditorComponent, HasDiagnosticType, HasReshapeType, Reshape,
-    UnprovableRequirementReader, UnprovableRequirementReaderComponent,
+    BufferEditor, BufferEditorComponent, EarlyHeaderReader, EarlyHeaderReaderComponent,
+    HasDiagnosticType, HasReshapeType, Reshape, UnprovableRequirementReader,
+    UnprovableRequirementReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_errors::DiagInner;
 use rustc_span::Span;
+use rustc_span::def_id::DefId;
 
 use crate::{EmitterCore, HasEmitterCoreType};
 
@@ -66,5 +68,14 @@ impl BufferEditor {
 impl UnprovableRequirementReader {
     fn unprovable_requirements(&self, #[implicit] emitter_core: &EmitterCore) -> Vec<String> {
         emitter_core.output().unprovable_requirements.clone()
+    }
+}
+
+/// Reads the headers that the pass over the elided lifetimes recorded in the output of the core.
+#[cgp_impl(new ReadHeadersFromCore)]
+#[use_type(HasEmitterCoreType.{open EmitterCore}, HasDefIdType.{DefId = DefId})]
+impl EarlyHeaderReader {
+    fn early_headers(&self, #[implicit] emitter_core: &EmitterCore) -> Vec<DefId> {
+        emitter_core.output().early_headers.clone()
     }
 }
