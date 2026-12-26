@@ -2,11 +2,10 @@
 //! Builder steps whose value and field name one type in two ways.
 //!
 //! `Ascii::Text` stands for `String`. `build_title` gives the associated type for a `String` field,
-//! and `build_body` a `String` for a field of the associated type. Both steps set their fields, and
-//! no `help` names them.
+//! and `build_body` a `String` for a field of the associated type. Both steps set their fields, so
+//! each has its `help`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

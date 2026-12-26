@@ -130,14 +130,14 @@ fn a_step_sets_a_field_of_its_type() {
     );
 }
 
-// Concern: a step can give a type that holds a constant or a lifetime of its own, which no
-//   comparison with the field's type settles.
-// Handled: such a step counts as one that sets the field, as one over a type does, also where no
-//   lifetime could make the two types equal. A step of another plain type does not count.
+// Concern: a step can give a type that holds a constant or a lifetime of its own.
+// Handled: each call chooses the constant, so such a step counts as one that sets the field. A
+//   lifetime changes nothing else about a type, so a step over one counts only where the two types
+//   are the same without it. A step of another plain type does not count.
 #[test]
-fn a_step_over_a_constant_or_a_lifetime_sets_the_field() {
+fn a_step_over_a_constant_sets_the_field_and_one_over_a_lifetime_by_its_type() {
     let items = "#[derive(CgpData)]\n\
-                 pub struct App { pub row: [u8; 2], pub text: String }\n\
+                 pub struct App { pub row: [u8; 2], pub text: String, pub label: &'static str }\n\
                  #[cgp_fn]\n\
                  #[builder(row => build_row)]\n\
                  pub fn row<const N: usize>(&self) -> [u8; N] { [0; N] }\n\
@@ -146,7 +146,58 @@ fn a_step_over_a_constant_or_a_lifetime_sets_the_field() {
                  pub fn three(&self) -> [u8; 3] { [0; 3] }\n\
                  #[cgp_fn]\n\
                  #[builder(text => build_text)]\n\
-                 pub fn text<'a>(&self) -> &'a str { \"\" }";
+                 pub fn text<'a>(&self) -> &'a str { \"\" }\n\
+                 #[cgp_fn]\n\
+                 #[builder(label => build_label)]\n\
+                 pub fn label<'a>(&self) -> &'a str { \"\" }\n\
+                 #[derive(CgpData)]\n\
+                 pub struct Sheet<'a> { pub text: &'a str, pub label: &'a str }\n\
+                 #[cgp_fn]\n\
+                 #[builder(.. => build_sheet)]\n\
+                 pub fn blank_sheet<'a>(&self) -> Sheet<'a> { Sheet { text: \"\", label: \"\" } }";
     check_setting(items, "App", "row", &["build_row"]);
-    check_setting(items, "App", "text", &["build_text"]);
+    check_setting(items, "App", "text", &[]);
+    check_setting(items, "App", "label", &["build_label", "build_sheet"]);
+}
+
+// Property: an associated type counts as the type that it stands for, on the step, in the field,
+//   and inside another type. One of a type that borrows is no exception. An associated type of the
+//   context counts as chosen by each call.
+#[test]
+fn an_associated_type_is_compared_by_what_it_stands_for() {
+    let items = "pub trait Encoding { type Text; }\n\
+                 pub struct Ascii;\n\
+                 impl Encoding for Ascii { type Text = String; }\n\
+                 impl<'a> Encoding for &'a str { type Text = String; }\n\
+                 #[cgp_type]\n\
+                 pub trait HasTextType { type Text; }\n\
+                 #[derive(CgpData)]\n\
+                 pub struct App {\n\
+                 pub title: String, pub body: <Ascii as Encoding>::Text,\n\
+                 pub notes: Vec<<Ascii as Encoding>::Text>, pub size: u8,\n\
+                 }\n\
+                 #[cgp_fn]\n\
+                 #[builder(title => build_title)]\n\
+                 pub fn title(&self) -> <Ascii as Encoding>::Text { String::new() }\n\
+                 #[cgp_fn]\n\
+                 #[builder(title => build_borrowed)]\n\
+                 pub fn borrowed<'a>(&self) -> <&'a str as Encoding>::Text { String::new() }\n\
+                 #[cgp_fn]\n\
+                 #[extend(HasTextType)]\n\
+                 #[builder(title => build_abstract)]\n\
+                 pub fn abstract_title(&self) -> <Self as HasTextType>::Text { todo!() }\n\
+                 #[cgp_fn]\n\
+                 #[builder(body => build_body)]\n\
+                 pub fn body(&self) -> String { String::new() }\n\
+                 #[cgp_fn]\n\
+                 #[builder(notes => build_notes)]\n\
+                 pub fn notes(&self) -> Vec<String> { Vec::new() }\n\
+                 #[cgp_fn]\n\
+                 #[builder(size => build_size)]\n\
+                 pub fn size(&self) -> <Ascii as Encoding>::Text { String::new() }";
+    let titles = ["build_title", "build_borrowed", "build_abstract"];
+    check_setting(items, "App", "title", &titles);
+    check_setting(items, "App", "body", &["build_body"]);
+    check_setting(items, "App", "notes", &["build_notes"]);
+    check_setting(items, "App", "size", &[]);
 }

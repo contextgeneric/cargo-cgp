@@ -648,6 +648,7 @@ dependencies = [
  "cargo-cgp-facts",
  "cargo-cgp-item-names",
  "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
  "cgp",

@@ -1,12 +1,14 @@
 error[E0599]: [CGP-E050] fields `title` and `body` of `Page` are not set
-  --> src/main.rs:45:39
+  --> src/main.rs:44:39
    |
-45 |     let _page: Page = Page::builder().finalize_build();
+44 |     let _page: Page = Page::builder().finalize_build();
    |                                       ^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E119] fields `title` and `body` of `Page` are not set
            this is required through the dependency chain:
              [CGP-E104] trait impl `FinalizeBuild` for the builder of `Page` with no field set
              └─ [CGP-E119] fields `title` and `body` of `Page` are not set
+   = help: set `title` before `finalize_build`, with `build_title`
+   = help: set `body` before `finalize_build`, with `build_body`
 
 For more information about this error, try `rustc --explain E0599`.

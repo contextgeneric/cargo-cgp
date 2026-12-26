@@ -1,12 +1,11 @@
 #![feature(prelude_import)]
 //! Builder steps that give a borrowed string, for an owned field and for a borrowed one.
 //!
-//! `build_title` gives a `&'a str`, and the field `title` is a `String`, so the step cannot set it.
-//! The `help` offers the step all the same, since its type holds a lifetime of the step. The one
-//! for `label` is right, since that field is a `&'a str` too.
+//! `build_title` gives a `&'a str`, and the field `title` is a `String`, so the step cannot set it
+//! and no `help` offers it. The step `build_label` gives a `&'a str` too, and its field is one but
+//! for the lifetime, so the `help` for `label` names it.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

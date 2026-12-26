@@ -1,10 +1,10 @@
 error[E0599]: no method named `finalize_build` found for struct `__PartialPage<__F0__, __F1__>` in the current scope
-  --> src/main.rs:45:39
+  --> src/main.rs:44:39
    |
-27 | pub struct Page {
+26 | pub struct Page {
    | --------------- method `finalize_build` not found for this struct
 ...
-45 |     let _page: Page = Page::builder().finalize_build();
+44 |     let _page: Page = Page::builder().finalize_build();
    |                                       ^^^^^^^^^^^^^^ method not found in `__PartialPage<IsNothing, IsNothing>`
    |
    = help: items from traits can only be used if the trait is implemented and in scope
