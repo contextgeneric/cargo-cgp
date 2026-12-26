@@ -58,8 +58,7 @@ pub use provider_slot::{
 pub use reconcile::ReconcileNotAProvider;
 pub use unmet_lookup::{
     BlanketDeadEndRecognizer, BlanketDeadEndRecognizerComponent, CanFindOtherArguments,
-    CanNameTrait, CanReadUnmetLookup, CanRecognizeBlanketDeadEnd, CanRecognizeDispatchLookup,
-    DispatchLookupRecognizer, DispatchLookupRecognizerComponent, HasUnmetLookupType,
+    CanNameTrait, CanReadUnmetLookup, CanRecognizeBlanketDeadEnd, HasUnmetLookupType,
     OtherArgumentsFinder, OtherArgumentsFinderComponent, TraitNamer, TraitNamerComponent,
     UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
 };

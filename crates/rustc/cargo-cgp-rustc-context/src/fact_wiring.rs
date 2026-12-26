@@ -31,11 +31,10 @@ use cargo_cgp_fields::{
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
     AdapterReaderComponent, BlanketDeadEndRecognizerComponent, CoreProviderReaderComponent,
-    DispatchLookupRecognizerComponent, ImplMatcherComponent, JudgeEachArgument,
-    KeyMatcherComponent, OtherArgumentsFinderComponent, ProvidedTraitFinderComponent,
-    ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
-    ProviderSlotReaderComponent, SlotCheckerComponent, TraitNamerComponent,
-    UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
+    ImplMatcherComponent, JudgeEachArgument, KeyMatcherComponent, OtherArgumentsFinderComponent,
+    ProvidedTraitFinderComponent, ProviderForImplFinderComponent,
+    ProviderRequirementReaderComponent, ProviderSlotReaderComponent, SlotCheckerComponent,
+    TraitNamerComponent, UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
 use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
@@ -58,8 +57,8 @@ use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_providers::{
     AskWithProvider, CompareKeyDefinitions, MatchOneArgument, NameTraitOfObligation,
     ReadAdaptingImpls, ReadDelegateBound, ReadIsProviderFor, ReadKnownObligation,
-    ReadUnexpandedImpl, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
-    SearchEveryTrait, SearchProviderForImpls,
+    ReadUnexpandedImpl, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, SearchEveryTrait,
+    SearchProviderForImpls,
 };
 use cargo_cgp_rustc_render::RenderTyWithMacros;
 use cargo_cgp_rustc_wiring::{
@@ -76,7 +75,6 @@ use crate::RustcCx;
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         BlanketDeadEndRecognizerComponent: RecognizeDeadEndByOwnImpl,
-        DispatchLookupRecognizerComponent: RecognizeTableInParent,
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
         DeriveCheckerComponent: ReadDeclaredKind,
@@ -139,7 +137,6 @@ delegate_components! {
 check_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         BlanketDeadEndRecognizerComponent,
-        DispatchLookupRecognizerComponent,
         DataTraitRecognizerComponent,
         DataDeriveNamerComponent,
         DeriveCheckerComponent,

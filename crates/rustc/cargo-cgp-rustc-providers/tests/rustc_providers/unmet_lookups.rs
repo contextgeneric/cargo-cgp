@@ -3,8 +3,7 @@
 
 use cargo_cgp_providers::{
     CanFindOtherArguments as _, CanNameTrait as _, CanReadUnmetLookup as _,
-    CanRecognizeBlanketDeadEnd as _, CanRecognizeDispatchLookup as _, ProviderForOtherArguments,
-    UnmetLookup,
+    CanRecognizeBlanketDeadEnd as _, ProviderForOtherArguments, UnmetLookup,
 };
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_testing::bound_on;
@@ -94,40 +93,9 @@ fn a_dead_end_is_a_provider_with_an_impl_of_its_own() {
     check_dead_end("ShowText", "Dispatch<ShowText>, App, String", false);
 }
 
-/// Check whether a lookup on `owner` under an obligation on `provider` is a dispatch lookup.
-fn check_dispatch(owner: &str, provider: &str, expected: bool) {
-    let types = format!("{owner}, {provider}, App, String");
-    with_parent(&types, |cx, types, parent| {
-        assert_eq!(
-            cx.is_dispatch_lookup(types[0], parent),
-            expected,
-            "`{owner}` in `{provider}`"
-        );
-    });
-}
-
-// Property: a lookup is a dispatch lookup exactly when its owner is a proper part of the type that
-//   the obligation above it is on, at any depth.
-#[test]
-fn a_dispatch_lookup_reads_a_table_inside_the_provider() {
-    check_dispatch("Table", "Dispatch<Table>", true);
-    check_dispatch("Table", "Dispatch<Vec<(u8, Table)>>", true);
-    check_dispatch("Table", "Table", false);
-    check_dispatch("Table", "Dispatch<Other>", false);
-}
-
-// Concern: the context and the value stand in the obligation too, beside the provider.
-// Handled: only the type that the obligation is on is searched.
-#[test]
-fn an_argument_of_the_obligation_is_no_table_of_the_provider() {
-    with_parent("App, Dispatch<Table>, App, String", |cx, types, parent| {
-        assert!(!cx.is_dispatch_lookup(types[0], parent));
-    });
-}
-
 // Concern: the owner of a lookup comes with its lifetimes erased, and the obligation above it may
 //   keep its own.
-// Handled: both questions erase the obligation's before they compare.
+// Handled: the question erases the obligation's before it compares.
 #[test]
 fn a_lifetime_of_the_obligation_does_not_hide_the_owner() {
     let owner = "Dispatch<&'static u8>";
@@ -139,11 +107,6 @@ fn a_lifetime_of_the_obligation_does_not_hide_the_owner() {
             assert!(cx.is_blanket_dead_end(erased, parent));
         },
     );
-    let types = format!("{owner}, Dispatch<{owner}>, App, u8");
-    with_parent(&types, |cx, types, parent| {
-        let erased = cx.tcx.erase_and_anonymize_regions(types[0]);
-        assert!(cx.is_dispatch_lookup(erased, parent));
-    });
 }
 
 /// Check the cause that the compiler's context finds for `parent`, as [`with_parent`] takes it.

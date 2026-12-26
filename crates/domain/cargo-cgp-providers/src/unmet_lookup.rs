@@ -66,17 +66,6 @@ pub trait CanRecognizeBlanketDeadEnd {
     fn is_blanket_dead_end(&self, owner: Ty, parent: TraitRef) -> bool;
 }
 
-/// Recognizing a lookup in a table that a provider takes as a parameter.
-#[cgp_component(DispatchLookupRecognizer)]
-#[use_type(HasTyType.Ty, HasTraitRefType.TraitRef)]
-pub trait CanRecognizeDispatchLookup {
-    /// Whether `owner` stands inside the type that `parent` is on, as `Table` does in
-    /// `UseDelegate<Table>`, and is not that type itself. A table without any entry counts too.
-    ///
-    /// Precondition: the lifetimes of `owner` are erased.
-    fn is_dispatch_lookup(&self, owner: Ty, parent: TraitRef) -> bool;
-}
-
 /// Finding the arguments for which a provider implements its trait, when they are not the wanted
 /// ones.
 #[cgp_component(OtherArgumentsFinder)]

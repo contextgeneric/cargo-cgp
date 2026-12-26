@@ -28,6 +28,5 @@ pub use known::{ReadKnownObligation, known_obligation};
 pub use other_arguments::MatchOneArgument;
 pub use provided_components::SearchEveryTrait;
 pub use reportable::{
-    NameTraitOfObligation, ReadDelegateBound, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
-    is_blanket_dead_end, is_dispatch_lookup,
+    NameTraitOfObligation, ReadDelegateBound, RecognizeDeadEndByOwnImpl, is_blanket_dead_end,
 };

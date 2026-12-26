@@ -8,11 +8,10 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_providers::{
     AdapterReaderComponent, BlanketDeadEndRecognizerComponent, CoreProviderReaderComponent,
-    DispatchLookupRecognizerComponent, ImplMatcherComponent, JudgeEachArgument,
-    KeyMatcherComponent, OtherArgumentsFinderComponent, ProvidedTraitFinderComponent,
-    ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
-    ProviderSlotReaderComponent, SlotCheckerComponent, TraitNamerComponent,
-    UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
+    ImplMatcherComponent, JudgeEachArgument, KeyMatcherComponent, OtherArgumentsFinderComponent,
+    ProvidedTraitFinderComponent, ProviderForImplFinderComponent,
+    ProviderRequirementReaderComponent, ProviderSlotReaderComponent, SlotCheckerComponent,
+    TraitNamerComponent, UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_components::{
     ReadProviderBlanket, ReadProviderGenerics, SearchConsumerBlankets,
@@ -21,8 +20,8 @@ use cargo_cgp_rustc_handle::NameItemByDefId;
 use cargo_cgp_rustc_providers::{
     AskWithProvider, CompareKeyDefinitions, MatchOneArgument, NameTraitOfObligation,
     ReadAdaptingImpls, ReadDelegateBound, ReadIsProviderFor, ReadKnownObligation,
-    ReadUnexpandedImpl, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
-    SearchEveryTrait, SearchProviderForImpls,
+    ReadUnexpandedImpl, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, SearchEveryTrait,
+    SearchProviderForImpls,
 };
 use cargo_cgp_rustc_render::RenderTyWithMacros;
 pub use cargo_cgp_rustc_testing::trait_named;
@@ -50,7 +49,6 @@ delegate_components! {
         ComponentParamsReaderComponent: ReadProviderGenerics,
         ConsumerTraitFinderComponent: SearchConsumerBlankets,
         CoreProviderReaderComponent: RecognizeByDefinition,
-        DispatchLookupRecognizerComponent: RecognizeTableInParent,
         ImplMatcherComponent: MatchOneArgument,
         ItemNamerComponent: NameItemByDefId,
         KeyMatcherComponent: CompareKeyDefinitions,

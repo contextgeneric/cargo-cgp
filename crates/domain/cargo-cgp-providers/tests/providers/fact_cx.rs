@@ -16,13 +16,12 @@ use cargo_cgp_facts::{
 use cargo_cgp_providers::{
     AdapterReader, AdapterReaderComponent, BlanketDeadEndRecognizer,
     BlanketDeadEndRecognizerComponent, CoreProvider, CoreProviderReader,
-    CoreProviderReaderComponent, DispatchLookupRecognizer, DispatchLookupRecognizerComponent,
-    HasProviderSlotType, HasUnmetLookupType, ImplMatcher, ImplMatcherComponent, JudgeEachArgument,
-    KeyMatcher, KeyMatcherComponent, NotAProvider, OtherArgumentsFinderComponent,
-    ProvidedTraitFinder, ProvidedTraitFinderComponent, ProviderForImplFinder,
-    ProviderForImplFinderComponent, ProviderForOtherArguments, ProviderRequirementReader,
-    ProviderRequirementReaderComponent, ProviderSlot, ProviderSlotReader,
-    ProviderSlotReaderComponent, SlotChecker, SlotCheckerComponent, TraitNamer,
+    CoreProviderReaderComponent, HasProviderSlotType, HasUnmetLookupType, ImplMatcher,
+    ImplMatcherComponent, JudgeEachArgument, KeyMatcher, KeyMatcherComponent, NotAProvider,
+    OtherArgumentsFinderComponent, ProvidedTraitFinder, ProvidedTraitFinderComponent,
+    ProviderForImplFinder, ProviderForImplFinderComponent, ProviderForOtherArguments,
+    ProviderRequirementReader, ProviderRequirementReaderComponent, ProviderSlot,
+    ProviderSlotReader, ProviderSlotReaderComponent, SlotChecker, SlotCheckerComponent, TraitNamer,
     TraitNamerComponent, UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
     WiringWithoutProviderFor, WrittenDelegateReader, WrittenDelegateReaderComponent,
 };
@@ -484,14 +483,6 @@ impl BlanketDeadEndRecognizer for TestFactCx {
 }
 
 #[cgp_impl(AnswerFromLists)]
-#[use_type(HasTyType.{Ty = TestTy}, HasTraitRefType.{TraitRef = TestBound})]
-impl DispatchLookupRecognizer {
-    fn is_dispatch_lookup(&self, owner: Ty, parent: TraitRef) -> bool {
-        matches!(parent.ty, TestTy::Applied(_, table) if TestTy::Named(table) == owner)
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
 #[use_type(
     HasDefIdType.{DefId = &'static str},
     HasTyType.{Ty = TestTy},
@@ -551,7 +542,6 @@ delegate_components! {
             OwnerImplFinderComponent,
             BoundPartsReaderComponent,
             BlanketDeadEndRecognizerComponent,
-            DispatchLookupRecognizerComponent,
             UnmetLookupReaderComponent,
             TraitNamerComponent,
             KeyDescriberComponent,
