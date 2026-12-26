@@ -1,0 +1,17 @@
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:26:19
+   |
+26 |             value.greet()
+   |                   ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:30:22
+   |
+30 |             Context::greet(value)
+   |                      ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+For more information about this error, try `rustc --explain E0599`.
