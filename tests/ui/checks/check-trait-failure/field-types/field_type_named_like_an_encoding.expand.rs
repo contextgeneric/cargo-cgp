@@ -4,12 +4,10 @@
 //!
 //! `MyPathCons` ends in `PathCons`, the cell of a type-level path, and `MySymbol` in `Symbol`, a
 //! type-level string. The tool writes the encodings back in their readable form over the text of a
-//! message, and finds each name also at the end of a longer one. The messages therefore name
-//! `My@u8` and `MySymbol!("")`, which are no types.
+//! message, and only where the name stands alone. The messages therefore show each struct as the
+//! program writes it.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

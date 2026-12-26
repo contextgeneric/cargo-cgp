@@ -8,13 +8,14 @@ use cargo_cgp_syntax::{NameStart, after_opening, find_opening, opening_len};
 /// Rewrite every well-formed `Symbol<…>` spine in `text` to its `Symbol!("…")` surface
 /// form, returning the rewritten text when any was rewritten (and `None` otherwise). Meant
 /// to run after the text's paths are stripped, so it matches the bare `Symbol`, `Chars`, and `Nil`
-/// names left once the module paths are gone.
+/// names left once the module paths are gone. The name `Symbol` has to stand alone, so a program's
+/// own `MySymbol<…>` is no spine.
 pub fn resugar_symbol(text: &str) -> Option<String> {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     let mut changed = false;
 
-    while let Some(index) = find_opening(rest, SYMBOL_TYPE, NameStart::Anywhere) {
+    while let Some(index) = find_opening(rest, SYMBOL_TYPE, NameStart::Alone) {
         out.push_str(&rest[..index]);
         let candidate = &rest[index..];
         match parse_symbol(candidate) {
