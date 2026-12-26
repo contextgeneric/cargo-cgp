@@ -49,7 +49,7 @@ pub use misuse_facts::{
 pub use provider_impl_decision::{ClassifyProviderImplWithoutMacro, DetectedMacrolessImpl};
 pub use provider_impl_stage::{
     DetectMacrolessProvider, FollowsFromMissingMacro, HasMissingMarkerImpls, MissingMarkerImpl,
-    ReportMacrolessProvider,
+    ReportMacrolessProvider, remember_missing_marker,
 };
 pub use provider_trait_in_uses::{
     PlanProviderTraitInUses, ProviderTraitInUses, plan_provider_trait_in_uses,

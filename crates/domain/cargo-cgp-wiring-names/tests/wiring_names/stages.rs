@@ -11,6 +11,7 @@ use cargo_cgp_stage::{
     FactCxBuilderComponent, StageComponent, UnprovableRequirementReader,
     UnprovableRequirementReaderComponent,
 };
+use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, MissingMarkerImpl};
 use cargo_cgp_wiring_names::{
     AttributeSource, ConsumerTraitAsKey, ConsumerTraitAsKeyStage, DerivedComponentName,
     DerivedComponentNameStage, EntryKey, NameSlot, PlanConsumerTraitAsKey,
@@ -27,6 +28,7 @@ use crate::wiring_names::names_cx::{At, GREETER, NamesCx, program};
 struct TestEmitter {
     unprovable: Vec<String>,
     reported_headers: Vec<&'static str>,
+    missing_marker_impls: Vec<MissingMarkerImpl>,
     built: Cell<usize>,
     copied: Cell<usize>,
 }
@@ -167,6 +169,35 @@ fn a_header_is_reported_once() {
         assert_eq!(again, Some(Claim::Drop));
         let other = emitter.run_stage(marked("GreetBye"), second);
         assert!(matches!(other, Some(Claim::Take(_))));
+    }
+}
+
+// Property: once the error on a header names the marker that its provider lacks, collected or
+//   reported, a failure elsewhere on that marker is known to follow from it, for any parameters of
+//   the header's impl. One for another component is not, and an `E0107` alone names no marker.
+#[test]
+fn a_check_behind_a_reported_header_is_known() {
+    const OF_APP: &str = "the trait bound `GreetHello: IsProviderFor<GreeterComponent<u32>, App>` \
+                          is not satisfied";
+    const OF_RUNNER: &str = "the trait bound `GreetHello: IsProviderFor<RunnerComponent, App>` is \
+                             not satisfied";
+    let program = || {
+        let mut cx = handle("#[cgp_provider]\n").expect("a handle").clone();
+        cx.marked = vec![("GreetHello", "here::GreeterComponent")];
+        cx.params.push(("GreetHello", vec!["C"]));
+        Some(&*Box::leak(Box::new(cx)))
+    };
+    let mut collected = TestEmitter::default();
+    assert!(!collected.follows_from_missing_macro(OF_APP), "at first");
+    collected.collect_stage(program(), &diag(107, MISSING_GENERICS));
+    assert!(!collected.follows_from_missing_macro(OF_APP), "no marker");
+    collected.collect_stage(program(), &diag(277, UNMARKED));
+    let mut reported = TestEmitter::default();
+    let claim = reported.run_stage(program(), &diag(277, UNMARKED));
+    assert!(matches!(claim, Some(Claim::Take(_))));
+    for emitter in [collected, reported] {
+        assert!(emitter.follows_from_missing_macro(OF_APP));
+        assert!(!emitter.follows_from_missing_macro(OF_RUNNER));
     }
 }
 

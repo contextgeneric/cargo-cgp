@@ -64,8 +64,9 @@ pub fn resolve_or_rewrite(
             transformed,
         }));
     }
-    // A failure on the bound that a reported impl lacks for want of its macro restates that
-    // mistake. The resolver found no other cause, such as a field that the provider needs.
+    // A failure on the bound that a reported impl lacks, for want of its macro or of the right
+    // key, restates that mistake. The resolver found no other cause, such as a field that the
+    // provider needs.
     if diag.code == Some(E0277)
         && main_message_text(diag).is_some_and(|text| self.follows_from_missing_macro(text))
     {

@@ -52,11 +52,12 @@ chooses the provider that words it.
 The crate also decides which of these mistakes a compiler error is about. Most wrong names fail
 while the compiler resolves names, so `PlanUnresolvedNames` takes those errors together, and says
 what to do with each one: reword it, add a fix, or drop it as the result of another. Stages take the
-errors that come later. `ConsumerTraitAsKeyStage` and `DerivedComponentNameStage` each
-recognize a mistake, and `UnresolvedWiringOverflowStage` drops an error that follows from a wrong
-name. A decision asks about the program: where in the wiring the name is, which components exist,
-and what a module imports. A test can answer that from lists, since neither the questions nor the
-answers name a compiler type.
+errors that come later. `ConsumerTraitAsKeyStage` and `DerivedComponentNameStage` each recognize a
+mistake, and `UnresolvedWiringOverflowStage` drops an error that follows from a wrong name.
+`DerivedComponentNameStage` also remembers what the provider lacks for its wrong header, so that a
+check which fails for that alone is known as the same mistake. A decision asks about the program:
+where in the wiring the name is, which components exist, and what a module imports. A test can
+answer that from lists, since neither the questions nor the answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

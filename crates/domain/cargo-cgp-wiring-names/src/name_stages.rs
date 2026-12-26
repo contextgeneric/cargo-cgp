@@ -4,15 +4,18 @@
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_signals::unmet_bound_in_text;
 use cargo_cgp_stage::{
     CanReadDiagnostic, CanReadUnprovableRequirements, HasDiagnosticType, HasFactCx, HasReshapeType,
     ReshapeBesideFix, ReshapeOf, Stage, StageComponent, Suggestion,
 };
+use cargo_cgp_trait_misuse::{HasMissingMarkerImpls, MissingMarkerImpl, remember_missing_marker};
 use cgp::prelude::*;
 
 use crate::{
-    ClassifyConsumerTraitAsKey, ClassifyDerivedComponentName, ConsumerTraitAsKey,
-    DerivedComponentName, is_unresolved_wiring_overflow,
+    CanListParamNames, ClassifyConsumerTraitAsKey, ClassifyDerivedComponentName,
+    ConsumerTraitAsKey, DerivedComponentName, is_unmarked_provider_text,
+    is_unresolved_wiring_overflow,
 };
 
 /// Rewords the `E0782` a consumer trait as a wiring key produces. rustc reports a trait where a
@@ -52,34 +55,39 @@ pub trait HasReportedHeaders {
 /// trait's name, where they do not reach the key. For another struct it gives an `E0277`, which
 /// says that the provider lacks the `IsProviderFor` impl for the real key. A struct that is another
 /// one and takes arguments gives both, and the second of the two is dropped.
+///
+/// The `E0277` names the `IsProviderFor` impl that the right key would give the provider. The stage
+/// remembers it before any diagnostic is transformed, beside the impls that a missing macro leaves
+/// out ([`HasMissingMarkerImpls`]). A check that lacks this impl alone is then known as the same
+/// mistake ([`FollowsFromMissingMacro`](cargo_cgp_trait_misuse::FollowsFromMissingMacro)).
 #[cgp_impl(new DerivedComponentNameStage)]
-#[uses(CanReadDiagnostic, HasReportedHeaders, CanPlanClass<DerivedComponentName>)]
-#[use_type(
-    HasDiagnosticType.Diagnostic,
-    HasSpanType.Span,
-    HasDefIdType.DefId,
-    HasReshapeType.{Reshape, open Suggestion},
+#[uses(
+    DetectDerivedName<Handle>,
+    HasReportedHeaders,
+    HasMissingMarkerImpls,
+    CanPlanClass<DerivedComponentName>,
 )]
-impl<Handle> Stage<Handle>
-where
-    Self: for<'a> HasFactCx<
-            'a,
-            Handle,
-            FactCx: ClassifyDerivedComponentName
-                        + HasSpanType<Span = Span>
-                        + HasDefIdType<DefId = DefId>
-                        + HasReshapeType<Suggestion = Suggestion>,
-        >,
-{
-    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
-        if !matches!(Self::code(diag), Some(107 | 277)) {
-            return None;
+#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.{Reshape, open Suggestion})]
+impl<Handle> Stage<Handle> {
+    fn collect_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) {
+        if let Some(missing) = self
+            .detect_derived_name(handle, diag)
+            .and_then(|found| found.missing)
+        {
+            remember_missing_marker(self.missing_marker_impls(), missing);
         }
-        let caret = Self::primary_span(diag)?;
-        let message = Self::main_message(diag)?;
-        let (header, name, fix) = self
-            .fact_cx(handle?)
-            .classify_derived_component_name(caret, message)?;
+    }
+
+    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
+        let DetectedDerivedName {
+            header,
+            name,
+            fix,
+            missing,
+        } = self.detect_derived_name(handle, diag)?;
+        if let Some(missing) = missing {
+            remember_missing_marker(self.missing_marker_impls(), missing);
+        }
         let reported = self.reported_headers();
         if reported.contains(&header) {
             return Some(Claim::Drop);
@@ -90,6 +98,66 @@ where
             None => self.reshape_of(&name),
         }))
     }
+}
+
+/// A header whose derived name is wrong, as an error shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DetectedDerivedName<DefId, Suggestion> {
+    /// The impl of the header.
+    pub header: DefId,
+    /// The names, worded into the report.
+    pub name: DerivedComponentName,
+    /// The edit that names the key in the attribute, when there is one.
+    pub fix: Option<Suggestion>,
+    /// The `IsProviderFor` impl that the provider lacks, when the error is about it.
+    pub missing: Option<MissingMarkerImpl>,
+}
+
+/// The header whose derived name `diag` reports: an `E0107` or an `E0277` on the header, confirmed
+/// by [`ClassifyDerivedComponentName`].
+#[cgp_fn]
+#[uses(CanReadDiagnostic)]
+#[use_type(
+    HasDiagnosticType.Diagnostic,
+    HasSpanType.Span,
+    HasDefIdType.DefId,
+    HasReshapeType.{open Suggestion},
+)]
+pub fn detect_derived_name<Handle>(
+    &self,
+    handle: Option<Handle>,
+    diag: &Diagnostic,
+) -> Option<DetectedDerivedName<DefId, Suggestion>>
+where
+    Self: for<'a> HasFactCx<
+            'a,
+            Handle,
+            FactCx: ClassifyDerivedComponentName
+                        + CanListParamNames
+                        + HasSpanType<Span = Span>
+                        + HasDefIdType<DefId = DefId>
+                        + HasReshapeType<Suggestion = Suggestion>,
+        >,
+{
+    if !matches!(Self::code(diag), Some(107 | 277)) {
+        return None;
+    }
+    let caret = Self::primary_span(diag)?;
+    let message = Self::main_message(diag)?;
+    let cx = self.fact_cx(handle?);
+    let (header, name, fix) = cx.classify_derived_component_name(caret, message)?;
+    let missing = unmet_bound_in_text(message)
+        .filter(|_| is_unmarked_provider_text(message))
+        .map(|bound| MissingMarkerImpl {
+            bound: bound.to_owned(),
+            params: cx.param_names(header),
+        });
+    Some(DetectedDerivedName {
+        header,
+        name,
+        fix,
+        missing,
+    })
 }
 
 /// Drops an `E0275` overflow on a requirement that a wiring entry with an unresolved key or value

@@ -43,8 +43,8 @@ pub use name_facts::{
 pub use name_fix::{ImportEdit, ImportFix, NameFix, SimilarComponentFix};
 pub use name_slot::{CanNameComponentOfConsumer, ClassifyConsumerTraitAsKey, NameSlotAt};
 pub use name_stages::{
-    ConsumerTraitAsKeyStage, DerivedComponentNameStage, HasReportedHeaders,
-    UnresolvedWiringOverflowStage,
+    ConsumerTraitAsKeyStage, DerivedComponentNameStage, DetectDerivedName, DetectedDerivedName,
+    HasReportedHeaders, UnresolvedWiringOverflowStage,
 };
 pub use names_plan::{
     ComponentMeant, HasNamesPlanType, HasNamesPlannerType, IsNameDeclared, MeantComponent,

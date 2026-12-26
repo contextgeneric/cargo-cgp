@@ -1,29 +1,29 @@
 error[E0277]: [CGP-E070] the header derives the component `GreeterComponent` from the trait name `Greeter`, but the component of `Greeter` is `GreetKey`
-  --> src/main.rs:38:16
+  --> src/main.rs:35:16
    |
-38 | #[cgp_impl(new GreetWith<T>)]
+35 | #[cgp_impl(new GreetWith<T>)]
    |                ^^^^^^^^^^^^
    |
 help: name the component in the attribute
    |
-38 | #[cgp_impl(new GreetWith<T>: GreetKey)]
+35 | #[cgp_impl(new GreetWith<T>: GreetKey)]
    |                            ++++++++++
 
 error[E0277]: [CGP-E070] the header derives the component `ShowerComponent` from the trait name `Shower`, but the component of `Shower` is `ShowKey`
-  --> src/main.rs:54:16
+  --> src/main.rs:51:16
    |
-54 | #[cgp_impl(new ShowAny)]
+51 | #[cgp_impl(new ShowAny)]
    |                ^^^^^^^
    |
 help: name the component in the attribute
    |
-54 | #[cgp_impl(new ShowAny: ShowKey)]
+51 | #[cgp_impl(new ShowAny: ShowKey)]
    |                       +++++++++
 
 error[E0277]: [CGP-E001] missing field `name` on `App`
-  --> src/main.rs:78:9
+  --> src/main.rs:75:9
    |
-78 |         GreetKey,
+75 |         GreetKey,
    |         ^^^^^^^^
    |
    = note: root cause: [CGP-E110] missing field `name` on `App`
@@ -32,38 +32,10 @@ error[E0277]: [CGP-E001] missing field `name` on `App`
              └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetWith<u8>`
                └─ [CGP-E110] missing field `name` on `App`
 
-error[E0277]: [CGP-E002] the provider trait `Shower<u8>` with context `App` is not implemented for provider `ShowAny`
-  --> src/main.rs:79:19
-   |
-79 |         ShowKey: [u8, String],
-   |                   ^^ unsatisfied trait bound
-   |
-help: the trait `IsProviderFor<ShowKey, App, u8>` is not implemented for `ShowAny`
-      but trait `IsProviderFor<ShowerComponent, App, u8>` is implemented for it
-  --> src/main.rs:55:1
-   |
-55 | / impl<Value: Copy> Shower<Value> {
-56 | |     fn show(&self, _value: Value) {}
-57 | | }
-   | |_^
-   = help: for that trait implementation, expected `ShowerComponent`, found `ShowKey`
-   = note: required for the context `App` to implement the consumer trait `CanShow`
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:76:1
-   |
-76 | / check_components! {
-77 | |     App {
-78 | |         GreetKey,
-79 | |         ShowKey: [u8, String],
-...  |
-86 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
-
 error[E0277]: [CGP-E001] the trait bound `String: Copy` is not satisfied
-  --> src/main.rs:79:23
+  --> src/main.rs:76:23
    |
-79 |         ShowKey: [u8, String],
+76 |         ShowKey: [u8, String],
    |                       ^^^^^^
    |
    = note: root cause: [CGP-E117] the trait bound `String: Copy` is not satisfied
@@ -73,9 +45,9 @@ error[E0277]: [CGP-E001] the trait bound `String: Copy` is not satisfied
                └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
 
 error[E0277]: [CGP-E001] missing field `name` on `Shop`
-  --> src/main.rs:84:9
+  --> src/main.rs:81:9
    |
-84 |         GreetKey,
+81 |         GreetKey,
    |         ^^^^^^^^
    |
    = note: root cause: [CGP-E110] missing field `name` on `Shop`

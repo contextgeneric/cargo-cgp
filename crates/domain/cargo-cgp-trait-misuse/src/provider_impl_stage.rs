@@ -17,7 +17,8 @@ use crate::{
     is_instance_of_bound,
 };
 
-/// The `IsProviderFor` impl that a provider-trait impl without `#[cgp_provider]` lacks.
+/// The `IsProviderFor` impl that a provider-trait impl lacks, without `#[cgp_provider]` or with one
+/// that writes it for another key.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MissingMarkerImpl {
     /// What it would implement, as the compiler writes it in the error on the provider-trait impl:
@@ -27,8 +28,8 @@ pub struct MissingMarkerImpl {
     pub params: Vec<String>,
 }
 
-/// The impls reported as written without `#[cgp_provider]`, so a later failure that the macro
-/// prevents is that report's consequence.
+/// The impls reported as written without `#[cgp_provider]`, or with a macro that took another key,
+/// so a later failure that the right macro prevents is that report's consequence.
 #[cgp_auto_getter]
 pub trait HasMissingMarkerImpls {
     /// What each of the impls lacks, each once.
@@ -53,21 +54,21 @@ pub trait HasMissingMarkerImpls {
 impl<Handle> Stage<Handle> {
     fn collect_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) {
         if let Some((_, missing)) = self.detect_macroless_provider(handle, diag) {
-            remember(self.missing_marker_impls(), missing);
+            remember_missing_marker(self.missing_marker_impls(), missing);
         }
     }
 
     fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         let (mistake, missing) = self.detect_macroless_provider(handle, diag)?;
         let reshape = self.reshape_of(&mistake);
-        remember(self.missing_marker_impls(), missing);
+        remember_missing_marker(self.missing_marker_impls(), missing);
         Some(Claim::Take(reshape))
     }
 }
 
-/// Whether the error message `text` is about an `IsProviderFor` bound that the macro would make
-/// hold on an impl reported or collected. A bound of the same provider for another component,
-/// another context, or other arguments than the impl's is none.
+/// Whether the error message `text` is about an `IsProviderFor` bound that the macro, with the
+/// right key, would make hold on an impl reported or collected. A bound of the same provider for
+/// another component, another context, or other arguments than the impl's is none.
 ///
 /// The failure restates that one mistake, unless a need of the provider fails as well, which is a
 /// mistake of its own. The bound does not tell, so ask only once the search for such a cause has
@@ -119,7 +120,7 @@ where
 }
 
 /// Record `missing` as reported, once.
-fn remember(reported: &mut Vec<MissingMarkerImpl>, missing: MissingMarkerImpl) {
+pub fn remember_missing_marker(reported: &mut Vec<MissingMarkerImpl>, missing: MissingMarkerImpl) {
     if !reported.contains(&missing) {
         reported.push(missing);
     }

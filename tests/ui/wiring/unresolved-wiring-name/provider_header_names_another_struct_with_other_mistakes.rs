@@ -3,15 +3,12 @@
 //!
 //! Each header is `[CGP-E070]`. The missing field of `GreetWith<u8>`, also inside `GreetTwice`, and
 //! the bound that `String` lacks for `ShowAny` are mistakes of their own, and each keeps its
-//! report. The check of `ShowAny` for `u8` fails for the header alone, and stays as the
-//! `[CGP-E002]` of the text rewrite.
+//! report. The check of `ShowAny` for `u8` fails for the header alone, so it gets none.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E001 CGP-E002 CGP-E070 CGP-E101 CGP-E102 CGP-E110 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E070 CGP-E101 CGP-E102 CGP-E110 CGP-E117
 
 use cgp::prelude::*;
 

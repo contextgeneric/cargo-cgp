@@ -1670,6 +1670,7 @@ dependencies = [
  "cargo-cgp-signals",
  "cargo-cgp-similar",
  "cargo-cgp-stage",
+ "cargo-cgp-trait-misuse",
  "cgp",
 ]
 

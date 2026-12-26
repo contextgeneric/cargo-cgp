@@ -3,15 +3,13 @@
 //!
 //! Each header is `[CGP-E070]`, whose fix names the key in the attribute. The macro wrote the
 //! provider's `IsProviderFor` impl for the other struct, so the checks of `GreetKey` and `ShowKey`
-//! fail for that alone, and stay as the `[CGP-E002]` of the text rewrite. `GreetWith` is no
-//! provider of `Runner` in any case, which the last error says.
+//! fail for that alone and get no report of their own. `GreetWith` is no provider of `Runner` in
+//! any case, which the last error says.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E001 CGP-E002 CGP-E070 CGP-E101 CGP-E102 CGP-E115
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E070 CGP-E101 CGP-E102 CGP-E115
 
 use cgp::prelude::*;
 
