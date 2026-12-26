@@ -2,14 +2,12 @@
 //! generic enums in two modules, enums in two functions, and enums in two methods of one trait
 //! impl.
 //!
-//! The tool drops the failure of the first two pairs whole, so nothing tells that `tiles::Shape`
-//! and the `Form` of `measure_plain` lack the derive. It keeps both failures in the methods,
-//! although the one in `measure_rejected` only restates the derive's error.
+//! Each call on a rejected enum only restates the derive's error, so its failure is dropped. Each
+//! call on an enum that derives nothing keeps its `[CGP-E003]`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E003 CGP-E104 CGP-E123
 
 use cgp::prelude::*;

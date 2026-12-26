@@ -1,98 +1,98 @@
 error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
-  --> src/main.rs:23:9
+  --> src/main.rs:22:9
    |
-23 |         Rect { width: f64, height: f64 },
+22 |         Rect { width: f64, height: f64 },
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0277]: the trait bound `shapes::Shape: HasFields` is not satisfied
-  --> src/main.rs:67:13
+  --> src/main.rs:66:13
    |
-67 |             shapes::Shape,
+66 |             shapes::Shape,
    |             ^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `HasFields` is not implemented for `shapes::Shape`
-  --> src/main.rs:21:5
+  --> src/main.rs:20:5
    |
-21 |     pub enum Shape {
+20 |     pub enum Shape {
    |     ^^^^^^^^^^^^^^
 note: required for `DrawFields` to implement `IsProviderFor<DrawerComponent, App, shapes::Shape>`
-  --> src/main.rs:38:1
+  --> src/main.rs:37:1
    |
-38 | #[cgp_impl(new DrawFields)]
+37 | #[cgp_impl(new DrawFields)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-39 | impl<Target: HasFields> Drawer<Target> {
+38 | impl<Target: HasFields> Drawer<Target> {
    |              --------- unsatisfied trait bound introduced here
    = note: required for `App` to implement `CanUseComponent<DrawerComponent, shapes::Shape>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:64:1
+  --> src/main.rs:63:1
    |
-64 | / check_components! {
-65 | |     App {
-66 | |         DrawerComponent: [
-67 | |             shapes::Shape,
+63 | / check_components! {
+64 | |     App {
+65 | |         DrawerComponent: [
+66 | |             shapes::Shape,
 ...  |
-71 | | }
+70 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `tiles::Shape: HasFields` is not satisfied
-  --> src/main.rs:68:13
+  --> src/main.rs:67:13
    |
-68 |             tiles::Shape,
+67 |             tiles::Shape,
    |             ^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `HasFields` is not implemented for `tiles::Shape`
-  --> src/main.rs:28:5
+  --> src/main.rs:27:5
    |
-28 |     pub enum Shape {
+27 |     pub enum Shape {
    |     ^^^^^^^^^^^^^^
 note: required for `DrawFields` to implement `IsProviderFor<DrawerComponent, App, tiles::Shape>`
-  --> src/main.rs:38:1
+  --> src/main.rs:37:1
    |
-38 | #[cgp_impl(new DrawFields)]
+37 | #[cgp_impl(new DrawFields)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-39 | impl<Target: HasFields> Drawer<Target> {
+38 | impl<Target: HasFields> Drawer<Target> {
    |              --------- unsatisfied trait bound introduced here
    = note: required for `App` to implement `CanUseComponent<DrawerComponent, tiles::Shape>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:64:1
+  --> src/main.rs:63:1
    |
-64 | / check_components! {
-65 | |     App {
-66 | |         DrawerComponent: [
-67 | |             shapes::Shape,
+63 | / check_components! {
+64 | |     App {
+65 | |         DrawerComponent: [
+66 | |             shapes::Shape,
 ...  |
-71 | | }
+70 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `tiles::Shape: HasFields` is not satisfied
-  --> src/main.rs:75:9
+  --> src/main.rs:74:9
    |
-75 |         DrawerComponent: shapes::Shape,
+74 |         DrawerComponent: shapes::Shape,
    |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `HasFields` is not implemented for `tiles::Shape`
-  --> src/main.rs:28:5
+  --> src/main.rs:27:5
    |
-28 |     pub enum Shape {
+27 |     pub enum Shape {
    |     ^^^^^^^^^^^^^^
 note: required for `DrawOver<tiles::Shape>` to implement `IsProviderFor<DrawerComponent, Mall, shapes::Shape>`
-  --> src/main.rs:43:1
+  --> src/main.rs:42:1
    |
-43 | #[cgp_impl(new DrawOver<Frame>)]
+42 | #[cgp_impl(new DrawOver<Frame>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-44 | impl<Frame: HasFields, Target: HasFields> Drawer<Target> {
+43 | impl<Frame: HasFields, Target: HasFields> Drawer<Target> {
    |             --------- unsatisfied trait bound introduced here
    = note: required for `Mall` to implement `CanUseComponent<DrawerComponent, shapes::Shape>`
 note: required by a bound in `__CheckMall`
-  --> src/main.rs:73:1
+  --> src/main.rs:72:1
    |
-73 | / check_components! {
-74 | |     Mall {
-75 | |         DrawerComponent: shapes::Shape,
-76 | |     }
-77 | | }
+72 | / check_components! {
+73 | |     Mall {
+74 | |         DrawerComponent: shapes::Shape,
+75 | |     }
+76 | | }
    | |_^ required by this bound in `__CheckMall`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

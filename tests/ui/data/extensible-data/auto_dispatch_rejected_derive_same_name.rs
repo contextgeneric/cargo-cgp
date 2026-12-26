@@ -1,14 +1,13 @@
 //! A rejected `#[derive(CgpData)]` on one enum, beside another enum of its name without the derive.
 //!
-//! The call fails on `tiles::Shape`, which derives nothing. The tool drops a failure on an enum
-//! whose name is a rejected one's, without its module. So only the derive's error on
-//! `shapes::Shape` shows, and the call's error comes up once that one is fixed.
+//! The call fails on `tiles::Shape`, which derives nothing. The derive's error on `shapes::Shape`
+//! does not explain that failure, so the `[CGP-E003]` on `tiles::Shape` shows beside it. The two
+//! are told apart by their paths, which rustc prints for types that share a name.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E003 CGP-E104 CGP-E123
 
 use cgp::prelude::*;
 

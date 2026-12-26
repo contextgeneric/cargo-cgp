@@ -1,5 +1,30 @@
 error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
-  --> src/main.rs:23:9
+  --> src/main.rs:22:9
    |
-23 |         Rect { width: f64, height: f64 },
+22 |         Rect { width: f64, height: f64 },
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: [CGP-E001] the consumer trait `CanDraw<tiles::Shape>` is not implemented for context `App`, and the consumer trait `CanDraw<shapes::Shape>` is not implemented for context `Mall`: 2 root causes
+  --> src/main.rs:67:13
+   |
+67 |             tiles::Shape,
+   |             ^^^^^^^^^^^^
+...
+74 |         DrawerComponent: shapes::Shape,
+   |         --------------- also required here
+   |
+   = note: root causes:
+             - [CGP-E123] `tiles::Shape` does not implement `HasFields`
+             - [CGP-E123] `shapes::Shape` does not implement `HasFields`
+           this is required through the dependency chain:
+             ├─ [CGP-E101] consumer trait impl `CanDraw<tiles::Shape>` for context `App`
+             │ └─ [CGP-E102] provider trait impl `Drawer<tiles::Shape>` with context `App` for provider `DrawFields`
+             │   └─ [CGP-E123] `tiles::Shape` does not implement `HasFields`
+             └─ [CGP-E101] consumer trait impl `CanDraw<shapes::Shape>` for context `Mall`
+               └─ [CGP-E102] provider trait impl `Drawer<shapes::Shape>` with context `Mall` for provider `DrawOver<tiles::Shape>`
+                 ├─ [CGP-E123] `tiles::Shape` does not implement `HasFields`
+                 └─ [CGP-E123] `shapes::Shape` does not implement `HasFields`
+   = help: add `#[derive(HasFields)]` to `tiles::Shape`
+   = help: add `#[derive(HasFields)]` to `shapes::Shape`
+
+For more information about this error, try `rustc --explain E0277`.
