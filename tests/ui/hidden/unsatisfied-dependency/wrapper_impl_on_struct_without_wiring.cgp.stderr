@@ -1,0 +1,19 @@
+error[E0277]: [CGP-E003] the trait `CanScale` is not implemented for context `Rectangle`: 2 root causes
+  --> src/main.rs:28:19
+   |
+28 | impl CanScale for Rectangle {}
+   |                   ^^^^^^^^^
+   |
+   = note: root causes:
+             - [CGP-E110] missing field `width` on `Rectangle`
+             - [CGP-E117] the trait bound `Rectangle: Plain` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `CanScale` for `Rectangle`
+             └─ [CGP-E104] trait impl `Area` for `Rectangle`
+               ├─ [CGP-E104] trait impl `ValueGetter<Rectangle, Symbol!("width")>` for `CopyField`
+               │ └─ [CGP-E104] trait impl `FieldGetter<Rectangle, Symbol!("width")>` for `UseContext`
+               │   └─ [CGP-E110] missing field `width` on `Rectangle`
+               └─ [CGP-E117] the trait bound `Rectangle: Plain` is not satisfied
+   = help: add the field `width` to `Rectangle`
+
+For more information about this error, try `rustc --explain E0277`.
