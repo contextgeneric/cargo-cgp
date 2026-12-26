@@ -1,4 +1,4 @@
-//! Deciding whether two conflicting impls are an entry that a check table repeats.
+//! Deciding what the check of an entry conflicts with.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
 
@@ -11,7 +11,7 @@ use cargo_cgp_signals::{conflicting_trait_in_text, conflicting_type_in_text};
 use cgp::prelude::*;
 
 use crate::{
-    CanReadCheckImpl, CanRecognizeTableCheck, CheckForm, CheckImpl, DuplicateCheck,
+    CanReadCheckImpl, CanRecognizeTableCheck, CheckConflict, CheckForm, CheckImpl, DuplicateCheck,
     HasCheckImplType,
 };
 
@@ -70,15 +70,10 @@ impl ContextFit {
 }
 
 /// What to make of an `E0119` whose caret is `caret` and whose message names `conflict`, when a
-/// check of a context stands there. `None` leaves the diagnostic to the later stages.
+/// check of a context stands there. `other` is the place of the impl that the caret's conflicts
+/// with, when the diagnostic labels one. `None` leaves the diagnostic to the later stages.
 ///
-/// A repeated entry gives two equal impls, so the entry is read off the check at the caret alone,
-/// and the other impl of the conflict is not looked at. The answer is therefore a repeated entry
-/// also where the two impls only overlap, as those of `ShowerComponent: T` and
-/// `ShowerComponent: u8` do, and where the program writes the other one by hand.
-///
-/// Postcondition: the mistake holds the count that [`CheckImpl`] gives, which is one in both of
-/// those cases. Several checks can stand at `caret`, and the one that fits `conflict` best decides:
+/// Several checks can stand at `caret`, and the one that fits `conflict` best decides:
 ///
 /// - One whose context the message names comes before one of the same type with other arguments,
 ///   and that before any other. The message names `App<_>` for a check of `App<T>`.
@@ -93,6 +88,11 @@ impl ContextFit {
 ///   twice, so the error restates the conflict of the wiring, which has its own.
 /// - Any other check is the mistake. A table whose macro is imported under another name reads as
 ///   one of `check_components!`.
+///
+/// Postcondition: the mistake holds [`CheckConflict::ImplByHand`] exactly when an impl of a check
+/// trait that no check macro of CGP's wrote stands at `other`, also for an entry that is repeated
+/// as well. Otherwise the count that [`CheckImpl`] gives tells a repeat from an overlap. So without
+/// `other`, a conflict with an impl by hand reads as an overlap.
 #[cgp_fn]
 #[uses(
     CanReadByteRange,
@@ -105,6 +105,7 @@ impl ContextFit {
 pub fn classify_duplicate_check(
     &self,
     caret: Span,
+    other: Option<Span>,
     conflict: NamedConflict<'_>,
 ) -> Option<Claim<DuplicateCheck>> {
     let impls: Vec<LocalImpl> = self.local_impls_at(Self::byte_range(caret));
@@ -143,9 +144,21 @@ pub fn classify_duplicate_check(
         Some(params) => format!("{component}: {}", self.print_ty_with_lifetimes(params)),
         None => component,
     };
+    let is_by_hand = |found: &LocalImpl| {
+        self.check_impl_of(found.impl_did).is_some() && !self.is_table_check(found.impl_did)
+    };
+    let others: Vec<LocalImpl> = match other {
+        Some(other) => self.local_impls_at(Self::byte_range(other)),
+        None => Vec::new(),
+    };
+    let conflict = match check.times {
+        _ if others.iter().any(is_by_hand) => CheckConflict::ImplByHand,
+        0 | 1 => CheckConflict::Overlapping,
+        times => CheckConflict::Repeated { times },
+    };
     Some(Claim::Take(DuplicateCheck {
         context: self.print_ty_with_lifetimes(check.context),
         entry,
-        times: check.times,
+        conflict,
     }))
 }

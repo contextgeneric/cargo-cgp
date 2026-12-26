@@ -21,7 +21,9 @@ use cargo_cgp_stage::{
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::check_tables::check_cx::{CONFLICT, CheckCx, ENTRY, table_check, unit_check};
+use crate::check_tables::check_cx::{
+    CONFLICT, CheckCx, EARLIER, ENTRY, PlacedImpl, table_check, unit_check,
+};
 use crate::check_tables::diag::{ReadTestDiag, TestDiag};
 
 /// The place of a definition that `check_components!` wrote.
@@ -53,6 +55,10 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
         later.check.as_mut().expect("a check").form = Some(self.repeated_in.clone());
         CheckCx {
             placed: vec![later, table_check("last", "Mall", "GreeterComponent", None)],
+            earlier: vec![PlacedImpl {
+                is_of_table: false,
+                ..table_check("by hand", "App", "GreeterComponent", None)
+            }],
             keys: self.keys.clone(),
             parameterized: self.keys.clone(),
             ..unit_check(&["String"])
@@ -174,6 +180,22 @@ fn a_repeated_entry_is_reported_or_dropped_by_its_macro() {
     let claim = wiring.run_stage(Some(()), &repeated_entry());
     assert_eq!(claim, Some(Claim::Drop));
     assert_eq!(wiring.reported_check_mistakes, []);
+}
+
+// Property: an impl of the check trait that the program writes is told by the labelled place.
+// Relies on: the kinds of conflict in `duplicate_check_decision.rs`.
+#[test]
+fn an_impl_by_hand_is_read_off_the_label() {
+    let diag = TestDiag {
+        label: Some(EARLIER),
+        ..repeated_entry()
+    };
+    let (header, _) = reshaped(emitter().run_stage(Some(()), &diag)).expect("a reshape");
+    assert_eq!(
+        header,
+        "[CGP-E015] the check of `GreeterComponent` for `App` conflicts with an impl that the \
+         program writes"
+    );
 }
 
 // Property: the errors on two contexts at one place are both reported, each by its message.

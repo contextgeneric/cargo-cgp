@@ -5,40 +5,48 @@
 //! error lands on.
 
 use cargo_cgp_check_tables::{
-    CheckAtUnitParameters, CheckForm, CheckOfNonComponent, CheckTraitName, DuplicateCheck,
-    DuplicateCheckTrait, check_at_unit_parameters_help, check_of_non_component_help,
-    duplicate_check_help, duplicate_check_trait_help, plan_check_at_unit_parameters,
-    plan_check_of_non_component, plan_duplicate_check, plan_duplicate_check_trait,
+    CheckAtUnitParameters, CheckConflict, CheckForm, CheckOfNonComponent, CheckTraitName,
+    DuplicateCheck, DuplicateCheckTrait, check_at_unit_parameters_help,
+    check_of_non_component_help, duplicate_check_help, duplicate_check_trait_help,
+    plan_check_at_unit_parameters, plan_check_of_non_component, plan_duplicate_check,
+    plan_duplicate_check_trait,
 };
 
+// Property: a conflict names the entry as the table wrote it and the context, and says what it is
+//   with. The `help` names two entries only where the table has two.
 #[test]
-fn a_duplicate_check_names_the_entry_and_the_context() {
-    let mistake = DuplicateCheck {
-        context: "App".to_owned(),
-        entry: "GreeterComponent".to_owned(),
-        times: 2,
-    };
-    assert_eq!(
-        plan_duplicate_check(&mistake),
-        "[CGP-E015] `check_components!` checks `GreeterComponent` twice for `App`",
-    );
-    assert_eq!(
-        duplicate_check_help(&mistake),
-        "remove one of the two `GreeterComponent` entries",
-    );
-}
-
-#[test]
-fn a_duplicate_check_names_a_generic_entry_as_the_table_wrote_it() {
-    let mistake = DuplicateCheck {
-        context: "App".to_owned(),
-        entry: "ShowerComponent: u32".to_owned(),
-        times: 3,
-    };
-    assert_eq!(
-        plan_duplicate_check(&mistake),
-        "[CGP-E015] `check_components!` checks `ShowerComponent: u32` 3 times for `App`",
-    );
+fn a_conflict_of_a_check_names_its_kind() {
+    for (conflict, header, help) in [
+        (
+            CheckConflict::Repeated { times: 2 },
+            "[CGP-E015] `check_components!` checks `ShowerComponent: u32` twice for `App`",
+            "remove one of the two `ShowerComponent: u32` entries",
+        ),
+        (
+            CheckConflict::Repeated { times: 3 },
+            "[CGP-E015] `check_components!` checks `ShowerComponent: u32` 3 times for `App`",
+            "remove all but one of the 3 `ShowerComponent: u32` entries",
+        ),
+        (
+            CheckConflict::Overlapping,
+            "[CGP-E015] the check of `ShowerComponent: u32` for `App` overlaps another one",
+            "remove `ShowerComponent: u32`, or the check that it overlaps",
+        ),
+        (
+            CheckConflict::ImplByHand,
+            "[CGP-E015] the check of `ShowerComponent: u32` for `App` conflicts with an impl that \
+             the program writes",
+            "remove that impl, since `check_components!` writes each impl of its check trait",
+        ),
+    ] {
+        let mistake = DuplicateCheck {
+            context: "App".to_owned(),
+            entry: "ShowerComponent: u32".to_owned(),
+            conflict,
+        };
+        assert_eq!(plan_duplicate_check(&mistake), header);
+        assert_eq!(duplicate_check_help(&mistake), help);
+    }
 }
 
 // Property: for all contexts c and check macros m, two tables of m deriving one check trait for

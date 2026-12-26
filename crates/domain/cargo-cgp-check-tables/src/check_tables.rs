@@ -19,7 +19,7 @@ const SECOND_CHECK_TABLE_LABEL: &str = "the second table";
 /// A mistake in a check table, as the decisions read it off the generated items an error lands on.
 #[derive(Debug, Clone, PartialEq, Eq, CgpData)]
 pub enum CheckMistake {
-    /// `[CGP-E015]`: one table checks an entry more than once.
+    /// `[CGP-E015]`: the check of an entry conflicts with another one.
     DuplicateCheck(DuplicateCheck),
     /// `[CGP-E016]`: two tables generate check traits of the same name.
     DuplicateCheckTrait(DuplicateCheckTrait),
@@ -29,17 +29,31 @@ pub enum CheckMistake {
     CheckOfNonComponent(CheckOfNonComponent),
 }
 
-/// One `check_components!` table checks `entry` (a component, with its parameters when the entry
-/// names any) more than once for `context`.
+/// The check of `entry` (a component, with its parameters when the entry names any) for `context`
+/// conflicts with another impl of its check trait.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DuplicateCheck {
     /// The context the table checks.
     pub context: String,
-    /// The repeated entry, in the form of a table, with each type as the compiler prints it.
+    /// The entry, in the form of a table, with each type as the compiler prints it.
     pub entry: String,
-    /// How many times the table lists it. One stands for an entry whose check conflicts with
-    /// another impl than its own repeat, and reads as two.
-    pub times: usize,
+    /// What the check conflicts with.
+    pub conflict: CheckConflict,
+}
+
+/// What the check of an entry conflicts with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CheckConflict {
+    /// Its own repeat.
+    Repeated {
+        /// How many times the table lists the entry, two at least.
+        times: usize,
+    },
+    /// The check of another entry, which covers some of the same types, as that of
+    /// `ShowerComponent: T` covers `ShowerComponent: u8`.
+    Overlapping,
+    /// An impl of the table's check trait that the program writes itself.
+    ImplByHand,
 }
 
 /// Two check tables in one module generate check traits of the same name, either both derived
@@ -116,26 +130,48 @@ pub enum CheckTraitName {
     },
 }
 
-/// The header that replaces the compiler's message for a repeated entry.
+/// The header that replaces the compiler's message for the check of an entry that conflicts with
+/// another one.
 pub fn plan_duplicate_check(mistake: &DuplicateCheck) -> String {
     let DuplicateCheck {
         context,
         entry,
-        times,
+        conflict,
     } = mistake;
-    let count = match times {
-        0..=2 => "twice".to_owned(),
-        more => format!("{more} times"),
+    let count = match conflict {
+        CheckConflict::Overlapping => {
+            return format!(
+                "[{DUPLICATE_CHECK}] the check of `{entry}` for `{context}` overlaps another one"
+            );
+        }
+        CheckConflict::ImplByHand => {
+            return format!(
+                "[{DUPLICATE_CHECK}] the check of `{entry}` for `{context}` conflicts with an impl that the program writes"
+            );
+        }
+        CheckConflict::Repeated { times: 0..=2 } => "twice".to_owned(),
+        CheckConflict::Repeated { times } => format!("{times} times"),
     };
     format!("[{DUPLICATE_CHECK}] `check_components!` checks `{entry}` {count} for `{context}`")
 }
 
-/// The `help` naming the fix for a repeated entry.
+/// The `help` naming the fix for the check of an entry that conflicts with another one.
 pub fn duplicate_check_help(mistake: &DuplicateCheck) -> String {
-    let DuplicateCheck { entry, times, .. } = mistake;
-    match times {
-        0..=2 => format!("remove one of the two `{entry}` entries"),
-        more => format!("remove all but one of the {more} `{entry}` entries"),
+    let DuplicateCheck {
+        entry, conflict, ..
+    } = mistake;
+    match conflict {
+        CheckConflict::Repeated { times: 0..=2 } => {
+            format!("remove one of the two `{entry}` entries")
+        }
+        CheckConflict::Repeated { times } => {
+            format!("remove all but one of the {times} `{entry}` entries")
+        }
+        CheckConflict::Overlapping => format!("remove `{entry}`, or the check that it overlaps"),
+        CheckConflict::ImplByHand => {
+            "remove that impl, since `check_components!` writes each impl of its check trait"
+                .to_owned()
+        }
     }
 }
 
@@ -227,7 +263,7 @@ fn check_tables(first: &CheckForm, second: &CheckForm) -> String {
     }
 }
 
-/// Plans an entry that one table checks more than once (`[CGP-E015]`).
+/// Plans the check of an entry that conflicts with another one (`[CGP-E015]`).
 #[cgp_impl(new PlanDuplicateCheck)]
 impl ClassPlanner<DuplicateCheck> {
     fn plan_class(&self, class: &DuplicateCheck) -> ClassPlan {

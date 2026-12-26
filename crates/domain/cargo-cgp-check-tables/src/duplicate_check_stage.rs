@@ -1,19 +1,21 @@
-//! The stage for an entry that a check table repeats.
+//! The stage for the check of an entry that conflicts with another one.
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_stage::{
-    CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, Stage, StageComponent,
+    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasFactCx, HasReshapeType, Stage,
+    StageComponent,
 };
 use cgp::prelude::*;
 
 use crate::{CheckMistake, ClassifyDuplicateCheck, ReportCheckMistake, named_conflict_in_text};
 
-/// Reports a check table that repeats an entry, from the `E0119` between its two identical
-/// check impls. One that `delegate_and_check_components!` wrote is dropped, since the wiring
+/// Reports the check of an entry that conflicts with another impl of its check trait, from the
+/// `E0119` between the two: its own repeat, the check of an entry that overlaps it, or an impl that
+/// the program writes. One that `delegate_and_check_components!` wrote is dropped, since the wiring
 /// conflict states the mistake. One on a check that the program writes itself is left.
 #[cgp_impl(new DuplicateCheckStage)]
-#[uses(ReportCheckMistake, CanReadDiagnostic)]
+#[uses(ReportCheckMistake, CanReadDiagnostic, CanReadSpans)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
 where
@@ -27,9 +29,11 @@ where
         let conflict = Self::main_message(diag)
             .map(named_conflict_in_text)
             .unwrap_or_default();
-        let claim = self
-            .fact_cx(handle?)
-            .classify_duplicate_check(caret, conflict)?;
+        let claim = self.fact_cx(handle?).classify_duplicate_check(
+            caret,
+            Self::secondary_span(diag),
+            conflict,
+        )?;
         match claim {
             Claim::Drop => Some(Claim::Drop),
             Claim::Take(mistake) => {

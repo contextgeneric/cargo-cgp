@@ -1,13 +1,14 @@
-//! Tests for the decision on an entry that a check table lists twice, over a program given as
-//! lists.
+//! Tests for the decision on the check of an entry that conflicts with another one, over a program
+//! given as lists.
 
 use cargo_cgp_check_tables::{
-    CheckForm, ClassifyDuplicateCheck as _, DuplicateCheck, NamedConflict, named_conflict_in_text,
+    CheckConflict, CheckForm, ClassifyDuplicateCheck as _, DuplicateCheck, NamedConflict,
+    named_conflict_in_text,
 };
 use cargo_cgp_claim::Claim;
 
 use crate::check_tables::check_cx::{
-    CONFLICT, CheckCx, ENTRY, PlacedImpl, table_check, unit_check,
+    CONFLICT, CheckCx, EARLIER, ENTRY, PlacedImpl, table_check, unit_check,
 };
 
 /// A message that names neither the trait nor the type.
@@ -34,20 +35,84 @@ fn mistake(context: &str, entry: &str) -> Option<Claim<DuplicateCheck>> {
     Some(Claim::Take(DuplicateCheck {
         context: context.to_owned(),
         entry: entry.to_owned(),
-        times: 2,
+        conflict: CheckConflict::Repeated { times: 2 },
     }))
 }
 
-// Property: the mistake keeps the count of the check at the caret.
+// Property: a check conflicts with an impl by hand exactly when one stands at the other place. With
+//   none there, the count of the entry tells its own repeat from the check of another entry, and a
+//   repeat keeps its count.
+// Concern: the table of an entry that overlaps another one, or that the program also implements by
+//   hand, lists the entry once, so a `help` to remove one of two entries has none to remove.
+// Handled: only a count above one is a repeat, and the impl at the other place is read first.
 #[test]
-fn an_entry_listed_three_times_is_counted() {
-    let mut found = repeated();
-    found.check.as_mut().expect("a check").times = 3;
-    let claim = program(vec![found]).classify_duplicate_check(CONFLICT, UNNAMED);
-    let Some(Claim::Take(mistake)) = claim else {
-        panic!("no mistake");
+fn a_check_tells_what_it_conflicts_with() {
+    let counted = |times| {
+        let mut found = repeated();
+        found.check.as_mut().expect("a check").times = times;
+        found
     };
-    assert_eq!(mistake.times, 3);
+    let table = || table_check("earlier", "App", "GreeterComponent", None);
+    let by_hand = || PlacedImpl {
+        is_of_table: false,
+        ..table_check("by hand", "App", "GreeterComponent", None)
+    };
+    let no_check = || PlacedImpl {
+        check: None,
+        ..by_hand()
+    };
+    let repeats = |times| CheckConflict::Repeated { times };
+    for (times, earlier, other, expected, why) in [
+        (2, vec![table()], Some(EARLIER), repeats(2), "a repeat"),
+        (3, vec![table()], Some(EARLIER), repeats(3), "a third"),
+        (2, vec![by_hand()], None, repeats(2), "no other place"),
+        (2, vec![by_hand()], Some(ENTRY), repeats(2), "nothing there"),
+        (
+            2,
+            vec![no_check()],
+            Some(EARLIER),
+            repeats(2),
+            "an impl of another trait",
+        ),
+        (
+            1,
+            vec![table()],
+            Some(EARLIER),
+            CheckConflict::Overlapping,
+            "another entry",
+        ),
+        (
+            1,
+            vec![],
+            None,
+            CheckConflict::Overlapping,
+            "one entry alone",
+        ),
+        (
+            1,
+            vec![by_hand()],
+            Some(EARLIER),
+            CheckConflict::ImplByHand,
+            "an impl by hand",
+        ),
+        (
+            2,
+            vec![table(), by_hand()],
+            Some(EARLIER),
+            CheckConflict::ImplByHand,
+            "an impl by hand beside a repeat",
+        ),
+    ] {
+        let program = CheckCx {
+            earlier,
+            ..program(vec![counted(times)])
+        };
+        let claim = program.classify_duplicate_check(CONFLICT, other, UNNAMED);
+        let Some(Claim::Take(mistake)) = claim else {
+            panic!("no mistake: {why}");
+        };
+        assert_eq!(mistake.conflict, expected, "{why}");
+    }
 }
 
 // Property: a repeated entry is named as a table writes it, with its parameters when it has any,
@@ -71,7 +136,7 @@ fn an_entry_is_named_with_its_parameters() {
     ] {
         let placed = vec![table_check("later", context, component, params)];
         assert_eq!(
-            program(placed).classify_duplicate_check(CONFLICT, UNNAMED),
+            program(placed).classify_duplicate_check(CONFLICT, None, UNNAMED),
             mistake(context, entry)
         );
     }
@@ -105,7 +170,7 @@ fn who_wrote_a_check_decides_its_conflict() {
         let mut found = repeated();
         found.is_of_table = is_of_table;
         found.check.as_mut().expect("a check").form = form;
-        let claim = program(vec![found]).classify_duplicate_check(CONFLICT, UNNAMED);
+        let claim = program(vec![found]).classify_duplicate_check(CONFLICT, None, UNNAMED);
         assert_eq!(claim, expected, "{why}");
     }
 }
@@ -156,10 +221,10 @@ fn the_first_of_equal_checks_at_the_caret_decides() {
             "one of the program's own later",
         ),
     ] {
-        let claim = program(placed).classify_duplicate_check(CONFLICT, UNNAMED);
+        let claim = program(placed).classify_duplicate_check(CONFLICT, None, UNNAMED);
         assert_eq!(claim, expected, "{why}");
     }
-    let elsewhere = program(vec![repeated()]).classify_duplicate_check(ENTRY, UNNAMED);
+    let elsewhere = program(vec![repeated()]).classify_duplicate_check(ENTRY, None, UNNAMED);
     assert_eq!(elsewhere, None, "another place");
 }
 
@@ -239,7 +304,7 @@ fn the_check_that_the_message_names_decides() {
         let [first, second] = checks;
         for placed in [vec![first.clone(), second.clone()], vec![second, first]] {
             let conflict = named_conflict_in_text(&message);
-            let claim = program(placed).classify_duplicate_check(CONFLICT, conflict);
+            let claim = program(placed).classify_duplicate_check(CONFLICT, None, conflict);
             let Some(Claim::Take(mistake)) = claim else {
                 panic!("no mistake: {why}");
             };

@@ -1,56 +1,56 @@
 error[E0119]: conflicting implementations of trait `CheckApp<ShowerComponent, u8>` for type `App`
-  --> src/main.rs:49:1
+  --> src/main.rs:48:1
    |
-49 | / check_components! {
-50 | |     #[check_trait(CheckApp)]
-51 | |     App {
-52 | |         ShowerComponent: u8,
+48 | / check_components! {
+49 | |     #[check_trait(CheckApp)]
+50 | |     App {
+51 | |         ShowerComponent: u8,
    | |_______________________^ conflicting implementation for `App`
 ...
-57 |   impl<T> CheckApp<ShowerComponent, T> for App {}
+56 |   impl<T> CheckApp<ShowerComponent, T> for App {}
    |   -------------------------------------------- first implementation here
    |
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `CheckShop<GreeterComponent, ()>` for type `Shop<_>`
-  --> src/main.rs:67:1
+  --> src/main.rs:66:1
    |
-67 | / check_components! {
-68 | |     #[check_trait(CheckShop)]
-69 | |     <T> Shop<T> {
-70 | |         GreeterComponent,
+66 | / check_components! {
+67 | |     #[check_trait(CheckShop)]
+68 | |     <T> Shop<T> {
+69 | |         GreeterComponent,
    | |________________________^ conflicting implementation for `Shop<_>`
 ...
-75 |   impl<Item> CheckShop<GreeterComponent, ()> for Shop<Item> {}
+74 |   impl<Item> CheckShop<GreeterComponent, ()> for Shop<Item> {}
    |   --------------------------------------------------------- first implementation here
    |
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `CheckMall<GreeterComponent, ()>` for type `Mall`
-  --> src/main.rs:86:1
+  --> src/main.rs:85:1
    |
-86 | / check_components! {
-87 | |     #[check_trait(CheckMall)]
-88 | |     Mall {
-89 | |         GreeterComponent,
+85 | / check_components! {
+86 | |     #[check_trait(CheckMall)]
+87 | |     Mall {
+88 | |         GreeterComponent,
    | |________________________^ conflicting implementation for `Mall`
 ...
-95 |   impl CheckMall<GreeterComponent, ()> for Mall {}
+94 |   impl CheckMall<GreeterComponent, ()> for Mall {}
    |   --------------------------------------------- first implementation here
    |
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `CheckMall<GreeterComponent, ()>` for type `Mall`
-  --> src/main.rs:86:1
+  --> src/main.rs:85:1
    |
-86 | / check_components! {
-87 | |     #[check_trait(CheckMall)]
-88 | |     Mall {
+85 | / check_components! {
+86 | |     #[check_trait(CheckMall)]
+87 | |     Mall {
+88 | |         GreeterComponent,
 89 | |         GreeterComponent,
-90 | |         GreeterComponent,
    | |________________________^ conflicting implementation for `Mall`
 ...
-95 |   impl CheckMall<GreeterComponent, ()> for Mall {}
+94 |   impl CheckMall<GreeterComponent, ()> for Mall {}
    |   --------------------------------------------- first implementation here
    |
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -21,8 +21,10 @@ use cgp::prelude::*;
 pub const ENTRY: &str = "the entry";
 /// The place of an impl that conflicts with an earlier one.
 pub const CONFLICT: &str = "the later impl";
+/// The place of the earlier impl of that conflict.
+pub const EARLIER: &str = "the earlier impl";
 
-/// An impl that stands at [`CONFLICT`].
+/// An impl that stands at [`CONFLICT`] or at [`EARLIER`].
 #[derive(Clone)]
 pub struct PlacedImpl {
     /// The name of the impl.
@@ -55,6 +57,8 @@ pub struct CheckCx {
     pub entry_text: Option<&'static str>,
     /// The impls at [`CONFLICT`], in the order of the program.
     pub placed: Vec<PlacedImpl>,
+    /// The impls at [`EARLIER`], in the order of the program.
+    pub earlier: Vec<PlacedImpl>,
 }
 
 /// The check of `component` at `params` on `context`, by an impl of the name `impl_did` that a
@@ -99,6 +103,7 @@ pub fn unit_check(passing: &[&'static str]) -> CheckCx {
         passing: passing.to_vec(),
         entry_text: Some("ShowerComponent"),
         placed: Vec::new(),
+        earlier: Vec::new(),
     }
 }
 
@@ -195,13 +200,15 @@ impl SourceTextReader {
     }
 }
 
-/// The bytes of [`CONFLICT`] are its own, and every other place shares another range.
+/// The bytes of [`CONFLICT`] and of [`EARLIER`] are their own, and every other place shares another
+/// range.
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasSpanType.{Span = &'static str})]
 impl ByteRangeReader {
     fn byte_range(span: Span) -> ByteRange {
         match span {
             CONFLICT => ByteRange { lo: 10, hi: 20 },
+            EARLIER => ByteRange { lo: 1, hi: 5 },
             _ => ByteRange { lo: 30, hi: 40 },
         }
     }
@@ -217,11 +224,16 @@ impl LocalImplLister {
     fn local_impls_at(
         &self,
         #[implicit] placed: &Vec<PlacedImpl>,
+        #[implicit] earlier: &Vec<PlacedImpl>,
         range: ByteRange,
     ) -> Vec<LocalImpl> {
-        let is_there = range == ByteRange { lo: 10, hi: 20 };
-        let there = placed.iter().filter(|_| is_there);
+        let there: &[PlacedImpl] = match range {
+            ByteRange { lo: 10, hi: 20 } => placed,
+            ByteRange { lo: 1, hi: 5 } => earlier,
+            _ => &[],
+        };
         there
+            .iter()
             .map(|found| LocalImpl {
                 impl_did: found.impl_did,
                 trait_did: "a trait",
@@ -241,9 +253,13 @@ impl CheckImplReader {
     fn check_impl_of(
         &self,
         #[implicit] placed: &Vec<PlacedImpl>,
+        #[implicit] earlier: &Vec<PlacedImpl>,
         impl_did: DefId,
     ) -> Option<CheckImpl> {
-        let mut named = placed.iter().filter(|found| found.impl_did == impl_did);
+        let mut named = placed
+            .iter()
+            .chain(earlier)
+            .filter(|found| found.impl_did == impl_did);
         named.next()?.check.clone()
     }
 }
@@ -257,9 +273,10 @@ impl TableCheckRecognizer {
         #[implicit] is_check_of_table: &bool,
         #[implicit] beside: &Vec<PlacedImpl>,
         #[implicit] placed: &Vec<PlacedImpl>,
+        #[implicit] earlier: &Vec<PlacedImpl>,
         impl_did: DefId,
     ) -> bool {
-        let mut named = placed.iter().chain(beside);
+        let mut named = placed.iter().chain(earlier).chain(beside);
         (check.impl_did == impl_did && *is_check_of_table)
             || named.any(|found| found.impl_did == impl_did && found.is_of_table)
     }

@@ -2,14 +2,13 @@
 //!
 //! The impl for `App` covers every parameter, so it only overlaps the entry. The one for `Shop`
 //! names its type parameter otherwise than the table does. The table of `Mall` also lists its entry
-//! twice. Each `[CGP-E015]` says that the table checks the entry twice, and its `help` asks to
-//! remove one of two entries. Only the table of `Mall` has two, and the label there is on the impl.
+//! twice, and the label there is on the impl. Each `[CGP-E015]` says that the program writes an
+//! impl, and its `help` asks to remove it. The repeat in the table of `Mall` shows once the impl is
+//! gone.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E015
 
 use cgp::prelude::*;
