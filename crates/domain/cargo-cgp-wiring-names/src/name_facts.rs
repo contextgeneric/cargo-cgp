@@ -7,9 +7,9 @@ use crate::{AttributePlace, AttributeSource};
 
 /// Where a name sits in the wiring, over the context's types.
 #[cgp_module(HasNameSlotType)]
-#[use_type(HasDefIdType.DefId, HasSpanType.Span)]
+#[use_type(HasDefIdType.DefId)]
 pub mod name_slot_types {
-    use super::{HasDefIdType, HasSpanType};
+    use super::HasDefIdType;
 
     /// The key of a wiring entry, as the program writes it.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,8 +21,6 @@ pub mod name_slot_types {
         pub item: Option<DefId>,
         /// The trait that the key names, where a type belongs.
         pub trait_did: Option<DefId>,
-        /// The place of the key.
-        pub span: Span,
     }
 
     /// Where a name sits in the wiring.
@@ -132,6 +130,22 @@ pub trait CanListNameSlots {
     /// A type in an argument that is no path, such as a provider's own, has no place, and neither
     /// has one in a tuple, nor the provider of an impl that names its context.
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot>;
+}
+
+/// Reading how the program writes the key of an entry.
+#[cgp_component(WrittenKeyReader)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanReadWrittenKey {
+    /// The key of the wiring entry of the impl `impl_did` as the source has it, or `None` when the
+    /// source is not at hand.
+    ///
+    /// An `@`-path reads as `@app.greeter`, with each of its segments as the source has it. Of a
+    /// group in a path, only the segment of this entry is given, and the parameters that the path
+    /// declares are left out. The answer needs no type of the program, so it is also given for a
+    /// key that has a mistake of its own.
+    ///
+    /// Precondition: `impl_did` is the impl of a wiring entry of this crate.
+    fn written_key(&self, impl_did: DefId) -> Option<String>;
 }
 
 /// For which types another entry than one at hand wires its component.

@@ -95,7 +95,6 @@ fn handle(before: &str) -> Option<&'static NamesCx> {
     let key = EntryKey::<NamesCx> {
         item: None,
         trait_did: Some(GREETER.consumer),
-        span: CARET,
     };
     let header = ProviderHeader::<NamesCx> {
         impl_did: "GreetHello",

@@ -31,7 +31,7 @@ pub use name_facts::{
     AttributeReader, AttributeReaderComponent, CanCountImportPaths, CanFindKeyedConsumer,
     CanFindNamedDefinitions, CanFindOtherEntry, CanFindProviderHeader, CanFindUsePlace,
     CanListComponents, CanListNameSlots, CanListParamNames, CanListProviderNames,
-    CanPrintRequirement, CanReadAttribute, CanReadMarkedKey, CanReadScope,
+    CanPrintRequirement, CanReadAttribute, CanReadMarkedKey, CanReadScope, CanReadWrittenKey,
     CanRecognizeEditablePlace, Component, ComponentLister, ComponentListerComponent,
     EditablePlaceRecognizer, EditablePlaceRecognizerComponent, EntryKey, HasComponentType,
     HasNameSlotType, HasProviderHeaderType, HasUsePlaceType, ImportPathCounter,
@@ -41,7 +41,8 @@ pub use name_facts::{
     OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent, ProviderHeader,
     ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
     ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,
-    ScopeReaderComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent,
+    ScopeReaderComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent, WrittenKeyReader,
+    WrittenKeyReaderComponent,
 };
 pub use name_fix::{ImportEdit, ImportFix, NameFix, SimilarComponentFix};
 pub use name_slot::{CanNameComponentOfConsumer, ClassifyConsumerTraitAsKey, NameSlotAt};

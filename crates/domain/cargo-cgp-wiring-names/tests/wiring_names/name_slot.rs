@@ -12,7 +12,7 @@ const NAME: At = At(10, "Missing");
 /// A place inside a path of the context `impl_did`.
 fn inside(impl_did: &'static str) -> NameSlot<NamesCx> {
     NameSlot::<NamesCx>::Inside {
-        key: key(At(5, "@app.Missing"), None),
+        key: key(None),
         impl_did,
         in_value: false,
         whole_segment: true,
@@ -22,7 +22,7 @@ fn inside(impl_did: &'static str) -> NameSlot<NamesCx> {
 /// The place of a value of the context `impl_did`.
 fn value(impl_did: &'static str) -> NameSlot<NamesCx> {
     NameSlot::<NamesCx>::Value {
-        key: key(At(5, "GreeterComponent"), Some(GREETER.marker)),
+        key: key(Some(GREETER.marker)),
         impl_did,
     }
 }
@@ -53,7 +53,6 @@ fn a_consumer_trait_is_reported_as_a_key_alone() {
     let at_key = |trait_did| EntryKey::<NamesCx> {
         item: None,
         trait_did,
-        span: NAME,
     };
     let as_key = |trait_did| NameSlot::<NamesCx>::Key {
         key: at_key(trait_did),

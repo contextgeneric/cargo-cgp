@@ -1,15 +1,14 @@
 //! Providers that are not declared, wired for the shapes of an `@`-path.
 //!
-//! The macro gives a path's type the span of its whole call, so each message quotes the call where
-//! the key belongs. The keys are a path below an opened component, one of a group, a path with a
-//! parameter, one with a type by its path and one with a lifetime, and one that a macro of the
-//! program writes. The key `@app.Hexagon` has a mistake of its own, which gets its own report.
+//! Each message names the key by its path, with each segment as the program wrote it. The keys are
+//! a path below an opened component, one of a group, a path with a parameter, one with a type by
+//! its path and one with a lifetime, and one that a macro of the program writes. Of the group, the
+//! message names the first key. The key `@app.Hexagon` has a mistake of its own, which gets its own
+//! report.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E043 CGP-E044
 
 use cgp::prelude::*;

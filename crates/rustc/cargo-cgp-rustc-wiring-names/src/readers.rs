@@ -18,7 +18,7 @@ use cargo_cgp_wiring_names::{
     ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
     ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
     RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
-    UsePlaceFinderComponent,
+    UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::ItemKind;
@@ -31,7 +31,7 @@ use crate::provider_header::{
     header_of_path_at, header_of_provider_at, marked_key, provider_header_at,
 };
 use crate::scope::module_imports;
-use crate::slot::{name_slots_at, other_entry};
+use crate::slot::{name_slots_at, other_entry, written_key};
 use crate::use_place::use_place;
 
 /// Reads the places back from the HIR of the crate's impls.
@@ -41,6 +41,16 @@ use crate::use_place::use_place;
 impl<'tcx> NameSlotLister {
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot> {
         name_slots_at(self.tcx(), span)
+    }
+}
+
+/// Reads the key off the HIR of the entry's impl, each part of a path by its own span.
+#[cgp_impl(new ReadKeyFromSource)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> WrittenKeyReader {
+    fn written_key(&self, impl_did: DefId) -> Option<String> {
+        written_key(self.tcx(), impl_did)
     }
 }
 

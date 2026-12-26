@@ -13,9 +13,6 @@ use crate::wiring_names::names_cx::{At, GREETER, NamesCx, Trio, key, last, progr
 
 type Action = NameAction<NamesCx>;
 
-/// Where the key of the entries is.
-const KEY: At = At(5, "GreeterComponent");
-
 /// The candidate for the name at `span`.
 fn name(span: At) -> UnresolvedNameCandidate<NamesCx> {
     UnresolvedNameCandidate::<NamesCx> {
@@ -34,7 +31,7 @@ fn plan(cx: &NamesCx, spans: &[At]) -> UnresolvedNamesPlan<NamesCx> {
 /// The key of an entry of `Person`.
 fn as_key() -> NameSlot<NamesCx> {
     NameSlot::<NamesCx>::Key {
-        key: key(KEY, None),
+        key: key(None),
         impl_did: "Person",
     }
 }
@@ -42,7 +39,7 @@ fn as_key() -> NameSlot<NamesCx> {
 /// The value of the entry of `item` in the wiring of `context`.
 fn as_value(item: Option<&'static str>, context: &'static str) -> NameSlot<NamesCx> {
     NameSlot::<NamesCx>::Value {
-        key: key(KEY, item),
+        key: key(item),
         impl_did: context,
     }
 }
@@ -50,7 +47,7 @@ fn as_value(item: Option<&'static str>, context: &'static str) -> NameSlot<Names
 /// A type in a path of the entry of [`GREETER`] in the wiring of `Person`.
 fn in_path(in_value: bool, whole_segment: bool) -> NameSlot<NamesCx> {
     NameSlot::<NamesCx>::Inside {
-        key: key(KEY, Some(GREETER.marker)),
+        key: key(Some(GREETER.marker)),
         impl_did: "Person",
         in_value,
         whole_segment,
@@ -244,7 +241,7 @@ fn a_context_with_parameters_stands_for_its_instances() {
         params: vec!["T".to_owned()],
     };
     let as_key = NameSlot::<NamesCx>::Key {
-        key: key(KEY, None),
+        key: key(None),
         impl_did: "App<T>",
     };
     for (written, slot) in [
@@ -293,15 +290,12 @@ fn each_entry_at_a_place_records_its_requirements_once() {
         ),
         (
             "GreeterComponent",
-            vec![of(key(KEY, None), "Person"), of(key(KEY, None), "Robot")],
+            vec![of(key(None), "Person"), of(key(None), "Robot")],
             both.clone(),
         ),
         (
             "GreeterComponent",
-            vec![
-                of(key(KEY, resolved), "Person"),
-                of(key(KEY, None), "Robot"),
-            ],
+            vec![of(key(resolved), "Person"), of(key(None), "Robot")],
             requirements("Robot"),
         ),
     ] {
@@ -323,14 +317,19 @@ fn each_entry_at_a_place_records_its_requirements_once() {
 #[test]
 fn a_value_is_reported_with_a_near_miss_of_its_component() {
     let at = At(10, "GreetHelo");
-    for (item, near_miss) in [
-        (Some(GREETER.marker), Some("GreetHello".to_owned())),
-        (Some("shop::OtherComponent"), None),
-        (Some("shop::Text"), None),
-        (None, None),
+    for (item, written_key, near_miss) in [
+        (
+            Some(GREETER.marker),
+            "GreeterComponent",
+            Some("GreetHello".to_owned()),
+        ),
+        (Some("shop::OtherComponent"), "OtherComponent", None),
+        (Some("cgp::PathCons"), "@app.greeter", None),
+        (None, "(u8, u16)", None),
     ] {
         let cx = NamesCx {
             slots: vec![(at, as_value(item, "Person"))],
+            written_key,
             providers: vec![
                 ("GreetLoudly", GREETER.provider_trait),
                 ("GreetHello", GREETER.provider_trait),
@@ -341,7 +340,7 @@ fn a_value_is_reported_with_a_near_miss_of_its_component() {
         let plan = plan(&cx, &[at]);
         let expected = UnresolvedWiringName::ProviderNotDeclared(ProviderNotDeclared {
             provider: "GreetHelo".to_owned(),
-            key: "GreeterComponent".to_owned(),
+            key: written_key.to_owned(),
             near_miss,
         });
         assert_eq!(mistake(&plan.actions[0]), (&expected, false), "{item:?}");

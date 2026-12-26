@@ -4,9 +4,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::{
-    CanFindImportPath, CanNameItem, CanReadSourceText, HasDefIdType, HasSpanType,
-};
+use cargo_cgp_facts::{CanFindImportPath, CanNameItem, HasDefIdType, HasSpanType};
 use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, COMPONENT_MARKER_SUFFIX};
 use cargo_cgp_similar::similar_name;
 use cargo_cgp_stage::{HasReshapeType, Suggestion, UnprovableContext, UnprovableRequirement};
@@ -15,11 +13,11 @@ use cgp::prelude::*;
 use crate::{
     CanFindKeyedConsumer, CanFindNamedDefinitions, CanFindOtherEntry, CanFindProviderHeader,
     CanListComponents, CanListNameSlots, CanListParamNames, CanListProviderNames,
-    CanNameComponentOfConsumer, CanPrintRequirement, CanReadScope, CgpImplProviderNotDeclared,
-    Component, ComponentNotImported, DerivedComponentFix, EntryKey, HasComponentType,
-    HasNameSlotType, HasProviderHeaderType, HeaderComponentMistake, ImportFix, KeyNamesNoComponent,
-    MisspelledKey, NameSlot, NameSlotAt, OtherEntry, PathTypeNotDeclared, ProviderHeader,
-    ProviderNotDeclared, SimilarComponentFix, UnresolvedWiringName,
+    CanNameComponentOfConsumer, CanPrintRequirement, CanReadScope, CanReadWrittenKey,
+    CgpImplProviderNotDeclared, Component, ComponentNotImported, DerivedComponentFix, EntryKey,
+    HasComponentType, HasNameSlotType, HasProviderHeaderType, HeaderComponentMistake, ImportFix,
+    KeyNamesNoComponent, MisspelledKey, NameSlot, NameSlotAt, OtherEntry, PathTypeNotDeclared,
+    ProviderHeader, ProviderNotDeclared, SimilarComponentFix, UnresolvedWiringName,
 };
 
 /// A name that does not resolve, and what to do with the error on it, over the context's types.
@@ -199,7 +197,9 @@ pub fn plan_unresolved_names(&self, candidates: &[UnresolvedNameCandidate]) -> U
             Some(NameSlot::Key { impl_did, .. }) => self
                 .plan_key_name(&mut planner, name, *impl_did, *span)
                 .map(Claim::Take),
-            Some(NameSlot::Value { key, .. }) => self.plan_value_name(&mut planner, name, key),
+            Some(NameSlot::Value { key, impl_did }) => {
+                self.plan_value_name(&mut planner, name, key, *impl_did)
+            }
             Some(NameSlot::CgpImplProvider) => {
                 self.plan_provider_name(&mut planner, name).map(Claim::Take)
             }
@@ -482,12 +482,12 @@ pub fn plan_missing_import(
     Some(Self::new_name_action(mistake, fix))
 }
 
-/// The action for a name that is the value of a wiring entry whose key is `key`.
+/// The action for a name that is the value of the wiring entry `impl_did`, whose key is `key`.
 #[cgp_fn]
 #[uses(
     IsNameDeclared,
     CanListComponents,
-    CanReadSourceText,
+    CanReadWrittenKey,
     CanListProviderNames
 )]
 #[use_type(
@@ -502,6 +502,7 @@ pub fn plan_value_name(
     planner: &mut NamesPlanner,
     name: &str,
     key: &EntryKey,
+    impl_did: DefId,
 ) -> Option<Claim<NameAction>> {
     if planner
         .undeclared_in_cgp_impl
@@ -514,7 +515,7 @@ pub fn plan_value_name(
         return None;
     }
     let components = planner.components.get_or_insert_with(|| self.components());
-    let key_text = self.source_text(key.span)?;
+    let written_key = self.written_key(impl_did)?;
     let of_key = components
         .iter()
         .find(|component| Some(component.marker) == key.item);
@@ -525,7 +526,7 @@ pub fn plan_value_name(
     Some(Claim::Take(NameAction::Reword(
         UnresolvedWiringName::ProviderNotDeclared(ProviderNotDeclared {
             provider: name.to_owned(),
-            key: key_text,
+            key: written_key,
             near_miss,
         }),
     )))

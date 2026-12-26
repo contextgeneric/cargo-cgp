@@ -11,7 +11,8 @@ use cargo_cgp_wiring_names::{
     CanFindOtherEntry as _, CanFindProviderHeader as _, CanFindUsePlace as _,
     CanListComponents as _, CanListNameSlots as _, CanListParamNames as _,
     CanListProviderNames as _, CanPrintRequirement as _, CanReadAttribute as _,
-    CanReadMarkedKey as _, CanReadScope as _, CanRecognizeEditablePlace as _, NameSlot, OtherEntry,
+    CanReadMarkedKey as _, CanReadScope as _, CanReadWrittenKey as _,
+    CanRecognizeEditablePlace as _, NameSlot, OtherEntry,
 };
 use rustc_span::BytePos;
 use rustc_span::def_id::DefId;
@@ -52,8 +53,8 @@ fn read_slots(cx: ReaderCx<'_>, source: &str, text: &str) -> Vec<String> {
         NameSlot::<ReaderCx<'_>>::Key { key, .. } => {
             format!("key {:?} trait {:?}", name(key.item), name(key.trait_did))
         }
-        NameSlot::<ReaderCx<'_>>::Value { key, .. } => {
-            let text = cx.source_text(key.span).expect("the key's source");
+        NameSlot::<ReaderCx<'_>>::Value { key, impl_did } => {
+            let text = cx.written_key(impl_did).expect("the key's source");
             format!("value of `{text}` {:?}", name(key.item))
         }
         NameSlot::<ReaderCx<'_>>::CgpImplProvider => "provider".to_owned(),
@@ -139,6 +140,48 @@ fn a_key_names_the_definition_of_its_type() {
             };
             let item = key.item.map(|item| cx.item_name(item));
             assert_eq!(item.as_deref(), expected, "`{value}`");
+        }
+    });
+}
+
+// Property: a key reads as the program writes it, a path by its segments, and each path of a group
+//   by its own. A segment that does not resolve, or that lacks its arguments, reads too.
+#[test]
+fn a_key_reads_as_the_program_writes_it() {
+    let items = "use cgp::prelude::*;
+        pub struct Wrap<T>(pub T);
+        pub struct Person;
+        macro_rules! wire {
+            ($name:ident) => { delegate_components! { Person { @app.$name.fixed: InMacro } } };
+        }
+        wire!(Wrap);
+        delegate_components! { Person {
+            Vec< u8 >: Plain,
+            @app.greeter: Symbols,
+            @app.{ u8, u16.last }: Grouped,
+            @app.<T> Wrap<T>: Generic,
+            <'a> @app.std::option::Option<&'a str>.(u8, u16): Types,
+            @Missing.Wrap: Mistaken,
+            @app.Symbol!(\"Big\").r#type: Strings,
+        } }";
+    with_names(items, |cx, source| {
+        for (value, expected) in [
+            ("Plain", vec!["Vec< u8 >"]),
+            ("Symbols", vec!["@app.greeter"]),
+            ("Grouped", vec!["@app.u8", "@app.u16.last"]),
+            ("Generic", vec!["@app.Wrap<T>"]),
+            ("Types", vec!["@app.std::option::Option<&'a str>.(u8, u16)"]),
+            ("Mistaken", vec!["@Missing.Wrap"]),
+            ("Strings", vec!["@app.Symbol!(\"Big\").r#type"]),
+            ("InMacro", vec!["@app.Wrap.fixed"]),
+        ] {
+            let slots = cx.name_slots_at(last_place_of(cx.tcx, source, value));
+            let keys = slots.into_iter().map(|slot| match slot {
+                NameSlot::<ReaderCx<'_>>::Value { impl_did, .. } => cx.written_key(impl_did),
+                _ => panic!("`{value}` is the value of an entry"),
+            });
+            let keys: Option<Vec<String>> = keys.collect();
+            assert_eq!(keys.expect("the source"), expected, "`{value}`");
         }
     });
 }

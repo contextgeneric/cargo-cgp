@@ -21,7 +21,7 @@ use cargo_cgp_wiring_names::{
     ParamNameLister, ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder,
     ProviderHeaderFinderComponent, ProviderNameLister, ProviderNameListerComponent,
     RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace,
-    UsePlaceFinder, UsePlaceFinderComponent,
+    UsePlaceFinder, UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 
@@ -62,6 +62,8 @@ pub struct NamesCx {
     pub marked: Vec<(&'static str, &'static str)>,
     /// The keys that an entry elsewhere wires, each with its context and for how many of its types.
     pub other_entries: Vec<(&'static str, &'static str, OtherEntry)>,
+    /// The key of each entry as the program writes it.
+    pub written_key: &'static str,
     pub trios: Vec<Trio>,
     /// The names of the types that the program could import.
     pub declared: Vec<&'static str>,
@@ -87,6 +89,7 @@ pub struct NamesCx {
 pub fn program(trios: &[Trio]) -> NamesCx {
     NamesCx {
         trios: trios.to_vec(),
+        written_key: "GreeterComponent",
         use_place: Some(UsePlace::<NamesCx> {
             span: At(0, ""),
             indent: "    ".to_owned(),
@@ -96,12 +99,11 @@ pub fn program(trios: &[Trio]) -> NamesCx {
     }
 }
 
-/// A key at `span` that names the definition `item`.
-pub fn key(span: At, item: Option<&'static str>) -> EntryKey<NamesCx> {
+/// A key that names the definition `item`.
+pub fn key(item: Option<&'static str>) -> EntryKey<NamesCx> {
     EntryKey::<NamesCx> {
         item,
         trait_did: None,
-        span,
     }
 }
 
@@ -121,6 +123,14 @@ impl NameSlotLister for NamesCx {
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot> {
         let slots = self.slots.iter().filter(|(at, _)| at.0 == span.0);
         slots.map(|(_, slot)| *slot).collect()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl WrittenKeyReader for NamesCx {
+    fn written_key(&self, _impl_did: DefId) -> Option<String> {
+        Some(self.written_key.to_owned())
     }
 }
 
@@ -383,6 +393,7 @@ delegate_components! {
         [
             NameSlotListerComponent,
             OtherEntryFinderComponent,
+            WrittenKeyReaderComponent,
             ProviderHeaderFinderComponent,
             MarkedKeyReaderComponent,
             ComponentListerComponent,

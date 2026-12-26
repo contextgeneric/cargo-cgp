@@ -1,49 +1,49 @@
 error[E0425]: cannot find type `SquareArea` in this scope
-  --> src/main.rs:34:42
+  --> src/main.rs:33:42
    |
-34 |         @AreaCalculatorComponent.Square: SquareArea,
+33 |         @AreaCalculatorComponent.Square: SquareArea,
    |                                          ^^^^^^^^^^ not found in this scope
 
 error[E0425]: cannot find type `OtherArea` in this scope
-  --> src/main.rs:35:51
+  --> src/main.rs:34:51
    |
-35 |         @AreaCalculatorComponent.{ Circle, u32 }: OtherArea,
+34 |         @AreaCalculatorComponent.{ Circle, u32 }: OtherArea,
    |                                                   ^^^^^^^^^ not found in this scope
 
 error[E0425]: cannot find type `ScaledArea` in this scope
-  --> src/main.rs:36:57
+  --> src/main.rs:35:57
    |
-36 |         @AreaCalculatorComponent.<Shape> Scaled<Shape>: ScaledArea,
+35 |         @AreaCalculatorComponent.<Shape> Scaled<Shape>: ScaledArea,
    |                                                         ^^^^^^^^^^ not found in this scope
 
 error[E0425]: cannot find type `TextArea` in this scope
-  --> src/main.rs:37:35
+  --> src/main.rs:36:35
    |
-37 |         @app.std::string::String: TextArea,
+36 |         @app.std::string::String: TextArea,
    |                                   ^^^^^^^^ not found in this scope
 
 error[E0425]: cannot find type `NameArea` in this scope
-  --> src/main.rs:38:34
+  --> src/main.rs:37:34
    |
-38 |         <'a> @app.names.&'a str: NameArea,
+37 |         <'a> @app.names.&'a str: NameArea,
    |                                  ^^^^^^^^ not found in this scope
 
 error[E0425]: cannot find type `Hexagon` in this scope
-  --> src/main.rs:39:14
+  --> src/main.rs:38:14
    |
-39 |         @app.Hexagon: HexagonArea,
+38 |         @app.Hexagon: HexagonArea,
    |              ^^^^^^^ not found in this scope
 
 error[E0425]: cannot find type `HexagonArea` in this scope
-  --> src/main.rs:39:23
+  --> src/main.rs:38:23
    |
-39 |         @app.Hexagon: HexagonArea,
+38 |         @app.Hexagon: HexagonArea,
    |                       ^^^^^^^^^^^ not found in this scope
 
 error[E0425]: cannot find type `MacroArea` in this scope
-  --> src/main.rs:51:29
+  --> src/main.rs:50:29
    |
-51 | wire_path!(ByMacro, Square, MacroArea);
+50 | wire_path!(ByMacro, Square, MacroArea);
    |                             ^^^^^^^^^ not found in this scope
 
 For more information about this error, try `rustc --explain E0425`.
