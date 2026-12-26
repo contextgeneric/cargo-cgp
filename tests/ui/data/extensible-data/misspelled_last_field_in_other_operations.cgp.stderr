@@ -1,116 +1,71 @@
-error[E0308]: mismatched types
-  --> src/main.rs:29:31
+error[E0308]: [CGP-E050] missing field `nmae` on `Person`
+  --> src/main.rs:30:31
    |
-29 |     let _ = person.take_field(PhantomData::<Symbol!("nmae")>);
-   |                    ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'a'`, found `'m'`
-   |                    |
-   |                    arguments to this method are incorrect
+30 |     let _ = person.take_field(PhantomData::<Symbol!("nmae")>);
+   |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: expected struct `PhantomData<Symbol!("name")>`
-              found struct `PhantomData<Symbol!("nmae")>`
-note: method defined here
-  --> $CGP/crates/core/cgp-field/src/traits/take_field.rs:18:8
-   |
-10 | pub trait TakeField<Tag> {
-...
-18 |     fn take_field(self, _tag: PhantomData<Tag>) -> (Self::Value, Self::Remainder);
-   |        ^^^^^^^^^^
+   = note: root cause: [CGP-E110] missing field `nmae` on `Person`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `TakeField<Symbol!("nmae")>` for the builder of `Person` with `name` set
+             └─ [CGP-E110] missing field `nmae` on `Person`
+   = help: a similar field exists on `Person`: `name`
 
-error[E0308]: mismatched types
-  --> src/main.rs:33:14
+error[E0308]: [CGP-E050] missing field `naem` on `Person`
+  --> src/main.rs:34:14
    |
-33 |         .set(PhantomData::<Symbol!("naem")>, "Alice".to_owned());
-   |          --- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'m'`, found `'e'`
-   |          |
-   |          arguments to this method are incorrect
+34 |         .set(PhantomData::<Symbol!("naem")>, "Alice".to_owned());
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: expected struct `PhantomData<Symbol!("name")>`
-              found struct `PhantomData<Symbol!("naem")>`
-note: method defined here
-  --> $CGP/crates/extra/cgp-field-extra/src/impls/set_optional.rs:15:8
-   |
-10 | pub trait SetOptional<Tag> {
-...
-15 |     fn set(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self;
-   |        ^^^
+   = note: root cause: [CGP-E110] missing field `naem` on `Person`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `SetOptional<Symbol!("naem")>` for the builder of `Person` with `name` optional
+             └─ [CGP-E110] missing field `naem` on `Person`
+   = help: a similar field exists on `Person`: `name`
 
-error[E0308]: mismatched types
-  --> src/main.rs:36:43
+error[E0308]: [CGP-E050] missing field `nane` on `Person`
+  --> src/main.rs:37:43
    |
-36 |     let _ = Person::builder().build_field(tag, "Alice".to_owned());
-   |                               ----------- ^^^ expected `'m'`, found `'n'`
-   |                               |
-   |                               arguments to this method are incorrect
+37 |     let _ = Person::builder().build_field(tag, "Alice".to_owned());
+   |                                           ^^^
    |
-   = note: expected struct `PhantomData<Symbol!("name")>`
-              found struct `PhantomData<Symbol!("nane")>`
-note: method defined here
-  --> $CGP/crates/core/cgp-field/src/traits/build_field.rs:18:8
-   |
-10 | pub trait BuildField<Tag> {
-...
-18 |     fn build_field(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self::Output;
-   |        ^^^^^^^^^^^
+   = note: root cause: [CGP-E110] missing field `nane` on `Person`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildField<Symbol!("nane")>` for the builder of `Person` with no field set
+             └─ [CGP-E110] missing field `nane` on `Person`
+   = help: a similar field exists on `Person`: `name`
 
-error[E0308]: mismatched types
-  --> src/main.rs:38:42
+error[E0308]: [CGP-E050] missing field `1` on `Label`
+  --> src/main.rs:39:42
    |
-38 |     let _ = Label::builder().build_field(PhantomData::<Index<1>>, "Alice".to_owned());
-   |                              ----------- ^^^^^^^^^^^^^^^^^^^^^^^ expected `0`, found `1`
-   |                              |
-   |                              arguments to this method are incorrect
+39 |     let _ = Label::builder().build_field(PhantomData::<Index<1>>, "Alice".to_owned());
+   |                                          ^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: expected struct `PhantomData<Index<0>>`
-              found struct `PhantomData<Index<1>>`
-note: method defined here
-  --> $CGP/crates/core/cgp-field/src/traits/build_field.rs:18:8
-   |
-10 | pub trait BuildField<Tag> {
-...
-18 |     fn build_field(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self::Output;
-   |        ^^^^^^^^^^^
+   = note: root cause: [CGP-E110] missing field `1` on `Label`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildField<Index<1>>` for the builder of `Label` with no field set
+             └─ [CGP-E110] missing field `1` on `Label`
 
-error[E0308]: mismatched types
-  --> src/main.rs:40:43
+error[E0308]: [CGP-E050] missing field `address` on `Person`
+  --> src/main.rs:41:43
    |
-40 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("address")>, "Alice".to_owned());
-   |                               ----------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `4`, found `7`
-   |                               |
-   |                               arguments to this method are incorrect
+41 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("address")>, "Alice".to_owned());
+   |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: expected struct `PhantomData<Symbol!("name")>`
-              found struct `PhantomData<Symbol!("address")>`
-note: method defined here
-  --> $CGP/crates/core/cgp-field/src/traits/build_field.rs:18:8
-   |
-10 | pub trait BuildField<Tag> {
-...
-18 |     fn build_field(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self::Output;
-   |        ^^^^^^^^^^^
+   = note: root cause: [CGP-E110] missing field `address` on `Person`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildField<Symbol!("address")>` for the builder of `Person` with no field set
+             └─ [CGP-E110] missing field `address` on `Person`
 
-error[E0308]: arguments to this method are incorrect
-  --> src/main.rs:42:31
+error[E0308]: [CGP-E050] missing field `nam` on `Person`
+  --> src/main.rs:43:31
    |
-42 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8);
-   |                               ^^^^^^^^^^^                                ---- expected `String`, found `u8`
+43 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8);
+   |                               ^^^^^^^^^^^
    |
-note: expected `4`, found `3`
-  --> src/main.rs:42:43
-   |
-42 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8);
-   |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = note: expected struct `PhantomData<Symbol!("name")>`
-              found struct `PhantomData<Symbol!("nam")>`
-note: method defined here
-  --> $CGP/crates/core/cgp-field/src/traits/build_field.rs:18:8
-   |
-10 | pub trait BuildField<Tag> {
-...
-18 |     fn build_field(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self::Output;
-   |        ^^^^^^^^^^^
-help: try using a conversion method
-   |
-42 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8.to_string());
-   |                                                                              ++++++++++++
+   = note: root cause: [CGP-E110] missing field `nam` on `Person`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildField<Symbol!("nam")>` for the builder of `Person` with no field set
+             └─ [CGP-E110] missing field `nam` on `Person`
+   = help: a similar field exists on `Person`: `name`
 
 For more information about this error, try `rustc --explain E0308`.

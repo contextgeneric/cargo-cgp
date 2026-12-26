@@ -2,14 +2,15 @@
 //!
 //! In each call only one impl applies, so rustc reports an `E0308`: on the tag for `take_field`,
 //! for `set` on an optional builder, for a tag that a variable holds, for an index past the only
-//! field of a tuple struct, and for a name that is close to none. Where the value has another type
-//! too, the `E0308` is on the method's name. None of them says that the struct lacks the field.
+//! field of a tuple struct, and for a name that is close to none. Each reads as the missing field,
+//! with a `help` where a similar one exists. Where the value has another type too, the `E0308` is
+//! on the method's name. It names the missing field alone, since the type that the value needs
+//! depends on the field.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E050 CGP-E104 CGP-E110
 
 use cgp::core::field::traits::{BuildField, HasBuilder, TakeField};
 use cgp::core::field::types::Index;

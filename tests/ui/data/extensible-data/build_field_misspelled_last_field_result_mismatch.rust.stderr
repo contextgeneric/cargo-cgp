@@ -1,7 +1,7 @@
 error[E0308]: mismatched types
-  --> src/main.rs:22:48
+  --> src/main.rs:21:48
    |
-22 |     let _: u32 = Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned());
+21 |     let _: u32 = Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned());
    |                                    ----------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'a'`, found `'m'`
    |                                    |
    |                                    arguments to this method are incorrect
@@ -17,9 +17,9 @@ note: method defined here
    |        ^^^^^^^^^^^
 
 error[E0308]: mismatched types
-  --> src/main.rs:22:18
+  --> src/main.rs:21:18
    |
-22 |     let _: u32 = Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned());
+21 |     let _: u32 = Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned());
    |            ---   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `u32`, found `__PartialPerson<IsPresent>`
    |            |
    |            expected due to this

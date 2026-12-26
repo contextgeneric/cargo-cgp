@@ -2,14 +2,16 @@
 
 use cgp::prelude::*;
 
-/// Recognizing the state of a field or a variant that an extensible-data operation does not allow.
+/// Recognizing the state of a field or a variant that an extensible-data operation does not allow,
+/// its absence included.
 #[cgp_component(DataStateRecognizer)]
 #[derive_dispatch]
 pub trait CanRecognizeDataState<Cause> {
     /// Whether `cause` is the state of a field or variant that an extensible-data operation does
-    /// not allow (set twice, not set, extracted twice, not extracted, not optional), a variant the
-    /// operation names that the enum lacks, or a partial value given where its struct or enum
-    /// belongs: a cause read off a partial value's presence markers or a variant list.
+    /// not allow (set twice, not set, held as optional, not optional, extracted twice, not
+    /// extracted), a field or variant the operation names that the struct or enum lacks, or a
+    /// partial value given where its struct or enum belongs: a cause read off a partial value's
+    /// presence markers or a list of fields or variants.
     fn is_data_state(&self, #[dispatch] cause: &Cause) -> bool;
 }
 

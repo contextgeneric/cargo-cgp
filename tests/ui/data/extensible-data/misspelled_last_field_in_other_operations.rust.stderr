@@ -1,7 +1,7 @@
 error[E0308]: mismatched types
-  --> src/main.rs:29:31
+  --> src/main.rs:30:31
    |
-29 |     let _ = person.take_field(PhantomData::<Symbol!("nmae")>);
+30 |     let _ = person.take_field(PhantomData::<Symbol!("nmae")>);
    |                    ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'a'`, found `'m'`
    |                    |
    |                    arguments to this method are incorrect
@@ -17,9 +17,9 @@ note: method defined here
    |        ^^^^^^^^^^
 
 error[E0308]: mismatched types
-  --> src/main.rs:33:14
+  --> src/main.rs:34:14
    |
-33 |         .set(PhantomData::<Symbol!("naem")>, "Alice".to_owned());
+34 |         .set(PhantomData::<Symbol!("naem")>, "Alice".to_owned());
    |          --- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'m'`, found `'e'`
    |          |
    |          arguments to this method are incorrect
@@ -35,9 +35,9 @@ note: method defined here
    |        ^^^
 
 error[E0308]: mismatched types
-  --> src/main.rs:36:43
+  --> src/main.rs:37:43
    |
-36 |     let _ = Person::builder().build_field(tag, "Alice".to_owned());
+37 |     let _ = Person::builder().build_field(tag, "Alice".to_owned());
    |                               ----------- ^^^ expected `'m'`, found `'n'`
    |                               |
    |                               arguments to this method are incorrect
@@ -53,9 +53,9 @@ note: method defined here
    |        ^^^^^^^^^^^
 
 error[E0308]: mismatched types
-  --> src/main.rs:38:42
+  --> src/main.rs:39:42
    |
-38 |     let _ = Label::builder().build_field(PhantomData::<Index<1>>, "Alice".to_owned());
+39 |     let _ = Label::builder().build_field(PhantomData::<Index<1>>, "Alice".to_owned());
    |                              ----------- ^^^^^^^^^^^^^^^^^^^^^^^ expected `0`, found `1`
    |                              |
    |                              arguments to this method are incorrect
@@ -71,9 +71,9 @@ note: method defined here
    |        ^^^^^^^^^^^
 
 error[E0308]: mismatched types
-  --> src/main.rs:40:43
+  --> src/main.rs:41:43
    |
-40 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("address")>, "Alice".to_owned());
+41 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("address")>, "Alice".to_owned());
    |                               ----------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `4`, found `7`
    |                               |
    |                               arguments to this method are incorrect
@@ -89,15 +89,15 @@ note: method defined here
    |        ^^^^^^^^^^^
 
 error[E0308]: arguments to this method are incorrect
-  --> src/main.rs:42:31
+  --> src/main.rs:43:31
    |
-42 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8);
+43 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8);
    |                               ^^^^^^^^^^^                                ---- expected `String`, found `u8`
    |
 note: expected `4`, found `3`
-  --> src/main.rs:42:43
+  --> src/main.rs:43:43
    |
-42 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8);
+43 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8);
    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: expected struct `PhantomData<Symbol<4, Chars<..>>>`
               found struct `PhantomData<Symbol<3, Chars<..>>>`
@@ -110,7 +110,7 @@ note: method defined here
    |        ^^^^^^^^^^^
 help: try using a conversion method
    |
-42 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8.to_string());
+43 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8.to_string());
    |                                                                              ++++++++++++
 
 For more information about this error, try `rustc --explain E0308`.

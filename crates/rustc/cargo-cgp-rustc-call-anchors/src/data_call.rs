@@ -43,8 +43,8 @@ impl HasAnchorRule for DataCall {
 }
 
 /// Whether `resolved` explains the diagnostic that the data-call anchor read. A mismatched argument
-/// is a plain type error unless the walk finds the field or variant state the operation rejects
-/// behind it.
+/// is a plain type error unless the walk finds behind it the field or variant that the operation
+/// names and the type lacks, or the state of one that it rejects.
 #[cgp_fn]
 #[uses(CanRecognizeDataState<Leaf>)]
 pub fn accept_data_call(&self, input: &AnchorInput<'_>, resolved: &Resolved) -> bool {

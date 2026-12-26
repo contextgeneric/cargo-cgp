@@ -1,14 +1,13 @@
 //! A misspelled tag on the builder of a struct with one field, whose result has another type too.
 //!
 //! rustc reports two `E0308`s for the call: one on the tag, since only the `name` impl applies, and
-//! one on the whole call, whose result is a builder and not a `u32`. Each is a mistake of its own,
-//! and both have to stay in the output.
+//! one on the whole call, whose result is a builder and not a `u32`. The first reads as the missing
+//! field. The second is a mistake of its own, so it stays as rustc wrote it.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E050 CGP-E104 CGP-E110
 
 use cgp::core::field::traits::{BuildField, HasBuilder};
 use cgp::prelude::*;

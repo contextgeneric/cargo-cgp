@@ -337,6 +337,7 @@ delegate_components! {
         @FieldlessVariantNamerComponent.Leaf: UseDispatch,
 
         @DataStateRecognizerComponent.[
+            Field,
             FieldAlreadySet,
             FieldsNotSet,
             MissingVariant,
@@ -347,7 +348,6 @@ delegate_components! {
             PartialLacksDataTrait,
         ]: IsDataState,
         @DataStateRecognizerComponent.[
-            Field,
             FieldTypeMismatch,
             UnderivedFields,
             CopiedFieldNotCopy,
