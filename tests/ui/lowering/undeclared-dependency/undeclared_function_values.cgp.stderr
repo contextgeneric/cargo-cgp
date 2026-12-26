@@ -1,0 +1,46 @@
+error[E0599]: no method named `greet` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:34:23
+   |
+32 | #[cgp_fn]
+   | --------- associated function or constant `greet` not found for this type parameter
+33 | pub fn wave(&self) -> u32 {
+34 |     let greet = Self::greet;
+   |                       ^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+
+error[E0599]: no method named `greet` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:41:43
+   |
+38 | #[cgp_impl(new CountGreets)]
+   | ---------------------------- associated function or constant `greet` not found for this type parameter
+...
+41 |         let run = || Some(self).map(Self::greet);
+   |                                           ^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+
+error[E0599]: no method named `area` found for type parameter `Inner` in the current scope
+  --> src/main.rs:49:27
+   |
+47 | impl<Shape, Inner> AreaCalculator<Vec<Shape>> {
+   |             ----- associated function or constant `area` not found for this type parameter
+48 |     fn area(&self, shapes: &Vec<Shape>) -> f64 {
+49 |         let area = Inner::area;
+   |                           ^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `area`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+47 | impl<Shape, Inner: CanCalculateArea</* Shape */>> AreaCalculator<Vec<Shape>> {
+   |                  +++++++++++++++++++++++++++++++
+
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:63:36
+   |
+63 |     greet_by_value_and_call!(self, greet)
+   |                                    ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+For more information about this error, try `rustc --explain E0599`.

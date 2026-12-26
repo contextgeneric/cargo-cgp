@@ -1,0 +1,29 @@
+error[E0599]: no method named `LIMIT` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:28:11
+   |
+26 | #[cgp_fn]
+   | --------- associated function or constant `LIMIT` not found for this type parameter
+27 | pub fn doubled_limit(&self) -> u32 {
+28 |     Self::LIMIT * 2
+   |           ^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+
+error[E0599]: no method named `LIMIT` found for type parameter `Inner` in the current scope
+  --> src/main.rs:34:24
+   |
+32 | impl<Inner> Checker {
+   |      ----- associated function or constant `LIMIT` not found for this type parameter
+33 |     fn check(&self, value: u32) -> bool {
+34 |         value < Inner::LIMIT
+   |                        ^^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `LIMIT`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+32 | impl<Inner: CanLimit> Checker {
+   |           ++++++++++
+32 | impl<Inner: Limiter</* __Context__ */>> Checker {
+   |           ++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

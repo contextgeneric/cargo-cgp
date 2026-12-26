@@ -1,0 +1,73 @@
+error[E0599]: the method `greet` exists for reference `&Guest`, but its trait bounds were not satisfied
+  --> src/main.rs:30:15
+   |
+30 |         guest.greet()
+   |               ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Greeter`
+  --> src/main.rs:19:5
+   |
+18 | pub trait CanGreet {
+19 |     fn greet(&self) -> u32;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+20 | }
+   |
+note: the following trait bounds were not satisfied:
+      `&Guest: Greeter<&Guest>`
+      `Guest: Greeter<Guest>`
+  --> src/main.rs:17:1
+   |
+17 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+18 | pub trait CanGreet {
+   |           ^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+30 -         guest.greet()
+30 +         Guest::greet()
+   |
+help: the following trait defines an item `greet`, perhaps you need to restrict type parameter `Guest` with it:
+   |
+28 | impl<Guest: CanGreet> Host<Guest> {
+   |           ++++++++++
+
+error[E0599]: the method `greet` exists for reference `&Guest`, but its trait bounds were not satisfied
+  --> src/main.rs:36:11
+   |
+36 |     guest.greet()
+   |           ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Greeter`
+  --> src/main.rs:19:5
+   |
+18 | pub trait CanGreet {
+19 |     fn greet(&self) -> u32;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+20 | }
+   |
+note: the following trait bounds were not satisfied:
+      `&Guest: Greeter<&Guest>`
+      `Guest: Greeter<Guest>`
+  --> src/main.rs:17:1
+   |
+17 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+18 | pub trait CanGreet {
+   |           ^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+36 -     guest.greet()
+36 +     Guest::greet()
+   |
+help: the following trait defines an item `greet`, perhaps you need to restrict type parameter `Guest` with it:
+   |
+35 | pub fn welcome<Guest: CanGreet>(&self, guest: &Guest) -> u32 {
+   |                     ++++++++++
+
+For more information about this error, try `rustc --explain E0599`.
