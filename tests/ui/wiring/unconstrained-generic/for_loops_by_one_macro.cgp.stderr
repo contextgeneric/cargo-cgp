@@ -1,50 +1,15 @@
-error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `Shop` binds `T`, but its key `@app.Right` does not use it
   --> src/main.rs:39:22
    |
 35 | macro_rules! wire {
 ...
 39 |                 for <T, Provider> in TableA {
-   |                      ^--
-   |                      |
-   |                      unconstrained type parameter
-   |                      help: remove the unused type parameter `T`
-...
-68 | wire!(Shop, @app.Right);
-   | ----------------------- in this macro invocation
-
-error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:39:25
-   |
-35 | macro_rules! wire {
-...
-39 |                 for <T, Provider> in TableA {
-   |                         ^^^^^^^^
-   |                         |
-   |                         unconstrained type parameter
-   |                         help: remove the unused type parameter `Provider`
-...
-68 | wire!(Shop, @app.Right);
-   | ----------------------- in this macro invocation
-
-error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:39:25
-   |
-35 | macro_rules! wire {
-...
-39 |                 for <T, Provider> in TableA {
-   |                         ^^^^^^^^ unconstrained type parameter
+   |                      ^
 ...
 68 | wire!(Shop, @app.Right);
    | ----------------------- in this macro invocation
    |
-help: use the type parameter `Provider` in the `Shop` type and use it in the type definition
-   |
-63 ~ pub struct Shop<Provider>;
-64 |
-...
-67 | // MISTAKE: the key does not use `T`.
-68 ~ wire!(Shop<Provider>, @app.Right);
-   |
+   = help: write `T` in the key where the type the loop covers goes
 
 error[E0207]: [CGP-E017] the `for` loop in the wiring of `Kiosk` binds `T`, but its key `@app.Left` does not use it
   --> src/main.rs:51:22

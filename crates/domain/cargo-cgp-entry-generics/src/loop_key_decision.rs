@@ -26,9 +26,10 @@ use crate::{
 /// [`CanRecognizeNamespace`] makes no loop here. The answer is `None` for a key without a wording,
 /// and for an entry for every key.
 ///
-/// The first entry that declares the parameter at `caret` decides alone. The entries of one loop
-/// share the place of its variables, so a later one whose key skips the variable is not reported
-/// when the first one uses it.
+/// The entries of one loop share the place of its variables, and so do the loops that one macro of
+/// the program writes for several contexts. Each such entry is tried in the compiler's order, and
+/// the first that gives a mistake is the one reported. An entry that uses the variable, or that
+/// skips it under a key without a wording, does not end the search.
 #[cgp_fn]
 #[uses(
     CanListParamImpls,
@@ -45,17 +46,21 @@ use crate::{
     HasParamBoundType.{open ParamBound},
 )]
 pub fn classify_loop_key_without_variable(&self, caret: Span) -> Option<LoopKeyWithoutVariable> {
-    let mut impls = self.impls_with_param_at(caret).into_iter();
-    let entry: ParamImpl = impls.find(|found| self.entry_trait(found.trait_did).is_some())?;
-    let key = entry.first_arg?;
-    let in_key = self.params_named_in(key);
-    let mut bounds = self.param_bounds(entry.impl_did).into_iter();
-    let variable: ParamBound = bounds
-        .find(|bound| self.is_namespace(bound.trait_did) && !in_key.contains(&bound.param))?;
-    let key = written_key(self.describe_key_by_own_name(key, entry.impl_did)?)?;
-    Some(LoopKeyWithoutVariable {
-        context: self.print_ty_by_own_name(entry.self_ty),
-        variable: variable.name,
-        key,
+    let impls: Vec<ParamImpl> = self.impls_with_param_at(caret);
+    let mut entries = impls
+        .iter()
+        .filter(|found| self.entry_trait(found.trait_did).is_some());
+    entries.find_map(|entry| {
+        let key = entry.first_arg?;
+        let in_key = self.params_named_in(key);
+        let mut bounds = self.param_bounds(entry.impl_did).into_iter();
+        let variable: ParamBound = bounds
+            .find(|bound| self.is_namespace(bound.trait_did) && !in_key.contains(&bound.param))?;
+        let key = written_key(self.describe_key_by_own_name(key, entry.impl_did)?)?;
+        Some(LoopKeyWithoutVariable {
+            context: self.print_ty_by_own_name(entry.self_ty),
+            variable: variable.name,
+            key,
+        })
     })
 }

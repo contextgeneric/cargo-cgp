@@ -2,13 +2,11 @@
 //! `for` loops with several entries, some of whose keys skip the loop's variable.
 //!
 //! The entries of a loop share its variables, so the compiler's caret does not tell them apart. The
-//! tool reads the first entry alone. In `Kiosk` that one skips `T`, and the `[CGP-E017]` names it.
-//! In `Shop` that one uses `T`, so rustc's `E0207`s on the second entry stay. In `Mall` both skip
-//! `T`, and the `[CGP-E017]` names the first.
+//! tool reports the first key that skips `T`. In `Kiosk` that is the first entry's, and in `Shop`
+//! the second one's, after a key that uses `T`. In `Mall` both skip `T`, and the `[CGP-E017]` names
+//! the first.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

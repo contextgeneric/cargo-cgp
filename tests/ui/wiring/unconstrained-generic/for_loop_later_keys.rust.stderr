@@ -1,109 +1,109 @@
 error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:44:14
+  --> src/main.rs:42:14
    |
-44 |         for <T, Provider> in TableA {
+42 |         for <T, Provider> in TableA {
    |              ^--
    |              |
    |              unconstrained type parameter
    |              help: remove the unused type parameter `T`
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:44:17
+  --> src/main.rs:42:17
    |
-44 |         for <T, Provider> in TableA {
+42 |         for <T, Provider> in TableA {
    |                 ^^^^^^^^ unconstrained type parameter
    |
 help: use the type parameter `Provider` in the `App` type and use it in the type definition
    |
-39 ~ pub struct App<Provider>;
-40 |
-41 | // MISTAKE: neither key uses `T`.
-42 | delegate_components! {
-43 ~     App<Provider> {
+37 ~ pub struct App<Provider>;
+38 |
+39 | // MISTAKE: neither key uses `T`.
+40 | delegate_components! {
+41 ~     App<Provider> {
    |
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:44:17
+  --> src/main.rs:42:17
    |
-42 | / delegate_components! {
-43 | |     App {
-44 | |         for <T, Provider> in TableA {
+40 | / delegate_components! {
+41 | |     App {
+42 | |         for <T, Provider> in TableA {
    | |                 ^^^^^^^^ unconstrained type parameter
-45 | |             <U> Wrap<U>: Provider,
+43 | |             <U> Wrap<U>: Provider,
 ...  |
-49 | | }
+47 | | }
    | |_- help: remove the unused type parameter `Provider`
 
 error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:56:14
+  --> src/main.rs:54:14
    |
-56 |         for <T, Provider> in TableA {
+54 |         for <T, Provider> in TableA {
    |              ^--
    |              |
    |              unconstrained type parameter
    |              help: remove the unused type parameter `T`
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:56:17
+  --> src/main.rs:54:17
    |
-56 |         for <T, Provider> in TableA {
+54 |         for <T, Provider> in TableA {
    |                 ^^^^^^^^ unconstrained type parameter
    |
 help: use the type parameter `Provider` in the `Shop` type and use it in the type definition
    |
-51 ~ pub struct Shop<Provider>;
-52 |
-53 | // MISTAKE: the second key does not use `T`.
-54 | delegate_and_check_components! {
-55 ~     Shop<Provider> {
+49 ~ pub struct Shop<Provider>;
+50 |
+51 | // MISTAKE: the second key does not use `T`.
+52 | delegate_and_check_components! {
+53 ~     Shop<Provider> {
    |
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:56:17
+  --> src/main.rs:54:17
    |
-54 | / delegate_and_check_components! {
-55 | |     Shop {
-56 | |         for <T, Provider> in TableA {
+52 | / delegate_and_check_components! {
+53 | |     Shop {
+54 | |         for <T, Provider> in TableA {
    | |                 ^^^^^^^^ unconstrained type parameter
-57 | |             @app.Left.T: Provider,
+55 | |             @app.Left.T: Provider,
 ...  |
-61 | | }
+59 | | }
    | |_- help: remove the unused type parameter `Provider`
 
 error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:68:14
+  --> src/main.rs:66:14
    |
-68 |         for <T, Provider> in TableA {
+66 |         for <T, Provider> in TableA {
    |              ^--
    |              |
    |              unconstrained type parameter
    |              help: remove the unused type parameter `T`
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:68:17
+  --> src/main.rs:66:17
    |
-68 |         for <T, Provider> in TableA {
+66 |         for <T, Provider> in TableA {
    |                 ^^^^^^^^ unconstrained type parameter
    |
 help: use the type parameter `Provider` in the `Mall` type and use it in the type definition
    |
-63 ~ pub struct Mall<Provider>;
-64 |
-65 | // MISTAKE: the second key does not use `T`.
-66 | delegate_components! {
-67 ~     Mall<Provider> {
+61 ~ pub struct Mall<Provider>;
+62 |
+63 | // MISTAKE: the second key does not use `T`.
+64 | delegate_components! {
+65 ~     Mall<Provider> {
    |
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:68:17
+  --> src/main.rs:66:17
    |
-66 | / delegate_components! {
-67 | |     Mall {
-68 | |         for <T, Provider> in TableA {
+64 | / delegate_components! {
+65 | |     Mall {
+66 | |         for <T, Provider> in TableA {
    | |                 ^^^^^^^^ unconstrained type parameter
-69 | |             @app.Left.T: Provider,
+67 | |             @app.Left.T: Provider,
 ...  |
-73 | | }
+71 | | }
    | |_- help: remove the unused type parameter `Provider`
 
 For more information about this error, try `rustc --explain E0207`.

@@ -2,14 +2,12 @@
 //!
 //! In `App`, the first key skips `T` too, and is a generic type, which has no wording. In `Shop`, a
 //! checked loop, the first key uses `T`. In `Mall`, the later key has a parameter of its own, which
-//! is used beside the skipped `T`. The tool reads the first entry alone, so rustc's `E0207`s stay.
+//! is used beside the skipped `T`. The `[CGP-E017]` names the later key of each.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E017
 
 use cgp::prelude::*;
 

@@ -1,8 +1,8 @@
 #![feature(prelude_import)]
 //! `for` loops that one macro of the program writes for several contexts.
 //!
-//! The loops share the place of their variables. Of the first macro, the loop of `App` uses `T` and
-//! the one of `Shop` does not. The tool reads the first entry alone, so rustc's `E0207`s stay. Both
+//! The loops share the place of their variables, and the tool reports the first one whose key skips
+//! `T`. Of the first macro, the loop of `App` uses `T`, so the `[CGP-E017]` names `Shop`. Both
 //! loops of the second macro skip `T`. The report on `Kiosk` stands for both, and the one on `Mall`
 //! shows once `Kiosk` is fixed.
 //!

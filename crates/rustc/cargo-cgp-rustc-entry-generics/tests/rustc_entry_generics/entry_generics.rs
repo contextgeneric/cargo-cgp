@@ -254,7 +254,7 @@ fn a_namespace_reads_by_the_own_names_of_its_types() {
 
 // Property: the entries of one loop share the place of its variables, and their impls stand there
 //   in the order of the entries.
-// Concern: a decision reads the first of them alone.
+// Concern: a decision reports the first of them that has the mistake.
 // Handled: the impls are listed as the crate's items are.
 #[test]
 fn the_entries_of_a_loop_stand_in_written_order() {
