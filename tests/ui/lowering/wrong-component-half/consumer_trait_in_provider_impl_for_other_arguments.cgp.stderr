@@ -1,0 +1,41 @@
+error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
+  --> src/main.rs:38:6
+   |
+38 | impl CanShow<u8> {
+   |      ^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Shower<u8>` (not `impl CanShow<u8>`)
+
+error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
+  --> src/main.rs:43:13
+   |
+43 | impl<'a, T> CanShow<(Tag<u8>, &'a T)> {
+   |             ^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Shower<(Tag<u8>, &'a T)>` (not `impl CanShow<(Tag<u8>, &'a T)>`)
+
+error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
+  --> src/main.rs:48:6
+   |
+48 | impl CanShow<Number> {
+   |      ^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Shower<Number>` (not `impl CanShow<Number>`)
+
+error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
+  --> src/main.rs:83:6
+   |
+83 | impl CanShow<u8> {
+   |      ^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Shower<u8>` (not `impl CanShow<u8>`)
+
+error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
+  --> src/main.rs:89:6
+   |
+89 | impl CanShow<u16> {
+   |      ^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Shower<u16>` (not `impl CanShow<u16>`)
+
+For more information about this error, try `rustc --explain E0107`.
