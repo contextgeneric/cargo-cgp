@@ -1,0 +1,33 @@
+error[E0119]: [CGP-E010] conflicting wiring: `Shop` wires component `GreeterComponent` twice
+  --> src/main.rs:38:17
+   |
+34 | macro_rules! wire {
+...
+38 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^ conflicting implementation for `App<u16>`
+...
+53 |         GreeterComponent: GreetHello,
+   |         ---------------- first implementation here
+...
+58 | wire!(App<u16>);
+   | --------------- in this macro invocation
+
+error[E0119]: [CGP-E014] conflicting wiring: `Mall` redirects component `GreeterComponent` twice, to `@app.first` and to `@app.third`
+   --> src/main.rs:110:9
+    |
+ 94 |                 GreeterComponent => @app.$path,
+    |                 ---------------- first implementation here
+...
+110 |         GreeterComponent => @app.third,
+    |         ^^^^^^^^^^^^^^^^ conflicting implementation for `Mall`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<Symbol!("app"), PathCons<Symbol!("two"), _>>>` for type `Tower`
+   --> src/main.rs:131:10
+    |
+118 |                 $( @app.$key: GreetHello, )*
+    |                     -------- first implementation here
+...
+131 |         @app.two: GreetBye,
+    |          ^^^^^^^ conflicting implementation for `Tower`
+
+For more information about this error, try `rustc --explain E0119`.
