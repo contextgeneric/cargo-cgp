@@ -1,0 +1,185 @@
+error[E0277]: the trait bound `GreetWith<T>: IsProviderFor<GreetKey, __Context__>` is not satisfied
+  --> src/main.rs:38:16
+   |
+38 | #[cgp_impl(new GreetWith<T>)]
+   |                ^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreetKey, _, ()>` is not implemented for `GreetWith<T>`
+      but trait `IsProviderFor<GreeterComponent, _, ()>` is implemented for it
+  --> src/main.rs:39:1
+   |
+39 | / impl<T> Greeter {
+40 | |     fn greet(&self, #[implicit] name: &str) {
+41 | |         println!("{name}");
+42 | |     }
+43 | | }
+   | |_^
+   = help: for that trait implementation, expected `GreeterComponent`, found `GreetKey`
+note: required by a bound in `Greeter`
+  --> src/main.rs:18:1
+   |
+18 | / #[cgp_component {
+19 | |     name: GreetKey,
+20 | |     provider: Greeter,
+21 | | }]
+   | |__^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowAny: IsProviderFor<ShowKey, __Context__, Value>` is not satisfied
+  --> src/main.rs:54:16
+   |
+54 | #[cgp_impl(new ShowAny)]
+   |                ^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowKey, _, _>` is not implemented for `ShowAny`
+      but trait `IsProviderFor<ShowerComponent, _, _>` is implemented for it
+  --> src/main.rs:55:1
+   |
+55 | / impl<Value: Copy> Shower<Value> {
+56 | |     fn show(&self, _value: Value) {}
+57 | | }
+   | |_^
+   = help: for that trait implementation, expected `ShowerComponent`, found `ShowKey`
+note: required by a bound in `Shower`
+  --> src/main.rs:26:1
+   |
+26 | / #[cgp_component {
+27 | |     name: ShowKey,
+28 | |     provider: Shower,
+29 | | }]
+   | |__^ required by this bound in `Shower`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `GreetWith<u8>: IsProviderFor<GreetKey, App>` is not satisfied
+  --> src/main.rs:78:9
+   |
+78 |         GreetKey,
+   |         ^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreetKey, App>` is not implemented for `GreetWith<u8>`
+  --> src/main.rs:38:16
+   |
+38 | #[cgp_impl(new GreetWith<T>)]
+   |                ^^^^^^^^^
+help: the trait `IsProviderFor<GreeterComponent, __Context__>` is implemented for `GreetWith<T>`
+  --> src/main.rs:39:1
+   |
+39 | / impl<T> Greeter {
+40 | |     fn greet(&self, #[implicit] name: &str) {
+41 | |         println!("{name}");
+42 | |     }
+43 | | }
+   | |_^
+   = note: required for `App` to implement `CanUseComponent<GreetKey>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:76:1
+   |
+76 | / check_components! {
+77 | |     App {
+78 | |         GreetKey,
+79 | |         ShowKey: [u8, String],
+...  |
+86 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowAny: IsProviderFor<ShowKey, App, u8>` is not satisfied
+  --> src/main.rs:79:19
+   |
+79 |         ShowKey: [u8, String],
+   |                   ^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowKey, App, _>` is not implemented for `ShowAny`
+      but trait `IsProviderFor<ShowerComponent, App, _>` is implemented for it
+  --> src/main.rs:55:1
+   |
+55 | / impl<Value: Copy> Shower<Value> {
+56 | |     fn show(&self, _value: Value) {}
+57 | | }
+   | |_^
+   = help: for that trait implementation, expected `ShowerComponent`, found `ShowKey`
+   = note: required for `App` to implement `CanUseComponent<ShowKey, u8>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:76:1
+   |
+76 | / check_components! {
+77 | |     App {
+78 | |         GreetKey,
+79 | |         ShowKey: [u8, String],
+...  |
+86 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowAny: IsProviderFor<ShowKey, App, String>` is not satisfied
+  --> src/main.rs:79:23
+   |
+79 |         ShowKey: [u8, String],
+   |                       ^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowKey, App, String>` is not implemented for `ShowAny`
+  --> src/main.rs:54:16
+   |
+54 | #[cgp_impl(new ShowAny)]
+   |                ^^^^^^^
+help: the trait `IsProviderFor<ShowerComponent, __Context__, Value>` is implemented for `ShowAny`
+  --> src/main.rs:55:1
+   |
+55 | / impl<Value: Copy> Shower<Value> {
+56 | |     fn show(&self, _value: Value) {}
+57 | | }
+   | |_^
+   = note: required for `App` to implement `CanUseComponent<ShowKey, String>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:76:1
+   |
+76 | / check_components! {
+77 | |     App {
+78 | |         GreetKey,
+79 | |         ShowKey: [u8, String],
+...  |
+86 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `GreetWith<u8>: IsProviderFor<GreetKey, Shop>` is not satisfied
+  --> src/main.rs:84:9
+   |
+84 |         GreetKey,
+   |         ^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreetKey, Shop>` is not implemented for `GreetWith<u8>`
+  --> src/main.rs:38:16
+   |
+38 | #[cgp_impl(new GreetWith<T>)]
+   |                ^^^^^^^^^
+help: the trait `IsProviderFor<GreeterComponent, __Context__>` is implemented for `GreetWith<T>`
+  --> src/main.rs:39:1
+   |
+39 | / impl<T> Greeter {
+40 | |     fn greet(&self, #[implicit] name: &str) {
+41 | |         println!("{name}");
+42 | |     }
+43 | | }
+   | |_^
+note: required for `GreetTwice<GreetWith<u8>>` to implement `IsProviderFor<GreetKey, Shop>`
+  --> src/main.rs:45:1
+   |
+45 | #[cgp_impl(new GreetTwice<Inner>: GreetKey)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Shop` to implement `CanUseComponent<GreetKey>`
+note: required by a bound in `__CheckShop`
+  --> src/main.rs:76:1
+   |
+76 | / check_components! {
+77 | |     App {
+78 | |         GreetKey,
+79 | |         ShowKey: [u8, String],
+...  |
+82 | |     #[check_trait(__CheckShop)]
+...  |
+86 | | }
+   | |_^ required by this bound in `__CheckShop`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
