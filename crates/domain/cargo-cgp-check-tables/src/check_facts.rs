@@ -116,3 +116,17 @@ pub trait CanRecognizeTableCheck {
     /// not count.
     fn is_table_check(&self, impl_did: DefId) -> bool;
 }
+
+/// Telling whether the wiring of an entry conflicts with itself.
+#[cgp_component(RepeatedWiringRecognizer)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanRecognizeRepeatedWiring {
+    /// Whether two entries of this crate at least wire the component that the check impl `impl_did`
+    /// checks, for the context that it checks. Keys and contexts count when some types make them
+    /// equal, as `KeyedComponent<I>` and `KeyedComponent<u8>` are for one `I`. The compiler rejects
+    /// such entries, so the wiring has an error of its own.
+    ///
+    /// An entry for every key, such as one that joins a namespace, does not count. An impl that is
+    /// no check gives `false`.
+    fn is_wired_twice(&self, impl_did: DefId) -> bool;
+}

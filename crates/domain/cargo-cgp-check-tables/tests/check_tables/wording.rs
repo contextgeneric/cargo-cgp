@@ -13,35 +13,57 @@ use cargo_cgp_check_tables::{
 };
 
 // Property: a conflict names the entry as the table wrote it and the context, and says what it is
-//   with. The `help` names two entries only where the table has two.
+//   with. The `help` names two entries only where the table has two, and the attribute where the
+//   table repeats a parameter there.
 #[test]
 fn a_conflict_of_a_check_names_its_kind() {
-    for (conflict, header, help) in [
+    let repeated = |times| CheckConflict::Repeated { times };
+    let overlap = "[CGP-E015] the check of `ShowerComponent: u32` for `App` overlaps another one";
+    let either = "remove `ShowerComponent: u32`, or the check that it overlaps";
+    let by_hand = "[CGP-E015] the check of `ShowerComponent: u32` for `App` conflicts with an impl \
+                   that the program writes";
+    let checked = CheckForm::CheckComponents;
+    let wired = CheckForm::DelegateAndCheckComponents;
+    for (form, conflict, header, help) in [
         (
-            CheckConflict::Repeated { times: 2 },
+            &checked,
+            repeated(2),
             "[CGP-E015] `check_components!` checks `ShowerComponent: u32` twice for `App`",
             "remove one of the two `ShowerComponent: u32` entries",
         ),
         (
-            CheckConflict::Repeated { times: 3 },
+            &checked,
+            repeated(3),
             "[CGP-E015] `check_components!` checks `ShowerComponent: u32` 3 times for `App`",
             "remove all but one of the 3 `ShowerComponent: u32` entries",
         ),
         (
-            CheckConflict::Overlapping,
-            "[CGP-E015] the check of `ShowerComponent: u32` for `App` overlaps another one",
-            "remove `ShowerComponent: u32`, or the check that it overlaps",
+            &wired,
+            repeated(2),
+            "[CGP-E015] `delegate_and_check_components!` checks `ShowerComponent: u32` twice for \
+             `App`",
+            "name each parameter once in `#[check_params(...)]`",
+        ),
+        (&checked, CheckConflict::Overlapping, overlap, either),
+        (&wired, CheckConflict::Overlapping, overlap, either),
+        (
+            &checked,
+            CheckConflict::ImplByHand,
+            by_hand,
+            "remove that impl, since `check_components!` writes each impl of its check trait",
         ),
         (
+            &wired,
             CheckConflict::ImplByHand,
-            "[CGP-E015] the check of `ShowerComponent: u32` for `App` conflicts with an impl that \
-             the program writes",
-            "remove that impl, since `check_components!` writes each impl of its check trait",
+            by_hand,
+            "remove that impl, since `delegate_and_check_components!` writes each impl of its \
+             check trait",
         ),
     ] {
         let mistake = DuplicateCheck {
             context: "App".to_owned(),
             entry: "ShowerComponent: u32".to_owned(),
+            form: form.clone(),
             conflict,
         };
         assert_eq!(plan_duplicate_check(&mistake), header);

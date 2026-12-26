@@ -5,7 +5,8 @@ use cargo_cgp_check_tables::{
     CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
     CheckImplReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
     ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
-    TableCheckRecognizer, TableCheckRecognizerComponent,
+    RepeatedWiringRecognizer, RepeatedWiringRecognizerComponent, TableCheckRecognizer,
+    TableCheckRecognizerComponent,
 };
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
@@ -59,6 +60,8 @@ pub struct CheckCx {
     pub placed: Vec<PlacedImpl>,
     /// The impls at [`EARLIER`], in the order of the program.
     pub earlier: Vec<PlacedImpl>,
+    /// The impls of the checks whose entry is wired twice, by their names.
+    pub wired_twice: Vec<&'static str>,
 }
 
 /// The check of `component` at `params` on `context`, by an impl of the name `impl_did` that a
@@ -104,6 +107,7 @@ pub fn unit_check(passing: &[&'static str]) -> CheckCx {
         entry_text: Some("ShowerComponent"),
         placed: Vec::new(),
         earlier: Vec::new(),
+        wired_twice: Vec::new(),
     }
 }
 
@@ -282,6 +286,14 @@ impl TableCheckRecognizer {
     }
 }
 
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl RepeatedWiringRecognizer {
+    fn is_wired_twice(&self, #[implicit] wired_twice: &Vec<&'static str>, impl_did: DefId) -> bool {
+        wired_twice.contains(&impl_did)
+    }
+}
+
 /// Prints the whole path, which the other printer leaves out.
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasTyType.{Ty = &'static str})]
@@ -308,6 +320,7 @@ delegate_components! {
             LocalImplListerComponent,
             CheckImplReaderComponent,
             TableCheckRecognizerComponent,
+            RepeatedWiringRecognizerComponent,
             LifetimeTyPrinterComponent,
         ]: AnswerFromProgram,
     }

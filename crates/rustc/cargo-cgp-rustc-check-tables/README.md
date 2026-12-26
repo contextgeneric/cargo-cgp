@@ -42,7 +42,8 @@ resolves names.
 
 The decisions are in the crate `cargo-cgp-check-tables`, which uses no compiler. It asks its context
 for each fact, and the providers of this crate answer. They find the check that an entry stands for,
-tell it from one that the program writes itself, and tell whether its component takes parameters.
+tell it from one that the program writes itself, and tell whether its component takes parameters and
+whether its entry is wired twice.
 When an entry leaves these out, `MatchProviderImpls` lists those at which the check would pass.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that

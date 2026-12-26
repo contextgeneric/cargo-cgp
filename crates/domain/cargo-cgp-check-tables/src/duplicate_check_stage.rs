@@ -12,7 +12,7 @@ use crate::{CheckMistake, ClassifyDuplicateCheck, ReportCheckMistake, named_conf
 
 /// Reports the check of an entry that conflicts with another impl of its check trait, from the
 /// `E0119` between the two: its own repeat, the check of an entry that overlaps it, or an impl that
-/// the program writes. One that `delegate_and_check_components!` wrote is dropped, since the wiring
+/// the program writes. One on an entry that is wired twice as well is dropped, since the wiring
 /// conflict states the mistake. One on a check that the program writes itself is left.
 #[cgp_impl(new DuplicateCheckStage)]
 #[uses(ReportCheckMistake, CanReadDiagnostic, CanReadSpans)]

@@ -5,7 +5,8 @@
 
 use cargo_cgp_check_tables::{
     CanFindCheckImpls as _, CanListPassingParams as _, CanReadCheckImpl as _,
-    CanRecognizeParameterizedComponent as _, CanRecognizeTableCheck as _, CheckForm, CheckImpl,
+    CanRecognizeParameterizedComponent as _, CanRecognizeRepeatedWiring as _,
+    CanRecognizeTableCheck as _, CheckForm, CheckImpl,
 };
 use cargo_cgp_facts::{CanPrintTyByOwnName as _, CanReadSourceText as _};
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
@@ -586,6 +587,92 @@ fn a_check_counts_the_entries_for_its_types() {
                 counts.iter().all(|&count| count == expected),
                 "`{table}`: {counts:?}"
             );
+        });
+    }
+}
+
+// Property: an entry is wired twice when another entry has a key and a context that some types make
+//   equal to its own, in whatever table, and also where the check names the narrower one. An entry
+//   for every key does not count, and neither does one for another key or another context.
+// Reaches: `with_resolved_tcx` runs the check on programs whose wiring the compiler rejects.
+#[test]
+fn an_entry_is_wired_twice_by_entries_that_overlap() {
+    let program = format!(
+        "use cgp::prelude::*;\n{SHOWER}\
+         #[cgp_component {{ name: KeyedComponent<I>, provider: Keyed }}]\n\
+         pub trait CanKey<I> {{ fn key(&self, value: &I); }}\n\
+         #[cgp_impl(new KeyAny: KeyedComponent<I>)]\n\
+         impl<I> Keyed<I> {{ fn key(&self, _value: &I) {{}} }}\n\
+         pub type Alias = ShowerComponent;\n\
+         pub struct App;\n\
+         pub struct Shop<T>(pub T);\n"
+    );
+    for (tables, check_trait, expected) in [
+        (
+            "delegate_and_check_components! { App { ShowerComponent: ShowSome } }",
+            "__CanUseApp",
+            false,
+        ),
+        (
+            "delegate_and_check_components! { App { #[check_params((), ())] ShowerComponent: ShowSome } }",
+            "__CanUseApp",
+            false,
+        ),
+        (
+            "delegate_and_check_components! { App { ShowerComponent: ShowSome, ShowerComponent: ShowSome } }",
+            "__CanUseApp",
+            true,
+        ),
+        (
+            "delegate_and_check_components! { App { ShowerComponent: ShowSome } }\n\
+             delegate_components! { App { Alias: ShowSome } }",
+            "__CanUseApp",
+            true,
+        ),
+        (
+            "delegate_and_check_components! { App { #[check_params(u8)] KeyedComponent<u8>: KeyAny } }\n\
+             delegate_components! { App { <I> KeyedComponent<I>: KeyAny } }",
+            "__CanUseApp",
+            true,
+        ),
+        (
+            "delegate_and_check_components! { App { #[check_params(I)] <I> KeyedComponent<I>: KeyAny } }\n\
+             delegate_components! { App { KeyedComponent<u8>: KeyAny } }",
+            "__CanUseApp",
+            true,
+        ),
+        (
+            "delegate_and_check_components! { App { #[check_params(u8)] KeyedComponent<u8>: KeyAny } }\n\
+             delegate_components! { App { KeyedComponent<u16>: KeyAny } }",
+            "__CanUseApp",
+            false,
+        ),
+        (
+            "delegate_and_check_components! { <T> Shop<T> { ShowerComponent: ShowSome } }\n\
+             delegate_components! { Shop<u8> { ShowerComponent: ShowSome } }",
+            "__CanUseShop",
+            true,
+        ),
+        (
+            "delegate_and_check_components! { Shop<u8> { ShowerComponent: ShowSome } }\n\
+             delegate_components! { Shop<u16> { ShowerComponent: ShowSome } }\n\
+             delegate_components! { App { ShowerComponent: ShowSome } }",
+            "__CanUseShop",
+            false,
+        ),
+        (
+            "delegate_and_check_components! { App { ShowerComponent: ShowSome } }\n\
+             impl<Key: Copy> cgp::core::component::DelegateComponent<Key> for App {\n\
+                 type Delegate = ShowSome;\n\
+             }",
+            "__CanUseApp",
+            false,
+        ),
+    ] {
+        with_resolved_tcx(&format!("{program}{tables}"), |tcx| {
+            let cx = ReaderCx { tcx };
+            let check = impl_of(cx, check_trait);
+            assert_eq!(cx.is_wired_twice(check), expected, "`{tables}`");
         });
     }
 }

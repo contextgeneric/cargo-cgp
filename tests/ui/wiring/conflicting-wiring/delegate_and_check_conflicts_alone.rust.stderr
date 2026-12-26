@@ -1,0 +1,43 @@
+error[E0119]: conflicting implementations of trait `__CanUseApp<ShowerComponent, u8>` for type `App`
+  --> src/main.rs:43:1
+   |
+43 | / delegate_and_check_components! {
+44 | |     App {
+45 | |         #[check_params(u8, u8)]
+46 | |         ShowerComponent: ShowNothing,
+   | |                       ^
+   | |                       |
+   | |_______________________first implementation here
+   |                         conflicting implementation for `App`
+   |
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CanUseShop<ShowerComponent, u8>` for type `Shop<u8>`
+  --> src/main.rs:53:1
+   |
+53 | / delegate_and_check_components! {
+54 | |     <T> Shop<T> {
+55 | |         #[check_params(T, u8)]
+56 | |         ShowerComponent: ShowNothing,
+   | |                       ^
+   | |                       |
+   | |_______________________first implementation here
+   |                         conflicting implementation for `Shop<u8>`
+   |
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `CheckMall<GreeterComponent, ()>` for type `Mall`
+  --> src/main.rs:62:1
+   |
+62 | / delegate_and_check_components! {
+63 | |     #[check_trait(CheckMall)]
+64 | |     Mall {
+65 | |         GreeterComponent: GreetHello,
+   | |________________________^ conflicting implementation for `Mall`
+...
+70 |   impl CheckMall<GreeterComponent, ()> for Mall {}
+   |   --------------------------------------------- first implementation here
+   |
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.

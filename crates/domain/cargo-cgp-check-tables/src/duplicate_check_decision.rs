@@ -11,8 +11,8 @@ use cargo_cgp_signals::{conflicting_trait_in_text, conflicting_type_in_text};
 use cgp::prelude::*;
 
 use crate::{
-    CanReadCheckImpl, CanRecognizeTableCheck, CheckConflict, CheckForm, CheckImpl, DuplicateCheck,
-    HasCheckImplType,
+    CanReadCheckImpl, CanRecognizeRepeatedWiring, CanRecognizeTableCheck, CheckConflict, CheckForm,
+    CheckImpl, DuplicateCheck, HasCheckImplType,
 };
 
 /// What the message of an `E0119` says of the two conflicting impls, each part as the compiler
@@ -84,10 +84,12 @@ impl ContextFit {
 /// That check gives one of these answers:
 ///
 /// - A check that no table gives is left. No table is then at fault.
-/// - A check of a `delegate_and_check_components!` table is dropped. The entry also wires its key
-///   twice, so the error restates the conflict of the wiring, which has its own.
-/// - Any other check is the mistake. A table whose macro is imported under another name reads as
-///   one of `check_components!`.
+/// - A check of a `delegate_and_check_components!` table whose entry is wired twice is dropped. The
+///   error restates the conflict of the wiring, which has its own.
+/// - Any other check is the mistake. A check of such a table can conflict while its entry is wired
+///   once, as one whose `#[check_params(...)]` names a parameter twice does, and nothing else
+///   reports that. A table whose macro is imported under another name reads as one of
+///   `check_components!`.
 ///
 /// Postcondition: the mistake holds [`CheckConflict::ImplByHand`] exactly when an impl of a check
 /// trait that no check macro of CGP's wrote stands at `other`, also for an entry that is repeated
@@ -99,6 +101,7 @@ impl ContextFit {
     CanListLocalImpls,
     CanReadCheckImpl,
     CanRecognizeTableCheck,
+    CanRecognizeRepeatedWiring,
     CanPrintTyWithLifetimes
 )]
 #[use_type(HasSpanType.Span, HasLocalImplType.{open LocalImpl}, HasCheckImplType.{open CheckImpl})]
@@ -136,7 +139,8 @@ pub fn classify_duplicate_check(
     if !self.is_table_check(check.impl_did) {
         return None;
     }
-    if check.form == Some(CheckForm::DelegateAndCheckComponents) {
+    let form = check.form.unwrap_or(CheckForm::CheckComponents);
+    if form == CheckForm::DelegateAndCheckComponents && self.is_wired_twice(check.impl_did) {
         return Some(Claim::Drop);
     }
     let component = self.print_ty_with_lifetimes(check.component);
@@ -159,6 +163,7 @@ pub fn classify_duplicate_check(
     Some(Claim::Take(DuplicateCheck {
         context: self.print_ty_with_lifetimes(check.context),
         entry,
+        form,
         conflict,
     }))
 }

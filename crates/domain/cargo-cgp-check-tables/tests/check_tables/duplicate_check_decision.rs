@@ -35,6 +35,7 @@ fn mistake(context: &str, entry: &str) -> Option<Claim<DuplicateCheck>> {
     Some(Claim::Take(DuplicateCheck {
         context: context.to_owned(),
         entry: entry.to_owned(),
+        form: CheckForm::CheckComponents,
         conflict: CheckConflict::Repeated { times: 2 },
     }))
 }
@@ -142,35 +143,53 @@ fn an_entry_is_named_with_its_parameters() {
     }
 }
 
-// Property: a check is the mistake exactly when a check macro of CGP's wrote it and it is not known
-//   as one of `delegate_and_check_components!`, whose is dropped. One of the program's own is left.
+// Property: a check of the program's own is left. One of a table is the mistake, with the macro of
+//   its table, unless a `delegate_and_check_components!` table wires its entry twice, which drops
+//   it.
 // Concern: a check trait that the program writes can be a check of the same context, so its
 //   conflict would blame a table that the program lacks.
 // Handled: who wrote the impl is asked first, whatever form its trait reads as.
+// Concern: the checks of such a table can conflict while the wiring does not, so a drop would leave
+//   the build to fail without an error.
+// Handled: the check is dropped only for an entry that is wired twice.
 #[test]
 fn who_wrote_a_check_decides_its_conflict() {
-    for (is_of_table, form, expected) in [
+    let taken = |form| {
+        Some(Claim::Take(DuplicateCheck {
+            context: "App".to_owned(),
+            entry: "GreeterComponent".to_owned(),
+            form,
+            conflict: CheckConflict::Repeated { times: 2 },
+        }))
+    };
+    let checked = || Some(CheckForm::CheckComponents);
+    let wired = || Some(CheckForm::DelegateAndCheckComponents);
+    for (is_of_table, form, is_wired_twice, expected) in [
+        (true, checked(), false, taken(CheckForm::CheckComponents)),
+        // The table that wires the entry twice is another one, whose own error stays.
+        (true, checked(), true, taken(CheckForm::CheckComponents)),
+        (true, wired(), true, Some(Claim::Drop)),
         (
             true,
-            Some(CheckForm::CheckComponents),
-            mistake("App", "GreeterComponent"),
-        ),
-        (
-            true,
-            Some(CheckForm::DelegateAndCheckComponents),
-            Some(Claim::Drop),
+            wired(),
+            false,
+            taken(CheckForm::DelegateAndCheckComponents),
         ),
         // A macro under another name has no form.
-        (true, None, mistake("App", "GreeterComponent")),
-        (false, Some(CheckForm::CheckComponents), None),
-        (false, Some(CheckForm::DelegateAndCheckComponents), None),
-        (false, None, None),
+        (true, None, true, taken(CheckForm::CheckComponents)),
+        (false, checked(), true, None),
+        (false, wired(), true, None),
+        (false, None, true, None),
     ] {
-        let why = format!("of a table: {is_of_table}, form: {form:?}");
+        let why = format!("of a table: {is_of_table}, form: {form:?}, twice: {is_wired_twice}");
         let mut found = repeated();
         found.is_of_table = is_of_table;
         found.check.as_mut().expect("a check").form = form;
-        let claim = program(vec![found]).classify_duplicate_check(CONFLICT, None, UNNAMED);
+        let mut program = program(vec![found]);
+        if is_wired_twice {
+            program.wired_twice.push("later");
+        }
+        let claim = program.classify_duplicate_check(CONFLICT, None, UNNAMED);
         assert_eq!(claim, expected, "{why}");
     }
 }

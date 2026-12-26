@@ -14,7 +14,7 @@ fixes: an entry whose check conflicts with another one, two tables whose check t
 an entry that leaves out the parameters of its component, and an entry that names no component:
 
 ```rust
-use cargo_cgp_check_tables::{CheckConflict, DuplicateCheck, PlanDuplicateCheck};
+use cargo_cgp_check_tables::{CheckConflict, CheckForm, DuplicateCheck, PlanDuplicateCheck};
 use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
 use cgp::prelude::*;
 
@@ -30,6 +30,7 @@ delegate_components! {
 let mistake = DuplicateCheck {
     context: "App".to_owned(),
     entry: "GreeterComponent".to_owned(),
+    form: CheckForm::CheckComponents,
     conflict: CheckConflict::Repeated { times: 2 },
 };
 let plan = App.plan_class(&mistake);
@@ -50,12 +51,15 @@ The crate also decides which of these mistakes a compiler error is about. `Dupli
 takes the errors on conflicting impls, and `DuplicateCheckTraitStage` those on a repeated name.
 `CheckAtUnitParametersStage` and `CheckOfNonComponentStage` take those on a requirement that does
 not hold. Each reads the code of an error, and then asks about the program: which macro wrote a
-definition, which checks stand at the place of an error, and at which parameters a check would pass.
-A test can answer that from lists, since neither the questions nor the answers name a compiler type.
+definition, which checks stand at the place of an error, whether an entry is wired twice, and at
+which parameters a check would pass. A test can answer that from lists, since neither the questions
+nor the answers name a compiler type.
 
-An entry checked twice in a `delegate_and_check_components!` table is also wired twice. Its
+An entry listed twice in a `delegate_and_check_components!` table is also wired twice. Its
 conflicting checks only repeat that mistake, so `DuplicateCheckStage` drops the error on them. It
-leaves a conflict between checks that the program writes itself, since no table is at fault there.
+reports the conflict where the entry is wired once, as when one attribute names a parameter twice.
+It leaves a conflict between checks that the program writes itself, since no table is at fault
+there.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

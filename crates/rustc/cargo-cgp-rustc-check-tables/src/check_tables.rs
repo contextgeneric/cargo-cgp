@@ -6,18 +6,18 @@ use cargo_cgp_check_tables::{
     CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
     CheckImplReaderComponent, CheckMacroReader, CheckMacroReaderComponent, HasCheckImplType,
     ParameterizedComponentRecognizer, ParameterizedComponentRecognizerComponent,
-    PassingParamsLister, PassingParamsListerComponent, TableCheckRecognizer,
-    TableCheckRecognizerComponent,
+    PassingParamsLister, PassingParamsListerComponent, RepeatedWiringRecognizer,
+    RepeatedWiringRecognizerComponent, TableCheckRecognizer, TableCheckRecognizerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CHECK_COMPONENTS_MACRO, DELEGATE_AND_CHECK_COMPONENTS_MACRO,
-    IS_PROVIDER_FOR_TRAIT,
+    DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
 };
 use cargo_cgp_macro_names::invokes_macro;
 use cargo_cgp_rustc_check_impls::{can_use_component_supertrait, check_impls_at};
 use cargo_cgp_rustc_components::marker_to_consumer;
-use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait};
+use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait, trait_ref_outside_binder};
 use cargo_cgp_rustc_macro_impls::is_from_macro_of_cgp;
 use cargo_cgp_rustc_solver::fresh_impl_ref;
 use cgp::prelude::*;
@@ -118,6 +118,60 @@ fn is_table_check(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
             CHECK_COMPONENTS_MACRO | DELEGATE_AND_CHECK_COMPONENTS_MACRO
         )
     })
+}
+
+/// Unifies the check with the key and the context of each entry.
+#[cgp_impl(new CountEntriesOfCheck)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> RepeatedWiringRecognizer {
+    fn is_wired_twice(&self, impl_did: DefId) -> bool {
+        is_wired_twice(self.tcx(), impl_did)
+    }
+}
+
+/// Whether two `DelegateComponent` impls of the crate at least fit the component and the context of
+/// the check impl `check_did`, with the parameters of all three open. One whose key is a bare
+/// parameter is passed over.
+fn is_wired_twice(tcx: TyCtxt<'_>, check_did: DefId) -> bool {
+    let Some(supertrait) = can_use_component_supertrait(tcx, tcx.impl_trait_id(check_did)) else {
+        return false;
+    };
+    let Some(delegate_component) =
+        find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)
+    else {
+        return false;
+    };
+    let cause = ObligationCause::dummy();
+    let wires_check = |entry_did: DefId| {
+        let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+        let ocx = ObligationCtxt::new(&infcx);
+        let (_, check_ref) = fresh_impl_ref(&infcx, check_did);
+        let asserted = supertrait.instantiate_supertrait(tcx, ty::Binder::dummy(check_ref));
+        let Some(can_use) = asserted.as_trait_clause() else {
+            return false;
+        };
+        let can_use = trait_ref_outside_binder(tcx, can_use);
+        // `DelegateComponent<Key>`, with args `[Table, Key]`.
+        let (_, entry_ref) = fresh_impl_ref(&infcx, entry_did);
+        let param_env = ty::ParamEnv::empty();
+        !entry_ref.args.type_at(1).is_ty_var()
+            && ocx
+                .eq(&cause, param_env, entry_ref.self_ty(), can_use.self_ty())
+                .is_ok()
+            && ocx
+                .eq(
+                    &cause,
+                    param_env,
+                    entry_ref.args.type_at(1),
+                    can_use.args.type_at(1),
+                )
+                .is_ok()
+    };
+    let entries = tcx
+        .all_impls(delegate_component)
+        .filter(|entry_did| entry_did.is_local() && wires_check(*entry_did));
+    entries.take(2).count() == 2
 }
 
 /// Counts the generics of the consumer trait, whose first is the context.

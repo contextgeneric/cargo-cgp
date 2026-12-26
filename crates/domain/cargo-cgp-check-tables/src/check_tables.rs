@@ -37,6 +37,8 @@ pub struct DuplicateCheck {
     pub context: String,
     /// The entry, in the form of a table, with each type as the compiler prints it.
     pub entry: String,
+    /// The macro of the table.
+    pub form: CheckForm,
     /// What the check conflicts with.
     pub conflict: CheckConflict,
 }
@@ -46,7 +48,7 @@ pub struct DuplicateCheck {
 pub enum CheckConflict {
     /// Its own repeat.
     Repeated {
-        /// How many times the table lists the entry, two at least.
+        /// How many times the table asks for the check, two at least.
         times: usize,
     },
     /// The check of another entry, which covers some of the same types, as that of
@@ -136,6 +138,7 @@ pub fn plan_duplicate_check(mistake: &DuplicateCheck) -> String {
     let DuplicateCheck {
         context,
         entry,
+        form,
         conflict,
     } = mistake;
     let count = match conflict {
@@ -152,26 +155,36 @@ pub fn plan_duplicate_check(mistake: &DuplicateCheck) -> String {
         CheckConflict::Repeated { times: 0..=2 } => "twice".to_owned(),
         CheckConflict::Repeated { times } => format!("{times} times"),
     };
-    format!("[{DUPLICATE_CHECK}] `check_components!` checks `{entry}` {count} for `{context}`")
+    let table = form.macro_name();
+    format!("[{DUPLICATE_CHECK}] `{table}` checks `{entry}` {count} for `{context}`")
 }
 
 /// The `help` naming the fix for the check of an entry that conflicts with another one.
 pub fn duplicate_check_help(mistake: &DuplicateCheck) -> String {
     let DuplicateCheck {
-        entry, conflict, ..
+        entry,
+        form,
+        conflict,
+        ..
     } = mistake;
-    match conflict {
-        CheckConflict::Repeated { times: 0..=2 } => {
+    match (conflict, form) {
+        // An entry that this macro reads twice is wired twice, so the repeat is in one attribute.
+        (CheckConflict::Repeated { .. }, CheckForm::DelegateAndCheckComponents) => {
+            "name each parameter once in `#[check_params(...)]`".to_owned()
+        }
+        (CheckConflict::Repeated { times: 0..=2 }, CheckForm::CheckComponents) => {
             format!("remove one of the two `{entry}` entries")
         }
-        CheckConflict::Repeated { times } => {
+        (CheckConflict::Repeated { times }, CheckForm::CheckComponents) => {
             format!("remove all but one of the {times} `{entry}` entries")
         }
-        CheckConflict::Overlapping => format!("remove `{entry}`, or the check that it overlaps"),
-        CheckConflict::ImplByHand => {
-            "remove that impl, since `check_components!` writes each impl of its check trait"
-                .to_owned()
+        (CheckConflict::Overlapping, _) => {
+            format!("remove `{entry}`, or the check that it overlaps")
         }
+        (CheckConflict::ImplByHand, form) => format!(
+            "remove that impl, since `{}` writes each impl of its check trait",
+            form.macro_name()
+        ),
     }
 }
 

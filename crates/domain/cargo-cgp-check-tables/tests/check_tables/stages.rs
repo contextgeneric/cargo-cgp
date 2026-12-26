@@ -59,6 +59,7 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
                 is_of_table: false,
                 ..table_check("by hand", "App", "GreeterComponent", None)
             }],
+            wired_twice: vec!["later"],
             keys: self.keys.clone(),
             parameterized: self.keys.clone(),
             ..unit_check(&["String"])

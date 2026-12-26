@@ -14,6 +14,6 @@ extern crate rustc_trait_selection;
 mod check_tables;
 
 pub use check_tables::{
-    CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckMacroOfExpansion,
-    ReadCheckSupertrait, RecognizeCheckMacroDefinition, check_macro_at,
+    CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy, MatchProviderImpls,
+    ReadCheckMacroOfExpansion, ReadCheckSupertrait, RecognizeCheckMacroDefinition, check_macro_at,
 };
