@@ -14,7 +14,7 @@ use cargo_cgp_data::{
 };
 use cargo_cgp_dispatch::FieldlessVariant;
 use cargo_cgp_errors::{ErrorKindFix, ErrorRoute, FormatTrait};
-use cargo_cgp_fields::{CopiedFieldFix, FieldFix, FieldTypeMismatch, UnderivedFields};
+use cargo_cgp_fields::{CopiedFieldFix, FieldFix, FieldTypeMismatch, ReadSource, UnderivedFields};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_providers::{
     Adapter, CoreProviderHint, NotAProviderFix, ProvidedComponent, ProviderForOtherArguments,
@@ -314,13 +314,22 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
         (
             "CopiedFieldNotCopy",
             // The borrowed form follows from the field's type, so every route gives the same one.
-            [[true, false].map(|clone| {
-                Facts::Copied(CopiedFieldFix {
-                    borrow: BorrowShape::Str,
-                    clone,
+            [(false, Some(ReadSource::Context)), (true, None)]
+                .map(|(clone, source)| {
+                    let borrow = BorrowShape::Str;
+                    let all = CopiedFieldFix {
+                        borrow,
+                        clone: true,
+                        source: Some(ReadSource::Context),
+                    };
+                    let other = CopiedFieldFix {
+                        borrow,
+                        clone,
+                        source,
+                    };
+                    [Facts::Copied(all), Facts::Copied(other)]
                 })
-            })]
-            .into(),
+                .into(),
         ),
         (
             "SourceWithoutErrorKind",

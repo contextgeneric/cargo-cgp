@@ -2,7 +2,9 @@
 //!
 //! `#[implicit(in request)] name: String` reads the field from `request` through `CopyField`,
 //! whose `ValueGetter` impl requires the field's type to be `Copy`. The context `App` has a `name`
-//! of its own, so a fix that leaves `in request` out compiles and reads the wrong field.
+//! of its own, so a clone without the `in` would compile and read the wrong field. The help
+//! therefore keeps the `in`, and leaves the name of the argument open, since the error has only
+//! its type.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 

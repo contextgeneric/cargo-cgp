@@ -34,7 +34,8 @@ const SHOP: &str = "use cgp::core::component::UseContext;\n\
 /// An owned read of the field `name` of `App`, as its getter's obligation.
 const READ: &str = "CopyField<UseContext>, App, Symbol!(\"name\")";
 
-/// The cause that the obligation `node` of a getter states, where the requirements `failing` fail.
+/// The cause that the obligation `node` of a getter states, where the requirements `failing` fail
+/// and no impl is known to ask for the read.
 fn copied_field_leaf<'tcx>(
     tcx: TyCtxt<'tcx>,
     node: ty::TraitRef<'tcx>,
@@ -42,7 +43,7 @@ fn copied_field_leaf<'tcx>(
 ) -> Option<Leaf> {
     let cache = RustcCache::default();
     let cx = RustcCx { tcx, cache: &cache };
-    let cause = cx.copied_field_not_copy(node, failing)?;
+    let cause = cx.copied_field_not_copy(node, None, failing)?;
     Some(Leaf::CopiedFieldNotCopy(cause))
 }
 
@@ -81,7 +82,11 @@ fn not_copy(field: &str, field_ty: &str, borrow: BorrowShape, clone: bool) -> Op
         field: field.to_owned(),
         owner: "App".to_owned(),
         field_ty: field_ty.to_owned(),
-        fix: CopiedFieldFix { borrow, clone },
+        fix: CopiedFieldFix {
+            borrow,
+            clone,
+            source: None,
+        },
     }))
 }
 

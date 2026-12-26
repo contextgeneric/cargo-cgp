@@ -9,7 +9,9 @@ use cargo_cgp_data::{
 };
 use cargo_cgp_dispatch::{PayloadFix, PayloadWithoutTrait};
 use cargo_cgp_errors::{ErrorKindFix, ErrorRoute, FormatTrait, SourceWithoutErrorKind};
-use cargo_cgp_fields::{CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue};
+use cargo_cgp_fields::{
+    CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue, ReadSource,
+};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_partial::PartialKind;
 use cargo_cgp_providers::{
@@ -227,6 +229,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
             CopiedFieldFix {
                 borrow: BorrowShape::Str,
                 clone: true,
+                source: Some(ReadSource::Context),
             },
         ),
         with_and_without(

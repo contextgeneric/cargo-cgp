@@ -4,7 +4,7 @@
 //!
 //! `name` is read from `request`, so the bound is on the type parameter `Request` of the generated
 //! trait, and not on the context `App`. The call fails for `LoginRequest`, whose `name` is a
-//! `String`.
+//! `String`. The help keeps the `in` of the attribute, since `App` has no such field.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

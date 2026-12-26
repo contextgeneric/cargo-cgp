@@ -2,13 +2,16 @@
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_facts::{
-    BorrowShapeReader, BorrowShapeReaderComponent, CanPrintTy, DefIdTypeProviderComponent,
-    FieldBound, FieldBoundReader, FieldBoundReaderComponent, HasDefIdType, HasFieldBoundType,
-    HasObligationType, HasTraitRefType, HasTyType, MemberNamer, MemberNamerComponent,
-    ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent, ProjectionResolver,
-    ProjectionResolverComponent, SimilarFieldFinder, SimilarFieldFinderComponent, SymbolDecoder,
-    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
-    TyRenderer, TyRendererComponent, TyTypeProviderComponent,
+    BorrowShapeReader, BorrowShapeReaderComponent, BoundParts, BoundPartsReader,
+    BoundPartsReaderComponent, CanPrintTy, ComponentKeyReader, ComponentKeyReaderComponent,
+    DefIdTypeProviderComponent, FieldBound, FieldBoundReader, FieldBoundReaderComponent,
+    HasBoundPartsType, HasDefIdType, HasFieldBoundType, HasObligationType, HasTraitRefType,
+    HasTyType, MemberNamer, MemberNamerComponent, ObligationTypeProviderComponent, OwnerImplFinder,
+    OwnerImplFinderComponent, ProjectionResolver, ProjectionResolverComponent,
+    ProviderContextReader, ProviderContextReaderComponent, SimilarFieldFinder,
+    SimilarFieldFinderComponent, SymbolDecoder, SymbolDecoderComponent,
+    TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
+    TyTypeProviderComponent,
 };
 use cargo_cgp_fields::{
     CanReadFieldType, CloneChecker, CloneCheckerComponent, CopiedTypeReader,
@@ -37,7 +40,8 @@ pub enum TestTy {
 }
 
 /// An obligation of a test's program: a type, a trait, and an argument of the trait. The obligation
-/// of a getter has the type that it reads, and the tag for its argument.
+/// of a getter has the type that it reads, and the tag for its argument. That of a provider trait
+/// has the context that the provider serves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TestBound {
     pub ty: TestTy,
@@ -68,6 +72,8 @@ pub struct TestFactCx {
     pub open: Vec<TestTy>,
     /// The types that implement `Clone`.
     pub cloneable: Vec<TestTy>,
+    /// The provider traits.
+    pub provider_traits: Vec<&'static str>,
 }
 
 /// Answers each fact from the values above.
@@ -317,6 +323,44 @@ impl TyRenderer {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasBoundPartsType.{open BoundParts},
+)]
+impl BoundPartsReader {
+    fn bound_parts(&self, bound: TraitRef) -> BoundParts {
+        BoundParts {
+            trait_did: bound.trait_name,
+            owner: bound.ty,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl ComponentKeyReader {
+    fn component_key_of(
+        &self,
+        #[implicit] provider_traits: &Vec<&'static str>,
+        trait_did: DefId,
+    ) -> Option<Ty> {
+        provider_traits
+            .contains(&trait_did)
+            .then_some(TestTy::Named("Key"))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy}, HasTraitRefType.{TraitRef = TestBound})]
+impl ProviderContextReader {
+    fn provider_context(&self, bound: TraitRef) -> Option<Ty> {
+        bound.context
+    }
+}
+
 delegate_components! {
     TestFactCx {
         ObligationTypeProviderComponent: UseType<TestBound>,
@@ -324,6 +368,9 @@ delegate_components! {
         TyTypeProviderComponent: UseType<TestTy>,
         TraitRefTypeProviderComponent: UseType<TestBound>,
         [
+            BoundPartsReaderComponent,
+            ComponentKeyReaderComponent,
+            ProviderContextReaderComponent,
             FieldBoundReaderComponent,
             SymbolDecoderComponent,
             MemberNamerComponent,

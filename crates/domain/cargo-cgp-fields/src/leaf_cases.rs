@@ -77,10 +77,11 @@ where
     fn own_cause(
         &self,
         bound: TraitRef,
-        _parent: Option<TraitRef>,
+        parent: Option<TraitRef>,
         failing: &[Obligation],
     ) -> Option<Leaf> {
-        let cause = FieldLeaf::CopiedFieldNotCopy(self.copied_field_not_copy(bound, failing)?);
+        let cause = self.copied_field_not_copy(bound, parent, failing)?;
+        let cause = FieldLeaf::CopiedFieldNotCopy(cause);
         Some(cause.upcast(PhantomData::<Leaf>))
     }
 }

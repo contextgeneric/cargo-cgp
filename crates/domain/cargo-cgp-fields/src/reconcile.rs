@@ -27,8 +27,9 @@ where
     }
 }
 
-/// Offers the clone of a copied field only when both routes confirm it. The borrow follows from the
-/// field's type, so both give the same one.
+/// Offers the clone of a copied field only when both routes confirm it, and keeps the source only
+/// when both read from the same one. The borrow follows from the field's type, so both give the
+/// same one.
 #[cgp_impl(new ReconcileCopiedFieldNotCopy)]
 #[use_type(HasLeafType.Leaf)]
 impl CauseReconciler<CopiedFieldNotCopy>
@@ -40,5 +41,6 @@ where
             return;
         };
         cause.fix.clone &= other.fix.clone;
+        keep_agreed(&mut cause.fix.source, &other.fix.source);
     }
 }

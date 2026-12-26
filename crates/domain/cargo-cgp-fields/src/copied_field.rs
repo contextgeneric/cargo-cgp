@@ -8,12 +8,14 @@ use cgp::prelude::*;
 
 use crate::type_mismatch::CanNameFieldTypeMismatch;
 use crate::{
-    CanCheckClone, CanFindFieldOwner, CanReadCopiedType, CanReadOwnedRead, CopiedFieldFix,
-    CopiedFieldNotCopy, FieldTypeMismatch, HasOwnedReadType, OwnedGetter, OwnedRead,
+    CanCheckClone, CanFindFieldOwner, CanReadCopiedType, CanReadOwnedRead, CanTellReadSource,
+    CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch, HasOwnedReadType, OwnedGetter,
+    OwnedRead,
 };
 
-/// The cause that the obligation `node` states itself, for a field that is read by a copy and whose
-/// type is not `Copy`. The requirements of the getter's impl that do not hold are `failing`.
+/// The cause that the obligation `node` states itself, for a field that is read by a copy and
+/// whose type is not `Copy`. The requirements of the getter's impl that do not hold are `failing`,
+/// and the impl of `parent` asks for the read.
 ///
 /// The obligation states the cause, and not the requirement below it, since that one can fail on a
 /// part of the type. `Option<String>: Copy` fails on `String: Copy`, which names another type than
@@ -22,7 +24,8 @@ use crate::{
 /// Postcondition: `Some` exactly when `node` reads by a copy a field that its tag names, and
 /// `failing` is the one requirement that a type is `Copy`, where that type is known. A field that
 /// the getter cannot read fails another requirement as well, which has a cause of its own. The
-/// cause names the struct that a builder builds in place of the builder.
+/// cause names the struct that a builder builds in place of the builder, and has the source that
+/// [`read_source`](CanTellReadSource::read_source) tells.
 ///
 /// Precondition: that of [`CanRenderTy`].
 #[cgp_fn(CanNameCopiedField)]
@@ -33,7 +36,8 @@ use crate::{
     CanFindFieldOwner,
     CanRenderTy,
     CanReadBorrowShape,
-    CanCheckClone
+    CanCheckClone,
+    CanTellReadSource
 )]
 #[use_type(
     HasTraitRefType.TraitRef,
@@ -43,6 +47,7 @@ use crate::{
 pub fn copied_field_not_copy(
     &self,
     node: TraitRef,
+    parent: Option<TraitRef>,
     failing: &[Obligation],
 ) -> Option<CopiedFieldNotCopy> {
     let OwnedRead {
@@ -65,6 +70,7 @@ pub fn copied_field_not_copy(
         fix: CopiedFieldFix {
             borrow: self.borrow_shape(field_ty),
             clone: self.is_clone(field_ty),
+            source: self.read_source(context, parent),
         },
     })
 }

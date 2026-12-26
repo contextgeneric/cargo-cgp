@@ -5,7 +5,7 @@ use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
 use cgp::prelude::*;
 
 use crate::groups::{add_field_help, derive_has_field_help, missing_field_lead};
-use crate::{CopiedFieldFix, CopiedFieldNotCopy, Field, FieldIssue, UnderivedFields};
+use crate::{CopiedFieldFix, CopiedFieldNotCopy, Field, FieldIssue, ReadSource, UnderivedFields};
 
 /// Helps with a field that is missing or underived.
 #[cgp_impl(new HelpField)]
@@ -82,17 +82,26 @@ impl CauseHelper<CopiedFieldNotCopy> {
 /// The `help` for a field read by value whose type is not `Copy`. It borrows the field in its
 /// type's borrowed form, or clones it with `CloneField` when the solver confirms `Clone`.
 /// `CloneField` is not in the prelude, so the help names its `use`.
+///
+/// An argument that reads from another one keeps its `in`, since the attribute would otherwise
+/// read the field from the context. The cause has the type of that argument and not its name, so
+/// the help leaves the name open. Where the source is not known, the help writes no attribute.
 fn copied_field_help(field: &str, field_ty: &str, fix: &CopiedFieldFix) -> String {
     let borrow = format!(
         "borrow the field, as `{field}: {}`",
         borrowed_type(fix.borrow, field_ty)
     );
-    if fix.clone {
-        format!(
-            "{borrow}, or clone it, as `#[implicit(CloneField)] {field}: {field_ty}` with \
-             `use cgp::core::field::impls::CloneField;`"
-        )
-    } else {
-        borrow
+    if !fix.clone {
+        return borrow;
     }
+    let clone = match fix.source {
+        Some(ReadSource::Context) => {
+            format!("clone it, as `#[implicit(CloneField)] {field}: {field_ty}`")
+        }
+        Some(ReadSource::Argument) => format!(
+            "clone it and keep the `in`, as `#[implicit(CloneField in ...)] {field}: {field_ty}`"
+        ),
+        None => "clone it through `CloneField` in its `#[implicit]` attribute,".to_owned(),
+    };
+    format!("{borrow}, or {clone} with `use cgp::core::field::impls::CloneField;`")
 }
