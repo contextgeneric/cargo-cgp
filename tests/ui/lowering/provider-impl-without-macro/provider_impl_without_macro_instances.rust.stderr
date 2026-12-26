@@ -1,13 +1,13 @@
 error[E0277]: the trait bound `polite::GreetHello: IsProviderFor<GreeterComponent, Context>` is not satisfied
-  --> src/main.rs:34:40
+  --> src/main.rs:32:40
    |
-34 |     impl<Context> Greeter<Context> for GreetHello {
+32 |     impl<Context> Greeter<Context> for GreetHello {
    |                                        ^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<GreeterComponent, Context>` is not implemented for `polite::GreetHello`
-  --> src/main.rs:32:5
+  --> src/main.rs:30:5
    |
-32 |     pub struct GreetHello;
+30 |     pub struct GreetHello;
    |     ^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -20,22 +20,22 @@ help: the trait `IsProviderFor<GreeterComponent, Context>` is not implemented fo
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
            and 235 others
 note: required by a bound in `Greeter`
-  --> src/main.rs:19:1
+  --> src/main.rs:17:1
    |
-19 | #[cgp_component(Greeter)]
+17 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `GreetTimes<'a, T, N>: IsProviderFor<GreeterComponent, Context>` is not satisfied
-  --> src/main.rs:45:67
+  --> src/main.rs:43:67
    |
-45 | impl<'a, Context, T: ?Sized, const N: usize> Greeter<Context> for GreetTimes<'a, T, N> {
+43 | impl<'a, Context, T: ?Sized, const N: usize> Greeter<Context> for GreetTimes<'a, T, N> {
    |                                                                   ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<GreeterComponent, Context>` is not implemented for `GreetTimes<'a, T, N>`
-  --> src/main.rs:43:1
+  --> src/main.rs:41:1
    |
-43 | pub struct GreetTimes<'a, T: ?Sized, const N: usize>(pub &'a T);
+41 | pub struct GreetTimes<'a, T: ?Sized, const N: usize>(pub &'a T);
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -48,22 +48,22 @@ help: the trait `IsProviderFor<GreeterComponent, Context>` is not implemented fo
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
            and 235 others
 note: required by a bound in `Greeter`
-  --> src/main.rs:19:1
+  --> src/main.rs:17:1
    |
-19 | #[cgp_component(Greeter)]
+17 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `GreetVia<Inner>: IsProviderFor<GreeterComponent, Context>` is not satisfied
-  --> src/main.rs:51:43
+  --> src/main.rs:49:43
    |
-51 | impl<Context, Inner> Greeter<Context> for GreetVia<Inner> {
+49 | impl<Context, Inner> Greeter<Context> for GreetVia<Inner> {
    |                                           ^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<GreeterComponent, Context>` is not implemented for `GreetVia<Inner>`
-  --> src/main.rs:49:1
+  --> src/main.rs:47:1
    |
-49 | pub struct GreetVia<Inner = UseContext>(pub Inner);
+47 | pub struct GreetVia<Inner = UseContext>(pub Inner);
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -76,22 +76,22 @@ help: the trait `IsProviderFor<GreeterComponent, Context>` is not implemented fo
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
            and 235 others
 note: required by a bound in `Greeter`
-  --> src/main.rs:19:1
+  --> src/main.rs:17:1
    |
-19 | #[cgp_component(Greeter)]
+17 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `ShowAs<Value>: IsProviderFor<ShowerComponent, Context, (&'static Value, Style)>` is not satisfied
-  --> src/main.rs:57:72
+  --> src/main.rs:55:72
    |
-57 | impl<Context, Value, Style> Shower<Context, &'static Value, Style> for ShowAs<Value> {
+55 | impl<Context, Value, Style> Shower<Context, &'static Value, Style> for ShowAs<Value> {
    |                                                                        ^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<ShowerComponent, Context, (&'static Value, Style)>` is not implemented for `ShowAs<Value>`
-  --> src/main.rs:55:1
+  --> src/main.rs:53:1
    |
-55 | pub struct ShowAs<Value>(pub Value);
+53 | pub struct ShowAs<Value>(pub Value);
    | ^^^^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -104,22 +104,22 @@ help: the trait `IsProviderFor<ShowerComponent, Context, (&'static Value, Style)
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
            and 235 others
 note: required by a bound in `Shower`
-  --> src/main.rs:24:1
+  --> src/main.rs:22:1
    |
-24 | #[cgp_component(Shower)]
+22 | #[cgp_component(Shower)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Shower`
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `polite::GreetHello: IsProviderFor<GreeterComponent, App>` is not satisfied
-  --> src/main.rs:81:9
+  --> src/main.rs:79:9
    |
-81 |         GreeterComponent,
+79 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `polite::GreetHello`
-  --> src/main.rs:32:5
+  --> src/main.rs:30:5
    |
-32 |     pub struct GreetHello;
+30 |     pub struct GreetHello;
    |     ^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -133,27 +133,27 @@ help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `p
            and 235 others
    = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:79:1
+  --> src/main.rs:77:1
    |
-79 | / check_components! {
-80 | |     App {
-81 | |         GreeterComponent,
-82 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
+77 | / check_components! {
+78 | |     App {
+79 | |         GreeterComponent,
+80 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
 ...  |
-90 | | }
+88 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `ShowAs<Vec<u8>>: IsProviderFor<ShowerComponent, App, (&'static Vec<u8>, (bool, char))>` is not satisfied
-  --> src/main.rs:82:9
+  --> src/main.rs:80:9
    |
-82 |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
+80 |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
    |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<ShowerComponent, App, (&'static Vec<u8>, (bool, char))>` is not implemented for `ShowAs<Vec<u8>>`
-  --> src/main.rs:55:1
+  --> src/main.rs:53:1
    |
-55 | pub struct ShowAs<Value>(pub Value);
+53 | pub struct ShowAs<Value>(pub Value);
    | ^^^^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -167,27 +167,27 @@ help: the trait `IsProviderFor<ShowerComponent, App, (&'static Vec<u8>, (bool, c
            and 235 others
    = note: required for `App` to implement `CanUseComponent<ShowerComponent, (&'static Vec<u8>, (bool, char))>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:79:1
+  --> src/main.rs:77:1
    |
-79 | / check_components! {
-80 | |     App {
-81 | |         GreeterComponent,
-82 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
+77 | / check_components! {
+78 | |     App {
+79 | |         GreeterComponent,
+80 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
 ...  |
-90 | | }
+88 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `GreetTimes<'static, str, 3>: IsProviderFor<GreeterComponent, App>` is not satisfied
-  --> src/main.rs:86:23
+  --> src/main.rs:84:23
    |
-86 |     #[check_providers(GreetTimes<'static, str, 3>, GreetVia, GreetTwice<GreetVia<App>>)]
+84 |     #[check_providers(GreetTimes<'static, str, 3>, GreetVia, GreetTwice<GreetVia<App>>)]
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetTimes<'static, str, 3>`
-  --> src/main.rs:43:1
+  --> src/main.rs:41:1
    |
-43 | pub struct GreetTimes<'a, T: ?Sized, const N: usize>(pub &'a T);
+41 | pub struct GreetTimes<'a, T: ?Sized, const N: usize>(pub &'a T);
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -200,29 +200,29 @@ help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `G
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
            and 235 others
 note: required by a bound in `CheckOtherProviders`
-  --> src/main.rs:79:1
+  --> src/main.rs:77:1
    |
-79 | / check_components! {
-80 | |     App {
-81 | |         GreeterComponent,
-82 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
+77 | / check_components! {
+78 | |     App {
+79 | |         GreeterComponent,
+80 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
 ...  |
-85 | |     #[check_trait(CheckOtherProviders)]
+83 | |     #[check_trait(CheckOtherProviders)]
 ...  |
-90 | | }
+88 | | }
    | |_^ required by this bound in `CheckOtherProviders`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `GreetVia: IsProviderFor<GreeterComponent, App>` is not satisfied
-  --> src/main.rs:86:52
+  --> src/main.rs:84:52
    |
-86 |     #[check_providers(GreetTimes<'static, str, 3>, GreetVia, GreetTwice<GreetVia<App>>)]
+84 |     #[check_providers(GreetTimes<'static, str, 3>, GreetVia, GreetTwice<GreetVia<App>>)]
    |                                                    ^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetVia`
-  --> src/main.rs:49:1
+  --> src/main.rs:47:1
    |
-49 | pub struct GreetVia<Inner = UseContext>(pub Inner);
+47 | pub struct GreetVia<Inner = UseContext>(pub Inner);
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -235,29 +235,29 @@ help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `G
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
            and 235 others
 note: required by a bound in `CheckOtherProviders`
-  --> src/main.rs:79:1
+  --> src/main.rs:77:1
    |
-79 | / check_components! {
-80 | |     App {
-81 | |         GreeterComponent,
-82 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
+77 | / check_components! {
+78 | |     App {
+79 | |         GreeterComponent,
+80 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
 ...  |
-85 | |     #[check_trait(CheckOtherProviders)]
+83 | |     #[check_trait(CheckOtherProviders)]
 ...  |
-90 | | }
+88 | | }
    | |_^ required by this bound in `CheckOtherProviders`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `GreetVia<App>: IsProviderFor<GreeterComponent, App>` is not satisfied
-  --> src/main.rs:86:62
+  --> src/main.rs:84:62
    |
-86 |     #[check_providers(GreetTimes<'static, str, 3>, GreetVia, GreetTwice<GreetVia<App>>)]
+84 |     #[check_providers(GreetTimes<'static, str, 3>, GreetVia, GreetTwice<GreetVia<App>>)]
    |                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetVia<App>`
-  --> src/main.rs:49:1
+  --> src/main.rs:47:1
    |
-49 | pub struct GreetVia<Inner = UseContext>(pub Inner);
+47 | pub struct GreetVia<Inner = UseContext>(pub Inner);
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -270,21 +270,21 @@ help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `G
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
            and 235 others
 note: required for `GreetTwice<GreetVia<App>>` to implement `IsProviderFor<GreeterComponent, App>`
-  --> src/main.rs:61:1
+  --> src/main.rs:59:1
    |
-61 | #[cgp_impl(new GreetTwice<Inner>)]
+59 | #[cgp_impl(new GreetTwice<Inner>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 note: required by a bound in `CheckOtherProviders`
-  --> src/main.rs:79:1
+  --> src/main.rs:77:1
    |
-79 | / check_components! {
-80 | |     App {
-81 | |         GreeterComponent,
-82 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
+77 | / check_components! {
+78 | |     App {
+79 | |         GreeterComponent,
+80 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
 ...  |
-85 | |     #[check_trait(CheckOtherProviders)]
+83 | |     #[check_trait(CheckOtherProviders)]
 ...  |
-90 | | }
+88 | | }
    | |_^ required by this bound in `CheckOtherProviders`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

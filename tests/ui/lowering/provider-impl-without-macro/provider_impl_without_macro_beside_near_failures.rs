@@ -1,16 +1,16 @@
 //! Providers whose impls lack `#[cgp_provider]`, beside checks that would fail with the macro too.
 //!
-//! `GreetHello` is no provider of `Runner`, and `RunHere` serves the context `Here` alone. The tool
-//! knows a failure that restates a `[CGP-E039]` by the provider's name, so it drops both, and
-//! nothing names these two mistakes. The impl for `GreetWith<u8>` does not serve `GreetWith<u16>`,
-//! and `ShowAs<u8>` does not show a `u16`. These two failures stay.
+//! `GreetHello` is no provider of `Runner`, and `RunHere` serves the context `Here` alone. The impl
+//! for `GreetWith<u8>` does not serve `GreetWith<u16>`, and `ShowAs<u8>` does not show a `u16`. The
+//! macro would not help any of them, so each failure stays beside the `[CGP-E039]` of its provider.
+//! The last two are the `[CGP-E002]` of the text rewrite, whose notes list unrelated providers.
 //!
 //! CGP error class: provider impl without the macro (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/provider-impl-without-macro.md).
 //!
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
 //@quality: usability
-//@codes: CGP-E002 CGP-E039
+//@codes: CGP-E001 CGP-E002 CGP-E039 CGP-E101 CGP-E102 CGP-E115 CGP-E127
 
 use cgp::prelude::*;
 

@@ -1,17 +1,15 @@
 //! Providers whose impls lack `#[cgp_provider]`, checked as other instances than their impls name.
 //!
-//! Each impl is `[CGP-E039]`. The checks fail for that alone: a provider that rustc writes with its
-//! module, one with a lifetime, a type, and a constant, one that leaves its default argument out,
-//! one inside another provider, and one for a component with parameters. The tool compares the
-//! provider's name as the report writes it, so the failures of `polite::GreetHello`,
-//! `GreetTimes<'static, str, 3>`, `GreetVia<App>`, and `ShowAs<Vec<u8>>` stay beside the reports.
+//! Each impl is `[CGP-E039]`. The checks fail for that alone, so the tool drops them: a provider
+//! that rustc writes with its module, one with a lifetime, a type, and a constant, one that leaves
+//! its default argument out, one inside another provider, and one for a component with parameters.
+//! rustc's error on each impl says which `IsProviderFor` impl is missing, over the impl's
+//! parameters, and each check fails on an instance of it.
 //!
 //! CGP error class: provider impl without the macro (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/provider-impl-without-macro.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E002 CGP-E039
+//@quality: acceptable
+//@codes: CGP-E039
 
 use cgp::core::component::UseContext;
 use cgp::prelude::*;

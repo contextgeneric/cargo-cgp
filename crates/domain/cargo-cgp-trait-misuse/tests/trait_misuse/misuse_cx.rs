@@ -149,7 +149,7 @@ impl TypeImplLister {
         span: Span,
     ) -> Vec<ImplForType> {
         let at_place = type_impls.iter().filter(|(place, _)| *place == span);
-        at_place.map(|(_, found)| *found).collect()
+        at_place.map(|(_, found)| found.clone()).collect()
     }
 }
 

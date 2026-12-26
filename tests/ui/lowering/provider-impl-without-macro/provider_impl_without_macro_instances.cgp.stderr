@@ -1,176 +1,33 @@
 error[E0277]: [CGP-E039] the impl of `Greeter` for `GreetHello` is written without `#[cgp_provider]`
-  --> src/main.rs:34:40
+  --> src/main.rs:32:40
    |
-34 |     impl<Context> Greeter<Context> for GreetHello {
+32 |     impl<Context> Greeter<Context> for GreetHello {
    |                                        ^^^^^^^^^^
    |
    = help: add `#[cgp_provider]` to the impl of `Greeter`, or write the provider with `#[cgp_impl]`
 
 error[E0277]: [CGP-E039] the impl of `Greeter` for `GreetTimes` is written without `#[cgp_provider]`
-  --> src/main.rs:45:67
+  --> src/main.rs:43:67
    |
-45 | impl<'a, Context, T: ?Sized, const N: usize> Greeter<Context> for GreetTimes<'a, T, N> {
+43 | impl<'a, Context, T: ?Sized, const N: usize> Greeter<Context> for GreetTimes<'a, T, N> {
    |                                                                   ^^^^^^^^^^^^^^^^^^^^
    |
    = help: add `#[cgp_provider]` to the impl of `Greeter`, or write the provider with `#[cgp_impl]`
 
 error[E0277]: [CGP-E039] the impl of `Greeter` for `GreetVia` is written without `#[cgp_provider]`
-  --> src/main.rs:51:43
+  --> src/main.rs:49:43
    |
-51 | impl<Context, Inner> Greeter<Context> for GreetVia<Inner> {
+49 | impl<Context, Inner> Greeter<Context> for GreetVia<Inner> {
    |                                           ^^^^^^^^^^^^^^^
    |
    = help: add `#[cgp_provider]` to the impl of `Greeter`, or write the provider with `#[cgp_impl]`
 
 error[E0277]: [CGP-E039] the impl of `Shower` for `ShowAs` is written without `#[cgp_provider]`
-  --> src/main.rs:57:72
+  --> src/main.rs:55:72
    |
-57 | impl<Context, Value, Style> Shower<Context, &'static Value, Style> for ShowAs<Value> {
+55 | impl<Context, Value, Style> Shower<Context, &'static Value, Style> for ShowAs<Value> {
    |                                                                        ^^^^^^^^^^^^^
    |
    = help: add `#[cgp_provider]` to the impl of `Shower`, or write the provider with `#[cgp_impl]`
-
-error[E0277]: [CGP-E002] the provider trait `Greeter` with context `App` is not implemented for provider `polite::GreetHello`
-  --> src/main.rs:81:9
-   |
-81 |         GreeterComponent,
-   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
-   |
-help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `polite::GreetHello`
-  --> src/main.rs:32:5
-   |
-32 |     pub struct GreetHello;
-   |     ^^^^^^^^^^^^^^^^^^^^^
-   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
-             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
-             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
-             `App` implements `IsProviderFor<GreeterComponent, __Context__, __Params__>`
-             `App` implements `IsProviderFor<ShowerComponent, __Context__, __Params__>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
-           and 235 others
-   = note: required for the context `App` to implement the consumer trait `CanGreet`
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:79:1
-   |
-79 | / check_components! {
-80 | |     App {
-81 | |         GreeterComponent,
-82 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
-...  |
-90 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: [CGP-E002] the provider trait `Shower<&'static Vec<u8>, (bool, char)>` with context `App` is not implemented for provider `ShowAs<Vec<u8>>`
-  --> src/main.rs:82:9
-   |
-82 |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
-   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
-   |
-help: the trait `IsProviderFor<ShowerComponent, App, (&'static Vec<u8>, (bool, char))>` is not implemented for `ShowAs<Vec<u8>>`
-  --> src/main.rs:55:1
-   |
-55 | pub struct ShowAs<Value>(pub Value);
-   | ^^^^^^^^^^^^^^^^^^^^^^^^
-   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
-             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
-             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
-             `App` implements `IsProviderFor<GreeterComponent, __Context__, __Params__>`
-             `App` implements `IsProviderFor<ShowerComponent, __Context__, __Params__>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
-           and 235 others
-   = note: required for the context `App` to implement the consumer trait `CanShow`
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:79:1
-   |
-79 | / check_components! {
-80 | |     App {
-81 | |         GreeterComponent,
-82 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
-...  |
-90 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: [CGP-E002] the provider trait `Greeter` with context `App` is not implemented for provider `GreetTimes<'static, str, 3>`
-  --> src/main.rs:86:23
-   |
-86 |     #[check_providers(GreetTimes<'static, str, 3>, GreetVia, GreetTwice<GreetVia<App>>)]
-   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
-   |
-help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetTimes<'static, str, 3>`
-  --> src/main.rs:43:1
-   |
-43 | pub struct GreetTimes<'a, T: ?Sized, const N: usize>(pub &'a T);
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
-             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
-             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
-             `App` implements `IsProviderFor<GreeterComponent, __Context__, __Params__>`
-             `App` implements `IsProviderFor<ShowerComponent, __Context__, __Params__>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
-           and 235 others
-note: required by a bound in `CheckOtherProviders`
-  --> src/main.rs:79:1
-   |
-79 | / check_components! {
-80 | |     App {
-81 | |         GreeterComponent,
-82 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
-...  |
-85 | |     #[check_trait(CheckOtherProviders)]
-...  |
-90 | | }
-   | |_^ required by this bound in `CheckOtherProviders`
-   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: [CGP-E002] the provider trait `Greeter` with context `App` is not implemented for provider `GreetVia<App>`
-  --> src/main.rs:86:62
-   |
-86 |     #[check_providers(GreetTimes<'static, str, 3>, GreetVia, GreetTwice<GreetVia<App>>)]
-   |                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
-   |
-help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetVia<App>`
-  --> src/main.rs:49:1
-   |
-49 | pub struct GreetVia<Inner = UseContext>(pub Inner);
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
-             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
-             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
-             `App` implements `IsProviderFor<GreeterComponent, __Context__, __Params__>`
-             `App` implements `IsProviderFor<ShowerComponent, __Context__, __Params__>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
-           and 235 others
-note: required for the provider `GreetTwice<GreetVia<App>>` to implement the provider trait `Greeter` for the context `App`
-  --> src/main.rs:61:1
-   |
-61 | #[cgp_impl(new GreetTwice<Inner>)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-note: required by a bound in `CheckOtherProviders`
-  --> src/main.rs:79:1
-   |
-79 | / check_components! {
-80 | |     App {
-81 | |         GreeterComponent,
-82 | |         ShowerComponent: (&'static Vec<u8>, (bool, char)),
-...  |
-85 | |     #[check_trait(CheckOtherProviders)]
-...  |
-90 | | }
-   | |_^ required by this bound in `CheckOtherProviders`
-   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0277`.

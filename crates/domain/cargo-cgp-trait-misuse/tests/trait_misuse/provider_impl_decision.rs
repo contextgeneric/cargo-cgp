@@ -2,7 +2,8 @@
 //! lists.
 
 use cargo_cgp_trait_misuse::{
-    ClassifyProviderImplWithoutMacro as _, ImplForType, ProviderImplWithoutMacro, SelfType,
+    ClassifyProviderImplWithoutMacro as _, DetectedMacrolessImpl, ImplForType,
+    ProviderImplWithoutMacro, SelfType,
 };
 
 use crate::trait_misuse::misuse_cx::{At, Component, ProgramCx, at, shop};
@@ -16,6 +17,7 @@ fn by_hand() -> ImplForType<ProgramCx> {
         self_type: SelfType::<ProgramCx>::Provider("shop::Unit"),
         trait_did: Some("shop::Greeter"),
         is_header_from_macro: false,
+        params: vec!["Context".to_owned()],
     }
 }
 
@@ -24,7 +26,7 @@ fn by_hand() -> ImplForType<ProgramCx> {
 fn program(impls: &[ImplForType<ProgramCx>]) -> ProgramCx {
     let mut program = shop();
     let caret: At = at(CARET.0, CARET.1);
-    program.type_impls = impls.iter().map(|found| (caret, *found)).collect();
+    program.type_impls = impls.iter().map(|found| (caret, found.clone())).collect();
     program.markers = vec![("shop::Marked", "GreeterComponent")];
     program.components.push(Component {
         consumer: None,
@@ -35,15 +37,18 @@ fn program(impls: &[ImplForType<ProgramCx>]) -> ProgramCx {
 }
 
 /// The mistake that the decision reads at the caret of `program`.
-fn classify(program: &ProgramCx) -> Option<ProviderImplWithoutMacro> {
+fn classify(program: &ProgramCx) -> Option<DetectedMacrolessImpl> {
     program.classify_provider_impl_without_macro(at(CARET.0, CARET.1))
 }
 
-/// The mistake of [`by_hand`].
-fn mistake() -> ProviderImplWithoutMacro {
-    ProviderImplWithoutMacro {
-        provider: "Unit".to_owned(),
-        provider_trait: "Greeter".to_owned(),
+/// The mistake of [`by_hand`], with its impl's parameter.
+fn mistake() -> DetectedMacrolessImpl {
+    DetectedMacrolessImpl {
+        mistake: ProviderImplWithoutMacro {
+            provider: "Unit".to_owned(),
+            provider_trait: "Greeter".to_owned(),
+        },
+        params: vec!["Context".to_owned()],
     }
 }
 
@@ -119,7 +124,11 @@ fn an_impl_that_is_no_mistake_is_passed_or_ends_the_search() {
             "the provider has its marker",
         ),
     ] {
-        assert_eq!(classify(&program(&[earlier])), None, "{why}");
+        assert_eq!(
+            classify(&program(std::slice::from_ref(&earlier))),
+            None,
+            "{why}"
+        );
         let found = classify(&program(&[earlier, by_hand()]));
         assert_eq!(found, passes.then(mistake), "{why}, before a mistake");
     }

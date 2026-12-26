@@ -2,6 +2,7 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
+mod bound_instance;
 mod cgp_impl_decision;
 mod cgp_impl_misuse;
 mod cgp_impl_stage;
@@ -14,6 +15,7 @@ mod provider_trait_in_uses;
 mod uses_decision;
 mod uses_stage;
 
+pub use bound_instance::is_instance_of_bound;
 pub use cgp_impl_decision::{
     CgpImplMisusesOf, ClassifyHeaderTrait, ClassifyInnerBound, DetectCgpImplMisuses,
     DetectedCgpImplMisuse, WrittenArguments,
@@ -43,9 +45,9 @@ pub use misuse_facts::{
     SelfType, TypeImplLister, TypeImplListerComponent, TypeParamCounter, TypeParamCounterComponent,
     WrittenArgument, WrittenBound, WrittenTrait,
 };
-pub use provider_impl_decision::ClassifyProviderImplWithoutMacro;
+pub use provider_impl_decision::{ClassifyProviderImplWithoutMacro, DetectedMacrolessImpl};
 pub use provider_impl_stage::{
-    DetectMacrolessProvider, DropMacrolessConsequence, HasMacrolessProviders,
+    DetectMacrolessProvider, DropMacrolessConsequence, HasMissingMarkerImpls, MissingMarkerImpl,
     ReportMacrolessProvider,
 };
 pub use provider_trait_in_uses::{

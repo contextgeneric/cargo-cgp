@@ -14,6 +14,16 @@ use crate::{
     ProviderImplWithoutMacro, SelfType,
 };
 
+/// A provider-trait impl without its macro.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DetectedMacrolessImpl {
+    /// The provider and its trait, worded into the report.
+    pub mistake: ProviderImplWithoutMacro,
+    /// The names of the impl's own parameters, by which the stage knows the later failures that
+    /// the impl's own error covers.
+    pub params: Vec<String>,
+}
+
 /// The provider-trait impl without its macro whose `Self` type stands at `caret`, where the `E0277`
 /// on its missing `IsProviderFor` is reported, or `None` when no such impl is there.
 ///
@@ -31,10 +41,7 @@ use crate::{
     CanRecognizeMissingMarker
 )]
 #[use_type(HasSpanType.Span, HasWrittenImplTypes.{open ImplForType, open SelfType})]
-pub fn classify_provider_impl_without_macro(
-    &self,
-    caret: Span,
-) -> Option<ProviderImplWithoutMacro> {
+pub fn classify_provider_impl_without_macro(&self, caret: Span) -> Option<DetectedMacrolessImpl> {
     let impls: Vec<ImplForType> = self.impls_for_type_at(caret);
     for found in impls {
         if found.is_header_from_macro {
@@ -53,9 +60,12 @@ pub fn classify_provider_impl_without_macro(
         if !self.lacks_marker(provider, key) {
             continue;
         }
-        return Some(ProviderImplWithoutMacro {
-            provider: self.item_name(provider),
-            provider_trait: self.item_name(trait_did),
+        return Some(DetectedMacrolessImpl {
+            mistake: ProviderImplWithoutMacro {
+                provider: self.item_name(provider),
+                provider_trait: self.item_name(trait_did),
+            },
+            params: found.params,
         });
     }
     None

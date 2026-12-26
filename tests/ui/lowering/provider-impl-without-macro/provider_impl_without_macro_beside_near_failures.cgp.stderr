@@ -98,4 +98,29 @@ note: required by a bound in `__CheckApp`
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
+error[E0277]: [CGP-E001] `GreetHello` is not a provider of `Runner`
+  --> src/main.rs:72:9
+   |
+72 |         RunnerComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `GreetHello` is not a provider of `Runner`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRun` for context `App`
+             └─ [CGP-E102] provider trait `Runner` required of provider `GreetHello` with context `App`
+               └─ [CGP-E115] `GreetHello` is not a provider of `Runner`
+   = help: `GreetHello` provides `Greeter`: wire it under `GreeterComponent`, or wire a provider of `Runner` here
+
+error[E0277]: [CGP-E001] `RunHere` implements `Runner` only for `Here`, not `There`
+  --> src/main.rs:86:9
+   |
+86 |         RunnerComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E127] `RunHere` implements `Runner` only for `Here`, not `There`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRun` for context `There`
+             └─ [CGP-E102] provider trait impl `Runner` with context `There` for provider `RunHere`
+               └─ [CGP-E127] `RunHere` implements `Runner` only for `Here`, not `There`
+
 For more information about this error, try `rustc --explain E0277`.

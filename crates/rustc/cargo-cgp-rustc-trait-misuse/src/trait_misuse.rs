@@ -84,6 +84,12 @@ impl<'tcx> TypeImplLister {
                     self_type: self_type(tcx, &imp),
                     trait_did: header.res.opt_def_id(),
                     is_header_from_macro: header.span.from_expansion(),
+                    params: imp
+                        .generics
+                        .params
+                        .iter()
+                        .map(|param| param.name.ident().to_string())
+                        .collect(),
                 })
             })
             .collect()

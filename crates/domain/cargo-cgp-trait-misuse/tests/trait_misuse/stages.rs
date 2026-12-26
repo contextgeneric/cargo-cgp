@@ -13,10 +13,10 @@ use cargo_cgp_stage::{
 use cargo_cgp_trait_misuse::{
     ArgumentKind, BoundedType, CgpImplMisuse, CgpImplMisuseStage, CgpImplMisuses,
     ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, DropMacrolessConsequence,
-    ImplForType, IsMisusedProvider as _, NonCgpTraitInCgpImpl, PlanConsumerTraitInProviderBound,
-    PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl, PlanProviderImplWithoutMacro,
-    PlanProviderTraitInUses, ProviderImplWithoutMacro, ProviderTraitInUses,
-    ProviderTraitInUsesStage, ReportMacrolessProvider, SelfType,
+    ImplForType, IsMisusedProvider as _, MissingMarkerImpl, NonCgpTraitInCgpImpl,
+    PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
+    PlanProviderImplWithoutMacro, PlanProviderTraitInUses, ProviderImplWithoutMacro,
+    ProviderTraitInUses, ProviderTraitInUsesStage, ReportMacrolessProvider, SelfType,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -37,6 +37,14 @@ const BY_HAND: (u32, u32) = (300, 306);
 const NO_MARKER: &str = "the trait bound `ByHand: IsProviderFor<GreeterComponent, C>` is not \
                          satisfied";
 
+/// What the impl by hand lacks, as [`NO_MARKER`] says it.
+fn missing_marker() -> MissingMarkerImpl {
+    MissingMarkerImpl {
+        bound: "ByHand: IsProviderFor<GreeterComponent, C>".to_owned(),
+        params: vec!["C".to_owned()],
+    }
+}
+
 /// The place of the bytes of `range`.
 fn place(range: (u32, u32)) -> At {
     at(range.0, range.1)
@@ -56,6 +64,7 @@ fn misused_shop() -> ProgramCx {
         self_type: SelfType::<ProgramCx>::Provider("shop::ByHand"),
         trait_did: Some("shop::Greeter"),
         is_header_from_macro: false,
+        params: vec!["C".to_owned()],
     };
     program.type_impls = vec![(place(BY_HAND), by_hand)];
     program
@@ -66,7 +75,7 @@ fn misused_shop() -> ProgramCx {
 #[derive(HasField)]
 struct TestEmitter {
     cgp_impl_misuses: CgpImplMisuses,
-    macroless_providers: Vec<String>,
+    missing_marker_impls: Vec<MissingMarkerImpl>,
     buffered: Vec<TestDiag>,
     built: Cell<usize>,
 }
@@ -125,7 +134,7 @@ impl CanEditBuffer for TestEmitter {
 fn emitter() -> TestEmitter {
     TestEmitter {
         cgp_impl_misuses: None,
-        macroless_providers: Vec::new(),
+        missing_marker_impls: Vec::new(),
         buffered: Vec::new(),
         built: Cell::new(0),
     }
@@ -303,7 +312,7 @@ fn a_provider_trait_in_uses_is_reshaped() {
     }
 }
 
-// Property: the `E0277` on a provider's missing marker is reshaped, and the provider is remembered
+// Property: the `E0277` on a provider's missing marker is reshaped, and what it lacks is remembered
 //   once, whether the diagnostic was collected first or not.
 // Relies on: the decision's tests in `provider_impl_decision.rs`.
 #[test]
@@ -313,7 +322,7 @@ fn a_provider_without_its_macro_is_reported_and_remembered() {
         let mut emitter = emitter();
         for _ in 0..collected {
             emitter.collect_stage(Some(()), &diag);
-            assert_eq!(emitter.macroless_providers, ["ByHand"]);
+            assert_eq!(emitter.missing_marker_impls, [missing_marker()]);
         }
         assert_eq!(
             reshaped(emitter.run_stage(Some(()), &diag)).as_deref(),
@@ -321,7 +330,7 @@ fn a_provider_without_its_macro_is_reported_and_remembered() {
                 "[CGP-E039] the impl of `Greeter` for `ByHand` is written without `#[cgp_provider]`"
             )
         );
-        assert_eq!(emitter.macroless_providers, ["ByHand"]);
+        assert_eq!(emitter.missing_marker_impls, [missing_marker()]);
     }
 }
 
@@ -349,8 +358,13 @@ fn a_failure_outside_the_gate_asks_no_fact() {
         (Some(()), without(|diag| diag.message = None), "no message"),
         (
             Some(()),
-            without(|diag| diag.message = Some("`ByHand: Clone` is not satisfied")),
+            without(|diag| diag.message = Some("the trait bound `ByHand: Clone` is not satisfied")),
             "another trait",
+        ),
+        (
+            Some(()),
+            without(|diag| diag.message = Some("`IsProviderFor` is in this message")),
+            "no bound",
         ),
         (Some(()), without(|diag| diag.caret = None), "no caret"),
     ] {
@@ -358,38 +372,41 @@ fn a_failure_outside_the_gate_asks_no_fact() {
         emitter.collect_stage(handle, &diag);
         assert_eq!(emitter.run_stage(handle, &diag), None, "{why}");
         assert_eq!(emitter.built.get(), 0, "{why}");
-        assert_eq!(emitter.macroless_providers, [""; 0], "{why}");
+        assert_eq!(emitter.missing_marker_impls, [], "{why}");
     }
 }
 
-// Property: once a provider without its macro is remembered, an `E0277` elsewhere on its marker is
-//   dropped. One on another provider, and one on the provider with arguments, stay, as does another
-//   code.
+// Property: once an impl without its macro is remembered, an `E0277` elsewhere on a marker that the
+//   macro would write for the impl is dropped. One on another provider, for another component, on
+//   another trait, or of another code stays.
+// Relies on: the tests of `is_instance_of_bound` in `bound_instance.rs`.
 #[test]
-fn a_failure_that_restates_a_provider_without_its_macro_is_dropped() {
-    let check = error(277, NO_MARKER, at(400, 410));
+fn a_failure_that_the_missing_macro_explains_is_dropped() {
+    const ON_APP: &str = "the trait bound `ByHand: IsProviderFor<GreeterComponent, App>` is not \
+                          satisfied";
+    let check = error(277, ON_APP, at(400, 410));
     assert_eq!(emitter().run_stage(Some(()), &check), None, "nothing known");
     let mut emitter = emitter();
     emitter.collect_stage(Some(()), &error(277, NO_MARKER, place(BY_HAND)));
     for (code, message, drops) in [
-        (277, NO_MARKER, true),
-        (599, NO_MARKER, false),
+        (277, ON_APP, true),
+        (599, ON_APP, false),
         (
             277,
-            "`Other: IsProviderFor<GreeterComponent, C>` fails",
+            "the trait bound `Other: IsProviderFor<GreeterComponent, App>` is not satisfied",
             false,
         ),
         (
             277,
-            "`MyByHand: IsProviderFor<GreeterComponent, C>` fails",
+            "the trait bound `ByHand: IsProviderFor<ReaderComponent, App>` is not satisfied",
             false,
         ),
         (
             277,
-            "`ByHand<u8>: IsProviderFor<GreeterComponent, C>` fails",
+            "the trait bound `ByHand: Greeter<App>` is not satisfied",
             false,
         ),
-        (277, "`ByHand: Greeter<C>` fails", false),
+        (277, "`ByHand` fails", false),
     ] {
         let claim = emitter.run_stage(Some(()), &error(code, message, at(400, 410)));
         assert_eq!(claim, drops.then_some(Claim::Drop), "`E0{code}` {message}");

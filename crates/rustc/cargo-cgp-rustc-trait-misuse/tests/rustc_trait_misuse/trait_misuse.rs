@@ -324,6 +324,29 @@ fn an_impl_is_found_by_the_place_of_its_type() {
     });
 }
 
+// Property: an impl at a place has the names of its own parameters of every kind, in the written
+//   order.
+#[test]
+fn an_impl_lists_the_names_of_its_parameters() {
+    let items = format!(
+        "{IMPORTS}
+        pub struct ByHand<'a, T, const N: usize>(pub &'a T);
+        impl<'a, Context, T, const N: usize> Greeter<Context> for ByHand<'a, T, N> {{
+            fn greet(_context: &Context) {{}}
+        }}
+        impl Greeter<u8> for u64 {{ fn greet(_context: &u8) {{}} }}"
+    );
+    with_names(&items, |cx, source| {
+        let params = |text: &str| {
+            let mut found = cx.impls_for_type_at(last_place_of(cx.tcx, source, text));
+            assert_eq!(found.len(), 1, "`{text}`");
+            found.remove(0).params
+        };
+        assert_eq!(params("ByHand<'a, T, N>"), ["'a", "Context", "T", "N"]);
+        assert_eq!(params("u64"), [""; 0]);
+    });
+}
+
 // Property: the type parameters of a trait are counted without its `Self`, its lifetimes, and its
 //   constants. A provider trait's include the context.
 #[test]
