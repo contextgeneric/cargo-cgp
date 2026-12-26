@@ -25,7 +25,7 @@ pub use impl_match::{
     MatchImplHeader, SkipObligationBinder, fresh_impl_ref, impl_accepts, impl_where_obligations,
     impls_concrete_first, match_impl, read_where_clause, written_order_clauses,
 };
-pub use projected_type::{NormalizeProjection, projected_type};
+pub use projected_type::{NormalizeProjection, normalized_under, projected_type};
 pub use projection_mismatch::{CheckProjectionsOfImpl, projection_mismatch, unmet_projection};
 pub use unknowns::{resolve_fixed_projections, unknowns_to_placeholders};
 pub use written_order::written_order;

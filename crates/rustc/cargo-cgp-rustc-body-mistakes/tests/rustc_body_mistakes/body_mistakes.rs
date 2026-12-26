@@ -254,8 +254,9 @@ fn a_magic_method_reads_its_own_receiver() {
 }
 
 // Property: the error that a function returns is the second type of its `Result`, also through an
-//   alias, and that of the future's `Result` for an `async` function. There is none for another
-//   type or for a `Result` behind an associated type. It has no lifetimes.
+//   alias or an associated type, and that of the future's `Result` for an `async` function. It
+//   stays an associated type where the function writes one, also where a bound fixes it. There is
+//   none for another type. The error has no lifetimes.
 // Concern: a constant can hold a `?` too, and the compiler panics when it is asked for the
 //   signature of one.
 // Handled: a definition without a signature has no such error, whatever its type is.
@@ -268,7 +269,11 @@ fn a_function_returns_the_error_of_its_result() {
         pub fn plain() -> Result<u16, String> { Ok(1) }
         pub fn aliased() -> Port<bool> { Ok(1) }
         pub fn abstracted<C: HasErrorType>() -> Result<u16, C::Error> { Ok(1) }
+        impl<E> Give for Option<E> { type Given = Result<u16, E>; }
         pub fn projected() -> <u8 as Give>::Given { Ok(1) }
+        pub fn over<C: HasErrorType>() -> <Option<C::Error> as Give>::Given { Ok(1) }
+        pub fn pinned<C: HasErrorType<Error = String>>() -> Result<u16, C::Error> { Ok(1) }
+        pub fn open<C: Give>(given: C::Given) -> C::Given { given }
         pub fn lent<'a>(raw: &'a str) -> Result<u16, &'a str> { Err(raw) }
         pub fn kept<'a>(raw: &'a str) -> Result<u16, &'a str> where 'a: 'a { Err(raw) }
         pub fn optional() -> Option<u16> { None }
@@ -283,7 +288,10 @@ fn a_function_returns_the_error_of_its_result() {
             ("plain", Some("String")),
             ("aliased", Some("bool")),
             ("abstracted", Some("<C as HasErrorType>::Error")),
-            ("projected", None),
+            ("projected", Some("u8")),
+            ("over", Some("<C as HasErrorType>::Error")),
+            ("pinned", Some("<C as HasErrorType>::Error")),
+            ("open", None),
             ("later", Some("&str")),
             ("later_optional", None),
             ("future", None),

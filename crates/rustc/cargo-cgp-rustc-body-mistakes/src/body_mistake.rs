@@ -22,7 +22,7 @@ use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_exprs::ExprTyper;
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait, is_cgp_item};
 use cargo_cgp_rustc_impls::enclosing_trait_impl;
-use cargo_cgp_rustc_solver::{holds, holds_under};
+use cargo_cgp_rustc_solver::{holds, holds_under, normalized_under};
 use cgp::prelude::*;
 use rustc_ast::LitKind;
 use rustc_hir::def::{DefKind, Res};
@@ -215,7 +215,10 @@ impl<'tcx> ReturnedErrorReader {
         } else {
             output
         };
+        // A `Result` that the function writes itself keeps its error as written, also where a bound
+        // fixes that type.
         error_of_result(tcx, tcx.erase_and_anonymize_regions(returned))
+            .or_else(|| error_of_result(tcx, normalized_under(tcx, returned, function)?))
     }
 }
 

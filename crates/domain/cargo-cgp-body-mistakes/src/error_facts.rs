@@ -91,7 +91,8 @@ pub trait CanReadMatchedError {
 pub trait CanReadReturnedError {
     /// The error type of the `Result` that `function` declares to return, or `None` when it returns
     /// another type. For an `async` function, that is the `Result` that its future gives. A type
-    /// alias reads as its type, and an associated type that stands for a `Result` does not.
+    /// alias reads as its type, and an associated type as the `Result` that it stands for under the
+    /// function's bounds. The error itself stays an associated type where the function writes one.
     /// Lifetimes are erased. A definition without a signature, such as a constant, gives `None`
     /// too.
     ///
