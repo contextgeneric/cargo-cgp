@@ -1,4 +1,4 @@
-//! Impls of `#[cgp_auto_dispatch]` traits for a number, a tuple, a reference, and a type parameter.
+//! Impls of `#[cgp_auto_dispatch]` traits for a number, a tuple, and two references.
 //!
 //! Each one overlaps the macro's blanket impl. The tool words such an overlap for a struct, an
 //! enum, or a union alone, so it keeps rustc's `E0119`, which names neither the macro nor a fix.
@@ -44,14 +44,12 @@ impl HasWeight for &'static str {
     }
 }
 
-pub trait Flat {}
-
 #[cgp_auto_dispatch]
 pub trait HasDepth {
     fn depth(&self) -> f64;
 }
 
-impl<T: Flat> HasDepth for T {
+impl<T> HasDepth for &T {
     fn depth(&self) -> f64 {
         0.0
     }

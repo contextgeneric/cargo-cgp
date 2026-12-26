@@ -34,13 +34,16 @@ error[E0119]: conflicting implementations of trait `HasWeight` for type `&'stati
    = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `&'static str` in future versions
    = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `&'static str` in future versions
 
-error[E0119]: conflicting implementations of trait `HasDepth`
-  --> src/main.rs:50:11
+error[E0119]: conflicting implementations of trait `HasDepth` for type `&_`
+  --> src/main.rs:48:11
    |
-50 | pub trait HasDepth {
-   |           ^^^^^^^^ conflicting implementation
+48 | pub trait HasDepth {
+   |           ^^^^^^^^ conflicting implementation for `&_`
 ...
-54 | impl<T: Flat> HasDepth for T {
-   | ---------------------------- first implementation here
+52 | impl<T> HasDepth for &T {
+   | ----------------------- first implementation here
+   |
+   = note: downstream crates may implement trait `cgp::macro_prelude::HasFields` for type `&_`
+   = note: downstream crates may implement trait `cgp::macro_prelude::HasExtractorRef` for type `&_`
 
 For more information about this error, try `rustc --explain E0119`.

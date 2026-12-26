@@ -1,0 +1,10 @@
+error[E0119]: conflicting implementations of trait `HasDepth`
+  --> src/main.rs:18:11
+   |
+18 | pub trait HasDepth {
+   |           ^^^^^^^^ conflicting implementation
+...
+22 | impl<T: Flat> HasDepth for T {
+   | ---------------------------- first implementation here
+
+For more information about this error, try `rustc --explain E0119`.
