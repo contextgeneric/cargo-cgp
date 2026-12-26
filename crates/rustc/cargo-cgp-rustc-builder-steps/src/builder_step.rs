@@ -11,7 +11,7 @@ use cargo_cgp_item_names::{
 };
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, is_cgp_item};
 use cargo_cgp_rustc_solver::projected_type;
-use cargo_cgp_rustc_spine::decode_symbol;
+use cargo_cgp_rustc_spine::{decode_index, decode_symbol};
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
@@ -75,10 +75,11 @@ pub fn builder_step_method(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
         .then(|| tcx.item_name(method.def_id).to_string())
 }
 
-/// The methods of the local crate's builder steps that set the field `field` of the struct
-/// `target` on a builder, in definition order. A field step sets the field that its marker's tag
-/// names, with the type of its impl's `BuildField` value. A record step sets each field of its
-/// record, with the field's type there. These steps are left out:
+/// The methods of the local crate's builder steps that set the field `field` of the struct `target`
+/// on a builder, in definition order. A tuple's field goes by its position, such as `0`. A field
+/// step sets the field that its marker's tag names, with the type of its impl's `BuildField` value.
+/// A record step sets each field of its record, with the field's type there. These steps are left
+/// out:
 ///
 /// - **An initializer:** its method lacks a receiver, because it starts a build.
 /// - **A composite:** its marker lacks a field's tag or a record.
@@ -102,7 +103,7 @@ pub fn builder_steps_setting<'tcx>(
         .filter(|&did| matches!(tcx.def_kind(did), DefKind::Trait))
         .filter(|&did| match builder_step_marker(tcx, did) {
             Some(BuilderStepMarker::<RustcFactTypes<'_>>::Field(tag)) => {
-                decode_symbol(tcx, tag).as_deref() == Some(field)
+                tag_names(tcx, tag, field)
                     && field_step_value(tcx, did).is_none_or(|value| may_set(tcx, value, field_ty))
             }
             Some(BuilderStepMarker::<RustcFactTypes<'_>>::Record(record)) => {
@@ -114,6 +115,15 @@ pub fn builder_steps_setting<'tcx>(
         .filter(|&did| step_takes_self(tcx, did))
         .filter_map(|did| builder_step_method(tcx, did))
         .collect()
+}
+
+/// Whether `tag` is the tag of the field `field`, which is its position for a tuple's field, such
+/// as `0`.
+fn tag_names(tcx: TyCtxt<'_>, tag: Ty<'_>, field: &str) -> bool {
+    decode_symbol(tcx, tag).map_or_else(
+        || decode_index(tcx, tag).is_some_and(|index| index.to_string() == field),
+        |name| name == field,
+    )
 }
 
 /// Whether the builder step `step` has a method that takes `self`. An initializer's method does

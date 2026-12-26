@@ -10,7 +10,8 @@ use crate::{FieldSteps, StepsFix};
 #[use_type(HasTyType.Ty)]
 pub trait CanListFieldSteps {
     /// The methods of the builder steps of this crate that set the field `name` of the struct
-    /// `target` on a builder, in the order of their definitions.
+    /// `target` on a builder, in the order of their definitions. A tuple's field goes by its
+    /// position, such as `0`.
     ///
     /// A step for one field sets the field of that name, and a step for the fields of a record sets
     /// each of them. A step counts when the type that it gives the field is the field's own, with

@@ -90,6 +90,28 @@ fn a_field_is_set_by_its_steps() {
     check_setting(SHOP, "App", "config", &[]);
 }
 
+// Property: a tuple's field is set by the steps for its position, and by those for a record that is
+//   a tuple with it.
+#[test]
+fn a_field_of_a_tuple_is_set_by_its_position() {
+    let items = "#[derive(CgpData)]\n\
+                 pub struct Server(pub u16, pub String);\n\
+                 #[derive(CgpData)]\n\
+                 pub struct Port(pub u16);\n\
+                 #[cgp_fn]\n\
+                 #[builder(0 => build_port)]\n\
+                 pub fn default_port(&self) -> u16 { 1 }\n\
+                 #[cgp_fn]\n\
+                 #[builder(1 => build_name)]\n\
+                 pub fn default_name(&self) -> String { String::new() }\n\
+                 #[cgp_fn]\n\
+                 #[builder(.. => build_record)]\n\
+                 pub fn default_record(&self) -> Port { Port(1) }";
+    check_setting(items, "Server", "0", &["build_port", "build_record"]);
+    check_setting(items, "Server", "1", &["build_name"]);
+    check_setting(items, "Server", "2", &[]);
+}
+
 // Property: a field that the type does not declare has no steps, and neither has a type without
 //   fields.
 #[test]

@@ -2,12 +2,11 @@
 //!
 //! `build_name` reads the field `0` of `Server` through a getter wired to `Index<0>`, and the
 //! builder does not hold it. The block leads with ``[CGP-E051] field `0` of `Server` is not set ``.
-//! No `help` names `build_port`, since the tool looks for a step by a field's name alone.
+//! Its `help` names `build_port`, which sets the field by the same position.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E051 CGP-E101 CGP-E102 CGP-E104 CGP-E119
 
 use cgp::core::field::impls::UseField;
