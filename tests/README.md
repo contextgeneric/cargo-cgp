@@ -58,8 +58,7 @@ Three more directories hold fixtures that belong to no error class:
 - [`ui/robustness/`](ui/robustness): how the tool degrades when the compilation fails under it, such
   as a compiler crash or a fatal error while it holds diagnostics, which must still print every
   error. The unit tests of `cargo-cgp-emitter` pin how the tool recovers from a panic of its own. A
-  program that makes the emitter panic is a defect, so its fixture is under its error class, as
-  [`enum_context_field.rs`](ui/checks/check-trait-failure/fields/enum_context_field.rs) is.
+  program that makes the emitter panic is a defect, so its fixture belongs under its error class.
 
 Every fixture name is unique across the tree, so `find tests/ui -name '<name>.rs'` locates any
 fixture.

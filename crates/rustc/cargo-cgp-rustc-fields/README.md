@@ -31,7 +31,7 @@ with_subject(program, "Subject = Rectangle", |tcx, rectangle, _| {
 ```
 
 Only a struct has fields that a provider can take. A field of a tuple struct goes by its position,
-as `tuple_index_tag` spells it. That function takes no enum, and panics on one.
+as `tuple_index_tag` spells it.
 `required_field_type` reads which type the provider needs the field to have.
 
 The decisions themselves are in the crate `cargo-cgp-fields`, which uses no compiler. It asks its

@@ -1,40 +1,14 @@
-error[E0277]: the trait bound `Person: CanUseComponent<GreeterComponent>` is not satisfied
-  --> src/main.rs:47:9
+error[E0277]: [CGP-E001] missing field `name` on `Person`
+  --> src/main.rs:45:9
    |
-47 |         GreeterComponent,
-   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+45 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
    |
-help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<'n', cgp::macro_prelude::Chars<'a', cgp::macro_prelude::Chars<'m', cgp::macro_prelude::Chars<'e', Nil>>>>>>` is not implemented for `Person`
-  --> src/main.rs:34:1
-   |
-34 | pub enum Person {
-   | ^^^^^^^^^^^^^^^
-note: required for `Person` to implement `HasName`
-  --> src/main.rs:16:1
-   |
-16 | #[cgp_auto_getter]
-   | ^^^^^^^^^^^^^^^^^^
-17 | pub trait HasName {
-   |           ^^^^^^^
-note: required for `GreetHello` to implement `IsProviderFor<GreeterComponent, Person>`
-  --> src/main.rs:26:1
-   |
-26 | #[cgp_impl(new GreetHello)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-27 | #[uses(HasName)]
-   |        ------- unsatisfied trait bound introduced here
-   = note: required for `Person` to implement `CanUseComponent<GreeterComponent>`
-note: required by a bound in `__CheckPerson`
-  --> src/main.rs:45:1
-   |
-45 | / check_components! {
-46 | |     Person {
-47 | |         GreeterComponent,
-48 | |     }
-49 | | }
-   | |_^ required by this bound in `__CheckPerson`
-   = note: cargo-cgp could not transform this diagnostic because of an internal error, so it is shown as the compiler reported it: assertion failed: self.is_struct() || self.is_union() (at /rustc-dev/78147363537551730187a46a130ed2bc2b08a8bd/compiler/rustc_middle/src/ty/adt.rs:566:9)
-           this is a bug in cargo-cgp; please report it at https://github.com/contextgeneric/cargo-cgp/issues
-   = note: this error originates in the attribute macro `cgp_auto_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: root cause: [CGP-E110] missing field `name` on `Person`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Person`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `Person` for provider `GreetHello`
+               └─ [CGP-E104] trait impl `HasName` for `Person`
+                 └─ [CGP-E110] missing field `name` on `Person`
 
 For more information about this error, try `rustc --explain E0277`.
