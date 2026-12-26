@@ -5,14 +5,14 @@ error[E0576]: cannot find associated type `Freigt` in trait `FreightType`
     |                          ^^^^^^ not found in `FreightType`
     |
 note: similarly named associated type `Freight` defined here
-   --> $AUX/cgp-test-component-library/src/lib.rs:111:9
+   --> $AUX/cgp-test-component-library/src/lib.rs:113:9
     |
-111 |         type Freight;
+113 |         type Freight;
     |         ^^^^^^^^^^^^
 note: associated type `Freight` defined here
-   --> $AUX/cgp-test-component-library/src/lib.rs:111:9
+   --> $AUX/cgp-test-component-library/src/lib.rs:113:9
     |
-111 |         type Freight;
+113 |         type Freight;
     |         ^^^^^^^^^^^^
     = help: rename `Freigt` to `Freight` in the `#[use_type]` import from `FreightType` and in each use of `Freigt`
 
