@@ -1,0 +1,142 @@
+error[E0277]: the trait bound `WaverComponent: BaseNamespace<App>` is not satisfied
+   --> src/main.rs:115:9
+    |
+115 |         GreeterComponent,
+    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `BaseNamespace<App>` is not implemented for `WaverComponent`
+   --> src/main.rs:21:17
+    |
+ 21 | #[cgp_component(Waver)]
+    |                 ^^^^^
+help: the trait `BaseNamespace<__Table__>` is implemented for `GreeterComponent`
+   --> src/main.rs:35:9
+    |
+ 35 |         GreeterComponent: WaveHello,
+    |         ^^^^^^^^^^^^^^^^
+note: required for `GreetByComponent` to implement `IsProviderFor<GreeterComponent, App>`
+   --> src/main.rs:43:1
+    |
+ 43 | #[cgp_impl(new GreetByComponent)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 46 |     WaverComponent: BaseNamespace<Self>,
+    |                     ------------------- unsatisfied trait bound introduced here
+    = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+   --> src/main.rs:113:1
+    |
+113 | / check_components! {
+114 | |     App {
+115 | |         GreeterComponent,
+116 | |     }
+117 | | }
+    | |_^ required by this bound in `__CheckApp`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `PathCons<Symbol<3, Chars<..>>, _>: BaseNamespace<Shop>` is not satisfied
+   --> src/main.rs:121:9
+    |
+121 |         GreeterComponent,
+    |         ^^^^^^^^^^^^^^^^ the trait `BaseNamespace<Shop>` is not implemented for `PathCons<Symbol<3, Chars<..>>, _>`
+    |
+help: the trait `BaseNamespace<__Table__>` is implemented for `GreeterComponent`
+   --> src/main.rs:35:9
+    |
+ 35 |         GreeterComponent: WaveHello,
+    |         ^^^^^^^^^^^^^^^^
+note: required for `GreetByPath` to implement `IsProviderFor<GreeterComponent, Shop>`
+   --> src/main.rs:51:1
+    |
+ 51 | #[cgp_impl(new GreetByPath)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 54 |     Path!(@app.Label): BaseNamespace<Self>,
+    |                        ------------------- unsatisfied trait bound introduced here
+    = note: required for `Shop` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckShop`
+   --> src/main.rs:119:1
+    |
+119 | / check_components! {
+120 | |     Shop {
+121 | |         GreeterComponent,
+122 | |     }
+123 | | }
+    | |_^ required by this bound in `__CheckShop`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `WaverComponent: BaseNamespace<Mall>` is not satisfied
+   --> src/main.rs:127:9
+    |
+127 |         GreeterComponent,
+    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `BaseNamespace<Mall>` is not implemented for `WaverComponent`
+   --> src/main.rs:21:17
+    |
+ 21 | #[cgp_component(Waver)]
+    |                 ^^^^^
+help: the trait `BaseNamespace<__Table__>` is implemented for `GreeterComponent`
+   --> src/main.rs:35:9
+    |
+ 35 |         GreeterComponent: WaveHello,
+    |         ^^^^^^^^^^^^^^^^
+note: required for `WaverComponent` to implement `ShopNamespace<Mall>`
+   --> src/main.rs:39:1
+    |
+ 39 | / cgp_namespace! {
+ 40 | |     new ShopNamespace: BaseNamespace {}
+ 41 | | }
+    | |_^
+note: required for `GreetByInherited` to implement `IsProviderFor<GreeterComponent, Mall>`
+   --> src/main.rs:59:1
+    |
+ 59 | #[cgp_impl(new GreetByInherited)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 62 |     WaverComponent: ShopNamespace<Self>,
+    |                     ------------------- unsatisfied trait bound introduced here
+    = note: required for `Mall` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckMall`
+   --> src/main.rs:125:1
+    |
+125 | / check_components! {
+126 | |     Mall {
+127 | |         GreeterComponent,
+128 | |     }
+129 | | }
+    | |_^ required by this bound in `__CheckMall`
+    = note: this error originates in the macro `cgp_namespace` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `PathCons<Symbol<3, Chars<..>>, _>: BaseNamespace<Labels>` is not satisfied
+   --> src/main.rs:133:9
+    |
+133 |         GreeterComponent,
+    |         ^^^^^^^^^^^^^^^^ the trait `BaseNamespace<Labels>` is not implemented for `PathCons<Symbol<3, Chars<..>>, _>`
+    |
+help: the trait `BaseNamespace<__Table__>` is implemented for `GreeterComponent`
+   --> src/main.rs:35:9
+    |
+ 35 |         GreeterComponent: WaveHello,
+    |         ^^^^^^^^^^^^^^^^
+note: required for `GreetByTable<Labels>` to implement `IsProviderFor<GreeterComponent, Kiosk>`
+   --> src/main.rs:67:1
+    |
+ 67 | #[cgp_impl(new GreetByTable<Table>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 70 |     Path!(@app.Label): BaseNamespace<Table>,
+    |                        -------------------- unsatisfied trait bound introduced here
+    = note: required for `Kiosk` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckKiosk`
+   --> src/main.rs:131:1
+    |
+131 | / check_components! {
+132 | |     Kiosk {
+133 | |         GreeterComponent,
+134 | |     }
+135 | | }
+    | |_^ required by this bound in `__CheckKiosk`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,0 +1,53 @@
+error[E0277]: [CGP-E001] missing wiring for `WaverComponent` on `App`
+   --> src/main.rs:115:9
+    |
+115 |         GreeterComponent,
+    |         ^^^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E113] missing wiring for `WaverComponent` on `App`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanGreet` for context `App`
+              └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetByComponent`
+                └─ [CGP-E113] missing wiring for `WaverComponent` on `App`
+    = help: wire `WaverComponent` to a provider in the wiring of `App`
+
+error[E0277]: [CGP-E001] missing wiring for `@app.Label` on `Shop`
+   --> src/main.rs:121:9
+    |
+121 |         GreeterComponent,
+    |         ^^^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E113] missing wiring for `@app.Label` on `Shop`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanGreet` for context `Shop`
+              └─ [CGP-E102] provider trait impl `Greeter` with context `Shop` for provider `GreetByPath`
+                └─ [CGP-E113] missing wiring for `@app.Label` on `Shop`
+    = help: wire `@app.Label` to a provider in the wiring of `Shop`
+
+error[E0277]: [CGP-E001] missing wiring for `WaverComponent` on `Mall`
+   --> src/main.rs:127:9
+    |
+127 |         GreeterComponent,
+    |         ^^^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E113] missing wiring for `WaverComponent` on `Mall`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanGreet` for context `Mall`
+              └─ [CGP-E102] provider trait impl `Greeter` with context `Mall` for provider `GreetByInherited`
+                └─ [CGP-E113] missing wiring for `WaverComponent` on `Mall`
+    = help: wire `WaverComponent` to a provider in the wiring of `Mall`
+
+error[E0277]: [CGP-E001] missing entry for `@app.Label` in provider `Labels`
+   --> src/main.rs:133:9
+    |
+133 |         GreeterComponent,
+    |         ^^^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E114] missing entry for `@app.Label` in provider `Labels`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanGreet` for context `Kiosk`
+              └─ [CGP-E102] provider trait impl `Greeter` with context `Kiosk` for provider `GreetByTable<Labels>`
+                └─ [CGP-E114] missing entry for `@app.Label` in provider `Labels`
+    = help: add an entry for `@app.Label` to `Labels`
+
+For more information about this error, try `rustc --explain E0277`.
