@@ -1,0 +1,92 @@
+error[E0207]: the lifetime parameter `'a` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:43:10
+   |
+43 |         <'a, T, const N: usize> GreeterComponent: GreetMix<'a, T, N>,
+   |          ^^ unconstrained lifetime parameter
+   |
+help: use the lifetime parameter `'a` in the `Shop` type and use it in the type definition
+   |
+38 ~ pub struct Shop<'a>;
+39 |
+40 | // MISTAKE: the key uses none of the three parameters.
+41 | delegate_components! {
+42 ~     Shop<'a> {
+   |
+
+error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the wiring of `Shop` binds `T` and `N`, but its key does not use them
+  --> src/main.rs:43:14
+   |
+43 |         <'a, T, const N: usize> GreeterComponent: GreetMix<'a, T, N>,
+   |              ^
+   |
+   = help: write concrete types in place of `T` and `N` in `GreetMix<'_, T, N>`, and remove `T` and `N` from the entry's generic parameters
+
+error[E0207]: the lifetime parameter `'a` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:52:10
+   |
+52 |         <'a> GreeterComponent: GreetMix<'a, &'b str, 2>,
+   |          ^^ unconstrained lifetime parameter
+   |
+help: use the lifetime parameter `'a` in the `Named` type and use it in the type definition
+   |
+47 ~ pub struct Named<'b, 'a>(pub &'b str);
+48 |
+49 | // MISTAKE: the key does not use `'a`. The context binds `'b`.
+50 | delegate_components! {
+51 ~     <'b> Named<'b, 'a> {
+   |
+
+error[E0207]: the lifetime parameter `'a` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:61:10
+   |
+61 |         <'a, 'b> GreeterComponent: GreetWith<(&'a u8, &'b u8)>,
+   |          ^^ unconstrained lifetime parameter
+   |
+help: use the lifetime parameter `'a` in the `Mall` type and use it in the type definition
+   |
+56 ~ pub struct Mall<'a>;
+57 |
+58 | // MISTAKE: the key uses neither lifetime.
+59 | delegate_components! {
+60 ~     Mall<'a> {
+   |
+
+error[E0207]: the lifetime parameter `'b` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:61:14
+   |
+61 |         <'a, 'b> GreeterComponent: GreetWith<(&'a u8, &'b u8)>,
+   |              ^^ unconstrained lifetime parameter
+   |
+help: use the lifetime parameter `'b` in the `Mall` type and use it in the type definition
+   |
+56 ~ pub struct Mall<'b>;
+57 |
+58 | // MISTAKE: the key uses neither lifetime.
+59 | delegate_components! {
+60 ~     Mall<'b> {
+   |
+
+error[E0207]: the lifetime parameter `'a` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:70:10
+   |
+70 |         <'a> GreeterComponent: GreetWith<for<'x> fn(&'x u8) -> PhantomData<&'a u8>>,
+   |          ^^ unconstrained lifetime parameter
+   |
+help: use the lifetime parameter `'a` in the `Park` type and use it in the type definition
+   |
+65 ~ pub struct Park<'a>;
+66 |
+67 | // MISTAKE: the key does not use `'a`. The bound lifetime `'x` is no parameter.
+68 | delegate_and_check_components! {
+69 ~     Park<'a> {
+   |
+
+error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the wiring of `Kiosk` binds `T`, but its key does not use it
+  --> src/main.rs:79:14
+   |
+79 |         <'a, T> GreeterComponent: GreetWith<T>,
+   |              ^
+   |
+   = help: write a concrete type in place of `T` in `GreetWith<T>`, and remove `T` from the entry's generic parameters
+
+For more information about this error, try `rustc --explain E0207`.

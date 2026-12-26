@@ -1,0 +1,25 @@
+error[E0207]: [CGP-E018] `#[default_impl]` cannot register `ShowMix<'a, N>` for `String`, because the provider's impl is generic over `'a`
+  --> src/main.rs:29:6
+   |
+29 | impl<'a, const N: usize> ShowImpl<String> {
+   |      ^^
+   |
+   = help: write `ShowMix<'a, N>`'s impl for `String` alone, in the concise `#[cgp_impl]` form without `'a`
+
+error[E0207]: [CGP-E018] `#[default_impl]` cannot register `ShowMix<'a, N>` for `String`, because the provider's impl is generic over `N`
+  --> src/main.rs:29:10
+   |
+29 | impl<'a, const N: usize> ShowImpl<String> {
+   |          ^^^^^^^^^^^^^^
+   |
+   = help: write `ShowMix<'a, N>`'s impl for `String` alone, in the concise `#[cgp_impl]` form without `N`
+
+error[E0207]: [CGP-E018] `#[default_impl]` cannot register `GreetTimes<N>` for `GreeterComponent`, because the provider's impl is generic over `N`
+  --> src/main.rs:49:6
+   |
+49 | impl<const N: usize> Greeter {
+   |      ^^^^^^^^^^^^^^
+   |
+   = help: write `GreetTimes<N>`'s impl for `GreeterComponent` alone, in the concise `#[cgp_impl]` form without `N`
+
+For more information about this error, try `rustc --explain E0207`.

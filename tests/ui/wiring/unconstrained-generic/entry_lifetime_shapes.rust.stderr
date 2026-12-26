@@ -1,0 +1,157 @@
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:43:14
+   |
+43 |         <'a, T, const N: usize> GreeterComponent: GreetMix<'a, T, N>,
+   |              ^ unconstrained type parameter
+   |
+help: use the type parameter `T` in the `Shop` type and use it in the type definition
+   |
+38 ~ pub struct Shop<T>;
+39 |
+40 | // MISTAKE: the key uses none of the three parameters.
+41 | delegate_components! {
+42 ~     Shop<T> {
+   |
+
+error[E0207]: the const parameter `N` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:43:17
+   |
+43 |         <'a, T, const N: usize> GreeterComponent: GreetMix<'a, T, N>,
+   |                 ^^^^^^^^^^^^^^ unconstrained const parameter
+   |
+   = note: expressions using a const parameter must map each value to a distinct output value
+   = note: proving the result of expressions other than the parameter are unique is not supported
+help: use the type parameter `N` in the `Shop` type and use it in the type definition
+   |
+38 ~ pub struct Shop<N>;
+39 |
+40 | // MISTAKE: the key uses none of the three parameters.
+41 | delegate_components! {
+42 ~     Shop<N> {
+   |
+
+error[E0207]: the lifetime parameter `'a` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:43:10
+   |
+43 |         <'a, T, const N: usize> GreeterComponent: GreetMix<'a, T, N>,
+   |          ^^ unconstrained lifetime parameter
+   |
+help: use the lifetime parameter `'a` in the `Shop` type and use it in the type definition
+   |
+38 ~ pub struct Shop<'a>;
+39 |
+40 | // MISTAKE: the key uses none of the three parameters.
+41 | delegate_components! {
+42 ~     Shop<'a> {
+   |
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:43:14
+   |
+43 |         <'a, T, const N: usize> GreeterComponent: GreetMix<'a, T, N>,
+   |              ^--
+   |              |
+   |              unconstrained type parameter
+   |              help: remove the unused type parameter `T`
+
+error[E0207]: the const parameter `N` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:43:17
+   |
+41 | / delegate_components! {
+42 | |     Shop {
+43 | |         <'a, T, const N: usize> GreeterComponent: GreetMix<'a, T, N>,
+   | |                 ^^^^^^^^^^^^^^ unconstrained const parameter
+44 | |     }
+45 | | }
+   | |_- help: remove the unused type parameter `N`
+   |
+   = note: expressions using a const parameter must map each value to a distinct output value
+   = note: proving the result of expressions other than the parameter are unique is not supported
+
+error[E0207]: the lifetime parameter `'a` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:52:10
+   |
+52 |         <'a> GreeterComponent: GreetMix<'a, &'b str, 2>,
+   |          ^^ unconstrained lifetime parameter
+   |
+help: use the lifetime parameter `'a` in the `Named` type and use it in the type definition
+   |
+47 ~ pub struct Named<'b, 'a>(pub &'b str);
+48 |
+49 | // MISTAKE: the key does not use `'a`. The context binds `'b`.
+50 | delegate_components! {
+51 ~     <'b> Named<'b, 'a> {
+   |
+
+error[E0207]: the lifetime parameter `'a` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:61:10
+   |
+61 |         <'a, 'b> GreeterComponent: GreetWith<(&'a u8, &'b u8)>,
+   |          ^^ unconstrained lifetime parameter
+   |
+help: use the lifetime parameter `'a` in the `Mall` type and use it in the type definition
+   |
+56 ~ pub struct Mall<'a>;
+57 |
+58 | // MISTAKE: the key uses neither lifetime.
+59 | delegate_components! {
+60 ~     Mall<'a> {
+   |
+
+error[E0207]: the lifetime parameter `'b` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:61:14
+   |
+61 |         <'a, 'b> GreeterComponent: GreetWith<(&'a u8, &'b u8)>,
+   |              ^^ unconstrained lifetime parameter
+   |
+help: use the lifetime parameter `'b` in the `Mall` type and use it in the type definition
+   |
+56 ~ pub struct Mall<'b>;
+57 |
+58 | // MISTAKE: the key uses neither lifetime.
+59 | delegate_components! {
+60 ~     Mall<'b> {
+   |
+
+error[E0207]: the lifetime parameter `'a` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:70:10
+   |
+70 |         <'a> GreeterComponent: GreetWith<for<'x> fn(&'x u8) -> PhantomData<&'a u8>>,
+   |          ^^ unconstrained lifetime parameter
+   |
+help: use the lifetime parameter `'a` in the `Park` type and use it in the type definition
+   |
+65 ~ pub struct Park<'a>;
+66 |
+67 | // MISTAKE: the key does not use `'a`. The bound lifetime `'x` is no parameter.
+68 | delegate_and_check_components! {
+69 ~     Park<'a> {
+   |
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:79:14
+   |
+79 |         <'a, T> GreeterComponent: GreetWith<T>,
+   |              ^ unconstrained type parameter
+   |
+help: use the type parameter `T` in the `Kiosk` type and use it in the type definition
+   |
+74 ~ pub struct Kiosk<T>;
+75 |
+76 | // MISTAKE: the key does not use `T`. The unused `'a` is no error of rustc's.
+77 | delegate_components! {
+78 ~     Kiosk<T> {
+   |
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:79:14
+   |
+77 | / delegate_components! {
+78 | |     Kiosk {
+79 | |         <'a, T> GreeterComponent: GreetWith<T>,
+   | |              ^ unconstrained type parameter
+80 | |     }
+81 | | }
+   | |_- help: remove the unused type parameter `T`
+
+For more information about this error, try `rustc --explain E0207`.

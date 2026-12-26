@@ -1,0 +1,48 @@
+error[E0277]: the trait bound `UnitArea: IsProviderFor<AreaKey, __Context__>` is not satisfied
+  --> src/main.rs:30:16
+   |
+30 | #[cgp_impl(new UnitArea)]
+   |                ^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<AreaKey, _, ()>` is not implemented for `UnitArea`
+      but trait `IsProviderFor<AreaCalculatorComponent, _, ()>` is implemented for it
+  --> src/main.rs:31:1
+   |
+31 | / impl AreaCalculator {
+32 | |     fn area(&self) -> f64 {
+33 | |         1.0
+34 | |     }
+35 | | }
+   | |_^
+   = help: for that trait implementation, expected `AreaCalculatorComponent`, found `AreaKey`
+note: required by a bound in `AreaCalculator`
+  --> src/main.rs:19:1
+   |
+19 | / #[cgp_component {
+20 | |     name: AreaKey,
+21 | |     provider: AreaCalculator,
+22 | | }]
+   | |__^ required by this bound in `AreaCalculator`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `GreetHello: IsProviderFor<greeting::GreeterComponent, Context>` is not satisfied
+  --> src/main.rs:57:40
+   |
+57 |     impl<Context> Greeter<Context> for GreetHello {
+   |                                        ^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<greeting::GreeterComponent, _, ()>` is not implemented for `GreetHello`
+      but trait `IsProviderFor<providers::GreeterComponent, _, ()>` is implemented for it
+  --> src/main.rs:57:5
+   |
+57 |     impl<Context> Greeter<Context> for GreetHello {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `providers::GreeterComponent`, found `greeting::GreeterComponent`
+note: required by a bound in `Greeter`
+  --> src/main.rs:40:5
+   |
+40 |     #[cgp_component(Greeter)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
