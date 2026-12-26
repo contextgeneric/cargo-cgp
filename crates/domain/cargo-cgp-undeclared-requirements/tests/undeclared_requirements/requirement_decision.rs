@@ -34,6 +34,7 @@ fn unmet(
         trait_did,
         bound: bound.to_owned(),
         type_name: type_name.map(str::to_owned),
+        bare_uses: Vec::new(),
         error_bounds: vec![error_bound(in_error, "?Context")],
     }
 }
@@ -47,7 +48,6 @@ fn a_provider_is_found_from_every_place_of_its_impl() {
         provider_trait: "Greeter".to_owned(),
         provider: "GreetHello".to_owned(),
         impl_did: PROVIDER_IMPL,
-        impl_range: at(100, 200),
         requirements: vec![
             unmet("shop::HasName", "HasName", "HasName", None),
             unmet(
@@ -235,6 +235,26 @@ fn a_repeated_requirement_is_listed_once() {
             "TagFor<u16>"
         ]
     );
+}
+
+// Property: a requirement has the bare uses of its type in the provider, and one without a type to
+//   import has none.
+#[test]
+fn a_requirement_has_the_bare_uses_of_its_type() {
+    let mut program = shop();
+    program.bare = vec![
+        (PROVIDER_IMPL, "Error", at(110, 115)),
+        (PROVIDER_IMPL, "HasName", at(120, 127)),
+        ("impl Other", "Error", at(300, 305)),
+        (PROVIDER_IMPL, "Error", IN_METHOD),
+    ];
+    let found = program.classify_undeclared_requirement(HEADER);
+    let requirements = found.expect("two requirements are unmet").requirements;
+    let uses: Vec<_> = requirements
+        .iter()
+        .map(|unmet| &unmet.bare_uses[..])
+        .collect();
+    assert_eq!(uses, [&[][..], &[at(110, 115), IN_METHOD]]);
 }
 
 // Property: the provider trait and each requirement have the name that the module around the impl

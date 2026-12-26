@@ -2,10 +2,9 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::{CanReadByteRange, HasDefIdType, HasSpanType};
+use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_plan::CanPlanClass;
-use cargo_cgp_signals::unresolved_type_in_text;
 use cargo_cgp_stage::{
     CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx,
     HasReshapeType, ReshapeOf, Stage, StageComponent,
@@ -13,8 +12,9 @@ use cargo_cgp_stage::{
 use cgp::prelude::*;
 
 use crate::{
-    AbstractTypeUse, ClassifyUndeclaredRequirement, HasUnimportedMemory, Requirement,
-    UndeclaredRequirement, UnimportedAbstractType, UnmetRequirement, names_requirement_text,
+    AbstractTypeUse, ClassifyUndeclaredRequirement, HasUnimportedMemory, IsUnresolvedTypeAt,
+    Requirement, UndeclaredRequirement, UnimportedAbstractType, UnmetRequirement,
+    names_requirement_text,
 };
 
 /// Rewords the first `E0277` on the generated `__Context__` that a provider gets for a requirement
@@ -72,7 +72,7 @@ where
         reported_impls.push(detected.impl_did);
         let mut requirements = Vec::new();
         for required in detected.requirements {
-            if self.is_explained_by_use(&required, detected.impl_did, detected.impl_range) {
+            if self.is_explained_by_use(&required, detected.impl_did) {
                 continue;
             }
             let UnmetRequirement {
@@ -95,18 +95,13 @@ where
     }
 }
 
-/// Whether `required` is an abstract type that the impl `impl_did`, at `impl_range`, uses without
-/// importing it, so that the report of the use covers the requirement too: a report that was made
-/// or collected, or the one that [`ConvertUnresolvedType`] makes.
+/// Whether `required` is an abstract type that the impl `impl_did` uses without importing it, so
+/// that the report of the use covers the requirement too: a report that was made or collected, or
+/// the one that [`ConvertUnresolvedType`] makes.
 #[cgp_fn]
 #[uses(HasUnimportedMemory, ConvertUnresolvedType)]
 #[use_type(HasDefIdType.DefId)]
-pub fn is_explained_by_use(
-    &mut self,
-    required: &UnmetRequirement<DefId>,
-    impl_did: DefId,
-    impl_range: ByteRange,
-) -> bool {
+pub fn is_explained_by_use(&mut self, required: &UnmetRequirement<DefId>, impl_did: DefId) -> bool {
     let Some(type_name) = &required.type_name else {
         return false;
     };
@@ -122,38 +117,27 @@ pub fn is_explained_by_use(
         type_name: type_name.clone(),
         trait_name: required.bound.clone(),
     };
-    let is_converted = self.convert_unresolved_type(&unimported, impl_range);
+    let is_converted = self.convert_unresolved_type(&unimported, &required.bare_uses);
     if is_converted {
         self.unimported_memory().reported.push(used);
     }
     is_converted
 }
 
-/// Turn the buffered `E0425` "cannot find type" of `unimported` inside the impl at `impl_range`
-/// into the `[CGP-E035]` report of the type, and drop the later ones for the same name in the impl.
+/// Turn the first buffered `E0425` "cannot find type" at one of `bare_uses`, the bare uses of
+/// `unimported` in a provider, into the `[CGP-E035]` report of the type, and drop the later ones.
 /// Name resolution reports a bare `Error` before the compiler can say which trait declares it, so
 /// the requirement that names the trait is where the use is recognized. Returns whether one was
 /// found.
 #[cgp_fn]
-#[uses(
-    CanReadDiagnostic,
-    CanReadByteRange,
-    CanEditBuffer,
-    CanPlanClass<UnimportedAbstractType>,
-)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
+#[uses(IsUnresolvedTypeAt, CanEditBuffer, CanPlanClass<UnimportedAbstractType>)]
+#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
 pub fn convert_unresolved_type(
     &mut self,
     unimported: &UnimportedAbstractType,
-    impl_range: ByteRange,
+    bare_uses: &[ByteRange],
 ) -> bool {
-    let is_use = |diag: &Diagnostic| {
-        Self::code(diag) == Some(425)
-            && Self::main_message(diag).and_then(unresolved_type_in_text)
-                == Some(unimported.type_name.as_str())
-            && Self::primary_span(diag)
-                .is_some_and(|span| impl_range.contains(Self::byte_range(span)))
-    };
+    let is_use = |diag: &Diagnostic| Self::is_unresolved_type_at(diag, bare_uses);
     let reshape: Reshape = self.reshape_of(unimported);
     self.reshape_first(&is_use, reshape).is_some()
 }

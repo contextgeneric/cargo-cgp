@@ -49,5 +49,7 @@ pub use unimported_decision::{
     BareUses, ClassifyUnimportedAbstractType, DetectedUnimportedAbstractType, ImportedTypeTrait,
 };
 pub use unimported_memory::{AbstractTypeUse, HasUnimportedMemory, UnimportedMemory};
-pub use unimported_stage::{DetectUnimported, DropUnresolvedTypes, UnimportedAbstractTypeStage};
+pub use unimported_stage::{
+    DetectUnimported, DropUnresolvedTypes, IsUnresolvedTypeAt, UnimportedAbstractTypeStage,
+};
 pub use use_type_misspelling::{UseTypeMisspelling, use_type_misspelling_help};

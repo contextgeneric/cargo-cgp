@@ -56,14 +56,19 @@ impl<Handle> Stage<Handle> {
 
 /// Drop each buffered `E0425`, "cannot find type", whose caret is one of `places`.
 #[cgp_fn]
-#[uses(CanReadDiagnostic, CanReadByteRange, CanEditBuffer)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span)]
+#[uses(IsUnresolvedTypeAt, CanEditBuffer)]
+#[use_type(HasDiagnosticType.Diagnostic)]
 pub fn drop_unresolved_types(&mut self, places: &[ByteRange]) {
-    let is_use = |diag: &Diagnostic| {
-        Self::code(diag) == Some(425)
-            && Self::primary_span(diag).is_some_and(|span| places.contains(&Self::byte_range(span)))
-    };
-    self.drop_where(&is_use);
+    self.drop_where(&|diag: &Diagnostic| Self::is_unresolved_type_at(diag, places));
+}
+
+/// Whether `diag` is an `E0425`, "cannot find type", whose caret is one of `places`.
+#[cgp_fn]
+#[uses(CanReadDiagnostic, CanReadByteRange)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span)]
+pub fn is_unresolved_type_at(diag: &Diagnostic, places: &[ByteRange]) -> bool {
+    Self::code(diag) == Some(425)
+        && Self::primary_span(diag).is_some_and(|span| places.contains(&Self::byte_range(span)))
 }
 
 /// The abstract type that `diag` reports as used without its import: an `E0220` on the generated

@@ -285,14 +285,15 @@ fn a_use_of_the_type_explains_its_requirement() {
     assert_eq!(plan_of(claim, SpanPolicy::PrimaryCallSite).helps, [IMPORT]);
 }
 
-// Property: a bare use of the type, buffered as an unresolved name in the impl, becomes the report,
-//   and the requirement is left out. A name outside the impl, another name, or another code stays.
+// Property: a bare use of the type, buffered as an unresolved name, becomes the report, and the
+//   requirement is left out. An error at another place, or of another code, stays.
+// Concern: a name such as `Error<u8>` has the message of a bare use, and the import leaves it.
 #[test]
 fn a_bare_name_in_the_impl_becomes_the_report() {
     const ERROR: &str = "cannot find type `Error` in this scope";
     let kept = [
         unresolved(ERROR, at(300, 305)),
-        unresolved("cannot find type `Failure` in this scope", IN_METHOD),
+        unresolved(ERROR, at(172, 177)),
         TestDiag {
             code: Some(412),
             ..unresolved(ERROR, IN_METHOD)
@@ -302,7 +303,12 @@ fn a_bare_name_in_the_impl_becomes_the_report() {
             ..unresolved(ERROR, IN_METHOD)
         },
     ];
-    let mut emitter = emitter(shop());
+    let mut program = shop();
+    program.bare = vec![
+        (PROVIDER_IMPL, "Error", IN_METHOD),
+        (PROVIDER_IMPL, "Error", at(190, 195)),
+    ];
+    let mut emitter = emitter(program);
     emitter.buffered = kept.to_vec();
     emitter.buffered.push(unresolved(ERROR, IN_METHOD));
     emitter.buffered.push(unresolved(ERROR, at(190, 195)));

@@ -4,9 +4,9 @@
 //!
 //! The import that the component's requirement asks for rewrites a bare `Error` alone. It leaves
 //! `Error<u8>` and the `Error` of a function inside the provider, and it does not reach the other
-//! of two nested providers. The tool takes each of these for a bare use of the provider around it.
-//! So it rewords the wrong place as `[CGP-E035]`, or drops an error that stays, and `LoadAround`
-//! gets no report of its own.
+//! of two nested providers. So the `[CGP-E035]` stands at the bare use, `LoadBesideHelper` and
+//! `LoadAround` get a `[CGP-E036]` each, and rustc's error on each other name stays. Beside the two
+//! `[CGP-E036]`s, rustc's errors on the qualified type stay too, which the import clears.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

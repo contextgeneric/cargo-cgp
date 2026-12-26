@@ -13,8 +13,9 @@ use cgp::prelude::*;
 
 use crate::signals::{required_impl_in_text, unmet_bound_in_text};
 use crate::{
-    CanListContextParamImpls, CanListTraitRequirements, CanPrintContextBound, CanPrintErrorBounds,
-    ContextParamImpl, ErrorBound, HasDefinitionTypes, ImportableType, TraitRequirement,
+    BareUses, CanListContextParamImpls, CanListTraitRequirements, CanPrintContextBound,
+    CanPrintErrorBounds, ContextParamImpl, ErrorBound, HasDefinitionTypes, ImportableType,
+    TraitRequirement,
 };
 
 /// A provider with the requirements that it does not declare.
@@ -27,8 +28,6 @@ pub struct DetectedUndeclaredRequirement<DefId> {
     pub provider: String,
     /// The provider's impl.
     pub impl_did: DefId,
-    /// The whole impl, which holds every use of a type in it.
-    pub impl_range: ByteRange,
     /// The requirements, at least one.
     pub requirements: Vec<UnmetRequirement<DefId>>,
 }
@@ -43,6 +42,8 @@ pub struct UnmetRequirement<DefId> {
     pub bound: String,
     /// The name of the abstract type that the trait declares, when `#[use_type]` can import it.
     pub type_name: Option<String>,
+    /// The places where the provider writes that type by its bare name, which the import fixes.
+    pub bare_uses: Vec<ByteRange>,
     /// The bounds that the declaration makes hold, as the compiler's errors write them.
     pub error_bounds: Vec<ErrorBound>,
 }
@@ -94,7 +95,6 @@ pub fn classify_undeclared_requirement(
             .unwrap_or_else(|| self.item_name(header.trait_did)),
         provider: self.print_ty_by_own_name(header.self_type),
         impl_did: provider.impl_did,
-        impl_range: provider.range,
         requirements,
     })
 }
@@ -147,7 +147,8 @@ pub fn context_impls_at(&self, caret: Span) -> Vec<ContextParamImpl> {
     CanPrintContextBound,
     CanPrintErrorBounds,
     CanNameInScope,
-    ImportableType
+    ImportableType,
+    BareUses
 )]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty, HasDefinitionTypes.{open TraitRequirement})]
 pub fn unmet_requirements(&self, impl_did: DefId, context: Ty) -> Vec<UnmetRequirement<DefId>> {
@@ -159,10 +160,15 @@ pub fn unmet_requirements(&self, impl_did: DefId, context: Ty) -> Vec<UnmetRequi
         })
         .map(|required| {
             let name = self.name_in_scope(required.trait_did, impl_did);
+            let type_name = self.importable_type(required.trait_did);
+            let bare_uses = type_name
+                .as_ref()
+                .map_or(Vec::new(), |name| self.bare_uses(impl_did, name));
             UnmetRequirement {
                 trait_did: required.trait_did,
                 bound: self.print_context_bound(required.obligation, context, name.as_deref()),
-                type_name: self.importable_type(required.trait_did),
+                type_name,
+                bare_uses,
                 error_bounds: self.error_bounds(required.obligation, impl_did),
             }
         });
