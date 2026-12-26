@@ -54,7 +54,9 @@ fn header_at<'tcx>(
 /// The key of the `IsProviderFor` impl at the place of the impl `impl_did`, whose macro copies the
 /// provider's type. The copy keeps its span, with the expansion of the call that wrote it.
 pub fn marked_key(tcx: TyCtxt<'_>, impl_did: DefId) -> Option<DefId> {
-    let provider = impl_self_ty_span(tcx, impl_did)?;
+    // An incremental compilation marks a span with its item, which differs between the two impls.
+    let provider_place = |did| impl_self_ty_span(tcx, did).map(|span| span.with_parent(None));
+    let provider = provider_place(impl_did)?;
     local_trait_impls(tcx).find_map(|found| {
         let found = found.to_def_id();
         let trait_ref = tcx.impl_trait_ref(found).skip_binder();
@@ -64,7 +66,7 @@ pub fn marked_key(tcx: TyCtxt<'_>, impl_did: DefId) -> Option<DefId> {
             IS_PROVIDER_FOR_TRAIT,
             CGP_COMPONENT_CRATE,
         ) && same_range(tcx.def_span(found), tcx.def_span(impl_did))
-            && impl_self_ty_span(tcx, found) == Some(provider);
+            && provider_place(found) == Some(provider);
         let key = is_beside.then(|| trait_ref.args.types().nth(1)).flatten()?;
         key.ty_adt_def().map(|key| key.did())
     })

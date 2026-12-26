@@ -239,8 +239,9 @@ fixture's passes up to K times and reports the first iteration that fails; a ble
 `cargo check` stays on one thread in every mode, because the harness appends `-Zthreads=1` to its
 `RUSTFLAGS`, and so `.rust.stderr` keeps rustc's sequential order. CI runs the suite once on one
 thread and once with `--threads default --iterations 3`. It also runs the fixtures under
-[`ui/uncataloged/log-fields/`](ui/uncataloged/log-fields) with `CARGO_INCREMENTAL=1`, since the
-tool compares places there that an incremental compilation marks with their items.
+[`ui/uncataloged/log-fields/`](ui/uncataloged/log-fields), and those with `provider_header` in their
+name, with `CARGO_INCREMENTAL=1`, since the tool compares places there that an incremental
+compilation marks with their items.
 
 ## Adding a fixture
 

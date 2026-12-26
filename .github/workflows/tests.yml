@@ -155,12 +155,13 @@ jobs:
             ${{ runner.os }}-cargo-
       - name: Run the suite
         run: cargo test
-      # The compiler marks each place in a body with its item only when it compiles
-      # incrementally, as cargo does by default. The log fixtures compare such places.
-      - name: Run the log fixtures with incremental compilation
+      # The compiler marks each place with the item around it only when it compiles
+      # incrementally, as cargo does by default. The tool compares such places for the
+      # log fields and for the headers of providers.
+      - name: Run the fixtures that compare places with incremental compilation
         env:
           CARGO_INCREMENTAL: 1
-        run: cargo test -p cargo-cgp-ui-tests --test ui -- log-fields/
+        run: cargo test -p cargo-cgp-ui-tests --test ui -- log-fields/ provider_header
 
   test-threads:
     name: UI suite under threads
