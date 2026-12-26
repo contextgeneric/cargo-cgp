@@ -22,8 +22,9 @@ pub mod log_field_types {
         /// read without the compiler's type check. A parameter of the function has the type that
         /// the function writes for it, where an associated type stays one, whatever it stands for.
         ///
-        /// Lifetimes are erased, except one of the function itself, declared or left out, that
-        /// stands inside the type of a parameter, as in `Option<&str>`.
+        /// Lifetimes are erased, also one of the function that stands inside the type of a
+        /// parameter, as in `Option<&str>`. So the type meets the precondition of
+        /// [`is_log_value`](super::CanCheckLogValue::is_log_value).
         pub ty: Option<Ty>,
     }
 }
@@ -60,9 +61,9 @@ pub trait CanCheckLogValue {
     /// the impl around it declare. Lifetimes are left out of the answer. In a program without
     /// `LogValue`, no type does.
     ///
-    /// Precondition: `ty` holds no lifetime that is bound outside it. The type of a parameter can
-    /// hold one of its function, as `Option<&str>`, `Name<'_>`, and the `dyn Trait` of a
-    /// `&dyn Trait` do. The compiler panics on such a type.
+    /// Precondition: `ty` holds no lifetime that is bound outside it. A parameter's type as the
+    /// function's signature has it can hold one, as `Option<&str>`, `Name<'_>`, and the `dyn Trait`
+    /// of a `&dyn Trait` do. The compiler panics on such a type.
     fn is_log_value(&self, ty: Ty, function: DefId) -> bool;
 }
 

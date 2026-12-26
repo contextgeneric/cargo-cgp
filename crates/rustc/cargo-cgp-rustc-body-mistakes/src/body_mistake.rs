@@ -308,8 +308,7 @@ fn log_value_cast<'tcx>(
 /// The type of a log field's value. A parameter of the function around it takes its declared input,
 /// which keeps an abstract type that `#[use_type]` writes. Any other expression, a closure's
 /// parameter included, takes the type the typer reads. `None` when the typer reads none, or leaves
-/// part of it unknown. Lifetimes are erased, except one that the function's signature binds, which
-/// stays inside a parameter's type.
+/// part of it unknown. Lifetimes are erased, those that the function's signature binds included.
 fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, value: &Expr<'tcx>) -> Option<Ty<'tcx>> {
     let owner = tcx.hir_enclosing_body_owner(value.hir_id);
     if let ExprKind::Path(QPath::Resolved(None, path)) = value.kind
@@ -321,14 +320,9 @@ fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, value: &Expr<'tcx>) -> Option<Ty<'tcx
             .iter()
             .position(|param| param.pat.hir_id == binding_id)
     {
-        let input = tcx
-            .fn_sig(owner)
-            .instantiate_identity()
-            .skip_norm_wip()
-            .inputs()
-            .skip_binder()
-            .get(index)
-            .copied()?;
+        let sig = tcx.fn_sig(owner).instantiate_identity().skip_norm_wip();
+        let sig = tcx.instantiate_bound_regions_with_erased(sig);
+        let input = sig.inputs().get(index).copied()?;
         return Some(tcx.erase_and_anonymize_regions(input));
     }
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());

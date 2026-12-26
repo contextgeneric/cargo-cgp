@@ -2,17 +2,15 @@
 //! slice, a `Vec`, a struct, and a trait object that leave it out, and an `Option` whose lifetime
 //! the method declares.
 //!
-//! The tool should word each as `[CGP-E083]`, with the lifetime left out of the type or written as
-//! `'_`. In `log_beside`, the field that can be logged holds such a lifetime too, and only the
-//! other one should be named.
-//!
-//! Today, the tool panics on each of these types. rustc's error stays, with a note on an internal
-//! error.
+//! The tool words each as `[CGP-E083]`, with the lifetime left out of the type or written as `'_`,
+//! and with the help to log it through `Debug`. In `log_beside`, the field that can be logged holds
+//! such a lifetime too, and only the other one is named, without a help. The program compiles with
+//! the `?` of each help, and without the field `user`.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E083
 
 use core::fmt::{Arguments, Debug};
 

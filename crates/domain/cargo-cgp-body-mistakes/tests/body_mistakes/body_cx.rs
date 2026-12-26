@@ -187,7 +187,8 @@ impl LogKeyLister {
     }
 }
 
-/// Panics on a type that holds a lifetime of the function, written `'_`, as the compiler does.
+/// Panics on a type outside the precondition, as the compiler does. Such a type is written with a
+/// `'_` here.
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
 impl LogValueChecker {

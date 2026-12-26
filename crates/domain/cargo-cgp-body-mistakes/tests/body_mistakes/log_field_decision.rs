@@ -68,9 +68,9 @@ fn a_type_is_checked_in_the_function_of_its_field() {
 }
 
 // Property: no field after the second one that fails is checked.
-// Concern: the compiler panics on the check of a type that holds a lifetime of the function, and
-//   the error then shows with a note on an internal error.
-// Handled: the check runs as the search asks for the next failing field.
+// Concern: each check asks the trait solver, and two failing fields settle the answer.
+// Handled: the check runs as the search asks for the next failing field. The third type here would
+//   make the program panic.
 #[test]
 fn the_check_ends_at_the_second_failing_field() {
     let types = ["User", "Shop", "Option<&'_ str>"];

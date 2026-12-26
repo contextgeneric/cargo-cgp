@@ -378,9 +378,9 @@ const LOGGING: &str = "
     pub fn by_hand(count: &u32) { let _ = /*g*/count as &dyn LogValue; }
     #[cgp_fn]
     #[handle_log]
-    pub fn lent(&self, text: core::fmt::Arguments<'_>, raw: &str) {
+    pub fn lent(&self, text: core::fmt::Arguments<'_>, nick: cgp::core::log::LogOption<&str>, raw: &str) {
         let copy = format_args!(\"{raw}\");
-        /*h*/log_info!(text = text, copy = copy; \"lent\");
+        /*h*/log_info!(text = text, nick = nick, copy = copy; \"lent\");
     }";
 
 /// Where rustc puts the caret for a field of the log call after the last `text`: at the `!` of the
@@ -477,21 +477,24 @@ fn a_log_call_has_its_fields_and_its_keys() {
     });
 }
 
-// Property: the type of a parameter keeps a lifetime of its function that stands inside it, and no
-//   other lifetime is kept.
-// Concern: such a type breaks the precondition of `is_log_value`.
-// Handled: not yet. The tool panics on it, as the decision's doc says.
+// Property: the type of a field holds no lifetime of its function, also when a parameter's type has
+//   one inside it.
+// Concern: such a type would break the precondition of `is_log_value`, on which the compiler
+//   panics.
+// Handled: the lifetimes that the signature binds are erased with the others, so each type can be
+//   checked.
 #[test]
-fn a_lifetime_of_the_function_stays_in_the_type_of_a_field() {
+fn a_field_type_holds_no_lifetime_of_its_function() {
     with_items(LOGGING, |cx, source| {
-        for (at, expected) in [("/*a*/", vec![false; 4]), ("/*h*/", vec![true, false])] {
-            let fields = cx.log_fields_at(caret_of(cx, source, at));
-            let kept: Vec<bool> = fields
-                .iter()
-                .map(|field| field.ty.is_some_and(|ty| ty.has_escaping_bound_vars()))
-                .collect();
-            assert_eq!(kept, expected, "`{at}`");
+        let fields = cx.log_fields_at(caret_of(cx, source, "/*h*/"));
+        let mut found = Vec::new();
+        for field in &fields {
+            let ty = field.ty.expect("the type is read");
+            assert!(!ty.has_escaping_bound_vars(), "{ty}");
+            assert!(cx.is_log_value(ty, field.site.function), "{ty}");
+            found.push(text(ty));
         }
+        assert_eq!(found, ["Arguments<'_>", "LogOption<&str>", "Arguments<'_>"]);
     });
 }
 

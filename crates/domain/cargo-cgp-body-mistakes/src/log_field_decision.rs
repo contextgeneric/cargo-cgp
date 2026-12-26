@@ -24,10 +24,6 @@ use crate::{
 ///
 /// The field has the first key at its position among the calls at `caret`. When one macro of the
 /// program writes several calls, that key can be another call's.
-///
-/// A field whose type holds a lifetime of the function, such as `Option<&str>`, breaks the
-/// precondition of [`is_log_value`](CanCheckLogValue::is_log_value), so the compiler panics on it.
-/// That includes a field that can be logged, since each one is checked until two fail.
 #[cgp_fn]
 #[uses(
     CanListLogFields,
