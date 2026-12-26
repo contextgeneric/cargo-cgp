@@ -1,6 +1,8 @@
 //! `CanReadMisdirectedImpl` on the compiler's context, over impls that the compiler collected.
 
+use cargo_cgp_rustc_testing::definition_of;
 use cargo_cgp_walk::CanReadMisdirectedImpl as _;
+use rustc_middle::ty::TypeVisitableExt as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::rustc_misdirected_impls::support::{clause, with_subject};
@@ -81,4 +83,43 @@ fn a_misdirected_impl_says_what_its_provider_needs() {
             },
         );
     }
+}
+
+// Property: a provider that is asked to serve a context over every lifetime needs what it needs for
+//   the same context with one lifetime, and no lifetime of the `for<'b>` stands in the answers.
+// Concern: the compiler panics when the solver is asked about a type with such a lifetime.
+// Handled: the lifetime is erased before the context goes into the impl's bounds.
+#[test]
+fn a_context_over_every_lifetime_reads_as_one_of_its_instances() {
+    let items = format!(
+        "{MISDIRECTED}\n\
+         pub struct Lent<'a>(pub &'a str);\n\
+         impl<'a> HasUnit for Lent<'a> {{ type Unit = u16; }}\n\
+         pub fn over_every<P>() where P: for<'b> Shower<Lent<'b>, u8> {{}}"
+    );
+    with_subject(
+        &items,
+        "Subject = (ShowPlain, Lent<'static>, u8)",
+        |cx, tuple, _| {
+            let types = tuple.tuple_fields();
+            let of_one = clause(cx, "Shower", types);
+            let args = cx.tcx.mk_args(&[types[0].into()]);
+            let of_every = cx
+                .tcx
+                .clauses_of(definition_of(cx.tcx, "over_every"))
+                .instantiate(cx.tcx, args)
+                .into_iter()
+                .filter_map(|(bound, _)| bound.skip_norm_wip().as_trait_clause())
+                .find(|bound| bound.def_id() == of_one.def_id())
+                .expect("the function's bound");
+            assert!(of_every.skip_binder().trait_ref.has_escaping_bound_vars());
+
+            let bounds = cx.misdirected_obligations(of_every);
+            assert!(bounds.is_some());
+            assert_eq!(bounds, cx.misdirected_obligations(of_one));
+            let mismatch = cx.misdirected_mismatch(of_every);
+            assert!(mismatch.is_some());
+            assert_eq!(mismatch, cx.misdirected_mismatch(of_one));
+        },
+    );
 }
