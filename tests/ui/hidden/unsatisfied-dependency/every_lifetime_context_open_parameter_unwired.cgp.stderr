@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] `View<'_>` is not a provider of `Shower`
+  --> src/main.rs:29:10
+   |
+29 |     need(Default::default());
+   |          ^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `View<'_>` is not a provider of `Shower`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<_>` for `View<'_>`
+             └─ [CGP-E102] provider trait `Shower<_>` required of provider `View<'_>` with context `View<'_>`
+               └─ [CGP-E115] `View<'_>` is not a provider of `Shower`
+
+For more information about this error, try `rustc --explain E0277`.

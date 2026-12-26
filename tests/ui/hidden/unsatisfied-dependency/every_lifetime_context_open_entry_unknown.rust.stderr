@@ -1,0 +1,53 @@
+error[E0277]: the trait bound `RedirectLookup<View<'a>, _>: IsProviderFor<_, View<'a>, _>` is not satisfied
+  --> src/main.rs:36:10
+   |
+36 |     need(Default::default());
+   |     ---- ^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+   = help: the trait `for<'a> IsProviderFor<ShowerComponent, View<'a>, _>` is not implemented for `RedirectLookup<View<'a>, PathCons<ShowerComponent, Nil>>`
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+             IsProviderFor<ErrorTypeProviderComponent, __Context__>
+           and 16 others
+note: required for `View<'a>` to implement `for<'a> IsProviderFor<ShowerComponent, View<'a>, _>`
+  --> src/main.rs:23:1
+   |
+23 | / delegate_components! {
+24 | |     <'a> View<'a> {
+   | |          ^^^^^^^^
+25 | |         open ShowerComponent;
+26 | |     }
+27 | | }
+   | |_^
+note: required for `View<'a>` to implement `for<'a> Shower<View<'a>, _>`
+  --> src/main.rs:16:1
+   |
+16 |   #[cgp_component(Shower)]
+   |  _^^^^^^^^^^^^^^^^^^^^^^^^
+17 | | pub trait CanShow<T> {
+   | |____________________^
+note: required for `View<'a>` to implement `for<'a> CanShow<_>`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_component(Shower)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+17 | pub trait CanShow<T> {
+   |           ^^^^^^^^^^
+note: required by a bound in `need`
+  --> src/main.rs:31:23
+   |
+29 | pub fn need<T>(_value: T)
+30 | where
+31 |     for<'a> View<'a>: CanShow<T>,
+   |                       ^^^^^^^^^^ required by this bound in `need`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
