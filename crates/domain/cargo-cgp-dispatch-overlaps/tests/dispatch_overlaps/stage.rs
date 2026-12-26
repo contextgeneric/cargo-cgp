@@ -9,17 +9,20 @@ use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
 use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage as _, DiagnosticReader, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
-    FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, SpanReader, SpanReaderComponent,
-    StageComponent,
+    FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, MessageSearcher,
+    MessageSearcherComponent, SpanReader, SpanReaderComponent, StageComponent,
 };
 use cgp::prelude::*;
 
 use crate::dispatch_overlaps::overlap_cx::{BLANKET, OverlapCx, written};
 
-/// What the stage reads of a diagnostic: its code, and the places of its labels, the caret first.
+/// What the stage reads of a diagnostic: its code, its message, the text of its one note, and the
+/// places of its labels, the caret first.
 #[derive(Debug, Clone, Copy)]
 struct TestDiag {
     code: Option<u32>,
+    message: Option<&'static str>,
+    note: Option<&'static str>,
     labels: &'static [u32],
 }
 
@@ -33,12 +36,24 @@ impl DiagnosticReader {
         diag.code
     }
 
-    fn main_message(_diag: &Diagnostic) -> Option<&str> {
-        None
+    fn main_message(diag: &Diagnostic) -> Option<&str> {
+        diag.message
     }
 
     fn primary_span(diag: &Diagnostic) -> Option<Span> {
         diag.labels.first().copied()
+    }
+}
+
+#[cgp_impl(ReadTestDiag)]
+#[use_type(HasDiagnosticType.{Diagnostic = TestDiag})]
+impl MessageSearcher {
+    fn has_message(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
+        diag.message.into_iter().chain(diag.note).any(accepts)
+    }
+
+    fn has_text(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
+        diag.message.into_iter().chain(diag.note).any(accepts)
     }
 }
 
@@ -86,6 +101,7 @@ delegate_components! {
         SpanTypeProviderComponent: UseType<u32>,
         [
             DiagnosticReaderComponent,
+            MessageSearcherComponent,
             SpanReaderComponent,
         ]: ReadTestDiag,
         FactCxBuilderComponent: CountOverlapCx,
@@ -107,6 +123,8 @@ fn emitter(self_ty: &'static str) -> TestEmitter {
 /// The conflict of the two impls of [`emitter`].
 const CONFLICT: TestDiag = TestDiag {
     code: Some(119),
+    message: Some("conflicting implementations of trait `HasArea` for type `String`"),
+    note: None,
     labels: &[10, 20],
 };
 
@@ -127,6 +145,32 @@ fn an_overlap_is_reshaped_at_both_impls() {
     assert_eq!(reshape.span, SpanPolicy::Keep);
     assert_eq!(reshape.fix, None);
     assert!(emitter("T").run_stage(Some(()), &CONFLICT).is_none());
+}
+
+// Property: for an associated type, the header names the type of the message, and a note on another
+//   crate's impls decides on the reason.
+#[test]
+fn an_associated_type_is_read_off_the_messages() {
+    let mut open = CONFLICT;
+    open.note = Some(
+        "upstream crates may add a new impl of trait `HasFields` for type `String` in future \
+         versions",
+    );
+    for (diag, note) in [
+        (
+            CONFLICT,
+            "`String` is an extensible type, so the macro already implements `HasArea` for it by \
+             calling each variant's payload",
+        ),
+        (open, "another crate may make `String` an extensible type"),
+    ] {
+        let claim = emitter("<App as HasNameType>::Name").run_stage(Some(()), &diag);
+        let Some(Claim::Take(reshape)) = claim else {
+            panic!("the stage takes the conflict");
+        };
+        assert!(reshape.plan.header.contains("the impl for `String`"));
+        assert_eq!(reshape.plan.notes, [note]);
+    }
 }
 
 // Property: a diagnostic of another code, or one without the compiler's handle, is left, and no

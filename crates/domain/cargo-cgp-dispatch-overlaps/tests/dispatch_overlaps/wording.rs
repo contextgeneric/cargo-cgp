@@ -82,6 +82,22 @@ fn a_built_in_type_moves_into_a_local_payload() {
     );
 }
 
+// Property: a type behind an associated type overlaps because another crate may make it extensible,
+//   and nothing says who defines it. The help is that for a type of another crate.
+#[test]
+fn an_associated_type_moves_into_a_local_payload() {
+    let associated = overlap("String", OverlapTarget::Associated);
+    assert_eq!(
+        auto_dispatch_overlap_note(&associated),
+        "another crate may make `String` an extensible type",
+    );
+    let foreign = overlap("String", OverlapTarget::Foreign);
+    assert_eq!(
+        auto_dispatch_overlap_help(&associated),
+        auto_dispatch_overlap_help(&foreign),
+    );
+}
+
 // Property: an extensible type overlaps because the macro already covers it, and the help removes
 //   the impl (the catalog's note and fix for `CGP-E023`).
 #[test]

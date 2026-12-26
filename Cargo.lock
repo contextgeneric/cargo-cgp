@@ -202,6 +202,7 @@ dependencies = [
  "cargo-cgp-claim",
  "cargo-cgp-facts",
  "cargo-cgp-plan",
+ "cargo-cgp-signals",
  "cargo-cgp-stage",
  "cgp",
 ]

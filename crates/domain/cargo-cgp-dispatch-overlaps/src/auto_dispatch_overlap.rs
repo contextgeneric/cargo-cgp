@@ -18,6 +18,9 @@ pub enum OverlapTarget {
     Foreign,
     /// A type that no crate defines, such as `f64`, a tuple, or a reference, held as a payload.
     BuiltIn,
+    /// A type that the impl names through an associated type and that the program does not define,
+    /// such as `String` for `<App as HasNameType>::Name`, held as a payload.
+    Associated,
     /// A type of the checked crate that the blanket impl covers, such as the extensible enum. An
     /// overlap with a local type means that the type meets the blanket impl's bounds (assumed from
     /// coherence, which reasons exactly about a local type's impls of an upstream trait).
@@ -29,7 +32,8 @@ pub enum OverlapTarget {
 pub struct AutoDispatchOverlap {
     /// The `#[cgp_auto_dispatch]` trait.
     pub trait_name: String,
-    /// The `Self` type of the hand-written impl, as the program writes it.
+    /// The `Self` type of the hand-written impl, as the program writes it, or the type that an
+    /// associated type stands for.
     pub self_ty: String,
     /// What the `Self` type is.
     pub target: OverlapTarget,
@@ -62,6 +66,9 @@ pub fn auto_dispatch_overlap_note(overlap: &AutoDispatchOverlap) -> String {
         OverlapTarget::BuiltIn => format!(
             "`{self_ty}` is a built-in type, which another crate may make an extensible type"
         ),
+        OverlapTarget::Associated => {
+            format!("another crate may make `{self_ty}` an extensible type")
+        }
         OverlapTarget::Extensible => format!(
             "`{self_ty}` is an extensible type, so the macro already implements `{trait_name}` for \
              it by calling each variant's payload"
@@ -81,7 +88,7 @@ pub fn auto_dispatch_overlap_help(overlap: &AutoDispatchOverlap) -> String {
             "give each fieldless variant a local payload struct, and implement `{trait_name}` for \
              that struct, or dispatch the enum with `#[derive_dispatch]`"
         ),
-        OverlapTarget::Foreign | OverlapTarget::BuiltIn => format!(
+        OverlapTarget::Foreign | OverlapTarget::BuiltIn | OverlapTarget::Associated => format!(
             "hold `{self_ty}` in a local payload struct, and implement `{trait_name}` for that \
              struct, or dispatch the enum with `#[derive_dispatch]`"
         ),

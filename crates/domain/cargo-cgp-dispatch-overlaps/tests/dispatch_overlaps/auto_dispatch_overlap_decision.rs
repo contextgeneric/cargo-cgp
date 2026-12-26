@@ -2,17 +2,28 @@
 //! over a program given as a list.
 
 use cargo_cgp_dispatch_overlaps::{
-    AutoDispatchOverlap, ClassifyAutoDispatchOverlap as _, OverlapTarget,
+    AutoDispatchOverlap, ClassifyAutoDispatchOverlap as _, ConflictingType, OverlapTarget,
 };
 
 use crate::dispatch_overlaps::overlap_cx::{BLANKET, OverlapCx, PlacedImpl, written};
 
-/// What is reported for a conflict of `impls`, with the carets `carets`.
-fn reported(impls: &[PlacedImpl], carets: &[u32]) -> Option<AutoDispatchOverlap> {
+/// What is reported for a conflict of `impls`, with the carets `carets`, whose messages give the
+/// type `conflict`.
+fn reported_as(
+    impls: &[PlacedImpl],
+    carets: &[u32],
+    conflict: ConflictingType<'_>,
+) -> Option<AutoDispatchOverlap> {
     let program = OverlapCx {
         impls: impls.to_vec(),
     };
-    program.classify_auto_dispatch_overlap(carets)
+    program.classify_auto_dispatch_overlap(carets, conflict)
+}
+
+/// What is reported for a conflict of `impls`, with the carets `carets`, whose messages give no
+/// type.
+fn reported(impls: &[PlacedImpl], carets: &[u32]) -> Option<AutoDispatchOverlap> {
+    reported_as(impls, carets, ConflictingType::default())
 }
 
 /// The overlap of the program's impl of `HasArea` for `self_ty`, which is `target`.
@@ -41,6 +52,44 @@ fn the_target_follows_from_the_type_of_the_impl() {
     ] {
         let program = [BLANKET, written(self_ty)];
         assert_eq!(reported(&program, &[10, 20]), expected, "`{self_ty}`");
+    }
+}
+
+// Property: the messages decide on an associated type alone. It is taken for the type that they
+//   give, which another crate may make extensible when they say so, and which the program defines
+//   otherwise. Without a type in them, the impl is left.
+#[test]
+fn the_messages_give_the_type_behind_an_associated_one() {
+    let conflict = |text, is_open| ConflictingType { text, is_open };
+    let named = |self_ty: &str, target| {
+        Some(AutoDispatchOverlap {
+            trait_name: "HasArea".to_owned(),
+            self_ty: self_ty.to_owned(),
+            target,
+        })
+    };
+    let associated = [BLANKET, written("<App as HasShapeType>::Shape")];
+    for (given, expected) in [
+        (
+            conflict(Some("Shape"), false),
+            named("Shape", OverlapTarget::Extensible),
+        ),
+        (
+            conflict(Some("String"), true),
+            named("String", OverlapTarget::Associated),
+        ),
+        (conflict(None, false), None),
+        (conflict(None, true), None),
+    ] {
+        assert_eq!(
+            reported_as(&associated, &[10, 20], given),
+            expected,
+            "{given:?}"
+        );
+        let own = reported_as(&[BLANKET, written("std::String")], &[10, 20], given);
+        assert_eq!(own, overlap("String", OverlapTarget::Foreign), "{given:?}");
+        let param = reported_as(&[BLANKET, written("T")], &[10, 20], given);
+        assert_eq!(param, None, "{given:?}");
     }
 }
 

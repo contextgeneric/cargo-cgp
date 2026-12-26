@@ -10,7 +10,8 @@ use cargo_cgp_facts::{
     HasLocalImplType, HasSpanType, HasTyType, ItemNamer, ItemNamerComponent, LocalImpl,
     LocalImplLister, LocalImplListerComponent, LocalTypeRecognizer, LocalTypeRecognizerComponent,
     NilRecognizer, NilRecognizerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
+    ParamRecognizer, ParamRecognizerComponent, SpanTypeProviderComponent, TyTypeProviderComponent,
+    TypeNamer, TypeNamerComponent,
 };
 use cgp::prelude::*;
 
@@ -31,7 +32,7 @@ pub struct PlacedImpl {
 
 /// What the compiler says of a program. A type is the path that it is written by. One without a
 /// path is no struct, enum, or union: a lowercase one is built in, and an uppercase one is a type
-/// parameter. The program's own crate is `shop`.
+/// parameter. One that starts with `<` is an associated type. The program's own crate is `shop`.
 #[derive(Clone, HasField)]
 pub struct OverlapCx {
     /// The impls of the program's own crate.
@@ -121,6 +122,18 @@ impl BuiltInTypeRecognizer {
 }
 
 #[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl ParamRecognizer {
+    fn is_type_param(&self, ty: Ty) -> bool {
+        is_param(ty)
+    }
+
+    fn holds_param(&self, ty: Ty) -> bool {
+        is_param(ty)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl ItemNamer {
     fn item_name(&self, item: DefId) -> String {
@@ -132,7 +145,7 @@ impl ItemNamer {
 #[use_type(HasTyType.{Ty = &'static str})]
 impl TypeNamer {
     fn type_name(&self, ty: Ty) -> Option<String> {
-        ty.contains("::").then(|| own_name(ty))
+        (ty.contains("::") && !ty.starts_with('<')).then(|| own_name(ty))
     }
 }
 
@@ -161,6 +174,11 @@ impl OwnNameTyPrinter {
     }
 }
 
+/// Whether the type `ty` is a type parameter.
+fn is_param(ty: &str) -> bool {
+    !ty.contains("::") && ty.starts_with(|first: char| first.is_uppercase())
+}
+
 /// The last segment of a path.
 fn own_name(path: &str) -> String {
     let (_, name) = path.rsplit_once("::").unwrap_or(("", path));
@@ -179,6 +197,7 @@ delegate_components! {
             LocalImplListerComponent,
             AutoDispatchImplRecognizerComponent,
             BuiltInTypeRecognizerComponent,
+            ParamRecognizerComponent,
             ItemNamerComponent,
             TypeNamerComponent,
             NilRecognizerComponent,

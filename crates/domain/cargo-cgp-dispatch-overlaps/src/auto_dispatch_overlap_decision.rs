@@ -5,21 +5,22 @@
 
 use cargo_cgp_facts::{
     CanListLocalImpls, CanNameItem, CanNameType, CanPrintTyByOwnName, CanReadByteRange,
-    CanRecognizeLocalType, CanRecognizeNil, HasLocalImplType, HasSpanType, HasTyType, LocalImpl,
+    CanRecognizeLocalType, CanRecognizeNil, CanRecognizeParam, HasLocalImplType, HasSpanType,
+    HasTyType, LocalImpl,
 };
 use cgp::prelude::*;
 
 use crate::{
-    AutoDispatchOverlap, CanRecognizeAutoDispatchImpl, CanRecognizeBuiltInType, OverlapTarget,
+    AutoDispatchOverlap, CanRecognizeAutoDispatchImpl, CanRecognizeBuiltInType, ConflictingType,
+    OverlapTarget,
 };
 
 /// The hand-written impl of a `#[cgp_auto_dispatch]` trait that an `E0119` with the carets `carets`
-/// is about, or `None` when the carets do not hold it and the macro's blanket impl alone, or when
-/// it is for another kind of type than those below.
+/// is about, whose messages give the type `conflict`, or `None` when the carets do not hold it and
+/// the macro's blanket impl alone, or when it is for another kind of type than those below.
 ///
 /// Postcondition: `Some` exactly when two impls of this crate stand at the carets, the macro wrote
-/// one of them, and the other is the program's and has an [`OverlapTarget`]. A
-/// type that the impl names through an associated type does not count, whatever it stands for.
+/// one of them, and the other is the program's and has an [overlap](OverlapOf::overlap_of).
 /// Neither the order of the carets nor that of the impls matters, and an impl that stands at
 /// several carets counts once.
 ///
@@ -30,12 +31,14 @@ use crate::{
     CanReadByteRange,
     CanListLocalImpls,
     CanRecognizeAutoDispatchImpl,
-    OverlapTargetOf,
-    CanNameItem,
-    CanPrintTyByOwnName
+    OverlapOf
 )]
 #[use_type(HasSpanType.Span, HasLocalImplType.{open LocalImpl})]
-pub fn classify_auto_dispatch_overlap(&self, carets: &[Span]) -> Option<AutoDispatchOverlap> {
+pub fn classify_auto_dispatch_overlap(
+    &self,
+    carets: &[Span],
+    conflict: ConflictingType<'_>,
+) -> Option<AutoDispatchOverlap> {
     let mut impls: Vec<LocalImpl> = Vec::new();
     for &caret in carets {
         for found in self.local_impls_at(Self::byte_range(caret)) {
@@ -53,35 +56,56 @@ pub fn classify_auto_dispatch_overlap(&self, carets: &[Span]) -> Option<AutoDisp
         (false, true) => (second, first),
         _ => return None,
     };
-    let target = self.overlap_target_of(written.self_ty)?;
-    Some(AutoDispatchOverlap {
-        trait_name: self.item_name(blanket.trait_did),
-        self_ty: self.print_ty_by_own_name(written.self_ty),
-        target,
-    })
+    self.overlap_of(&blanket, &written, conflict)
 }
 
-/// What the type `ty` of an impl is to the overlap, or `None` for a type parameter, which stands
-/// for many types, and for an associated type.
+/// The overlap of the program's impl `written` with the macro's impl `blanket`, or `None` when
+/// `written` is for a type parameter, which stands for many types.
+///
+/// A struct, an enum, a union, or a built-in type is taken as the impl writes it. The messages give
+/// the type behind an associated type, since the compiler cannot be asked for it here: it is
+/// comparing the impls of a trait, and a question about another impl could lead back to them. An
+/// associated type is left when the messages name no type.
 #[cgp_fn]
 #[uses(
     CanNameType,
     CanRecognizeNil,
     CanRecognizeLocalType,
-    CanRecognizeBuiltInType
+    CanRecognizeBuiltInType,
+    CanRecognizeParam,
+    CanNameItem,
+    CanPrintTyByOwnName
 )]
-#[use_type(HasTyType.Ty)]
-pub fn overlap_target_of(&self, ty: Ty) -> Option<OverlapTarget> {
-    if self.is_built_in_type(ty) {
-        return Some(OverlapTarget::BuiltIn);
-    }
-    // Only a struct, an enum, or a union has a name.
-    self.type_name(ty)?;
-    Some(if self.is_nil(ty) {
-        OverlapTarget::Nil
+#[use_type(HasTyType.Ty, HasLocalImplType.{open LocalImpl})]
+pub fn overlap_of(
+    &self,
+    blanket: &LocalImpl,
+    written: &LocalImpl,
+    conflict: ConflictingType<'_>,
+) -> Option<AutoDispatchOverlap> {
+    let ty: Ty = written.self_ty;
+    let own = || self.print_ty_by_own_name(ty);
+    let (target, self_ty) = if self.is_built_in_type(ty) {
+        (OverlapTarget::BuiltIn, own())
+    } else if self.is_nil(ty) {
+        (OverlapTarget::Nil, own())
     } else if self.is_local_type(ty) {
-        OverlapTarget::Extensible
+        (OverlapTarget::Extensible, own())
+    } else if self.type_name(ty).is_some() {
+        // Only a struct, an enum, or a union has a name.
+        (OverlapTarget::Foreign, own())
+    } else if self.is_type_param(ty) {
+        return None;
     } else {
-        OverlapTarget::Foreign
+        let target = match conflict.is_open {
+            true => OverlapTarget::Associated,
+            false => OverlapTarget::Extensible,
+        };
+        (target, conflict.text?.to_owned())
+    };
+    Some(AutoDispatchOverlap {
+        trait_name: self.item_name(blanket.trait_did),
+        self_ty,
+        target,
     })
 }
