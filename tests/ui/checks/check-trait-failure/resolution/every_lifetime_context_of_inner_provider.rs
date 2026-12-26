@@ -2,7 +2,7 @@
 //!
 //! `ViewWith` requires `Inner: for<'a> Greeter<View<'a>>`, and the inner provider that `App` wires
 //! reads a field `count`, which `View` does not have. The tool names the missing field. Its help
-//! leaves out the type `u32`, which it writes for a context without such a lifetime.
+//! writes the type `u32`, which the provider requires.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 

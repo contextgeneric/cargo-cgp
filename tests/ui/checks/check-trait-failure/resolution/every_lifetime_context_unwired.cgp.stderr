@@ -1,15 +1,15 @@
-error[E0277]: [CGP-E001] `View<'_>` is not a provider of `Greeter`
-  --> src/main.rs:39:27
+error[E0277]: [CGP-E001] missing wiring for `GreeterComponent` on `View<'_>`
+  --> src/main.rs:37:27
    |
-39 | check_components! { App { ViewerComponent } }
+37 | check_components! { App { ViewerComponent } }
    |                           ^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E115] `View<'_>` is not a provider of `Greeter`
+   = note: root cause: [CGP-E113] missing wiring for `GreeterComponent` on `View<'_>`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanView` for context `App`
              └─ [CGP-E102] provider trait impl `Viewer` with context `App` for provider `ViewAll`
                └─ [CGP-E101] consumer trait impl `CanGreet` for `View<'_>`
-                 └─ [CGP-E102] provider trait `Greeter` required of provider `View<'_>` with context `View<'_>`
-                   └─ [CGP-E115] `View<'_>` is not a provider of `Greeter`
+                 └─ [CGP-E113] missing wiring for `GreeterComponent` on `View<'_>`
+   = help: wire `GreeterComponent` to a provider in the wiring of `View<'_>`
 
 For more information about this error, try `rustc --explain E0277`.

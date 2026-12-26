@@ -1,14 +1,12 @@
 //! A provider that requires another context over every lifetime, where that context has no wiring.
 //!
 //! `ViewAll` requires `for<'a> View<'a>: CanGreet`, and `View` wires no `GreeterComponent`. The
-//! tool says that `View` is not a provider of `Greeter`. For a context without such a lifetime, it
-//! names the entry that is missing.
+//! tool names the entry that is missing, as it does for a context without such a lifetime.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E115
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E113
 
 use cgp::prelude::*;
 

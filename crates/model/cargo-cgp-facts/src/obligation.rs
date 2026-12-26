@@ -10,9 +10,9 @@ use crate::{HasObligationType, HasTraitRefType};
 pub trait CanReadTraitRef {
     /// The trait that `obligation` asks for, with its arguments and the type that it is on.
     ///
-    /// A lifetime that `obligation` is generic over, as `for<'a> App: CanRead<&'a str>` is, stays
-    /// in the answer without its `for<'a>`. Such an answer can be read, and it cannot stand for an
-    /// obligation again.
+    /// Postcondition: a lifetime that `obligation` is generic over, as
+    /// `for<'a> App: CanRead<&'a str>` is, stands erased in the answer. So the answer can stand for
+    /// an obligation again, and its types equal those of the requirements below it.
     fn trait_ref_of(&self, obligation: Obligation) -> TraitRef;
 }
 
@@ -22,8 +22,8 @@ pub trait CanReadTraitRef {
 pub trait CanBuildObligation {
     /// The obligation that `bound` holds, with its lifetimes erased.
     ///
-    /// Precondition: `bound` holds no lifetime that a `for<'a>` around it introduces, as the answer
-    /// of [`CanReadTraitRef`] can.
+    /// Precondition: `bound` holds no lifetime that a `for<'a>` around it introduces, as no answer
+    /// of [`CanReadTraitRef`] does.
     fn obligation_of(&self, bound: TraitRef) -> Obligation;
 }
 

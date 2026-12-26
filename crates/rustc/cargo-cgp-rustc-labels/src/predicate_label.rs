@@ -9,7 +9,7 @@ use cargo_cgp_item_names::{
 use cargo_cgp_rustc_components::{is_consumer_trait, is_provider_trait};
 use cargo_cgp_rustc_data_traits::is_data_list_recursion;
 use cargo_cgp_rustc_dispatch_walks::dispatch_walk_method;
-use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item, trait_ref_outside_binder};
 use cargo_cgp_rustc_namespaces::is_namespace_lookup_trait;
 use cargo_cgp_rustc_partial::{partial_value, read_partial};
 use cargo_cgp_rustc_render::render_ty;
@@ -45,12 +45,16 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 /// builder or an extractor names that partial value in words, as do a consumer hop and a provider
 /// hop whose context is one. The missing-delegate leaf a wiring chain bottoms out on is not
 /// rendered here: the walk re-states the root cause as the terminal leaf.
+///
+/// Precondition: the lifetimes of `context` are erased.
 pub fn label_for<'tcx>(
     tcx: TyCtxt<'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
 ) -> Option<DepNode> {
-    let trait_ref = pred.skip_binder().trait_ref;
+    // The type is compared with `context`, whose lifetimes are erased, so those of the binder are
+    // erased too.
+    let trait_ref = trait_ref_outside_binder(tcx, pred);
     let did = trait_ref.def_id;
     let self_ty = trait_ref.self_ty();
 

@@ -4,7 +4,7 @@ use cargo_cgp_facts::{
     HasObligationType, HasTraitRefType, ImplObligationReader, ImplObligationReaderComponent,
     TraitRefReader, TraitRefReaderComponent,
 };
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, trait_ref_outside_binder};
 use cgp::prelude::*;
 use rustc_infer::infer::{InferCtxt, TyCtxtInferExt};
 use rustc_infer::traits::Obligation;
@@ -230,14 +230,15 @@ impl<'tcx> ImplObligationReader {
     }
 }
 
-/// Takes the trait reference out of the obligation's binder.
+/// Takes the trait reference out of the obligation's binder, as [`trait_ref_outside_binder`] does.
 #[cgp_impl(new SkipObligationBinder)]
+#[uses(HasTcx<'tcx>)]
 #[use_type(
     HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
     HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
 )]
 impl<'tcx> TraitRefReader {
     fn trait_ref_of(&self, obligation: Obligation) -> TraitRef {
-        obligation.skip_binder().trait_ref
+        trait_ref_outside_binder(self.tcx(), obligation)
     }
 }

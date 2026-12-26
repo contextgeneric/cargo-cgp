@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] missing field `name` on `View<'_>`
-  --> src/main.rs:48:27
+  --> src/main.rs:47:27
    |
-48 | check_components! { App { ViewerComponent } }
+47 | check_components! { App { ViewerComponent } }
    |                           ^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E110] missing field `name` on `View<'_>`
@@ -9,8 +9,7 @@ error[E0277]: [CGP-E001] missing field `name` on `View<'_>`
              [CGP-E101] consumer trait impl `CanView` for context `App`
              └─ [CGP-E102] provider trait impl `Viewer` with context `App` for provider `ViewAll`
                └─ [CGP-E101] consumer trait impl `CanGreet` for context `View<'_>`
-                 └─ [CGP-E102] provider trait impl `Greeter` with context `View<'_>` for provider `View<'_>`
-                   └─ [CGP-E102] provider trait impl `Greeter` with context `View<'_>` for provider `GreetByName`
-                     └─ [CGP-E110] missing field `name` on `View<'_>`
+                 └─ [CGP-E102] provider trait impl `Greeter` with context `View<'_>` for provider `GreetByName`
+                   └─ [CGP-E110] missing field `name` on `View<'_>`
 
 For more information about this error, try `rustc --explain E0277`.

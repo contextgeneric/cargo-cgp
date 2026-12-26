@@ -2,11 +2,9 @@
 //! A call on a context over every lifetime, whose `open` statement has no entry for the type.
 //!
 //! `need(1_u8)` requires `for<'a> View<'a>: CanShow<u8>`. `View` opens `ShowerComponent` and has no
-//! entry for `u8`. The tool names the entry, and calls `View` a provider. For a context without
-//! such a lifetime, it says that the wiring of the context lacks the entry.
+//! entry for `u8`. The tool says that the wiring of `View` lacks the entry.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

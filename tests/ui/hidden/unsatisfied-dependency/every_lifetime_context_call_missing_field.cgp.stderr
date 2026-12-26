@@ -7,9 +7,8 @@ error[E0277]: [CGP-E001] missing field `count` on `View<'_>`
    = note: root cause: [CGP-E110] missing field `count` on `View<'_>`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanGreet` for context `View<'_>`
-             └─ [CGP-E102] provider trait impl `Greeter` with context `View<'_>` for provider `View<'_>`
-               └─ [CGP-E102] provider trait impl `Greeter` with context `View<'_>` for provider `GreetCount`
-                 └─ [CGP-E110] missing field `count` on `View<'_>`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `View<'_>` for provider `GreetCount`
+               └─ [CGP-E110] missing field `count` on `View<'_>`
    = help: add the field `count: u32` to `View<'_>`
 
 For more information about this error, try `rustc --explain E0277`.

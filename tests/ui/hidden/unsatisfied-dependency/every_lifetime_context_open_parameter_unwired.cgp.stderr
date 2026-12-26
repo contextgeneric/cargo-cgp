@@ -1,13 +1,13 @@
-error[E0277]: [CGP-E001] `View<'_>` is not a provider of `Shower`
-  --> src/main.rs:29:10
+error[E0277]: [CGP-E001] missing wiring for `ShowerComponent` on `View<'_>`
+  --> src/main.rs:27:10
    |
-29 |     need(Default::default());
+27 |     need(Default::default());
    |          ^^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E115] `View<'_>` is not a provider of `Shower`
+   = note: root cause: [CGP-E113] missing wiring for `ShowerComponent` on `View<'_>`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanShow<_>` for `View<'_>`
-             └─ [CGP-E102] provider trait `Shower<_>` required of provider `View<'_>` with context `View<'_>`
-               └─ [CGP-E115] `View<'_>` is not a provider of `Shower`
+             └─ [CGP-E113] missing wiring for `ShowerComponent` on `View<'_>`
+   = help: wire `ShowerComponent` to a provider in the wiring of `View<'_>`
 
 For more information about this error, try `rustc --explain E0277`.

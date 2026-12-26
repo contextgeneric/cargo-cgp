@@ -2,8 +2,8 @@
 //! A call that needs a context over every lifetime, where that context lacks a field.
 //!
 //! `need` requires `for<'a> View<'a>: CanGreet`, and the provider that `View` wires reads a field
-//! `count`, which `View` does not have. The tool names the missing field. Its chain also shows the
-//! step from `View` to its own wiring, which it leaves out for a context without such a lifetime.
+//! `count`, which `View` does not have. The tool names the missing field. Its chain goes from
+//! `View` to the provider that `View` wires, without a step for the wiring itself.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

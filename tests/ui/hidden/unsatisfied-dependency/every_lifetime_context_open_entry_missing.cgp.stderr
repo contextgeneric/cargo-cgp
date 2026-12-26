@@ -1,15 +1,14 @@
-error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.u8` in provider `View<'_>`
-  --> src/main.rs:35:10
+error[E0277]: [CGP-E001] missing wiring for `@ShowerComponent.u8` on `View<'_>`
+  --> src/main.rs:33:10
    |
-35 |     need(1_u8);
+33 |     need(1_u8);
    |          ^^^^
    |
-   = note: root cause: [CGP-E114] missing entry for `@ShowerComponent.u8` in provider `View<'_>`
+   = note: root cause: [CGP-E113] missing wiring for `@ShowerComponent.u8` on `View<'_>`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanShow<u8>` for context `View<'_>`
-             └─ [CGP-E102] provider trait impl `Shower<u8>` with context `View<'_>` for provider `View<'_>`
-               └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `View<'_>`
-                 └─ [CGP-E114] missing entry for `@ShowerComponent.u8` in provider `View<'_>`
-   = help: add an entry for `@ShowerComponent.u8` to `View<'_>`
+             └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `View<'_>`
+               └─ [CGP-E113] missing wiring for `@ShowerComponent.u8` on `View<'_>`
+   = help: wire `@ShowerComponent.u8` to a provider in the wiring of `View<'_>`
 
 For more information about this error, try `rustc --explain E0277`.

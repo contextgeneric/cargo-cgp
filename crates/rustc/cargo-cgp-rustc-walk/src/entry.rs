@@ -11,7 +11,7 @@ use cargo_cgp_leaf::{
 use cargo_cgp_rustc_builder_steps::{builder_step_marker, builder_step_method};
 use cargo_cgp_rustc_components::is_consumer_trait;
 use cargo_cgp_rustc_data_traits::is_data_operation;
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, trait_ref_outside_binder};
 use cargo_cgp_rustc_labels::trait_generics;
 use cargo_cgp_rustc_partial::{partial_value, read_partial};
 use cargo_cgp_rustc_render::render_ty;
@@ -96,7 +96,7 @@ pub fn resolve_leaves<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Res
     // the one chain entry whose `self_ty == context` comparisons fail, mislabeling the consumer
     // node.
     let top = tcx.erase_and_anonymize_regions(top);
-    let context = top.skip_binder().self_ty();
+    let context = trait_ref_outside_binder(tcx, top).self_ty();
     self.compute_leaves(top, context)
 }
 
@@ -154,7 +154,7 @@ pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Wiri
         return None;
     }
     let top = tcx.erase_and_anonymize_regions(top);
-    let context = top.skip_binder().self_ty();
+    let context = trait_ref_outside_binder(tcx, top).self_ty();
     self.resolve_node(top, None, context, &[], 0).cut
 }
 

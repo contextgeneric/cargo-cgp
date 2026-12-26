@@ -15,9 +15,7 @@ pub mod bound_parts_types {
     pub struct BoundParts {
         /// The trait.
         pub trait_did: DefId,
-        /// The type, with its lifetimes erased, except one that a `for<'a>` around the bound
-        /// introduces, as `for<'a> View<'a>: CanGreet` does. So the type can differ from the same
-        /// one below that bound, where the lifetime is erased.
+        /// The type, with its lifetimes erased.
         pub owner: Ty,
     }
 }
@@ -27,6 +25,9 @@ pub mod bound_parts_types {
 #[use_type(HasTraitRefType.TraitRef, HasBoundPartsType.BoundParts)]
 pub trait CanReadBoundParts {
     /// The trait that `bound` asks for, and the type that it is on.
+    ///
+    /// Precondition: `bound` holds no lifetime that a `for<'a>` around it introduces, as no answer
+    /// of [`CanReadTraitRef`](crate::CanReadTraitRef) does. Such a lifetime would stay in the type.
     fn bound_parts(&self, bound: TraitRef) -> BoundParts;
 }
 
@@ -36,9 +37,11 @@ pub trait CanReadBoundParts {
 pub trait CanReadProviderContext {
     /// The context that `bound`, a bound of a provider trait, asks the provider to serve: the first
     /// type argument of the trait after the provider. `None` when the trait takes no type. Its
-    /// lifetimes are erased, except one that a `for<'a>` around the bound introduces.
+    /// lifetimes are erased.
     ///
     /// Any other trait with a type argument has an answer too, that argument. So a decision has to
     /// know that the trait is a component's.
+    ///
+    /// Precondition: that of [`bound_parts`](CanReadBoundParts::bound_parts).
     fn provider_context(&self, bound: TraitRef) -> Option<Ty>;
 }
