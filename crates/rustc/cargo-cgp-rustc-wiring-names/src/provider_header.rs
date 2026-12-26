@@ -1,9 +1,9 @@
 //! Finding the header of a provider's impl by its trait's name or by its provider.
 
-use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
 use cargo_cgp_rustc_components::provider_blanket_marker;
-use cargo_cgp_rustc_handle::{RustcFactTypes, is_cgp_item, same_range};
+use cargo_cgp_rustc_handle::{RustcFactTypes, same_range};
 use cargo_cgp_rustc_impls::local_trait_impls;
 use cargo_cgp_wiring_names::ProviderHeader;
 use rustc_hir::def::{DefKind, Res};
@@ -11,6 +11,8 @@ use rustc_hir::{GenericArg, ItemKind};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::Span;
 use rustc_span::def_id::{DefId, LocalDefId};
+
+use crate::slot::{keyed_item, trait_key};
 
 /// The local impl of a provider trait whose trait path's last segment is the name at `span`: the
 /// header a component key derived there belongs to. A trait that is no provider trait, such as a
@@ -53,22 +55,22 @@ fn header_at<'tcx>(
 
 /// The key of the `IsProviderFor` impl at the place of the impl `impl_did`, whose macro copies the
 /// provider's type. The copy keeps its span, with the expansion of the call that wrote it.
+///
+/// The key is read from its path and not from the impl's types, since lowering those reports a key
+/// that lacks its arguments.
 pub fn marked_key(tcx: TyCtxt<'_>, impl_did: DefId) -> Option<DefId> {
     // An incremental compilation marks a span with its item, which differs between the two impls.
     let provider_place = |did| impl_self_ty_span(tcx, did).map(|span| span.with_parent(None));
     let provider = provider_place(impl_did)?;
     local_trait_impls(tcx).find_map(|found| {
+        let ItemKind::Impl(imp) = tcx.hir_expect_item(found).kind else {
+            return None;
+        };
+        let key = trait_key(tcx, &imp.of_trait?.trait_ref, IS_PROVIDER_FOR_TRAIT)?;
         let found = found.to_def_id();
-        let trait_ref = tcx.impl_trait_ref(found).skip_binder();
-        let is_beside = is_cgp_item(
-            tcx,
-            trait_ref.def_id,
-            IS_PROVIDER_FOR_TRAIT,
-            CGP_COMPONENT_CRATE,
-        ) && same_range(tcx.def_span(found), tcx.def_span(impl_did))
+        let is_beside = same_range(tcx.def_span(found), tcx.def_span(impl_did))
             && provider_place(found) == Some(provider);
-        let key = is_beside.then(|| trait_ref.args.types().nth(1)).flatten()?;
-        key.ty_adt_def().map(|key| key.did())
+        is_beside.then(|| keyed_item(tcx, key)).flatten()
     })
 }
 

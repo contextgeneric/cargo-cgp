@@ -33,7 +33,7 @@ pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcF
             continue;
         };
         let impl_did = local.to_def_id();
-        if let Some(key_ty) = wiring_key(tcx, &header.trait_ref) {
+        if let Some(key_ty) = trait_key(tcx, &header.trait_ref, DELEGATE_COMPONENT_TRAIT) {
             let key = entry_key(key_ty);
             if same_range(key_ty.span, span) {
                 slots.push(NameSlot::<RustcFactTypes<'tcx>>::Key { key, impl_did });
@@ -83,14 +83,16 @@ pub fn has_other_entry(tcx: TyCtxt<'_>, impl_did: DefId, item: DefId) -> bool {
         };
         let key = imp
             .of_trait
-            .and_then(|header| wiring_key(tcx, &header.trait_ref));
+            .and_then(|header| trait_key(tcx, &header.trait_ref, DELEGATE_COMPONENT_TRAIT));
         other != impl_did
-            && key.is_some_and(|key| {
-                let named = entry_key(key).item;
-                named.is_some_and(|named| behind_alias(tcx, named) == item)
-            })
+            && key.is_some_and(|key| keyed_item(tcx, key) == Some(item))
             && table(other) == table(impl_did)
     })
+}
+
+/// The definition that the key `ty` names, behind an alias of it.
+pub fn keyed_item(tcx: TyCtxt<'_>, ty: &rustc_hir::Ty<'_>) -> Option<DefId> {
+    entry_key(ty).item.map(|item| behind_alias(tcx, item))
 }
 
 /// The struct or enum that the type alias `item` stands for, or `item` itself when it is no alias
@@ -108,19 +110,15 @@ fn is_unresolved(ty: &rustc_hir::Ty<'_>) -> bool {
     matches!(ty.kind, TyKind::Path(QPath::Resolved(None, path)) if path.res == Res::Err)
 }
 
-/// The key that `trait_ref` names when it is one of `DelegateComponent`, or `None` for another
-/// trait.
-fn wiring_key<'hir>(
+/// The key that `trait_ref` names when it is one of `trait_name`, a trait of the `cgp-component`
+/// crate whose first type argument is a component's key, or `None` for another trait.
+pub fn trait_key<'hir>(
     tcx: TyCtxt<'hir>,
     trait_ref: &rustc_hir::TraitRef<'hir>,
+    trait_name: &str,
 ) -> Option<&'hir rustc_hir::Ty<'hir>> {
     let trait_did = trait_ref.path.res.opt_def_id()?;
-    if !is_cgp_item(
-        tcx,
-        trait_did,
-        DELEGATE_COMPONENT_TRAIT,
-        CGP_COMPONENT_CRATE,
-    ) {
+    if !is_cgp_item(tcx, trait_did, trait_name, CGP_COMPONENT_CRATE) {
         return None;
     }
     let args = trait_ref.path.segments.last()?.args?;
