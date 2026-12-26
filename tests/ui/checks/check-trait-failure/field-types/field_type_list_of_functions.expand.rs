@@ -2,13 +2,10 @@
 //! Fields of another type than a provider requires, where the required types are lists that hold a
 //! function type.
 //!
-//! The tool writes a type-level list back as the `Product![…]` of the program. It takes the `>` of
-//! the arrow in `fn(u8) -> u8` for the bracket that closes the list's cell, so it leaves the list
-//! alone, and the messages show the raw `Cons<…, Nil>`.
+//! The tool writes a type-level list back as the `Product![…]` of the program. The `>` of the arrow
+//! in `fn(u8) -> u8` closes no bracket, so the messages show both lists as the program writes them.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

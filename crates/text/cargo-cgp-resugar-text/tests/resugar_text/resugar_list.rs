@@ -209,3 +209,16 @@ fn an_element_that_is_no_bare_field_stays_a_plain_product() {
         Some("Product![Field<Index<N>, u8>, Field<Index<1>, u8>]"),
     );
 }
+
+// Property: a list resugars whatever function types it holds, in each place of the spine.
+#[test]
+fn resugars_a_list_of_function_types() {
+    assert_eq!(
+        resugar_lists("Cons<fn(u8) -> u8, Cons<String, Cons<fn() -> Vec<u8>, Nil>>>").as_deref(),
+        Some("Product![fn(u8) -> u8, String, fn() -> Vec<u8>]"),
+    );
+    assert_eq!(
+        resugar_lists("Cons<Field<Symbol!(\"run\"), fn(u8) -> u8>, Nil>").as_deref(),
+        Some("Struct! { run: fn(u8) -> u8 }"),
+    );
+}

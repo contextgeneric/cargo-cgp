@@ -43,3 +43,21 @@ fn an_escape_decides_where_a_literal_ends() {
 fn an_unclosed_literal_runs_to_the_end() {
     assert_eq!(scan_head_tail(r#"u8, "Nil>"#), None);
 }
+
+// Property: for all elements that hold a function type, its arrow closes no bracket, whether the
+// type is the element, stands inside another one, or gives back a type with brackets.
+#[test]
+fn an_arrow_closes_no_bracket() {
+    for head in [
+        "fn(u8) -> u8",
+        "fn(u8) -> Vec<u8>",
+        "Box<dyn Fn(u8, u16) -> u8>",
+        "fn(fn(u8) -> u8) -> fn() -> u8",
+    ] {
+        let text = format!("{head}, Nil> rest");
+        assert_eq!(
+            scan_head_tail(&text),
+            Some((head, " Nil", head.len() + ", Nil>".len())),
+        );
+    }
+}

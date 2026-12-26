@@ -253,3 +253,16 @@ fn a_name_that_ends_in_path_cons_is_no_path() {
         Some("MyPathCons<App, Nil> and @App"),
     );
 }
+
+// Property: a function type is a value segment like any other.
+#[test]
+fn resugars_a_path_with_a_function_segment() {
+    assert_eq!(
+        resugar_path(
+            "PathCons<ItemEncoderComponent, PathCons<fn(u8) -> u8, Nil>>",
+            true
+        )
+        .as_deref(),
+        Some("Path!(@ItemEncoderComponent.fn(u8) -> u8)"),
+    );
+}
