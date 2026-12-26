@@ -22,6 +22,32 @@ error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` prov
    |
    = help: change the impl header to target the provider trait: `impl Shower<Number>` (not `impl CanShow<Number>`)
 
+error[E0277]: [CGP-E001] `ShowNumber` is not a provider of `Shower`
+  --> src/main.rs:71:13
+   |
+71 |             u16,
+   |             ^^^
+   |
+   = note: root cause: [CGP-E115] `ShowNumber` is not a provider of `Shower`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<u16>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `App`
+               └─ [CGP-E102] provider trait `Shower<u16>` required of provider `ShowNumber` with context `App`
+                 └─ [CGP-E115] `ShowNumber` is not a provider of `Shower`
+
+error[E0277]: [CGP-E001] `ShowPair` is not a provider of `Shower`
+  --> src/main.rs:74:13
+   |
+74 |             (Tag<u16>, &'static u8),
+   |             ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `ShowPair` is not a provider of `Shower`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<(Tag<u16>, &u8)>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `App`
+               └─ [CGP-E102] provider trait `Shower<(Tag<u16>, &u8)>` required of provider `ShowPair` with context `App`
+                 └─ [CGP-E115] `ShowPair` is not a provider of `Shower`
+
 error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
   --> src/main.rs:83:6
    |
@@ -38,4 +64,31 @@ error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` prov
    |
    = help: change the impl header to target the provider trait: `impl Shower<u16>` (not `impl CanShow<u16>`)
 
-For more information about this error, try `rustc --explain E0107`.
+error[E0277]: [CGP-E001] missing field `name` on `Robot`
+   --> src/main.rs:103:27
+    |
+103 |         ShowerComponent: [u8, u16],
+    |                           ^^
+    |
+    = note: root cause: [CGP-E110] missing field `name` on `Robot`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanShow<u8>` for context `Robot`
+              └─ [CGP-E102] provider trait impl `Shower<u8>` with context `Robot` for provider `ShowBoth`
+                └─ [CGP-E104] trait impl `HasName` for `Robot`
+                  └─ [CGP-E110] missing field `name` on `Robot`
+
+error[E0277]: [CGP-E001] missing field `age` on `Robot`
+   --> src/main.rs:103:31
+    |
+103 |         ShowerComponent: [u8, u16],
+    |                               ^^^
+    |
+    = note: root cause: [CGP-E110] missing field `age` on `Robot`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanShow<u16>` for context `Robot`
+              └─ [CGP-E102] provider trait impl `Shower<u16>` with context `Robot` for provider `ShowBoth`
+                └─ [CGP-E104] trait impl `HasAge` for `Robot`
+                  └─ [CGP-E110] missing field `age` on `Robot`
+
+Some errors have detailed explanations: E0107, E0277.
+For more information about an error, try `rustc --explain E0107`.

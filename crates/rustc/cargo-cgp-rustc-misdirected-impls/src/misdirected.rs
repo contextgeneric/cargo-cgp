@@ -17,6 +17,7 @@ use cargo_cgp_rustc_solver::{
 use cargo_cgp_walk::{MisdirectedImplReader, MisdirectedImplReaderComponent};
 use cgp::prelude::*;
 use rustc_hir as hir;
+use rustc_hir::def::{DefKind, Res};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Unnormalized};
 use rustc_span::def_id::{DefId, LocalDefId};
@@ -35,7 +36,8 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 /// the context lacks, that would remain once the header is fixed. `None` when `provider_ref` is not
 /// a provider-trait obligation on a local provider struct, when the provider implements the
 /// provider trait itself, or when it has no such impl, or several. An impl for another instance of
-/// the provider's type counts for neither.
+/// the provider's type counts for neither, and so does one whose header plainly writes other
+/// arguments than the component's, as `CanShow<u8>` does for `u16`.
 ///
 /// Precondition: `provider_ref` holds no lifetime that a `for<'a>` around it introduces, since the
 /// clauses would keep that lifetime in the context, and the solver panics on it.
@@ -64,7 +66,7 @@ pub fn misdirected_impl_clauses<'tcx>(
         return None;
     }
 
-    let mut found = misdirected_impls(tcx, provider_ref.def_id, provider);
+    let mut found = misdirected_impls(tcx, provider_ref);
     let local = found.next()?;
     if found.next().is_some() {
         return None;
@@ -125,22 +127,88 @@ fn arguments_of_params<'tcx>(
     local: LocalDefId,
     provider_ref: ty::TraitRef<'tcx>,
 ) -> Vec<(DefId, Ty<'tcx>)> {
+    header_arguments(tcx, local, provider_ref)
+        .into_iter()
+        .filter_map(|(written, ty)| Some((written.as_generic_param()?.0, ty)))
+        .collect()
+}
+
+/// The types that the header of the impl `local` writes as arguments of its trait, the context
+/// first, each with the type that `provider_ref` has in that place.
+fn header_arguments<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    local: LocalDefId,
+    provider_ref: ty::TraitRef<'tcx>,
+) -> Vec<(&'tcx hir::Ty<'tcx>, Ty<'tcx>)> {
     let hir::ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
         return Vec::new();
     };
     let header = imp
         .of_trait
         .and_then(|of| of.trait_ref.path.segments.last());
-    let written = header.map_or(&[][..], |segment| segment.args().args);
-    let types = written.iter().filter_map(|argument| match argument {
+    // Both lists start with the context, after `Self`.
+    header.map_or(Vec::new(), |segment| {
+        written_types(segment)
+            .zip(provider_ref.args.types().skip(1))
+            .collect()
+    })
+}
+
+/// The types among the arguments that the program writes at `segment`.
+fn written_types<'tcx>(
+    segment: &'tcx hir::PathSegment<'tcx>,
+) -> impl Iterator<Item = &'tcx hir::Ty<'tcx>> {
+    let written = segment.args().args.iter();
+    written.filter_map(|argument| match argument {
         hir::GenericArg::Type(ty) => Some(ty.as_unambig_ty()),
         _ => None,
-    });
-    // Both lists start with the context, after `Self`.
-    let pairs = types.zip(provider_ref.args.types().skip(1));
-    pairs
-        .filter_map(|(written, ty)| Some((written.as_generic_param()?.0, ty)))
-        .collect()
+    })
+}
+
+/// Whether the source shows that the type `written` in an impl is another one than `ty`, whatever
+/// the impl's own parameters are.
+///
+/// Primitives, structs, enums, unions, references, and tuples are compared, each with the types
+/// inside it. Where either type has another form, such as an alias, an associated type, or an
+/// array, the two may be the same, so the answer is `false`. Lifetimes and constants are not
+/// compared, and neither is one parameter with itself in two places.
+fn is_plainly_other(written: &hir::Ty<'_>, ty: Ty<'_>) -> bool {
+    if ty.primitive_symbol().is_none()
+        && !matches!(ty.kind(), ty::Adt(..) | ty::Ref(..) | ty::Tuple(_))
+    {
+        return false;
+    }
+    match written.kind {
+        hir::TyKind::Path(hir::QPath::Resolved(None, path)) => match path.res {
+            Res::PrimTy(primitive) => ty.primitive_symbol() != Some(primitive.name()),
+            Res::Def(DefKind::Struct | DefKind::Enum | DefKind::Union, did) => {
+                let ty::Adt(def, args) = ty.kind() else {
+                    return true;
+                };
+                let written = path.segments.last().into_iter().flat_map(written_types);
+                def.did() != did
+                    || written
+                        .zip(args.types())
+                        .any(|(written, ty)| is_plainly_other(written, ty))
+            }
+            _ => false,
+        },
+        hir::TyKind::Ref(_, written, written_mutability) => match ty.kind() {
+            ty::Ref(_, ty, mutability) => {
+                written_mutability != mutability || is_plainly_other(written, ty)
+            }
+            _ => true,
+        },
+        hir::TyKind::Tup(written) => match ty.kind() {
+            ty::Tuple(types) => {
+                let mut pairs = written.iter().zip(types.iter());
+                written.len() != types.len()
+                    || pairs.any(|(written, ty)| is_plainly_other(written, ty))
+            }
+            _ => true,
+        },
+        _ => false,
+    }
 }
 
 /// Whether `param` is the context parameter that `#[cgp_impl]` inserts.
@@ -151,9 +219,9 @@ fn is_context_param(param: &ty::GenericParamDef) -> bool {
 
 /// The first impl that a `#[cgp_impl]` wrote for the provider of `provider_ref` with the
 /// component's consumer trait in its header, whatever parameters the impl has beside the context.
-/// The impl is for the provider itself, with some arguments for its own parameters. Those of the
-/// two traits are not compared. `None` when `provider_ref` is on no provider trait, or on no
-/// struct, enum, or union.
+/// The impl is for the provider itself, with some arguments for its own parameters. The header may
+/// not plainly write other arguments than those of `provider_ref`. `None` when `provider_ref` is on
+/// no provider trait, or on no struct, enum, or union.
 pub fn misdirected_impl<'tcx>(
     tcx: TyCtxt<'tcx>,
     provider_ref: ty::TraitRef<'tcx>,
@@ -161,22 +229,28 @@ pub fn misdirected_impl<'tcx>(
     if !is_provider_trait(tcx, provider_ref.def_id) {
         return None;
     }
-    misdirected_impls(tcx, provider_ref.def_id, provider_ref.self_ty()).next()
+    misdirected_impls(tcx, provider_ref).next()
 }
 
-/// The impls that `#[cgp_impl]` wrote for the type `provider`, with some types for their own
-/// parameters, and with the consumer trait paired with `provider_trait` in their header.
+/// The impls that `#[cgp_impl]` wrote for the type that `provider_ref` is on, with some types for
+/// their own parameters, and with the consumer trait paired with its provider trait in their
+/// header. One is left out when its header [plainly writes](is_plainly_other) an argument that is
+/// another one than that of `provider_ref`. The contexts are not compared.
 fn misdirected_impls<'tcx>(
     tcx: TyCtxt<'tcx>,
-    provider_trait: DefId,
-    provider: Ty<'tcx>,
+    provider_ref: ty::TraitRef<'tcx>,
 ) -> impl Iterator<Item = LocalDefId> {
+    let provider = provider_ref.self_ty();
     let provider_did = provider.ty_adt_def().map(|def| def.did());
     local_trait_impls(tcx).filter(move |local| {
         let impl_did = local.to_def_id();
         provider_did.is_some_and(|did| is_impl_for(tcx, impl_did, did))
-            && names_consumer_trait(tcx, impl_did, provider_trait)
+            && names_consumer_trait(tcx, impl_did, provider_ref.def_id)
             && impl_accepts(tcx, impl_did, 0, provider)
+            && !header_arguments(tcx, *local, provider_ref)
+                .into_iter()
+                .skip(1)
+                .any(|(written, ty)| is_plainly_other(written, ty))
     })
 }
 

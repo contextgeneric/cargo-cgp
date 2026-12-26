@@ -2,14 +2,14 @@
 //! checks that the right header does not serve either.
 //!
 //! `ShowNumber` has an impl for `u8` alone, and `ShowPair` one for a pair of a `Tag<u8>` and a
-//! reference. The checks for `u16` and for a pair with a `Tag<u16>` fail for their arguments too.
-//! They are dropped with those that the headers explain. `ShowBoth` has two impls, whose missing
-//! fields `name` and `age` are not named.
+//! reference. The checks for `u16` and for a pair with a `Tag<u16>` fail with the right header too,
+//! so each keeps a report. The one for `u32` has none, since `ShowAlias` is for an alias of it.
+//! `ShowBoth` has two impls, and each check names the field that its own impl needs.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
 
-//@quality: hidden
-//@codes: CGP-E032
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E032 CGP-E101 CGP-E102 CGP-E103 CGP-E104 CGP-E110 CGP-E115
 
 use cgp::prelude::*;
 

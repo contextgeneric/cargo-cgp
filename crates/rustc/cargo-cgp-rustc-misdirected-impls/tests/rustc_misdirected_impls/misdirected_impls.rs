@@ -3,12 +3,12 @@
 use cargo_cgp_providers::CanFindMisdirectedImpl as _;
 use cargo_cgp_rustc_handle::byte_range;
 use cargo_cgp_rustc_impls::local_trait_impls;
-use cargo_cgp_rustc_testing::{bound_on, definition_of, trait_named};
+use cargo_cgp_rustc_testing::{bound_on, definition_of, trait_named, with_resolved_tcx};
 use cargo_cgp_walk::CanReadMisdirectedImpl as _;
 use rustc_middle::ty::TypeVisitableExt as _;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
-use crate::rustc_misdirected_impls::support::{clause, with_subject};
+use crate::rustc_misdirected_impls::support::{ReaderCx, clause, with_subject};
 
 /// `ShowPlain` names the consumer trait in its impl, as `#[cgp_impl]` writes such a header. So do
 /// `ShowTwice`, by two impls, and `ShowOwn`, beside an impl of the provider trait. `ShowPart` and
@@ -223,6 +223,71 @@ fn the_impl_with_a_wrong_header_is_found_for_its_own_instances() {
             let found = cx.misdirected_impl(parent);
             let expected = position.map(|position: usize| impls[position]);
             assert_eq!(found, expected, "`{name}` of `{types}`");
+        });
+    }
+}
+
+// Property: an impl with a wrong header explains a failure only for the arguments that its header
+//   can take. One that the header plainly writes as another type rules the impl out, for the search
+//   and for the needs alike.
+// Concern: a check for `u16` fails with the right header too when the impl is for `u8`, and nothing
+//   else would say so.
+// Handled: a type that the source leaves open, such as a parameter, an alias, an associated type,
+//   or an array, never rules the impl out.
+#[test]
+fn an_impl_is_ruled_out_by_an_argument_that_its_header_writes_otherwise() {
+    for (written, asked, is_found) in [
+        ("u8", "u8", true),
+        ("u8", "u16", false),
+        ("str", "&'static str", false),
+        ("u8", "Tag<u8>", false),
+        ("Tag<u8>", "Tag<u8>", true),
+        ("Tag<u8>", "Tag<u16>", false),
+        ("Tag<u8>", "Other<u8>", false),
+        ("Tag<u8>", "u8", false),
+        ("tags::Tag<Tag<u8>>", "Tag<Tag<u16>>", false),
+        ("Tag<T>", "Tag<Tag<u16>>", true),
+        ("T", "u16", true),
+        ("&'a u8", "&'static u8", true),
+        ("&'a u8", "&'static mut u8", false),
+        ("&'a u8", "&'static u16", false),
+        ("&'a u8", "u8", false),
+        ("(u8, T)", "(u8, u16)", true),
+        ("(u8, T)", "(u16, u8)", false),
+        ("(u8, T)", "(u8, u16, u32)", false),
+        ("()", "()", true),
+        ("Number", "u32", true),
+        ("Number", "u16", true),
+        ("<App as HasUnit>::Unit", "u16", true),
+        ("[u8; 2]", "[u16; 2]", true),
+        ("u8", "[u8; 2]", true),
+    ] {
+        let source = format!(
+            "use cgp::prelude::*;
+            pub mod tags {{ pub struct Tag<T: ?Sized>(pub core::marker::PhantomData<T>); }}
+            pub use tags::Tag;
+            pub struct Other<T>(pub T);
+            pub type Number = u32;
+            pub trait HasUnit {{ type Unit; }}
+            pub struct App;
+            impl HasUnit for App {{ type Unit = u8; }}
+            #[cgp_component(Shower)]
+            pub trait CanShow<T: ?Sized> {{ fn show(&self); }}
+            pub struct ShowOne;
+            impl<'a, __Context__, T> CanShow<__Context__, {written}> for ShowOne {{
+                fn show(&self) {{}}
+            }}
+            pub type Subject = (ShowOne, App, {asked});"
+        );
+        with_resolved_tcx(&source, |tcx| {
+            let subject = tcx.type_of(definition_of(tcx, "Subject"));
+            let types = subject.instantiate_identity().skip_norm_wip();
+            let cx = ReaderCx { tcx };
+            let parent = bound_on(tcx, "Shower", types.tuple_fields().iter());
+            let found = cx.misdirected_impl(parent).is_some();
+            assert_eq!(found, is_found, "the impl for `{written}`, on `{asked}`");
+            let needs = cx.misdirected_obligations(clause(cx, "Shower", types.tuple_fields()));
+            assert_eq!(needs.is_some(), is_found, "for `{written}`, on `{asked}`");
         });
     }
 }
