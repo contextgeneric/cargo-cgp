@@ -45,8 +45,8 @@ use cargo_cgp_rustc_trait_misuse::{
     SearchMarkerImpls,
 };
 use cargo_cgp_rustc_undeclared_requirements::{
-    PrintBoundOnSelf, ReadAssociatedItems, ReadBlanketImpls, ReadImplsWithContextParam,
-    ReadItemsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
+    PrintBoundOnSelf, ReadAssociatedTypes, ReadBlanketImpls, ReadImplsWithContextParam,
+    ReadItemsAround, ReadResolvedPaths, ReadSourceBefore, ReadTraitClauses, SearchTraits,
 };
 use cargo_cgp_rustc_undeclared_traits::{
     FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
@@ -66,9 +66,9 @@ use cargo_cgp_trait_misuse::{
     TypeParamCounterComponent,
 };
 use cargo_cgp_undeclared_requirements::{
-    AssociatedItemListerComponent, BlanketImplListerComponent, ContextBoundPrinterComponent,
-    ContextParamImplListerComponent, ItemsAroundListerComponent, PrecedingTextReaderComponent,
-    TraitRequirementListerComponent, TraitSearcherComponent,
+    AssociatedTypeListerComponent, BlanketImplListerComponent, ContextBoundPrinterComponent,
+    ContextParamImplListerComponent, ItemsAroundListerComponent, PathTraitReaderComponent,
+    PrecedingTextReaderComponent, TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizerComponent, CallScopeReaderComponent, FixedArgumentReaderComponent,
@@ -165,8 +165,9 @@ delegate_components! {
         ContextBoundPrinterComponent: PrintBoundOnSelf,
         ItemsAroundListerComponent: ReadItemsAround,
         BlanketImplListerComponent: ReadBlanketImpls,
-        AssociatedItemListerComponent: ReadAssociatedItems,
+        AssociatedTypeListerComponent: ReadAssociatedTypes,
         TraitSearcherComponent: SearchTraits,
+        PathTraitReaderComponent: ReadResolvedPaths,
         PrecedingTextReaderComponent: ReadSourceBefore,
         ClassPlannerComponent: SharedWordings,
     }
@@ -244,7 +245,8 @@ check_components! {
         ContextBoundPrinterComponent,
         ItemsAroundListerComponent,
         BlanketImplListerComponent,
-        AssociatedItemListerComponent,
+        AssociatedTypeListerComponent,
+        PathTraitReaderComponent,
         TraitSearcherComponent,
         PrecedingTextReaderComponent,
         ClassPlannerComponent: UnresolvedWiringName,

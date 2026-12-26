@@ -18,12 +18,13 @@ mod use_type_misspelling;
 
 pub use code::{ABSTRACT_TYPE_NOT_IMPORTED, UNDECLARED_REQUIREMENT};
 pub use definition_facts::{
-    AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
-    BlanketImplListerComponent, CanListAssociatedItems, CanListBlanketImpls,
+    AssociatedTypeLister, AssociatedTypeListerComponent, BlanketImplLister,
+    BlanketImplListerComponent, CanListAssociatedTypes, CanListBlanketImpls,
     CanListContextParamImpls, CanListItemsAround, CanListTraitRequirements, CanPrintContextBound,
-    CanReadPrecedingText, CanSearchTraits, ContextBoundPrinter, ContextBoundPrinterComponent,
-    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
-    ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PrecedingTextReader,
+    CanReadPathTrait, CanReadPrecedingText, CanSearchTraits, ContextBoundPrinter,
+    ContextBoundPrinterComponent, ContextParamImpl, ContextParamImplLister,
+    ContextParamImplListerComponent, HasDefinitionTypes, ItemAround, ItemsAroundLister,
+    ItemsAroundListerComponent, PathTraitReader, PathTraitReaderComponent, PrecedingTextReader,
     PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
     TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };

@@ -4,22 +4,21 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
     AbstractTypeReader, AbstractTypeReaderComponent, ByteRangeReader, ByteRangeReaderComponent,
     ComponentKeyReader, ComponentKeyReaderComponent, ContextParamFinder,
-    ContextParamFinderComponent, DefIdTypeProviderComponent, DefinitionLocator,
-    DefinitionLocatorComponent, HasDefIdType, HasImplHeaderType, HasObligationType, HasSpanType,
-    HasTyType, HoldsUnderChecker, HoldsUnderCheckerComponent, ImplHeader, ImplHeaderReader,
-    ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent, ObligationTypeProviderComponent,
-    OwnNameTyPrinter, OwnNameTyPrinterComponent, ParamRecognizer, ParamRecognizerComponent,
-    ProviderTraitFinder, ProviderTraitFinderComponent, ScopeNamer, ScopeNamerComponent,
-    SourceTextReader, SourceTextReaderComponent, SpanTypeProviderComponent, TraitParam,
-    TraitParamLister, TraitParamListerComponent, TyTypeProviderComponent,
+    ContextParamFinderComponent, DefIdTypeProviderComponent, HasDefIdType, HasImplHeaderType,
+    HasObligationType, HasSpanType, HasTyType, HoldsUnderChecker, HoldsUnderCheckerComponent,
+    ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent,
+    ObligationTypeProviderComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent, ParamRecognizer,
+    ParamRecognizerComponent, ProviderTraitFinder, ProviderTraitFinderComponent, ScopeNamer,
+    ScopeNamerComponent, SourceTextReader, SourceTextReaderComponent, SpanTypeProviderComponent,
+    TraitParam, TraitParamLister, TraitParamListerComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_undeclared_requirements::{
-    AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
+    AssociatedTypeLister, AssociatedTypeListerComponent, BlanketImplLister,
     BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
     ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
-    ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PrecedingTextReader,
-    PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
-    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+    ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader,
+    PathTraitReaderComponent, PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement,
+    TraitRequirementLister, TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 use cgp::prelude::*;
 
@@ -42,8 +41,8 @@ pub struct Trait {
     pub path: &'static str,
     pub kind: Kind,
     pub params: Vec<TraitParam>,
-    /// Its items, each with its place and whether it is a type.
-    pub items: Vec<(&'static str, ByteRange, bool)>,
+    /// The types that it declares.
+    pub types: Vec<&'static str>,
 }
 
 /// A requirement: the trait with its arguments, and the type that it is on.
@@ -64,6 +63,8 @@ pub struct ProgramCx {
     /// The impls for a type parameter: the trait, and the impl.
     pub blanket: Vec<(&'static str, &'static str)>,
     pub traits: Vec<Trait>,
+    /// The last name of each path through a trait, by its place, with the trait.
+    pub paths: Vec<(ByteRange, &'static str)>,
     /// The names that the module around a definition has: the definition, the trait, and the name.
     pub module_names: Vec<(&'static str, &'static str, &'static str)>,
     /// The text of the program, or `None` when it is not at hand.
@@ -127,16 +128,13 @@ pub fn requires(
     }
 }
 
-/// The trait `path` with the types `types`, whose places begin at `lo`.
-pub fn declares(path: &'static str, kind: Kind, lo: u32, types: &[&'static str]) -> Trait {
-    let places = (lo..).step_by(10);
+/// The trait `path` with the types `types`.
+pub fn declares(path: &'static str, kind: Kind, types: &[&'static str]) -> Trait {
     Trait {
         path,
         kind,
         params: Vec::new(),
-        items: std::iter::zip(types, places)
-            .map(|(name, lo)| (*name, at(lo, lo + 10), true))
-            .collect(),
+        types: types.to_vec(),
     }
 }
 
@@ -163,11 +161,12 @@ pub fn shop() -> ProgramCx {
         around: vec![(at(140, 180), ItemAround::<ProgramCx>::Impl(PROVIDER_IMPL))],
         blanket: Vec::new(),
         traits: vec![
-            declares("shop::Greeter", Kind::Provider, 10, &[]),
-            declares("shop::CanGreet", Kind::Consumer, 20, &[]),
-            declares("shop::HasName", Kind::Plain, 30, &[]),
-            declares("cgp::HasErrorType", Kind::AbstractType, 40, &["Error"]),
+            declares("shop::Greeter", Kind::Provider, &[]),
+            declares("shop::CanGreet", Kind::Consumer, &[]),
+            declares("shop::HasName", Kind::Plain, &[]),
+            declares("cgp::HasErrorType", Kind::AbstractType, &["Error"]),
         ],
+        paths: Vec::new(),
         module_names: Vec::new(),
         source: None,
     }
@@ -309,51 +308,37 @@ impl ContextParamFinder {
     }
 }
 
-/// An item goes by its name.
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
-impl AssociatedItemLister {
-    fn associated_items(&self, #[implicit] traits: &Vec<Trait>, trait_did: DefId) -> Vec<DefId> {
-        let of_trait = traits.iter().filter(|declared| declared.path == trait_did);
-        let items = of_trait.flat_map(|declared| &declared.items);
-        items.map(|(item, _, _)| *item).collect()
-    }
-
+impl AssociatedTypeLister {
     fn associated_types(&self, #[implicit] traits: &Vec<Trait>, trait_did: DefId) -> Vec<String> {
         let of_trait = traits.iter().filter(|declared| declared.path == trait_did);
-        let items = of_trait.flat_map(|declared| &declared.items);
-        let types = items.filter(|(_, _, is_type)| *is_type);
-        types
-            .map(|(item, _, _)| last_segment(item).to_owned())
-            .collect()
+        let types = of_trait.flat_map(|declared| &declared.types);
+        types.map(|&name| name.to_owned()).collect()
     }
 }
 
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl TraitSearcher {
-    fn traits_named(&self, #[implicit] traits: &Vec<Trait>, name: &str) -> Vec<DefId> {
-        let paths = traits.iter().map(|declared| declared.path);
-        paths.filter(|path| last_segment(path) == name).collect()
-    }
-
     fn traits_with_type(&self, #[implicit] traits: &Vec<Trait>, name: &str) -> Vec<DefId> {
-        let declares = |declared: &&Trait| {
-            let mut items = declared.items.iter();
-            items.any(|(item, _, is_type)| *is_type && last_segment(item) == name)
-        };
-        let found = traits.iter().filter(declares);
+        let found = traits
+            .iter()
+            .filter(|declared| declared.types.contains(&name));
         found.map(|declared| declared.path).collect()
     }
 }
 
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str}, HasSpanType.{Span = ByteRange})]
-impl DefinitionLocator {
-    fn definition_span(&self, #[implicit] traits: &Vec<Trait>, item: DefId) -> Span {
-        let mut items = traits.iter().flat_map(|declared| &declared.items);
-        let found = items.find(|(name, _, _)| *name == item);
-        found.expect("the item is declared").1
+impl PathTraitReader {
+    fn trait_of_path(
+        &self,
+        #[implicit] paths: &Vec<(ByteRange, &'static str)>,
+        caret: Span,
+    ) -> Option<DefId> {
+        let mut found = paths.iter().filter(|(place, _)| *place == caret);
+        found.next().map(|(_, trait_did)| *trait_did)
     }
 }
 
@@ -484,9 +469,9 @@ delegate_components! {
             ItemsAroundListerComponent,
             BlanketImplListerComponent,
             ContextParamFinderComponent,
-            AssociatedItemListerComponent,
+            AssociatedTypeListerComponent,
             TraitSearcherComponent,
-            DefinitionLocatorComponent,
+            PathTraitReaderComponent,
             PrecedingTextReaderComponent,
             SourceTextReaderComponent,
             ComponentKeyReaderComponent,

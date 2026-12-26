@@ -2,13 +2,10 @@
 //! A misspelled `#[use_type]` import from a trait that another crate makes public under a new name
 //! alone.
 //!
-//! `cgp-test-component-library` declares `HasFreightType` and re-exports it as `FreightType`, which
-//! rustc's message names. The tool looks for a trait declared by that name and finds none, so it
-//! leaves rustc's help, which respells the use and leaves the import wrong.
+//! `cgp-test-component-library` declares `HasFreightType` and re-exports it as `FreightType`. The
+//! `help` renames the type in the import from `FreightType`.
 //!
 //! CGP error class: unresolved imported abstract type (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/unresolved-imported-type.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

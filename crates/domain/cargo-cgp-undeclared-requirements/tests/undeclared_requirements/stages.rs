@@ -156,7 +156,7 @@ const IMPORT: &str = "import it with `#[use_type(HasErrorType.Error)]`";
 #[test]
 fn a_type_is_reported_once_for_a_definition() {
     let mut program = shop();
-    let scalar = declares("shop::HasScalarType", Kind::AbstractType, 60, &["Scalar"]);
+    let scalar = declares("shop::HasScalarType", Kind::AbstractType, &["Scalar"]);
     program.traits.push(scalar);
     program
         .context_impls

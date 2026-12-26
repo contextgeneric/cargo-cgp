@@ -59,13 +59,13 @@ fn one_trait_alone_has_to_declare_the_type() {
     let types = &["Error"];
     program
         .traits
-        .insert(0, declares("shop::Plain", Kind::Plain, 60, types));
+        .insert(0, declares("shop::Plain", Kind::Plain, types));
     program
         .traits
-        .push(declares("shop::CanTry", Kind::Consumer, 70, types));
+        .push(declares("shop::CanTry", Kind::Consumer, types));
     assert_eq!(trait_of(&program), Some("cgp::HasErrorType"));
 
-    let second = declares("shop::HasErrorType", Kind::AbstractType, 80, types);
+    let second = declares("shop::HasErrorType", Kind::AbstractType, types);
     program.traits.push(second);
     assert_eq!(trait_of(&program), None, "two abstract types");
 
@@ -89,9 +89,7 @@ fn one_trait_alone_has_to_declare_the_type() {
 fn a_definition_is_told_from_an_ordinary_impl_or_trait() {
     let enclosing = |items: &[ItemAround<ProgramCx>]| {
         let mut program = shop();
-        program
-            .traits
-            .push(declares("fns::Wave", Kind::Plain, 60, &[]));
+        program.traits.push(declares("fns::Wave", Kind::Plain, &[]));
         program
             .context_impls
             .push(context_impl("impl Wave", 400, CALL));

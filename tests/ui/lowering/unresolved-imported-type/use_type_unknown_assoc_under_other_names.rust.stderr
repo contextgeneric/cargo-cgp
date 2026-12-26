@@ -1,59 +1,59 @@
 error[E0576]: cannot find associated type `Scalr` in trait `ScalarType`
-  --> src/main.rs:40:28
+  --> src/main.rs:37:28
    |
-40 | pub fn from_glob(&self) -> Scalr {
+37 | pub fn from_glob(&self) -> Scalr {
    |                            ^^^^^ not found in `ScalarType`
    |
 note: similarly named associated type `Scalar` defined here
-  --> src/main.rs:22:9
+  --> src/main.rs:19:9
    |
-22 |         type Scalar;
+19 |         type Scalar;
    |         ^^^^^^^^^^^^
 note: associated type `Scalar` defined here
-  --> src/main.rs:22:9
+  --> src/main.rs:19:9
    |
-22 |         type Scalar;
+19 |         type Scalar;
    |         ^^^^^^^^^^^^
 help: an associated type with a similar name exists
    |
-40 | pub fn from_glob(&self) -> Scalar {
+37 | pub fn from_glob(&self) -> Scalar {
    |                                +
 help: maybe you meant this associated type
    |
-40 | pub fn from_glob(&self) -> Scalar {
+37 | pub fn from_glob(&self) -> Scalar {
    |                                +
 
 error[E0576]: cannot find associated type `Weight` in trait `types::public::ScalarType`
-  --> src/main.rs:46:28
+  --> src/main.rs:43:28
    |
-46 | pub fn from_path(&self) -> Number {
+43 | pub fn from_path(&self) -> Number {
    |                            ^^^^^^ not found in `types::public::ScalarType`
    |
 note: associated type `Scalar` defined here
-  --> src/main.rs:22:9
+  --> src/main.rs:19:9
    |
-22 |         type Scalar;
+19 |         type Scalar;
    |         ^^^^^^^^^^^^
 help: maybe you meant this associated type
    |
-46 - pub fn from_path(&self) -> Number {
-46 + pub fn from_path(&self) -> Scalar {
+43 - pub fn from_path(&self) -> Number {
+43 + pub fn from_path(&self) -> Scalar {
    |
 
 error[E0576]: cannot find associated type `Outlin` in trait `Shape`
-  --> src/main.rs:52:30
+  --> src/main.rs:49:30
    |
-52 | pub fn from_import(&self) -> Outlin {
+49 | pub fn from_import(&self) -> Outlin {
    |                              ^^^^^^ not found in `Shape`
    |
 note: similarly named associated type `Outline` defined here
-  --> src/main.rs:26:9
+  --> src/main.rs:23:9
    |
-26 |         type Outline;
+23 |         type Outline;
    |         ^^^^^^^^^^^^^
 help: an associated type with a similar name exists
    |
-52 | pub fn from_import(&self) -> Outline {
+49 | pub fn from_import(&self) -> Outline {
    |                                    +
 
 For more information about this error, try `rustc --explain E0576`.

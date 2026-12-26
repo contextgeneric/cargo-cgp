@@ -121,30 +121,36 @@ pub trait CanListBlanketImpls {
     fn blanket_impls(&self, trait_did: DefId) -> Vec<DefId>;
 }
 
-/// Listing the items of a trait.
-#[cgp_component(AssociatedItemLister)]
+/// Listing the types of a trait.
+#[cgp_component(AssociatedTypeLister)]
 #[use_type(HasDefIdType.DefId)]
-pub trait CanListAssociatedItems {
-    /// The functions, types, and constants that the trait `trait_did` declares itself, in the order
-    /// of the declaration. A method that returns an `impl Trait` gives a type beside it.
-    fn associated_items(&self, trait_did: DefId) -> Vec<DefId>;
-
+pub trait CanListAssociatedTypes {
     /// The names of the associated types that the trait `trait_did` declares itself, in the order
     /// of the declaration. The type without a name that the compiler gives the trait for a method
     /// that returns an `impl Trait` or is an `async fn` is left out.
     fn associated_types(&self, trait_did: DefId) -> Vec<String>;
 }
 
-/// Finding traits by a name.
+/// Finding traits by a type that they declare.
 #[cgp_component(TraitSearcher)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanSearchTraits {
-    /// The traits, in this crate and others, whose declaration names them `name`, whatever name the
-    /// program imports them by.
-    fn traits_named(&self, name: &str) -> Vec<DefId>;
-
     /// The traits, in this crate and others, that declare an associated type named `name`.
     fn traits_with_type(&self, name: &str) -> Vec<DefId>;
+}
+
+/// Reading the trait that a path goes through.
+#[cgp_component(PathTraitReader)]
+#[use_type(HasSpanType.Span, HasDefIdType.DefId)]
+pub trait CanReadPathTrait {
+    /// The trait of the path whose last name is at `caret`: `Trait` in `<Self as Trait>::Name`,
+    /// whether or not it declares an item of that name, and whatever name the path gives it.
+    /// `None` when no path of this crate ends there, or when the name before does not stand for a
+    /// trait.
+    ///
+    /// A macro can copy a path into more than one item. The first one that goes through a trait
+    /// decides then.
+    fn trait_of_path(&self, caret: Span) -> Option<DefId>;
 }
 
 /// Reading what the program has before a place.

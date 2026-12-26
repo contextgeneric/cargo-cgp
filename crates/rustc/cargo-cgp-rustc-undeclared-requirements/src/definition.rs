@@ -10,21 +10,23 @@ use std::ops::ControlFlow;
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{HasDefIdType, HasObligationType, HasSpanType, HasTyType};
-use cargo_cgp_rustc_handle::{HasTcx, byte_range, trait_path_named};
+use cargo_cgp_rustc_handle::{HasTcx, byte_range, same_range, trait_path_named};
 use cargo_cgp_rustc_impls::local_trait_impls;
 use cargo_cgp_rustc_macro_impls::context_param_span;
 use cargo_cgp_rustc_method_traits::trait_items_named;
 use cargo_cgp_undeclared_requirements::{
-    AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
+    AssociatedTypeLister, AssociatedTypeListerComponent, BlanketImplLister,
     BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
     ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
-    ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PrecedingTextReader,
-    PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
-    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+    ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader,
+    PathTraitReaderComponent, PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement,
+    TraitRequirementLister, TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 use cgp::prelude::*;
+use rustc_hir::def::{DefKind, Res};
 use rustc_hir::intravisit::{self, Visitor};
-use rustc_hir::{Impl, ImplItemKind, ItemKind, PathSegment};
+use rustc_hir::{HirId, Impl, ImplItemKind, ItemKind, Path, PathSegment};
+use rustc_middle::hir::nested_filter;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeFoldable as _};
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::{Span, Symbol, kw};
@@ -155,18 +157,10 @@ impl<'tcx> BlanketImplLister {
 }
 
 /// Reads the items that the compiler holds for the trait.
-#[cgp_impl(new ReadAssociatedItems)]
+#[cgp_impl(new ReadAssociatedTypes)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId})]
-impl<'tcx> AssociatedItemLister {
-    fn associated_items(&self, trait_did: DefId) -> Vec<DefId> {
-        let items = self.tcx().associated_items(trait_did);
-        items
-            .in_definition_order()
-            .map(|item| item.def_id)
-            .collect()
-    }
-
+impl<'tcx> AssociatedTypeLister {
     fn associated_types(&self, trait_did: DefId) -> Vec<String> {
         let items = self.tcx().associated_items(trait_did);
         items
@@ -184,19 +178,23 @@ impl<'tcx> AssociatedItemLister {
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId})]
 impl<'tcx> TraitSearcher {
-    fn traits_named(&self, name: &str) -> Vec<DefId> {
-        let tcx = self.tcx();
-        tcx.all_traits_including_private()
-            .filter(|&trait_did| tcx.item_name(trait_did).as_str() == name)
-            .collect()
-    }
-
     fn traits_with_type(&self, name: &str) -> Vec<DefId> {
         trait_items_named(self.tcx(), Symbol::intern(name), |item| {
             item.kind.tag() == ty::AssocTag::Type
         })
         .map(|(trait_did, _)| trait_did)
         .collect()
+    }
+}
+
+/// Reads the paths of the crate from the HIR, where name resolution keeps what each name stands
+/// for, also in a path whose last one it did not find.
+#[cgp_impl(new ReadResolvedPaths)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasSpanType.{Span = Span})]
+impl<'tcx> PathTraitReader {
+    fn trait_of_path(&self, caret: Span) -> Option<DefId> {
+        trait_of_path(self.tcx(), caret)
     }
 }
 
@@ -209,6 +207,35 @@ impl<'tcx> PrecedingTextReader {
         let source_map = self.tcx().sess.source_map();
         source_map.span_to_prev_source(span).ok()
     }
+}
+
+/// The trait before the name at `caret` in the first path of the crate that goes through one.
+fn trait_of_path(tcx: TyCtxt<'_>, caret: Span) -> Option<DefId> {
+    struct FindPath<'tcx> {
+        tcx: TyCtxt<'tcx>,
+        caret: Span,
+    }
+    impl<'tcx> Visitor<'tcx> for FindPath<'tcx> {
+        type NestedFilter = nested_filter::OnlyBodies;
+        type Result = ControlFlow<DefId>;
+
+        fn maybe_tcx(&mut self) -> TyCtxt<'tcx> {
+            self.tcx
+        }
+
+        fn visit_path(&mut self, path: &Path<'tcx>, _id: HirId) -> Self::Result {
+            if let [.., owner, name] = path.segments
+                && same_range(name.ident.span, self.caret)
+                && let Res::Def(DefKind::Trait, trait_did) = owner.res
+            {
+                return ControlFlow::Break(trait_did);
+            }
+            intravisit::walk_path(self, path)
+        }
+    }
+    let mut find = FindPath { tcx, caret };
+    tcx.hir_visit_all_item_likes_in_crate(&mut find)
+        .break_value()
 }
 
 /// Whether the item `member` of a trait or an impl holds `caret`, in its signature or its body.

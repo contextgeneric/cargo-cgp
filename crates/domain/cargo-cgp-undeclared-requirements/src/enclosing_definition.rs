@@ -7,7 +7,7 @@ use cargo_cgp_facts::{
 use cgp::prelude::*;
 
 use crate::{
-    CanListAssociatedItems, CanListBlanketImpls, CanListItemsAround, HasDefinitionTypes, ItemAround,
+    CanListAssociatedTypes, CanListBlanketImpls, CanListItemsAround, HasDefinitionTypes, ItemAround,
 };
 
 /// The impl or trait of a CGP definition that holds `caret`: the first of
@@ -45,7 +45,7 @@ pub fn enclosing_definition(&self, caret: Span) -> Option<DefId> {
 /// `#[use_type(Trait.Type)]` imports, or `None` when the trait is no abstract type's or takes
 /// parameters of its own, which the import would have to give.
 #[cgp_fn]
-#[uses(CanListTraitParams, CanReadAbstractType, CanListAssociatedItems)]
+#[uses(CanListTraitParams, CanReadAbstractType, CanListAssociatedTypes)]
 #[use_type(HasDefIdType.DefId)]
 pub fn importable_type(&self, trait_did: DefId) -> Option<String> {
     if !self.trait_params(trait_did).is_empty() {

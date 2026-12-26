@@ -5,15 +5,17 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{CanNameItem as _, CanReadByteRange, CanReadImplHeader as _};
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_requirements::{
-    CanListAssociatedItems as _, CanListBlanketImpls as _, CanListContextParamImpls as _,
+    CanListAssociatedTypes as _, CanListBlanketImpls as _, CanListContextParamImpls as _,
     CanListItemsAround as _, CanListTraitRequirements as _, CanPrintContextBound as _,
-    CanReadPrecedingText as _, CanSearchTraits as _, ItemAround,
+    CanReadPathTrait as _, CanReadPrecedingText as _, CanSearchTraits as _, ItemAround,
 };
 use rustc_hir::def_id::DefId;
 use rustc_middle::ty::Ty;
 use rustc_span::{BytePos, Pos as _};
 
-use crate::rustc_undeclared_requirements::support::{ReaderCx, trait_named, with_items};
+use crate::rustc_undeclared_requirements::support::{
+    ReaderCx, trait_named, with_items, with_unresolved_items,
+};
 
 /// The impl of the trait named `trait_name` in the program for a type whose text is `for_type`.
 fn impl_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> DefId {
@@ -339,12 +341,13 @@ fn an_impl_for_every_type_is_a_blanket_impl() {
     });
 }
 
-// Property: the items of a trait are listed in the order of its declaration, and its types by name.
+// Property: the types of a trait are listed by name in the order of its declaration, without its
+//   other items.
 // Concern: a method that returns an `impl Trait` or is an `async fn` gives a type without a name,
 //   and the compiler panics when it is asked for one.
 // Handled: `associated_types` leaves such a type out.
 #[test]
-fn the_items_of_a_trait_stand_in_the_order_of_its_declaration() {
+fn the_types_of_a_trait_stand_in_the_order_of_its_declaration() {
     let items = "
         pub trait Shape { fn area(&self); type Unit; const SIDES: usize; type Scalar; }
         pub trait Scale: Shape { fn scales(&self) -> impl Iterator<Item = u8>; }
@@ -353,43 +356,72 @@ fn the_items_of_a_trait_stand_in_the_order_of_its_declaration() {
         pub trait Empty {}
     ";
     with_items(items, |cx, _| {
-        let of = |name: &str| trait_named(cx.tcx, name);
-        let listed = cx.associated_items(of("Shape"));
-        let names: Vec<_> = listed.into_iter().map(|item| cx.item_name(item)).collect();
-        assert_eq!(names, ["area", "Unit", "SIDES", "Scalar"]);
-        assert_eq!(cx.associated_types(of("Shape")), ["Unit", "Scalar"]);
-        assert_eq!(
-            cx.associated_items(of("Scale")).len(),
-            2,
-            "the method and its result"
-        );
-        assert_eq!(cx.associated_types(of("Scale")), Vec::<String>::new());
-        assert_eq!(cx.associated_types(of("Load")), ["Item"]);
-        assert_eq!(cx.associated_items(of("Empty")), []);
-        assert_eq!(cx.associated_types(of("Empty")), Vec::<String>::new());
+        for (name, expected) in [
+            ("Shape", &["Unit", "Scalar"][..]),
+            ("Scale", &[]),
+            ("Load", &["Item"]),
+            ("Empty", &[]),
+        ] {
+            let types = cx.associated_types(trait_named(cx.tcx, name));
+            assert_eq!(types, expected, "of `{name}`");
+        }
     });
 }
 
-// Property: a trait is found by the name of its declaration, in any module and crate, and by the
-//   name of a type that it declares.
+// Property: a trait is found by the name of a type that it declares, in any module and crate, and
+//   not by that of another item.
 #[test]
-fn a_trait_is_found_by_its_own_name_or_by_a_type() {
+fn a_trait_is_found_by_a_type() {
     let items = "
         pub mod first { pub trait HasShape { type Outline; } }
         #[allow(non_upper_case_globals)]
         pub mod second { pub trait HasShape { fn outline(&self); const Outline: u8; } }
-        pub use first::HasShape as Renamed;
     ";
     with_items(items, |cx, _| {
         let first = definition_of(cx.tcx, "first::HasShape");
-        let second = definition_of(cx.tcx, "second::HasShape");
-        assert_eq!(cx.traits_named("HasShape"), [first, second]);
-        assert_eq!(cx.traits_named("Renamed"), []);
         assert_eq!(cx.traits_with_type("Outline"), [first]);
         assert_eq!(cx.traits_with_type("outline"), []);
-        let foreign = cx.traits_named("HasErrorType");
-        assert_eq!(foreign, [trait_named(cx.tcx, "HasErrorType")]);
-        assert!(!foreign[0].is_local() && cx.traits_with_type("Error").contains(&foreign[0]));
+        let foreign = trait_named(cx.tcx, "HasErrorType");
+        assert!(!foreign.is_local() && cx.traits_with_type("Error").contains(&foreign));
+    });
+}
+
+// Property: the postcondition of `trait_of_path`: the trait is the one that the path resolves to,
+//   by any name and among several of one name, in a signature, a body, and a header, whether or
+//   not the trait declares the last name.
+// Concern: the compiler could keep nothing of a path whose last name it did not find.
+// Handled: name resolution records each name of a path as it finds it.
+#[test]
+fn a_path_goes_through_the_trait_that_it_resolves_to() {
+    let items = "
+        pub mod first { pub trait HasShape { type Outline; } }
+        pub mod second { pub trait HasShape { type Surface; } }
+        use first::HasShape as Renamed;
+        pub mod opened { pub use super::second::HasShape as Shape; }
+        use opened::*;
+        pub struct Bag<T>(T);
+        impl<T: Renamed + Shape> Bag<T> where <T as Renamed>::InWhere: Clone {
+            pub fn signature(_: <T as first::HasShape>::InSignature) {}
+            pub fn body() { let _ = || { let _: Vec<<T as Shape>::InBody> = Vec::new(); }; }
+            pub fn declared(_: <T as Renamed>::Outline) {}
+        }
+        pub fn other() -> std::vec::NotAType { T::NoTrait }
+    ";
+    with_unresolved_items(items, |cx, source| {
+        let of = |name: &str| cx.trait_of_path(last_place_of(cx.tcx, source, name));
+        let first = Some(definition_of(cx.tcx, "first::HasShape"));
+        let second = Some(definition_of(cx.tcx, "second::HasShape"));
+        for (name, expected) in [
+            ("InWhere", first),
+            ("InSignature", first),
+            ("Outline", first),
+            ("InBody", second),
+            ("NotAType", None),
+            ("NoTrait", None),
+            ("other", None),
+        ] {
+            assert_eq!(of(name), expected, "before `{name}`");
+        }
     });
 }
 
