@@ -11,9 +11,11 @@ use cgp::prelude::*;
 use crate::{CheckMistake, ClassifyDuplicateCheck, ReportCheckMistake, named_conflict_in_text};
 
 /// Reports the check of an entry that conflicts with another impl of its check trait, from the
-/// `E0119` between the two: its own repeat, the check of an entry that overlaps it, or an impl that
-/// the program writes. One on an entry that is wired twice as well is dropped, since the wiring
-/// conflict states the mistake. One on a check that the program writes itself is left.
+/// `E0119` between the two: its own repeat, the check of an entry that overlaps it, the check of
+/// a provider that the table names again, or an impl that the program writes. One on an entry
+/// that is wired twice as well is dropped, since the wiring conflict states the mistake. One on a
+/// check that the program writes itself is left, and so is one on two providers that only
+/// overlap.
 #[cgp_impl(new DuplicateCheckStage)]
 #[uses(ReportCheckMistake, CanReadDiagnostic, CanReadSpans)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
