@@ -54,7 +54,8 @@ pub struct AttributeNaming {
 /// an impl whose own attribute is inside a `cfg_attr`.
 ///
 /// Postcondition: neither an attribute of an earlier item nor one in a `//` comment is edited, as
-/// long as no raw string with a quote or a backslash in it stands in an attribute between.
+/// long as neither a raw string with a quote or a backslash in it nor the character `'"'` stands in
+/// an attribute between.
 pub fn attribute_naming(source: &AttributeSource, component: &str) -> Option<AttributeNaming> {
     let before = match source {
         AttributeSource::HoldsProvider { before, provider } => {
@@ -127,8 +128,8 @@ fn is_in_line_comment(before: &str) -> bool {
 /// so belongs to the item that follows it.
 ///
 /// Strings are read as ordinary ones, and a block comment ends at the first `*/`. A raw string with
-/// a quote or a backslash in it can therefore be misread, and a comment inside another gives
-/// `false` for an attribute that does belong to the item.
+/// a quote or a backslash in it can therefore be misread, and so can the character `'"'`. A comment
+/// inside another gives `false` for an attribute that does belong to the item.
 fn leads_to_the_end(text: &str) -> bool {
     let mut rest = text;
     // Invariant: only whole attributes and comments stand between the start of `text` and `rest`.
@@ -152,7 +153,7 @@ fn leads_to_the_end(text: &str) -> bool {
 }
 
 /// The place in `text` of the `]` that closes a bracket opened before it. The brackets inside a
-/// string do not count.
+/// string do not count. The quote of the character `'"'` reads as the start of one.
 fn closing_bracket(text: &str) -> Option<usize> {
     let mut depth = 1;
     let mut in_string = false;
