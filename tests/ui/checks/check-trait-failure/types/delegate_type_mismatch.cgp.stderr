@@ -1,7 +1,7 @@
 error[E0271]: [CGP-E005] associated type `Delegate` of `DelegateComponent` on `App` is `NameBob`, but `NameAda` is required
-  --> src/main.rs:85:9
+  --> src/main.rs:84:9
    |
-85 |         GreeterComponent,
+84 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^
    |
    = note: this is required through the dependency chain:
@@ -10,9 +10,9 @@ error[E0271]: [CGP-E005] associated type `Delegate` of `DelegateComponent` on `A
                └─ [CGP-E116] associated type `Delegate` of `DelegateComponent` on `App` is `NameBob`, but `NameAda` is required
 
 error[E0271]: [CGP-E005] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
-  --> src/main.rs:86:9
+  --> src/main.rs:85:9
    |
-86 |         SignerComponent,
+85 |         SignerComponent,
    |         ^^^^^^^^^^^^^^^
    |
    = note: this is required through the dependency chain:
