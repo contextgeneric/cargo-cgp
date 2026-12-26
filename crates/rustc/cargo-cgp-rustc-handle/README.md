@@ -40,6 +40,8 @@ resolving names, when the question itself could make it panic. The other provide
 handle knows at once: the name and the place of a definition, the name of a type, the bytes and the
 text of a place in the source, the parameters of a trait, and the parts of a bound. `RustcFactTypes`
 stands for the compiler's types where a function has the handle and no context.
+`trait_ref_outside_binder` takes a bound such as `for<'a> App: CanRead<'a>` out of its `for<'a>`,
+without the lifetime, since the solver panics on one that has left it.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
