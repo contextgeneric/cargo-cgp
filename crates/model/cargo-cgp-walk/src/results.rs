@@ -88,9 +88,9 @@ pub mod end_path {
     }
 
     /// Build the sub-result for a projection mismatch: the impl matched, but an associated type it
-    /// projects through carries the wrong type. The node itself
-    /// becomes a chain hop (its label) and the projection's own trait ref is the terminal leaf,
-    /// carrying the mismatch. `parent_ref` (the node's own trait) is that leaf's parent.
+    /// projects through carries the wrong type. The node itself becomes a chain hop (its label) and
+    /// the projection's own trait ref is the terminal leaf, carrying the mismatch. `parent_ref`
+    /// (the node's own trait) is that leaf's parent.
     ///
     /// Precondition: `mismatch` is one that
     /// [`projection_mismatch`](crate::CanFindProjectionMismatch::projection_mismatch) could give.

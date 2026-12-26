@@ -27,9 +27,8 @@ use crate::enclosing_impls::{enclosing_trait_impls, is_about_impl};
 /// no such chain reaches one with a cause that the walk finds. The impl of a provider is not read.
 ///
 /// The anchor does not ask whether `Self` is foreign, and names it as a context where it carries
-/// wiring. A list of anchors tries
-/// [`ImplSite`](super::ImplSite) before it, which takes an impl on a context whose own supertrait
-/// is the CGP trait.
+/// wiring. A list of anchors tries [`ImplSite`](super::ImplSite) before it, which takes an impl on
+/// a context whose own supertrait is the CGP trait.
 ///
 /// The diagnostic's primary spans are gated by `is_about_impl` as the impl-site anchor's are. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
