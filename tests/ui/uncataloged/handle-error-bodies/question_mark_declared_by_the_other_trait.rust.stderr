@@ -1,0 +1,48 @@
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:28:26
+   |
+28 |     Ok(raw.parse::<u16>()?)
+   |            --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |            |
+   |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+27 | pub fn parse_port(&self, raw: &str) -> Result<u16, Error> where <__Context__ as HasErrorType>::Error: From<ParseIntError> {
+   |                                                           +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:35:17
+   |
+35 |     Ok(read(raw)?)
+   |        ---------^ the trait `From<Misread<'_>>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |        |
+   |        this can't be annotated with `?` because it has type `Result<_, Misread<'_>>`
+   |
+note: `Misread<'_>` needs to implement `Into<<__Context__ as HasErrorType>::Error>`
+  --> src/main.rs:18:1
+   |
+18 | pub struct Misread<'a>(pub &'a str);
+   | ^^^^^^^^^^^^^^^^^^^^^^
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+34 | pub fn read_port(&self, raw: &str) -> Result<u16, Error> where <__Context__ as HasErrorType>::Error: From<Misread<'_>> {
+   |                                                          +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:42:26
+   |
+42 |     Ok(raw.parse::<u16>()?)
+   |            --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |            |
+   |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+41 | pub fn parse_plain(raw: &str) -> Result<u16, Error> where <__Context__ as HasErrorType>::Error: From<ParseIntError> {
+   |                                                     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0277`.
