@@ -1,25 +1,33 @@
 error[E0599]: [CGP-E030] the trait `Describe` is used but not declared as a dependency
-  --> src/main.rs:42:14
+  --> src/main.rs:41:14
    |
-42 |         self.describe()
+41 |         self.describe()
    |              ^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(Describe)]`
 
 error[E0599]: [CGP-E030] the trait `CanDescribe` is used but not declared as a dependency
-  --> src/main.rs:53:15
+  --> src/main.rs:52:15
    |
-53 |         Self::describe(self)
+52 |         Self::describe(self)
    |               ^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(CanDescribe)]`
 
-error[E0599]: [CGP-E030] the trait `Describe` is used but not declared as a dependency
-  --> src/main.rs:65:23
+error[E0599]: no method named `describe` found for type parameter `Value` in the current scope
+  --> src/main.rs:64:23
    |
-65 |         value.clone().describe()
-   |                       ^^^^^^^^
+63 |     pub fn greet<Value: Clone>(&self, value: &Value) -> String {
+   |                  ----- method `describe` not found for this type parameter
+64 |         value.clone().describe()
+   |                       ^^^^^^^^ method cannot be called on `Value` due to unsatisfied trait bounds
    |
-   = help: declare it as a dependency with `#[uses(Describe)]`
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `Value` with one of them:
+   |
+63 |     pub fn greet<Value: Clone + CanDescribe>(&self, value: &Value) -> String {
+   |                               +++++++++++++
+63 |     pub fn greet<Value: Clone + Describe>(&self, value: &Value) -> String {
+   |                               ++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

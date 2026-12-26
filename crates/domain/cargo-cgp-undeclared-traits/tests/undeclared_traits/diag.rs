@@ -3,8 +3,8 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_stage::{
-    DiagnosticReader, DiagnosticReaderComponent, HasDiagnosticType, MessageSearcher,
-    MessageSearcherComponent, SpanReader, SpanReaderComponent,
+    ArgumentReader, ArgumentReaderComponent, DiagnosticReader, DiagnosticReaderComponent,
+    HasDiagnosticType, MessageSearcher, MessageSearcherComponent, SpanReader, SpanReaderComponent,
 };
 use cgp::prelude::*;
 
@@ -15,6 +15,8 @@ pub struct TestDiag {
     pub message: Option<&'static str>,
     /// The message of its one help.
     pub help: Option<&'static str>,
+    /// The argument `ty` of its message, when the compiler words it through a message type.
+    pub ty: Option<&'static str>,
     pub caret: Option<ByteRange>,
     /// The place of its one note.
     pub note: Option<ByteRange>,
@@ -36,6 +38,14 @@ impl DiagnosticReader {
 
     fn primary_span(diag: &Diagnostic) -> Option<Span> {
         diag.caret
+    }
+}
+
+#[cgp_impl(ReadTestDiag)]
+#[use_type(HasDiagnosticType.{Diagnostic = TestDiag})]
+impl ArgumentReader {
+    fn argument<'a>(diag: &'a Diagnostic, name: &str) -> Option<&'a str> {
+        diag.ty.filter(|_| name == "ty")
     }
 }
 

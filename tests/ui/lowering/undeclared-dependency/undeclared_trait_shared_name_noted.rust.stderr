@@ -1,64 +1,64 @@
 error[E0599]: no method named `describe` found for type parameter `&__Context__` in the current scope
-  --> src/main.rs:42:14
+  --> src/main.rs:41:14
    |
-42 |         self.describe()
+41 |         self.describe()
    |              ^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
       `__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
-  --> src/main.rs:20:5
+  --> src/main.rs:19:5
    |
-20 |     #[cgp_fn]
+19 |     #[cgp_fn]
    |     ^^^^^^^^^
-21 |     pub fn describe(&self, #[implicit] count: &u64) -> String {
+20 |     pub fn describe(&self, #[implicit] count: &u64) -> String {
    |            ^^^^^^^^
    = help: items from traits can only be used if the type parameter is bounded by the trait
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: the following traits define an item `describe`, perhaps you need to restrict type parameter `__Context__` with one of them:
    |
-40 |     #[cgp_fn]: CanDescribe
+39 |     #[cgp_fn]: CanDescribe
    |              +++++++++++++
-40 |     #[cgp_fn]: Describe
+39 |     #[cgp_fn]: Describe
    |              ++++++++++
-40 |     #[cgp_fn]: Describer</* __Context__ */>
+39 |     #[cgp_fn]: Describer</* __Context__ */>
    |              ++++++++++++++++++++++++++++++
 
 error[E0599]: no method named `describe` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:53:15
+  --> src/main.rs:52:15
    |
-51 |     #[cgp_fn]
+50 |     #[cgp_fn]
    |     --------- associated function or constant `describe` not found for this type parameter
-52 |     pub fn greet(&self) -> String {
-53 |         Self::describe(self)
+51 |     pub fn greet(&self) -> String {
+52 |         Self::describe(self)
    |               ^^^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `describe`, perhaps you need to restrict type parameter `__Context__` with one of them:
    |
-51 |     #[cgp_fn]: CanDescribe
+50 |     #[cgp_fn]: CanDescribe
    |              +++++++++++++
-51 |     #[cgp_fn]: Describe
+50 |     #[cgp_fn]: Describe
    |              ++++++++++
-51 |     #[cgp_fn]: Describer</* __Context__ */>
+50 |     #[cgp_fn]: Describer</* __Context__ */>
    |              ++++++++++++++++++++++++++++++
 
 error[E0599]: no method named `describe` found for type parameter `Value` in the current scope
-  --> src/main.rs:65:23
+  --> src/main.rs:64:23
    |
-64 |     pub fn greet<Value: Clone>(&self, value: &Value) -> String {
+63 |     pub fn greet<Value: Clone>(&self, value: &Value) -> String {
    |                  ----- method `describe` not found for this type parameter
-65 |         value.clone().describe()
+64 |         value.clone().describe()
    |                       ^^^^^^^^ method cannot be called on `Value` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `describe`, perhaps you need to restrict type parameter `Value` with one of them:
    |
-64 |     pub fn greet<Value: Clone + CanDescribe>(&self, value: &Value) -> String {
+63 |     pub fn greet<Value: Clone + CanDescribe>(&self, value: &Value) -> String {
    |                               +++++++++++++
-64 |     pub fn greet<Value: Clone + Describe>(&self, value: &Value) -> String {
+63 |     pub fn greet<Value: Clone + Describe>(&self, value: &Value) -> String {
    |                               ++++++++++
-64 |     pub fn greet<Value: Clone + Describer</* __Context__ */>>(&self, value: &Value) -> String {
+63 |     pub fn greet<Value: Clone + Describer</* __Context__ */>>(&self, value: &Value) -> String {
    |                               ++++++++++++++++++++++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

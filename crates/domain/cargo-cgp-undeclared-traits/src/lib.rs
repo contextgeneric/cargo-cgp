@@ -32,7 +32,9 @@ pub use undeclared_trait::{
     PlanUndeclaredTrait, UndeclaredTrait, plan_undeclared_trait, undeclared_trait_help,
 };
 pub use undeclared_trait_decision::{
-    CandidateTraits, ClassifyUndeclaredTrait, GeneratedContext, IsCalledOnContext, IsNamedContext,
-    QualifiedCallTraits, WriteUsesBound,
+    CallOnContext, CandidateTraits, ClassifyUndeclaredTrait, DeclaredAs, DeclaredReceiver,
+    GeneratedContext, IsNamedContext, QualifiedCallTraits, WriteUsesBound,
 };
-pub use undeclared_trait_stage::UndeclaredTraitStage;
+pub use undeclared_trait_stage::{
+    FailingReceiver, UndeclaredTraitStage, bounded_receiver_in_text, without_references,
+};

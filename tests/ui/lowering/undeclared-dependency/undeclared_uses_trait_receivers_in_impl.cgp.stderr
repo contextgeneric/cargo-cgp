@@ -1,78 +1,41 @@
-error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:31:17
+error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
+  --> src/main.rs:27:17
    |
-31 |         context.get_count()
-   |                 ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+27 |         context.get_count()
+   |                 ^^^^^^^^^
    |
-note: the following trait bounds were not satisfied:
-      `&__Context__: HasField<Symbol!("count")>`
-      `__Context__: HasField<Symbol!("count")>`
-  --> src/main.rs:17:1
-   |
-17 | #[cgp_fn]
-   | ^^^^^^^^^
-18 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
-   |        ^^^^^^^^^
-   = help: items from traits can only be used if the type parameter is bounded by the trait
-   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0599]: no method named `get_count` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:39:22
-   |
-35 | #[cgp_impl(new GreetCloned)]
-   | ---------------------------- method `get_count` not found for this type parameter
-...
-39 |         self.clone().get_count()
-   |                      ^^^^^^^^^ method cannot be called on `__Context__` due to unsatisfied trait bounds
-   |
-   = help: items from traits can only be used if the type parameter is bounded by the trait
-help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
-   |
-36 | #[uses(Clone + GetCount)]
-   |              ++++++++++
+   = help: declare it as a dependency with `#[uses(GetCount)]`
 
 error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
-  --> src/main.rs:46:16
+  --> src/main.rs:35:22
    |
-46 |         (self).get_count()
+35 |         self.clone().get_count()
+   |                      ^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(GetCount)]`
+
+error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
+  --> src/main.rs:42:16
+   |
+42 |         (self).get_count()
    |                ^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(GetCount)]`
 
-error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:53:18
+error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
+  --> src/main.rs:49:18
    |
-53 |         (&*self).get_count()
-   |                  ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+49 |         (&*self).get_count()
+   |                  ^^^^^^^^^
    |
-note: the following trait bounds were not satisfied:
-      `&__Context__: HasField<Symbol!("count")>`
-      `__Context__: HasField<Symbol!("count")>`
-  --> src/main.rs:17:1
-   |
-17 | #[cgp_fn]
-   | ^^^^^^^^^
-18 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
-   |        ^^^^^^^^^
-   = help: items from traits can only be used if the type parameter is bounded by the trait
-   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: declare it as a dependency with `#[uses(GetCount)]`
 
-error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:60:46
+error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
+  --> src/main.rs:56:46
    |
-60 |         let count = |context: &Self| context.get_count();
-   |                                              ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+56 |         let count = |context: &Self| context.get_count();
+   |                                              ^^^^^^^^^
    |
-note: the following trait bounds were not satisfied:
-      `&__Context__: HasField<Symbol!("count")>`
-      `__Context__: HasField<Symbol!("count")>`
-  --> src/main.rs:17:1
-   |
-17 | #[cgp_fn]
-   | ^^^^^^^^^
-18 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
-   |        ^^^^^^^^^
-   = help: items from traits can only be used if the type parameter is bounded by the trait
-   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: declare it as a dependency with `#[uses(GetCount)]`
 
 For more information about this error, try `rustc --explain E0599`.

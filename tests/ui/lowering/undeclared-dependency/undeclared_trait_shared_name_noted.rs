@@ -3,9 +3,8 @@
 //!
 //! In `by_method`, a note of rustc's error points at `Describe`, so the tool names that trait. A
 //! consumer trait comes first otherwise, as in `by_path`, where the tool names `CanDescribe`
-//! although only `Describe` is in scope. A trait that the function declares is passed over, so
-//! `declared_first` gets a `[CGP-E030]` for `Describe`. Its receiver is a clone of `Value`, which
-//! `#[uses]` cannot bound.
+//! although only `Describe` is in scope. The receiver in `declared_first` is a clone of `Value`,
+//! which `#[uses]` cannot bound, so rustc's error stays.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

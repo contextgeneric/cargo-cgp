@@ -1,17 +1,17 @@
 //! `#[cgp_fn]` and `#[cgp_impl]` bodies that call an undeclared trait on a value that is not the
 //! context, where no annotation or signature gives the type.
 //!
-//! In a `#[cgp_fn]`, the tool takes each of them for the context and reports `[CGP-E030]`: an
-//! `Option` of a parameter, a `String`, what a getter of the context returns, and the context
-//! inside another type. `#[uses]` fixes none of them. The bound `Friend: CanGreet` changes nothing.
-//! In the provider, rustc's errors stay.
+//! The values are an `Option` of a parameter, a `String`, what a getter of the context returns, and
+//! the context inside another type. `#[uses]` fixes none of them, so the tool leaves rustc's
+//! errors, which name the type of each value. Their last suggestion, a call without the value, does
+//! not compile.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
 //@quality: usability
-//@codes: CGP-E030
+//@codes: none
 
 use cgp::prelude::*;
 

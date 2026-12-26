@@ -1,16 +1,11 @@
 #![feature(prelude_import)]
 //! `#[cgp_fn]` bodies that call `get_count` on different receivers.
 //!
-//! The tool reports `[CGP-E030]` for a `let` annotated `&Self`, and for each receiver without a
-//! type that it can read off a signature: the result of a call, or a `let` that holds one. It does
-//! not check that such a receiver is the context, so it also reports the calls on a `String` and on
-//! a clone of the parameter `Value`, where `#[uses]` is not the fix. It leaves the `let` annotated
-//! `&_`, although that one is the context, and the call on a `String` in a function that declares
-//! `GetCount`.
+//! The tool reports `[CGP-E030]` for each receiver that is the context, however the body reaches
+//! it: through a `let` annotated `&Self` or `&_`, and through a clone. It leaves rustc's error on a
+//! `String` and on a clone of the parameter `Value`, which `#[uses]` cannot bound.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
