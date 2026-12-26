@@ -54,6 +54,7 @@ fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape<TestEmitter
     let mut emitter = TestEmitter {
         facts: TestFactCx {
             candidates: vec![registration("GreeterComponent", bytes(10, 20))],
+            ..TestFactCx::default()
         },
         built: Cell::new(0),
     };

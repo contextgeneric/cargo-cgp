@@ -7,7 +7,7 @@ use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
 use crate::{
-    CanListOrphanCandidates, CanReadOrphanTrigger, CanRecognizeCgpMacroSpan,
+    CanCompareMacroCalls, CanListOrphanCandidates, CanReadOrphanTrigger, CanRecognizeCgpMacroSpan,
     HasOrphanCandidateType, OrphanCandidate, OrphanConflict,
 };
 
@@ -16,10 +16,13 @@ use crate::{
 ///
 /// Postcondition: a registration is given only when its impl overlaps or touches `caret`, or when
 /// it is the only one of the crate and a CGP macro generated `caret`, and only when its key has a
-/// wording and is no blanket key.
+/// wording and is no blanket key. Of several at `caret`, one that comes from the macro call of
+/// `caret` comes first, and then the first in the order of [`CanListOrphanCandidates`]. So where
+/// one call writes two, the first is given for the errors of both.
 #[cgp_fn]
 #[uses(
     CanListOrphanCandidates,
+    CanCompareMacroCalls,
     CanReadByteRange,
     CanRecognizeCgpMacroSpan,
     CanDescribeKeyByOwnName,
@@ -41,7 +44,8 @@ pub fn classify_orphan_conflict(&self, caret: Span) -> Option<OrphanConflict> {
     // macro wrote.
     let orphan: &OrphanCandidate = candidates
         .iter()
-        .find(|candidate| candidate.range.overlaps_or_adjacent(caret_range))
+        .filter(|candidate| candidate.range.overlaps_or_adjacent(caret_range))
+        .min_by_key(|candidate| !self.is_of_same_call(candidate.impl_did, caret))
         .or(match candidates.as_slice() {
             [only] if self.is_from_cgp_macro(caret) => Some(only),
             _ => None,

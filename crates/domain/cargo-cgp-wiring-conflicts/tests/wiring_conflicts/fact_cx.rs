@@ -8,8 +8,9 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizer, CgpMacroSpanRecognizerComponent, HasOrphanCandidateType,
-    OrphanCandidate, OrphanCandidateLister, OrphanCandidateListerComponent, OrphanTrigger,
-    OrphanTriggerReader, OrphanTriggerReaderComponent,
+    MacroCallComparer, MacroCallComparerComponent, OrphanCandidate, OrphanCandidateLister,
+    OrphanCandidateListerComponent, OrphanTrigger, OrphanTriggerReader,
+    OrphanTriggerReaderComponent,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -38,9 +39,12 @@ pub const REOPENING_IMPL: &str = "reopening";
 
 /// A program with `candidates` as its rejected registrations. A definition and a type are their own
 /// names.
-#[derive(Clone, HasField)]
+#[derive(Clone, Default, HasField)]
 pub struct TestFactCx {
     pub candidates: Vec<OrphanCandidate<TestFactCx>>,
+    /// The impls that a call of the program's macro writes, each with the number of the call. The
+    /// others come from none.
+    pub calls: Vec<(&'static str, u32)>,
 }
 
 /// Answers each fact from the values above.
@@ -105,6 +109,20 @@ impl OrphanTriggerReader {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasSpanType.{Span = TestSpan})]
+impl MacroCallComparer {
+    fn is_of_same_call(
+        &self,
+        #[implicit] calls: &Vec<(&'static str, u32)>,
+        impl_did: DefId,
+        span: Span,
+    ) -> bool {
+        let call = calls.iter().find(|(of, _)| *of == impl_did);
+        call.map_or(0, |(_, call)| *call) == span.call
+    }
+}
+
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -117,6 +135,7 @@ delegate_components! {
             ItemNamerComponent,
             OwnNameKeyDescriberComponent,
             OrphanTriggerReaderComponent,
+            MacroCallComparerComponent,
         ]: AnswerFromLists,
     }
 }

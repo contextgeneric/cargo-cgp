@@ -1,12 +1,12 @@
 //! Orphan registrations that two calls of one macro of the program write.
 //!
-//! Both impls stand at one place. Today, the tool takes the first one there for both errors, so the
-//! error on `u16` names `u8`.
+//! Both impls stand at one place. The tool takes the one that comes from the macro call that the
+//! error is at, so each `[CGP-E022]` names its own key.
 //!
 //! CGP error class: orphan-rule violation (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/orphan-rule.md).
 
 //@aux-build: cgp-test-crate-a
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E022
 
 use cgp_test_crate_a::{AppNamespace, GreetHello};
