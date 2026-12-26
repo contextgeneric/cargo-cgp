@@ -1,0 +1,15 @@
+error[E0119]: [CGP-E010] conflicting wiring: `Tower` wires `@app.one` twice
+  --> src/main.rs:25:21
+   |
+21 | macro_rules! wire_paths {
+...
+25 |                 $( @app.$name: GreetHello, )*
+   |                     ^^^^^^^^^
+   |                     |
+   |                     first implementation here
+   |                     conflicting implementation for `Tower`
+...
+32 | wire_paths!(one one two two);
+   | ---------------------------- in this macro invocation
+
+For more information about this error, try `rustc --explain E0119`.
