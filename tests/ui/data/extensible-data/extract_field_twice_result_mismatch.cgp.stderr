@@ -1,0 +1,23 @@
+error[E0308]: [CGP-E050] variant `Circle` of `Shape` is already extracted
+  --> src/main.rs:32:44
+   |
+32 |         takes_text(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+   |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E124] variant `Circle` of `Shape` is already extracted
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `ExtractField<Symbol!("Circle")>` for the extractor of `Shape` with `Circle` ruled out
+             └─ [CGP-E124] variant `Circle` of `Shape` is already extracted
+
+error[E0308]: [CGP-E050] variant `Square` of `Shape` is already extracted
+  --> src/main.rs:39:51
+   |
+39 |         borrows_text(&mut remainder.extract_field(PhantomData::<Symbol!("Square")>));
+   |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E124] variant `Square` of `Shape` is already extracted
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `ExtractField<Symbol!("Square")>` for the extractor of `Shape` with `Square` ruled out
+             └─ [CGP-E124] variant `Square` of `Shape` is already extracted
+
+For more information about this error, try `rustc --explain E0308`.

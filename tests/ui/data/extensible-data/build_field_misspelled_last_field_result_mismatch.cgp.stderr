@@ -1,0 +1,30 @@
+error[E0308]: mismatched types
+  --> src/main.rs:22:48
+   |
+22 |     let _: u32 = Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned());
+   |                                    ----------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'a'`, found `'m'`
+   |                                    |
+   |                                    arguments to this method are incorrect
+   |
+   = note: expected struct `PhantomData<Symbol!("name")>`
+              found struct `PhantomData<Symbol!("nmae")>`
+note: method defined here
+  --> $CGP/crates/core/cgp-field/src/traits/build_field.rs:18:8
+   |
+10 | pub trait BuildField<Tag> {
+...
+18 |     fn build_field(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self::Output;
+   |        ^^^^^^^^^^^
+
+error[E0308]: mismatched types
+  --> src/main.rs:22:18
+   |
+22 |     let _: u32 = Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned());
+   |            ---   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `u32`, found `__PartialPerson<IsPresent>`
+   |            |
+   |            expected due to this
+   |
+   = note: expected type `u32`
+            found struct `__PartialPerson<IsPresent>`
+
+For more information about this error, try `rustc --explain E0308`.

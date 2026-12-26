@@ -1,0 +1,116 @@
+error[E0308]: mismatched types
+  --> src/main.rs:29:31
+   |
+29 |     let _ = person.take_field(PhantomData::<Symbol!("nmae")>);
+   |                    ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'a'`, found `'m'`
+   |                    |
+   |                    arguments to this method are incorrect
+   |
+   = note: expected struct `PhantomData<Symbol!("name")>`
+              found struct `PhantomData<Symbol!("nmae")>`
+note: method defined here
+  --> $CGP/crates/core/cgp-field/src/traits/take_field.rs:18:8
+   |
+10 | pub trait TakeField<Tag> {
+...
+18 |     fn take_field(self, _tag: PhantomData<Tag>) -> (Self::Value, Self::Remainder);
+   |        ^^^^^^^^^^
+
+error[E0308]: mismatched types
+  --> src/main.rs:33:14
+   |
+33 |         .set(PhantomData::<Symbol!("naem")>, "Alice".to_owned());
+   |          --- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'m'`, found `'e'`
+   |          |
+   |          arguments to this method are incorrect
+   |
+   = note: expected struct `PhantomData<Symbol!("name")>`
+              found struct `PhantomData<Symbol!("naem")>`
+note: method defined here
+  --> $CGP/crates/extra/cgp-field-extra/src/impls/set_optional.rs:15:8
+   |
+10 | pub trait SetOptional<Tag> {
+...
+15 |     fn set(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self;
+   |        ^^^
+
+error[E0308]: mismatched types
+  --> src/main.rs:36:43
+   |
+36 |     let _ = Person::builder().build_field(tag, "Alice".to_owned());
+   |                               ----------- ^^^ expected `'m'`, found `'n'`
+   |                               |
+   |                               arguments to this method are incorrect
+   |
+   = note: expected struct `PhantomData<Symbol!("name")>`
+              found struct `PhantomData<Symbol!("nane")>`
+note: method defined here
+  --> $CGP/crates/core/cgp-field/src/traits/build_field.rs:18:8
+   |
+10 | pub trait BuildField<Tag> {
+...
+18 |     fn build_field(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self::Output;
+   |        ^^^^^^^^^^^
+
+error[E0308]: mismatched types
+  --> src/main.rs:38:42
+   |
+38 |     let _ = Label::builder().build_field(PhantomData::<Index<1>>, "Alice".to_owned());
+   |                              ----------- ^^^^^^^^^^^^^^^^^^^^^^^ expected `0`, found `1`
+   |                              |
+   |                              arguments to this method are incorrect
+   |
+   = note: expected struct `PhantomData<Index<0>>`
+              found struct `PhantomData<Index<1>>`
+note: method defined here
+  --> $CGP/crates/core/cgp-field/src/traits/build_field.rs:18:8
+   |
+10 | pub trait BuildField<Tag> {
+...
+18 |     fn build_field(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self::Output;
+   |        ^^^^^^^^^^^
+
+error[E0308]: mismatched types
+  --> src/main.rs:40:43
+   |
+40 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("address")>, "Alice".to_owned());
+   |                               ----------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `4`, found `7`
+   |                               |
+   |                               arguments to this method are incorrect
+   |
+   = note: expected struct `PhantomData<Symbol!("name")>`
+              found struct `PhantomData<Symbol!("address")>`
+note: method defined here
+  --> $CGP/crates/core/cgp-field/src/traits/build_field.rs:18:8
+   |
+10 | pub trait BuildField<Tag> {
+...
+18 |     fn build_field(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self::Output;
+   |        ^^^^^^^^^^^
+
+error[E0308]: arguments to this method are incorrect
+  --> src/main.rs:42:31
+   |
+42 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8);
+   |                               ^^^^^^^^^^^                                ---- expected `String`, found `u8`
+   |
+note: expected `4`, found `3`
+  --> src/main.rs:42:43
+   |
+42 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8);
+   |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: expected struct `PhantomData<Symbol!("name")>`
+              found struct `PhantomData<Symbol!("nam")>`
+note: method defined here
+  --> $CGP/crates/core/cgp-field/src/traits/build_field.rs:18:8
+   |
+10 | pub trait BuildField<Tag> {
+...
+18 |     fn build_field(self, _tag: PhantomData<Tag>, value: Self::Value) -> Self::Output;
+   |        ^^^^^^^^^^^
+help: try using a conversion method
+   |
+42 |     let _ = Person::builder().build_field(PhantomData::<Symbol!("nam")>, 5_u8.to_string());
+   |                                                                              ++++++++++++
+
+For more information about this error, try `rustc --explain E0308`.
