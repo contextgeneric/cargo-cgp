@@ -1,0 +1,62 @@
+error[E0277]: the trait bound `__Context__: HasView<'static>` is not satisfied
+  --> src/main.rs:26:1
+   |
+26 | #[cgp_impl(new ViewOnce)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `HasView<'static>` is not implemented for `__Context__`
+
+error[E0277]: the trait bound `for<'b> __Context__: HasView<'b>` is not satisfied
+  --> src/main.rs:26:1
+   |
+26 | #[cgp_impl(new ViewOnce)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> HasView<'b>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Viewer`
+  --> src/main.rs:21:10
+   |
+20 | #[cgp_component(Viewer)]
+21 | #[extend(for<'b> HasView<'b>)]
+   |          ^^^^^^^^^^^^^^^^^^^ required by this bound in `Viewer`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: the type `Option<<__Context__ as HasView<'static>>::View>` is not well-formed
+  --> src/main.rs:29:20
+   |
+29 |         let _view: Option<<Self as HasView<'static>>::View> = None;
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: the trait bound `__Context__: HasView<'static>` is not satisfied
+  --> src/main.rs:29:20
+   |
+29 |         let _view: Option<<Self as HasView<'static>>::View> = None;
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `HasView<'static>` is not implemented for `__Context__`
+
+error[E0277]: the trait bound `for<'b> __Context__: HasView<'b>` is not satisfied
+  --> src/main.rs:33:1
+   |
+33 | #[cgp_impl(new ViewAlways)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> HasView<'b>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Viewer`
+  --> src/main.rs:21:10
+   |
+20 | #[cgp_component(Viewer)]
+21 | #[extend(for<'b> HasView<'b>)]
+   |          ^^^^^^^^^^^^^^^^^^^ required by this bound in `Viewer`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'c> __Context__: HasView<'c>` is not satisfied
+  --> src/main.rs:36:13
+   |
+36 |         let _view: Option<for<'c> fn(<Self as HasView<'c>>::View)> = None;
+   |             ^^^^^                    ---------------------------     ---- also required here
+   |             |                        |
+   |             |                        also required here
+   |             the trait `for<'c> HasView<'c>` is not implemented for `__Context__`
+
+error: the type `Option<for<'c> fn(<__Context__ as HasView<'c>>::View)>` is not well-formed
+  --> src/main.rs:36:20
+   |
+36 |         let _view: Option<for<'c> fn(<Self as HasView<'c>>::View)> = None;
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,0 +1,151 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> CanPair<'b, 'b>` and `CanBorrow<'static>` of the context, but the provider `GreetPaired` does not declare them
+  --> src/main.rs:38:1
+   |
+38 | #[cgp_impl(new GreetPaired)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(for<'b> CanPair<'b, 'b>, CanBorrow<'static>)]`
+
+error[E0277]: the trait bound `for<'b> __Context__: CanPair<'b, 'b>` is not satisfied
+  --> src/main.rs:38:1
+   |
+38 | #[cgp_impl(new GreetPaired)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanPair<'b, 'b>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Greeter`
+  --> src/main.rs:31:10
+   |
+30 | #[cgp_component(Greeter)]
+31 | #[extend(for<'b> CanPair<'b, 'b>, CanBorrow<'static>)]
+   |          ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'c, 'd> __Context__: CanPair<'c, 'd>` is not satisfied
+  --> src/main.rs:40:5
+   |
+40 |     type Output = Option<Paired<Self>>;
+   |     ^^^^^^^^^^^ the trait `for<'c, 'd> CanPair<'c, 'd>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Paired`
+  --> src/main.rs:28:22
+   |
+28 | pub struct Paired<T: for<'c, 'd> CanPair<'c, 'd>>(pub T);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Paired`
+
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> CanPair<'b, 'b>` and `CanBorrow<'static>` of the context, but the provider `GreetAlways` does not declare them
+  --> src/main.rs:45:1
+   |
+45 | #[cgp_impl(new GreetAlways)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(for<'b> CanPair<'b, 'b>, CanBorrow<'static>)]`
+
+error[E0277]: the trait bound `for<'b> __Context__: CanPair<'b, 'b>` is not satisfied
+  --> src/main.rs:45:1
+   |
+45 | #[cgp_impl(new GreetAlways)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanPair<'b, 'b>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Greeter`
+  --> src/main.rs:31:10
+   |
+30 | #[cgp_component(Greeter)]
+31 | #[extend(for<'b> CanPair<'b, 'b>, CanBorrow<'static>)]
+   |          ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'b> __Context__: CanBorrow<'b>` is not satisfied
+  --> src/main.rs:47:5
+   |
+47 |     type Output = Option<Always<Self>>;
+   |     ^^^^^^^^^^^ the trait `for<'b> CanBorrow<'b>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Always`
+  --> src/main.rs:26:22
+   |
+26 | pub struct Always<T: for<'b> CanBorrow<'b>>(pub T);
+   |                      ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Always`
+
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> CanPair<'b, 'b>` and `CanBorrow<'static>` of the context, but the provider `GreetLent` does not declare them
+  --> src/main.rs:52:1
+   |
+52 | #[cgp_impl(new GreetLent)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(for<'b> CanPair<'b, 'b>, CanBorrow<'static>)]`
+
+error[E0277]: the trait bound `for<'b> __Context__: CanPair<'b, 'b>` is not satisfied
+  --> src/main.rs:52:1
+   |
+52 | #[cgp_impl(new GreetLent)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanPair<'b, 'b>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Greeter`
+  --> src/main.rs:31:10
+   |
+30 | #[cgp_component(Greeter)]
+31 | #[extend(for<'b> CanPair<'b, 'b>, CanBorrow<'static>)]
+   |          ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'b> __Context__: CanLend<'b>` is not satisfied
+  --> src/main.rs:54:5
+   |
+54 |     type Output = Option<Lent<Self>>;
+   |     ^^^^^^^^^^^ the trait `for<'b> CanLend<'b>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Lent`
+  --> src/main.rs:24:29
+   |
+24 | pub struct Lent<T: ?Sized + for<'b> CanLend<'b>>(pub PhantomData<T>);
+   |                             ^^^^^^^^^^^^^^^^^^^ required by this bound in `Lent`
+
+error[E0277]: the trait bound `for<'b> &'b __Context__: CanLend<'b>` is not satisfied
+  --> src/main.rs:67:1
+   |
+67 | #[cgp_impl(new WaveHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanLend<'b>` is not implemented for `&'b __Context__`
+   |
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:20:1
+   |
+20 | pub trait CanLend<'a> {}
+   | ^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `Waver`
+  --> src/main.rs:62:23
+   |
+59 | #[cgp_component(Waver)]
+...
+62 |     for<'b> &'b Self: CanLend<'b>,
+   |                       ^^^^^^^^^^^ required by this bound in `Waver`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'b> Self: CanLend<'b>` is not satisfied
+  --> src/main.rs:73:27
+   |
+73 | pub fn hold(&self, _lent: Lent<Self>) {}
+   |                           ^^^^^^^^^^ the trait `for<'b> CanLend<'b>` is not implemented for `Self`
+   |
+note: required by a bound in `Lent`
+  --> src/main.rs:24:29
+   |
+24 | pub struct Lent<T: ?Sized + for<'b> CanLend<'b>>(pub PhantomData<T>);
+   |                             ^^^^^^^^^^^^^^^^^^^ required by this bound in `Lent`
+help: consider further restricting `Self`
+   |
+73 | pub fn hold(&self, _lent: Lent<Self>) where for<'b> Self: CanLend<'b> {}
+   |                                       +++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `for<'b> __Context__: CanLend<'b>` is not satisfied
+  --> src/main.rs:73:27
+   |
+73 | pub fn hold(&self, _lent: Lent<Self>) {}
+   |                           ^^^^^^^^^^ the trait `for<'b> CanLend<'b>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Lent`
+  --> src/main.rs:24:29
+   |
+24 | pub struct Lent<T: ?Sized + for<'b> CanLend<'b>>(pub PhantomData<T>);
+   |                             ^^^^^^^^^^^^^^^^^^^ required by this bound in `Lent`
+
+For more information about this error, try `rustc --explain E0277`.
