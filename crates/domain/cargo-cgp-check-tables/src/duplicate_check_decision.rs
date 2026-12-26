@@ -48,15 +48,15 @@ struct Fit {
     names_trait: bool,
     /// How well the context, or the provider that is checked, fits the type of the message.
     checked: TypeFit,
-    /// Whether the message names the component of the check.
-    names_component: bool,
+    /// How well the component of the check fits the one that the message names.
+    component: TypeFit,
     /// Whether the message names the parameters of the check.
     names_params: bool,
     /// Whether a table lists the entry more than once, so that it conflicts with its own repeat.
     is_repeated: bool,
 }
 
-/// How well the type that a check is for fits the type of a message.
+/// How well a type of a check fits a type of a message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum TypeFit {
     /// The message is on another type, or on none.
@@ -97,7 +97,12 @@ fn fit_of_check(&self, trait_did: DefId, check: &CheckImpl, conflict: NamedConfl
     Fit {
         names_trait: own_name_of_trait(check_trait) == Some(&*self.item_name(trait_did)),
         checked: TypeFit::of(&checked, conflict.checked),
-        names_component: args.starts_with(&format!("{component}, ")),
+        component: if args.starts_with(&format!("{component}, ")) {
+            TypeFit::Same
+        } else {
+            // The arguments of a key can hold commas, so its name alone is read here.
+            TypeFit::of(&component, args.split(['<', ',']).next())
+        },
         names_params: args.ends_with(&format!(", {params}>")),
         is_repeated: check.times > 1,
     }
@@ -114,10 +119,12 @@ fn fit_of_check(&self, trait_did: DefId, check: &CheckImpl, conflict: NamedConfl
 /// - Of those, one whose context the message names comes before one of the same type with other
 ///   arguments, and that before any other. The message names `App<_>` for a check of `App<T>`. In a
 ///   table with `#[check_providers]`, the provider takes the place of the context.
-/// - Of those, one whose component the message names comes first, then one whose parameters it
-///   names, then one that is listed more than once, and then the first in the order of
-///   [`CanListLocalImpls::local_impls_at`]. The context of a provider's check does not count, since
-///   the message writes `App<u8>` for one of `App<T>` where the two impls overlap there.
+/// - Of those, one whose component the message names comes first, then one of the same component
+///   with another key, as `KeyedComponent<T>` for `KeyedComponent<u8>`. Next come one whose
+///   parameters the message names, then one that is listed more than once, and then the first in
+///   the order of [`CanListLocalImpls::local_impls_at`]. The context of a provider's check does
+///   not count, since the message writes `App<u8>` for one of `App<T>` where the two impls
+///   overlap there.
 ///
 /// That check gives one of these answers:
 ///
@@ -129,8 +136,9 @@ fn fit_of_check(&self, trait_did: DefId, check: &CheckImpl, conflict: NamedConfl
 ///   reports that.
 /// - A check of a provider that conflicts with one at another mention of a provider is the mistake
 ///   when the two name one provider, and is left when they only overlap, as `Greet<T>` and
-///   `Greet<u8>` do. The entry of one that overlaps another check is named without its parameters
-///   when the message names others, as `(u8, u8)` for `(T, u8)` and `(u8, U)`.
+///   `Greet<u8>` do. For one that overlaps another check, the mistake leaves out each part that the
+///   message names otherwise: the parameters, as `(u8, u8)` for `(T, u8)` and `(u8, U)`, and the
+///   arguments of the key with them.
 ///
 /// Postcondition: the mistake holds [`CheckConflict::ImplByHand`] exactly when an impl of a check
 /// trait that no check macro of CGP's wrote stands at `other`, also for an entry that is repeated
@@ -169,11 +177,14 @@ pub fn classify_duplicate_check(
         return Some(Claim::Drop);
     }
     let component = self.print_ty_with_lifetimes(check.component);
-    // Every entry stands at the place of a provider, so the parameters of the first one of this
-    // component can be of a check that overlaps nothing.
-    let is_params_unknown = check.provider.is_some() && check.times <= 1 && !fit.names_params;
+    // Every entry stands at the place of a provider, so the first one of this component can be of a
+    // check that overlaps nothing.
+    let is_uncertain = check.provider.is_some() && check.times <= 1;
     let entry = match check.params {
-        Some(params) if !is_params_unknown => {
+        _ if is_uncertain && fit.component != TypeFit::Same => {
+            component.split('<').next().unwrap_or(&component).to_owned()
+        }
+        Some(params) if !is_uncertain || fit.names_params => {
             format!("{component}: {}", self.print_ty_with_lifetimes(params))
         }
         _ => component,

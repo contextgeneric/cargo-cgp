@@ -1,8 +1,8 @@
 error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `App`
-  --> src/main.rs:61:1
+  --> src/main.rs:75:1
    |
-61 | / check_components! {
-62 | |     #[check_providers(ShowOne, ShowTwo)]
+75 | / check_components! {
+76 | |     #[check_providers(ShowOne, ShowTwo)]
    | |                             ^
    | |                             |
    | |_____________________________first implementation here
@@ -12,10 +12,10 @@ error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice 
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: [CGP-E015] `check_components!` checks the provider `ShowOne` more than once for `Mall`
-  --> src/main.rs:73:1
+  --> src/main.rs:87:1
    |
-73 | // check_components! {
-74 | ||     #[check_providers(ShowOne, ShowOne)]
+87 | // check_components! {
+88 | ||     #[check_providers(ShowOne, ShowOne)]
    | ||_____________________________-________^ conflicting implementation for `ShowOne`
    | |______________________________|
    |                                first implementation here
@@ -24,10 +24,10 @@ error[E0119]: [CGP-E015] `check_components!` checks the provider `ShowOne` more 
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: [CGP-E015] the check of `ShowerComponent: Vec<u8>` for `Kiosk<T>` overlaps another one
-  --> src/main.rs:84:1
+  --> src/main.rs:98:1
    |
-84 | / check_components! {
-85 | |     #[check_providers(ShowOne)]
+98 | / check_components! {
+99 | |     #[check_providers(ShowOne)]
    | |                             ^
    | |                             |
    | |_____________________________first implementation here
@@ -37,26 +37,39 @@ error[E0119]: [CGP-E015] the check of `ShowerComponent: Vec<u8>` for `Kiosk<T>` 
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: [CGP-E015] the check of `ShowerComponent` for `Booth<T, U>` overlaps another one
-  --> src/main.rs:97:1
-   |
-97 | / check_components! {
-98 | |     #[check_providers(ShowOne)]
-   | |                             ^
-   | |                             |
-   | |_____________________________first implementation here
-   |                               conflicting implementation for `ShowOne`
-   |
-   = help: remove `ShowerComponent`, or the check that it overlaps
-   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+   --> src/main.rs:111:1
+    |
+111 | / check_components! {
+112 | |     #[check_providers(ShowOne)]
+    | |                             ^
+    | |                             |
+    | |_____________________________first implementation here
+    |                               conflicting implementation for `ShowOne`
+    |
+    = help: remove `ShowerComponent`, or the check that it overlaps
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] the check of `KeyedComponent` for `Stand<T, U>` overlaps another one
+   --> src/main.rs:123:1
+    |
+123 | / check_components! {
+124 | |     #[check_providers(ShowOne)]
+    | |                             ^
+    | |                             |
+    | |_____________________________first implementation here
+    |                               conflicting implementation for `ShowOne`
+    |
+    = help: remove `KeyedComponent`, or the check that it overlaps
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: [CGP-E015] the check of `GreeterComponent` for `Shop` conflicts with an impl that the program writes
-   --> src/main.rs:108:1
+   --> src/main.rs:134:1
     |
-108 | / check_components! {
-109 | |     #[check_providers(ShowOne)]
+134 | / check_components! {
+135 | |     #[check_providers(ShowOne)]
     | |_____________________________^ conflicting implementation for `ShowOne`
 ...
-116 |   impl __CheckShop<GreeterComponent, Shop, ()> for ShowOne {}
+142 |   impl __CheckShop<GreeterComponent, Shop, ()> for ShowOne {}
     |   -------------------------------------------------------- first implementation here
     |
     = help: remove that impl, since `check_components!` writes each impl of its check trait

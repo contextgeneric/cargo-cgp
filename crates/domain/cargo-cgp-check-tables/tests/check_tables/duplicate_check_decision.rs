@@ -183,8 +183,9 @@ fn a_repeated_provider_is_told_from_a_repeated_entry() {
 //   message names decides, also where the message writes the context with other arguments.
 // Concern: every entry of the table stands at that place, so the first one would be named for a
 //   conflict of a later one.
-// Handled: the component and the parameters are read apart from the context between them. Where the
-//   message names other parameters than any entry, the component is named alone.
+// Handled: the component and the parameters are read apart from the context between them. Where
+//   the message names other parameters than any entry, the component is named alone, and without
+//   its key when the message names another one.
 #[test]
 fn the_entry_of_a_provider_check_is_read_off_the_message() {
     let check = |impl_did, component, params| {
@@ -197,6 +198,8 @@ fn the_entry_of_a_provider_check_is_read_off_the_message() {
         check("list", "Shower", Some("Vec<T>")),
         check("byte", "Shower", Some("u8")),
         check("pair", "Pricer", Some("Pair<Greeter, u8>")),
+        check("keyed", "Keyed<(T, u8)>", Some("(T, u8)")),
+        check("keyed by a byte", "Keyed<u8>", Some("u8")),
     ];
     for (args, expected) in [
         ("Greeter, App<u8>, ()", "Greeter"),
@@ -206,6 +209,8 @@ fn the_entry_of_a_provider_check_is_read_off_the_message() {
             "Pricer, App<_>, Pair<Greeter, u8>",
             "Pricer: Pair<Greeter, u8>",
         ),
+        ("Keyed<u8>, App<u8>, u8", "Keyed<u8>: u8"),
+        ("Keyed<(u8, u8)>, App<u8>, (u8, u8)", "Keyed"),
     ] {
         let message =
             format!("conflicting implementations of trait `__CheckApp<{args}>` for type `Show`");

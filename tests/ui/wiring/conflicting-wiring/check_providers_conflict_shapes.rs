@@ -3,8 +3,9 @@
 //! Each mistake has one `[CGP-E015]`. An entry that is listed twice conflicts once for each
 //! provider, and a provider that is named twice once for each entry. The second kind is told by its
 //! two places in the attribute, and its help asks to name the provider once. The overlap in `Kiosk`
-//! names its own entry and not the first of the table. That in `Booth` names the component alone,
-//! since rustc's message has `(u8, u8)`, which no entry writes.
+//! names its own entry and not the first of the table. Those in `Booth` and `Stand` name the
+//! component alone, since rustc's message has the parameters `(u8, u8)`, and for `Stand` the key
+//! too, which no entry writes.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 
@@ -37,6 +38,19 @@ impl<T> Shower<T> {
     fn show(&self, _value: T) -> String {
         "one".to_owned()
     }
+}
+
+#[cgp_component {
+    name: KeyedComponent<I>,
+    provider: Keyed,
+}]
+pub trait CanKey<I> {
+    fn key(&self, value: I);
+}
+
+#[cgp_impl(ShowOne: KeyedComponent<I>)]
+impl<I> Keyed<I> {
+    fn key(&self, _value: I) {}
 }
 
 pub struct ShowTwo;
@@ -100,6 +114,18 @@ check_components! {
         ShowerComponent: u16,
         ShowerComponent: (T, u8),
         ShowerComponent: (u8, U),
+    }
+}
+
+pub struct Stand<T, U>(pub T, pub U);
+
+// MISTAKE: the two keyed entries overlap for `Stand<u8, u8>`.
+check_components! {
+    #[check_providers(ShowOne)]
+    <T, U> Stand<T, U> {
+        GreeterComponent,
+        KeyedComponent<(T, u8)>: (T, u8),
+        KeyedComponent<(u8, U)>: (u8, U),
     }
 }
 

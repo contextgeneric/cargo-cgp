@@ -4,8 +4,9 @@
 //! Each mistake has one `[CGP-E015]`. An entry that is listed twice conflicts once for each
 //! provider, and a provider that is named twice once for each entry. The second kind is told by its
 //! two places in the attribute, and its help asks to name the provider once. The overlap in `Kiosk`
-//! names its own entry and not the first of the table. That in `Booth` names the component alone,
-//! since rustc's message has `(u8, u8)`, which no entry writes.
+//! names its own entry and not the first of the table. Those in `Booth` and `Stand` name the
+//! component alone, since rustc's message has the parameters `(u8, u8)`, and for `Stand` the key
+//! too, which no entry writes.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 extern crate std;
@@ -164,6 +165,83 @@ impl<__Context__, T> Shower<__Context__, T> for ShowOne {
     }
 }
 impl<__Context__, T> IsProviderFor<ShowerComponent, __Context__, (T)> for ShowOne {}
+pub trait CanKey<I> {
+    fn key(&self, value: I);
+}
+impl<__Context__, I> CanKey<I> for __Context__
+where
+    __Context__: Keyed<__Context__, I>,
+{
+    fn key(&self, value: I) {
+        __Context__::key(self, value)
+    }
+}
+///Provider trait for [`CanKey`]. A provider imports this trait's component key, [`KeyedComponent`], beside it.
+pub trait Keyed<__Context__, I>: IsProviderFor<KeyedComponent<I>, __Context__, (I)> {
+    fn key(__context__: &__Context__, value: I);
+}
+impl<__Provider__, __Context__, I> Keyed<__Context__, I> for __Provider__
+where
+    __Provider__: DelegateComponent<KeyedComponent<I>>
+        + IsProviderFor<KeyedComponent<I>, __Context__, (I)>,
+    <__Provider__ as DelegateComponent<
+        KeyedComponent<I>,
+    >>::Delegate: Keyed<__Context__, I>,
+{
+    fn key(__context__: &__Context__, value: I) {
+        <__Provider__ as DelegateComponent<
+            KeyedComponent<I>,
+        >>::Delegate::key(__context__, value)
+    }
+}
+///Component marker for [`CanKey`].
+pub struct KeyedComponent<I>(pub ::core::marker::PhantomData<I>);
+impl<__Context__, I> Keyed<__Context__, I> for UseContext
+where
+    __Context__: CanKey<I>,
+{
+    fn key(__context__: &__Context__, value: I) {
+        __Context__::key(__context__, value)
+    }
+}
+impl<__Context__, I> IsProviderFor<KeyedComponent<I>, __Context__, (I)> for UseContext
+where
+    __Context__: CanKey<I>,
+{}
+impl<__Context__, I, __Components__, __Path__> Keyed<__Context__, I>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Path__: ConcatPath<Path!(@I)>,
+    __Components__: DelegateComponent<<__Path__ as ConcatPath<Path!(@I)>>::Output>,
+    <__Components__ as DelegateComponent<
+        <__Path__ as ConcatPath<Path!(@I)>>::Output,
+    >>::Delegate: Keyed<__Context__, I>,
+{
+    fn key(__context__: &__Context__, value: I) {
+        <__Components__ as DelegateComponent<
+            <__Path__ as ConcatPath<Path!(@I)>>::Output,
+        >>::Delegate::key(__context__, value)
+    }
+}
+impl<
+    __Context__,
+    I,
+    __Components__,
+    __Path__,
+> IsProviderFor<KeyedComponent<I>, __Context__, (I)>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Path__: ConcatPath<Path!(@I)>,
+    __Components__: DelegateComponent<<__Path__ as ConcatPath<Path!(@I)>>::Output>,
+    <__Components__ as DelegateComponent<
+        <__Path__ as ConcatPath<Path!(@I)>>::Output,
+    >>::Delegate: IsProviderFor<KeyedComponent<I>, __Context__, (I)>
+        + Keyed<__Context__, I>,
+{}
+impl<__Context__, I> Keyed<__Context__, I> for ShowOne {
+    fn key(__context__: &__Context__, _value: I) {}
+}
+impl<__Context__, I> IsProviderFor<KeyedComponent<I>, __Context__, (I)> for ShowOne {}
 pub struct ShowTwo;
 impl<__Context__> Greeter<__Context__> for ShowTwo {
     fn greet(__context__: &__Context__) -> String {
@@ -218,6 +296,15 @@ trait __CheckBooth<
 impl<T, U> __CheckBooth<ShowerComponent, Booth<T, U>, u16> for ShowOne {}
 impl<T, U> __CheckBooth<ShowerComponent, Booth<T, U>, (T, u8)> for ShowOne {}
 impl<T, U> __CheckBooth<ShowerComponent, Booth<T, U>, (u8, U)> for ShowOne {}
+pub struct Stand<T, U>(pub T, pub U);
+trait __CheckStand<
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+>: IsProviderFor<__Component__, __Context__, __Params__> {}
+impl<T, U> __CheckStand<GreeterComponent, Stand<T, U>, ()> for ShowOne {}
+impl<T, U> __CheckStand<KeyedComponent<(T, u8)>, Stand<T, U>, (T, u8)> for ShowOne {}
+impl<T, U> __CheckStand<KeyedComponent<(u8, U)>, Stand<T, U>, (u8, U)> for ShowOne {}
 pub struct Shop;
 trait __CheckShop<
     __Component__,
