@@ -27,6 +27,8 @@ pub mod node_step_types {
         Complete(SubResult),
         /// It descends into these unmet obligations.
         Descend(Vec<Obligation>),
+        /// It descends into these unmet obligations, and has a cause of its own beside theirs.
+        DescendBeside(Vec<Obligation>, SubResult),
     }
 }
 
@@ -75,7 +77,8 @@ pub mod select_node_children {
     };
 
     /// Choose what the node `erased` does: the context-wiring leaf, a misdirected provider's own
-    /// needs, or the unmet `where`-obligations of the impl that would satisfy it.
+    /// needs, or the unmet `where`-obligations of the impl that would satisfy it. An associated
+    /// type that this impl requires to be another one than it is comes beside those obligations.
     ///
     /// An unmet `DelegateComponent` on the **context** is the missing-wiring leaf, whatever impl
     /// nominally matches it. Normally none does and the no-impl terminal catches it, but a context
@@ -123,10 +126,9 @@ pub mod select_node_children {
 
         let descendable = self.is_descendable(erased, context);
 
+        let forwards_key = !delegated.is_empty();
         let mut misdirected: Vec<Obligation> = Vec::new();
-        if delegated.is_empty()
-            && let Some(obligations) = self.misdirected_obligations(erased)
-        {
+        if !forwards_key && let Some(obligations) = self.misdirected_obligations(erased) {
             let failing: Vec<_> = obligations
                 .into_iter()
                 .filter(|nested| !self.holds(*nested))
@@ -141,12 +143,13 @@ pub mod select_node_children {
             }
         }
 
-        let Some(children) = (if !misdirected.is_empty() {
+        let is_misdirected = !misdirected.is_empty();
+        let Some(children) = (if is_misdirected {
             Some(misdirected)
-        } else if delegated.is_empty() {
-            self.impl_obligations(erased)
-        } else {
+        } else if forwards_key {
             Some(delegated)
+        } else {
+            self.impl_obligations(erased)
         }) else {
             // No impl satisfies `pred` at all: `pred` is itself the terminal root-cause bound.
             return NodeStep::Terminal(
@@ -184,7 +187,23 @@ pub mod select_node_children {
         } else if unmet.is_empty() {
             NodeStep::Complete(self.result_without_unmet_clause(erased, context, &failing, self_fp))
         } else {
-            NodeStep::Descend(unmet)
+            // The same impl can require an associated type to be another one than it is. That is a
+            // mistake of its own, which the unmet clauses do not lead to. The table that an entry
+            // forwards its key to is no impl that requires one.
+            let mismatch = if is_misdirected {
+                self.misdirected_mismatch(erased)
+            } else if forwards_key {
+                None
+            } else {
+                self.projection_mismatch(erased)
+            };
+            match mismatch {
+                Some(mismatch) => NodeStep::DescendBeside(
+                    unmet,
+                    self.projection_result(erased, leaf_ref, context, mismatch, self_fp),
+                ),
+                None => NodeStep::Descend(unmet),
+            }
         }
     }
 

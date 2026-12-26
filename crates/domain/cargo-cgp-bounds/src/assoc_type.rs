@@ -47,9 +47,9 @@ pub trait CanFindDispatchedOwner {
 /// The cause that the associated type of `mismatch` is another type than the required one, under
 /// the obligation `parent`.
 ///
-/// The `Delegate` of an entry is such a type too, in whichever table the entry is. The impl that
-/// requires it matched, and all of its trait bounds hold, so the entry is there. The lookup is then
-/// none that failed only because the routing tried the wrong table.
+/// The `Delegate` of an entry is such a type too, in whichever table the entry is. A mismatch is
+/// found only where the trait of the associated type holds, so the entry is there. The lookup is
+/// then none that failed only because the routing tried the wrong table.
 ///
 /// Postcondition:
 ///

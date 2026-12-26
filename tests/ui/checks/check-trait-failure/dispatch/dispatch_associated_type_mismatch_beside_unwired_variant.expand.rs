@@ -2,11 +2,10 @@
 //! An enum dispatched through `UseDispatch` with two mistakes in its variants.
 //!
 //! `EncodeBar` gives another `Output` than `EncodeFoo`, the provider of the first variant's
-//! payload, and no provider is wired for `Baz`. The tool reports the unwired `Baz` alone. The
-//! mistake on `EncodeBar` shows once `Baz` is wired.
+//! payload, and no provider is wired for `Baz`. The tool lists both as root causes, each below the
+//! variant that it is about.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

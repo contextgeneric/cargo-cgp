@@ -2,14 +2,12 @@
 //!
 //! `GreetByName` needs `CanDescribe`, and `DescribeByGreeting` needs `CanGreet`, so the wiring
 //! loops. `GreetByName` also reads `volume` as a `u8`, which `App` declares as an `f32`. rustc
-//! reports the field, and its text stays, since the tool finds the loop alone, which this error is
-//! not about.
+//! reports the field, and so does the tool, which cuts the loop beside it.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E004 CGP-E101 CGP-E102 CGP-E112
 
 use cgp::prelude::*;
 

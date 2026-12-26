@@ -110,6 +110,14 @@ pub mod walk_nodes {
             NodeStep::Complete(result) => {
                 self.cache_if_complete(key, self.with_own_dispatch_hop(erased, result))
             }
+            NodeStep::DescendBeside(children, own) => {
+                let own = self.with_own_dispatch_hop(erased, own);
+                let mut result =
+                    self.merge_children(erased, context, prefix, depth, children, self_fp);
+                result.causes.extend(own.causes);
+                result.reachable.extend(own.reachable);
+                self.cache_if_complete(key, result)
+            }
             NodeStep::Descend(children) => {
                 let result = self.merge_children(erased, context, prefix, depth, children, self_fp);
                 self.cache_if_complete(key, result)

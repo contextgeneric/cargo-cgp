@@ -87,8 +87,8 @@ pub mod end_path {
         SubResult::cause(path, leaf, &[self_fp])
     }
 
-    /// Build the sub-result for a projection mismatch: the impl matched with every trait-clause
-    /// holding, but an associated type it projects through carries the wrong type. The node itself
+    /// Build the sub-result for a projection mismatch: the impl matched, but an associated type it
+    /// projects through carries the wrong type. The node itself
     /// becomes a chain hop (its label) and the projection's own trait ref is the terminal leaf,
     /// carrying the mismatch. `parent_ref` (the node's own trait) is that leaf's parent.
     ///

@@ -1,25 +1,12 @@
-error[E0271]: type mismatch resolving `<CopyField as ValueGetter<App, Symbol!("volume")>>::Value == u8`
-  --> src/main.rs:56:9
+error[E0271]: [CGP-E004] field `volume` on `App` has type `f32`, but `u8` is required
+  --> src/main.rs:54:9
    |
-56 |         GreeterComponent,
-   |         ^^^^^^^^^^^^^^^^ expected `u8`, found `f32`
+54 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
    |
-note: required for the provider `GreetByName` to implement the provider trait `Greeter` for the context `App`
-  --> src/main.rs:26:1
-   |
-26 | #[cgp_impl(new GreetByName)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = note: associated types for the current `impl` cannot be restricted in `where` clauses
-   = note: required for the context `App` to implement the consumer trait `CanGreet`
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:54:1
-   |
-54 | / check_components! {
-55 | |     App {
-56 | |         GreeterComponent,
-57 | |     }
-58 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetByName`
+               └─ [CGP-E112] field `volume` on `App` has type `f32`, but `u8` is required
 
 For more information about this error, try `rustc --explain E0271`.

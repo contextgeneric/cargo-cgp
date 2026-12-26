@@ -9,18 +9,18 @@ use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, is_cgp_item};
 use cargo_cgp_walk::{ProjectionMismatchFinder, ProjectionMismatchFinderComponent};
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode};
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode, Upcast as _};
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCtxt;
 
-use crate::holds::holds_projection;
+use crate::holds::{holds, holds_projection};
 use crate::{impls_concrete_first, match_impl};
 
 /// When the impl that satisfies `pred`'s trait obligation carries an unmet associated-type
-/// projection, return it. The trait bound itself holds then, so the walk reaches the failure only
-/// through the branch where every trait-clause dependency held. This covers two shapes of the same
-/// failure: a `HasField` value type (a field present with the wrong type) and any other associated
-/// type, most often a CGP [abstract
+/// projection, return it. The walk's trait clauses do not lead to such a failure, since the trait
+/// of the projection holds. Another clause of the impl can be unmet beside it. This covers two
+/// shapes of the same failure: a `HasField` value type (a field present with the wrong type) and
+/// any other associated type, most often a CGP [abstract
 /// type](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/concepts/abstract-types.md)
 /// a provider pinned with the `#[use_type(Trait.{Assoc = Concrete})]` equality form while the
 /// context bound it to something else. `None` when the impl carries no unmet projection.
@@ -77,7 +77,11 @@ fn impl_projection_mismatch<'tcx>(
 
 /// The first unmet associated-type projection among an impl's instantiated `clauses`: a `HasField`
 /// value type before any other associated type, since its leaf can name the struct field to fix.
-/// `None` when every projection holds.
+/// `None` when there is none.
+///
+/// Two kinds of unmet projection are passed over. One holds a type that nothing settles, an
+/// inference variable or a placeholder. The other rests on an associated type whose trait does not
+/// hold, its own or one inside its types, so it fails for that trait.
 ///
 /// Postcondition: the mismatch holds no lifetime of the clause's own `for<'a>`, which is erased.
 pub fn unmet_projection<'tcx>(
@@ -87,8 +91,10 @@ pub fn unmet_projection<'tcx>(
     let mut fallback: Option<ProjectionMismatch<RustcFactTypes<'tcx>>> = None;
     for clause in clauses {
         // An unconstrained impl parameter leaves inference vars behind; such a projection
-        // cannot be re-checked in a fresh context, so skip it (regions are erased below).
-        if clause.has_non_region_infer() {
+        // cannot be re-checked in a fresh context, so skip it (regions are erased below). A
+        // placeholder stands for a type that the walk does not know, so nothing is known of a
+        // projection that holds one either.
+        if clause.has_non_region_infer() || clause.has_placeholders() {
             continue;
         }
         let Some(proj) = tcx
@@ -115,6 +121,9 @@ pub fn unmet_projection<'tcx>(
         let projection = tcx.instantiate_bound_regions_with_erased(proj.rebind(projection));
         let expected = tcx.instantiate_bound_regions_with_erased(proj.rebind(expected));
         let trait_ref = projection.trait_ref(tcx);
+        if !holds_trait(tcx, trait_ref) || !projections_hold(tcx, trait_ref, expected) {
+            continue;
+        }
         let mismatch = ProjectionMismatch::<RustcFactTypes<'_>> {
             trait_ref,
             trait_did: trait_ref.def_id,
@@ -133,6 +142,33 @@ pub fn unmet_projection<'tcx>(
         fallback.get_or_insert(mismatch);
     }
     fallback
+}
+
+/// Whether the trait of each associated type among the arguments of `trait_ref` and in `expected`
+/// holds. An associated type whose trait does not hold stands for no type, so a comparison with it
+/// fails for that trait alone.
+///
+/// Precondition: neither argument holds a lifetime of a `for<'a>` around it.
+fn projections_hold<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    trait_ref: ty::TraitRef<'tcx>,
+    expected: Ty<'tcx>,
+) -> bool {
+    let types = trait_ref.args.types().chain([expected]);
+    types.flat_map(|ty| ty.walk()).all(|part| {
+        let Some(ty::Alias(_, alias)) = part.as_type().map(|ty| ty.kind()) else {
+            return true;
+        };
+        // One inside a function pointer or a `dyn` type can hold a lifetime of that type.
+        !matches!(alias.kind, ty::AliasTyKind::Projection { .. })
+            || alias.has_escaping_bound_vars()
+            || holds_trait(tcx, alias.trait_ref(tcx))
+    })
+}
+
+/// Whether the trait of `trait_ref` holds.
+fn holds_trait<'tcx>(tcx: TyCtxt<'tcx>, trait_ref: ty::TraitRef<'tcx>) -> bool {
+    holds(tcx, ty::Binder::dummy(trait_ref).upcast(tcx))
 }
 
 /// Asks the solver about each associated type that the impl requires, as [`projection_mismatch`]

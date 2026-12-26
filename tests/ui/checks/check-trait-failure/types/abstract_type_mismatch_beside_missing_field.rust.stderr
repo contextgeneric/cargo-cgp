@@ -1,41 +1,41 @@
 error[E0277]: the trait bound `LoadFromPath: IsProviderFor<LoaderComponent, App>` is not satisfied
-  --> src/main.rs:47:9
+  --> src/main.rs:46:9
    |
-47 |         LoaderComponent,
+46 |         LoaderComponent,
    |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<LoaderComponent, App>` is not implemented for `LoadFromPath`
-  --> src/main.rs:22:16
+  --> src/main.rs:21:16
    |
-22 | #[cgp_impl(new LoadFromPath)]
+21 | #[cgp_impl(new LoadFromPath)]
    |                ^^^^^^^^^^^^
 help: the trait `IsProviderFor<LoaderComponent, __Context__>` is conditionally implemented for `LoadFromPath`
-  --> src/main.rs:24:1
+  --> src/main.rs:23:1
    |
-22 |   #[cgp_impl(new LoadFromPath)]
+21 |   #[cgp_impl(new LoadFromPath)]
    |   -----------------------------
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
-23 |   #[use_type(HasErrorType.{Error = String})]
+22 |   #[use_type(HasErrorType.{Error = String})]
    |                            -------------- unsatisfied requirement introduced here: `<_ as cgp::prelude::HasErrorType>::Error == String`
-24 | / impl Loader {
-25 | |     fn load(&self, #[implicit] path: &str) -> Result<String, Error> {
-26 | |         if path.is_empty() {
-27 | |             return Err("empty path".to_owned());
+23 | / impl Loader {
+24 | |     fn load(&self, #[implicit] path: &str) -> Result<String, Error> {
+25 | |         if path.is_empty() {
+26 | |             return Err("empty path".to_owned());
 ...  |
-31 | | }
+30 | | }
    | |_^
    = note: required for `App` to implement `CanUseComponent<LoaderComponent>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:45:1
+  --> src/main.rs:44:1
    |
-45 | / check_components! {
-46 | |     App {
-47 | |         LoaderComponent,
-48 | |     }
-49 | | }
+44 | / check_components! {
+45 | |     App {
+46 | |         LoaderComponent,
+47 | |     }
+48 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

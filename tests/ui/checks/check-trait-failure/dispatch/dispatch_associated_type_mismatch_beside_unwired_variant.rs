@@ -1,14 +1,13 @@
 //! An enum dispatched through `UseDispatch` with two mistakes in its variants.
 //!
 //! `EncodeBar` gives another `Output` than `EncodeFoo`, the provider of the first variant's
-//! payload, and no provider is wired for `Baz`. The tool reports the unwired `Baz` alone. The
-//! mistake on `EncodeBar` shows once `Baz` is wired.
+//! payload, and no provider is wired for `Baz`. The tool lists both as root causes, each below the
+//! variant that it is about.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E103 CGP-E105 CGP-E113
+//@quality: acceptable
+//@codes: CGP-E005 CGP-E101 CGP-E102 CGP-E103 CGP-E105 CGP-E113 CGP-E116
 
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;

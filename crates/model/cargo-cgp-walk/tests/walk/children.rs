@@ -111,11 +111,12 @@ fn a_cause_on_an_open_type_is_left_out() {
     }
 }
 
-// Property: an associated type of another type is the cause only when every trait that the impl
-//   asks for is there. The node then has its hop, and the result went through the obligation of
-//   that type, so it is not used again below that one.
+// Property: an associated type of another type is a cause whether every trait that the impl asks
+//   for is there or not, and comes after the causes of a missing one. It ends a path of its own
+//   below the node's hop, and the result went through the obligation of that type, so it is not
+//   used again below that one.
 #[test]
-fn a_missing_trait_comes_before_another_associated_type() {
+fn another_associated_type_is_a_cause_beside_a_missing_trait() {
     let unit = bound("HasUnit", APP, &[]);
     let impls: Impls = |node| (node == provider()).then(|| vec![bound("HasName", APP, &[])]);
     let cx = |holding| TestFactCx {
@@ -123,13 +124,56 @@ fn a_missing_trait_comes_before_another_associated_type() {
         mismatches: vec![(provider(), unit)],
         ..program(impls)
     };
-    let missing = walk(&cx(Vec::new()), provider());
-    assert_eq!(causes(&missing), ["HasName of App"]);
-    assert!(!missing.reachable.contains(&unit));
-    let mistyped = walk(&cx(vec![bound("HasName", APP, &[])]), provider());
-    let path = ["Shower<App, u8> of ShowAll", "HasUnit of App is no u8"];
-    assert_eq!(paths(&mistyped), [path]);
-    assert!(mistyped.reachable.contains(&unit) && mistyped.reachable.contains(&provider()));
+    let hop = "Shower<App, u8> of ShowAll";
+    let missing = [hop, "HasName of App"];
+    let mistyped = [hop, "HasUnit of App is no u8"];
+    let name = bound("HasName", APP, &[]);
+    for (holding, expected) in [
+        (Vec::new(), vec![missing, mistyped]),
+        (vec![name], vec![mistyped]),
+    ] {
+        let holds_name = !holding.is_empty();
+        let result = walk(&cx(holding), provider());
+        assert_eq!(paths(&result), expected);
+        assert!(!result.incomplete);
+        assert!(
+            [unit, provider()]
+                .iter()
+                .all(|node| result.reachable.contains(node))
+        );
+        assert_eq!(result.reachable.contains(&name), !holds_name);
+    }
+}
+
+// Property: a cause of the node's own beside a loop below it is reported, and the result still
+//   counts as cut, so it is not kept.
+#[test]
+fn an_associated_type_beside_a_loop_is_a_cause() {
+    let node = shown(Named("Loop"));
+    let shower = bound("Shower", Named("ShowAll"), &[APP, Named("Loop")]);
+    let cx = TestFactCx {
+        mismatches: vec![(shower, bound("HasUnit", APP, &[]))],
+        ..program(shop)
+    };
+    let result = walk(&cx, node);
+    assert_eq!(causes(&result), ["HasUnit of App is no u8"]);
+    assert!(result.incomplete && result.cut.is_some());
+}
+
+// Property: an entry that forwards its key to another table requires no associated type, so the
+//   look-ups that fail there are the only causes.
+#[test]
+fn a_forwarding_entry_has_no_associated_type_of_its_own() {
+    let forwarded = look_up(APP, "Forwarded");
+    let cx = TestFactCx {
+        mismatches: vec![(forwarded, bound("HasUnit", APP, &[]))],
+        ..program(|node| {
+            let entry = look_up(Named("Table"), "Forwarded");
+            (node == look_up(APP, "Forwarded")).then(|| vec![entry])
+        })
+    };
+    let cause = "DelegateComponent<Forwarded> of Table";
+    assert_eq!(causes(&walk(&cx, forwarded)), [cause]);
 }
 
 // Property: where nothing but a check of CGP's macros fails, a cause of that check comes before an
@@ -209,26 +253,24 @@ fn a_missing_entry_is_the_cause_unless_another_table_lacks_it() {
     }
 }
 
-// Property: a provider whose impl names the consumer trait is followed into the bounds of that
-//   impl that fail, then into its associated type, and is itself the cause when all is right
-//   there. A check of CGP's macros counts for nothing among those bounds.
+// Property: a provider whose impl names the consumer trait is followed into the bounds of that impl
+//   that fail and into its associated type, and is itself the cause when all is right there. A
+//   check of CGP's macros counts for nothing among those bounds.
 #[test]
 fn a_misdirected_provider_is_followed_into_its_impl() {
     let name = bound("HasName", APP, &[]);
     let check = bound("IsProviderFor", APP, &[]);
     let unit = bound("HasUnit", APP, &[]);
-    for (bounds, mismatches, cause) in [
+    let (missing, mistyped) = ("HasName of App", "HasUnit of App is no u8");
+    for (bounds, mismatches, expected) in [
         (
             vec![check, name],
             vec![(provider(), unit)],
-            "HasName of App",
+            vec![missing, mistyped],
         ),
-        (
-            vec![check],
-            vec![(provider(), unit)],
-            "HasUnit of App is no u8",
-        ),
-        (vec![check], vec![], "Shower<App, u8> of ShowAll"),
+        (vec![check, name], vec![], vec![missing]),
+        (vec![check], vec![(provider(), unit)], vec![mistyped]),
+        (vec![check], vec![], vec!["Shower<App, u8> of ShowAll"]),
     ] {
         let cx = TestFactCx {
             misdirected: vec![(provider(), bounds)],
@@ -236,16 +278,18 @@ fn a_misdirected_provider_is_followed_into_its_impl() {
             ..program(|_| None)
         };
         let result = walk(&cx, provider());
-        assert_eq!(causes(&result), [cause]);
-        let last = result.causes[0].path.len();
-        assert_eq!(last, 2, "the provider has its hop: {:?}", paths(&result));
+        assert_eq!(causes(&result), expected);
+        for path in paths(&result) {
+            assert_eq!(path.len(), 2, "the provider has its hop: {path:?}");
+        }
     }
 }
 
 /// What `step` does: the requirements that it goes into, or the causes that it ends in.
 fn outcome(step: NodeStep<TestFactCx>) -> Result<Vec<TestBound>, Vec<String>> {
     match step {
-        NodeStep::<TestFactCx>::Descend(children) => Ok(children),
+        NodeStep::<TestFactCx>::Descend(children)
+        | NodeStep::<TestFactCx>::DescendBeside(children, _) => Ok(children),
         NodeStep::<TestFactCx>::Terminal(end) | NodeStep::<TestFactCx>::Complete(end) => {
             Err(causes(&end).into_iter().map(str::to_owned).collect())
         }
