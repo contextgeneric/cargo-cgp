@@ -1,0 +1,23 @@
+error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
+  --> src/main.rs:22:20
+   |
+22 | impl<'a, T: 'a, U> CanGreet {
+   |                    ^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
+
+error[E0277]: [CGP-E001] `GreetNamed<'_, u8, u8>` is not a provider of `Greeter`
+  --> src/main.rs:64:9
+   |
+64 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `GreetNamed<'_, u8, u8>` is not a provider of `Greeter`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Nested`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `Nested` for provider `GreetTwice<GreetNamed<'_, u8, u8>>`
+               └─ [CGP-E102] provider trait `Greeter` required of provider `GreetNamed<'_, u8, u8>` with context `Nested`
+                 └─ [CGP-E115] `GreetNamed<'_, u8, u8>` is not a provider of `Greeter`
+
+Some errors have detailed explanations: E0107, E0277.
+For more information about an error, try `rustc --explain E0107`.
