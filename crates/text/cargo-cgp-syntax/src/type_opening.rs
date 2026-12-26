@@ -1,21 +1,12 @@
 //! Matching a generic type's name with the `<` that opens its arguments. The text passes find CGP's
 //! encodings in a message this way.
 
-/// Where a type's name may start in a text.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum NameStart {
-    /// Anywhere, so the end of a longer name counts too: `Cons<` is found in `PathCons<`.
-    Anywhere,
-    /// Only where the character before it cannot be part of a name.
-    Alone,
-}
-
-/// The byte offset of the first `name` in `text` that a `<` follows directly and that starts where
-/// `start` allows.
-pub fn find_opening(text: &str, name: &str, start: NameStart) -> Option<usize> {
+/// The byte offset of the first `name` in `text` that a `<` follows directly and that stands alone:
+/// the character before it cannot be part of a name, so `Cons<` is not found in `PathCons<`.
+pub fn find_opening(text: &str, name: &str) -> Option<usize> {
     text.match_indices('<')
         .filter_map(|(bracket, _)| text[..bracket].strip_suffix(name))
-        .find(|before| start == NameStart::Anywhere || !before.ends_with(is_name_char))
+        .find(|before| !before.ends_with(is_name_char))
         .map(str::len)
 }
 

@@ -5,9 +5,7 @@
 //! ones decline, and the open-ended tail.
 
 use cargo_cgp_item_names::{NIL_TYPE, PATH_CONS_TYPE};
-use cargo_cgp_syntax::{
-    NameStart, after_opening, find_opening, is_ident, is_primitive_type, opening_len,
-};
+use cargo_cgp_syntax::{after_opening, find_opening, is_ident, is_primitive_type, opening_len};
 
 use crate::spine::scan_head_tail;
 
@@ -26,7 +24,7 @@ pub fn resugar_path(text: &str, wrap: bool) -> Option<String> {
     let mut rest = text;
     let mut changed = false;
 
-    while let Some(index) = find_opening(rest, PATH_CONS_TYPE, NameStart::Alone) {
+    while let Some(index) = find_opening(rest, PATH_CONS_TYPE) {
         out.push_str(&rest[..index]);
         let candidate = &rest[index..];
         match parse_path(candidate, wrap) {

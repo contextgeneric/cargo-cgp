@@ -3,7 +3,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
 use cargo_cgp_item_names::{CHARS_TYPE, NIL_TYPE, SYMBOL_TYPE};
-use cargo_cgp_syntax::{NameStart, after_opening, find_opening, opening_len};
+use cargo_cgp_syntax::{after_opening, find_opening, opening_len};
 
 /// Rewrite every well-formed `Symbol<…>` spine in `text` to its `Symbol!("…")` surface
 /// form, returning the rewritten text when any was rewritten (and `None` otherwise). Meant
@@ -15,7 +15,7 @@ pub fn resugar_symbol(text: &str) -> Option<String> {
     let mut rest = text;
     let mut changed = false;
 
-    while let Some(index) = find_opening(rest, SYMBOL_TYPE, NameStart::Alone) {
+    while let Some(index) = find_opening(rest, SYMBOL_TYPE) {
         out.push_str(&rest[..index]);
         let candidate = &rest[index..];
         match parse_symbol(candidate) {
