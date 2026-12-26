@@ -1,145 +1,145 @@
 error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:40:22
+  --> src/main.rs:37:22
    |
-36 | macro_rules! wire {
+33 | macro_rules! wire {
 ...
-40 |                 for <T, Provider> in TableA {
+37 |                 for <T, Provider> in TableA {
    |                      ^--
    |                      |
    |                      unconstrained type parameter
    |                      help: remove the unused type parameter `T`
 ...
-69 | wire!(Shop, @app.Right);
+66 | wire!(Shop, @app.Right);
    | ----------------------- in this macro invocation
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:40:25
+  --> src/main.rs:37:25
    |
-36 | macro_rules! wire {
+33 | macro_rules! wire {
 ...
-40 |                 for <T, Provider> in TableA {
+37 |                 for <T, Provider> in TableA {
    |                         ^^^^^^^^ unconstrained type parameter
 ...
-69 | wire!(Shop, @app.Right);
+66 | wire!(Shop, @app.Right);
    | ----------------------- in this macro invocation
    |
 help: use the type parameter `Provider` in the `Shop` type and use it in the type definition
    |
-64 ~ pub struct Shop<Provider>;
-65 |
+61 ~ pub struct Shop<Provider>;
+62 |
 ...
-68 | // MISTAKE: the key does not use `T`.
-69 ~ wire!(Shop<Provider>, @app.Right);
+65 | // MISTAKE: the key does not use `T`.
+66 ~ wire!(Shop<Provider>, @app.Right);
    |
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:40:25
+  --> src/main.rs:37:25
    |
-36 | macro_rules! wire {
+33 | macro_rules! wire {
 ...
-40 |                 for <T, Provider> in TableA {
+37 |                 for <T, Provider> in TableA {
    |                         ^^^^^^^^
    |                         |
    |                         unconstrained type parameter
    |                         help: remove the unused type parameter `Provider`
 ...
-69 | wire!(Shop, @app.Right);
+66 | wire!(Shop, @app.Right);
    | ----------------------- in this macro invocation
 
 error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:52:22
+  --> src/main.rs:49:22
    |
-48 | macro_rules! wire_path {
+45 | macro_rules! wire_path {
 ...
-52 |                 for <T, Provider> in TableA {
+49 |                 for <T, Provider> in TableA {
    |                      ^--
    |                      |
    |                      unconstrained type parameter
    |                      help: remove the unused type parameter `T`
 ...
-75 | wire_path!(Kiosk, Left);
+72 | wire_path!(Kiosk, Left);
    | ----------------------- in this macro invocation
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:52:25
+  --> src/main.rs:49:25
    |
-48 | macro_rules! wire_path {
+45 | macro_rules! wire_path {
 ...
-52 |                 for <T, Provider> in TableA {
+49 |                 for <T, Provider> in TableA {
    |                         ^^^^^^^^ unconstrained type parameter
 ...
-75 | wire_path!(Kiosk, Left);
+72 | wire_path!(Kiosk, Left);
    | ----------------------- in this macro invocation
    |
 help: use the type parameter `Provider` in the `Kiosk` type and use it in the type definition
    |
-71 ~ pub struct Kiosk<Provider>;
-72 | pub struct Mall;
-73 |
-74 | // MISTAKE: neither key uses `T`.
-75 ~ wire_path!(Kiosk<Provider>, Left);
+68 ~ pub struct Kiosk<Provider>;
+69 | pub struct Mall;
+70 |
+71 | // MISTAKE: neither key uses `T`.
+72 ~ wire_path!(Kiosk<Provider>, Left);
    |
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:52:25
+  --> src/main.rs:49:25
    |
-48 | macro_rules! wire_path {
+45 | macro_rules! wire_path {
 ...
-52 |                 for <T, Provider> in TableA {
+49 |                 for <T, Provider> in TableA {
    |                         ^^^^^^^^
    |                         |
    |                         unconstrained type parameter
    |                         help: remove the unused type parameter `Provider`
 ...
-75 | wire_path!(Kiosk, Left);
+72 | wire_path!(Kiosk, Left);
    | ----------------------- in this macro invocation
 
 error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:52:22
+  --> src/main.rs:49:22
    |
-48 | macro_rules! wire_path {
+45 | macro_rules! wire_path {
 ...
-52 |                 for <T, Provider> in TableA {
+49 |                 for <T, Provider> in TableA {
    |                      ^--
    |                      |
    |                      unconstrained type parameter
    |                      help: remove the unused type parameter `T`
 ...
-76 | wire_path!(Mall, Right);
+73 | wire_path!(Mall, Right);
    | ----------------------- in this macro invocation
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:52:25
+  --> src/main.rs:49:25
    |
-48 | macro_rules! wire_path {
+45 | macro_rules! wire_path {
 ...
-52 |                 for <T, Provider> in TableA {
+49 |                 for <T, Provider> in TableA {
    |                         ^^^^^^^^ unconstrained type parameter
 ...
-76 | wire_path!(Mall, Right);
+73 | wire_path!(Mall, Right);
    | ----------------------- in this macro invocation
    |
 help: use the type parameter `Provider` in the `Mall` type and use it in the type definition
    |
-72 ~ pub struct Mall<Provider>;
-73 |
-74 | // MISTAKE: neither key uses `T`.
-75 | wire_path!(Kiosk, Left);
-76 ~ wire_path!(Mall<Provider>, Right);
+69 ~ pub struct Mall<Provider>;
+70 |
+71 | // MISTAKE: neither key uses `T`.
+72 | wire_path!(Kiosk, Left);
+73 ~ wire_path!(Mall<Provider>, Right);
    |
 
 error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:52:25
+  --> src/main.rs:49:25
    |
-48 | macro_rules! wire_path {
+45 | macro_rules! wire_path {
 ...
-52 |                 for <T, Provider> in TableA {
+49 |                 for <T, Provider> in TableA {
    |                         ^^^^^^^^
    |                         |
    |                         unconstrained type parameter
    |                         help: remove the unused type parameter `Provider`
 ...
-76 | wire_path!(Mall, Right);
+73 | wire_path!(Mall, Right);
    | ----------------------- in this macro invocation
 
 For more information about this error, try `rustc --explain E0207`.

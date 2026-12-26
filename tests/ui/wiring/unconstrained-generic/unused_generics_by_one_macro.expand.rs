@@ -2,13 +2,11 @@
 //! Entries and registrations with an unused parameter that one macro of the program writes in
 //! several calls.
 //!
-//! The impls of two calls declare their parameter at one place, and the tool takes the first of
-//! them. The `[CGP-E019]` on `Kiosk` and the `[CGP-E018]` on `String` stand for both calls, and the
-//! reports on `Mall` and `u8` show once those are fixed.
+//! The impls of two calls declare their parameter at one place, and the tool takes those of the
+//! call that the error comes from. Each entry gets its `[CGP-E019]` and each registration its
+//! `[CGP-E018]`, at its own call.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

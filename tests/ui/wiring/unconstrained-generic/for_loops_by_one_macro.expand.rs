@@ -1,14 +1,12 @@
 #![feature(prelude_import)]
 //! `for` loops that one macro of the program writes for several contexts.
 //!
-//! The loops share the place of their variables, and the tool reports the first one whose key skips
-//! `T`. Of the first macro, the loop of `App` uses `T`, so the `[CGP-E017]` names `Shop`. Both
-//! loops of the second macro skip `T`. The report on `Kiosk` stands for both, and the one on `Mall`
-//! shows once `Kiosk` is fixed.
+//! The loops share the place of their variables, and the tool takes the one of the macro call that
+//! the error comes from. Of the first macro, the loop of `App` uses `T` and the one of `Shop` does
+//! not, so one `[CGP-E017]` names `Shop`. Both loops of the second macro skip `T`, and each gets
+//! its own.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

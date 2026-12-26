@@ -1,26 +1,52 @@
 error[E0207]: [CGP-E019] the entry for `ShowImplComponent` in the wiring of `Kiosk` binds `T`, but its key does not use it
-  --> src/main.rs:31:18
+  --> src/main.rs:28:18
    |
-27 | macro_rules! wire {
+24 | macro_rules! wire {
 ...
-31 |                 <T> ShowImplComponent: ShowWith<T>,
+28 |                 <T> ShowImplComponent: ShowWith<T>,
    |                  ^
 ...
-41 | wire!(Kiosk);
+38 | wire!(Kiosk);
    | ------------ in this macro invocation
    |
    = help: write a concrete type in place of `T` in `ShowWith<T>`, and remove `T` from the entry's generic parameters
 
-error[E0207]: [CGP-E018] `#[default_impl]` cannot register `ShowText` for `String`, because the provider's impl is generic over `T`
-  --> src/main.rs:52:14
+error[E0207]: [CGP-E019] the entry for `ShowImplComponent` in the wiring of `Mall` binds `T`, but its key does not use it
+  --> src/main.rs:28:18
    |
-48 | macro_rules! register {
+24 | macro_rules! wire {
 ...
-52 |         impl<T: Display> ShowImpl<T> {
+28 |                 <T> ShowImplComponent: ShowWith<T>,
+   |                  ^
+...
+39 | wire!(Mall);
+   | ----------- in this macro invocation
+   |
+   = help: write a concrete type in place of `T` in `ShowWith<T>`, and remove `T` from the entry's generic parameters
+
+error[E0207]: [CGP-E018] `#[default_impl]` cannot register `ShowNumber` for `u8`, because the provider's impl is generic over `T`
+  --> src/main.rs:49:14
+   |
+45 | macro_rules! register {
+...
+49 |         impl<T: Display> ShowImpl<T> {
    |              ^
 ...
-62 | register!(ShowNumber, u8);
+59 | register!(ShowNumber, u8);
    | ------------------------- in this macro invocation
+   |
+   = help: write `ShowNumber`'s impl for `u8` alone, in the concise `#[cgp_impl]` form without `T`
+
+error[E0207]: [CGP-E018] `#[default_impl]` cannot register `ShowText` for `String`, because the provider's impl is generic over `T`
+  --> src/main.rs:49:14
+   |
+45 | macro_rules! register {
+...
+49 |         impl<T: Display> ShowImpl<T> {
+   |              ^
+...
+58 | register!(ShowText, String);
+   | --------------------------- in this macro invocation
    |
    = help: write `ShowText`'s impl for `String` alone, in the concise `#[cgp_impl]` form without `T`
 

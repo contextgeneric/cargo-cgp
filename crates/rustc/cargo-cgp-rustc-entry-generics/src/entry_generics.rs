@@ -20,7 +20,9 @@ use rustc_middle::ty::{self, GenericArg, GenericArgKind, GenericParamDefKind, Ty
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-/// Lists the impls by a scan of the crate's, as [`impls_declaring_param_at`] does.
+/// Lists the impls by a scan of the crate's, as [`impls_declaring_param_at`] does, and puts those
+/// first whose parameter has the expansion of the span. The tokens that a `macro_rules!` macro
+/// writes carry the call that they come from, also through a macro of CGP's.
 #[cgp_impl(new ListImplsDeclaringParam)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
@@ -32,7 +34,10 @@ use rustc_span::def_id::DefId;
 impl<'tcx> ParamImplLister {
     fn impls_with_param_at(&self, span: Span) -> Vec<ParamImpl> {
         let tcx = self.tcx();
-        impls_declaring_param_at(tcx, span)
+        let mut declaring: Vec<_> = impls_declaring_param_at(tcx, span).collect();
+        declaring.sort_by_key(|(_, param, _)| tcx.def_span(param.def_id).ctxt() != span.ctxt());
+        declaring
+            .into_iter()
             .map(|(impl_did, param, trait_ref)| ParamImpl {
                 impl_did,
                 trait_did: trait_ref.def_id,

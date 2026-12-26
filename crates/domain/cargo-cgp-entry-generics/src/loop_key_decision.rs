@@ -27,9 +27,9 @@ use crate::{
 /// and for an entry for every key.
 ///
 /// The entries of one loop share the place of its variables, and so do the loops that one macro of
-/// the program writes for several contexts. Each such entry is tried in the compiler's order, and
-/// the first that gives a mistake is the one reported. An entry that uses the variable, or that
-/// skips it under a key without a wording, does not end the search.
+/// the program writes for several contexts. Each such entry is tried in the order of
+/// [`CanListParamImpls`], and the first that gives a mistake is the one reported. An entry that
+/// uses the variable, or that skips it under a key without a wording, does not end the search.
 #[cgp_fn]
 #[uses(
     CanListParamImpls,

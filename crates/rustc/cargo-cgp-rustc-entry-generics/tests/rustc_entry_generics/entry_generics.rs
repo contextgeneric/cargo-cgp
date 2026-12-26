@@ -143,6 +143,27 @@ fn a_loop_binds_its_provider_by_its_variable() {
     });
 }
 
+// Property: of the impls that several calls of one macro write, those of the call that the place
+//   comes from stand first, and every impl is listed for each call.
+#[test]
+fn the_impls_of_the_same_macro_call_stand_first() {
+    let items = format!(
+        "{SHOP}pub struct Shop;\n\
+         macro_rules! wire {{ ($table:ident) => {{\n\
+             delegate_components! {{ $table {{ <T> Wrap<T>: Any<T> }} }}\n\
+         }} }}\n\
+         wire!(App);\n\
+         wire!(Shop);"
+    );
+    for table in ["App", "Shop"] {
+        with_subject(&items, &format!("Subject = {table}"), |cx, table, _| {
+            let impls = cx.impls_with_param_at(place_of(cx, only_entry(cx, table), "T"));
+            let of_table: Vec<_> = impls.iter().map(|found| found.self_ty == table).collect();
+            assert_eq!(of_table, [true, true, false, false], "`{table}`");
+        });
+    }
+}
+
 // Property: a bound on an associated type is listed exactly when it is not on the impl's own trait
 //   reference: one for the same key and another table counts, and so does one for another key of
 //   the same table.
