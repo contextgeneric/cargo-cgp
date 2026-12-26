@@ -82,33 +82,67 @@ error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice 
    = help: remove one of the two `ShowerComponent: u8` entries
    = note: this error originates in the macro `check_components` which comes from the expansion of the macro `show_and_check` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `east::Stall`
-   --> src/main.rs:96:17
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `Wrap<Mall<T>>`
+   --> src/main.rs:93:13
     |
- 96 | //                 check_components! {
- 97 | ||                     Stall {
- 98 | ||                         ShowerComponent: u8,
+ 93 | //             check_components! {
+ 94 | ||                 #[check_trait($check)]
+ 95 | ||                 <T> Wrap<$context<T>> {
+ 96 | ||                     ShowerComponent: u8,
+    | ||___________________________________- first implementation here
+ 97 | |                      ShowerComponent: u8,
+    | |____________________________________^ conflicting implementation for `Wrap<Mall<_>>`
+...
+105 |    show_wrapped!(CheckShops: Shop, CheckMalls: Mall);
+    |    ------------------------------------------------- in this macro invocation
+    |
+    = help: remove one of the two `ShowerComponent: u8` entries
+    = note: this error originates in the macro `check_components` which comes from the expansion of the macro `show_wrapped` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `Wrap<Shop<T>>`
+   --> src/main.rs:93:13
+    |
+ 93 | //             check_components! {
+ 94 | ||                 #[check_trait($check)]
+ 95 | ||                 <T> Wrap<$context<T>> {
+ 96 | ||                     ShowerComponent: u8,
+    | ||___________________________________- first implementation here
+ 97 | |                      ShowerComponent: u8,
+    | |____________________________________^ conflicting implementation for `Wrap<Shop<_>>`
+...
+105 |    show_wrapped!(CheckShops: Shop, CheckMalls: Mall);
+    |    ------------------------------------------------- in this macro invocation
+    |
+    = help: remove one of the two `ShowerComponent: u8` entries
+    = note: this error originates in the macro `check_components` which comes from the expansion of the macro `show_wrapped` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `east::Stall`
+   --> src/main.rs:121:17
+    |
+121 | //                 check_components! {
+122 | ||                     Stall {
+123 | ||                         ShowerComponent: u8,
     | ||_______________________________________- first implementation here
- 99 | |                          ShowerComponent: u8,
+124 | |                          ShowerComponent: u8,
     | |________________________________________^ conflicting implementation for `east::Stall`
 ...
-108 |    open_stalls!(east, west);
+133 |    open_stalls!(east, west);
     |    ------------------------ in this macro invocation
     |
     = help: remove one of the two `ShowerComponent: u8` entries
     = note: this error originates in the macro `check_components` which comes from the expansion of the macro `open_stalls` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `west::Stall`
-   --> src/main.rs:96:17
+   --> src/main.rs:121:17
     |
- 96 | //                 check_components! {
- 97 | ||                     Stall {
- 98 | ||                         ShowerComponent: u8,
+121 | //                 check_components! {
+122 | ||                     Stall {
+123 | ||                         ShowerComponent: u8,
     | ||_______________________________________- first implementation here
- 99 | |                          ShowerComponent: u8,
+124 | |                          ShowerComponent: u8,
     | |________________________________________^ conflicting implementation for `west::Stall`
 ...
-108 |    open_stalls!(east, west);
+133 |    open_stalls!(east, west);
     |    ------------------------ in this macro invocation
     |
     = help: remove one of the two `ShowerComponent: u8` entries

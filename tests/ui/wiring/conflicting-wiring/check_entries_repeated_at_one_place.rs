@@ -2,10 +2,10 @@
 //!
 //! Each error reads as the check that the compiler's message names. The table of `App` lists a list
 //! of parameters twice, so four checks are repeated, and each is reported. One macro writes the
-//! tables of `Shop` and `Mall`, whose contexts have a parameter. The message leaves it open, as
-//! `Mall<_>`, and the tool finds the context by its name. Another macro writes the tables of
-//! `east::Stall` and `west::Stall`, which share a name, so the message and the report give the
-//! path.
+//! tables of `Shop` and `Mall`, and another those of `Wrap<Shop<T>>` and `Wrap<Mall<T>>`. The
+//! message leaves the parameter open, as in `Mall<_>`, and the tool finds the table by its check
+//! trait. The last macro writes the tables of `east::Stall` and `west::Stall`, whose check traits
+//! share a name, so the context's path tells them apart.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 
@@ -78,6 +78,31 @@ macro_rules! show_and_check {
 
 // MISTAKE: the macro lists `ShowerComponent: u8` twice in each table.
 show_and_check!(Shop, Mall);
+
+pub struct Wrap<T>(pub T);
+
+macro_rules! show_wrapped {
+    ($($check:ident: $context:ident),*) => {
+        $(
+            delegate_components! {
+                <T> Wrap<$context<T>> {
+                    ShowerComponent: ShowNothing,
+                }
+            }
+
+            check_components! {
+                #[check_trait($check)]
+                <T> Wrap<$context<T>> {
+                    ShowerComponent: u8,
+                    ShowerComponent: u8,
+                }
+            }
+        )*
+    };
+}
+
+// MISTAKE: the macro lists `ShowerComponent: u8` twice in each table.
+show_wrapped!(CheckShops: Shop, CheckMalls: Mall);
 
 macro_rules! open_stalls {
     ($($side:ident),*) => {

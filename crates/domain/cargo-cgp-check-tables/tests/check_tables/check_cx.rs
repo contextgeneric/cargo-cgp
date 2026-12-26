@@ -10,10 +10,10 @@ use cargo_cgp_check_tables::{
 };
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
-    HasLocalImplType, HasSpanType, HasTyType, KeyedTraitFinder, KeyedTraitFinderComponent,
-    LifetimeTyPrinter, LifetimeTyPrinterComponent, LocalImpl, LocalImplLister,
-    LocalImplListerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent, ProjectionResolver,
-    ProjectionResolverComponent, SourceTextReader, SourceTextReaderComponent,
+    HasLocalImplType, HasSpanType, HasTyType, ItemNamer, ItemNamerComponent, KeyedTraitFinder,
+    KeyedTraitFinderComponent, LifetimeTyPrinter, LifetimeTyPrinterComponent, LocalImpl,
+    LocalImplLister, LocalImplListerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent,
+    ProjectionResolver, ProjectionResolverComponent, SourceTextReader, SourceTextReaderComponent,
     SpanTypeProviderComponent, TyTypeProviderComponent,
 };
 use cgp::prelude::*;
@@ -30,6 +30,8 @@ pub const EARLIER: &str = "the earlier impl";
 pub struct PlacedImpl {
     /// The name of the impl.
     pub impl_did: &'static str,
+    /// The trait that it implements.
+    pub trait_did: &'static str,
     /// The check that it stands for, when it is one.
     pub check: Option<CheckImpl<CheckCx>>,
     /// Whether a check macro of CGP's wrote it.
@@ -74,6 +76,7 @@ pub fn table_check(
 ) -> PlacedImpl {
     PlacedImpl {
         impl_did,
+        trait_did: "a trait",
         check: Some(CheckImpl::<CheckCx> {
             impl_did,
             context,
@@ -240,7 +243,7 @@ impl LocalImplLister {
             .iter()
             .map(|found| LocalImpl {
                 impl_did: found.impl_did,
-                trait_did: "a trait",
+                trait_did: found.trait_did,
                 self_ty: "a type",
             })
             .collect()
@@ -286,6 +289,16 @@ impl TableCheckRecognizer {
     }
 }
 
+/// A definition is its own name, after the last `::` of its path.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ItemNamer {
+    fn item_name(&self, item: DefId) -> String {
+        let (_, name) = item.rsplit_once("::").unwrap_or(("", item));
+        name.to_owned()
+    }
+}
+
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl RepeatedWiringRecognizer {
@@ -321,6 +334,7 @@ delegate_components! {
             CheckImplReaderComponent,
             TableCheckRecognizerComponent,
             RepeatedWiringRecognizerComponent,
+            ItemNamerComponent,
             LifetimeTyPrinterComponent,
         ]: AnswerFromProgram,
     }

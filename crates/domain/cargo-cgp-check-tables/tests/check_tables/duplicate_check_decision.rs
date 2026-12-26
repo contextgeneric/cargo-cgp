@@ -203,6 +203,7 @@ fn who_wrote_a_check_decides_its_conflict() {
 fn the_first_of_equal_checks_at_the_caret_decides() {
     let no_check = PlacedImpl {
         impl_did: "an impl",
+        trait_did: "a trait",
         check: None,
         is_of_table: true,
     };
@@ -250,6 +251,43 @@ fn the_first_of_equal_checks_at_the_caret_decides() {
 /// An `E0119`'s message on the check of `args` for the type `context`.
 fn message(args: &str, context: &str) -> String {
     format!("conflicting implementations of trait `__Check<{args}>` for type `{context}`")
+}
+
+// Property: a check whose trait has the name that the message gives decides before any other, and
+//   the module of the trait does not count.
+// Concern: a macro of the program can write tables for contexts that the message prints alike up to
+//   their arguments, as `Wrap<Shop<_>>` and `Wrap<Mall<_>>`, or that it prints as no check does.
+// Handled: the tables of one module have check traits of different names.
+#[test]
+fn the_check_trait_that_the_message_names_decides_first() {
+    let of_trait = |trait_did, impl_did, context, times| {
+        let mut found = PlacedImpl {
+            trait_did,
+            ..table_check(impl_did, context, "Shower", Some("u8"))
+        };
+        found.check.as_mut().expect("a check").times = times;
+        found
+    };
+    for (named, context) in [
+        ("CheckB", "Wrap<Mall<_>>"),
+        ("shops::CheckB", "Wrap<Mall<_>>"),
+        // The context and the count of the other check fit better.
+        ("CheckB", "Wrap<Shop<T>>"),
+    ] {
+        let message = format!(
+            "conflicting implementations of trait `{named}<Shower, u8>` for type `{context}`"
+        );
+        let first = of_trait("shops::CheckA", "first", "Wrap<Shop<T>>", 2);
+        let second = of_trait("shops::CheckB", "second", "Wrap<Mall<T>>", 1);
+        for placed in [vec![first.clone(), second.clone()], vec![second, first]] {
+            let conflict = named_conflict_in_text(&message);
+            let claim = program(placed).classify_duplicate_check(CONFLICT, None, conflict);
+            let Some(Claim::Take(mistake)) = claim else {
+                panic!("no mistake: {message}");
+            };
+            assert_eq!(mistake.context, "Wrap<Mall<T>>", "{message}");
+        }
+    }
 }
 
 // Property: of several checks at the caret, one of the context that the message names decides, then

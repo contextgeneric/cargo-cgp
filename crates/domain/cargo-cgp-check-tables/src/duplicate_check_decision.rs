@@ -4,8 +4,8 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
-    CanListLocalImpls, CanPrintTyWithLifetimes, CanReadByteRange, HasLocalImplType, HasSpanType,
-    LocalImpl,
+    CanListLocalImpls, CanNameItem, CanPrintTyWithLifetimes, CanReadByteRange, HasLocalImplType,
+    HasSpanType, LocalImpl,
 };
 use cargo_cgp_signals::{conflicting_trait_in_text, conflicting_type_in_text};
 use cgp::prelude::*;
@@ -34,9 +34,16 @@ pub fn named_conflict_in_text(text: &str) -> NamedConflict<'_> {
     }
 }
 
+/// The own name of the trait that is printed as `trait_ref`, without its module and its arguments.
+fn own_name_of_trait(trait_ref: &str) -> Option<&str> {
+    trait_ref.split('<').next()?.rsplit("::").next()
+}
+
 /// How well a check fits a [`NamedConflict`], the better the greater. An earlier field counts more.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 struct Fit {
+    /// Whether the message names the check trait, by its own name.
+    names_trait: bool,
     /// How well the context fits the type of the message.
     context: ContextFit,
     /// Whether the message names the component and the parameters of the check.
@@ -75,8 +82,10 @@ impl ContextFit {
 ///
 /// Several checks can stand at `caret`, and the one that fits `conflict` best decides:
 ///
-/// - One whose context the message names comes before one of the same type with other arguments,
-///   and that before any other. The message names `App<_>` for a check of `App<T>`.
+/// - One whose check trait has the name that the message gives comes first. The tables of one
+///   module have check traits of different names, so this alone tells them apart.
+/// - Of those, one whose context the message names comes before one of the same type with other
+///   arguments, and that before any other. The message names `App<_>` for a check of `App<T>`.
 /// - Of those, one whose component and parameters the message names comes first, then one that is
 ///   listed more than once, and then the first in the order of
 ///   [`CanListLocalImpls::local_impls_at`].
@@ -102,7 +111,8 @@ impl ContextFit {
     CanReadCheckImpl,
     CanRecognizeTableCheck,
     CanRecognizeRepeatedWiring,
-    CanPrintTyWithLifetimes
+    CanPrintTyWithLifetimes,
+    CanNameItem
 )]
 #[use_type(HasSpanType.Span, HasLocalImplType.{open LocalImpl}, HasCheckImplType.{open CheckImpl})]
 pub fn classify_duplicate_check(
@@ -112,14 +122,19 @@ pub fn classify_duplicate_check(
     conflict: NamedConflict<'_>,
 ) -> Option<Claim<DuplicateCheck>> {
     let impls: Vec<LocalImpl> = self.local_impls_at(Self::byte_range(caret));
-    let fit_of = |check: &CheckImpl| {
+    let fit_of = |found: &LocalImpl, check: &CheckImpl| {
         let component = self.print_ty_with_lifetimes(check.component);
         let params = match check.params {
             Some(params) => self.print_ty_with_lifetimes(params),
             None => "()".to_owned(),
         };
         let args = format!("<{component}, {params}>");
+        let check_trait = self.item_name(found.trait_did);
         Fit {
+            names_trait: conflict
+                .check_trait
+                .and_then(own_name_of_trait)
+                .is_some_and(|named| named == check_trait),
             context: ContextFit::of(
                 &self.print_ty_with_lifetimes(check.context),
                 conflict.context,
@@ -131,11 +146,14 @@ pub fn classify_duplicate_check(
         }
     };
     // The last of the greatest is taken, so the search runs from the last check to the first.
-    let check: CheckImpl = impls
+    let (_, check): (Fit, CheckImpl) = impls
         .iter()
         .rev()
-        .filter_map(|found| self.check_impl_of(found.impl_did))
-        .max_by_key(fit_of)?;
+        .filter_map(|found| {
+            let check: CheckImpl = self.check_impl_of(found.impl_did)?;
+            Some((fit_of(found, &check), check))
+        })
+        .max_by_key(|(fit, _)| *fit)?;
     if !self.is_table_check(check.impl_did) {
         return None;
     }

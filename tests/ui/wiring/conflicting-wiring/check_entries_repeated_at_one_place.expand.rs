@@ -3,10 +3,10 @@
 //!
 //! Each error reads as the check that the compiler's message names. The table of `App` lists a list
 //! of parameters twice, so four checks are repeated, and each is reported. One macro writes the
-//! tables of `Shop` and `Mall`, whose contexts have a parameter. The message leaves it open, as
-//! `Mall<_>`, and the tool finds the context by its name. Another macro writes the tables of
-//! `east::Stall` and `west::Stall`, which share a name, so the message and the report give the
-//! path.
+//! tables of `Shop` and `Mall`, and another those of `Wrap<Shop<T>>` and `Wrap<Mall<T>>`. The
+//! message leaves the parameter open, as in `Mall<_>`, and the tool finds the table by its check
+//! trait. The last macro writes the tables of `east::Stall` and `west::Stall`, whose check traits
+//! share a name, so the context's path tells them apart.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 extern crate std;
@@ -251,6 +251,48 @@ trait __CheckMall<
 >: CanUseComponent<__Component__, __Params__> {}
 impl<T> __CheckMall<ShowerComponent, u8> for Mall<T> {}
 impl<T> __CheckMall<ShowerComponent, u8> for Mall<T> {}
+pub struct Wrap<T>(pub T);
+macro_rules! show_wrapped {
+    ($($check:ident : $context:ident),*) => {
+        $(delegate_components! { < T > Wrap <$context < T >> { ShowerComponent :
+        ShowNothing, } } check_components! { #[check_trait($check)] < T > Wrap <$context
+        < T >> { ShowerComponent : u8, ShowerComponent : u8, } })*
+    };
+}
+impl<T> DelegateComponent<ShowerComponent> for Wrap<Shop<T>> {
+    type Delegate = ShowNothing;
+}
+impl<
+    T,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ShowerComponent, __Context__, __Params__> for Wrap<Shop<T>>
+where
+    ShowNothing: IsProviderFor<ShowerComponent, __Context__, __Params__>,
+{}
+trait CheckShops<
+    __Component__,
+    __Params__: ?Sized,
+>: CanUseComponent<__Component__, __Params__> {}
+impl<T> CheckShops<ShowerComponent, u8> for Wrap<Shop<T>> {}
+impl<T> CheckShops<ShowerComponent, u8> for Wrap<Shop<T>> {}
+impl<T> DelegateComponent<ShowerComponent> for Wrap<Mall<T>> {
+    type Delegate = ShowNothing;
+}
+impl<
+    T,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ShowerComponent, __Context__, __Params__> for Wrap<Mall<T>>
+where
+    ShowNothing: IsProviderFor<ShowerComponent, __Context__, __Params__>,
+{}
+trait CheckMalls<
+    __Component__,
+    __Params__: ?Sized,
+>: CanUseComponent<__Component__, __Params__> {}
+impl<T> CheckMalls<ShowerComponent, u8> for Wrap<Mall<T>> {}
+impl<T> CheckMalls<ShowerComponent, u8> for Wrap<Mall<T>> {}
 macro_rules! open_stalls {
     ($($side:ident),*) => {
         $(pub mod $side { use super::*; pub struct Stall; delegate_components! { Stall {
