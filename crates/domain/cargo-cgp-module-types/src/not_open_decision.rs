@@ -7,14 +7,15 @@ use cgp::prelude::*;
 
 use crate::type_text::{Mention, has_name, qualifying_types, read_type};
 use crate::{
-    CanListModuleTypes, CanReadDefinitionContext, ModuleType, ModuleTypeNotOpen, UnopenedType,
+    CanListModuleTypes, CanReadDefinitionContext, DefinitionContexts, ModuleType,
+    ModuleTypeNotOpen, UnopenedType,
 };
 
 /// The module types whose opening makes the types `expected` and `found` one, in the CGP definition
 /// whose body holds `caret`, or `None` when the two differ in another way.
 ///
 /// Each text is a type as the compiler prints it. A place counts where one has the associated type
-/// of a module's trait on the context of the definition, and the other the hidden item behind it.
+/// of a module's trait on a context of the definition, and the other the hidden item behind it.
 ///
 /// Postcondition: `Some` only when the two are equal apart from such places, and each hidden item
 /// is one of the same context: its arguments name that context, and no associated type of another.
@@ -29,7 +30,7 @@ pub fn classify_module_type_not_open(
     expected: &str,
     found: &str,
 ) -> Option<ModuleTypeNotOpen> {
-    let context = self.definition_context_at(caret)?;
+    let contexts = self.definition_contexts_at(caret)?;
     let module_types = self.module_types();
     let [expected, found] = [expected, found].map(|text| read_type(text, &module_types));
     if expected.between != found.between {
@@ -43,7 +44,7 @@ pub fn classify_module_type_not_open(
         let unopened = match (one, other) {
             (projection @ Mention::Projection { .. }, Mention::Hidden { args })
             | (Mention::Hidden { args }, projection @ Mention::Projection { .. }) => {
-                unopened_type(&context, projection, args, index, &module_types)?
+                unopened_type(&contexts, projection, args, index, &module_types)?
             }
             _ if one == other => continue,
             _ => return None,
@@ -56,9 +57,9 @@ pub fn classify_module_type_not_open(
 }
 
 /// The type at `index` of `module_types`, whose associated type is `projection` and whose hidden
-/// item has the arguments `hidden_args`, when both are of the context `of_definition`.
+/// item has the arguments `hidden_args`, when both are of one of the `contexts`.
 fn unopened_type(
-    of_definition: &str,
+    contexts: &DefinitionContexts,
     projection: Mention<'_>,
     hidden_args: &str,
     index: usize,
@@ -72,28 +73,32 @@ fn unopened_type(
     else {
         return None;
     };
-    let is_of_context = context == of_definition
+    let own = contexts.own.as_deref();
+    let is_own = own == Some(context);
+    let is_of_context = (is_own || contexts.others.iter().any(|other| other == context))
         && has_name(hidden_args, context)
         && qualifying_types(hidden_args)
             .iter()
             .all(|&ty| ty == context);
     let ty = &module_types[index];
     is_of_context.then(|| UnopenedType {
-        name: format!("{}{}", ty.name, writable_args(args, context)),
+        name: format!("{}{}", ty.name, writable_args(args, own)),
         trait_name: format!(
             "{}{}",
             shortest_trait_name(ty, module_types),
-            writable_args(trait_args, context)
+            writable_args(trait_args, own)
         ),
+        in_context: (!is_own).then(|| context.to_owned()),
     })
 }
 
 /// The arguments `args` as the program can write them, or `<…>` when they hold what it cannot: a
-/// lifetime that the compiler erased, a part that it left out, or a type of `context`, which
-/// `#[use_type]` names by an alias.
-fn writable_args<'a>(args: &'a str, context: &str) -> &'a str {
-    let is_writable =
-        !args.contains(['\'', '…']) && !has_name(args, "_") && !has_name(args, context);
+/// lifetime that the compiler erased, a part that it left out, or a type of the definition's `own`
+/// context, which `#[use_type]` names by an alias.
+fn writable_args<'a>(args: &'a str, own: Option<&str>) -> &'a str {
+    let is_writable = !args.contains(['\'', '…'])
+        && !has_name(args, "_")
+        && !own.is_some_and(|own| has_name(args, own));
     if is_writable { args } else { "<…>" }
 }
 

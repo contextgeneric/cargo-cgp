@@ -9,6 +9,7 @@ fn not_open(types: &[(&str, &str)]) -> ModuleTypeNotOpen {
     let types = types.iter().map(|(name, trait_name)| UnopenedType {
         name: (*name).to_owned(),
         trait_name: (*trait_name).to_owned(),
+        in_context: None,
     });
     ModuleTypeNotOpen {
         types: types.collect(),
@@ -30,6 +31,19 @@ fn types_that_share_a_name_are_opened_under_different_names() {
         module_type_not_open_help(&mistake),
         "open them in the definition's `#[use_type]`, as `#[use_type(Tags.{open Tagged<u8>, open \
          Tagged<u32> as Tagged2, open Tag}, Badges.{open Tagged as Tagged3})]`"
+    );
+}
+
+// Property: a type of another parameter of the definition is opened with an `in`, in an import
+//   apart from that of the definition's own context.
+#[test]
+fn a_type_of_another_parameter_is_opened_in_it() {
+    let mut mistake = not_open(&[("Label", "HasShapeTypes"), ("Color", "HasShapeTypes")]);
+    mistake.types[1].in_context = Some("Item".to_owned());
+    assert_eq!(
+        module_type_not_open_help(&mistake),
+        "open them in the definition's `#[use_type]`, as `#[use_type(HasShapeTypes.{open Label}, \
+         HasShapeTypes.{open Color} in Item)]`"
     );
 }
 

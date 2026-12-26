@@ -66,7 +66,7 @@ and an alias that a program writes itself over an abstract type does not count.
 
 `ReadAliasPaths` finds the path at a place that names an alias without its context, with the
 contexts that the signature around it gives. `ReadImplHeader` reads which type parameter is the
-context of the definition around a place.
+context of the definition around a place, and which others it has.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

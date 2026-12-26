@@ -17,7 +17,7 @@ use cargo_cgp_stage::{
 };
 use cgp::prelude::*;
 
-use crate::module_types::program_cx::{ProgramCx, shapes_and_tags};
+use crate::module_types::program_cx::{ProgramCx, contexts, shapes_and_tags};
 
 /// What the stages read of a diagnostic.
 #[derive(Debug, Clone, Copy)]
@@ -116,7 +116,7 @@ fn emitter() -> TestEmitter {
     };
     TestEmitter {
         program: ProgramCx {
-            definition_context: Some("__Context__".to_owned()),
+            definition_contexts: contexts(Some("__Context__"), &[]),
             module_types: shapes_and_tags(),
             aliases: vec![("Slot", slot)],
             uses: vec![(SLOT, used)],

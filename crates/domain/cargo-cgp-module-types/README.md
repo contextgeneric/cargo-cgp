@@ -16,12 +16,13 @@ mistake such an error is about, and says it in the program's own terms.
 
 A function that uses `Label` without opening it is one of them. The compiler then compares the
 associated type with the hidden item, as if they were two types, and the decision needs no more than
-its text, the context of the function, and a list of the program's module types:
+its text, the contexts of the function, and a list of the program's module types:
 
 ```rust
 use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
 use cargo_cgp_module_types::{
     ClassifyModuleTypeNotOpen as _, DefinitionContextReader, DefinitionContextReaderComponent,
+    DefinitionContexts,
     ModuleType, ModuleTypeLister, ModuleTypeListerComponent,
     module_type_not_open_help,
 };
@@ -44,8 +45,11 @@ impl ModuleTypeLister {
 #[cgp_impl(new NameTheContext)]
 #[use_type(HasSpanType.{Span = &'static str})]
 impl DefinitionContextReader {
-    fn definition_context_at(&self, _caret: Span) -> Option<String> {
-        Some("__Context__".to_owned())
+    fn definition_contexts_at(&self, _caret: Span) -> Option<DefinitionContexts> {
+        Some(DefinitionContexts {
+            own: Some("__Context__".to_owned()),
+            others: Vec::new(),
+        })
     }
 }
 

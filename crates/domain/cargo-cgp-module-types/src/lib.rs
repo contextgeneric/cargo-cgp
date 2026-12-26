@@ -21,6 +21,7 @@ pub use alias_use::{
 pub use code::{MODULE_TYPE_NOT_OPEN, MODULE_TYPE_WITHOUT_CONTEXT};
 pub use definition_context::{
     CanReadDefinitionContext, DefinitionContextReader, DefinitionContextReaderComponent,
+    DefinitionContexts,
 };
 pub use module_type::{
     CanListModuleTypes, CanReadModuleAlias, ModuleAlias, ModuleAliasReader,

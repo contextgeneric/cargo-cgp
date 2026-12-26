@@ -1,10 +1,9 @@
 #![feature(prelude_import)]
 //! A provider for the concrete context `App` passes on a `Label` of its type parameter `Item`, an
-//! argument of the component. Both sides of the `E0308` are the module type `Label` on `Item`,
-//! which is no context of the provider, so `open Label` in its `#[use_type]` would open the type of
-//! `App`. The tool must leave the error as it is.
+//! argument of the component. A plain `open Label` in its `#[use_type]` would open the type of
+//! `App`, so the `help` of `[CGP-E073]` must open it with an `in Item`.
 //!
-//! CGP error class: none; plain Rust the tool passes through.
+//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

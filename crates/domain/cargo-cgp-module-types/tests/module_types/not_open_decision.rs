@@ -1,8 +1,8 @@
 //! Tests for the decision on the types of a module that a definition does not open.
 
-use cargo_cgp_module_types::{ClassifyModuleTypeNotOpen as _, UnopenedType};
+use cargo_cgp_module_types::{ClassifyModuleTypeNotOpen as _, DefinitionContexts, UnopenedType};
 
-use crate::module_types::program_cx::{module_type, shapes_and_tags, with_types};
+use crate::module_types::program_cx::{contexts, module_type, shapes_and_tags, with_types};
 
 /// A place in the body of the definition.
 const CARET: &str = "the body";
@@ -32,6 +32,7 @@ fn unopened_types(types: &[(&str, &str)]) -> Vec<UnopenedType> {
     let types = types.iter().map(|(name, trait_name)| UnopenedType {
         name: (*name).to_owned(),
         trait_name: (*trait_name).to_owned(),
+        in_context: None,
     });
     types.collect()
 }
@@ -72,7 +73,7 @@ fn a_mismatch_with_another_part_is_left() {
     check(LABEL, LABEL, &[]);
 }
 
-// Property: both have to be of the context of a CGP definition.
+// Property: both have to be of one context of a CGP definition.
 // Concern: a hidden item of another context reads almost the same, and one over concrete types
 //   names no context at all.
 // Handled: the arguments have to name the context, and may ask no other type for one of its own.
@@ -141,13 +142,14 @@ fn traits_that_share_a_name_have_their_paths() {
     assert_eq!(mistake("shop", "mall"), None);
 }
 
-// Property: the context is the one of the definition around the place, whatever its name, and
-//   outside a definition nothing is to open.
+// Property: the context is the one of the definition around the place, whatever its name, or
+//   another type parameter of it, which the type to open then names. Outside a definition nothing
+//   is to open.
 #[test]
-fn the_context_is_that_of_the_definition() {
-    let decide = |context: Option<&str>| {
+fn the_context_is_a_parameter_of_the_definition() {
+    let decide = |contexts: Option<DefinitionContexts>| {
         let mut program = with_types(shapes_and_tags());
-        program.definition_context = context.map(str::to_owned);
+        program.definition_contexts = contexts;
         let mistake = program.classify_module_type_not_open(
             CARET,
             "<Shop as shapes::HasShapeTypes>::Label",
@@ -156,7 +158,14 @@ fn the_context_is_that_of_the_definition() {
         mistake.map(|mistake| mistake.types)
     };
     let label = unopened_types(&[("Label", "HasShapeTypes")]);
-    assert_eq!(decide(Some("Shop")), Some(label));
-    assert_eq!(decide(Some("__Context__")), None);
+    let mut label_of_shop = label.clone();
+    label_of_shop[0].in_context = Some("Shop".to_owned());
+    assert_eq!(decide(contexts(Some("Shop"), &["Mall"])), Some(label));
+    assert_eq!(
+        decide(contexts(Some("__Context__"), &["Mall", "Shop"])),
+        Some(label_of_shop.clone())
+    );
+    assert_eq!(decide(contexts(None, &["Shop"])), Some(label_of_shop));
+    assert_eq!(decide(contexts(Some("__Context__"), &["Mall"])), None);
     assert_eq!(decide(None), None);
 }

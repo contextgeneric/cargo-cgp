@@ -23,13 +23,17 @@ pub struct UnopenedType {
     pub name: String,
     /// The module's trait with its arguments, such as `HasShapeTypes` or `Tags<u8>`.
     pub trait_name: String,
+    /// The type parameter that the type is of, when it is not the definition's own context.
+    pub in_context: Option<String>,
 }
 
 /// The coded header that replaces rustc's message for a module type that is not open.
 ///
 /// Precondition: `mistake.types` is not empty.
 pub fn plan_module_type_not_open(mistake: &ModuleTypeNotOpen) -> String {
-    let (names, traits) = names_and_traits(mistake);
+    let types = mistake.types.iter();
+    let names: Vec<String> = types.clone().map(|ty| ty.name.clone()).collect();
+    let traits = each_once(types.map(|ty| ty.trait_name.clone()));
     let (kind, verb) = match names.as_slice() {
         [_] => ("type", "is"),
         _ => ("types", "are"),
@@ -41,16 +45,15 @@ pub fn plan_module_type_not_open(mistake: &ModuleTypeNotOpen) -> String {
     )
 }
 
-/// The names of the types, and the traits that declare them, each once.
-fn names_and_traits(mistake: &ModuleTypeNotOpen) -> (Vec<String>, Vec<String>) {
-    let names = mistake.types.iter().map(|ty| ty.name.clone()).collect();
-    let mut traits: Vec<String> = Vec::new();
-    for ty in &mistake.types {
-        if !traits.contains(&ty.trait_name) {
-            traits.push(ty.trait_name.clone());
+/// The items of `items`, each once, in order.
+fn each_once<Item: PartialEq>(items: impl Iterator<Item = Item>) -> Vec<Item> {
+    let mut found = Vec::new();
+    for item in items {
+        if !found.contains(&item) {
+            found.push(item);
         }
     }
-    (names, traits)
+    found
 }
 
 /// The import that opens `ty`, after those that open `earlier`. An attribute takes each name once,
@@ -67,18 +70,23 @@ fn open_import(ty: &UnopenedType, earlier: &[UnopenedType]) -> String {
     }
 }
 
-/// The `help` that opens the types, with one import for each trait.
+/// The `help` that opens the types, with one import for each trait and context.
 pub fn module_type_not_open_help(mistake: &ModuleTypeNotOpen) -> String {
-    let (_, traits) = names_and_traits(mistake);
-    let imports: Vec<String> = traits
+    let source = |ty: &UnopenedType| (ty.trait_name.clone(), ty.in_context.clone());
+    let sources = each_once(mistake.types.iter().map(source));
+    let imports: Vec<String> = sources
         .iter()
-        .map(|trait_name| {
+        .map(|of| {
             let types = mistake.types.iter().enumerate();
             let opened: Vec<String> = types
-                .filter(|(_, ty)| ty.trait_name == *trait_name)
+                .filter(|(_, ty)| source(ty) == *of)
                 .map(|(index, ty)| open_import(ty, &mistake.types[..index]))
                 .collect();
-            format!("{trait_name}.{{{}}}", opened.join(", "))
+            let (trait_name, in_context) = of;
+            let context = in_context
+                .as_ref()
+                .map_or_else(String::new, |context| format!(" in {context}"));
+            format!("{trait_name}.{{{}}}{context}", opened.join(", "))
         })
         .collect();
     let them = if mistake.types.len() == 1 {
