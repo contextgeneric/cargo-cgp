@@ -39,7 +39,7 @@ use cargo_cgp_stage::{
     SpanReaderComponent, StageComponent, UnprovableRequirementReaderComponent,
 };
 use cargo_cgp_trait_misuse::{
-    CgpImplMisuseStage, DropMacrolessConsequence, ProviderTraitInUsesStage, ReportMacrolessProvider,
+    CgpImplMisuseStage, ProviderTraitInUsesStage, ReportMacrolessProvider,
 };
 use cargo_cgp_undeclared_requirements::{
     IllFormedTypeStage, UndeclaredRequirementStage, UnimportedAbstractTypeStage,
@@ -125,7 +125,6 @@ delegate_components! {
             UntypedRaiseStage,
             LogFieldNotLogValueStage,
             QuestionMarkCascade,
-            DropMacrolessConsequence,
         ]>,
     }
 }

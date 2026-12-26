@@ -2,16 +2,13 @@
 //! two of them.
 //!
 //! Each impl is `[CGP-E039]`. `App` has no field `name` for `GreetByName`, and `String` is not
-//! `Copy` for `RunCopied`. The checks of both fail with the macro too, for these reasons. The tool
-//! drops them as consequences of the missing macro, so nothing names the two mistakes until the
-//! impls are fixed.
+//! `Copy` for `RunCopied`. These two mistakes stay once the impls are fixed, so each has a report
+//! of its own. The check of `StopQuietly` fails for the missing macro alone, and the tool drops it.
 //!
 //! CGP error class: provider impl without the macro (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/provider-impl-without-macro.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: hidden
-//@codes: CGP-E039
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E039 CGP-E101 CGP-E102 CGP-E104 CGP-E110 CGP-E117
 
 use cgp::prelude::*;
 

@@ -41,8 +41,8 @@ pub trait HasMissingMarkerImpls {
 /// impl.
 ///
 /// The stage collects the impl before any diagnostic is transformed, so
-/// [`DropMacrolessConsequence`] drops a check that restates the mistake even when the check arrived
-/// first.
+/// a check that restates the mistake is known ([`FollowsFromMissingMacro`]) even when the check
+/// arrived first.
 #[cgp_impl(new ReportMacrolessProvider)]
 #[uses(
     HasMissingMarkerImpls,
@@ -65,23 +65,24 @@ impl<Handle> Stage<Handle> {
     }
 }
 
-/// Drops a check or call that fails on an `IsProviderFor` bound which the macro would make hold, if
-/// it stood on an impl reported or collected. The failure restates that one mistake. One of the
-/// same provider for another component, another context, or other arguments than the impl's stays.
-#[cgp_impl(new DropMacrolessConsequence)]
-#[uses(HasMissingMarkerImpls, CanReadDiagnostic)]
-#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
-impl<Handle> Stage<Handle> {
-    fn run_stage(&mut self, _handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
-        if Self::code(diag) != Some(277) {
-            return None;
-        }
-        let unmet = unmet_bound_in_text(Self::main_message(diag)?)?;
-        self.missing_marker_impls()
+/// Whether the error message `text` is about an `IsProviderFor` bound that the macro would make
+/// hold on an impl reported or collected. A bound of the same provider for another component,
+/// another context, or other arguments than the impl's is none.
+///
+/// The failure restates that one mistake, unless a need of the provider fails as well, which is a
+/// mistake of its own. The bound does not tell, so ask only once the search for such a cause has
+/// found none.
+#[cgp_fn]
+pub fn follows_from_missing_macro(
+    &self,
+    #[implicit] missing_marker_impls: &[MissingMarkerImpl],
+    text: &str,
+) -> bool {
+    unmet_bound_in_text(text).is_some_and(|unmet| {
+        missing_marker_impls
             .iter()
             .any(|missing| is_instance_of_bound(unmet, &missing.bound, &missing.params))
-            .then_some(Claim::Drop)
-    }
+    })
 }
 
 /// The provider-trait impl written without `#[cgp_provider]` that `diag` reports: an `E0277` whose

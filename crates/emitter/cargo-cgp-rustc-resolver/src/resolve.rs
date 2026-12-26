@@ -22,7 +22,7 @@ use cargo_cgp_rustc_diag::{
 };
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_in_text};
-use cargo_cgp_trait_misuse::IsMisdirectedImpl;
+use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, IsMisdirectedImpl};
 use cargo_cgp_wiring_overflow::{
     RewriteWiringOverflow, WiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
 };
@@ -34,10 +34,11 @@ use rustc_span::Span;
 /// Transform a resolvable wiring failure around its dependency tree, or, when the resolver
 /// declines, run the wiring-message rename and the overflow rewrite as the fallback. `cx` is `None`
 /// when no compiler handle is in scope, which the text fallback does not need. A failing check's
-/// re-report of a `#[cgp_impl]` mistake already shown is dropped.
+/// re-report of a mistake in a provider's impl already shown is dropped.
 #[cgp_fn]
 #[uses(
     CauseSignature,
+    FollowsFromMissingMacro,
     RestatesCgpImplMisuse,
     RewriteDiagnostic,
     RewriteWiringOverflow,
@@ -62,6 +63,13 @@ pub fn resolve_or_rewrite(
             cause_signature,
             transformed,
         }));
+    }
+    // A failure on the bound that a reported impl lacks for want of its macro restates that
+    // mistake. The resolver found no other cause, such as a field that the provider needs.
+    if diag.code == Some(E0277)
+        && main_message_text(diag).is_some_and(|text| self.follows_from_missing_macro(text))
+    {
+        return Resolution::Drop;
     }
     // A CGP consumer-method `E0599` the resolver declined still carries rustc's method-probe
     // advice: the associated-function framing and the "use associated function syntax instead"

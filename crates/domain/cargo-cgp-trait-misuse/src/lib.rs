@@ -48,7 +48,7 @@ pub use misuse_facts::{
 };
 pub use provider_impl_decision::{ClassifyProviderImplWithoutMacro, DetectedMacrolessImpl};
 pub use provider_impl_stage::{
-    DetectMacrolessProvider, DropMacrolessConsequence, HasMissingMarkerImpls, MissingMarkerImpl,
+    DetectMacrolessProvider, FollowsFromMissingMacro, HasMissingMarkerImpls, MissingMarkerImpl,
     ReportMacrolessProvider,
 };
 pub use provider_trait_in_uses::{

@@ -1,25 +1,50 @@
 error[E0277]: [CGP-E039] the impl of `Greeter` for `GreetByName` is written without `#[cgp_provider]`
-  --> src/main.rs:40:45
+  --> src/main.rs:37:45
    |
-40 | impl<Context: HasName> Greeter<Context> for GreetByName {
+37 | impl<Context: HasName> Greeter<Context> for GreetByName {
    |                                             ^^^^^^^^^^^
    |
    = help: add `#[cgp_provider]` to the impl of `Greeter`, or write the provider with `#[cgp_impl]`
 
 error[E0277]: [CGP-E039] the impl of `Runner` for `RunCopied` is written without `#[cgp_provider]`
-  --> src/main.rs:48:48
+  --> src/main.rs:45:48
    |
-48 | impl<Context, Speed: Copy> Runner<Context> for RunCopied<Speed> {
+45 | impl<Context, Speed: Copy> Runner<Context> for RunCopied<Speed> {
    |                                                ^^^^^^^^^^^^^^^^
    |
    = help: add `#[cgp_provider]` to the impl of `Runner`, or write the provider with `#[cgp_impl]`
 
 error[E0277]: [CGP-E039] the impl of `Stopper` for `StopQuietly` is written without `#[cgp_provider]`
-  --> src/main.rs:54:36
+  --> src/main.rs:51:36
    |
-54 | impl<Context> Stopper<Context> for StopQuietly {
+51 | impl<Context> Stopper<Context> for StopQuietly {
    |                                    ^^^^^^^^^^^
    |
    = help: add `#[cgp_provider]` to the impl of `Stopper`, or write the provider with `#[cgp_impl]`
+
+error[E0277]: [CGP-E001] missing field `name` on `App`
+  --> src/main.rs:67:9
+   |
+67 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetByName`
+               └─ [CGP-E104] trait impl `HasName` for `App`
+                 └─ [CGP-E110] missing field `name` on `App`
+
+error[E0277]: [CGP-E001] the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:68:9
+   |
+68 |         RunnerComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `String: Copy` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRun` for context `App`
+             └─ [CGP-E102] provider trait impl `Runner` with context `App` for provider `RunCopied<String>`
+               └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
 
 For more information about this error, try `rustc --explain E0277`.

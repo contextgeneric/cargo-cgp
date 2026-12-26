@@ -13,7 +13,7 @@ use cargo_cgp_stage::{
 };
 use cargo_cgp_trait_misuse::{
     ArgumentKind, BoundedType, CgpImplMisuse, CgpImplMisuseStage, CgpImplMisuses,
-    ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, DropMacrolessConsequence,
+    ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, FollowsFromMissingMacro as _,
     ImplForType, IsMisdirectedImpl as _, MissingMarkerImpl, NonCgpTraitInCgpImpl,
     PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
     PlanProviderImplWithoutMacro, PlanProviderTraitInUses, ProviderImplWithoutMacro,
@@ -105,7 +105,6 @@ delegate_components! {
             CgpImplMisuseStage,
             ProviderTraitInUsesStage,
             ReportMacrolessProvider,
-            DropMacrolessConsequence,
         ]>,
 
         @ClassPlannerComponent.CgpImplMisuse: UseDispatch,
@@ -403,39 +402,40 @@ fn a_failure_outside_the_gate_asks_no_fact() {
     }
 }
 
-// Property: once an impl without its macro is remembered, an `E0277` elsewhere on a marker that the
-//   macro would write for the impl is dropped. One on another provider, for another component, on
-//   another trait, or of another code stays.
+// Property: once an impl without its macro is remembered, a message elsewhere on a marker that the
+//   macro would write for the impl follows from the mistake. One on another provider, for another
+//   component, or on another trait does not.
 // Relies on: the tests of `is_instance_of_bound` in `bound_instance.rs`.
 #[test]
-fn a_failure_that_the_missing_macro_explains_is_dropped() {
+fn a_failure_that_the_missing_macro_explains_is_known() {
     const ON_APP: &str = "the trait bound `ByHand: IsProviderFor<GreeterComponent, App>` is not \
                           satisfied";
-    let check = error(277, ON_APP, at(400, 410));
-    assert_eq!(emitter().run_stage(Some(()), &check), None, "nothing known");
+    assert!(
+        !emitter().follows_from_missing_macro(ON_APP),
+        "nothing known"
+    );
     let mut emitter = emitter();
     emitter.collect_stage(Some(()), &error(277, NO_MARKER, place(BY_HAND)));
-    for (code, message, drops) in [
-        (277, ON_APP, true),
-        (599, ON_APP, false),
+    for (message, follows) in [
+        (ON_APP, true),
         (
-            277,
             "the trait bound `Other: IsProviderFor<GreeterComponent, App>` is not satisfied",
             false,
         ),
         (
-            277,
             "the trait bound `ByHand: IsProviderFor<ReaderComponent, App>` is not satisfied",
             false,
         ),
         (
-            277,
             "the trait bound `ByHand: Greeter<App>` is not satisfied",
             false,
         ),
-        (277, "`ByHand` fails", false),
+        ("`ByHand` fails", false),
     ] {
-        let claim = emitter.run_stage(Some(()), &error(code, message, at(400, 410)));
-        assert_eq!(claim, drops.then_some(Claim::Drop), "`E0{code}` {message}");
+        assert_eq!(
+            emitter.follows_from_missing_macro(message),
+            follows,
+            "{message}"
+        );
     }
 }
