@@ -9,10 +9,10 @@ use cargo_cgp_check_tables::{
 };
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
-    HasLocalImplType, HasSpanType, HasTyType, LifetimeTyPrinter, LifetimeTyPrinterComponent,
-    LocalImpl, LocalImplLister, LocalImplListerComponent, OwnNameTyPrinter,
-    OwnNameTyPrinterComponent, SourceTextReader, SourceTextReaderComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent,
+    HasLocalImplType, HasSpanType, HasTyType, KeyedTraitFinder, KeyedTraitFinderComponent,
+    LifetimeTyPrinter, LifetimeTyPrinterComponent, LocalImpl, LocalImplLister,
+    LocalImplListerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent, SourceTextReader,
+    SourceTextReaderComponent, SpanTypeProviderComponent, TyTypeProviderComponent,
 };
 use cgp::prelude::*;
 
@@ -38,6 +38,12 @@ pub struct PlacedImpl {
 pub struct CheckCx {
     /// The impl of the check, which stands at [`ENTRY`].
     pub check: CheckImpl<CheckCx>,
+    /// Whether a check macro of CGP's wrote that impl.
+    pub is_check_of_table: bool,
+    /// The checks that stand at [`ENTRY`] after it.
+    pub beside: Vec<PlacedImpl>,
+    /// The components, by their keys.
+    pub keys: Vec<&'static str>,
     /// The components that take parameters, by their keys.
     pub parameterized: Vec<&'static str>,
     /// The parameters that the context can use the component of the check at.
@@ -82,6 +88,9 @@ pub fn unit_check(passing: &[&'static str]) -> CheckCx {
             form: Some(CheckForm::CheckComponents),
             times: 2,
         },
+        is_check_of_table: true,
+        beside: Vec::new(),
+        keys: vec!["shop::ShowerComponent"],
         parameterized: vec!["shop::ShowerComponent"],
         passing: passing.to_vec(),
         entry_text: Some("ShowerComponent"),
@@ -93,11 +102,37 @@ pub fn unit_check(passing: &[&'static str]) -> CheckCx {
 pub struct AnswerFromProgram;
 
 #[cgp_impl(AnswerFromProgram)]
-#[use_type(HasSpanType.{Span = &'static str}, HasCheckImplType.{open CheckImpl})]
+#[use_type(
+    HasSpanType.{Span = &'static str},
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = &'static str},
+    HasCheckImplType.{open CheckImpl},
+)]
 impl CheckImplFinder {
-    fn check_impls_at(&self, #[implicit] check: &CheckImpl, span: Span) -> Vec<CheckImpl> {
-        let is_there = span == ENTRY;
-        is_there.then(|| check.clone()).into_iter().collect()
+    fn check_impls_at(
+        &self,
+        #[implicit] check: &CheckImpl,
+        #[implicit] beside: &Vec<PlacedImpl>,
+        span: Span,
+    ) -> Vec<CheckImpl> {
+        if span != ENTRY {
+            return Vec::new();
+        }
+        let beside = beside.iter().filter_map(|placed| placed.check.clone());
+        [check.clone()].into_iter().chain(beside).collect()
+    }
+}
+
+/// The provider trait of a component is named by its key.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
+impl KeyedTraitFinder {
+    fn provider_trait_keyed_by(
+        &self,
+        #[implicit] keys: &Vec<&'static str>,
+        key: Ty,
+    ) -> Option<DefId> {
+        keys.contains(&key).then_some(key)
     }
 }
 
@@ -196,11 +231,19 @@ impl CheckImplReader {
 }
 
 #[cgp_impl(AnswerFromProgram)]
-#[use_type(HasDefIdType.{DefId = &'static str})]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasCheckImplType.{open CheckImpl})]
 impl TableCheckRecognizer {
-    fn is_table_check(&self, #[implicit] placed: &Vec<PlacedImpl>, impl_did: DefId) -> bool {
-        let mut named = placed.iter().filter(|found| found.impl_did == impl_did);
-        named.any(|found| found.is_of_table)
+    fn is_table_check(
+        &self,
+        #[implicit] check: &CheckImpl,
+        #[implicit] is_check_of_table: &bool,
+        #[implicit] beside: &Vec<PlacedImpl>,
+        #[implicit] placed: &Vec<PlacedImpl>,
+        impl_did: DefId,
+    ) -> bool {
+        let mut named = placed.iter().chain(beside);
+        (check.impl_did == impl_did && *is_check_of_table)
+            || named.any(|found| found.impl_did == impl_did && found.is_of_table)
     }
 }
 
@@ -220,6 +263,7 @@ delegate_components! {
         SpanTypeProviderComponent: UseType<&'static str>,
         [
             CheckImplFinderComponent,
+            KeyedTraitFinderComponent,
             ParameterizedComponentRecognizerComponent,
             PassingParamsListerComponent,
             OwnNameTyPrinterComponent,

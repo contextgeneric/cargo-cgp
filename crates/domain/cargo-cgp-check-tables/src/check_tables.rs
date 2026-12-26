@@ -5,7 +5,9 @@
 use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cgp::prelude::*;
 
-use crate::code::{CHECK_AT_UNIT_PARAMETERS, DUPLICATE_CHECK, DUPLICATE_CHECK_TRAIT};
+use crate::code::{
+    CHECK_AT_UNIT_PARAMETERS, CHECK_OF_NON_COMPONENT, DUPLICATE_CHECK, DUPLICATE_CHECK_TRAIT,
+};
 
 /// The label on the first of two check tables whose check traits share a name.
 const FIRST_CHECK_TABLE_LABEL: &str = "the first table";
@@ -23,6 +25,8 @@ pub enum CheckMistake {
     DuplicateCheckTrait(DuplicateCheckTrait),
     /// `[CGP-E060]`: an entry names no parameters for a component that takes some.
     CheckAtUnitParameters(CheckAtUnitParameters),
+    /// `[CGP-E062]`: an entry names a type that is no component's key.
+    CheckOfNonComponent(CheckOfNonComponent),
 }
 
 /// One `check_components!` table checks `entry` (a component, with its parameters when the entry
@@ -66,6 +70,15 @@ pub struct CheckAtUnitParameters {
     pub parameters: Vec<String>,
     /// The macro the entry is written in.
     pub form: CheckForm,
+}
+
+/// A check entry on `context` names the type `key`, which is no component's key.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CheckOfNonComponent {
+    /// The context the entry checks.
+    pub context: String,
+    /// The type in the place of the key, by its own name.
+    pub key: String,
 }
 
 /// The macro a check entry is written in, which decides how its parameters are written.
@@ -188,6 +201,17 @@ pub fn check_at_unit_parameters_help(mistake: &CheckAtUnitParameters) -> String 
     format!("check it at the parameters its provider implements: `{check}`")
 }
 
+/// The header that replaces the compiler's message for an entry that names no component.
+pub fn plan_check_of_non_component(mistake: &CheckOfNonComponent) -> String {
+    let CheckOfNonComponent { context, key } = mistake;
+    format!("[{CHECK_OF_NON_COMPONENT}] the check of `{key}` on `{context}` names no component")
+}
+
+/// The `help` naming the fix for an entry that names no component.
+pub fn check_of_non_component_help() -> String {
+    "name the key that `#[cgp_component]` defines, such as `GreeterComponent`".to_owned()
+}
+
 /// The two check tables of a [`DuplicateCheckTrait`], each named by its macro:
 /// "two `check_components!` tables" for one macro, and "a `check_components!` table and a
 /// `delegate_and_check_components!` table", in written order, for two.
@@ -255,6 +279,23 @@ impl ClassPlanner<CheckAtUnitParameters> {
     fn span_policy(&self, _class: &CheckAtUnitParameters) -> SpanPolicy {
         // rustc's suggestion to add a `where` clause to a check entry is not the fix; the caret
         // stays on the entry alone.
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a check entry that names a type which is no component's key (`[CGP-E062]`).
+#[cgp_impl(new PlanCheckOfNonComponent)]
+impl ClassPlanner<CheckOfNonComponent> {
+    fn plan_class(&self, class: &CheckOfNonComponent) -> ClassPlan {
+        ClassPlan {
+            header: plan_check_of_non_component(class),
+            notes: Vec::new(),
+            helps: vec![check_of_non_component_help()],
+        }
+    }
+
+    fn span_policy(&self, _class: &CheckOfNonComponent) -> SpanPolicy {
+        // rustc's labels name the generated check trait, so the caret on the entry stays alone.
         SpanPolicy::Primary
     }
 }

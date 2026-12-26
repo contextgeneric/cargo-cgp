@@ -17,8 +17,9 @@ use cargo_cgp_cause::{
     UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_check_tables::{
-    CheckAtUnitParameters, CheckMistake, DuplicateCheck, DuplicateCheckTrait,
-    PlanCheckAtUnitParameters, PlanDuplicateCheck, PlanDuplicateCheckTrait,
+    CheckAtUnitParameters, CheckMistake, CheckOfNonComponent, DuplicateCheck, DuplicateCheckTrait,
+    PlanCheckAtUnitParameters, PlanCheckOfNonComponent, PlanDuplicateCheck,
+    PlanDuplicateCheckTrait,
 };
 use cargo_cgp_data::{
     DataTraitUnimplemented, DescribeDataTraitUnimplemented, DescribeFieldAlreadySet,
@@ -368,6 +369,7 @@ delegate_components! {
         @ClassPlannerComponent.DuplicateCheck: PlanDuplicateCheck,
         @ClassPlannerComponent.DuplicateCheckTrait: PlanDuplicateCheckTrait,
         @ClassPlannerComponent.CheckAtUnitParameters: PlanCheckAtUnitParameters,
+        @ClassPlannerComponent.CheckOfNonComponent: PlanCheckOfNonComponent,
         @ClassPlannerComponent.LoopKeyWithoutVariable: PlanLoopKeyWithoutVariable,
         @ClassPlannerComponent.GenericDefaultImpl: PlanGenericDefaultImpl,
         @ClassPlannerComponent.EntryParametersNotInKey: PlanEntryParametersNotInKey,

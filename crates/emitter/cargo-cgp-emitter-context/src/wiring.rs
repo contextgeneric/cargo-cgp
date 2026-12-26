@@ -11,8 +11,8 @@ use cargo_cgp_cause::{
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_check_tables::{
-    CheckAtUnitParametersStage, CheckMacroReaderComponent, DuplicateCheckStage,
-    DuplicateCheckTraitStage,
+    CheckAtUnitParametersStage, CheckMacroReaderComponent, CheckOfNonComponentStage,
+    DuplicateCheckStage, DuplicateCheckTraitStage,
 };
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
@@ -106,6 +106,7 @@ delegate_components! {
             DuplicateCheckStage,
             DuplicateCheckTraitStage,
             CheckAtUnitParametersStage,
+            CheckOfNonComponentStage,
             LoopKeyStage,
             GenericDefaultImplStage,
             EntryParametersStage,

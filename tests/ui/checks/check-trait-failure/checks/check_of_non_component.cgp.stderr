@@ -1,23 +1,9 @@
-error[E0277]: the trait bound `App: CanUseComponent<NotAKey>` is not satisfied
-  --> src/main.rs:23:9
+error[E0277]: [CGP-E062] the check of `NotAKey` on `App` names no component
+  --> src/main.rs:21:9
    |
-23 |         NotAKey,
-   |         ^^^^^^^ unsatisfied trait bound
+21 |         NotAKey,
+   |         ^^^^^^^
    |
-help: the trait `CanUseComponent<NotAKey>` is not implemented for `App`
-  --> src/main.rs:18:1
-   |
-18 | pub struct App;
-   | ^^^^^^^^^^^^^^
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:21:1
-   |
-21 | / check_components! {
-22 | |     App {
-23 | |         NotAKey,
-24 | |     }
-25 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
 
 For more information about this error, try `rustc --explain E0277`.

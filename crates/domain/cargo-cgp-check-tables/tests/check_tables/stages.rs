@@ -5,8 +5,9 @@ use std::cell::Cell;
 
 use cargo_cgp_check_tables::{
     CheckAtUnitParameters, CheckAtUnitParametersStage, CheckForm, CheckMacroReader,
-    CheckMacroReaderComponent, CheckMistake, DuplicateCheck, DuplicateCheckStage,
-    DuplicateCheckTrait, DuplicateCheckTraitStage, PlanCheckAtUnitParameters, PlanDuplicateCheck,
+    CheckMacroReaderComponent, CheckMistake, CheckOfNonComponent, CheckOfNonComponentStage,
+    DuplicateCheck, DuplicateCheckStage, DuplicateCheckTrait, DuplicateCheckTraitStage,
+    PlanCheckAtUnitParameters, PlanCheckOfNonComponent, PlanDuplicateCheck,
     PlanDuplicateCheckTrait,
 };
 use cargo_cgp_claim::{Claim, FirstTake};
@@ -34,6 +35,8 @@ const WIRED: &str = "delegate_and_check_components!";
 struct TestEmitter {
     /// The macro whose table lists an entry twice.
     repeated_in: CheckForm,
+    /// The components of the program, by their keys.
+    keys: Vec<&'static str>,
     reported_check_mistakes: Vec<CheckMistake>,
     built: Cell<usize>,
 }
@@ -50,6 +53,8 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
         later.check.as_mut().expect("a check").form = Some(self.repeated_in.clone());
         CheckCx {
             placed: vec![later],
+            keys: self.keys.clone(),
+            parameterized: self.keys.clone(),
             ..unit_check(&["String"])
         }
     }
@@ -85,11 +90,13 @@ delegate_components! {
             DuplicateCheckStage,
             DuplicateCheckTraitStage,
             CheckAtUnitParametersStage,
+            CheckOfNonComponentStage,
         ]>,
 
         @ClassPlannerComponent.DuplicateCheck: PlanDuplicateCheck,
         @ClassPlannerComponent.DuplicateCheckTrait: PlanDuplicateCheckTrait,
         @ClassPlannerComponent.CheckAtUnitParameters: PlanCheckAtUnitParameters,
+        @ClassPlannerComponent.CheckOfNonComponent: PlanCheckOfNonComponent,
         @ClassPlannerComponent.CheckMistake: UseDispatch,
     }
 }
@@ -98,6 +105,7 @@ delegate_components! {
 fn emitter() -> TestEmitter {
     TestEmitter {
         repeated_in: CheckForm::CheckComponents,
+        keys: vec!["shop::ShowerComponent"],
         reported_check_mistakes: Vec::new(),
         built: Cell::new(0),
     }
@@ -269,6 +277,25 @@ fn a_check_without_parameters_is_reported() {
     assert_eq!(span, SpanPolicy::Primary);
 }
 
+// Property: a failed check of a type that is no component's key is reported over the caret alone,
+//   once for all the errors of its entry.
+// Relies on: the decision's tests in `non_component_decision.rs`, and the wording's in
+//   `wording.rs`.
+#[test]
+fn a_check_of_no_component_is_reported() {
+    let mut emitter = emitter();
+    emitter.keys.clear();
+    let claim = emitter.run_stage(Some(()), &failed_check());
+    let (header, span) = reshaped(claim).expect("the stage reshapes the error");
+    assert_eq!(
+        header,
+        "[CGP-E062] the check of `ShowerComponent` on `App` names no component"
+    );
+    assert_eq!(span, SpanPolicy::Primary);
+    let claim = emitter.run_stage(Some(()), &failed_check());
+    assert_eq!(claim, Some(Claim::Drop));
+}
+
 // Property: a diagnostic without the code, a caret, or a handle is left, and no fact is asked about
 //   it. One whose caret is on no check is left too.
 // Concern: a fact may query the compiler, which panics or blocks while an early diagnostic is
@@ -340,7 +367,8 @@ fn a_failure_outside_the_gate_asks_no_fact() {
                 caret: Some("a call"),
                 ..failed_check()
             },
-            1,
+            // Each of the two stages that read this code builds one.
+            2,
             "no check",
         ),
     ] {

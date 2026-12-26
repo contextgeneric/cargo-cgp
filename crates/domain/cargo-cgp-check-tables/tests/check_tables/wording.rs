@@ -5,9 +5,10 @@
 //! error lands on.
 
 use cargo_cgp_check_tables::{
-    CheckAtUnitParameters, CheckForm, CheckTraitName, DuplicateCheck, DuplicateCheckTrait,
-    check_at_unit_parameters_help, duplicate_check_help, duplicate_check_trait_help,
-    plan_check_at_unit_parameters, plan_duplicate_check, plan_duplicate_check_trait,
+    CheckAtUnitParameters, CheckForm, CheckOfNonComponent, CheckTraitName, DuplicateCheck,
+    DuplicateCheckTrait, check_at_unit_parameters_help, check_of_non_component_help,
+    duplicate_check_help, duplicate_check_trait_help, plan_check_at_unit_parameters,
+    plan_check_of_non_component, plan_duplicate_check, plan_duplicate_check_trait,
 };
 
 #[test]
@@ -147,5 +148,21 @@ fn a_check_at_unit_parameters_names_the_parameters_to_check() {
             &["Rectangle", "Circle"],
         )),
         "check it at the parameters its provider implements: `#[check_params(Rectangle, Circle)]`",
+    );
+}
+
+#[test]
+fn a_check_of_no_component_asks_for_a_key() {
+    let mistake = CheckOfNonComponent {
+        context: "App".to_owned(),
+        key: "NotAKey".to_owned(),
+    };
+    assert_eq!(
+        plan_check_of_non_component(&mistake),
+        "[CGP-E062] the check of `NotAKey` on `App` names no component",
+    );
+    assert_eq!(
+        check_of_non_component_help(),
+        "name the key that `#[cgp_component]` defines, such as `GreeterComponent`",
     );
 }

@@ -13,6 +13,9 @@ pub const DUPLICATE_CHECK_TRAIT: &str = "CGP-E016";
 /// component at the unit parameters `()`. The Rust code stays `E0277`.
 pub const CHECK_AT_UNIT_PARAMETERS: &str = "CGP-E060";
 
+/// `CGP-E062`: a check entry names a type that is no component's key. The Rust code stays `E0277`.
+pub const CHECK_OF_NON_COMPONENT: &str = "CGP-E062";
+
 // `CGP-E061` is reserved and unused: `#[cgp_auto_dispatch]` names each method's walk after its
 // trait and the method, so two dispatch traits in one module may share a method name. Do not
 // reuse the code.

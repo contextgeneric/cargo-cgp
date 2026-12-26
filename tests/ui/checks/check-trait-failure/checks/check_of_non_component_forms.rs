@@ -2,15 +2,13 @@
 //!
 //! `App` checks `NotAKey` at two parameters, and `Shop` its own type parameter, under a macro that
 //! is imported by another name. `Mall` wires and checks `NotAKey` in one table. `Kiosk` checks the
-//! provider `GreetHello` in place of the key that it is wired under. rustc's `E0277`s stay, which
-//! name the generated bounds.
+//! provider `GreetHello` in place of the key that it is wired under. The tool reports each entry
+//! once, by the type that stands in the place of the key.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E062
 
 use cgp::prelude::*;
 use cgp::prelude::check_components as confirm;
