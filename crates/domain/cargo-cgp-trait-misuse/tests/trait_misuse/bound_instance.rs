@@ -198,3 +198,23 @@ fn a_type_is_an_instance_by_the_rules_of_a_bound() {
         assert_eq!(found, is_instance, "`{ty}` of `{general}`");
     }
 }
+
+// Property: two types that differ in a character, as those of two `Symbol!`s do, are no instances
+//   of one another.
+// Concern: a character begins with a quote, as a lifetime does, and lifetimes are not compared.
+// Handled: a character ends with a quote too.
+#[test]
+fn a_character_is_no_lifetime() {
+    let symbol =
+        |a: char, b: char| format!("Get<Symbol<2, Chars<'{a}', Chars<'{b}', Nil>>>, &'_ T>");
+    let general = symbol('a', 'b');
+    assert!(is_instance_of_type(&symbol('a', 'b'), &general, &params()));
+    for (a, b) in [('c', 'b'), ('a', 'c'), ('\'', 'b')] {
+        let other = symbol(a, b);
+        assert!(
+            !is_instance_of_type(&other, &general, &params()),
+            "`{other}`"
+        );
+    }
+    assert!(is_instance_of_type("Life<'a>", "Life<'_>", &[]));
+}

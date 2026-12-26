@@ -1,13 +1,13 @@
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:37:13
+  --> src/main.rs:39:13
    |
-37 |     log_info!(seller = seller, id = 1_u32, shop = shop, buyer = buyer; "sale");
+39 |     log_info!(seller = seller, id = 1_u32, shop = shop, buyer = buyer; "sale");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:16:1
+  --> src/main.rs:18:1
    |
-16 | pub struct User;
+18 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -24,15 +24,15 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `Shop: LogValue` is not satisfied
-  --> src/main.rs:37:13
+  --> src/main.rs:39:13
    |
-37 |     log_info!(seller = seller, id = 1_u32, shop = shop, buyer = buyer; "sale");
+39 |     log_info!(seller = seller, id = 1_u32, shop = shop, buyer = buyer; "sale");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `Shop`
-  --> src/main.rs:19:1
+  --> src/main.rs:21:1
    |
-19 | pub struct Shop;
+21 | pub struct Shop;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -49,9 +49,9 @@ help: the trait `LogValue` is not implemented for `Shop`
    = note: required for the cast from `&&Shop` to `&dyn LogValue`
 
 error[E0277]: the trait bound `<__Context__ as HasOwnerType>::Owner: LogValue` is not satisfied
-  --> src/main.rs:44:13
+  --> src/main.rs:46:13
    |
-44 |     log_info!(old = old, new = new; "owner");
+46 |     log_info!(old = old, new = new; "owner");
    |             ^ the trait `LogValue` is not implemented for `<__Context__ as HasOwnerType>::Owner`
    |
    = note: required for `&<__Context__ as HasOwnerType>::Owner` to implement `LogValue`
@@ -59,13 +59,13 @@ error[E0277]: the trait bound `<__Context__ as HasOwnerType>::Owner: LogValue` i
    = note: required for the cast from `&&<__Context__ as HasOwnerType>::Owner` to `&dyn LogValue`
 help: consider further restricting the associated type
    |
-43 | pub fn log_abstract_pair(&self, old: &Owner, new: &Owner) where <__Context__ as HasOwnerType>::Owner: LogValue {
+45 | pub fn log_abstract_pair(&self, old: &Owner, new: &Owner) where <__Context__ as HasOwnerType>::Owner: LogValue {
    |                                                           ++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0277]: the trait bound `T: LogValue` is not satisfied
-  --> src/main.rs:50:13
+  --> src/main.rs:52:13
    |
-50 |     log_info!(first = first, second = second, third = third; "generic");
+52 |     log_info!(first = first, second = second, third = third; "generic");
    |             ^ the trait `LogValue` is not implemented for `T`
    |
    = note: required for `&T` to implement `LogValue`
@@ -73,13 +73,13 @@ error[E0277]: the trait bound `T: LogValue` is not satisfied
    = note: required for the cast from `&&T` to `&dyn LogValue`
 help: consider further restricting type parameter `T` with trait `LogValue`
    |
-47 | #[cgp_fn], T: cgp::macro_prelude::LogValue
+49 | #[cgp_fn], T: cgp::macro_prelude::LogValue
    |          +++++++++++++++++++++++++++++++++
 
 error[E0277]: the trait bound `U: LogValue` is not satisfied
-  --> src/main.rs:50:13
+  --> src/main.rs:52:13
    |
-50 |     log_info!(first = first, second = second, third = third; "generic");
+52 |     log_info!(first = first, second = second, third = third; "generic");
    |             ^ the trait `LogValue` is not implemented for `U`
    |
    = note: required for `&U` to implement `LogValue`
@@ -87,19 +87,19 @@ error[E0277]: the trait bound `U: LogValue` is not satisfied
    = note: required for the cast from `&&U` to `&dyn LogValue`
 help: consider further restricting type parameter `U` with trait `LogValue`
    |
-47 | #[cgp_fn], U: cgp::macro_prelude::LogValue
+49 | #[cgp_fn], U: cgp::macro_prelude::LogValue
    |          +++++++++++++++++++++++++++++++++
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:56:13
+  --> src/main.rs:58:13
    |
-56 |     log_info!(user = user, old = old; "same name");
+58 |     log_info!(user = user, old = old; "same name");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:16:1
+  --> src/main.rs:18:1
    |
-16 | pub struct User;
+18 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -116,15 +116,15 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `archive::User: LogValue` is not satisfied
-  --> src/main.rs:56:13
+  --> src/main.rs:58:13
    |
-56 |     log_info!(user = user, old = old; "same name");
+58 |     log_info!(user = user, old = old; "same name");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `archive::User`
-  --> src/main.rs:23:5
+  --> src/main.rs:25:5
    |
-23 |     pub struct User;
+25 |     pub struct User;
    |     ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -141,15 +141,15 @@ help: the trait `LogValue` is not implemented for `archive::User`
    = note: required for the cast from `&&archive::User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `Name<'_>: LogValue` is not satisfied
-  --> src/main.rs:62:13
+  --> src/main.rs:64:13
    |
-62 |     log_info!(name = name, nick = nick; "borrowed");
+64 |     log_info!(name = name, nick = nick; "borrowed");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `Name<'_>`
-  --> src/main.rs:27:1
+  --> src/main.rs:29:1
    |
-27 | pub struct Name<'a>(pub &'a str);
+29 | pub struct Name<'a>(pub &'a str);
    | ^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -166,9 +166,9 @@ help: the trait `LogValue` is not implemented for `Name<'_>`
    = note: required for the cast from `&&Name<'_>` to `&dyn LogValue`
 
 error[E0277]: the trait bound `Option<&str>: LogValue` is not satisfied in `Option<&str>`
-   --> src/main.rs:62:13
+   --> src/main.rs:64:13
     |
- 62 |     log_info!(name = name, nick = nick; "borrowed");
+ 64 |     log_info!(name = name, nick = nick; "borrowed");
     |             ^ within `Option<&str>`, the trait `LogValue` is not implemented for `Option<&str>`
     |
     = help: the following other types implement trait `LogValue`:
@@ -189,15 +189,15 @@ note: required because it appears within the type `Option<&str>`
     = note: required for the cast from `&Option<&str>` to `&dyn LogValue`
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied in `User`
-  --> src/main.rs:68:13
+  --> src/main.rs:70:13
    |
-68 |     log_info!(first = first, second = second; "owned");
+70 |     log_info!(first = first, second = second; "owned");
    |             ^ unsatisfied trait bound
    |
 help: within `User`, the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:16:1
+  --> src/main.rs:18:1
    |
-16 | pub struct User;
+18 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -210,22 +210,22 @@ help: within `User`, the trait `LogValue` is not implemented for `User`
              Box<T>
            and 33 others
 note: required because it appears within the type `User`
-  --> src/main.rs:16:12
+  --> src/main.rs:18:12
    |
-16 | pub struct User;
+18 | pub struct User;
    |            ^^^^
    = note: required for the cast from `&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `Shop: LogValue` is not satisfied
-  --> src/main.rs:74:13
+  --> src/main.rs:76:13
    |
-74 |     log_info!(?user, shop = shop; "shorthand");
+76 |     log_info!(?user, shop = shop; "shorthand");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `Shop`
-  --> src/main.rs:19:1
+  --> src/main.rs:21:1
    |
-19 | pub struct Shop;
+21 | pub struct Shop;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -240,5 +240,53 @@ help: the trait `LogValue` is not implemented for `Shop`
    = note: required for `&Shop` to implement `LogValue`
    = note: required because it appears within the type `&Shop`
    = note: required for the cast from `&&Shop` to `&dyn LogValue`
+
+error[E0277]: the trait bound `PhantomData<Symbol<4, Chars<..>>>: LogValue` is not satisfied in `PhantomData<Symbol<4, Chars<..>>>`
+   --> src/main.rs:82:13
+    |
+ 82 |     log_info!(city = city, name = name; "tags");
+    |             ^ unsatisfied trait bound
+    |
+    = help: within `PhantomData<Symbol<4, Chars<..>>>`, the trait `LogValue` is not implemented for `PhantomData<Symbol<4, Chars<..>>>`
+    = help: the following other types implement trait `LogValue`:
+              &T
+              &mut T
+              (dyn std::error::Error + 'static)
+              (dyn std::error::Error + Send + 'static)
+              (dyn std::error::Error + Send + Sync + 'static)
+              (dyn std::error::Error + Sync + 'static)
+              Arguments<'_>
+              Box<T>
+            and 33 others
+note: required because it appears within the type `PhantomData<Symbol<4, Chars<..>>>`
+   --> $SYSROOT/lib/rustlib/src/rust/library/core/src/marker.rs:812:12
+    |
+812 | pub struct PhantomData<T: PointeeSized>;
+    |            ^^^^^^^^^^^
+    = note: required for the cast from `&PhantomData<Symbol<4, Chars<..>>>` to `&dyn LogValue`
+
+error[E0277]: the trait bound `PhantomData<Symbol<4, Chars<..>>>: LogValue` is not satisfied in `PhantomData<Symbol<4, Chars<..>>>`
+   --> src/main.rs:82:13
+    |
+ 82 |     log_info!(city = city, name = name; "tags");
+    |             ^ unsatisfied trait bound
+    |
+    = help: within `PhantomData<Symbol<4, Chars<..>>>`, the trait `LogValue` is not implemented for `PhantomData<Symbol<4, Chars<..>>>`
+    = help: the following other types implement trait `LogValue`:
+              &T
+              &mut T
+              (dyn std::error::Error + 'static)
+              (dyn std::error::Error + Send + 'static)
+              (dyn std::error::Error + Send + Sync + 'static)
+              (dyn std::error::Error + Sync + 'static)
+              Arguments<'_>
+              Box<T>
+            and 33 others
+note: required because it appears within the type `PhantomData<Symbol<4, Chars<..>>>`
+   --> $SYSROOT/lib/rustlib/src/rust/library/core/src/marker.rs:812:12
+    |
+812 | pub struct PhantomData<T: PointeeSized>;
+    |            ^^^^^^^^^^^
+    = note: required for the cast from `&PhantomData<Symbol<4, Chars<..>>>` to `&dyn LogValue`
 
 For more information about this error, try `rustc --explain E0277`.

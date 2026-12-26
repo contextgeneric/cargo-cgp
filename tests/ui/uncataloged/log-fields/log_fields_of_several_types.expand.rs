@@ -10,6 +10,7 @@
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
+use core::marker::PhantomData;
 use cgp::prelude::*;
 pub struct User;
 #[automatically_derived]
@@ -151,7 +152,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                37u32,
+                39u32,
             );
             const __CGP_LOG_KEYS: &[&str; 4] = &["seller", "id", "shop", "buyer"];
             if <Self as CanFilterLog<
@@ -210,7 +211,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                44u32,
+                46u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["old", "new"];
             if <Self as CanFilterLog<
@@ -256,7 +257,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                50u32,
+                52u32,
             );
             const __CGP_LOG_KEYS: &[&str; 3] = &["first", "second", "third"];
             if <Self as CanFilterLog<
@@ -304,7 +305,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                56u32,
+                58u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["user", "old"];
             if <Self as CanFilterLog<
@@ -350,7 +351,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                62u32,
+                64u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["name", "nick"];
             if <Self as CanFilterLog<
@@ -396,7 +397,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                68u32,
+                70u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["first", "second"];
             if <Self as CanFilterLog<
@@ -442,7 +443,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                74u32,
+                76u32,
             );
             const __CGP_LOG_KEYS: &[&str; 2] = &["user", "shop"];
             if <Self as CanFilterLog<
@@ -463,6 +464,60 @@ where
                             __CGP_LOG_KEYS,
                             &[
                                 &LogDebug(__cgp_log_value_0) as &dyn LogValue,
+                                __cgp_log_value_1 as &dyn LogValue,
+                            ],
+                        ),
+                    },
+                );
+            }
+        };
+    }
+}
+///The trait for the `log_tags` operation.
+pub trait LogTags {
+    ///The `log_tags` operation.
+    fn log_tags(
+        &self,
+        city: PhantomData<Symbol!("city")>,
+        name: PhantomData<Symbol!("name")>,
+    );
+}
+impl<__Context__> LogTags for __Context__
+where
+    Self: CanFilterLog<LevelInfo>
+        + for<'__log> CanLogWithContext<LevelInfo, LogEvent<'__log>>,
+{
+    fn log_tags(
+        &self,
+        city: PhantomData<Symbol!("city")>,
+        name: PhantomData<Symbol!("name")>,
+    ) {
+        {
+            static __CGP_LOG_SITE: LogSite = LogSite::new(
+                "ui",
+                "ui",
+                "src/main.rs",
+                82u32,
+            );
+            const __CGP_LOG_KEYS: &[&str; 2] = &["city", "name"];
+            if <Self as CanFilterLog<
+                LevelInfo,
+            >>::log_enabled(&LevelInfo, &__CGP_LOG_SITE, __CGP_LOG_KEYS) {
+                let __cgp_log_value_0 = &(city);
+                let __cgp_log_value_1 = &(name);
+                <Self as CanLogWithContext<
+                    LevelInfo,
+                    LogEvent<'_>,
+                >>::log_with_context(
+                    ::core::borrow::Borrow::<Self>::borrow(&self),
+                    LevelInfo,
+                    LogEvent {
+                        site: &__CGP_LOG_SITE,
+                        message: format_args!("tags"),
+                        fields: LogFields::new(
+                            __CGP_LOG_KEYS,
+                            &[
+                                __cgp_log_value_0 as &dyn LogValue,
                                 __cgp_log_value_1 as &dyn LogValue,
                             ],
                         ),

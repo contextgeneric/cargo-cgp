@@ -10,6 +10,8 @@
 //@quality: acceptable
 //@codes: CGP-E083
 
+use core::marker::PhantomData;
+
 use cgp::prelude::*;
 
 #[derive(Debug)]
@@ -72,6 +74,12 @@ pub fn log_owned_beside_borrowed(&self, first: User, second: &User) {
 #[handle_log]
 pub fn log_in_shorthand(&self, user: &User, shop: &Shop) {
     log_info!(?user, shop = shop; "shorthand");
+}
+
+#[cgp_fn]
+#[handle_log]
+pub fn log_tags(&self, city: PhantomData<Symbol!("city")>, name: PhantomData<Symbol!("name")>) {
+    log_info!(city = city, name = name; "tags");
 }
 
 fn main() {}

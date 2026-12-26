@@ -1,89 +1,105 @@
 error[E0277]: [CGP-E083] the log field `shop` has the type `Shop`, which is not a `LogValue`
-  --> src/main.rs:37:13
+  --> src/main.rs:39:13
    |
-37 |     log_info!(seller = seller, id = 1_u32, shop = shop, buyer = buyer; "sale");
+39 |     log_info!(seller = seller, id = 1_u32, shop = shop, buyer = buyer; "sale");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?shop`
 
 error[E0277]: [CGP-E083] the log fields `seller` and `buyer` have the type `User`, which is not a `LogValue`
-  --> src/main.rs:37:13
+  --> src/main.rs:39:13
    |
-37 |     log_info!(seller = seller, id = 1_u32, shop = shop, buyer = buyer; "sale");
+39 |     log_info!(seller = seller, id = 1_u32, shop = shop, buyer = buyer; "sale");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log them through `Debug`, as `?seller` and `?buyer`
 
 error[E0277]: [CGP-E083] the log fields `old` and `new` have the abstract type `Owner`, which `log_abstract_pair` does not bound by `LogValue`
-  --> src/main.rs:44:13
+  --> src/main.rs:46:13
    |
-44 |     log_info!(old = old, new = new; "owner");
+46 |     log_info!(old = old, new = new; "owner");
    |             ^
    |
    = help: bound it, as `#[uses(HasOwnerType<Owner: LogValue>)]` with `use cgp::core::log::LogValue;`, or as `#[uses(HasOwnerType<Owner: core::fmt::Debug>)]` and log them as `?old` and `?new`
 
 error[E0277]: [CGP-E083] the log field `second` has the generic type `U`, which `log_generic_pair` does not bound by `LogValue`
-  --> src/main.rs:50:13
+  --> src/main.rs:52:13
    |
-50 |     log_info!(first = first, second = second, third = third; "generic");
+52 |     log_info!(first = first, second = second, third = third; "generic");
    |             ^
    |
    = help: bound it, as `U: LogValue` with `use cgp::core::log::LogValue;`, or as `U: core::fmt::Debug` and log it as `?second`
 
 error[E0277]: [CGP-E083] the log fields `first` and `third` have the generic type `T`, which `log_generic_pair` does not bound by `LogValue`
-  --> src/main.rs:50:13
+  --> src/main.rs:52:13
    |
-50 |     log_info!(first = first, second = second, third = third; "generic");
+52 |     log_info!(first = first, second = second, third = third; "generic");
    |             ^
    |
    = help: bound it, as `T: LogValue` with `use cgp::core::log::LogValue;`, or as `T: core::fmt::Debug` and log them as `?first` and `?third`
 
 error[E0277]: [CGP-E083] the log field `old` has the type `archive::User`, which is not a `LogValue`
-  --> src/main.rs:56:13
+  --> src/main.rs:58:13
    |
-56 |     log_info!(user = user, old = old; "same name");
+58 |     log_info!(user = user, old = old; "same name");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?old`
 
 error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
-  --> src/main.rs:56:13
+  --> src/main.rs:58:13
    |
-56 |     log_info!(user = user, old = old; "same name");
+58 |     log_info!(user = user, old = old; "same name");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
 error[E0277]: [CGP-E083] the log field `name` has the type `Name<'_>`, which is not a `LogValue`
-  --> src/main.rs:62:13
+  --> src/main.rs:64:13
    |
-62 |     log_info!(name = name, nick = nick; "borrowed");
+64 |     log_info!(name = name, nick = nick; "borrowed");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?name`
 
 error[E0277]: [CGP-E083] the log field `nick` has the type `Option<&str>`, which is not a `LogValue`
-  --> src/main.rs:62:13
+  --> src/main.rs:64:13
    |
-62 |     log_info!(name = name, nick = nick; "borrowed");
+64 |     log_info!(name = name, nick = nick; "borrowed");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?nick`
 
 error[E0277]: [CGP-E083] the log fields `first` and `second` have the type `User`, which is not a `LogValue`
-  --> src/main.rs:68:13
+  --> src/main.rs:70:13
    |
-68 |     log_info!(first = first, second = second; "owned");
+70 |     log_info!(first = first, second = second; "owned");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log them through `Debug`, as `?first` and `?second`
 
 error[E0277]: [CGP-E083] the log field `shop` has the type `Shop`, which is not a `LogValue`
-  --> src/main.rs:74:13
+  --> src/main.rs:76:13
    |
-74 |     log_info!(?user, shop = shop; "shorthand");
+76 |     log_info!(?user, shop = shop; "shorthand");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?shop`
+
+error[E0277]: [CGP-E083] the log field `city` has the type `PhantomData<Symbol!("city")>`, which is not a `LogValue`
+  --> src/main.rs:82:13
+   |
+82 |     log_info!(city = city, name = name; "tags");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?city`
+
+error[E0277]: [CGP-E083] the log field `name` has the type `PhantomData<Symbol!("name")>`, which is not a `LogValue`
+  --> src/main.rs:82:13
+   |
+82 |     log_info!(city = city, name = name; "tags");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?name`
 
 For more information about this error, try `rustc --explain E0277`.

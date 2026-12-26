@@ -54,7 +54,7 @@ impl<'a> Matcher<'a> {
     /// Whether `text` is an instance of `general`, with what the parameters stand for already.
     fn takes(&mut self, general: &'a str, text: &'a str) -> bool {
         let (general, text) = (general.trim(), text.trim());
-        if general.starts_with('\'') && text.starts_with('\'') {
+        if is_lifetime(general) && is_lifetime(text) {
             return true;
         }
         if self.is_param(general) {
@@ -104,6 +104,12 @@ impl<'a> Matcher<'a> {
     fn is_param(&self, text: &str) -> bool {
         self.params.iter().any(|param| param == text)
     }
+}
+
+/// Whether `text` is a lifetime, as `'a`, and not a character, as the `'a'` that a `Symbol!` holds.
+fn is_lifetime(text: &str) -> bool {
+    text.strip_prefix('\'')
+        .is_some_and(|name| !name.ends_with('\''))
 }
 
 /// The items of the tuple `text`, or `None` for another type.
