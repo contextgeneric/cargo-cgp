@@ -1,14 +1,12 @@
 //! A foreign type registered into a foreign namespace that has an entry for a type alone.
 //!
-//! The tool knows a namespace by an entry for a component or a path, which `TextNamespace` lacks.
-//! It takes the impl for one of an ordinary trait, and rustc's error stays.
+//! The tool knows `TextNamespace` as a namespace by the macro that wrote it, also from another
+//! crate, so the registration gets its `[CGP-E022]`.
 //!
 //! CGP error class: orphan-rule violation (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/orphan-rule.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E022
 //@aux-build: cgp-test-crate-a
 
 use cgp::prelude::*;

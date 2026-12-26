@@ -1,12 +1,10 @@
 #![feature(prelude_import)]
 //! A key wired twice in a namespace that has entries for types alone.
 //!
-//! The tool knows a namespace by an entry for a component or a path, so it takes `TableA` for an
-//! ordinary trait, and rustc's `E0119` stays.
+//! The tool knows `TableA` as a namespace by the macro that wrote it, and the `[CGP-E010]` names
+//! the key.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

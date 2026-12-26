@@ -1,13 +1,10 @@
 #![feature(prelude_import)]
 //! A `for` loop over a namespace of another crate that has an entry for a type alone.
 //!
-//! The tool knows a namespace by an entry for a component or a path, which `TextNamespace` lacks.
-//! The mistake is reported as the `[CGP-E019]` of an entry, whose help says to remove the loop's
-//! variables.
+//! The compiler keeps which macro wrote `TextNamespace` with the crate, so the tool knows it as a
+//! namespace, and the loop gets its `[CGP-E017]`.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

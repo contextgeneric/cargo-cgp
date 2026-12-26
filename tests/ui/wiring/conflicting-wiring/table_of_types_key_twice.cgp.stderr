@@ -1,9 +1,9 @@
-error[E0119]: conflicting implementations of trait `TableA<_>` for type `String`
-  --> src/main.rs:38:9
+error[E0119]: [CGP-E010] conflicting wiring: `TableA` wires type `String` twice
+  --> src/main.rs:36:9
    |
-37 |         String: ShowText,
+35 |         String: ShowText,
    |         ------ first implementation here
-38 |         String: ShowUpper,
+36 |         String: ShowUpper,
    |         ^^^^^^ conflicting implementation for `String`
 
 For more information about this error, try `rustc --explain E0119`.

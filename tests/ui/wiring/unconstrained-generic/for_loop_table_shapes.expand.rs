@@ -3,12 +3,10 @@
 //!
 //! `EmptyTable` has no entry, `RenamedTable` comes from `cgp_namespace!` under another name,
 //! `MadeTable` from a macro of the program, and `ChildTable` has a parent with an entry for a type
-//! alone. The tool knows a namespace by its entries for a component or a path, so each loop gets
-//! the `[CGP-E019]` of an entry, whose help says to remove the loop's variables.
+//! alone. The tool knows each by the definition of the macro that wrote it, so each loop gets its
+//! `[CGP-E017]`.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

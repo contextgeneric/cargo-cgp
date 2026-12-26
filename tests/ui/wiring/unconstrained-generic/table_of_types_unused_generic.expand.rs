@@ -1,12 +1,10 @@
 #![feature(prelude_import)]
 //! An unused parameter on an entry of a namespace that has entries for types alone.
 //!
-//! The tool knows a namespace by an entry for a component or a path, so it takes `TableA` for an
-//! ordinary trait, and rustc's `E0207` stays.
+//! The tool knows `TableA` as a namespace by the macro that wrote it, and the `[CGP-E019]` names
+//! the entry in it.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

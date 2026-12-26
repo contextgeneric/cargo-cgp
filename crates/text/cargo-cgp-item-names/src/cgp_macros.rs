@@ -54,3 +54,6 @@ pub const NAMESPACE_TABLE_PARAM: &str = "__Table__";
 /// `#[cgp_auto_dispatch]` generate, `__CgpDispatchWalk__{Trait}__{method}`, a contract with `cgp`'s
 /// dispatch module.
 pub const DISPATCH_WALK_PREFIX: &str = "__CgpDispatchWalk__";
+
+/// The macro that writes a namespace.
+pub const CGP_NAMESPACE_MACRO: &str = "cgp_namespace";
