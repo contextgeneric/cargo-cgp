@@ -50,19 +50,34 @@ fn a_parameter_is_bound_by_the_header_or_by_a_chain_of_bindings() {
                     .into_iter()
                     .filter(|found| !is_bound(found.index, &header, &pair, &[]))
                     .collect();
-                let unbound = unbound_params(&header, &pair, names.map(param).to_vec());
+                let unbound = unbound_params(&header, &pair, &[], names.map(param).to_vec());
                 assert_eq!(unbound, expected, "header {header:?}, bindings {pair:?}");
             }
         }
     }
 }
 
-// Property: an unbound constant is listed and a lifetime never is, in the order of the declaration.
+// Property: an unbound type or constant is listed whatever the value names, and an unbound lifetime
+//   exactly when the value names it, in the order of the declaration. A bound one never is.
 #[test]
-fn a_constant_is_listed_and_a_lifetime_is_not() {
-    let declared = ["'a", "N", "T"].map(param).to_vec();
-    assert_eq!(
-        unbound_params(&[], &[], declared),
-        ["N", "T"].map(param).to_vec()
-    );
+fn a_lifetime_is_listed_when_the_value_names_it() {
+    let names = ["'a", "N", "T"];
+    let indices = |bits: u32| -> Vec<u32> {
+        let named = names.iter().enumerate();
+        named
+            .filter(|(place, _)| bits & (1 << place) != 0)
+            .map(|(_, name)| param(name).index)
+            .collect()
+    };
+    for (header, value) in (0..64).map(|case| (indices(case % 8), indices(case / 8))) {
+        let mut expected = names.map(param).to_vec();
+        expected.retain(|found| {
+            !header.contains(&found.index) && (found.name != "'a" || value.contains(&found.index))
+        });
+        assert_eq!(
+            unbound_params(&header, &[], &value, names.map(param).to_vec()),
+            expected,
+            "header {header:?}, value {value:?}"
+        );
+    }
 }

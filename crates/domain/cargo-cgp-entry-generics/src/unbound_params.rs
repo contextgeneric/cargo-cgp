@@ -4,18 +4,20 @@ use std::collections::HashSet;
 
 use crate::{ImplParam, ParamBinding, ParamKind};
 
-/// The type and const parameters among `params`, those that an impl declares, that nothing binds,
-/// in the same order. `header` names the parameters of the impl's trait reference, and `bindings`
-/// its bounds on associated types.
+/// The parameters among `params`, those that an impl declares, that the compiler rejects because
+/// nothing binds them, in the same order. `header` names the parameters of the impl's trait
+/// reference, `bindings` its bounds on associated types, and `value` the parameters of the type
+/// that the impl gives its own associated type.
 ///
 /// Postcondition: a parameter is bound when `header` names it, or when a binding whose inputs are
-/// all bound has it among its outputs. The compiler applies the same rule before it reports an
-/// `E0207`, except that it leaves out a bound on the impl's own trait. A parameter that only such a
-/// bound names is bound here, so its error stays as the compiler wrote it. A lifetime is never
-/// listed.
+/// all bound has it among its outputs. A lifetime that nothing binds is listed only when `value`
+/// names it, since the compiler accepts any other. The compiler applies the same rules before it
+/// reports an `E0207`, except that it leaves out a bound on the impl's own trait. A parameter that
+/// only such a bound names is bound here, so its error stays as the compiler wrote it.
 pub fn unbound_params(
     header: &[u32],
     bindings: &[ParamBinding],
+    value: &[u32],
     params: Vec<ImplParam>,
 ) -> Vec<ImplParam> {
     let mut bound: HashSet<u32> = header.iter().copied().collect();
@@ -34,6 +36,7 @@ pub fn unbound_params(
     }
     params
         .into_iter()
-        .filter(|param| param.kind != ParamKind::Lifetime && !bound.contains(&param.index))
+        .filter(|param| !bound.contains(&param.index))
+        .filter(|param| param.kind != ParamKind::Lifetime || value.contains(&param.index))
         .collect()
 }

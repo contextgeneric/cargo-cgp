@@ -1,25 +1,25 @@
 error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:29:10
+  --> src/main.rs:26:10
    |
-29 |         <T> GreeterComponent => @app.greeter,
+26 |         <T> GreeterComponent => @app.greeter,
    |          ^ unconstrained type parameter
 ...
-32 | }
+29 | }
    |  - help: remove the unused type parameter `T`
 
 error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:30:10
+  --> src/main.rs:27:10
    |
-30 |         <T> PricerComponent => @app.T,
+27 |         <T> PricerComponent => @app.T,
    |          ^ unconstrained type parameter
    |
 help: use the type parameter `T` in the `PricerComponent` type and use it in the type definition
    |
-22 ~ #[cgp_component(Pricer<T>)]
-23 | pub trait CanPrice {
+19 ~ #[cgp_component(Pricer<T>)]
+20 | pub trait CanPrice {
 ...
-29 |         <T> GreeterComponent => @app.greeter,
-30 ~         <T> PricerComponent<T> => @app.T,
+26 |         <T> GreeterComponent => @app.greeter,
+27 ~         <T> PricerComponent<T> => @app.T,
    |
 
 For more information about this error, try `rustc --explain E0207`.

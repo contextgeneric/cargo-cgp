@@ -10,8 +10,8 @@ use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
 use crate::{
-    CanListNamedParams, CanListParamImpls, CanReadEntryTrait, CanReplaceParam, EntryTrait,
-    GenericDefaultImpl, HasParamImplType, ParamImpl, ParamKind,
+    CanConfirmRegistration, CanListNamedParams, CanListParamImpls, CanReadEntryTrait,
+    CanReplaceParam, EntryTrait, GenericDefaultImpl, HasParamImplType, ParamImpl, ParamKind,
 };
 
 /// The `#[default_impl]` that an `E0207` at `caret` is about, or `None` when no registration
@@ -25,12 +25,13 @@ use crate::{
 /// that is a type, which then stands in the parameter's place (`ShowWith<String>`), and only when
 /// no other parameter is left in the provider. A constant or a lifetime counts as one that the
 /// provider does not name. The answer is `None` for a key without a wording, and for an entry for
-/// every key. An entry of a namespace has the same form as a registration, so the program's own is
-/// reported on the same terms, a redirect included.
+/// every key. An entry that the program writes in a namespace has the form of a registration, and
+/// is passed as [`is_registration`](CanConfirmRegistration::is_registration) tells it.
 #[cgp_fn]
 #[uses(
     CanListParamImpls,
     CanReadEntryTrait,
+    CanConfirmRegistration,
     CanListNamedParams,
     CanReplaceParam,
     CanRecognizeNamespace,
@@ -48,6 +49,7 @@ pub fn classify_generic_default_impl(&self, caret: Span) -> Option<GenericDefaul
         // is another mistake.
         if self.entry_trait(found.trait_did) == Some(EntryTrait::Table)
             || !self.is_namespace(found.trait_did)
+            || !self.is_registration(found, &impls)
         {
             continue;
         }

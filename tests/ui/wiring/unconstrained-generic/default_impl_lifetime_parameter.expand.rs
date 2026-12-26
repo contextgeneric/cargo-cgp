@@ -4,8 +4,8 @@
 //! `ShowRef<'a>` names the lifetime, and the tool counts type parameters alone as used by the
 //! provider. So the `[CGP-E018]` asks for `ShowRef<'a>`'s impl without `'a`, and does not say to
 //! write one lifetime in its place, such as `ShowRef<'static>`, which is the fix. The entry of
-//! `ShopNamespace` gets the same message, although it registers no `#[default_impl]`. In a
-//! context's wiring such an entry keeps rustc's error, as `entry_lifetime_not_in_key` shows.
+//! `ShopNamespace` registers no `#[default_impl]`, so it gets the `[CGP-E019]` of an entry, whose
+//! help asks for one lifetime.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
 //!

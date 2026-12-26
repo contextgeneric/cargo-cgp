@@ -15,9 +15,9 @@ use cargo_cgp_check_tables::{
 };
 use cargo_cgp_dispatch_overlaps::WalkBoundRecognizerComponent;
 use cargo_cgp_entry_generics::{
-    EntryTraitReaderComponent, ImplParamListerComponent, LifetimeEraserComponent,
-    NamedParamListerComponent, OwnNameNamespaceDescriberComponent, ParamBoundListerComponent,
-    ParamImplListerComponent, ParamReplacerComponent,
+    EntryTraitReaderComponent, ImplParamListerComponent, NamedParamListerComponent,
+    OwnNameNamespaceDescriberComponent, ParamBoundListerComponent, ParamImplListerComponent,
+    ParamReplacerComponent,
 };
 use cargo_cgp_facts::MisusedDependencyRecognizerComponent;
 use cargo_cgp_getters::{CopiedReturnListerComponent, CopyCheckerComponent};
@@ -35,8 +35,8 @@ use cargo_cgp_rustc_check_tables::{
 };
 use cargo_cgp_rustc_dispatch_overlaps::ReadWalkClauses;
 use cargo_cgp_rustc_entry_generics::{
-    DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
-    ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, WalkForParams,
+    DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
+    ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
 use cargo_cgp_rustc_getters::{AskSolverForCopy, ReadCopyCallsFromHir};
 use cargo_cgp_rustc_rejected_derives::ScanLocalEnums;
@@ -112,7 +112,6 @@ delegate_components! {
         ParamReplacerComponent: InstantiateParam,
         EntryTraitReaderComponent: RecognizeEntryTraits,
         OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
-        LifetimeEraserComponent: EraseRegions,
         NameSlotListerComponent: ReadSlotsFromHir,
         OtherEntryFinderComponent: CompareEntries,
         ProviderHeaderFinderComponent: ReadHeaderFromHir,
@@ -188,7 +187,6 @@ check_components! {
         ParamReplacerComponent,
         EntryTraitReaderComponent,
         OwnNameNamespaceDescriberComponent,
-        LifetimeEraserComponent,
         NameSlotListerComponent,
         OtherEntryFinderComponent,
         ProviderHeaderFinderComponent,

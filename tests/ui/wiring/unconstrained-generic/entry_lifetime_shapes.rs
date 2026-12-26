@@ -1,15 +1,14 @@
 //! Entries whose value uses a lifetime that their key does not, beside other parameters.
 //!
 //! rustc accepts a lifetime that nothing uses, as in `Kiosk`, and rejects one that the entry's
-//! value names. The tool leaves these errors, whose suggestion adds the lifetime to the context.
-//! For `Shop` it reports the type and the constant alone, and asks for concrete types in place of
-//! both.
+//! value names. The `[CGP-E019]` lists such a lifetime with the types and constants, and its help
+//! asks for what each can be replaced by. The compiler prints a reference without its lifetime, so
+//! for `Mall` and `Park` the help points at where the entry uses it and does not quote the
+//! provider.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E019
 
 use core::marker::PhantomData;

@@ -28,8 +28,8 @@ pub enum ParamKind {
     Lifetime,
 }
 
-/// A bound on an associated type, such as `T: Table<Delegate = Provider>`, by the type and const
-/// parameters that it names, each by its [`index`](ImplParam::index).
+/// A bound on an associated type, such as `T: Table<Delegate = Provider>`, by the parameters that
+/// it names, each by its [`index`](ImplParam::index).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParamBinding {
     /// The parameters of the bounded type and of the trait's arguments.
@@ -65,8 +65,8 @@ pub mod param_impl_types {
         pub self_ty: Ty,
         /// The first type among the trait's arguments, which is the key of a context's entry.
         pub first_arg: Option<Ty>,
-        /// The type and const parameters that the trait's arguments and `self_ty` name. One that
-        /// several of them name stands there for each.
+        /// The parameters that the trait's arguments and `self_ty` name. One that several of them
+        /// name stands there for each.
         pub header_params: Vec<u32>,
         /// The parameter that was asked for.
         pub param: ImplParam,
@@ -128,8 +128,8 @@ pub trait CanListImplParams {
 #[cgp_component(NamedParamLister)]
 #[use_type(HasTyType.Ty)]
 pub trait CanListNamedParams {
-    /// The indices of the type and const parameters that `ty` names, at any depth, each once, in
-    /// the order in which `ty` first names them. The lifetimes that it names are left out.
+    /// The indices of the parameters that `ty` names, at any depth, each once, in the order in
+    /// which `ty` first names them. A lifetime that a `for<'x>` inside `ty` binds is no parameter.
     fn params_named_in(&self, ty: Ty) -> Vec<u32>;
 }
 
@@ -162,13 +162,4 @@ pub trait CanDescribeNamespaceByOwnName {
     /// `DefaultImpls1<ShowImplComponent>`. A type among the arguments prints without its path and
     /// with its lifetimes erased, also before any diagnostic printed one.
     fn describe_namespace_by_own_name(&self, impl_did: DefId) -> String;
-}
-
-/// Leaving the lifetimes out of a type.
-#[cgp_component(LifetimeEraser)]
-#[use_type(HasTyType.Ty)]
-pub trait CanEraseLifetimes {
-    /// The type `ty` with each lifetime in it erased, so that `Named<'static, T>` prints as
-    /// `Named<'_, T>`.
-    fn erase_lifetimes(&self, ty: Ty) -> Ty;
 }

@@ -1,8 +1,8 @@
 #![feature(prelude_import)]
 //! A per-entry generic beside lifetimes, one of the context and one that the provider is given.
 //!
-//! The `[CGP-E019]` names the context with its lifetime, as `Person<'a>`, and the provider with
-//! each lifetime left out, as `Named<'_, T>` for `Named<'static, T>`.
+//! The `[CGP-E019]` names the context with its lifetime, as `Person<'a>`, and the provider as the
+//! entry writes it, `Named<'static, T>`. Neither lifetime is a parameter that the key leaves out.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
 extern crate std;

@@ -16,20 +16,20 @@ mod written_key;
 pub use code::{ENTRY_PARAMETERS_NOT_IN_KEY, GENERIC_DEFAULT_IMPL, LOOP_KEY_WITHOUT_VARIABLE};
 pub use default_impl_decision::ClassifyGenericDefaultImpl;
 pub use entry_facts::{
-    CanDescribeNamespaceByOwnName, CanEraseLifetimes, CanListImplParams, CanListNamedParams,
-    CanListParamBounds, CanListParamImpls, CanReadEntryTrait, CanReplaceParam, EntryTrait,
-    EntryTraitReader, EntryTraitReaderComponent, HasParamBoundType, HasParamImplType, ImplParam,
-    ImplParamLister, ImplParamListerComponent, LifetimeEraser, LifetimeEraserComponent,
-    NamedParamLister, NamedParamListerComponent, OwnNameNamespaceDescriber,
-    OwnNameNamespaceDescriberComponent, ParamBinding, ParamBound, ParamBoundLister,
-    ParamBoundListerComponent, ParamImpl, ParamImplLister, ParamImplListerComponent, ParamKind,
-    ParamReplacer, ParamReplacerComponent,
+    CanDescribeNamespaceByOwnName, CanListImplParams, CanListNamedParams, CanListParamBounds,
+    CanListParamImpls, CanReadEntryTrait, CanReplaceParam, EntryTrait, EntryTraitReader,
+    EntryTraitReaderComponent, HasParamBoundType, HasParamImplType, ImplParam, ImplParamLister,
+    ImplParamListerComponent, NamedParamLister, NamedParamListerComponent,
+    OwnNameNamespaceDescriber, OwnNameNamespaceDescriberComponent, ParamBinding, ParamBound,
+    ParamBoundLister, ParamBoundListerComponent, ParamImpl, ParamImplLister,
+    ParamImplListerComponent, ParamKind, ParamReplacer, ParamReplacerComponent,
 };
 pub use entry_generics::{
-    EntryMistake, EntryParametersNotInKey, EntryTable, GenericDefaultImpl, LoopKeyWithoutVariable,
-    ParameterUse, PlanEntryParametersNotInKey, PlanGenericDefaultImpl, PlanLoopKeyWithoutVariable,
-    entry_parameters_not_in_key_help, generic_default_impl_help, loop_key_without_variable_help,
-    plan_entry_parameters_not_in_key, plan_generic_default_impl, plan_loop_key_without_variable,
+    EntryMistake, EntryParameter, EntryParametersNotInKey, EntryTable, GenericDefaultImpl,
+    LoopKeyWithoutVariable, ParameterUse, PlanEntryParametersNotInKey, PlanGenericDefaultImpl,
+    PlanLoopKeyWithoutVariable, entry_parameters_not_in_key_help, generic_default_impl_help,
+    loop_key_without_variable_help, plan_entry_parameters_not_in_key, plan_generic_default_impl,
+    plan_loop_key_without_variable,
 };
 pub use entry_parameters_decision::{
     CanBindLoopVariable, CanConfirmRegistration, CanReadParameterUse,

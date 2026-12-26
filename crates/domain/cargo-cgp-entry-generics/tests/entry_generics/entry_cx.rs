@@ -3,11 +3,10 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_entry_generics::{
     EntryTrait, EntryTraitReader, EntryTraitReaderComponent, HasParamBoundType, HasParamImplType,
-    ImplParam, ImplParamLister, ImplParamListerComponent, LifetimeEraser, LifetimeEraserComponent,
-    NamedParamLister, NamedParamListerComponent, OwnNameNamespaceDescriber,
-    OwnNameNamespaceDescriberComponent, ParamBinding, ParamBound, ParamBoundLister,
-    ParamBoundListerComponent, ParamImpl, ParamImplLister, ParamImplListerComponent, ParamKind,
-    ParamReplacer, ParamReplacerComponent,
+    ImplParam, ImplParamLister, ImplParamListerComponent, NamedParamLister,
+    NamedParamListerComponent, OwnNameNamespaceDescriber, OwnNameNamespaceDescriberComponent,
+    ParamBinding, ParamBound, ParamBoundLister, ParamBoundListerComponent, ParamImpl,
+    ParamImplLister, ParamImplListerComponent, ParamKind, ParamReplacer, ParamReplacerComponent,
 };
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, DelegateReader,
@@ -42,13 +41,11 @@ pub fn param(name: &str) -> ImplParam {
     }
 }
 
-/// The indices of the type and const parameters that `text` names.
+/// The indices of the parameters that `text` names.
 fn named_in(text: &str) -> Vec<u32> {
     text.split(|c: char| !c.is_alphanumeric() && c != '\'')
         .filter(|word| PARAMS.iter().any(|(known, _)| known == word))
-        .map(param)
-        .filter(|found| found.kind != ParamKind::Lifetime)
-        .map(|found| found.index)
+        .map(|name| param(name).index)
         .collect()
 }
 
@@ -308,7 +305,7 @@ impl ParamRecognizer {
     }
 
     fn holds_param(&self, ty: Ty) -> bool {
-        !named_in(ty).is_empty() || ty.contains("'a")
+        !named_in(ty).is_empty()
     }
 }
 
@@ -334,8 +331,9 @@ impl OwnNameKeyDescriber {
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasTyType.{Ty = &'static str})]
 impl OwnNameTyPrinter {
+    /// The compiler prints a reference without its lifetime.
     fn print_ty_by_own_name(&self, ty: Ty) -> String {
-        ty.replace("shop::", "")
+        ty.replace("shop::", "").replace("&'a ", "&")
     }
 }
 
@@ -344,14 +342,6 @@ impl OwnNameTyPrinter {
 impl OwnNameNamespaceDescriber for EntryCx {
     fn describe_namespace_by_own_name(&self, impl_did: DefId) -> String {
         self.impl_named(impl_did).trait_name.to_owned()
-    }
-}
-
-#[cgp_impl(AnswerFromProgram)]
-#[use_type(HasTyType.{Ty = &'static str})]
-impl LifetimeEraser {
-    fn erase_lifetimes(&self, ty: Ty) -> Ty {
-        ty.replace("'static", "'_").leak()
     }
 }
 
@@ -376,7 +366,6 @@ delegate_components! {
             OwnNameKeyDescriberComponent,
             OwnNameTyPrinterComponent,
             OwnNameNamespaceDescriberComponent,
-            LifetimeEraserComponent,
         ]: AnswerFromProgram,
     }
 }

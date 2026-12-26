@@ -4,9 +4,9 @@
 //! parameters of impls that the compiler accepts.
 
 use cargo_cgp_entry_generics::{
-    CanDescribeNamespaceByOwnName as _, CanEraseLifetimes as _, CanListImplParams as _,
-    CanListNamedParams as _, CanListParamBounds as _, CanListParamImpls as _,
-    CanReadEntryTrait as _, CanReplaceParam as _, EntryTrait, ParamKind,
+    CanDescribeNamespaceByOwnName as _, CanListImplParams as _, CanListNamedParams as _,
+    CanListParamBounds as _, CanListParamImpls as _, CanReadEntryTrait as _, CanReplaceParam as _,
+    EntryTrait, ParamKind,
 };
 use cargo_cgp_facts::{CanListWiringEntries as _, CanPrintTyByOwnName as _, CanReadDelegate as _};
 use cargo_cgp_rustc_handle::byte_range;
@@ -77,12 +77,14 @@ fn a_parameter_of_an_entry_gives_each_of_its_impls() {
 }
 
 // Property: the parameters of an impl come in the order of their declaration, each with its kind. A
-//   type names the type and const parameters in it at any depth, each once, and no lifetime.
+//   type names the parameters in it at any depth, each once: a type, a constant, and a lifetime,
+//   also one of a reference. A lifetime that a function pointer binds, and `'static`, are none.
 #[test]
 fn an_impl_lists_its_parameters_with_their_kinds() {
     let items = format!(
         "{SHOP}pub struct Key<'a, T, const N: usize>(pub PhantomData<(&'a (), T)>);\n\
-         delegate_components! {{ App {{ <'a, T, const N: usize> Key<'a, Vec<T>, N>: Any<(T, T)> }} }}"
+         delegate_components! {{ App {{ <'a, T, const N: usize> Key<'a, Vec<T>, N>:\n\
+         Any<for<'x> fn(&'x u8, &'a u8, &'static u8, &'a u8)> }} }}"
     );
     with_subject(&items, "Subject = App", |cx, app, _| {
         let entry = only_entry(cx, app);
@@ -100,9 +102,12 @@ fn an_impl_lists_its_parameters_with_their_kinds() {
             ]
         );
         let key = cx.wiring_entries(app)[0].key;
-        assert_eq!(cx.params_named_in(key), [params[1].index, params[2].index]);
+        assert_eq!(
+            cx.params_named_in(key),
+            [params[0].index, params[1].index, params[2].index]
+        );
         let delegate = cx.delegate_of(entry).expect("the value");
-        assert_eq!(cx.params_named_in(delegate), [params[1].index]);
+        assert_eq!(cx.params_named_in(delegate), [params[0].index]);
     });
 }
 
@@ -221,17 +226,6 @@ fn a_namespace_reads_by_the_own_names_of_its_types() {
             let own = impls.find(|did| did.is_local()).expect("the entry");
             assert_eq!(cx.describe_namespace_by_own_name(own), expected);
         }
-    });
-}
-
-// Property: an erased lifetime prints as `'_` in a type's arguments, and everything else stays.
-#[test]
-fn a_type_without_its_lifetimes_keeps_the_rest() {
-    let items = "pub struct Named<'a, T>(pub &'a T);";
-    with_subject(items, "Subject = Named<'static, u8>", |cx, named, _| {
-        assert_eq!(cx.print_ty_by_own_name(named), "Named<'static, u8>");
-        let erased = cx.erase_lifetimes(named);
-        assert_eq!(cx.print_ty_by_own_name(erased), "Named<'_, u8>");
     });
 }
 

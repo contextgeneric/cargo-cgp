@@ -89,6 +89,12 @@ fn later() -> ProgramImpl {
 //   no struct or keeps a parameter at its key are passed for a later one.
 #[test]
 fn an_impl_that_is_no_mistake_is_passed() {
+    // The impl of a provider makes a registration of the later one.
+    let of_provider = || {
+        let mut found = provider_impl(&["T"]);
+        found.name = "the impl of the later provider";
+        found
+    };
     let every_provider = namespace_entry(&["T"], "String", "T");
     let two_parameters = namespace_entry(&["T", "U"], "String", "ShowPair<T, U>");
     let in_header = namespace_entry(&["T"], "Wrap<T>", "ShowText");
@@ -101,15 +107,32 @@ fn an_impl_that_is_no_mistake_is_passed() {
         two_parameters,
     ] {
         assert_eq!(
-            program(vec![first.clone()]).classify_generic_default_impl("T"),
+            program(vec![of_provider(), first.clone()]).classify_generic_default_impl("T"),
             None,
             "{first:?}"
         );
         assert_eq!(
-            program(vec![first.clone(), later()]).classify_generic_default_impl("T"),
+            program(vec![of_provider(), first.clone(), later()]).classify_generic_default_impl("T"),
             Some(mistake("ShowText", "String", "T", None)),
             "{first:?}"
         );
+    }
+}
+
+// Property: an entry that the program writes in a namespace is no registration, whatever its value
+//   uses, since no provider's impl declares its parameter.
+#[test]
+fn an_entry_of_a_namespace_is_no_registration() {
+    for provider in [
+        "ShowText",
+        "ShowWith<T>",
+        "RedirectLookup<App, @app.shower>",
+    ] {
+        let entry = namespace_entry(&["T"], "String", provider);
+        let twin = context_entry(&["T"], "String", provider);
+        for impls in [vec![entry.clone()], vec![entry, twin]] {
+            assert_eq!(program(impls).classify_generic_default_impl("T"), None);
+        }
     }
 }
 
@@ -123,7 +146,8 @@ fn a_registration_that_cannot_be_named_ends_the_search() {
     let at_component = namespace_entry(&["T"], "ShowComponent", "ShowWith<T>");
     for first in [without_value, unworded, at_component] {
         assert_eq!(
-            program(vec![first.clone(), later()]).classify_generic_default_impl("T"),
+            program(vec![provider_impl(&["T"]), first.clone(), later()])
+                .classify_generic_default_impl("T"),
             None,
             "{first:?}"
         );

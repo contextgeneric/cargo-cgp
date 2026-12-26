@@ -8,7 +8,8 @@ about a generic parameter that a wiring entry never uses.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 explains the compiler errors that a mistake in wiring them gives. An entry of the wiring can be
-generic, but its key or one of its bounds must then settle each type or const parameter. The crate
+generic, but its key or one of its bounds must then settle each parameter, apart from a lifetime
+that its value does not use. The crate
 `cargo-cgp-entry-generics` decides which entry breaks that rule, without the compiler. It asks a
 context for each fact that it needs. The providers here answer from the compiler, for any context
 that holds the compiler's handle. This one lists the parameters of an entry:
@@ -59,8 +60,8 @@ with_tcx(program, |tcx| {
 
 The other providers find the impls that declare a parameter at a place, read the bounds on a
 parameter and the bindings that settle one, and list the parameters that a type names. They also put
-a type in the place of a parameter, erase the lifetimes of a type, recognize the two traits that
-every entry implements, and write a namespace with each type by its own name.
+a type in the place of a parameter, recognize the two traits that every entry implements, and write a
+namespace with each type by its own name.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

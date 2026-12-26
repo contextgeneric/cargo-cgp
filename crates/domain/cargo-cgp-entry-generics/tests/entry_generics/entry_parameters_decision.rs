@@ -2,11 +2,12 @@
 //! lists.
 
 use cargo_cgp_entry_generics::{
-    ClassifyEntryParametersNotInKey as _, EntryParametersNotInKey, EntryTable, ParameterUse,
+    ClassifyEntryParametersNotInKey as _, EntryParameter, EntryParametersNotInKey, EntryTable,
+    ParameterUse,
 };
 
 use crate::entry_generics::entry_cx::{
-    ProgramImpl, context_entry, in_loop, namespace_entry, program, provider_impl, twin_of,
+    ProgramImpl, context_entry, in_loop, namespace_entry, param, program, provider_impl, twin_of,
 };
 
 /// What the decision makes of the parameter `caret` in a program of `impls`.
@@ -14,12 +15,23 @@ fn classify(impls: Vec<ProgramImpl>, caret: &'static str) -> Option<EntryParamet
     program(impls).classify_entry_parameters_not_in_key(caret)
 }
 
+/// The parameters of an entry named `names`, each with its kind.
+fn parameters(names: &[&str]) -> Vec<EntryParameter> {
+    let declared = names.iter().map(|name| param(name));
+    declared
+        .map(|found| EntryParameter {
+            name: found.name,
+            kind: found.kind,
+        })
+        .collect()
+}
+
 /// The mistake in an entry for `GreeterComponent` that uses `parameters` in `GreetWith<…>`.
-fn mistake(table: EntryTable, parameters: &[&str], provider: &str) -> EntryParametersNotInKey {
+fn mistake(table: EntryTable, names: &[&str], provider: &str) -> EntryParametersNotInKey {
     EntryParametersNotInKey {
         table,
         key: "GreeterComponent".to_owned(),
-        parameters: parameters.iter().map(|&name| name.to_owned()).collect(),
+        parameters: parameters(names),
         used: ParameterUse::Provider(provider.to_owned()),
     }
 }
@@ -42,22 +54,26 @@ fn an_entry_is_reported_in_either_table() {
     );
 }
 
-// Property: the mistake names every type and const parameter that nothing binds, in the order that
-//   the entry declares them, whichever of them the caret is on. A caret on a lifetime, or on a
-//   parameter that is bound, gives none.
+// Property: the mistake names every parameter that nothing binds, in the order that the entry
+//   declares them, whichever of them the caret is on: a type, a constant, and a lifetime that the
+//   provider names. A caret on a parameter that is bound, or on a lifetime that nothing uses, gives
+//   none.
 #[test]
 fn each_unbound_parameter_gives_the_same_mistake() {
     let provider = "GreetWith<'a, N, U>";
     let mut entry = context_entry(&["'a", "N", "T", "U"], "GreeterComponent", provider);
     entry.self_ty = "Person<T>";
     let table = EntryTable::Context("Person<T>".to_owned());
-    let expected = mistake(table, &["N", "U"], provider);
-    for caret in ["N", "U"] {
+    let expected = mistake(table.clone(), &["'a", "N", "U"], provider);
+    for caret in ["'a", "N", "U"] {
         assert_eq!(classify(vec![entry.clone()], caret), Some(expected.clone()));
     }
-    for caret in ["'a", "T"] {
-        assert_eq!(classify(vec![entry.clone()], caret), None, "on `{caret}`");
-    }
+    assert_eq!(classify(vec![entry.clone()], "T"), None);
+
+    entry.delegate = Some("GreetWith<U>");
+    let expected = mistake(table, &["N", "U"], "GreetWith<U>");
+    assert_eq!(classify(vec![entry.clone()], "U"), Some(expected));
+    assert_eq!(classify(vec![entry], "'a"), None);
 }
 
 // Property: a parameter that a bound on an associated type settles is bound.
@@ -98,7 +114,7 @@ fn an_unbound_loop_variable_is_another_mistake() {
     }
     let uses = in_loop(context_entry(&["U"], "@app.T", "GreetWith<U>"));
     let found = classify(vec![uses], "U").expect("the entry's own parameter");
-    assert_eq!(found.parameters, ["U"]);
+    assert_eq!(found.parameters, parameters(&["U"]));
 }
 
 // Property: a loop over a table that is no namespace reads as an entry with the loop's variables.
@@ -108,13 +124,13 @@ fn a_loop_over_another_table_reads_as_an_entry() {
     entry.bounds = vec![("T", "Sized"), ("T", "TableOfTypes")];
     for caret in ["T", "Provider"] {
         let found = classify(vec![entry.clone()], caret).expect("the key skips the variables");
-        assert_eq!(found.parameters, ["T", "Provider"]);
+        assert_eq!(found.parameters, parameters(&["T", "Provider"]));
         assert_eq!(found.used, ParameterUse::Value);
     }
 }
 
-// Property: the mistake says what uses the parameters: a provider, with its lifetimes erased,
-//   another part of the value, or nothing.
+// Property: the mistake says what uses the parameters: a provider as the entry wrote it, another
+//   part of the value, or nothing.
 #[test]
 fn the_use_of_a_parameter_follows_from_the_value() {
     for (delegate, expected) in [
@@ -124,7 +140,7 @@ fn the_use_of_a_parameter_follows_from_the_value() {
         ),
         (
             Some("shop::Named<'static, T>"),
-            ParameterUse::Provider("Named<'_, T>".to_owned()),
+            ParameterUse::Provider("Named<'static, T>".to_owned()),
         ),
         (Some("RedirectLookup<App, @app.T>"), ParameterUse::Value),
         (Some("(Table<T> as DelegateComponent)"), ParameterUse::Value),
@@ -140,6 +156,23 @@ fn the_use_of_a_parameter_follows_from_the_value() {
         entry.delegate = delegate;
         let found = classify(vec![entry], "T").expect("the key skips `T`");
         assert_eq!(found.used, expected, "{delegate:?}");
+    }
+}
+
+// Property: a provider is named only when its text shows the lifetime that it uses, as a whole
+//   word.
+// Concern: the compiler prints a reference without its lifetime, so a help would point at a
+//   lifetime that the text of the provider lacks.
+#[test]
+fn a_provider_that_hides_the_lifetime_is_not_named() {
+    let shown = ParameterUse::Provider("GreetRef<'a>".to_owned());
+    for (delegate, expected) in [
+        ("GreetRef<'a>", shown),
+        ("GreetWith<&'a u8>", ParameterUse::Value),
+    ] {
+        let entry = context_entry(&["'a"], "GreeterComponent", delegate);
+        let found = classify(vec![entry], "'a").expect("the key skips the lifetime");
+        assert_eq!(found.used, expected, "`{delegate}`");
     }
 }
 

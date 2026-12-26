@@ -5,10 +5,19 @@
 //! error lands on.
 
 use cargo_cgp_entry_generics::{
-    EntryParametersNotInKey, EntryTable, GenericDefaultImpl, LoopKeyWithoutVariable, ParameterUse,
-    entry_parameters_not_in_key_help, generic_default_impl_help, loop_key_without_variable_help,
-    plan_entry_parameters_not_in_key, plan_generic_default_impl, plan_loop_key_without_variable,
+    EntryParameter, EntryParametersNotInKey, EntryTable, GenericDefaultImpl,
+    LoopKeyWithoutVariable, ParamKind, ParameterUse, entry_parameters_not_in_key_help,
+    generic_default_impl_help, loop_key_without_variable_help, plan_entry_parameters_not_in_key,
+    plan_generic_default_impl, plan_loop_key_without_variable,
 };
+
+/// The parameter `name` of an entry.
+fn parameter(name: &str, kind: ParamKind) -> EntryParameter {
+    EntryParameter {
+        name: name.to_owned(),
+        kind,
+    }
+}
 
 #[test]
 fn a_loop_key_without_its_variable_names_both() {
@@ -68,7 +77,7 @@ fn an_entry_parameter_outside_the_key_names_the_entry_and_its_provider() {
     let mistake = EntryParametersNotInKey {
         table: EntryTable::Context("Person".to_owned()),
         key: "GreeterComponent".to_owned(),
-        parameters: vec!["T".to_owned()],
+        parameters: vec![parameter("T", ParamKind::Type)],
         used: ParameterUse::Provider("GreetWith<T>".to_owned()),
     };
     assert_eq!(
@@ -86,7 +95,10 @@ fn several_entry_parameters_are_named_together() {
     let mistake = EntryParametersNotInKey {
         table: EntryTable::Context("Person".to_owned()),
         key: "GreeterComponent".to_owned(),
-        parameters: vec!["T".to_owned(), "U".to_owned()],
+        parameters: vec![
+            parameter("T", ParamKind::Type),
+            parameter("U", ParamKind::Type),
+        ],
         used: ParameterUse::Provider("GreetPair<T, U>".to_owned()),
     };
     assert_eq!(
@@ -106,7 +118,10 @@ fn an_entry_parameter_used_outside_a_provider_points_at_its_uses() {
     let mistake = |parameters: &[&str]| EntryParametersNotInKey {
         table: EntryTable::Context("Kiosk".to_owned()),
         key: "GreeterComponent".to_owned(),
-        parameters: parameters.iter().map(|&p| p.to_owned()).collect(),
+        parameters: parameters
+            .iter()
+            .map(|&name| parameter(name, ParamKind::Type))
+            .collect(),
         used: ParameterUse::Value,
     };
     assert_eq!(
@@ -124,7 +139,7 @@ fn an_unused_entry_parameter_is_only_removed() {
     let mistake = EntryParametersNotInKey {
         table: EntryTable::Context("Robot".to_owned()),
         key: "GreeterComponent".to_owned(),
-        parameters: vec!["T".to_owned()],
+        parameters: vec![parameter("T", ParamKind::Type)],
         used: ParameterUse::Unused,
     };
     assert_eq!(
@@ -138,11 +153,61 @@ fn a_namespace_entry_names_the_namespace() {
     let mistake = EntryParametersNotInKey {
         table: EntryTable::Namespace("AppNamespace".to_owned()),
         key: "@app.GreeterComponent".to_owned(),
-        parameters: vec!["T".to_owned()],
+        parameters: vec![parameter("T", ParamKind::Type)],
         used: ParameterUse::Provider("GreetWith<T>".to_owned()),
     };
     assert_eq!(
         plan_entry_parameters_not_in_key(&mistake),
         "[CGP-E019] the entry for `@app.GreeterComponent` in the namespace `AppNamespace` binds `T`, but its key does not use it",
     );
+}
+
+// Property: the help asks for what can stand in place of each parameter: a type, a value, or a
+//   lifetime. It names the parameters of one kind together, and each kind once.
+#[test]
+fn the_help_asks_for_what_each_kind_of_parameter_takes() {
+    let (ty, value, lifetime) = (ParamKind::Type, ParamKind::Const, ParamKind::Lifetime);
+    let help = |parameters: &[(&str, ParamKind)]| {
+        entry_parameters_not_in_key_help(&EntryParametersNotInKey {
+            table: EntryTable::Context("Person".to_owned()),
+            key: "GreeterComponent".to_owned(),
+            parameters: parameters
+                .iter()
+                .map(|&(name, kind)| parameter(name, kind))
+                .collect(),
+            used: ParameterUse::Provider("Greet".to_owned()),
+        })
+    };
+    for (parameters, expected) in [
+        (
+            &[("N", value)][..],
+            "write a value in place of `N` in `Greet`, and remove `N` from",
+        ),
+        (
+            &[("N", value), ("M", value)],
+            "write values in place of `N` and `M` in `Greet`, and remove `N` and `M` from",
+        ),
+        (
+            &[("'a", lifetime)],
+            "write a lifetime such as `'static` in place of `'a` in `Greet`, and remove `'a` from",
+        ),
+        (
+            &[("'a", lifetime), ("'b", lifetime)],
+            "write lifetimes such as `'static` in place of `'a` and `'b` in `Greet`, and remove \
+             `'a` and `'b` from",
+        ),
+        (
+            &[("T", ty), ("N", value), ("U", ty)],
+            "write concrete types in place of `T` and `U` and a value in place of `N` in `Greet`, \
+             and remove `T`, `N`, and `U` from",
+        ),
+        (
+            &[("'a", lifetime), ("T", ty), ("N", value)],
+            "write a lifetime such as `'static` in place of `'a`, a concrete type in place of `T`, \
+             and a value in place of `N` in `Greet`, and remove `'a`, `T`, and `N` from",
+        ),
+    ] {
+        let expected = format!("{expected} the entry's generic parameters");
+        assert_eq!(help(parameters), expected);
+    }
 }

@@ -1,17 +1,17 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_entry_generics::{
-    EntryTraitReaderComponent, ImplParamListerComponent, LifetimeEraserComponent,
-    NamedParamListerComponent, OwnNameNamespaceDescriberComponent, ParamBoundListerComponent,
-    ParamImplListerComponent, ParamReplacerComponent,
+    EntryTraitReaderComponent, ImplParamListerComponent, NamedParamListerComponent,
+    OwnNameNamespaceDescriberComponent, ParamBoundListerComponent, ParamImplListerComponent,
+    ParamReplacerComponent,
 };
 use cargo_cgp_facts::{
     DefIdTypeProviderComponent, DelegateReaderComponent, OwnNameTyPrinterComponent,
     SpanTypeProviderComponent, TyTypeProviderComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_rustc_entry_generics::{
-    DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
-    ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, WalkForParams,
+    DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
+    ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
 use cargo_cgp_rustc_keys::PrintTyTrimmed;
 pub use cargo_cgp_rustc_testing::trait_named;
@@ -36,7 +36,6 @@ delegate_components! {
         DelegateReaderComponent: ReadDelegateItem,
         EntryTraitReaderComponent: RecognizeEntryTraits,
         ImplParamListerComponent: ReadImplGenerics,
-        LifetimeEraserComponent: EraseRegions,
         NamedParamListerComponent: WalkForParams,
         OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
         OwnNameTyPrinterComponent: PrintTyTrimmed,

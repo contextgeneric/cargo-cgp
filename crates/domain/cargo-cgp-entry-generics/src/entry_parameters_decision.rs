@@ -9,9 +9,9 @@ use cargo_cgp_facts::{
 use cgp::prelude::*;
 
 use crate::{
-    CanDescribeNamespaceByOwnName, CanEraseLifetimes, CanListImplParams, CanListNamedParams,
-    CanListParamBounds, CanListParamImpls, CanReadEntryTrait, EntryParametersNotInKey, EntryTable,
-    EntryTrait, HasParamBoundType, HasParamImplType, ImplParam, ParamBound, ParamImpl,
+    CanDescribeNamespaceByOwnName, CanListImplParams, CanListNamedParams, CanListParamBounds,
+    CanListParamImpls, CanReadEntryTrait, EntryParameter, EntryParametersNotInKey, EntryTable,
+    EntryTrait, HasParamBoundType, HasParamImplType, ImplParam, ParamBound, ParamImpl, ParamKind,
     ParameterUse, unbound_params, written_key,
 };
 
@@ -25,10 +25,10 @@ use crate::{
 /// `cgp_namespace!` lowers to an impl of the namespace for the key. Only the key and the table bind
 /// a parameter there, so the compiler reports each one that the key leaves out, once per impl.
 ///
-/// Postcondition: the mistake names every such parameter, a type or a constant, so each of those
-/// errors gives the same one. The answer is `None` when the parameter at `caret` is a lifetime,
-/// when the key has no wording, and for an entry for every key. An entry of a `for` loop over a
-/// namespace whose variable is unbound is none, and neither is a registration that a
+/// Postcondition: the mistake names every parameter that the compiler rejects so, so each of those
+/// errors gives the same one. A lifetime is among them when the entry's value uses it. The answer
+/// is `None` when the key has no wording, and for an entry for every key. An entry of a `for` loop
+/// over a namespace whose variable is unbound is none, and neither is a registration that a
 /// `#[default_impl]` writes. A loop over a table that is no namespace to [`CanRecognizeNamespace`]
 /// reads as an entry with the loop's variables.
 #[cgp_fn]
@@ -36,6 +36,7 @@ use crate::{
     CanListParamImpls,
     CanReadEntryTrait,
     CanListImplParams,
+    CanListNamedParams,
     CanReadByteRange,
     CanRecognizeNamespace,
     CanConfirmRegistration,
@@ -58,9 +59,11 @@ pub fn classify_entry_parameters_not_in_key(&self, caret: Span) -> Option<EntryP
         {
             continue;
         }
+        let delegate = self.delegate_of(found.impl_did);
         let unbound = unbound_params(
             &found.header_params,
             &self.param_bindings(found.impl_did),
+            &delegate.map_or_else(Vec::new, |delegate| self.params_named_in(delegate)),
             self.impl_params(found.impl_did),
         );
         if !unbound.iter().any(|param| param.range == place)
@@ -81,11 +84,15 @@ pub fn classify_entry_parameters_not_in_key(&self, caret: Span) -> Option<EntryP
         } else {
             EntryTable::Namespace(self.describe_namespace_by_own_name(found.impl_did))
         };
-        let used = self.parameter_use(self.delegate_of(found.impl_did), &unbound);
+        let used = self.parameter_use(delegate, &unbound);
+        let parameters = unbound.into_iter().map(|param| EntryParameter {
+            name: param.name,
+            kind: param.kind,
+        });
         return Some(EntryParametersNotInKey {
             table,
             key,
-            parameters: unbound.into_iter().map(|param| param.name).collect(),
+            parameters: parameters.collect(),
             used,
         });
     }
@@ -124,12 +131,15 @@ pub fn binds_loop_variable(&self, impl_did: DefId, unbound: &[ImplParam]) -> boo
 /// What in an entry uses the parameters `unbound`, where the entry maps its key to `delegate`: the
 /// provider when it names one of them, another part of the value, such as the table that a `->`
 /// entry forwards to or the path of a redirect, when that does, and nothing otherwise.
+///
+/// Postcondition: a provider is given only when its text shows each lifetime of `unbound` that it
+/// names. The lifetime of a reference does not print, so `GreetWith<&'a u8>` counts as another part
+/// of the value.
 #[cgp_fn(CanReadParameterUse)]
 #[uses(
     CanListNamedParams,
     CanNameType,
     CanRecognizeRedirect,
-    CanEraseLifetimes,
     CanPrintTyByOwnName
 )]
 #[use_type(HasTyType.Ty)]
@@ -138,12 +148,24 @@ pub fn parameter_use(&self, delegate: Option<Ty>, unbound: &[ImplParam]) -> Para
         return ParameterUse::Unused;
     };
     let named = self.params_named_in(delegate);
-    if !unbound.iter().any(|param| named.contains(&param.index)) {
+    let used: Vec<&ImplParam> = unbound
+        .iter()
+        .filter(|param| named.contains(&param.index))
+        .collect();
+    if used.is_empty() {
         return ParameterUse::Unused;
     }
     // A provider is a struct, and so is a redirect, which a program does not write by its name.
-    if self.type_name(delegate).is_some() && !self.is_redirect(delegate) {
-        ParameterUse::Provider(self.print_ty_by_own_name(self.erase_lifetimes(delegate)))
+    if self.type_name(delegate).is_none() || self.is_redirect(delegate) {
+        return ParameterUse::Value;
+    }
+    let provider = self.print_ty_by_own_name(delegate);
+    let is_shown = |param: &ImplParam| {
+        let mut words = provider.split(|c: char| !c.is_alphanumeric() && c != '_' && c != '\'');
+        param.kind != ParamKind::Lifetime || words.any(|word| word == param.name)
+    };
+    if used.into_iter().all(is_shown) {
+        ParameterUse::Provider(provider)
     } else {
         ParameterUse::Value
     }
