@@ -18,8 +18,8 @@
 //! its headline states the missing field, over a tree that leads with `CanCalculateAreaChecked`,
 //! then its `CanCalculateArea` supertrait, down to the missing field.
 //!
-//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md (the impl-site
-//! path).
+//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md (the impl
+//! anchors).
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

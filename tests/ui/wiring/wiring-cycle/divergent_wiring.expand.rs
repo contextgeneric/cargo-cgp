@@ -11,7 +11,7 @@
 //!
 //! The error class is the wiring cycle
 //! (`cgp-knowledge-base/cgp/errors/wiring/wiring-cycle.md`); the depth cap is in
-//! `cgp-knowledge-base/cargo-cgp/implementation/cached-dependency-resolution.md`.
+//! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/walk.md`.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

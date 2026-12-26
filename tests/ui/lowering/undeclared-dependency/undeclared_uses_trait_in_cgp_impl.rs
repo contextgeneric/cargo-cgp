@@ -6,15 +6,15 @@
 //! be a `where` bound on `__Context__`, declared with `#[uses(…)]`. Here the body calls
 //! `self.person_name()`, a `#[cgp_fn]` trait, and declares nothing, so the call cannot resolve.
 //!
-//! Raw rustc reports an `E0599` saying the method exists for `&__Context__` but its trait bounds
-//! were not satisfied, naming the generated `__Context__` and pointing at a `HasField` bound of the
-//! called trait rather than at the missing `#[uses(PersonName)]`. Unlike the `#[cgp_fn]` case, the
-//! generated impl's `Self` is the provider struct, not the bare `__Context__` parameter, so the
-//! failing call's receiver, a parameter declared as `&__Context__`, identifies the shape.
+//! Raw rustc reports an `E0599` that finds no method of that name for `&__Context__`. It names the
+//! generated `__Context__`, and suggests a bound by `PersonName` after the attribute rather than
+//! `#[uses(PersonName)]`. Unlike in the `#[cgp_fn]` case, the generated impl's `Self` is the
+//! provider struct, not the bare `__Context__` parameter, so the failing call's receiver, a
+//! parameter declared as `&__Context__`, identifies the shape.
 //!
 //! The tool reshapes it into the same `[CGP-E030]` error as the `#[cgp_fn]` case, with a help that
 //! reads `` declare it as a dependency with `#[uses(PersonName)]` ``, recovered by
-//! `detect::detect_undeclared_trait` from the receiver's declared type.
+//! `classify_undeclared_trait` from the receiver's declared type.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 

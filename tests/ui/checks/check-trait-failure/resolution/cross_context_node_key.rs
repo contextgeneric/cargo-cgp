@@ -24,9 +24,9 @@
 //! its caret on `Inner`'s check entry, the copy of the mistake shown in place of the bound's, and a
 //! label on `Outer`'s check entry, over a tree in which `Outer`'s chain runs through `Inner`'s.
 //!
-//! See cgp-knowledge-base/cargo-cgp/implementation/cached-dependency-resolution.md (the cache key)
-//! and cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md (the impl-site
-//! anchor and cross-context walk).
+//! See cgp-knowledge-base/cargo-cgp/implementation/cached-dependency-resolution.md (the cache key),
+//! and in the `typed-resolution/` directory beside it, anchors.md (the impl anchors) and walk.md
+//! (re-rooting at another context).
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 

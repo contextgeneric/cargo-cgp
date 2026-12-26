@@ -15,7 +15,7 @@
 //!
 //! See cgp-knowledge-base/cgp/errors/checks/check-trait-failure.md (its "the wiring
 //! is missing" face) and
-//! cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md.
+//! cgp-knowledge-base/cargo-cgp/implementation/causes/wiring.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

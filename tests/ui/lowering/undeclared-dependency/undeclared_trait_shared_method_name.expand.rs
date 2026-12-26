@@ -3,8 +3,8 @@
 //! `describe` method: the `#[cgp_fn]` trait `Describe`, imported, and the consumer trait
 //! `CanDescribe` in another module.
 //!
-//! The tool reports `[CGP-E030]` for `Describe`, the trait rustc's notes point at, rather than the
-//! first candidate by name.
+//! The tool reports `[CGP-E030]` for `CanDescribe`. rustc's error has no note at either trait, so
+//! the first candidate is named, and consumer traits come before blanket traits.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 extern crate std;

@@ -15,8 +15,8 @@
 //! The sibling of [`same_name_components`](../resolution/same_name_components.rs), which proves the *component*
 //! name map is full-path keyed; this proves the *struct* field query is `DefId`-anchored.
 //!
-//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md (field-type
-//! mismatch, and its `DefId`-anchored struct query).
+//! See cgp-knowledge-base/cargo-cgp/implementation/causes/fields.md (a field of
+//! another type).
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

@@ -13,8 +13,8 @@
 //! cross-over. Under a bare-name key the two `MeasurerComponent` entries would collide and both
 //! failures resolve to whichever entry won; the definitions keep them apart.
 //!
-//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md (component-name
-//! resolution).
+//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/recognizers.md (a
+//! component's traits).
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
