@@ -50,7 +50,7 @@ use cargo_cgp_rustc_undeclared_requirements::{
 };
 use cargo_cgp_rustc_undeclared_traits::{
     FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, RecognizeBlanketByImpls,
-    SearchTraitFunctions, UnifyCallWithSignature,
+    SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
 };
 use cargo_cgp_rustc_wiring_conflicts::{
     CompareExpansions, CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait,
@@ -71,8 +71,9 @@ use cargo_cgp_undeclared_requirements::{
     TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizerComponent, FixedArgumentReaderComponent, ImplParamFinderComponent,
-    ReceiverTypeReaderComponent, TraitBoundPrinterComponent, TraitFunctionListerComponent,
+    BlanketTraitRecognizerComponent, FixedArgumentReaderComponent, HeldTypeRecognizerComponent,
+    ImplParamFinderComponent, ReceiverTypeReaderComponent, TraitBoundPrinterComponent,
+    TraitFunctionListerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, ImplOverlapRecognizerComponent, KeyComparerComponent,
@@ -153,6 +154,7 @@ delegate_components! {
         WrittenAliasReaderComponent: ReadAliasKind,
         ReceiverTypeReaderComponent: ReadReceiverBinding,
         ImplParamFinderComponent: FindAmongImplGenerics,
+        HeldTypeRecognizerComponent: SearchTypeArguments,
         BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
         TraitFunctionListerComponent: SearchTraitFunctions,
         FixedArgumentReaderComponent: UnifyCallWithSignature,
@@ -230,6 +232,7 @@ check_components! {
         WrittenAliasReaderComponent,
         ReceiverTypeReaderComponent,
         ImplParamFinderComponent,
+        HeldTypeRecognizerComponent,
         BlanketTraitRecognizerComponent,
         TraitFunctionListerComponent,
         FixedArgumentReaderComponent,

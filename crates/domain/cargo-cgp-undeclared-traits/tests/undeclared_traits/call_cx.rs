@@ -17,10 +17,10 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
-    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, ImplParamFinder,
-    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
-    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
-    TraitFunctionListerComponent,
+    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, HeldTypeRecognizer,
+    HeldTypeRecognizerComponent, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
+    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
+    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 
@@ -93,8 +93,8 @@ pub const CARET: ByteRange = ByteRange { lo: 500, hi: 505 };
 
 /// The impl of a `#[cgp_fn]` for its context `?Self`, over `?T`.
 pub const FN_IMPL: &str = "impl Wave";
-/// The impl of a `#[cgp_impl]` for the provider `GreetTwice`, over the context `?Context`, the
-/// inner provider `?Inner`, and `?T`.
+/// The impl of a `#[cgp_impl]` for the provider `GreetTwice<?Inner>`, over the context `?Context`,
+/// and `?T`.
 pub const PROVIDER_IMPL: &str = "impl Greeter for GreetTwice";
 
 /// The type parameters `names`.
@@ -156,7 +156,7 @@ pub fn shop() -> ProgramCx {
                 PROVIDER_IMPL,
                 ImplHeader::<ProgramCx> {
                     trait_did: "shop::Greeter",
-                    self_type: "GreetTwice",
+                    self_type: "GreetTwice<?Inner>",
                     first_argument: Some("?Context"),
                 },
             ),
@@ -305,6 +305,15 @@ impl ImplParamFinder {
         impl_params
             .contains(&(impl_did, param))
             .then(|| param_type(param))
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl HeldTypeRecognizer {
+    fn holds_type(&self, ty: Ty, held: Ty) -> bool {
+        let mut parts = ty.split(['<', '>', ',', ' ']);
+        parts.any(|part| part == held)
     }
 }
 
@@ -516,6 +525,7 @@ delegate_components! {
             BoundedTypeListerComponent,
             TypeParamNamerComponent,
             ParamRecognizerComponent,
+            HeldTypeRecognizerComponent,
             ImplParamFinderComponent,
             BlanketTraitRecognizerComponent,
             TraitFunctionListerComponent,

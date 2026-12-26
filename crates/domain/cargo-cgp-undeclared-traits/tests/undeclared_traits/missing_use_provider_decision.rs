@@ -75,6 +75,41 @@ fn an_inner_provider_is_reported_only_with_each_of_its_signs() {
     assert_eq!(bounded, expected, "another bound is no import");
 }
 
+// Property: in the impl of a provider, only a parameter that stands in the provider's own type is
+//   an inner provider. In the impl of a function, every parameter of that impl is one. A parameter
+//   of something else, such as a function inside the impl, never is.
+// Concern: `Value::describe(value)` on the component's own parameter needs an ordinary bound, which
+//   `#[use_provider]` does not write.
+// Handled: the component's parameter does not stand in the provider's type.
+#[test]
+fn an_inner_provider_is_a_parameter_of_the_provider() {
+    let named = |param: &'static str, self_type: &'static str| {
+        let mut program = greeting();
+        let qualifier = Some(WrittenType::<ProgramCx>::Param(param));
+        program.calls = vec![call_in(PROVIDER_IMPL, 1, "greet", qualifier)];
+        program.headers[1].1.self_type = self_type;
+        classify(&program).map(|found| found.inner)
+    };
+    for (param, self_type, expected) in [
+        ("greet::Inner", "GreetTwice<?Inner>", Some("Inner")),
+        ("greet::Inner", "GreetAll<Vec<?Inner>, ?T>", Some("Inner")),
+        ("greet::T", "GreetAll<Vec<?Inner>, ?T>", Some("T")),
+        ("greet::T", "GreetTwice<?Inner>", None),
+        ("greet::Inner", "GreetHello", None),
+        ("inside::Inner", "GreetTwice<?Inner>", None),
+    ] {
+        let found = named(param, self_type);
+        assert_eq!(found.as_deref(), expected, "`{param}` of `{self_type}`");
+    }
+
+    let mut in_fn = greeting();
+    let of = |param| Some(WrittenType::<ProgramCx>::Param(param));
+    in_fn.calls = vec![call_in(FN_IMPL, 1, "greet", of("wave::T"))];
+    assert_eq!(classify(&in_fn), Some(mistake("T", Some("Greeter"), &[])));
+    in_fn.calls = vec![call_in(FN_IMPL, 1, "greet", of("inside::T"))];
+    assert_eq!(classify(&in_fn), None);
+}
+
 // Property: of several calls at the caret, the last whose qualifier names a definition decides. A
 //   method call, a call through `Self`, and one through a primitive are passed.
 #[test]
@@ -139,8 +174,7 @@ fn the_provider_trait_is_the_impls_own_or_the_only_one() {
 // Property: a provider trait with the context alone is written by its name, whatever kind its
 //   parameter is. One with further parameters has the argument that the call fixes for each, a
 //   generic parameter of the impl included, and the name of each that stays open. It is not written
-//   when a parameter is a lifetime or a constant, when the called parameter is not the impl's, or
-//   in the impl of another kind of trait.
+//   when a parameter is a lifetime or a constant, or in the impl of another kind of trait.
 #[test]
 fn a_provider_trait_is_written_with_its_further_arguments() {
     let with_params = |params: Vec<TraitParam>, arguments: &[Option<&'static str>]| {
@@ -182,14 +216,6 @@ fn a_provider_trait_is_written_with_its_further_arguments() {
         assert_eq!(classify(&with_params(params, &[])), bare);
     }
 
-    let mut nested = with_params(params(), &[]);
-    nested.fixed.clear();
-    nested.impl_params.clear();
-    assert_eq!(
-        classify(&nested),
-        without,
-        "a parameter of a nested function"
-    );
     let mut in_fn = with_params(params(), &[]);
     in_fn.fixed.clear();
     in_fn.calls[0].1.impl_did = Some(FN_IMPL);

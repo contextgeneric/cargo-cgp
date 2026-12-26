@@ -14,5 +14,5 @@ mod undeclared;
 
 pub use undeclared::{
     FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, RecognizeBlanketByImpls,
-    SearchTraitFunctions, UnifyCallWithSignature,
+    SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
 };

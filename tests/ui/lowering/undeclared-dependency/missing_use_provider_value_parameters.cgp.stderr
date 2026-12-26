@@ -1,17 +1,34 @@
-error[E0599]: [CGP-E031] the inner provider `Value` is used but not imported
-  --> src/main.rs:32:58
+error[E0599]: no method named `describe` found for type parameter `Value` in the current scope
+  --> src/main.rs:30:58
    |
-32 |         Inner::describe(self) + values.iter().map(Value::describe).sum::<u32>()
-   |                                                          ^^^^^^^^
+28 | impl<Inner, Value> Shower<Vec<Value>> {
+   |             ----- associated function or constant `describe` not found for this type parameter
+29 |     fn show(&self, values: &Vec<Value>) -> u32 {
+30 |         Inner::describe(self) + values.iter().map(Value::describe).sum::<u32>()
+   |                                                          ^^^^^^^^ associated function or constant cannot be called on `Value` due to unsatisfied trait bounds
    |
-   = help: import it with `#[use_provider(Value: Describer)]`
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `Value` with one of them:
+   |
+28 | impl<Inner, Value: CanDescribe> Shower<Vec<Value>> {
+   |                  +++++++++++++
 
-error[E0599]: [CGP-E031] the inner provider `Value` is used but not imported
-  --> src/main.rs:39:16
+error[E0599]: no method named `describe` found for type parameter `Value` in the current scope
+  --> src/main.rs:37:16
    |
-39 |         Value::describe(value)
-   |                ^^^^^^^^
+36 |     pub fn describe_one<Value>(&self, value: &Value) -> u32 {
+   |                         ----- associated function or constant `describe` not found for this type parameter
+37 |         Value::describe(value)
+   |                ^^^^^^^^ associated function or constant not found in `Value`
    |
-   = help: import it with `#[use_provider(Value: Describer)]`
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `Value` with one of them:
+   |
+36 |     pub fn describe_one<Value: CanDescribe>(&self, value: &Value) -> u32 {
+   |                              +++++++++++++
+help: there is a method `describe_one` with a similar name
+   |
+37 |         Value::describe_one(value)
+   |                        ++++
 
 For more information about this error, try `rustc --explain E0599`.

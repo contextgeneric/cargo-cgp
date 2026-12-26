@@ -1,17 +1,15 @@
 //! Type parameters of values, through which a definition calls a function that one provider trait
 //! declares.
 //!
-//! No attribute imports such a parameter, so the fix is an ordinary bound. The tool takes each for
-//! an inner provider and reports `[CGP-E031]`: the parameter of a component whose function is
-//! passed on, one that an argument of the component's trait holds, and one of a function in a
-//! `#[cgp_module]`.
+//! No attribute imports such a parameter, so the fix is an ordinary bound. The tool leaves rustc's
+//! errors, whose suggestions write that bound: for the parameter of a component whose function is
+//! passed on, which stands inside an argument of the component's trait, and for that of a function
+//! in a `#[cgp_module]`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E031
+//@quality: acceptable
+//@codes: none
 
 use cgp::prelude::*;
 

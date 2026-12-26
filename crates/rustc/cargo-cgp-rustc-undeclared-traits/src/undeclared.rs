@@ -13,10 +13,10 @@ use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_method_traits::trait_items_named;
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
-    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, ImplParamFinder,
-    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
-    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
-    TraitFunctionListerComponent,
+    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, HeldTypeRecognizer,
+    HeldTypeRecognizerComponent, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
+    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
+    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::{Expr, ExprKind, HirId};
@@ -67,6 +67,15 @@ impl<'tcx> ImplParamFinder {
         let index = generics.param_def_id_to_index(tcx, param)?;
         tcx.mk_param_from_def(generics.param_at(index as usize, tcx))
             .as_type()
+    }
+}
+
+/// Searches the type and its arguments, at every depth.
+#[cgp_impl(new SearchTypeArguments)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> HeldTypeRecognizer {
+    fn holds_type(&self, ty: Ty, held: Ty) -> bool {
+        ty.walk().any(|part| part.as_type() == Some(held))
     }
 }
 

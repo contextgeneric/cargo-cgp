@@ -11,8 +11,8 @@ use cargo_cgp_facts::{
 use cgp::prelude::*;
 
 use crate::{
-    CanFindImplParam, CanListTraitFunctions, CanReadFixedArguments, HasTraitFunctionType,
-    MissingUseProvider, TraitFunction,
+    CanFindImplParam, CanListTraitFunctions, CanReadFixedArguments, CanRecognizeHeldType,
+    HasTraitFunctionType, MissingUseProvider, TraitFunction,
 };
 
 /// The type parameter that the call at `caret` takes for an inner provider, with the provider trait
@@ -22,7 +22,11 @@ use crate::{
 /// qualifier has to be a type parameter other than the context of the impl, and the call in the
 /// impl of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`.
 ///
-/// A parameter that is no inner provider, such as one of the component, reads as one.
+/// In the impl of a provider, the parameter has to stand in the provider's own type, as `Inner` in
+/// `Scaled<Inner>`. One that the component alone takes is the type of a value. The impl of a
+/// `#[cgp_fn]` or a `#[cgp_module]` has no such type, so each of its parameters reads as an inner
+/// provider, that of a value too. The parameter of a function inside an impl, or of a module's
+/// function, is none of the impl's, and no attribute can bound it.
 #[cgp_fn]
 #[uses(
     CanListBodyCalls,
@@ -33,6 +37,7 @@ use crate::{
     CanNameItem,
     CalledProviderTrait,
     CanFindImplParam,
+    CanRecognizeHeldType,
     CanListBoundedTypes,
     WriteUseProviderBound
 )]
@@ -67,6 +72,10 @@ pub fn classify_missing_use_provider(&self, caret: Span) -> Option<MissingUsePro
     if context.and_then(|context| self.type_param_name(context)) == Some(inner.clone()) {
         return None;
     }
+    let inner_type = self.impl_param(impl_did, param)?;
+    if context.is_some() && !self.holds_type(header.self_type, inner_type) {
+        return None;
+    }
     let called: TraitFunction = self.called_provider_trait(header.trait_did, &call.function)?;
     let bounded = self.types_bounded_by(impl_did, called.trait_did);
     // Imported already, so the call fails for another reason.
@@ -76,8 +85,7 @@ pub fn classify_missing_use_provider(&self, caret: Span) -> Option<MissingUsePro
     {
         return None;
     }
-    let inner_type = self.impl_param(impl_did, param);
-    let leading = inner_type.zip(context);
+    let leading = context.map(|context| (inner_type, context));
     let (provider_trait, unresolved) = self.write_use_provider_bound(call.call, &called, leading);
     Some(MissingUseProvider {
         inner,
@@ -111,7 +119,7 @@ pub fn called_provider_trait(&self, own_trait: DefId, name: &str) -> Option<Trai
 /// context, which the attribute supplies: `AreaCalculator<Shape>`. Each further parameter has the
 /// argument that `call` fixes. It may name a parameter of the impl, since the attribute stands on
 /// that impl. The names of those that stay open are given beside the bound. `leading` holds the
-/// inner provider and the context, when both are types of the impl.
+/// inner provider and the context, in the impl of a provider.
 ///
 /// The trait has the name of its declaration, also where its crate makes it public under another.
 ///

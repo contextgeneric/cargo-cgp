@@ -57,9 +57,9 @@ An argument that the call does not fix stands by the name of its parameter, for 
 replace.
 
 The other providers read what the receiver of a call is declared with, which arguments a call fixes,
-and which traits have a function of a name. They also find an impl's own parameter, and recognize a
-blanket trait, such as that of a `#[cgp_fn]`. All of them work without the compiler's type check,
-which has failed on the call.
+and which traits have a function of a name. They also find an impl's own parameter, tell whether a
+type holds it, and recognize a blanket trait, such as that of a `#[cgp_fn]`. All of them work
+without the compiler's type check, which has failed on the call.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

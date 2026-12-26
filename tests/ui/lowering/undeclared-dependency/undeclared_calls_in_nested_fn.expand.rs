@@ -2,10 +2,9 @@
 //! Undeclared calls on the type parameters of functions that a provider's method declares inside
 //! its body.
 //!
-//! The parameters belong to the nested functions, so no attribute of the provider can bound them.
-//! The tool leaves the call on `value`, which is not the provider's context. It takes `Inner::area`
-//! for the call of an inner provider, since the function sits in a `#[cgp_impl]`, and its
-//! `[CGP-E031]` names a `#[use_provider]` import that cannot fix it.
+//! The parameters belong to the nested functions, so no attribute of the provider can bound them,
+//! and the tool leaves both errors as rustc wrote them. For `Inner::area`, rustc suggests the
+//! consumer trait, where a provider trait with its context belongs.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

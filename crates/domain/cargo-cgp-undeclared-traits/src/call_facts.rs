@@ -63,6 +63,15 @@ pub trait CanFindImplParam {
     fn impl_param(&self, impl_did: DefId, param: DefId) -> Option<Ty>;
 }
 
+/// Telling whether a type holds another one.
+#[cgp_component(HeldTypeRecognizer)]
+#[use_type(HasTyType.Ty)]
+pub trait CanRecognizeHeldType {
+    /// Whether `held` stands in `ty` at any depth, as `Inner` does in `Scaled<Vec<Inner>>`. A type
+    /// holds itself.
+    fn holds_type(&self, ty: Ty, held: Ty) -> bool;
+}
+
 /// Recognizing a blanket trait.
 #[cgp_component(BlanketTraitRecognizer)]
 #[use_type(HasDefIdType.DefId)]

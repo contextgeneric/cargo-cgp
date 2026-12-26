@@ -9,7 +9,7 @@ use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_traits::{
     CanFindImplParam as _, CanListTraitFunctions as _, CanPrintTraitBound as _,
     CanReadFixedArguments as _, CanReadReceiverType as _, CanRecognizeBlanketTrait as _,
-    ReceiverType,
+    CanRecognizeHeldType as _, ReceiverType,
 };
 use rustc_hir::def_id::DefId;
 
@@ -149,6 +149,36 @@ fn an_impl_has_its_parameters() {
         let inside = inside.expect("the function inside the impl").to_def_id();
         let of_inside = cx.tcx.generics_of(inside).own_params[0].def_id;
         assert_eq!(cx.impl_param(impl_did, of_inside), None);
+    });
+}
+
+// Property: a type holds itself and each type that stands in it, at any depth and behind an alias
+//   that it goes through. It does not hold another parameter, nor a type that holds it.
+#[test]
+fn a_type_holds_what_stands_in_it() {
+    let items = "
+        pub trait Go {}
+        pub struct Scaled<T>(pub T);
+        pub type Twice<T> = Scaled<Scaled<T>>;
+        impl<T, U> Go for (Scaled<Vec<&'static T>>, Twice<U>, u8) {}
+        impl<T, U> Go for Scaled<(T, fn(U) -> [bool; 2])> {}";
+    with_items(items, |cx, _| {
+        let impls: Vec<_> = cx.tcx.all_impls(trait_named(cx.tcx, "Go")).collect();
+        assert_eq!(impls.len(), 2);
+        for impl_did in impls {
+            let ty = cx.impl_header(impl_did).self_type;
+            let param = |index: usize| {
+                let param = &cx.tcx.generics_of(impl_did).own_params[index];
+                cx.impl_param(impl_did, param.def_id).expect("a parameter")
+            };
+            let (first, second) = (param(0), param(1));
+            assert!(cx.holds_type(ty, ty));
+            assert!(cx.holds_type(ty, first), "`{ty}` holds `{first}`");
+            assert!(cx.holds_type(ty, second), "`{ty}` holds `{second}`");
+            assert!(!cx.holds_type(first, second));
+            assert!(!cx.holds_type(first, ty));
+            assert!(!cx.holds_type(ty, cx.tcx.types.i128));
+        }
     });
 }
 

@@ -14,8 +14,9 @@ mod undeclared_trait_stage;
 pub use call_facts::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, CanFindImplParam,
     CanListTraitFunctions, CanPrintTraitBound, CanReadFixedArguments, CanReadReceiverType,
-    CanRecognizeBlanketTrait, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
-    HasTraitFunctionType, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
+    CanRecognizeBlanketTrait, CanRecognizeHeldType, FixedArgumentReader,
+    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, HeldTypeRecognizer,
+    HeldTypeRecognizerComponent, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
     ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
     TraitFunction, TraitFunctionLister, TraitFunctionListerComponent,
 };
