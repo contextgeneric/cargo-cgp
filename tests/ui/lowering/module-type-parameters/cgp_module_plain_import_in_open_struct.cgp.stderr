@@ -1,14 +1,9 @@
-error[E0308]: mismatched types
-  --> src/main.rs:38:13
+error[E0308]: [CGP-E073] the module type `Label` of `HasShapeTypes` is not open here
+  --> src/main.rs:36:13
    |
-38 |     Shape { label }
-   |             ^^^^^ expected `__Label<_>`, found associated type
+36 |     Shape { label }
+   |             ^^^^^
    |
-   = note:         expected enum `__Label<<__Context__ as HasNameType>::Name>`
-           found associated type `<__Context__ as shape_types::HasShapeTypes>::Label`
-   = help: consider constraining the associated type `<__Context__ as shape_types::HasShapeTypes>::Label` to `__Label<<__Context__ as HasNameType>::Name>`
-   = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
-   = note: the associated type `<__Context__ as shape_types::HasShapeTypes>::Label` is defined as `__Label<<__Context__ as HasNameType>::Name>` in the implementation, but the where-bound `__Context__` shadows this definition
-           see issue #152409 <https://github.com/rust-lang/rust/issues/152409> for more information
+   = help: open it in the definition's `#[use_type]`, as `#[use_type(HasShapeTypes.{open Label})]`
 
 For more information about this error, try `rustc --explain E0308`.

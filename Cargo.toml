@@ -306,7 +306,7 @@ cargo-cgp-undeclared-requirements = { version = "=0.2.0", path = "crates/domain/
 cargo-cgp-getters = { version = "=0.2.0", path = "crates/domain/cargo-cgp-getters" }
 # The error of a data derive that rejects an enum's variant, whose consequences are dropped.
 cargo-cgp-rejected-derives = { version = "=0.2.0", path = "crates/domain/cargo-cgp-rejected-derives" }
-# The types of a `#[cgp_module]`, as the tool asks the compiler for them.
+# The classes of mistake in a use of a `#[cgp_module]`'s type.
 cargo-cgp-module-types = { version = "=0.2.0", path = "crates/domain/cargo-cgp-module-types" }
 # The class of mistake in a hand-written impl that overlaps the blanket impl of a dispatched trait.
 cargo-cgp-dispatch-overlaps = { version = "=0.2.0", path = "crates/domain/cargo-cgp-dispatch-overlaps" }
@@ -438,7 +438,7 @@ cargo-cgp-rustc-getters = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-r
 cargo-cgp-rustc-builder-mistakes = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-builder-mistakes" }
 # What the decision on a rejected derive asks of the compiler.
 cargo-cgp-rustc-rejected-derives = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-rejected-derives" }
-# What the tool asks of the compiler about the types of a module.
+# What the decisions on a use of a module's type ask of the compiler.
 cargo-cgp-rustc-module-types = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-module-types" }
 # What the decision on an overlap with a dispatched trait asks of the compiler.
 cargo-cgp-rustc-dispatch-overlaps = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-dispatch-overlaps" }

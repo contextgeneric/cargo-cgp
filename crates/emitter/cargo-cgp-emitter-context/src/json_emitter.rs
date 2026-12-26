@@ -22,7 +22,7 @@ use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_stage::{
     ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
     DiagnosticTypeProviderComponent, EarlyHeaderReaderComponent, FactCxBuilderComponent,
-    MessageSearcherComponent, SpanReaderComponent, StageComponent,
+    MessageSearcherComponent, NoteReaderComponent, SpanReaderComponent, StageComponent,
     UnprovableRequirementReaderComponent,
 };
 use cgp::core::field::types::Life;
@@ -91,6 +91,7 @@ delegate_components! {
             DefIdTypeProviderComponent,
             DiagnosticReaderComponent,
             MessageSearcherComponent,
+            NoteReaderComponent,
             SpanReaderComponent,
             ArgumentReaderComponent,
             ByteRangeReaderComponent,

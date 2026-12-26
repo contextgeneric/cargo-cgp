@@ -6,8 +6,13 @@ use crate::rustc_module_types::support::with_items;
 
 /// The type `name`, by the paths of its trait and of its hidden item.
 fn module_type(name: &str, trait_path: &str, hidden_path: &str) -> ModuleType {
+    let module_name = trait_path
+        .rsplit("::")
+        .nth(1)
+        .expect("the module in the path");
     ModuleType {
         name: name.to_owned(),
+        module_name: module_name.to_owned(),
         trait_path: trait_path.to_owned(),
         hidden_path: hidden_path.to_owned(),
     }

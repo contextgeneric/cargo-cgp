@@ -13,6 +13,9 @@ use cgp::prelude::*;
 pub struct ModuleType {
     /// The type's name in the module, such as `Amount`.
     pub name: String,
+    /// The name of the module, such as `transfers`. Whatever the module exports, the module around
+    /// it exports too.
+    pub module_name: String,
     /// The path of the module's trait, whose associated type `name` is, without generic arguments,
     /// such as `transfers::Transfers`.
     pub trait_path: String,

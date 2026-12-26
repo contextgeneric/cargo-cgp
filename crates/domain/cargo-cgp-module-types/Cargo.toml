@@ -1,6 +1,6 @@
 [package]
 name         = "cargo-cgp-module-types"
-description  = "The types of a `#[cgp_module]`, as cargo-cgp asks the compiler for them."
+description  = "The classes of mistake in a use of a `#[cgp_module]`'s type, with their stages and wording, for cargo-cgp."
 version      = { workspace = true }
 edition      = { workspace = true }
 rust-version = { workspace = true }
@@ -12,7 +12,12 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
+cargo-cgp-claim = { workspace = true }
 cargo-cgp-facts = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
+cargo-cgp-phrase = { workspace = true }
+cargo-cgp-plan = { workspace = true }
+cargo-cgp-stage = { workspace = true }
 cgp = { workspace = true }
 
 [lints]

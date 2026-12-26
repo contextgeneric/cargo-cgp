@@ -1,7 +1,7 @@
 error[E0308]: mismatched types
-  --> src/main.rs:38:13
+  --> src/main.rs:36:13
    |
-38 |     Shape { label }
+36 |     Shape { label }
    |             ^^^^^ expected `__Label<_>`, found associated type
    |
    = note:         expected enum `__Label<<__Context__ as HasNameType>::Name>`

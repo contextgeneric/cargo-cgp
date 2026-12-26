@@ -1,10 +1,13 @@
 //! A `#[cgp_fn]` builds a `#[cgp_module]` struct under a plain `#[use_type]` import. A plain import
-//! keeps the type opaque, an associated type of the module's trait. The struct literal
-//! `Amount { currency, cents: 0 }` therefore fails with `E0308`, "expected associated type, found
-//! `__Amount<_>`". The fix is the open import, `Amounts.{open Amount}`, which pins the type to the
-//! module's struct.
+//! keeps the type opaque, an associated type of the module's trait, so the struct literal is no
+//! value of it, and rustc's `E0308` finds the hidden `__Amount`. `[CGP-E073]` must say that
+//! `Amount` is not open there, and the `help` must open it, which pins the type to the module's
+//! struct.
 //!
-//! CGP error class: none; plain Rust the tool passes through.
+//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+
+//@quality: acceptable
+//@codes: CGP-E073
 
 use cgp::prelude::*;
 

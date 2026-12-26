@@ -1,14 +1,12 @@
 //! A `#[cgp_impl]` provider opens the module type `Shape` and passes on two of its fields, a
-//! `Label` and a `Color` of the same module, without opening either type. Each call gives an
-//! `E0308` of its own. The messages must name `Label` in one and `Color` in the other, and the fix,
-//! `HasShapeTypes.{open Shape, open Label, open Color}`. Today, each one names the hidden type
-//! `__Label` or `__Color` instead.
+//! `Label` and a `Color` of the same module, without opening either type. Each call gives a
+//! `[CGP-E073]` of its own, which must name `Label` in one and `Color` in the other, each with the
+//! `help` that opens it.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E073
 
 use cgp::prelude::*;
 

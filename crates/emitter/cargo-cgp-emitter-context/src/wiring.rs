@@ -28,6 +28,7 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_getters::GetterReturnsNonCopyStage;
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_module_types::ModuleTypeNotOpenStage;
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_rejected_derives::RecordRejectedVariant;
@@ -37,7 +38,7 @@ use cargo_cgp_rustc_resolver::ResolveThroughAnchors;
 use cargo_cgp_stage::{
     ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
     DiagnosticTypeProviderComponent, EarlyHeaderReaderComponent, FactCxBuilderComponent,
-    MessageSearcherComponent, SpanReaderComponent, StageComponent,
+    MessageSearcherComponent, NoteReaderComponent, SpanReaderComponent, StageComponent,
     UnprovableRequirementReaderComponent,
 };
 use cargo_cgp_trait_misuse::{
@@ -74,6 +75,7 @@ delegate_components! {
         [
             DiagnosticReaderComponent,
             MessageSearcherComponent,
+            NoteReaderComponent,
             SpanReaderComponent,
             ArgumentReaderComponent,
         ]: ReadDiagInner,
@@ -127,6 +129,7 @@ delegate_components! {
             QuestionMarkOnForeignErrorStage,
             UntypedRaiseStage,
             LogFieldNotLogValueStage,
+            ModuleTypeNotOpenStage,
             QuestionMarkCascade,
         ]>,
     }

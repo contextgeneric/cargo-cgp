@@ -266,6 +266,7 @@ dependencies = [
  "cargo-cgp-getters",
  "cargo-cgp-leaf",
  "cargo-cgp-missing-field",
+ "cargo-cgp-module-types",
  "cargo-cgp-plan",
  "cargo-cgp-postprocess",
  "cargo-cgp-rejected-derives",
@@ -473,7 +474,12 @@ dependencies = [
 name = "cargo-cgp-module-types"
 version = "0.2.0"
 dependencies = [
+ "cargo-cgp-claim",
  "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-phrase",
+ "cargo-cgp-plan",
+ "cargo-cgp-stage",
  "cgp",
 ]
 
@@ -1735,6 +1741,7 @@ dependencies = [
  "cargo-cgp-getters",
  "cargo-cgp-graph",
  "cargo-cgp-leaf",
+ "cargo-cgp-module-types",
  "cargo-cgp-partial",
  "cargo-cgp-plan",
  "cargo-cgp-providers",

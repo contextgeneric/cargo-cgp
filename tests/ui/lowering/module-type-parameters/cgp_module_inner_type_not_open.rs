@@ -1,15 +1,13 @@
 //! A `#[cgp_fn]` opens the module type `Shape` and passes its field, a `Label` of the same module,
-//! to a function that takes a `Label`. The function does not open `Label`, so the call compares the
-//! associated type `HasShapeTypes::Label` with the hidden enum `__Label` behind it. The message
-//! must say that `Label` is not open in `is_blank_shape`, and that the fix is
-//! `HasShapeTypes.{open Shape, open Label}`. Today, rustc's `E0308` proposes a constraint on
-//! `__Label`, a name that the program does not write.
+//! to a function that takes a `Label`. The function does not open `Label`, so rustc's `E0308` sets
+//! the associated type `HasShapeTypes::Label` against the hidden enum `__Label` behind it.
+//! `[CGP-E073]` must say that `Label` is not open there, and the `help` must open it. `__Label`, a
+//! name that the program does not write, must not appear.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E073
 
 use cgp::prelude::*;
 

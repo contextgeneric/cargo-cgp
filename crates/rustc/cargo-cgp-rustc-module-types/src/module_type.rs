@@ -64,6 +64,7 @@ impl<'tcx> ModuleTypeLister {
                 if let Some(hidden) = data_type_in(tcx, tcx.parent(trait_did), &hidden) {
                     types.push(ModuleType {
                         name: name.to_string(),
+                        module_name: tcx.item_name(tcx.parent(trait_did)).to_string(),
                         trait_path: tcx.def_path_str(trait_did),
                         hidden_path: tcx.def_path_str(hidden),
                     });

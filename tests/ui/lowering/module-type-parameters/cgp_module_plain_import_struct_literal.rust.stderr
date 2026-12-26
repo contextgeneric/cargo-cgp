@@ -1,10 +1,10 @@
 error[E0308]: mismatched types
-  --> src/main.rs:29:5
+  --> src/main.rs:32:5
    |
-26 | #[cgp_fn]
+29 | #[cgp_fn]
    | --------- expected `<__Context__ as amounts::Amounts>::Amount` because of return type
 ...
-29 |     Amount { currency, cents: 0 }
+32 |     Amount { currency, cents: 0 }
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected associated type, found `__Amount<_>`
    |
    = note: expected associated type `<__Context__ as amounts::Amounts>::Amount`
