@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E003] the payload `Box<dyn Draw>` of the variant `Drawn` does not implement `HasArea`
+  --> src/main.rs:37:35
+   |
+37 |     let _ = Shape::Circle(Circle).area();
+   |                                   ^^^^
+   |
+   = note: root cause: [CGP-E130] the payload `Box<dyn Draw>` of the variant `Drawn` does not implement `HasArea`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             └─ [CGP-E105] the dispatch of `area` to the variant `Drawn`
+               └─ [CGP-E130] the payload `Box<dyn Draw>` of the variant `Drawn` does not implement `HasArea`
+   = help: hold `Box<dyn Draw>` in a payload struct, as `Drawn(Drawn)` with `pub struct Drawn(pub Box<dyn Draw>);`, and implement `HasArea` for `Drawn`; an impl for `Box<dyn Draw>` conflicts with the macro's blanket impl
+
+For more information about this error, try `rustc --explain E0599`.

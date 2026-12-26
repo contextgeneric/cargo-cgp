@@ -1,0 +1,19 @@
+error[E0599]: [CGP-E003] the payloads `String` and `Vec<Line>` do not implement `HasArea`
+  --> src/main.rs:39:35
+   |
+39 |     let _ = Shape::Circle(Circle).area();
+   |                                   ^^^^
+   |
+   = note: root causes:
+             - [CGP-E130] the payload `String` of the variant `String` does not implement `HasArea`
+             - [CGP-E130] the payload `Vec<Line>` of the variant `Line` does not implement `HasArea`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             ├─ [CGP-E105] the dispatch of `area` to the variant `String`
+             │ └─ [CGP-E130] the payload `String` of the variant `String` does not implement `HasArea`
+             └─ [CGP-E105] the dispatch of `area` to the variant `Line`
+               └─ [CGP-E130] the payload `Vec<Line>` of the variant `Line` does not implement `HasArea`
+   = help: hold `String` in a payload struct, as `String(String)` with `pub struct String(pub String);`, and implement `HasArea` for `String`; an impl for `String` conflicts with the macro's blanket impl
+   = help: hold `Vec<Line>` in a payload struct, as `Line(Line)` with `pub struct Line(pub Vec<Line>);`, and implement `HasArea` for `Line`; an impl for `Vec<Line>` conflicts with the macro's blanket impl
+
+For more information about this error, try `rustc --explain E0599`.
