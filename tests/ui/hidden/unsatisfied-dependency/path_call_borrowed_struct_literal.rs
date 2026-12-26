@@ -1,0 +1,45 @@
+//! A consumer method called through its trait's path, on a borrowed struct literal.
+//!
+//! `App` lacks the field `name`. The tool names `Mark`, the type that the method returns, as the
+//! context that is not wired, and its `help` asks to wire it. With the same value in a variable,
+//! the output names the missing field on `App`.
+//!
+//! CGP error class: unsatisfied dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
+
+//@quality: usability
+//@codes: CGP-E001 CGP-E101 CGP-E113
+
+use cgp::prelude::*;
+
+pub struct Mark;
+
+#[cgp_component(Greeter)]
+pub trait CanGreet {
+    fn greet(&self) -> Mark;
+}
+
+#[cgp_impl(new GreetName)]
+impl Greeter {
+    fn greet(&self, #[implicit] name: &str) -> Mark {
+        println!("Hello, {name}!");
+        Mark
+    }
+}
+
+#[derive(HasField)]
+pub struct App {
+    pub nmae: String,
+}
+
+delegate_components! {
+    App {
+        GreeterComponent: GreetName,
+    }
+}
+
+fn main() {
+    let _ = CanGreet::greet(&App {
+        nmae: "Alice".to_owned(),
+    });
+}
