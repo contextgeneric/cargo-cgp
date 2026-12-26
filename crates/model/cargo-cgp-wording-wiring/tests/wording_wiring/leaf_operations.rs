@@ -8,7 +8,7 @@ use cargo_cgp_cause::{
     CanReconcileCause as _,
 };
 use cargo_cgp_data::{
-    FieldIsOptional, NeededState, VariantAlreadyExtracted, VariantTypeMismatch,
+    FieldsAreOptional, NeededState, VariantAlreadyExtracted, VariantTypeMismatch,
     VariantsNotExtracted,
 };
 use cargo_cgp_dispatch::FieldlessVariant;
@@ -72,8 +72,8 @@ fn leaves_without_facts() -> Vec<Leaf> {
             name: owned("Circle"),
             owner: owned("Shape"),
         }),
-        Leaf::FieldIsOptional(FieldIsOptional {
-            name: owned("port"),
+        Leaf::FieldsAreOptional(FieldsAreOptional {
+            names: vec![owned("port")],
             owner: owned("App"),
             needed: NeededState::Unset,
         }),
@@ -451,8 +451,8 @@ fn the_data_states_are_exactly_these_kinds() {
         kinds(&states),
         [
             "FieldAlreadySet",
-            "FieldIsOptional",
             "FieldNotOptional",
+            "FieldsAreOptional",
             "FieldsNotSet",
             "MissingVariant",
             "PartialLacksDataTrait",
@@ -475,8 +475,8 @@ fn these_kinds_of_cause_get_no_help() {
     assert_eq!(
         kinds(&silent),
         [
-            "FieldIsOptional",
             "FieldTypeMismatch",
+            "FieldsAreOptional",
             "ProviderForOtherArguments",
             "VariantAlreadyExtracted",
             "VariantTypeMismatch",

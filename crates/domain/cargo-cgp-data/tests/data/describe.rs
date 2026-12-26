@@ -1,7 +1,7 @@
 //! The sentence and the code of each cause in extensible data.
 
 use cargo_cgp_data::{
-    DataTraitUnimplemented, FieldAlreadySet, FieldIsOptional, FieldNotOptional, FieldsNotSet,
+    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsAreOptional, FieldsNotSet,
     MissingVariant, NeededState, PartialLacksDataTrait, StepsFix, SuggestedCall,
     VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
@@ -113,20 +113,28 @@ fn data_leaves_have_their_sentences_and_codes() {
             "[CGP-E125] field `foo` of `Context` is not optional",
         ),
         (
-            Leaf::FieldIsOptional(FieldIsOptional {
-                name: "port".to_owned(),
+            Leaf::FieldsAreOptional(FieldsAreOptional {
+                names: vec!["port".to_owned()],
                 owner: "App".to_owned(),
                 needed: NeededState::Unset,
             }),
             "[CGP-E133] field `port` of `App` is held as optional, but has to be unset",
         ),
         (
-            Leaf::FieldIsOptional(FieldIsOptional {
-                name: "port".to_owned(),
+            Leaf::FieldsAreOptional(FieldsAreOptional {
+                names: vec!["port".to_owned()],
                 owner: "App".to_owned(),
                 needed: NeededState::Set,
             }),
             "[CGP-E133] field `port` of `App` is held as optional, but has to be set",
+        ),
+        (
+            Leaf::FieldsAreOptional(FieldsAreOptional {
+                names: vec!["port".to_owned(), "name".to_owned()],
+                owner: "App".to_owned(),
+                needed: NeededState::Set,
+            }),
+            "[CGP-E133] fields `port` and `name` of `App` are held as optional, but have to be set",
         ),
         (
             partial_lacks(PartialKind::Extractor, None),

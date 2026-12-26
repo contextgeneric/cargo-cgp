@@ -13,7 +13,7 @@ use crate::partial_kind::CanReadBuilder;
 use crate::steps::CanGatherSteps;
 use crate::{
     CanFindOptionalConversion, CanNameOnlyMethod, CanReadDataBound, CanReadRequiredState,
-    DataBound, DataLeaf, DataOperation, FieldAlreadySet, FieldIsOptional, FieldNotOptional,
+    DataBound, DataLeaf, DataOperation, FieldAlreadySet, FieldNotOptional, FieldsAreOptional,
     FieldsNotSet, HasDataBoundType, NeededState,
 };
 
@@ -133,26 +133,31 @@ pub fn field_state_cause(
                 convert: convert.and_then(|call| self.suggested_call(call, None)),
             }))
         }
-        (Marker::Nothing, Marker::Optional) => Some(DataLeaf::FieldIsOptional(FieldIsOptional {
-            name,
-            owner: owner_name,
-            needed: NeededState::Unset,
-        })),
-        (Marker::Present, Marker::Optional) => Some(DataLeaf::FieldIsOptional(FieldIsOptional {
-            name,
-            owner: owner_name,
-            needed: NeededState::Set,
-        })),
+        (Marker::Nothing, Marker::Optional) => {
+            Some(DataLeaf::FieldsAreOptional(FieldsAreOptional {
+                names: vec![name],
+                owner: owner_name,
+                needed: NeededState::Unset,
+            }))
+        }
+        (Marker::Present, Marker::Optional) => {
+            Some(DataLeaf::FieldsAreOptional(FieldsAreOptional {
+                names: vec![name],
+                owner: owner_name,
+                needed: NeededState::Set,
+            }))
+        }
         _ => None,
     }
 }
 
 /// The cause that a finalize of the builder `owner` is, by the trait `finalize`: the fields that
-/// the builder does not hold.
+/// the builder does not hold plainly.
 ///
-/// Postcondition: the cause names every field of the struct that is not set, one that the builder
-/// holds as optional included, in the order of their declarations. There is none when every field
-/// is set, and when `owner` is no builder.
+/// Postcondition: the cause names every field of the struct that the builder does not hold in any
+/// form, in the order of their declarations. Where there is none, it names every field that the
+/// builder holds as optional, which has to be set. There is no cause when every field is set, and
+/// when `owner` is no builder.
 #[cgp_fn(CanNameUnsetFields)]
 #[uses(CanReadBuilder, CanGatherSteps, CanNameOnlyMethod, CanPrintTy)]
 #[use_type(
@@ -160,21 +165,27 @@ pub fn field_state_cause(
     HasTyType.Ty,
     HasPartialReadType.{open PartialRead},
 )]
-pub fn unset_fields_cause(&self, owner: Ty, finalize: DefId) -> Option<FieldsNotSet> {
+pub fn unset_fields_cause(&self, owner: Ty, finalize: DefId) -> Option<DataLeaf> {
     let builder: PartialRead = self.read_builder(owner)?;
+    let owner = self.print_ty(builder.target);
     let members = builder.members.0.iter();
     let names: Vec<String> = members
-        .filter(|(_, marker)| *marker != Marker::Present)
+        .filter(|(_, marker)| !matches!(marker, Marker::Present | Marker::Optional))
         .map(|(name, _)| name.clone())
         .collect();
-    if names.is_empty() {
-        return None;
+    if !names.is_empty() {
+        return Some(DataLeaf::FieldsNotSet(FieldsNotSet {
+            steps: self.steps_fix(builder.target, &names, self.only_method(finalize)),
+            owner,
+            names,
+        }));
     }
-    Some(FieldsNotSet {
-        steps: self.steps_fix(builder.target, &names, self.only_method(finalize)),
-        owner: self.print_ty(builder.target),
+    let names = builder.members.with_marker(Marker::Optional);
+    (!names.is_empty()).then_some(DataLeaf::FieldsAreOptional(FieldsAreOptional {
         names,
-    })
+        owner,
+        needed: NeededState::Set,
+    }))
 }
 
 /// The cause that the read `bound` of a builder's field is, where the builder does not hold the
@@ -211,8 +222,8 @@ pub fn unset_field_read(&self, bound: TraitRef) -> Option<DataLeaf> {
             owner,
             names: vec![name],
         })),
-        Marker::Optional => Some(DataLeaf::FieldIsOptional(FieldIsOptional {
-            name,
+        Marker::Optional => Some(DataLeaf::FieldsAreOptional(FieldsAreOptional {
+            names: vec![name],
             owner,
             needed: NeededState::Set,
         })),

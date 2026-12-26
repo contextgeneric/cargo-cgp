@@ -22,8 +22,8 @@ use crate::{CanReadDataBound, DataBound, DataLeaf, DataOperation, HasDataBoundTy
 /// names the one that the operation finds in the wrong state:
 ///
 /// - **An update of a field:** the state that `mismatch` requires is not the field's.
-/// - **A finalize:** the fields that a builder does not hold, or the variants that an extractor can
-///   still yield.
+/// - **A finalize:** the fields that a builder does not hold plainly, or the variants that an
+///   extractor can still yield.
 /// - **An extraction:** the enum lacks the variant, or the extractor has ruled it out.
 /// - **An enum from a variant:** the payload is of another type, or the enum lacks the variant.
 /// - **A trait that a derive alone implements:** the type lacks it, or a builder or an extractor
@@ -69,9 +69,7 @@ pub fn data_cause(
             self.built_variant_cause(bound, tag, parent, mismatch)
         }
         (_, Some(_)) | (DataOperation::UpdateField(_), None) => None,
-        (DataOperation::FinalizeBuild, None) => self
-            .unset_fields_cause(owner, bound.trait_did)
-            .map(DataLeaf::FieldsNotSet),
+        (DataOperation::FinalizeBuild, None) => self.unset_fields_cause(owner, bound.trait_did),
         (DataOperation::ExtractField(tag), None) => self.extraction_cause(owner, tag),
         (DataOperation::FinalizeExtract, None) => self
             .variants_left_cause(owner)

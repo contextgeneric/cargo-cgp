@@ -2,7 +2,7 @@
 //! generate.
 
 use cargo_cgp_data::{
-    DataTraitUnimplemented, FieldAlreadySet, FieldIsOptional, FieldNotOptional, FieldSteps,
+    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldSteps, FieldsAreOptional,
     FieldsNotSet, MissingVariant, NeededState, PartialLacksDataTrait, StepsFix, SuggestedCall,
     VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
@@ -138,8 +138,8 @@ fn an_update_names_the_state_of_the_field() {
         ("IsNothing", NeededState::Unset),
         ("IsPresent", NeededState::Set),
     ] {
-        let optional = Leaf::FieldIsOptional(FieldIsOptional {
-            name: "name".to_owned(),
+        let optional = Leaf::FieldsAreOptional(FieldsAreOptional {
+            names: vec!["name".to_owned()],
             owner: "App".to_owned(),
             needed,
         });
@@ -208,19 +208,25 @@ fn an_update_that_the_state_does_not_explain_is_passed_on() {
     check_passed(unknown.giving("Mapper", "IsPresent"), is_assoc_type);
 }
 
-// Property: a finalize names each field that the builder does not hold, in declaration order, one
-//   that it holds as optional included, and the finalize itself as the call that needs them.
+// Property: a finalize names each field that the builder does not hold, in declaration order, and
+//   the finalize itself as the call that needs them. Fields that it holds as optional have to be
+//   set.
 #[test]
 fn a_finalize_names_every_field_that_is_not_set() {
     let both = [("name", "build_name"), ("port", "build_port")];
     let before = Some("finalize_build");
-    for (builder, fields) in [
-        ("Empty", &both[..]),
-        ("Named", &both[1..]),
-        ("Loose", &both),
-    ] {
+    for (builder, fields) in [("Empty", &both[..]), ("Named", &both[1..])] {
         let found = cause(Unmet::bound("FinalizeBuild", builder));
         assert_eq!(found, not_set(fields, before), "`{builder}`");
+    }
+    for (builder, names) in [("Loose", &["name", "port"][..]), ("Mixed", &["port"])] {
+        let expected = Leaf::FieldsAreOptional(FieldsAreOptional {
+            names: names.iter().map(|&name| name.to_owned()).collect(),
+            owner: "App".to_owned(),
+            needed: NeededState::Set,
+        });
+        let found = cause(Unmet::bound("FinalizeBuild", builder));
+        assert_eq!(found, Some(expected), "`{builder}`");
     }
 }
 
@@ -240,8 +246,8 @@ fn a_read_names_the_state_of_the_field() {
     let read = |types: &str| cause(Unmet::bound("HasField", types));
     let unset = read("Empty, Symbol!(\"name\")");
     assert_eq!(unset, not_set(&[("name", "build_name")], None));
-    let optional = Leaf::FieldIsOptional(FieldIsOptional {
-        name: "name".to_owned(),
+    let optional = Leaf::FieldsAreOptional(FieldsAreOptional {
+        names: vec!["name".to_owned()],
         owner: "App".to_owned(),
         needed: NeededState::Set,
     });

@@ -36,6 +36,6 @@ pub const DEP_FIELD_NOT_OPTIONAL: &str = "CGP-E125";
 /// or enum itself implements, `an extractor of \`T\` does not implement \`HasExtractor\``.
 pub const DEP_PARTIAL_LACKS_DATA_TRAIT: &str = "CGP-E126";
 
-/// `CGP-E133`: a field that an optional builder holds as optional, which an operation needs plainly
+/// `CGP-E133`: fields that an optional builder holds as optional, which an operation needs plainly
 /// unset or set, `field \`f\` of \`T\` is held as optional, but has to be unset`.
-pub const DEP_FIELD_IS_OPTIONAL: &str = "CGP-E133";
+pub const DEP_FIELDS_ARE_OPTIONAL: &str = "CGP-E133";

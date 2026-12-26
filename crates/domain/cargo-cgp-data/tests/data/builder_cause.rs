@@ -2,7 +2,7 @@
 
 use cargo_cgp_data::{
     CanNameDataCause as _, CanNameUnknownField as _, CanNameUnsetRead as _, DataLeaf,
-    FieldAlreadySet, FieldIsOptional, FieldNotOptional, FieldSteps, FieldsNotSet, NeededState,
+    FieldAlreadySet, FieldNotOptional, FieldSteps, FieldsAreOptional, FieldsNotSet, NeededState,
     StepsFix, SuggestedCall,
 };
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
@@ -89,8 +89,8 @@ fn the_two_states_of_a_field_decide_the_cause() {
                         Nothing => NeededState::Unset,
                         _ => NeededState::Set,
                     };
-                    Some(DataLeaf::FieldIsOptional(FieldIsOptional {
-                        name: name.clone(),
+                    Some(DataLeaf::FieldsAreOptional(FieldsAreOptional {
+                        names: vec![name.clone()],
                         owner: owner.clone(),
                         needed,
                     }))
@@ -185,8 +185,9 @@ fn an_update_or_a_read_of_a_field_that_the_struct_lacks_names_it() {
     }
 }
 
-// Property: a finalize names every field that the builder does not hold plainly, in the order of
-//   their declarations, each with its steps, and none has steps of another field.
+// Property: a finalize names every field that the builder does not hold in any form, in the order
+//   of their declarations, each with its steps, and none has steps of another field. Without one,
+//   it names every field that the builder holds as optional.
 #[test]
 fn a_finalize_names_the_fields_that_are_not_set() {
     let mut cx = program(Nothing);
@@ -197,13 +198,20 @@ fn a_finalize_names_the_fields_that_are_not_set() {
         ("size", Other),
     ];
     let finalize = bound(BUILDER, "FinalizeBuild", BUILDER);
-    let fields: &[(&str, &[&str])] = &[("name", &["build_name"]), ("host", &[]), ("size", &[])];
+    let fields: &[(&str, &[&str])] = &[("name", &["build_name"]), ("size", &[])];
     let expected = DataLeaf::FieldsNotSet(FieldsNotSet {
-        names: ["name", "host", "size"].map(str::to_owned).to_vec(),
+        names: ["name", "size"].map(str::to_owned).to_vec(),
         owner: "App".to_owned(),
         steps: steps(fields, Some("finalize_build")),
     });
     assert_eq!(cx.data_cause(finalize, None, None), Some(expected));
+    cx.members = vec![("name", Optional), ("port", Present), ("host", Optional)];
+    let optional = DataLeaf::FieldsAreOptional(FieldsAreOptional {
+        names: ["name", "host"].map(str::to_owned).to_vec(),
+        owner: "App".to_owned(),
+        needed: NeededState::Set,
+    });
+    assert_eq!(cx.data_cause(finalize, None, None), Some(optional));
     let set = program(Present);
     assert_eq!(set.data_cause(finalize, None, None), None);
     for owner in [Named("App"), Partial(Extractor, "App")] {
@@ -225,8 +233,8 @@ fn a_read_of_a_field_that_is_not_set_names_it() {
                 owner: "App".to_owned(),
                 steps: steps(&[("name", &["build_name"])], None),
             })),
-            Optional => Some(DataLeaf::FieldIsOptional(FieldIsOptional {
-                name: "name".to_owned(),
+            Optional => Some(DataLeaf::FieldsAreOptional(FieldsAreOptional {
+                names: vec!["name".to_owned()],
                 owner: "App".to_owned(),
                 needed: NeededState::Set,
             })),

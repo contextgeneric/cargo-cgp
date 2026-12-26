@@ -23,8 +23,8 @@ mod variant_cause;
 pub use answer::OmitUnsetFieldStep;
 pub use builder_cause::{CanNameUnknownField, CanNameUnsetRead};
 pub use code::{
-    DEP_DATA_TRAIT_UNIMPLEMENTED, DEP_FIELD_ALREADY_SET, DEP_FIELD_IS_OPTIONAL,
-    DEP_FIELD_NOT_OPTIONAL, DEP_FIELDS_NOT_SET, DEP_MISSING_VARIANT, DEP_PARTIAL_LACKS_DATA_TRAIT,
+    DEP_DATA_TRAIT_UNIMPLEMENTED, DEP_FIELD_ALREADY_SET, DEP_FIELD_NOT_OPTIONAL,
+    DEP_FIELDS_ARE_OPTIONAL, DEP_FIELDS_NOT_SET, DEP_MISSING_VARIANT, DEP_PARTIAL_LACKS_DATA_TRAIT,
     DEP_VARIANT_ALREADY_EXTRACTED, DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED,
 };
 pub use data_bound::{
@@ -38,8 +38,8 @@ pub use data_call::{
 };
 pub use data_cause::CanNameDataCause;
 pub use describe::{
-    DescribeDataTraitUnimplemented, DescribeFieldAlreadySet, DescribeFieldIsOptional,
-    DescribeFieldNotOptional, DescribeFieldsNotSet, DescribeMissingVariant,
+    DescribeDataTraitUnimplemented, DescribeFieldAlreadySet, DescribeFieldNotOptional,
+    DescribeFieldsAreOptional, DescribeFieldsNotSet, DescribeMissingVariant,
     DescribePartialLacksDataTrait, DescribeVariantAlreadyExtracted, DescribeVariantTypeMismatch,
     DescribeVariantsNotExtracted,
 };
@@ -50,7 +50,7 @@ pub use help::{
 };
 pub use leaf_cases::{ClassifyDataBound, ClassifyUnknownField, ClassifyUnsetField};
 pub use leaves::{
-    DataLeaf, DataTraitUnimplemented, FieldAlreadySet, FieldIsOptional, FieldNotOptional,
+    DataLeaf, DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsAreOptional,
     FieldsNotSet, MissingVariant, NeededState, PartialLacksDataTrait, VariantAlreadyExtracted,
     VariantTypeMismatch, VariantsNotExtracted,
 };

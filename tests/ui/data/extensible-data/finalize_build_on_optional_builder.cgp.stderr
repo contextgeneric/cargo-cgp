@@ -1,13 +1,12 @@
-error[E0599]: [CGP-E050] fields `port` and `name` of `App` are not set
+error[E0599]: [CGP-E050] fields `port` and `name` of `App` are held as optional, but have to be set
   --> src/main.rs:34:10
    |
 34 |         .finalize_build();
    |          ^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E119] fields `port` and `name` of `App` are not set
+   = note: root cause: [CGP-E133] fields `port` and `name` of `App` are held as optional, but have to be set
            this is required through the dependency chain:
              [CGP-E104] trait impl `FinalizeBuild` for the builder of `App` with `port` and `name` optional
-             └─ [CGP-E119] fields `port` and `name` of `App` are not set
-   = help: set `port` before `finalize_build`, with `build_port`
+             └─ [CGP-E133] fields `port` and `name` of `App` are held as optional, but have to be set
 
 For more information about this error, try `rustc --explain E0599`.

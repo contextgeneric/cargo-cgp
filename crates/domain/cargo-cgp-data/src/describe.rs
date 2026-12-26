@@ -5,12 +5,12 @@ use cargo_cgp_phrase::quoted_list;
 use cgp::prelude::*;
 
 use crate::code::{
-    DEP_DATA_TRAIT_UNIMPLEMENTED, DEP_FIELD_ALREADY_SET, DEP_FIELD_IS_OPTIONAL,
-    DEP_FIELD_NOT_OPTIONAL, DEP_FIELDS_NOT_SET, DEP_MISSING_VARIANT, DEP_PARTIAL_LACKS_DATA_TRAIT,
+    DEP_DATA_TRAIT_UNIMPLEMENTED, DEP_FIELD_ALREADY_SET, DEP_FIELD_NOT_OPTIONAL,
+    DEP_FIELDS_ARE_OPTIONAL, DEP_FIELDS_NOT_SET, DEP_MISSING_VARIANT, DEP_PARTIAL_LACKS_DATA_TRAIT,
     DEP_VARIANT_ALREADY_EXTRACTED, DEP_VARIANT_TYPE_MISMATCH, DEP_VARIANTS_NOT_EXTRACTED,
 };
 use crate::{
-    DataTraitUnimplemented, FieldAlreadySet, FieldIsOptional, FieldNotOptional, FieldsNotSet,
+    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsAreOptional, FieldsNotSet,
     MissingVariant, NeededState, PartialLacksDataTrait, VariantAlreadyExtracted,
     VariantTypeMismatch, VariantsNotExtracted,
 };
@@ -134,22 +134,28 @@ impl CauseDescriber<FieldNotOptional> {
     }
 }
 
-/// Words a builder's field that is held as optional, with the state that it has to be in.
-#[cgp_impl(new DescribeFieldIsOptional)]
-impl CauseDescriber<FieldIsOptional> {
-    fn describe_cause(&self, cause: &FieldIsOptional) -> String {
+/// Words a builder's fields that are held as optional, with the state that they have to be in.
+#[cgp_impl(new DescribeFieldsAreOptional)]
+impl CauseDescriber<FieldsAreOptional> {
+    fn describe_cause(&self, cause: &FieldsAreOptional) -> String {
         let needed = match cause.needed {
             NeededState::Unset => "unset",
             NeededState::Set => "set",
         };
-        format!(
-            "field `{}` of `{}` is held as optional, but has to be {needed}",
-            cause.name, cause.owner
-        )
+        let owner = &cause.owner;
+        match cause.names.as_slice() {
+            [one] => {
+                format!("field `{one}` of `{owner}` is held as optional, but has to be {needed}")
+            }
+            names => format!(
+                "fields {} of `{owner}` are held as optional, but have to be {needed}",
+                quoted_list(names)
+            ),
+        }
     }
 
-    fn cause_code(&self, _cause: &FieldIsOptional) -> &'static str {
-        DEP_FIELD_IS_OPTIONAL
+    fn cause_code(&self, _cause: &FieldsAreOptional) -> &'static str {
+        DEP_FIELDS_ARE_OPTIONAL
     }
 }
 

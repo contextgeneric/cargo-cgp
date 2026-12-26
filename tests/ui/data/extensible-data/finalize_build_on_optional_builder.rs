@@ -1,14 +1,14 @@
 //! `finalize_build` called on an optional builder.
 //!
 //! `set` fills both fields, and the builder still holds each as optional, which `finalize_build`
-//! does not take. The block says that the fields are not set, and its `help` names `build_port`,
-//! which cannot run on this builder.
+//! does not take. The block says that the fields are held as optional and have to be set. No `help`
+//! names `build_port`, which cannot run on this builder. The program compiles with
+//! `finalize_optional` in its place, which returns a `Result`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E050 CGP-E104 CGP-E119
+//@quality: acceptable
+//@codes: CGP-E050 CGP-E104 CGP-E133
 
 use cgp::core::field::traits::{FinalizeBuild, HasBuilder};
 use cgp::extra::field::impls::{SetOptional, ToOptional};
