@@ -1,0 +1,23 @@
+error[E0271]: [CGP-E005] associated type `Value` of `ValueGetter` on `CopyField` is `i32`, but `f64` is required
+  --> src/main.rs:69:9
+   |
+69 |         HeightReaderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanReadHeight` for context `Rectangle`
+             └─ [CGP-E102] provider trait impl `HeightReader` with context `Rectangle` for provider `ReadHeight`
+               └─ [CGP-E116] associated type `Value` of `ValueGetter` on `CopyField` is `i32`, but `f64` is required
+
+error[E0271]: [CGP-E004] field `width` on `Rectangle` has type `u8`, but `f64` is required
+  --> src/main.rs:70:9
+   |
+70 |         WidthReaderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanReadWidth` for context `Rectangle`
+             └─ [CGP-E102] provider trait impl `WidthReader` with context `Rectangle` for provider `ReadWidth`
+               └─ [CGP-E112] field `width` on `Rectangle` has type `u8`, but `f64` is required
+
+For more information about this error, try `rustc --explain E0271`.

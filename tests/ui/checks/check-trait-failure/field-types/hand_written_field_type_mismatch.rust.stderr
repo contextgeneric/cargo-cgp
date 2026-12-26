@@ -1,0 +1,56 @@
+error[E0271]: type mismatch resolving `<CopyField as ValueGetter<Square, Symbol<6, _>>>::Value == f64`
+  --> src/main.rs:71:9
+   |
+71 |         HeightReaderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^ expected `f64`, found `i32`
+   |
+note: required for `ReadHeight` to implement `IsProviderFor<HeightReaderComponent, Square>`
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_impl(new ReadHeight)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `Square` to implement `CanUseComponent<HeightReaderComponent>`
+note: required by a bound in `__CheckSquare`
+  --> src/main.rs:69:1
+   |
+69 | / check_components! {
+70 | |     Square {
+71 | |         HeightReaderComponent,
+72 | |         WidthReaderComponent,
+73 | |     }
+74 | | }
+   | |_^ required by this bound in `__CheckSquare`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0271]: type mismatch resolving `<Square as HasField<Symbol<5, Chars<..>>>>::Value == f64`
+  --> src/main.rs:72:9
+   |
+72 |         WidthReaderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<Square as HasField<Symbol<5, Chars<..>>>>::Value == f64`
+   |
+note: expected this to be `f64`
+  --> src/main.rs:55:18
+   |
+55 |     type Value = i32;
+   |                  ^^^
+note: required for `ReadWidth` to implement `IsProviderFor<WidthReaderComponent, Square>`
+  --> src/main.rs:35:1
+   |
+35 | #[cgp_impl(new ReadWidth)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `Square` to implement `CanUseComponent<WidthReaderComponent>`
+note: required by a bound in `__CheckSquare`
+  --> src/main.rs:69:1
+   |
+69 | / check_components! {
+70 | |     Square {
+71 | |         HeightReaderComponent,
+72 | |         WidthReaderComponent,
+73 | |     }
+74 | | }
+   | |_^ required by this bound in `__CheckSquare`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.
