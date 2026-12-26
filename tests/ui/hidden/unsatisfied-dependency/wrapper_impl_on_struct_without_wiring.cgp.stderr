@@ -1,7 +1,7 @@
-error[E0277]: [CGP-E003] the trait `CanScale` is not implemented for context `Rectangle`: 2 root causes
-  --> src/main.rs:28:19
+error[E0277]: [CGP-E003] the trait `CanScale` is not implemented for `Rectangle`: 2 root causes
+  --> src/main.rs:29:19
    |
-28 | impl CanScale for Rectangle {}
+29 | impl CanScale for Rectangle {}
    |                   ^^^^^^^^^
    |
    = note: root causes:

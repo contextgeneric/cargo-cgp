@@ -3,7 +3,7 @@
 //!
 //! `OpensApp` needs `Opens<App>`, whose impl asks `Vec<App>` for `CanServe`, which asks `App` for
 //! `CanGreet`. `App` lacks the field `name` and the trait `Plain`. With two causes, the headline
-//! names `App` without the word "context", although the chain has it.
+//! names `App` as a context, since it carries wiring.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

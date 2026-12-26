@@ -12,7 +12,7 @@ use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_solver::{holds, match_impl};
 use cargo_cgp_rustc_walk::ResolveLeaves;
-use cargo_cgp_rustc_wired_types::is_context_adt;
+use cargo_cgp_rustc_wired_types::{carries_wiring, is_context_adt};
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
@@ -26,7 +26,8 @@ use crate::enclosing_impls::{enclosing_trait_impls, is_about_impl};
 /// unmet supertrait through each impl's `where` clauses to a CGP consumer on a context. `None` when
 /// no such chain reaches one with a cause that the walk finds. The impl of a provider is not read.
 ///
-/// The anchor does not ask whether `Self` is foreign, and names it plainly. A list of anchors tries
+/// The anchor does not ask whether `Self` is foreign, and names it as a context where it carries
+/// wiring. A list of anchors tries
 /// [`ImplSite`](super::ImplSite) before it, which takes an impl on a context whose own supertrait
 /// is the CGP trait.
 ///
@@ -100,10 +101,10 @@ impl<'tcx> AnchorResolver {
                     } else {
                         ResolvedClass::Wrapper(WrapperFailure)
                     },
-                    // `Self` is usually a foreign wrapper holding the context. An impl on a
-                    // context reaches this too, when only a further impl leads to the CGP trait,
-                    // and is named plainly as well.
-                    subject_is_context: false,
+                    // `Self` is usually a foreign wrapper holding the context, which is named
+                    // plainly. An impl on a context reaches this too, when only a further impl
+                    // leads to the CGP trait.
+                    subject_is_context: carries_wiring(tcx, self_ty),
                     causes,
                 });
             }

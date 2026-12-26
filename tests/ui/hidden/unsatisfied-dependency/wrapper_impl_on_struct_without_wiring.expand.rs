@@ -2,7 +2,8 @@
 //! An impl on a struct without wiring, whose supertrait is a `#[cgp_fn]` trait with two causes.
 //!
 //! `CanScale` needs `Area` of `Rectangle`, which lacks the field `width` and the trait `Plain`. The
-//! headline calls `Rectangle` a context, although it wires nothing.
+//! headline names `Rectangle` plainly, since it wires nothing, as the headline of a call of `area`
+//! does.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

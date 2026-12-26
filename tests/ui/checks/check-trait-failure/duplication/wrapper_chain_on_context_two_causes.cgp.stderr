@@ -1,4 +1,4 @@
-error[E0277]: [CGP-E003] the trait `OpensApp` is not implemented for `App`: 2 root causes
+error[E0277]: [CGP-E003] the trait `OpensApp` is not implemented for context `App`: 2 root causes
   --> src/main.rs:48:19
    |
 48 | impl OpensApp for App {}
