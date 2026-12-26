@@ -58,17 +58,17 @@ pub struct OverflowStep {
 }
 
 /// The clause that ends a never-resolving headline, after "never resolves, because": the lookup
-/// leads back to itself, or grows with each step (naming the first larger requirement when known).
+/// leads back to itself, or grows at every step (naming the first larger requirement when known).
+/// The clause leaves the trait of the headline out, since the lookup of another one can be the one
+/// that grows below it.
 pub fn wiring_overflow_reason(overflow: &WiringOverflow) -> String {
     match overflow {
         WiringOverflow::Cycle { .. } => "the lookup leads back to itself".to_owned(),
         WiringOverflow::Growing {
             larger: Some(larger),
             ..
-        } => format!("each step requires it for a larger type (`{larger}`, …)"),
-        WiringOverflow::Growing { larger: None, .. } => {
-            "each step requires it for a larger type".to_owned()
-        }
+        } => format!("the lookup grows at every step (`{larger}`, …)"),
+        WiringOverflow::Growing { larger: None, .. } => "the lookup grows at every step".to_owned(),
     }
 }
 

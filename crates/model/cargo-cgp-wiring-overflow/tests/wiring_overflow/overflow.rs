@@ -98,7 +98,7 @@ fn rewrites_a_growing_lookup_into_its_own_header() {
     assert_eq!(
         out.as_deref(),
         Some(
-            "[CGP-E021] the wiring for the consumer trait `CanCalculateArea` on context `Person` never resolves, because each step requires it for a larger type (`CanCalculateArea<Vec<u32>>`, …)"
+            "[CGP-E021] the wiring for the consumer trait `CanCalculateArea` on context `Person` never resolves, because the lookup grows at every step (`CanCalculateArea<Vec<u32>>`, …)"
         )
     );
     // Without the first larger requirement, the reason names none.
@@ -114,7 +114,7 @@ fn rewrites_a_growing_lookup_into_its_own_header() {
         )
         .as_deref(),
         Some(
-            "[CGP-E021] the wiring for the consumer trait `CanCalculateArea` on context `Person` never resolves, because each step requires it for a larger type"
+            "[CGP-E021] the wiring for the consumer trait `CanCalculateArea` on context `Person` never resolves, because the lookup grows at every step"
         )
     );
 }

@@ -1,4 +1,4 @@
-error[E0275]: [CGP-E021] the wiring for the consumer trait `CanStart` on context `App` never resolves, because each step requires it for a larger type (`StartShow`, …)
+error[E0275]: [CGP-E021] the wiring for the consumer trait `CanStart` on context `App` never resolves, because the lookup grows at every step (`StartShow`, …)
   --> src/main.rs:56:9
    |
 56 |         StarterComponent,

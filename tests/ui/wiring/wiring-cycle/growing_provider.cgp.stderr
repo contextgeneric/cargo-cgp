@@ -1,4 +1,4 @@
-error[E0275]: [CGP-E021] the wiring for the consumer trait `CanGreet` on context `App` never resolves, because each step requires it for a larger type (`Repeat<()>`, …)
+error[E0275]: [CGP-E021] the wiring for the consumer trait `CanGreet` on context `App` never resolves, because the lookup grows at every step (`Repeat<()>`, …)
   --> src/main.rs:37:9
    |
 37 |         GreeterComponent,

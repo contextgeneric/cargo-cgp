@@ -1,4 +1,4 @@
-error[E0275]: [CGP-E021] the wiring for the consumer trait `CanShow<u32>` on context `App` never resolves, because each step requires it for a larger type (`CanShow<Vec<u32>>`, …)
+error[E0275]: [CGP-E021] the wiring for the consumer trait `CanShow<u32>` on context `App` never resolves, because the lookup grows at every step (`CanShow<Vec<u32>>`, …)
   --> src/main.rs:43:9
    |
 43 |         ShowerComponent: u32,

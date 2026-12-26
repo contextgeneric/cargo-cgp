@@ -1,4 +1,4 @@
-error[E0275]: [CGP-E021] the wiring for the consumer trait `CanStart` on context `App` never resolves, because each step requires it for a larger type (`RedirectLookup<App, @app.StarterComponent>`, …)
+error[E0275]: [CGP-E021] the wiring for the consumer trait `CanStart` on context `App` never resolves, because the lookup grows at every step (`RedirectLookup<App, @app.StarterComponent>`, …)
   --> src/main.rs:57:9
    |
 57 |         StarterComponent,
