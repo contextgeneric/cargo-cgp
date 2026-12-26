@@ -1,0 +1,51 @@
+error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:31:13
+   |
+29 | / delegate_components! {
+30 | |     App {
+31 | |         <T, U> Wrap<T>: ShowWith<U>,
+   | |             ^ unconstrained type parameter
+32 | |     }
+33 | | }
+   | |_- help: remove the unused type parameter `U`
+
+error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:31:13
+   |
+31 |         <T, U> Wrap<T>: ShowWith<U>,
+   |             ^ unconstrained type parameter
+   |
+help: use the type parameter `U` in the `App` type and use it in the type definition
+   |
+26 ~ pub struct App<U>;
+27 |
+28 | // MISTAKE: the key does not use `U`.
+29 | delegate_components! {
+30 ~     App<U> {
+   |
+
+error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:38:13
+   |
+38 |         <T, U> Wrap<T>: ShowWith<U>,
+   |             ^ unconstrained type parameter
+   |
+help: use the type parameter `U` in the `Wrap` type and use it in the type definition
+   |
+24 ~ pub struct Wrap<T, U>(pub T);
+25 |
+...
+37 |     new AppNamespace {
+38 ~         <T, U> Wrap<T, U>: ShowWith<U>,
+   |
+
+error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:49:18
+   |
+47 | #[cgp_impl(new ShowText)]
+   | ------------------------- help: remove the unused type parameter `U`
+48 | #[default_impl(Wrap<T> in Defaults)]
+49 | impl<T: Display, U: From<T>> ShowImpl<(T, U)> {
+   |                  ^ unconstrained type parameter
+
+For more information about this error, try `rustc --explain E0207`.

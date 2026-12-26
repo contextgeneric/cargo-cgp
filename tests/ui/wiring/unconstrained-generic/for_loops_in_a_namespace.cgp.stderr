@@ -1,0 +1,55 @@
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:40:14
+   |
+40 |         for <T, Provider> in TableA {
+   |              ^--
+   |              |
+   |              unconstrained type parameter
+   |              help: remove the unused type parameter `T`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:40:17
+   |
+40 |         for <T, Provider> in TableA {
+   |                 ^^^^^^^^ unconstrained type parameter
+   |
+help: use the type parameter `Provider` in the `GreeterComponent` type and use it in the type definition
+   |
+16 ~ #[cgp_component(Greeter<Provider>)]
+17 | pub trait CanGreet {
+...
+40 |         for <T, Provider> in TableA {
+41 ~             GreeterComponent<Provider>: Provider,
+   |
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:49:14
+   |
+49 |         for <T, Provider> in TableA {
+   |              ^--
+   |              |
+   |              unconstrained type parameter
+   |              help: remove the unused type parameter `T`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:49:17
+   |
+49 |         for <T, Provider> in TableA {
+   |                 ^^^^^^^^ unconstrained type parameter
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:59:14
+   |
+59 |         for <T, Provider> in TableA {
+   |              ^--
+   |              |
+   |              unconstrained type parameter
+   |              help: remove the unused type parameter `T`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:59:17
+   |
+59 |         for <T, Provider> in TableA {
+   |                 ^^^^^^^^ unconstrained type parameter
+
+For more information about this error, try `rustc --explain E0207`.
