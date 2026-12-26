@@ -14,8 +14,7 @@ use cargo_cgp_stage::{
 };
 use cargo_cgp_undeclared_traits::{
     MissingUseProvider, MissingUseProviderStage, PlanMissingUseProvider, PlanUndeclaredTrait,
-    ReceiverType, UndeclaredTrait, UndeclaredTraitStage, bounded_receiver_in_text,
-    without_references,
+    ReceiverType, UndeclaredTrait, UndeclaredTraitStage, behind_pointers, bounded_receiver_in_text,
 };
 use cgp::prelude::*;
 
@@ -168,6 +167,8 @@ fn a_call_on_another_type_than_the_context_is_left() {
     }
     for (ty, taken) in [
         (Some("&mut Self"), true),
+        (Some("Arc<Self>"), true),
+        (Some("Option<Self>"), false),
         (Some("Value"), false),
         (None, false),
     ] {
@@ -196,25 +197,40 @@ fn a_method_bounds_message_names_its_type() {
     }
 }
 
-// Property: every reference before the type goes, with its lifetime and its `mut`, and nothing else
-//   (the doc of `without_references`).
+// Property: every reference goes, with its lifetime and its `mut`, and every standard pointer
+//   around the whole type, in any order and at any depth. Nothing else goes (the doc of
+//   `behind_pointers`).
+// Concern: a type that only holds a pointer, or whose name ends like one, is no pointer itself.
 #[test]
-fn a_type_is_read_without_its_references() {
+fn a_type_is_read_behind_its_pointers() {
     let types = [
         "App",
         "Option<&'a App>",
-        "dyn Fn(&App) -> &mut u8",
+        "Vec<Box<App>>",
+        "MyBox<App>",
+        "dyn Fn(&App) -> Box<u8>",
         "mutable",
         "[u8]",
     ];
-    let references = ["&", "&mut ", "&'a ", "&'static mut ", "&'_ "];
+    let pointers = [
+        ("&", ""),
+        ("&mut ", ""),
+        ("&'a ", ""),
+        ("&'static mut ", ""),
+        ("&'_ ", ""),
+        ("Box<", ">"),
+        ("Rc<", ">"),
+        ("Arc<", ">"),
+        ("Pin<", ">"),
+    ];
     for ty in types {
-        assert_eq!(without_references(ty), ty);
-        for outer in references {
-            assert_eq!(without_references(&format!("{outer}{ty}")), ty);
-            for inner in references {
-                let written = format!("{outer}{inner}{ty}");
-                assert_eq!(without_references(&written), ty, "{written}");
+        assert_eq!(behind_pointers(ty), ty);
+        for (open, close) in pointers {
+            let once = format!("{open}{ty}{close}");
+            assert_eq!(behind_pointers(&once), ty, "{once}");
+            for (open, close) in pointers {
+                let twice = format!("{open}{once}{close}");
+                assert_eq!(behind_pointers(&twice), ty, "{twice}");
             }
         }
     }

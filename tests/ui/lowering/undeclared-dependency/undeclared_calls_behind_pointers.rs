@@ -2,15 +2,12 @@
 //! `Arc`, a `Box`, and an `Rc` of a `Box`.
 //!
 //! The compiler looks through these pointers for a method, so `#[uses(CanGreet)]` lets each call
-//! resolve. The tool compares the whole type of the receiver with the context, and leaves rustc's
-//! errors on the generated `__Context__`.
+//! resolve, and the tool reports a `[CGP-E030]` for each.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E030
 
 use std::rc::Rc;
 use std::sync::Arc;

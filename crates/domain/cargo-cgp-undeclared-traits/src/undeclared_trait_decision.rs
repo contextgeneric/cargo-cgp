@@ -20,8 +20,8 @@ use crate::{
 
 /// The trait that the call at `caret` needs and that its impl does not declare, or `None` when the
 /// failure of the call has another cause. `receiver` is the type that the compiler gives the
-/// receiver, or the type before the `::` of a call by path, as its message writes it without
-/// references. `spans` are the places that the diagnostic names.
+/// receiver, or the type before the `::` of a call by path, as its message writes it without the
+/// references and the pointers around it. `spans` are the places that the diagnostic names.
 ///
 /// The call has to be on the context of its impl, as [`CallOnContext`] finds it. Its [candidate
 /// traits](CandidateTraits) are then tried in order, and the first that the impl does not bound the
