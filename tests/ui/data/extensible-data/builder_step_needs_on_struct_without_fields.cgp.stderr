@@ -1,21 +1,21 @@
-error[E0599]: [CGP-E051] the builder step `BuildReport` cannot run on `__PartialApp`: 3 root causes
-  --> src/main.rs:33:28
+error[E0599]: [CGP-E051] the builder step `BuildReport` cannot run on the builder of `App` with no field set: 3 root causes
+  --> src/main.rs:34:28
    |
-33 |     let _ = App::builder().build_report();
+34 |     let _ = App::builder().build_report();
    |                            ^^^^^^^^^^^^
    |
    = note: root causes:
-             - [CGP-E117] the trait bound `__PartialApp: UpdateField<Symbol!("report"), IsPresent>` is not satisfied
-             - [CGP-E115] `App` is not a provider of `Auditor`
+             - [CGP-E110] missing field `report` on `App`
+             - [CGP-E113] missing wiring for `AuditorComponent` on `App`
              - [CGP-E110] missing field `name` on `__PartialApp`
            this is required through the dependency chain:
-             [CGP-E104] trait impl `BuildReport` for `__PartialApp`
-             ├─ [CGP-E104] trait impl `BuildField<Symbol!("report")>` for `__PartialApp`
-             │ └─ [CGP-E117] the trait bound `__PartialApp: UpdateField<Symbol!("report"), IsPresent>` is not satisfied
-             └─ [CGP-E104] trait impl `WriteReport` for `__PartialApp`
-               ├─ [CGP-E101] consumer trait impl `CanAudit` for context `__PartialApp`
-               │ └─ [CGP-E102] provider trait `Auditor` required of provider `App` with context `__PartialApp`
-               │   └─ [CGP-E115] `App` is not a provider of `Auditor`
+             [CGP-E104] trait impl `BuildReport` for the builder of `App` with no field set
+             ├─ [CGP-E104] trait impl `BuildField<Symbol!("report")>` for the builder of `App` with no field set
+             │ └─ [CGP-E110] missing field `report` on `App`
+             └─ [CGP-E104] trait impl `WriteReport` for the builder of `App` with no field set
+               ├─ [CGP-E101] consumer trait impl `CanAudit` for the builder of `App` with no field set
+               │ └─ [CGP-E113] missing wiring for `AuditorComponent` on `App`
                └─ [CGP-E110] missing field `name` on `__PartialApp`
+   = help: wire `AuditorComponent` to a provider in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0599`.

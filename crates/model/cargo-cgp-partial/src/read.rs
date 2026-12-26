@@ -31,7 +31,8 @@ pub trait CanReadPartial {
     /// derive of CGP's extensible data generates. The target is the program's own type, with the
     /// arguments that `ty` gives it and its lifetimes erased.
     ///
-    /// The builder of a struct without fields and the extractor of an enum without variants give
-    /// `None` too, since their types have no marker to read.
+    /// The builder of a struct without fields and the extractor of an enum without variants hold no
+    /// member. Such an extractor reads as one that owns its payloads, also when it borrows the
+    /// enum, since only a marker would tell.
     fn read_partial(&self, ty: Ty) -> Option<PartialRead>;
 }

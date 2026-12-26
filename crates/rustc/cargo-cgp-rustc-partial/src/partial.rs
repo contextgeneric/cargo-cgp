@@ -3,7 +3,7 @@
 use cargo_cgp_facts::HasTyType;
 use cargo_cgp_item_names::{
     CGP_FIELD_CRATE, IS_MUT_TYPE, IS_NOTHING_TYPE, IS_OPTIONAL_TYPE, IS_PRESENT_TYPE, IS_REF_TYPE,
-    IS_VOID_TYPE, MAP_TYPE_TRAIT, PARTIAL_DATA_TARGET, PARTIAL_DATA_TRAIT,
+    IS_VOID_TYPE, MAP_TYPE_TRAIT, PARTIAL_DATA_TARGET, PARTIAL_DATA_TRAIT, PARTIAL_TYPE_PREFIX,
 };
 use cargo_cgp_partial::{
     HasPartialReadType, Marker, PartialKind, PartialMembers, PartialRead, PartialReader,
@@ -27,8 +27,9 @@ pub fn partial_value(partial: &PartialRead<RustcFactTypes<'_>>) -> PartialValue 
 /// builds or matches. Each field of a partial record, and the payload of each variant of a partial
 /// enum, is stored as `<M as MapType>::Map<…>` for one of the ADT's marker parameters, so the ADT's
 /// own definition pairs every marker with the field or variant it tracks, and `ty`'s arguments give
-/// each marker's state. `None` for any other type, and for the partial value of a struct without
-/// fields or an enum without variants, whose type has no marker parameter.
+/// each marker's state. The partial value of a struct without fields or of an enum without variants
+/// has no marker parameter, so it is known by its generated name first, and it has no member.
+/// `None` for any other type.
 pub fn read_partial<'tcx>(
     tcx: TyCtxt<'tcx>,
     ty: Ty<'tcx>,
@@ -52,7 +53,8 @@ pub fn read_partial<'tcx>(
             }
         }
     }
-    if stored.is_empty() {
+    let name = tcx.item_name(adt.did());
+    if stored.is_empty() && !name.as_str().starts_with(PARTIAL_TYPE_PREFIX) {
         return None;
     }
 
@@ -99,8 +101,7 @@ pub fn read_partial<'tcx>(
     })
 }
 
-/// The struct a builder `owner` builds, or `None` when [`read_partial`] reads no builder from it,
-/// as from the builder of a struct without fields.
+/// The struct a builder `owner` builds, or `None` when [`read_partial`] reads no builder from it.
 pub fn builder_target<'tcx>(tcx: TyCtxt<'tcx>, owner: Ty<'tcx>) -> Option<Ty<'tcx>> {
     let partial = read_partial(tcx, owner)?;
     (partial.kind == PartialKind::Builder).then_some(partial.target)

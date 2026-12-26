@@ -65,6 +65,10 @@ pub const PARTIAL_DATA_TRAIT: &str = "PartialData";
 /// The associated type of [`PARTIAL_DATA_TRAIT`] that names a partial value's struct or enum.
 pub const PARTIAL_DATA_TARGET: &str = "Target";
 
+/// The start of the name that a data derive gives a partial value's type, as `__PartialApp` for a
+/// builder of `App` and `__PartialRefShape` for an extractor that borrows a `Shape`.
+pub const PARTIAL_TYPE_PREFIX: &str = "__Partial";
+
 /// The presence-marker trait (defined by [`CGP_FIELD_CRATE`]): a partial value's field or variant
 /// is stored as `<M as MapType>::Map<T>`, so its marker parameter `M` records the field's state.
 pub const MAP_TYPE_TRAIT: &str = "MapType";

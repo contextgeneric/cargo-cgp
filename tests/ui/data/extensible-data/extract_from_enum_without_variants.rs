@@ -1,14 +1,13 @@
 //! A variant extracted from an enum that has none.
 //!
-//! `Never` declares no variant, and the call extracts `Circle` from it. Both blocks name the
-//! generated type of the extractor and its unmet `ExtractField` bound, where an enum with another
-//! variant reads ``missing variant `Circle` on `Shape` ``.
+//! `Never` declares no variant, and two calls extract `Circle` from it, by value and by reference.
+//! One block leads with ``[CGP-E050] missing variant `Circle` on `Never` `` for both, and its tree
+//! names the extractor in words.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E050 CGP-E104 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E050 CGP-E104 CGP-E120
 
 use cgp::core::field::traits::{ExtractField, HasExtractor, HasExtractorRef};
 use cgp::prelude::*;

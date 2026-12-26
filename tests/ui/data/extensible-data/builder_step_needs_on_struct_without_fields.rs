@@ -1,14 +1,15 @@
 //! A builder step with needs of its own, called on the builder of a struct without fields.
 //!
 //! `build_report` sets a field that `App` does not declare. The function behind it audits through a
-//! component that `App` does not wire, and reads a field that `App` lacks. The block names the
-//! generated type `__PartialApp`, and says that `App` is not a provider where it lacks the wiring.
+//! component that `App` does not wire, and reads a field that `App` lacks. The block has a cause
+//! for each of the three. The one on the field that is read names the generated type
+//! `__PartialApp`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
 //@quality: usability
-//@codes: CGP-E051 CGP-E101 CGP-E102 CGP-E104 CGP-E110 CGP-E115 CGP-E117
+//@codes: CGP-E051 CGP-E101 CGP-E104 CGP-E110 CGP-E113
 
 use cgp::core::field::traits::HasBuilder;
 use cgp::prelude::*;
