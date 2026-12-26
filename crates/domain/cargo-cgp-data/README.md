@@ -51,10 +51,10 @@ half-matched enum records which fields are set and which variants are left. `Can
 these states and names the field or the variant that an operation finds in the wrong one, or the
 derive that a type lacks. `CanNameUnknownField` names a field that an operation sets, takes, or
 reads although the struct has none of that name. `CanNameUnsetRead` names a field that is read
-before it is set. Each asks its context for the facts about the program that it needs, such as which
-builder steps set a field. The compiler side of `cargo-cgp` answers them, so this crate never sees a
-compiler type. Each kind of cause is a plain struct, and a context chooses the provider that words
-it.
+before it is set, or while the builder holds it as optional. Each asks its context for the facts
+about the program that it needs, such as which builder steps set a field. The compiler side of
+`cargo-cgp` answers them, so this crate never sees a compiler type. Each kind of cause is a plain
+struct, and a context chooses the provider that words it.
 
 `cargo-cgp` asks about each kind of cause in turn, by a list of cases that
 [`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case) describes.
