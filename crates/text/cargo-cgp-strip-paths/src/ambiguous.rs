@@ -7,13 +7,23 @@ use std::collections::{HashMap, HashSet};
 /// qualified only when the name is not unique or the crate glob-imports it, so a qualified name the
 /// crate does not glob-import is ambiguous. A glob-imported name is qualified whether or not it
 /// collides, so for each one the set records the paths of the items the crate's globs bring in
-/// under it, in each form rustc prints them: a printed path among them is that item and reads the
-/// same bare, and any other path names a different item. The default knows nothing and keeps no
-/// qualifier.
+/// under it, in each form rustc prints them. Where the globs bring in one item, a printed path
+/// among them is that item and reads the same bare, and any other path names a different item.
+/// Where they bring in several, as globs in two modules can, the bare name would read as each of
+/// them. The default knows nothing and keeps no qualifier.
 #[derive(Clone, Debug, Default)]
 pub struct AmbiguousNames {
-    glob_imported: HashMap<String, HashSet<String>>,
+    glob_imported: HashMap<String, GlobItems>,
     known: bool,
+}
+
+/// The items that the crate's globs bring in under one name.
+#[derive(Clone, Debug, Default)]
+struct GlobItems {
+    /// The full path of each item.
+    items: HashSet<String>,
+    /// Each path that rustc prints for one of them.
+    printed: HashSet<String>,
 }
 
 impl AmbiguousNames {
@@ -26,12 +36,13 @@ impl AmbiguousNames {
         root_names: impl IntoIterator<Item = String>,
     ) -> Self {
         let root_names: HashSet<String> = root_names.into_iter().collect();
-        let mut map: HashMap<String, HashSet<String>> = HashMap::new();
+        let mut map: HashMap<String, GlobItems> = HashMap::new();
         for (name, paths) in glob_imported {
-            let printed = map.entry(name).or_default();
+            let found = map.entry(name).or_default();
             for path in paths {
-                printed.extend(printed_tails(&path, &root_names));
-                printed.insert(path);
+                found.printed.extend(printed_tails(&path, &root_names));
+                found.printed.insert(path.clone());
+                found.items.insert(path);
             }
         }
         Self {
@@ -42,14 +53,16 @@ impl AmbiguousNames {
 
     /// Whether the qualified `path` rustc printed, whose last segment is `name`, must stay
     /// qualified to name its item: the set is known, and either the crate does not glob-import
-    /// `name` or its globs bring in a different item under it.
+    /// `name`, or its globs bring in a different item under it, or several items.
     pub fn keeps_qualifier(&self, path: &str, name: &str) -> bool {
         if !self.known {
             return false;
         }
         match self.glob_imported.get(name) {
             None => true,
-            Some(paths) => !paths.is_empty() && !paths.contains(path),
+            Some(found) => {
+                found.items.len() > 1 || (!found.items.is_empty() && !found.printed.contains(path))
+            }
         }
     }
 }

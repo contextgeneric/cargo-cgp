@@ -2,7 +2,8 @@
 //! Two traits of one name, each of which a glob brings into a module of its own.
 //!
 //! `Measured` needs `metric::CanMeasure` and `imperial::CanMeasure`, and `App` implements neither.
-//! The tool removes the module of a name that a glob brings in, so the two bounds read alike.
+//! A module that a glob imports from is left out only where the globs bring in one item of the
+//! name, so the two bounds read apart.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
