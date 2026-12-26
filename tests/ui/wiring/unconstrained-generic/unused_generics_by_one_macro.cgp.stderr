@@ -1,0 +1,27 @@
+error[E0207]: [CGP-E019] the entry for `ShowImplComponent` in the wiring of `Kiosk` binds `T`, but its key does not use it
+  --> src/main.rs:31:18
+   |
+27 | macro_rules! wire {
+...
+31 |                 <T> ShowImplComponent: ShowWith<T>,
+   |                  ^
+...
+41 | wire!(Kiosk);
+   | ------------ in this macro invocation
+   |
+   = help: write a concrete type in place of `T` in `ShowWith<T>`, and remove `T` from the entry's generic parameters
+
+error[E0207]: [CGP-E018] `#[default_impl]` cannot register `ShowText` for `String`, because the provider's impl is generic over `T`
+  --> src/main.rs:52:14
+   |
+48 | macro_rules! register {
+...
+52 |         impl<T: Display> ShowImpl<T> {
+   |              ^
+...
+62 | register!(ShowNumber, u8);
+   | ------------------------- in this macro invocation
+   |
+   = help: write `ShowText`'s impl for `String` alone, in the concise `#[cgp_impl]` form without `T`
+
+For more information about this error, try `rustc --explain E0207`.

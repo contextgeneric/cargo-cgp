@@ -1,25 +1,25 @@
 error[E0207]: [CGP-E017] the `for` loop in the wiring of `Shop` binds `T`, but its key `@app.Right` does not use it
-  --> src/main.rs:39:22
+  --> src/main.rs:40:22
    |
-35 | macro_rules! wire {
+36 | macro_rules! wire {
 ...
-39 |                 for <T, Provider> in TableA {
+40 |                 for <T, Provider> in TableA {
    |                      ^
 ...
-68 | wire!(Shop, @app.Right);
+69 | wire!(Shop, @app.Right);
    | ----------------------- in this macro invocation
    |
    = help: write `T` in the key where the type the loop covers goes
 
 error[E0207]: [CGP-E017] the `for` loop in the wiring of `Kiosk` binds `T`, but its key `@app.Left` does not use it
-  --> src/main.rs:51:22
+  --> src/main.rs:52:22
    |
-47 | macro_rules! wire_path {
+48 | macro_rules! wire_path {
 ...
-51 |                 for <T, Provider> in TableA {
+52 |                 for <T, Provider> in TableA {
    |                      ^
 ...
-74 | wire_path!(Kiosk, Left);
+75 | wire_path!(Kiosk, Left);
    | ----------------------- in this macro invocation
    |
    = help: write `T` in the key where the type the loop covers goes

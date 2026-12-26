@@ -11,6 +11,7 @@
 
 //@quality: usability
 //@codes: CGP-E017
+//@varies-under-threads: two calls share a place, and the first error to arrive is reported
 
 use cgp::prelude::*;
 
