@@ -55,11 +55,11 @@ fn a_question_mark_is_reported_only_with_each_of_its_signs() {
     }
 }
 
-// Property: the first `?` at the caret decides, whether it is reported or not, and one at another
-//   place does not count.
-// Concern: one macro can write several `?`s at one place, and the later ones could be read when the
-//   first leaves the error.
-// Handled: the decision takes the first of the list and no other.
+// Property: of the `?`s at the caret, the first one in a function that returns a `Result` decides,
+//   whether it is reported or not. One at another place does not count.
+// Concern: one macro can write a `?` in a constant and in a method, and later ones could be read
+//   when the first leaves the error.
+// Handled: only a `?` whose function gives no error is passed over.
 #[test]
 fn the_first_question_mark_at_the_caret_decides() {
     let mut program = asking();
@@ -73,6 +73,15 @@ fn the_first_question_mark_at_the_caret_decides() {
     assert_eq!(first(&program), None);
     program.marks[0] = mark(site(Some(HOST)), None);
     assert_eq!(first(&program), None);
+    let in_constant = BodySite::<ProgramCx> {
+        function: "shop::PORT",
+        ..site(Some(HOST))
+    };
+    program.marks = vec![
+        mark(in_constant, Some("String")),
+        mark(site(Some(HOST)), Some(FOREIGN)),
+    ];
+    assert_eq!(first(&program), Some(report(FOREIGN, false)));
     let found = program.classify_question_mark_on_foreign_error("another place");
     assert_eq!(found, None);
 }

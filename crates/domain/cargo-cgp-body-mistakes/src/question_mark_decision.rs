@@ -16,11 +16,12 @@ use crate::{
 /// The foreign error that the `?` at `caret` cannot convert, or `None` when the error is about
 /// something else.
 ///
-/// Postcondition: `Some` exactly when all of these hold for the first `?` at `caret`:
+/// Postcondition: `Some` exactly when all of these hold for the first `?` at `caret` whose function
+/// returns a `Result`:
 ///
 /// - it stands in the impl of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`, and outside a
 ///   closure and an `async` block.
-/// - its function returns a `Result` whose error is that of [the context](IsContextError).
+/// - the error of its function's `Result` is that of [the context](IsContextError).
 /// - the error type of its own `Result` can be read.
 ///
 /// A `?` in a closure or a block returns from there, whose type only the compiler's type check
@@ -29,9 +30,9 @@ use crate::{
 /// The error is `declared` when a bound that the impl states raises exactly that type, on whatever
 /// type the bound is. A bound over every lifetime does not count.
 ///
-/// The value of a constant can hold a `?` too, which is an error of its own. When one macro of the
-/// program writes that `?` and one in a function, the constant's can be the first. The answer is
-/// then `None`, also for the error on the function's.
+/// One macro of the program can write several `?`s at one place. The error is on a conversion into
+/// the error of a `Result`, so a `?` in a constant, or in a function that returns another type, is
+/// passed over.
 #[cgp_fn]
 #[uses(
     CanListQuestionMarks,
@@ -51,13 +52,16 @@ pub fn classify_question_mark_on_foreign_error(
     caret: Span,
 ) -> Option<QuestionMarkOnForeignError> {
     let marks: Vec<QuestionMark> = self.question_marks_at(caret);
-    let mark = marks.first()?;
+    let (mark, returned) = marks.into_iter().find_map(|mark| {
+        let site: BodySite = mark.site;
+        Some((mark, self.returned_error(site.function)?))
+    })?;
     let site: BodySite = mark.site;
     let impl_did = site.impl_did?;
     let source = mark.error?;
     if site.in_closure
         || !self.is_definition_impl(impl_did)
-        || !self.is_context_error(self.returned_error(site.function)?, impl_did)
+        || !self.is_context_error(returned, impl_did)
     {
         return None;
     }
