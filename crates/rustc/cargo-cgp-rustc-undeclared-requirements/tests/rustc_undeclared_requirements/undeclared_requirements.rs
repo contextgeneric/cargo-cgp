@@ -35,7 +35,7 @@ fn bounds_on<'tcx>(cx: ReaderCx<'tcx>, impl_did: DefId, bounded: Ty<'tcx>) -> Ve
     let printed = on_type.map(|found| {
         let bound = cx.print_context_bound(found.obligation, context, None);
         let own = cx.item_name(found.trait_did);
-        assert!(bound.starts_with(&own));
+        assert!(bound.contains(&own));
         let renamed = cx.print_context_bound(found.obligation, context, Some("Renamed"));
         assert_eq!(renamed, bound.replacen(&own, "Renamed", 1));
         bound
@@ -157,6 +157,63 @@ fn a_trait_requires_its_bounds_of_an_impl() {
     });
 }
 
+// Property: a bound is written with each lifetime that a declaration of it needs: the text that the
+//   provider here declares is the text that is printed.
+// Concern: the compiler's trimmed printing leaves out the lifetime of a reference and of a trait
+//   object, and `#[uses(TagFor<&K>)]` does not compile.
+#[test]
+fn a_bound_has_the_lifetimes_that_its_declaration_needs() {
+    let bounds = [
+        "TagFor<&'a K>",
+        "TagFor<&'a mut Vec<&'b K>>",
+        "TagFor<(&'static str, Name<'b>)>",
+        "TagFor<Box<(dyn Local + 'a)>>",
+        "TagFor<&'a (dyn Local + 'static)>",
+        "TagFor<&'a (dyn Local + 'b)>",
+        "TagFor<dyn Local>",
+        "TagFor<&'static dyn Local>",
+        "TagFor<fn(&u8) -> &u8>",
+        "TagFor<for<'x> fn(&'x u8, &u8) -> &'x u8>",
+        "TagFor<&'a for<'x> fn(Name<'x>, &'a u8) -> Name<'x>>",
+        "TagFor<dyn Fn(&u8)>",
+        "for<'x> TagFor<&'x str>",
+        "for<'x, 'y> CanPair<'x, 'y, &'x Self>",
+        "for<'x> TagFor<for<'y> fn(&'x u8, &'y u8) -> &'y u8>",
+    ];
+    // Two bounds of one component that differ in a lifetime alone would be ambiguous.
+    let components = bounds.iter().enumerate().map(|(at, bound)| {
+        format!(
+            "
+            #[cgp_component(Greeter{at})]
+            #[extend({bound})]
+            pub trait CanGreet{at}<'a, 'b: 'a, K: 'static> {{ fn greet(&self, k: &'a K, l: &'b K); }}
+            #[cgp_impl(new GreetHello{at})]
+            #[uses({bound})]
+            impl<'a, 'b: 'a, K: 'static> Greeter{at}<'a, 'b, K> {{
+                fn greet(&self, _k: &'a K, _l: &'b K) {{}}
+            }}
+            "
+        )
+    });
+    let components: String = components.collect();
+    let items = format!(
+        "
+        pub struct Name<'n>(pub &'n str);
+        pub trait Local {{}}
+        pub trait TagFor<T: ?Sized> {{}}
+        pub trait CanPair<'l, 'm, T: ?Sized> {{}}
+        {components}
+        "
+    );
+    with_items(&items, |cx, _| {
+        for (at, bound) in bounds.iter().enumerate() {
+            let impl_did = impl_of(cx, &format!("Greeter{at}"), &format!("GreetHello{at}"));
+            let context = cx.impl_header(impl_did).first_argument.expect("a context");
+            assert_eq!(bounds_on(cx, impl_did, context), ["Sized", bound]);
+        }
+    });
+}
+
 // Property: the bounds of a component come in the order of `trait_requirements`' contract, each as
 //   often as the trait has it, also those on a type that is no parameter, and none that is on a
 //   type of the trait's own.
@@ -200,7 +257,7 @@ fn the_requirements_of_a_component_stand_in_the_order_of_its_provider_trait() {
                 "HasName",
                 "HasAge",
                 "HasName",
-                "CanBorrow<'b>",
+                "for<'b> CanBorrow<'b>",
                 "HasErrorType",
             ]
         );

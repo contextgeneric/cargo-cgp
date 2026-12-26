@@ -34,12 +34,13 @@ use rustc_middle::hir::nested_filter;
 use rustc_middle::ty::elaborate::elaborate;
 use rustc_middle::ty::print::{FmtPrinter, Print, PrintPolyTraitClauseExt as _};
 use rustc_middle::ty::{
-    self, Ty, TyCtxt, TypeFoldable as _, TypeVisitableExt as _, TypingMode, Unnormalized,
-    Upcast as _,
+    self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Unnormalized, Upcast as _,
 };
 use rustc_span::def_id::{DefId, LocalDefId};
-use rustc_span::{Span, Symbol, kw};
+use rustc_span::{Span, Symbol};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
+
+use crate::declared_bound::{as_declared, every_lifetime};
 
 /// Reads the impls and their places from the HIR.
 #[cgp_impl(new ReadImplsWithContextParam)]
@@ -93,8 +94,8 @@ impl<'tcx> TraitRequirementLister {
     }
 }
 
-/// Writes the bound as [`trait_path_named`] does, with `Self` in place of the
-/// context, the name that a provider's `#[uses(…)]` gives it.
+/// Writes the bound as [`trait_path_named`] does, with `Self` in place of the context, the name
+/// that a provider's `#[uses(…)]` gives it, and with the lifetimes that this function leaves out.
 #[cgp_impl(new PrintBoundOnSelf)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
@@ -108,8 +109,10 @@ impl<'tcx> ContextBoundPrinter {
         context: Ty,
         name: Option<&str>,
     ) -> String {
-        let bound = context_as_self(self.tcx(), obligation.skip_binder().trait_ref, context);
-        trait_path_named(bound, name)
+        let tcx = self.tcx();
+        let bound = as_declared(tcx, obligation.skip_binder().trait_ref, context);
+        let every_lifetime = every_lifetime(tcx, obligation.bound_vars());
+        format!("{every_lifetime}{}", trait_path_named(bound, name))
     }
 }
 
@@ -422,20 +425,4 @@ fn method_bodies(tcx: TyCtxt<'_>, impl_did: LocalDefId) -> Vec<ByteRange> {
             _ => None,
         })
         .collect()
-}
-
-/// `bound` with the generated context written as `Self`, so a requirement such as
-/// `CanCompareWith<__Context__>` reads `CanCompareWith<Self>`.
-fn context_as_self<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    bound: ty::TraitRef<'tcx>,
-    context: Ty<'tcx>,
-) -> ty::TraitRef<'tcx> {
-    let self_ty = Ty::new_param(tcx, 0, kw::SelfUpper);
-    bound.fold_with(&mut ty::BottomUpFolder {
-        tcx,
-        ty_op: |ty| if ty == context { self_ty } else { ty },
-        lt_op: |region| region,
-        ct_op: |ct| ct,
-    })
 }

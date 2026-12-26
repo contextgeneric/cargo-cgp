@@ -80,9 +80,12 @@ pub trait CanListTraitRequirements {
 #[use_type(HasObligationType.Obligation, HasTyType.Ty)]
 pub trait CanPrintContextBound {
     /// The trait of `obligation` with its arguments, as a bound writes it: `TagFor<u32>`. Each
-    /// `context` among the arguments reads as `Self`. A bound over every lifetime, such as
-    /// `for<'a> CanBorrow<'a>`, reads without its `for<'a>`. The trait has the name `name` where
-    /// one is given.
+    /// `context` among the arguments reads as `Self`. The trait has the name `name` where one is
+    /// given.
+    ///
+    /// A lifetime with a name is written wherever a declaration needs it: in the `for<'a>` of a
+    /// bound over every lifetime, or of a function pointer, and at a reference or a trait object.
+    /// One that a trait object binds itself is left out.
     ///
     /// Every other name is without its path. A definition of another crate has the name on the
     /// shortest public path to it, which a re-export can change, whatever name the program imports

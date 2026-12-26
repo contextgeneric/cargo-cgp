@@ -5,11 +5,9 @@
 //! `GreetHello` gets one `[CGP-E036]` that lists the bound of the `where` clause first, then the
 //! supertrait, and the one of `#[extend]` last, which is the order of the generated provider trait.
 //! `CanWave` writes `HasName` in all three places, and the message on `WaveHello` and its help name
-//! it three times.
+//! it once.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

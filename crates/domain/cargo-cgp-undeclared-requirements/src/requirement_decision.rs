@@ -137,7 +137,9 @@ pub fn context_impls_at(&self, caret: Span) -> Vec<ContextParamImpl> {
 
 /// The bounds on `context` that the trait of the impl `impl_did` requires and that do not hold
 /// under the impl's own declarations, in the order of
-/// [`trait_requirements`](CanListTraitRequirements::trait_requirements).
+/// [`trait_requirements`](CanListTraitRequirements::trait_requirements). One that the trait has
+/// more than once is listed once, at its first place. Two bounds that only read alike, such as
+/// those by two traits of one name, are both listed.
 #[cgp_fn]
 #[uses(
     CanListTraitRequirements,
@@ -150,7 +152,7 @@ pub fn context_impls_at(&self, caret: Span) -> Vec<ContextParamImpl> {
 #[use_type(HasDefIdType.DefId, HasTyType.Ty, HasDefinitionTypes.{open TraitRequirement})]
 pub fn unmet_requirements(&self, impl_did: DefId, context: Ty) -> Vec<UnmetRequirement<DefId>> {
     let requirements: Vec<TraitRequirement> = self.trait_requirements(impl_did);
-    requirements
+    let unmet = requirements
         .into_iter()
         .filter(|required| {
             required.bounded == context && !self.holds_under(required.obligation, impl_did)
@@ -163,8 +165,15 @@ pub fn unmet_requirements(&self, impl_did: DefId, context: Ty) -> Vec<UnmetRequi
                 type_name: self.importable_type(required.trait_did),
                 error_bounds: self.error_bounds(required.obligation, impl_did),
             }
-        })
-        .collect()
+        });
+    let mut listed = Vec::new();
+    for required in unmet {
+        // The error's text of a bound has the path of each name that is not the only one.
+        if !listed.contains(&required) {
+            listed.push(required);
+        }
+    }
+    listed
 }
 
 /// Whether the message `text` of an error is about a bound that the declaration of one of

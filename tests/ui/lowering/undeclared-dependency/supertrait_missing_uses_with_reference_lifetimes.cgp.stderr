@@ -1,17 +1,17 @@
-error[E0277]: [CGP-E036] the provider trait `Keeper` requires `TagFor<&K>`, `TagFor<(&mut K, Vec<&K>)>`, and `TagFor<Box<dyn Local>>` of the context, but the provider `KeepNothing` does not declare them
-  --> src/main.rs:28:1
+error[E0277]: [CGP-E036] the provider trait `Keeper` requires `TagFor<&'s K>`, `TagFor<(&'s mut K, Vec<&'t K>)>`, and `TagFor<Box<(dyn Local + 's)>>` of the context, but the provider `KeepNothing` does not declare them
+  --> src/main.rs:26:1
    |
-28 | #[cgp_impl(new KeepNothing)]
+26 | #[cgp_impl(new KeepNothing)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = help: declare them as dependencies with `#[uses(TagFor<&K>, TagFor<(&mut K, Vec<&K>)>, TagFor<Box<dyn Local>>)]`
+   = help: declare them as dependencies with `#[uses(TagFor<&'s K>, TagFor<(&'s mut K, Vec<&'t K>)>, TagFor<Box<(dyn Local + 's)>>)]`
 
-error[E0277]: [CGP-E036] the provider trait `Caller` requires `TagFor<&str>`, `TagFor<fn(&u8) -> &u8>`, and `TagFor<fn(&u8, &u8) -> &u8>` of the context, but the provider `CallNothing` does not declare them
-  --> src/main.rs:39:1
+error[E0277]: [CGP-E036] the provider trait `Caller` requires `TagFor<&'static str>`, `TagFor<fn(&u8) -> &u8>`, and `TagFor<for<'x> fn(&'x u8, &u8) -> &'x u8>` of the context, but the provider `CallNothing` does not declare them
+  --> src/main.rs:37:1
    |
-39 | #[cgp_impl(new CallNothing)]
+37 | #[cgp_impl(new CallNothing)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = help: declare them as dependencies with `#[uses(TagFor<&str>, TagFor<fn(&u8) -> &u8>, TagFor<fn(&u8, &u8) -> &u8>)]`
+   = help: declare them as dependencies with `#[uses(TagFor<&'static str>, TagFor<fn(&u8) -> &u8>, TagFor<for<'x> fn(&'x u8, &u8) -> &'x u8>)]`
 
 For more information about this error, try `rustc --explain E0277`.

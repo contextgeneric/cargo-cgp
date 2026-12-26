@@ -194,6 +194,49 @@ fn only_an_unmet_bound_on_the_context_is_a_requirement() {
     assert_eq!(all_declared.classify_undeclared_requirement(HEADER), None);
 }
 
+// Property: a requirement that the trait has several times is listed once, at its first place, and
+//   two that only read alike are both listed.
+// Concern: the help writes `one::HasTag` and `two::HasTag` alike, so an equal text does not make a
+//   repeat.
+#[test]
+fn a_repeated_requirement_is_listed_once() {
+    let mut program = shop();
+    let [name, error] = [0, 1].map(|at| program.required[at]);
+    let of_one = requires("one::HasTag", "one::HasTag", "?Context");
+    let of_two = requires("two::HasTag", "two::HasTag", "?Context");
+    let tag_of = |bound| (PROVIDER_IMPL, requires("shop::TagFor", bound, "?Context"));
+    program.required = vec![
+        error,
+        name,
+        (PROVIDER_IMPL, of_one),
+        name,
+        (PROVIDER_IMPL, of_two),
+        tag_of("TagFor<u8>"),
+        error,
+        tag_of("TagFor<u16>"),
+        (PROVIDER_IMPL, of_one),
+        tag_of("TagFor<u8>"),
+    ];
+    program.module_names = vec![
+        (PROVIDER_IMPL, "one::HasTag", "HasTag"),
+        (PROVIDER_IMPL, "two::HasTag", "HasTag"),
+    ];
+    let found = program.classify_undeclared_requirement(HEADER);
+    let requirements = found.expect("no requirement is declared").requirements;
+    let bounds: Vec<&str> = requirements.iter().map(|unmet| &*unmet.bound).collect();
+    assert_eq!(
+        bounds,
+        [
+            "HasErrorType",
+            "HasName",
+            "HasTag",
+            "HasTag",
+            "TagFor<u8>",
+            "TagFor<u16>"
+        ]
+    );
+}
+
 // Property: the provider trait and each requirement have the name that the module around the impl
 //   has for the trait, with the arguments of the bound, and any other name where it has none.
 #[test]

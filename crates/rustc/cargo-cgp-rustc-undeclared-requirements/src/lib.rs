@@ -13,6 +13,7 @@ extern crate rustc_middle;
 extern crate rustc_span;
 extern crate rustc_trait_selection;
 
+mod declared_bound;
 mod definition;
 mod use_type_misspelling;
 

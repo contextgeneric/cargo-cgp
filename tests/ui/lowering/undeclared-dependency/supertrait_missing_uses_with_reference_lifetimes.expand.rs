@@ -2,14 +2,12 @@
 //! Requirements over references and trait objects, whose lifetimes the declaration has to name.
 //!
 //! The provider names the lifetimes of its component `'s` and `'t`. `#[uses(TagFor<&'s K>)]`
-//! compiles, and `#[uses(TagFor<&K>)]` gives an `E0637`. The `[CGP-E036]` leaves out the lifetime
-//! of each reference and of each trait object, also `'static`. A function's own reference, as in
-//! `fn(&u8) -> &u8`, needs no name. With two arguments, it needs the `for<'x>` that the component
-//! writes, which is left out too.
+//! compiles, and `#[uses(TagFor<&K>)]` gives an `E0637`. So the `[CGP-E036]` writes the lifetime of
+//! each reference and of each trait object, also `'static`. A function's own reference, as in
+//! `fn(&u8) -> &u8`, has no name to write. With two arguments, the function keeps the `for<'x>`
+//! that the component writes.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
