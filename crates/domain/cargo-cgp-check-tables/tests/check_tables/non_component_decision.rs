@@ -2,7 +2,7 @@
 
 use cargo_cgp_check_tables::{CheckOfNonComponent, ClassifyCheckOfNonComponent as _};
 
-use crate::check_tables::check_cx::{CheckCx, ENTRY, PlacedImpl, table_check, unit_check};
+use crate::check_tables::check_cx::{CheckCx, ENTRY, hand_check, table_check, unit_check};
 
 /// A program whose one entry names `shop::NotAKey`, which is no component's key, on `shop::App`.
 fn program() -> CheckCx {
@@ -81,10 +81,7 @@ fn an_associated_type_counts_as_what_it_stands_for() {
 // Handled: any other check at the place leaves the error.
 #[test]
 fn an_entry_beside_another_check_is_left() {
-    let by_hand = PlacedImpl {
-        is_of_table: false,
-        ..table_check("by hand", "shop::App", "shop::NotAKey", None)
-    };
+    let by_hand = hand_check("by hand", "shop::App", "shop::NotAKey");
     for (beside, expected, why) in [
         (
             table_check("same", "shop::App", "shop::NotAKey", Some("u8")),

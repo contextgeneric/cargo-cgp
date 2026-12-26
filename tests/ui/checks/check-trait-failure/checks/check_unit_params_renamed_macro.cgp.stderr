@@ -12,6 +12,6 @@ error[E0277]: [CGP-E060] the check of `ShowerComponent` on `Shop` names no param
 48 |         ShowerComponent: ShowByte,
    |         ^^^^^^^^^^^^^^^
    |
-   = help: check it at the parameters its provider implements: `ShowerComponent: u8`
+   = help: check it at the parameters its provider implements: `#[check_params(u8)]`
 
 For more information about this error, try `rustc --explain E0277`.

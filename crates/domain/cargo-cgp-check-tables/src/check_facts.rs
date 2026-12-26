@@ -24,7 +24,10 @@ pub mod check_impl_types {
         /// The parameters that the entry checks the component at, a tuple for several. `None` at
         /// the unit parameters `()`, as for an entry that names none.
         pub params: Option<Ty>,
-        /// The macro that wrote the check trait, or `None` when no check macro did.
+        /// The check macro of CGP's that wrote the impl, also where a macro of the program calls
+        /// it. It is known by its definition, so an import under another name changes nothing.
+        /// `None` for an impl that the program writes, by hand or by a macro of its own that has
+        /// the name of CGP's.
         pub form: Option<CheckForm>,
         /// How many impls of the check trait are for the same types and come from a check macro of
         /// CGP's, this one included when it does. So it is one for an entry that is listed once,

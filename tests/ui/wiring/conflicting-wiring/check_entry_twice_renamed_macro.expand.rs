@@ -1,15 +1,11 @@
 #![feature(prelude_import)]
 //! An entry listed twice in a table whose check macro is imported under another name.
 //!
-//! The `E0119` of the renamed `check_components!` is the same `[CGP-E015]` as
-//! `check_duplicate_entry` gets. The renamed `delegate_and_check_components!` repeats the
-//! mistake: the wiring's `[CGP-E010]` states it, and a `[CGP-E015]` that names
-//! `check_components!` follows. Under its own name, that macro gets the `[CGP-E010]` alone, as in
-//! `delegate_and_check_entry_twice`.
+//! The renamed `check_components!` gets the `[CGP-E015]` that `check_duplicate_entry` gets. The
+//! renamed `delegate_and_check_components!` also wires the entry twice, so the wiring's
+//! `[CGP-E010]` reports it alone, as in `delegate_and_check_entry_twice`.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

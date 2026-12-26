@@ -374,9 +374,9 @@ fn a_check_is_read_off_its_impl() {
 }
 
 // Property: an impl is a table's check exactly when a check macro of CGP's wrote it, whatever name
-//   the program calls the macro by, and also through a macro of its own.
-// Concern: a program can write a check trait and its impl, or name a macro of its own
-//   `check_components!`.
+//   the program calls the macro by, and also through a macro of its own. The form is that macro's.
+// Concern: a program can write a check trait and its impl, implement the check trait of a table, or
+//   name a macro of its own `check_components!`.
 // Handled: the macro is known by its definition.
 #[test]
 fn a_check_of_a_table_is_known_by_its_macro() {
@@ -403,6 +403,7 @@ fn a_check_of_a_table_is_known_by_its_macro() {
          delegate_components! {{ Kiosk {{ ShowerComponent: ShowSome }} }}\n\
          pub trait ByHand: cgp::core::component::CanUseComponent<ShowerComponent> {{}}\n\
          impl ByHand for Stall {{}}\n\
+         impl __CheckApp<ShowerComponent, ()> for Stall {{}}\n\
          pub mod own {{\n\
              pub trait ByOwnMacro: cgp::core::component::CanUseComponent<super::ShowerComponent> {{}}\n\
              macro_rules! check_components {{ ($context:ty) => {{ impl ByOwnMacro for $context {{}} }} }}\n\
@@ -410,18 +411,32 @@ fn a_check_of_a_table_is_known_by_its_macro() {
          }}"
     );
     with_subject(&items, "Subject = App", |cx, _, _| {
-        for (name, expected) in [
-            ("__CanUseApp", true),
-            ("__CheckApp", true),
-            ("__CanUseMall", true),
-            ("__CheckMall", true),
-            ("__CheckShop", true),
-            ("ByHand", false),
-            ("ByOwnMacro", false),
+        let checked = Some(CheckForm::CheckComponents);
+        let wired = Some(CheckForm::DelegateAndCheckComponents);
+        for (check_trait, context, expected) in [
+            ("__CanUseApp", "App", wired.clone()),
+            ("__CheckApp", "App", checked.clone()),
+            ("__CanUseMall", "Mall", wired),
+            ("__CheckMall", "Mall", checked.clone()),
+            ("__CheckShop", "Shop", checked),
+            ("__CheckApp", "Stall", None),
+            ("ByHand", "Stall", None),
+            ("ByOwnMacro", "Kiosk", None),
         ] {
-            let impl_did = impl_of(cx, name);
-            assert!(cx.check_impl_of(impl_did).is_some(), "`{name}`");
-            assert_eq!(cx.is_table_check(impl_did), expected, "`{name}`");
+            let mut checks = cx
+                .tcx
+                .all_impls(trait_named(cx.tcx, check_trait))
+                .filter_map(|impl_did| cx.check_impl_of(impl_did));
+            let check = checks
+                .find(|check| cx.print_ty_by_own_name(check.context) == context)
+                .expect("the trait has a check of the context");
+            let is_table_check = cx.is_table_check(check.impl_did);
+            assert_eq!(
+                is_table_check,
+                expected.is_some(),
+                "`{check_trait}` for `{context}`"
+            );
+            assert_eq!(check.form, expected, "`{check_trait}` for `{context}`");
         }
         assert!(!cx.is_table_check(impl_of(cx, "DelegateComponent")));
     });

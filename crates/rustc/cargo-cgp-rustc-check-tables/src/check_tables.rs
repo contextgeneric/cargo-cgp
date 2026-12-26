@@ -95,7 +95,7 @@ fn read_check<'tcx>(
         context: can_use.self_ty(),
         component: can_use.args.type_at(1),
         params: (!params.is_unit()).then_some(params),
-        form: check_macro_at(tcx.def_span(tcx.impl_trait_id(impl_did))),
+        form: table_macro_of(tcx, impl_did),
         times: repeats.count(),
     })
 }
@@ -110,14 +110,22 @@ impl<'tcx> TableCheckRecognizer {
     }
 }
 
-/// Whether one of CGP's check macros wrote the impl `impl_did`, known by the macro's definition.
+/// Whether one of CGP's check macros wrote the impl `impl_did`.
 fn is_table_check(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
-    is_from_macro_of_cgp(tcx, tcx.def_span(impl_did), |name| {
-        matches!(
-            name,
-            CHECK_COMPONENTS_MACRO | DELEGATE_AND_CHECK_COMPONENTS_MACRO
-        )
-    })
+    table_macro_of(tcx, impl_did).is_some()
+}
+
+/// The check macro of CGP's that wrote the impl `impl_did`, known by the macro's definition.
+fn table_macro_of(tcx: TyCtxt<'_>, impl_did: DefId) -> Option<CheckForm> {
+    let span = tcx.def_span(impl_did);
+    let from = |macro_name| is_from_macro_of_cgp(tcx, span, |name| name == macro_name);
+    if from(DELEGATE_AND_CHECK_COMPONENTS_MACRO) {
+        Some(CheckForm::DelegateAndCheckComponents)
+    } else if from(CHECK_COMPONENTS_MACRO) {
+        Some(CheckForm::CheckComponents)
+    } else {
+        None
+    }
 }
 
 /// Unifies the check with the key and the context of each entry.

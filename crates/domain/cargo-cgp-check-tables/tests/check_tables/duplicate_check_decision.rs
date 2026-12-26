@@ -8,7 +8,7 @@ use cargo_cgp_check_tables::{
 use cargo_cgp_claim::Claim;
 
 use crate::check_tables::check_cx::{
-    CONFLICT, CheckCx, EARLIER, ENTRY, PlacedImpl, table_check, unit_check,
+    CONFLICT, CheckCx, EARLIER, ENTRY, PlacedImpl, hand_check, table_check, unit_check,
 };
 
 /// A message that names neither the trait nor the type.
@@ -54,10 +54,7 @@ fn a_check_tells_what_it_conflicts_with() {
         found
     };
     let table = || table_check("earlier", "App", "GreeterComponent", None);
-    let by_hand = || PlacedImpl {
-        is_of_table: false,
-        ..table_check("by hand", "App", "GreeterComponent", None)
-    };
+    let by_hand = || hand_check("by hand", "App", "GreeterComponent");
     let no_check = || PlacedImpl {
         check: None,
         ..by_hand()
@@ -148,7 +145,7 @@ fn an_entry_is_named_with_its_parameters() {
 //   it.
 // Concern: a check trait that the program writes can be a check of the same context, so its
 //   conflict would blame a table that the program lacks.
-// Handled: who wrote the impl is asked first, whatever form its trait reads as.
+// Handled: an impl that no check macro wrote has no form, and is left.
 // Concern: the checks of such a table can conflict while the wiring does not, so a drop would leave
 //   the build to fail without an error.
 // Handled: the check is dropped only for an entry that is wired twice.
@@ -164,26 +161,17 @@ fn who_wrote_a_check_decides_its_conflict() {
     };
     let checked = || Some(CheckForm::CheckComponents);
     let wired = || Some(CheckForm::DelegateAndCheckComponents);
-    for (is_of_table, form, is_wired_twice, expected) in [
-        (true, checked(), false, taken(CheckForm::CheckComponents)),
+    for (form, is_wired_twice, expected) in [
+        (checked(), false, taken(CheckForm::CheckComponents)),
         // The table that wires the entry twice is another one, whose own error stays.
-        (true, checked(), true, taken(CheckForm::CheckComponents)),
-        (true, wired(), true, Some(Claim::Drop)),
-        (
-            true,
-            wired(),
-            false,
-            taken(CheckForm::DelegateAndCheckComponents),
-        ),
-        // A macro under another name has no form.
-        (true, None, true, taken(CheckForm::CheckComponents)),
-        (false, checked(), true, None),
-        (false, wired(), true, None),
-        (false, None, true, None),
+        (checked(), true, taken(CheckForm::CheckComponents)),
+        (wired(), true, Some(Claim::Drop)),
+        (wired(), false, taken(CheckForm::DelegateAndCheckComponents)),
+        (None, false, None),
+        (None, true, None),
     ] {
-        let why = format!("of a table: {is_of_table}, form: {form:?}, twice: {is_wired_twice}");
+        let why = format!("form: {form:?}, twice: {is_wired_twice}");
         let mut found = repeated();
-        found.is_of_table = is_of_table;
         found.check.as_mut().expect("a check").form = form;
         let mut program = program(vec![found]);
         if is_wired_twice {
@@ -208,10 +196,7 @@ fn the_first_of_equal_checks_at_the_caret_decides() {
         is_of_table: true,
     };
     let another = || table_check("another", "Mall", "PricerComponent", Some("u8"));
-    let by_hand = || PlacedImpl {
-        is_of_table: false,
-        ..table_check("by hand", "Mall", "PricerComponent", None)
-    };
+    let by_hand = || hand_check("by hand", "Mall", "PricerComponent");
     for (placed, expected, why) in [
         (vec![], None, "no impl"),
         (vec![no_check.clone()], None, "no check"),

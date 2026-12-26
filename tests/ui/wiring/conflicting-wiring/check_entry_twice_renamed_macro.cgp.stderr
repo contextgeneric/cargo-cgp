@@ -1,35 +1,22 @@
 error[E0119]: [CGP-E015] `check_components!` checks `GreeterComponent` twice for `App`
-  --> src/main.rs:41:1
+  --> src/main.rs:37:1
    |
-41 | // confirm! {
-42 | ||     App {
-43 | ||         GreeterComponent,
+37 | // confirm! {
+38 | ||     App {
+39 | ||         GreeterComponent,
    | ||________________________- first implementation here
-44 | |          GreeterComponent,
+40 | |          GreeterComponent,
    | |_________________________^ conflicting implementation for `App`
    |
    = help: remove one of the two `GreeterComponent` entries
    = note: this error originates in the macro `confirm` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: [CGP-E010] conflicting wiring: `Shop` wires component `GreeterComponent` twice
-  --> src/main.rs:54:9
+  --> src/main.rs:50:9
    |
-53 |         GreeterComponent: GreetHello,
+49 |         GreeterComponent: GreetHello,
    |         ---------------- first implementation here
-54 |         GreeterComponent: GreetHello,
+50 |         GreeterComponent: GreetHello,
    |         ^^^^^^^^^^^^^^^^ conflicting implementation for `Shop`
-
-error[E0119]: [CGP-E015] `check_components!` checks `GreeterComponent` twice for `Shop`
-  --> src/main.rs:51:1
-   |
-51 | // wire_and_confirm! {
-52 | ||     Shop {
-53 | ||         GreeterComponent: GreetHello,
-   | ||________________________- first implementation here
-54 | |          GreeterComponent: GreetHello,
-   | |_________________________^ conflicting implementation for `Shop`
-   |
-   = help: remove one of the two `GreeterComponent` entries
-   = note: this error originates in the macro `wire_and_confirm` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0119`.

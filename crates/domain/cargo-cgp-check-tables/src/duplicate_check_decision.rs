@@ -11,8 +11,8 @@ use cargo_cgp_signals::{conflicting_trait_in_text, conflicting_type_in_text};
 use cgp::prelude::*;
 
 use crate::{
-    CanReadCheckImpl, CanRecognizeRepeatedWiring, CanRecognizeTableCheck, CheckConflict, CheckForm,
-    CheckImpl, DuplicateCheck, HasCheckImplType,
+    CanReadCheckImpl, CanRecognizeRepeatedWiring, CheckConflict, CheckForm, CheckImpl,
+    DuplicateCheck, HasCheckImplType,
 };
 
 /// What the message of an `E0119` says of the two conflicting impls, each part as the compiler
@@ -97,8 +97,7 @@ impl ContextFit {
 ///   error restates the conflict of the wiring, which has its own.
 /// - Any other check is the mistake. A check of such a table can conflict while its entry is wired
 ///   once, as one whose `#[check_params(...)]` names a parameter twice does, and nothing else
-///   reports that. A table whose macro is imported under another name reads as one of
-///   `check_components!`.
+///   reports that.
 ///
 /// Postcondition: the mistake holds [`CheckConflict::ImplByHand`] exactly when an impl of a check
 /// trait that no check macro of CGP's wrote stands at `other`, also for an entry that is repeated
@@ -109,7 +108,6 @@ impl ContextFit {
     CanReadByteRange,
     CanListLocalImpls,
     CanReadCheckImpl,
-    CanRecognizeTableCheck,
     CanRecognizeRepeatedWiring,
     CanPrintTyWithLifetimes,
     CanNameItem
@@ -154,10 +152,7 @@ pub fn classify_duplicate_check(
             Some((fit_of(found, &check), check))
         })
         .max_by_key(|(fit, _)| *fit)?;
-    if !self.is_table_check(check.impl_did) {
-        return None;
-    }
-    let form = check.form.unwrap_or(CheckForm::CheckComponents);
+    let form = check.form.clone()?;
     if form == CheckForm::DelegateAndCheckComponents && self.is_wired_twice(check.impl_did) {
         return Some(Claim::Drop);
     }
@@ -167,7 +162,8 @@ pub fn classify_duplicate_check(
         None => component,
     };
     let is_by_hand = |found: &LocalImpl| {
-        self.check_impl_of(found.impl_did).is_some() && !self.is_table_check(found.impl_did)
+        let check: Option<CheckImpl> = self.check_impl_of(found.impl_did);
+        check.is_some_and(|check| check.form.is_none())
     };
     let others: Vec<LocalImpl> = match other {
         Some(other) => self.local_impls_at(Self::byte_range(other)),

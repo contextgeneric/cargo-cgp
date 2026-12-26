@@ -22,7 +22,7 @@ use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
 use crate::check_tables::check_cx::{
-    CONFLICT, CheckCx, EARLIER, ENTRY, PlacedImpl, table_check, unit_check,
+    CONFLICT, CheckCx, EARLIER, ENTRY, hand_check, table_check, unit_check,
 };
 use crate::check_tables::diag::{ReadTestDiag, TestDiag};
 
@@ -55,10 +55,7 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
         later.check.as_mut().expect("a check").form = Some(self.repeated_in.clone());
         CheckCx {
             placed: vec![later, table_check("last", "Mall", "GreeterComponent", None)],
-            earlier: vec![PlacedImpl {
-                is_of_table: false,
-                ..table_check("by hand", "App", "GreeterComponent", None)
-            }],
+            earlier: vec![hand_check("by hand", "App", "GreeterComponent")],
             wired_twice: vec!["later"],
             keys: self.keys.clone(),
             parameterized: self.keys.clone(),

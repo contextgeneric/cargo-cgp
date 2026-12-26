@@ -89,6 +89,19 @@ pub fn table_check(
     }
 }
 
+/// The check of `component` at the unit parameters on `context`, by an impl of the name `impl_did`
+/// that the program writes itself.
+pub fn hand_check(
+    impl_did: &'static str,
+    context: &'static str,
+    component: &'static str,
+) -> PlacedImpl {
+    let mut found = table_check(impl_did, context, component, None);
+    found.check.as_mut().expect("a check").form = None;
+    found.is_of_table = false;
+    found
+}
+
 /// A program that checks `shop::ShowerComponent`, a component with a parameter, on `shop::App`
 /// without naming one, where the parameters `passing` would do.
 pub fn unit_check(passing: &[&'static str]) -> CheckCx {
