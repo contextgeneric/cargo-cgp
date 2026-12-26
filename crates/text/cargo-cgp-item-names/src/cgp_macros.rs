@@ -31,6 +31,10 @@ pub const CGP_IMPL_MACRO: &str = "cgp_impl";
 /// The attribute macro that lowers an inline module's functions into one blanket trait impl.
 pub const CGP_MODULE_MACRO: &str = "cgp_module";
 
+/// What `#[cgp_module]` puts before the name of a struct or an enum to name the hidden item that it
+/// writes in its place, as `__Amount` for `Amount`. The name itself goes to an alias of that item.
+pub const MODULE_TYPE_HIDDEN_PREFIX: &str = "__";
+
 /// The attribute macro that lowers a function chaining builder steps into a composite step's
 /// blanket impl, bounded by the steps its `#[use_builder]` chains declare.
 pub const CGP_BUILDER_MACRO: &str = "cgp_builder";

@@ -1,0 +1,57 @@
+//! What the tool asks of the compiler about the types of a `#[cgp_module]`.
+//!
+//! `#[cgp_module]` writes a struct or an enum `Amount` that holds an abstract type as three items:
+//! a hidden one, `__Amount<Quantity>`, an alias `Amount<Context>` of it, and, for a public type, an
+//! associated type `Amount` of the module's trait.
+
+use cargo_cgp_facts::HasDefIdType;
+use cgp::prelude::*;
+
+/// A public struct or enum of a `#[cgp_module]` that has a hidden item, by the names that the
+/// compiler's messages give it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModuleType {
+    /// The type's name in the module, such as `Amount`.
+    pub name: String,
+    /// The path of the module's trait, whose associated type `name` is, without generic arguments,
+    /// such as `transfers::Transfers`.
+    pub trait_path: String,
+    /// The path of the hidden item, without generic arguments, such as `transfers::__Amount`, or
+    /// `__Amount` where no other item has the name.
+    pub hidden_path: String,
+}
+
+/// The alias that `#[cgp_module]` writes for a type of the module, which takes the context.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModuleAlias {
+    /// The type's name in the module, such as `Amount`.
+    pub name: String,
+    /// The number of type and const parameters that the alias takes after its context: those of the
+    /// module's `#[generics]` and the type's own, those with a default included.
+    pub params_after_context: usize,
+}
+
+/// Listing the types of every module.
+#[cgp_component(ModuleTypeLister)]
+pub trait CanListModuleTypes {
+    /// The public structs and enums with a hidden item, of every `#[cgp_module]` that the program
+    /// can reach, one of another crate included. A type that holds no abstract type is left out,
+    /// since the macro writes no hidden item for it, and so are a private type and a type alias of
+    /// the module.
+    ///
+    /// Precondition: the compiler is at an error that names a type, so it has worked out the
+    /// shortest paths.
+    fn module_types(&self) -> Vec<ModuleType>;
+}
+
+/// Recognizing the alias of a type of a module.
+#[cgp_component(ModuleAliasReader)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanReadModuleAlias {
+    /// The module type that `item` is the alias of, a private one and a type alias of the module
+    /// included. `None` for any other item, as for an alias that the program writes itself over an
+    /// abstract type.
+    ///
+    /// Precondition: name resolution is over.
+    fn module_alias(&self, item: DefId) -> Option<ModuleAlias>;
+}

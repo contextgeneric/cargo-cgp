@@ -470,6 +470,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-module-types"
+version = "0.2.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-order"
 version = "0.2.0"
 dependencies = [
@@ -783,6 +791,7 @@ dependencies = [
  "cargo-cgp-getters",
  "cargo-cgp-leaf",
  "cargo-cgp-leaf-case",
+ "cargo-cgp-module-types",
  "cargo-cgp-partial",
  "cargo-cgp-plan",
  "cargo-cgp-providers",
@@ -816,6 +825,7 @@ dependencies = [
  "cargo-cgp-rustc-macro-impls",
  "cargo-cgp-rustc-method-traits",
  "cargo-cgp-rustc-misdirected-impls",
+ "cargo-cgp-rustc-module-types",
  "cargo-cgp-rustc-namespaces",
  "cargo-cgp-rustc-overflow",
  "cargo-cgp-rustc-partial",
@@ -1142,6 +1152,19 @@ dependencies = [
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-testing",
  "cargo-cgp-walk",
+ "cgp",
+]
+
+[[package]]
+name = "cargo-cgp-rustc-module-types"
+version = "0.2.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cargo-cgp-item-names",
+ "cargo-cgp-module-types",
+ "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-macro-impls",
+ "cargo-cgp-rustc-testing",
  "cgp",
 ]
 
