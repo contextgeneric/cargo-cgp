@@ -4,8 +4,9 @@
 //!
 //! Each header is `[CGP-E032]`. No context here has a field `name`, which `GreetNamed`,
 //! `GreetWith<u8>`, and `ShowAny` read, and `String` is not `Copy` for `GreetCopied`. These
-//! mistakes stay once the headers are fixed. The tool takes each check for a consequence of its
-//! header and drops it, so nothing names them.
+//! mistakes stay once the headers are fixed, so each has a report of its own. The check of `Second`
+//! fails for its header alone, and the tool drops it. Beside each missing field stands a second
+//! cause, the `AsRef<str>` bound on the type of that field, which goes away with the field.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
 //!

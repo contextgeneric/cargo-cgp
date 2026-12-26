@@ -17,11 +17,11 @@ pub trait CanReadMisdirectedImpl {
     /// `Inner: for<'a> Greeter<View<'a>>` asks.
     ///
     /// `None` unless `obligation` is a provider trait on a type that the program defines, and asks
-    /// it to serve another type than itself. The type has no impl of that trait for any of its
-    /// arguments, and exactly one `#[cgp_impl]` impl of the component's consumer trait that is
-    /// generic over its context and over lifetimes alone. That impl is for the type with the
-    /// arguments that `obligation` gives it. The arguments of the two traits are not compared, so
-    /// an impl of `CanShow<u8>` answers for `CanShow<u16>` too.
+    /// it to serve another type than itself. The type, with the arguments that `obligation` gives
+    /// it, has no impl of that trait, and exactly one `#[cgp_impl]` impl of the component's
+    /// consumer trait. The arguments of the two traits are not compared, so an impl of
+    /// `CanShow<u8>` answers for `CanShow<u16>` too. A bound on a parameter of the impl that the
+    /// type does not settle, such as `T` of `CanShow<T>`, is left out.
     fn misdirected_obligations(&self, obligation: Obligation) -> Option<Vec<Obligation>>;
 
     /// An associated type that such an impl requires to be another type than it is, or `None` when

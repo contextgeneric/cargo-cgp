@@ -11,9 +11,10 @@ use rustc_middle::ty::print::with_forced_trimmed_paths;
 use crate::rustc_misdirected_impls::support::{clause, with_subject};
 
 /// `ShowPlain` names the consumer trait in its impl, as `#[cgp_impl]` writes such a header. So do
-/// `ShowTwice`, by two impls, and `ShowOwn`, beside an impl of the provider trait. `ShowPart` takes
-/// a type of its own, and `ShowByHand` calls its context by another name. The impl of `ShowOne` is
-/// for one of its instances.
+/// `ShowTwice`, by two impls, and `ShowOwn`, beside an impl of the provider trait. `ShowPart` and
+/// `ShowAll` have parameters of their own, of which `U` stands in the trait alone, and `ShowByHand`
+/// calls its context by another name. The impl of `ShowOne` is for one of its instances, and
+/// another instance has an impl of the provider trait.
 const MISDIRECTED: &str = "\
     #[cgp_component(Shower)]\n\
     pub trait CanShow<T> { fn show(&self); }\n\
@@ -32,11 +33,19 @@ const MISDIRECTED: &str = "\
     impl<__Context__> CanShow<(__Context__,)> for ShowTwice { fn show(&self) {} }\n\
     impl<__Context__> CanShow<[__Context__; 1]> for ShowTwice { fn show(&self) {} }\n\
     pub struct ShowPart;\n\
-    impl<__Context__, T> CanShow<(__Context__, T)> for ShowPart { fn show(&self) {} }\n\
+    impl<__Context__, U: IsPriced> CanShow<(__Context__, U)> for ShowPart\n\
+    where __Context__: IsPriced { fn show(&self) {} }\n\
+    pub struct ShowAll<'a, T, const N: usize>(pub &'a [T; N]);\n\
+    impl<'a, __Context__, T, U, const N: usize> CanShow<(__Context__, U)> for ShowAll<'a, T, N>\n\
+    where T: IsPriced, [T; N]: IsSold<'a>, (T, U): IsPriced, __Context__: HasUnit<Unit = T> {\n\
+        fn show(&self) {}\n\
+    }\n\
     pub struct ShowByHand;\n\
     impl<C> CanShow<(u8, C)> for ShowByHand { fn show(&self) {} }\n\
     pub struct ShowOne<T>(pub T);\n\
     impl<__Context__> CanShow<(u8, __Context__)> for ShowOne<u16> { fn show(&self) {} }\n\
+    #[cgp_impl(ShowOne<u32>)]\n\
+    impl Shower<u8> { fn show(&self) {} }\n\
     #[cgp_impl(new ShowOwn)]\n\
     impl Shower<u8> { fn show(&self) {} }\n\
     impl<__Context__> CanShow<(u8, __Context__)> for ShowOwn { fn show(&self) {} }";
@@ -44,7 +53,8 @@ const MISDIRECTED: &str = "\
 // Property: the impl of a provider that names the consumer trait gives its bounds for the context,
 //   without their lifetimes, and the associated type that is another one. It does only for a
 //   provider trait on a provider that serves another type, and that has exactly one such impl, for
-//   its own arguments, and none of the provider trait.
+//   its own arguments, and none of the provider trait. The provider's type gives the parameters of
+//   the impl, and a bound on any other one is left out.
 #[test]
 fn a_misdirected_impl_says_what_its_provider_needs() {
     let plain = [
@@ -55,17 +65,45 @@ fn a_misdirected_impl_says_what_its_provider_needs() {
     ];
     let right = ["App: HasUnit", "App: Sized"];
     let one = ["App: Sized"];
+    let part = ["App: Sized", "App: IsPriced"];
+    let all = [
+        "App: HasUnit",
+        "u8: Sized",
+        "u8: IsPriced",
+        "[u8; 3]: IsSold<'_>",
+        "App: Sized",
+    ];
+    let all_u16 = [
+        "App: HasUnit",
+        "u16: Sized",
+        "u16: IsPriced",
+        "[u16; 3]: IsSold<'_>",
+        "App: Sized",
+    ];
     for (name, types, bounds, unit) in [
         ("Shower", "ShowPlain, App, u8", Some(&plain[..]), Some("u8")),
         ("Shower", "ShowRight, App, u8", Some(&right[..]), None),
         ("CanShow", "ShowPlain, u8", None, None),
         ("Shower", "ShowPlain, ShowPlain, u8", None, None),
         ("Shower", "ShowTwice, App, u8", None, None),
-        ("Shower", "ShowPart, App, u8", None, None),
+        ("Shower", "ShowPart, App, u8", Some(&part[..]), None),
+        (
+            "Shower",
+            "ShowAll<'static, u8, 3>, App, u8",
+            Some(&all[..]),
+            Some("u8"),
+        ),
+        (
+            "Shower",
+            "ShowAll<'static, u16, 3>, App, u8",
+            Some(&all_u16[..]),
+            None,
+        ),
         ("Shower", "ShowByHand, App, u8", None, None),
         ("Shower", "ShowOwn, App, u8", None, None),
         ("Shower", "ShowOne<u16>, App, u8", Some(&one[..]), None),
         ("Shower", "ShowOne<u8>, App, u8", None, None),
+        ("Shower", "ShowOne<u32>, App, u8", None, None),
         ("Shower", "App, App, u8", None, None),
         ("Shower", "Vec<u8>, App, u8", None, None),
     ] {
