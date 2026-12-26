@@ -2,10 +2,9 @@
 //! Log fields whose type a function writes through an associated type of a type that is no
 //! parameter, and one that a pattern takes from a parameter.
 //!
-//! The tool reads the type of a parameter as the function writes it. An associated type of `u8` is
-//! no abstract type, so `log_projected` keeps rustc's `E0277`. Inside another type, as in
-//! `log_in_option`, the associated type is printed as it is written. The tool reads no type for a
-//! name that a pattern takes from a parameter, so `log_part` keeps rustc's error too.
+//! The tool names the type that an associated type stands for, also inside another type, so
+//! `log_projected` and `log_in_option` read as for a `User`. It reads no type for a name that a
+//! pattern takes from a parameter, so `log_part` keeps rustc's `E0277`.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
@@ -44,7 +43,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                31u32,
+                30u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<
@@ -86,7 +85,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                37u32,
+                36u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<
@@ -128,7 +127,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                43u32,
+                42u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<

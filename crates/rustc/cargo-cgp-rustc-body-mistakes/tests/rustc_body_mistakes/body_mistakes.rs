@@ -454,6 +454,45 @@ const LOGGING: &str = "
     pub fn short(&self, first: u8, second: u8, last: u8) {
         /*i*/log_info!(?first, second = %second, last = last; \"short\");
     }
+    pub trait HasItem { type Item; }
+    impl<T> HasItem for Vec<T> { type Item = T; }
+    #[cgp_fn]
+    #[handle_log]
+    #[use_type(HasUserType.User)]
+    #[uses(HasUserType<User: LogValue>)]
+    pub fn stands(&self, item: &<Vec<u8> as HasItem>::Item, list: &cgp::core::log::LogOption<<Vec<u8> as HasItem>::Item>, user: &<Vec<User> as HasItem>::Item) {
+        /*k*/log_info!(item = item, list = list, user = user; \"stands\");
+    }
+    #[cgp_fn]
+    #[handle_log]
+    #[use_type(HasUserType.{User = u8})]
+    pub fn pinned(&self, user: &User) { /*l*/log_info!(user = user; \"pinned\"); }
+    #[cgp_fn]
+    #[handle_log]
+    pub fn open<I: Iterator<Item: LogValue>>(&self, item: &I::Item) { /*m*/log_info!(item = item; \"open\"); }
+    #[cgp_module]
+    #[handle_log]
+    #[use_type(HasUserType.User)]
+    pub mod shop {
+        use super::HasUserType;
+        pub struct Plain { pub id: u8 }
+        pub struct Held { pub user: User }
+        pub fn own(&self, plain: &Plain, held: &Held) {
+            /*n*/log_info!(plain = plain, held = held; \"own\");
+        }
+    }
+    impl core::fmt::Display for shop::Plain {
+        fn fmt(&self, _: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { Ok(()) }
+    }
+    impl<U> core::fmt::Display for shop::__Held<U> {
+        fn fmt(&self, _: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { Ok(()) }
+    }
+    impl LogValue for shop::Plain {
+        fn log_value(&self) -> cgp::core::log::LogPrimitive<'_> { cgp::core::log::LogPrimitive::Absent }
+    }
+    impl<U> LogValue for shop::__Held<U> {
+        fn log_value(&self) -> cgp::core::log::LogPrimitive<'_> { cgp::core::log::LogPrimitive::Absent }
+    }
     pub fn by_hand(count: &u32) { let _ = count as &dyn LogValue; }
     #[cgp_fn]
     #[handle_log]
@@ -510,8 +549,10 @@ fn fields(list: &[(&str, Option<&str>)]) -> FoundFields {
 }
 
 // Property: the log call at the caret has its fields by their keys, with the type that the function
-//   writes for a parameter, without references, and with none for a value that cannot be read. A
-//   field with a shorthand is left out, and the others keep their own keys.
+//   writes for a parameter, without references, and with none for a value that cannot be read. An
+//   associated type reads as the type that it stands for, also inside another type, and stays where
+//   the bounds leave it open, and where it stands for the hidden struct of a `#[cgp_module]`. A
+//   field with a shorthand is left out, and the others keep their keys.
 #[test]
 fn a_log_call_has_its_fields_and_their_keys() {
     with_items(LOGGING, |cx, source| {
@@ -537,6 +578,32 @@ fn a_log_call_has_its_fields_and_their_keys() {
             ("/*d*/", "inside", false, fields(&[("made", None)])),
             ("/*e*/", "inside", false, fields(&[])),
             ("/*i*/", "short", false, fields(&[("last", Some("u8"))])),
+            (
+                "/*k*/",
+                "stands",
+                false,
+                fields(&[
+                    ("item", Some("u8")),
+                    ("list", Some("LogOption<u8>")),
+                    ("user", Some("<__Context__ as HasUserType>::User")),
+                ]),
+            ),
+            ("/*l*/", "pinned", false, fields(&[("user", Some("u8"))])),
+            (
+                "/*n*/",
+                "own",
+                false,
+                fields(&[
+                    ("plain", Some("Plain")),
+                    ("held", Some("<__Context__ as Shop>::Held")),
+                ]),
+            ),
+            (
+                "/*m*/",
+                "open",
+                false,
+                fields(&[("item", Some("<I as Iterator>::Item"))]),
+            ),
         ] {
             let expected = vec![(function.to_owned(), in_closure, expected)];
             assert_eq!(log_calls(cx, source, at, 0), expected, "`{at}`");

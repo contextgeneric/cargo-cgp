@@ -1,9 +1,10 @@
 //! Log fields that are not `LogValue`s in a `#[cgp_impl]` provider, an `async` function, and a
 //! `#[cgp_module]`.
 //!
-//! The tool words the first two as in a `#[cgp_fn]`. `Item` is the module's own type, which the
-//! module's functions name as an associated type of the trait `Ports`. The help there bounds that
-//! type in `#[uses]`, although `?item` compiles without the bound.
+//! The tool words the first two as in a `#[cgp_fn]`, and `Item`, a type of the module, as any other
+//! type. `Price` holds an abstract type, so the module writes a hidden struct for it. The error
+//! names `Price` as an abstract type, and its help bounds that type in `#[uses]`, although a bound
+//! of `Rate` by `Debug` is enough for `?price`.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
@@ -36,14 +37,31 @@ pub async fn log_later(&self, user: &User) {
     log_info!(user = user; "later");
 }
 
+#[cgp_type]
+pub trait HasRateType {
+    type Rate;
+}
+
 #[cgp_module]
 #[handle_log]
+#[use_type(HasRateType.Rate)]
 pub mod ports {
+    use super::HasRateType;
+
     #[derive(Debug)]
     pub struct Item;
 
+    #[derive(Debug)]
+    pub struct Price {
+        pub rate: Rate,
+    }
+
     pub fn log_item(&self, item: &Item) {
         log_info!(item = item; "item");
+    }
+
+    pub fn log_price(&self, price: &Price) {
+        log_info!(price = price; "price");
     }
 }
 

@@ -1,46 +1,29 @@
-error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:31:13
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:30:13
    |
-31 |     log_info!(user = user; "projected");
-   |             ^ unsatisfied trait bound
+30 |     log_info!(user = user; "projected");
+   |             ^
    |
-help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:18:1
-   |
-18 | pub struct User;
-   | ^^^^^^^^^^^^^^^
-   = help: the following other types implement trait `LogValue`:
-             &T
-             &mut T
-             (dyn std::error::Error + 'static)
-             (dyn std::error::Error + Send + 'static)
-             (dyn std::error::Error + Send + Sync + 'static)
-             (dyn std::error::Error + Sync + 'static)
-             Arguments<'_>
-             Box<T>
-           and 33 others
-   = note: required for `&User` to implement `LogValue`
-   = note: required because it appears within the type `&User`
-   = note: required for the cast from `&&User` to `&dyn LogValue`
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
-error[E0277]: [CGP-E083] the log field `user` has the type `Option<<u8 as HasItem>::Item>`, which is not a `LogValue`
-  --> src/main.rs:37:13
+error[E0277]: [CGP-E083] the log field `user` has the type `Option<User>`, which is not a `LogValue`
+  --> src/main.rs:36:13
    |
-37 |     log_info!(user = user; "option");
+36 |     log_info!(user = user; "option");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:43:13
+  --> src/main.rs:42:13
    |
-43 |     log_info!(user = user; "part");
+42 |     log_info!(user = user; "part");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:18:1
+  --> src/main.rs:17:1
    |
-18 | pub struct User;
+17 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T

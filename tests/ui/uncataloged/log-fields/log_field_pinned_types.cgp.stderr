@@ -1,20 +1,18 @@
-error[E0277]: [CGP-E083] the log field `user` has the abstract type `User`, which `log_pinned` does not bound by `LogValue`
+error[E0277]: [CGP-E083] the log field `user` has the type `Account`, which is not a `LogValue`
   --> src/main.rs:36:13
    |
 36 |     log_info!(user = user; "pinned");
    |             ^
    |
-   = help: bound it, as `#[uses(HasUserType<User: LogValue>)]` with `use cgp::core::log::LogValue;`, or as `#[uses(HasUserType<User: core::fmt::Debug>)]` and log it as `?user`
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
-error[E0277]: the trait bound `<__Context__ as HasUserType>::User: LogValue` is not satisfied
+error[E0277]: [CGP-E083] the log field `user` has the abstract type `User`, which `log_item_of_abstract` does not bound by `LogValue`
   --> src/main.rs:43:13
    |
 43 |     log_info!(user = user; "abstract");
-   |             ^ the trait `LogValue` is not implemented for `<__Context__ as HasUserType>::User`
+   |             ^
    |
-   = note: required for `&<__Context__ as HasUserType>::User` to implement `LogValue`
-   = note: required because it appears within the type `&<__Context__ as HasUserType>::User`
-   = note: required for the cast from `&&<__Context__ as HasUserType>::User` to `&dyn LogValue`
+   = help: bound it, as `#[uses(HasUserType<User: LogValue>)]` with `use cgp::core::log::LogValue;`, or as `#[uses(HasUserType<User: core::fmt::Debug>)]` and log it as `?user`
 
 error[E0277]: the trait bound `Account: LogValue` is not satisfied
   --> src/main.rs:49:13

@@ -27,8 +27,10 @@ pub mod log_call_types {
         /// The key that the call gives the field, without the `r#` of a raw identifier.
         pub key: String,
         /// The type of the field's value without its references, or `None` when the type cannot be
-        /// read without the compiler's type check. A parameter of the function has the type that
-        /// the function writes for it, where an associated type stays one, whatever it stands for.
+        /// read without the compiler's type check. An associated type reads as the type that it
+        /// stands for under the function's bounds, and stays one where they leave it open, as an
+        /// abstract type, and where it stands for a struct whose definition is hidden, as the type
+        /// of a `#[cgp_module]` that holds an abstract type.
         ///
         /// Lifetimes are erased, also one of the function that stands inside the type of a
         /// parameter, as in `Option<&str>`. So the type meets the precondition of

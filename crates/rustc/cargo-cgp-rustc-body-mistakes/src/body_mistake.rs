@@ -337,12 +337,14 @@ impl<'tcx> LogCallLister {
             .filter_map(|expr| {
                 let (keys, values) = recorded_fields(tcx, expr)?;
                 let fields = keys.into_iter().zip(values);
+                let site: BodySite = body_site(tcx, expr.hir_id);
                 Some(LogCall {
-                    site: body_site(tcx, expr.hir_id),
+                    site,
                     fields: fields
                         .filter_map(|(key, value)| {
                             let value = log_value_cast(tcx, value)?;
-                            let ty = field_value_ty(tcx, value).map(Ty::peel_refs);
+                            let ty = field_value_ty(tcx, value);
+                            let ty = ty.map(|ty| settled_ty(tcx, ty, site.function).peel_refs());
                             Some(LogField { key, ty })
                         })
                         .collect(),
@@ -350,6 +352,19 @@ impl<'tcx> LogCallLister {
             })
             .collect()
     }
+}
+
+/// What `ty` stands for under the bounds of `function`. It stays as it is written when the solver
+/// cannot settle it, and when it stands for a type with a hidden definition in it, such as the
+/// struct `__Amount<…>` that `#[cgp_module]` writes for the `Amount` of the program.
+fn settled_ty<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, function: DefId) -> Ty<'tcx> {
+    let is_hidden = |part: ty::GenericArg<'tcx>| {
+        let definition = part.as_type().and_then(Ty::ty_adt_def);
+        definition.is_some_and(|definition| tcx.is_doc_hidden(definition.did()))
+    };
+    normalized_under(tcx, ty, function)
+        .filter(|settled| !settled.walk().any(is_hidden))
+        .unwrap_or(ty)
 }
 
 /// Whether `span` and `caret` cover the same text by the same macro call of the program, or by
@@ -421,10 +436,11 @@ fn log_value_cast<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<&'tcx Ex
     }
 }
 
-/// The type of a log field's value. A parameter of the function around it takes its declared input,
-/// which keeps an abstract type that `#[use_type]` writes. Any other expression, a closure's
-/// parameter included, takes the type the typer reads. `None` when the typer reads none, or leaves
-/// part of it unknown. Lifetimes are erased, those that the function's signature binds included.
+/// The type of a log field's value, as the source writes it. A parameter of the function around it
+/// takes its declared input, also one of an abstract type that `#[use_type]` writes. Any other
+/// expression, a closure's parameter included, takes the type the typer reads. `None` when the
+/// typer reads none, or leaves part of it unknown. Lifetimes are erased, those that the function's
+/// signature binds included.
 fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, value: &Expr<'tcx>) -> Option<Ty<'tcx>> {
     let owner = tcx.hir_enclosing_body_owner(value.hir_id);
     if let ExprKind::Path(QPath::Resolved(None, path)) = value.kind

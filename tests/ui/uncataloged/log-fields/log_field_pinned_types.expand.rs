@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
 //! Log fields whose types stand for another type, by a bound of the function or by an impl.
 //!
-//! `log_pinned` fixes the abstract `User` to `Account`. The `[CGP-E083]` calls the type abstract
-//! all the same, and its help bounds `User` by `LogValue`, which `Account` is not.
-//! `log_item_of_abstract` and `log_item_beside_type` name a type through an associated type, and
-//! keep rustc's errors. `log_copied` logs a copy of a parameter, which reads right.
+//! `log_pinned` fixes the abstract `User` to `Account`, and `log_item_of_abstract` names the
+//! abstract type through another one. Each error names the type that the field has in the end, with
+//! the help for that type. The two fields of `log_item_beside_type` have one type under two names,
+//! and keep rustc's error.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
