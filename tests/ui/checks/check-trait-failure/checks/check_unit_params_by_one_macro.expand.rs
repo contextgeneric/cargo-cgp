@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
 //! Checks without parameters in several tables that one macro of the program writes.
 //!
-//! Every table's entry has the place of the key in the macro, and the tool reads the first check
-//! there. For `App` and `Shop`, both of which fail, the `[CGP-E060]` names `App` alone, and the
-//! error on `Shop` is dropped as a repeat. For `Mall` and `Stall`, it blames `Mall`, whose check
-//! passes, and never names `Stall`.
+//! Every table's entry has the place of the key in the macro, so the checks of two contexts stand
+//! there. The compiler's message names the context whose check fails, and each `[CGP-E060]` is
+//! about that one. `App` and `Shop` both fail, and each has its report. Of `Mall` and `Stall`,
+//! `Stall` alone fails.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

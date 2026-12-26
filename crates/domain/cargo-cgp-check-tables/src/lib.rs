@@ -41,5 +41,5 @@ pub use duplicate_check_trait_stage::DuplicateCheckTraitStage;
 pub use non_component_decision::ClassifyCheckOfNonComponent;
 pub use non_component_stage::CheckOfNonComponentStage;
 pub use reported::{HasReportedCheckMistakes, ReportCheckMistake};
-pub use unit_parameters_decision::ClassifyCheckAtUnitParameters;
+pub use unit_parameters_decision::{ClassifyCheckAtUnitParameters, unmet_requirement_in_text};
 pub use unit_parameters_stage::CheckAtUnitParametersStage;

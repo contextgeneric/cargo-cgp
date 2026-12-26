@@ -11,7 +11,20 @@ error[E0277]: [CGP-E060] the check of `ShowerComponent` on `App` names no parame
    |
    = help: check it at the parameters its provider implements: `ShowerComponent: u8`
 
-error[E0277]: [CGP-E060] the check of `ShowerComponent` on `Mall<T>` names no parameters, so it checks the component at the unit parameters `()`
+error[E0277]: [CGP-E060] the check of `ShowerComponent` on `Shop` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:48:21
+   |
+35 | macro_rules! show_both {
+...
+48 |                     ShowerComponent,
+   |                     ^^^^^^^^^^^^^^^
+...
+56 | show_both!(App: ShowByte, Shop: ShowText);
+   | ----------------------------------------- in this macro invocation
+   |
+   = help: check it at the parameters its provider implements: `ShowerComponent: String`
+
+error[E0277]: [CGP-E060] the check of `ShowerComponent` on `Stall<T>` names no parameters, so it checks the component at the unit parameters `()`
   --> src/main.rs:71:21
    |
 58 | macro_rules! show_generic {
@@ -22,6 +35,6 @@ error[E0277]: [CGP-E060] the check of `ShowerComponent` on `Mall<T>` names no pa
 79 | show_generic!(Mall<T>: ShowAny, Stall<T>: ShowByte);
    | --------------------------------------------------- in this macro invocation
    |
-   = help: check it at the parameters its provider implements: `ShowerComponent: [u8, String]`
+   = help: check it at the parameters its provider implements: `ShowerComponent: u8`
 
 For more information about this error, try `rustc --explain E0277`.
