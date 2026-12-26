@@ -1,53 +1,46 @@
-error[E0277]: [CGP-E001] missing wiring for `WaverComponent` on `App`
+error[E0277]: the trait bound `WaverComponent: BaseNamespace<App>` is not satisfied
    --> src/main.rs:115:9
     |
 115 |         GreeterComponent,
-    |         ^^^^^^^^^^^^^^^^
+    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
     |
-    = note: root cause: [CGP-E113] missing wiring for `WaverComponent` on `App`
-            this is required through the dependency chain:
+    = note: this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanGreet` for context `App`
               └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetByComponent`
-                └─ [CGP-E113] missing wiring for `WaverComponent` on `App`
-    = help: wire `WaverComponent` to a provider in the wiring of `App`
+                └─ [CGP-E117] the trait bound `WaverComponent: BaseNamespace<App>` is not satisfied
 
-error[E0277]: [CGP-E001] missing wiring for `@app.Label` on `Shop`
+error[E0277]: the trait bound `@app.Label: BaseNamespace<Shop>` is not satisfied
    --> src/main.rs:121:9
     |
 121 |         GreeterComponent,
-    |         ^^^^^^^^^^^^^^^^
+    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
     |
-    = note: root cause: [CGP-E113] missing wiring for `@app.Label` on `Shop`
-            this is required through the dependency chain:
+    = note: this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanGreet` for context `Shop`
               └─ [CGP-E102] provider trait impl `Greeter` with context `Shop` for provider `GreetByPath`
-                └─ [CGP-E113] missing wiring for `@app.Label` on `Shop`
-    = help: wire `@app.Label` to a provider in the wiring of `Shop`
+                └─ [CGP-E117] the trait bound `@app.Label: BaseNamespace<Shop>` is not satisfied
 
-error[E0277]: [CGP-E001] missing wiring for `WaverComponent` on `Mall`
+error[E0277]: [CGP-E001] the trait bound `WaverComponent: ShopNamespace<Mall>` is not satisfied
    --> src/main.rs:127:9
     |
 127 |         GreeterComponent,
     |         ^^^^^^^^^^^^^^^^
     |
-    = note: root cause: [CGP-E113] missing wiring for `WaverComponent` on `Mall`
+    = note: root cause: [CGP-E117] the trait bound `WaverComponent: ShopNamespace<Mall>` is not satisfied
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanGreet` for context `Mall`
               └─ [CGP-E102] provider trait impl `Greeter` with context `Mall` for provider `GreetByInherited`
-                └─ [CGP-E113] missing wiring for `WaverComponent` on `Mall`
-    = help: wire `WaverComponent` to a provider in the wiring of `Mall`
+                └─ [CGP-E117] the trait bound `WaverComponent: ShopNamespace<Mall>` is not satisfied
 
-error[E0277]: [CGP-E001] missing entry for `@app.Label` in provider `Labels`
+error[E0277]: the trait bound `@app.Label: BaseNamespace<Labels>` is not satisfied
    --> src/main.rs:133:9
     |
 133 |         GreeterComponent,
-    |         ^^^^^^^^^^^^^^^^
+    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
     |
-    = note: root cause: [CGP-E114] missing entry for `@app.Label` in provider `Labels`
-            this is required through the dependency chain:
+    = note: this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanGreet` for context `Kiosk`
               └─ [CGP-E102] provider trait impl `Greeter` with context `Kiosk` for provider `GreetByTable<Labels>`
-                └─ [CGP-E114] missing entry for `@app.Label` in provider `Labels`
-    = help: add an entry for `@app.Label` to `Labels`
+                └─ [CGP-E117] the trait bound `@app.Label: BaseNamespace<Labels>` is not satisfied
 
 For more information about this error, try `rustc --explain E0277`.

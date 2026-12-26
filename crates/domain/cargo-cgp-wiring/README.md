@@ -54,7 +54,7 @@ side of `cargo-cgp` answers there, so this crate never sees a compiler type. Eac
 plain struct, and a context chooses the provider that words it.
 
 `cargo-cgp` asks about each kind of cause in turn. `ClassifyNamespaceLookup` is the case for an
-entry that a namespace should have led to, as
+entry that a table which joins a namespace lacks, as
 [`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case) describes.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so

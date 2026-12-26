@@ -32,10 +32,7 @@ pub use key_segment_fix::{
 };
 pub use leaf_cases::ClassifyNamespaceLookup;
 pub use leaves::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring, WiringLeaf};
-pub use missing_entry::{
-    CanFindSimilarPath, CanNameMissingComponent, CanNameMissingEntry, CanNameMissingPath,
-    CanNameUnreachedPath,
-};
+pub use missing_entry::{CanNameMissingComponent, CanNameMissingEntry, CanNameMissingPath};
 pub use missing_route::{
     CanDecideMissingRoute, CanFindRegisteredPath, CanReadJoinForComponent, CanReadNamespaceJoin,
     NamespaceJoinReader, NamespaceJoinReaderComponent, RegisteredPathFinder,

@@ -5,8 +5,8 @@ use cgp::prelude::*;
 
 use crate::{
     CanDecideMissingRoute, CanDecideMissingSegment, CanFindSimilarWiredKey, CanListPathSegments,
-    CanRenderPath, KeySegment, MissingDispatchEntry, MissingRedirectWiring,
-    MissingRedirectWiringFix, MissingWiring, MissingWiringFix, NilPayloadFix,
+    CanRenderPath, MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix,
+    MissingWiring, MissingWiringFix, NilPayloadFix,
 };
 
 /// The cause that the context `context` has no entry for `component`, the key of a component.
@@ -34,43 +34,26 @@ pub fn missing_component(&self, context: Ty, component: Ty) -> MissingWiring {
 /// in the context's own table read.
 ///
 /// Postcondition: the cause has the near miss of the path among the keys of the context, and the
-/// generic key in its place where the near miss lacks a parameter's segment.
+/// generic key in its place where the near miss lacks a parameter's segment. A path without a
+/// spelling has neither. The cause also says whether the last segment of the path is `Nil`, the
+/// payload that a dispatch step looks up for a variant without a field. The variant itself is named
+/// later, by the walk that passes the step.
 #[cgp_fn(CanNameMissingPath)]
-#[uses(CanNameUnreachedPath, CanFindSimilarPath, CanDecideMissingSegment)]
+#[uses(
+    CanRenderPath,
+    CanFindSimilarWiredKey,
+    CanDecideMissingSegment,
+    CanPrintTy,
+    CanListPathSegments,
+    CanRecognizeNil
+)]
 #[use_type(HasTyType.Ty)]
 pub fn missing_path(&self, context: Ty, path: Ty) -> MissingRedirectWiring {
-    let similar = self.similar_path(context, path);
+    let spelled = self.render_path(path);
+    let similar = spelled.and_then(|spelled| self.similar_wired_key(context, &spelled));
     let segment = similar
         .as_deref()
         .and_then(|near| self.near_miss_segment(context, path, near));
-    self.unreached_path(context, path, similar, segment)
-}
-
-/// The key of `table` that `path` is a likely slip of, or `None` also when the path has no
-/// spelling.
-#[cgp_fn(CanFindSimilarPath)]
-#[uses(CanRenderPath, CanFindSimilarWiredKey)]
-#[use_type(HasTyType.Ty)]
-pub fn similar_path(&self, table: Ty, path: Ty) -> Option<String> {
-    self.similar_wired_key(table, &self.render_path(path)?)
-}
-
-/// The cause that no entry of `context` ends `path`, with the near miss `similar` and its `segment`
-/// as found.
-///
-/// Postcondition: the cause says whether the last segment of the path is `Nil`, the payload that a
-/// dispatch step looks up for a variant without a field. The variant itself is named later, by the
-/// walk that passes the step.
-#[cgp_fn(CanNameUnreachedPath)]
-#[uses(CanPrintTy, CanListPathSegments, CanRecognizeNil)]
-#[use_type(HasTyType.Ty)]
-pub fn unreached_path(
-    &self,
-    context: Ty,
-    path: Ty,
-    similar: Option<String>,
-    segment: Option<KeySegment>,
-) -> MissingRedirectWiring {
     let segments = self.path_segments(path);
     MissingRedirectWiring {
         path: self.print_ty(path),

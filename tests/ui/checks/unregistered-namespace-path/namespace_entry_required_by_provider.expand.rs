@@ -4,8 +4,8 @@
 //! Each provider bounds a key by a namespace: `App` a component's key, `Shop` a path, `Mall` a
 //! component's key by a namespace that inherits another one, and `Kiosk` a path for the table
 //! `Labels`. An entry in the wiring of a context or of a table does not add one to a namespace, so
-//! none of these bounds holds. The tool has to state the bound, and not ask for wiring that is
-//! there.
+//! none of these bounds holds. The tool states each one as the provider wrote it, with the chain
+//! that leads to it, and does not ask for wiring that is there.
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
 extern crate std;

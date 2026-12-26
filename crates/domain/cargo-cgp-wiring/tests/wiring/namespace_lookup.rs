@@ -1,60 +1,50 @@
 //! The cause that an unmet lookup in a namespace is, over a program given as a list.
 
-use cargo_cgp_wiring::{
-    CanDecideNamespaceLookup as _, MissingDispatchEntry, MissingRedirectWiring,
-    MissingRedirectWiringFix, NilPayloadFix, WiringLeaf,
-};
+use cargo_cgp_wiring::{CanDecideNamespaceLookup as _, MissingDispatchEntry, WiringLeaf};
 
 use crate::wiring::fact_cx::TestTy::{self, Named, Path};
-use crate::wiring::fact_cx::{APP, DRAWER, NIL, OTHER, TestBound, TestFactCx, entry};
+use crate::wiring::fact_cx::{APP, DRAWER, OTHER, TestBound, TestFactCx, entry};
 
-/// The path that is looked up, and a program where `App` has a near miss of it.
-const LOOKED_UP: TestTy = Path(&[DRAWER, Named("Thin"), NIL]);
+/// The path that is looked up.
+const LOOKED_UP: TestTy = Path(&[DRAWER, Named("Thin")]);
 
-fn cx() -> TestFactCx {
-    let entries = vec![entry(APP, Path(&[DRAWER, NIL]))];
-    TestFactCx { entries }
-}
+/// What can stand above a lookup, each with whether it is a lookup itself.
+const PARENTS: [(Option<TestBound>, bool); 4] = [
+    (None, false),
+    (Some(TestBound::Ordinary), false),
+    (Some(TestBound::TableLookup), true),
+    (Some(TestBound::Lookup(LOOKED_UP, OTHER)), true),
+];
 
-// Property: a lookup for the context's own table is a path that the context does not wire, with its
-//   near miss and whether it ends in `Nil`.
-// Property (assumed from the code): it has no generic key in the near miss's place, also where the
-//   near miss lacks a parameter's segment.
+// Property: a lookup is an entry that its table lacks exactly when the table is not the context's
+//   and another lookup stands above it, whether or not the context wires the key.
+// Concern: a provider can bound a key by a namespace itself. The help then asked for an entry in a
+//   table, which does not meet the bound, also where the entry was there.
+// Handled: such a bound has the provider's requirement above it, and is left for an ordinary one.
 #[test]
-fn a_lookup_for_the_context_is_a_path_that_it_does_not_wire() {
-    let cause = MissingRedirectWiring {
-        path: "PathCons<DrawerComponent, Thin, Nil>".to_owned(),
-        context: "App".to_owned(),
-        fix: MissingRedirectWiringFix {
-            similar: Some("@DrawerComponent.Nil".to_owned()),
-            segment: None,
-            nil_payload: NilPayloadFix {
-                nil_key: true,
-                variant: None,
-            },
-        },
-    };
-    assert_eq!(
-        cx().unmet_namespace_lookup(TestBound::Lookup(LOOKED_UP, APP), APP),
-        Some(WiringLeaf::MissingRedirectWiring(cause))
-    );
-}
-
-// Property: a lookup for another table is an entry that this table lacks.
-#[test]
-fn a_lookup_for_another_table_is_an_entry_that_it_lacks() {
+fn a_lookup_is_a_missing_entry_only_below_the_lookup_of_another_table() {
     let cause = MissingDispatchEntry {
-        key: "PathCons<DrawerComponent, Thin, Nil>".to_owned(),
+        key: "PathCons<DrawerComponent, Thin>".to_owned(),
         table: "Other".to_owned(),
     };
-    assert_eq!(
-        cx().unmet_namespace_lookup(TestBound::Lookup(LOOKED_UP, OTHER), APP),
-        Some(WiringLeaf::MissingDispatchEntry(cause))
-    );
+    for entries in [vec![], vec![entry(APP, LOOKED_UP)]] {
+        let cx = TestFactCx { entries };
+        for (parent, is_lookup) in PARENTS {
+            let decide =
+                |table| cx.unmet_namespace_lookup(TestBound::Lookup(LOOKED_UP, table), APP, parent);
+            let expected = is_lookup.then(|| WiringLeaf::MissingDispatchEntry(cause.clone()));
+            assert_eq!(decide(OTHER), expected, "{parent:?}");
+            assert_eq!(decide(APP), None, "{parent:?}");
+        }
+    }
 }
 
 // Property: a bound on a trait that is no namespace is not a cause of this kind.
 #[test]
 fn an_ordinary_bound_is_no_lookup() {
-    assert_eq!(cx().unmet_namespace_lookup(TestBound::Ordinary, APP), None);
+    let cx = TestFactCx { entries: vec![] };
+    for (parent, _) in PARENTS {
+        let found = cx.unmet_namespace_lookup(TestBound::Ordinary, APP, parent);
+        assert_eq!(found, None, "{parent:?}");
+    }
 }

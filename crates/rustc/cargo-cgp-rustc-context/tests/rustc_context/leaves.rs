@@ -1,10 +1,10 @@
 //! The causes that no program of the UI suite shows, classified over types that the compiler built.
 
-use cargo_cgp_bounds::AssocTypeMismatch;
+use cargo_cgp_bounds::{AssocTypeMismatch, Bound};
 use cargo_cgp_facts::ProjectionMismatch;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_rustc_handle::RustcFactTypes;
-use cargo_cgp_wiring::{MissingDispatchEntry, MissingWiring, MissingWiringFix};
+use cargo_cgp_wiring::{MissingWiring, MissingWiringFix};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty};
 
@@ -50,19 +50,15 @@ fn a_primitive_key_is_named_as_it_prints() {
     check_leaf("DelegateComponent", "App, u8", Leaf::MissingWiring(cause));
 }
 
-// Property (assumed from the code): the last type of a namespace lookup is its table, so a lookup
-//   in a namespace that takes no table names its key as the table too.
+// Property: a lookup in a namespace that takes no table is stated as the bound it is, since no
+//   table's own lookup leads to it.
 #[test]
-fn a_namespace_without_a_table_names_the_key_twice() {
-    let cause = MissingDispatchEntry {
-        key: "WaverComponent".to_owned(),
-        table: "WaverComponent".to_owned(),
+fn a_namespace_without_a_table_gives_a_bound() {
+    let cause = Bound {
+        summary: "WaverComponent: Registry".to_owned(),
+        fix: None,
     };
-    check_leaf(
-        "Registry",
-        "WaverComponent",
-        Leaf::MissingDispatchEntry(cause),
-    );
+    check_leaf("Registry", "WaverComponent", Leaf::Bound(cause));
 }
 
 // Property: an associated type that the compiler cannot reduce reads as `_`.

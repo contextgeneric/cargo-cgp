@@ -35,4 +35,10 @@ impl<'tcx> NamespaceLookupReader {
             table: tcx.erase_and_anonymize_regions(table),
         })
     }
+
+    fn is_lookup(&self, bound: TraitRef) -> bool {
+        // `DelegateComponent`, the trait of a wiring table, has the form of a namespace too, and
+        // comes from CGP's crates.
+        is_namespace_lookup_trait(self.tcx(), bound.def_id)
+    }
 }

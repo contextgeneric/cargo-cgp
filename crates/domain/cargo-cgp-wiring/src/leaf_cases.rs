@@ -9,7 +9,8 @@ use cgp::prelude::*;
 
 use crate::{CanDecideNamespaceLookup, WiringLeaf};
 
-/// Takes every lookup in a namespace.
+/// Takes a lookup in a namespace that the lookup of a table led to. One that the program writes as
+/// a bound is left for the case of an ordinary bound.
 ///
 /// Precondition: a case before this one takes a mismatch on such a requirement, since this one does
 /// not look at it.
@@ -29,10 +30,10 @@ where
         &self,
         bound: TraitRef,
         context: Ty,
-        _parent: Option<TraitRef>,
+        parent: Option<TraitRef>,
         _mismatch: Option<&ProjectionMismatch>,
     ) -> Option<Claim<Leaf>> {
-        let cause = self.unmet_namespace_lookup(bound, context)?;
+        let cause = self.unmet_namespace_lookup(bound, context, parent)?;
         Some(Claim::Take(cause.upcast(PhantomData::<Leaf>)))
     }
 }

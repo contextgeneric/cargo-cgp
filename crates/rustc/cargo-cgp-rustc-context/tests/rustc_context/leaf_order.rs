@@ -85,8 +85,9 @@ fn a_mismatch_on_a_dead_end_has_no_cause() {
 //   missing entry.
 #[test]
 fn a_key_of_a_namespace_with_another_provider_is_a_mismatch() {
-    let key = Unmet::bound("ShopNs", "ShowerComponent, App");
-    let is_missing = |leaf: &Leaf| matches!(leaf, Leaf::MissingRedirectWiring(_));
+    let of_table = Unmet::bound("ShopNs", "ShowerComponent, Table");
+    let key = of_table.below("DelegateComponent", "Table, ShowerComponent");
+    let is_missing = |leaf: &Leaf| matches!(leaf, Leaf::MissingDispatchEntry(_));
     check_mismatch(key, "Delegate", "u8", is_missing);
 }
 
