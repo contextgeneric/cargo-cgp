@@ -1,10 +1,40 @@
-error[E0277]: [CGP-E062] the check of `<u8 as HasKey>::Key` on `App` names no component
+error[E0277]: [CGP-E002] the provider trait `Greeter` with context `App` is not implemented for provider `GreetName`
   --> src/main.rs:53:9
    |
 53 |         <u8 as HasKey>::Key,
-   |         ^^^^^^^^^^^^^^^^^^^
+   |         ^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
-   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetName`
+  --> src/main.rs:22:16
+   |
+22 | #[cgp_impl(new GreetName)]
+   |                ^^^^^^^^^
+help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally implemented for `GreetName`
+  --> src/main.rs:23:1
+   |
+22 |   #[cgp_impl(new GreetName)]
+   |   --------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol!("name")>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol!("name")>>::Value: AsRef<str>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol!("name")>>::Value: 'static`
+23 | / impl Greeter {
+24 | |     fn greet(&self, #[implicit] name: &str) {
+25 | |         println!("Hello, {name}!");
+26 | |     }
+27 | | }
+   | |_^
+   = note: required for the context `App` to implement the consumer trait `CanGreet`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:51:1
+   |
+51 | / check_components! {
+52 | |     App {
+53 | |         <u8 as HasKey>::Key,
+54 | |     }
+55 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: [CGP-E062] the check of `<u16 as HasKey>::Key` on `Mall` names no component
   --> src/main.rs:61:9
@@ -14,12 +44,26 @@ error[E0277]: [CGP-E062] the check of `<u16 as HasKey>::Key` on `Mall` names no 
    |
    = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
 
-error[E0277]: [CGP-E062] the check of `<T as HasKey>::Key` on `Shop<T>` names no component
+error[E0277]: the trait bound `Shop<T>: CanUseComponent<<T as HasKey>::Key>` is not satisfied
   --> src/main.rs:69:9
    |
 69 |         T::Key,
-   |         ^^^^^^
+   |         ^^^^^^ unsatisfied trait bound
    |
-   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+help: the trait `CanUseComponent<<T as HasKey>::Key>` is not implemented for `Shop<T>`
+  --> src/main.rs:65:1
+   |
+65 | pub struct Shop<T>(pub T);
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckShop`
+  --> src/main.rs:67:1
+   |
+67 | / check_components! {
+68 | |     <T: HasKey> Shop<T> {
+69 | |         T::Key,
+70 | |     }
+71 | | }
+   | |_^ required by this bound in `__CheckShop`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0277`.

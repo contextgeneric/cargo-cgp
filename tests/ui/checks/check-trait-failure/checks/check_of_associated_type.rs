@@ -1,16 +1,16 @@
 //! Check entries whose key is an associated type, which stands for a component or for another type.
 //!
-//! The key of `App` is `GreeterComponent`, whose provider reads a field that `App` lacks. The key
-//! of `Mall` is `NotAKey`, and nothing says what the one of `Shop` is. The tool says of all three
-//! that the check names no component. That is wrong for `App`, whose missing field it hides, and a
-//! guess for `Shop`.
+//! The key of `App` is `GreeterComponent`, whose provider reads a field that `App` lacks. The tool
+//! names the provider that is not implemented, and rustc's note under it the missing field. The key
+//! of `Mall` is `NotAKey`, so its check names no component. Nothing says what the key of `Shop` is,
+//! so rustc's error on it stays.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 //!
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
 //@quality: usability
-//@codes: CGP-E062
+//@codes: CGP-E002 CGP-E062
 
 use cgp::prelude::*;
 

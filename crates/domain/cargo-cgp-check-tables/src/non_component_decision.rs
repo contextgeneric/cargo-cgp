@@ -2,7 +2,9 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
 
-use cargo_cgp_facts::{CanFindKeyedTrait, CanPrintTyByOwnName, HasSpanType};
+use cargo_cgp_facts::{
+    CanFindKeyedTrait, CanPrintTyByOwnName, CanResolveProjection, HasSpanType, HasTyType,
+};
 use cgp::prelude::*;
 
 use crate::{
@@ -19,14 +21,19 @@ use crate::{
 /// a check macro of CGP's wrote each. Several keys can stand at one place, and the error does not
 /// say which of them it is about. So an entry that lists another key too, which can fail for a
 /// reason of its own, is left. One that the program writes by hand is left as well.
+///
+/// An associated type in the place of the key counts as the type that it stands for, which can be a
+/// component's key. One that the program does not settle, such as `T::Key`, is left. The mistake
+/// names the associated type and not what it stands for.
 #[cgp_fn]
 #[uses(
     CanFindCheckImpls,
     CanRecognizeTableCheck,
+    CanResolveProjection,
     CanFindKeyedTrait,
     CanPrintTyByOwnName
 )]
-#[use_type(HasSpanType.Span, HasCheckImplType.{open CheckImpl})]
+#[use_type(HasSpanType.Span, HasTyType.Ty, HasCheckImplType.{open CheckImpl})]
 pub fn classify_check_of_non_component(&self, caret: Span) -> Option<CheckOfNonComponent> {
     let checks: Vec<CheckImpl> = self.check_impls_at(caret);
     let first = checks.first()?;
@@ -35,7 +42,11 @@ pub fn classify_check_of_non_component(&self, caret: Span) -> Option<CheckOfNonC
             && check.context == first.context
             && self.is_table_check(check.impl_did)
     });
-    if !is_one_mistake || self.provider_trait_keyed_by(first.component).is_some() {
+    if !is_one_mistake {
+        return None;
+    }
+    let key: Ty = self.resolve_projection(first.component)?;
+    if self.provider_trait_keyed_by(key).is_some() {
         return None;
     }
     Some(CheckOfNonComponent {

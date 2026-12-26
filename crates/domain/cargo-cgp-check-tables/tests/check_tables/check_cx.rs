@@ -11,8 +11,9 @@ use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
     HasLocalImplType, HasSpanType, HasTyType, KeyedTraitFinder, KeyedTraitFinderComponent,
     LifetimeTyPrinter, LifetimeTyPrinterComponent, LocalImpl, LocalImplLister,
-    LocalImplListerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent, SourceTextReader,
-    SourceTextReaderComponent, SpanTypeProviderComponent, TyTypeProviderComponent,
+    LocalImplListerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent, ProjectionResolver,
+    ProjectionResolverComponent, SourceTextReader, SourceTextReaderComponent,
+    SpanTypeProviderComponent, TyTypeProviderComponent,
 };
 use cgp::prelude::*;
 
@@ -44,6 +45,8 @@ pub struct CheckCx {
     pub beside: Vec<PlacedImpl>,
     /// The components, by their keys.
     pub keys: Vec<&'static str>,
+    /// The associated types, each with the type that it stands for when the program settles it.
+    pub associated: Vec<(&'static str, Option<&'static str>)>,
     /// The components that take parameters, by their keys.
     pub parameterized: Vec<&'static str>,
     /// The parameters that the context can use the component of the check at.
@@ -91,6 +94,7 @@ pub fn unit_check(passing: &[&'static str]) -> CheckCx {
         is_check_of_table: true,
         beside: Vec::new(),
         keys: vec!["shop::ShowerComponent"],
+        associated: Vec::new(),
         parameterized: vec!["shop::ShowerComponent"],
         passing: passing.to_vec(),
         entry_text: Some("ShowerComponent"),
@@ -120,6 +124,20 @@ impl CheckImplFinder {
         }
         let beside = beside.iter().filter_map(|placed| placed.check.clone());
         [check.clone()].into_iter().chain(beside).collect()
+    }
+}
+
+/// A type that is not listed is no associated type, and stands for itself.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl ProjectionResolver {
+    fn resolve_projection(
+        &self,
+        #[implicit] associated: &Vec<(&'static str, Option<&'static str>)>,
+        ty: Ty,
+    ) -> Option<Ty> {
+        let known = associated.iter().find(|(name, _)| *name == ty);
+        known.map_or(Some(ty), |&(_, stands_for)| stands_for)
     }
 }
 
@@ -264,6 +282,7 @@ delegate_components! {
         [
             CheckImplFinderComponent,
             KeyedTraitFinderComponent,
+            ProjectionResolverComponent,
             ParameterizedComponentRecognizerComponent,
             PassingParamsListerComponent,
             OwnNameTyPrinterComponent,

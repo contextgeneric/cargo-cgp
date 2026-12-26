@@ -51,6 +51,30 @@ fn a_mistake_is_read_only_with_each_of_its_signs() {
     }
 }
 
+// Property: an associated type in the place of the key is a mistake exactly when the program
+//   settles it and the type that it stands for is no component's key. The mistake names it as
+//   written.
+// Concern: a component's key behind an associated type can fail for a reason of its own, which the
+//   report would hide.
+// Handled: the type that it stands for is looked up, and one that nothing settles is left.
+#[test]
+fn an_associated_type_counts_as_what_it_stands_for() {
+    for (stands_for, is_mistake) in [
+        (Some("shop::ShowerComponent"), false),
+        (Some("u8"), true),
+        (None, false),
+    ] {
+        let mut program = program();
+        program.associated = vec![("shop::NotAKey", stands_for)];
+        let expected = mistake().filter(|_| is_mistake);
+        assert_eq!(
+            program.classify_check_of_non_component(ENTRY),
+            expected,
+            "stands for {stands_for:?}"
+        );
+    }
+}
+
 // Property: an entry is reported only when each check at its place is of its key and its context.
 // Concern: an entry with more parameters than keys puts a check of each key on one place, and a
 //   component among them can fail for a reason of its own, which the report would hide.
