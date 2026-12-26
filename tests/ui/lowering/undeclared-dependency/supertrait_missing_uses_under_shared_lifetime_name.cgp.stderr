@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> TagFor<(&'b u8, &'b u8)>` of the context, but the provider `GreetHello` does not declare it
+  --> src/main.rs:25:1
+   |
+25 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(for<'b> TagFor<(&'b u8, &'b u8)>)]`
+
+For more information about this error, try `rustc --explain E0277`.

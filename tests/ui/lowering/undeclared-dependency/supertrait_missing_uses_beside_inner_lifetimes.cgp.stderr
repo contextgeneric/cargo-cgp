@@ -1,0 +1,29 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> TagFor<for<'a> fn(&'b u8, &'a u8)>` of the context, but the provider `GreetFixed` does not declare it
+  --> src/main.rs:31:1
+   |
+31 | #[cgp_impl(new GreetFixed)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(for<'b> TagFor<for<'a> fn(&'b u8, &'a u8)>)]`
+
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> TagFor<for<'a> fn(&'b u8, &'a u8)>` of the context, but the provider `GreetSame` does not declare it
+  --> src/main.rs:38:1
+   |
+38 | #[cgp_impl(new GreetSame)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(for<'b> TagFor<for<'a> fn(&'b u8, &'a u8)>)]`
+
+error[E0277]: the trait bound `__Context__: TagFor<for<'a> fn(&'a u8, &'a u8)>` is not satisfied
+  --> src/main.rs:48:5
+   |
+48 |     type Output = Option<Same<Self>>;
+   |     ^^^^^^^^^^^ the trait `TagFor<for<'a> fn(&'a u8, &'a u8)>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Same`
+  --> src/main.rs:21:20
+   |
+21 | pub struct Same<T: TagFor<for<'a> fn(&'a u8, &'a u8)>>(pub T);
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Same`
+
+For more information about this error, try `rustc --explain E0277`.
