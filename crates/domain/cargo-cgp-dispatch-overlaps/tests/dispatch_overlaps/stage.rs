@@ -126,7 +126,7 @@ fn an_overlap_is_reshaped_at_both_impls() {
     );
     assert_eq!(reshape.span, SpanPolicy::Keep);
     assert_eq!(reshape.fix, None);
-    assert!(emitter("f64").run_stage(Some(()), &CONFLICT).is_none());
+    assert!(emitter("T").run_stage(Some(()), &CONFLICT).is_none());
 }
 
 // Property: a diagnostic of another code, or one without the compiler's handle, is left, and no

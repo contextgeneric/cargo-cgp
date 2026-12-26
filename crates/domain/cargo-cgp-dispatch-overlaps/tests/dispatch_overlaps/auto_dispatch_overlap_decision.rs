@@ -25,7 +25,8 @@ fn overlap(self_ty: &str, target: OverlapTarget) -> Option<AutoDispatchOverlap> 
 }
 
 // Property: the target follows from the type of the program's impl. It is `Nil`, else a type of the
-//   program's crate, else one of another crate, and an impl for any other kind of type is left.
+//   program's crate, else one of another crate. A type that no crate defines is built in, and an
+//   impl for a type parameter is left.
 // Concern: a type of the program that is named `Nil` could read as CGP's.
 // Handled: the type is asked for, and not its name.
 #[test]
@@ -35,7 +36,8 @@ fn the_target_follows_from_the_type_of_the_impl() {
         ("shop::Nil", overlap("Nil", OverlapTarget::Extensible)),
         ("shop::Shape", overlap("Shape", OverlapTarget::Extensible)),
         ("std::String", overlap("String", OverlapTarget::Foreign)),
-        ("f64", None),
+        ("f64", overlap("f64", OverlapTarget::BuiltIn)),
+        ("T", None),
     ] {
         let program = [BLANKET, written(self_ty)];
         assert_eq!(reported(&program, &[10, 20]), expected, "`{self_ty}`");

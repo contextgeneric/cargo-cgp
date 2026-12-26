@@ -1,11 +1,13 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_dispatch_overlaps::AutoDispatchImplRecognizerComponent;
-use cargo_cgp_facts::DefIdTypeProviderComponent;
-use cargo_cgp_rustc_dispatch_overlaps::RecognizeAutoDispatchExpansion;
+use cargo_cgp_dispatch_overlaps::{
+    AutoDispatchImplRecognizerComponent, BuiltInTypeRecognizerComponent,
+};
+use cargo_cgp_facts::{DefIdTypeProviderComponent, TyTypeProviderComponent};
+use cargo_cgp_rustc_dispatch_overlaps::{ReadBuiltInKind, RecognizeAutoDispatchExpansion};
 use cargo_cgp_rustc_testing::with_tcx;
 use cgp::prelude::*;
-use rustc_middle::ty::TyCtxt;
+use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
 /// The compiler handle, as the context that the readers take it from.
@@ -18,6 +20,8 @@ pub struct ReaderCx<'tcx> {
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
         DefIdTypeProviderComponent: UseType<DefId>,
+        TyTypeProviderComponent: UseType<Ty<'tcx>>,
+        BuiltInTypeRecognizerComponent: ReadBuiltInKind,
         AutoDispatchImplRecognizerComponent: RecognizeAutoDispatchExpansion,
     }
 }

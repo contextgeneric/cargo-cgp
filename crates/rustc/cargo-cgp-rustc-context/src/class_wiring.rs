@@ -13,7 +13,9 @@ use cargo_cgp_check_tables::{
     CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
     PassingParamsListerComponent, RepeatedWiringRecognizerComponent,
 };
-use cargo_cgp_dispatch_overlaps::AutoDispatchImplRecognizerComponent;
+use cargo_cgp_dispatch_overlaps::{
+    AutoDispatchImplRecognizerComponent, BuiltInTypeRecognizerComponent,
+};
 use cargo_cgp_entry_generics::{
     EntryTraitReaderComponent, ImplParamListerComponent, NamedParamListerComponent,
     OwnNameNamespaceDescriberComponent, ParamBoundListerComponent, ParamImplListerComponent,
@@ -35,7 +37,7 @@ use cargo_cgp_rustc_check_tables::{
     CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy, MatchProviderImpls,
     ReadCheckSupertrait,
 };
-use cargo_cgp_rustc_dispatch_overlaps::RecognizeAutoDispatchExpansion;
+use cargo_cgp_rustc_dispatch_overlaps::{ReadBuiltInKind, RecognizeAutoDispatchExpansion};
 use cargo_cgp_rustc_entry_generics::{
     DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
     ReadParamBounds, RecognizeEntryTraits, WalkForParams,
@@ -149,6 +151,7 @@ delegate_components! {
         OutputBoundListerComponent: ReadProjectionClauses,
         LocalEnumListerComponent: ScanLocalEnums,
         AutoDispatchImplRecognizerComponent: RecognizeAutoDispatchExpansion,
+        BuiltInTypeRecognizerComponent: ReadBuiltInKind,
         QuestionMarkListerComponent: ReadTryDesugarings,
         ErrorCallListerComponent: ReadQualifiedCalls,
         MatchedErrorReaderComponent: ReadMatchOfError,
@@ -234,6 +237,7 @@ check_components! {
         OutputBoundListerComponent,
         LocalEnumListerComponent,
         AutoDispatchImplRecognizerComponent,
+        BuiltInTypeRecognizerComponent,
         QuestionMarkListerComponent,
         ErrorCallListerComponent,
         MatchedErrorReaderComponent,

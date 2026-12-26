@@ -10,8 +10,8 @@ Context-Generic Programming (CGP) extends Rust with pluggable trait implementati
 explains the compiler errors that a mistake in wiring them gives. `#[cgp_auto_dispatch]` implements
 a trait for every enum whose variants can be taken apart, and an impl by hand can overlap that one.
 The crate `cargo-cgp-dispatch-overlaps` decides which of two impls is the macro's, without the
-compiler. It asks a context for what tells them apart, and the provider here answers, for any
-context that holds the compiler's handle:
+compiler. It asks a context for what tells them apart, and the providers here answer, for any
+context that holds the compiler's handle. This one knows the macro's impl:
 
 ```rust
 #![feature(rustc_private)]
@@ -62,6 +62,8 @@ with_tcx(program, |tcx| {
 
 The macro is known by its definition, so the answer holds under a renamed import, and an impl of the
 program never counts, whatever its bounds name.
+
+Another provider tells a built-in type, such as a number or a tuple, from one that a crate defines.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

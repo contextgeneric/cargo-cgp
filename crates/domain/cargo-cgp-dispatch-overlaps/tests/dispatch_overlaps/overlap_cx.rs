@@ -2,7 +2,8 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_dispatch_overlaps::{
-    AutoDispatchImplRecognizer, AutoDispatchImplRecognizerComponent,
+    AutoDispatchImplRecognizer, AutoDispatchImplRecognizerComponent, BuiltInTypeRecognizer,
+    BuiltInTypeRecognizerComponent,
 };
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
@@ -29,7 +30,8 @@ pub struct PlacedImpl {
 }
 
 /// What the compiler says of a program. A type is the path that it is written by. One without a
-/// path is no struct, enum, or union, and the program's own crate is `shop`.
+/// path is no struct, enum, or union: a lowercase one is built in, and an uppercase one is a type
+/// parameter. The program's own crate is `shop`.
 #[derive(Clone, HasField)]
 pub struct OverlapCx {
     /// The impls of the program's own crate.
@@ -111,6 +113,14 @@ impl AutoDispatchImplRecognizer {
 }
 
 #[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl BuiltInTypeRecognizer {
+    fn is_built_in_type(&self, ty: Ty) -> bool {
+        !ty.contains("::") && !ty.starts_with(|first: char| first.is_uppercase())
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl ItemNamer {
     fn item_name(&self, item: DefId) -> String {
@@ -168,6 +178,7 @@ delegate_components! {
             ByteRangeReaderComponent,
             LocalImplListerComponent,
             AutoDispatchImplRecognizerComponent,
+            BuiltInTypeRecognizerComponent,
             ItemNamerComponent,
             TypeNamerComponent,
             NilRecognizerComponent,

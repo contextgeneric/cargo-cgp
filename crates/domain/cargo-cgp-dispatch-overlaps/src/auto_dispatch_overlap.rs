@@ -16,6 +16,8 @@ pub enum OverlapTarget {
     Nil,
     /// A type of another crate, such as `String`, held as a payload.
     Foreign,
+    /// A type that no crate defines, such as `f64`, a tuple, or a reference, held as a payload.
+    BuiltIn,
     /// A type of the checked crate that the blanket impl covers, such as the extensible enum. An
     /// overlap with a local type means that the type meets the blanket impl's bounds (assumed from
     /// coherence, which reasons exactly about a local type's impls of an upstream trait).
@@ -44,7 +46,8 @@ pub fn plan_auto_dispatch_overlap(overlap: &AutoDispatchOverlap) -> String {
 }
 
 /// The note that says why the impl overlaps: a foreign type may become extensible in its own
-/// crate, which rustc's dropped notes said, and a local one already is.
+/// crate, and a built-in one in any other, which rustc's dropped notes said, and a local one
+/// already is.
 pub fn auto_dispatch_overlap_note(overlap: &AutoDispatchOverlap) -> String {
     let AutoDispatchOverlap {
         trait_name,
@@ -55,6 +58,9 @@ pub fn auto_dispatch_overlap_note(overlap: &AutoDispatchOverlap) -> String {
         OverlapTarget::Nil | OverlapTarget::Foreign => format!(
             "`{self_ty}` belongs to another crate, which may make it an extensible type in a later \
              version"
+        ),
+        OverlapTarget::BuiltIn => format!(
+            "`{self_ty}` is a built-in type, which another crate may make an extensible type"
         ),
         OverlapTarget::Extensible => format!(
             "`{self_ty}` is an extensible type, so the macro already implements `{trait_name}` for \
@@ -75,7 +81,7 @@ pub fn auto_dispatch_overlap_help(overlap: &AutoDispatchOverlap) -> String {
             "give each fieldless variant a local payload struct, and implement `{trait_name}` for \
              that struct, or dispatch the enum with `#[derive_dispatch]`"
         ),
-        OverlapTarget::Foreign => format!(
+        OverlapTarget::Foreign | OverlapTarget::BuiltIn => format!(
             "hold `{self_ty}` in a local payload struct, and implement `{trait_name}` for that \
              struct, or dispatch the enum with `#[derive_dispatch]`"
         ),

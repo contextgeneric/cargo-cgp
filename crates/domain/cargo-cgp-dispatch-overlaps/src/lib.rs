@@ -12,9 +12,10 @@ pub use auto_dispatch_overlap::{
     AutoDispatchOverlap, OverlapTarget, PlanAutoDispatchOverlap, auto_dispatch_overlap_help,
     auto_dispatch_overlap_note, plan_auto_dispatch_overlap,
 };
-pub use auto_dispatch_overlap_decision::ClassifyAutoDispatchOverlap;
+pub use auto_dispatch_overlap_decision::{ClassifyAutoDispatchOverlap, OverlapTargetOf};
 pub use auto_dispatch_overlap_stage::AutoDispatchOverlapStage;
 pub use code::AUTO_DISPATCH_OVERLAP;
 pub use impl_facts::{
-    AutoDispatchImplRecognizer, AutoDispatchImplRecognizerComponent, CanRecognizeAutoDispatchImpl,
+    AutoDispatchImplRecognizer, AutoDispatchImplRecognizerComponent, BuiltInTypeRecognizer,
+    BuiltInTypeRecognizerComponent, CanRecognizeAutoDispatchImpl, CanRecognizeBuiltInType,
 };

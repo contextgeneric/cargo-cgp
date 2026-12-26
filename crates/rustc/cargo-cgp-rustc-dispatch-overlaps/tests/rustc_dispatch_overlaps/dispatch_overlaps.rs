@@ -2,8 +2,11 @@
 //!
 //! The harness compiles each source, so no two impls conflict here.
 
-use cargo_cgp_dispatch_overlaps::CanRecognizeAutoDispatchImpl as _;
+use cargo_cgp_dispatch_overlaps::{
+    CanRecognizeAutoDispatchImpl as _, CanRecognizeBuiltInType as _,
+};
 use cargo_cgp_rustc_impls::local_trait_impls;
+use cargo_cgp_rustc_testing::trait_named;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::rustc_dispatch_overlaps::support::with_items;
@@ -68,4 +71,28 @@ fn the_impl_of_the_macro_is_told_from_the_programs() {
         &[("__Variants__", true), ("Own<u8>", false)],
     );
     check(AREAS, "HasSize", &[("T", false)]);
+}
+
+// Property: a type is built in exactly when no crate defines it, whatever it holds. A struct, an
+//   enum, a union, a type parameter, and an associated type are not, also one that stands for a
+//   number.
+#[test]
+fn a_built_in_type_is_told_from_the_others() {
+    let items = "
+        pub struct Own;
+        pub union Bits { pub byte: u8 }
+        pub trait Named { type Name; }
+        impl Named for Own { type Name = f64; }
+        pub trait Go {}
+        impl<T> Go for (T, f64, bool, char, (), (T, Own), [Own; 2], &'static str, *const u8,
+            fn(T) -> Own, Box<dyn Named<Name = u8>>, Own, Option<f64>, Bits, <Own as Named>::Name) {}";
+    with_items(items, |cx, _| {
+        let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, "Go"));
+        let impl_did = impls.next().expect("the trait has an impl");
+        let listed = cx.tcx.type_of(impl_did).skip_binder().tuple_fields();
+        let built_in: Vec<bool> = listed.iter().map(|ty| cx.is_built_in_type(ty)).collect();
+        let expected = [false, true, true, true, true, true, true, true, true, true];
+        assert_eq!(built_in[..10], expected);
+        assert_eq!(built_in[10..], [false; 5]);
+    });
 }
