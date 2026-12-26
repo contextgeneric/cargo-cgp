@@ -191,12 +191,15 @@ fn crowded(qualifier: Option<WrittenType<ProgramCx>>, is_method: bool) -> Progra
 }
 
 // Property: the candidates of a call are the consumer traits and then the blanket traits, each in
-//   the compiler's order, and the first that the impl does not declare is reported. With a trait
-//   that the diagnostic points at, only such traits count.
+//   the compiler's order, and the first that the impl does not declare is reported. A bound by the
+//   trait declares it when it is on the context. With a trait that the diagnostic points at, only
+//   such traits count.
 // Concern: traits of different modules share a method's name, and a provider trait has the function
 //   of its consumer trait.
 // Handled: a place in the diagnostic on a trait's definition decides, and provider traits and plain
 //   ones are no candidates.
+// Concern: a bound on another type, as in `where Friend: CanGreet`, looks like the declaration.
+// Handled: the trait is still reported beside such a bound.
 #[test]
 fn the_first_undeclared_candidate_is_reported() {
     let in_order = ["CanGreet", "CanGreetAll", "Greet", "GreetAgain"];
@@ -211,6 +214,9 @@ fn the_first_undeclared_candidate_is_reported() {
                 declared.filter(|declared| declared.path.ends_with(&format!("::{expected}")));
             let path = path.next().expect("the trait is declared").path;
             program.bounds.push((FN_IMPL, path, "?T"));
+            let found = reported(&program, &[]);
+            assert_eq!(found.as_deref(), Some(expected), "bounded on another type");
+            program.bounds.push((FN_IMPL, path, "?Self"));
         }
         assert_eq!(classify(&program, &[]), None, "each one is declared");
 

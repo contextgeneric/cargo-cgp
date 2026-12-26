@@ -23,8 +23,9 @@ use crate::{
 ///
 /// When several calls share the caret, the last one decides. It has to be in the impl of a
 /// `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`, and on the context of that impl. Its
-/// [candidate traits](CandidateTraits) are then tried in order, and the first that the impl bounds
-/// no type by is the answer. So a trait that the impl bounds another type by reads as declared.
+/// [candidate traits](CandidateTraits) are then tried in order, and the first that the impl does
+/// not bound the context by is the answer. A bound on another type, as in `where Friend: CanGreet`,
+/// declares nothing for the context.
 ///
 /// `Claim::Drop` when the search first reaches a consumer trait that the impl declares under its
 /// provider trait. `[CGP-E037]` reports that mistake, and the call fails because of it.
@@ -72,7 +73,10 @@ pub fn classify_undeclared_trait(
             return Some(Claim::Drop);
         }
         // Declared already, so the call fails for another reason.
-        if !self.types_bounded_by(impl_did, trait_did).is_empty() {
+        if self
+            .types_bounded_by(impl_did, trait_did)
+            .contains(&context)
+        {
             continue;
         }
         let (bound, unresolved) = self.write_uses_bound(call.call, candidate, context);

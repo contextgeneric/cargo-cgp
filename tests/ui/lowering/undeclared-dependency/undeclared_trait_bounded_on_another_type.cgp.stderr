@@ -1,42 +1,17 @@
-error[E0599]: the method `greet` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:28:10
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:25:10
    |
-28 |     self.greet();
-   |          ^^^^^ this is an associated function, not a method
-   |
-   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
-note: the candidate is defined in the trait `Greeter`
-  --> src/main.rs:19:5
-   |
-18 | pub trait CanGreet {
-19 |     fn greet(&self);
-   |     ^^^^^^^^^^^^^^^^
-20 | }
-   |
-note: the following trait bounds were not satisfied:
-      `&__Context__: Greeter<&__Context__>`
-      `__Context__: Greeter<__Context__>`
-  --> src/main.rs:17:1
-   |
-17 | #[cgp_component(Greeter)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^
-18 | pub trait CanGreet {
-   |           ^^^^^^^^
-   = help: items from traits can only be used if the type parameter is bounded by the trait
-   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0599]: no method named `shout` found for reference `&__Context__` in the current scope
-  --> src/main.rs:42:10
-   |
-42 |     self.shout();
+25 |     self.greet();
    |          ^^^^^
    |
-   = help: items from traits can only be used if the type parameter is bounded by the trait
-help: there is a method `shout_both` with a similar name, but with different arguments
-  --> src/main.rs:36:1
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+error[E0599]: [CGP-E030] the trait `Shout` is used but not declared as a dependency
+  --> src/main.rs:39:10
    |
-36 | #[cgp_fn]
-   | ^^^^^^^^^
-   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+39 |     self.shout();
+   |          ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Shout)]`
 
 For more information about this error, try `rustc --explain E0599`.

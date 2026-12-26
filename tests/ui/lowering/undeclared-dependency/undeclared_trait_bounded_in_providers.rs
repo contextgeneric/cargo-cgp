@@ -1,16 +1,14 @@
 //! Providers that call an undeclared trait on the context, while another parameter has a bound by
 //! it.
 //!
-//! `GreetBoth` calls it as a method and `GreetByPath` by a path. `total` declares `CanPrice` for
-//! its `Shop` alone, with another argument than the one that the context needs. A bound on any type
-//! counts as the declaration, so rustc's `E0599`s stay.
+//! `GreetBoth` calls it as a method and `GreetByPath` by a path. `total` declares `CanPrice<u16>`
+//! for its `Shop`, and needs `CanPrice<u8>` for the context. Each call on the context gets a
+//! `[CGP-E030]`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E030
 
 use cgp::prelude::*;
 
