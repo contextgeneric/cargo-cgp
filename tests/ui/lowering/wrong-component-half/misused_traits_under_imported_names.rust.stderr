@@ -1,127 +1,127 @@
 error[E0425]: cannot find type `ShowsComponent` in this scope
-  --> src/main.rs:48:10
+  --> src/main.rs:45:10
    |
-48 |     impl Shows<u8> {
+45 |     impl Shows<u8> {
    |          ^^^^^ not found in this scope
 
 error[E0425]: cannot find type `CanGreetComponent` in module `super::traits`
-  --> src/main.rs:79:25
+  --> src/main.rs:76:25
    |
-79 |     impl super::traits::CanGreet {
+76 |     impl super::traits::CanGreet {
    |                         ^^^^^^^^ not found in `super::traits`
    |
 note: similarly named struct `GreeterComponent` defined here
-  --> src/main.rs:19:21
+  --> src/main.rs:16:21
    |
-19 |     #[cgp_component(Greeter)]
+16 |     #[cgp_component(Greeter)]
    |                     ^^^^^^^
 help: a struct with a similar name exists
    |
-79 -     impl super::traits::CanGreet {
-79 +     impl super::traits::GreeterComponent {
+76 -     impl super::traits::CanGreet {
+76 +     impl super::traits::GreeterComponent {
    |
 
 warning: unused import: `Shower as ShowProvider`
-  --> src/main.rs:45:43
+  --> src/main.rs:42:43
    |
-45 |     use super::traits::{CanShow as Shows, Shower as ShowProvider};
+42 |     use super::traits::{CanShow as Shows, Shower as ShowProvider};
    |                                           ^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
 error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
-  --> src/main.rs:79:25
+  --> src/main.rs:76:25
    |
-78 |       #[cgp_impl(new GreetNever)]
+75 |       #[cgp_impl(new GreetNever)]
    |  ________________________________-
-79 | |     impl super::traits::CanGreet {
+76 | |     impl super::traits::CanGreet {
    | |                         ^^^^^^^-
    | |_________________________|______|
    |                           |      help: remove the unnecessary generics
    |                           expected 0 generic arguments
    |
 note: trait defined here, with 0 generic parameters
-  --> src/main.rs:20:15
+  --> src/main.rs:17:15
    |
-20 |     pub trait CanGreet {
+17 |     pub trait CanGreet {
    |               ^^^^^^^^
 
 error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
-  --> src/main.rs:61:27
+  --> src/main.rs:58:27
    |
-60 |       #[cgp_impl(new GreetTwice<Inner>)]
+57 |       #[cgp_impl(new GreetTwice<Inner>)]
    |  _______________________________________-
-61 | |     #[use_provider(Inner: Greets)]
+58 | |     #[use_provider(Inner: Greets)]
    | |                           ^^^^^-
    | |___________________________|____|
    |                             |    help: remove the unnecessary generics
    |                             expected 0 generic arguments
    |
 note: trait defined here, with 0 generic parameters
-  --> src/main.rs:20:15
+  --> src/main.rs:17:15
    |
-20 |     pub trait CanGreet {
+17 |     pub trait CanGreet {
    |               ^^^^^^^^
 
 error[E0107]: trait takes 1 generic argument but 2 generic arguments were supplied
-  --> src/main.rs:48:10
+  --> src/main.rs:45:10
    |
-48 |     impl Shows<u8> {
+45 |     impl Shows<u8> {
    |          ^^^^^ expected 1 generic argument
    |
 note: trait defined here, with 1 generic parameter: `Value`
-  --> src/main.rs:25:15
+  --> src/main.rs:22:15
    |
-25 |     pub trait CanShow<Value> {
+22 |     pub trait CanShow<Value> {
    |               ^^^^^^^ -----
 
 error[E0107]: missing generics for trait `Greeter`
-  --> src/main.rs:36:12
+  --> src/main.rs:33:12
    |
-36 |     #[uses(GreetProvider)]
+33 |     #[uses(GreetProvider)]
    |            ^^^^^^^^^^^^^ expected 1 generic argument
    |
 note: trait defined here, with 1 generic parameter: `__Context__`
-  --> src/main.rs:19:21
+  --> src/main.rs:16:21
    |
-19 |     #[cgp_component(Greeter)]
+16 |     #[cgp_component(Greeter)]
    |     ----------------^^^^^^^--
 help: add missing generic argument
    |
-36 |     #[uses(GreetProvider<__Context__>)]
+33 |     #[uses(GreetProvider<__Context__>)]
    |                         +++++++++++++
 
 error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
-  --> src/main.rs:80:9
+  --> src/main.rs:77:9
    |
-21 |         fn greet(&self) -> bool;
+18 |         fn greet(&self) -> bool;
    |         ------------------------ `&self` used in trait
 ...
-80 |         fn greet(&self) -> bool {
+77 |         fn greet(&self) -> bool {
    |         ^^^^^^^^^^^^^^^^^^^^^^^ expected `&self` in impl
 
 error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:78:5
+  --> src/main.rs:75:5
    |
-78 |     #[cgp_impl(new GreetNever)]
+75 |     #[cgp_impl(new GreetNever)]
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
    |
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use the type parameter `__Context__` in the `GreetNever` type and use it in the type definition
    |
-78 |     #[cgp_impl(new GreetNever<__Context__>)]
+75 |     #[cgp_impl(new GreetNever<__Context__>)]
    |                              +++++++++++++
 
 error[E0308]: mismatched types
-  --> src/main.rs:60:5
+  --> src/main.rs:57:5
    |
-60 |     #[cgp_impl(new GreetTwice<Inner>)]
+57 |     #[cgp_impl(new GreetTwice<Inner>)]
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&Inner`, found `&__Context__`
-61 |     #[use_provider(Inner: Greets)]
-62 |     impl<Inner> GreetProvider {
+58 |     #[use_provider(Inner: Greets)]
+59 |     impl<Inner> GreetProvider {
    |          ----- expected type parameter
-63 |         fn greet(&self) -> bool {
-64 |             Inner::greet(self) && Inner::greet(self)
+60 |         fn greet(&self) -> bool {
+61 |             Inner::greet(self) && Inner::greet(self)
    |             ------------ arguments to this function are incorrect
    |
    = note: expected reference `&Inner`
@@ -129,23 +129,23 @@ error[E0308]: mismatched types
    = note: a type parameter was expected, but a different one was found; you might be missing a type parameter or trait bound
    = note: for more information, visit https://doc.rust-lang.org/book/ch10-02-traits.html#traits-as-parameters
 note: method defined here
-  --> src/main.rs:21:12
+  --> src/main.rs:18:12
    |
-20 |     pub trait CanGreet {
-21 |         fn greet(&self) -> bool;
+17 |     pub trait CanGreet {
+18 |         fn greet(&self) -> bool;
    |            ^^^^^ -----
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0308]: mismatched types
-  --> src/main.rs:60:5
+  --> src/main.rs:57:5
    |
-60 |     #[cgp_impl(new GreetTwice<Inner>)]
+57 |     #[cgp_impl(new GreetTwice<Inner>)]
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&Inner`, found `&__Context__`
-61 |     #[use_provider(Inner: Greets)]
-62 |     impl<Inner> GreetProvider {
+58 |     #[use_provider(Inner: Greets)]
+59 |     impl<Inner> GreetProvider {
    |          ----- expected type parameter
-63 |         fn greet(&self) -> bool {
-64 |             Inner::greet(self) && Inner::greet(self)
+60 |         fn greet(&self) -> bool {
+61 |             Inner::greet(self) && Inner::greet(self)
    |                                   ------------ arguments to this function are incorrect
    |
    = note: expected reference `&Inner`
@@ -153,10 +153,10 @@ error[E0308]: mismatched types
    = note: a type parameter was expected, but a different one was found; you might be missing a type parameter or trait bound
    = note: for more information, visit https://doc.rust-lang.org/book/ch10-02-traits.html#traits-as-parameters
 note: method defined here
-  --> src/main.rs:21:12
+  --> src/main.rs:18:12
    |
-20 |     pub trait CanGreet {
-21 |         fn greet(&self) -> bool;
+17 |     pub trait CanGreet {
+18 |         fn greet(&self) -> bool;
    |            ^^^^^ -----
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 

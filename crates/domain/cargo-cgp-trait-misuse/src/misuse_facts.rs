@@ -87,6 +87,8 @@ pub mod written_impl_types {
     /// An impl with a type parameter `__Context__`.
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub struct ContextImpl {
+        /// The impl.
+        pub impl_did: DefId,
         /// The whole impl.
         pub span: Span,
         /// The parameter `__Context__`, which stands at the call of the macro.

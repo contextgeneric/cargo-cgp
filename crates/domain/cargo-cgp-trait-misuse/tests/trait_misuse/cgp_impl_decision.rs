@@ -8,7 +8,7 @@ use cargo_cgp_trait_misuse::{
 };
 
 use crate::trait_misuse::misuse_cx::{
-    CALL, IMPL, ProgramCx, at, bound, provider_impl, shop, written,
+    CALL, IMPL, ProgramCx, UNIT_IMPL, at, bound, provider_impl, shop, written,
 };
 
 /// The mistakes of a program whose one impl has `header` and `bounds`, each bound as its type and
@@ -69,8 +69,57 @@ fn a_header_is_told_by_what_its_trait_is() {
     }
 }
 
-// Property: a mistake holds the provider's name, and the places of the misused name, of the impl,
-//   and of the macro's call. The header's mistake comes before those of the bounds, which come in
+// Property: both traits of a component have the names of the module around their impl, in a header
+//   and in a bound, each on its own. One that the module has no name for, and a trait of no
+//   component, keep that of the declaration.
+#[test]
+fn a_mistake_names_the_traits_as_the_module_of_its_impl() {
+    let mut program = shop();
+    let header = |trait_did| written(trait_did, at(105, 113), &[]);
+    let (on, by) = misused_bound();
+    program.context_impls = vec![
+        provider_impl(header("shop::CanGreet"), vec![bound(on, by)]),
+        provider_impl(header("shop::Plain"), vec![]),
+    ];
+    program.module_names = vec![
+        ("another impl", "shop::CanGreet", "Wrong"),
+        (UNIT_IMPL, "shop::Plain", "Renamed"),
+    ];
+    for (trait_did, name) in [
+        ("shop::CanGreet", "Greets"),
+        ("shop::Greeter", "GreetProvider"),
+    ] {
+        program.module_names.push((UNIT_IMPL, trait_did, name));
+        let consumer = "Greets".to_owned();
+        let provider = match trait_did {
+            "shop::Greeter" => "GreetProvider",
+            _ => "Greeter",
+        };
+        let found = program.detect_cgp_impl_misuses();
+        let misuses: Vec<_> = found.into_iter().map(|found| found.misuse).collect();
+        assert_eq!(
+            misuses,
+            [
+                CgpImplMisuse::ConsumerTraitInProviderImpl(ConsumerTraitInProviderImpl {
+                    consumer: consumer.clone(),
+                    provider: provider.to_owned(),
+                    arguments: Vec::new(),
+                }),
+                CgpImplMisuse::ConsumerTraitInProviderBound(ConsumerTraitInProviderBound {
+                    consumer,
+                    provider: provider.to_owned(),
+                    arguments: Vec::new(),
+                }),
+                CgpImplMisuse::NonCgpTraitInCgpImpl(NonCgpTraitInCgpImpl {
+                    trait_name: "Plain".to_owned(),
+                }),
+            ]
+        );
+    }
+}
+
+// Property: a mistake holds the places of the misused name, of the impl, and of the macro's call.
+//   The header's mistake comes before those of the bounds, which come in
 //   the written order.
 #[test]
 fn each_mistake_of_an_impl_stands_at_its_own_name() {

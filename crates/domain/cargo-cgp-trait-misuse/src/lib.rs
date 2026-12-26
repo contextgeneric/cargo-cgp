@@ -18,7 +18,7 @@ mod uses_stage;
 pub use bound_instance::is_instance_of_bound;
 pub use cgp_impl_decision::{
     CgpImplMisusesOf, ClassifyHeaderTrait, ClassifyInnerBound, DetectCgpImplMisuses,
-    DetectedCgpImplMisuse, WrittenArguments,
+    DetectedCgpImplMisuse, TraitNameAround, WrittenArguments,
 };
 pub use cgp_impl_misuse::{
     CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,

@@ -1,16 +1,13 @@
 //! The wrong half of a component in `#[uses]`, in a `#[cgp_impl]` header, and in `#[use_provider]`,
 //! in modules that import both traits under other names.
 //!
-//! The caret of each error is on the module's name, such as `GreetProvider`. The message and its
-//! `help` use the declared names, `Greeter` and `CanGreet`, which these modules do not have, so the
-//! code that the `help` writes does not compile. In `by_path`, the module has no name for either
-//! trait.
+//! Each message and its `help` write the traits by the module's own names, such as `GreetProvider`,
+//! on which the caret of the error is. A glob counts as an import. In `by_path`, the module has no
+//! name for either trait, so the message has the declared ones.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E032 CGP-E034 CGP-E037
 
 pub mod traits {

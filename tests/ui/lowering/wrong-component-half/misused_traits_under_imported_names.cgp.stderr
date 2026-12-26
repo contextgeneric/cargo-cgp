@@ -1,39 +1,39 @@
-error[E0107]: [CGP-E037] `Greeter` is a provider trait and cannot be a `#[uses]` dependency; a dependency names its consumer trait `CanGreet`
-  --> src/main.rs:36:12
+error[E0107]: [CGP-E037] `GreetProvider` is a provider trait and cannot be a `#[uses]` dependency; a dependency names its consumer trait `Greets`
+  --> src/main.rs:33:12
    |
-36 |     #[uses(GreetProvider)]
+33 |     #[uses(GreetProvider)]
    |            ^^^^^^^^^^^^^
    |
-   = help: name the consumer trait instead: `#[uses(CanGreet)]` (not the provider trait `Greeter`)
+   = help: name the consumer trait instead: `#[uses(Greets)]` (not the provider trait `GreetProvider`)
 
 warning: unused import: `Shower as ShowProvider`
-  --> src/main.rs:45:43
+  --> src/main.rs:42:43
    |
-45 |     use super::traits::{CanShow as Shows, Shower as ShowProvider};
+42 |     use super::traits::{CanShow as Shows, Shower as ShowProvider};
    |                                           ^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
-  --> src/main.rs:48:10
+error[E0107]: [CGP-E032] `Shows` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `ShowProvider`
+  --> src/main.rs:45:10
    |
-48 |     impl Shows<u8> {
+45 |     impl Shows<u8> {
    |          ^^^^^
    |
-   = help: change the impl header to target the provider trait: `impl Shower<u8>` (not `impl CanShow<u8>`)
+   = help: change the impl header to target the provider trait: `impl ShowProvider<u8>` (not `impl Shows<u8>`)
 
-error[E0107]: [CGP-E034] `CanGreet` is a consumer trait and cannot bound an inner provider; a higher-order provider imports its provider trait `Greeter`
-  --> src/main.rs:61:27
+error[E0107]: [CGP-E034] `Greets` is a consumer trait and cannot bound an inner provider; a higher-order provider imports its provider trait `GreetProvider`
+  --> src/main.rs:58:27
    |
-61 |     #[use_provider(Inner: Greets)]
+58 |     #[use_provider(Inner: Greets)]
    |                           ^^^^^^
    |
-   = help: name the provider trait in the bound, idiomatically `#[use_provider(… : Greeter)]` (not the consumer trait `CanGreet`)
+   = help: name the provider trait in the bound, idiomatically `#[use_provider(… : GreetProvider)]` (not the consumer trait `Greets`)
 
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:79:25
+  --> src/main.rs:76:25
    |
-79 |     impl super::traits::CanGreet {
+76 |     impl super::traits::CanGreet {
    |                         ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)

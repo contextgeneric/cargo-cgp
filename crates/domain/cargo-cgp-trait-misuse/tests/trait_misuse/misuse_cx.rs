@@ -5,8 +5,9 @@ use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, ComponentKeyReader, ComponentKeyReaderComponent,
     ConsumerTraitFinder, ConsumerTraitFinderComponent, DefIdTypeProviderComponent, HasDefIdType,
     HasSpanType, HasTyType, ItemNamer, ItemNamerComponent, ProviderTraitFinder,
-    ProviderTraitFinderComponent, SourceTextReader, SourceTextReaderComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
+    ProviderTraitFinderComponent, ScopeNamer, ScopeNamerComponent, SourceTextReader,
+    SourceTextReaderComponent, SpanTypeProviderComponent, TyTypeProviderComponent, TypeNamer,
+    TypeNamerComponent,
 };
 use cargo_cgp_trait_misuse::{
     ArgumentKind, BoundedType, ContextImpl, ContextImplLister, ContextImplListerComponent,
@@ -51,6 +52,8 @@ pub struct ProgramCx {
     pub type_params: Vec<(&'static str, usize)>,
     /// The provider and the key of each impl of the marker.
     pub markers: Vec<(&'static str, &'static str)>,
+    /// The names that the module around an impl has: the impl, the trait, and the name.
+    pub module_names: Vec<(&'static str, &'static str, &'static str)>,
 }
 
 /// A program without an impl, where `shop::CanGreet` and `shop::Greeter` are the traits of one
@@ -73,6 +76,7 @@ pub fn shop() -> ProgramCx {
         ],
         type_params: vec![("shop::Greeter", 1), ("shop::Reader", 2)],
         markers: Vec::new(),
+        module_names: Vec::new(),
     }
 }
 
@@ -113,13 +117,17 @@ pub fn bound(bounded: BoundedType, bound: WrittenTrait<ProgramCx>) -> WrittenBou
     WrittenBound::<ProgramCx> { bounded, bound }
 }
 
-/// The impl of `header` for the provider `shop::Unit`, as the program writes it, at [`IMPL`] under
-/// the macro at [`CALL`].
+/// The impl of a test program.
+pub const UNIT_IMPL: &str = "impl for shop::Unit";
+
+/// The impl [`UNIT_IMPL`] of `header` for the provider `shop::Unit`, as the program writes it, at
+/// [`IMPL`] under the macro at [`CALL`].
 pub fn provider_impl(
     header: WrittenTrait<ProgramCx>,
     bounds: Vec<WrittenBound<ProgramCx>>,
 ) -> ContextImpl<ProgramCx> {
     ContextImpl::<ProgramCx> {
+        impl_did: UNIT_IMPL,
         span: IMPL,
         context_param: CALL,
         self_type: SelfType::<ProgramCx>::Provider("shop::Unit"),
@@ -243,6 +251,21 @@ impl ItemNamer {
 }
 
 #[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ScopeNamer {
+    fn name_in_scope(
+        &self,
+        #[implicit] module_names: &Vec<(&'static str, &'static str, &'static str)>,
+        item: DefId,
+        owner: DefId,
+    ) -> Option<String> {
+        let mut names = module_names.iter();
+        let (_, _, name) = names.find(|(of, named, _)| *of == owner && *named == item)?;
+        Some((*name).to_owned())
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
 #[use_type(HasSpanType.{Span = At})]
 impl SourceTextReader {
     fn source_text(&self, span: Span) -> Option<String> {
@@ -275,6 +298,7 @@ delegate_components! {
             ComponentKeyReaderComponent,
             TypeNamerComponent,
             ItemNamerComponent,
+            ScopeNamerComponent,
             SourceTextReaderComponent,
         ]: AnswerFromProgram,
     }

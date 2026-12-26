@@ -2,14 +2,12 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/trait-misuse.md`.
 
-use cargo_cgp_facts::{
-    CanFindConsumerTrait, CanNameItem, CanReadByteRange, CanReadComponentKey, HasSpanType,
-};
+use cargo_cgp_facts::{CanFindConsumerTrait, CanReadByteRange, CanReadComponentKey, HasSpanType};
 use cgp::prelude::*;
 
 use crate::{
     BoundedType, CanCountTypeParams, CanListContextImpls, ContextImpl, HasWrittenImplTypes,
-    ProviderTraitInUses, WrittenArguments, WrittenTrait,
+    ProviderTraitInUses, TraitNameAround, WrittenArguments, WrittenTrait,
 };
 
 /// The provider trait that `#[uses(…)]` names at `caret`, where an `E0107` is reported: the caret
@@ -27,7 +25,7 @@ use crate::{
     CanReadComponentKey,
     CanCountTypeParams,
     CanFindConsumerTrait,
-    CanNameItem,
+    TraitNameAround,
     WrittenArguments
 )]
 #[use_type(HasSpanType.Span, HasWrittenImplTypes.{open ContextImpl, open WrittenTrait})]
@@ -53,8 +51,8 @@ pub fn classify_provider_trait_in_uses(&self, caret: Span) -> Option<ProviderTra
             }
             let consumer = self.consumer_trait_of(provider, own_trait)?;
             return Some(ProviderTraitInUses {
-                provider: self.item_name(provider),
-                consumer: self.item_name(consumer),
+                provider: self.trait_name_around(provider, context_impl.impl_did),
+                consumer: self.trait_name_around(consumer, context_impl.impl_did),
                 arguments: self.written_arguments(written),
             });
         }
