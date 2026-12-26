@@ -16,6 +16,7 @@ use cargo_cgp_rustc_solver::{
 };
 use cargo_cgp_walk::{MisdirectedImplReader, MisdirectedImplReaderComponent};
 use cgp::prelude::*;
+use rustc_hir as hir;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Unnormalized};
 use rustc_span::def_id::{DefId, LocalDefId};
@@ -24,8 +25,9 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 /// The requirements the provider of `provider_ref` states in an impl it wrote with the component's
 /// consumer trait in its `#[cgp_impl]` header, the mistake `[CGP-E032]` reports: that impl's
 /// clauses, in written order and region-erased, with its context parameter set to the obligation's
-/// context and its other parameters to what the provider's type gives them. A clause on a parameter
-/// that the type does not settle, such as one of the component's own types, is left out.
+/// context and its other parameters to what the provider's type gives them, or else the component's
+/// arguments where the header writes the parameter alone, as `T` in `CanShow<T>`. A clause on any
+/// other parameter is left out.
 ///
 /// Such an impl gives the provider no provider-trait impl, so the obligation fails as if the
 /// provider were not one, which is a consequence of the header. But the impl still states what the
@@ -63,12 +65,14 @@ pub fn misdirected_impl_clauses<'tcx>(
     }
 
     let mut found = misdirected_impls(tcx, provider_ref.def_id, provider);
-    let impl_did = found.next()?.to_def_id();
+    let local = found.next()?;
     if found.next().is_some() {
         return None;
     }
 
-    let args = args_for_provider(tcx, impl_did, provider, context)?;
+    let impl_did = local.to_def_id();
+    let given = arguments_of_params(tcx, local, provider_ref);
+    let args = args_for_provider(tcx, impl_did, provider, context, &given)?;
     Some(
         written_order_clauses(tcx, impl_did, args)
             .into_iter()
@@ -80,12 +84,13 @@ pub fn misdirected_impl_clauses<'tcx>(
 
 /// The arguments of the impl `impl_did` for the provider `provider` and the context `context`,
 /// without their lifetimes, or `None` when it is no impl for the two. A parameter that they do not
-/// settle stands for itself.
+/// settle has its type in `given`, and stands for itself without one.
 fn args_for_provider<'tcx>(
     tcx: TyCtxt<'tcx>,
     impl_did: DefId,
     provider: Ty<'tcx>,
     context: Ty<'tcx>,
+    given: &[(DefId, Ty<'tcx>)],
 ) -> Option<ty::GenericArgs<'tcx>> {
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
     let ocx = ObligationCtxt::new(&infcx);
@@ -101,12 +106,41 @@ fn args_for_provider<'tcx>(
         return None;
     }
     Some(ty::GenericArgs::for_item(tcx, impl_did, |param, _| {
-        let given = infcx.deeply_resolve_ignoring_regions(settled[param.index as usize]);
-        match given.has_non_region_infer() {
-            true => tcx.mk_param_from_def(param),
-            false => tcx.erase_and_anonymize_regions(given),
+        let settled = infcx.deeply_resolve_ignoring_regions(settled[param.index as usize]);
+        if !settled.has_non_region_infer() {
+            return tcx.erase_and_anonymize_regions(settled);
+        }
+        match given.iter().find(|(of, _)| *of == param.def_id) {
+            Some((_, ty)) => tcx.erase_and_anonymize_regions(*ty).into(),
+            None => tcx.mk_param_from_def(param),
         }
     }))
+}
+
+/// The type parameters of the impl `local` that its header writes alone as an argument of the
+/// trait, each with the type that `provider_ref` has in that place. The arguments of the header are
+/// read from the source, since the compiler drops those that the consumer trait does not take.
+fn arguments_of_params<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    local: LocalDefId,
+    provider_ref: ty::TraitRef<'tcx>,
+) -> Vec<(DefId, Ty<'tcx>)> {
+    let hir::ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
+        return Vec::new();
+    };
+    let header = imp
+        .of_trait
+        .and_then(|of| of.trait_ref.path.segments.last());
+    let written = header.map_or(&[][..], |segment| segment.args().args);
+    let types = written.iter().filter_map(|argument| match argument {
+        hir::GenericArg::Type(ty) => Some(ty.as_unambig_ty()),
+        _ => None,
+    });
+    // Both lists start with the context, after `Self`.
+    let pairs = types.zip(provider_ref.args.types().skip(1));
+    pairs
+        .filter_map(|(written, ty)| Some((written.as_generic_param()?.0, ty)))
+        .collect()
 }
 
 /// Whether `param` is the context parameter that `#[cgp_impl]` inserts.

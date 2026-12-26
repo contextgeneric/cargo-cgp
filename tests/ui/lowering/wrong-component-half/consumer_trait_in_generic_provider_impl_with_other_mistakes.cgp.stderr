@@ -1,57 +1,57 @@
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:32:29
+  --> src/main.rs:29:29
    |
-32 | impl<'a, T, const N: usize> CanGreet {
+29 | impl<'a, T, const N: usize> CanGreet {
    |                             ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
 
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:39:15
+  --> src/main.rs:36:15
    |
-39 | impl<T: Copy> CanGreet {
+36 | impl<T: Copy> CanGreet {
    |               ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
 
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:46:6
+  --> src/main.rs:43:6
    |
-46 | impl CanGreet {
+43 | impl CanGreet {
    |      ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
 
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:53:6
+  --> src/main.rs:50:6
    |
-53 | impl CanGreet {
+50 | impl CanGreet {
    |      ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
 
 error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
-  --> src/main.rs:58:13
+  --> src/main.rs:55:13
    |
-58 | impl<Value> CanShow<Value> {
+55 | impl<Value> CanShow<Value> {
    |             ^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Shower<Value>` (not `impl CanShow<Value>`)
 
 error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
-  --> src/main.rs:65:19
+  --> src/main.rs:62:19
    |
-65 | impl<Value: Copy> CanShow<Value> {
+62 | impl<Value: Copy> CanShow<Value> {
    |                   ^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Shower<Value>` (not `impl CanShow<Value>`)
 
 error[E0277]: [CGP-E001] missing field `name` on `Named`
-  --> src/main.rs:80:9
+  --> src/main.rs:77:9
    |
-80 |         GreeterComponent,
+77 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^
-81 |         ShowerComponent: u8,
+78 |         ShowerComponent: u8,
    |         --------------- also required here
    |
    = note: root cause: [CGP-E110] missing field `name` on `Named`
@@ -64,9 +64,9 @@ error[E0277]: [CGP-E001] missing field `name` on `Named`
                  └─ [CGP-E110] missing field `name` on `Named`
 
 error[E0277]: the trait bound `String: Copy` is not satisfied
-  --> src/main.rs:96:9
+  --> src/main.rs:93:9
    |
-96 |         GreeterComponent,
+93 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
    |
    = note: this is required through the dependency chain:
@@ -74,10 +74,21 @@ error[E0277]: the trait bound `String: Copy` is not satisfied
              └─ [CGP-E102] provider trait impl `Greeter` with context `Copied` for provider `GreetCopied<String>`
                └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
 
+error[E0277]: the trait bound `Vec<u8>: Copy` is not satisfied
+  --> src/main.rs:94:9
+   |
+94 |         ShowerComponent: Vec<u8>,
+   |         ^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Vec<u8>`
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<Vec<u8>>` for context `Copied`
+             └─ [CGP-E102] provider trait impl `Shower<Vec<u8>>` with context `Copied` for provider `ShowCopied`
+               └─ [CGP-E117] the trait bound `Vec<u8>: Copy` is not satisfied
+
 error[E0277]: [CGP-E001] missing field `name` on `First`
-   --> src/main.rs:111:9
+   --> src/main.rs:108:9
     |
-111 |         GreeterComponent,
+108 |         GreeterComponent,
     |         ^^^^^^^^^^^^^^^^
     |
     = note: root cause: [CGP-E110] missing field `name` on `First`

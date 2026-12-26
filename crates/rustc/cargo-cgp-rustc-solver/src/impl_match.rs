@@ -75,8 +75,8 @@ pub fn impl_where_obligations<'tcx>(
     None
 }
 
-/// One `where` clause of a matched impl, as the walk reads it, or `None` when it is not a trait
-/// clause.
+/// One `where` clause of an impl that the walk descends into, as it reads the clause, or `None`
+/// when it is not a trait clause.
 ///
 /// The steps serve a later pipeline stage keyed on an earlier stage's output while the walk's input
 /// `In` is a call-site unknown, a rigid placeholder, as in

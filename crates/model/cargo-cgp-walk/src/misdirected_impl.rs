@@ -20,8 +20,9 @@ pub trait CanReadMisdirectedImpl {
     /// it to serve another type than itself. The type, with the arguments that `obligation` gives
     /// it, has no impl of that trait, and exactly one `#[cgp_impl]` impl of the component's
     /// consumer trait. The arguments of the two traits are not compared, so an impl of
-    /// `CanShow<u8>` answers for `CanShow<u16>` too. A bound on a parameter of the impl that the
-    /// type does not settle, such as `T` of `CanShow<T>`, is left out.
+    /// `CanShow<u8>` answers for `CanShow<u16>` too. The type settles the parameters of the impl,
+    /// and `obligation` those that the header writes alone as an argument, as `T` in `CanShow<T>`.
+    /// A bound on any other parameter is left out.
     fn misdirected_obligations(&self, obligation: Obligation) -> Option<Vec<Obligation>>;
 
     /// An associated type that such an impl requires to be another type than it is, or `None` when
