@@ -9,15 +9,15 @@ mod composite_step;
 mod composite_step_decision;
 mod composite_step_stage;
 
-pub use chain::{ChainStep, step_before};
+pub use chain::{ChainStep, has_run, step_before};
 pub use chain_facts::{
     CanListOutputBounds, CanRecognizeCompositeImpl, CompositeImplRecognizer,
     CompositeImplRecognizerComponent, OutputBoundLister, OutputBoundListerComponent,
 };
 pub use code::COMPOSITE_STEP_OUT_OF_ORDER;
 pub use composite_step::{
-    CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, composite_step_out_of_order_help,
-    plan_composite_step_out_of_order,
+    CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, StepPlace,
+    composite_step_out_of_order_help, plan_composite_step_out_of_order,
 };
 pub use composite_step_decision::{ChainSteps, ClassifyCompositeStepOutOfOrder};
 pub use composite_step_stage::CompositeStepOutOfOrderStage;

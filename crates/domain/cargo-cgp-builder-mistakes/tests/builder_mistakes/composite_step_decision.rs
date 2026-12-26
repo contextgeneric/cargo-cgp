@@ -1,7 +1,10 @@
-//! Tests for the decision on a step that a composite calls too early, over a program given as
+//! Tests for the decision on a step that a composite calls out of order, over a program given as
 //! lists.
 
-use cargo_cgp_builder_mistakes::{ClassifyCompositeStepOutOfOrder as _, CompositeStepOutOfOrder};
+use cargo_cgp_builder_mistakes::{
+    ClassifyCompositeStepOutOfOrder as _, CompositeStepOutOfOrder, StepPlace,
+};
+use cargo_cgp_facts::WrittenType;
 
 use crate::builder_mistakes::chain_cx::{CARET, COMPOSITE, ProgramCx, Trait, call_in, shop, step};
 
@@ -9,8 +12,18 @@ use crate::builder_mistakes::chain_cx::{CARET, COMPOSITE, ProgramCx, Trait, call
 fn mistake(step: &str, input: &str, producer: &str) -> Option<CompositeStepOutOfOrder> {
     Some(CompositeStepOutOfOrder {
         step: step.to_owned(),
-        input: format!("printed {input}"),
-        producer: producer.to_owned(),
+        place: StepPlace::Later {
+            input: format!("printed {input}"),
+            producer: producer.to_owned(),
+        },
+    })
+}
+
+/// The mistake of the step `step` that the body has run.
+fn repeated(step: &str) -> Option<CompositeStepOutOfOrder> {
+    Some(CompositeStepOutOfOrder {
+        step: step.to_owned(),
+        place: StepPlace::Earlier,
     })
 }
 
@@ -68,8 +81,8 @@ fn a_step_is_reported_only_with_each_of_its_signs() {
     }
 }
 
-// Property: the receiver is the type that the body has reached, by the whole text of a type. One
-//   that no chain holds gives nothing.
+// Property: the receiver is the type that the body has reached, by the whole text of a type. The
+//   step is then too early, or repeated, or neither, and a type that no chain holds gives nothing.
 #[test]
 fn the_receiver_says_how_far_the_body_has_come() {
     let mut program = shop();
@@ -78,9 +91,29 @@ fn the_receiver_says_how_far_the_body_has_come() {
     for receiver in ["Self", "WithConfig"] {
         assert_eq!(classify_on(&program, receiver), expected, "{receiver}");
     }
-    for receiver in ["WithDatabase", "Built", "With", "Extra"] {
+    assert_eq!(classify_on(&program, "Built"), repeated("build_cache"));
+    for receiver in ["WithDatabase", "With", "Extra"] {
         assert_eq!(classify_on(&program, receiver), None, "{receiver}");
     }
+}
+
+// Property: a step that is called through a type is never reported as repeated, and one that is
+//   called too early is, as a method is.
+// Concern: `WithConfig::build_config(self)` fails on the step's own output, although nothing has
+//   run.
+// Handled: only the receiver of a method is a value that the body has reached.
+#[test]
+fn a_type_before_the_step_does_not_say_what_has_run() {
+    let mut program = shop();
+    assert_eq!(
+        classify_on(&program, "WithDatabase"),
+        repeated("build_database")
+    );
+    program.calls[0].1.qualifier = Some(WrittenType::<ProgramCx>::Param("WithDatabase"));
+    assert_eq!(classify_on(&program, "WithDatabase"), None);
+    program.calls[0].1.qualifier = Some(WrittenType::<ProgramCx>::ImplSelf(COMPOSITE));
+    let expected = mistake("build_database", "WithConfig", "build_config");
+    assert_eq!(classify(&program), expected);
 }
 
 // Property: of several calls at the caret, the last one decides, whether it is a mistake or not.

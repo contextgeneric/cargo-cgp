@@ -2,13 +2,12 @@
 //! whose step gives `Self`.
 //!
 //! The `where` clause names `Self` as the output of `build_database` on `Extra`, which is in no
-//! chain. The tool passes that bound, and keeps rustc's error on the second call.
+//! chain. The tool passes that bound, and the `[CGP-E072]` says that `build_config` has run.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E072
 
 use cgp::prelude::*;
 

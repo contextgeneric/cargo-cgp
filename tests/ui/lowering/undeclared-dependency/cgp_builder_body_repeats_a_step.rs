@@ -1,14 +1,13 @@
 //! A `#[cgp_builder]` body that calls the first step of its chain twice.
 //!
-//! The chain runs `build_config` on the context alone, and the context is no step's output. So the
-//! tool has no earlier step to name for the second call, and keeps rustc's `E0599`. Its help bounds
-//! `WithConfig` in the chain, which cannot fix the body.
+//! The second call runs on `WithConfig`, the step's own output, and nothing in the chain leads to
+//! the step again. The `[CGP-E072]` says that the chain has run `build_config`, and its help
+//! removes the call. rustc's help bounds `WithConfig` in the chain, which cannot fix the body.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E072
 
 use cgp::prelude::*;
 

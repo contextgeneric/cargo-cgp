@@ -1,6 +1,6 @@
 //! Tests for the way through a composite's chains, over types that are letters.
 
-use cargo_cgp_builder_mistakes::{ChainStep, step_before};
+use cargo_cgp_builder_mistakes::{ChainStep, has_run, step_before};
 
 /// The steps that `chains` declare. `"c a, a b"` runs a step on `c` that gives `a`, and one on `a`
 /// that gives `b`. Each step is named after its two types, and `"c a=x"` names it `x`.
@@ -116,4 +116,38 @@ fn a_circle_of_bounds_ends() {
     let circle = "c 1=config, 1 2=cache, 2 c=log, 7 8=database";
     assert_eq!(before(circle, '1', "database"), None);
     assert_eq!(before(circle, '1', "config"), step("log", 'c'));
+}
+
+// Property: in one chain, a body at a type has run exactly the steps before it.
+#[test]
+fn a_body_has_run_the_steps_before_its_type() {
+    let chain = steps("c 1, 1 2, 2 3, 3 4");
+    for (done, at) in ['c', '1', '2', '3', '4'].into_iter().enumerate() {
+        for (called, method) in ["c1", "12", "23", "34"].into_iter().enumerate() {
+            let ran = has_run(&chain, 'c', at, method);
+            assert_eq!(ran, called < done, "{method} at {at}");
+        }
+        assert!(!has_run(&chain, 'c', at, "other"), "{at}");
+    }
+}
+
+// Property: a step counts as run only when every way to the type runs it, and only on a way from
+//   the context.
+// Concern: several chains end in one output, so a body there may have come by the other chain.
+// Handled: the ways that leave the step out are followed on their own.
+#[test]
+fn a_step_of_one_chain_alone_may_not_have_run() {
+    let chains = steps("c 1=config, 1 9=database, c 5=cache, 5 9=log");
+    for method in ["config", "database", "cache", "log"] {
+        assert!(!has_run(&chains, 'c', '9', method), "{method}");
+    }
+    assert!(has_run(&chains, 'c', '1', "config"));
+    assert!(!has_run(&chains, 'c', '1', "cache"));
+    let shared = steps("c 1=config, 1 9=database, c 5=cache, 5 9=config");
+    assert!(has_run(&shared, 'c', '9', "config"));
+    // A bound of the composite's own gives the context, or a type in no chain.
+    let beside = steps("x c=database, y 7=log, c 1=config");
+    assert!(!has_run(&beside, 'c', 'c', "database"));
+    assert!(has_run(&beside, 'c', '1', "config"));
+    assert!(!has_run(&beside, 'c', '7', "log"));
 }

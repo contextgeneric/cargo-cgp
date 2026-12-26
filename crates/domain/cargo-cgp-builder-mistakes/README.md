@@ -13,7 +13,9 @@ type parameter that says little to a reader. `cargo-cgp` names the step that mus
 crate holds that mistake with its code, message, and suggested fix:
 
 ```rust
-use cargo_cgp_builder_mistakes::{CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder};
+use cargo_cgp_builder_mistakes::{
+    CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, StepPlace,
+};
 use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
 use cgp::prelude::*;
 
@@ -28,8 +30,10 @@ delegate_components! {
 
 let mistake = CompositeStepOutOfOrder {
     step: "build_database".to_owned(),
-    input: "WithConfig".to_owned(),
-    producer: "build_config".to_owned(),
+    place: StepPlace::Later {
+        input: "WithConfig".to_owned(),
+        producer: "build_config".to_owned(),
+    },
 };
 let plan = App.plan_class(&mistake);
 
@@ -44,7 +48,8 @@ assert_eq!(
 );
 ```
 
-The mistake is a plain struct, and a context chooses the provider that words it.
+The mistake is a plain struct, and a context chooses the provider that words it. A step that the
+body calls again, after it has run, is the same mistake with `StepPlace::Earlier`.
 
 The crate also decides whether a compiler error is about this mistake.
 `CompositeStepOutOfOrderStage` takes the errors on a type parameter without the called method. It

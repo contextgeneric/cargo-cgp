@@ -2,8 +2,9 @@
 //!
 //! `build_either` calls a step of the second chain within the first one. `build_past_the_end` calls
 //! it after the last step, whose output both chains share. `build_beside` calls a step on a
-//! parameter that is in no chain. No other call can come before these, so the tool keeps rustc's
-//! errors, whose helps add bounds and never say that the step belongs to another chain.
+//! parameter that is in no chain, and `build_through_its_output` through the type that the step
+//! gives. No other call can come before these, and none has run twice. So the tool keeps rustc's
+//! errors, whose helps add bounds and never say that the chain has the step elsewhere.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
@@ -80,6 +81,12 @@ pub fn build_past_the_end(self, config_first: bool) -> Built {
 pub fn build_beside<Extra>(self, extra: Extra) -> Built {
     extra.build_database();
     self.build_config().build_database()
+}
+
+#[cgp_builder]
+#[use_builder(BuildConfig => WithConfig, BuildDatabase => Built)]
+pub fn build_through_its_output(self) -> Built {
+    WithConfig::build_config(self).build_database()
 }
 
 fn main() {}

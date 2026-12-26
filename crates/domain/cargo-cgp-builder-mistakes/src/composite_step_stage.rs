@@ -1,4 +1,4 @@
-//! The stage for a builder step that a composite calls before its chain's earlier step.
+//! The stage for a builder step that a composite calls out of its chain's order.
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
@@ -15,10 +15,11 @@ use crate::{ClassifyCompositeStepOutOfOrder, CompositeStepOutOfOrder};
 /// Rewords the `E0599` of a `#[cgp_builder]` body that calls a builder step too early. The body
 /// runs the step on an earlier step's output, as its `#[use_builder]` chain declares, before that
 /// earlier step. rustc names only the type parameter that lacks the method. The reshape
-/// `[CGP-E072]` names the earlier step and keeps the caret on the call. The stage is gated to the
-/// unbounded-type-parameter help that this `E0599` carries, as the stage of an undeclared trait is.
-/// The message's own argument gives the parameter, which says how far the body has come.
-/// [`ClassifyCompositeStepOutOfOrder`] confirms it structurally.
+/// `[CGP-E072]` names the earlier step and keeps the caret on the call. A step that the body has
+/// run already is reworded too. The stage is gated to the unbounded-type-parameter help that this
+/// `E0599` carries, as the stage of an undeclared trait is. The message's own argument gives the
+/// parameter, which says how far the body has come. [`ClassifyCompositeStepOutOfOrder`] confirms it
+/// structurally.
 #[cgp_impl(new CompositeStepOutOfOrderStage)]
 #[uses(CanReadArgument, CanReadDiagnostic, CanSearchMessages, CanPlanClass<CompositeStepOutOfOrder>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]

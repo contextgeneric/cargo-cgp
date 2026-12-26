@@ -41,9 +41,25 @@ pub fn step_before<'a, Ty: Copy + PartialEq>(
         .find(|step| runs_on(step.output))
 }
 
+/// Whether a body that has reached the type `at` has run a step `method`: some steps lead from
+/// `context` to `at`, and each such way runs one.
+pub fn has_run<Ty: Copy + PartialEq>(
+    steps: &[ChainStep<Ty>],
+    context: Ty,
+    at: Ty,
+    method: &str,
+) -> bool {
+    let others = steps.iter().filter(|step| step.method != method);
+    leads_to(steps, context, at) && !leads_to(others, context, at)
+}
+
 /// Whether some steps lead from the type `from` to the type `to`, none of them when the two are
 /// one.
-fn leads_to<Ty: Copy + PartialEq>(steps: &[ChainStep<Ty>], from: Ty, to: Ty) -> bool {
+fn leads_to<'a, Ty: Copy + PartialEq + 'a>(
+    steps: impl IntoIterator<Item = &'a ChainStep<Ty>>,
+    from: Ty,
+    to: Ty,
+) -> bool {
     from == to
         || steps_onward(steps, from)
             .iter()

@@ -1,13 +1,13 @@
 //! `#[cgp_builder]` bodies that call a step of their chain a second time, later than its first one.
 //!
-//! The second call is the mistake in each body. No step of the chain leads to it again, so the tool
-//! keeps rustc's errors, whose helps bound the output in the chain and cannot fix a body.
+//! `repeat_middle` repeats the second step at once, and `repeat_last` the last one.
+//! `repeat_first_later` runs another step in between. Each `[CGP-E072]` says that the step has run,
+//! and its help removes the second call.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E072
 
 use cgp::prelude::*;
 
