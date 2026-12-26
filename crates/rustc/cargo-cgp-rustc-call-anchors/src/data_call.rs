@@ -15,7 +15,6 @@ use cargo_cgp_rustc_method_traits::trait_items_named;
 use cargo_cgp_rustc_solver::holds;
 use cargo_cgp_rustc_walk::{ResolveLeaves, class_for};
 use cgp::prelude::*;
-use rustc_errors::ErrCode;
 use rustc_errors::codes::E0308;
 use rustc_hir::{Expr, ExprKind, HirId, QPath};
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -29,7 +28,7 @@ use rustc_span::{Span, Symbol};
 #[uses(ResolveDataCall<'tcx>, AcceptDataCall)]
 impl<'tcx> AnchorResolver {
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
-        self.resolve_data_call(input.code, input.primary_spans)
+        self.resolve_data_call(input.primary_spans)
             .filter(|resolved| self.accept_data_call(input, resolved))
     }
 }
@@ -63,13 +62,13 @@ pub fn accept_data_call(&self, input: &AnchorInput<'_>, resolved: &Resolved) -> 
 /// failure. Only a data trait in scope at the call is a candidate, as in the compiler's own lookup,
 /// so a method of another library that shares a name (`builder`, `set`) is never read as a data
 /// operation. The result heads the diagnostic as `[CGP-E050]`. `None` when no data call sits at the
-/// diagnostic's primary spans, its subject cannot be typed, no root cause is found, or `code` says
-/// that the call's result has another type than its place expects ([`is_about`]).
+/// diagnostic's primary spans, which leaves out an error on a call's result ([`is_about`]), its
+/// subject cannot be typed, or no root cause is found.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
-fn resolve_data_call<'tcx>(&self, code: Option<ErrCode>, spans: &[Span]) -> Option<Resolved> {
+fn resolve_data_call<'tcx>(&self, spans: &[Span]) -> Option<Resolved> {
     let tcx = self.tcx();
-    for call in data_calls_at(tcx, code, spans) {
+    for call in data_calls_at(tcx, spans) {
         let Some(subject) = call.subject else {
             continue;
         };
@@ -114,16 +113,12 @@ struct CallOnData<'tcx> {
 }
 
 /// Every method call, and every call by a type-relative path (`T::f(…)`), in a local body that one
-/// of the primary spans of the diagnostic `code` is about ([`is_about`]), outermost first.
-fn data_calls_at<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    code: Option<ErrCode>,
-    spans: &[Span],
-) -> Vec<CallOnData<'tcx>> {
+/// of the diagnostic's primary spans is about ([`is_about`]), outermost first.
+fn data_calls_at<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<CallOnData<'tcx>> {
     local_body_exprs(tcx)
         .filter_map(|expr| match expr.kind {
             ExprKind::MethodCall(segment, receiver, args, _)
-                if is_about(code, spans, expr, std::iter::once(receiver).chain(args)) =>
+                if is_about(spans, expr, std::iter::once(receiver).chain(args)) =>
             {
                 Some(CallOnData {
                     name: segment.ident.name,
@@ -135,7 +130,7 @@ fn data_calls_at<'tcx>(
             }
             ExprKind::Call(callee, args) => match callee.kind {
                 ExprKind::Path(QPath::TypeRelative(qself, segment))
-                    if is_about(code, spans, expr, args) =>
+                    if is_about(spans, expr, args) =>
                 {
                     Some(CallOnData {
                         name: segment.ident.name,
@@ -152,20 +147,21 @@ fn data_calls_at<'tcx>(
         .collect()
 }
 
-/// Whether one of the primary `spans` of the diagnostic `code` is about the operation that `expr`
-/// calls on `operands`, by the rule the call-site anchor applies ([`is_about_call`]).
+/// Whether one of the primary `spans` is about the operation that `expr` calls on `operands`, by
+/// the rule the call-site anchor applies ([`is_about_call`]), and does not cover the whole call.
 ///
-/// A mismatched type (`E0308`) on the whole call, or on an expression around it, is about the
-/// call's result. rustc reports it beside the operation's own failure, which it does not restate.
+/// An error on the whole call, or on an expression around it, is about the call's result: its type
+/// is not the one that its place expects, or lacks a trait that is needed there. rustc reports it
+/// beside the operation's own failure, which is on an argument, the method's name, or the type of a
+/// path.
 fn is_about<'a, 'tcx: 'a>(
-    code: Option<ErrCode>,
     spans: &[Span],
     expr: &Expr<'tcx>,
     operands: impl IntoIterator<Item = &'a Expr<'tcx>> + Clone,
 ) -> bool {
     spans.iter().any(|&span| {
-        let on_result = code == Some(E0308) && byte_range(span).contains(byte_range(expr.span));
-        !on_result && is_about_call(span, expr.span, operands.clone())
+        !byte_range(span).contains(byte_range(expr.span))
+            && is_about_call(span, expr.span, operands.clone())
     })
 }
 

@@ -1,7 +1,7 @@
 error[E0308]: mismatched types
-  --> src/main.rs:32:40
+  --> src/main.rs:31:40
    |
-32 |     show(Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned()));
+31 |     show(Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned()));
    |                            ----------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'a'`, found `'m'`
    |                            |
    |                            arguments to this method are incorrect
@@ -17,28 +17,28 @@ note: method defined here
    |        ^^^^^^^^^^^
 
 error[E0277]: `__PartialPerson<IsPresent>` doesn't implement `std::fmt::Display`
-  --> src/main.rs:32:10
+  --> src/main.rs:31:10
    |
-32 |     show(Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned()));
+31 |     show(Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned()));
    |     ---- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |     |
    |     required by a bound introduced by this call
    |
 help: the trait `std::fmt::Display` is not implemented for `__PartialPerson<IsPresent>`
-  --> src/main.rs:19:1
+  --> src/main.rs:18:1
    |
-19 | pub struct Person {
+18 | pub struct Person {
    | ^^^^^^^^^^^^^^^^^
 note: required by a bound in `show`
-  --> src/main.rs:29:12
+  --> src/main.rs:28:12
    |
-29 | fn show<T: Display>(_value: T) {}
+28 | fn show<T: Display>(_value: T) {}
    |            ^^^^^^^ required by this bound in `show`
 
 error[E0308]: mismatched types
-  --> src/main.rs:38:38
+  --> src/main.rs:37:38
    |
-38 |         show(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+37 |         show(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
    |                        ------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'S'`, found `'C'`
    |                        |
    |                        arguments to this method are incorrect
@@ -54,17 +54,17 @@ note: method defined here
    |        ^^^^^^^^^^^^^
 
 error[E0277]: `Result<u64, __PartialShape<IsVoid, IsVoid>>` doesn't implement `std::fmt::Display`
-  --> src/main.rs:38:14
+  --> src/main.rs:37:14
    |
-38 |         show(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+37 |         show(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
    |         ---- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `std::fmt::Display` is not implemented for `Result<u64, __PartialShape<IsVoid, IsVoid>>`
    |         |
    |         required by a bound introduced by this call
    |
 note: required by a bound in `show`
-  --> src/main.rs:29:12
+  --> src/main.rs:28:12
    |
-29 | fn show<T: Display>(_value: T) {}
+28 | fn show<T: Display>(_value: T) {}
    |            ^^^^^^^ required by this bound in `show`
 
 Some errors have detailed explanations: E0277, E0308.

@@ -1,7 +1,7 @@
 error[E0308]: [CGP-E050] missing field `nmae` on `Person`
-  --> src/main.rs:32:40
+  --> src/main.rs:31:40
    |
-32 |     show(Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned()));
+31 |     show(Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned()));
    |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E110] missing field `nmae` on `Person`
@@ -10,10 +10,29 @@ error[E0308]: [CGP-E050] missing field `nmae` on `Person`
              └─ [CGP-E110] missing field `nmae` on `Person`
    = help: a similar field exists on `Person`: `name`
 
-error[E0308]: [CGP-E050] variant `Circle` of `Shape` is already extracted
-  --> src/main.rs:38:38
+error[E0277]: `__PartialPerson<IsPresent>` doesn't implement `std::fmt::Display`
+  --> src/main.rs:31:10
    |
-38 |         show(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+31 |     show(Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned()));
+   |     ---- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `std::fmt::Display` is not implemented for `__PartialPerson<IsPresent>`
+  --> src/main.rs:18:1
+   |
+18 | pub struct Person {
+   | ^^^^^^^^^^^^^^^^^
+note: required by a bound in `show`
+  --> src/main.rs:28:12
+   |
+28 | fn show<T: Display>(_value: T) {}
+   |            ^^^^^^^ required by this bound in `show`
+
+error[E0308]: [CGP-E050] variant `Circle` of `Shape` is already extracted
+  --> src/main.rs:37:38
+   |
+37 |         show(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E124] variant `Circle` of `Shape` is already extracted
@@ -21,4 +40,19 @@ error[E0308]: [CGP-E050] variant `Circle` of `Shape` is already extracted
              [CGP-E104] trait impl `ExtractField<Symbol!("Circle")>` for the extractor of `Shape` with `Circle` ruled out
              └─ [CGP-E124] variant `Circle` of `Shape` is already extracted
 
-For more information about this error, try `rustc --explain E0308`.
+error[E0277]: `Result<u64, __PartialShape<IsVoid, IsVoid>>` doesn't implement `std::fmt::Display`
+  --> src/main.rs:37:14
+   |
+37 |         show(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+   |         ---- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `std::fmt::Display` is not implemented for `Result<u64, __PartialShape<IsVoid, IsVoid>>`
+   |         |
+   |         required by a bound introduced by this call
+   |
+note: required by a bound in `show`
+  --> src/main.rs:28:12
+   |
+28 | fn show<T: Display>(_value: T) {}
+   |            ^^^^^^^ required by this bound in `show`
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
