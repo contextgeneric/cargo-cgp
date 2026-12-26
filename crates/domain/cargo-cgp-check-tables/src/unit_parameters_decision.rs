@@ -12,7 +12,7 @@ use crate::{
 
 /// The check entry at `caret` that names no parameters for a component that takes some, or `None`
 /// when the failed check there is not such an entry, which leaves the diagnostic to the later
-/// stages.
+/// stages. An entry without parameters stands alone at its key, so the first check there is read.
 ///
 /// The check macros check an entry without parameters at the unit parameters `()`. A provider
 /// written for particular parameters does not serve those, so the check fails with an `E0277` that
@@ -33,7 +33,7 @@ use crate::{
 )]
 #[use_type(HasSpanType.Span, HasCheckImplType.{open CheckImpl})]
 pub fn classify_check_at_unit_parameters(&self, caret: Span) -> Option<CheckAtUnitParameters> {
-    let check: CheckImpl = self.check_impl_at(caret)?;
+    let check: CheckImpl = self.check_impls_at(caret).into_iter().next()?;
     if check.params.is_some() || !self.takes_params(check.component) {
         return None;
     }

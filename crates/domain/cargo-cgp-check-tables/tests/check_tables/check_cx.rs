@@ -95,8 +95,9 @@ pub struct AnswerFromProgram;
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasSpanType.{Span = &'static str}, HasCheckImplType.{open CheckImpl})]
 impl CheckImplFinder {
-    fn check_impl_at(&self, #[implicit] check: &CheckImpl, span: Span) -> Option<CheckImpl> {
-        (span == ENTRY).then(|| check.clone())
+    fn check_impls_at(&self, #[implicit] check: &CheckImpl, span: Span) -> Vec<CheckImpl> {
+        let is_there = span == ENTRY;
+        is_there.then(|| check.clone()).into_iter().collect()
     }
 }
 

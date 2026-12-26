@@ -30,7 +30,7 @@ use rustc_span::hygiene::{ExpnKind, MacroKind};
 use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-/// Finds the impl by the span of its `Self` type, as [`check_impls_at`] does.
+/// Finds each impl by the span of its `Self` type, as [`check_impls_at`] does.
 #[cgp_impl(new FindCheckImplBySelfTy)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
@@ -40,10 +40,11 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
     HasCheckImplType.{open CheckImpl},
 )]
 impl<'tcx> CheckImplFinder {
-    fn check_impl_at(&self, span: Span) -> Option<CheckImpl> {
+    fn check_impls_at(&self, span: Span) -> Vec<CheckImpl> {
         let tcx = self.tcx();
-        let check = check_impls_at(tcx, span, can_use_component_supertrait).next()?;
-        read_check(tcx, check.impl_did, check.asserted)
+        check_impls_at(tcx, span, can_use_component_supertrait)
+            .filter_map(|check| read_check(tcx, check.impl_did, check.asserted))
+            .collect()
     }
 }
 

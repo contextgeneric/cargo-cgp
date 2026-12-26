@@ -33,23 +33,23 @@ pub mod check_impl_types {
     }
 }
 
-/// Finding the check that a place in the source stands for.
+/// Finding the checks that a place in the source stands for.
 #[cgp_component(CheckImplFinder)]
 #[use_type(HasSpanType.Span, HasCheckImplType.CheckImpl)]
 pub trait CanFindCheckImpls {
-    /// The first check impl whose context stands at exactly `span`. A check macro puts the context
-    /// on the key that the entry names, or on each parameter of an entry that lists more parameters
+    /// The check impls whose context stands at exactly `span`. A check macro puts the context on
+    /// the key that the entry names, or on each parameter of an entry that lists more parameters
     /// than keys, so the caret of a failed check is that span. In a check impl that the program
     /// writes, the context stands where it is written.
     ///
     /// Several checks can stand at one place, as the two of `ShowerComponent` in the entry
     /// `[ShowerComponent, ReaderComponent]: [u8, String]` do. Each check of an entry that names no
-    /// parameters stands alone at its key. The first check is of the check trait that the source
-    /// declares first, and among the impls of that trait the first written.
+    /// parameters stands alone at its key. The checks of the check trait that the source declares
+    /// first come first, and those of one trait in the order that they are written.
     ///
     /// A table with `#[check_providers]` checks its providers and not a context, so its impls are
     /// left out.
-    fn check_impl_at(&self, span: Span) -> Option<CheckImpl>;
+    fn check_impls_at(&self, span: Span) -> Vec<CheckImpl>;
 }
 
 /// Telling whether a component takes parameters.
