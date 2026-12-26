@@ -34,9 +34,7 @@ pub struct LoopKeyWithoutVariable {
 }
 
 /// A `#[default_impl(key in …)]` on the impl of `provider` that is generic over `parameter`,
-/// which the registration copies but nothing in it uses. `provider_at_key` is the provider with
-/// `key` in place of `parameter`, when the provider struct itself uses the parameter
-/// (`ShowWith<String>` for `ShowWith<T>`).
+/// which the registration copies but nothing in it uses.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GenericDefaultImpl {
     /// The provider the impl is for.
@@ -45,8 +43,23 @@ pub struct GenericDefaultImpl {
     pub key: String,
     /// The impl's generic parameter nothing in the registration uses.
     pub parameter: String,
-    /// The provider with the key in place of the parameter, when the provider struct uses it.
-    pub provider_at_key: Option<String>,
+    /// How the provider struct itself uses the parameter.
+    pub provider_use: ProviderUse,
+}
+
+/// How a provider struct uses a parameter of its impl, which decides what the program can register
+/// in its place.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProviderUse {
+    /// The struct does not name the parameter.
+    Unnamed,
+    /// The struct names a type, which the key can stand for. This is the struct with the key in the
+    /// parameter's place, such as `ShowWith<String>` for `ShowWith<T>`.
+    AtKey(String),
+    /// The struct names a constant, as in `ShowPadded<N>`.
+    Value,
+    /// The struct names a lifetime, as in `ShowRef<'a>`.
+    Lifetime,
 }
 
 /// An entry for `key` in `table` binds generic `parameters` (in written order) that its key
@@ -133,15 +146,22 @@ pub fn generic_default_impl_help(mistake: &GenericDefaultImpl) -> String {
         provider,
         key,
         parameter,
-        provider_at_key,
+        provider_use,
     } = mistake;
-    match provider_at_key {
-        None => format!(
+    let one = |what: &str| {
+        format!(
+            "write one {what} in place of `{parameter}` in `#[cgp_impl({provider})]`, and remove `{parameter}` from the impl's generic parameters"
+        )
+    };
+    match provider_use {
+        ProviderUse::Unnamed => format!(
             "write `{provider}`'s impl for `{key}` alone, in the concise `#[cgp_impl]` form without `{parameter}`"
         ),
-        Some(provider_at_key) => format!(
+        ProviderUse::AtKey(provider_at_key) => format!(
             "write the impl for `{key}` alone, as `#[cgp_impl({provider_at_key})]` with `{key}` in place of `{parameter}`"
         ),
+        ProviderUse::Value => one("value"),
+        ProviderUse::Lifetime => one("lifetime such as `'static`"),
     }
 }
 

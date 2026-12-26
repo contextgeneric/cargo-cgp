@@ -1,16 +1,13 @@
 //! A lifetime that only the provider names, in a `#[default_impl]` and in a `cgp_namespace!` entry.
 //!
-//! `ShowRef<'a>` names the lifetime, and the tool counts type parameters alone as used by the
-//! provider. So the `[CGP-E018]` asks for `ShowRef<'a>`'s impl without `'a`, and does not say to
-//! write one lifetime in its place, such as `ShowRef<'static>`, which is the fix. The entry of
+//! `ShowRef<'a>` names the lifetime, and the registration for `String` cannot. The help of the
+//! `[CGP-E018]` therefore asks for one lifetime, such as `ShowRef<'static>`. The entry of
 //! `ShopNamespace` registers no `#[default_impl]`, so it gets the `[CGP-E019]` of an entry, whose
-//! help asks for one lifetime.
+//! help asks for one lifetime too.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E018 CGP-E019
 
 use core::marker::PhantomData;

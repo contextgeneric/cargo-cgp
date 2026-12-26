@@ -6,7 +6,7 @@
 
 use cargo_cgp_entry_generics::{
     EntryParameter, EntryParametersNotInKey, EntryTable, GenericDefaultImpl,
-    LoopKeyWithoutVariable, ParamKind, ParameterUse, entry_parameters_not_in_key_help,
+    LoopKeyWithoutVariable, ParamKind, ParameterUse, ProviderUse, entry_parameters_not_in_key_help,
     generic_default_impl_help, loop_key_without_variable_help, plan_entry_parameters_not_in_key,
     plan_generic_default_impl, plan_loop_key_without_variable,
 };
@@ -42,7 +42,7 @@ fn a_default_impl_on_a_generic_impl_names_the_parameter() {
         provider: "ShowWithDisplay".to_owned(),
         key: "String".to_owned(),
         parameter: "T".to_owned(),
-        provider_at_key: None,
+        provider_use: ProviderUse::Unnamed,
     };
     assert_eq!(
         plan_generic_default_impl(&mistake),
@@ -60,7 +60,7 @@ fn a_default_impl_on_a_generic_provider_struct_names_the_provider_at_the_key() {
         provider: "ShowWith<T>".to_owned(),
         key: "String".to_owned(),
         parameter: "T".to_owned(),
-        provider_at_key: Some("ShowWith<String>".to_owned()),
+        provider_use: ProviderUse::AtKey("ShowWith<String>".to_owned()),
     };
     assert_eq!(
         plan_generic_default_impl(&mistake),
@@ -70,6 +70,36 @@ fn a_default_impl_on_a_generic_provider_struct_names_the_provider_at_the_key() {
         generic_default_impl_help(&mistake),
         "write the impl for `String` alone, as `#[cgp_impl(ShowWith<String>)]` with `String` in place of `T`",
     );
+}
+
+// Property: for a parameter that the provider struct names and no key can stand for, the help asks
+//   for one constant or one lifetime.
+#[test]
+fn a_default_impl_over_a_constant_or_a_lifetime_asks_for_one() {
+    for (provider, parameter, provider_use, expected) in [
+        (
+            "ShowPadded<N>",
+            "N",
+            ProviderUse::Value,
+            "write one value in place of `N` in `#[cgp_impl(ShowPadded<N>)]`, and remove `N` from \
+             the impl's generic parameters",
+        ),
+        (
+            "ShowRef<'a>",
+            "'a",
+            ProviderUse::Lifetime,
+            "write one lifetime such as `'static` in place of `'a` in `#[cgp_impl(ShowRef<'a>)]`, \
+             and remove `'a` from the impl's generic parameters",
+        ),
+    ] {
+        let mistake = GenericDefaultImpl {
+            provider: provider.to_owned(),
+            key: "String".to_owned(),
+            parameter: parameter.to_owned(),
+            provider_use,
+        };
+        assert_eq!(generic_default_impl_help(&mistake), expected);
+    }
 }
 
 #[test]

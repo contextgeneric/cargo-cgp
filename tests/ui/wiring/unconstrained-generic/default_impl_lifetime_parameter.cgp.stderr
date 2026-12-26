@@ -1,15 +1,15 @@
 error[E0207]: [CGP-E018] `#[default_impl]` cannot register `ShowRef<'a>` for `String`, because the provider's impl is generic over `'a`
-  --> src/main.rs:30:6
+  --> src/main.rs:27:6
    |
-30 | impl<'a> ShowImpl<String> {
+27 | impl<'a> ShowImpl<String> {
    |      ^^
    |
-   = help: write `ShowRef<'a>`'s impl for `String` alone, in the concise `#[cgp_impl]` form without `'a`
+   = help: write one lifetime such as `'static` in place of `'a` in `#[cgp_impl(ShowRef<'a>)]`, and remove `'a` from the impl's generic parameters
 
 error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the namespace `ShopNamespace` binds `'a`, but its key does not use it
-  --> src/main.rs:50:10
+  --> src/main.rs:47:10
    |
-50 |         <'a> GreeterComponent: GreetRef<'a>,
+47 |         <'a> GreeterComponent: GreetRef<'a>,
    |          ^^
    |
    = help: write a lifetime such as `'static` in place of `'a` in `GreetRef<'a>`, and remove `'a` from the entry's generic parameters

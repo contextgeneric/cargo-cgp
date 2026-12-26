@@ -1,13 +1,11 @@
 #![feature(prelude_import)]
 //! A `#[default_impl]` of a provider struct with several parameters, by their kind and by the key.
 //!
-//! The registration can use none of them, so the program has to choose one value for each. The tool
-//! asks for the impl without the parameter instead, which cannot be written while the provider
-//! names it.
+//! The registration can use none of them, so the program has to choose one value for each. rustc
+//! reports each parameter, and the help of each `[CGP-E018]` asks for one lifetime or one value in
+//! its place, at a key that is a type and at one that is a component.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

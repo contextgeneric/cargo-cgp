@@ -1,9 +1,9 @@
 error[E0207]: [CGP-E018] `#[default_impl]` cannot register `ShowPadded<N>` for `String`, because the provider's impl is generic over `N`
-  --> src/main.rs:31:6
+  --> src/main.rs:29:6
    |
-31 | impl<const N: usize> ShowImpl<String> {
+29 | impl<const N: usize> ShowImpl<String> {
    |      ^^^^^^^^^^^^^^
    |
-   = help: write `ShowPadded<N>`'s impl for `String` alone, in the concise `#[cgp_impl]` form without `N`
+   = help: write one value in place of `N` in `#[cgp_impl(ShowPadded<N>)]`, and remove `N` from the impl's generic parameters
 
 For more information about this error, try `rustc --explain E0207`.

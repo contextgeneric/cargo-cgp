@@ -1,33 +1,33 @@
 error[E0207]: the const parameter `N` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:29:10
+  --> src/main.rs:27:10
    |
-29 | impl<'a, const N: usize> ShowImpl<String> {
+27 | impl<'a, const N: usize> ShowImpl<String> {
    |          ^^^^^^^^^^^^^^ unconstrained const parameter
    |
    = note: expressions using a const parameter must map each value to a distinct output value
    = note: proving the result of expressions other than the parameter are unique is not supported
 
 error[E0207]: the lifetime parameter `'a` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:29:6
+  --> src/main.rs:27:6
    |
-29 | impl<'a, const N: usize> ShowImpl<String> {
+27 | impl<'a, const N: usize> ShowImpl<String> {
    |      ^^ unconstrained lifetime parameter
 
 error[E0207]: the const parameter `N` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:49:6
+  --> src/main.rs:47:6
    |
-49 | impl<const N: usize> Greeter {
+47 | impl<const N: usize> Greeter {
    |      ^^^^^^^^^^^^^^ unconstrained const parameter
    |
    = note: expressions using a const parameter must map each value to a distinct output value
    = note: proving the result of expressions other than the parameter are unique is not supported
 help: use the type parameter `N` in the `GreeterComponent` type and use it in the type definition
    |
-35 ~ #[cgp_component(Greeter<N>)]
-36 | pub trait CanGreet {
+33 ~ #[cgp_component(Greeter<N>)]
+34 | pub trait CanGreet {
 ...
-47 | #[cgp_impl(GreetTimes<N>)]
-48 ~ #[default_impl(GreeterComponent<N> in AppNamespace)]
+45 | #[cgp_impl(GreetTimes<N>)]
+46 ~ #[default_impl(GreeterComponent<N> in AppNamespace)]
    |
 
 For more information about this error, try `rustc --explain E0207`.
