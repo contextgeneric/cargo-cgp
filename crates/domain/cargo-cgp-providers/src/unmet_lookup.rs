@@ -84,8 +84,9 @@ pub trait CanRecognizeDispatchLookup {
 pub trait CanFindOtherArguments {
     /// The one type argument of `parent` that no impl of the provider accepts, with those that its
     /// impls take there. Each argument is judged on its own, so one impl may accept the first and
-    /// another the second. An impl whose header names an associated type accepts any type there, so
-    /// a mismatch with the type that it stands for is not found.
+    /// another the second. An associated type in the header of an impl counts as the type that it
+    /// stands for. Where a parameter decides it that the argument itself does not settle, as in
+    /// `Self::Value`, the impl accepts any type there, so a mismatch is not found.
     ///
     /// `None` when the trait of `parent` is no provider trait, when the provider has no impl of it
     /// for its own type, when every argument is accepted or several are not, and when `parent`

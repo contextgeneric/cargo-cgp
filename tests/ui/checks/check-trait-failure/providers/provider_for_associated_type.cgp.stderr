@@ -1,111 +1,27 @@
-error[E0277]: [CGP-E002] the provider trait `Shower<u8>` with context `App` is not implemented for provider `ShowOwn`
-  --> src/main.rs:67:13
+error[E0277]: [CGP-E001] `ShowOwn` implements `Shower` only with `T = String`, not `T = u8`
+  --> src/main.rs:56:13
    |
-67 |             u8,
-   |             ^^ unsatisfied trait bound
+56 |             u8,
+   |             ^^
    |
-help: the trait `IsProviderFor<ShowerComponent, App, u8>` is not implemented for `ShowOwn`
-      but trait `IsProviderFor<ShowerComponent, App, String>` is implemented for it
-  --> src/main.rs:32:1
-   |
-32 | / impl Shower<<App as HasValue>::Value> {
-33 | |     fn show(&self, value: &<App as HasValue>::Value) -> String {
-34 | |         value.clone()
-35 | |     }
-36 | | }
-   | |_^
-   = help: for that trait implementation, expected `String`, found `u8`
-note: required for the provider `RedirectLookup<App, @ShowerComponent>` to implement the provider trait `Shower` for the context `App`
-  --> src/main.rs:26:1
-   |
-26 | #[cgp_component(Shower)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^
-   = note: required for the context `App` to implement the consumer trait `CanShow`
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:64:1
-   |
-64 | / check_components! {
-65 | |     App {
-66 | |         ShowerComponent: [
-67 | |             u8,
-...  |
-74 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: root cause: [CGP-E127] `ShowOwn` implements `Shower` only with `T = String`, not `T = u8`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<u8>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Shower<u8>` with context `App` for provider `ShowOwn`
+                 └─ [CGP-E127] `ShowOwn` implements `Shower` only with `T = String`, not `T = u8`
 
-error[E0277]: [CGP-E002] the provider trait `Shower<Vec<u8>>` with context `App` is not implemented for provider `ShowAll`
-  --> src/main.rs:69:13
+error[E0277]: [CGP-E001] `ShowAll` implements `Shower` only with `T = Vec<String>`, not `T = Vec<u8>`
+  --> src/main.rs:58:13
    |
-69 |             Vec<u8>,
-   |             ^^^^^^^ unsatisfied trait bound
+58 |             Vec<u8>,
+   |             ^^^^^^^
    |
-help: the trait `IsProviderFor<ShowerComponent, App, Vec<u8>>` is not implemented for `ShowAll`
-      but trait `IsProviderFor<ShowerComponent, App, Vec<String>>` is implemented for it
-  --> src/main.rs:39:1
-   |
-39 | / impl Shower<Vec<<App as HasValue>::Value>> {
-40 | |     fn show(&self, value: &Vec<<App as HasValue>::Value>) -> String {
-41 | |         value.concat()
-42 | |     }
-43 | | }
-   | |_^
-   = help: for that trait implementation, expected `String`, found `u8`
-note: required for the provider `RedirectLookup<App, @ShowerComponent>` to implement the provider trait `Shower` for the context `App`
-  --> src/main.rs:26:1
-   |
-26 | #[cgp_component(Shower)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^
-   = note: required for the context `App` to implement the consumer trait `CanShow`
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:64:1
-   |
-64 | / check_components! {
-65 | |     App {
-66 | |         ShowerComponent: [
-67 | |             u8,
-...  |
-74 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: [CGP-E002] the provider trait `Shower<(App, u8)>` with context `App` is not implemented for provider `ShowPair`
-  --> src/main.rs:70:13
-   |
-70 |             (App, u8),
-   |             ^^^^^^^^^ unsatisfied trait bound
-   |
-help: the trait `IsProviderFor<ShowerComponent, App, (App, u8)>` is not implemented for `ShowPair`
-  --> src/main.rs:45:16
-   |
-45 | #[cgp_impl(new ShowPair)]
-   |                ^^^^^^^^
-help: the trait `IsProviderFor<ShowerComponent, __Context__, (T, <T as HasValue>::Value)>` is conditionally implemented for `ShowPair`
-  --> src/main.rs:46:1
-   |
-46 | / impl<T: HasValue> Shower<(T, T::Value)> {
-47 | |     fn show(&self, _value: &(T, T::Value)) -> String {
-48 | |         "a pair".to_owned()
-49 | |     }
-50 | | }
-   | | ^ unsatisfied requirement introduced here: `<_ as HasValue>::Value == _`
-   | |_|
-   |
-note: required for the provider `RedirectLookup<App, @ShowerComponent>` to implement the provider trait `Shower` for the context `App`
-  --> src/main.rs:26:1
-   |
-26 | #[cgp_component(Shower)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^
-   = note: required for the context `App` to implement the consumer trait `CanShow`
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:64:1
-   |
-64 | / check_components! {
-65 | |     App {
-66 | |         ShowerComponent: [
-67 | |             u8,
-...  |
-74 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: root cause: [CGP-E127] `ShowAll` implements `Shower` only with `T = Vec<String>`, not `T = Vec<u8>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<Vec<u8>>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Shower<Vec<u8>>` with context `App` for provider `ShowAll`
+                 └─ [CGP-E127] `ShowAll` implements `Shower` only with `T = Vec<String>`, not `T = Vec<u8>`
 
 For more information about this error, try `rustc --explain E0277`.

@@ -16,7 +16,8 @@ use crate::rustc_providers::support::{ReaderCx, trait_named, with_subject};
 /// A component with a parameter, and its providers: `ShowText` has two impls, both for `App`,
 /// `ShowEach` one for each context with another value, `ShowList` and `Dispatch` one for `App`,
 /// `ShowAll` one for every context and value, and `Table` none. `ShowOwn` has one for the value
-/// that `App` names. `Plain` is an ordinary trait.
+/// that `App` names, `ShowBeside` for any type beside the one that it names, and `ShowOfContext`
+/// for the one that its context names. `Plain` is an ordinary trait.
 const SHOP: &str = "use std::marker::PhantomData;\n\
                     #[cgp_component(Shower)]\n\
                     pub trait CanShow<Value> { fn show(&self, value: Value); }\n\
@@ -43,6 +44,14 @@ const SHOP: &str = "use std::marker::PhantomData;\n\
                     #[cgp_impl(new ShowOwn)]\n\
                     impl Shower<<App as HasValue>::Value> for App {\n\
                         fn show(&self, _value: <App as HasValue>::Value) {}\n\
+                    }\n\
+                    #[cgp_impl(new ShowBeside)]\n\
+                    impl<T: HasValue> Shower<(T, T::Value)> for App {\n\
+                        fn show(&self, _value: (T, T::Value)) {}\n\
+                    }\n\
+                    #[cgp_impl(new ShowOfContext)]\n\
+                    impl<C: HasValue> Shower<(u8, C::Value)> for C {\n\
+                        fn show(&self, _value: (u8, C::Value)) {}\n\
                     }\n\
                     pub trait Plain<Value> {}\n\
                     impl Plain<u8> for Table {}\n\
@@ -196,19 +205,43 @@ fn no_argument_is_named_when_one_does_not_explain_it() {
     }
 }
 
-// Property (assumed from the code): an impl that names an associated type accepts any type there,
-//   so a value that the impl does not take is not named. The context is still judged.
-#[test]
-fn an_associated_type_in_an_impl_accepts_any_type() {
-    check_other_arguments("ShowOwn, App, u8", None);
-    let cause = ProviderForOtherArguments {
-        provider: "ShowOwn".to_owned(),
+/// The cause that `provider` takes the value `provided` alone, where `required` is asked for.
+fn for_value(provider: &str, provided: &str, required: &str) -> ProviderForOtherArguments {
+    ProviderForOtherArguments {
+        provider: provider.to_owned(),
         provider_trait: "Shower".to_owned(),
+        param: Some("Value".to_owned()),
+        provided: vec![provided.to_owned()],
+        required: required.to_owned(),
+    }
+}
+
+// Property: an associated type in an impl counts, and reads, as the type that it stands for.
+#[test]
+fn an_associated_type_in_an_impl_is_the_type_it_stands_for() {
+    let cause = for_value("ShowOwn", "String", "u8");
+    check_other_arguments("ShowOwn, App, u8", Some(cause));
+    let of_context = ProviderForOtherArguments {
         param: None,
         provided: vec!["App".to_owned()],
-        required: "Other".to_owned(),
+        ..for_value("ShowOwn", "", "Other")
     };
-    check_other_arguments("ShowOwn, Other, u8", Some(cause));
+    check_other_arguments("ShowOwn, Other, String", Some(of_context));
+    check_other_arguments("ShowOwn, Other, u8", None);
+}
+
+// Property: an associated type of a parameter counts as the type that it stands for where the
+//   argument itself settles the parameter, and accepts any type otherwise. The rest of the argument
+//   is judged in both cases, and the argument reads as the impl writes it.
+#[test]
+fn an_associated_type_of_a_parameter_needs_the_parameter() {
+    check_other_arguments("ShowBeside, App, (App, String)", None);
+    let beside = for_value("ShowBeside", "(_, <_ as HasValue>::Value)", "(App, u8)");
+    check_other_arguments("ShowBeside, App, (App, u8)", Some(beside));
+    check_other_arguments("ShowOfContext, App, (u8, u16)", None);
+    let written = "(u8, <_ as HasValue>::Value)";
+    let of_context = for_value("ShowOfContext", written, "(u16, String)");
+    check_other_arguments("ShowOfContext, App, (u16, String)", Some(of_context));
 }
 
 // Property: an obligation on an ordinary trait gives no cause, although its type has an impl for

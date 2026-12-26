@@ -1,0 +1,76 @@
+error[E0277]: the trait bound `ShowOwn: IsProviderFor<ShowerComponent, App, u8>` is not satisfied
+  --> src/main.rs:58:13
+   |
+58 |             u8,
+   |             ^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, u8>` is not implemented for `ShowOwn`
+      but trait `IsProviderFor<ShowerComponent, App, String>` is implemented for it
+  --> src/main.rs:33:1
+   |
+33 | / impl Shower<Self::Value> {
+34 | |     fn show(&self, _value: &Self::Value) -> String {
+35 | |         "a value".to_owned()
+36 | |     }
+37 | | }
+   | |_^
+   = help: for that trait implementation, expected `String`, found `u8`
+note: required for `RedirectLookup<App, PathCons<ShowerComponent, Nil>>` to implement `IsProviderFor<ShowerComponent, App, u8>`
+  --> src/main.rs:26:1
+   |
+26 | #[cgp_component(Shower)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent, u8>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:55:1
+   |
+55 | / check_components! {
+56 | |     App {
+57 | |         ShowerComponent: [
+58 | |             u8,
+...  |
+64 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowPair: IsProviderFor<ShowerComponent, App, (App, u8)>` is not satisfied
+  --> src/main.rs:60:13
+   |
+60 |             (App, u8),
+   |             ^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, (App, u8)>` is not implemented for `ShowPair`
+  --> src/main.rs:39:16
+   |
+39 | #[cgp_impl(new ShowPair)]
+   |                ^^^^^^^^
+help: the trait `IsProviderFor<ShowerComponent, __Context__, (T, <T as HasValue>::Value)>` is conditionally implemented for `ShowPair`
+  --> src/main.rs:40:1
+   |
+40 | / impl<T: HasValue> Shower<(T, T::Value)> {
+41 | |     fn show(&self, _value: &(T, T::Value)) -> String {
+42 | |         "a pair".to_owned()
+43 | |     }
+44 | | }
+   | | ^ unsatisfied requirement introduced here: `<_ as HasValue>::Value == _`
+   | |_|
+   |
+note: required for `RedirectLookup<App, PathCons<ShowerComponent, Nil>>` to implement `IsProviderFor<ShowerComponent, App, (App, u8)>`
+  --> src/main.rs:26:1
+   |
+26 | #[cgp_component(Shower)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent, (App, u8)>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:55:1
+   |
+55 | / check_components! {
+56 | |     App {
+57 | |         ShowerComponent: [
+58 | |             u8,
+...  |
+64 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

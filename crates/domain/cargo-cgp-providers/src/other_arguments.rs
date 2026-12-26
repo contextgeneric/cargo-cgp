@@ -27,11 +27,13 @@ pub trait CanMatchImpls {
 
     /// Whether the impl `impl_did` takes `ty` at `position`, with any type for each of its own
     /// parameters. Neither its bounds nor its other arguments count, so each position is judged on
-    /// its own. An impl that names an associated type there takes any type.
+    /// its own. An associated type there takes the type that it stands for. It takes any type
+    /// where a parameter decides it that `ty` does not settle, as in `Self::Value`.
     fn accepts(&self, impl_did: DefId, position: usize, ty: Ty) -> bool;
 
     /// What the impl `impl_did` takes at `position`, as [`CanRenderTy`] writes it, with `_` for
-    /// each of the impl's own type parameters.
+    /// each of the impl's own type parameters. An associated type reads as the type that it stands
+    /// for. The whole argument reads as written when a parameter decides an associated type in it.
     fn written_argument(&self, impl_did: DefId, position: usize) -> String;
 
     /// The name that the trait `trait_did` gives its parameter at `position`.

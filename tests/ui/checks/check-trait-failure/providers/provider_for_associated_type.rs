@@ -1,15 +1,13 @@
 //! Providers whose header takes an associated type, wired where another type is asked for.
 //!
 //! `ShowOwn` implements `Shower` for `<App as HasValue>::Value`, which is `String`, and `ShowAll`
-//! for a list of them. The check asks each for another type. The output must name both the type
-//! that the header takes and the one that is asked for. `ShowPair` takes any `T` beside `T::Value`,
-//! so no one argument of its header explains the failure.
+//! for a list of them. The check asks each for another type. The output names both the type that
+//! the header stands for and the one that is asked for.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
-//@codes: CGP-E002
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E103 CGP-E127
 
 use cgp::prelude::*;
 
@@ -42,13 +40,6 @@ impl Shower<Vec<<App as HasValue>::Value>> {
     }
 }
 
-#[cgp_impl(new ShowPair)]
-impl<T: HasValue> Shower<(T, T::Value)> {
-    fn show(&self, _value: &(T, T::Value)) -> String {
-        "a pair".to_owned()
-    }
-}
-
 delegate_components! {
     App {
         open ShowerComponent;
@@ -56,8 +47,6 @@ delegate_components! {
         @ShowerComponent.u8: ShowOwn,
         @ShowerComponent.String: ShowOwn,
         @ShowerComponent.Vec<u8>: ShowAll,
-        @ShowerComponent.(App, u8): ShowPair,
-        @ShowerComponent.(App, String): ShowPair,
     }
 }
 
@@ -67,8 +56,6 @@ check_components! {
             u8,
             String,
             Vec<u8>,
-            (App, u8),
-            (App, String),
         ],
     }
 }

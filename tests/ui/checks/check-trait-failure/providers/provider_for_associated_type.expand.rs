@@ -2,12 +2,10 @@
 //! Providers whose header takes an associated type, wired where another type is asked for.
 //!
 //! `ShowOwn` implements `Shower` for `<App as HasValue>::Value`, which is `String`, and `ShowAll`
-//! for a list of them. The check asks each for another type. The output must name both the type
-//! that the header takes and the one that is asked for. `ShowPair` takes any `T` beside `T::Value`,
-//! so no one argument of its header explains the failure.
+//! for a list of them. The check asks each for another type. The output names both the type that
+//! the header stands for and the one that is asked for.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -112,17 +110,6 @@ impl<
 for ShowAll {}
 ///Provider `ShowAll` for [`Shower`].
 pub struct ShowAll;
-impl<__Context__, T: HasValue> Shower<__Context__, (T, T::Value)> for ShowPair {
-    fn show(__context__: &__Context__, _value: &(T, T::Value)) -> String {
-        "a pair".to_owned()
-    }
-}
-impl<
-    __Context__,
-    T: HasValue,
-> IsProviderFor<ShowerComponent, __Context__, ((T, T::Value))> for ShowPair {}
-///Provider `ShowPair` for [`Shower`].
-pub struct ShowPair;
 impl DelegateComponent<ShowerComponent> for App {
     type Delegate = RedirectLookup<App, Path!(@ShowerComponent)>;
 }
@@ -199,50 +186,6 @@ where
         __Params__,
     >,
 {}
-impl<
-    __Wildcard__,
-> DelegateComponent<PathCons<ShowerComponent, PathCons<(App, u8), __Wildcard__>>>
-for App {
-    type Delegate = ShowPair;
-}
-impl<
-    __Wildcard__,
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<
-    PathCons<ShowerComponent, PathCons<(App, u8), __Wildcard__>>,
-    __Context__,
-    __Params__,
-> for App
-where
-    ShowPair: IsProviderFor<
-        PathCons<ShowerComponent, PathCons<(App, u8), __Wildcard__>>,
-        __Context__,
-        __Params__,
-    >,
-{}
-impl<
-    __Wildcard__,
-> DelegateComponent<PathCons<ShowerComponent, PathCons<(App, String), __Wildcard__>>>
-for App {
-    type Delegate = ShowPair;
-}
-impl<
-    __Wildcard__,
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<
-    PathCons<ShowerComponent, PathCons<(App, String), __Wildcard__>>,
-    __Context__,
-    __Params__,
-> for App
-where
-    ShowPair: IsProviderFor<
-        PathCons<ShowerComponent, PathCons<(App, String), __Wildcard__>>,
-        __Context__,
-        __Params__,
-    >,
-{}
 trait __CheckApp<
     __Component__,
     __Params__: ?Sized,
@@ -250,6 +193,4 @@ trait __CheckApp<
 impl __CheckApp<ShowerComponent, u8> for App {}
 impl __CheckApp<ShowerComponent, String> for App {}
 impl __CheckApp<ShowerComponent, Vec<u8>> for App {}
-impl __CheckApp<ShowerComponent, (App, u8)> for App {}
-impl __CheckApp<ShowerComponent, (App, String)> for App {}
 fn main() {}
