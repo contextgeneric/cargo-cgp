@@ -180,12 +180,17 @@ fn a_provider_that_hides_the_lifetime_is_not_named() {
 //   wording, ends the search.
 #[test]
 fn a_key_without_a_wording_leaves_the_error() {
-    for key in ["@app.GreeterComponent", "GreeterComponent", "String"] {
-        let entry = context_entry(&["U"], key, "GreetWith<U>");
+    for key in [
+        "@app.GreeterComponent",
+        "GreeterComponent",
+        "String",
+        "Wrap<T>",
+    ] {
+        let entry = context_entry(&["T", "U"], key, "GreetWith<U>");
         let found = classify(vec![entry], "U").expect("the key skips `U`");
         assert_eq!(found.key, key);
     }
-    for key in ["T", "Wrap<T>"] {
+    for key in ["T", "@?.T"] {
         let mut later = context_entry(&["U"], "GreeterComponent", "GreetWith<U>");
         later.name = "a later entry";
         let entry = context_entry(&["T", "U"], key, "GreetWith<U>");

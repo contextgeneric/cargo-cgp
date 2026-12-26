@@ -1,42 +1,31 @@
-error[E0210]: type parameter `__Table__` must be used as an argument to some local type (e.g., `MyStruct<__Table__>`)
-  --> src/main.rs:20:1
+error[E0210]: [CGP-E022] cannot register the foreign type `Vec<T>` into the foreign namespace `TextNamespace`
+  --> src/main.rs:19:1
    |
-20 | / cgp_namespace! {
-21 | |     TextNamespace {
-22 | |         <T> Vec<T>: GreetHello,
-23 | |     }
-24 | | }
-   | |_^ uncovered type parameter
+19 | / cgp_namespace! {
+20 | |     TextNamespace {
+21 | |         <T> Vec<T>: GreetHello,
+22 | |     }
+23 | | }
+   | |_^
    |
-   = note: implementing a foreign trait is only possible if at least one of the types for which it is implemented is local
-   = note: only traits defined in the current crate can be implemented for a type parameter
+   = help: to extend a foreign namespace, define a new local namespace that inherits it: `cgp_namespace! { new MyNamespace: TextNamespace { … } }`
    = note: this error originates in the macro `cgp_namespace` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0117]: only traits defined in the current crate can be implemented for arbitrary types
-  --> src/main.rs:27:1
+error[E0117]: [CGP-E022] cannot register the foreign type `[T; N]` into the foreign namespace `AppNamespace`
+  --> src/main.rs:26:1
    |
-27 | impl<T, const N: usize> AppNamespace<()> for [T; N] {
-   | ^^^^^^^^^^^^^^^^^^^^^^^^----------------^^^^^------
-   |                         |                    |
-   |                         |                    this is not defined in the current crate because arrays are always foreign
-   |                         this is not defined in the current crate because this is a foreign trait
+26 | impl<T, const N: usize> AppNamespace<()> for [T; N] {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: impl doesn't have any local type before any uncovered type parameters
-   = note: for more information see https://doc.rust-lang.org/reference/items/implementations.html#orphan-rules
-   = note: define and implement a trait or new type instead
+   = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
 
-error[E0117]: only traits defined in the current crate can be implemented for arbitrary types
-  --> src/main.rs:32:1
+error[E0117]: [CGP-E022] cannot register the foreign type `&str` into the foreign namespace `AppNamespace`
+  --> src/main.rs:31:1
    |
-32 | impl<'a> AppNamespace<()> for &'a str {
-   | ^^^^^^^^^----------------^^^^^-------
-   |          |                    |
-   |          |                    `str` is not defined in the current crate
-   |          this is not defined in the current crate because this is a foreign trait
+31 | impl<'a> AppNamespace<()> for &'a str {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: impl doesn't have any local type before any uncovered type parameters
-   = note: for more information see https://doc.rust-lang.org/reference/items/implementations.html#orphan-rules
-   = note: define and implement a trait or new type instead
+   = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
 
 Some errors have detailed explanations: E0117, E0210.
 For more information about an error, try `rustc --explain E0117`.

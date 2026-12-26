@@ -13,8 +13,9 @@ pub trait CanDescribeKeyByOwnName {
     /// wording as a key.
     ///
     /// A key that is a type parameter itself stands for every key, and reads as the trait that
-    /// bounds it in the impl. It has no wording when no trait does. A parameter in a path reads by
-    /// its name. An ordinary type with one inside it, such as `Vec<T>`, has no wording.
+    /// bounds it in the impl. It has no wording when no trait does. A parameter in a path or in an
+    /// ordinary type reads by its name, as in `Vec<T>`. A path has no wording when `Path!` cannot
+    /// write one of its segments.
     ///
     /// A type prints by its own name, as [`CanPrintTyByOwnName`](crate::CanPrintTyByOwnName) has
     /// it, also before any diagnostic printed one. The compiler works out which paths it can

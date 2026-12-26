@@ -9,7 +9,7 @@ use cargo_cgp_wiring_conflicts::{
 use cargo_cgp_wiring_key::WiringKey;
 
 use crate::wiring_conflicts::fact_cx::{
-    BLANKET_KEY, GENERIC_KEY, REOPENING_IMPL, TestFactCx, TestSpan, bytes, registration,
+    BLANKET_KEY, REOPENING_IMPL, TestFactCx, TestSpan, UNWORDED_KEY, bytes, registration,
 };
 
 /// The decision on a caret at `range` in a program with `candidates`.
@@ -84,7 +84,7 @@ fn a_caret_beside_the_registrations_needs_one_candidate_and_a_cgp_macro() {
 #[test]
 fn a_key_that_cannot_be_reported_declines() {
     let range = bytes(30, 40);
-    for key in [GENERIC_KEY, BLANKET_KEY] {
+    for key in [UNWORDED_KEY, BLANKET_KEY] {
         let candidates = vec![
             registration("Greeter", bytes(10, 20)),
             registration(key, range),

@@ -28,9 +28,11 @@ use rustc_span::def_id::DefId;
 /// ([`is_component_marker`]), so a per-type default's `String` reads as a type rather than as a
 /// component nobody defined.
 ///
+/// A parameter inside an ordinary type prints by its name, as in `Vec<T>`, and a part that a
+/// unification left open as `_`. Both print so in a path.
+///
 /// `None` for a key without a wording: a path that [`render_path`] cannot spell, a parameter that
-/// no trait bounds in the impl, and an ordinary type that still carries a generic parameter, an
-/// inference variable, or a placeholder.
+/// no trait bounds in the impl, and an ordinary type that holds a placeholder.
 pub fn describe_key<'tcx>(tcx: TyCtxt<'tcx>, key: Ty<'tcx>, impl_did: DefId) -> Option<WiringKey> {
     match key.kind() {
         ty::Param(_) => Some(WiringKey::Blanket(bounding_trait(tcx, impl_did, key)?)),
@@ -40,7 +42,7 @@ pub fn describe_key<'tcx>(tcx: TyCtxt<'tcx>, key: Ty<'tcx>, impl_did: DefId) -> 
         ty::Adt(def, _) if is_component_marker(tcx, key) => {
             Some(WiringKey::Component(tcx.item_name(def.did()).to_string()))
         }
-        _ if key.has_param() || key.has_non_region_infer() || key.has_placeholders() => None,
+        _ if key.has_placeholders() => None,
         _ => Some(WiringKey::Type(
             tcx.erase_and_anonymize_regions(key).to_string(),
         )),

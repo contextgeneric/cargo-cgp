@@ -43,11 +43,11 @@ fn check_registration(
 //   wording, and at no other.
 #[test]
 fn a_provider_without_the_parameter_is_reported_at_any_key() {
-    for key in ["String", "ShowComponent", "@app.ShowComponent"] {
+    for key in ["String", "Wrap<U>", "ShowComponent", "@app.ShowComponent"] {
         let expected = mistake("ShowText", key, "T", ProviderUse::Unnamed);
-        check_registration(&["T"], key, "shop::ShowText", "T", Some(expected));
+        check_registration(&["T", "U"], key, "shop::ShowText", "T", Some(expected));
     }
-    check_registration(&["T", "U"], "Wrap<U>", "ShowText", "T", None);
+    check_registration(&["T"], "@?", "ShowText", "T", None);
 }
 
 // Property: a provider that names the parameter is reported only at a type, which stands in the
@@ -155,7 +155,7 @@ fn an_entry_of_a_namespace_is_no_registration() {
 fn a_registration_that_cannot_be_named_ends_the_search() {
     let mut without_value = namespace_entry(&["T"], "String", "ShowText");
     without_value.delegate = None;
-    let unworded = namespace_entry(&["T", "U"], "Wrap<U>", "ShowText");
+    let unworded = namespace_entry(&["T"], "@?", "ShowText");
     let at_component = namespace_entry(&["T"], "ShowComponent", "ShowWith<T>");
     for first in [without_value, unworded, at_component] {
         assert_eq!(

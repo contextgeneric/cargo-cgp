@@ -1,4 +1,4 @@
-error[E0119]: conflicting implementations of trait `DelegateComponent<Wrap<_>>` for type `App`
+error[E0119]: [CGP-E010] conflicting wiring: `App` wires type `Wrap<T>` twice
   --> src/main.rs:30:13
    |
 29 |         <T> Wrap<T>: First,
@@ -6,7 +6,7 @@ error[E0119]: conflicting implementations of trait `DelegateComponent<Wrap<_>>` 
 30 |         <T> Wrap<T>: Second,
    |             ^^^^^^^ conflicting implementation for `App`
 
-error[E0119]: conflicting implementations of trait `DelegateComponent<Pair<u8, u8>>` for type `Shop`
+error[E0119]: [CGP-E011] conflicting wiring: `Shop` wires type `Pair<u8, u8>`, which type `Pair<T, u8>` already covers
   --> src/main.rs:40:13
    |
 39 |         <T> Pair<T, u8>: First,
@@ -14,20 +14,30 @@ error[E0119]: conflicting implementations of trait `DelegateComponent<Pair<u8, u
 40 |         <T> Pair<u8, T>: Second,
    |             ^^^^^^^^^^^ conflicting implementation for `Shop`
 
-error[E0119]: conflicting implementations of trait `DelegateComponent<Wrap<_>>` for type `Mall`
+error[E0119]: [CGP-E013] conflicting wiring: `Mall` wires type `Wrap<T>` directly, but it is redirected to `@app.wraps`
   --> src/main.rs:50:13
    |
 49 |         <T> Wrap<T> => @app.wraps,
    |             ------- first implementation here
 50 |         <T> Wrap<T>: Second,
    |             ^^^^^^^ conflicting implementation for `Mall`
+   |
+   = help: wire the provider `Second` with the key `@app.wraps`
 
-error[E0119]: conflicting implementations of trait `DelegateComponent<&str>` for type `Kiosk`
+error[E0119]: [CGP-E010] conflicting wiring: `Kiosk` wires type `&str` twice
   --> src/main.rs:60:9
    |
 59 |         <'a> &'a str: First,
    |              ------- first implementation here
 60 |         &'static str: Second,
    |         ^^^^^^^^^^^^ conflicting implementation for `Kiosk`
+
+error[E0119]: [CGP-E011] conflicting wiring: `Depot` wires type `Pair<Wrap<T>, Wrap<_>>`, which type `Pair<T, Wrap<U>>` already covers
+  --> src/main.rs:70:16
+   |
+69 |         <T, U> Pair<T, Wrap<U>>: First,
+   |                ---------------- first implementation here
+70 |         <T, U> Pair<Wrap<T>, U>: Second,
+   |                ^^^^^^^^^^^^^^^^ conflicting implementation for `Depot`
 
 For more information about this error, try `rustc --explain E0119`.

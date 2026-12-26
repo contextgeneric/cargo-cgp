@@ -312,14 +312,15 @@ impl ParamRecognizer {
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
 impl OwnNameKeyDescriber {
+    /// A path that starts with `@?` stands for one with a segment that `Path!` cannot write.
     fn describe_key_by_own_name(&self, key: Ty, _impl_did: DefId) -> Option<WiringKey> {
         let text = key.to_owned();
         if key == "T" {
             Some(WiringKey::Blanket("AppNamespace".to_owned()))
+        } else if key.starts_with("@?") {
+            None
         } else if key.starts_with('@') {
             Some(WiringKey::Path(text))
-        } else if !named_in(key).is_empty() {
-            None
         } else if key.ends_with("Component") {
             Some(WiringKey::Component(text))
         } else {

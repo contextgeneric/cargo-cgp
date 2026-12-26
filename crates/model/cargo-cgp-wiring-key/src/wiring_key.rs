@@ -7,7 +7,8 @@ pub enum WiringKey {
     /// A bare component marker, e.g. `GreeterComponent`.
     Component(String),
     /// An ordinary type used as a wiring key, e.g. the `String` of a per-type default or the
-    /// `u64` of a dispatch table: a key that names no component.
+    /// `u64` of a dispatch table: a key that names no component. A parameter keeps its name, as in
+    /// `Vec<T>`.
     Type(String),
     /// An `@`-path key, in bare surface notation as its entry wrote it (`@a.b`,
     /// `@ComputerComponent.Code.u64`): a generic segment keeps its parameter name, and the

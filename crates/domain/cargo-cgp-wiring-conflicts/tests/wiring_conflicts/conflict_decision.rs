@@ -10,7 +10,7 @@ use cargo_cgp_wiring_conflicts::{
 };
 use cargo_cgp_wiring_key::WiringKey;
 
-use crate::wiring_conflicts::conflict_cx::{AREA, ConflictCx, EVERY_KEY, GENERIC_KEY};
+use crate::wiring_conflicts::conflict_cx::{AREA, ConflictCx, EVERY_KEY, UNWORDED_KEY};
 use crate::wiring_conflicts::fact_cx::{TestSpan, bytes};
 
 /// A component's key.
@@ -586,14 +586,14 @@ fn the_covering_key_is_the_one_that_covers() {
 //   that redirect, and the one that two entries share.
 #[test]
 fn a_key_without_a_wording_leaves_the_error() {
-    let generic = |delegate| (GENERIC_KEY, delegate);
+    let unworded = |delegate| (UNWORDED_KEY, delegate);
     let plain = (GREETER, "GreetHello");
     for (first, later) in [
-        (generic("GreetHello"), plain),
-        (plain, generic("GreetHello")),
-        (generic("GreetHello"), generic("GreetBye")),
-        (generic("@one"), generic("@two")),
-        (generic("@one"), generic("GreetBye")),
+        (unworded("GreetHello"), plain),
+        (plain, unworded("GreetHello")),
+        (unworded("GreetHello"), unworded("GreetBye")),
+        (unworded("@one"), unworded("@two")),
+        (unworded("@one"), unworded("GreetBye")),
     ] {
         for (mut cx, conflict_trait, _) in pairs(first, later) {
             cx.covering = vec![("Later", "First"), ("First", "Later")];
@@ -604,7 +604,7 @@ fn a_key_without_a_wording_leaves_the_error() {
             );
         }
     }
-    for shared in [None, Some(GENERIC_KEY)] {
+    for shared in [None, Some(UNWORDED_KEY)] {
         for (mut cx, conflict_trait, _) in pairs(("@app.Item", "One"), ("@app.String", "Two")) {
             let shared = shared.map(|key| ("First", "Later", key));
             cx.shared = shared.into_iter().collect();

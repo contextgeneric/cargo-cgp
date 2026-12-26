@@ -25,8 +25,8 @@ use crate::wiring_conflicts::fact_cx::TestSpan;
 /// The key of an entry for every key, a type parameter of its impl. It reads as the trait that
 /// bounds it, which [`ConflictCx::bounds`] gives.
 pub const EVERY_KEY: &str = "T";
-/// A key that has no wording.
-pub const GENERIC_KEY: &str = "Wrap<T>";
+/// A path with a segment that `Path!` cannot write, which has no wording.
+pub const UNWORDED_KEY: &str = "@app.?";
 /// A component with one type parameter, `Shape`.
 pub const AREA: &str = "AreaCalculatorComponent";
 
@@ -198,7 +198,7 @@ impl KeyDescriber {
                 let bound = bounds.iter().find(|(entry, _)| *entry == impl_did);
                 bound.map(|(_, name)| WiringKey::Blanket((*name).to_owned()))
             }
-            GENERIC_KEY => None,
+            UNWORDED_KEY => None,
             _ if key.starts_with('@') => Some(WiringKey::Path(key.to_owned())),
             _ => Some(WiringKey::Component(key.to_owned())),
         }

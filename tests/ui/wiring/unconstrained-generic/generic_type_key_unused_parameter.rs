@@ -1,14 +1,12 @@
 //! Entries and a registration for a key that is a generic type, which leaves another parameter out.
 //!
-//! The key `Wrap<T>` uses `T` and not `U`. A key with a parameter outside a path has no wording, so
-//! rustc's `E0207`s stay.
+//! The key `Wrap<T>` uses `T` and not `U`. Each entry gets its `[CGP-E019]` and the registration
+//! its `[CGP-E018]`, which name the key with its parameter.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E018 CGP-E019
 
 use std::fmt::Display;
 

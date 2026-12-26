@@ -3,11 +3,11 @@
 //!
 //! `App` wires `Wrap<T>` twice. In `Shop`, the two keys meet at `Pair<u8, u8>`, which neither
 //! writes. In `Mall`, one entry redirects the key that another wires. In `Kiosk`, the parameter is
-//! a lifetime. A key with a parameter has no wording outside a path, so rustc's `E0119`s stay.
+//! a lifetime, which the compiler leaves out of a reference, so the two keys read alike. In
+//! `Depot`, the keys meet at a type whose parts stay open, and the part that the first key leaves
+//! open reads as `_`.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -94,5 +94,30 @@ impl<
 > IsProviderFor<&'static str, __Context__, __Params__> for Kiosk
 where
     Second: IsProviderFor<&'static str, __Context__, __Params__>,
+{}
+pub struct Depot;
+impl<T, U> DelegateComponent<Pair<T, Wrap<U>>> for Depot {
+    type Delegate = First;
+}
+impl<
+    T,
+    U,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<Pair<T, Wrap<U>>, __Context__, __Params__> for Depot
+where
+    First: IsProviderFor<Pair<T, Wrap<U>>, __Context__, __Params__>,
+{}
+impl<T, U> DelegateComponent<Pair<Wrap<T>, U>> for Depot {
+    type Delegate = Second;
+}
+impl<
+    T,
+    U,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<Pair<Wrap<T>, U>, __Context__, __Params__> for Depot
+where
+    Second: IsProviderFor<Pair<Wrap<T>, U>, __Context__, __Params__>,
 {}
 fn main() {}

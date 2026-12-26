@@ -26,8 +26,8 @@ pub fn bytes(lo: u32, hi: u32) -> ByteRange {
     ByteRange { lo, hi }
 }
 
-/// A key that holds a type parameter, which has no wording.
-pub const GENERIC_KEY: &str = "Vec<T>";
+/// A path with a segment that `Path!` cannot write, which has no wording.
+pub const UNWORDED_KEY: &str = "@app.?";
 /// A key that is a type parameter, which a namespace join has.
 pub const BLANKET_KEY: &str = "T";
 /// An impl that a re-opened namespace generated. Every other impl is a registration's.
@@ -83,7 +83,7 @@ impl ItemNamer {
 impl OwnNameKeyDescriber {
     fn describe_key_by_own_name(&self, key: Ty, _impl_did: DefId) -> Option<WiringKey> {
         match key {
-            GENERIC_KEY => None,
+            UNWORDED_KEY => None,
             BLANKET_KEY => Some(WiringKey::Blanket("AppNamespace".to_owned())),
             _ => Some(WiringKey::Component(key.to_owned())),
         }

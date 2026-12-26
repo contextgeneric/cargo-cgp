@@ -1,9 +1,10 @@
 #![feature(prelude_import)]
-//! `for` loops whose first key gives no report, before a key that skips the loop's variable.
+//! `for` loops with a first key of another kind before a key that skips the loop's variable.
 //!
-//! In `App`, the first key skips `T` too, and is a generic type, which has no wording. In `Shop`, a
-//! checked loop, the first key uses `T`. In `Mall`, the later key has a parameter of its own, which
-//! is used beside the skipped `T`. The `[CGP-E017]` names the later key of each.
+//! In `App`, the first key skips `T` too, and is a generic type, which the `[CGP-E017]` names with
+//! its own parameter. In `Shop`, a checked loop, the first key uses `T`. In `Mall`, the later key
+//! has a parameter of its own, which is used beside the skipped `T`. The code names the later key
+//! of both.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
 extern crate std;

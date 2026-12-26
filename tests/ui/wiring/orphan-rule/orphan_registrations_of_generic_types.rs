@@ -1,14 +1,13 @@
 //! Foreign types with a parameter registered into foreign namespaces, by a macro and by hand.
 //!
-//! A key with a type, a constant, or a lifetime as its parameter has no wording, so each error
-//! keeps rustc's text. The impl for `Local<T>` is legal.
+//! The parameter is a type, a constant, or a lifetime. Each `[CGP-E022]` names the key with it,
+//! apart from the lifetime of a reference, which the compiler leaves out. The impl for `Local<T>`
+//! is legal.
 //!
 //! CGP error class: orphan-rule violation (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/orphan-rule.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E022
 //@aux-build: cgp-test-crate-a
 
 use cgp::prelude::*;

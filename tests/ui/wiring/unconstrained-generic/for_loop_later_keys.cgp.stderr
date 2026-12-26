@@ -1,23 +1,23 @@
-error[E0207]: [CGP-E017] the `for` loop in the wiring of `App` binds `T`, but its key `@app.Right` does not use it
-  --> src/main.rs:42:14
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `App` binds `T`, but its key `Wrap<U>` does not use it
+  --> src/main.rs:43:14
    |
-42 |         for <T, Provider> in TableA {
+43 |         for <T, Provider> in TableA {
    |              ^
    |
    = help: write `T` in the key where the type the loop covers goes
 
 error[E0207]: [CGP-E017] the `for` loop in the wiring of `Shop` binds `T`, but its key `@app.Right` does not use it
-  --> src/main.rs:54:14
+  --> src/main.rs:55:14
    |
-54 |         for <T, Provider> in TableA {
+55 |         for <T, Provider> in TableA {
    |              ^
    |
    = help: write `T` in the key where the type the loop covers goes
 
 error[E0207]: [CGP-E017] the `for` loop in the wiring of `Mall` binds `T`, but its key `@app.Right.U` does not use it
-  --> src/main.rs:66:14
+  --> src/main.rs:67:14
    |
-66 |         for <T, Provider> in TableA {
+67 |         for <T, Provider> in TableA {
    |              ^
    |
    = help: write `T` in the key where the type the loop covers goes

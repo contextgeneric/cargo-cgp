@@ -1,7 +1,7 @@
 error[E0117]: only traits defined in the current crate can be implemented for types defined outside of the crate
-  --> src/main.rs:20:1
+  --> src/main.rs:16:1
    |
-20 | impl AppNamespace<()> for GreeterComponent {
+16 | impl AppNamespace<()> for GreeterComponent {
    | ^^^^^----------------^^^^^----------------
    |      |                    |
    |      |                    `GreeterComponent` is not defined in the current crate
@@ -12,9 +12,9 @@ error[E0117]: only traits defined in the current crate can be implemented for ty
    = note: define and implement a trait or new type instead
 
 error[E0117]: only traits defined in the current crate can be implemented for types defined outside of the crate
-  --> src/main.rs:24:1
+  --> src/main.rs:20:1
    |
-24 | impl AppNamespace<()> for AnnouncerComponent {
+20 | impl AppNamespace<()> for AnnouncerComponent {
    | ^^^^^----------------^^^^^------------------
    |      |                    |
    |      |                    `AnnouncerComponent` is not defined in the current crate
@@ -25,9 +25,9 @@ error[E0117]: only traits defined in the current crate can be implemented for ty
    = note: define and implement a trait or new type instead
 
 error[E0117]: only traits defined in the current crate can be implemented for types defined outside of the crate
-  --> src/main.rs:28:1
+  --> src/main.rs:24:1
    |
-28 | impl<T> AppNamespace<()> for Vec<T> {
+24 | impl<T> AppNamespace<()> for Vec<T> {
    | ^^^^^^^^----------------^^^^^------
    |         |                    |
    |         |                    `Vec` is not defined in the current crate

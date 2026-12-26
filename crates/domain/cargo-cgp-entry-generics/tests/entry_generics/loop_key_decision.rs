@@ -15,9 +15,9 @@ fn a_loop_is_reported_only_with_each_of_its_signs() {
             [0, 1, 2, 3].map(|place| signs & (1 << place) != 0);
         let key = match (skips, worded) {
             (true, true) => "@app.ShowComponent",
-            (true, false) => "Wrap<U>",
+            (true, false) => "@?",
             (false, true) => "@app.T",
-            (false, false) => "Wrap<T>",
+            (false, false) => "@?.T",
         };
         let mut entry = in_loop(context_entry(&["U"], key, "Provider"));
         if !on_entry {
@@ -40,7 +40,12 @@ fn a_loop_is_reported_only_with_each_of_its_signs() {
 //   place of either variable and on either impl of the entry.
 #[test]
 fn both_variables_of_a_loop_give_one_mistake() {
-    for key in ["@app.ShowComponent.String", "ShowComponent", "String"] {
+    for key in [
+        "@app.ShowComponent.String",
+        "ShowComponent",
+        "String",
+        "Wrap<U>",
+    ] {
         let entry = in_loop(context_entry(&[], key, "Provider"));
         let twin = twin_of(&entry);
         for caret in ["T", "Provider"] {
@@ -84,7 +89,7 @@ fn the_first_entry_with_a_mistake_is_reported() {
     registration.name = "a registration";
     let kinds = [
         entry("an entry that uses `T`", "@app.T"),
-        entry("an entry whose key has no wording", "Wrap<U>"),
+        entry("an entry whose key has no wording", "@?"),
         entry("one that skips `T`", "ShowComponent"),
         entry("another that skips `T`", "String"),
         plain,
@@ -108,7 +113,7 @@ fn the_first_entry_with_a_mistake_is_reported() {
 //   reported.
 #[test]
 fn entries_without_the_mistake_are_left() {
-    for keys in [["@app.T", "Wrap<U>"], ["Wrap<U>", "@app.T"]] {
+    for keys in [["@app.T", "@?"], ["@?", "@app.T"]] {
         let [first, mut second] = keys.map(|key| in_loop(context_entry(&["U"], key, "Provider")));
         second.name = "the second entry";
         let found = program(vec![first, second]).classify_loop_key_without_variable("T");
