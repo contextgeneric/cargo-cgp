@@ -32,10 +32,10 @@ error[E0107]: [CGP-E070] the header derives the component `DrawerComponent` from
 68 |         impl<Context> Drawer<Context, $shape> for Fixed<$shape> {
    |                       ^^^^^^
 ...
-76 | for_shape!(Circle);
+75 | for_shape!(Square);
    | ------------------ in this macro invocation
    |
-   = help: name the component in the attribute: `#[cgp_provider(DrawerComponent<Circle>)]`
+   = help: name the component in the attribute: `#[cgp_provider(DrawerComponent<Square>)]`
 
 error[E0107]: [CGP-E070] the header derives the component `DrawerComponent` from the trait name `Drawer`, but the component of `Drawer` is `DrawerComponent<Shape>`
   --> src/main.rs:68:23
@@ -45,10 +45,10 @@ error[E0107]: [CGP-E070] the header derives the component `DrawerComponent` from
 68 |         impl<Context> Drawer<Context, $shape> for Fixed<$shape> {
    |                       ^^^^^^
 ...
-75 | for_shape!(Square);
+76 | for_shape!(Circle);
    | ------------------ in this macro invocation
    |
-   = help: name the component in the attribute: `#[cgp_provider(DrawerComponent<Square>)]`
+   = help: name the component in the attribute: `#[cgp_provider(DrawerComponent<Circle>)]`
 
 error[E0277]: [CGP-E070] the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaKey`
   --> src/main.rs:90:10

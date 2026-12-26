@@ -8,7 +8,6 @@
 
 //@quality: usability
 //@codes: CGP-E072
-//@varies-under-threads: two errors at one place differ only in the macro call that wrote them
 
 use cgp::prelude::*;
 

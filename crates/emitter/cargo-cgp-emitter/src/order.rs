@@ -2,7 +2,8 @@
 //!
 //! The order itself is rustc-free ([`cargo_cgp_order`]); this module reads its
 //! key off a `DiagInner`: the primary span's file and offsets within that file, the code, the main
-//! message, and the rest of the diagnostic's content as the detail that breaks the last tie.
+//! message, the macro calls that wrote the span, and the rest of the diagnostic's content as the
+//! detail that breaks the last tie.
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_order::{OrderKey, SpanPlace, Spanless, sort_by_order_key};
@@ -22,6 +23,11 @@ pub fn order_key(diag: &DiagInner, source_map: &SourceMap) -> OrderKey {
         place: primary_place(&diag.span, source_map),
         code: diag.code.map(|code| code.to_string()),
         message,
+        calls: diag
+            .span
+            .primary_span()
+            .filter(|span| !span.is_dummy())
+            .map_or_else(Vec::new, |span| macro_calls(span, source_map)),
         detail: detail(diag, source_map),
     }
 }
@@ -55,6 +61,19 @@ fn place(span: Span, source_map: &SourceMap) -> SpanPlace {
     }
 }
 
+/// The places of the macro calls that wrote `span`, the outermost first: those that rustc shows
+/// below it, which leave out the inner calls of a macro that calls itself.
+fn macro_calls(span: Span, source_map: &SourceMap) -> Vec<SpanPlace> {
+    let mut calls: Vec<SpanPlace> = span
+        .macro_backtrace()
+        .map(|expansion| expansion.call_site)
+        .filter(|call| !call.is_dummy())
+        .map(|call| place(call, source_map))
+        .collect();
+    calls.reverse();
+    calls
+}
+
 /// `place` as a string, or `-` for a dummy span.
 fn place_text(span: Span, source_map: &SourceMap) -> String {
     if span.is_dummy() {
@@ -77,10 +96,12 @@ fn message_text(message: &DiagMessage) -> &str {
 /// name, and then the parts added after those, so they break only a tie the earlier parts leave:
 /// the level, the lint, each child's span labels, each suggestion's style and applicability, every
 /// part of the main message with its style, each child message's style, each suggestion's variants
-/// apart, and the emission site and long-type file rustc can print.
+/// apart, the emission site and long-type file rustc can print, and the macro calls behind every
+/// span but the primary one.
 ///
 /// Postcondition (assumed from what rustc's human and JSON emitters print): two diagnostics with
-/// the same primary span, code, and main message, whose results are equal, print the same.
+/// the same primary span, code, main message, and calls behind that span, whose results are equal,
+/// print the same.
 fn detail(diag: &DiagInner, source_map: &SourceMap) -> Vec<String> {
     let mut parts = Vec::new();
     for label in diag.span.span_labels() {
@@ -177,5 +198,26 @@ fn detail(diag: &DiagInner, source_map: &SourceMap) -> Vec<String> {
     }
     parts.push(format!("emitted at {:?}", diag.emitted_at));
     parts.push(format!("long type {:?}", diag.long_ty_path));
+    let labels = diag.span.span_labels().into_iter();
+    let child_labels = diag
+        .children
+        .iter()
+        .flat_map(|child| child.span.span_labels());
+    let edits = suggestions
+        .iter()
+        .flat_map(|suggestion| &suggestion.substitutions)
+        .flat_map(|substitution| &substitution.parts)
+        .map(|part| part.span);
+    for span in labels
+        .chain(child_labels)
+        .map(|label| label.span)
+        .chain(edits)
+    {
+        let calls: Vec<String> = macro_calls(span, source_map)
+            .iter()
+            .map(|call| format!("{}:{}-{}", call.file, call.range.lo, call.range.hi))
+            .collect();
+        parts.push(format!("calls {}", calls.join(" ")));
+    }
     parts
 }

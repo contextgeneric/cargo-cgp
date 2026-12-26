@@ -19,13 +19,15 @@ let key = |message: &str, lo, hi| OrderKey {
     place: Some(SpanPlace { file: "src/main.rs".to_owned(), range: ByteRange { lo, hi } }),
     code: Some("E0277".to_owned()),
     message: message.to_owned(),
+    calls: Vec::new(),
     detail: Vec::new(),
 };
 
 let arrived = vec![key("later", 40, 50), key("around", 0, 30), key("inner", 10, 20)];
 let sorted = sort_by_order_key(arrived, OrderKey::clone, Spanless::InArrivalOrder);
 
-// An error comes before the one around it, and before those further down.
+// An error comes before the one around it, and before those further down. Where two calls of one
+// macro give errors at one place, `calls` has the places of the calls, which then decide.
 let messages: Vec<&str> = sorted.iter().map(|key| key.message.as_str()).collect();
 assert_eq!(messages, ["inner", "around", "later"]);
 ```

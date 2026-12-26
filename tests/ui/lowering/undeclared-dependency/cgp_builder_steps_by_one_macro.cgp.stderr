@@ -1,25 +1,25 @@
 error[E0599]: [CGP-E072] the builder step `build_database` runs on `WithCache`, the output of `build_cache` in the chain that `#[use_builder]` declares
-  --> src/main.rs:48:18
+  --> src/main.rs:47:18
    |
-46 | macro_rules! open {
-47 |     ($builder:expr) => {
-48 |         $builder.build_database()
+45 | macro_rules! open {
+46 |     ($builder:expr) => {
+47 |         $builder.build_database()
    |                  ^^^^^^^^^^^^^^
 ...
-55 |     open!(self).build_config()
+54 |     open!(self).build_config()
    |     ----------- in this macro invocation
    |
    = help: call `build_cache` first, as the chain declares
 
 error[E0599]: [CGP-E072] the builder step `build_database` runs on `WithCache`, the output of `build_cache` in the chain that `#[use_builder]` declares
-  --> src/main.rs:48:18
+  --> src/main.rs:47:18
    |
-46 | macro_rules! open {
-47 |     ($builder:expr) => {
-48 |         $builder.build_database()
+45 | macro_rules! open {
+46 |     ($builder:expr) => {
+47 |         $builder.build_database()
    |                  ^^^^^^^^^^^^^^
 ...
-61 |     open!(self).build_cache()
+60 |     open!(self).build_cache()
    |     ----------- in this macro invocation
    |
    = help: call `build_cache` first, as the chain declares
