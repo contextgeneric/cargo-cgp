@@ -2,7 +2,7 @@
 //! as lists.
 
 use cargo_cgp_borrow_shape::BorrowShape;
-use cargo_cgp_getters::{ClassifyGetterReturnsNonCopy as _, CopiedReturn, OwnedGetter};
+use cargo_cgp_getters::{ClassifyGetterReturnsNonCopy as _, CopiedReturn, CopyBound, OwnedGetter};
 
 use crate::getters::getter_cx::{CARET, ProgramCx, copied, reported_params};
 
@@ -13,7 +13,7 @@ fn reported(
 ) -> Option<Vec<OwnedGetter>> {
     let program = ProgramCx {
         copied: copied.to_vec(),
-        copy_types: vec!["u8", "Option<u8>"],
+        copy_types: vec!["u8", "Option<u8>", "?Key"],
     };
     let mistake = program.classify_getter_returns_non_copy(caret)?;
     Some(mistake.getters)
@@ -26,21 +26,18 @@ fn getter(method: &str, return_ty: &str, borrow: BorrowShape) -> OwnedGetter {
         params: reported_params(),
         return_ty: format!("written {return_ty}"),
         borrow,
+        missing_bounds: Vec::new(),
     }
 }
 
-// Property: a getter is reported exactly when it stands at the caret and its return type is settled
-//   and not `Copy`. The getters keep the order of the list, each with its parameters and the
+// Property: a getter is reported exactly when it stands at the caret and its return type is not
+//   `Copy` in any case. The getters keep the order of the list, each with its parameters and the
 //   borrowed form of its type.
-// Concern: the solver holds no bound of a type parameter, so an abstract type reads as not `Copy`.
-// Handled: such a getter is left out before the solver is asked, and the program here refuses the
-//   question.
 #[test]
-fn a_getter_is_reported_when_its_settled_type_is_not_copy() {
+fn a_getter_is_reported_when_its_type_is_not_copy() {
     let program = [
         copied("shop::HasAge::age", Some("u8")),
         copied("shop::HasName::name", Some("String")),
-        copied("shop::HasItem::item", Some("?Item")),
         copied("shop::HasItems::items", Some("Vec<?Item>")),
         copied("shop::HasText::text", None),
         copied("shop::HasNick::nick", Some("Option<String>")),
@@ -53,6 +50,7 @@ fn a_getter_is_reported_when_its_settled_type_is_not_copy() {
     ];
     let expected = vec![
         getter("name", "String", BorrowShape::Str),
+        getter("items", "Vec<?Item>", BorrowShape::Ref),
         getter("nick", "Option<String>", BorrowShape::OptionStr),
         getter("config", "Config", BorrowShape::Ref),
     ];
@@ -69,10 +67,28 @@ fn getters_that_are_all_left_out_give_no_mistake() {
     assert_eq!(reported(&[], CARET), None);
     let left = [
         copied("shop::HasAge::age", Some("u8")),
-        copied("shop::HasItem::item", Some("?Item")),
+        copied("shop::HasKey::key", Some("?Key")),
         copied("shop::HasText::text", None),
     ];
     assert_eq!(reported(&left, CARET), None);
+}
+
+// Property: a getter whose type is `Copy` only with bounds that the trait lacks is reported with
+//   each of them, a type of the trait's own by its name. One whose bound is declared is not
+//   reported.
+#[test]
+fn a_getter_is_reported_with_the_bounds_that_it_lacks() {
+    let program = [
+        copied("shop::HasEntry::entry", Some("(?Item, Option<?Other>)")),
+        copied("shop::HasTitle::title", Some("!Title")),
+        copied("shop::HasKey::key", Some("?Key")),
+    ];
+    let of = |ty: &str| CopyBound::Of(format!("written {ty}"));
+    let mut entry = getter("entry", "(?Item, Option<?Other>)", BorrowShape::Ref);
+    entry.missing_bounds = vec![of("?Item"), of("?Other")];
+    let mut title = getter("title", "!Title", BorrowShape::Ref);
+    title.missing_bounds = vec![CopyBound::OwnType("!Title".to_owned())];
+    assert_eq!(reported(&program, CARET), Some(vec![entry, title]));
 }
 
 // Property: of the getters of one name that are not `Copy`, the first is reported alone.

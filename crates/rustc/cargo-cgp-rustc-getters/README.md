@@ -17,13 +17,15 @@ that holds the compiler's handle:
 #![feature(rustc_private)]
 
 extern crate rustc_middle;
+extern crate rustc_span;
 
-use cargo_cgp_facts::TyTypeProviderComponent;
-use cargo_cgp_getters::{CanCheckCopy as _, CopyCheckerComponent};
-use cargo_cgp_rustc_getters::AskSolverForCopy;
-use cargo_cgp_rustc_testing::with_subject;
+use cargo_cgp_facts::{DefIdTypeProviderComponent, TyTypeProviderComponent};
+use cargo_cgp_getters::{CanListMethodParams as _, MethodParamListerComponent};
+use cargo_cgp_rustc_getters::ReadParamsOfSignature;
+use cargo_cgp_rustc_testing::{definition_of, with_tcx};
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
+use rustc_span::def_id::DefId;
 
 /// The compiler's handle, as a context.
 #[derive(HasField)]
@@ -33,22 +35,25 @@ pub struct Cx<'tcx> {
 
 delegate_components! {
     <'tcx> Cx<'tcx> {
+        DefIdTypeProviderComponent: UseType<DefId>,
         TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        CopyCheckerComponent: AskSolverForCopy,
+        MethodParamListerComponent: ReadParamsOfSignature,
     }
 }
 
-for (ty, copy) in [("u64", true), ("&'static str", true), ("String", false)] {
-    with_subject("", &format!("Subject = {ty}"), |tcx, returned, _| {
-        assert_eq!(Cx { tcx }.is_copy(returned), copy);
-    });
-}
+with_tcx("pub trait HasName { fn name(&mut self) -> String; }", |tcx| {
+    let params = Cx { tcx }.method_params(definition_of(tcx, "HasName::name"));
+    assert_eq!(params[0].name, "self");
+    assert_eq!(params[0].ty.to_string(), "&mut Self");
+    assert!(params[0].is_mut_ref);
+});
 ```
 
 `ReadCopyCallsFromHir` lists the getters behind the place of an error. The macro writes a call of
 CGP's `copy_value` for each getter that returns a value, so the provider looks for those calls and
 gives the methods around them. `ReadParamsOfSignature` gives a method's parameters as its trait
-declares them.
+declares them. `AskSolverForReturn` says whether a returned type is `Copy`, or with which bounds on
+the trait it would be.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

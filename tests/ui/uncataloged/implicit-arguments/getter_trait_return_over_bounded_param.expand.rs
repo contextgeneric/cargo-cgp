@@ -1,13 +1,11 @@
 #![feature(prelude_import)]
-//! Getter traits over a type that requires `Copy` of its parameter, which the traits do not
-//! declare.
+//! Getter traits over a type that requires `Copy` of its parameter, which the traits do not meet.
 //!
-//! rustc reports `T: Copy` at the attribute for the type in the signature, and its note names the
-//! bound of `Limits`. That error is not on the copy of a getter's return, so it stays. The error on
-//! the copy in `limit` stands at the attribute too, and names no getter.
+//! rustc reports the type in the signature at the attribute too, and its note names the bound of
+//! `Limits`. That error is not on the copy of a getter's return, so it stays. The errors on the
+//! copies become a `[CGP-E071]` on `limit` and one on `text`.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -54,6 +52,24 @@ where
     fn limit(&self) -> T {
         copy_value(
             HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("limit")>),
+        )
+    }
+}
+pub trait HasTextLimits {
+    fn text_limits(&self) -> &Limits<String>;
+    fn text(&self) -> String;
+}
+impl<__Context__> HasTextLimits for __Context__
+where
+    __Context__: HasField<Symbol!("text_limits"), Value = Limits<String>>,
+    __Context__: HasField<Symbol!("text"), Value = String>,
+{
+    fn text_limits(&self) -> &Limits<String> {
+        HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("text_limits")>)
+    }
+    fn text(&self) -> String {
+        copy_value(
+            HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("text")>),
         )
     }
 }

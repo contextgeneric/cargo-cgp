@@ -11,7 +11,9 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 mod getter_copy;
+mod return_copy;
 mod written_type;
 
-pub use getter_copy::{AskSolverForCopy, ReadCopyCallsFromHir, ReadParamsOfSignature};
+pub use getter_copy::{ReadCopyCallsFromHir, ReadParamsOfSignature};
+pub use return_copy::AskSolverForReturn;
 pub use written_type::written_on_self;

@@ -39,6 +39,7 @@ let mistake = GetterReturnsNonCopy {
         }],
         return_ty: "String".to_owned(),
         borrow: BorrowShape::Str,
+        missing_bounds: Vec::new(),
     }],
 };
 let plan = App.plan_class(&mistake);
@@ -58,7 +59,7 @@ The mistake is a plain struct, and a context chooses the provider that words it.
 The crate also decides which getters a compiler error is about. `GetterReturnsNonCopyStage` takes
 the errors on a type that is not `Copy`. It reads the error itself first, and then asks about the
 program: which methods copy what they return in the code that the macro wrote, what their
-parameters are, and which of their types are `Copy`. A test can answer that from lists, since
+parameters are, and whether the returned types are `Copy`. A test can answer that from lists, since
 neither the questions nor the answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so

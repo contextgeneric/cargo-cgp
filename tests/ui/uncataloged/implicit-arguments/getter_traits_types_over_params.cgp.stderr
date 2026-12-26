@@ -1,56 +1,13 @@
-error[E0277]: the trait bound `Key: Copy` is not satisfied
+error[E0277]: [CGP-E071] the getters `first`, `entry`, `tag`, and `all` return fields by value whose types may not be `Copy`
   --> src/main.rs:14:1
    |
 14 | #[cgp_auto_getter]
-   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Key`
+   | ^^^^^^^^^^^^^^^^^^
    |
-   = note: required for `Option<Key>` to implement `Copy`
-note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
-   |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
-   |                      ^^^^ required by this bound in `copy_value`
-   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: the trait bound `Key: Copy` is not satisfied in `(Key, [Value; 2])`
-  --> src/main.rs:14:1
-   |
-14 | #[cgp_auto_getter]
-   | ^^^^^^^^^^^^^^^^^^ within `(Key, [Value; 2])`, the trait `Copy` is not implemented for `Key`
-   |
-   = note: required because it appears within the type `(Key, [Value; 2])`
-note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
-   |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
-   |                      ^^^^ required by this bound in `copy_value`
-   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: the trait bound `Value: Copy` is not satisfied in `(std::marker::PhantomData<Key>, Value)`
-  --> src/main.rs:14:1
-   |
-14 | #[cgp_auto_getter]
-   | ^^^^^^^^^^^^^^^^^^ within `(std::marker::PhantomData<Key>, Value)`, the trait `Copy` is not implemented for `Value`
-   |
-   = note: required because it appears within the type `(std::marker::PhantomData<Key>, Value)`
-note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
-   |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
-   |                      ^^^^ required by this bound in `copy_value`
-   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: the trait bound `Vec<Value>: Copy` is not satisfied
-  --> src/main.rs:14:1
-   |
-14 | #[cgp_auto_getter]
-   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Vec<Value>`
-   |
-note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
-   |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
-   |                      ^^^^ required by this bound in `copy_value`
+   = help: return a reference, as `fn first(&self) -> &Option<Key>`, or declare the bound `Key: Copy` on the trait
+   = help: return a reference, as `fn entry(&self) -> &(Key, [Value; 2])`, or declare the bounds `Key: Copy` and `Value: Copy` on the trait
+   = help: return a reference, as `fn tag(&self) -> &(PhantomData<Key>, Value)`, or declare the bound `Value: Copy` on the trait
+   = help: return a reference, as `fn all(&self) -> &Vec<Value>`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0277`.

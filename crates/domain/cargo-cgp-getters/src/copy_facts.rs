@@ -16,10 +16,34 @@ pub mod copied_return_types {
         /// The method, as the trait of the program declares it. For a `#[cgp_getter]`, that is the
         /// consumer trait, although the call stands in impls of the provider trait.
         pub method: DefId,
-        /// The type that the trait declares for its return, or `None` when that type holds a
-        /// lifetime that each call of the method chooses. A lifetime of the method that its own
-        /// `where` clause names is a parameter instead, and the type is given with it.
+        /// The method that calls `copy_value`, as the impl declares it.
+        pub body: DefId,
+        /// The type that the trait declares for its return, for a message alone, as
+        /// [`MethodParam`](super::MethodParam) gives a type. `None` when that type holds a lifetime
+        /// that each call of the method chooses. A lifetime of the method that its own `where`
+        /// clause names is a parameter instead, and the type is given with it.
         pub return_ty: Option<Ty>,
+    }
+
+    /// Whether the type of a copied return is `Copy`.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub enum CopyAnswer {
+        /// It is, so the copy is no mistake.
+        Copies,
+        /// It is once the trait declares each of these bounds. None can be left out, and there is
+        /// at least one.
+        WithBounds(Vec<MissingCopy>),
+        /// It is not, whatever the trait declares.
+        Never,
+    }
+
+    /// A bound on `Copy` that a trait does not declare.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum MissingCopy {
+        /// On a type parameter or an abstract type, which is given for a message alone.
+        Of(Ty),
+        /// On an associated type of the trait itself.
+        OwnType(DefId),
     }
 }
 
@@ -71,11 +95,12 @@ pub trait CanListMethodParams {
     fn method_params(&self, method: DefId) -> Vec<MethodParam>;
 }
 
-/// Checking whether a type is `Copy`.
-#[cgp_component(CopyChecker)]
-#[use_type(HasTyType.Ty)]
-pub trait CanCheckCopy {
-    /// Whether `ty` implements `Copy`, without any bound to rely on. Lifetimes are left out of the
-    /// answer, as [`CanCheckHolds`](cargo_cgp_facts::CanCheckHolds) leaves them out.
-    fn is_copy(&self, ty: Ty) -> bool;
+/// Checking whether a method's return is `Copy`.
+#[cgp_component(ReturnCopyChecker)]
+#[use_type(HasCopiedReturnType.{CopiedReturn, CopyAnswer})]
+pub trait CanCheckReturnCopy {
+    /// Whether the return of `copied` is `Copy` under the bounds that the impl declares, and
+    /// otherwise which bounds of the trait would make it so. Lifetimes are left out of the answer,
+    /// as [`CanCheckHoldsUnder`](cargo_cgp_facts::CanCheckHoldsUnder) leaves them out.
+    fn return_copy(&self, copied: CopiedReturn) -> CopyAnswer;
 }

@@ -21,7 +21,7 @@ use cargo_cgp_entry_generics::{
 };
 use cargo_cgp_facts::MisusedDependencyRecognizerComponent;
 use cargo_cgp_getters::{
-    CopiedReturnListerComponent, CopyCheckerComponent, MethodParamListerComponent,
+    CopiedReturnListerComponent, MethodParamListerComponent, ReturnCopyCheckerComponent,
 };
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_rejected_derives::LocalEnumListerComponent;
@@ -40,7 +40,7 @@ use cargo_cgp_rustc_entry_generics::{
     DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
     ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
-use cargo_cgp_rustc_getters::{AskSolverForCopy, ReadCopyCallsFromHir, ReadParamsOfSignature};
+use cargo_cgp_rustc_getters::{AskSolverForReturn, ReadCopyCallsFromHir, ReadParamsOfSignature};
 use cargo_cgp_rustc_rejected_derives::ScanLocalEnums;
 use cargo_cgp_rustc_trait_misuse::{
     CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
@@ -143,7 +143,7 @@ delegate_components! {
         MissingMarkerRecognizerComponent: SearchMarkerImpls,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
         CopiedReturnListerComponent: ReadCopyCallsFromHir,
-        CopyCheckerComponent: AskSolverForCopy,
+        ReturnCopyCheckerComponent: AskSolverForReturn,
         MethodParamListerComponent: ReadParamsOfSignature,
         CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
         OutputTraitListerComponent: ReadProjectionClauses,
@@ -228,7 +228,7 @@ check_components! {
         MissingMarkerRecognizerComponent,
         MisusedDependencyRecognizerComponent,
         CopiedReturnListerComponent,
-        CopyCheckerComponent,
+        ReturnCopyCheckerComponent,
         MethodParamListerComponent,
         CompositeImplRecognizerComponent,
         OutputTraitListerComponent,

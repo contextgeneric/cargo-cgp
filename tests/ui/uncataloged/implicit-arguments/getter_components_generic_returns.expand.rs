@@ -3,11 +3,10 @@
 //! or on an abstract type, and two with other receivers.
 //!
 //! The macro copies each return in the impls of its providers, which rustc reports at the
-//! attribute. The three generic returns keep rustc's error, which names no getter. The other two
-//! get a `[CGP-E071]`, whose help has the parameters of the program's trait.
+//! attribute. Each `[CGP-E071]` names the getter with the parameters of the program's trait. For a
+//! return that a bound can make `Copy`, the help also says where to declare the bound.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

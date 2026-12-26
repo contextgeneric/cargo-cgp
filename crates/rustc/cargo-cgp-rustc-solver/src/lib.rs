@@ -18,7 +18,9 @@ mod projection_mismatch;
 mod unknowns;
 mod written_order;
 
-pub use holds::{AskSolver, AskSolverUnder, holds, holds_under, may_hold_for_some_unknown};
+pub use holds::{
+    AskSolver, AskSolverUnder, holds, holds_in, holds_under, may_hold_for_some_unknown,
+};
 pub use impl_match::{
     MatchImplHeader, SkipObligationBinder, fresh_impl_ref, impl_accepts, impl_where_obligations,
     impls_concrete_first, match_impl, read_where_clause, written_order_clauses,

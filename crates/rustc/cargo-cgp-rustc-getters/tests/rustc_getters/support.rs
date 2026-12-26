@@ -5,11 +5,11 @@ use cargo_cgp_facts::{
     TyTypeProviderComponent,
 };
 use cargo_cgp_getters::{
-    CopiedReturnListerComponent, CopyCheckerComponent, MethodParamListerComponent,
+    CopiedReturnListerComponent, MethodParamListerComponent, ReturnCopyCheckerComponent,
 };
-use cargo_cgp_rustc_getters::{AskSolverForCopy, ReadCopyCallsFromHir, ReadParamsOfSignature};
+use cargo_cgp_rustc_getters::{AskSolverForReturn, ReadCopyCallsFromHir, ReadParamsOfSignature};
 use cargo_cgp_rustc_handle::NameItemByDefId;
-use cargo_cgp_rustc_testing::with_tcx;
+use cargo_cgp_rustc_testing::{with_resolved_tcx, with_tcx};
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::Span;
@@ -28,26 +28,24 @@ delegate_components! {
         DefIdTypeProviderComponent: UseType<DefId>,
         SpanTypeProviderComponent: UseType<Span>,
         CopiedReturnListerComponent: ReadCopyCallsFromHir,
-        CopyCheckerComponent: AskSolverForCopy,
+        ReturnCopyCheckerComponent: AskSolverForReturn,
         MethodParamListerComponent: ReadParamsOfSignature,
         ItemNamerComponent: NameItemByDefId,
     }
-}
-
-/// Compile `items` with `alias`, the rest of a `pub type` item that is named `Subject`, and run
-/// `check` with the compiler's context, the type that the alias stands for, and the alias itself.
-pub fn with_subject(
-    items: &str,
-    alias: &str,
-    check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, Ty<'tcx>, DefId) + Send,
-) {
-    cargo_cgp_rustc_testing::with_subject(items, alias, |tcx, ty, subject| {
-        check(ReaderCx { tcx }, ty, subject);
-    });
 }
 
 /// Compile `items` and run `check` with the compiler's context and the whole source.
 pub fn with_items(items: &str, check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, &str) + Send) {
     let source = format!("use cgp::prelude::*;\n{items}\n");
     with_tcx(&source, |tcx| check(ReaderCx { tcx }, &source));
+}
+
+/// Compile `items`, whose names resolve and whose types may not fit, and run `check` as
+/// [`with_items`] does.
+pub fn with_unchecked_items(
+    items: &str,
+    check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, &str) + Send,
+) {
+    let source = format!("use cgp::prelude::*;\n{items}\n");
+    with_resolved_tcx(&source, |tcx| check(ReaderCx { tcx }, &source));
 }

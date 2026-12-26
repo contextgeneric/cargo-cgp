@@ -1,11 +1,11 @@
 #![feature(prelude_import)]
-//! Getter traits whose owned returns hold a type parameter inside another type.
+//! A getter trait whose owned returns hold a type parameter inside another type.
 //!
-//! A bound `Copy` on the parameters lets the macro copy `first`, `entry`, and `tag`, and no bound
-//! lets it copy a `Vec`. rustc's errors stay, at the attribute, and name no getter.
+//! The `[CGP-E071]` names the four getters. The help of each one offers the bounds that its type
+//! needs to be `Copy`. For `tag` that is one on `Value` alone, since a `PhantomData` is always
+//! `Copy`, and for the `Vec` of `all` there is none.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

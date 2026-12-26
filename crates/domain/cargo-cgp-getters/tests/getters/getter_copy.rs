@@ -6,8 +6,8 @@
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_getters::{
-    GetterParam, GetterReturnsNonCopy, OwnedGetter, getter_returns_non_copy_helps, lent_return,
-    param_text, plan_getter_returns_non_copy,
+    CopyBound, GetterParam, GetterReturnsNonCopy, OwnedGetter, declare_bounds_text,
+    getter_returns_non_copy_helps, lent_return, param_text, plan_getter_returns_non_copy,
 };
 
 /// A parameter, whose type is a `&mut` reference exactly when its text says so.
@@ -26,6 +26,7 @@ fn getter(method: &str, return_ty: &str, borrow: BorrowShape) -> OwnedGetter {
         params: vec![param("self", "&Self")],
         return_ty: return_ty.to_owned(),
         borrow,
+        missing_bounds: Vec::new(),
     }
 }
 
@@ -129,4 +130,68 @@ fn an_option_is_lent_as_its_holder_is_taken() {
     );
     assert_eq!(lent(mutable(), "String", BorrowShape::Str), "&str");
     assert_eq!(lent(mutable(), "Vec<u8>", BorrowShape::Ref), "&Vec<u8>");
+}
+
+/// The bound `ty: Copy`.
+fn of(ty: &str) -> CopyBound {
+    CopyBound::Of(ty.to_owned())
+}
+
+// Property: a type that a bound can make `Copy` "may not be" so in the header, for one getter and
+//   for several of which one has such a type. Its help also says which bound to declare, and the
+//   help of a type that is never `Copy` does not.
+#[test]
+fn a_type_that_a_bound_can_make_copy_is_worded_so() {
+    let mut item = getter("item", "Item", BorrowShape::Ref);
+    item.missing_bounds = vec![of("Item")];
+    let one = GetterReturnsNonCopy {
+        getters: vec![item.clone()],
+    };
+    assert_eq!(
+        plan_getter_returns_non_copy(&one),
+        "[CGP-E071] the getter `item` returns `Item` by value, and `Item` may not be `Copy`",
+    );
+    let both = GetterReturnsNonCopy {
+        getters: vec![item, getter("name", "String", BorrowShape::Str)],
+    };
+    assert_eq!(
+        plan_getter_returns_non_copy(&both),
+        "[CGP-E071] the getters `item` and `name` return fields by value whose types may not be \
+         `Copy`",
+    );
+    assert_eq!(
+        getter_returns_non_copy_helps(&both),
+        [
+            "return a reference, as `fn item(&self) -> &Item`, or declare the bound `Item: Copy` \
+             on the trait",
+            "return a reference, as `fn name(&self) -> &str`",
+        ],
+    );
+}
+
+// Property: the bounds on types are listed together, and one on a type of the trait's own names the
+//   declaration to change. Without a bound there is no text.
+#[test]
+fn each_bound_is_declared_where_it_belongs() {
+    let own = CopyBound::OwnType("Title".to_owned());
+    for (bounds, expected) in [
+        (vec![], None),
+        (
+            vec![of("Key"), of("Self::Name")],
+            Some("declare the bounds `Key: Copy` and `Self::Name: Copy` on the trait"),
+        ),
+        (
+            vec![own.clone()],
+            Some("add the bound `Copy` to the trait's `type Title`"),
+        ),
+        (
+            vec![own, of("Key")],
+            Some(
+                "declare the bound `Key: Copy` on the trait and add the bound `Copy` to the \
+                 trait's `type Title`",
+            ),
+        ),
+    ] {
+        assert_eq!(declare_bounds_text(&bounds).as_deref(), expected);
+    }
 }

@@ -17,9 +17,7 @@ use crate::unknowns::placeholders_to_infer;
 
 /// Whether `pred` already holds: a dependency that is satisfied and so is not descended into.
 pub fn holds<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitClause<'tcx>) -> bool {
-    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-    let obligation = Obligation::new(tcx, ObligationCause::dummy(), ty::ParamEnv::empty(), pred);
-    infcx.predicate_must_hold_modulo_regions(&obligation)
+    holds_in(tcx, pred, ty::ParamEnv::empty())
 }
 
 /// Whether `pred` holds under the bounds that `definition` declares, those of the item around it
@@ -29,8 +27,16 @@ pub fn holds_under<'tcx>(
     pred: ty::PolyTraitClause<'tcx>,
     definition: DefId,
 ) -> bool {
+    holds_in(tcx, pred, tcx.param_env(definition))
+}
+
+/// Whether `pred` holds under the bounds of `param_env`. Lifetimes are left out of the answer.
+pub fn holds_in<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    pred: ty::PolyTraitClause<'tcx>,
+    param_env: ty::ParamEnv<'tcx>,
+) -> bool {
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-    let param_env = tcx.param_env(definition);
     let obligation = Obligation::new(tcx, ObligationCause::dummy(), param_env, pred);
     infcx.predicate_must_hold_modulo_regions(&obligation)
 }

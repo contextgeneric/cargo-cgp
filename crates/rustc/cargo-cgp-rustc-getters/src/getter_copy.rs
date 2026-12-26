@@ -4,19 +4,17 @@
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_getters::{
-    CopiedReturn, CopiedReturnLister, CopiedReturnListerComponent, CopyChecker,
-    CopyCheckerComponent, HasCopiedReturnType, HasMethodParamType, MethodParam, MethodParamLister,
-    MethodParamListerComponent,
+    CopiedReturn, CopiedReturnLister, CopiedReturnListerComponent, HasCopiedReturnType,
+    HasMethodParamType, MethodParam, MethodParamLister, MethodParamListerComponent,
 };
 use cargo_cgp_item_names::{CGP_FIELD_CRATE, COPY_VALUE_FN};
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_components::{consumer_of_provider, is_provider_trait};
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, is_cgp_item};
-use cargo_cgp_rustc_solver::holds;
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{Expr, ExprKind, QPath};
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, Upcast as _};
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
@@ -79,7 +77,8 @@ fn copied_return<'tcx>(
         .skip_binder();
     Some(CopiedReturn::<RustcFactTypes<'tcx>> {
         method,
-        return_ty: (!return_ty.has_escaping_bound_vars()).then_some(return_ty),
+        body: owner,
+        return_ty: (!return_ty.has_escaping_bound_vars()).then(|| written_on_self(tcx, return_ty)),
     })
 }
 
@@ -119,20 +118,5 @@ impl<'tcx> MethodParamLister {
                 is_mut_ref: matches!(ty.kind(), ty::Ref(_, _, mutability) if mutability.is_mut()),
             })
             .collect()
-    }
-}
-
-/// Asks the trait solver for the lang item `Copy`. Without that item, nothing is told apart, so
-/// every type counts as `Copy`.
-#[cgp_impl(new AskSolverForCopy)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(HasTyType.{Ty = Ty<'tcx>})]
-impl<'tcx> CopyChecker {
-    fn is_copy(&self, ty: Ty) -> bool {
-        let tcx = self.tcx();
-        tcx.lang_items().copy_trait().is_none_or(|copy| {
-            let bound = ty::TraitRef::new(tcx, copy, [ty]);
-            holds(tcx, ty::Binder::dummy(bound).upcast(tcx))
-        })
     }
 }

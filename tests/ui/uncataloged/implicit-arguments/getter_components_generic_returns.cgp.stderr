@@ -1,59 +1,43 @@
-error[E0277]: the trait bound `Item: Copy` is not satisfied
-  --> src/main.rs:23:1
+error[E0277]: [CGP-E071] the getter `item` returns `Item` by value, and `Item` may not be `Copy`
+  --> src/main.rs:22:1
    |
-23 | #[cgp_getter]
-   | ^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Item`
+22 | #[cgp_getter]
+   | ^^^^^^^^^^^^^
    |
-note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
-   |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
-   |                      ^^^^ required by this bound in `copy_value`
+   = help: return a reference, as `fn item(&self) -> &Item`, or declare the bound `Item: Copy` on the trait
    = note: this error originates in the attribute macro `cgp_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0277]: the trait bound `Title: Copy` is not satisfied
-  --> src/main.rs:28:1
+error[E0277]: [CGP-E071] the getter `title` returns `Self::Title` by value, and `Self::Title` may not be `Copy`
+  --> src/main.rs:27:1
    |
-28 | #[cgp_getter]
-   | ^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Title`
+27 | #[cgp_getter]
+   | ^^^^^^^^^^^^^
    |
-note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
-   |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
-   |                      ^^^^ required by this bound in `copy_value`
+   = help: return a reference, as `fn title(&self) -> &Self::Title`, or add the bound `Copy` to the trait's `type Title`
    = note: this error originates in the attribute macro `cgp_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
-help: consider further restricting type parameter `Title` with trait `Copy`
-   |
-30 |     type Title: Clone + std::marker::Copy;
-   |                       +++++++++++++++++++
 
-error[E0277]: the trait bound `<__Context__ as HasRequestType>::Request: Copy` is not satisfied
-  --> src/main.rs:35:1
+error[E0277]: [CGP-E071] the getter `request` returns `Self::Request` by value, and `Self::Request` may not be `Copy`
+  --> src/main.rs:34:1
    |
-35 | #[cgp_getter]
-   | ^^^^^^^^^^^^^ the trait `Copy` is not implemented for `<__Context__ as HasRequestType>::Request`
+34 | #[cgp_getter]
+   | ^^^^^^^^^^^^^
    |
-note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
-   |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
-   |                      ^^^^ required by this bound in `copy_value`
+   = help: return a reference, as `fn request(&mut self) -> &Self::Request`, or declare the bound `Self::Request: Copy` on the trait
    = note: this error originates in the attribute macro `cgp_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: [CGP-E071] the getter `buffer` returns `Vec<u8>` by value, and `Vec<u8>` is not `Copy`
-  --> src/main.rs:41:1
+  --> src/main.rs:40:1
    |
-41 | #[cgp_getter]
+40 | #[cgp_getter]
    | ^^^^^^^^^^^^^
    |
    = help: return a reference, as `fn buffer(&mut self) -> &Vec<u8>`
    = note: this error originates in the attribute macro `cgp_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: [CGP-E071] the getter `user_name` returns `String` by value, and `String` is not `Copy`
-  --> src/main.rs:46:1
+  --> src/main.rs:45:1
    |
-46 | #[cgp_getter]
+45 | #[cgp_getter]
    | ^^^^^^^^^^^^^
    |
    = help: return a reference, as `fn user_name(request: &Self::Request, _tag: PhantomData<Tag>) -> &str`

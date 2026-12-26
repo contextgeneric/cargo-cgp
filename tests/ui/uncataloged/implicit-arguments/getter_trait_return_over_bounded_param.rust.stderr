@@ -1,105 +1,130 @@
 error[E0277]: the trait bound `T: Copy` is not satisfied
-  --> src/main.rs:19:1
+  --> src/main.rs:17:1
    |
-19 | #[cgp_auto_getter]
+17 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `T`
    |
 note: required by a bound in `Limits`
-  --> src/main.rs:17:22
+  --> src/main.rs:15:22
    |
-17 | pub struct Limits<T: Copy>(pub T);
+15 | pub struct Limits<T: Copy>(pub T);
    |                      ^^^^ required by this bound in `Limits`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: consider further restricting type parameter `T` with trait `Copy`
    |
-19 | #[cgp_auto_getter], T: std::marker::Copy
+17 | #[cgp_auto_getter], T: std::marker::Copy
    |                   ++++++++++++++++++++++
 
 error[E0277]: the trait bound `T: Copy` is not satisfied
-  --> src/main.rs:24:1
+  --> src/main.rs:22:1
    |
-24 | #[cgp_auto_getter]
+22 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `T`
    |
 note: required by a bound in `Limits`
-  --> src/main.rs:17:22
+  --> src/main.rs:15:22
    |
-17 | pub struct Limits<T: Copy>(pub T);
+15 | pub struct Limits<T: Copy>(pub T);
    |                      ^^^^ required by this bound in `Limits`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: consider further restricting type parameter `T` with trait `Copy`
    |
-24 | #[cgp_auto_getter], T: std::marker::Copy
+22 | #[cgp_auto_getter], T: std::marker::Copy
    |                   ++++++++++++++++++++++
 
-error[E0277]: the trait bound `T: Copy` is not satisfied
-  --> src/main.rs:21:31
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:29:1
    |
-21 |     fn owned_limits(&self) -> Limits<T>;
+29 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+   |
+note: required by a bound in `Limits`
+  --> src/main.rs:15:22
+   |
+15 | pub struct Limits<T: Copy>(pub T);
+   |                      ^^^^ required by this bound in `Limits`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `T: Copy` is not satisfied
+  --> src/main.rs:19:31
+   |
+19 |     fn owned_limits(&self) -> Limits<T>;
    |                               ^^^^^^^^^ the trait `Copy` is not implemented for `T`
    |
 note: required by a bound in `Limits`
-  --> src/main.rs:17:22
+  --> src/main.rs:15:22
    |
-17 | pub struct Limits<T: Copy>(pub T);
+15 | pub struct Limits<T: Copy>(pub T);
    |                      ^^^^ required by this bound in `Limits`
 help: consider further restricting type parameter `T` with trait `Copy`
    |
-19 | #[cgp_auto_getter], T: std::marker::Copy
+17 | #[cgp_auto_getter], T: std::marker::Copy
    |                   ++++++++++++++++++++++
 
 error[E0277]: the trait bound `T: Copy` is not satisfied
-  --> src/main.rs:26:26
+  --> src/main.rs:24:26
    |
-26 |     fn limits(&self) -> &Limits<T>;
+24 |     fn limits(&self) -> &Limits<T>;
    |                          ^^^^^^^^^ the trait `Copy` is not implemented for `T`
    |
 note: required by a bound in `Limits`
-  --> src/main.rs:17:22
+  --> src/main.rs:15:22
    |
-17 | pub struct Limits<T: Copy>(pub T);
+15 | pub struct Limits<T: Copy>(pub T);
    |                      ^^^^ required by this bound in `Limits`
 help: consider further restricting type parameter `T` with trait `Copy`
    |
-24 | #[cgp_auto_getter], T: std::marker::Copy
+22 | #[cgp_auto_getter], T: std::marker::Copy
    |                   ++++++++++++++++++++++
 
-error[E0277]: the trait bound `T: Copy` is not satisfied
-  --> src/main.rs:21:31
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:31:31
    |
-21 |     fn owned_limits(&self) -> Limits<T>;
+31 |     fn text_limits(&self) -> &Limits<String>;
+   |                               ^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+   |
+note: required by a bound in `Limits`
+  --> src/main.rs:15:22
+   |
+15 | pub struct Limits<T: Copy>(pub T);
+   |                      ^^^^ required by this bound in `Limits`
+
+error[E0277]: the trait bound `T: Copy` is not satisfied
+  --> src/main.rs:19:31
+   |
+19 |     fn owned_limits(&self) -> Limits<T>;
    |                               ^^^^^^^^^ the trait `Copy` is not implemented for `T`
    |
 note: required by a bound in `Limits`
-  --> src/main.rs:17:22
+  --> src/main.rs:15:22
    |
-17 | pub struct Limits<T: Copy>(pub T);
+15 | pub struct Limits<T: Copy>(pub T);
    |                      ^^^^ required by this bound in `Limits`
 help: consider restricting type parameter `T` with trait `Copy`
    |
-20 | pub trait HasOwnedLimits<T: std::marker::Copy> {
+18 | pub trait HasOwnedLimits<T: std::marker::Copy> {
    |                           +++++++++++++++++++
 
 error[E0277]: the trait bound `T: Copy` is not satisfied
-  --> src/main.rs:26:26
+  --> src/main.rs:24:26
    |
-26 |     fn limits(&self) -> &Limits<T>;
+24 |     fn limits(&self) -> &Limits<T>;
    |                          ^^^^^^^^^ the trait `Copy` is not implemented for `T`
    |
 note: required by a bound in `Limits`
-  --> src/main.rs:17:22
+  --> src/main.rs:15:22
    |
-17 | pub struct Limits<T: Copy>(pub T);
+15 | pub struct Limits<T: Copy>(pub T);
    |                      ^^^^ required by this bound in `Limits`
 help: consider restricting type parameter `T` with trait `Copy`
    |
-25 | pub trait HasLimits<T: std::marker::Copy> {
+23 | pub trait HasLimits<T: std::marker::Copy> {
    |                      +++++++++++++++++++
 
 error[E0277]: the trait bound `T: Copy` is not satisfied
-  --> src/main.rs:24:1
+  --> src/main.rs:22:1
    |
-24 | #[cgp_auto_getter]
+22 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `T`
    |
 note: required by a bound in `copy_value`
@@ -110,7 +135,20 @@ note: required by a bound in `copy_value`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: consider further restricting type parameter `T` with trait `Copy`
    |
-24 | #[cgp_auto_getter], T: std::marker::Copy
+22 | #[cgp_auto_getter], T: std::marker::Copy
    |                   ++++++++++++++++++++++
+
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:29:1
+   |
+29 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+   |
+note: required by a bound in `copy_value`
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+   |
+ 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+   |                      ^^^^ required by this bound in `copy_value`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0277`.

@@ -2,14 +2,13 @@
 //! and a type with the trait's lifetime.
 //!
 //! `#[cgp_auto_getter]` copies each owned return through `copy_value`, which requires `Copy`. The
-//! tool leaves out a return type that depends on a parameter, since whether it is `Copy` depends on
-//! what the program chooses. So rustc's four errors stay, at the attributes, and name no getter.
+//! `[CGP-E071]` says that the first three may not be `Copy`, and its help offers a reference or the
+//! bound to declare. A `Cow` is never `Copy`, so its help offers a reference alone.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E071
 
 use cgp::prelude::*;
 

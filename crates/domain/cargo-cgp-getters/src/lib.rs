@@ -11,13 +11,15 @@ mod signals;
 
 pub use code::GETTER_RETURNS_NON_COPY;
 pub use copy_facts::{
-    CanCheckCopy, CanListCopiedReturns, CanListMethodParams, CopiedReturn, CopiedReturnLister,
-    CopiedReturnListerComponent, CopyChecker, CopyCheckerComponent, HasCopiedReturnType,
-    HasMethodParamType, MethodParam, MethodParamLister, MethodParamListerComponent,
+    CanCheckReturnCopy, CanListCopiedReturns, CanListMethodParams, CopiedReturn,
+    CopiedReturnLister, CopiedReturnListerComponent, CopyAnswer, HasCopiedReturnType,
+    HasMethodParamType, MethodParam, MethodParamLister, MethodParamListerComponent, MissingCopy,
+    ReturnCopyChecker, ReturnCopyCheckerComponent,
 };
 pub use getter_copy::{
-    GetterParam, GetterReturnsNonCopy, OwnedGetter, PlanGetterReturnsNonCopy,
-    getter_returns_non_copy_helps, lent_return, param_text, plan_getter_returns_non_copy,
+    CopyBound, GetterParam, GetterReturnsNonCopy, OwnedGetter, PlanGetterReturnsNonCopy,
+    declare_bounds_text, getter_returns_non_copy_helps, lent_return, param_text,
+    plan_getter_returns_non_copy,
 };
 pub use getter_copy_decision::ClassifyGetterReturnsNonCopy;
 pub use getter_copy_stage::GetterReturnsNonCopyStage;

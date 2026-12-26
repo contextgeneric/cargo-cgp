@@ -1,13 +1,12 @@
 //! A getter trait with a generic owned return beside an owned `String`.
 //!
 //! Both returns need `Copy`, and rustc reports each one at the attribute. The tool words both
-//! errors as the `[CGP-E071]` of `label`, the one getter whose type it reads, and shows it once. So
-//! nothing tells that `key` needs `Key: Copy`.
+//! errors as one `[CGP-E071]` on both getters. Its help for `key` offers the bound `Key: Copy`
+//! beside a reference, and its help for `label` a reference alone.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E071
 
 use cgp::prelude::*;

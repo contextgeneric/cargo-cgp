@@ -1,51 +1,94 @@
 error[E0277]: the trait bound `T: Copy` is not satisfied
-  --> src/main.rs:19:1
+  --> src/main.rs:17:1
    |
-19 | #[cgp_auto_getter]
+17 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `T`
    |
 note: required by a bound in `Limits`
-  --> src/main.rs:17:22
+  --> src/main.rs:15:22
    |
-17 | pub struct Limits<T: Copy>(pub T);
+15 | pub struct Limits<T: Copy>(pub T);
    |                      ^^^^ required by this bound in `Limits`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `T: Copy` is not satisfied
-  --> src/main.rs:21:31
+  --> src/main.rs:19:31
    |
-21 |     fn owned_limits(&self) -> Limits<T>;
+19 |     fn owned_limits(&self) -> Limits<T>;
    |                               ^^^^^^^^^ the trait `Copy` is not implemented for `T`
    |
 note: required by a bound in `Limits`
-  --> src/main.rs:17:22
+  --> src/main.rs:15:22
    |
-17 | pub struct Limits<T: Copy>(pub T);
+15 | pub struct Limits<T: Copy>(pub T);
    |                      ^^^^ required by this bound in `Limits`
 
-error[E0277]: the trait bound `T: Copy` is not satisfied
-  --> src/main.rs:24:1
+error[E0277]: [CGP-E071] the getter `limit` returns `T` by value, and `T` may not be `Copy`
+  --> src/main.rs:22:1
    |
-24 | #[cgp_auto_getter]
-   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `T`
+22 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
    |
-note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
-   |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
-   |                      ^^^^ required by this bound in `copy_value`
+   = help: return a reference, as `fn limit(&self) -> &T`, or declare the bound `T: Copy` on the trait
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `T: Copy` is not satisfied
-  --> src/main.rs:26:26
+  --> src/main.rs:22:1
    |
-26 |     fn limits(&self) -> &Limits<T>;
+22 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `T`
+   |
+note: required by a bound in `Limits`
+  --> src/main.rs:15:22
+   |
+15 | pub struct Limits<T: Copy>(pub T);
+   |                      ^^^^ required by this bound in `Limits`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `T: Copy` is not satisfied
+  --> src/main.rs:24:26
+   |
+24 |     fn limits(&self) -> &Limits<T>;
    |                          ^^^^^^^^^ the trait `Copy` is not implemented for `T`
    |
 note: required by a bound in `Limits`
-  --> src/main.rs:17:22
+  --> src/main.rs:15:22
    |
-17 | pub struct Limits<T: Copy>(pub T);
+15 | pub struct Limits<T: Copy>(pub T);
+   |                      ^^^^ required by this bound in `Limits`
+
+error[E0277]: [CGP-E071] the getter `text` returns `String` by value, and `String` is not `Copy`
+  --> src/main.rs:29:1
+   |
+29 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a reference, as `fn text(&self) -> &str`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:29:1
+   |
+29 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+   |
+note: required by a bound in `Limits`
+  --> src/main.rs:15:22
+   |
+15 | pub struct Limits<T: Copy>(pub T);
+   |                      ^^^^ required by this bound in `Limits`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:31:31
+   |
+31 |     fn text_limits(&self) -> &Limits<String>;
+   |                               ^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+   |
+note: required by a bound in `Limits`
+  --> src/main.rs:15:22
+   |
+15 | pub struct Limits<T: Copy>(pub T);
    |                      ^^^^ required by this bound in `Limits`
 
 For more information about this error, try `rustc --explain E0277`.
