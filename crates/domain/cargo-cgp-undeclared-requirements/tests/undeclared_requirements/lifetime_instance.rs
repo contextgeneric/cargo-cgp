@@ -34,6 +34,16 @@ fn a_bound_is_an_instance_by_the_lifetimes_of_the_binder_alone() {
         ("C: Tag<&'static u8>", "for<'b> C: Tag<&'b u8>", true),
         ("C: Tag<&'static u16>", "for<'b> C: Tag<&'b u8>", false),
         ("C: Tag<&'static mut u8>", "for<'b> C: Tag<&'b u8>", false),
+        ("C: Tag<&u8>", "for<'b> C: Tag<&'b u8>", true),
+        ("C: Tag<&mut u8>", "for<'b> C: Tag<&'b mut u8>", true),
+        ("C: Tag<&mut u8>", "for<'b> C: Tag<&'b u8>", false),
+        (
+            "C: Tag<(&u8, &u8)>",
+            "for<'b> C: Tag<(&'b u8, &'b u8)>",
+            false,
+        ),
+        ("C: Tag<&u8>", "C: Tag<&'static u8>", false),
+        ("C: Tag<&u8>", "C: Tag<&u8>", true),
         ("Borrow<'static>", "for<'b> Borrow<'b>", true),
         ("C: HasName", "C: HasName", true),
     ] {
@@ -51,6 +61,23 @@ fn a_character_is_no_lifetime() {
         ("C: Has<Chars<'b', Chars<'_', Nil>>, 'static>", true),
         ("C: Has<Chars<'c', Chars<'_', Nil>>, 'static>", false),
         ("C: Has<Chars<'b', Chars<' ', Nil>>, 'static>", false),
+    ] {
+        let found = is_instance_over_lifetimes(bound, declared);
+        assert_eq!(found, expected, "{bound}");
+    }
+}
+
+// Property: a lifetime that a type in the bound binds itself is no lifetime that the declaration
+//   gives, while another one beside it is.
+// Concern: `for<'a> fn(&'a u8, &'a u8)` reads like the requirement with `'a` in place of `'b`.
+#[test]
+fn a_lifetime_bound_inside_stands_for_none_of_the_binder() {
+    let declared = "for<'b> C: Tag<for<'a> fn(&'b u8, &'a u8)>";
+    for (bound, expected) in [
+        ("C: Tag<for<'a> fn(&'static u8, &'a u8)>", true),
+        ("for<'c> C: Tag<for<'a> fn(&'c u8, &'a u8)>", true),
+        ("C: Tag<for<'a> fn(&'a u8, &'a u8)>", false),
+        (declared, true),
     ] {
         let found = is_instance_over_lifetimes(bound, declared);
         assert_eq!(found, expected, "{bound}");

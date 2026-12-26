@@ -1,13 +1,12 @@
 //! Requirements over every lifetime, in methods that need them for a lifetime without a name.
 //!
 //! rustc writes the bound for such a lifetime as `TagFor<&str>` or `CanBorrow<'_>`. The
-//! declarations `for<'b> TagFor<&'b str>` and `for<'b> CanBorrow<'b>` hold for it too.
+//! declarations `for<'b> TagFor<&'b str>` and `for<'b> CanBorrow<'b>` hold for it too, so one
+//! `[CGP-E036]` for each provider stands for all of its errors.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E036
 
 use cgp::prelude::*;

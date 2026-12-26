@@ -2,14 +2,14 @@
 //!
 //! `#[uses(for<'b> TagFor<for<'a> fn(&'b u8, &'a u8)>)]` declares the trait for a `'b` that is
 //! `'static`, as `GreetFixed` needs it. No `'b` gives `for<'a> fn(&'a u8, &'a u8)`, since the
-//! function type alone knows its `'a`. The tool loses rustc's error on that bound beside the
-//! `[CGP-E036]` for `GreetSame`, and nothing else names it. For `GreetDeclared`, the error stays.
+//! function type alone knows its `'a`. rustc's error on that bound stays, for `GreetSame` beside
+//! the `[CGP-E036]` and for `GreetDeclared` alone.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: hidden
+//@quality: usability
 //@codes: CGP-E036
 
 use cgp::prelude::*;

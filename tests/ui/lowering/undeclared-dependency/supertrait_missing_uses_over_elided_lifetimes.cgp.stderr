@@ -1,52 +1,25 @@
 error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> TagFor<&'b str>` and `for<'b> CanBorrow<'b>` of the context, but the provider `GreetTagged` does not declare them
-  --> src/main.rs:29:1
+  --> src/main.rs:28:1
    |
-29 | #[cgp_impl(new GreetTagged)]
+28 | #[cgp_impl(new GreetTagged)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare them as dependencies with `#[uses(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]`
 
-error[E0277]: the trait bound `__Context__: TagFor<&str>` is not satisfied
-  --> src/main.rs:32:22
-   |
-32 |         let _tagged: Option<Tagged<'_, Self>> = None;
-   |                      ^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<&str>` is not implemented for `__Context__`
-   |
-note: required by a bound in `Tagged`
-  --> src/main.rs:19:26
-   |
-19 | pub struct Tagged<'a, T: TagFor<&'a str>>(pub &'a str, pub T);
-   |                          ^^^^^^^^^^^^^^^ required by this bound in `Tagged`
-
 error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> TagFor<&'b str>` and `for<'b> CanBorrow<'b>` of the context, but the provider `GreetBorrowed` does not declare them
-  --> src/main.rs:36:1
+  --> src/main.rs:35:1
    |
-36 | #[cgp_impl(new GreetBorrowed)]
+35 | #[cgp_impl(new GreetBorrowed)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare them as dependencies with `#[uses(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]`
 
 error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> TagFor<&'b str>` and `for<'b> CanBorrow<'b>` of the context, but the provider `GreetByCall` does not declare them
-  --> src/main.rs:43:1
+  --> src/main.rs:42:1
    |
-43 | #[cgp_impl(new GreetByCall)]
+42 | #[cgp_impl(new GreetByCall)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare them as dependencies with `#[uses(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]`
-
-error[E0277]: the trait bound `__Context__: TagFor<&str>` is not satisfied
-  --> src/main.rs:43:1
-   |
-43 | #[cgp_impl(new GreetByCall)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<&str>` is not implemented for `__Context__`
-...
-47 |         tag(self, name)
-   |         --- required by a bound introduced by this call
-   |
-note: required by a bound in `tag`
-  --> src/main.rs:46:23
-   |
-46 |         fn tag<'a, T: TagFor<&'a str>>(_context: &T, _name: &'a str) {}
-   |                       ^^^^^^^^^^^^^^^ required by this bound in `tag`
 
 For more information about this error, try `rustc --explain E0277`.

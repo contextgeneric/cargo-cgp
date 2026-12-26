@@ -1,124 +1,124 @@
 error[E0277]: the trait bound `for<'b> __Context__: CanBorrow<'b>` is not satisfied
-  --> src/main.rs:29:1
+  --> src/main.rs:28:1
    |
-29 | #[cgp_impl(new GreetTagged)]
+28 | #[cgp_impl(new GreetTagged)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanBorrow<'b>` is not implemented for `__Context__`
    |
 note: required by a bound in `Greeter`
-  --> src/main.rs:24:35
+  --> src/main.rs:23:35
    |
-23 | #[cgp_component(Greeter)]
-24 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
+22 | #[cgp_component(Greeter)]
+23 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
    |                                   ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `for<'b> __Context__: TagFor<&'b str>` is not satisfied
-  --> src/main.rs:29:1
+  --> src/main.rs:28:1
    |
-29 | #[cgp_impl(new GreetTagged)]
+28 | #[cgp_impl(new GreetTagged)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> TagFor<&'b str>` is not implemented for `__Context__`
    |
 note: required by a bound in `Greeter`
-  --> src/main.rs:24:10
+  --> src/main.rs:23:10
    |
-23 | #[cgp_component(Greeter)]
-24 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
+22 | #[cgp_component(Greeter)]
+23 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
    |          ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `for<'b> __Context__: CanBorrow<'b>` is not satisfied
-  --> src/main.rs:36:1
+  --> src/main.rs:35:1
    |
-36 | #[cgp_impl(new GreetBorrowed)]
+35 | #[cgp_impl(new GreetBorrowed)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanBorrow<'b>` is not implemented for `__Context__`
    |
 note: required by a bound in `Greeter`
-  --> src/main.rs:24:35
+  --> src/main.rs:23:35
    |
-23 | #[cgp_component(Greeter)]
-24 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
+22 | #[cgp_component(Greeter)]
+23 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
    |                                   ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `for<'b> __Context__: TagFor<&'b str>` is not satisfied
-  --> src/main.rs:36:1
+  --> src/main.rs:35:1
    |
-36 | #[cgp_impl(new GreetBorrowed)]
+35 | #[cgp_impl(new GreetBorrowed)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> TagFor<&'b str>` is not implemented for `__Context__`
    |
 note: required by a bound in `Greeter`
-  --> src/main.rs:24:10
+  --> src/main.rs:23:10
    |
-23 | #[cgp_component(Greeter)]
-24 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
+22 | #[cgp_component(Greeter)]
+23 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
    |          ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `for<'b> __Context__: CanBorrow<'b>` is not satisfied
-  --> src/main.rs:43:1
+  --> src/main.rs:42:1
    |
-43 | #[cgp_impl(new GreetByCall)]
+42 | #[cgp_impl(new GreetByCall)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> CanBorrow<'b>` is not implemented for `__Context__`
    |
 note: required by a bound in `Greeter`
-  --> src/main.rs:24:35
+  --> src/main.rs:23:35
    |
-23 | #[cgp_component(Greeter)]
-24 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
+22 | #[cgp_component(Greeter)]
+23 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
    |                                   ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `for<'b> __Context__: TagFor<&'b str>` is not satisfied
-  --> src/main.rs:43:1
+  --> src/main.rs:42:1
    |
-43 | #[cgp_impl(new GreetByCall)]
+42 | #[cgp_impl(new GreetByCall)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'b> TagFor<&'b str>` is not implemented for `__Context__`
    |
 note: required by a bound in `Greeter`
-  --> src/main.rs:24:10
+  --> src/main.rs:23:10
    |
-23 | #[cgp_component(Greeter)]
-24 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
+22 | #[cgp_component(Greeter)]
+23 | #[extend(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]
    |          ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: TagFor<&str>` is not satisfied
-  --> src/main.rs:32:22
+  --> src/main.rs:31:22
    |
-32 |         let _tagged: Option<Tagged<'_, Self>> = None;
+31 |         let _tagged: Option<Tagged<'_, Self>> = None;
    |                      ^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<&str>` is not implemented for `__Context__`
    |
 note: required by a bound in `Tagged`
-  --> src/main.rs:19:26
+  --> src/main.rs:18:26
    |
-19 | pub struct Tagged<'a, T: TagFor<&'a str>>(pub &'a str, pub T);
+18 | pub struct Tagged<'a, T: TagFor<&'a str>>(pub &'a str, pub T);
    |                          ^^^^^^^^^^^^^^^ required by this bound in `Tagged`
 
 error[E0277]: the trait bound `__Context__: CanBorrow<'_>` is not satisfied
-  --> src/main.rs:39:24
+  --> src/main.rs:38:24
    |
-39 |         let _borrowed: Option<Borrowed<'_, Self>> = None;
+38 |         let _borrowed: Option<Borrowed<'_, Self>> = None;
    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `CanBorrow<'_>` is not implemented for `__Context__`
    |
 note: required by a bound in `Borrowed`
-  --> src/main.rs:21:28
+  --> src/main.rs:20:28
    |
-21 | pub struct Borrowed<'a, T: CanBorrow<'a>>(pub &'a str, pub T);
+20 | pub struct Borrowed<'a, T: CanBorrow<'a>>(pub &'a str, pub T);
    |                            ^^^^^^^^^^^^^ required by this bound in `Borrowed`
 
 error[E0277]: the trait bound `__Context__: TagFor<&str>` is not satisfied
-  --> src/main.rs:43:1
+  --> src/main.rs:42:1
    |
-43 | #[cgp_impl(new GreetByCall)]
+42 | #[cgp_impl(new GreetByCall)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<&str>` is not implemented for `__Context__`
 ...
-47 |         tag(self, name)
+46 |         tag(self, name)
    |         --- required by a bound introduced by this call
    |
 note: required by a bound in `tag`
-  --> src/main.rs:46:23
+  --> src/main.rs:45:23
    |
-46 |         fn tag<'a, T: TagFor<&'a str>>(_context: &T, _name: &'a str) {}
+45 |         fn tag<'a, T: TagFor<&'a str>>(_context: &T, _name: &'a str) {}
    |                       ^^^^^^^^^^^^^^^ required by this bound in `tag`
 
 For more information about this error, try `rustc --explain E0277`.

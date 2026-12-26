@@ -7,7 +7,12 @@
 ///
 /// Postcondition: the two are the same text after their binders, once each lifetime of the binder
 /// of `declared` stands for one lifetime in all of its places. Each other lifetime has to be the
-/// same. Two places of `'_` can be two lifetimes, so they do not count as one.
+/// same. A reference without a lifetime has the lifetime `'_`. Two places of `'_` can be two
+/// lifetimes, so they do not count as one. A lifetime that a type in `bound` binds itself, as in
+/// `for<'a> fn(&'a u8)`, is known there alone, so none of the binder stands for it.
+///
+/// The compiler can write another lifetime in `declared` by a name of its binder. The two then read
+/// as one.
 pub fn is_instance_over_lifetimes(bound: &str, declared: &str) -> bool {
     let (names, declared) = split_binder(declared);
     let (_, bound) = split_binder(bound);
@@ -16,6 +21,7 @@ pub fn is_instance_over_lifetimes(bound: &str, declared: &str) -> bool {
     if declared_text != text || declared_lifetimes.len() != lifetimes.len() {
         return false;
     }
+    let bound_inside = lifetimes_bound_inside(bound);
     let mut given: Vec<(&str, &str)> = Vec::new();
     declared_lifetimes
         .into_iter()
@@ -23,6 +29,9 @@ pub fn is_instance_over_lifetimes(bound: &str, declared: &str) -> bool {
         .all(|(name, lifetime)| {
             if !names.contains(&name) {
                 return name == lifetime;
+            }
+            if bound_inside.contains(&lifetime) {
+                return false;
             }
             let earlier = given.iter().find(|(known, _)| *known == name);
             if let Some((_, earlier)) = earlier {
@@ -46,30 +55,54 @@ pub(crate) fn split_binder(bound: &str) -> (Vec<&str>, &str) {
     })
 }
 
-/// `text` in the parts around its lifetimes, and the lifetimes, such as `'b`, in their order. The
-/// quotes of a character, as `'b'` in the name of a field, make no lifetime.
+/// The lifetimes of each `for<'a, 'b>` in `text`.
+fn lifetimes_bound_inside(text: &str) -> Vec<&str> {
+    let binders = text.split("for<").skip(1);
+    binders
+        .filter_map(|rest| rest.split_once('>'))
+        .flat_map(|(names, _)| names.split(", "))
+        .collect()
+}
+
+/// `text` in the parts around its lifetimes, and the lifetimes, such as `'b`, in their order. A
+/// reference without one gives [`ANONYMOUS`]. The quotes of a character, as `'b'` in the name of a
+/// field, make no lifetime.
 fn split_lifetimes(text: &str) -> (Vec<&str>, Vec<&str>) {
     let (mut parts, mut lifetimes) = (Vec::new(), Vec::new());
     let mut start = 0;
     let mut searched = 0;
-    while let Some(at) = text[searched..].find('\'').map(|found| searched + found) {
-        let after = &text[at + 1..];
-        let name_len = after
-            .find(|next: char| next != '_' && !next.is_alphanumeric())
-            .unwrap_or(after.len());
-        let end = at + 1 + name_len;
-        if name_len == 0 || text[end..].starts_with('\'') {
-            let closing = after
+    while let Some(at) = text[searched..]
+        .find(['\'', '&'])
+        .map(|found| searched + found)
+    {
+        let is_reference = text[at..].starts_with('&');
+        let place = if is_reference { at + 1 } else { at };
+        let written = lifetime_at_start(&text[place..]);
+        if written.is_none() && !is_reference {
+            let after = &text[at + 1..];
+            searched = after
                 .find('\'')
-                .map_or(text.len(), |quote| at + 1 + quote + 1);
-            searched = closing;
+                .map_or(text.len(), |closing| at + 1 + closing + 1);
             continue;
         }
-        parts.push(&text[start..at]);
-        lifetimes.push(&text[at..end]);
-        start = end;
-        searched = end;
+        parts.push(&text[start..place]);
+        lifetimes.push(written.unwrap_or(ANONYMOUS));
+        start = place + written.map_or(0, str::len);
+        // The space after the lifetime of a reference goes with it.
+        if is_reference && written.is_some() && text[start..].starts_with(' ') {
+            start += 1;
+        }
+        searched = start;
     }
     parts.push(&text[start..]);
     (parts, lifetimes)
+}
+
+/// The lifetime that `text` starts with, or `None` for a character in quotes and any other text.
+fn lifetime_at_start(text: &str) -> Option<&str> {
+    let name = text.strip_prefix('\'')?;
+    let len = name
+        .find(|next: char| next != '_' && !next.is_alphanumeric())
+        .unwrap_or(name.len());
+    (len > 0 && !name[len..].starts_with('\'')).then(|| &text[..len + 1])
 }
