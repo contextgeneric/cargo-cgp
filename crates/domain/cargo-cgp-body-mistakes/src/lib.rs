@@ -45,7 +45,7 @@ pub use log_facts::{
     LogKeyLister, LogKeyListerComponent, LogValueChecker, LogValueCheckerComponent,
 };
 pub use log_field_decision::{ClassifyLogFieldNotLogValue, LogFieldTypeForm};
-pub use question_mark_decision::{ClassifyQuestionMarkOnForeignError, IsAbstractError};
+pub use question_mark_decision::{ClassifyQuestionMarkOnForeignError, IsContextError};
 pub use signals::{
     is_log_value_bound_text, is_question_mark_conversion_text, is_untyped_raise_bound_text,
 };

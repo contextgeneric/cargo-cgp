@@ -15,7 +15,8 @@ use rustc_span::{BytePos, Span};
 
 use crate::rustc_body_mistakes::support::{ReaderCx, trait_named, with_items, with_subject};
 
-/// The function of `site`, whether it is in a trait's impl, and whether a closure is between.
+/// The function of `site`, whether it is an item of a trait's impl, and whether a closure is
+/// between.
 fn site_of<'tcx>(cx: ReaderCx<'tcx>, site: BodySite<ReaderCx<'tcx>>) -> (String, bool, bool) {
     let function = cx.item_name(site.function);
     (function, site.impl_did.is_some(), site.in_closure)
@@ -60,8 +61,8 @@ const ASKING: &str = "
     }";
 
 // Property: a `?` is found at its own place, with the function around it through a closure and an
-//   `async` body, and the impl around that. Its error is given when its operand reads as a
-//   `Result`, without its lifetimes.
+//   `async` body, and the impl that has that function. Its error is given when its operand reads as
+//   a `Result`, without its lifetimes.
 // Concern: the `?`s of a chain share their start, and one contains the other.
 // Handled: the caret is the last byte of the one that it is about.
 #[test]
@@ -72,7 +73,7 @@ fn a_question_mark_is_found_at_its_end() {
             ("/*a*/?", "free", false, false, error),
             ("/*b*/?", "given", false, false, error),
             ("/*c*/?", "load", true, true, error),
-            ("/*d*/?", "nested", true, false, error),
+            ("/*d*/?", "nested", false, false, error),
             ("/*e*/?", "load", true, false, error),
             ("/*f*/?", "later", false, true, error),
             ("/*g*/?", "chained", false, false, error),

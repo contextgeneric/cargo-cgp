@@ -2,12 +2,10 @@
 //! `?` on a foreign error in functions that return another abstract type, another context's error,
 //! and a nested `Result`.
 //!
-//! The tool keeps rustc's `E0277` for the first and the last. It takes the `Error` of any type
-//! parameter for the context's, so the `[CGP-E080]` on `parse_for_other` proposes a magic method
-//! that raises the wrong error.
+//! `.raise_error()` raises the error of the function's own context, which none of the three
+//! returns. So the tool keeps rustc's `E0277`, which names the type that each one returns.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

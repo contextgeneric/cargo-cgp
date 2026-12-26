@@ -2,13 +2,11 @@
 //! parameter has that name.
 //!
 //! `#[handle_error]` does not rewrite the nested function, whose `Context` is another parameter.
-//! The tool words both `?`s as `[CGP-E080]`, so the help for the nested one names a magic method
-//! that does not exist there.
+//! The tool words the provider's `?` as `[CGP-E080]`, and keeps rustc's `E0277` on the nested one.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E080
 
 use cgp::prelude::*;

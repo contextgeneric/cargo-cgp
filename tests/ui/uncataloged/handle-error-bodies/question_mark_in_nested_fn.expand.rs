@@ -1,12 +1,11 @@
 #![feature(prelude_import)]
 //! `?` on a foreign error in a function nested in a `#[handle_error]` body.
 //!
-//! `#[handle_error]` does not rewrite nested items. The nested function sits in the impl of the
-//! `#[cgp_fn]` and returns the abstract error of its own parameter, so the tool reports a
-//! `[CGP-E080]` whose help names a magic method that does not exist there.
+//! `#[handle_error]` does not rewrite nested items, so the nested function has no magic methods. It
+//! returns the abstract error of its own parameter. The tool keeps rustc's `E0277`, whose help
+//! bounds that error.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

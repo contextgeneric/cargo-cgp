@@ -1,12 +1,13 @@
 //! Tests for the decision on a `?` on a foreign error, over a program given as lists.
 
 use cargo_cgp_body_mistakes::{
-    BodySite, ClassifyQuestionMarkOnForeignError as _, IsAbstractError as _,
+    BodySite, ClassifyQuestionMarkOnForeignError as _, IsContextError as _,
     QuestionMarkOnForeignError,
 };
 
 use crate::body_mistakes::body_cx::{
-    ABSTRACT, BY_HAND, CARET, FOREIGN, FUNCTION, HOST, ProgramCx, mark, site,
+    ABSTRACT, BY_HAND, CARET, CONCRETE_PROVIDER, FOREIGN, FUNCTION, HOST, PROVIDER, ProgramCx,
+    mark, site,
 };
 
 /// A program whose [`FUNCTION`] returns the abstract error and has a `?` on a foreign one.
@@ -98,22 +99,29 @@ fn a_source_is_declared_by_a_bound_of_its_impl() {
     }
 }
 
-// Property: an error is abstract exactly when it is an associated type of a type parameter by
-//   CGP's trait.
-// Concern: the error of a second type parameter is not the context's.
-// Handled: it counts all the same, as the function's doc says.
+// Property: an error is the context's exactly when it is an associated type of the impl's context
+//   by CGP's trait. The context is the type that the impl is for, or the argument of a provider's.
+// Concern: the error of a second type parameter is abstract too.
+// Handled: the type is compared with the context.
 #[test]
-fn an_abstract_error_is_an_associated_type_of_a_parameter() {
-    for (ty, expected) in [
-        (ABSTRACT, true),
-        ("<?Other as cgp::HasErrorType>::cgp::Error", true),
-        ("<shop::App as cgp::HasErrorType>::cgp::Error", false),
-        ("<?Self as own::HasErrorType>::own::Error", false),
-        ("impl Error", false),
-        ("?Error", false),
-        (FOREIGN, false),
+fn the_context_error_is_that_of_the_impls_context() {
+    let program = ProgramCx::default();
+    let of_other = "<?Other as cgp::HasErrorType>::cgp::Error";
+    let of_app = "<shop::App as cgp::HasErrorType>::cgp::Error";
+    for (ty, impl_did, expected) in [
+        (ABSTRACT, HOST, true),
+        (ABSTRACT, PROVIDER, true),
+        (ABSTRACT, CONCRETE_PROVIDER, false),
+        (of_other, HOST, false),
+        (of_other, PROVIDER, false),
+        (of_app, HOST, false),
+        (of_app, CONCRETE_PROVIDER, false),
+        ("<?Self as own::HasErrorType>::own::Error", HOST, false),
+        ("impl Error", HOST, false),
+        ("?Error", HOST, false),
+        (FOREIGN, HOST, false),
     ] {
-        let program = ProgramCx::default();
-        assert_eq!(program.is_abstract_error(ty), expected, "`{ty}`");
+        let found = program.is_context_error(ty, impl_did);
+        assert_eq!(found, expected, "`{ty}` in {impl_did}");
     }
 }

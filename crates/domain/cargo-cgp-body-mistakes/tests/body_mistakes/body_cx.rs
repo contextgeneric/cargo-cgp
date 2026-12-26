@@ -11,8 +11,10 @@ use cargo_cgp_body_mistakes::{
     ReturnedErrorReaderComponent, WrittenAlias, WrittenAliasReader, WrittenAliasReaderComponent,
 };
 use cargo_cgp_facts::{
-    CallTypeProviderComponent, DefIdTypeProviderComponent, HasCallType, HasDefIdType, HasSpanType,
-    HasTyType, ItemNamer, ItemNamerComponent, MacroImplRecognizer, MacroImplRecognizerComponent,
+    CallTypeProviderComponent, DefIdTypeProviderComponent, HasCallType, HasDefIdType,
+    HasImplHeaderType, HasSpanType, HasTyType, ImplHeader, ImplHeaderReader,
+    ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent, MacroImplRecognizer,
+    MacroImplRecognizerComponent, ParamRecognizer, ParamRecognizerComponent,
     SpanTypeProviderComponent, TyRenderer, TyRendererComponent, TyTypeProviderComponent,
     TypeParamNamer, TypeParamNamerComponent,
 };
@@ -51,6 +53,10 @@ pub const CARET: &str = "the caret";
 pub const FUNCTION: &str = "shop::parse_port";
 /// The impl that a macro of CGP wrote for [`FUNCTION`].
 pub const HOST: &str = "the impl of a definition";
+/// The impl of a provider, whose context is an argument.
+pub const PROVIDER: &str = "the impl of a provider";
+/// The impl of a provider for a type of the program.
+pub const CONCRETE_PROVIDER: &str = "the impl of a provider for `App`";
 /// An impl that the program wrote.
 pub const BY_HAND: &str = "an impl by hand";
 /// The context's abstract error.
@@ -245,6 +251,38 @@ impl TypeParamNamer {
 }
 
 #[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl ParamRecognizer {
+    fn is_type_param(&self, ty: Ty) -> bool {
+        ty.starts_with('?')
+    }
+
+    fn holds_param(&self, ty: Ty) -> bool {
+        ty.contains('?')
+    }
+}
+
+/// Every impl of the program is for the context `?Self` and takes another parameter, apart from the
+/// provider for a type of the program.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
+#[use_type(HasImplHeaderType.{open ImplHeader})]
+impl ImplHeaderReader {
+    fn impl_header(&self, impl_did: DefId) -> ImplHeader {
+        let (self_type, first_argument) = match impl_did {
+            PROVIDER => ("shop::AskPort", "?Self"),
+            CONCRETE_PROVIDER => ("shop::AskPort", "shop::App"),
+            _ => ("?Self", "?Other"),
+        };
+        ImplHeader {
+            trait_did: "shop::PortParser",
+            self_type,
+            first_argument: Some(first_argument),
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl MacroImplRecognizer {
     fn is_definition_impl(&self, impl_did: DefId) -> bool {
@@ -338,7 +376,9 @@ delegate_components! {
             LogValueCheckerComponent,
             FormattingCheckerComponent,
             WrittenAliasReaderComponent,
+            ParamRecognizerComponent,
             TypeParamNamerComponent,
+            ImplHeaderReaderComponent,
             MacroImplRecognizerComponent,
             ItemNamerComponent,
             TyRendererComponent,

@@ -32,13 +32,15 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upca
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol, sym};
 
-/// What is around the expression `expr`: the function, through any closure, and the trait impl
-/// around it.
+/// What is around the expression `expr`: the function, through any closure, and the trait impl that
+/// it is an item of.
 fn body_site<'tcx>(tcx: TyCtxt<'tcx>, expr: HirId) -> BodySite<RustcFactTypes<'tcx>> {
     let owner = tcx.hir_enclosing_body_owner(expr).to_def_id();
+    let function = tcx.typeck_root_def_id(owner);
     BodySite::<RustcFactTypes<'tcx>> {
-        function: tcx.typeck_root_def_id(owner),
-        impl_did: enclosing_trait_impl(tcx, owner),
+        function,
+        impl_did: enclosing_trait_impl(tcx, function)
+            .filter(|&impl_did| tcx.opt_parent(function) == Some(impl_did)),
         in_closure: tcx.is_closure_like(owner),
     }
 }

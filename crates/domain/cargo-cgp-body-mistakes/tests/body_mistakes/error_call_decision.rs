@@ -90,9 +90,8 @@ fn an_untyped_raise_names_its_function_and_its_source() {
     }
 }
 
-// Property: a wrap is reported when the error of its `Result` can be read and is not an abstract
-//   one.
-// Concern: a mismatch on a `Result` that holds the abstract error already is about something else,
+// Property: a wrap is reported when the error of its `Result` can be read and is not the context's.
+// Concern: a mismatch on a `Result` that holds the context's error already is about something else,
 //   and no fixture reaches it.
 // Handled: the decision leaves the error.
 #[test]
@@ -100,6 +99,10 @@ fn a_wrap_is_reported_on_a_foreign_error_alone() {
     for (source, written) in [
         (Some(FOREIGN), Some("written ParseIntError")),
         (Some("?Source"), Some("written ?Source")),
+        (
+            Some("<?Other as cgp::HasErrorType>::cgp::Error"),
+            Some("written <?Other as cgp::HasErrorType>::cgp::Error"),
+        ),
         (Some(ABSTRACT), None),
         (None, None),
     ] {

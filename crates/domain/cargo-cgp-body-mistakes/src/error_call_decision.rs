@@ -7,7 +7,7 @@ use cgp::prelude::*;
 
 use crate::{
     BodySite, CanListErrorCalls, CanReadMatchedError, ErrorCall, ErrorCallKind, HasBodySiteType,
-    HasErrorBodyTypes, IsAbstractError, UntypedRaise, WrapForeignError,
+    HasErrorBodyTypes, IsContextError, UntypedRaise, WrapForeignError,
 };
 
 /// The untyped `.raise_error()` at `caret` whose source type nothing declares, or `None` when the
@@ -36,16 +36,21 @@ pub fn classify_untyped_raise(&self, caret: Span) -> Option<UntypedRaise> {
 /// The `.wrap_error()` at `caret` on a `Result` with a foreign error, or `None` when the error is
 /// about something else.
 ///
-/// `None` too when the error type of the `Result` cannot be read, or is an [abstract
-/// error](IsAbstractError) already. `.wrap_error()` takes such a `Result`, so the mismatch is then
-/// another one.
+/// `None` too when the error type of the `Result` cannot be read, or is [the
+/// context's](IsContextError) already. `.wrap_error()` takes such a `Result`, so the mismatch is
+/// then another one.
 #[cgp_fn]
-#[uses(HostErrorCallAt, CanReadMatchedError, IsAbstractError, CanRenderTy)]
-#[use_type(HasSpanType.Span, HasErrorBodyTypes.{open ErrorCall})]
+#[uses(HostErrorCallAt, CanReadMatchedError, IsContextError, CanRenderTy)]
+#[use_type(
+    HasSpanType.Span,
+    HasBodySiteType.{open BodySite},
+    HasErrorBodyTypes.{open ErrorCall},
+)]
 pub fn classify_wrap_foreign_error(&self, caret: Span) -> Option<WrapForeignError> {
     let call: ErrorCall = self.host_error_call_at(caret, ErrorCallKind::Wrap)?;
+    let site: BodySite = call.site;
     let source = self.matched_error(call.call)?;
-    if self.is_abstract_error(source) {
+    if self.is_context_error(source, site.impl_did?) {
         return None;
     }
     Some(WrapForeignError {

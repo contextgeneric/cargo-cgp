@@ -1,15 +1,23 @@
-error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
-  --> src/main.rs:27:34
+error[E0277]: `?` couldn't convert the error to `<Context as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:25:34
    |
-27 |             Ok(raw.parse::<u16>()?)
-   |                                  ^
+24 |         fn parse<Context: HasErrorType>(raw: &str) -> Result<u16, Context::Error> {
+   |                                                       --------------------------- expected `<Context as cgp::prelude::HasErrorType>::Error` because of this
+25 |             Ok(raw.parse::<u16>()?)
+   |                    --------------^ the trait `From<ParseIntError>` is not implemented for `<Context as cgp::prelude::HasErrorType>::Error`
+   |                    |
+   |                    this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
    |
-   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+24 |         fn parse<Context: HasErrorType>(raw: &str) -> Result<u16, Context::Error> where <Context as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
+   |                                                                                   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
-  --> src/main.rs:30:30
+  --> src/main.rs:28:30
    |
-30 |         Ok(raw.parse::<u16>()?)
+28 |         Ok(raw.parse::<u16>()?)
    |                              ^
    |
    = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`

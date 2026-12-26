@@ -3,7 +3,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
 use cargo_cgp_facts::{
-    CanNameTypeParam, CanRecognizeMacroImpl, CanRenderTy, HasDefIdType, HasSpanType, HasTyType,
+    CanRecognizeMacroImpl, CanRenderTy, GeneratedContext, HasDefIdType, HasSpanType, HasTyType,
 };
 use cgp::prelude::*;
 
@@ -20,7 +20,7 @@ use crate::{
 ///
 /// - it stands in the impl of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`, and outside a
 ///   closure. An `async` body counts as a closure.
-/// - its function returns a `Result` whose error is an [abstract error](IsAbstractError).
+/// - its function returns a `Result` whose error is that of [the context](IsContextError).
 /// - the error type of its own `Result` can be read.
 ///
 /// A `?` in a closure returns from the closure, whose type only the compiler's type check gives.
@@ -36,7 +36,7 @@ use crate::{
     CanListQuestionMarks,
     CanRecognizeMacroImpl,
     CanReadReturnedError,
-    IsAbstractError,
+    IsContextError,
     CanListRaisedSources,
     CanRenderTy
 )]
@@ -56,7 +56,7 @@ pub fn classify_question_mark_on_foreign_error(
     let source = mark.error?;
     if site.in_closure
         || !self.is_definition_impl(impl_did)
-        || !self.is_abstract_error(self.returned_error(site.function)?)
+        || !self.is_context_error(self.returned_error(site.function)?, impl_did)
     {
         return None;
     }
@@ -66,19 +66,23 @@ pub fn classify_question_mark_on_foreign_error(
     })
 }
 
-/// Whether `ty` is the abstract error of a type parameter, `HasErrorType::Error` of CGP's trait.
+/// Whether `ty` is the abstract error of the context in the impl `impl_did` of a definition,
+/// `HasErrorType::Error` of CGP's trait.
 ///
-/// Any type parameter counts as the context, so the error of another one, `Other::Error`, is taken
-/// for the context's.
+/// The error of another type parameter, as `Other::Error`, is not, since the magic methods raise
+/// the context's alone. In an impl for a type of the program, no error is abstract.
 #[cgp_fn]
-#[uses(CanReadWrittenAlias, CanRecognizeErrorTrait, CanNameTypeParam)]
+#[uses(CanReadWrittenAlias, CanRecognizeErrorTrait, GeneratedContext)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty, HasWrittenAliasType.{open WrittenAlias})]
-pub fn is_abstract_error(&self, ty: Ty) -> bool {
+pub fn is_context_error(&self, ty: Ty, impl_did: DefId) -> bool {
     let Some(WrittenAlias::Associated {
         trait_did, self_ty, ..
     }) = self.written_alias(ty)
     else {
         return false;
     };
-    self.is_error_type_trait(trait_did) && self.type_param_name(self_ty).is_some()
+    self.is_error_type_trait(trait_did)
+        && self
+            .generated_context(impl_did)
+            .is_some_and(|(context, _)| context == self_ty)
 }
