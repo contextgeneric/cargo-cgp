@@ -2,12 +2,10 @@
 //! A `#[cgp_fn]` that calls an undeclared generic trait twice on one line, with arguments of
 //! different types, beside an error that is not about CGP.
 //!
-//! The two calls need `CanPair<u8>` and `CanPair<bool>`. The tool merges two errors with one
-//! headline on one line, without a look at their helps, so the second import does not show.
+//! The two calls need `CanPair<u8>` and `CanPair<bool>`, so the tool reports both. Two calls that
+//! need the same import are one report with both places.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

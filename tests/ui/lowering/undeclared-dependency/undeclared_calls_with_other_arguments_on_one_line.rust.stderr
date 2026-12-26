@@ -1,155 +1,155 @@
 error[E0599]: the method `pair` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:23:10
+  --> src/main.rs:21:10
    |
-23 |     self.pair(1_u8) + self.pair(true)
+21 |     self.pair(1_u8) + self.pair(true)
    |          ^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Pairer`
-  --> src/main.rs:18:5
+  --> src/main.rs:16:5
    |
-17 | pub trait CanPair<A> {
-18 |     fn pair(&self, first: A) -> u32;
+15 | pub trait CanPair<A> {
+16 |     fn pair(&self, first: A) -> u32;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-19 | }
+17 | }
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: Pairer<&__Context__, _>`
       `__Context__: Pairer<__Context__, _>`
-  --> src/main.rs:16:17
+  --> src/main.rs:14:17
    |
-16 |   #[cgp_component(Pairer)]
+14 |   #[cgp_component(Pairer)]
    |  _----------------^-------
-17 | | pub trait CanPair<A> {
+15 | | pub trait CanPair<A> {
    | |           ---------^
    | |____________________|
    |                      unsatisfied trait bound introduced here
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: use associated function syntax instead
    |
-23 -     self.pair(1_u8) + self.pair(true)
-23 +     __Context__::pair(1_u8) + self.pair(true)
+21 -     self.pair(1_u8) + self.pair(true)
+21 +     __Context__::pair(1_u8) + self.pair(true)
    |
 help: the following trait defines an item `pair`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-21 | #[cgp_fn]: CanPair</* A */>
+19 | #[cgp_fn]: CanPair</* A */>
    |          ++++++++++++++++++
 
 error[E0599]: the method `pair` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:23:28
+  --> src/main.rs:21:28
    |
-23 |     self.pair(1_u8) + self.pair(true)
+21 |     self.pair(1_u8) + self.pair(true)
    |                            ^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Pairer`
-  --> src/main.rs:18:5
+  --> src/main.rs:16:5
    |
-17 | pub trait CanPair<A> {
-18 |     fn pair(&self, first: A) -> u32;
+15 | pub trait CanPair<A> {
+16 |     fn pair(&self, first: A) -> u32;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-19 | }
+17 | }
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: Pairer<&__Context__, _>`
       `__Context__: Pairer<__Context__, _>`
-  --> src/main.rs:16:17
+  --> src/main.rs:14:17
    |
-16 |   #[cgp_component(Pairer)]
+14 |   #[cgp_component(Pairer)]
    |  _----------------^-------
-17 | | pub trait CanPair<A> {
+15 | | pub trait CanPair<A> {
    | |           ---------^
    | |____________________|
    |                      unsatisfied trait bound introduced here
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: use associated function syntax instead
    |
-23 -     self.pair(1_u8) + self.pair(true)
-23 +     self.pair(1_u8) + __Context__::pair(true)
+21 -     self.pair(1_u8) + self.pair(true)
+21 +     self.pair(1_u8) + __Context__::pair(true)
    |
 help: the following trait defines an item `pair`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-21 | #[cgp_fn]: CanPair</* A */>
+19 | #[cgp_fn]: CanPair</* A */>
    |          ++++++++++++++++++
 
 error[E0599]: the method `pair` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:28:10
+  --> src/main.rs:26:10
    |
-28 |     self.pair(1_u8) + self.pair(2_u8)
+26 |     self.pair(1_u8) + self.pair(2_u8)
    |          ^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Pairer`
-  --> src/main.rs:18:5
+  --> src/main.rs:16:5
    |
-17 | pub trait CanPair<A> {
-18 |     fn pair(&self, first: A) -> u32;
+15 | pub trait CanPair<A> {
+16 |     fn pair(&self, first: A) -> u32;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-19 | }
+17 | }
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: Pairer<&__Context__, _>`
       `__Context__: Pairer<__Context__, _>`
-  --> src/main.rs:16:17
+  --> src/main.rs:14:17
    |
-16 |   #[cgp_component(Pairer)]
+14 |   #[cgp_component(Pairer)]
    |  _----------------^-------
-17 | | pub trait CanPair<A> {
+15 | | pub trait CanPair<A> {
    | |           ---------^
    | |____________________|
    |                      unsatisfied trait bound introduced here
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: use associated function syntax instead
    |
-28 -     self.pair(1_u8) + self.pair(2_u8)
-28 +     __Context__::pair(1_u8) + self.pair(2_u8)
+26 -     self.pair(1_u8) + self.pair(2_u8)
+26 +     __Context__::pair(1_u8) + self.pair(2_u8)
    |
 help: the following trait defines an item `pair`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-26 | #[cgp_fn]: CanPair</* A */>
+24 | #[cgp_fn]: CanPair</* A */>
    |          ++++++++++++++++++
 
 error[E0599]: the method `pair` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:28:28
+  --> src/main.rs:26:28
    |
-28 |     self.pair(1_u8) + self.pair(2_u8)
+26 |     self.pair(1_u8) + self.pair(2_u8)
    |                            ^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Pairer`
-  --> src/main.rs:18:5
+  --> src/main.rs:16:5
    |
-17 | pub trait CanPair<A> {
-18 |     fn pair(&self, first: A) -> u32;
+15 | pub trait CanPair<A> {
+16 |     fn pair(&self, first: A) -> u32;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-19 | }
+17 | }
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: Pairer<&__Context__, _>`
       `__Context__: Pairer<__Context__, _>`
-  --> src/main.rs:16:17
+  --> src/main.rs:14:17
    |
-16 |   #[cgp_component(Pairer)]
+14 |   #[cgp_component(Pairer)]
    |  _----------------^-------
-17 | | pub trait CanPair<A> {
+15 | | pub trait CanPair<A> {
    | |           ---------^
    | |____________________|
    |                      unsatisfied trait bound introduced here
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: use associated function syntax instead
    |
-28 -     self.pair(1_u8) + self.pair(2_u8)
-28 +     self.pair(1_u8) + __Context__::pair(2_u8)
+26 -     self.pair(1_u8) + self.pair(2_u8)
+26 +     self.pair(1_u8) + __Context__::pair(2_u8)
    |
 help: the following trait defines an item `pair`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-26 | #[cgp_fn]: CanPair</* A */>
+24 | #[cgp_fn]: CanPair</* A */>
    |          ++++++++++++++++++
 
 error[E0599]: the method `pair` exists for struct `String`, but its trait bounds were not satisfied
-   --> src/main.rs:33:19
+   --> src/main.rs:31:19
     |
- 33 |     String::new().pair(1_u8)
+ 31 |     String::new().pair(1_u8)
     |                   ^^^^ this is an associated function, not a method
     |
    ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/string.rs:357:1
@@ -159,40 +159,40 @@ error[E0599]: the method `pair` exists for struct `String`, but its trait bounds
     |
     = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Pairer`
-   --> src/main.rs:18:5
+   --> src/main.rs:16:5
     |
- 17 | pub trait CanPair<A> {
- 18 |     fn pair(&self, first: A) -> u32;
+ 15 | pub trait CanPair<A> {
+ 16 |     fn pair(&self, first: A) -> u32;
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
- 19 | }
+ 17 | }
     |
 note: the following trait bounds were not satisfied:
       `String: Pairer<String, _>`
       `str: Sized`
-   --> src/main.rs:16:1
+   --> src/main.rs:14:1
     |
- 16 |   #[cgp_component(Pairer)]
+ 14 |   #[cgp_component(Pairer)]
     |  _^^^^^^^^^^^^^^^^^^^^^^^^
- 17 | | pub trait CanPair<A> {
+ 15 | | pub trait CanPair<A> {
     | |           ^^^^^^^^^^
     | |____________________|
     |                      unsatisfied trait bound introduced here
     = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanPair` defines an item `pair`, perhaps you need to implement it
-   --> src/main.rs:17:1
+   --> src/main.rs:15:1
     |
- 17 | pub trait CanPair<A> {
+ 15 | pub trait CanPair<A> {
     | ^^^^^^^^^^^^^^^^^^^^
- 18 |     fn pair(&self, first: A) -> u32;
+ 16 |     fn pair(&self, first: A) -> u32;
     = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
     |
- 33 -     String::new().pair(1_u8)
- 33 +     String::pair(1_u8)
+ 31 -     String::new().pair(1_u8)
+ 31 +     String::pair(1_u8)
     |
 help: consider relaxing the type parameter's implicit `Sized` bound
     |
- 16 | #[cgp_component(Pairer)]: ?Sized
+ 14 | #[cgp_component(Pairer)]: ?Sized
     |                         ++++++++
 
 For more information about this error, try `rustc --explain E0599`.

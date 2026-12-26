@@ -239,3 +239,49 @@ fn a_fuller_late_repeat_keeps_the_carets_merged_before_it() {
         assert_eq!(carets, [span(SHAPE), span(FROM_TAG), span(CIRCLE)]);
     });
 }
+
+/// The headline of a class of the tool's own.
+const CLASS: &str = "[CGP-E030] the trait `CanPair` is used but not declared as a dependency";
+
+/// `diag` with one help.
+fn with_help(mut diag: DiagInner, help: &str) -> DiagInner {
+    diag.children.push(rustc_errors::Subdiag {
+        level: rustc_errors::Sublevel::Help,
+        messages: vec![(
+            DiagMessage::from(help.to_owned()),
+            rustc_errors::Style::NoStyle,
+        )],
+        span: MultiSpan::new(),
+    });
+    diag
+}
+
+// Concern: the headline of a class leaves out what its help names, so two mistakes on one line
+//   share it, and merging them would lose the fix of the second.
+// Handled: errors with such a headline are merged only with equal texts below it. rustc's own
+//   headline states the whole requirement, so its repeats are merged whatever their notes are.
+// Property: two errors on one line with one message are merged, apart from two with the code of an
+//   error class and other notes or helps.
+#[test]
+fn two_errors_of_a_class_are_merged_only_when_they_say_the_same() {
+    let (u8_help, bool_help) = ("`#[uses(CanPair<u8>)]`", "`#[uses(CanPair<bool>)]`");
+    let step = "[CGP-E110] `App` is missing a field";
+    with_source(SOURCE, |map, span| {
+        for (message, first, second, left) in [
+            (CLASS, u8_help, u8_help, 1),
+            (CLASS, u8_help, bool_help, 2),
+            (MESSAGE, u8_help, bool_help, 1),
+            (step, u8_help, bool_help, 1),
+        ] {
+            let diags = vec![
+                with_help(error(Some(E0277), message, span(SHAPE)), first),
+                with_help(error(Some(E0277), message, span(CIRCLE)), second),
+            ];
+            let merged = merge_repeats(diags, map);
+            assert_eq!(merged.len(), left, "{message}: {first}, {second}");
+        }
+        let bare = error(Some(E0277), CLASS, span(SHAPE));
+        let helped = with_help(error(Some(E0277), CLASS, span(CIRCLE)), u8_help);
+        assert_eq!(merge_repeats(vec![bare, helped], map).len(), 2);
+    });
+}

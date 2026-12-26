@@ -363,6 +363,7 @@ version = "0.2.0"
 dependencies = [
  "cargo-cgp-buffer",
  "cargo-cgp-cause",
+ "cargo-cgp-coded-header",
  "cargo-cgp-diagnosis-plan",
  "cargo-cgp-explain-footer",
  "cargo-cgp-fields",
