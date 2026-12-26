@@ -125,7 +125,7 @@ pub fn is_cgp_impl_sibling(
     }
     match Self::code(diag) {
         Some(425 | 186 | 207) => true,
-        Some(308) => Self::has_message(diag, |text| text.contains(CGP_IMPL_CONTEXT_PARAM)),
+        Some(308) => Self::has_message(diag, &|text| text.contains(CGP_IMPL_CONTEXT_PARAM)),
         _ => false,
     }
 }

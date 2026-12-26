@@ -32,7 +32,7 @@ impl DiagnosticReader {
 #[cgp_impl(ReadDiagInner)]
 #[use_type(HasDiagnosticType.{Diagnostic = DiagInner})]
 impl MessageSearcher {
-    fn has_message(diag: &Diagnostic, accepts: fn(&str) -> bool) -> bool {
+    fn has_message(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
         let in_messages = |messages: &[(DiagMessage, Style)]| {
             messages
                 .iter()
@@ -45,7 +45,7 @@ impl MessageSearcher {
                 .any(|child| in_messages(&child.messages))
     }
 
-    fn has_text(diag: &Diagnostic, accepts: fn(&str) -> bool) -> bool {
+    fn has_text(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
         diag_mentions(diag, accepts)
     }
 }

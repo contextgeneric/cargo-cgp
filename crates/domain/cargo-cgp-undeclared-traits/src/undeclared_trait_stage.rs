@@ -56,7 +56,7 @@ where
 pub fn failing_receiver(diag: &Diagnostic) -> Option<&str> {
     match Self::main_message(diag).filter(|message| is_method_bounds_text(message)) {
         Some(message) => bounded_receiver_in_text(message),
-        None if Self::has_text(diag, is_unbounded_type_param_item_text) => {
+        None if Self::has_text(diag, &is_unbounded_type_param_item_text) => {
             Self::argument(diag, "ty")
         }
         None => None,

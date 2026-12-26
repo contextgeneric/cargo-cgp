@@ -120,7 +120,7 @@ pub fn mentions_hasfield_impls(diag: &DiagInner) -> bool {
 /// Whether any plain-string message of `diag`, its main message, a child's, or a span label,
 /// satisfies `pred`. Used to recognize a diagnostic whose *main* message is a Fluent (non-`Str`)
 /// message but whose help or label carries the signal as plain text.
-pub fn diag_mentions(diag: &DiagInner, pred: fn(&str) -> bool) -> bool {
+pub fn diag_mentions(diag: &DiagInner, pred: &dyn Fn(&str) -> bool) -> bool {
     let in_messages = |messages: &[(DiagMessage, Style)]| {
         messages
             .iter()

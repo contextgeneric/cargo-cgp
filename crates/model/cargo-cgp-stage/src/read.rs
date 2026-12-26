@@ -24,11 +24,11 @@ pub trait CanReadDiagnostic {
 #[use_type(HasDiagnosticType.Diagnostic)]
 pub trait CanSearchMessages {
     /// Whether `accepts` holds for a plain-string message of the diagnostic or of a child.
-    fn has_message(diag: &Diagnostic, accepts: fn(&str) -> bool) -> bool;
+    fn has_message(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool;
 
     /// Whether `accepts` holds for a plain-string message or span label of the diagnostic or of a
     /// child.
-    fn has_text(diag: &Diagnostic, accepts: fn(&str) -> bool) -> bool;
+    fn has_text(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool;
 }
 
 /// Reading a diagnostic's spans beyond its caret.
