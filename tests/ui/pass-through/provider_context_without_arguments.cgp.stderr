@@ -1,0 +1,17 @@
+error[E0107]: missing generics for struct `Holder`
+  --> src/main.rs:22:18
+   |
+22 | impl Greeter for Holder {
+   |                  ^^^^^^ expected 1 generic argument
+   |
+note: struct defined here, with 1 generic parameter: `T`
+  --> src/main.rs:12:12
+   |
+12 | pub struct Holder<T>(pub T);
+   |            ^^^^^^ -
+help: add missing generic argument
+   |
+22 | impl<T> Greeter for Holder<T> {
+   |     +++                   +++
+
+For more information about this error, try `rustc --explain E0107`.

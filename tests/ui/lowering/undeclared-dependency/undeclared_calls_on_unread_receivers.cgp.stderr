@@ -199,8 +199,8 @@ note: `CanGreet` defines an item `greet`, perhaps you need to implement it
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
    |
-55 - #[cgp_impl(new GreetParts)]
-55 + str::greet()
+59 -         self.name().greet() + Some(self).greet()
+59 +         str::greet().name().greet() + Some(self).greet()
    |
 
 error[E0599]: the method `greet` exists for enum `Option<&__Context__>`, but its trait bounds were not satisfied

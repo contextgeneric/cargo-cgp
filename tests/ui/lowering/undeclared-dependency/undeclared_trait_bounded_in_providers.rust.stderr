@@ -26,8 +26,8 @@ note: the following trait bounds were not satisfied:
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
    |
-25 - #[cgp_impl(new GreetBoth)]
-25 + __Context__::greet()
+31 -         guest.greet() + self.greet()
+31 +         guest.greet() + __Context__::greet().greet()
    |
 help: the following trait defines an item `greet`, perhaps you need to restrict type parameter `__Context__` with it:
    |

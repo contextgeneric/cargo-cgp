@@ -50,8 +50,8 @@ note: the following trait bounds were not satisfied:
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
    |
-33 - #[provider_impl(new CountGreets)]
-33 + Context::greet()
+36 -         self.greet()
+36 +         Context::greet().greet()
    |
 help: the following trait defines an item `greet`, perhaps you need to restrict type parameter `Context` with it:
    |

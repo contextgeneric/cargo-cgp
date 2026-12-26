@@ -113,16 +113,21 @@ help: use the type parameter `__Context__` in the `GreetNever` type and use it i
    |                              +++++++++++++
 
 error[E0308]: mismatched types
-  --> src/main.rs:57:5
+  --> src/main.rs:61:26
    |
 57 |     #[cgp_impl(new GreetTwice<Inner>)]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&Inner`, found `&__Context__`
+   |     ----------------------------------
+   |     |
+   |     found type parameter
+   |     in this attribute macro expansion
 58 |     #[use_provider(Inner: Greets)]
 59 |     impl<Inner> GreetProvider {
    |          ----- expected type parameter
 60 |         fn greet(&self) -> bool {
 61 |             Inner::greet(self) && Inner::greet(self)
-   |             ------------ arguments to this function are incorrect
+   |             ------------ ^^^^ expected `&Inner`, found `&__Context__`
+   |             |
+   |             arguments to this function are incorrect
    |
    = note: expected reference `&Inner`
               found reference `&__Context__`
@@ -137,16 +142,21 @@ note: method defined here
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0308]: mismatched types
-  --> src/main.rs:57:5
+  --> src/main.rs:61:48
    |
 57 |     #[cgp_impl(new GreetTwice<Inner>)]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&Inner`, found `&__Context__`
+   |     ----------------------------------
+   |     |
+   |     found type parameter
+   |     in this attribute macro expansion
 58 |     #[use_provider(Inner: Greets)]
 59 |     impl<Inner> GreetProvider {
    |          ----- expected type parameter
 60 |         fn greet(&self) -> bool {
 61 |             Inner::greet(self) && Inner::greet(self)
-   |                                   ------------ arguments to this function are incorrect
+   |                                   ------------ ^^^^ expected `&Inner`, found `&__Context__`
+   |                                   |
+   |                                   arguments to this function are incorrect
    |
    = note: expected reference `&Inner`
               found reference `&__Context__`
