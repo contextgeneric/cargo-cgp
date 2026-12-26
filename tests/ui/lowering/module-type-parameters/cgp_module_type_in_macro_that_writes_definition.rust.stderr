@@ -1,0 +1,27 @@
+error[E0284]: type annotations needed
+  --> src/main.rs:34:25
+   |
+29 | macro_rules! leaving {
+...
+34 |             let _slot = Slot::Outside;
+   |                         ^^^^ cannot infer type
+...
+39 | leaving!(leave);
+   | --------------- in this macro invocation
+   |
+   = note: cannot satisfy `<_ as HasUnitType>::Unit == _`
+
+error[E0284]: type annotations needed
+  --> src/main.rs:46:25
+   |
+41 | macro_rules! leaving_type {
+...
+46 |             let _slot = $slot::Outside;
+   |                         ^^^^^ cannot infer type
+...
+51 | leaving_type!(Slot);
+   | ------------------- in this macro invocation
+   |
+   = note: cannot satisfy `<_ as HasUnitType>::Unit == _`
+
+For more information about this error, try `rustc --explain E0284`.

@@ -41,7 +41,7 @@ impl<'tcx> AliasUseFinder {
                 .map(LocalDefId::to_def_id)
                 .filter(|&parent| tcx.def_kind(parent) == DefKind::Impl { of_trait: true }),
             contexts_around: contexts_around(tcx, tcx.opt_parent(alias)?, function, impl_did),
-            macro_call: macro_call_around(tcx, name),
+            macro_call: macro_call_around(tcx, function, name),
         })
     }
 }
@@ -146,11 +146,14 @@ fn written_context(tcx: TyCtxt<'_>, ty: &Ty<'_>) -> Option<String> {
 }
 
 /// The name of the innermost function-like macro whose call holds `place`, or whose own text does.
-fn macro_call_around(tcx: TyCtxt<'_>, place: Span) -> Option<String> {
+/// Only a call in the body of `function` counts, and not one that writes the whole function.
+fn macro_call_around(tcx: TyCtxt<'_>, function: LocalDefId, place: Span) -> Option<String> {
+    let body = tcx.hir_body_owned_by(function).value.span;
     let calls = local_body_exprs(tcx)
         .flat_map(|expr| expr.span.macro_backtrace())
         .filter(|call| call.call_site.contains(place))
-        .chain(place.macro_backtrace());
+        .chain(place.macro_backtrace())
+        .filter(|call| body.contains(call.call_site));
     let of_function = calls.filter_map(|call| Some((function_like(&call)?, call.call_site)));
     let innermost = of_function.min_by_key(|(_, site)| site.hi() - site.lo());
     innermost.map(|(name, _)| name)

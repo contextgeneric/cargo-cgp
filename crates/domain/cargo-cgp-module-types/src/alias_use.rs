@@ -23,7 +23,8 @@ pub mod alias_use_types {
         /// give the context reads as `Self`.
         pub contexts_around: Vec<String>,
         /// The function-like macro whose call the path stands in, without its path and the `!`,
-        /// such as `matches`. The innermost one when several calls hold the path.
+        /// such as `matches`. The innermost one when several calls hold the path. A call that
+        /// writes the whole function does not count.
         pub macro_call: Option<String>,
     }
 }

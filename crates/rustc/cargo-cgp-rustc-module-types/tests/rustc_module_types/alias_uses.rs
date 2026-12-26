@@ -151,6 +151,32 @@ fn a_name_that_a_macro_takes_is_found_at_its_path() {
     });
 }
 
+// Concern: a macro of the program can write a whole definition, whose body CGP's macros still
+//   rewrite, so its call did not keep the context away.
+// Handled: only a call inside the body counts, also in a body that a macro writes.
+#[test]
+fn a_macro_that_writes_the_function_is_not_named() {
+    for (body, macro_call) in [
+        ("{ let slot = Slot::Outside; }", None),
+        (
+            "{ assert!(matches!(slot, Slot::Outside)); }",
+            Some("matches"),
+        ),
+    ] {
+        check(
+            &format!(
+                "macro_rules! running {{ ($run:ident) => {{
+                    #[cgp_fn]
+                    pub fn $run(&self, slot: &Slot<Self>) {body}
+                }} }}
+                running!(run);"
+            ),
+            &["Self"],
+            macro_call,
+        );
+    }
+}
+
 // Property: a name with arguments of its own, one in a signature, and one that is no alias are no
 //   use.
 #[test]
