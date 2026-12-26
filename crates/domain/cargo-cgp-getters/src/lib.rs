@@ -20,4 +20,4 @@ pub use getter_copy::{
 };
 pub use getter_copy_decision::ClassifyGetterReturnsNonCopy;
 pub use getter_copy_stage::GetterReturnsNonCopyStage;
-pub use signals::is_copy_bound_text;
+pub use signals::{is_copy_bound_text, is_copy_value_note_text};

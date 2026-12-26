@@ -4,20 +4,22 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_stage::{
-    CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf, Stage,
-    StageComponent,
+    CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
+    Stage, StageComponent,
 };
 use cgp::prelude::*;
 
-use crate::{ClassifyGetterReturnsNonCopy, GetterReturnsNonCopy, is_copy_bound_text};
+use crate::{
+    ClassifyGetterReturnsNonCopy, GetterReturnsNonCopy, is_copy_bound_text, is_copy_value_note_text,
+};
 
 /// Rewords the `E0277` of a getter macro's `copy_value` call on a getter's owned return. The
 /// return's type is not `Copy`. rustc names only the type, at the attribute, with a note on
-/// `copy_value`'s bound. The reshape `[CGP-E071]` names the getter and keeps the caret. Gated to
-/// an unmet `Copy` bound's message, so the crate's bodies are walked only for one.
-/// [`ClassifyGetterReturnsNonCopy`] confirms it structurally.
+/// `copy_value`'s bound. The reshape `[CGP-E071]` names the getter and keeps the caret. Gated to an
+/// unmet `Copy` bound's message with a note on a function `copy_value`, so the crate's bodies are
+/// walked only for one. [`ClassifyGetterReturnsNonCopy`] confirms it structurally.
 #[cgp_impl(new GetterReturnsNonCopyStage)]
-#[uses(CanReadDiagnostic, CanPlanClass<GetterReturnsNonCopy>)]
+#[uses(CanReadDiagnostic, CanSearchMessages, CanPlanClass<GetterReturnsNonCopy>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
 where
@@ -30,6 +32,7 @@ where
     fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         if Self::code(diag) != Some(277)
             || !Self::main_message(diag).is_some_and(is_copy_bound_text)
+            || !Self::has_message(diag, &is_copy_value_note_text)
         {
             return None;
         }

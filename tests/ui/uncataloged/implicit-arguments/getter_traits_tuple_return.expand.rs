@@ -1,12 +1,11 @@
 #![feature(prelude_import)]
 //! Owned getters that return a tuple with a `String` in it.
 //!
-//! rustc's message for a tuple ends in "is not satisfied in `(String, u8)`", which the tool does
-//! not take for a getter's error. So `HasPair` keeps rustc's error. Beside the owned `name` of
-//! `HasPairAndName`, the `[CGP-E071]` names both getters, and rustc's error on the tuple stays too.
+//! rustc's message for a tuple ends in "is not satisfied in `(String, u8)`". The tool names the
+//! getter in a `[CGP-E071]`, whose help returns the tuple by reference. `HasPairAndName` also has
+//! the owned `name`, and rustc's two errors on it become one `[CGP-E071]` that names both getters.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

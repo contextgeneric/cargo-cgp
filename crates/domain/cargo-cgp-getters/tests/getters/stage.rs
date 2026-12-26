@@ -9,7 +9,8 @@ use cargo_cgp_getters::{GetterReturnsNonCopyStage, PlanGetterReturnsNonCopy};
 use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage as _, DiagnosticReader, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
-    FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, StageComponent,
+    FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, MessageSearcher,
+    MessageSearcherComponent, StageComponent,
 };
 use cgp::prelude::*;
 
@@ -20,11 +21,14 @@ use crate::getters::getter_cx::{CARET, ProgramCx, copied};
 struct TestDiag {
     code: Option<u32>,
     message: Option<&'static str>,
+    note: &'static str,
     caret: Option<&'static str>,
 }
 
 /// Reads a [`TestDiag`].
-#[cgp_impl(new ReadTestDiag)]
+struct ReadTestDiag;
+
+#[cgp_impl(ReadTestDiag)]
 #[use_type(HasDiagnosticType.{Diagnostic = TestDiag}, HasSpanType.{Span = &'static str})]
 impl DiagnosticReader {
     fn code(diag: &Diagnostic) -> Option<u32> {
@@ -37,6 +41,18 @@ impl DiagnosticReader {
 
     fn primary_span(diag: &Diagnostic) -> Option<Span> {
         diag.caret
+    }
+}
+
+#[cgp_impl(ReadTestDiag)]
+#[use_type(HasDiagnosticType.{Diagnostic = TestDiag})]
+impl MessageSearcher {
+    fn has_message(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
+        diag.message.is_some_and(accepts) || accepts(diag.note)
+    }
+
+    fn has_text(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
+        diag.message.is_some_and(accepts) || accepts(diag.note)
     }
 }
 
@@ -62,7 +78,7 @@ delegate_components! {
     TestEmitter {
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
         SpanTypeProviderComponent: UseType<&'static str>,
-        DiagnosticReaderComponent: ReadTestDiag,
+        [DiagnosticReaderComponent, MessageSearcherComponent]: ReadTestDiag,
         FactCxBuilderComponent: CountProgramCx,
         StageComponent: GetterReturnsNonCopyStage,
         ClassPlannerComponent: PlanGetterReturnsNonCopy,
@@ -84,6 +100,7 @@ fn emitter(return_ty: &'static str) -> TestEmitter {
 const NOT_COPY: TestDiag = TestDiag {
     code: Some(277),
     message: Some("the trait bound `String: Copy` is not satisfied"),
+    note: "required by a bound in `copy_value`",
     caret: Some(CARET),
 };
 
@@ -106,8 +123,8 @@ fn an_owned_return_is_reshaped() {
     assert!(emitter("u8").run_stage(Some(()), &NOT_COPY).is_none());
 }
 
-// Property: a diagnostic without the code, the message, a caret, or a handle is left, and no fact
-//   is asked about it.
+// Property: a diagnostic without the code, the message, the note, a caret, or a handle is left, and
+//   no fact is asked about it.
 // Concern: the search for the getters walks every body of the crate.
 // Handled: the stage builds the fact context after its gate.
 #[test]
@@ -120,6 +137,8 @@ fn a_failure_outside_the_gate_asks_no_fact() {
     message.message = Some("the trait bound `String: Clone` is not satisfied");
     let mut no_message = NOT_COPY;
     no_message.message = None;
+    let mut note = NOT_COPY;
+    note.note = "required by a bound in `Limits`";
     let mut no_caret = NOT_COPY;
     no_caret.caret = None;
     for (handle, diag) in [
@@ -128,6 +147,7 @@ fn a_failure_outside_the_gate_asks_no_fact() {
         (Some(()), no_code),
         (Some(()), message),
         (Some(()), no_message),
+        (Some(()), note),
         (Some(()), no_caret),
     ] {
         let mut emitter = emitter("String");
