@@ -8,6 +8,7 @@ use std::collections::HashMap;
 
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_rewrite::ComponentTraitNames;
+use cargo_cgp_rustc_components::provider_blanket_marker;
 use cargo_cgp_rustc_handle::is_cgp_item;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
@@ -29,12 +30,24 @@ pub fn build_name_map_from_tls() -> HashMap<String, ComponentTraitNames> {
 /// by inverting the `IsProviderFor` supertrait and consumer-blanket-impl links across every
 /// trait in scope. Returns an empty map when no trait carries a genuine `cgp-component`
 /// `IsProviderFor` supertrait: the case for any compilation that does not use CGP.
+///
+/// Postcondition: a marker that several traits have in that supertrait stands for the one with the
+/// delegation blanket impl of a provider trait, or else for one that is the same on every run.
 pub fn build_component_name_map(tcx: TyCtxt<'_>) -> HashMap<String, ComponentTraitNames> {
     let all_traits: Vec<DefId> = tcx.all_traits_including_private().collect();
 
     let providers = provider_names(tcx, &all_traits);
     let consumers = consumer_names(tcx, &all_traits, &providers);
 
+    // The last trait of a marker names it. The hash of a path orders the others, since the order of
+    // the hash map differs between runs.
+    let mut providers: Vec<_> = providers.into_iter().collect();
+    providers.sort_by_key(|(provider_did, _)| {
+        (
+            provider_blanket_marker(tcx, *provider_did).is_some(),
+            tcx.def_path_hash(*provider_did),
+        )
+    });
     providers
         .into_iter()
         .map(|(provider_did, (component, provider))| {

@@ -110,6 +110,45 @@ fn a_trait_counts_by_the_supertrait_of_cgp() {
     );
 }
 
+// Concern: a program's own trait can have `IsProviderFor` of a component's marker as its
+//   supertrait, and the two traits come from a hash map, whose order differs between two of them.
+// Handled: the provider trait of `#[cgp_component]` names the marker, wherever the other stands.
+#[test]
+fn a_provider_trait_comes_before_another_trait_over_its_marker() {
+    let component = "
+        #[cgp_component(Greeter)]
+        pub trait CanGreet { fn greet(&self); }
+    ";
+    let own = "
+        pub trait Audited<Context, T>:
+            cgp::core::component::IsProviderFor<GreeterComponent, Context, T> {}
+    ";
+    for items in [format!("{component}{own}"), format!("{own}{component}")] {
+        for _ in 0..8 {
+            assert_eq!(
+                names_of(&items, &["GreeterComponent"]),
+                [names("CanGreet", "Greeter", 0)],
+                "{items}",
+            );
+        }
+    }
+}
+
+// Property: of two traits over a marker without a provider trait, the same one names it each time.
+#[test]
+fn traits_over_a_marker_alone_give_one_name() {
+    let items = "
+        pub struct LoneComponent;
+        pub trait First<Context>: cgp::core::component::IsProviderFor<LoneComponent, Context> {}
+        pub trait Second<Context>: cgp::core::component::IsProviderFor<LoneComponent, Context> {}
+    ";
+    let first = names_of(items, &["LoneComponent"]);
+    assert!(first[0].is_some());
+    for _ in 0..8 {
+        assert_eq!(names_of(items, &["LoneComponent"]), first);
+    }
+}
+
 // Property: on a thread where no compiler runs, the list is empty.
 #[test]
 fn no_compiler_gives_no_names() {

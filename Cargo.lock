@@ -1139,6 +1139,7 @@ version = "0.2.0"
 dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-rewrite",
+ "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
 ]
