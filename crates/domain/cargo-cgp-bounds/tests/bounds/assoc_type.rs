@@ -3,7 +3,6 @@
 use cargo_cgp_bounds::{
     AssocTypeMismatch, CanNameAssocTypeMismatch as _, DispatchMismatchOwner, DispatchedOwner,
 };
-use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::ProjectionMismatch;
 
 use super::fact_cx::TestTy::{self, Key, Named};
@@ -55,18 +54,6 @@ fn cause() -> AssocTypeMismatch {
     }
 }
 
-/// The cause that `cx` names for `mismatch` in a failure about `App`.
-fn found(
-    cx: &TestFactCx,
-    mismatch: &ProjectionMismatch<TestFactCx>,
-    parent: Option<TestBound>,
-) -> Option<AssocTypeMismatch> {
-    match cx.assoc_type_mismatch(mismatch, Named("App"), parent) {
-        Claim::Take(cause) => Some(cause),
-        Claim::Drop => None,
-    }
-}
-
 // Property: the cause names the owner, the type that it gives, and the required one. The key that
 //   chooses the type goes with it, by its declared name, exactly where the trait has one.
 #[test]
@@ -74,14 +61,14 @@ fn a_mismatch_names_both_types_and_the_key() {
     let mut cx = program();
     let mismatch = requiring(Named("AppError"));
     let parent = Some(bound(Named("LoadOrFail"), "Loader"));
-    assert_eq!(found(&cx, &mismatch, parent), Some(cause()));
-    assert_eq!(found(&cx, &mismatch, None), Some(cause()));
+    assert_eq!(cx.assoc_type_mismatch(&mismatch, parent), cause());
+    assert_eq!(cx.assoc_type_mismatch(&mismatch, None), cause());
     cx.abstract_types.clear();
     let ordinary = AssocTypeMismatch {
         component: None,
         ..cause()
     };
-    assert_eq!(found(&cx, &mismatch, parent), Some(ordinary));
+    assert_eq!(cx.assoc_type_mismatch(&mismatch, parent), ordinary);
 }
 
 // Property: a required type that names another associated type keeps that form, with the type that
@@ -91,17 +78,18 @@ fn a_required_type_has_its_resolved_form_beside_it() {
     let form = "Tx<<App as HasDbType>::Db>";
     let mut cx = program();
     cx.settled.push((Named(form), Named("Tx<Postgres>")));
-    let expected = |normalized: Option<&str>| {
-        Some(AssocTypeMismatch {
-            expected: form.to_owned(),
-            expected_normalized: normalized.map(str::to_owned),
-            ..cause()
-        })
+    let expected = |normalized: Option<&str>| AssocTypeMismatch {
+        expected: form.to_owned(),
+        expected_normalized: normalized.map(str::to_owned),
+        ..cause()
     };
     let mismatch = requiring(Named(form));
-    assert_eq!(found(&cx, &mismatch, None), expected(Some("Tx<Postgres>")));
+    assert_eq!(
+        cx.assoc_type_mismatch(&mismatch, None),
+        expected(Some("Tx<Postgres>"))
+    );
     cx.open.push(Named(form));
-    assert_eq!(found(&cx, &mismatch, None), expected(None));
+    assert_eq!(cx.assoc_type_mismatch(&mismatch, None), expected(None));
 }
 
 // Property: a type of the owner that the program does not settle reads as `_`.
@@ -114,7 +102,7 @@ fn an_unsettled_type_reads_as_unknown() {
         ..cause()
     };
     let mismatch = requiring(Named("AppError"));
-    assert_eq!(found(&cx, &mismatch, None), Some(unknown));
+    assert_eq!(cx.assoc_type_mismatch(&mismatch, None), unknown);
 }
 
 // Property: below a step of a dispatch, the cause names what gives the variant's type with the
@@ -137,31 +125,34 @@ fn a_dispatched_variant_names_what_gives_its_type() {
         ..cause()
     };
     let step = bound(Named("Item"), "SummarizeStep");
-    assert_eq!(found(&cx, &mismatch, Some(step)), Some(dispatched));
+    assert_eq!(cx.assoc_type_mismatch(&mismatch, Some(step)), dispatched);
     let other = bound(Named("Item"), "Summarizer");
-    assert_eq!(found(&cx, &mismatch, Some(other)), Some(cause()));
+    assert_eq!(cx.assoc_type_mismatch(&mismatch, Some(other)), cause());
 }
 
-// Concern: the `Delegate` of a lookup in a provider's own table can differ from the required one
-//   only because the lookup was tried in the wrong table.
-// Handled: a mismatch on a lookup that is a dead-end has no cause, and any other lookup has one.
+// Concern: an entry in a provider's own table looks like a lookup that the routing tried in the
+//   wrong table, and that is no cause.
+// Handled: only an impl whose trait bounds all hold gives a mismatch, so the entry is there, and
+//   each table is named alike.
 #[test]
-fn a_dead_end_lookup_has_no_cause() {
-    let mut cx = program();
-    cx.dead_ends.push(Named("GreetHello"));
-    let on = |table| ProjectionMismatch::<TestFactCx> {
-        trait_ref: bound(table, "DelegateComponent"),
-        trait_did: "DelegateComponent",
-        owner: table,
-        assoc_did: "Delegate",
-        ..requiring(Named("AppError"))
-    };
-    assert_eq!(found(&cx, &on(Named("GreetHello")), None), None);
-    let delegate = AssocTypeMismatch {
-        assoc: "Delegate".to_owned(),
-        trait_name: "DelegateComponent".to_owned(),
-        component: None,
-        ..cause()
-    };
-    assert_eq!(found(&cx, &on(Named("App")), None), Some(delegate));
+fn an_entry_of_any_table_can_be_another_provider() {
+    let cx = program();
+    for (table, name) in [(Named("GreetHello"), "GreetHello"), (Named("App"), "App")] {
+        let entry = ProjectionMismatch::<TestFactCx> {
+            trait_ref: bound(table, "DelegateComponent"),
+            trait_did: "DelegateComponent",
+            owner: table,
+            assoc_did: "Delegate",
+            ..requiring(Named("AppError"))
+        };
+        let expected = AssocTypeMismatch {
+            assoc: "Delegate".to_owned(),
+            trait_name: "DelegateComponent".to_owned(),
+            owner: name.to_owned(),
+            component: None,
+            ..cause()
+        };
+        let parent = Some(bound(table, "Greeter"));
+        assert_eq!(cx.assoc_type_mismatch(&entry, parent), expected);
+    }
 }

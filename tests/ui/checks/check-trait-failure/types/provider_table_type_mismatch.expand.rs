@@ -3,11 +3,10 @@
 //!
 //! `SignWith` requires that its own table map `NamerComponent` to `NameAda`, and the table maps it
 //! to `NameBob`. `Letter` uses the provider as an inner one, `Memo` checks it through
-//! `#[check_providers]`, and `Note` is called without a check. The output must name both providers
-//! for each.
+//! `#[check_providers]`, and `Note` is called without a check. The output names both providers for
+//! each.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

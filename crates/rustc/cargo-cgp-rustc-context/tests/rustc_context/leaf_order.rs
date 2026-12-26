@@ -73,12 +73,16 @@ fn an_entry_of_another_provider_is_no_missing_entry() {
     check_mismatch(entry, "Delegate", "u8", is_missing);
 }
 
-// Property: a mismatch on a lookup that is a dead-end has no cause. A lookup off the context is one
-//   where no obligation is above it.
+// Property: an entry in the table of a provider with an impl of its own is a mismatch too, though a
+//   lookup of it that failed would be a dead-end.
 #[test]
-fn a_mismatch_on_a_dead_end_has_no_cause() {
-    let entry = Unmet::bound("DelegateComponent", "Table, ShowerComponent");
-    assert_eq!(cause_of(SHOP, entry.giving("Delegate", "u8")), None);
+fn an_entry_in_the_table_of_a_provider_is_a_mismatch() {
+    let entry = Unmet::bound("DelegateComponent", "ShowText, ShowerComponent")
+        .below("Shower", "ShowText, App, String, String");
+    let found = cause_of(SHOP, entry.giving("Delegate", "u8"));
+    let is_mismatch =
+        matches!(&found, Some(Leaf::AssocTypeMismatch(cause)) if cause.assoc == "Delegate");
+    assert!(is_mismatch, "{found:?}");
 }
 
 // Property: a key that a namespace gives another provider than required is a mismatch, and no

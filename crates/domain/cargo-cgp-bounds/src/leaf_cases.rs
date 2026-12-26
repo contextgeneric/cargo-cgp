@@ -10,7 +10,7 @@ use cgp::prelude::*;
 use crate::{BoundLeaf, CanNameAssocTypeMismatch, CanNameOrdinaryBound};
 
 /// Takes the mismatch of an associated type, and leaves one on `HasField`, whose `Value` is the
-/// type of a field. A mismatch on a lookup that is a dead-end is dropped.
+/// type of a field.
 ///
 /// The requirement holds but for that type, so this case comes before those that say why a
 /// requirement does not hold. The read of a field by value has a case of its own, which comes
@@ -30,7 +30,7 @@ where
     fn classify_leaf_case(
         &self,
         bound: TraitRef,
-        context: Ty,
+        _context: Ty,
         parent: Option<TraitRef>,
         mismatch: Option<&ProjectionMismatch>,
     ) -> Option<Claim<Leaf>> {
@@ -38,8 +38,8 @@ where
         if self.field_bound(bound).is_some() {
             return None;
         }
-        let claim = self.assoc_type_mismatch(mismatch, context, parent);
-        Some(claim.map(|cause| BoundLeaf::AssocTypeMismatch(cause).upcast(PhantomData::<Leaf>)))
+        let cause = BoundLeaf::AssocTypeMismatch(self.assoc_type_mismatch(mismatch, parent));
+        Some(Claim::Take(cause.upcast(PhantomData::<Leaf>)))
     }
 }
 

@@ -2,9 +2,8 @@
 //! A provider that pins what a table maps a key to, where the table maps it to another provider.
 //!
 //! `GreetPolitely` requires that `App` wire `NamerComponent` to `NameAda`, and `App` wires it to
-//! `NameBob`. The tool names both providers. `SignWith` requires the same of its own table, which
-//! holds `NameBob` too. The tool leaves that error to rustc, because it takes a lookup below a
-//! provider that has an impl of its own for a dead end.
+//! `NameBob`. `SignWith` requires the same of its own table, which holds `NameBob` too. The tool
+//! names both providers for each, and the type whose table holds the entry.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.

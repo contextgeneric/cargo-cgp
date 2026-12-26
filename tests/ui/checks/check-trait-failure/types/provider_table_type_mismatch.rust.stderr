@@ -1,108 +1,108 @@
 error[E0271]: type mismatch resolving `<SignWith<Polite> as DelegateComponent<NamerComponent>>::Delegate == NameAda`
-  --> src/main.rs:93:9
+  --> src/main.rs:92:9
    |
-93 |         SignerComponent,
+92 |         SignerComponent,
    |         ^^^^^^^^^^^^^^^ type mismatch resolving `<SignWith<Polite> as DelegateComponent<NamerComponent>>::Delegate == NameAda`
    |
 note: expected this to be `NameAda`
-  --> src/main.rs:53:25
+  --> src/main.rs:52:25
    |
-53 |         NamerComponent: NameBob,
+52 |         NamerComponent: NameBob,
    |                         ^^^^^^^
 note: required for `SignWith<Polite>` to implement `IsProviderFor<SignerComponent, Letter>`
-  --> src/main.rs:41:1
+  --> src/main.rs:40:1
    |
-41 | #[cgp_impl(new SignWith<Tone>)]
+40 | #[cgp_impl(new SignWith<Tone>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ...
-44 |     SignWith<Tone>: DelegateComponent<NamerComponent, Delegate = NameAda>,
+43 |     SignWith<Tone>: DelegateComponent<NamerComponent, Delegate = NameAda>,
    |                                                       ------------------ unsatisfied trait bound introduced here
    = note: 1 redundant requirement hidden
    = note: required for `SignTwice<SignWith<Polite>>` to implement `IsProviderFor<SignerComponent, Letter>`
    = note: required for `Letter` to implement `CanUseComponent<SignerComponent>`
 note: required by a bound in `__CheckLetter`
-  --> src/main.rs:91:1
+  --> src/main.rs:90:1
    |
-91 | / check_components! {
-92 | |     Letter {
-93 | |         SignerComponent,
-94 | |     }
-95 | | }
+90 | / check_components! {
+91 | |     Letter {
+92 | |         SignerComponent,
+93 | |     }
+94 | | }
    | |_^ required by this bound in `__CheckLetter`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0271]: type mismatch resolving `<SignWith<Polite> as DelegateComponent<NamerComponent>>::Delegate == NameAda`
-   --> src/main.rs:98:23
+   --> src/main.rs:97:23
     |
- 98 |     #[check_providers(SignWith<Polite>)]
+ 97 |     #[check_providers(SignWith<Polite>)]
     |                       ^^^^^^^^^^^^^^^^ type mismatch resolving `<SignWith<Polite> as DelegateComponent<NamerComponent>>::Delegate == NameAda`
     |
 note: expected this to be `NameAda`
-   --> src/main.rs:53:25
+   --> src/main.rs:52:25
     |
- 53 |         NamerComponent: NameBob,
+ 52 |         NamerComponent: NameBob,
     |                         ^^^^^^^
 note: required for `SignWith<Polite>` to implement `IsProviderFor<SignerComponent, Memo>`
-   --> src/main.rs:41:1
+   --> src/main.rs:40:1
     |
- 41 | #[cgp_impl(new SignWith<Tone>)]
+ 40 | #[cgp_impl(new SignWith<Tone>)]
     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ...
- 44 |     SignWith<Tone>: DelegateComponent<NamerComponent, Delegate = NameAda>,
+ 43 |     SignWith<Tone>: DelegateComponent<NamerComponent, Delegate = NameAda>,
     |                                                       ------------------ unsatisfied trait bound introduced here
 note: required by a bound in `__CheckMemo`
-   --> src/main.rs:97:1
+   --> src/main.rs:96:1
     |
- 97 | / check_components! {
- 98 | |     #[check_providers(SignWith<Polite>)]
- 99 | |     Memo {
-100 | |         SignerComponent,
-101 | |     }
-102 | | }
+ 96 | / check_components! {
+ 97 | |     #[check_providers(SignWith<Polite>)]
+ 98 | |     Memo {
+ 99 | |         SignerComponent,
+100 | |     }
+101 | | }
     | |_^ required by this bound in `__CheckMemo`
     = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0599]: the method `sign` exists for struct `Note`, but its trait bounds were not satisfied
-   --> src/main.rs:105:10
+   --> src/main.rs:104:10
     |
- 41 | #[cgp_impl(new SignWith<Tone>)]
+ 40 | #[cgp_impl(new SignWith<Tone>)]
     |                -------- doesn't satisfy `<_ as DelegateComponent<NamerComponent>>::Delegate = NameAda`
 ...
- 71 | pub struct Note;
+ 70 | pub struct Note;
     | --------------- method `sign` not found for this struct because it doesn't satisfy `Note: CanSign`
 ...
-105 |     Note.sign();
+104 |     Note.sign();
     |          ^^^^ this is an associated function, not a method
     |
     = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Signer`
-   --> src/main.rs:38:5
+   --> src/main.rs:37:5
     |
- 37 | pub trait CanSign {
- 38 |     fn sign(&self) -> String;
+ 36 | pub trait CanSign {
+ 37 |     fn sign(&self) -> String;
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
- 39 | }
+ 38 | }
     |
 note: trait bound `<SignWith<Polite> as DelegateComponent<NamerComponent>>::Delegate = NameAda` was not satisfied
-   --> src/main.rs:44:55
+   --> src/main.rs:43:55
     |
- 41 | #[cgp_impl(new SignWith<Tone>)]
+ 40 | #[cgp_impl(new SignWith<Tone>)]
     | -------------------------------
 ...
- 44 |     SignWith<Tone>: DelegateComponent<NamerComponent, Delegate = NameAda>,
+ 43 |     SignWith<Tone>: DelegateComponent<NamerComponent, Delegate = NameAda>,
     |                                                       ^^^^^^^^^^^^^^^^^^ unsatisfied trait bound introduced here
     = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanSign` defines an item `sign`, perhaps you need to implement it
-   --> src/main.rs:37:1
+   --> src/main.rs:36:1
     |
- 37 | pub trait CanSign {
+ 36 | pub trait CanSign {
     | ^^^^^^^^^^^^^^^^^
- 38 |     fn sign(&self) -> String;
+ 37 |     fn sign(&self) -> String;
     |
 help: use associated function syntax instead
     |
-105 -     Note.sign();
-105 +     Note::sign();
+104 -     Note.sign();
+104 +     Note::sign();
     |
 
 Some errors have detailed explanations: E0271, E0599.
