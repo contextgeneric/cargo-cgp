@@ -19,8 +19,8 @@ use crate::{CanFindFieldOwner, CanReadFieldType, FieldTypeMismatch};
 ///
 /// - The cause is on the first type that declares the field with the type that is given, among
 ///   `context` and what it dereferences to. A builder stands for the struct that it builds.
-/// - Where none does, as for a hand-written impl of `HasField`, it is on `context`, with the type
-///   that is given.
+/// - Where none does, as for a hand-written impl of `HasField` or behind a generic impl of `Deref`,
+///   it is on `context`, with the type that is given.
 /// - A type that the compiler does not settle is that of the first type that declares the field, or
 ///   reads as `_` where none does.
 /// - The required type has the type that it resolves to beside it exactly where the program settles
