@@ -2,12 +2,10 @@
 //! Entries by hand whose only use of a parameter is a bound on the entry itself, in other forms.
 //!
 //! `Kiosk` writes the bound on `Self` and has a lifetime, and the entry for `Left` is one of a
-//! namespace. The tool counts each bound as binding `U`, so rustc's `E0207`s stay. In `Shop`, the
-//! bound is on the entry of another key. It does bind `U`, and that entry is right.
+//! namespace. Each gets its `[CGP-E019]`. In `Shop`, the bound is on the entry of another key. It
+//! does bind `U`, and that entry is right.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -143,6 +143,29 @@ fn a_loop_binds_its_provider_by_its_variable() {
     });
 }
 
+// Property: a bound on an associated type is listed exactly when it is not on the impl's own trait
+//   reference: one for the same key and another table counts, and so does one for another key of
+//   the same table.
+#[test]
+fn a_bound_on_the_impl_itself_binds_nothing() {
+    for (bound, counts) in [
+        ("Shop<T>: DelegateComponent<Wrap<T>, Delegate = T>", false),
+        ("Self: DelegateComponent<Wrap<T>, Delegate = T>", false),
+        ("Shop<T>: DelegateComponent<Wrap<u8>, Delegate = T>", true),
+        ("Shop<u8>: DelegateComponent<Wrap<T>, Delegate = T>", true),
+    ] {
+        let items = format!(
+            "use cgp::core::component::DelegateComponent;\n\
+             {SHOP}pub struct Shop<T>(pub T);\n\
+             impl<T> DelegateComponent<Wrap<T>> for Shop<T> where {bound} {{ type Delegate = T; }}"
+        );
+        with_subject(&items, "Subject = Shop<u16>", |cx, shop, _| {
+            let bindings = cx.param_bindings(only_entry(cx, shop));
+            assert_eq!(bindings.len(), usize::from(counts), "{bound}");
+        });
+    }
+}
+
 // Property: a bound on another type than a parameter is left out.
 #[test]
 fn a_bound_on_a_type_that_holds_a_parameter_is_left_out() {

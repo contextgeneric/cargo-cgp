@@ -12,8 +12,10 @@ use crate::{ImplParam, ParamBinding, ParamKind};
 /// Postcondition: a parameter is bound when `header` names it, or when a binding whose inputs are
 /// all bound has it among its outputs. A lifetime that nothing binds is listed only when `value`
 /// names it, since the compiler accepts any other. The compiler applies the same rules before it
-/// reports an `E0207`, except that it leaves out a bound on the impl's own trait. A parameter that
-/// only such a bound names is bound here, so its error stays as the compiler wrote it.
+/// reports an `E0207`.
+///
+/// Precondition: `bindings` leaves out a bound on the impl's own trait reference, which binds
+/// nothing, as [`CanListImplParams`](crate::CanListImplParams) does.
 pub fn unbound_params(
     header: &[u32],
     bindings: &[ParamBinding],

@@ -1,30 +1,30 @@
 error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:40:13
+  --> src/main.rs:38:13
    |
-40 | impl<'a, T, U> DelegateComponent<GreeterComponent> for Kiosk<'a, T>
+38 | impl<'a, T, U> DelegateComponent<GreeterComponent> for Kiosk<'a, T>
    |             ^ unconstrained type parameter
    |
 help: use the type parameter `U` in the `Kiosk` type and use it in the type definition
    |
-37 ~ pub struct Kiosk<'a, T, U>(pub &'a T);
-38 |
-39 | // MISTAKE: the bound asks the entry for its own provider.
-40 ~ impl<'a, T, U> DelegateComponent<GreeterComponent> for Kiosk<'a, T, U>
+35 ~ pub struct Kiosk<'a, T, U>(pub &'a T);
+36 |
+37 | // MISTAKE: the bound asks the entry for its own provider.
+38 ~ impl<'a, T, U> DelegateComponent<GreeterComponent> for Kiosk<'a, T, U>
    |
 
 error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:48:13
+  --> src/main.rs:46:13
    |
-48 | impl<Table, U> TableA<Table> for Left
+46 | impl<Table, U> TableA<Table> for Left
    |             ^ unconstrained type parameter
    |
 help: use the type parameter `U` in the `Left` type and use it in the type definition
    |
-35 ~ pub struct Left<U>;
-36 |
+33 ~ pub struct Left<U>;
+34 |
 ...
-47 | // MISTAKE: the bound asks the entry for its own provider.
-48 ~ impl<Table, U> TableA<Table> for Left<U>
+45 | // MISTAKE: the bound asks the entry for its own provider.
+46 ~ impl<Table, U> TableA<Table> for Left<U>
    |
 
 For more information about this error, try `rustc --explain E0207`.

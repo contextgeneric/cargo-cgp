@@ -1,15 +1,9 @@
-error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:25:9
+error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the wiring of `Kiosk<T>` binds `U`, but its key does not use it
+  --> src/main.rs:22:9
    |
-25 | impl<T, U> DelegateComponent<GreeterComponent> for Kiosk<T>
-   |         ^ unconstrained type parameter
+22 | impl<T, U> DelegateComponent<GreeterComponent> for Kiosk<T>
+   |         ^
    |
-help: use the type parameter `U` in the `Kiosk` type and use it in the type definition
-   |
-22 ~ pub struct Kiosk<T, U>(pub T);
-23 |
-24 | // MISTAKE: the bound asks the entry for its own provider.
-25 ~ impl<T, U> DelegateComponent<GreeterComponent> for Kiosk<T, U>
-   |
+   = help: write a concrete type in place of `U` where the entry uses it, and remove `U` from the entry's generic parameters
 
 For more information about this error, try `rustc --explain E0207`.

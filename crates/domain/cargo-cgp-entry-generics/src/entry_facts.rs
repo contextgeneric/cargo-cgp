@@ -120,7 +120,9 @@ pub trait CanListImplParams {
     /// The parameters that the impl `impl_did` declares, in the order that it declares them.
     fn impl_params(&self, impl_did: DefId) -> Vec<ImplParam>;
 
-    /// The bounds of the impl `impl_did` on associated types.
+    /// The bounds of the impl `impl_did` on associated types, apart from one on the impl's own
+    /// trait reference. Such a bound asks for what the impl itself gives, and the compiler lets it
+    /// bind no parameter.
     fn param_bindings(&self, impl_did: DefId) -> Vec<ParamBinding>;
 }
 

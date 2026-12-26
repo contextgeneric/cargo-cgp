@@ -1,30 +1,17 @@
-error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:40:13
+error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the wiring of `Kiosk<'a, T>` binds `U`, but its key does not use it
+  --> src/main.rs:38:13
    |
-40 | impl<'a, T, U> DelegateComponent<GreeterComponent> for Kiosk<'a, T>
-   |             ^ unconstrained type parameter
+38 | impl<'a, T, U> DelegateComponent<GreeterComponent> for Kiosk<'a, T>
+   |             ^
    |
-help: use the type parameter `U` in the `Kiosk` type and use it in the type definition
-   |
-37 ~ pub struct Kiosk<'a, T, U>(pub &'a T);
-38 |
-39 | // MISTAKE: the bound asks the entry for its own provider.
-40 ~ impl<'a, T, U> DelegateComponent<GreeterComponent> for Kiosk<'a, T, U>
-   |
+   = help: write a concrete type in place of `U` where the entry uses it, and remove `U` from the entry's generic parameters
 
-error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
-  --> src/main.rs:48:13
+error[E0207]: [CGP-E019] the entry for `Left` in the namespace `TableA` binds `U`, but its key does not use it
+  --> src/main.rs:46:13
    |
-48 | impl<Table, U> TableA<Table> for Left
-   |             ^ unconstrained type parameter
+46 | impl<Table, U> TableA<Table> for Left
+   |             ^
    |
-help: use the type parameter `U` in the `Left` type and use it in the type definition
-   |
-35 ~ pub struct Left<U>;
-36 |
-...
-47 | // MISTAKE: the bound asks the entry for its own provider.
-48 ~ impl<Table, U> TableA<Table> for Left<U>
-   |
+   = help: write a concrete type in place of `U` where the entry uses it, and remove `U` from the entry's generic parameters
 
 For more information about this error, try `rustc --explain E0207`.

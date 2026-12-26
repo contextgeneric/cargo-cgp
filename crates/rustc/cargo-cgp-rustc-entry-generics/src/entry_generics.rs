@@ -85,12 +85,17 @@ impl<'tcx> ImplParamLister {
     }
 
     fn param_bindings(&self, impl_did: DefId) -> Vec<ParamBinding> {
-        self.tcx()
-            .clauses_of(impl_did)
+        let tcx = self.tcx();
+        let own = tcx
+            .impl_trait_ref(impl_did)
+            .instantiate_identity()
+            .skip_norm_wip();
+        tcx.clauses_of(impl_did)
             .clauses
             .iter()
             .filter_map(|(clause, _)| clause.as_projection_clause())
             .map(|projection| projection.skip_binder())
+            .filter(|projection| projection.projection_term.trait_ref(tcx) != own)
             .map(|projection| ParamBinding {
                 inputs: projection
                     .projection_term
