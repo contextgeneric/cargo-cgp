@@ -26,7 +26,10 @@ use cargo_cgp_rustc_solver::{holds, holds_under};
 use cgp::prelude::*;
 use rustc_ast::LitKind;
 use rustc_hir::def::{DefKind, Res};
-use rustc_hir::{self as hir, Expr, ExprKind, GenericArg, HirId, MatchSource, Node, QPath};
+use rustc_hir::{
+    self as hir, CoroutineDesugaring, CoroutineKind, CoroutineSource, Expr, ExprKind, GenericArg,
+    HirId, MatchSource, Node, QPath,
+};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -41,8 +44,19 @@ fn body_site<'tcx>(tcx: TyCtxt<'tcx>, expr: HirId) -> BodySite<RustcFactTypes<'t
         function,
         impl_did: enclosing_trait_impl(tcx, function)
             .filter(|&impl_did| tcx.opt_parent(function) == Some(impl_did)),
-        in_closure: tcx.is_closure_like(owner),
+        in_closure: tcx.is_closure_like(owner) && !is_body_of_async_fn(tcx, owner),
     }
+}
+
+/// Whether `owner` is the coroutine that the compiler makes of the body of an `async` function.
+fn is_body_of_async_fn(tcx: TyCtxt<'_>, owner: DefId) -> bool {
+    matches!(
+        tcx.coroutine_kind(owner),
+        Some(CoroutineKind::Desugared(
+            CoroutineDesugaring::Async,
+            CoroutineSource::Fn
+        ))
+    )
 }
 
 /// Finds the `match` that the compiler lowers each `?` to.
@@ -194,13 +208,14 @@ impl<'tcx> ReturnedErrorReader {
         if !tcx.def_kind(function).is_fn_like() {
             return None;
         }
-        let output = tcx
-            .fn_sig(function)
-            .instantiate_identity()
-            .skip_norm_wip()
-            .output()
-            .skip_binder();
-        error_of_result(tcx, output)
+        let sig = tcx.fn_sig(function).instantiate_identity().skip_norm_wip();
+        let output = tcx.instantiate_bound_regions_with_erased(sig).output();
+        let returned = if tcx.asyncness(function).is_async() {
+            tcx.get_impl_future_output_ty(output)?
+        } else {
+            output
+        };
+        error_of_result(tcx, tcx.erase_and_anonymize_regions(returned))
     }
 }
 

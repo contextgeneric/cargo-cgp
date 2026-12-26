@@ -19,11 +19,12 @@ use crate::{
 /// Postcondition: `Some` exactly when all of these hold for the first `?` at `caret`:
 ///
 /// - it stands in the impl of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`, and outside a
-///   closure. An `async` body counts as a closure.
+///   closure and an `async` block.
 /// - its function returns a `Result` whose error is that of [the context](IsContextError).
 /// - the error type of its own `Result` can be read.
 ///
-/// A `?` in a closure returns from the closure, whose type only the compiler's type check gives.
+/// A `?` in a closure or a block returns from there, whose type only the compiler's type check
+/// gives.
 ///
 /// The error is `declared` when a bound that the impl states raises exactly that type, on whatever
 /// type the bound is. A bound over every lifetime does not count.

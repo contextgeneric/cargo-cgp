@@ -1,12 +1,11 @@
 #![feature(prelude_import)]
 //! The three mistakes of a `#[handle_error]` body in `async` functions.
 //!
-//! The body of an `async` function is a coroutine, as a closure is a body of its own. The tool does
-//! not read what a `?` there returns to, and keeps rustc's `E0277`. It words the untyped
-//! `.raise_error()` and the `.wrap_error()` on a foreign error as in any other function.
+//! The compiler makes a coroutine of the body of an `async` function, whose future gives the
+//! `Result`. The tool reads that `Result`, and words the `?`, the untyped `.raise_error()`, and the
+//! `.wrap_error()` on a foreign error as in any other function.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

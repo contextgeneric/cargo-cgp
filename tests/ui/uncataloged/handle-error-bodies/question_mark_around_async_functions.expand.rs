@@ -1,10 +1,11 @@
 #![feature(prelude_import)]
-//! `?` on a foreign error in an `async` provider, and in a closure, an `async` block, and a
+//! `?` on a foreign error in two `async` providers, and in a closure, an `async` block, and a
 //! function with a concrete error.
 //!
-//! `#[cgp_impl]` keeps the body of `parse_port` in an `async` function. rustc's `E0277` stays on
-//! every `?` here, also on that one, which `.raise_error()` would fix. A `?` in a closure or a
-//! block returns from there.
+//! The tool words the one in `AskAnyPort` as `[CGP-E080]`. In `AskPort` the `?` is on an awaited
+//! call, whose type the tool does not read, so rustc's `E0277` stays, which names no magic method.
+//! It stays on the last three too, since a closure and a block return from there, and a concrete
+//! error is plain Rust.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
@@ -12,6 +13,9 @@ extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
 use cgp::prelude::*;
+pub async fn read_port(raw: &str) -> Result<u16, core::num::ParseIntError> {
+    raw.parse()
+}
 pub trait CanParsePort: HasErrorType {
     fn parse_port(
         &self,
@@ -127,8 +131,7 @@ where
         __context__: &__Context__,
         raw: &str,
     ) -> Result<u16, <__Context__ as HasErrorType>::Error> {
-        let parsed = async { raw.parse::<u16>() };
-        Ok(parsed.await?)
+        Ok(read_port(raw).await?)
     }
 }
 impl<__Context__> IsProviderFor<PortParserComponent, __Context__, ()> for AskPort

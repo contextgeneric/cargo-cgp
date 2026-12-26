@@ -1,7 +1,7 @@
 error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
-  --> src/main.rs:19:34
+  --> src/main.rs:18:34
    |
-19 |     let port = raw.parse::<u16>()?;
+18 |     let port = raw.parse::<u16>()?;
    |                    --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasErrorType>::Error`
    |                    |
    |                    this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
@@ -9,13 +9,13 @@ error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::
    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
 help: consider further restricting the associated type
    |
-18 | pub async fn question_port(&self, raw: &str) -> Result<u16, Error> where <__Context__ as HasErrorType>::Error: From<ParseIntError> {
+17 | pub async fn question_port(&self, raw: &str) -> Result<u16, Error> where <__Context__ as HasErrorType>::Error: From<ParseIntError> {
    |                                                                    +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied
-  --> src/main.rs:27:24
+  --> src/main.rs:26:24
    |
-27 |     raw.parse::<u16>().raise_error()
+26 |     raw.parse::<u16>().raise_error()
    |                        ^^^^^^^^^^^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
    |
 help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
@@ -35,9 +35,9 @@ help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditiona
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0308]: mismatched types
-  --> src/main.rs:34:23
+  --> src/main.rs:33:23
    |
-34 |     raw.parse::<u16>().wrap_error("port")
+33 |     raw.parse::<u16>().wrap_error("port")
    |                       ^----------
    |                       |
    |                       expected associated type, found `ParseIntError`

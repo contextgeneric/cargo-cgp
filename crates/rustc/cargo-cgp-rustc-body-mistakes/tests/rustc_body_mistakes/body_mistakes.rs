@@ -50,6 +50,11 @@ const ASKING: &str = "
         }
     }
     pub async fn later(raw: &str) -> Port { Ok(raw.parse::<u16>()/*f*/?) }
+    pub async fn blocks(raw: &str) -> Port {
+        let block = async { Port::Ok(raw.parse::<u16>()/*n*/?) };
+        let run = async |raw: &str| -> Port { Ok(raw.parse::<u16>()/*o*/?) };
+        Ok(block.await? + run(raw).await?)
+    }
     pub fn chained(raw: Result<Port, ParseIntError>) -> Port { Ok(raw/*g*/?/*h*/?) }
     pub fn unread(raw: &str) -> Port { let parse = |raw: &str| raw.parse::<u16>(); Ok(parse(raw)/*i*/?) }
     pub fn optional(raw: Option<u16>) -> Option<u16> { Some(raw/*j*/?) }
@@ -61,8 +66,9 @@ const ASKING: &str = "
     }";
 
 // Property: a `?` is found at its own place, with the function around it through a closure and an
-//   `async` body, and the impl that has that function. Its error is given when its operand reads as
-//   a `Result`, without its lifetimes.
+//   `async` block, whether one of these is between, which the body of an `async` function is not,
+//   and the impl that has that function. Its error is given when its operand reads as a `Result`,
+//   without its lifetimes.
 // Concern: the `?`s of a chain share their start, and one contains the other.
 // Handled: the caret is the last byte of the one that it is about.
 #[test]
@@ -75,7 +81,9 @@ fn a_question_mark_is_found_at_its_end() {
             ("/*c*/?", "load", true, true, error),
             ("/*d*/?", "nested", false, false, error),
             ("/*e*/?", "load", true, false, error),
-            ("/*f*/?", "later", false, true, error),
+            ("/*f*/?", "later", false, false, error),
+            ("/*n*/?", "blocks", false, true, error),
+            ("/*o*/?", "blocks", false, true, error),
             ("/*g*/?", "chained", false, false, error),
             ("/*h*/?", "chained", false, false, error),
             ("/*i*/?", "unread", false, false, None),
@@ -246,8 +254,8 @@ fn a_magic_method_reads_its_own_receiver() {
 }
 
 // Property: the error that a function returns is the second type of its `Result`, also through an
-//   alias, and there is none for another type or for a `Result` behind an associated type. It keeps
-//   its lifetimes, and one that a call of the function chooses is bound outside it.
+//   alias, and that of the future's `Result` for an `async` function. There is none for another
+//   type or for a `Result` behind an associated type. It has no lifetimes.
 // Concern: a constant can hold a `?` too, and the compiler panics when it is asked for the
 //   signature of one.
 // Handled: a definition without a signature has no such error, whatever its type is.
@@ -264,6 +272,9 @@ fn a_function_returns_the_error_of_its_result() {
         pub fn lent<'a>(raw: &'a str) -> Result<u16, &'a str> { Err(raw) }
         pub fn kept<'a>(raw: &'a str) -> Result<u16, &'a str> where 'a: 'a { Err(raw) }
         pub fn optional() -> Option<u16> { None }
+        pub async fn later(raw: &str) -> Result<u16, &str> { Err(raw) }
+        pub async fn later_optional() -> Option<u16> { None }
+        pub fn future() -> impl Future<Output = Result<u16, u8>> { async { Ok(1) } }
         pub fn nothing() {}
         pub const PORT: Port<u8> = Ok(1);
         pub static SHARED: Port<u8> = Ok(1);";
@@ -273,6 +284,9 @@ fn a_function_returns_the_error_of_its_result() {
             ("aliased", Some("bool")),
             ("abstracted", Some("<C as HasErrorType>::Error")),
             ("projected", None),
+            ("later", Some("&str")),
+            ("later_optional", None),
+            ("future", None),
             ("optional", None),
             ("nothing", None),
             ("PORT", None),
@@ -281,12 +295,11 @@ fn a_function_returns_the_error_of_its_result() {
             let error = cx.returned_error(definition_of(cx.tcx, function)).map(text);
             assert_eq!(error.as_deref(), expected, "`{function}`");
         }
-        for (function, expected) in [("lent", true), ("kept", false)] {
+        for function in ["lent", "kept", "later"] {
             let error = cx.returned_error(definition_of(cx.tcx, function));
             let error = error.expect("it returns a `Result`");
-            assert_eq!(error.has_escaping_bound_vars(), expected, "`{function}`");
             // The trimmed printing leaves the lifetime of a reference out.
-            assert_eq!(error.to_string(), "&'a str", "`{function}`");
+            assert_eq!(error.to_string(), "&str", "`{function}`");
         }
     });
 }

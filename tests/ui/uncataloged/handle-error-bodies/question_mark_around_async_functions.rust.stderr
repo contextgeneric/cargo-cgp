@@ -1,21 +1,21 @@
 error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
-  --> src/main.rs:28:24
+  --> src/main.rs:32:32
    |
-28 |         Ok(parsed.await?)
-   |            ------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+32 |         Ok(read_port(raw).await?)
+   |            --------------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
    |            |
    |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
    |
    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
 help: consider further restricting the associated type
    |
-26 |     async fn parse_port(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
+31 |     async fn parse_port(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
    |                                                                 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
-  --> src/main.rs:36:30
+  --> src/main.rs:40:30
    |
-36 |         Ok(raw.parse::<u16>()?)
+40 |         Ok(raw.parse::<u16>()?)
    |                --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
    |                |
    |                this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
@@ -23,13 +23,13 @@ error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::H
    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
 help: consider further restricting the associated type
    |
-35 |     async fn parse_port(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
+39 |     async fn parse_port(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
    |                                                                 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
-  --> src/main.rs:44:48
+  --> src/main.rs:48:48
    |
-44 |     async { Ok::<u16, Error>(raw.parse::<u16>()?) }.await
+48 |     async { Ok::<u16, Error>(raw.parse::<u16>()?) }.await
    |                                  --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
    |                                  |
    |                                  this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
@@ -37,13 +37,13 @@ error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::H
    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
 help: consider further restricting the associated type
    |
-43 | pub async fn parse_in_block(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
+47 | pub async fn parse_in_block(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
    |                                                                     +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
-  --> src/main.rs:51:74
+  --> src/main.rs:55:74
    |
-51 |     let parse = |raw: &str| -> Result<u16, Error> { Ok(raw.parse::<u16>()?) };
+55 |     let parse = |raw: &str| -> Result<u16, Error> { Ok(raw.parse::<u16>()?) };
    |                                                            --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
    |                                                            |
    |                                                            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
@@ -51,13 +51,13 @@ error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::H
    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
 help: consider further restricting the associated type
    |
-50 | pub async fn parse_in_closure(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
+54 | pub async fn parse_in_closure(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
    |                                                                       +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0277]: `?` couldn't convert the error to `String`
-  --> src/main.rs:58:26
+  --> src/main.rs:62:26
    |
-58 |     Ok(raw.parse::<u16>()?)
+62 |     Ok(raw.parse::<u16>()?)
    |            --------------^ the trait `From<ParseIntError>` is not implemented for `String`
    |            |
    |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`

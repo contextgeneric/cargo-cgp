@@ -90,10 +90,10 @@ pub trait CanReadMatchedError {
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanReadReturnedError {
     /// The error type of the `Result` that `function` declares to return, or `None` when it returns
-    /// another type. A type alias reads as its type, and an associated type that stands for a
-    /// `Result` does not. Lifetimes stay as the function writes them. One that a call of the
-    /// function chooses is bound outside the type, so the solver cannot be asked about it. A
-    /// definition without a signature, such as a constant, gives `None` too.
+    /// another type. For an `async` function, that is the `Result` that its future gives. A type
+    /// alias reads as its type, and an associated type that stands for a `Result` does not.
+    /// Lifetimes are erased. A definition without a signature, such as a constant, gives `None`
+    /// too.
     ///
     /// Precondition: `function` is no closure. The compiler panics on one.
     fn returned_error(&self, function: DefId) -> Option<Ty>;
