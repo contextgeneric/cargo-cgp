@@ -17,6 +17,7 @@ mod open_lookup;
 mod overflow_step;
 mod projection_mismatch;
 mod rendered_trait;
+mod repeating_tail;
 mod results;
 mod sub_result;
 mod unsettled;
@@ -52,6 +53,7 @@ pub use projection_mismatch::{
     CanFindProjectionMismatch, ProjectionMismatchFinder, ProjectionMismatchFinderComponent,
 };
 pub use rendered_trait::{CanRenderTrait, TraitRenderer, TraitRendererComponent};
+pub use repeating_tail::repeating_tail;
 pub use results::CanEndPath;
 pub use sub_result::{HasSubResultType, SubCause, SubResult};
 pub use unsettled::{

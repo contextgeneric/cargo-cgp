@@ -2,13 +2,12 @@
 //!
 //! `StartShow` provides `CanStart` by requiring `CanShow<u8>`. `ShowByPrint` provides `CanShow<T>`
 //! by requiring `CanPrint<T>`, and `PrintInVec` provides `CanPrint<T>` by requiring
-//! `CanShow<Vec<T>>`. The tool names the provider `StartShow` as the larger type, and its help
-//! names no provider, where `PrintInVec` is the one whose requirement grows.
+//! `CanShow<Vec<T>>`. The tool names the first larger requirement, `CanShow<Vec<u8>>`, and its help
+//! says to replace `PrintInVec`, which requires it.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E021
 
 use cgp::prelude::*;

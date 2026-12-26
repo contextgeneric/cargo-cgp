@@ -1,9 +1,9 @@
-error[E0275]: [CGP-E021] the wiring for the consumer trait `CanShow<Pair>` on context `App` never resolves, because the lookup grows at every step (`CanShow<Vec<u8>>`, …)
-  --> src/main.rs:53:9
+error[E0275]: [CGP-E021] the wiring for the consumer trait `CanShow<Pair>` on context `App` never resolves, because the lookup grows at every step (`CanShow<Vec<Vec<u8>>>`, …)
+  --> src/main.rs:51:9
    |
-53 |         ShowerComponent: Pair,
+51 |         ShowerComponent: Pair,
    |         ^^^^^^^^^^^^^^^
    |
-   = help: wire a provider in place of `ShowPair`, which provides `Shower<Pair>` for `App` by requiring `CanShow<Vec<u8>>` on `App`, a larger type at every step
+   = help: wire a provider in place of `ShowNested`, which provides `Shower<Vec<u8>>` for `App` by requiring `CanShow<Vec<Vec<u8>>>` on `App`, a larger type at every step
 
 For more information about this error, try `rustc --explain E0275`.

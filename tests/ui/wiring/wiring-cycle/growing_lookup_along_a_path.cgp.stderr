@@ -1,9 +1,9 @@
-error[E0275]: [CGP-E021] the wiring for the consumer trait `CanStart` on context `App` never resolves, because the lookup grows at every step (`RedirectLookup<App, @app.StarterComponent>`, …)
-  --> src/main.rs:57:9
+error[E0275]: [CGP-E021] the wiring for the consumer trait `CanStart` on context `App` never resolves, because the lookup grows at every step (`CanShow<Vec<u8>>`, …)
+  --> src/main.rs:55:9
    |
-57 |         StarterComponent,
+55 |         StarterComponent,
    |         ^^^^^^^^^^^^^^^^
    |
-   = help: wire the component to a provider whose requirements do not grow with each step
+   = help: wire a provider in place of `ShowNested`, which provides `Shower<u8>` for `App` by requiring `CanShow<Vec<u8>>` on `App`, a larger type at every step
 
 For more information about this error, try `rustc --explain E0275`.

@@ -55,7 +55,8 @@ fn the_step_is_of_a_provider_that_an_entry_chose() {
 // Property: a lookup that grows is named by the first obligation that a later one repeats for the
 //   same trait with other types, in the words of that later one: the trait with its arguments, or
 //   the type when that is what differs. Of several later ones, the first counts. The step is that
-//   of the provider just above it.
+//   of the provider just above it. The way of a provider trait from the context to its provider is
+//   no such repeat.
 #[test]
 fn a_growing_lookup_is_named_by_its_first_repeat() {
     let first = shown(U8);
@@ -80,6 +81,13 @@ fn a_growing_lookup_is_named_by_its_first_repeat() {
         (vec![first, greeted, on_other, next], larger, None),
         (vec![first, next, shown(Named("u32"))], larger, None),
         (vec![first, greeted, first], None, None),
+        (vec![routing, provider], None, None),
+        (vec![shower("RedirectLookup"), provider], None, None),
+        (
+            vec![routing, provider, shower("Wrap<ShowAll>")],
+            Some("Wrap<ShowAll>"),
+            step_to("Shower<App, u8>", "Wrap<ShowAll>"),
+        ),
         (vec![], None, None),
     ];
     let cx = program(|_| None);
@@ -90,4 +98,68 @@ fn a_growing_lookup_is_named_by_its_first_repeat() {
         };
         assert_eq!(cx.growing_lookup(&chain), expected, "{chain:?}");
     }
+}
+
+/// The rounds of a loop: `App` shows each of `types` by `provider`, which requires the next one.
+fn rounds(provider: &'static str, types: &[&'static str]) -> Vec<TestBound> {
+    let round = |ty: &&'static str| {
+        let ty = Named(ty);
+        let on = |owner| bound("Shower", owner, &[APP, ty]);
+        [shown(ty), on(APP), on(Named(provider))]
+    };
+    types.iter().flat_map(round).collect()
+}
+
+// Property: what stands above the loop is not named, whether it is another component or another
+//   type of the same one, and wherever the depth cuts the last round. The larger requirement is
+//   that of the second round, and the step that of the provider of the first one.
+#[test]
+fn a_growing_lookup_is_named_inside_its_loop() {
+    let greeter = |owner| bound("Greeter", owner, &[APP]);
+    let other_component = vec![
+        bound("CanGreet", APP, &[]),
+        greeter(APP),
+        greeter(Named("Greet")),
+    ];
+    let expected = WiringOverflow::Growing {
+        larger: Some("CanShow<u16>".to_owned()),
+        growing: step_to("CanShow<u16>", "App"),
+    };
+    let cx = program(|_| None);
+    for above in [Vec::new(), other_component, rounds("ShowPair", &["Pair"])] {
+        let chain = [above, rounds("ShowAll", &["u8", "u16", "u32", "u64"])].concat();
+        for cut in 0..3 {
+            let chain = &chain[..chain.len() - cut];
+            assert_eq!(cx.growing_lookup(chain), expected, "{chain:?}");
+        }
+    }
+}
+
+// Property: a loop through two components is named by the first requirement of its second round,
+//   and the step is that of the provider that requires it.
+#[test]
+fn a_growing_lookup_goes_through_every_component_of_its_loop() {
+    let greeter = |owner, ty| bound("Greeter", owner, &[APP, ty]);
+    let round = |ty| {
+        let greeted = [
+            bound("CanGreet", APP, &[ty]),
+            greeter(APP, ty),
+            greeter(Named("GreetByShow"), ty),
+        ];
+        let Named(name) = ty else {
+            panic!("a type by its name");
+        };
+        [rounds("ShowByGreet", &[name]), greeted.to_vec()].concat()
+    };
+    let chain = [round(U8), round(Named("u16")), round(Named("u32"))].concat();
+    let growing = OverflowStep {
+        provider: "GreetByShow".to_owned(),
+        provider_trait: "Greeter<u8>".to_owned(),
+        ..step("u8", "u16")
+    };
+    let expected = WiringOverflow::Growing {
+        larger: Some("CanShow<u16>".to_owned()),
+        growing: Some(growing),
+    };
+    assert_eq!(program(|_| None).growing_lookup(&chain), expected);
 }

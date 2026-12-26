@@ -29,7 +29,7 @@ pub mod name_cut {
     };
     use cargo_cgp_wiring_overflow::{OverflowStep, WiringOverflow};
 
-    use crate::{CanJudgeObligation, CanRenderTrait};
+    use crate::{CanJudgeObligation, CanRenderTrait, repeating_tail};
 
     /// The provider step `parent` that requires `required`, when `parent` is the provider-trait
     /// obligation of a provider a wiring entry chose (not the context's delegation routing, whose
@@ -66,17 +66,30 @@ pub mod name_cut {
         })
     }
 
-    /// The growing lookup a depth cut ends: the first obligation in `prefix` that a later one
-    /// repeats for the same trait with other arguments, its `Self` type included, the later one
-    /// being the first larger requirement, and the provider step just above it. The requirement is
-    /// named by its trait and arguments when it grows in its arguments (`CanShow<Vec<u32>>`), and
-    /// by its `Self` type when the `Self` type grows (`Vec<u32>`).
+    /// The growing lookup a depth cut ends: the first obligation in `prefix`, from the start of the
+    /// loop, that a later one repeats for the same trait with other arguments, its `Self` type
+    /// included. The later one is the first larger requirement, and the step is that of the
+    /// provider just above it. The requirement is named by its trait and arguments when it grows in
+    /// its arguments (`CanShow<Vec<u32>>`), and by its `Self` type when the `Self` type grows
+    /// (`Vec<u32>`).
+    ///
+    /// The loop is the end of `prefix` that goes through the same traits and providers round after
+    /// round. What stands above it only leads to it, such as the provider of another type that
+    /// requires the first one that grows. Without two whole rounds, the search starts at the seed.
     pub fn growing_lookup(&self, prefix: &[Obligation]) -> WiringOverflow {
         let trait_of = |at: &Obligation| self.asked_parts(*at).trait_did;
-        let larger = prefix.iter().enumerate().find_map(|(at, first)| {
+        let stages: Vec<_> = prefix.iter().map(|at| self.loop_stage(*at)).collect();
+        let start = repeating_tail(&stages).unwrap_or(0);
+        let larger = (start..prefix.len()).find_map(|at| {
+            let first = prefix[at];
+            // The entry of the context leads from the provider trait on the context to the same one
+            // on the provider, which is no growth.
+            if self.is_routing(first) {
+                return None;
+            }
             prefix[at + 1..]
                 .iter()
-                .position(|later| trait_of(later) == trait_of(first) && later != first)
+                .position(|later| trait_of(later) == trait_of(&first) && *later != first)
                 .map(|offset| (at, at + 1 + offset))
         });
         let Some((first, larger)) = larger else {
@@ -101,5 +114,23 @@ pub mod name_cut {
                 )
             }),
         }
+    }
+
+    /// What tells the obligation `at` from the others of one round of a loop: its trait, and the
+    /// provider when it is on one. The arguments are left out, since they grow, and so is a type
+    /// that is no provider.
+    pub fn loop_stage(&self, at: Obligation) -> (DefId, Option<Ty>) {
+        let asked = self.asked_parts(at);
+        let on_provider = self.component_key_of(asked.trait_did).is_some() && !self.is_routing(at);
+        (asked.trait_did, on_provider.then_some(asked.owner))
+    }
+
+    /// Whether `at` asks for a provider trait on the way to the provider: of the context itself, or
+    /// of a redirect to another key.
+    pub fn is_routing(&self, at: Obligation) -> bool {
+        let asked = self.asked_parts(at);
+        self.component_key_of(asked.trait_did).is_some()
+            && (self.provider_context(self.trait_ref_of(at)) == Some(asked.owner)
+                || self.is_redirect(asked.owner))
     }
 }

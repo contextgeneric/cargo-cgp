@@ -2,12 +2,10 @@
 //! A lookup that grows, on a context that wires its components by the paths of a namespace.
 //!
 //! `StartShow` provides `CanStart` by requiring `CanShow<u8>`, and `ShowNested` provides
-//! `CanShow<T>` by requiring `CanShow<Vec<T>>`. The tool names the redirect to the entry of
-//! `StarterComponent` as the larger type, and its help names no provider, where `ShowNested` is the
-//! one whose requirement grows.
+//! `CanShow<T>` by requiring `CanShow<Vec<T>>`. The tool follows each redirect to its entry, names
+//! the first larger requirement, and its help says to replace `ShowNested`.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -1,18 +1,18 @@
 error[E0275]: overflow evaluating the requirement `App: CanUseComponent<StarterComponent>`
-  --> src/main.rs:67:9
+  --> src/main.rs:66:9
    |
-67 |         StarterComponent,
+66 |         StarterComponent,
    |         ^^^^^^^^^^^^^^^^
    |
    = help: consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`ui`)
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:65:1
+  --> src/main.rs:64:1
    |
-65 | / check_components! {
-66 | |     App {
-67 | |         StarterComponent,
-68 | |     }
-69 | | }
+64 | / check_components! {
+65 | |     App {
+66 | |         StarterComponent,
+67 | |     }
+68 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
