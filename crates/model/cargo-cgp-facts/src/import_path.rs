@@ -28,7 +28,8 @@ pub trait CanNameInScope {
     /// when the module has several, and one from a glob comes last.
     ///
     /// `None` when the module has no name for the item, also after `use … as _`. Neither the
-    /// names of the prelude nor those that only the body of a function has are found.
+    /// names of the prelude nor those that only the body of a function has are found, and one that
+    /// a glob brings in can be missed beside another glob that leads to the same module.
     ///
     /// Precondition: `owner` is a definition of this crate.
     fn name_in_scope(&self, item: DefId, owner: DefId) -> Option<String>;

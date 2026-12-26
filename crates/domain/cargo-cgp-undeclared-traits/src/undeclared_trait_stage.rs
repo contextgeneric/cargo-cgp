@@ -19,8 +19,8 @@ use crate::{ClassifyUndeclaredTrait, UndeclaredTrait};
 /// the method-bounds message, or, for the second, whose main message is a Fluent one, its help.
 /// Either error names the type that the call is on, [`failing_receiver`](FailingReceiver), and a
 /// call on another type than the context is left. [`ClassifyUndeclaredTrait`] confirms the rest
-/// structurally. A call whose trait the impl declares under
-/// its provider trait is dropped, since the `[CGP-E037]` on that bound states the mistake.
+/// structurally. A call whose trait the impl declares under its provider trait is dropped, since
+/// the `[CGP-E037]` on that bound states the mistake.
 #[cgp_impl(new UndeclaredTraitStage)]
 #[uses(
     CanReadDiagnostic,

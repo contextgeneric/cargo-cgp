@@ -16,6 +16,7 @@ const MODULES: &str = "
     pub mod round { pub use crate::round_trip::*; }
     pub mod round_trip { pub use crate::renaming::*; pub use crate::round::*; }
     pub mod taken { pub use crate::renaming::*; pub struct Token; }
+    pub mod hiding { #[allow(unused_imports)] pub use crate::renaming::*; struct Token; }
     pub mod reused { pub use crate::shop::Bag as Coin; pub use crate::shop::*; }";
 
 /// Check the name that a module with the items `user` has for the struct `shop::Coin`.
@@ -66,6 +67,8 @@ fn an_import_gives_the_name_that_it_writes() {
 //   of globs, and only where the importing module may see that name. A name that the module on the
 //   way gives to something else hides it, and a `use` that writes a name comes before a glob.
 // Concern: globs can lead back to where they started.
+// Handled: the search goes through each module once. A name behind two globs is then missed when
+//   the first one leads through a module that hides it.
 #[test]
 fn a_glob_gives_the_name_of_the_other_module() {
     for (user, expected) in [
@@ -85,6 +88,11 @@ fn a_glob_gives_the_name_of_the_other_module() {
         ),
         ("use crate::renaming::*; pub fn Token() {}", Some("Token")),
         ("use crate::taken::*; use crate::shop::*;", Some("Coin")),
+        (
+            "use crate::renaming::*; use crate::hiding::*;",
+            Some("Token"),
+        ),
+        ("use crate::hiding::*; use crate::renaming::*;", None),
         (
             "use crate::shop::*; use crate::shop::Coin as Money;",
             Some("Money"),

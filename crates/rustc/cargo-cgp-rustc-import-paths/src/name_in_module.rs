@@ -15,6 +15,9 @@ use rustc_span::{Symbol, kw};
 ///
 /// A name that the module gives to something else itself hides one from a glob. The names of the
 /// prelude are left out, and so are those that only the body of a function has.
+///
+/// The search goes through each module once. So `None` is also the answer when two globs lead to
+/// one module, and the first of them goes through a module that hides the name.
 pub fn name_in_module(tcx: TyCtxt<'_>, item: DefId, module: LocalModId) -> Option<Symbol> {
     search(tcx, item, module, module.to_local_def_id(), &mut Vec::new())
 }
