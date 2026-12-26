@@ -13,8 +13,9 @@ use cargo_cgp_rewrite::{split_generics, split_top_level};
 /// written in another place.
 ///
 /// A parameter counts as the argument of a type or a trait, in a tuple, and behind a reference. In
-/// a type of another form, such as an array, it stands for itself alone, so the answer is `false`
-/// for an instance that only such a place tells apart.
+/// a type of another form, such as an array, a function, or a trait object, it stands for itself
+/// alone, and a lifetime does too. So the answer is `false` for an instance that has another text
+/// there.
 pub fn is_instance_of_bound(bound: &str, general: &str, params: &[String]) -> bool {
     let (Some((ty, trait_ref)), Some((general_ty, general_trait))) =
         (bound.split_once(": "), general.split_once(": "))
