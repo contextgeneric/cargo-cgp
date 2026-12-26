@@ -24,10 +24,49 @@ pub struct GetterReturnsNonCopy {
 pub struct OwnedGetter {
     /// The getter method, e.g. `name`.
     pub method: String,
+    /// Its parameters, as the trait declares them. The first is the value that holds the field.
+    pub params: Vec<GetterParam>,
     /// Its return type, e.g. `String`.
     pub return_ty: String,
     /// The borrowed form of the return type, for the `help`.
     pub borrow: BorrowShape,
+}
+
+/// A parameter of a getter.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GetterParam {
+    /// Its name, which is `self` for the receiver.
+    pub name: String,
+    /// Its type, e.g. `&Self` for the receiver `&self`.
+    pub ty: String,
+    /// Whether that type is a `&mut` reference.
+    pub is_mut_ref: bool,
+}
+
+/// A getter's parameter as a signature writes it: `&mut self` for a receiver of the type
+/// `&mut Self`, and `request: &Request` for another parameter. A receiver whose type has no such
+/// short form keeps it, as `self: Box<Self>`.
+pub fn param_text(param: &GetterParam) -> String {
+    let short = param.ty.strip_suffix("Self").filter(|prefix| {
+        let is_reference = prefix.starts_with('&') && prefix.ends_with(['&', ' ']);
+        param.name == "self" && (prefix.is_empty() || is_reference)
+    });
+    match short {
+        Some(prefix) => format!("{prefix}self"),
+        None => format!("{}: {}", param.name, param.ty),
+    }
+}
+
+/// The type that `getter` can return to lend its field.
+///
+/// Postcondition: the borrowed form of its return type. The macro lends the value of an `Option` as
+/// the getter takes the value that holds the field, so behind a `&mut` it is `Option<&mut str>`.
+pub fn lent_return(getter: &OwnedGetter) -> String {
+    let is_mut_ref = getter.params.first().is_some_and(|param| param.is_mut_ref);
+    match getter.borrow {
+        BorrowShape::OptionStr if is_mut_ref => "Option<&mut str>".to_owned(),
+        shape => borrowed_type(shape, &getter.return_ty),
+    }
 }
 
 /// Word a [`GetterReturnsNonCopy`] into the `[CGP-E071]` header that replaces the raw `E0277`. The
@@ -58,10 +97,12 @@ pub fn getter_returns_non_copy_helps(mistake: &GetterReturnsNonCopy) -> Vec<Stri
         .getters
         .iter()
         .map(|getter| {
+            let params: Vec<String> = getter.params.iter().map(param_text).collect();
             format!(
-                "return a reference, as `fn {}(&self) -> {}`",
+                "return a reference, as `fn {}({}) -> {}`",
                 getter.method,
-                borrowed_type(getter.borrow, &getter.return_ty),
+                params.join(", "),
+                lent_return(getter),
             )
         })
         .collect()

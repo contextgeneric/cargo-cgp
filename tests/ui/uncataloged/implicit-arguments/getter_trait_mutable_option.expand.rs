@@ -1,11 +1,11 @@
 #![feature(prelude_import)]
 //! Owned getters that take `&mut self`.
 //!
-//! The help writes each one with `&self`. With the `&mut self` of the trait, `Option<&str>` does
-//! not compile, since the macro borrows an `Option` as the receiver is borrowed.
+//! The help of the `[CGP-E071]` writes each one with `&mut self`. The macro then lends the value of
+//! an `Option` as `&mut`, so `nickname` returns `Option<&mut str>`, and an `Option<&str>` does not
+//! compile.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

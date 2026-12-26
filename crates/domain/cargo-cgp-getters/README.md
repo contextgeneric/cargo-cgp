@@ -14,7 +14,9 @@ that mistake with its code, message, and suggested fixes:
 
 ```rust
 use cargo_cgp_borrow_shape::BorrowShape;
-use cargo_cgp_getters::{GetterReturnsNonCopy, OwnedGetter, PlanGetterReturnsNonCopy};
+use cargo_cgp_getters::{
+    GetterParam, GetterReturnsNonCopy, OwnedGetter, PlanGetterReturnsNonCopy,
+};
 use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
 use cgp::prelude::*;
 
@@ -30,6 +32,11 @@ delegate_components! {
 let mistake = GetterReturnsNonCopy {
     getters: vec![OwnedGetter {
         method: "name".to_owned(),
+        params: vec![GetterParam {
+            name: "self".to_owned(),
+            ty: "&Self".to_owned(),
+            is_mut_ref: false,
+        }],
         return_ty: "String".to_owned(),
         borrow: BorrowShape::Str,
     }],
@@ -50,9 +57,9 @@ The mistake is a plain struct, and a context chooses the provider that words it.
 
 The crate also decides which getters a compiler error is about. `GetterReturnsNonCopyStage` takes
 the errors on a type that is not `Copy`. It reads the error itself first, and then asks about the
-program: which methods copy what they return in the code that the macro wrote, and which of their
-types are `Copy`. A test can answer that from lists, since neither the questions nor the answers
-name a compiler type.
+program: which methods copy what they return in the code that the macro wrote, what their
+parameters are, and which of their types are `Copy`. A test can answer that from lists, since
+neither the questions nor the answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

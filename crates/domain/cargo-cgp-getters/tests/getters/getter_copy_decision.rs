@@ -4,7 +4,7 @@
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_getters::{ClassifyGetterReturnsNonCopy as _, CopiedReturn, OwnedGetter};
 
-use crate::getters::getter_cx::{CARET, ProgramCx, copied};
+use crate::getters::getter_cx::{CARET, ProgramCx, copied, reported_params};
 
 /// The getters that are reported for the macro call at `caret`, or `None` for no report.
 fn reported(
@@ -23,14 +23,15 @@ fn reported(
 fn getter(method: &str, return_ty: &str, borrow: BorrowShape) -> OwnedGetter {
     OwnedGetter {
         method: method.to_owned(),
+        params: reported_params(),
         return_ty: format!("written {return_ty}"),
         borrow,
     }
 }
 
 // Property: a getter is reported exactly when it stands at the caret and its return type is settled
-//   and not `Copy`. The getters keep the order of the list, each with the borrowed form of its
-//   type.
+//   and not `Copy`. The getters keep the order of the list, each with its parameters and the
+//   borrowed form of its type.
 // Concern: the solver holds no bound of a type parameter, so an abstract type reads as not `Copy`.
 // Handled: such a getter is left out before the solver is asked, and the program here refuses the
 //   question.

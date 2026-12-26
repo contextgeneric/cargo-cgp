@@ -20,7 +20,9 @@ use cargo_cgp_entry_generics::{
     ParamReplacerComponent,
 };
 use cargo_cgp_facts::MisusedDependencyRecognizerComponent;
-use cargo_cgp_getters::{CopiedReturnListerComponent, CopyCheckerComponent};
+use cargo_cgp_getters::{
+    CopiedReturnListerComponent, CopyCheckerComponent, MethodParamListerComponent,
+};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_rejected_derives::LocalEnumListerComponent;
 use cargo_cgp_rustc_body_mistakes::{
@@ -38,7 +40,7 @@ use cargo_cgp_rustc_entry_generics::{
     DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
     ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
-use cargo_cgp_rustc_getters::{AskSolverForCopy, ReadCopyCallsFromHir};
+use cargo_cgp_rustc_getters::{AskSolverForCopy, ReadCopyCallsFromHir, ReadParamsOfSignature};
 use cargo_cgp_rustc_rejected_derives::ScanLocalEnums;
 use cargo_cgp_rustc_trait_misuse::{
     CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
@@ -142,6 +144,7 @@ delegate_components! {
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
         CopiedReturnListerComponent: ReadCopyCallsFromHir,
         CopyCheckerComponent: AskSolverForCopy,
+        MethodParamListerComponent: ReadParamsOfSignature,
         CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
         OutputTraitListerComponent: ReadProjectionClauses,
         LocalEnumListerComponent: ScanLocalEnums,
@@ -226,6 +229,7 @@ check_components! {
         MisusedDependencyRecognizerComponent,
         CopiedReturnListerComponent,
         CopyCheckerComponent,
+        MethodParamListerComponent,
         CompositeImplRecognizerComponent,
         OutputTraitListerComponent,
         LocalEnumListerComponent,

@@ -9,7 +9,8 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_getters::{
     CopiedReturn, CopiedReturnLister, CopiedReturnListerComponent, CopyChecker,
-    CopyCheckerComponent, HasCopiedReturnType,
+    CopyCheckerComponent, GetterParam, HasCopiedReturnType, HasMethodParamType, MethodParam,
+    MethodParamLister, MethodParamListerComponent,
 };
 use cgp::prelude::*;
 
@@ -48,6 +49,33 @@ impl CopiedReturnLister {
     ) -> Vec<CopiedReturn> {
         let at_caret = copied.iter().filter(|(place, _)| *place == caret);
         at_caret.map(|(_, copied)| *copied).collect()
+    }
+}
+
+/// The parameters of every getter of the program, `&mut self` and a tag, as the decision reports
+/// them.
+pub fn reported_params() -> Vec<GetterParam> {
+    [("self", "&mut Self", true), ("_tag", "Tag", false)]
+        .map(|(name, ty, is_mut_ref)| GetterParam {
+            name: name.to_owned(),
+            ty: format!("written {ty}"),
+            is_mut_ref,
+        })
+        .to_vec()
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
+#[use_type(HasMethodParamType.{open MethodParam})]
+impl MethodParamLister {
+    fn method_params(&self, _method: DefId) -> Vec<MethodParam> {
+        [("self", "&mut Self", true), ("_tag", "Tag", false)]
+            .map(|(name, ty, is_mut_ref)| MethodParam {
+                name: name.to_owned(),
+                ty,
+                is_mut_ref,
+            })
+            .to_vec()
     }
 }
 
@@ -112,6 +140,7 @@ delegate_components! {
         [
             CopiedReturnListerComponent,
             CopyCheckerComponent,
+            MethodParamListerComponent,
             ParamRecognizerComponent,
             ItemNamerComponent,
             TyRendererComponent,

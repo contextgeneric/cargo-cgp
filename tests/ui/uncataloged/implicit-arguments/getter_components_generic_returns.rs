@@ -3,7 +3,7 @@
 //!
 //! The macro copies each return in the impls of its providers, which rustc reports at the
 //! attribute. The three generic returns keep rustc's error, which names no getter. The other two
-//! get a `[CGP-E071]`, whose help writes `&self` in place of `&mut self` and of the request.
+//! get a `[CGP-E071]`, whose help has the parameters of the program's trait.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md

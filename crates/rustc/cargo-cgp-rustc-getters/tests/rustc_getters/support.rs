@@ -4,8 +4,10 @@ use cargo_cgp_facts::{
     DefIdTypeProviderComponent, ItemNamerComponent, SpanTypeProviderComponent,
     TyTypeProviderComponent,
 };
-use cargo_cgp_getters::{CopiedReturnListerComponent, CopyCheckerComponent};
-use cargo_cgp_rustc_getters::{AskSolverForCopy, ReadCopyCallsFromHir};
+use cargo_cgp_getters::{
+    CopiedReturnListerComponent, CopyCheckerComponent, MethodParamListerComponent,
+};
+use cargo_cgp_rustc_getters::{AskSolverForCopy, ReadCopyCallsFromHir, ReadParamsOfSignature};
 use cargo_cgp_rustc_handle::NameItemByDefId;
 use cargo_cgp_rustc_testing::with_tcx;
 use cgp::prelude::*;
@@ -27,6 +29,7 @@ delegate_components! {
         SpanTypeProviderComponent: UseType<Span>,
         CopiedReturnListerComponent: ReadCopyCallsFromHir,
         CopyCheckerComponent: AskSolverForCopy,
+        MethodParamListerComponent: ReadParamsOfSignature,
         ItemNamerComponent: NameItemByDefId,
     }
 }

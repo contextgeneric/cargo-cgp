@@ -47,7 +47,8 @@ for (ty, copy) in [("u64", true), ("&'static str", true), ("String", false)] {
 
 `ReadCopyCallsFromHir` lists the getters behind the place of an error. The macro writes a call of
 CGP's `copy_value` for each getter that returns a value, so the provider looks for those calls and
-gives the methods around them.
+gives the methods around them. `ReadParamsOfSignature` gives a method's parameters as its trait
+declares them.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

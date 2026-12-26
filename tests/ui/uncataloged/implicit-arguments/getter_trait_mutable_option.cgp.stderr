@@ -4,8 +4,8 @@ error[E0277]: [CGP-E071] the getters `name` and `nickname` return fields by valu
 14 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^
    |
-   = help: return a reference, as `fn name(&self) -> &str`
-   = help: return a reference, as `fn nickname(&self) -> Option<&str>`
+   = help: return a reference, as `fn name(&mut self) -> &str`
+   = help: return a reference, as `fn nickname(&mut self) -> Option<&mut str>`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0277`.

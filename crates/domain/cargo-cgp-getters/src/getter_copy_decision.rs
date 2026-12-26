@@ -9,8 +9,8 @@ use cargo_cgp_facts::{
 use cgp::prelude::*;
 
 use crate::{
-    CanCheckCopy, CanListCopiedReturns, CopiedReturn, GetterReturnsNonCopy, HasCopiedReturnType,
-    OwnedGetter,
+    CanCheckCopy, CanListCopiedReturns, CanListMethodParams, CopiedReturn, GetterParam,
+    GetterReturnsNonCopy, HasCopiedReturnType, HasMethodParamType, MethodParam, OwnedGetter,
 };
 
 /// The getters behind the macro call at `caret` whose owned returns are not `Copy`, or `None` when
@@ -23,6 +23,7 @@ use crate::{
 #[cgp_fn]
 #[uses(
     CanListCopiedReturns,
+    CanListMethodParams,
     CanRecognizeParam,
     CanCheckCopy,
     CanNameItem,
@@ -34,6 +35,7 @@ use crate::{
     HasDefIdType.DefId,
     HasTyType.Ty,
     HasCopiedReturnType.{open CopiedReturn},
+    HasMethodParamType.{open MethodParam},
 )]
 pub fn classify_getter_returns_non_copy(&self, caret: Span) -> Option<GetterReturnsNonCopy> {
     let copied: Vec<CopiedReturn> = self.copied_returns_at(caret);
@@ -49,8 +51,15 @@ pub fn classify_getter_returns_non_copy(&self, caret: Span) -> Option<GetterRetu
         if getters.iter().any(|getter| getter.method == name) {
             continue;
         }
+        let params: Vec<MethodParam> = self.method_params(method);
+        let params = params.into_iter().map(|param| GetterParam {
+            name: param.name,
+            ty: self.render_ty(param.ty),
+            is_mut_ref: param.is_mut_ref,
+        });
         getters.push(OwnedGetter {
             method: name,
+            params: params.collect(),
             return_ty: self.render_ty(return_ty),
             borrow: self.borrow_shape(return_ty),
         });

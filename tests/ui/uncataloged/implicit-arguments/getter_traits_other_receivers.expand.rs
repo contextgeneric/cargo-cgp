@@ -1,11 +1,11 @@
 #![feature(prelude_import)]
 //! Owned getters that take `&mut self`, a value of another type, and a tag beside `&self`.
 //!
-//! The tool names each getter and its type in a `[CGP-E071]`. Its help writes every signature with
-//! `&self` alone, so it does not fit the three getters here.
+//! The tool names each getter and its type in a `[CGP-E071]`. Its help writes every getter with the
+//! parameters that the trait gives it. The abstract type reads `Self::Request`, which the trait
+//! accepts beside the imported `Request`.
 //!
 //! CGP error class: none yet; a getter trait's owned return outside the catalog.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -13,7 +13,8 @@ pub mod copied_return_types {
     /// its return.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub struct CopiedReturn {
-        /// The method, as the trait declares it.
+        /// The method, as the trait of the program declares it. For a `#[cgp_getter]`, that is the
+        /// consumer trait, although the call stands in impls of the provider trait.
         pub method: DefId,
         /// The type that the trait declares for its return, or `None` when that type holds a
         /// lifetime that each call of the method chooses. A lifetime of the method that its own
@@ -39,6 +40,35 @@ pub trait CanListCopiedReturns {
     /// closure or in a function inside the method does not count, and neither does one in a
     /// function of no trait.
     fn copied_returns_at(&self, caret: Span) -> Vec<CopiedReturn>;
+}
+
+/// A parameter of a method, over the context's types.
+#[cgp_module(HasMethodParamType)]
+#[use_type(HasTyType.Ty)]
+pub mod method_param_types {
+    use super::HasTyType;
+
+    /// A parameter of a method, as its trait declares it.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct MethodParam {
+        /// Its name, or `_` for a pattern that is not a name. The receiver's is `self`, which no
+        /// other parameter can have.
+        pub name: String,
+        /// Its type, for a message alone: an associated type of the trait's `Self` stands in it as
+        /// a parameter that is named `Self::Request`, since that is how the trait can write it.
+        pub ty: Ty,
+        /// Whether that type is a `&mut` reference.
+        pub is_mut_ref: bool,
+    }
+}
+
+/// Listing the parameters of a method.
+#[cgp_component(MethodParamLister)]
+#[use_type(HasDefIdType.DefId, HasMethodParamType.MethodParam)]
+pub trait CanListMethodParams {
+    /// The parameters of `method`, a method that a trait declares, in their order, with the
+    /// receiver first. A lifetime that a call chooses is left out of their types.
+    fn method_params(&self, method: DefId) -> Vec<MethodParam>;
 }
 
 /// Checking whether a type is `Copy`.
