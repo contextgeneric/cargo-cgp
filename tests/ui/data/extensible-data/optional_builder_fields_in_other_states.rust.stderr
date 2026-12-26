@@ -1,0 +1,61 @@
+error[E0271]: type mismatch resolving `<__PartialApp<_, _> as UpdateField<_, _>>::Mapper == IsNothing`
+  --> src/main.rs:32:22
+   |
+32 |         .build_field(PhantomData::<Symbol!("port")>, 80);
+   |          ----------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<__PartialApp<_, _> as UpdateField<_, _>>::Mapper == IsNothing`
+   |          |
+   |          required by a bound introduced by this call
+   |
+note: expected this to be `IsNothing`
+  --> src/main.rs:18:10
+   |
+18 | #[derive(CgpData)]
+   |          ^^^^^^^
+   = note: required for `__PartialApp<IsOptional, IsOptional>` to implement `BuildField<Symbol<4, Chars<..>>>`
+   = note: this error originates in the derive macro `CgpData` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Cons<Field<Symbol<4, Chars<..>>, u16>, Nil>: FieldsBuilder<_, _>` is not satisfied
+  --> src/main.rs:36:53
+   |
+36 |     let _ = App::builder().to_optional().build_from(Address { port: 80 });
+   |                                          ---------- ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |                                          |
+   |                                          required by a bound introduced by this call
+   |
+   = help: the trait `cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<__PartialAddress<IsPresent>, __PartialApp<IsOptional, IsOptional>>` is not implemented for `Cons<Field<Symbol<4, Chars<..>>, u16>, Nil>`
+help: the trait `cgp::cgp_core::cgp_field::impls::build_from::FieldsBuilder<Source, Target>` is conditionally implemented for `Cons<cgp::macro_prelude::Field<Tag, Value>, RestFields>`
+  --> $CGP/crates/core/cgp-field/src/impls/build_from.rs:36:1
+   |
+36 | / impl<Source, Target, RestFields, Tag, Value> FieldsBuilder<Source, Target>
+37 | |     for Cons<Field<Tag, Value>, RestFields>
+38 | | where
+39 | |     Source: TakeField<Tag, Value = Value>,
+40 | |     Target: BuildField<Tag, Value = Value>,
+   | |             ------------------------------
+   | |             |               |
+   | |             |               unsatisfied requirement introduced here: `<_ as BuildField<_>>::Value == _`
+   | |             unsatisfied requirement introduced here: `_: BuildField<_>`
+41 | |     RestFields: FieldsBuilder<Source::Remainder, Target::Output>,
+   | |_________________------------------------------------------------^
+   |                   |
+   |                   unsatisfied requirement introduced here: `_: FieldsBuilder<<_ as TakeField<_>>::Remainder, _>`
+   = note: required for `__PartialApp<IsOptional, IsOptional>` to implement `CanBuildFrom<Address>`
+
+error[E0271]: type mismatch resolving `<__PartialApp<_, _> as UpdateField<_, _>>::Mapper == IsPresent`
+  --> src/main.rs:42:21
+   |
+42 |         .take_field(PhantomData::<Symbol!("port")>);
+   |          ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<__PartialApp<_, _> as UpdateField<_, _>>::Mapper == IsPresent`
+   |          |
+   |          required by a bound introduced by this call
+   |
+note: expected this to be `IsPresent`
+  --> src/main.rs:18:10
+   |
+18 | #[derive(CgpData)]
+   |          ^^^^^^^
+   = note: required for `__PartialApp<IsOptional, IsOptional>` to implement `TakeField<Symbol<4, Chars<..>>>`
+   = note: this error originates in the derive macro `CgpData` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0271, E0277.
+For more information about an error, try `rustc --explain E0271`.

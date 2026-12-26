@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E050] fields `title` and `label` of `Page<'_>` are not set
+  --> src/main.rs:35:43
+   |
+35 |     let _page: Page<'_> = Page::builder().finalize_build();
+   |                                           ^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E119] fields `title` and `label` of `Page<'_>` are not set
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `FinalizeBuild` for the builder of `Page<'_>` with no field set
+             └─ [CGP-E119] fields `title` and `label` of `Page<'_>` are not set
+   = help: set `title` before `finalize_build`, with `build_title`
+   = help: set `label` before `finalize_build`, with `build_label`
+
+For more information about this error, try `rustc --explain E0599`.

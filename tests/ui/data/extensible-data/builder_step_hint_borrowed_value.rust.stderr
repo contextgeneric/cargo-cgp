@@ -1,0 +1,14 @@
+error[E0599]: no method named `finalize_build` found for struct `__PartialPage<'a, __F0__, __F1__>` in the current scope
+  --> src/main.rs:35:43
+   |
+17 | pub struct Page<'a> {
+   | ------------------- method `finalize_build` not found for this struct
+...
+35 |     let _page: Page<'_> = Page::builder().finalize_build();
+   |                                           ^^^^^^^^^^^^^^ method not found in `__PartialPage<'_, IsNothing, IsNothing>`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `finalize_build`, perhaps you need to implement it:
+           candidate #1: `FinalizeBuild`
+
+For more information about this error, try `rustc --explain E0599`.

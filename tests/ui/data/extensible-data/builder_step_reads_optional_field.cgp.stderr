@@ -1,0 +1,18 @@
+error[E0599]: [CGP-E051] the builder step `BuildUrl` cannot run on the builder of `App` with `port` and `url` optional: 2 root causes
+  --> src/main.rs:30:42
+   |
+30 |     let _ = App::builder().to_optional().build_url();
+   |                                          ^^^^^^^^^
+   |
+   = note: root causes:
+             - [CGP-E116] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional, IsOptional>` is `IsOptional`, but `IsNothing` is required
+             - [CGP-E111] `HasField` not derived for field `port` of `__PartialApp<IsOptional, IsOptional>`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildUrl` for the builder of `App` with `port` and `url` optional
+             ├─ [CGP-E104] trait impl `BuildField<Symbol!("url")>` for the builder of `App` with `port` and `url` optional
+             │ └─ [CGP-E116] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional, IsOptional>` is `IsOptional`, but `IsNothing` is required
+             └─ [CGP-E104] trait impl `LocalUrl` for the builder of `App` with `port` and `url` optional
+               └─ [CGP-E111] `HasField` not derived for field `port` of `__PartialApp<IsOptional, IsOptional>`
+   = help: add `#[derive(HasField)]` to `__PartialApp<IsOptional, IsOptional>`
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,34 @@
+error[E0271]: [CGP-E005] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional, IsOptional>` is `IsOptional`, but `IsNothing` is required
+  --> src/main.rs:32:22
+   |
+32 |         .build_field(PhantomData::<Symbol!("port")>, 80);
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildField<Symbol!("port")>` for the builder of `App` with `name` and `port` optional
+             └─ [CGP-E116] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional, IsOptional>` is `IsOptional`, but `IsNothing` is required
+
+error[E0277]: [CGP-E050] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional, IsOptional>` is `IsOptional`, but `IsNothing` is required
+  --> src/main.rs:36:53
+   |
+36 |     let _ = App::builder().to_optional().build_from(Address { port: 80 });
+   |                                                     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E116] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional, IsOptional>` is `IsOptional`, but `IsNothing` is required
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `CanBuildFrom<Address>` for the builder of `App` with `name` and `port` optional
+             └─ [CGP-E104] trait impl `BuildField<Symbol!("port")>` for the builder of `App` with `name` and `port` optional (*)
+               └─ [CGP-E116] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional, IsOptional>` is `IsOptional`, but `IsNothing` is required
+
+error[E0271]: [CGP-E005] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional, IsOptional>` is `IsOptional`, but `IsPresent` is required
+  --> src/main.rs:42:21
+   |
+42 |         .take_field(PhantomData::<Symbol!("port")>);
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E104] trait impl `TakeField<Symbol!("port")>` for the builder of `App` with `name` and `port` optional
+             └─ [CGP-E116] associated type `Mapper` of `UpdateField` on `__PartialApp<IsOptional, IsOptional>` is `IsOptional`, but `IsPresent` is required
+
+Some errors have detailed explanations: E0271, E0277.
+For more information about an error, try `rustc --explain E0271`.

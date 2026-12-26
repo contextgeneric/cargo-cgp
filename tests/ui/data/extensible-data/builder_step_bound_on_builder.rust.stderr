@@ -1,0 +1,40 @@
+error[E0599]: the method `build_url` exists for struct `__PartialApp<IsPresent, IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:42:10
+   |
+25 | pub struct App {
+   | -------------- method `build_url` not found for this struct because it doesn't satisfy `__PartialApp<IsPresent, IsNothing>: BuildUrl` or `__PartialApp<IsPresent, IsNothing>: Local<Http>`
+...
+40 |     let _ = App::builder()
+41 |         .build_field(PhantomData::<Symbol!("port")>, 80)
+42 |         .build_url();
+   |          ^^^^^^^^^
+   |
+note: trait bound `__PartialApp<IsPresent, IsNothing>: Local<Http>` was not satisfied
+  --> src/main.rs:33:8
+   |
+32 | #[cgp_fn]
+   | ---------
+33 | #[uses(Local<Http>)]
+   |        ^^^^^^^^^^^ unsatisfied trait bound introduced here
+34 | #[builder(url => build_url)]
+35 | pub fn local_url(&self, #[implicit] port: &u16) -> String {
+   |        ---------
+   = note: the following trait bounds were not satisfied:
+           `&__PartialApp<IsPresent, IsNothing>: UpdateField<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&__PartialApp<IsPresent, IsNothing>: BuildUrl`
+           `&mut __PartialApp<IsPresent, IsNothing>: UpdateField<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&mut __PartialApp<IsPresent, IsNothing>: BuildUrl`
+note: the trait `Local` must be implemented
+  --> src/main.rs:16:1
+   |
+16 | pub trait Local<Scheme> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildUrl` defines an item `build_url`, perhaps you need to implement it
+  --> src/main.rs:32:1
+   |
+32 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

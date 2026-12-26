@@ -1,0 +1,25 @@
+error[E0599]: the method `build_url` exists for struct `__PartialApp<IsOptional, IsOptional>`, but its trait bounds were not satisfied
+  --> src/main.rs:30:42
+   |
+18 | pub struct App {
+   | -------------- method `build_url` not found for this struct because it doesn't satisfy `<_ as UpdateField<Symbol<3, Chars<..>>, IsPresent>>::Mapper = IsNothing` or `__PartialApp<IsOptional, IsOptional>: BuildUrl`
+...
+30 |     let _ = App::builder().to_optional().build_url();
+   |                                          ^^^^^^^^^
+   |
+   = note: the following trait bounds were not satisfied:
+           `<__PartialApp<IsOptional, IsOptional> as UpdateField<Symbol<3, cgp::macro_prelude::Chars<..>>, IsPresent>>::Mapper = IsNothing`
+           which is required by `__PartialApp<IsOptional, IsOptional>: BuildUrl`
+           `&__PartialApp<IsOptional, IsOptional>: UpdateField<Symbol<3, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&__PartialApp<IsOptional, IsOptional>: BuildUrl`
+           `&mut __PartialApp<IsOptional, IsOptional>: UpdateField<Symbol<3, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&mut __PartialApp<IsOptional, IsOptional>: BuildUrl`
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildUrl` defines an item `build_url`, perhaps you need to implement it
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

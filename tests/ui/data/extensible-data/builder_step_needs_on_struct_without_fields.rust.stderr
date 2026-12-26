@@ -1,0 +1,30 @@
+error[E0599]: the method `build_report` exists for struct `__PartialApp`, but its trait bounds were not satisfied
+  --> src/main.rs:33:28
+   |
+22 | pub struct App;
+   | -------------- method `build_report` not found for this struct because it doesn't satisfy `_: UpdateField<Symbol<6, Chars<..>>, IsPresent>` or `__PartialApp: BuildReport`
+...
+33 |     let _ = App::builder().build_report();
+   |                            ^^^^^^^^^^^^
+   |
+   = note: the following trait bounds were not satisfied:
+           `__PartialApp: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `__PartialApp: BuildReport`
+           `&__PartialApp: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&__PartialApp: BuildReport`
+           `&mut __PartialApp: UpdateField<Symbol<6, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&mut __PartialApp: BuildReport`
+note: the trait `UpdateField` must be implemented
+  --> $CGP/crates/core/cgp-field/src/traits/update_field.rs:9:1
+   |
+ 9 | pub trait UpdateField<Tag, M: MapType> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildReport` defines an item `build_report`, perhaps you need to implement it
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

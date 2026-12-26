@@ -1,0 +1,31 @@
+error[E0599]: no method named `extract_field` found for enum `__PartialNever` in the current scope
+  --> src/main.rs:22:10
+   |
+17 | pub enum Never {}
+   | -------------- method `extract_field` not found for this enum
+...
+20 |     let _ = shape
+21 |         .to_extractor()
+22 |         .extract_field(PhantomData::<Symbol!("Circle")>);
+   |          ^^^^^^^^^^^^^ method not found in `__PartialNever`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `extract_field`, perhaps you need to implement it:
+           candidate #1: `ExtractField`
+
+error[E0599]: no method named `extract_field` found for enum `__PartialRefNever` in the current scope
+  --> src/main.rs:28:10
+   |
+17 | pub enum Never {}
+   | -------------- method `extract_field` not found for this enum
+...
+26 |     let _ = shape
+27 |         .extractor_ref()
+28 |         .extract_field(PhantomData::<Symbol!("Circle")>);
+   |          ^^^^^^^^^^^^^ method not found in `__PartialRefNever`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `extract_field`, perhaps you need to implement it:
+           candidate #1: `ExtractField`
+
+For more information about this error, try `rustc --explain E0599`.
