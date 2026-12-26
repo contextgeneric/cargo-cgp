@@ -1,0 +1,25 @@
+error[E0425]: cannot find type `LostComponent` in this scope
+  --> src/main.rs:35:9
+   |
+35 |         LostComponent: GreetName,
+   |         ^^^^^^^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+34 |     <T, LostComponent> App<T> {
+   |       +++++++++++++++
+
+error[E0599]: [CGP-E001] missing wiring for `GreeterComponent` on `App<u8>`
+  --> src/main.rs:41:23
+   |
+41 |     App { age: 1_u8 }.greet();
+   |                       ^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `GreeterComponent` on `App<u8>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App<u8>`
+             └─ [CGP-E113] missing wiring for `GreeterComponent` on `App<u8>`
+   = help: wire `GreeterComponent` to a provider in the wiring of `App<u8>`
+
+Some errors have detailed explanations: E0425, E0599.
+For more information about an error, try `rustc --explain E0425`.

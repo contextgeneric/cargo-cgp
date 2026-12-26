@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E070] the header derives the component `SealerComponent` from the trait name `Sealer`, but the component of `Sealer` is `SealerComponent`
+  --> src/main.rs:21:16
+   |
+21 | #[cgp_impl(new SealByWax)]
+   |                ^^^^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new SealByWax: SealerComponent)]`
+
+For more information about this error, try `rustc --explain E0277`.

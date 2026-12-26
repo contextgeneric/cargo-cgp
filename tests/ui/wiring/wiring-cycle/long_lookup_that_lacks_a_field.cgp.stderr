@@ -1,0 +1,34 @@
+error[E0275]: [CGP-E021] the wiring for the consumer trait `CanWork<Long>` on context `App` never resolves, because the lookup grows at every step (`CanWork<State<Product![u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8], (u8, u8, ())>>`, …)
+  --> src/main.rs:73:9
+   |
+73 |         WorkerComponent: Long,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = help: wire a provider in place of `WorkStep`, which provides `Worker<State<Product![u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8], ()>>` for `App` by requiring `CanWork<State<Product![u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8], (u8, u8, ())>>` on `App`, a larger type at every step
+
+warning: overflow evaluating the requirement `App: IsProviderFor<WorkerComponent, App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>, _>>`
+ |
+ = note: which requires `RedirectLookup<App, Path!(@WorkerComponent)>: IsProviderFor<WorkerComponent, App, State<Cons<u8, Cons<u8, _>>, _>>`
+ = note: which requires `WorkStep: Worker<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>, _>>`
+ = note: which requires `App: CanWork<State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>, _>>`
+ = note: which requires `App: Worker<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>, _>>`
+ = note: which requires `RedirectLookup<App, Path!(@WorkerComponent)>: Worker<App, State<Cons<u8, Cons<u8, _>>, _>>`
+ = note: which requires `WorkStep: Worker<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>, _>>`
+ = note: which requires `App: CanWork<State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>, _>>`
+ = note: which requires `App: Worker<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>, _>>`
+ = note: which requires `RedirectLookup<App, Path!(@WorkerComponent)>: Worker<App, State<Cons<u8, Cons<u8, _>>, _>>`
+ = note: which requires `WorkStep: Worker<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>, _>>`
+ = note: which requires `App: CanWork<State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>, _>>`
+ = note: which requires `App: Worker<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>, _>>`
+ = note: which requires `RedirectLookup<App, Path!(@WorkerComponent)>: Worker<App, State<Cons<u8, Cons<u8, _>>, _>>`
+ = note: which requires `WorkStep: Worker<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>, _>>`
+ = note: which requires `App: CanWork<State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>, _>>`
+ = note: and so on...
+ = help: consider adding a manual `impl` of auto traits like `Send` for intermediate types, if auto traits are involved
+ = help: or consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`ui`)
+ = note: this lint is attached to the whole crate and can't be disabled on a per-function basis
+ = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+ = note: for more information, see issue #159228 <https://github.com/rust-lang/rust/issues/159228>
+ = note: `#[warn(recursion_depth_exceeding_limit)]` (part of `#[warn(future_incompatible)]`) on by default
+
+For more information about this error, try `rustc --explain E0275`.

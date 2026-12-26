@@ -159,7 +159,8 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs`](ui/wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs),
   whose provider header needs such a key.
   Its private module `sealed` holds a component whose provider trait alone is public, for
-  [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs)
+  [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs),
+  [`ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs`](ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs),
   and
   [`ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs`](ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs).
   Its private module `internals` holds a component that nothing exports, for

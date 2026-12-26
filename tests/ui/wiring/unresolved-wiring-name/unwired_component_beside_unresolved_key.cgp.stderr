@@ -1,0 +1,51 @@
+error[E0425]: cannot find type `LostComponent` in this scope
+  --> src/main.rs:32:9
+   |
+32 |         LostComponent: GreetName,
+   |         ^^^^^^^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+32 |         LostComponent<LostComponent>: GreetName,
+   |                      +++++++++++++++
+
+error[E0599]: the method `greet` exists for struct `App`, but its trait bounds were not satisfied
+  --> src/main.rs:37:9
+   |
+21 | #[cgp_impl(new GreetName)]
+   |                --------- doesn't satisfy `GreetName: IsProviderFor<{type error}, App>`
+...
+28 | pub struct App;
+   | -------------- method `greet` not found for this struct because it doesn't satisfy `App: CanGreet`
+...
+37 |     App.greet();
+   |         ^^^^^
+   |
+note: trait bound `GreetName: IsProviderFor<{type error}, App>` was not satisfied
+  --> src/main.rs:30:1
+   |
+30 | / delegate_components! {
+31 | |     App {
+   | |     ---
+32 | |         LostComponent: GreetName,
+33 | |     }
+34 | | }
+   | | ^ unsatisfied trait bound introduced here
+   | |_|
+   |
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanGreet` defines an item `greet`, perhaps you need to implement it
+  --> src/main.rs:17:1
+   |
+17 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+18 |     fn greet(&self);
+   = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0425, E0599.
+For more information about an error, try `rustc --explain E0425`.
