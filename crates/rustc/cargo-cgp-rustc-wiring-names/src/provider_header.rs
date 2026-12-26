@@ -19,33 +19,42 @@ pub fn provider_header_at<'tcx>(
     tcx: TyCtxt<'tcx>,
     span: Span,
 ) -> Option<ProviderHeader<RustcFactTypes<'tcx>>> {
-    local_trait_impls(tcx).find_map(|impl_did| {
-        let last = trait_path(tcx, impl_did)?.segments.last()?;
-        same_range(last.ident.span, span)
-            .then(|| header_of(tcx, impl_did))
-            .flatten()
+    header_at(tcx, span, |impl_did| {
+        Some(trait_path(tcx, impl_did)?.segments.last()?.ident.span)
     })
 }
 
-/// The header of the first local impl of a provider trait whose `Self` type is written at `span`.
+/// The header of the local impl of a provider trait whose `Self` type is written at `span`.
 pub fn header_of_provider_at<'tcx>(
     tcx: TyCtxt<'tcx>,
     span: Span,
 ) -> Option<ProviderHeader<RustcFactTypes<'tcx>>> {
-    local_trait_impls(tcx).find_map(|impl_did| {
-        same_range(impl_self_ty_span(tcx, impl_did.to_def_id())?, span)
-            .then(|| header_of(tcx, impl_did))
-            .flatten()
+    header_at(tcx, span, |impl_did| {
+        impl_self_ty_span(tcx, impl_did.to_def_id())
     })
 }
 
-/// The key of the `IsProviderFor` impl at the place of the impl `impl_did`, for the same struct.
+/// The header of the local impl of a provider trait whose place, as `place_of` gives it, has the
+/// bytes of `span`. The calls of one macro write their impls at one place, so an impl whose place
+/// has the expansion of `span` comes before one of another call, and then the first of the crate's.
+fn header_at<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    span: Span,
+    place_of: impl Fn(LocalDefId) -> Option<Span>,
+) -> Option<ProviderHeader<RustcFactTypes<'tcx>>> {
+    let headers = local_trait_impls(tcx).filter_map(|impl_did| {
+        let place = place_of(impl_did)?;
+        let header = same_range(place, span).then(|| header_of(tcx, impl_did))??;
+        Some((place.ctxt() != span.ctxt(), header))
+    });
+    let (_, header) = headers.min_by_key(|(is_of_other_call, _)| *is_of_other_call)?;
+    Some(header)
+}
+
+/// The key of the `IsProviderFor` impl at the place of the impl `impl_did`, whose macro copies the
+/// provider's type. The copy keeps its span, with the expansion of the call that wrote it.
 pub fn marked_key(tcx: TyCtxt<'_>, impl_did: DefId) -> Option<DefId> {
-    let provider_of = |found: DefId| {
-        let self_ty = tcx.type_of(found).instantiate_identity().skip_norm_wip();
-        self_ty.ty_adt_def().map(|provider| provider.did())
-    };
-    let provider = provider_of(impl_did)?;
+    let provider = impl_self_ty_span(tcx, impl_did)?;
     local_trait_impls(tcx).find_map(|found| {
         let found = found.to_def_id();
         let trait_ref = tcx.impl_trait_ref(found).skip_binder();
@@ -55,7 +64,7 @@ pub fn marked_key(tcx: TyCtxt<'_>, impl_did: DefId) -> Option<DefId> {
             IS_PROVIDER_FOR_TRAIT,
             CGP_COMPONENT_CRATE,
         ) && same_range(tcx.def_span(found), tcx.def_span(impl_did))
-            && provider_of(found) == Some(provider);
+            && impl_self_ty_span(tcx, found) == Some(provider);
         let key = is_beside.then(|| trait_ref.args.types().nth(1)).flatten()?;
         key.ty_adt_def().map(|key| key.did())
     })

@@ -6,11 +6,38 @@ error[E0277]: [CGP-E070] the header derives the component `AreaCalculatorCompone
 41 |         impl<Context> $provider_trait<Context> for Fixed<$value> {
    |                                                    ^^^^^^^^^^^^^
 ...
+50 | area_and_size!(AreaCalculator, u8);
+   | ---------------------------------- in this macro invocation
+   |
+   = help: name the component in the attribute: `#[cgp_provider]
+                   impl<Context> $provider_trait<Context> for Fixed<$value>: AreaKey)]`
+
+error[E0277]: [CGP-E070] the header derives the component `SizeCalculatorComponent` from the trait name `SizeCalculator`, but the component of `SizeCalculator` is `SizeKey`
+  --> src/main.rs:41:52
+   |
+38 | macro_rules! area_and_size {
+...
+41 |         impl<Context> $provider_trait<Context> for Fixed<$value> {
+   |                                                    ^^^^^^^^^^^^^
+...
 51 | area_and_size!(SizeCalculator, u16);
    | ----------------------------------- in this macro invocation
    |
    = help: name the component in the attribute: `#[cgp_provider]
-                   impl<Context> $provider_trait<Context> for Fixed<$value>: AreaKey)]`
+                   impl<Context> $provider_trait<Context> for Fixed<$value>: SizeKey)]`
+
+error[E0107]: [CGP-E070] the header derives the component `DrawerComponent` from the trait name `Drawer`, but the component of `Drawer` is `DrawerComponent<Shape>`
+  --> src/main.rs:68:23
+   |
+65 | macro_rules! for_shape {
+...
+68 |         impl<Context> Drawer<Context, $shape> for Fixed<$shape> {
+   |                       ^^^^^^
+...
+76 | for_shape!(Circle);
+   | ------------------ in this macro invocation
+   |
+   = help: name the component in the attribute: `#[cgp_provider(DrawerComponent<Circle>)]`
 
 error[E0107]: [CGP-E070] the header derives the component `DrawerComponent` from the trait name `Drawer`, but the component of `Drawer` is `DrawerComponent<Shape>`
   --> src/main.rs:68:23

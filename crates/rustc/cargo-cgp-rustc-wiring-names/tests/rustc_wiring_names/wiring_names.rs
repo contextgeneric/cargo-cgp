@@ -4,6 +4,7 @@
 //! so a source can hold a name that nothing declares.
 
 use cargo_cgp_facts::{CanNameItem as _, CanReadSourceText as _};
+use cargo_cgp_rustc_check_impls::impl_self_ty_span;
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_wiring_names::{
     AttributePlace, AttributeSource, CanFindKeyedConsumer as _, CanFindNamedDefinitions as _,
@@ -349,6 +350,66 @@ fn a_provider_is_marked_for_the_key_that_its_macro_read() {
             let consumer = last_place_of(cx.tcx, source, "u8 { fn greet");
             let consumer = consumer.with_hi(consumer.lo() + BytePos(2));
             assert!(cx.header_of_provider_at(consumer).is_none());
+        },
+    );
+}
+
+// Property: of the headers that several calls of one macro write at one place, the one of the call
+//   that the place comes from is found, by its trait and by its provider, and its key is the one
+//   that its own macro marked.
+// Concern: an error on the header of the second call was read as a repeat of the first one's, which
+//   lost it.
+#[test]
+fn a_header_is_of_the_macro_call_of_its_place() {
+    with_names(
+        "pub mod here {
+            use cgp::prelude::*;
+            #[cgp_component(First)]
+            pub trait CanFirst { fn act(&self); }
+            #[cgp_component(Second)]
+            pub trait CanSecond { fn act(&self); }
+            pub struct Fixed<T>(pub T);
+            pub struct Twice<T>(pub T);
+            macro_rules! provide { ($provider_trait:ident, $value:ty) => {
+                #[cgp_provider]
+                impl<Context> $provider_trait<Context> for Fixed<$value> {
+                    fn act(_context: &Context) {}
+                }
+            } }
+            provide!(First, u8);
+            provide!(Second, u16);
+            macro_rules! first_for { ($value:ty) => {
+                #[cgp_provider]
+                impl<Context> First<Context> for Twice<$value> { fn act(_context: &Context) {} }
+            } }
+            first_for!(u32);
+            first_for!(u64);
+        }",
+        |cx, _| {
+            let provider_of = |did| impl_self_ty_span(cx.tcx, did).expect("the impl is local");
+            for (name, key) in [
+                ("First", "here::FirstComponent"),
+                ("Second", "here::SecondComponent"),
+            ] {
+                let impl_did = impl_of(cx, name, "Fixed<$value>");
+                let header = cx.header_of_provider_at(provider_of(impl_did));
+                assert_eq!(header.expect(name).impl_did, impl_did);
+                let marked = cx.marked_key(impl_did).expect(name);
+                assert_eq!(cx.tcx.def_path_str(marked), key);
+            }
+            let impls = impls_of(cx, "First", "Twice<$value>");
+            assert_eq!(impls.len(), 2);
+            for impl_did in impls {
+                let of_trait = cx
+                    .tcx
+                    .hir_expect_item(impl_did.expect_local())
+                    .expect_impl()
+                    .of_trait;
+                let path = of_trait.expect("the impl is of a trait").trait_ref.path;
+                let name = path.segments.last().expect("a name").ident.span;
+                let header = cx.provider_header_at(name).expect("its header");
+                assert_eq!(header.impl_did, impl_did);
+            }
         },
     );
 }

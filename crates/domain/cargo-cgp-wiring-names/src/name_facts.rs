@@ -154,12 +154,15 @@ pub trait CanFindProviderHeader {
     /// An impl of a trait that is no provider trait, such as a consumer trait, has no such header.
     ///
     /// The trait is read by what its path resolves to, so two components whose provider traits
-    /// share a name stay apart.
+    /// share a name stay apart. The calls of one macro write their headers at one place. Of these,
+    /// the one of the call that `span` comes from is given, and else the first in the order of the
+    /// crate's items.
     fn provider_header_at(&self, span: Span) -> Option<ProviderHeader>;
 
-    /// The header of the first impl of a provider trait, in the order of the crate's items, whose
-    /// provider is written on exactly the bytes of `span`, or `None` when none is. The attribute of
-    /// a `#[cgp_impl]` holds that place, and the impl of a `#[cgp_provider]` does itself.
+    /// The header of the impl of a provider trait whose provider is written on exactly the bytes of
+    /// `span`, or `None` when none is. The attribute of a `#[cgp_impl]` holds that place, and the
+    /// impl of a `#[cgp_provider]` does itself. Of several, one is chosen as
+    /// [`provider_header_at`](Self::provider_header_at) does.
     fn header_of_provider_at(&self, span: Span) -> Option<ProviderHeader>;
 }
 
@@ -170,7 +173,8 @@ pub trait CanReadMarkedKey {
     /// The key of the `IsProviderFor` impl that a macro wrote beside the provider's impl
     /// `impl_did`, at the same place and for the same struct. It is the key that the attribute
     /// names, or else what the name that the header derives resolves to. `None` when no such impl
-    /// is there, as for an impl without a macro.
+    /// is there, as for an impl without a macro. The impls that another call of the program's macro
+    /// writes at the same place do not count.
     fn marked_key(&self, impl_did: DefId) -> Option<DefId>;
 }
 

@@ -2,9 +2,9 @@
 //!
 //! Every call of a macro writes its header at one place. `area_and_size!` gives the headers of two
 //! components, whose keys are `AreaKey` and `SizeKey`. `for_shape!` gives two headers of one
-//! component, whose key takes the shape. `by_impl!` passes the provider to
-//! a `#[cgp_impl]`. Today, the error on `SizeKey` and the one on `Circle` are lost, and the help
-//! never shows the attribute that the macro has.
+//! component, whose key takes the shape. `by_impl!` passes the provider to a `#[cgp_impl]`. Each
+//! error is about the header of its own call. Today, the help never shows the attribute that the
+//! macro has.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 
