@@ -1,0 +1,27 @@
+error[E0117]: [CGP-E022] cannot register the foreign type `u8` into the foreign namespace `AppNamespace`
+  --> src/main.rs:16:9
+   |
+14 | macro_rules! register {
+15 |     ($key:ty) => {
+16 |         impl AppNamespace<()> for $key {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+23 | register!(u8);
+   | ------------- in this macro invocation
+   |
+   = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
+
+error[E0117]: [CGP-E022] cannot register the foreign type `u8` into the foreign namespace `AppNamespace`
+  --> src/main.rs:16:9
+   |
+14 | macro_rules! register {
+15 |     ($key:ty) => {
+16 |         impl AppNamespace<()> for $key {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+24 | register!(u16);
+   | -------------- in this macro invocation
+   |
+   = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
+
+For more information about this error, try `rustc --explain E0117`.
