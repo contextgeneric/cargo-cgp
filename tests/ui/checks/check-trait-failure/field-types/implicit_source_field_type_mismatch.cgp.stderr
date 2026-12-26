@@ -1,0 +1,12 @@
+error[E0271]: [CGP-E004] field `quantity` on `TransferRequest` has type `u32`, but `u64` is required
+  --> src/main.rs:44:9
+   |
+44 |         QuantityReaderComponent: TransferRequest,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanReadQuantity<TransferRequest>` for context `App`
+             └─ [CGP-E102] provider trait impl `QuantityReader<TransferRequest>` with context `App` for provider `ReadQuantity`
+               └─ [CGP-E112] field `quantity` on `TransferRequest` has type `u32`, but `u64` is required
+
+For more information about this error, try `rustc --explain E0271`.

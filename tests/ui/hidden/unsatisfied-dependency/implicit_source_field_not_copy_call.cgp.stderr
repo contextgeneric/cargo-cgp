@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E003] the field `name` of `LoginRequest` is read by value, and `String` is not `Copy`
+  --> src/main.rs:35:24
+   |
+35 |     println!("{}", App.user_name(&request));
+   |                        ^^^^^^^^^
+   |
+   = note: root cause: [CGP-E131] the field `name` of `LoginRequest` is read by value, and `String` is not `Copy`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `UserName<LoginRequest>` for `App`
+             └─ [CGP-E104] trait impl `ValueGetter<LoginRequest, Symbol!("name")>` for `CopyField`
+               └─ [CGP-E131] the field `name` of `LoginRequest` is read by value, and `String` is not `Copy`
+   = help: borrow the field, as `name: &str`, or clone it, as `#[implicit(CloneField)] name: String` with `use cgp::core::field::impls::CloneField;`
+
+For more information about this error, try `rustc --explain E0599`.
