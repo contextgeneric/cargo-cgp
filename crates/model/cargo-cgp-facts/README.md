@@ -69,16 +69,17 @@ More questions have a trait each:
   place in the source covers. `CanReadSourceText` asks for the text there, and `CanListBodyCalls`
   which calls stand there, each as a `BodyCall`. `CanFindImportPath` asks by which path a program
   can import a definition.
-- **Types:** `CanDecodeSymbol` asks which name a type spells, as above. `CanRecognizeLocalType` asks
-  whether the program defines a type itself. `CanResolveProjection` asks which type an associated
-  type stands for. `CanReadBorrowShape` asks how a field of a type is borrowed. `CanRenderTy` asks
-  how a message names a type, with a list of types as its macro, and `CanPrintTy` how the compiler
-  prints it. `CanPrintTyWithLifetimes` keeps the lifetimes that `CanPrintTy` erases, and
-  `CanPrintTyByOwnName` prints each type by its name alone. `CanNameType` asks for the name of its
-  declaration alone. `CanRecognizeNil` asks whether a type is the empty list, and
-  `CanRecognizeParam` whether it is or holds a generic parameter, and `CanNameTypeParam` what the
-  parameter is called. A `ProjectionMismatch` is a requirement on an associated type that does not
-  hold, with the associated type, its owner, and the type that is required.
+- **Types:** `CanDecodeSymbol` asks which name a type spells, as above, and `CanNameMember` which
+  field or variant a tag names, by a name or by a position. `CanRecognizeLocalType` asks whether the
+  program defines a type itself. `CanResolveProjection` asks which type an associated type stands
+  for. `CanReadBorrowShape` asks how a field of a type is borrowed. `CanRenderTy` asks how a message
+  names a type, with a list of types as its macro, and `CanPrintTy` how the compiler prints it.
+  `CanPrintTyWithLifetimes` keeps the lifetimes that `CanPrintTy` erases, and `CanPrintTyByOwnName`
+  prints each type by its name alone. `CanNameType` asks for the name of its declaration alone.
+  `CanRecognizeNil` asks whether a type is the empty list, and `CanRecognizeParam` whether it is or
+  holds a generic parameter, and `CanNameTypeParam` what the parameter is called. A
+  `ProjectionMismatch` is a requirement on an associated type that does not hold, with the
+  associated type, its owner, and the type that is required.
 - **Fields:** `CanReadFieldBound` asks which type a requirement on a field is on, and which field it
   names. `CanFindSimilarField` asks which field of a struct a program meant by a name that no field
   has.

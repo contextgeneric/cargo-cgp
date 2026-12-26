@@ -1,15 +1,16 @@
 //! Naming the causes that a variant of an enum is.
 
 use cargo_cgp_facts::{
-    CanPrintTy, CanResolveProjection, HasProjectionMismatchType, HasTyType, ProjectionMismatch,
+    CanNameMember, CanPrintTy, CanResolveProjection, HasProjectionMismatchType, HasTyType,
+    ProjectionMismatch,
 };
 use cargo_cgp_partial::{HasPartialReadType, Marker, PartialRead};
 use cgp::prelude::*;
 
 use crate::partial_kind::CanReadExtractor;
 use crate::{
-    CanFindSimilarVariant, CanNameMember, DataLeaf, MissingVariant, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted,
+    CanFindSimilarVariant, DataLeaf, MissingVariant, VariantAlreadyExtracted, VariantTypeMismatch,
+    VariantsNotExtracted,
 };
 
 /// The cause that the enum `owner` lacks the variant `name`, with a similar one.

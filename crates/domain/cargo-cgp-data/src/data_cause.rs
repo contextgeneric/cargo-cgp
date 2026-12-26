@@ -1,7 +1,8 @@
 //! Naming the cause that a requirement on extensible data is.
 
 use cargo_cgp_facts::{
-    CanFindOwnerImpl, HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
+    CanFindOwnerImpl, CanNameMember, HasProjectionMismatchType, HasTraitRefType, HasTyType,
+    ProjectionMismatch,
 };
 use cargo_cgp_partial::CanReadPartial;
 use cgp::prelude::*;
@@ -11,9 +12,7 @@ use crate::missing_trait::CanNameMissingDataTrait;
 use crate::variant_cause::{
     CanNameExtraction, CanNameMissingVariant, CanNamePayloadMismatch, CanNameVariantsLeft,
 };
-use crate::{
-    CanNameMember, CanReadDataBound, DataBound, DataLeaf, DataOperation, HasDataBoundType,
-};
+use crate::{CanReadDataBound, DataBound, DataLeaf, DataOperation, HasDataBoundType};
 
 /// The cause that the requirement `bound` on extensible data is, under the obligation `parent`.
 /// With a `mismatch`, the type implements the trait, and an associated type of it is another than

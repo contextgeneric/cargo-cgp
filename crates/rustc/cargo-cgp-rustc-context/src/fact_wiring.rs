@@ -6,8 +6,8 @@ use cargo_cgp_bounds::{
     DynTraitRecognizerComponent,
 };
 use cargo_cgp_data::{
-    DataBoundReaderComponent, FieldStepListerComponent, MemberNamerComponent,
-    OnlyMethodNamerComponent, OptionalConversionFinderComponent, PartialCounterpartFinderComponent,
+    DataBoundReaderComponent, FieldStepListerComponent, OnlyMethodNamerComponent,
+    OptionalConversionFinderComponent, PartialCounterpartFinderComponent,
     RequiredStateReaderComponent, SimilarVariantFinderComponent,
 };
 use cargo_cgp_dispatch::{
@@ -19,8 +19,8 @@ use cargo_cgp_errors::{
 };
 use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
-    DeriveCheckerComponent, FieldBoundReaderComponent, SimilarFieldFinderComponent,
-    TyRendererComponent,
+    DeriveCheckerComponent, FieldBoundReaderComponent, MemberNamerComponent,
+    SimilarFieldFinderComponent, TyRendererComponent,
 };
 use cargo_cgp_fields::{
     CloneCheckerComponent, CopiedTypeReaderComponent, DeclaredFieldFinderComponent,

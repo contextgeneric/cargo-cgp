@@ -21,6 +21,7 @@ mod key;
 mod local_impl;
 mod local_type;
 mod macro_impl;
+mod member;
 mod misused_dependency;
 mod namespace;
 mod obligation;
@@ -94,6 +95,7 @@ pub use macro_impl::{
     CanFindContextParam, CanRecognizeMacroImpl, ContextParamFinder, ContextParamFinderComponent,
     MacroImplRecognizer, MacroImplRecognizerComponent,
 };
+pub use member::{CanNameMember, MemberNamer, MemberNamerComponent};
 pub use misused_dependency::{
     CanRecognizeMisusedDependency, MisusedDependencyRecognizer,
     MisusedDependencyRecognizerComponent,

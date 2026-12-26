@@ -54,8 +54,7 @@ pub use leaves::{
     VariantsNotExtracted,
 };
 pub use member::{
-    CanFindSimilarVariant, CanNameMember, CanReadRequiredState, MemberNamer, MemberNamerComponent,
-    RequiredStateReader, RequiredStateReaderComponent, SimilarVariantFinder,
-    SimilarVariantFinderComponent,
+    CanFindSimilarVariant, CanReadRequiredState, RequiredStateReader, RequiredStateReaderComponent,
+    SimilarVariantFinder, SimilarVariantFinderComponent,
 };
 pub use steps::{CanListFieldSteps, FieldStepLister, FieldStepListerComponent};

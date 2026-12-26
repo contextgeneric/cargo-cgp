@@ -1,8 +1,9 @@
 //! Naming the causes that the state of a builder is.
 
 use cargo_cgp_facts::{
-    CanDecodeSymbol, CanFindSimilarField, CanPrintTy, CanReadFieldBound, FieldBound, HasDefIdType,
-    HasFieldBoundType, HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
+    CanDecodeSymbol, CanFindSimilarField, CanNameMember, CanPrintTy, CanReadFieldBound, FieldBound,
+    HasDefIdType, HasFieldBoundType, HasProjectionMismatchType, HasTraitRefType, HasTyType,
+    ProjectionMismatch,
 };
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_partial::{HasPartialReadType, Marker, PartialRead};
@@ -12,9 +13,9 @@ use crate::data_call::CanSuggestCall;
 use crate::partial_kind::CanReadBuilder;
 use crate::steps::CanGatherSteps;
 use crate::{
-    CanFindOptionalConversion, CanNameMember, CanNameOnlyMethod, CanReadDataBound,
-    CanReadRequiredState, DataBound, DataLeaf, DataOperation, FieldAlreadySet, FieldNotOptional,
-    FieldsNotSet, HasDataBoundType,
+    CanFindOptionalConversion, CanNameOnlyMethod, CanReadDataBound, CanReadRequiredState,
+    DataBound, DataLeaf, DataOperation, FieldAlreadySet, FieldNotOptional, FieldsNotSet,
+    HasDataBoundType,
 };
 
 /// The cause that the update `bound` of a builder's field is, where the struct has no such field.
