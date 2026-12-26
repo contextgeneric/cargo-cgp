@@ -1,13 +1,15 @@
 //! The entry that a program wrote by hand, over impls that the compiler collected.
 
-use cargo_cgp_providers::{CanDecideHandWiring as _, WiringWithoutProviderFor};
+use cargo_cgp_providers::{
+    CanDecideHandWiring as _, CanFindProviderForImpl as _, WiringWithoutProviderFor,
+};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Upcast as _};
 
 use crate::rustc_providers::support::{trait_named, with_subject};
 
 /// `App` has a hand-written entry for a primitive and one for `Greeter`, and wires `Waver` by the
-/// macro.
+/// macro. `Service<u16>` wires `Greeter` by hand, and `Service<u8>` by the macro.
 const SHOP: &str = "use cgp::core::component::{DelegateComponent, IsProviderFor};\n\
                     #[cgp_component(Greeter)]\n\
                     pub trait CanGreet { fn greet(&self); }\n\
@@ -18,7 +20,27 @@ const SHOP: &str = "use cgp::core::component::{DelegateComponent, IsProviderFor}
                     pub struct App;\n\
                     impl DelegateComponent<u8> for App { type Delegate = Wave; }\n\
                     impl DelegateComponent<GreeterComponent> for App { type Delegate = Hello; }\n\
-                    delegate_components! { App { WaverComponent: Wave } }";
+                    delegate_components! { App { WaverComponent: Wave } }\n\
+                    pub struct Service<T>(pub core::marker::PhantomData<T>);\n\
+                    impl DelegateComponent<GreeterComponent> for Service<u16> {\n\
+                        type Delegate = Hello;\n\
+                    }\n\
+                    delegate_components! { Service<u8> { GreeterComponent: Wave } }";
+
+// Property: an impl of `IsProviderFor` counts for the instances that it is for. The macro writes
+//   one for `Service<u8>` alone, so the entry of `Service<u16>` lacks it.
+#[test]
+fn the_impl_of_another_instance_does_not_count() {
+    let alias = "Subject = (Service<u8>, Service<u16>, GreeterComponent, WaverComponent)";
+    with_subject(SHOP, alias, |cx, tuple, _| {
+        let [by_macro, by_hand, greeter, waver] = tuple.tuple_fields()[..] else {
+            panic!("the alias has four types");
+        };
+        assert!(cx.has_provider_for_impl(by_macro, greeter));
+        assert!(!cx.has_provider_for_impl(by_hand, greeter));
+        assert!(!cx.has_provider_for_impl(by_macro, waver));
+    });
+}
 
 /// Check the cause behind `failing`, where each is a trait with the types of its obligation and
 /// the context is `App`. `expected` is the component with the provider that its entry names.

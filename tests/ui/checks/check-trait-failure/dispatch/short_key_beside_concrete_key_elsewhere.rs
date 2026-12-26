@@ -3,10 +3,8 @@
 //!
 //! `App` and `Canvas<u8>` each wire `@DrawerComponent.Circle`, which lacks the segment. A generic
 //! key `@DrawerComponent.<Style> Style.Circle` would overlap an entry
-//! `@DrawerComponent.Bold.Circle` of the same table. `Other` wires that entry, which does not touch
-//! `App`, so the `help` for `App` writes the generic key. `Canvas<u16>` wires it too, and the
-//! `help` for `Canvas<u8>` names only the similar key. That one is too careful: the entries of
-//! every table of the struct `Canvas` count, whatever its arguments.
+//! `@DrawerComponent.Bold.Circle` of the same table. `Other` and `Canvas<u16>` wire that entry,
+//! which touches neither `App` nor `Canvas<u8>`, so the `help` for each writes the generic key.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 

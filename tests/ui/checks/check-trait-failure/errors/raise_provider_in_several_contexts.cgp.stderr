@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement `core::error::Error`
-  --> src/main.rs:67:9
+  --> src/main.rs:64:9
    |
-67 |         ErrorRaiserComponent: ConfigError,
+64 |         ErrorRaiserComponent: ConfigError,
    |         ^^^^^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
@@ -13,9 +13,9 @@ error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement 
    = help: or replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `ConfigError`'s routed to a raiser that formats it through `Debug`
 
 error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement `core::error::Error`
-  --> src/main.rs:73:9
+  --> src/main.rs:70:9
    |
-73 |         ErrorRaiserComponent: ConfigError,
+70 |         ErrorRaiserComponent: ConfigError,
    |         ^^^^^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
@@ -28,9 +28,9 @@ error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement 
    = help: or route `ConfigError` to a raiser that formats it through `Debug`, with its entry `@ErrorRaiserComponent.ConfigError`
 
 error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement `core::error::Error`
-  --> src/main.rs:80:9
+  --> src/main.rs:77:9
    |
-80 |         ErrorRaiserComponent: ConfigError,
+77 |         ErrorRaiserComponent: ConfigError,
    |         ^^^^^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
@@ -42,9 +42,9 @@ error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement 
    = help: or replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `ConfigError`'s routed to a raiser that formats it through `Debug`
 
 error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement `core::error::Error`
-  --> src/main.rs:87:9
+  --> src/main.rs:84:9
    |
-87 |         ErrorRaiserComponent: ConfigError,
+84 |         ErrorRaiserComponent: ConfigError,
    |         ^^^^^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
@@ -54,6 +54,6 @@ error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement 
                └─ [CGP-E102] provider trait impl `ErrorRaiser<ConfigError>` with context `Service<u16>` for provider `RaiseBoxedStdError`
                  └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
    = help: implement `core::error::Error` for `ConfigError`
-   = help: or replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `ConfigError`'s routed to a raiser that formats it through `Debug`
+   = help: or route `ConfigError` to a raiser that formats it through `Debug`, with its entry `@ErrorRaiserComponent.ConfigError`
 
 For more information about this error, try `rustc --explain E0277`.

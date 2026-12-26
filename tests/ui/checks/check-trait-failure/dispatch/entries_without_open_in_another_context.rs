@@ -1,17 +1,13 @@
-//! Two contexts without wiring, beside tables whose per-type entries lack
-//! `open EncoderComponent;`.
+//! Two contexts without wiring, beside tables whose per-type entries lack `open EncoderComponent;`.
 //!
 //! `App` and `Store<u8>` wire nothing. `Other` and `Store<u16>` each wire
-//! `@EncoderComponent.String` without the `open` statement. The block for `App` has only the `help`
-//! to wire the component, since the entries of `Other` do not count. The block for `Store<u8>` also
-//! has the `help` to add `open EncoderComponent;` before its entries, which is wrong: the entries
-//! of every table of the struct `Store` count, whatever its arguments.
+//! `@EncoderComponent.String` without the `open` statement. Both blocks have only the `help` to
+//! wire the component, since neither the entries of `Other` nor those of another instance of
+//! `Store` count.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E113
 
 use std::marker::PhantomData;

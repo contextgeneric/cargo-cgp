@@ -2,14 +2,13 @@
 //! `@App.GreeterComponent`.
 //!
 //! The entry of `<T> Store<T>` covers `Store<u8>`, that of `<T> Nested<Vec<T>>` covers
-//! `Nested<Vec<u8>>`, and that of `<'a> View<'a>` covers `View<'static>`. Each block must have the
-//! `help` on the similar key. `<T> Nested<Vec<T>>` does not cover `Nested<u8>`, whose block must
-//! have only the `help` to wire the key.
+//! `Nested<Vec<u8>>`, and that of `<'a> View<'a>` covers `View<'static>`. Each block has the `help`
+//! on the similar key. `<T> Nested<Vec<T>>` does not cover `Nested<u8>`, whose block has only the
+//! `help` to wire the key.
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E103 CGP-E113
 
 use std::marker::PhantomData;

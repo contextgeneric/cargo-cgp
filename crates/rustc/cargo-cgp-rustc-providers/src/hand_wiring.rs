@@ -8,7 +8,7 @@ use cargo_cgp_providers::{
     WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_handle::{HasTcx, find_cgp_trait, is_cgp_item, trait_ref_outside_binder};
-use cargo_cgp_rustc_wiring_entries::impl_delegate_type;
+use cargo_cgp_rustc_wiring_entries::{impl_delegate_type, may_be_for_type};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty};
 use rustc_span::def_id::DefId;
@@ -45,16 +45,10 @@ impl<'tcx> ProviderRequirementReader {
 impl<'tcx> ProviderForImplFinder {
     fn has_provider_for_impl(&self, table: Ty, component: Ty) -> bool {
         let tcx = self.tcx();
-        let Some(table_def) = table.ty_adt_def() else {
-            return false;
-        };
         find_cgp_trait(tcx, IS_PROVIDER_FOR_TRAIT, CGP_COMPONENT_CRATE).is_some_and(|trait_did| {
             tcx.all_impls(trait_did).any(|impl_did| {
                 let impl_ref = tcx.impl_trait_ref(impl_did).skip_binder();
-                impl_ref
-                    .self_ty()
-                    .ty_adt_def()
-                    .is_some_and(|def| def.did() == table_def.did())
+                may_be_for_type(tcx, impl_ref.self_ty(), table)
                     && covers_component(impl_ref.args.type_at(1), component)
             })
         })

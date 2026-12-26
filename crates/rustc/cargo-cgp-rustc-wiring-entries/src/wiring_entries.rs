@@ -9,23 +9,34 @@ use cargo_cgp_facts::{
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait};
 use cgp::prelude::*;
+use rustc_middle::ty::fast_reject::DeepRejectCtxt;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
-/// The entries on the struct or enum of `table`, as [`CanListWiringEntries`] describes them. An
-/// entry's impl is read when the iterator reaches it.
+/// The entries that can be those of `table`, as [`CanListWiringEntries`] describes them. An entry's
+/// impl is read when the iterator reaches it.
 ///
 /// [`CanListWiringEntries`]: cargo_cgp_facts::CanListWiringEntries
 pub fn wiring_entries<'tcx>(
     tcx: TyCtxt<'tcx>,
     table: Ty<'tcx>,
 ) -> impl Iterator<Item = WiringEntry<RustcFactTypes<'tcx>>> {
-    let table_did = table.ty_adt_def().map(|def| def.did());
     delegate_component_impls(tcx)
         .map(move |impl_did| wiring_entry(tcx, impl_did))
-        .filter(move |entry| {
-            table_did.is_some() && entry.table.ty_adt_def().map(|def| def.did()) == table_did
-        })
+        .filter(move |entry| may_be_for_type(tcx, entry.table, table))
+}
+
+/// Whether an impl that is written for the type `written` can be one for `ty`, where both are a
+/// struct, an enum, or a union. A parameter of the impl stands for any type, so an impl for
+/// `Store<T>` can be one for `Store<u8>`, and an impl for `Store<u16>` cannot.
+///
+/// Postcondition: `true` for every impl that is for `ty`. It is also `true` for one that differs
+/// from `ty` only in a lifetime, in what an associated type stands for, or in that it takes one
+/// type twice, as `Pair<T, T>` does.
+pub fn may_be_for_type<'tcx>(tcx: TyCtxt<'tcx>, written: Ty<'tcx>, ty: Ty<'tcx>) -> bool {
+    written.ty_adt_def().is_some()
+        && ty.ty_adt_def().is_some()
+        && DeepRejectCtxt::relate_rigid_infer(tcx).types_may_unify(ty, written)
 }
 
 /// The entries that this crate wrote, on any table.

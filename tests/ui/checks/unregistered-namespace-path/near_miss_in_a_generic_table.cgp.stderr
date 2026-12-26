@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `Store<u8>`
-  --> src/main.rs:73:9
+  --> src/main.rs:72:9
    |
-73 |         GreeterComponent,
+72 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E113] missing wiring for `@app.GreeterComponent` on `Store<u8>`
@@ -13,9 +13,9 @@ error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `Store<u8
    = help: wire `@app.GreeterComponent` to a provider in the wiring of `Store<u8>`
 
 error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `Nested<Vec<u8>>`
-  --> src/main.rs:78:9
+  --> src/main.rs:77:9
    |
-78 |         GreeterComponent,
+77 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E113] missing wiring for `@app.GreeterComponent` on `Nested<Vec<u8>>`
@@ -27,9 +27,9 @@ error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `Nested<V
    = help: wire `@app.GreeterComponent` to a provider in the wiring of `Nested<Vec<u8>>`
 
 error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `Nested<u8>`
-  --> src/main.rs:83:9
+  --> src/main.rs:82:9
    |
-83 |         GreeterComponent,
+82 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E113] missing wiring for `@app.GreeterComponent` on `Nested<u8>`
@@ -37,13 +37,12 @@ error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `Nested<u
              [CGP-E101] consumer trait impl `CanGreet` for context `Nested<u8>`
              └─ [CGP-E103] redirect lookup to `@app.GreeterComponent` in `Nested<u8>`
                └─ [CGP-E113] missing wiring for `@app.GreeterComponent` on `Nested<u8>`
-   = help: a similar key exists in the wiring of `Nested<u8>`: `@App.GreeterComponent`
    = help: wire `@app.GreeterComponent` to a provider in the wiring of `Nested<u8>`
 
 error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `View<'_>`
-  --> src/main.rs:88:9
+  --> src/main.rs:87:9
    |
-88 |         GreeterComponent,
+87 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E113] missing wiring for `@app.GreeterComponent` on `View<'_>`

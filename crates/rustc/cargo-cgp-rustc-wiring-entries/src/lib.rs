@@ -17,4 +17,6 @@ mod wiring_entries;
 
 pub use impl_delegate_type::{ReadDelegateItem, impl_delegate_type};
 pub use namespace_delegate::{ResolveForwarding, namespace_delegate};
-pub use wiring_entries::{ListEntriesFromImpls, local_wiring_entries, wiring_entries};
+pub use wiring_entries::{
+    ListEntriesFromImpls, local_wiring_entries, may_be_for_type, wiring_entries,
+};

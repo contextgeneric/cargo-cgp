@@ -4,13 +4,10 @@
 //! `Bare` wires `ErrorRaiserComponent` itself, and `Opened` wires `ConfigError` under an `open`
 //! statement. Each block is `[CGP-E132]`, and its second `help` follows the context's own entry:
 //! `Bare`'s replaces the bare entry, and `Opened`'s routes `ConfigError` to another raiser.
-//! `Service<u8>` is wired as `Bare` is, and `Service<u16>` as `Opened` is. The second `help` for
-//! `Service<u16>` tells the reader to replace an entry that only `Service<u8>` has. That is wrong:
-//! the first entry on the struct `Service` is read, whatever its arguments.
+//! `Service<u8>` is wired as `Bare` is, and `Service<u16>` as `Opened` is, and each has the second
+//! `help` of its own instance.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

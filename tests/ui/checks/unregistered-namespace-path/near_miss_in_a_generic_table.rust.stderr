@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `RedirectLookup<Store<u8>, PathCons<_, _>>: IsProviderFor<_, Store<u8>>` is not satisfied
-  --> src/main.rs:73:9
+  --> src/main.rs:72:9
    |
-73 |         GreeterComponent,
+72 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
    = help: the trait `IsProviderFor<GreeterComponent, Store<u8>>` is not implemented for `RedirectLookup<Store<u8>, PathCons<Symbol<3, Chars<..>>, _>>`
@@ -17,21 +17,21 @@ error[E0277]: the trait bound `RedirectLookup<Store<u8>, PathCons<_, _>>: IsProv
            and 16 others
    = note: required for `Store<u8>` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `CheckStore`
-  --> src/main.rs:70:1
+  --> src/main.rs:69:1
    |
-70 | / check_components! {
-71 | |     #[check_trait(CheckStore)]
-72 | |     Store<u8> {
-73 | |         GreeterComponent,
+69 | / check_components! {
+70 | |     #[check_trait(CheckStore)]
+71 | |     Store<u8> {
+72 | |         GreeterComponent,
 ...  |
-90 | | }
+89 | | }
    | |_^ required by this bound in `CheckStore`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `RedirectLookup<Nested<Vec<u8>>, PathCons<_, _>>: IsProviderFor<_, _>` is not satisfied
-  --> src/main.rs:78:9
+  --> src/main.rs:77:9
    |
-78 |         GreeterComponent,
+77 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
    = help: the trait `IsProviderFor<GreeterComponent, Nested<Vec<u8>>>` is not implemented for `RedirectLookup<Nested<Vec<u8>>, PathCons<Symbol<3, Chars<..>>, _>>`
@@ -47,23 +47,23 @@ error[E0277]: the trait bound `RedirectLookup<Nested<Vec<u8>>, PathCons<_, _>>: 
            and 16 others
    = note: required for `Nested<Vec<u8>>` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `CheckNested`
-  --> src/main.rs:70:1
+  --> src/main.rs:69:1
    |
-70 | / check_components! {
-71 | |     #[check_trait(CheckStore)]
-72 | |     Store<u8> {
-73 | |         GreeterComponent,
+69 | / check_components! {
+70 | |     #[check_trait(CheckStore)]
+71 | |     Store<u8> {
+72 | |         GreeterComponent,
 ...  |
-76 | |     #[check_trait(CheckNested)]
+75 | |     #[check_trait(CheckNested)]
 ...  |
-90 | | }
+89 | | }
    | |_^ required by this bound in `CheckNested`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `RedirectLookup<Nested<u8>, _>: IsProviderFor<_, Nested<u8>>` is not satisfied
-  --> src/main.rs:83:9
+  --> src/main.rs:82:9
    |
-83 |         GreeterComponent,
+82 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
    = help: the trait `IsProviderFor<GreeterComponent, Nested<u8>>` is not implemented for `RedirectLookup<Nested<u8>, PathCons<Symbol<3, Chars<..>>, _>>`
@@ -79,23 +79,23 @@ error[E0277]: the trait bound `RedirectLookup<Nested<u8>, _>: IsProviderFor<_, N
            and 16 others
    = note: required for `Nested<u8>` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `CheckOtherNested`
-  --> src/main.rs:70:1
+  --> src/main.rs:69:1
    |
-70 | / check_components! {
-71 | |     #[check_trait(CheckStore)]
-72 | |     Store<u8> {
-73 | |         GreeterComponent,
+69 | / check_components! {
+70 | |     #[check_trait(CheckStore)]
+71 | |     Store<u8> {
+72 | |         GreeterComponent,
 ...  |
-81 | |     #[check_trait(CheckOtherNested)]
+80 | |     #[check_trait(CheckOtherNested)]
 ...  |
-90 | | }
+89 | | }
    | |_^ required by this bound in `CheckOtherNested`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `RedirectLookup<View<'static>, _>: IsProviderFor<_, View<'static>>` is not satisfied
-  --> src/main.rs:88:9
+  --> src/main.rs:87:9
    |
-88 |         GreeterComponent,
+87 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
    = help: the trait `IsProviderFor<GreeterComponent, View<'static>>` is not implemented for `RedirectLookup<View<'static>, PathCons<Symbol<3, Chars<..>>, _>>`
@@ -111,16 +111,16 @@ error[E0277]: the trait bound `RedirectLookup<View<'static>, _>: IsProviderFor<_
            and 16 others
    = note: required for `View<'static>` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `CheckView`
-  --> src/main.rs:70:1
+  --> src/main.rs:69:1
    |
-70 | / check_components! {
-71 | |     #[check_trait(CheckStore)]
-72 | |     Store<u8> {
-73 | |         GreeterComponent,
+69 | / check_components! {
+70 | |     #[check_trait(CheckStore)]
+71 | |     Store<u8> {
+72 | |         GreeterComponent,
 ...  |
-86 | |     #[check_trait(CheckView)]
+85 | |     #[check_trait(CheckView)]
 ...  |
-90 | | }
+89 | | }
    | |_^ required by this bound in `CheckView`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
