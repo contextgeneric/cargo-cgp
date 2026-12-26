@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E039] the impl of `Shower` for `ShowAs` is written without `#[cgp_provider]`
+  --> src/main.rs:24:49
+   |
+24 | impl<Context, Value> Shower<Context, Value> for ShowAs<Value> {
+   |                                                 ^^^^^^^^^^^^^
+   |
+   = help: add `#[cgp_provider]` to the impl of `Shower`, or write the provider with `#[cgp_impl]`
+
+For more information about this error, try `rustc --explain E0277`.
