@@ -1,9 +1,12 @@
 //! The rustc phrasings about an unresolved name that only the reports on a wiring name read.
 //!
 //! `unresolved_module_type_in_text` only makes a diagnostic a candidate, and the pass over the
-//! buffer then reads its place in the wiring. `is_missing_generics_text` admits an error on a
-//! header before the header's component is compared. `is_missing_type_parameter_help_text` finds
-//! the advice to drop from a report that is already confirmed.
+//! buffer then reads its place in the wiring. `is_missing_generics_text` and
+//! `is_unmarked_provider_text` admit an error on a header before the header's component is
+//! compared. `is_missing_type_parameter_help_text` finds the advice to drop from a report that is
+//! already confirmed.
+
+use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
 
 /// Whether a message is rustc's "you might be missing a type parameter" suggestion, which an
 /// unresolved name gets when it could be a generic parameter of the item around it. A wiring
@@ -25,4 +28,12 @@ pub fn unresolved_module_type_in_text(text: &str) -> Option<(&str, &str)> {
 /// Whether `text` is rustc's `E0107` on the struct `name` without the arguments that it takes.
 pub fn is_missing_generics_text(text: &str, name: &str) -> bool {
     text == format!("missing generics for struct `{name}`")
+}
+
+/// Whether `text` is rustc's `E0277` on a provider without an `IsProviderFor` impl for a component,
+/// ``the trait bound `P: IsProviderFor<…>` is not satisfied``.
+pub fn is_unmarked_provider_text(text: &str) -> bool {
+    text.strip_prefix("the trait bound `")
+        .and_then(|bound| bound.split_once(": "))
+        .is_some_and(|(_, bound)| bound.starts_with(&format!("{IS_PROVIDER_FOR_TRAIT}<")))
 }

@@ -373,7 +373,9 @@ pub fn plan_header_name(
     }
     let mistake = self.header_component_mistake(&header, name, module.as_deref())?;
     let fix: Option<Suggestion> = match &mistake {
-        UnresolvedWiringName::DerivedComponentName(_) => self.derived_component_fix(&header, *span),
+        UnresolvedWiringName::DerivedComponentName(_) => {
+            self.derived_component_fix(&header, *span, false)
+        }
         UnresolvedWiringName::ComponentNotImported(name) => {
             self.import_fix(header.impl_did, header.marker, name, *span)
         }

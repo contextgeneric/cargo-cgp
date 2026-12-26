@@ -12,10 +12,10 @@ use cargo_cgp_wiring_names::{
     ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
     EditablePlaceRecognizerComponent, HasComponentType, HasNameSlotType, HasProviderHeaderType,
     HasUsePlaceType, ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
-    KeyedConsumerFinderComponent, NameSlot, NameSlotLister, NameSlotListerComponent,
-    NamedDefinitionFinder, NamedDefinitionFinderComponent, OtherEntryFinder,
-    OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent, ProviderHeader,
-    ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
+    KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
+    NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
+    OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent,
+    ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
     ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,
     ScopeReaderComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent,
 };
@@ -26,7 +26,7 @@ use rustc_middle::ty::{self, GenericParamDefKind};
 use rustc_span::def_id::DefId;
 use rustc_span::{BytePos, Span};
 
-use crate::provider_header::provider_header_at;
+use crate::provider_header::{header_of_provider_at, marked_key, provider_header_at};
 use crate::scope::module_imports;
 use crate::slot::{has_other_entry, name_slots_at};
 use crate::use_place::use_place;
@@ -62,6 +62,20 @@ impl<'tcx> OtherEntryFinder {
 impl<'tcx> ProviderHeaderFinder {
     fn provider_header_at(&self, span: Span) -> Option<ProviderHeader> {
         provider_header_at(self.tcx(), span)
+    }
+
+    fn header_of_provider_at(&self, span: Span) -> Option<ProviderHeader> {
+        header_of_provider_at(self.tcx(), span)
+    }
+}
+
+/// Reads the key off the `IsProviderFor` impl at the same place.
+#[cgp_impl(new ReadMarkerImplBeside)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> MarkedKeyReader {
+    fn marked_key(&self, impl_did: DefId) -> Option<DefId> {
+        marked_key(self.tcx(), impl_did)
     }
 }
 

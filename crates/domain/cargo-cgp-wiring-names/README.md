@@ -52,7 +52,7 @@ chooses the provider that words it.
 The crate also decides which of these mistakes a compiler error is about. Most wrong names fail
 while the compiler resolves names, so `PlanUnresolvedNames` takes those errors together, and says
 what to do with each one: reword it, add a fix, or drop it as the result of another. Stages take the
-errors that come later. `ConsumerTraitAsKeyStage` and `DerivedComponentWithoutArgsStage` each
+errors that come later. `ConsumerTraitAsKeyStage` and `DerivedComponentNameStage` each
 recognize a mistake, and `UnresolvedWiringOverflowStage` drops an error that follows from a wrong
 name. A decision asks about the program: where in the wiring the name is, which components exist,
 and what a module imports. A test can answer that from lists, since neither the questions nor the

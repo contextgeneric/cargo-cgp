@@ -3,14 +3,11 @@
 //!
 //! The component's key is `AreaKey<Shape>`, and the header `impl AreaCalculator<Square>` derives
 //! the name `AreaCalculatorComponent`. The program declares a struct of that name, which takes a
-//! parameter and is no component. rustc reports the missing parameter as an `E0107`. The tool
-//! rewords such an error only when the struct is the component's key, so rustc's text stays.
-//! rustc's second error names `AreaKey<Square>` inside an `IsProviderFor` bound. Nothing says that
-//! the attribute should name that key, as `#[cgp_impl(new SquareArea: AreaKey<Square>)]`.
+//! parameter and is no component. rustc reports the missing parameter as an `E0107`, and the
+//! missing `IsProviderFor` impl for `AreaKey<Square>` as an `E0277`. Both follow from the derived
+//! name, so the tool gives one `[CGP-E070]`, whose fix names the key in the attribute.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

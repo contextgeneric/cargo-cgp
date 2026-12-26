@@ -2,7 +2,7 @@
 //! wrong name leads to.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::HasSpanType;
+use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_stage::{
     CanReadDiagnostic, CanReadUnprovableRequirements, HasDiagnosticType, HasFactCx, HasReshapeType,
@@ -11,7 +11,7 @@ use cargo_cgp_stage::{
 use cgp::prelude::*;
 
 use crate::{
-    ClassifyConsumerTraitAsKey, ClassifyDerivedComponentWithoutArgs, ConsumerTraitAsKey,
+    ClassifyConsumerTraitAsKey, ClassifyDerivedComponentName, ConsumerTraitAsKey,
     DerivedComponentName, is_unresolved_wiring_overflow,
 };
 
@@ -36,36 +36,55 @@ where
     }
 }
 
-/// Rewords the `E0107` a `#[cgp_impl]` or `#[cgp_provider]` header gives when its component's key
-/// takes parameters, as `name: AreaCalculatorComponent<Shape>` declares, and the header derives the
-/// key without them. rustc suggests adding the argument to the trait's name, which does not reach
-/// the key; the reshape names the key with the header's arguments in the attribute. The message
-/// must name the derived key, ``missing generics for struct `AreaCalculatorComponent` ``, so an
-/// arity mistake in the header's own trait arguments, reported at the same name, keeps rustc's
-/// error. It is then confirmed structurally: the caret is a provider header's trait name, and that
-/// trait's component is the derived name with parameters of its own.
-#[cgp_impl(new DerivedComponentWithoutArgsStage)]
-#[uses(CanReadDiagnostic, CanPlanClass<DerivedComponentName>)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.{Reshape, open Suggestion})]
+/// The provider headers whose derived name is reported.
+#[cgp_auto_getter]
+#[use_type(HasDefIdType.DefId)]
+pub trait HasReportedHeaders {
+    /// The impls of the headers, in the order reported.
+    fn reported_headers(&mut self) -> &mut Vec<DefId>;
+}
+
+/// Rewords the error on a `#[cgp_impl]` or `#[cgp_provider]` header whose derived name resolves to
+/// the wrong thing: to the component's key without the parameters that it takes, or to another
+/// struct. The reshape names the key in the attribute, with the header's arguments.
+///
+/// For a struct without its arguments rustc gives an `E0107`, which suggests adding them to the
+/// trait's name, where they do not reach the key. For another struct it gives an `E0277`, which
+/// says that the provider lacks the `IsProviderFor` impl for the real key. A struct that is another
+/// one and takes arguments gives both, and the second of the two is dropped.
+#[cgp_impl(new DerivedComponentNameStage)]
+#[uses(CanReadDiagnostic, HasReportedHeaders, CanPlanClass<DerivedComponentName>)]
+#[use_type(
+    HasDiagnosticType.Diagnostic,
+    HasSpanType.Span,
+    HasDefIdType.DefId,
+    HasReshapeType.{Reshape, open Suggestion},
+)]
 impl<Handle> Stage<Handle>
 where
     Self: for<'a> HasFactCx<
             'a,
             Handle,
-            FactCx: ClassifyDerivedComponentWithoutArgs
+            FactCx: ClassifyDerivedComponentName
                         + HasSpanType<Span = Span>
+                        + HasDefIdType<DefId = DefId>
                         + HasReshapeType<Suggestion = Suggestion>,
         >,
 {
     fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
-        if Self::code(diag) != Some(107) {
+        if !matches!(Self::code(diag), Some(107 | 277)) {
             return None;
         }
         let caret = Self::primary_span(diag)?;
         let message = Self::main_message(diag)?;
-        let (name, fix) = self
+        let (header, name, fix) = self
             .fact_cx(handle?)
-            .classify_derived_component_without_args(caret, message)?;
+            .classify_derived_component_name(caret, message)?;
+        let reported = self.reported_headers();
+        if reported.contains(&header) {
+            return Some(Claim::Drop);
+        }
+        reported.push(header);
         Some(Claim::Take(match fix {
             Some(fix) => self.reshape_beside_fix(&name, fix),
             None => self.reshape_of(&name),

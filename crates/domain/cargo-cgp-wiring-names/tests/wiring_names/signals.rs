@@ -1,7 +1,8 @@
 //! The rustc phrasings about a name that does not resolve.
 
 use cargo_cgp_wiring_names::{
-    is_missing_generics_text, is_missing_type_parameter_help_text, unresolved_module_type_in_text,
+    is_missing_generics_text, is_missing_type_parameter_help_text, is_unmarked_provider_text,
+    unresolved_module_type_in_text,
 };
 
 // Property: `is_missing_type_parameter_help_text` holds for that suggestion and not for rustc's
@@ -49,5 +50,24 @@ fn the_missing_generics_signal_matches_only_that_struct() {
         "struct takes 1 generic argument but 0 generic arguments were supplied",
     ] {
         assert!(!matches(other), "{other}");
+    }
+}
+
+// Property: `is_unmarked_provider_text` holds for rustc's message on an unmet `IsProviderFor` bound
+//   of any type, and not for one on another trait whose text names it.
+#[test]
+fn the_unmarked_provider_signal_matches_only_that_bound() {
+    for text in [
+        "the trait bound `GreetHello: IsProviderFor<GreeterComponent, __Context__>` is not satisfied",
+        "the trait bound `shop::Greet<u8>: IsProviderFor<shop::Key<u8>, App, u8>` is not satisfied",
+    ] {
+        assert!(is_unmarked_provider_text(text), "{text}");
+    }
+    for text in [
+        "the trait bound `App: CanUseComponent<GreeterComponent>` is not satisfied",
+        "the trait bound `App: Holds<dyn IsProviderFor<K, C, P>>` is not satisfied",
+        "conflicting implementations of trait `IsProviderFor<GreeterComponent, _>` for type `App`",
+    ] {
+        assert!(!is_unmarked_provider_text(text), "{text}");
     }
 }

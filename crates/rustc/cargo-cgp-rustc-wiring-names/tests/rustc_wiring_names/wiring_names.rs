@@ -9,8 +9,8 @@ use cargo_cgp_wiring_names::{
     AttributePlace, AttributeSource, CanFindKeyedConsumer as _, CanFindNamedDefinitions as _,
     CanFindOtherEntry as _, CanFindProviderHeader as _, CanFindUsePlace as _,
     CanListComponents as _, CanListNameSlots as _, CanListParamNames as _,
-    CanListProviderNames as _, CanPrintRequirement as _, CanReadAttribute as _, CanReadScope as _,
-    CanRecognizeEditablePlace as _, NameSlot,
+    CanListProviderNames as _, CanPrintRequirement as _, CanReadAttribute as _,
+    CanReadMarkedKey as _, CanReadScope as _, CanRecognizeEditablePlace as _, NameSlot,
 };
 use rustc_span::BytePos;
 use rustc_span::def_id::DefId;
@@ -287,6 +287,68 @@ fn a_header_is_found_by_its_provider_trait() {
             let trait_name = last_place_of(cx.tcx, source, "CanGreet for")
                 .with_hi(last_place_of(cx.tcx, source, "CanGreet for").lo() + BytePos(8));
             assert!(cx.provider_header_at(trait_name).is_none(), "a consumer");
+        },
+    );
+}
+
+// Property: a header is found by its provider's name, which stands in the attribute of a
+//   `#[cgp_impl]` and in the impl under a `#[cgp_provider]`. The key that the macro marked the
+//   provider for is the one that the attribute names, or else what the derived name resolves to
+//   there. An impl without a macro has none, and neither does one of a consumer trait.
+// Concern: a provider can have several impls, each marked for a key of its own.
+// Handled: the impl of the marker is the one at the same place.
+#[test]
+fn a_provider_is_marked_for_the_key_that_its_macro_read() {
+    with_names(
+        "pub mod here {
+            use cgp::prelude::*;
+            use crate::shop::{CanGreet, Greeter};
+            pub struct GreeterComponent;
+            pub struct InAttribute;
+            #[cgp_impl(InAttribute)]
+            impl Greeter { fn greet(&self) {} }
+            pub struct InImpl;
+            #[cgp_provider]
+            impl<Context> Greeter<Context> for InImpl { fn greet(_context: &Context) {} }
+            pub struct Named;
+            #[cgp_impl(Named: crate::shop::GreeterComponent)]
+            impl Greeter { fn greet(&self) {} }
+            pub struct ByHand;
+            impl<Context> Greeter<Context> for ByHand { fn greet(_context: &Context) {} }
+            impl CanGreet for u8 { fn greet(&self) {} }
+            #[cgp_component(Waver)]
+            pub trait CanWave { fn wave(&self); }
+            #[cgp_impl(InAttribute)]
+            impl Waver { fn wave(&self) {} }
+        }",
+        |cx, source| {
+            let path_of = |key: DefId| cx.tcx.def_path_str(key);
+            for (place, name, expected) in [
+                (
+                    "(InAttribute)]\n            impl Greeter",
+                    11,
+                    "here::GreeterComponent",
+                ),
+                ("InImpl {", 6, "here::GreeterComponent"),
+                ("Named: ", 5, "shop::GreeterComponent"),
+                (
+                    "(InAttribute)]\n            impl Waver",
+                    11,
+                    "here::WaverComponent",
+                ),
+            ] {
+                let whole = last_place_of(cx.tcx, source, place);
+                let start = whole.lo() + BytePos(u32::from(place.starts_with('(')));
+                let provider = whole.with_lo(start).with_hi(start + BytePos(name));
+                let header = cx.header_of_provider_at(provider).expect(place);
+                let key = cx.marked_key(header.impl_did).expect(place);
+                assert_eq!(path_of(key), expected, "`{place}`");
+            }
+            let by_hand = impl_of(cx, "Greeter", "ByHand");
+            assert_eq!(cx.marked_key(by_hand), None);
+            let consumer = last_place_of(cx.tcx, source, "u8 { fn greet");
+            let consumer = consumer.with_hi(consumer.lo() + BytePos(2));
+            assert!(cx.header_of_provider_at(consumer).is_none());
         },
     );
 }

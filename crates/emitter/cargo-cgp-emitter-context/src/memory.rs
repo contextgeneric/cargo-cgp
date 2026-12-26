@@ -43,6 +43,8 @@ pub struct EmitterMemory {
     /// The memory behind
     /// [`HasReportedEntryMistakes`](cargo_cgp_entry_generics::HasReportedEntryMistakes).
     reported_entry_mistakes: Vec<EntryMistake>,
+    /// The memory behind [`HasReportedHeaders`](cargo_cgp_wiring_names::HasReportedHeaders).
+    reported_headers: Vec<DefId>,
     /// The memory behind
     /// [`HasMacrolessProviders`](cargo_cgp_trait_misuse::HasMacrolessProviders).
     macroless_providers: Vec<String>,
@@ -61,6 +63,7 @@ impl Default for EmitterMemory {
             cgp_impl_misuses: None,
             reported_check_mistakes: Vec::new(),
             reported_entry_mistakes: Vec::new(),
+            reported_headers: Vec::new(),
             macroless_providers: Vec::new(),
             unimported_memory: UnimportedMemory::default(),
         }

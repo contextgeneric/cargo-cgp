@@ -15,12 +15,13 @@ use cargo_cgp_wiring_names::{
     ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
     EditablePlaceRecognizerComponent, EntryKey, HasComponentType, HasNameSlotType,
     HasProviderHeaderType, HasUsePlaceType, ImportPathCounter, ImportPathCounterComponent,
-    KeyedConsumerFinder, KeyedConsumerFinderComponent, NameSlot, NameSlotLister,
-    NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
-    OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent,
-    ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
-    ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,
-    ScopeReaderComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent,
+    KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent,
+    NameSlot, NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder,
+    NamedDefinitionFinderComponent, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
+    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
+    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
+    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
+    UsePlaceFinderComponent,
 };
 use cgp::prelude::*;
 
@@ -53,6 +54,10 @@ pub const GREETER: Trio = Trio {
 pub struct NamesCx {
     pub slots: Vec<(At, NameSlot<NamesCx>)>,
     pub headers: Vec<(At, ProviderHeader<NamesCx>)>,
+    /// The headers by the place of their provider.
+    pub provider_headers: Vec<(At, ProviderHeader<NamesCx>)>,
+    /// The key that the macro of a provider's impl marked it for, by the impl.
+    pub marked: Vec<(&'static str, &'static str)>,
     /// The keys that an entry elsewhere wires, each with its context.
     pub other_entries: Vec<(&'static str, &'static str)>,
     pub trios: Vec<Trio>,
@@ -137,6 +142,22 @@ impl ProviderHeaderFinder for NamesCx {
         headers
             .find(|(at, _)| at.0 == span.0)
             .map(|(_, header)| header.clone())
+    }
+
+    fn header_of_provider_at(&self, span: Span) -> Option<ProviderHeader> {
+        let mut headers = self.provider_headers.iter();
+        headers
+            .find(|(at, _)| at.0 == span.0)
+            .map(|(_, header)| header.clone())
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl MarkedKeyReader for NamesCx {
+    fn marked_key(&self, impl_did: DefId) -> Option<DefId> {
+        let mut marked = self.marked.iter();
+        marked.find(|(of, _)| *of == impl_did).map(|(_, key)| *key)
     }
 }
 
@@ -349,6 +370,7 @@ delegate_components! {
             NameSlotListerComponent,
             OtherEntryFinderComponent,
             ProviderHeaderFinderComponent,
+            MarkedKeyReaderComponent,
             ComponentListerComponent,
             KeyedConsumerFinderComponent,
             NamedDefinitionFinderComponent,

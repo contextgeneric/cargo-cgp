@@ -4,13 +4,10 @@
 //! The key of `AreaCalculator` is `AreaKey`, and the header derives `AreaCalculatorComponent`,
 //! which is another struct. The key of `Greeter` has the derived name, but the module of the
 //! provider declares a struct of that name too. Nothing is unresolved, so rustc reports only that
-//! the provider lacks an `IsProviderFor` impl for the real key. The tool never says that the
-//! attribute has to name that key. For `GreetHello` it says that the impl lacks `#[cgp_provider]`,
-//! which stands above it.
+//! the provider lacks an `IsProviderFor` impl for the real key. Each `[CGP-E070]` names the key in
+//! the attribute, and by its path where the module has another struct of its name.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -28,6 +28,7 @@ pub const PATH_TYPE_NOT_DECLARED: &str = "CGP-E044";
 
 /// `CGP-E070`: a `#[cgp_impl]` or `#[cgp_provider]` header derives its component from the provider
 /// trait's name as written, and that name is not the component's: the trait is imported under
-/// another name, or the component's `name:` renames its key or gives it parameters. The Rust code
-/// stays `E0425`, or `E0107` for a key with parameters.
+/// another name, the component's `name:` renames its key or gives it parameters, or another struct
+/// has the derived name. The Rust code stays `E0425`, `E0107` for a struct without its arguments,
+/// or `E0277` for a provider that is marked for another struct.
 pub const DERIVED_COMPONENT_NAME: &str = "CGP-E070";

@@ -21,6 +21,6 @@ mod use_place;
 pub use name_resolution::ReshapeNameResolutionErrors;
 pub use readers::{
     CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
-    ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadOwnGenerics, ReadSlotsFromHir,
-    ReadTextBeforeImpl, ReadUseItems, SearchDefinitions, SearchProviderTraits,
+    ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadMarkerImplBeside, ReadOwnGenerics,
+    ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems, SearchDefinitions, SearchProviderTraits,
 };

@@ -1,38 +1,38 @@
 error[E0107]: missing generics for struct `AreaCalculatorComponent`
-  --> src/main.rs:34:6
+  --> src/main.rs:31:6
    |
-34 | impl AreaCalculator<Square> {
+31 | impl AreaCalculator<Square> {
    |      ^^^^^^^^^^^^^^ expected 1 generic argument
    |
 note: struct defined here, with 1 generic parameter: `Unit`
-  --> src/main.rs:27:12
+  --> src/main.rs:24:12
    |
-27 | pub struct AreaCalculatorComponent<Unit>(pub PhantomData<Unit>);
+24 | pub struct AreaCalculatorComponent<Unit>(pub PhantomData<Unit>);
    |            ^^^^^^^^^^^^^^^^^^^^^^^ ----
 help: add missing generic argument
    |
-33 ~ #[cgp_impl(new SquareArea), Unit]
-34 ~ impl AreaCalculator<Unit><Square> {
+30 ~ #[cgp_impl(new SquareArea), Unit]
+31 ~ impl AreaCalculator<Unit><Square> {
    |
 
 error[E0277]: the trait bound `SquareArea: IsProviderFor<AreaKey<Square>, __Context__, Square>` is not satisfied
-  --> src/main.rs:33:16
+  --> src/main.rs:30:16
    |
-33 | #[cgp_impl(new SquareArea)]
+30 | #[cgp_impl(new SquareArea)]
    |                ^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<AreaKey<Square>, __Context__, Square>` is not implemented for `SquareArea`
-  --> src/main.rs:33:16
+  --> src/main.rs:30:16
    |
-33 | #[cgp_impl(new SquareArea)]
+30 | #[cgp_impl(new SquareArea)]
    |                ^^^^^^^^^^
 note: required by a bound in `AreaCalculator`
-  --> src/main.rs:19:1
+  --> src/main.rs:16:1
    |
-19 | / #[cgp_component {
-20 | |     name: AreaKey<Shape>,
-21 | |     provider: AreaCalculator,
-22 | | }]
+16 | / #[cgp_component {
+17 | |     name: AreaKey<Shape>,
+18 | |     provider: AreaCalculator,
+19 | | }]
    | |__^ required by this bound in `AreaCalculator`
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 

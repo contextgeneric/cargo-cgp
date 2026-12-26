@@ -58,8 +58,8 @@ use cargo_cgp_rustc_wiring_conflicts::{
 };
 use cargo_cgp_rustc_wiring_names::{
     CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
-    ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadOwnGenerics, ReadSlotsFromHir,
-    ReadTextBeforeImpl, ReadUseItems, SearchDefinitions, SearchProviderTraits,
+    ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadMarkerImplBeside, ReadOwnGenerics,
+    ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems, SearchDefinitions, SearchProviderTraits,
 };
 use cargo_cgp_trait_misuse::{
     ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
@@ -81,10 +81,11 @@ use cargo_cgp_wiring_conflicts::{
 };
 use cargo_cgp_wiring_names::{
     AttributeReaderComponent, ComponentListerComponent, EditablePlaceRecognizerComponent,
-    ImportPathCounterComponent, KeyedConsumerFinderComponent, NameSlotListerComponent,
-    NamedDefinitionFinderComponent, OtherEntryFinderComponent, ParamNameListerComponent,
-    ProviderHeaderFinderComponent, ProviderNameListerComponent, RequirementPrinterComponent,
-    ScopeReaderComponent, UnresolvedWiringName, UsePlaceFinderComponent,
+    ImportPathCounterComponent, KeyedConsumerFinderComponent, MarkedKeyReaderComponent,
+    NameSlotListerComponent, NamedDefinitionFinderComponent, OtherEntryFinderComponent,
+    ParamNameListerComponent, ProviderHeaderFinderComponent, ProviderNameListerComponent,
+    RequirementPrinterComponent, ScopeReaderComponent, UnresolvedWiringName,
+    UsePlaceFinderComponent,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -115,6 +116,7 @@ delegate_components! {
         NameSlotListerComponent: ReadSlotsFromHir,
         OtherEntryFinderComponent: CompareEntries,
         ProviderHeaderFinderComponent: ReadHeaderFromHir,
+        MarkedKeyReaderComponent: ReadMarkerImplBeside,
         ComponentListerComponent: SearchProviderTraits,
         KeyedConsumerFinderComponent: FindConsumerOfMarker,
         NamedDefinitionFinderComponent: SearchDefinitions,
@@ -190,6 +192,7 @@ check_components! {
         NameSlotListerComponent,
         OtherEntryFinderComponent,
         ProviderHeaderFinderComponent,
+        MarkedKeyReaderComponent,
         ComponentListerComponent,
         KeyedConsumerFinderComponent,
         NamedDefinitionFinderComponent,

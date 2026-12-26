@@ -1,8 +1,8 @@
 //! Tests for the component that a provider header derives.
 
 use cargo_cgp_wiring_names::{
-    AttributeSource, ClassifyDerivedComponentWithoutArgs as _, ComponentNotImported,
-    ComponentNotInModule, DerivedComponentFix as _, DerivedComponentName, HeaderArgs as _,
+    AttributeSource, ClassifyDerivedComponentName as _, ComponentNotImported, ComponentNotInModule,
+    DerivedComponentFix as _, DerivedComponentName, DerivesAnotherStruct as _, HeaderArgs as _,
     HeaderComponentMistake as _, ProviderHeader, UnresolvedWiringName,
 };
 
@@ -245,7 +245,9 @@ fn a_fix_names_the_key_and_imports_it_where_it_can() {
             cx.use_place = None;
         }
         let header = header("Hello", &[Some("__Context__")]);
-        let fix = cx.derived_component_fix(&header, NAME).expect("a fix");
+        let fix = cx
+            .derived_component_fix(&header, NAME, false)
+            .expect("a fix");
         assert_eq!(fix.message, message);
         assert_eq!(fix.parts, parts, "{message}");
         assert!(fix.machine_applicable, "{message}");
@@ -271,7 +273,7 @@ fn a_fix_with_a_choice_is_not_machine_applicable() {
         if in_scope {
             cx.scope.push((GREETER.marker, true));
         }
-        let fix = cx.derived_component_fix(&header("Greeter", &args), NAME);
+        let fix = cx.derived_component_fix(&header("Greeter", &args), NAME, false);
         assert_eq!(
             fix.expect("a fix").machine_applicable,
             expected,
@@ -290,42 +292,116 @@ fn a_header_without_an_editable_attribute_has_no_fix() {
         }),
         ..with_params(&[], &["Context"])
     };
-    let plain = above("#[cgp_provider]\n").derived_component_fix(&header, NAME);
+    let plain = above("#[cgp_provider]\n").derived_component_fix(&header, NAME, false);
     let place = At(IMPL_START - 2, "");
     let parts = plain.expect("the attribute takes the key").parts;
     assert_eq!(parts[2], (place, "(GreeterComponent)".to_owned()));
     let conditional = above("#[cfg_attr(all(), cgp_provider)]\n");
-    assert_eq!(conditional.derived_component_fix(&header, NAME), None);
+    assert_eq!(
+        conditional.derived_component_fix(&header, NAME, false),
+        None
+    );
     let private = NamesCx {
         private: vec![GREETER.marker],
         ..above("#[cgp_provider]\n")
     };
-    assert_eq!(private.derived_component_fix(&header, NAME), None);
+    assert_eq!(private.derived_component_fix(&header, NAME, false), None);
 }
 
-// Property: an `E0107` is taken only with each of its signs: a header at the caret, whose derived
-//   name is its component's, a key with parameters, and that key in the message.
+/// The struct of the derived name that is no component's key.
+const OTHER: &str = "here::GreeterComponent";
+const MISSING: &str = "missing generics for struct `GreeterComponent`";
+const UNMARKED: &str = "the trait bound `GreetHello: IsProviderFor<GreeterComponent, C>` is not \
+                        satisfied";
+
+// Property: an `E0107` on a key without its parameters is taken only with each of its signs: a
+//   header at the caret, whose derived name is its component's, a key with parameters, and that key
+//   in the message.
 #[test]
 fn a_key_without_its_parameters_is_read_only_with_each_sign() {
-    let missing = "missing generics for struct `GreeterComponent`";
     let of_trait = "missing generics for trait `Greeter`";
     for signs in 0..16_u32 {
         let sign = |bit: u32| signs & (1 << bit) != 0;
         let params: &[&str] = if sign(0) { &["T"] } else { &[] };
         let written = if sign(1) { "Greeter" } else { "Hello" };
-        let message = if sign(2) { missing } else { of_trait };
+        let message = if sign(2) { MISSING } else { of_trait };
         let mut cx = with_params(params, &["Context", "T"]);
         if sign(3) {
             let args = [Some("__Context__"), Some("u32")];
             cx.headers = vec![(NAME, header(written, &args))];
         }
-        let found = cx.classify_derived_component_without_args(NAME, message);
+        let found = cx.classify_derived_component_name(NAME, message);
         assert_eq!(found.is_some(), signs == 15, "signs {signs:04b}");
-        if let Some((mistake, fix)) = found {
+        if let Some((impl_did, mistake, fix)) = found {
             let attribute = "#[cgp_impl(new GreetHello: crate::shop::GreeterComponent<u32>)]";
             let expected = derived("Greeter", "GreeterComponent<T>", attribute);
-            assert_eq!(mistake, expected);
+            assert_eq!((impl_did, mistake), ("GreetHello", expected));
             assert!(fix.is_some(), "the attribute can be edited");
         }
     }
+}
+
+// Property: a header derives another struct exactly when its macro marked the provider for a struct
+//   of the derived name that is not the component's key.
+#[test]
+fn a_header_derives_another_struct_by_what_its_macro_marked() {
+    let header = header("Greeter", &[Some("__Context__")]);
+    for (marked, expected) in [
+        (Some(OTHER), true),
+        // The macro read the right key, or the attribute named one of another name.
+        (Some(GREETER.marker), false),
+        (Some("shop::WaverComponent"), false),
+        (None, false),
+    ] {
+        let mut cx = with_params(&[], &["Context"]);
+        cx.marked = marked.into_iter().map(|key| ("GreetHello", key)).collect();
+        assert_eq!(cx.derives_another_struct(&header), expected, "{marked:?}");
+    }
+}
+
+// Property: both errors on a header that derives another struct give one mistake, each at its own
+//   place, and an error at the place of the other gives none. An `E0277` on any other header is
+//   left, also when the key lacks its parameters.
+// Concern: the provider of a correct header can fail to be marked for another reason.
+// Handled: the key that the macro marked it for has to be another struct.
+#[test]
+fn both_errors_on_another_struct_are_one_mistake() {
+    let provider = At(400, "GreetHello");
+    let mut cx = with_params(&["T"], &["Context", "T"]);
+    let of_impl = header("Greeter", &[Some("C"), Some("u32")]);
+    cx.headers = vec![(NAME, of_impl.clone())];
+    cx.provider_headers = vec![(provider, of_impl)];
+    assert_eq!(cx.classify_derived_component_name(provider, UNMARKED), None);
+
+    cx.marked = vec![("GreetHello", OTHER)];
+    let by_provider = cx.classify_derived_component_name(provider, UNMARKED);
+    let by_name = cx.classify_derived_component_name(NAME, MISSING);
+    let (impl_did, mistake, fix) = by_provider.expect("the provider's error");
+    let of_name = by_name.expect("the name's error");
+    assert_eq!((of_name.0, &of_name.1), (impl_did, &mistake));
+    assert!(fix.is_some() && of_name.2.is_some());
+    assert_eq!(cx.classify_derived_component_name(NAME, UNMARKED), None);
+    assert_eq!(cx.classify_derived_component_name(provider, MISSING), None);
+}
+
+// Property: a key whose name another struct has where the header is goes by its path, in the
+//   message, the attribute, and the fix, which imports nothing.
+// Concern: an import of the key would clash with the struct.
+#[test]
+fn a_key_whose_name_is_taken_goes_by_its_path() {
+    let provider = At(400, "GreetHello");
+    let mut cx = with_params(&[], &["Context"]);
+    cx.provider_headers = vec![(provider, header("Greeter", &[Some("C")]))];
+    cx.marked = vec![("GreetHello", OTHER)];
+    let found = cx.classify_derived_component_name(provider, UNMARKED);
+    let (_, mistake, fix) = found.expect("the provider's error");
+    let path = "crate::shop::GreeterComponent";
+    let attribute = format!("#[cgp_impl(new GreetHello: {path})]");
+    assert_eq!(mistake, derived("Greeter", path, &attribute));
+    let parts = fix.expect("the attribute can be edited").parts;
+    let expected = [
+        (provider, "GreetHello".to_owned()),
+        (At(PROVIDER_END, ""), format!(": {path}")),
+    ];
+    assert_eq!(parts, expected);
 }

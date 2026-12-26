@@ -45,7 +45,7 @@ use cargo_cgp_undeclared_requirements::{UndeclaredRequirementStage, UnimportedAb
 use cargo_cgp_undeclared_traits::{MissingUseProviderStage, UndeclaredTraitStage};
 use cargo_cgp_wiring_conflicts::{OrphanConflictStage, WiringConflictStage};
 use cargo_cgp_wiring_names::{
-    ConsumerTraitAsKeyStage, DerivedComponentWithoutArgsStage, UnresolvedWiringOverflowStage,
+    ConsumerTraitAsKeyStage, DerivedComponentNameStage, UnresolvedWiringOverflowStage,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -96,7 +96,7 @@ delegate_components! {
         StageComponent: FirstTake<Product![
             RecordRejectedVariant,
             CgpImplMisuseStage,
-            DerivedComponentWithoutArgsStage,
+            DerivedComponentNameStage,
             ProviderTraitInUsesStage,
             UnresolvedWiringOverflowStage,
             ConsumerTraitAsKeyStage,

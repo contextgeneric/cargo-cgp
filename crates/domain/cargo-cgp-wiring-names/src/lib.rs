@@ -21,28 +21,30 @@ pub use code::{
 };
 pub use consequence::is_unresolved_wiring_overflow;
 pub use header_decision::{
-    ClassifyDerivedComponentWithoutArgs, DerivedComponentFix, HeaderArgs, HeaderComponentMistake,
-    WordDerivedComponentName, derived_component,
+    ClassifyDerivedComponentName, DerivedComponentFix, DerivesAnotherStruct, HeaderArgs,
+    HeaderComponentMistake, WordDerivedComponentName, derived_component,
 };
 pub use name_facts::{
     AttributeReader, AttributeReaderComponent, CanCountImportPaths, CanFindKeyedConsumer,
     CanFindNamedDefinitions, CanFindOtherEntry, CanFindProviderHeader, CanFindUsePlace,
     CanListComponents, CanListNameSlots, CanListParamNames, CanListProviderNames,
-    CanPrintRequirement, CanReadAttribute, CanReadScope, CanRecognizeEditablePlace, Component,
-    ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
-    EditablePlaceRecognizerComponent, EntryKey, HasComponentType, HasNameSlotType,
-    HasProviderHeaderType, HasUsePlaceType, ImportPathCounter, ImportPathCounterComponent,
-    KeyedConsumerFinder, KeyedConsumerFinderComponent, NameSlot, NameSlotLister,
-    NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
-    OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent,
-    ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
+    CanPrintRequirement, CanReadAttribute, CanReadMarkedKey, CanReadScope,
+    CanRecognizeEditablePlace, Component, ComponentLister, ComponentListerComponent,
+    EditablePlaceRecognizer, EditablePlaceRecognizerComponent, EntryKey, HasComponentType,
+    HasNameSlotType, HasProviderHeaderType, HasUsePlaceType, ImportPathCounter,
+    ImportPathCounterComponent, KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader,
+    MarkedKeyReaderComponent, NameSlot, NameSlotLister, NameSlotListerComponent,
+    NamedDefinitionFinder, NamedDefinitionFinderComponent, OtherEntryFinder,
+    OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent, ProviderHeader,
+    ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
     ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,
     ScopeReaderComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent,
 };
 pub use name_fix::{ImportEdit, ImportFix, NameFix, SimilarComponentFix};
 pub use name_slot::{CanNameComponentOfConsumer, ClassifyConsumerTraitAsKey, NameSlotAt};
 pub use name_stages::{
-    ConsumerTraitAsKeyStage, DerivedComponentWithoutArgsStage, UnresolvedWiringOverflowStage,
+    ConsumerTraitAsKeyStage, DerivedComponentNameStage, HasReportedHeaders,
+    UnresolvedWiringOverflowStage,
 };
 pub use names_plan::{
     ComponentMeant, HasNamesPlanType, HasNamesPlannerType, IsNameDeclared, MeantComponent,
@@ -51,7 +53,8 @@ pub use names_plan::{
     UnprovableRequirements, UnresolvedNameCandidate, UnresolvedNamesPlan,
 };
 pub use signals::{
-    is_missing_generics_text, is_missing_type_parameter_help_text, unresolved_module_type_in_text,
+    is_missing_generics_text, is_missing_type_parameter_help_text, is_unmarked_provider_text,
+    unresolved_module_type_in_text,
 };
 pub use wiring_name::{
     COMPONENT_IMPORT_FIX_MESSAGE, CgpImplProviderNotDeclared, ComponentNotImported,

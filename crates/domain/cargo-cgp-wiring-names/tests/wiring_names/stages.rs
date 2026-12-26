@@ -4,7 +4,7 @@
 use std::cell::Cell;
 
 use cargo_cgp_claim::{Claim, FirstTake};
-use cargo_cgp_facts::SpanTypeProviderComponent;
+use cargo_cgp_facts::{DefIdTypeProviderComponent, SpanTypeProviderComponent};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
@@ -13,7 +13,7 @@ use cargo_cgp_stage::{
 };
 use cargo_cgp_wiring_names::{
     AttributeSource, ConsumerTraitAsKey, ConsumerTraitAsKeyStage, DerivedComponentName,
-    DerivedComponentWithoutArgsStage, EntryKey, NameSlot, PlanConsumerTraitAsKey,
+    DerivedComponentNameStage, EntryKey, NameSlot, PlanConsumerTraitAsKey,
     PlanDerivedComponentName, ProviderHeader, UnresolvedWiringOverflowStage,
 };
 use cgp::prelude::*;
@@ -26,6 +26,7 @@ use crate::wiring_names::names_cx::{At, GREETER, NamesCx, program};
 #[derive(HasField, Default)]
 struct TestEmitter {
     unprovable: Vec<String>,
+    reported_headers: Vec<&'static str>,
     built: Cell<usize>,
     copied: Cell<usize>,
 }
@@ -55,12 +56,13 @@ delegate_components! {
         open { ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DefIdTypeProviderComponent: UseType<&'static str>,
         SpanTypeProviderComponent: UseType<At>,
         DiagnosticReaderComponent: ReadTestDiag,
         FactCxBuilderComponent: CountNamesCx,
         UnprovableRequirementReaderComponent: CopyRequirements,
         StageComponent: FirstTake<Product![
-            DerivedComponentWithoutArgsStage,
+            DerivedComponentNameStage,
             UnresolvedWiringOverflowStage,
             ConsumerTraitAsKeyStage,
         ]>,
@@ -94,7 +96,8 @@ fn handle(before: &str) -> Option<&'static NamesCx> {
     };
     Some(Box::leak(Box::new(NamesCx {
         slots: vec![(CARET, slot)],
-        headers: vec![(CARET, header)],
+        headers: vec![(CARET, header.clone())],
+        provider_headers: vec![(CARET, header)],
         params: vec![
             (GREETER.marker, vec!["T"]),
             (GREETER.provider_trait, vec!["Context", "T"]),
@@ -116,6 +119,8 @@ fn diag(code: u32, message: &'static str) -> TestDiag {
 }
 
 const MISSING_GENERICS: &str = "missing generics for struct `GreeterComponent`";
+const UNMARKED: &str = "the trait bound `GreetHello: IsProviderFor<GreeterComponent<u32>, C>` is \
+                        not satisfied";
 const OVERFLOW: &str = "overflow evaluating the requirement `Person: CanGreet<u32>`";
 
 // Property: each stage reports its own mistake.
@@ -141,6 +146,30 @@ fn each_mistake_is_reported_by_its_stage() {
     assert!(worded.fix.is_none() && worded.plan.helps.len() == 1);
 }
 
+// Property: of the two errors on one header, the first is reworded and the second dropped, in
+//   either order. An error on the header of another impl is reworded too.
+#[test]
+fn a_header_is_reported_once() {
+    let marked = |impl_did| {
+        let mut cx = handle("#[cgp_provider]\n").expect("a handle").clone();
+        cx.marked = vec![(impl_did, "here::GreeterComponent")];
+        for (_, header) in cx.headers.iter_mut().chain(&mut cx.provider_headers) {
+            header.impl_did = impl_did;
+        }
+        Some(&*Box::leak(Box::new(cx)))
+    };
+    let errors = [diag(107, MISSING_GENERICS), diag(277, UNMARKED)];
+    for (first, second) in [(&errors[0], &errors[1]), (&errors[1], &errors[0])] {
+        let mut emitter = TestEmitter::default();
+        let claim = emitter.run_stage(marked("GreetHello"), first);
+        assert!(matches!(claim, Some(Claim::Take(_))));
+        let again = emitter.run_stage(marked("GreetHello"), second);
+        assert_eq!(again, Some(Claim::Drop));
+        let other = emitter.run_stage(marked("GreetBye"), second);
+        assert!(matches!(other, Some(Claim::Take(_))));
+    }
+}
+
 // Property: a diagnostic without its code, a caret, or a handle asks no fact.
 // Concern: a fact may query the compiler, which panics or blocks while an early diagnostic is
 //   emitted.
@@ -163,6 +192,12 @@ fn an_error_outside_the_gate_asks_no_fact() {
             "a header without a handle",
         ),
         (handle(""), diag(107, "another message"), 1, "a message"),
+        (
+            handle(""),
+            diag(277, UNMARKED),
+            1,
+            "a provider of a right key",
+        ),
     ] {
         let mut emitter = TestEmitter::default();
         assert_eq!(emitter.run_stage(handle, &diag), None, "{why}");

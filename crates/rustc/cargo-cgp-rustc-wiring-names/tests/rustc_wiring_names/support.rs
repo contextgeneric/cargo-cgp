@@ -9,15 +9,15 @@ pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_expanded_tcx;
 use cargo_cgp_rustc_wiring_names::{
     CompareEntries, CompareSourceFiles, FindConsumerOfMarker, FindFirstUse, ListImplementors,
-    PrintAsCompiler, ReadHeaderFromHir, ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl,
-    ReadUseItems, SearchDefinitions, SearchProviderTraits,
+    PrintAsCompiler, ReadHeaderFromHir, ReadMarkerImplBeside, ReadOwnGenerics, ReadSlotsFromHir,
+    ReadTextBeforeImpl, ReadUseItems, SearchDefinitions, SearchProviderTraits,
 };
 use cargo_cgp_wiring_names::{
     AttributeReaderComponent, ComponentListerComponent, EditablePlaceRecognizerComponent,
-    KeyedConsumerFinderComponent, NameSlotListerComponent, NamedDefinitionFinderComponent,
-    OtherEntryFinderComponent, ParamNameListerComponent, ProviderHeaderFinderComponent,
-    ProviderNameListerComponent, RequirementPrinterComponent, ScopeReaderComponent,
-    UsePlaceFinderComponent,
+    KeyedConsumerFinderComponent, MarkedKeyReaderComponent, NameSlotListerComponent,
+    NamedDefinitionFinderComponent, OtherEntryFinderComponent, ParamNameListerComponent,
+    ProviderHeaderFinderComponent, ProviderNameListerComponent, RequirementPrinterComponent,
+    ScopeReaderComponent, UsePlaceFinderComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -40,6 +40,7 @@ delegate_components! {
         EditablePlaceRecognizerComponent: CompareSourceFiles,
         ItemNamerComponent: NameItemByDefId,
         KeyedConsumerFinderComponent: FindConsumerOfMarker,
+        MarkedKeyReaderComponent: ReadMarkerImplBeside,
         NameSlotListerComponent: ReadSlotsFromHir,
         NamedDefinitionFinderComponent: SearchDefinitions,
         OtherEntryFinderComponent: CompareEntries,

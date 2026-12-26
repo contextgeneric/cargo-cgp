@@ -156,6 +156,22 @@ pub trait CanFindProviderHeader {
     /// The trait is read by what its path resolves to, so two components whose provider traits
     /// share a name stay apart.
     fn provider_header_at(&self, span: Span) -> Option<ProviderHeader>;
+
+    /// The header of the first impl of a provider trait, in the order of the crate's items, whose
+    /// provider is written on exactly the bytes of `span`, or `None` when none is. The attribute of
+    /// a `#[cgp_impl]` holds that place, and the impl of a `#[cgp_provider]` does itself.
+    fn header_of_provider_at(&self, span: Span) -> Option<ProviderHeader>;
+}
+
+/// Reading the key that a provider's macro gave its impl.
+#[cgp_component(MarkedKeyReader)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanReadMarkedKey {
+    /// The key of the `IsProviderFor` impl that a macro wrote beside the provider's impl
+    /// `impl_did`, at the same place and for the same struct. It is the key that the attribute
+    /// names, or else what the name that the header derives resolves to. `None` when no such impl
+    /// is there, as for an impl without a macro.
+    fn marked_key(&self, impl_did: DefId) -> Option<DefId>;
 }
 
 /// Listing the components that a program can reach.
