@@ -35,7 +35,7 @@ pub use check_trait_name::check_trait_name;
 pub use code::{
     CHECK_AT_UNIT_PARAMETERS, CHECK_OF_NON_COMPONENT, DUPLICATE_CHECK, DUPLICATE_CHECK_TRAIT,
 };
-pub use duplicate_check_decision::ClassifyDuplicateCheck;
+pub use duplicate_check_decision::{ClassifyDuplicateCheck, NamedConflict, named_conflict_in_text};
 pub use duplicate_check_stage::DuplicateCheckStage;
 pub use duplicate_check_trait_stage::DuplicateCheckTraitStage;
 pub use non_component_decision::ClassifyCheckOfNonComponent;

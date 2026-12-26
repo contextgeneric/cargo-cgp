@@ -1,7 +1,8 @@
 //! Tests for the subjects read out of rustc's messages.
 
 use cargo_cgp_signals::{
-    names_component, overflow_requirement_in_text, required_trait_name, unresolved_type_in_text,
+    conflicting_trait_in_text, conflicting_type_in_text, names_component,
+    overflow_requirement_in_text, required_trait_name, unresolved_type_in_text,
 };
 
 // Property: `overflow_requirement_in_text` returns the text after rustc's overflow lead, the
@@ -50,6 +51,53 @@ fn reads_the_name_an_unresolved_type_message_names() {
         unresolved_type_in_text("cannot find type `Error` in module `app`"),
         None
     );
+}
+
+// Property: `conflicting_trait_in_text` and `conflicting_type_in_text` return the two names of
+//   rustc's `E0119` whole, and `None` for a message without that name (their docs).
+// Concern: an argument of the trait can hold the words between the two names.
+// Handled: the words count only with their backticks, which no type holds.
+#[test]
+fn reads_the_trait_and_the_type_of_a_conflict() {
+    for (message, conflicting_trait, conflicting_type) in [
+        (
+            "conflicting implementations of trait `__CheckApp<ShowerComponent, u8>` for type `App`",
+            Some("__CheckApp<ShowerComponent, u8>"),
+            Some("App"),
+        ),
+        (
+            "conflicting implementations of trait `a::CheckApp<&'static str, ()>` for type `a::App<_>`",
+            Some("a::CheckApp<&'static str, ()>"),
+            Some("a::App<_>"),
+        ),
+        (
+            "conflicting implementations of trait `Named<Symbol!(\"x for type y\")>` for type `&App`",
+            Some("Named<Symbol!(\"x for type y\")>"),
+            Some("&App"),
+        ),
+        (
+            "conflicting implementations of trait `Merged<_>`",
+            Some("Merged<_>"),
+            None,
+        ),
+        (
+            "the trait `CanShow` is not implemented for type `App`",
+            None,
+            None,
+        ),
+        ("mismatched types", None, None),
+    ] {
+        assert_eq!(
+            conflicting_trait_in_text(message),
+            conflicting_trait,
+            "{message}"
+        );
+        assert_eq!(
+            conflicting_type_in_text(message),
+            conflicting_type,
+            "{message}"
+        );
+    }
 }
 
 /// The `E0277` that rustc reports on a `#[check_providers]` entry for the component `named`.

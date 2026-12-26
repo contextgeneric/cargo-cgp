@@ -12,6 +12,8 @@ use cgp::prelude::*;
 pub struct TestDiag {
     pub code: Option<u32>,
     pub caret: Option<&'static str>,
+    /// The main message.
+    pub message: Option<&'static str>,
     /// The place of the label that is not on the caret.
     pub label: Option<&'static str>,
     /// The argument `name` of the message.
@@ -28,8 +30,8 @@ impl DiagnosticReader {
         diag.code
     }
 
-    fn main_message(_diag: &Diagnostic) -> Option<&str> {
-        None
+    fn main_message(diag: &Diagnostic) -> Option<&str> {
+        diag.message
     }
 
     fn primary_span(diag: &Diagnostic) -> Option<Span> {

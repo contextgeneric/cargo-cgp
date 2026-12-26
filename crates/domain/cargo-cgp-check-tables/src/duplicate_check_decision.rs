@@ -7,6 +7,7 @@ use cargo_cgp_facts::{
     CanListLocalImpls, CanPrintTyWithLifetimes, CanReadByteRange, HasLocalImplType, HasSpanType,
     LocalImpl,
 };
+use cargo_cgp_signals::{conflicting_trait_in_text, conflicting_type_in_text};
 use cgp::prelude::*;
 
 use crate::{
@@ -14,8 +15,62 @@ use crate::{
     HasCheckImplType,
 };
 
-/// What to make of an `E0119` whose caret is `caret`, when a check of a context stands there.
-/// `None` leaves the diagnostic to the later stages.
+/// What the message of an `E0119` says of the two conflicting impls, each part as the compiler
+/// prints it. Every part is `None` for a message that lacks it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct NamedConflict<'a> {
+    /// The trait with its arguments. For a check these are its component and its parameters, as in
+    /// `__CheckApp<ShowerComponent, u8>`.
+    pub check_trait: Option<&'a str>,
+    /// The type that both impls are for. A part that the two leave open is `_`, as in `App<_>`.
+    pub context: Option<&'a str>,
+}
+
+/// What the main message `text` of an `E0119` names.
+pub fn named_conflict_in_text(text: &str) -> NamedConflict<'_> {
+    NamedConflict {
+        check_trait: conflicting_trait_in_text(text),
+        context: conflicting_type_in_text(text),
+    }
+}
+
+/// How well a check fits a [`NamedConflict`], the better the greater. An earlier field counts more.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Fit {
+    /// How well the context fits the type of the message.
+    context: ContextFit,
+    /// Whether the message names the component and the parameters of the check.
+    names_entry: bool,
+    /// Whether a table lists the entry more than once, so that it conflicts with its own repeat.
+    is_repeated: bool,
+}
+
+/// How well the context of a check fits the type of a message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum ContextFit {
+    /// The message is on another type, or on none.
+    Other,
+    /// The two are one type with other arguments, as `App<T>` and `App<_>` are.
+    SameName,
+    /// The two are the same.
+    Same,
+}
+
+impl ContextFit {
+    /// The fit of the context that is printed as `context` with the type `named` of the message.
+    fn of(context: &str, named: Option<&str>) -> Self {
+        match named {
+            Some(named) if named == context => ContextFit::Same,
+            Some(named) if named.split('<').next() == context.split('<').next() => {
+                ContextFit::SameName
+            }
+            _ => ContextFit::Other,
+        }
+    }
+}
+
+/// What to make of an `E0119` whose caret is `caret` and whose message names `conflict`, when a
+/// check of a context stands there. `None` leaves the diagnostic to the later stages.
 ///
 /// A repeated entry gives two equal impls, so the entry is read off the check at the caret alone,
 /// and the other impl of the conflict is not looked at. The answer is therefore a repeated entry
@@ -23,8 +78,15 @@ use crate::{
 /// `ShowerComponent: u8` do, and where the program writes the other one by hand.
 ///
 /// Postcondition: the mistake holds the count that [`CheckImpl`] gives, which is one in both of
-/// those cases. The first check at `caret` decides, in the order of
-/// [`CanListLocalImpls::local_impls_at`], and any other one there is passed over.
+/// those cases. Several checks can stand at `caret`, and the one that fits `conflict` best decides:
+///
+/// - One whose context the message names comes before one of the same type with other arguments,
+///   and that before any other. The message names `App<_>` for a check of `App<T>`.
+/// - Of those, one whose component and parameters the message names comes first, then one that is
+///   listed more than once, and then the first in the order of
+///   [`CanListLocalImpls::local_impls_at`].
+///
+/// That check gives one of these answers:
 ///
 /// - A check that no table gives is left. No table is then at fault.
 /// - A check of a `delegate_and_check_components!` table is dropped. The entry also wires its key
@@ -40,11 +102,36 @@ use crate::{
     CanPrintTyWithLifetimes
 )]
 #[use_type(HasSpanType.Span, HasLocalImplType.{open LocalImpl}, HasCheckImplType.{open CheckImpl})]
-pub fn classify_duplicate_check(&self, caret: Span) -> Option<Claim<DuplicateCheck>> {
+pub fn classify_duplicate_check(
+    &self,
+    caret: Span,
+    conflict: NamedConflict<'_>,
+) -> Option<Claim<DuplicateCheck>> {
     let impls: Vec<LocalImpl> = self.local_impls_at(Self::byte_range(caret));
+    let fit_of = |check: &CheckImpl| {
+        let component = self.print_ty_with_lifetimes(check.component);
+        let params = match check.params {
+            Some(params) => self.print_ty_with_lifetimes(params),
+            None => "()".to_owned(),
+        };
+        let args = format!("<{component}, {params}>");
+        Fit {
+            context: ContextFit::of(
+                &self.print_ty_with_lifetimes(check.context),
+                conflict.context,
+            ),
+            names_entry: conflict
+                .check_trait
+                .is_some_and(|check_trait| check_trait.ends_with(&args)),
+            is_repeated: check.times > 1,
+        }
+    };
+    // The last of the greatest is taken, so the search runs from the last check to the first.
     let check: CheckImpl = impls
         .iter()
-        .find_map(|found| self.check_impl_of(found.impl_did))?;
+        .rev()
+        .filter_map(|found| self.check_impl_of(found.impl_did))
+        .max_by_key(fit_of)?;
     if !self.is_table_check(check.impl_did) {
         return None;
     }

@@ -52,7 +52,7 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
         let mut later = table_check("later", "App", "GreeterComponent", None);
         later.check.as_mut().expect("a check").form = Some(self.repeated_in.clone());
         CheckCx {
-            placed: vec![later],
+            placed: vec![later, table_check("last", "Mall", "GreeterComponent", None)],
             keys: self.keys.clone(),
             parameterized: self.keys.clone(),
             ..unit_check(&["String"])
@@ -128,6 +128,7 @@ fn repeated_name() -> TestDiag {
     TestDiag {
         code: Some(428),
         caret: Some(CHECKED),
+        message: None,
         label: Some(CHECKED),
         name: Some("__CheckApp"),
     }
@@ -138,6 +139,7 @@ fn failed_check() -> TestDiag {
     TestDiag {
         code: Some(277),
         caret: Some(ENTRY),
+        message: None,
         label: None,
         name: None,
     }
@@ -148,6 +150,7 @@ fn repeated_entry() -> TestDiag {
     TestDiag {
         code: Some(119),
         caret: Some(CONFLICT),
+        message: None,
         label: Some(CHECKED),
         name: None,
     }
@@ -171,6 +174,30 @@ fn a_repeated_entry_is_reported_or_dropped_by_its_macro() {
     let claim = wiring.run_stage(Some(()), &repeated_entry());
     assert_eq!(claim, Some(Claim::Drop));
     assert_eq!(wiring.reported_check_mistakes, []);
+}
+
+// Property: the errors on two contexts at one place are both reported, each by its message.
+// Relies on: the choice among the checks at a place in `duplicate_check_decision.rs`.
+#[test]
+fn each_context_at_a_place_is_reported() {
+    let mut emitter = emitter();
+    for (message, header) in [
+        (
+            "conflicting implementations of trait `__CheckApp<GreeterComponent, ()>` for type `App`",
+            "[CGP-E015] `check_components!` checks `GreeterComponent` twice for `App`",
+        ),
+        (
+            "conflicting implementations of trait `__CheckMall<GreeterComponent, ()>` for type `Mall`",
+            "[CGP-E015] `check_components!` checks `GreeterComponent` twice for `Mall`",
+        ),
+    ] {
+        let diag = TestDiag {
+            message: Some(message),
+            ..repeated_entry()
+        };
+        let (found, _) = reshaped(emitter.run_stage(Some(()), &diag)).expect("a reshape");
+        assert_eq!(found, header);
+    }
 }
 
 // Property: a name that two check tables share is reported on both, the labelled one first, without

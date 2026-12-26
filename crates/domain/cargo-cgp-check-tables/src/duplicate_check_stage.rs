@@ -7,7 +7,7 @@ use cargo_cgp_stage::{
 };
 use cgp::prelude::*;
 
-use crate::{CheckMistake, ClassifyDuplicateCheck, ReportCheckMistake};
+use crate::{CheckMistake, ClassifyDuplicateCheck, ReportCheckMistake, named_conflict_in_text};
 
 /// Reports a check table that repeats an entry, from the `E0119` between its two identical
 /// check impls. One that `delegate_and_check_components!` wrote is dropped, since the wiring
@@ -24,7 +24,12 @@ where
             return None;
         }
         let caret = Self::primary_span(diag)?;
-        let claim = self.fact_cx(handle?).classify_duplicate_check(caret)?;
+        let conflict = Self::main_message(diag)
+            .map(named_conflict_in_text)
+            .unwrap_or_default();
+        let claim = self
+            .fact_cx(handle?)
+            .classify_duplicate_check(caret, conflict)?;
         match claim {
             Claim::Drop => Some(Claim::Drop),
             Claim::Take(mistake) => {

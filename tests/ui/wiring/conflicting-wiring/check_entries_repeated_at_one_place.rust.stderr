@@ -1,107 +1,107 @@
 error[E0119]: conflicting implementations of trait `__CheckApp<ShowerComponent, String>` for type `App`
-  --> src/main.rs:52:1
+  --> src/main.rs:51:1
    |
-52 | // check_components! {
-53 | ||     App {
-54 | ||         [ShowerComponent, PricerComponent]: [String, u8],
+51 | // check_components! {
+52 | ||     App {
+53 | ||         [ShowerComponent, PricerComponent]: [String, u8],
    | ||________________________- first implementation here
-55 | |          [ShowerComponent, PricerComponent]: [String, u8],
+54 | |          [ShowerComponent, PricerComponent]: [String, u8],
    | |_________________________^ conflicting implementation for `App`
    |
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `__CheckApp<ShowerComponent, u8>` for type `App`
-  --> src/main.rs:52:1
+  --> src/main.rs:51:1
    |
-52 | // check_components! {
-53 | ||     App {
-54 | ||         [ShowerComponent, PricerComponent]: [String, u8],
+51 | // check_components! {
+52 | ||     App {
+53 | ||         [ShowerComponent, PricerComponent]: [String, u8],
    | ||________________________- first implementation here
-55 | |          [ShowerComponent, PricerComponent]: [String, u8],
+54 | |          [ShowerComponent, PricerComponent]: [String, u8],
    | |_________________________^ conflicting implementation for `App`
    |
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `__CheckApp<PricerComponent, String>` for type `App`
-  --> src/main.rs:52:1
+  --> src/main.rs:51:1
    |
-52 | // check_components! {
-53 | ||     App {
-54 | ||         [ShowerComponent, PricerComponent]: [String, u8],
+51 | // check_components! {
+52 | ||     App {
+53 | ||         [ShowerComponent, PricerComponent]: [String, u8],
    | ||_________________________________________- first implementation here
-55 | |          [ShowerComponent, PricerComponent]: [String, u8],
+54 | |          [ShowerComponent, PricerComponent]: [String, u8],
    | |__________________________________________^ conflicting implementation for `App`
    |
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `__CheckApp<PricerComponent, u8>` for type `App`
-  --> src/main.rs:52:1
+  --> src/main.rs:51:1
    |
-52 | // check_components! {
-53 | ||     App {
-54 | ||         [ShowerComponent, PricerComponent]: [String, u8],
+51 | // check_components! {
+52 | ||     App {
+53 | ||         [ShowerComponent, PricerComponent]: [String, u8],
    | ||_________________________________________- first implementation here
-55 | |          [ShowerComponent, PricerComponent]: [String, u8],
+54 | |          [ShowerComponent, PricerComponent]: [String, u8],
    | |__________________________________________^ conflicting implementation for `App`
    |
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `__CheckShop<ShowerComponent, u8>` for type `Shop<_>`
-  --> src/main.rs:70:13
+  --> src/main.rs:69:13
    |
-70 | //             check_components! {
-71 | ||                 <T> $context<T> {
-72 | ||                     ShowerComponent: u8,
+69 | //             check_components! {
+70 | ||                 <T> $context<T> {
+71 | ||                     ShowerComponent: u8,
    | ||___________________________________- first implementation here
-73 | |                      ShowerComponent: u8,
+72 | |                      ShowerComponent: u8,
    | |____________________________________^ conflicting implementation for `Shop<_>`
 ...
-81 |    show_and_check!(Shop, Mall);
+80 |    show_and_check!(Shop, Mall);
    |    --------------------------- in this macro invocation
    |
    = note: this error originates in the macro `check_components` which comes from the expansion of the macro `show_and_check` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `__CheckMall<ShowerComponent, u8>` for type `Mall<_>`
-  --> src/main.rs:70:13
+  --> src/main.rs:69:13
    |
-70 | //             check_components! {
-71 | ||                 <T> $context<T> {
-72 | ||                     ShowerComponent: u8,
+69 | //             check_components! {
+70 | ||                 <T> $context<T> {
+71 | ||                     ShowerComponent: u8,
    | ||___________________________________- first implementation here
-73 | |                      ShowerComponent: u8,
+72 | |                      ShowerComponent: u8,
    | |____________________________________^ conflicting implementation for `Mall<_>`
 ...
-81 |    show_and_check!(Shop, Mall);
+80 |    show_and_check!(Shop, Mall);
    |    --------------------------- in this macro invocation
    |
    = note: this error originates in the macro `check_components` which comes from the expansion of the macro `show_and_check` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `east::__CheckStall<ShowerComponent, u8>` for type `east::Stall`
-   --> src/main.rs:97:17
+   --> src/main.rs:96:17
     |
- 97 | //                 check_components! {
- 98 | ||                     Stall {
- 99 | ||                         ShowerComponent: u8,
+ 96 | //                 check_components! {
+ 97 | ||                     Stall {
+ 98 | ||                         ShowerComponent: u8,
     | ||_______________________________________- first implementation here
-100 | |                          ShowerComponent: u8,
+ 99 | |                          ShowerComponent: u8,
     | |________________________________________^ conflicting implementation for `east::Stall`
 ...
-109 |    open_stalls!(east, west);
+108 |    open_stalls!(east, west);
     |    ------------------------ in this macro invocation
     |
     = note: this error originates in the macro `check_components` which comes from the expansion of the macro `open_stalls` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `west::__CheckStall<ShowerComponent, u8>` for type `west::Stall`
-   --> src/main.rs:97:17
+   --> src/main.rs:96:17
     |
- 97 | //                 check_components! {
- 98 | ||                     Stall {
- 99 | ||                         ShowerComponent: u8,
+ 96 | //                 check_components! {
+ 97 | ||                     Stall {
+ 98 | ||                         ShowerComponent: u8,
     | ||_______________________________________- first implementation here
-100 | |                          ShowerComponent: u8,
+ 99 | |                          ShowerComponent: u8,
     | |________________________________________^ conflicting implementation for `west::Stall`
 ...
-109 |    open_stalls!(east, west);
+108 |    open_stalls!(east, west);
     |    ------------------------ in this macro invocation
     |
     = note: this error originates in the macro `check_components` which comes from the expansion of the macro `open_stalls` (in Nightly builds, run with -Z macro-backtrace for more info)

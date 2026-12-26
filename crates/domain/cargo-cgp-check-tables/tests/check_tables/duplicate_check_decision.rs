@@ -1,11 +1,19 @@
 //! Tests for the decision on an entry that a check table lists twice, over a program given as
 //! lists.
 
-use cargo_cgp_check_tables::{CheckForm, ClassifyDuplicateCheck as _, DuplicateCheck};
+use cargo_cgp_check_tables::{
+    CheckForm, ClassifyDuplicateCheck as _, DuplicateCheck, NamedConflict, named_conflict_in_text,
+};
 use cargo_cgp_claim::Claim;
 
 use crate::check_tables::check_cx::{
     CONFLICT, CheckCx, ENTRY, PlacedImpl, table_check, unit_check,
+};
+
+/// A message that names neither the trait nor the type.
+const UNNAMED: NamedConflict<'_> = NamedConflict {
+    check_trait: None,
+    context: None,
 };
 
 /// A program whose impls at [`CONFLICT`] are `placed`.
@@ -35,7 +43,7 @@ fn mistake(context: &str, entry: &str) -> Option<Claim<DuplicateCheck>> {
 fn an_entry_listed_three_times_is_counted() {
     let mut found = repeated();
     found.check.as_mut().expect("a check").times = 3;
-    let claim = program(vec![found]).classify_duplicate_check(CONFLICT);
+    let claim = program(vec![found]).classify_duplicate_check(CONFLICT, UNNAMED);
     let Some(Claim::Take(mistake)) = claim else {
         panic!("no mistake");
     };
@@ -63,7 +71,7 @@ fn an_entry_is_named_with_its_parameters() {
     ] {
         let placed = vec![table_check("later", context, component, params)];
         assert_eq!(
-            program(placed).classify_duplicate_check(CONFLICT),
+            program(placed).classify_duplicate_check(CONFLICT, UNNAMED),
             mistake(context, entry)
         );
     }
@@ -97,18 +105,18 @@ fn who_wrote_a_check_decides_its_conflict() {
         let mut found = repeated();
         found.is_of_table = is_of_table;
         found.check.as_mut().expect("a check").form = form;
-        let claim = program(vec![found]).classify_duplicate_check(CONFLICT);
+        let claim = program(vec![found]).classify_duplicate_check(CONFLICT, UNNAMED);
         assert_eq!(claim, expected, "{why}");
     }
 }
 
-// Property: the first check at the caret decides. An impl that is no check is passed over, and no
-//   later check is looked at.
+// Property: of several checks at the caret that the message fits alike, the first one decides. An
+//   impl that is no check is passed over.
 // Concern: a macro of the program can put the checks of several tables at one place, and a list of
 //   parameters puts several checks on one key.
 // Handled: the order of the impls settles which one is read.
 #[test]
-fn the_first_check_at_the_caret_decides() {
+fn the_first_of_equal_checks_at_the_caret_decides() {
     let no_check = PlacedImpl {
         impl_did: "an impl",
         check: None,
@@ -148,9 +156,95 @@ fn the_first_check_at_the_caret_decides() {
             "one of the program's own later",
         ),
     ] {
-        let claim = program(placed).classify_duplicate_check(CONFLICT);
+        let claim = program(placed).classify_duplicate_check(CONFLICT, UNNAMED);
         assert_eq!(claim, expected, "{why}");
     }
-    let elsewhere = program(vec![repeated()]).classify_duplicate_check(ENTRY);
+    let elsewhere = program(vec![repeated()]).classify_duplicate_check(ENTRY, UNNAMED);
     assert_eq!(elsewhere, None, "another place");
+}
+
+/// An `E0119`'s message on the check of `args` for the type `context`.
+fn message(args: &str, context: &str) -> String {
+    format!("conflicting implementations of trait `__Check<{args}>` for type `{context}`")
+}
+
+// Property: of several checks at the caret, one of the context that the message names decides, then
+//   one of the same type with other arguments. Among those, the check that the message names comes
+//   first, then a repeated one, then the first. The order of the checks changes the answer only
+//   where the rest is equal.
+// Concern: the error on a second context would read as the first one's, and be dropped as a repeat.
+// Handled: the message names both the context and the entry, apart from the parts left open.
+#[test]
+fn the_check_that_the_message_names_decides() {
+    let check = |context, component, params, times| {
+        let mut found = table_check("a check", context, component, Some(params));
+        found.impl_did = Box::leak(format!("{context} {component} {params}").into_boxed_str());
+        let check = found.check.as_mut().expect("a check");
+        check.impl_did = found.impl_did;
+        check.times = times;
+        found
+    };
+    let once = |context, params| check(context, "Shower", params, 1);
+    let twice = |context, params| check(context, "Shower", params, 2);
+    for (checks, message, expected, why) in [
+        (
+            [twice("Shop", "u8"), twice("Mall", "u8")],
+            message("Shower, u8", "Mall"),
+            ("Mall", "Shower: u8"),
+            "the context named",
+        ),
+        (
+            [twice("Shop<T>", "u8"), twice("Mall<T>", "u8")],
+            message("Shower, u8", "Mall<_>"),
+            ("Mall<T>", "Shower: u8"),
+            "the context named without its argument",
+        ),
+        (
+            [twice("Shop<u8>", "u8"), twice("Shop<u16>", "u8")],
+            message("Shower, u8", "Shop<u16>"),
+            ("Shop<u16>", "Shower: u8"),
+            "the instance named",
+        ),
+        (
+            [twice("Shop<T>", "u8"), once("Shop<u16>", "u8")],
+            message("Shower, u8", "Shop<u16>"),
+            ("Shop<u16>", "Shower: u8"),
+            "the instance named beside a repeat of a generic one",
+        ),
+        (
+            [twice("App", "String"), twice("App", "u8")],
+            message("Shower, u8", "App"),
+            ("App", "Shower: u8"),
+            "the entry named",
+        ),
+        (
+            [check("App", "Pricer", "u8", 2), twice("App", "u8")],
+            message("Shower, u8", "App"),
+            ("App", "Shower: u8"),
+            "the component named",
+        ),
+        (
+            [once("App<T>", "&'a str"), twice("App<T>", "Vec<&'a str>")],
+            message("Shower, Vec<&str>", "App<_>"),
+            ("App<T>", "Shower: Vec<&'a str>"),
+            "the repeated entry when the message prints no check",
+        ),
+        (
+            [once("App<T>", "T"), twice("App<T>", "u8")],
+            "another message".to_owned(),
+            ("App<T>", "Shower: u8"),
+            "the repeated entry when the message names nothing",
+        ),
+    ] {
+        let [first, second] = checks;
+        for placed in [vec![first.clone(), second.clone()], vec![second, first]] {
+            let conflict = named_conflict_in_text(&message);
+            let claim = program(placed).classify_duplicate_check(CONFLICT, conflict);
+            let Some(Claim::Take(mistake)) = claim else {
+                panic!("no mistake: {why}");
+            };
+            let named = (&*mistake.context, &*mistake.entry);
+            assert_eq!(named, expected, "{why}");
+        }
+    }
 }

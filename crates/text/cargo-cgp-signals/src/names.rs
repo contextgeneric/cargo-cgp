@@ -2,6 +2,9 @@
 
 use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
 
+/// The lead of an `E0119`'s message, up to the trait.
+const CONFLICT_LEAD: &str = "conflicting implementations of trait `";
+
 /// The text after the lead of an `E0275`'s ``overflow evaluating the requirement `…` `` message:
 /// the requirement and its closing backtick, or `None` for any other message. Each caller reads the
 /// requirement off the rest itself.
@@ -22,6 +25,23 @@ pub fn required_trait_name(requirement: &str) -> Option<&str> {
 pub fn unresolved_type_in_text(text: &str) -> Option<&str> {
     text.strip_prefix("cannot find type `")?
         .strip_suffix("` in this scope")
+}
+
+/// The type that an `E0119` is about, such as `App<u8>` in ``conflicting implementations of trait
+/// `CanShow` for type `App<u8>` ``, or `None` for any other message. A conflict of two impls that
+/// each cover many types names none.
+pub fn conflicting_type_in_text(text: &str) -> Option<&str> {
+    let (_, ty) = text
+        .strip_prefix(CONFLICT_LEAD)?
+        .rsplit_once("` for type `")?;
+    ty.strip_suffix('`')
+}
+
+/// The trait that an `E0119` is about with its arguments, such as `CanShow<u8>`, or `None` for any
+/// other message.
+pub fn conflicting_trait_in_text(text: &str) -> Option<&str> {
+    let (trait_ref, _) = text.strip_prefix(CONFLICT_LEAD)?.split_once('`')?;
+    Some(trait_ref)
 }
 
 /// Whether `message` names the component `marker` in an `IsProviderFor<…>` bound, which is how an

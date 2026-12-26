@@ -1,15 +1,14 @@
 #![feature(prelude_import)]
 //! Several entries that are each listed twice, whose check impls share a place.
 //!
-//! The tool names the first check at the caret for each error, and drops an error that reads like
-//! an earlier one. The table of `App` lists a list of parameters twice, so four checks are
-//! repeated, and only the two on `String` are reported. One macro writes the tables of `Shop` and
-//! `Mall`, which have a parameter, and one writes those of `east::Stall` and `west::Stall`, which
-//! share a name. In each pair, the error on the second context is lost.
+//! Each error reads as the check that the compiler's message names. The table of `App` lists a list
+//! of parameters twice, so four checks are repeated, and each is reported. One macro writes the
+//! tables of `Shop` and `Mall`, whose contexts have a parameter. The message leaves it open, as
+//! `Mall<_>`, and the tool finds the context by its name. Another macro writes the tables of
+//! `east::Stall` and `west::Stall`, which share a name, so the message and the report give the
+//! path.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
