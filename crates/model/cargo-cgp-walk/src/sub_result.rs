@@ -36,8 +36,7 @@ pub mod sub_result_types {
 
     /// The owned result of resolving one node's subtree: its sub-causes, the fingerprints of every
     /// obligation reachable within the subtree (for the reuse disjointness check), and whether any
-    /// guard curtailed it: an incomplete subtree is never
-    /// cached.
+    /// guard curtailed it: an incomplete subtree is never cached.
     #[derive(Debug, Clone)]
     pub struct SubResult {
         /// The subtree's root-cause sub-chains.

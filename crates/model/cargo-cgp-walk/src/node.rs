@@ -296,8 +296,7 @@ pub mod walk_nodes {
                 loops,
             );
             incomplete |= sub.incomplete;
-            // A cycle explains a lookup that never resolves better than growth does, so it
-            // wins.
+            // A cycle explains a lookup that never resolves better than growth does, so it wins.
             match (&cut, sub.cut) {
                 (None, found @ Some(_))
                 | (
