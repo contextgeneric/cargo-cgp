@@ -1,0 +1,15 @@
+error[E0599]: [CGP-E051] field `0` of `Server` is not set
+  --> src/main.rs:46:31
+   |
+46 |     let _ = Server::builder().build_name();
+   |                               ^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E119] field `0` of `Server` is not set
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildName` for the builder of `Server` with no field set
+             └─ [CGP-E104] trait impl `NameByPort` for the builder of `Server` with no field set
+               └─ [CGP-E101] consumer trait impl `HasPort` for the builder of `Server` with no field set
+                 └─ [CGP-E102] provider trait impl `PortGetter` for provider `UseField<Index<0>>` on the builder of `Server` with no field set
+                   └─ [CGP-E119] field `0` of `Server` is not set
+
+For more information about this error, try `rustc --explain E0599`.

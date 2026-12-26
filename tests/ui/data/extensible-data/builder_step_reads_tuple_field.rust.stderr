@@ -1,0 +1,33 @@
+error[E0599]: the method `build_name` exists for struct `__PartialServer<IsNothing, IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:46:31
+   |
+19 | pub struct Server(pub u16, pub String);
+   | ----------------- method `build_name` not found for this struct because it doesn't satisfy `_: HasField<Index<0>>` or `__PartialServer<IsNothing, IsNothing>: BuildName`
+...
+46 |     let _ = Server::builder().build_name();
+   |                               ^^^^^^^^^^ method cannot be called on `__PartialServer<IsNothing, IsNothing>` due to unsatisfied trait bounds
+   |
+note: trait bound `__PartialServer<IsNothing, IsNothing>: HasField<cgp::macro_prelude::Index<0>>` was not satisfied
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_getter]
+   | ^^^^^^^^^^^^^
+   = note: the following trait bounds were not satisfied:
+           `&__PartialServer<IsNothing, IsNothing>: UpdateField<cgp::macro_prelude::Index<1>, IsPresent>`
+           which is required by `&__PartialServer<IsNothing, IsNothing>: BuildName`
+           `&mut __PartialServer<IsNothing, IsNothing>: UpdateField<cgp::macro_prelude::Index<1>, IsPresent>`
+           which is required by `&mut __PartialServer<IsNothing, IsNothing>: BuildName`
+note: the trait `HasField` must be implemented
+  --> $CGP/crates/core/cgp-field/src/traits/has_field.rs:10:1
+   |
+10 | pub trait HasField<Tag> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildName` defines an item `build_name`, perhaps you need to implement it
+  --> src/main.rs:38:1
+   |
+38 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_getter` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

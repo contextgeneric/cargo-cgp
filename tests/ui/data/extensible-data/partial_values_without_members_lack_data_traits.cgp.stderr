@@ -1,0 +1,23 @@
+error[E0599]: [CGP-E050] an extractor of `Never` does not implement `HasExtractor`
+  --> src/main.rs:28:34
+   |
+28 |     let _ = shape.to_extractor().downcast(PhantomData::<Shape>);
+   |                                  ^^^^^^^^
+   |
+   = note: root cause: [CGP-E126] an extractor of `Never` does not implement `HasExtractor`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `CanDowncast<Shape>` for the extractor of `Never`
+             └─ [CGP-E126] an extractor of `Never` does not implement `HasExtractor`
+
+error[E0599]: [CGP-E050] a builder of `App` does not implement `IntoBuilder`
+  --> src/main.rs:32:28
+   |
+32 |     let _ = App::builder().into_builder();
+   |                            ^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E126] a builder of `App` does not implement `IntoBuilder`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `IntoBuilder` for the builder of `App` with no field set
+             └─ [CGP-E126] a builder of `App` does not implement `IntoBuilder`
+
+For more information about this error, try `rustc --explain E0599`.
