@@ -1,6 +1,6 @@
 //! Reading a `check_components!` check impl: the check trait's assertion and the impl's caret.
 
-use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE};
+use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_rustc_handle::is_cgp_item;
 use rustc_hir::ItemKind;
 use rustc_middle::ty::{self, TyCtxt};
@@ -17,6 +17,25 @@ pub fn can_use_component_supertrait(tcx: TyCtxt<'_>, trait_did: DefId) -> Option
                 tp.def_id(),
                 CAN_USE_COMPONENT_TRAIT,
                 CGP_COMPONENT_CRATE,
+            )
+        {
+            return Some(clause);
+        }
+    }
+    None
+}
+
+/// The `IsProviderFor<..>` supertrait clause of `trait_did` when it is a provider check trait: one
+/// generic over the component it checks, as `#[check_providers]` generates. A component's own
+/// provider trait also carries `IsProviderFor` as a supertrait, but keyed on its own marker, so it
+/// never matches. Anchored by `DefId` to `cgp_component`.
+pub fn provider_check_supertrait(tcx: TyCtxt<'_>, trait_did: DefId) -> Option<ty::Clause<'_>> {
+    for &(clause, _) in tcx.explicit_super_clauses_of(trait_did).skip_binder() {
+        if let Some(tp) = clause.as_trait_clause()
+            && is_cgp_item(tcx, tp.def_id(), IS_PROVIDER_FOR_TRAIT, CGP_COMPONENT_CRATE)
+            && matches!(
+                tp.skip_binder().trait_ref.args.type_at(1).kind(),
+                ty::Param(_)
             )
         {
             return Some(clause);

@@ -2,6 +2,7 @@
 
 use cargo_cgp_rustc_check_impls::{
     CheckImpl, can_use_component_supertrait, check_impls_at, impl_self_ty_span,
+    provider_check_supertrait,
 };
 use cargo_cgp_rustc_testing::{trait_named, with_tcx};
 use rustc_middle::ty::TyCtxt;
@@ -87,6 +88,28 @@ fn another_place_or_trait_has_no_check() {
             ("Clone", false),
         ] {
             let found = can_use_component_supertrait(tcx, trait_named(tcx, name));
+            assert_eq!(found.is_some(), is_check, "`{name}`");
+        }
+    });
+}
+
+// Property: a trait checks providers exactly when `IsProviderFor` is among its own supertraits with
+//   the component left to a parameter of the trait.
+// Concern: the provider trait of each component has that supertrait too, so an ordinary impl of a
+//   provider would read as a check.
+// Handled: a provider trait names its own component there.
+#[test]
+fn a_provider_trait_is_no_check_of_providers() {
+    with_tcx(SHOP, |tcx| {
+        for (name, is_check) in [
+            ("CheckHello", true),
+            ("__CheckApp", false),
+            ("ByHand", false),
+            ("Greeter", false),
+            ("CanGreet", false),
+            ("Clone", false),
+        ] {
+            let found = provider_check_supertrait(tcx, trait_named(tcx, name));
             assert_eq!(found.is_some(), is_check, "`{name}`");
         }
     });

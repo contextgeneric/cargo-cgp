@@ -42,9 +42,10 @@ with_tcx(program, |tcx| {
 ```
 
 The caller chooses which traits count as a check's by the supertrait that it looks for.
-`can_use_component_supertrait` finds the one that `check_components!` writes for a context, and a
-trait that a program writes by hand with the same supertrait counts as well. Only an impl of the
-program itself has a place.
+`can_use_component_supertrait` finds the one that `check_components!` writes for a context, and
+`provider_check_supertrait` the one that it writes for a table with `#[check_providers]`. A trait
+that a program writes by hand with the same supertrait counts as well. Only an impl of the program
+itself has a place.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

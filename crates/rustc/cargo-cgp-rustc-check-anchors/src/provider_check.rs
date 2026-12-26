@@ -1,20 +1,18 @@
 //! The `#[check_providers]` anchor: matching the failing provider entry by span.
 
-use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_leaf::Resolved;
 use cargo_cgp_rustc_anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
     unmet_obligation,
 };
-use cargo_cgp_rustc_check_impls::check_impls_at;
+use cargo_cgp_rustc_check_impls::{check_impls_at, provider_check_supertrait};
 use cargo_cgp_rustc_components::marker_to_consumer;
-use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
+use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_seeds::provider_obligation;
 use cargo_cgp_rustc_walk::ResolveProviderLeaves;
 use cargo_cgp_signals::names_component;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt};
-use rustc_span::def_id::DefId;
 
 /// The `#[check_providers]` anchor: resolves the root cause(s) of the entry that the caret is on,
 /// or `None` if no such entry is there, or if the walk finds no cause behind any.
@@ -84,23 +82,4 @@ impl HasAnchorRule for ProviderCheck {
 /// is no struct, enum, or union.
 fn marker_path(tcx: TyCtxt<'_>, marker: ty::Ty<'_>) -> Option<String> {
     marker.ty_adt_def().map(|def| tcx.def_path_str(def.did()))
-}
-
-/// The `IsProviderFor<..>` supertrait clause of `trait_did` when it is a provider check trait: one
-/// generic over the component it checks, as `#[check_providers]` generates. A component's own
-/// provider trait also carries `IsProviderFor` as a supertrait, but keyed on its own marker, so it
-/// never matches. Anchored by `DefId` to `cgp_component`.
-fn provider_check_supertrait(tcx: TyCtxt<'_>, trait_did: DefId) -> Option<ty::Clause<'_>> {
-    for &(clause, _) in tcx.explicit_super_clauses_of(trait_did).skip_binder() {
-        if let Some(tp) = clause.as_trait_clause()
-            && is_cgp_item(tcx, tp.def_id(), IS_PROVIDER_FOR_TRAIT, CGP_COMPONENT_CRATE)
-            && matches!(
-                tp.skip_binder().trait_ref.args.type_at(1).kind(),
-                ty::Param(_)
-            )
-        {
-            return Some(clause);
-        }
-    }
-    None
 }
