@@ -1,61 +1,61 @@
 error[E0599]: no method named `greet` found for type parameter `&__Context__` in the current scope
-  --> src/main.rs:31:14
+  --> src/main.rs:29:14
    |
-31 |         self.greet() * 2
+29 |         self.greet() * 2
    |              ^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: Greeter<&__Context__>`
       `__Context__: Greeter<__Context__>`
-  --> src/main.rs:16:1
+  --> src/main.rs:14:1
    |
-16 | #[cgp_component(Greeter)]
+14 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
-17 | pub trait CanGreet {
+15 | pub trait CanGreet {
    |           ^^^^^^^^
    = help: items from traits can only be used if the type parameter is bounded by the trait
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: the following traits define an item `greet`, perhaps you need to restrict type parameter `__Context__` with one of them:
    |
-26 | #[context_module]: CanGreet
+24 | #[context_module]: CanGreet
    |                  ++++++++++
-26 | #[context_module]: Greeter</* __Context__ */>
+24 | #[context_module]: Greeter</* __Context__ */>
    |                  ++++++++++++++++++++++++++++
 
 error[E0599]: the method `greet` exists for reference `&Context`, but its trait bounds were not satisfied
-  --> src/main.rs:38:14
+  --> src/main.rs:36:14
    |
-38 |         self.greet()
+36 |         self.greet()
    |              ^^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Greeter`
-  --> src/main.rs:18:5
+  --> src/main.rs:16:5
    |
-17 | pub trait CanGreet {
-18 |     fn greet(&self) -> u32;
+15 | pub trait CanGreet {
+16 |     fn greet(&self) -> u32;
    |     ^^^^^^^^^^^^^^^^^^^^^^^
-19 | }
+17 | }
    |
 note: the following trait bounds were not satisfied:
       `&Context: Greeter<&Context>`
       `Context: Greeter<Context>`
-  --> src/main.rs:16:1
+  --> src/main.rs:14:1
    |
-16 | #[cgp_component(Greeter)]
+14 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
-17 | pub trait CanGreet {
+15 | pub trait CanGreet {
    |           ^^^^^^^^
    = help: items from traits can only be used if the type parameter is bounded by the trait
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
    |
-35 - #[provider_impl(new CountGreets)]
-35 + Context::greet()
+33 - #[provider_impl(new CountGreets)]
+33 + Context::greet()
    |
 help: the following trait defines an item `greet`, perhaps you need to restrict type parameter `Context` with it:
    |
-36 | impl<Context: CanGreet> Counter for Context {
+34 | impl<Context: CanGreet> Counter for Context {
    |             ++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

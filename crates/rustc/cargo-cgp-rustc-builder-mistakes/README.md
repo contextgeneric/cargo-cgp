@@ -56,7 +56,7 @@ with_subject(program, "Subject = WithConfig", |tcx, output, _| {
 });
 ```
 
-The other provider tells whether `#[cgp_builder]` wrote an impl, by the name in the macro's call.
+The other provider tells whether `#[cgp_builder]` wrote an impl, by the macro's definition.
 The facts that other mistakes ask about too, such as the calls at a place, are in crates of their
 own.
 

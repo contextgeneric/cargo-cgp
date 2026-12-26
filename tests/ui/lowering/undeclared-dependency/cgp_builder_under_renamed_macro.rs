@@ -1,13 +1,12 @@
 //! A `#[cgp_builder]` body out of order, under the macro's renamed import.
 //!
-//! The tool knows a composite by the macro's name in the source, which the import changes. So it
-//! keeps rustc's `E0599`, which names the generated `__Context__`.
+//! The tool knows a composite by the macro's definition, so the import changes nothing, and the
+//! `[CGP-E072]` names the step to call first.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E072
 
 use cgp::prelude::*;
 

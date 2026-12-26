@@ -2,12 +2,10 @@
 //! The mistakes of `#[handle_error]` and `#[handle_log]` bodies, under a renamed import of
 //! `#[cgp_fn]`.
 //!
-//! The tool knows the host of such a body by the macro's name in the source, which the import
-//! changes. So it keeps rustc's four errors, which name the generated `__Context__` or a trait of
-//! CGP's.
+//! The tool knows the host of such a body by the macro's definition, so the import changes nothing,
+//! and each of the four mistakes gets its code.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -106,7 +104,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                40u32,
+                38u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<

@@ -34,9 +34,9 @@ with_tcx(program, |tcx| {
 ```
 
 The definitions are those of `#[cgp_fn]`, `#[cgp_impl]`, and `#[cgp_module]`. `is_cgp_builder_impl`
-recognizes the impl of a `#[cgp_builder]`. These two compare the name by which the program calls the
-macro. `is_from_macro_of_cgp` compares the macro's own definition, which also holds under a renaming
-import, and it needs the names of the program to be resolved.
+recognizes the impl of a `#[cgp_builder]`. Both ask `is_from_macro_of_cgp`, which compares the
+macro's own definition. So they also hold under a renaming import, and a macro of the program that
+has the same name does not count. They need the names of the program to be resolved.
 
 `context_param_span` finds the type parameter that the macros add to an impl for the context, by its
 reserved name, `__Context__`. It stands where the macro was called.

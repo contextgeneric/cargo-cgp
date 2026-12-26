@@ -12,8 +12,8 @@ const APP: &str = "
     #[cgp_fn] #[builder(one => build_one)] pub fn load_one(&self) -> u8 { 1 }
     #[cgp_fn] #[builder(two => build_two)] pub fn load_two(&self) -> u16 { 2 }";
 
-// Property: the impl that `#[cgp_builder]` writes is a composite's, by a path as well. One under
-//   another name of the macro, the impl of a step or a function, and an impl by hand are not, and
+// Property: the impl that `#[cgp_builder]` writes is a composite's, by a path and under another
+//   name of the macro as well. The impl of a step or a function and an impl by hand are not, and
 //   neither is an impl of another crate.
 #[test]
 fn a_composite_is_known_by_its_macro() {
@@ -40,7 +40,7 @@ fn a_composite_is_known_by_its_macro() {
         for (name, expected) in [
             ("BuildPlain", true),
             ("BuildByPath", true),
-            ("BuildRenamed", false),
+            ("BuildRenamed", true),
             ("BuildOne", false),
             ("LoadOne", false),
             ("BuildByHand", false),

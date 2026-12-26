@@ -10,7 +10,8 @@ use crate::{HasDefIdType, HasSpanType};
 pub trait CanRecognizeMacroImpl {
     /// Whether the impl `impl_did` is of this crate and comes from a `#[cgp_fn]`, a `#[cgp_impl]`,
     /// or a `#[cgp_module]`, the definitions that declare what they need by `#[uses]`. An impl
-    /// under `#[cgp_provider]` does not, and neither does a composite of `#[cgp_builder]`.
+    /// under `#[cgp_provider]` does not, and neither does a composite of `#[cgp_builder]`. Each
+    /// macro is known by its definition, so an import under another name changes nothing.
     fn is_definition_impl(&self, impl_did: DefId) -> bool;
 }
 

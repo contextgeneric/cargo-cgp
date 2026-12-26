@@ -1,84 +1,34 @@
-error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
-  --> src/main.rs:22:26
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:20:26
    |
-22 |     Ok(raw.parse::<u16>()?)
-   |            --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasErrorType>::Error`
-   |            |
-   |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+20 |     Ok(raw.parse::<u16>()?)
+   |                          ^
    |
-   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
-help: consider further restricting the associated type
-   |
-21 | pub fn question(&self, raw: &str) -> Result<u16, Error> where <__Context__ as HasErrorType>::Error: From<ParseIntError> {
-   |                                                         +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
 
-error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied
-  --> src/main.rs:28:24
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `raise` does not declare
+  --> src/main.rs:26:24
    |
-28 |     raw.parse::<u16>().raise_error()
-   |                        ^^^^^^^^^^^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
+26 |     raw.parse::<u16>().raise_error()
+   |                        ^^^^^^^^^^^
    |
-help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
-  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:14:1
-   |
-14 |   #[cgp_component(ErrorRaiserWithContext)]
-   |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^^^^^^^^^^^^
-   | | |
-   | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserWithContextComponent>`
-   | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserWithContextComponent, _, _>`
-15 | | #[prefix(@cgp.core.error in DefaultNamespace)]
-16 | | #[derive_delegate(UseDelegate<SourceError>)]
-17 | | #[use_type(HasErrorType.Error)]
-18 | | pub trait CanRaiseErrorWithContext<SourceError> {
-   | |_______________________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<ErrorRaiserWithContextComponent>>::Delegate: ErrorRaiserWithContext<_, _>`
-   = note: required for `__Context__` to implement `CanRaiseErrorWithContext<_>`
-   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
 
-error[E0308]: mismatched types
-  --> src/main.rs:34:23
+error[E0308]: [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `ParseIntError`
+  --> src/main.rs:32:23
    |
-34 |     raw.parse::<u16>().wrap_error("port")
-   |                       ^----------
-   |                       |
-   |                       expected associated type, found `ParseIntError`
-   |                       arguments to this function are incorrect
+32 |     raw.parse::<u16>().wrap_error("port")
+   |                       ^
    |
-   = note: expected associated type `<__Context__ as HasErrorType>::Error`
-                       found struct `ParseIntError`
-   = help: consider constraining the associated type `<__Context__ as HasErrorType>::Error` to `ParseIntError` or calling a method that returns `<__Context__ as HasErrorType>::Error`
-   = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
-note: method defined here
-  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
-   |
-18 | pub trait CanWrapErrorWithContext<Detail> {
-...
-22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
-   |        ^^^^^^^^^^^^^^^^^^^^^^^
+   = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error::<ParseIntError>(…)`
 
-error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:40:13
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:38:13
    |
-40 |     log_info!(user = user; "user");
-   |             ^ unsatisfied trait bound
+38 |     log_info!(user = user; "user");
+   |             ^
    |
-help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
-   |
-17 | pub struct User;
-   | ^^^^^^^^^^^^^^^
-   = help: the following other types implement trait `LogValue`:
-             &T
-             &mut T
-             (dyn std::error::Error + 'static)
-             (dyn std::error::Error + Send + 'static)
-             (dyn std::error::Error + Send + Sync + 'static)
-             (dyn std::error::Error + Sync + 'static)
-             Arguments<'_>
-             Box<T>
-           and 33 others
-   = note: required for `&User` to implement `LogValue`
-   = note: required because it appears within the type `&User`
-   = note: required for the cast from `&&User` to `&dyn LogValue`
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
 Some errors have detailed explanations: E0277, E0308.
 For more information about an error, try `rustc --explain E0277`.
