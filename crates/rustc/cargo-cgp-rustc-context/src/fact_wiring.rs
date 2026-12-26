@@ -19,8 +19,8 @@ use cargo_cgp_errors::{
 };
 use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
-    DeadEndLookupRecognizerComponent, DeriveCheckerComponent, FieldBoundReaderComponent,
-    SimilarFieldFinderComponent, TyRendererComponent,
+    DeriveCheckerComponent, FieldBoundReaderComponent, SimilarFieldFinderComponent,
+    TyRendererComponent,
 };
 use cargo_cgp_fields::{
     CloneCheckerComponent, CopiedTypeReaderComponent, DeclaredFieldFinderComponent,
@@ -34,8 +34,8 @@ use cargo_cgp_providers::{
     DispatchLookupRecognizerComponent, ImplMatcherComponent, JudgeEachArgument,
     KeyMatcherComponent, OtherArgumentsFinderComponent, ProvidedTraitFinderComponent,
     ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
-    ProviderSlotReaderComponent, RecognizeLookupWithoutShape, SlotCheckerComponent,
-    TraitNamerComponent, UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
+    ProviderSlotReaderComponent, SlotCheckerComponent, TraitNamerComponent,
+    UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
 use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
@@ -116,7 +116,6 @@ delegate_components! {
         CoreProviderReaderComponent: RecognizeByDefinition,
         UnmetLookupReaderComponent: ReadDelegateBound,
         TraitNamerComponent: NameTraitOfObligation,
-        DeadEndLookupRecognizerComponent: RecognizeLookupWithoutShape,
         PathRendererComponent: SpellPathCons,
         SegmentComparerComponent: CompareWithoutLifetimes,
         NamespaceJoinReaderComponent: ReadBoundOfJoin,
@@ -180,7 +179,6 @@ check_components! {
         CoreProviderReaderComponent,
         UnmetLookupReaderComponent,
         TraitNamerComponent,
-        DeadEndLookupRecognizerComponent,
         PathRendererComponent,
         SegmentComparerComponent,
         NamespaceJoinReaderComponent,

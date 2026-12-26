@@ -11,7 +11,6 @@ mod byte_range;
 mod call_trait;
 mod component;
 mod data_trait;
-mod dead_end_lookup;
 mod definition_span;
 mod dispatch_walk;
 mod field;
@@ -66,9 +65,6 @@ pub use data_trait::{
     CanCheckDerive, CanNameDataDerive, CanRecognizeDataTrait, DataDeriveNamer,
     DataDeriveNamerComponent, DataTraitRecognizer, DataTraitRecognizerComponent, DeriveChecker,
     DeriveCheckerComponent,
-};
-pub use dead_end_lookup::{
-    CanRecognizeDeadEndLookup, DeadEndLookupRecognizer, DeadEndLookupRecognizerComponent,
 };
 pub use definition_span::{CanLocateDefinition, DefinitionLocator, DefinitionLocatorComponent};
 pub use dispatch_walk::{

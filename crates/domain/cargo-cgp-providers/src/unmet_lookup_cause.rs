@@ -2,10 +2,7 @@
 
 use cargo_cgp_cause::HasLeafType;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::{
-    CanPrintTy, DeadEndLookupRecognizer, DeadEndLookupRecognizerComponent, HasTraitRefType,
-    HasTyType,
-};
+use cargo_cgp_facts::{CanPrintTy, HasTraitRefType, HasTyType};
 use cargo_cgp_wiring::{
     CanNameMissingComponent, CanNameMissingEntry, CanNameMissingPath, WiringLeaf,
 };
@@ -14,8 +11,8 @@ use cgp::prelude::*;
 
 use crate::{
     CanDecideCoreProviderHint, CanDecideDelegateLeaf, CanFindProvidedComponents,
-    CanFindWrappingAdapters, CanNameTrait, CanReadUnmetLookup, DelegateLeafShape,
-    HasUnmetLookupType, NotAProvider, NotAProviderFix, ProviderLeaf, UnmetLookup,
+    CanFindWrappingAdapters, CanNameTrait, DelegateLeafShape, HasUnmetLookupType, NotAProvider,
+    NotAProviderFix, ProviderLeaf, UnmetLookup,
 };
 
 /// The cause that `wired`, a type that the obligation `parent` needs as a provider, is none, with
@@ -98,15 +95,4 @@ where
             ProviderLeaf::NotAProvider(self.not_a_provider(owner, parent)).upcast(leaf)
         }
     })
-}
-
-/// Recognizes a dead-end as a lookup whose shape no cause has.
-#[cgp_impl(new RecognizeLookupWithoutShape)]
-#[uses(CanReadUnmetLookup, CanDecideDelegateLeaf)]
-#[use_type(HasTraitRefType.TraitRef, HasTyType.Ty)]
-impl DeadEndLookupRecognizer {
-    fn is_dead_end_lookup(&self, bound: TraitRef, context: Ty, parent: Option<TraitRef>) -> bool {
-        self.unmet_lookup(bound, context, parent)
-            .is_some_and(|lookup| self.delegate_leaf_shape(&lookup).is_none())
-    }
 }

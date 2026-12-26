@@ -4,13 +4,13 @@ use cargo_cgp_cause::LeafTypeProviderComponent;
 use cargo_cgp_facts::{
     ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
     ComponentParamsReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
-    DeadEndLookupRecognizerComponent, DefIdTypeProviderComponent, HasDefIdType, HasObligationType,
-    HasTraitRefType, HasTyType, HasWiringEntryType, ItemNamer, ItemNamerComponent,
-    JoinedDelegateReaderComponent, KeyDescriberComponent, NilRecognizerComponent,
-    ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent,
-    PathSplitterComponent, TraitRefTypeProviderComponent, TyPrinterComponent, TyRenderer,
-    TyRendererComponent, TyTypeProviderComponent, TypeNamerComponent, WiringEntry,
-    WiringEntryLister, WiringEntryListerComponent,
+    DefIdTypeProviderComponent, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
+    HasWiringEntryType, ItemNamer, ItemNamerComponent, JoinedDelegateReaderComponent,
+    KeyDescriberComponent, NilRecognizerComponent, ObligationTypeProviderComponent,
+    OwnerImplFinder, OwnerImplFinderComponent, PathSplitterComponent,
+    TraitRefTypeProviderComponent, TyPrinterComponent, TyRenderer, TyRendererComponent,
+    TyTypeProviderComponent, TypeNamerComponent, WiringEntry, WiringEntryLister,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
     AdapterReader, AdapterReaderComponent, BlanketDeadEndRecognizer,
@@ -21,8 +21,8 @@ use cargo_cgp_providers::{
     ProvidedTraitFinder, ProvidedTraitFinderComponent, ProviderForImplFinder,
     ProviderForImplFinderComponent, ProviderForOtherArguments, ProviderRequirementReader,
     ProviderRequirementReaderComponent, ProviderSlot, ProviderSlotReader,
-    ProviderSlotReaderComponent, RecognizeLookupWithoutShape, SlotChecker, SlotCheckerComponent,
-    TraitNamer, TraitNamerComponent, UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
+    ProviderSlotReaderComponent, SlotChecker, SlotCheckerComponent, TraitNamer,
+    TraitNamerComponent, UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
     WiringWithoutProviderFor, WrittenDelegateReader, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_wiring::{
@@ -513,7 +513,6 @@ delegate_components! {
         ObligationTypeProviderComponent: UseType<TestRequirement>,
         TraitRefTypeProviderComponent: UseType<TestBound>,
         OtherArgumentsFinderComponent: JudgeEachArgument,
-        DeadEndLookupRecognizerComponent: RecognizeLookupWithoutShape,
         LeafTypeProviderComponent: UseType<TestLeaf>,
         [
             WiringEntryListerComponent,

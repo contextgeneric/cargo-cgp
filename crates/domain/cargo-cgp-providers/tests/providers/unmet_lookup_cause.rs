@@ -4,7 +4,7 @@
 //! hold which cause each shape gives, and what the cause names.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::{CanRecognizeDeadEndLookup as _, WiringEntry};
+use cargo_cgp_facts::WiringEntry;
 use cargo_cgp_providers::{
     Adapter, CanNameUnmetLookup as _, CanReadUnmetLookup as _, CoreProviderHint, NotAProvider,
     NotAProviderFix, ProvidedComponent, ProviderForOtherArguments,
@@ -59,16 +59,13 @@ fn program(impls: &[TestBound]) -> TestFactCx {
     }
 }
 
-/// The cause that `bound` is for `App` under `parent`, once it is checked that a dead-end is
-/// exactly a lookup without a cause.
+/// The cause that `bound` is for `App` under `parent`, or none for a dead-end.
 fn cause(cx: &TestFactCx, bound: TestBound, parent: Option<TestBound>) -> Option<TestLeaf> {
     let lookup = cx.unmet_lookup(bound, APP, parent);
-    let cause = match cx.unmet_lookup_cause(&lookup.expect("the bound is a lookup")) {
+    match cx.unmet_lookup_cause(&lookup.expect("the bound is a lookup")) {
         Claim::Take(cause) => Some(cause),
         Claim::Drop => None,
-    };
-    assert_eq!(cx.is_dead_end_lookup(bound, APP, parent), cause.is_none());
-    cause
+    }
 }
 
 // Property: a lookup in the context's own table is a component or a path that the context does not
@@ -206,15 +203,4 @@ fn an_unknown_type_leaves_the_cause_without_a_fix() {
         cause(&cx, lookup(dispatch, GREETER), Some(unknown)),
         Some(expected)
     );
-}
-
-// Property: a bound of another trait is no lookup, and so no dead-end, also where a lookup would be
-//   one.
-#[test]
-fn a_bound_of_another_trait_is_no_dead_end() {
-    let cx = program(&[greeter(ADA, &[APP])]);
-    let ordinary = greeter(ADA, GREETER);
-    assert_eq!(cx.unmet_lookup(ordinary, APP, None), None);
-    assert!(!cx.is_dead_end_lookup(ordinary, APP, None));
-    assert!(cx.is_dead_end_lookup(lookup(ADA, GREETER), APP, None));
 }

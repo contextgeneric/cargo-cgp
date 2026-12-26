@@ -63,6 +63,4 @@ pub use unmet_lookup::{
     OtherArgumentsFinder, OtherArgumentsFinderComponent, TraitNamer, TraitNamerComponent,
     UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
 };
-pub use unmet_lookup_cause::{
-    CanNameNotAProvider, CanNameUnmetLookup, RecognizeLookupWithoutShape,
-};
+pub use unmet_lookup_cause::{CanNameNotAProvider, CanNameUnmetLookup};

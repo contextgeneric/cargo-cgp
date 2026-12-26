@@ -95,7 +95,6 @@ More questions have a trait each:
   namespace, maps one key to. `CanRecognizeRedirect` asks whether that is a redirect in place of a
   provider, and `CanReadRedirect` which path it redirects the key to. `CanDescribeKey` words a key
   as well, with each type by its shortest path.
-  `CanRecognizeDeadEndLookup` asks whether a failed lookup only follows from another failure.
 - **Impls:** `CanFindOwnerImpl` asks whether a type implements a trait by an impl of its own.
   `CanListLocalImpls` asks which impls of the program stand at a place, each as a `LocalImpl`.
   `CanReadImplHeader` asks which trait an impl is of, and for which types, as an `ImplHeader`, and
