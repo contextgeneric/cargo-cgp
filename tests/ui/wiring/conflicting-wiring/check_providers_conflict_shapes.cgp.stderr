@@ -1,0 +1,71 @@
+error[E0119]: conflicting implementations of trait `__CheckApp<ShowerComponent, App, u8>` for type `ShowOne`
+  --> src/main.rs:61:1
+   |
+61 | / check_components! {
+62 | |     #[check_providers(ShowOne, ShowTwo)]
+   | |                             ^
+   | |                             |
+   | |_____________________________first implementation here
+   |                               conflicting implementation for `ShowOne`
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CheckApp<ShowerComponent, App, u8>` for type `ShowTwo`
+  --> src/main.rs:61:1
+   |
+61 | / check_components! {
+62 | |     #[check_providers(ShowOne, ShowTwo)]
+   | |                                      ^
+   | |                                      |
+   | |______________________________________first implementation here
+   |                                        conflicting implementation for `ShowTwo`
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CheckMall<GreeterComponent, Mall, ()>` for type `ShowOne`
+  --> src/main.rs:73:1
+   |
+73 | // check_components! {
+74 | ||     #[check_providers(ShowOne, ShowOne)]
+   | ||_____________________________-________^ conflicting implementation for `ShowOne`
+   | |______________________________|
+   |                                first implementation here
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CheckMall<ShowerComponent, Mall, u8>` for type `ShowOne`
+  --> src/main.rs:73:1
+   |
+73 | // check_components! {
+74 | ||     #[check_providers(ShowOne, ShowOne)]
+   | ||_____________________________-________^ conflicting implementation for `ShowOne`
+   | |______________________________|
+   |                                first implementation here
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CheckKiosk<ShowerComponent, Kiosk<u8>, Vec<u8>>` for type `ShowOne`
+  --> src/main.rs:84:1
+   |
+84 | / check_components! {
+85 | |     #[check_providers(ShowOne)]
+   | |                             ^
+   | |                             |
+   | |_____________________________first implementation here
+   |                               conflicting implementation for `ShowOne`
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CheckShop<GreeterComponent, Shop, ()>` for type `ShowOne`
+   --> src/main.rs:96:1
+    |
+ 96 | / check_components! {
+ 97 | |     #[check_providers(ShowOne)]
+    | |_____________________________^ conflicting implementation for `ShowOne`
+...
+104 |   impl __CheckShop<GreeterComponent, Shop, ()> for ShowOne {}
+    |   -------------------------------------------------------- first implementation here
+    |
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.

@@ -1,0 +1,12 @@
+error[E0119]: conflicting implementations of trait `__CheckApp<GreeterComponent, App<u8>, ()>` for type `GreetWith<u8>`
+  --> src/main.rs:30:1
+   |
+30 | // check_components! {
+31 | ||     #[check_providers(GreetWith<T>, GreetWith<u8>)]
+   | ||__________________________________-______________^ conflicting implementation for `GreetWith<u8>`
+   | |___________________________________|
+   |                                     first implementation here
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.
