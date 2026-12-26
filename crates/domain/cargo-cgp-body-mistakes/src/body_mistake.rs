@@ -21,7 +21,8 @@ pub struct QuestionMarkOnForeignError {
     pub declared: bool,
 }
 
-/// `[CGP-E081]`: an untyped `.raise_error()` whose source type nothing declares.
+/// `[CGP-E081]`: an untyped `.raise_error()` or `.raise_and_wrap_error()` whose source type nothing
+/// declares.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UntypedRaise {
     /// The function or method whose body holds the call, e.g. `parse_level`, or the constant whose
@@ -29,6 +30,8 @@ pub struct UntypedRaise {
     pub function: String,
     /// The receiver's error type, when the tool reads it.
     pub source: Option<String>,
+    /// Whether the call also wraps the error, as `.raise_and_wrap_error()` does.
+    pub wraps: bool,
 }
 
 /// `[CGP-E082]`: `.wrap_error()` on a `Result` whose error is the foreign `source`.
@@ -98,9 +101,13 @@ pub fn question_mark_on_foreign_error_help(mistake: &QuestionMarkOnForeignError)
 
 /// The coded header that replaces rustc's message for an untyped `.raise_error()`.
 pub fn plan_untyped_raise(mistake: &UntypedRaise) -> String {
+    let method = if mistake.wraps {
+        "raise_and_wrap_error"
+    } else {
+        "raise_error"
+    };
     format!(
-        "[{UNTYPED_RAISE_ERROR}] `.raise_error()` raises a source error type that `{}` does not \
-         declare",
+        "[{UNTYPED_RAISE_ERROR}] `.{method}()` raises a source error type that `{}` does not declare",
         mistake.function
     )
 }
@@ -108,9 +115,14 @@ pub fn plan_untyped_raise(mistake: &UntypedRaise) -> String {
 /// The `help` that names the fixes for an untyped `.raise_error()`.
 pub fn untyped_raise_help(mistake: &UntypedRaise) -> String {
     let source = mistake.source.as_deref().unwrap_or("E");
+    let call = if mistake.wraps {
+        format!(".raise_and_wrap_error::<{source}>(…)")
+    } else {
+        format!(".raise_error::<{source}>()")
+    };
     format!(
         "list the type in the attribute, as `#[handle_error({source})]`, or name it at the call, \
-         as `.raise_error::<{source}>()`"
+         as `{call}`"
     )
 }
 

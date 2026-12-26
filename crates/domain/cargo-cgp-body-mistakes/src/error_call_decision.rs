@@ -10,8 +10,8 @@ use crate::{
     HasErrorBodyTypes, IsContextError, UntypedRaise, WrapForeignError,
 };
 
-/// The untyped `.raise_error()` at `caret` whose source type nothing declares, or `None` when the
-/// error is about something else.
+/// The untyped `.raise_error()` or `.raise_and_wrap_error()` at `caret` whose source type nothing
+/// declares, or `None` when the error is about something else.
 ///
 /// The function is the one that holds the call through any closure, since its attribute lists the
 /// sources. The source is left out when it cannot be read.
@@ -23,13 +23,18 @@ use crate::{
     HasErrorBodyTypes.{open ErrorCall},
 )]
 pub fn classify_untyped_raise(&self, caret: Span) -> Option<UntypedRaise> {
-    let call: ErrorCall = self.host_error_call_at(caret, ErrorCallKind::UntypedRaise)?;
+    let raises = [
+        ErrorCallKind::UntypedRaise,
+        ErrorCallKind::UntypedRaiseAndWrap,
+    ];
+    let call: ErrorCall = self.host_error_call_at(caret, &raises)?;
     let site: BodySite = call.site;
     Some(UntypedRaise {
         function: self.item_name(site.function),
         source: self
             .matched_error(call.call)
             .map(|source| self.render_ty(source)),
+        wraps: call.kind == ErrorCallKind::UntypedRaiseAndWrap,
     })
 }
 
@@ -47,7 +52,7 @@ pub fn classify_untyped_raise(&self, caret: Span) -> Option<UntypedRaise> {
     HasErrorBodyTypes.{open ErrorCall},
 )]
 pub fn classify_wrap_foreign_error(&self, caret: Span) -> Option<WrapForeignError> {
-    let call: ErrorCall = self.host_error_call_at(caret, ErrorCallKind::Wrap)?;
+    let call: ErrorCall = self.host_error_call_at(caret, &[ErrorCallKind::Wrap])?;
     let site: BodySite = call.site;
     let source = self.matched_error(call.call)?;
     if self.is_context_error(source, site.impl_did?) {
@@ -58,8 +63,8 @@ pub fn classify_wrap_foreign_error(&self, caret: Span) -> Option<WrapForeignErro
     })
 }
 
-/// The call of `kind` that a caret at `caret` is about, or `None` when it stands outside the impl
-/// of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`.
+/// The call of one of `kinds` that a caret at `caret` is about, or `None` when it stands outside
+/// the impl of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`.
 ///
 /// The shortest of the calls at `caret` counts, since the calls of a chain overlap, and of several
 /// with one length the first. That call alone decides, so there is none when it stands elsewhere,
@@ -71,12 +76,12 @@ pub fn classify_wrap_foreign_error(&self, caret: Span) -> Option<WrapForeignErro
     HasBodySiteType.{open BodySite},
     HasErrorBodyTypes.{open ErrorCall},
 )]
-pub fn host_error_call_at(&self, caret: Span, kind: ErrorCallKind) -> Option<ErrorCall> {
+pub fn host_error_call_at(&self, caret: Span, kinds: &[ErrorCallKind]) -> Option<ErrorCall> {
     let calls: Vec<ErrorCall> = self.error_calls_at(caret);
     // Of several calls with the least length, `min_by_key` gives the first.
     let call = calls
         .into_iter()
-        .filter(|call| call.kind == kind)
+        .filter(|call| kinds.contains(&call.kind))
         .min_by_key(|call| call.length)?;
     let site: BodySite = call.site;
     self.is_definition_impl(site.impl_did?).then_some(call)

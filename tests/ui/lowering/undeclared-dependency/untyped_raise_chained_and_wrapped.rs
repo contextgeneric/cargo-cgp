@@ -1,14 +1,12 @@
 //! Untyped `.raise_and_wrap_error()` calls in an arm of the program's own `match`, after another
 //! magic method, and in a function without a receiver.
 //!
-//! Each error is worded as one on `.raise_error()`, and typing the call as the help writes it would
-//! lose the message. In `parse_scaled` the tool does not read the receiver, which a call with a
-//! closure gives, so the help writes `E`.
+//! Each `[CGP-E081]` names the magic method that the program calls. In `parse_scaled` the tool does
+//! not read the receiver, which a call with a closure gives, so the help writes `E`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E081
 
 use cgp::prelude::*;

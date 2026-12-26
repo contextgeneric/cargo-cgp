@@ -245,7 +245,7 @@ fn a_wrapped_raise_has_the_error() {
         let expected = [
             (ErrorCallKind::Wrap, None),
             (
-                ErrorCallKind::UntypedRaise,
+                ErrorCallKind::UntypedRaiseAndWrap,
                 Some("ParseIntError".to_owned()),
             ),
         ];

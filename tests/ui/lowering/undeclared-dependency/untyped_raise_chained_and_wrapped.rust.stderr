@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied
-  --> src/main.rs:23:13
+  --> src/main.rs:21:13
    |
-23 |             .raise_and_wrap_error("scale {scale}"),
+21 |             .raise_and_wrap_error("scale {scale}"),
    |             ^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
    |
 help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
@@ -21,9 +21,9 @@ help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditiona
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied
-  --> src/main.rs:31:24
+  --> src/main.rs:29:24
    |
-31 |     raw.parse::<u16>().raise_error()?;
+29 |     raw.parse::<u16>().raise_error()?;
    |                        ^^^^^^^^^^^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
    |
 help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
@@ -43,9 +43,9 @@ help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditiona
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not satisfied
-  --> src/main.rs:32:24
+  --> src/main.rs:30:24
    |
-32 |     raw.parse::<char>().raise_and_wrap_error("a character")
+30 |     raw.parse::<char>().raise_and_wrap_error("a character")
    |                        ^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
    |
 help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
@@ -65,9 +65,9 @@ help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditiona
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: CanRaiseError<_>` is not satisfied
-  --> src/main.rs:38:23
+  --> src/main.rs:36:23
    |
-38 |     raw.parse::<u16>().raise_and_wrap_error("port {raw}")
+36 |     raw.parse::<u16>().raise_and_wrap_error("port {raw}")
    |                       ^ the trait `ErrorRaiser<__Context__, _>` is not implemented for `__Context__`
    |
 help: the trait `ErrorRaiser<__Context__, SourceError>` is conditionally implemented for `__Provider__`

@@ -109,13 +109,10 @@ impl<'tcx> ErrorCallLister {
         local_body_exprs(tcx)
             .filter(|expr| expr.span.overlaps(caret))
             .filter_map(|expr| {
-                let ExprKind::Call(callee, _) = expr.kind else {
-                    return None;
-                };
                 Some(ErrorCall {
                     call: expr.hir_id,
                     site: body_site(tcx, expr.hir_id),
-                    kind: error_call_kind(tcx, callee)?,
+                    kind: error_call_kind(tcx, expr)?,
                     length: (expr.span.hi() - expr.span.lo()).0,
                 })
             })
@@ -123,9 +120,12 @@ impl<'tcx> ErrorCallLister {
     }
 }
 
-/// Which call `callee` makes, when it is a qualified path to a function of one of `cgp-error`'s
-/// traits. `None` for any other callee, and for a raise whose source type the path names.
-fn error_call_kind(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> Option<ErrorCallKind> {
+/// Which call `call` is, when it goes by a qualified path to a function of one of `cgp-error`'s
+/// traits. `None` for any other expression, and for a raise whose source type the path names.
+fn error_call_kind(tcx: TyCtxt<'_>, call: &Expr<'_>) -> Option<ErrorCallKind> {
+    let ExprKind::Call(callee, _) = call.kind else {
+        return None;
+    };
     let trait_did = error_trait_of_call(tcx, callee)?;
     if is_wrap_trait(tcx, trait_did) {
         return Some(ErrorCallKind::Wrap);
@@ -140,7 +140,15 @@ fn error_call_kind(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> Option<ErrorCallKind> 
         .nth(1)
         .and_then(|segment| segment.args)
         .is_some_and(|args| matches!(args.args, [GenericArg::Infer(_)]));
-    untyped.then_some(ErrorCallKind::UntypedRaise)
+    let is_wrapped = matches!(
+        tcx.parent_hir_node(call.hir_id),
+        Node::Expr(outer) if error_call_kind(tcx, outer) == Some(ErrorCallKind::Wrap)
+    );
+    untyped.then_some(if is_wrapped {
+        ErrorCallKind::UntypedRaiseAndWrap
+    } else {
+        ErrorCallKind::UntypedRaise
+    })
 }
 
 /// The one of `cgp-error`'s traits that `callee`, a qualified path, names a function of.

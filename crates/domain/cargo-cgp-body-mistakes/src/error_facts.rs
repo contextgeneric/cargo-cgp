@@ -8,8 +8,12 @@ use crate::HasBodySiteType;
 /// Which of the calls that `#[handle_error]` writes a call is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorCallKind {
-    /// A raise whose source type is written as `_`, as for `.raise_error()` without a type.
+    /// A raise whose source type is written as `_`, as for `.raise_error()` without a type, and
+    /// that stands in no wrap.
     UntypedRaise,
+    /// Such a raise whose error a wrap takes at once, as for `.raise_and_wrap_error(…)` without a
+    /// type.
+    UntypedRaiseAndWrap,
     /// A wrap, as for `.wrap_error(…)`.
     Wrap,
 }

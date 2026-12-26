@@ -1,9 +1,9 @@
-error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_port` does not declare
-  --> src/main.rs:18:23
+error[E0277]: [CGP-E081] `.raise_and_wrap_error()` raises a source error type that `parse_port` does not declare
+  --> src/main.rs:17:23
    |
-18 |     raw.parse::<u16>().raise_and_wrap_error("port")
+17 |     raw.parse::<u16>().raise_and_wrap_error("port")
    |                       ^
    |
-   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_and_wrap_error::<ParseIntError>(…)`
 
 For more information about this error, try `rustc --explain E0277`.

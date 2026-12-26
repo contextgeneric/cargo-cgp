@@ -45,6 +45,7 @@ fn untyped_raise_names_the_source_or_a_placeholder() {
     let read = UntypedRaise {
         function: "parse_level".to_owned(),
         source: Some("ParseIntError".to_owned()),
+        wraps: false,
     };
     assert_eq!(
         plan_untyped_raise(&read),
@@ -58,11 +59,32 @@ fn untyped_raise_names_the_source_or_a_placeholder() {
     let unread = UntypedRaise {
         function: "parse_level".to_owned(),
         source: None,
+        wraps: false,
     };
     assert_eq!(
         untyped_raise_help(&unread),
         "list the type in the attribute, as `#[handle_error(E)]`, or name it at the call, as \
          `.raise_error::<E>()`",
+    );
+}
+
+// Property: an untyped `.raise_and_wrap_error()` is named so, and its help keeps the message.
+#[test]
+fn untyped_raise_and_wrap_keeps_its_message() {
+    let mistake = UntypedRaise {
+        function: "parse_level".to_owned(),
+        source: Some("ParseIntError".to_owned()),
+        wraps: true,
+    };
+    assert_eq!(
+        plan_untyped_raise(&mistake),
+        "[CGP-E081] `.raise_and_wrap_error()` raises a source error type that `parse_level` does \
+         not declare",
+    );
+    assert_eq!(
+        untyped_raise_help(&mistake),
+        "list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at \
+         the call, as `.raise_and_wrap_error::<ParseIntError>(…)`",
     );
 }
 
