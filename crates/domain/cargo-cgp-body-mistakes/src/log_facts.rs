@@ -6,18 +6,26 @@ use cgp::prelude::*;
 use crate::HasBodySiteType;
 
 /// What the decision reads of a log call, over the context's types.
-#[cgp_module(HasLogFieldType)]
+#[cgp_module(HasLogCallTypes)]
 #[use_type(HasTyType.Ty, HasBodySiteType.BodySite)]
-pub mod log_field_types {
+pub mod log_call_types {
     use super::{HasBodySiteType, HasTyType};
 
-    /// A field of a log call.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub struct LogField {
+    /// A log call, with the fields that it records as they are.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct LogCall {
         /// Where the call stands.
         pub site: BodySite,
-        /// The position of the field in its call, from zero.
-        pub position: usize,
+        /// The fields, in the order of the source. One with a shorthand, as `?user` or
+        /// `key = %value`, is left out, since its value need not be a `LogValue`.
+        pub fields: Vec<LogField>,
+    }
+
+    /// A field of a log call.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct LogField {
+        /// The key that the call gives the field, without the `r#` of a raw identifier.
+        pub key: String,
         /// The type of the field's value without its references, or `None` when the type cannot be
         /// read without the compiler's type check. A parameter of the function has the type that
         /// the function writes for it, where an associated type stays one, whatever it stands for.
@@ -29,28 +37,17 @@ pub mod log_field_types {
     }
 }
 
-/// Listing the fields of the log call at a place.
-#[cgp_component(LogFieldLister)]
-#[use_type(HasSpanType.Span, HasLogFieldType.LogField)]
-pub trait CanListLogFields {
-    /// The fields of the log call at `caret`, in the order of the source. `#[handle_log]` puts what
-    /// it writes for a call at the call's `!`, where the caret is too. A call without fields gives
-    /// none, and so does a place without a log call.
+/// Listing the log calls at a place.
+#[cgp_component(LogCallLister)]
+#[use_type(HasSpanType.Span, HasLogCallTypes.LogCall)]
+pub trait CanListLogCalls {
+    /// The log calls at `caret`, in the order of the crate's bodies. `#[handle_log]` puts what it
+    /// writes for a call at the call's `!`, where the caret is too. A place without a log call
+    /// gives none.
     ///
-    /// When a macro of the program writes the log call, every log call that the same use of that
-    /// macro writes counts, in the order of the crate's bodies. So a position can stand there
-    /// twice.
-    fn log_fields_at(&self, caret: Span) -> Vec<LogField>;
-}
-
-/// Listing the keys of the log call at a place.
-#[cgp_component(LogKeyLister)]
-#[use_type(HasSpanType.Span)]
-pub trait CanListLogKeys {
-    /// The keys of each log call that counts for `caret`, as
-    /// [`log_fields_at`](CanListLogFields::log_fields_at) has them, one list for each call and in
-    /// the order of the crate's bodies. A key stands at the position of its field.
-    fn log_keys_at(&self, caret: Span) -> Vec<Vec<String>>;
+    /// Several calls share a place only when one use of a macro of the program repeats what writes
+    /// them. Other calls of that macro, and those of another use of it, stand elsewhere.
+    fn log_calls_at(&self, caret: Span) -> Vec<LogCall>;
 }
 
 /// Checking whether a type can be logged.

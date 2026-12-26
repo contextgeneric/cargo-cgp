@@ -1,25 +1,25 @@
-error[E0277]: [CGP-E083] the log field `id` has the type `User`, which is not a `LogValue`
-  --> src/main.rs:26:21
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:24:21
    |
-20 | macro_rules! log_same_position {
+18 | macro_rules! log_same_position {
 ...
-26 |             log_info!(user = user; "second");
+24 |             log_info!(user = user; "second");
    |                     ^
 ...
-42 | log_same_position!(greet);
+40 | log_same_position!(greet);
    | ------------------------- in this macro invocation
    |
-   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?id`
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
 error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
-  --> src/main.rs:37:21
+  --> src/main.rs:35:21
    |
-31 | macro_rules! log_later_position {
+29 | macro_rules! log_later_position {
 ...
-37 |             log_info!(shop = 2_u32, user = user; "second");
+35 |             log_info!(shop = 2_u32, user = user; "second");
    |                     ^
 ...
-43 | log_later_position!(welcome);
+41 | log_later_position!(welcome);
    | ---------------------------- in this macro invocation
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`

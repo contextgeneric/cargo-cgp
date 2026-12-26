@@ -1,17 +1,20 @@
 //! Tests for the decision on a log field that is not a `LogValue`, over a program given as lists.
 
 use cargo_cgp_body_mistakes::{
-    ClassifyLogFieldNotLogValue as _, LogField, LogFieldForm, LogFieldNotLogValue,
-    LogFieldTypeForm as _,
+    ClassifyLogFieldNotLogValue as _, LogFieldForm, LogFieldNotLogValue, LogFieldTypeForm as _,
 };
 
-use crate::body_mistakes::body_cx::{BY_HAND, CARET, FUNCTION, HOST, ProgramCx, field, site};
+use crate::body_mistakes::body_cx::{BY_HAND, CARET, FUNCTION, HOST, ProgramCx, log_call, site};
 
-/// A program with a log call of `fields`, whose keys are `a`, `b`, and `c`. A `u32` can be logged.
-fn logging(fields: Vec<(&'static str, LogField<ProgramCx>)>) -> ProgramCx {
+/// A program with a log call of fields of `types`, whose keys are `a`, `b`, and `c`. A `u32` can be
+/// logged.
+fn logging(types: &[Option<&'static str>]) -> ProgramCx {
+    let fields: Vec<_> = ["a", "b", "c"]
+        .into_iter()
+        .zip(types.iter().copied())
+        .collect();
     ProgramCx {
-        fields,
-        keys: vec![(CARET, vec!["a", "b", "c"])],
+        log_calls: vec![log_call(&fields)],
         log_values: vec![(FUNCTION, "u32")],
         ..ProgramCx::default()
     }
@@ -46,11 +49,10 @@ fn a_field_is_reported_when_it_alone_fails() {
         (vec![bad, bad], None),
         (vec![bad, good, Some("Shop")], None),
     ] {
-        let fields = types.iter().enumerate().map(|(at, ty)| field(at, *ty));
-        let program = logging(fields.collect());
+        let program = logging(&types);
         assert_eq!(reported(&program), expected, "{types:?}");
     }
-    let program = logging(vec![field(0, bad)]);
+    let program = logging(&[bad]);
     assert_eq!(
         program.classify_log_field_not_log_value("another place"),
         None
@@ -60,7 +62,7 @@ fn a_field_is_reported_when_it_alone_fails() {
 // Property: a type that only another function can log is no `LogValue` here.
 #[test]
 fn a_type_is_checked_in_the_function_of_its_field() {
-    let mut program = logging(vec![field(0, Some("?User"))]);
+    let mut program = logging(&[Some("?User")]);
     program.log_values = vec![("shop::other", "?User")];
     assert!(program.classify_log_field_not_log_value(CARET).is_some());
     program.log_values = vec![(FUNCTION, "?User")];
@@ -73,31 +75,22 @@ fn a_type_is_checked_in_the_function_of_its_field() {
 //   make the program panic.
 #[test]
 fn the_check_ends_at_the_second_failing_field() {
-    let types = ["User", "Shop", "Option<&'_ str>"];
-    let fields = types.iter().enumerate().map(|(at, ty)| field(at, Some(ty)));
-    assert_eq!(reported(&logging(fields.collect())), None);
+    let types = ["User", "Shop", "Option<&'_ str>"].map(Some);
+    assert_eq!(reported(&logging(&types)), None);
 }
 
-// Property: the field takes the first key at its position among the calls at the caret, and
-//   there is no report without one.
-// Concern: a macro that writes two log calls gives a position two keys.
-// Handled: the first call that has the position gives the key, as the function's doc says.
+// Property: the fields of all calls at the caret count together, and the one that fails has the key
+//   of its own call.
+// Concern: a macro of the program can repeat a log call at one place.
+// Handled: each call has its own fields, with their keys.
 #[test]
-fn the_first_key_at_the_position_names_the_field() {
-    let mut program = logging(vec![field(1, Some("User"))]);
-    for (keys, expected) in [
-        (vec![vec!["id"], vec!["who", "user"]], of("user", "User")),
-        (
-            vec![vec!["id", "shop"], vec!["who", "user"]],
-            of("shop", "User"),
-        ),
-        (vec![vec!["id"]], None),
-        (vec![], None),
-    ] {
-        program.keys = keys.iter().map(|keys| (CARET, keys.clone())).collect();
-        assert_eq!(reported(&program), expected, "{keys:?}");
-    }
-    program.keys = vec![("another place", vec!["who", "user"])];
+fn a_field_has_the_key_of_its_own_call() {
+    let mut program = logging(&[]);
+    let good = log_call(&[("id", Some("u32")), ("port", Some("u32"))]);
+    let bad = log_call(&[("shop", Some("u32")), ("user", Some("User"))]);
+    program.log_calls = vec![good, bad.clone()];
+    assert_eq!(reported(&program), of("user", "User"));
+    program.log_calls.push(bad);
     assert_eq!(reported(&program), None);
 }
 
@@ -109,8 +102,8 @@ fn a_field_outside_a_definition_is_left() {
         (Some(BY_HAND), None),
         (None, None),
     ] {
-        let mut program = logging(vec![field(0, Some("User"))]);
-        program.fields[0].1.site = site(impl_did);
+        let mut program = logging(&[Some("User")]);
+        program.log_calls[0].1.site = site(impl_did);
         assert_eq!(reported(&program), expected, "{impl_did:?}");
     }
 }
@@ -165,7 +158,7 @@ fn the_form_follows_from_how_the_type_is_written() {
             expected,
             "`{ty}`"
         );
-        let whole = logging(vec![field(0, Some(ty))]);
+        let whole = logging(&[Some(ty)]);
         let whole = ProgramCx {
             debug: program.debug.clone(),
             display: program.display.clone(),

@@ -16,8 +16,8 @@ mod body_mistake;
 mod named_lifetimes;
 
 pub use body_mistake::{
-    AskSolverForFormatting, AskSolverForLogValue, ReadAliasKind, ReadLogKeyConsts,
-    ReadLogValueCasts, ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
-    ReadTryDesugarings, RecognizeErrorTraitByCrate,
+    AskSolverForFormatting, AskSolverForLogValue, ReadAliasKind, ReadLogCalls, ReadMatchOfError,
+    ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput, ReadTryDesugarings,
+    RecognizeErrorTraitByCrate,
 };
 pub use named_lifetimes::NameErasedLifetimes;

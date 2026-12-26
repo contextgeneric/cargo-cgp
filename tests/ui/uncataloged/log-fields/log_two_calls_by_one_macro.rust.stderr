@@ -1,18 +1,18 @@
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:26:21
+  --> src/main.rs:24:21
    |
-20 | macro_rules! log_same_position {
+18 | macro_rules! log_same_position {
 ...
-26 |             log_info!(user = user; "second");
+24 |             log_info!(user = user; "second");
    |                     ^ unsatisfied trait bound
 ...
-42 | log_same_position!(greet);
+40 | log_same_position!(greet);
    | ------------------------- in this macro invocation
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:18:1
+  --> src/main.rs:16:1
    |
-18 | pub struct User;
+16 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -29,20 +29,20 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:37:21
+  --> src/main.rs:35:21
    |
-31 | macro_rules! log_later_position {
+29 | macro_rules! log_later_position {
 ...
-37 |             log_info!(shop = 2_u32, user = user; "second");
+35 |             log_info!(shop = 2_u32, user = user; "second");
    |                     ^ unsatisfied trait bound
 ...
-43 | log_later_position!(welcome);
+41 | log_later_position!(welcome);
    | ---------------------------- in this macro invocation
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:18:1
+  --> src/main.rs:16:1
    |
-18 | pub struct User;
+16 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T

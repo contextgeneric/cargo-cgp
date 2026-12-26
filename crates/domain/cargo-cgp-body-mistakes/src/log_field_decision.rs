@@ -9,9 +9,9 @@ use cargo_cgp_facts::{
 use cgp::prelude::*;
 
 use crate::{
-    BodySite, CanCheckFormatting, CanCheckLogValue, CanListLogFields, CanListLogKeys,
-    CanReadWrittenAlias, HasBodySiteType, HasLogFieldType, HasWrittenAliasType, LogField,
-    LogFieldForm, LogFieldNotLogValue, WrittenAlias,
+    BodySite, CanCheckFormatting, CanCheckLogValue, CanListLogCalls, CanReadWrittenAlias,
+    HasBodySiteType, HasLogCallTypes, HasWrittenAliasType, LogCall, LogFieldForm,
+    LogFieldNotLogValue, WrittenAlias,
 };
 
 /// The field of the log call at `caret` whose type is not a `LogValue`, or `None` when the error is
@@ -21,40 +21,37 @@ use crate::{
 /// read and is no `LogValue`, in the impl of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`.
 /// The compiler reports one error for several such fields. A field whose type cannot be read is
 /// passed over, so its own error is taken for the other field's.
-///
-/// The field has the first key at its position among the calls at `caret`. When one macro of the
-/// program writes several calls, that key can be another call's.
 #[cgp_fn]
 #[uses(
-    CanListLogFields,
+    CanListLogCalls,
     CanCheckLogValue,
     CanRecognizeMacroImpl,
-    CanListLogKeys,
     LogFieldTypeForm
 )]
 #[use_type(
     HasSpanType.Span,
     HasTyType.Ty,
     HasBodySiteType.{open BodySite},
-    HasLogFieldType.{open LogField},
+    HasLogCallTypes.{open LogCall},
 )]
 pub fn classify_log_field_not_log_value(&self, caret: Span) -> Option<LogFieldNotLogValue> {
-    let fields: Vec<LogField> = self.log_fields_at(caret);
-    // The check goes no further than the second field that fails.
-    let mut failing = fields.iter().filter_map(|field| {
-        let site: BodySite = field.site;
-        let ty: Ty = field.ty?;
-        (!self.is_log_value(ty, site.function)).then_some((field.position, site, ty))
+    let calls: Vec<LogCall> = self.log_calls_at(caret);
+    let fields = calls.iter().flat_map(|call| {
+        let site: BodySite = call.site;
+        call.fields.iter().map(move |field| (site, field))
     });
-    let (position, site, ty) = failing.next()?;
+    // The check goes no further than the second field that fails.
+    let mut failing = fields.filter_map(|(site, field)| {
+        let ty: Ty = field.ty?;
+        (!self.is_log_value(ty, site.function)).then_some((site, &field.key, ty))
+    });
+    let (site, key, ty) = failing.next()?;
     if failing.next().is_some() || !self.is_definition_impl(site.impl_did?) {
         return None;
     }
-    let keys = self.log_keys_at(caret);
-    let field = keys.iter().find_map(|keys| keys.get(position))?;
     let (ty, form) = self.log_field_type_form(ty, site.function)?;
     Some(LogFieldNotLogValue {
-        field: field.clone(),
+        field: key.clone(),
         ty,
         form,
     })

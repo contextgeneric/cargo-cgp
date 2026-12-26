@@ -3,13 +3,13 @@
 use cargo_cgp_body_mistakes::{
     BodySite, ErrorCall, ErrorCallKind, ErrorCallLister, ErrorCallListerComponent,
     ErrorTraitRecognizer, ErrorTraitRecognizerComponent, FormattingChecker,
-    FormattingCheckerComponent, HasBodySiteType, HasErrorBodyTypes, HasLogFieldType,
-    HasWrittenAliasType, LifetimeNamer, LifetimeNamerComponent, LogField, LogFieldLister,
-    LogFieldListerComponent, LogKeyLister, LogKeyListerComponent, LogValueChecker,
-    LogValueCheckerComponent, MatchedErrorReader, MatchedErrorReaderComponent, QuestionMark,
-    QuestionMarkLister, QuestionMarkListerComponent, RaisedBy, RaisedSourceLister,
-    RaisedSourceListerComponent, ReturnedErrorReader, ReturnedErrorReaderComponent, SourceError,
-    WrittenAlias, WrittenAliasReader, WrittenAliasReaderComponent,
+    FormattingCheckerComponent, HasBodySiteType, HasErrorBodyTypes, HasLogCallTypes,
+    HasWrittenAliasType, LifetimeNamer, LifetimeNamerComponent, LogCall, LogCallLister,
+    LogCallListerComponent, LogField, LogValueChecker, LogValueCheckerComponent,
+    MatchedErrorReader, MatchedErrorReaderComponent, QuestionMark, QuestionMarkLister,
+    QuestionMarkListerComponent, RaisedBy, RaisedSourceLister, RaisedSourceListerComponent,
+    ReturnedErrorReader, ReturnedErrorReaderComponent, SourceError, WrittenAlias,
+    WrittenAliasReader, WrittenAliasReaderComponent,
 };
 use cargo_cgp_facts::{
     CallTypeProviderComponent, DefIdTypeProviderComponent, HasCallType, HasDefIdType,
@@ -36,10 +36,8 @@ pub struct ProgramCx {
     pub returned: Vec<(&'static str, &'static str)>,
     /// The sources that the bounds of an impl raise, and whether by the trait with a context.
     pub raised: Vec<(&'static str, bool, &'static str)>,
-    /// The log fields, each with the place of its call.
-    pub fields: Vec<(&'static str, LogField<ProgramCx>)>,
-    /// The keys of the log calls, each with the place of the call.
-    pub keys: Vec<(&'static str, Vec<&'static str>)>,
+    /// The log calls, each with its place.
+    pub log_calls: Vec<(&'static str, LogCall<ProgramCx>)>,
     /// The types that can be logged in a function.
     pub log_values: Vec<(&'static str, &'static str)>,
     /// The types that implement `Debug`.
@@ -185,29 +183,15 @@ impl LifetimeNamer {
     HasDefIdType.{DefId = &'static str},
     HasTyType.{Ty = &'static str},
     HasBodySiteType.{open BodySite},
-    HasLogFieldType.{open LogField},
+    HasLogCallTypes.{open LogCall},
 )]
-impl LogFieldLister {
-    fn log_fields_at(
+impl LogCallLister {
+    fn log_calls_at(
         &self,
-        #[implicit] fields: &Vec<(&'static str, LogField)>,
+        #[implicit] log_calls: &Vec<(&'static str, LogCall)>,
         caret: Span,
-    ) -> Vec<LogField> {
-        at(fields, caret).copied().collect()
-    }
-}
-
-#[cgp_impl(AnswerFromProgram)]
-#[use_type(HasSpanType.{Span = &'static str})]
-impl LogKeyLister {
-    fn log_keys_at(
-        &self,
-        #[implicit] keys: &Vec<(&'static str, Vec<&'static str>)>,
-        caret: Span,
-    ) -> Vec<Vec<String>> {
-        at(keys, caret)
-            .map(|keys| keys.iter().map(|key| (*key).to_owned()).collect())
-            .collect()
+    ) -> Vec<LogCall> {
+        at(log_calls, caret).cloned().collect()
     }
 }
 
@@ -354,16 +338,17 @@ pub fn call(
     )
 }
 
-/// The field at `position` of a log call at [`CARET`], in the impl of a definition.
-pub fn field(position: usize, ty: Option<&'static str>) -> (&'static str, LogField<ProgramCx>) {
-    (
-        CARET,
-        LogField::<ProgramCx> {
-            site: site(Some(HOST)),
-            position,
-            ty,
-        },
-    )
+/// A log call at [`CARET`] in the impl of a definition, of `fields` with their keys and types.
+pub fn log_call(fields: &[(&str, Option<&'static str>)]) -> (&'static str, LogCall<ProgramCx>) {
+    let fields = fields.iter().map(|(key, ty)| LogField::<ProgramCx> {
+        key: (*key).to_owned(),
+        ty: *ty,
+    });
+    let call = LogCall::<ProgramCx> {
+        site: site(Some(HOST)),
+        fields: fields.collect(),
+    };
+    (CARET, call)
 }
 
 /// The report on the source `ty` that a call can name.
@@ -398,8 +383,7 @@ delegate_components! {
             ErrorTraitRecognizerComponent,
             RaisedSourceListerComponent,
             LifetimeNamerComponent,
-            LogFieldListerComponent,
-            LogKeyListerComponent,
+            LogCallListerComponent,
             LogValueCheckerComponent,
             FormattingCheckerComponent,
             WrittenAliasReaderComponent,

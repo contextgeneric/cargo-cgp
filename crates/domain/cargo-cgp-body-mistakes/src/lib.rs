@@ -43,9 +43,9 @@ pub use error_facts::{
     ReturnedErrorReaderComponent,
 };
 pub use log_facts::{
-    CanCheckFormatting, CanCheckLogValue, CanListLogFields, CanListLogKeys, FormattingChecker,
-    FormattingCheckerComponent, HasLogFieldType, LogField, LogFieldLister, LogFieldListerComponent,
-    LogKeyLister, LogKeyListerComponent, LogValueChecker, LogValueCheckerComponent,
+    CanCheckFormatting, CanCheckLogValue, CanListLogCalls, FormattingChecker,
+    FormattingCheckerComponent, HasLogCallTypes, LogCall, LogCallLister, LogCallListerComponent,
+    LogField, LogValueChecker, LogValueCheckerComponent,
 };
 pub use log_field_decision::{ClassifyLogFieldNotLogValue, LogFieldTypeForm};
 pub use question_mark_decision::{ClassifyQuestionMarkOnForeignError, IsContextError};

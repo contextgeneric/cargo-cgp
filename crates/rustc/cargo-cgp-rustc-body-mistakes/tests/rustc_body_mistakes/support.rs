@@ -2,18 +2,18 @@
 
 use cargo_cgp_body_mistakes::{
     ErrorCallListerComponent, ErrorTraitRecognizerComponent, FormattingCheckerComponent,
-    LifetimeNamerComponent, LogFieldListerComponent, LogKeyListerComponent,
-    LogValueCheckerComponent, MatchedErrorReaderComponent, QuestionMarkListerComponent,
-    RaisedSourceListerComponent, ReturnedErrorReaderComponent, WrittenAliasReaderComponent,
+    LifetimeNamerComponent, LogCallListerComponent, LogValueCheckerComponent,
+    MatchedErrorReaderComponent, QuestionMarkListerComponent, RaisedSourceListerComponent,
+    ReturnedErrorReaderComponent, WrittenAliasReaderComponent,
 };
 use cargo_cgp_facts::{
     CallTypeProviderComponent, DefIdTypeProviderComponent, ItemNamerComponent,
     SpanTypeProviderComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_rustc_body_mistakes::{
-    AskSolverForFormatting, AskSolverForLogValue, NameErasedLifetimes, ReadAliasKind,
-    ReadLogKeyConsts, ReadLogValueCasts, ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses,
-    ReadSignatureOutput, ReadTryDesugarings, RecognizeErrorTraitByCrate,
+    AskSolverForFormatting, AskSolverForLogValue, NameErasedLifetimes, ReadAliasKind, ReadLogCalls,
+    ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
+    ReadTryDesugarings, RecognizeErrorTraitByCrate,
 };
 use cargo_cgp_rustc_handle::NameItemByDefId;
 pub use cargo_cgp_rustc_testing::trait_named;
@@ -41,8 +41,7 @@ delegate_components! {
         ErrorTraitRecognizerComponent: RecognizeErrorTraitByCrate,
         FormattingCheckerComponent: AskSolverForFormatting,
         ItemNamerComponent: NameItemByDefId,
-        LogFieldListerComponent: ReadLogValueCasts,
-        LogKeyListerComponent: ReadLogKeyConsts,
+        LogCallListerComponent: ReadLogCalls,
         LogValueCheckerComponent: AskSolverForLogValue,
         MatchedErrorReaderComponent: ReadMatchOfError,
         QuestionMarkListerComponent: ReadTryDesugarings,

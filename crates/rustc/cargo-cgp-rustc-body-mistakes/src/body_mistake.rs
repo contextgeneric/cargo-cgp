@@ -6,18 +6,18 @@
 use cargo_cgp_body_mistakes::{
     BodySite, ErrorCall, ErrorCallKind, ErrorCallLister, ErrorCallListerComponent,
     ErrorTraitRecognizer, ErrorTraitRecognizerComponent, FormattingChecker,
-    FormattingCheckerComponent, HasBodySiteType, HasErrorBodyTypes, HasLogFieldType,
-    HasWrittenAliasType, LogField, LogFieldLister, LogFieldListerComponent, LogKeyLister,
-    LogKeyListerComponent, LogValueChecker, LogValueCheckerComponent, MatchedErrorReader,
-    MatchedErrorReaderComponent, QuestionMark, QuestionMarkLister, QuestionMarkListerComponent,
-    RaisedSourceLister, RaisedSourceListerComponent, ReturnedErrorReader,
-    ReturnedErrorReaderComponent, WrittenAlias, WrittenAliasReader, WrittenAliasReaderComponent,
+    FormattingCheckerComponent, HasBodySiteType, HasErrorBodyTypes, HasLogCallTypes,
+    HasWrittenAliasType, LogCall, LogCallLister, LogCallListerComponent, LogField, LogValueChecker,
+    LogValueCheckerComponent, MatchedErrorReader, MatchedErrorReaderComponent, QuestionMark,
+    QuestionMarkLister, QuestionMarkListerComponent, RaisedSourceLister,
+    RaisedSourceListerComponent, ReturnedErrorReader, ReturnedErrorReaderComponent, WrittenAlias,
+    WrittenAliasReader, WrittenAliasReaderComponent,
 };
 use cargo_cgp_facts::{HasCallType, HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
     CAN_RAISE_ERROR_TRAIT, CAN_RAISE_ERROR_WITH_CONTEXT_TRAIT, CGP_ERROR_CRATE,
     CGP_IMPL_CONTEXT_ARGUMENT, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT, LOG_KEYS_CONST,
-    LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
+    LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
 };
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_exprs::{ExprTyper, local_binding};
@@ -318,50 +318,87 @@ impl<'tcx> RaisedSourceLister {
     }
 }
 
-/// Finds the casts that `#[handle_log]` writes, `__cgp_log_value_N as &dyn LogValue`. The macro
-/// spans what it writes for a call on the call's `!`, as the caret is. The call site of the two is
-/// that `!`, or the outermost macro call when a macro of the program writes the log call.
-#[cgp_impl(new ReadLogValueCasts)]
+/// Finds the `LogFields::new(__CGP_LOG_KEYS, &[…])` that `#[handle_log]` writes for each log call.
+/// The macro spans what it writes on the call's `!`, as the caret is.
+#[cgp_impl(new ReadLogCalls)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
     HasDefIdType.{DefId = DefId},
     HasSpanType.{Span = Span},
     HasTyType.{Ty = Ty<'tcx>},
     HasBodySiteType.{open BodySite},
-    HasLogFieldType.{open LogField},
+    HasLogCallTypes.{open LogCall, open LogField},
 )]
-impl<'tcx> LogFieldLister {
-    fn log_fields_at(&self, caret: Span) -> Vec<LogField> {
+impl<'tcx> LogCallLister {
+    fn log_calls_at(&self, caret: Span) -> Vec<LogCall> {
         let tcx = self.tcx();
-        let callsite = log_call_site(caret);
         local_body_exprs(tcx)
-            .filter(|expr| log_call_site(expr.span) == callsite)
+            .filter(|expr| is_same_place(expr.span, caret))
             .filter_map(|expr| {
-                let (position, value) = log_value_cast(tcx, expr)?;
-                Some(LogField {
+                let (keys, values) = recorded_fields(tcx, expr)?;
+                let fields = keys.into_iter().zip(values);
+                Some(LogCall {
                     site: body_site(tcx, expr.hir_id),
-                    position,
-                    ty: field_value_ty(tcx, value).map(Ty::peel_refs),
+                    fields: fields
+                        .filter_map(|(key, value)| {
+                            let value = log_value_cast(tcx, value)?;
+                            let ty = field_value_ty(tcx, value).map(Ty::peel_refs);
+                            Some(LogField { key, ty })
+                        })
+                        .collect(),
                 })
             })
             .collect()
     }
 }
 
-/// The place that everything written for one log call shares: the outermost macro call behind
-/// `span`. An incremental compilation marks a place with the item around it, and the keys of a call
-/// stand in an item of their own, so the mark is left out.
-fn log_call_site(span: Span) -> Span {
-    span.source_callsite().with_parent(None)
+/// Whether `span` and `caret` cover the same text by the same macro call of the program, or by
+/// none. Everything that is written for one log call shares its `!`. An incremental compilation
+/// marks a place with the item around it, and the marks are left out.
+fn is_same_place(span: Span, caret: Span) -> bool {
+    let call_site = |span: Span| span.source_callsite().with_parent(None);
+    (span.lo(), span.hi()) == (caret.lo(), caret.hi()) && call_site(span) == call_site(caret)
 }
 
-/// The position and the value of the field that `expr` casts to `cgp-log-extra`'s `LogValue`, or
-/// `None` for any other expression. The value is the expression that the binding takes a reference
-/// to, the field's own.
-fn log_value_cast<'tcx>(
+/// The keys and the values that `expr` puts together, when it is a call with the `__CGP_LOG_KEYS`
+/// const and a list. `None` for any other expression.
+fn recorded_fields<'tcx>(
     tcx: TyCtxt<'tcx>,
-    expr: &'tcx Expr<'tcx>,
-) -> Option<(usize, &'tcx Expr<'tcx>)> {
+    expr: &Expr<'tcx>,
+) -> Option<(Vec<String>, &'tcx [Expr<'tcx>])> {
+    let ExprKind::Call(_, [keys, values]) = expr.kind else {
+        return None;
+    };
+    let ExprKind::Path(QPath::Resolved(None, path)) = keys.kind else {
+        return None;
+    };
+    let Res::Def(DefKind::Const, const_did) = path.res else {
+        return None;
+    };
+    let const_did = const_did.as_local()?;
+    if tcx.item_name(const_did).as_str() != LOG_KEYS_CONST {
+        return None;
+    }
+    let keys = referenced_array(tcx.hir_body_owned_by(const_did).value)?;
+    let keys: Option<_> = keys.iter().map(string_literal).collect();
+    Some((keys?, referenced_array(values)?))
+}
+
+/// The items of `expr` when it is a reference to an array, `&[…]`.
+fn referenced_array<'tcx>(expr: &Expr<'tcx>) -> Option<&'tcx [Expr<'tcx>]> {
+    let ExprKind::AddrOf(_, _, array) = expr.kind else {
+        return None;
+    };
+    match array.kind {
+        ExprKind::Array(items) => Some(items),
+        _ => None,
+    }
+}
+
+/// The value of the field that `expr` casts to `cgp-log-extra`'s `LogValue`, or `None` for any
+/// other expression, such as the cast of a shorthand. The value is the expression that the binding
+/// takes a reference to, the field's own.
+fn log_value_cast<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<&'tcx Expr<'tcx>> {
     let ExprKind::Cast(binding, target) = expr.kind else {
         return None;
     };
@@ -375,25 +412,13 @@ fn log_value_cast<'tcx>(
     if !is_cgp_item(tcx, trait_did, LOG_VALUE_TRAIT, CGP_LOG_EXTRA_CRATE) {
         return None;
     }
-    let ExprKind::Path(QPath::Resolved(None, path)) = binding.kind else {
+    let Node::LetStmt(local) = tcx.parent_hir_node(local_binding(binding)?) else {
         return None;
     };
-    let Res::Local(binding_id) = path.res else {
-        return None;
-    };
-    let name = tcx.hir_name(binding_id);
-    let position = name
-        .as_str()
-        .strip_prefix(LOG_VALUE_BINDING_PREFIX)?
-        .parse()
-        .ok()?;
-    let Node::LetStmt(local) = tcx.parent_hir_node(binding_id) else {
-        return None;
-    };
-    let ExprKind::AddrOf(_, _, value) = local.init?.kind else {
-        return None;
-    };
-    Some((position, value))
+    match local.init?.kind {
+        ExprKind::AddrOf(_, _, value) => Some(value),
+        _ => None,
+    }
 }
 
 /// The type of a log field's value. A parameter of the function around it takes its declared input,
@@ -420,34 +445,6 @@ fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, value: &Expr<'tcx>) -> Option<Ty<'tcx
     let typer = ExprTyper::new(&infcx);
     let ty = typer.resolve(typer.ty(value)?);
     (!ty.has_non_region_infer()).then(|| tcx.erase_and_anonymize_regions(ty))
-}
-
-/// Finds the `__CGP_LOG_KEYS` consts that `#[handle_log]` writes.
-#[cgp_impl(new ReadLogKeyConsts)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(HasSpanType.{Span = Span})]
-impl<'tcx> LogKeyLister {
-    fn log_keys_at(&self, caret: Span) -> Vec<Vec<String>> {
-        let tcx = self.tcx();
-        let callsite = log_call_site(caret);
-        local_body_exprs(tcx)
-            .filter(|expr| log_call_site(expr.span) == callsite)
-            .filter(|expr| {
-                // A closure has no name, so `opt_item_name` reads every body owner.
-                tcx.opt_item_name(tcx.hir_enclosing_body_owner(expr.hir_id).to_def_id())
-                    .is_some_and(|name| name.as_str() == LOG_KEYS_CONST)
-            })
-            .filter_map(|expr| {
-                let ExprKind::AddrOf(_, _, array) = expr.kind else {
-                    return None;
-                };
-                let ExprKind::Array(keys) = array.kind else {
-                    return None;
-                };
-                Some(keys.iter().map_while(string_literal).collect())
-            })
-            .collect()
-    }
 }
 
 /// The text of `expr` when it is a string literal, as each key that the macro writes is.
