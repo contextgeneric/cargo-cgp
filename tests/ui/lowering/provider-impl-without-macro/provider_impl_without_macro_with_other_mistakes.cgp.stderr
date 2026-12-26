@@ -1,0 +1,25 @@
+error[E0277]: [CGP-E039] the impl of `Greeter` for `GreetByName` is written without `#[cgp_provider]`
+  --> src/main.rs:40:45
+   |
+40 | impl<Context: HasName> Greeter<Context> for GreetByName {
+   |                                             ^^^^^^^^^^^
+   |
+   = help: add `#[cgp_provider]` to the impl of `Greeter`, or write the provider with `#[cgp_impl]`
+
+error[E0277]: [CGP-E039] the impl of `Runner` for `RunCopied` is written without `#[cgp_provider]`
+  --> src/main.rs:48:48
+   |
+48 | impl<Context, Speed: Copy> Runner<Context> for RunCopied<Speed> {
+   |                                                ^^^^^^^^^^^^^^^^
+   |
+   = help: add `#[cgp_provider]` to the impl of `Runner`, or write the provider with `#[cgp_impl]`
+
+error[E0277]: [CGP-E039] the impl of `Stopper` for `StopQuietly` is written without `#[cgp_provider]`
+  --> src/main.rs:54:36
+   |
+54 | impl<Context> Stopper<Context> for StopQuietly {
+   |                                    ^^^^^^^^^^^
+   |
+   = help: add `#[cgp_provider]` to the impl of `Stopper`, or write the provider with `#[cgp_impl]`
+
+For more information about this error, try `rustc --explain E0277`.

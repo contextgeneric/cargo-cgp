@@ -1,0 +1,187 @@
+error[E0277]: the trait bound `GreetByName: IsProviderFor<GreeterComponent, Context>` is not satisfied
+  --> src/main.rs:40:45
+   |
+40 | impl<Context: HasName> Greeter<Context> for GreetByName {
+   |                                             ^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreeterComponent, Context>` is not implemented for `GreetByName`
+  --> src/main.rs:38:1
+   |
+38 | pub struct GreetByName;
+   | ^^^^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
+             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
+             `App` implements `IsProviderFor<GreeterComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<RunnerComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<StopperComponent, __Context__, __Params__>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
+           and 237 others
+note: required by a bound in `Greeter`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RunCopied<Speed>: IsProviderFor<RunnerComponent, Context>` is not satisfied
+  --> src/main.rs:48:48
+   |
+48 | impl<Context, Speed: Copy> Runner<Context> for RunCopied<Speed> {
+   |                                                ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<RunnerComponent, Context>` is not implemented for `RunCopied<Speed>`
+  --> src/main.rs:46:1
+   |
+46 | pub struct RunCopied<Speed>(pub Speed);
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
+             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
+             `App` implements `IsProviderFor<GreeterComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<RunnerComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<StopperComponent, __Context__, __Params__>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
+           and 237 others
+note: required by a bound in `Runner`
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_component(Runner)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Runner`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `StopQuietly: IsProviderFor<StopperComponent, Context>` is not satisfied
+  --> src/main.rs:54:36
+   |
+54 | impl<Context> Stopper<Context> for StopQuietly {
+   |                                    ^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<StopperComponent, Context>` is not implemented for `StopQuietly`
+  --> src/main.rs:52:1
+   |
+52 | pub struct StopQuietly;
+   | ^^^^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
+             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
+             `App` implements `IsProviderFor<GreeterComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<RunnerComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<StopperComponent, __Context__, __Params__>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
+           and 237 others
+note: required by a bound in `Stopper`
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_component(Stopper)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Stopper`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `GreetByName: IsProviderFor<GreeterComponent, App>` is not satisfied
+  --> src/main.rs:70:9
+   |
+70 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetByName`
+  --> src/main.rs:38:1
+   |
+38 | pub struct GreetByName;
+   | ^^^^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
+             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
+             `App` implements `IsProviderFor<GreeterComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<RunnerComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<StopperComponent, __Context__, __Params__>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
+           and 237 others
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:68:1
+   |
+68 | / check_components! {
+69 | |     App {
+70 | |         GreeterComponent,
+71 | |         RunnerComponent,
+...  |
+74 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RunCopied<String>: IsProviderFor<RunnerComponent, App>` is not satisfied
+  --> src/main.rs:71:9
+   |
+71 |         RunnerComponent,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<RunnerComponent, App>` is not implemented for `RunCopied<String>`
+  --> src/main.rs:46:1
+   |
+46 | pub struct RunCopied<Speed>(pub Speed);
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
+             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
+             `App` implements `IsProviderFor<GreeterComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<RunnerComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<StopperComponent, __Context__, __Params__>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
+           and 237 others
+   = note: required for `App` to implement `CanUseComponent<RunnerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:68:1
+   |
+68 | / check_components! {
+69 | |     App {
+70 | |         GreeterComponent,
+71 | |         RunnerComponent,
+...  |
+74 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `StopQuietly: IsProviderFor<StopperComponent, App>` is not satisfied
+  --> src/main.rs:72:9
+   |
+72 |         StopperComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<StopperComponent, App>` is not implemented for `StopQuietly`
+  --> src/main.rs:52:1
+   |
+52 | pub struct StopQuietly;
+   | ^^^^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
+             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
+             `App` implements `IsProviderFor<GreeterComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<RunnerComponent, __Context__, __Params__>`
+             `App` implements `IsProviderFor<StopperComponent, __Context__, __Params__>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
+           and 237 others
+   = note: required for `App` to implement `CanUseComponent<StopperComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:68:1
+   |
+68 | / check_components! {
+69 | |     App {
+70 | |         GreeterComponent,
+71 | |         RunnerComponent,
+...  |
+74 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
