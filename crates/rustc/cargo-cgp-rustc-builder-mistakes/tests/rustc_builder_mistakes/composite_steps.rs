@@ -1,9 +1,9 @@
 //! The questions on a composite's steps, answered by the compiler's context.
 
-use cargo_cgp_builder_mistakes::{CanListOutputTraits as _, CanRecognizeCompositeImpl as _};
-use cargo_cgp_facts::{CanListBoundedTypes as _, CanNameItem as _};
+use cargo_cgp_builder_mistakes::{CanListOutputBounds as _, CanRecognizeCompositeImpl as _};
+use cargo_cgp_facts::CanNameItem as _;
 
-use crate::rustc_builder_mistakes::support::{trait_named, with_items};
+use crate::rustc_builder_mistakes::support::{ReaderCx, trait_named, with_items};
 
 /// A context with two steps.
 const APP: &str = "
@@ -53,14 +53,27 @@ fn a_composite_is_known_by_its_macro() {
     });
 }
 
-// Property: a trait gives a type when a bound of the impl sets its associated type to exactly that
-//   one, whatever type the bound is on and whatever the associated type is called. The trait is the
-//   one that declares the type, and it is listed once for each such bound.
+/// The bounds with an output of the first impl of the trait `name`, as `Input: Trait = Output`.
+fn output_bounds(cx: ReaderCx<'_>, name: &str) -> Vec<String> {
+    let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, name));
+    let impl_did = impls.next().expect("the trait has an impl");
+    let bounds = cx.output_bounds(impl_did).into_iter();
+    bounds
+        .map(|(trait_did, on, set)| format!("{on}: {} = {set}", cx.item_name(trait_did)))
+        .collect()
+}
+
+// Property: each bound that sets an associated type to a type is listed once, with the type that it
+//   is on, whatever the associated type is called. The trait is the one that declares the type. A
+//   bound that sets none is left out.
+// Concern: a bound over every lifetime holds types that name the lifetime.
+// Handled: it is listed as any other, and its types print.
 #[test]
-fn a_type_is_given_by_the_bounds_that_set_it() {
+fn the_bounds_that_set_a_type_are_listed() {
     let items = "
         pub trait First { type Output; }
         pub trait Second { type Made; }
+        pub trait Lent<'a> { type Output; }
         pub trait Sub: First {}
         pub trait Go { fn go(&self); }
         pub struct Holder<A, B, C>(pub A, pub B, pub C);
@@ -69,50 +82,43 @@ fn a_type_is_given_by_the_bounds_that_set_it() {
             B: Second<Made = C> + First<Output = Vec<C>>,
             Vec<A>: Sub<Output = C>,
             C: First,
+            for<'a> B: Lent<'a, Output = &'a str>,
         {
             fn go(&self) {}
         }";
     with_items(items, |cx, _| {
-        let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, "Go"));
-        let impl_did = impls.next().expect("the trait has an impl");
-        let types = |name: &str| cx.types_bounded_by(impl_did, trait_named(cx.tcx, name));
-        let given = |ty| {
-            let traits = cx.output_traits(impl_did, ty);
-            let names = traits.into_iter().map(|trait_did| cx.item_name(trait_did));
-            names.collect::<Vec<_>>()
-        };
-        let of_first = types("First");
-        let ty = |text: &str| {
-            let mut found = of_first.iter().filter(|ty| ty.to_string() == text);
-            *found.next().expect("the type is bounded by `First`")
-        };
-        assert_eq!(given(ty("C")), ["First", "Second", "First"]);
-        assert_eq!(given(ty("A")), [""; 0]);
+        let mut bounds = output_bounds(cx, "Go");
+        bounds.sort();
+        let expected = [
+            "A: First = C",
+            "B: First = std::vec::Vec<C>",
+            "B: Lent = &'a str",
+            "B: Second = C",
+            "std::vec::Vec<A>: First = C",
+        ];
+        assert_eq!(bounds, expected);
     });
 }
 
-// Property: a composite's own bounds come before those of its chain, and each step gives the output
-//   that the chain names for it.
-// Concern: a decision takes the first of the types that the impl bounds by a step.
-// Handled: it passes over a type that no step gives, such as `Extra` here, as its own tests hold.
+// Property: each step of a composite's chains is a bound with an output, on the output of the step
+//   before it. A bound of the composite's own that names no output is left out.
 #[test]
-fn the_bounds_of_a_composite_have_an_order() {
+fn the_chains_of_a_composite_are_listed() {
     let items = format!(
         "{APP}
         #[cgp_builder]
         #[use_builder(BuildOne => WithOne, BuildTwo => Built)]
+        #[use_builder(BuildTwo => WithTwo, BuildOne => Built)]
         pub fn build_both<Extra>(self, _extra: Extra) -> Built
         where Extra: BuildTwo {{ self.build_one().build_two() }}"
     );
     with_items(&items, |cx, _| {
-        let trait_did = trait_named(cx.tcx, "BuildBoth");
-        let mut impls = cx.tcx.all_impls(trait_did);
-        let impl_did = impls.next().expect("the composite has an impl");
-        let bounded = cx.types_bounded_by(impl_did, trait_named(cx.tcx, "BuildTwo"));
-        let texts: Vec<_> = bounded.iter().map(ToString::to_string).collect();
-        assert_eq!(texts, ["Extra", "WithOne"]);
-        let given = cx.output_traits(impl_did, bounded[1]);
-        assert_eq!(given, [trait_named(cx.tcx, "BuildOne")]);
-        assert_eq!(cx.output_traits(impl_did, bounded[0]), []);
+        let expected = [
+            "__Context__: BuildOne = WithOne",
+            "WithOne: BuildTwo = Built",
+            "__Context__: BuildTwo = WithTwo",
+            "WithTwo: BuildOne = Built",
+        ];
+        assert_eq!(output_bounds(cx, "BuildBoth"), expected);
     });
 }

@@ -1,4 +1,4 @@
-error[E0599]: [CGP-E072] the builder step `build_cache` runs on `WithBoth`, the output of `build_database` in the chain that `#[use_builder]` declares
+error[E0599]: [CGP-E072] the builder step `build_cache` runs on `WithDatabase`, the output of `build_database` in the chain that `#[use_builder]` declares
   --> src/main.rs:51:14
    |
 51 |         self.build_cache().build_config().build_database()

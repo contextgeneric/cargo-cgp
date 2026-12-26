@@ -640,7 +640,6 @@ dependencies = [
  "cargo-cgp-builder-mistakes",
  "cargo-cgp-facts",
  "cargo-cgp-rustc-handle",
- "cargo-cgp-rustc-impls",
  "cargo-cgp-rustc-macro-impls",
  "cargo-cgp-rustc-testing",
  "cgp",

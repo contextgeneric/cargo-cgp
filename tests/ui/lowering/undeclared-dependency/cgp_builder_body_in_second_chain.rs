@@ -1,14 +1,13 @@
 //! A `#[cgp_builder]` body whose second branch calls a step too early in the second chain.
 //!
 //! Both chains declare `BuildCache`, and the branch has called `build_database`, the first step of
-//! the second chain. That chain runs `build_log` next, so `build_log` is the step to call first.
-//! The tool takes the bound of the first chain, and names `build_config`, which cannot follow
-//! there.
+//! the second chain. That chain runs `build_log` next, so the `[CGP-E072]` names `build_log` as the
+//! step to call first. The bound of `BuildCache` in the first chain comes before, and the tool
+//! passes it.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E072
 
 use cgp::prelude::*;

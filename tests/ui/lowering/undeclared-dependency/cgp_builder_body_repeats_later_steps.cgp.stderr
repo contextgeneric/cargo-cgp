@@ -1,34 +1,53 @@
-error[E0599]: [CGP-E072] the builder step `build_database` runs on `WithConfig`, the output of `build_config` in the chain that `#[use_builder]` declares
-  --> src/main.rs:51:10
+error[E0599]: no method named `build_database` found for type parameter `WithDatabase` in the current scope
+  --> src/main.rs:50:10
    |
-51 |         .build_database()
-   |          ^^^^^^^^^^^^^^
+46 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => WithDatabase, BuildCache => Built)]
+   |                                                           ------------ method `build_database` not found for this type parameter
+47 | pub fn repeat_middle(self) -> Built {
+48 |     self.build_config()
+49 |         .build_database()
+50 |         .build_database()
+   |          ^^^^^^^^^^^^^^ method cannot be called on `WithDatabase` due to unsatisfied trait bounds
    |
-   = help: call `build_config` first, as the chain declares
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `WithDatabase` with it:
+   |
+46 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => WithDatabase: BuildDatabase, BuildCache => Built)]
+   |                                                                       +++++++++++++++
 
-error[E0599]: [CGP-E072] the builder step `build_cache` runs on `WithDatabase`, the output of `build_database` in the chain that `#[use_builder]` declares
-  --> src/main.rs:61:10
+error[E0599]: no method named `build_cache` found for type parameter `Built` in the current scope
+  --> src/main.rs:60:10
    |
-61 |         .build_cache()
-   |          ^^^^^^^^^^^
+55 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => WithDatabase, BuildCache => Built)]
+   |                                                                                       ----- method `build_cache` not found for this type parameter
+56 | pub fn repeat_last(self) -> Built {
+57 |     self.build_config()
+58 |         .build_database()
+59 |         .build_cache()
+60 |         .build_cache()
+   |          ^^^^^^^^^^^ method cannot be called on `Built` due to unsatisfied trait bounds
    |
-   = help: call `build_database` first, as the chain declares
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_cache`, perhaps you need to restrict type parameter `Built` with it:
+   |
+55 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => WithDatabase, BuildCache => Built: BuildCache)]
+   |                                                                                            ++++++++++++
 
 error[E0599]: no method named `build_config` found for type parameter `WithDatabase` in the current scope
-  --> src/main.rs:69:10
+  --> src/main.rs:68:10
    |
-65 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => WithDatabase, BuildCache => Built)]
+64 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => WithDatabase, BuildCache => Built)]
    |                                                           ------------ method `build_config` not found for this type parameter
-66 | pub fn repeat_first_later(self) -> Built {
-67 |     self.build_config()
-68 |         .build_database()
-69 |         .build_config()
+65 | pub fn repeat_first_later(self) -> Built {
+66 |     self.build_config()
+67 |         .build_database()
+68 |         .build_config()
    |          ^^^^^^^^^^^^ method cannot be called on `WithDatabase` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following trait defines an item `build_config`, perhaps you need to restrict type parameter `WithDatabase` with it:
    |
-65 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => WithDatabase: BuildConfig, BuildCache => Built)]
+64 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => WithDatabase: BuildConfig, BuildCache => Built)]
    |                                                                       +++++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

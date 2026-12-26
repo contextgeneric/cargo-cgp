@@ -8,9 +8,10 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
 use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
-    CanRunStage as _, DiagnosticReader, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
-    FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, MessageSearcher,
-    MessageSearcherComponent, StageComponent,
+    ArgumentReader, ArgumentReaderComponent, CanRunStage as _, DiagnosticReader,
+    DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
+    FactCxBuilderComponent, HasDiagnosticType, MessageSearcher, MessageSearcherComponent,
+    StageComponent,
 };
 use cgp::prelude::*;
 
@@ -22,6 +23,8 @@ struct TestDiag {
     code: Option<u32>,
     /// The message of its one help.
     help: Option<&'static str>,
+    /// The argument `ty` of its message.
+    ty: Option<&'static str>,
     caret: Option<&'static str>,
 }
 
@@ -56,6 +59,14 @@ impl MessageSearcher {
     }
 }
 
+#[cgp_impl(ReadTestDiag)]
+#[use_type(HasDiagnosticType.{Diagnostic = TestDiag})]
+impl ArgumentReader {
+    fn argument<'a>(diag: &'a Diagnostic, name: &str) -> Option<&'a str> {
+        diag.ty.filter(|_| name == "ty")
+    }
+}
+
 /// A context that runs the stage over one program, and counts the fact contexts that it builds.
 #[derive(HasField)]
 struct TestEmitter {
@@ -78,7 +89,7 @@ delegate_components! {
     TestEmitter {
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
         SpanTypeProviderComponent: UseType<&'static str>,
-        [DiagnosticReaderComponent, MessageSearcherComponent]: ReadTestDiag,
+        [ArgumentReaderComponent, DiagnosticReaderComponent, MessageSearcherComponent]: ReadTestDiag,
         FactCxBuilderComponent: CountProgramCx,
         StageComponent: CompositeStepOutOfOrderStage,
         ClassPlannerComponent: PlanCompositeStepOutOfOrder,
@@ -93,22 +104,26 @@ fn emitter(program: ProgramCx) -> TestEmitter {
     }
 }
 
-/// The error on a call of a type parameter without a bound.
+/// The error on a call on `self`, a type parameter without a bound.
 const UNBOUNDED: TestDiag = TestDiag {
     code: Some(599),
     help: Some("items from traits can only be used if the type parameter is bounded by the trait"),
+    ty: Some("printed Self"),
     caret: Some(CARET),
 };
 
-// Property: the error on a step that is called too early is reshaped at its caret, and one with
-//   another cause is left.
+// Property: the error on a step that is called too early is reshaped at its caret, also when the
+//   call is on a reference, and one with another cause is left.
 // Relies on: the decision's tests in `composite_step_decision.rs`.
 #[test]
 fn a_step_called_too_early_is_reshaped() {
-    let claim = emitter(shop()).run_stage(Some(()), &UNBOUNDED);
-    let Some(Claim::Take(reshape)) = claim else {
-        panic!("the stage takes the error");
+    let mut by_reference = UNBOUNDED;
+    by_reference.ty = Some("&mut printed Self");
+    let claims = [UNBOUNDED, by_reference].map(|diag| emitter(shop()).run_stage(Some(()), &diag));
+    let [Some(Claim::Take(reshape)), Some(Claim::Take(by_reference))] = claims else {
+        panic!("the stage takes both errors");
     };
+    assert_eq!(by_reference.plan.header, reshape.plan.header);
     assert_eq!(
         reshape.plan.header,
         "[CGP-E072] the builder step `build_database` runs on `printed WithConfig`, the output of \
@@ -121,8 +136,8 @@ fn a_step_called_too_early_is_reshaped() {
     assert!(emitter(by_hand).run_stage(Some(()), &UNBOUNDED).is_none());
 }
 
-// Property: a diagnostic without the code, the text, a caret, or a handle is left, and no fact is
-//   asked about it.
+// Property: a diagnostic without the code, the text, a receiver, a caret, or a handle is left, and
+//   no fact is asked about it.
 // Concern: an `E0599` on a variant arrives while the compiler reads an impl, and a query then
 //   panics or blocks.
 // Handled: the stage builds the fact context after its gate.
@@ -136,6 +151,8 @@ fn a_failure_outside_the_gate_asks_no_fact() {
     variant.help = Some("there is a variant with a similar name");
     let mut no_help = UNBOUNDED;
     no_help.help = None;
+    let mut no_receiver = UNBOUNDED;
+    no_receiver.ty = None;
     let mut no_caret = UNBOUNDED;
     no_caret.caret = None;
     for (handle, diag) in [
@@ -144,6 +161,7 @@ fn a_failure_outside_the_gate_asks_no_fact() {
         (Some(()), no_code),
         (Some(()), variant),
         (Some(()), no_help),
+        (Some(()), no_receiver),
         (Some(()), no_caret),
     ] {
         let mut emitter = emitter(shop());

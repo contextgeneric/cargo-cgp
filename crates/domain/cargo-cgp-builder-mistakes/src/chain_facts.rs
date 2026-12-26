@@ -13,16 +13,17 @@ pub trait CanRecognizeCompositeImpl {
     fn is_composite_impl(&self, impl_did: DefId) -> bool;
 }
 
-/// Listing the traits that give a type in an impl's bounds.
-#[cgp_component(OutputTraitLister)]
+/// Listing the types that an impl's bounds set.
+#[cgp_component(OutputBoundLister)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
-pub trait CanListOutputTraits {
-    /// The traits whose associated type a bound of the impl `impl_did` sets to exactly `output`, in
-    /// the compiler's order of those bounds, once for each bound.
-    /// `Self: BuildConfig<Output = WithConfig>` gives `BuildConfig` for `WithConfig`, whatever type
-    /// the bound is on and whatever name the associated type has.
+pub trait CanListOutputBounds {
+    /// The bounds of the impl `impl_did` that set an associated type to a type, in the compiler's
+    /// order, each as the trait, the type that the bound is on, and the type that it sets.
+    /// `Self: BuildConfig<Output = WithConfig>` gives `BuildConfig`, `Self`, and `WithConfig`,
+    /// whatever name the associated type has. A bound that sets none is left out.
     ///
     /// The trait is the one that declares the associated type, which can be a supertrait of the one
-    /// that the bound names.
-    fn output_traits(&self, impl_did: DefId, output: Ty) -> Vec<DefId>;
+    /// that the bound names. Its arguments are left out, and so is what the bound sets to a
+    /// constant.
+    fn output_bounds(&self, impl_did: DefId) -> Vec<(DefId, Ty, Ty)>;
 }

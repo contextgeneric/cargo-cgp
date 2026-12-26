@@ -8,7 +8,7 @@ use cargo_cgp_body_mistakes::{
     MatchedErrorReaderComponent, QuestionMarkListerComponent, RaisedSourceListerComponent,
     ReturnedErrorReaderComponent, WrittenAliasReaderComponent,
 };
-use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputTraitListerComponent};
+use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputBoundListerComponent};
 use cargo_cgp_check_tables::{
     CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
     PassingParamsListerComponent, RepeatedWiringRecognizerComponent,
@@ -146,7 +146,7 @@ delegate_components! {
         ReturnCopyCheckerComponent: AskSolverForReturn,
         MethodParamListerComponent: ReadParamsOfSignature,
         CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
-        OutputTraitListerComponent: ReadProjectionClauses,
+        OutputBoundListerComponent: ReadProjectionClauses,
         LocalEnumListerComponent: ScanLocalEnums,
         WalkBoundRecognizerComponent: ReadWalkClauses,
         QuestionMarkListerComponent: ReadTryDesugarings,
@@ -231,7 +231,7 @@ check_components! {
         ReturnCopyCheckerComponent,
         MethodParamListerComponent,
         CompositeImplRecognizerComponent,
-        OutputTraitListerComponent,
+        OutputBoundListerComponent,
         LocalEnumListerComponent,
         WalkBoundRecognizerComponent,
         QuestionMarkListerComponent,

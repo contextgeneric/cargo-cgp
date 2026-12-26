@@ -1,16 +1,16 @@
 error[E0599]: no method named `build_cache` found for type parameter `D` in the current scope
-  --> src/main.rs:66:31
+  --> src/main.rs:65:31
    |
-58 | #[use_builder(BuildDatabase => D, BuildLog => E, BuildCache => F, BuildConfig => Built)]
+57 | #[use_builder(BuildDatabase => D, BuildLog => E, BuildCache => F, BuildConfig => Built)]
    |                                - method `build_cache` not found for this type parameter
 ...
-66 |         self.build_database().build_cache().build_config()
+65 |         self.build_database().build_cache().build_config()
    |                               ^^^^^^^^^^^ method cannot be called on `D` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following trait defines an item `build_cache`, perhaps you need to restrict type parameter `D` with it:
    |
-58 | #[use_builder(BuildDatabase => D: BuildCache, BuildLog => E, BuildCache => F, BuildConfig => Built)]
+57 | #[use_builder(BuildDatabase => D: BuildCache, BuildLog => E, BuildCache => F, BuildConfig => Built)]
    |                                 ++++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

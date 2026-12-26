@@ -1,13 +1,9 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputTraitListerComponent};
-use cargo_cgp_facts::{
-    BoundedTypeListerComponent, DefIdTypeProviderComponent, ItemNamerComponent,
-    TyTypeProviderComponent,
-};
+use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputBoundListerComponent};
+use cargo_cgp_facts::{DefIdTypeProviderComponent, ItemNamerComponent, TyTypeProviderComponent};
 use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
 use cargo_cgp_rustc_handle::NameItemByDefId;
-use cargo_cgp_rustc_impls::ReadImplClauses;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_tcx;
 use cgp::prelude::*;
@@ -25,10 +21,9 @@ delegate_components! {
     <'tcx> ReaderCx<'tcx> {
         TyTypeProviderComponent: UseType<Ty<'tcx>>,
         DefIdTypeProviderComponent: UseType<DefId>,
-        BoundedTypeListerComponent: ReadImplClauses,
         CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
         ItemNamerComponent: NameItemByDefId,
-        OutputTraitListerComponent: ReadProjectionClauses,
+        OutputBoundListerComponent: ReadProjectionClauses,
     }
 }
 

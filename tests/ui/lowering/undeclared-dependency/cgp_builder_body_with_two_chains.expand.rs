@@ -1,12 +1,12 @@
 #![feature(prelude_import)]
 //! A `#[cgp_builder]` body with two chains, each of whose branches calls a step too early.
 //!
-//! Both chains declare `BuildCache` and `BuildConfig`, on different outputs. The tool takes the
-//! first bound of a step whose input it can explain, whichever branch the call is in. For
-//! `build_cache` that is the first chain's, and for `build_config` the second chain's.
+//! Both chains declare `BuildCache` and `BuildConfig`, on different outputs. The tool follows the
+//! chains from the type that the call is on, and names the step on the shortest way to the called
+//! one. On `self`, `build_cache` can follow `build_database` in the second chain, or both of the
+//! other steps in the first. On `WithDatabase`, the second chain alone leads on.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
