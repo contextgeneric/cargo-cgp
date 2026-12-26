@@ -11,6 +11,7 @@ extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+mod apply_actions;
 mod name_resolution;
 mod provider_header;
 mod readers;
@@ -18,6 +19,7 @@ mod scope;
 mod slot;
 mod use_place;
 
+pub use apply_actions::ApplyNameActions;
 pub use name_resolution::ReshapeNameResolutionErrors;
 pub use readers::{
     CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
