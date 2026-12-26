@@ -62,8 +62,9 @@ The other providers find the components, the traits, and the types that a progra
 and the place of a line or an attribute that would repair it. They read the program's source and
 what the compiler knows of each definition.
 
-The crate also has the pass that uses the decision. It goes over the errors that wait in the buffer
-once every name has been looked up, and rewords those that wiring gave.
+The crate also has two passes, which go over the errors that wait in the buffer once every name has
+been looked up. One uses the decision, and rewords the errors on names that wiring gave. The other
+rewords the error on a provider's header that names its component without the lifetimes it takes.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
