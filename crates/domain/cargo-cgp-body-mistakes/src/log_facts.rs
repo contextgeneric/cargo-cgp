@@ -39,9 +39,6 @@ pub trait CanListLogFields {
     /// When a macro of the program writes the log call, every log call that the same use of that
     /// macro writes counts, in the order of the crate's bodies. So a position can stand there
     /// twice.
-    ///
-    /// Two places are the same only when the compiler takes them for equal. In an incremental
-    /// compilation it marks a place with the item around it.
     fn log_fields_at(&self, caret: Span) -> Vec<LogField>;
 }
 
@@ -52,10 +49,6 @@ pub trait CanListLogKeys {
     /// The keys of each log call that counts for `caret`, as
     /// [`log_fields_at`](CanListLogFields::log_fields_at) has them, one list for each call and in
     /// the order of the crate's bodies. A key stands at the position of its field.
-    ///
-    /// The macro writes the keys of a call in an item of their own. So in an incremental
-    /// compilation, no place of a call in the program's own code is equal to that of its keys, and
-    /// there are none.
     fn log_keys_at(&self, caret: Span) -> Vec<Vec<String>>;
 }
 

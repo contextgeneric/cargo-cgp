@@ -222,7 +222,10 @@ cargo test -q -p cargo-cgp-ui-tests --test ui -- --list | grep ^usability       
 Fixtures are checked in parallel across a pool of workers, one throwaway crate each, with
 `--jobs`/`-j` setting the count (default: the machine's parallelism, capped at 16). Each fixture's
 result prints the moment it finishes, so the run streams in completion order. Snapshots are blessed
-under the toolchain the repository pins, so a toolchain bump can require a re-bless.
+under the toolchain the repository pins, so a toolchain bump can require a re-bless. They are also
+blessed with `CARGO_INCREMENTAL=0`, as CI runs the suite. Set it for a full run, since rustc lays
+out the labels of three fixtures differently when it compiles incrementally, which is cargo's
+default.
 
 By default the tool's passes run rustc's front end on one thread. `--threads N` adds
 `-Zthreads=N` to their `RUSTFLAGS`, after the ambient value or a fixture's `//@env:` one, while
@@ -234,7 +237,9 @@ Output that depends on thread timing may differ on only some runs, so `--iterati
 fixture's passes up to K times and reports the first iteration that fails; a bless runs once. Plain
 `cargo check` stays on one thread in every mode, because the harness appends `-Zthreads=1` to its
 `RUSTFLAGS`, and so `.rust.stderr` keeps rustc's sequential order. CI runs the suite once on one
-thread and once with `--threads default --iterations 3`.
+thread and once with `--threads default --iterations 3`. It also runs the fixtures under
+[`ui/uncataloged/log-fields/`](ui/uncataloged/log-fields) with `CARGO_INCREMENTAL=1`, since the
+tool compares places there that an incremental compilation marks with their items.
 
 ## Adding a fixture
 

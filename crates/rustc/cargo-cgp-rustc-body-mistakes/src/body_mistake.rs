@@ -242,9 +242,9 @@ impl<'tcx> RaisedSourceLister {
 impl<'tcx> LogFieldLister {
     fn log_fields_at(&self, caret: Span) -> Vec<LogField> {
         let tcx = self.tcx();
-        let callsite = caret.source_callsite();
+        let callsite = log_call_site(caret);
         local_body_exprs(tcx)
-            .filter(|expr| expr.span.source_callsite() == callsite)
+            .filter(|expr| log_call_site(expr.span) == callsite)
             .filter_map(|expr| {
                 let (position, value) = log_value_cast(tcx, expr)?;
                 Some(LogField {
@@ -255,6 +255,13 @@ impl<'tcx> LogFieldLister {
             })
             .collect()
     }
+}
+
+/// The place that everything written for one log call shares: the outermost macro call behind
+/// `span`. An incremental compilation marks a place with the item around it, and the keys of a call
+/// stand in an item of their own, so the mark is left out.
+fn log_call_site(span: Span) -> Span {
+    span.source_callsite().with_parent(None)
 }
 
 /// The position and the value of the field that `expr` casts to `cgp-log-extra`'s `LogValue`, or
@@ -337,9 +344,9 @@ fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, value: &Expr<'tcx>) -> Option<Ty<'tcx
 impl<'tcx> LogKeyLister {
     fn log_keys_at(&self, caret: Span) -> Vec<Vec<String>> {
         let tcx = self.tcx();
-        let callsite = caret.source_callsite();
+        let callsite = log_call_site(caret);
         local_body_exprs(tcx)
-            .filter(|expr| expr.span.source_callsite() == callsite)
+            .filter(|expr| log_call_site(expr.span) == callsite)
             .filter(|expr| {
                 // A closure has no name, so `opt_item_name` reads every body owner.
                 tcx.opt_item_name(tcx.hir_enclosing_body_owner(expr.hir_id).to_def_id())
