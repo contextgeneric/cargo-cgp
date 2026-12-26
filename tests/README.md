@@ -155,9 +155,12 @@ declare several. The auxiliary crates and the fixtures they back:
   whose provider headers import a dependency's provider trait without its key, and, with
   `cgp-test-crate-a` beside it,
   [`ui/wiring/unresolved-wiring-name/component_import_fix.rs`](ui/wiring/unresolved-wiring-name/component_import_fix.rs),
-  whose import fix is only maybe correct for a key two public paths reach.
+  whose import fix is only maybe correct for a key two public paths reach, and
+  [`ui/wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs`](ui/wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs),
+  whose provider header needs such a key.
   Its private module `sealed` holds a component whose provider trait alone is public, for
-  [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs),
+  [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs)
+  and
   [`ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs`](ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs).
   Its private module `internals` holds a component that nothing exports, for
   [`ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`](ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs),
@@ -194,7 +197,11 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs`](ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs),
   which routes a `String` to the backend's raise provider.
   [`user_error_routed_to_raise_provider`](ui/checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs)
-  routes a user's error type there instead. Three fixtures in
+  routes a user's error type there instead. Four more fixtures in
+  [`ui/checks/check-trait-failure/errors/`](ui/checks/check-trait-failure/errors) raise such a type
+  on contexts that wire the backend in other ways: `user_error_raised_under_default_namespace`,
+  `user_error_routed_through_open_entry`, `user_error_routed_through_redirect_path`, and
+  `raise_provider_in_several_contexts`. Three fixtures in
   [`ui/hidden/unsatisfied-dependency/`](ui/hidden/unsatisfied-dependency) wire the backend for a
   `#[handle_error]` call: `error_backend_path_without_namespace`,
   `error_backend_wired_by_key_without_context`, and `user_error_raised_through_generic_source`.

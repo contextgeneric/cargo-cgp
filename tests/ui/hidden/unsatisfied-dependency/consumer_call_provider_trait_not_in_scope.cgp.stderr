@@ -1,24 +1,24 @@
 error[E0599]: no method named `greet` found for struct `App` in the current scope
-  --> src/main.rs:51:17
+  --> src/main.rs:53:17
    |
-20 |     #[cgp_impl(new GreetHello)]
+22 |     #[cgp_impl(new GreetHello)]
    |                    ---------- doesn't satisfy `GreetHello: IsProviderFor<GreeterComponent, App>`
 ...
-34 |     pub struct App {
+36 |     pub struct App {
    |     -------------- method `greet` not found for this struct because it doesn't satisfy `App: CanGreet`
 ...
-51 |     let _ = app.greet();
+53 |     let _ = app.greet();
    |                 ^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
    |
 note: trait bound `GreetHello: IsProviderFor<GreeterComponent, App>` was not satisfied
-  --> src/main.rs:38:5
+  --> src/main.rs:40:5
    |
-38 | /     delegate_components! {
-39 | |         App {
+40 | /     delegate_components! {
+41 | |         App {
    | |         ---
-40 | |             GreeterComponent: GreetHello,
-41 | |         }
-42 | |     }
+42 | |             GreeterComponent: GreetHello,
+43 | |         }
+44 | |     }
    | |     ^ unsatisfied trait bound introduced here
    | |_____|
    |
