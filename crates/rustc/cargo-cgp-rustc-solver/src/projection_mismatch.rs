@@ -78,6 +78,8 @@ fn impl_projection_mismatch<'tcx>(
 /// The first unmet associated-type projection among an impl's instantiated `clauses`: a `HasField`
 /// value type before any other associated type, since its leaf can name the struct field to fix.
 /// `None` when every projection holds.
+///
+/// Postcondition: the mismatch holds no lifetime of the clause's own `for<'a>`, which is erased.
 pub fn unmet_projection<'tcx>(
     tcx: TyCtxt<'tcx>,
     clauses: impl IntoIterator<Item = ty::Clause<'tcx>>,
@@ -109,6 +111,9 @@ pub fn unmet_projection<'tcx>(
         if holds_projection(tcx, proj) {
             continue;
         }
+        // The mismatch leaves the binder, so the lifetimes that it introduces are erased.
+        let projection = tcx.instantiate_bound_regions_with_erased(proj.rebind(projection));
+        let expected = tcx.instantiate_bound_regions_with_erased(proj.rebind(expected));
         let trait_ref = projection.trait_ref(tcx);
         let mismatch = ProjectionMismatch::<RustcFactTypes<'_>> {
             trait_ref,

@@ -2,11 +2,9 @@
 //! A provider that requires an associated type over every lifetime, where it is another type.
 //!
 //! `GreetParts` requires `for<'a> Self: HasPart<&'a str, Part = u8>`, and `Part` is `u16` for every
-//! `&'a str`. The tool panics on the lifetime, so rustc's error stays, with a note that asks to
-//! report a bug. For a requirement without such a lifetime, it names both types.
+//! `&'a str`. The tool names both types, as for a requirement without such a lifetime.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

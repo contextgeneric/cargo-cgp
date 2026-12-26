@@ -64,21 +64,25 @@ fn an_associated_type_of_another_type_is_found_by_the_impl() {
     }
 }
 
-// Property: a mismatch of a requirement over every lifetime keeps that lifetime, and one of another
-//   requirement keeps none.
+// Property: a mismatch of a requirement over every lifetime holds that lifetime in none of its
+//   types, and equals the one of the same requirement for a single lifetime.
 #[test]
-fn a_mismatch_over_every_lifetime_keeps_the_lifetime() {
+fn a_mismatch_over_every_lifetime_leaves_the_lifetime_out() {
     let items = "pub trait HasPart<K> { type Part; }\n\
                  impl<'a, T> HasPart<&'a str> for T { type Part = u16; }\n\
                  pub trait IsWhole {}\n\
-                 impl<T> IsWhole for T where T: for<'a> HasPart<&'a str, Part = u8> {}\n\
+                 impl<T> IsWhole for T where T: for<'a> HasPart<&'a str, Part = &'a u8> {}\n\
                  pub trait IsHalf {}\n\
-                 impl<T> IsHalf for T where T: HasPart<&'static str, Part = u8> {}";
+                 impl<T> IsHalf for T where T: HasPart<&'static str, Part = &'static u8> {}";
     with_subject(items, "Subject = (u32,)", |cx, tuple, _| {
-        for (name, keeps) in [("IsWhole", true), ("IsHalf", false)] {
+        let [whole, half] = ["IsWhole", "IsHalf"].map(|name| {
             let found = cx.projection_mismatch(clause(cx, name, tuple.tuple_fields()));
-            let bound = found.expect("a mismatch").trait_ref;
-            assert_eq!(bound.has_escaping_bound_vars(), keeps, "`{name}`: {bound}");
-        }
+            let found = found.expect("a mismatch");
+            assert!(!found.trait_ref.has_escaping_bound_vars(), "`{name}`");
+            assert!(!found.alias.has_escaping_bound_vars(), "`{name}`");
+            assert!(!found.expected.has_escaping_bound_vars(), "`{name}`");
+            found
+        });
+        assert_eq!(whole, half);
     });
 }

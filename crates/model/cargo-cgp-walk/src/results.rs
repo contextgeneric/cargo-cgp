@@ -92,9 +92,9 @@ pub mod end_path {
     /// becomes a chain hop (its label) and the projection's own trait ref is the terminal leaf,
     /// carrying the mismatch. `parent_ref` (the node's own trait) is that leaf's parent.
     ///
-    /// A mismatch over every lifetime, as `for<'a> Self: HasPart<&'a str, Part = u8>` gives, breaks
-    /// the precondition of `obligation_of`, which panics. The emitter then shows rustc's own
-    /// diagnostic.
+    /// Precondition: `mismatch` is one that
+    /// [`projection_mismatch`](crate::CanFindProjectionMismatch::projection_mismatch) could give.
+    /// Its trait then holds no lifetime of a `for<'a>` around it, on which `obligation_of` panics.
     pub fn projection_result(
         &self,
         erased: Obligation,
