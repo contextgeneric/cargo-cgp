@@ -187,7 +187,7 @@ fn any_other_type_is_no_provider() {
             component: "FarewellComponent".to_owned(),
         }],
         core: None,
-        misdirected_impl: None,
+        misdirected_impls: Vec::new(),
     };
     let find = |ty| cause(&cx, lookup(ty, GREETER), Some(greeter(ty, &[APP])));
     assert_eq!(find(ADA), not_a_provider("Ada", fix));
@@ -234,9 +234,9 @@ fn a_type_with_a_wrong_header_has_the_place_of_its_impl() {
         let Some(TestLeaf::NotAProvider(cause)) = found else {
             panic!("`Ada` is no provider: {found:?}");
         };
-        cause.fix.misdirected_impl
+        cause.fix.misdirected_impls
     };
-    assert_eq!(find(&cx), None);
+    assert_eq!(find(&cx), []);
     cx.misdirected.push((ADA, "Greeter", place));
-    assert_eq!(find(&cx), Some(place));
+    assert_eq!(find(&cx), [place]);
 }

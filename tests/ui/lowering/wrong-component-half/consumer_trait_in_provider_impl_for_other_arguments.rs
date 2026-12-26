@@ -4,7 +4,8 @@
 //! `ShowNumber` has an impl for `u8` alone, and `ShowPair` one for a pair of a `Tag<u8>` and a
 //! reference. The checks for `u16` and for a pair with a `Tag<u16>` fail with the right header too,
 //! so each keeps a report. The one for `u32` has none, since `ShowAlias` is for an alias of it.
-//! `ShowBoth` has two impls, and each check names the field that its own impl needs.
+//! `ShowBoth` has two impls, and each check names the field that its own impl needs. The check of
+//! `Shop` needs both impls of `ShowPlain`, and only their headers are wrong, so it has no report.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
 
@@ -101,6 +102,44 @@ delegate_components! {
 check_components! {
     Robot {
         ShowerComponent: [u8, u16],
+    }
+}
+
+pub struct ShowPlain;
+
+#[cgp_impl(ShowPlain)]
+impl CanShow<u8> {
+    fn show(&self, _value: &u8) {}
+}
+
+#[cgp_impl(ShowPlain)]
+impl CanShow<u16> {
+    fn show(&self, _value: &u16) {}
+}
+
+#[cgp_component(Greeter)]
+pub trait CanGreet {
+    fn greet(&self);
+}
+
+#[cgp_impl(new GreetBoth)]
+#[uses(CanShow<u8>, CanShow<u16>)]
+impl Greeter {
+    fn greet(&self) {}
+}
+
+pub struct Shop;
+
+delegate_components! {
+    Shop {
+        ShowerComponent: ShowPlain,
+        GreeterComponent: GreetBoth,
+    }
+}
+
+check_components! {
+    Shop {
+        GreeterComponent,
     }
 }
 

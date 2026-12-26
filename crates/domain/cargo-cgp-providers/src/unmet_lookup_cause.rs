@@ -45,7 +45,7 @@ pub fn not_a_provider(&self, wired: Ty, parent: TraitRef) -> NotAProvider {
             adapters: self.wrapping_adapters(parent),
             provides: self.provided_components(parent),
             core: self.core_provider_hint(parent),
-            misdirected_impl: self.misdirected_impl(parent),
+            misdirected_impls: self.misdirected_impl(parent).into_iter().collect(),
         },
     }
 }

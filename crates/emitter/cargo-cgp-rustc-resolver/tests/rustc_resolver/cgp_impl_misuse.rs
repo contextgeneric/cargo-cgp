@@ -43,14 +43,14 @@ fn detected() -> TestEmitter {
     }
 }
 
-/// The leaf for a type that does not implement `Greeter`, whose own impl with a wrong header stands
-/// at `misdirected_impl`.
-fn not_a_provider(misdirected_impl: Option<ByteRange>) -> Leaf {
+/// The leaf for a type that does not implement `Greeter`, whose own impls with a wrong header stand
+/// at `misdirected_impls`.
+fn not_a_provider(misdirected_impls: &[ByteRange]) -> Leaf {
     Leaf::NotAProvider(NotAProvider {
         provider: "GreetWith<u8>".to_owned(),
         provider_trait: "Greeter".to_owned(),
         fix: NotAProviderFix {
-            misdirected_impl,
+            misdirected_impls: misdirected_impls.to_vec(),
             ..NotAProviderFix::default()
         },
     })
@@ -81,19 +81,20 @@ fn failure(leaves: Vec<Leaf>) -> Resolved {
 }
 
 // Property: a failure restates the mistake exactly when it has a cause and each of its causes is a
-//   type that is no provider because of the impl with the mistake.
+//   type that is no provider because of impls with the mistake alone.
 #[test]
 fn a_failure_restates_the_mistake_only_through_its_impl() {
     let emitter = detected();
-    let restated = || not_a_provider(Some(MISDIRECTED));
+    let restated = || not_a_provider(&[MISDIRECTED]);
     assert!(emitter.restates_cgp_impl_misuse(&failure(vec![restated()])));
     let other = ByteRange { lo: 100, hi: 150 };
     for (leaves, why) in [
         (vec![], "no cause"),
-        (vec![not_a_provider(None)], "a type without such an impl"),
+        (vec![not_a_provider(&[])], "a type without such an impl"),
+        (vec![not_a_provider(&[other])], "an impl without a report"),
         (
-            vec![not_a_provider(Some(other))],
-            "an impl without a report",
+            vec![not_a_provider(&[MISDIRECTED, other])],
+            "an impl without a report beside one with it",
         ),
         (
             vec![restated(), no_runner()],

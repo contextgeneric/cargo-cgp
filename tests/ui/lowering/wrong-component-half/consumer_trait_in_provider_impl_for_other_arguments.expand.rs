@@ -5,7 +5,8 @@
 //! `ShowNumber` has an impl for `u8` alone, and `ShowPair` one for a pair of a `Tag<u8>` and a
 //! reference. The checks for `u16` and for a pair with a `Tag<u16>` fail with the right header too,
 //! so each keeps a report. The one for `u32` has none, since `ShowAlias` is for an alias of it.
-//! `ShowBoth` has two impls, and each check names the field that its own impl needs.
+//! `ShowBoth` has two impls, and each check names the field that its own impl needs. The check of
+//! `Shop` needs both impls of `ShowPlain`, and only their headers are wrong, so it has no report.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
 extern crate std;
@@ -299,4 +300,117 @@ trait __CheckRobot<
 >: CanUseComponent<__Component__, __Params__> {}
 impl __CheckRobot<ShowerComponent, u8> for Robot {}
 impl __CheckRobot<ShowerComponent, u16> for Robot {}
+pub struct ShowPlain;
+impl<__Context__> CanShow<__Context__, u8> for ShowPlain {
+    fn show(__context__: &__Context__, _value: &u8) {}
+}
+impl<__Context__> IsProviderFor<CanShowComponent, __Context__, (u8)> for ShowPlain {}
+impl<__Context__> CanShow<__Context__, u16> for ShowPlain {
+    fn show(__context__: &__Context__, _value: &u16) {}
+}
+impl<__Context__> IsProviderFor<CanShowComponent, __Context__, (u16)> for ShowPlain {}
+pub trait CanGreet {
+    fn greet(&self);
+}
+impl<__Context__> CanGreet for __Context__
+where
+    __Context__: Greeter<__Context__>,
+{
+    fn greet(&self) {
+        __Context__::greet(self)
+    }
+}
+///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
+pub trait Greeter<__Context__>: IsProviderFor<GreeterComponent, __Context__, ()> {
+    fn greet(__context__: &__Context__);
+}
+impl<__Provider__, __Context__> Greeter<__Context__> for __Provider__
+where
+    __Provider__: DelegateComponent<GreeterComponent>
+        + IsProviderFor<GreeterComponent, __Context__, ()>,
+    <__Provider__ as DelegateComponent<
+        GreeterComponent,
+    >>::Delegate: Greeter<__Context__>,
+{
+    fn greet(__context__: &__Context__) {
+        <__Provider__ as DelegateComponent<
+            GreeterComponent,
+        >>::Delegate::greet(__context__)
+    }
+}
+///Component marker for [`CanGreet`].
+pub struct GreeterComponent;
+impl<__Context__> Greeter<__Context__> for UseContext
+where
+    __Context__: CanGreet,
+{
+    fn greet(__context__: &__Context__) {
+        __Context__::greet(__context__)
+    }
+}
+impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
+where
+    __Context__: CanGreet,
+{}
+impl<__Context__, __Components__, __Path__> Greeter<__Context__>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
+{
+    fn greet(__context__: &__Context__) {
+        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+    }
+}
+impl<
+    __Context__,
+    __Components__,
+    __Path__,
+> IsProviderFor<GreeterComponent, __Context__, ()>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate: IsProviderFor<GreeterComponent, __Context__, ()>
+        + Greeter<__Context__>,
+{}
+impl<__Context__> Greeter<__Context__> for GreetBoth
+where
+    __Context__: CanShow<u8> + CanShow<u16>,
+{
+    fn greet(__context__: &__Context__) {}
+}
+impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for GreetBoth
+where
+    __Context__: CanShow<u8> + CanShow<u16>,
+{}
+///Provider `GreetBoth` for [`Greeter`].
+pub struct GreetBoth;
+pub struct Shop;
+impl DelegateComponent<ShowerComponent> for Shop {
+    type Delegate = ShowPlain;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ShowerComponent, __Context__, __Params__> for Shop
+where
+    ShowPlain: IsProviderFor<ShowerComponent, __Context__, __Params__>,
+{}
+impl DelegateComponent<GreeterComponent> for Shop {
+    type Delegate = GreetBoth;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<GreeterComponent, __Context__, __Params__> for Shop
+where
+    GreetBoth: IsProviderFor<GreeterComponent, __Context__, __Params__>,
+{}
+trait __CheckShop<
+    __Component__,
+    __Params__: ?Sized,
+>: CanUseComponent<__Component__, __Params__> {}
+impl __CheckShop<GreeterComponent, ()> for Shop {}
 fn main() {}

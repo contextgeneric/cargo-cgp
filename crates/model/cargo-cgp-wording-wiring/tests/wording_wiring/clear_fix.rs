@@ -106,7 +106,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                     component: owned("FarewellComponent"),
                 }],
                 core: Some(CoreProviderHint::UseFields),
-                misdirected_impl: Some(ByteRange { lo: 40, hi: 90 }),
+                misdirected_impls: vec![ByteRange { lo: 40, hi: 90 }],
             },
         ),
         with_and_without(

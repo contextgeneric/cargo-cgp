@@ -114,21 +114,21 @@ pub fn resolve_or_rewrite(
 }
 
 /// Whether `resolved` is the downstream check re-report of a detected consumer-trait mistake:
-/// every cause a `NotAProvider` leaf of a type that is none because of the impl with that mistake.
+/// every cause a `NotAProvider` leaf of a type that is none because of impls with that mistake.
 /// Such a failure is a consequence of the `[CGP-E032]` already shown. A requirement of that impl
 /// which fails on its own, such as a field the context lacks, resolves to its own cause through the
 /// impl as written, so a report carrying it is kept.
 #[cgp_fn]
 #[uses(IsMisdirectedImpl)]
 pub fn restates_cgp_impl_misuse(&self, resolved: &Resolved) -> bool {
-    !resolved.causes.is_empty()
-        && resolved.causes.iter().all(|cause| {
-            matches!(
-                &cause.leaf,
-                Leaf::NotAProvider(NotAProvider { fix, .. })
-                    if fix.misdirected_impl.is_some_and(|place| self.is_misdirected_impl(place))
-            )
-        })
+    !resolved.causes.is_empty() && resolved.causes.iter().all(|cause| {
+        matches!(
+            &cause.leaf,
+            Leaf::NotAProvider(NotAProvider { fix, .. })
+                if !fix.misdirected_impls.is_empty()
+                    && fix.misdirected_impls.iter().all(|&place| self.is_misdirected_impl(place))
+        )
+    })
 }
 
 /// Resolve `diag`'s failure to its root-cause dependency tree(s), or `None` when the resolver

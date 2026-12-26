@@ -7,7 +7,9 @@ use cgp::prelude::*;
 
 use crate::NotAProvider;
 
-/// Keeps what two routes to a type that is no provider agree on.
+/// Keeps what two routes to a type that is no provider agree on, and the impls with a wrong header
+/// of both when each route has one. The component can take arguments, for which the type can have
+/// an impl each.
 #[cgp_impl(new ReconcileNotAProvider)]
 #[use_type(HasLeafType.Leaf)]
 impl CauseReconciler<NotAProvider>
@@ -22,6 +24,14 @@ where
         keep_agreed(&mut mine.adapters, &theirs.adapters);
         keep_agreed(&mut mine.provides, &theirs.provides);
         keep_agreed(&mut mine.core, &theirs.core);
-        keep_agreed(&mut mine.misdirected_impl, &theirs.misdirected_impl);
+        if theirs.misdirected_impls.is_empty() {
+            mine.misdirected_impls.clear();
+        } else if !mine.misdirected_impls.is_empty() {
+            for &place in &theirs.misdirected_impls {
+                if !mine.misdirected_impls.contains(&place) {
+                    mine.misdirected_impls.push(place);
+                }
+            }
+        }
     }
 }

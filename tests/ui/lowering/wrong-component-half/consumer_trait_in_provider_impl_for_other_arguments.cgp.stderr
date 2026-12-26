@@ -1,31 +1,31 @@
 error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
-  --> src/main.rs:38:6
+  --> src/main.rs:39:6
    |
-38 | impl CanShow<u8> {
+39 | impl CanShow<u8> {
    |      ^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Shower<u8>` (not `impl CanShow<u8>`)
 
 error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
-  --> src/main.rs:43:13
+  --> src/main.rs:44:13
    |
-43 | impl<'a, T> CanShow<(Tag<u8>, &'a T)> {
+44 | impl<'a, T> CanShow<(Tag<u8>, &'a T)> {
    |             ^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Shower<(Tag<u8>, &'a T)>` (not `impl CanShow<(Tag<u8>, &'a T)>`)
 
 error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
-  --> src/main.rs:48:6
+  --> src/main.rs:49:6
    |
-48 | impl CanShow<Number> {
+49 | impl CanShow<Number> {
    |      ^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Shower<Number>` (not `impl CanShow<Number>`)
 
 error[E0277]: [CGP-E001] `ShowNumber` is not a provider of `Shower`
-  --> src/main.rs:71:13
+  --> src/main.rs:72:13
    |
-71 |             u16,
+72 |             u16,
    |             ^^^
    |
    = note: root cause: [CGP-E115] `ShowNumber` is not a provider of `Shower`
@@ -36,9 +36,9 @@ error[E0277]: [CGP-E001] `ShowNumber` is not a provider of `Shower`
                  └─ [CGP-E115] `ShowNumber` is not a provider of `Shower`
 
 error[E0277]: [CGP-E001] `ShowPair` is not a provider of `Shower`
-  --> src/main.rs:74:13
+  --> src/main.rs:75:13
    |
-74 |             (Tag<u16>, &'static u8),
+75 |             (Tag<u16>, &'static u8),
    |             ^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E115] `ShowPair` is not a provider of `Shower`
@@ -49,25 +49,25 @@ error[E0277]: [CGP-E001] `ShowPair` is not a provider of `Shower`
                  └─ [CGP-E115] `ShowPair` is not a provider of `Shower`
 
 error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
-  --> src/main.rs:83:6
+  --> src/main.rs:84:6
    |
-83 | impl CanShow<u8> {
+84 | impl CanShow<u8> {
    |      ^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Shower<u8>` (not `impl CanShow<u8>`)
 
 error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
-  --> src/main.rs:89:6
+  --> src/main.rs:90:6
    |
-89 | impl CanShow<u16> {
+90 | impl CanShow<u16> {
    |      ^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Shower<u16>` (not `impl CanShow<u16>`)
 
 error[E0277]: [CGP-E001] missing field `name` on `Robot`
-   --> src/main.rs:103:27
+   --> src/main.rs:104:27
     |
-103 |         ShowerComponent: [u8, u16],
+104 |         ShowerComponent: [u8, u16],
     |                           ^^
     |
     = note: root cause: [CGP-E110] missing field `name` on `Robot`
@@ -78,9 +78,9 @@ error[E0277]: [CGP-E001] missing field `name` on `Robot`
                   └─ [CGP-E110] missing field `name` on `Robot`
 
 error[E0277]: [CGP-E001] missing field `age` on `Robot`
-   --> src/main.rs:103:31
+   --> src/main.rs:104:31
     |
-103 |         ShowerComponent: [u8, u16],
+104 |         ShowerComponent: [u8, u16],
     |                               ^^^
     |
     = note: root cause: [CGP-E110] missing field `age` on `Robot`
@@ -89,6 +89,22 @@ error[E0277]: [CGP-E001] missing field `age` on `Robot`
               └─ [CGP-E102] provider trait impl `Shower<u16>` with context `Robot` for provider `ShowBoth`
                 └─ [CGP-E104] trait impl `HasAge` for `Robot`
                   └─ [CGP-E110] missing field `age` on `Robot`
+
+error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
+   --> src/main.rs:111:6
+    |
+111 | impl CanShow<u8> {
+    |      ^^^^^^^
+    |
+    = help: change the impl header to target the provider trait: `impl Shower<u8>` (not `impl CanShow<u8>`)
+
+error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
+   --> src/main.rs:116:6
+    |
+116 | impl CanShow<u16> {
+    |      ^^^^^^^
+    |
+    = help: change the impl header to target the provider trait: `impl Shower<u16>` (not `impl CanShow<u16>`)
 
 Some errors have detailed explanations: E0107, E0277.
 For more information about an error, try `rustc --explain E0107`.

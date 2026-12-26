@@ -217,7 +217,7 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
             component: owned("FarewellComponent"),
         }],
         core: Some(CoreProviderHint::UseFields),
-        misdirected_impl: Some(ByteRange { lo: 40, hi: 90 }),
+        misdirected_impls: vec![ByteRange { lo: 40, hi: 90 }],
     };
     let source = ErrorKindFix {
         local: true,
@@ -304,7 +304,7 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
                     ..provider.clone()
                 },
                 NotAProviderFix {
-                    misdirected_impl: None,
+                    misdirected_impls: Vec::new(),
                     ..provider.clone()
                 },
             ]
@@ -389,6 +389,36 @@ fn a_merge_with_a_route_without_facts_drops_them() {
         assert_ne!(leaf, without, "the leaf carries a fact to drop");
         assert_eq!(reconciled(&leaf, &without), without);
         assert_eq!(reconciled(&without, &leaf), without);
+    }
+}
+
+// Property: a merge of routes to a type that is no provider keeps the impls with a wrong header of
+//   both, each once, and none when one of the routes has none, in any order of the merges.
+// Concern: a component with arguments can have two such impls. A failure that needs both would keep
+//   a report beside theirs if the merge dropped them, and one that needs a third would lose its own
+//   if the merge kept them.
+#[test]
+fn a_merge_keeps_the_misdirected_impls_of_every_route() {
+    let at = |lo| ByteRange { lo, hi: lo + 9 };
+    let route = |places: &[u32]| {
+        let fix = NotAProviderFix {
+            misdirected_impls: places.iter().map(|&lo| at(lo)).collect(),
+            ..NotAProviderFix::default()
+        };
+        let leaves = every_leaf();
+        let leaf = leaves.iter().find(|leaf| kind(leaf) == "NotAProvider");
+        with_fix(leaf.expect("a kind of leaf"), &Facts::Provider(fix))
+    };
+    for (routes, merged) in [
+        ([&[10][..], &[20], &[10]], &[10, 20][..]),
+        ([&[10], &[20], &[30]], &[10, 20, 30]),
+        ([&[10], &[20], &[]], &[]),
+        ([&[10], &[], &[20]], &[]),
+        ([&[], &[10], &[20]], &[]),
+    ] {
+        let [first, second, third] = routes.map(route);
+        let found = reconciled(&reconciled(&first, &second), &third);
+        assert_eq!(found, route(merged), "of {routes:?}");
     }
 }
 

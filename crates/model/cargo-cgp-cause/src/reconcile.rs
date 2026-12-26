@@ -21,7 +21,8 @@ pub trait CanReconcileCause<Cause> {
     /// list, or an error's formatting trait, stays only when both routes name the same one, and is
     /// empty otherwise. A fact that confirms something, such as that adding the field fixes the
     /// cause, that a field's type is `Clone`, or that a payload is local, holds only when both
-    /// routes confirm it.
+    /// routes confirm it. A place in the program that explains the cause by a report of its own is
+    /// kept from both routes, when each has one.
     fn reconcile_cause(&self, #[dispatch] cause: &mut Cause, other: Leaf);
 }
 
