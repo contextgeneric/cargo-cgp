@@ -1,0 +1,9 @@
+error[E0275]: [CGP-E021] the wiring for the consumer trait `CanShow<u8>` on context `App` never resolves, because the lookup grows at every step (`CanShow<Vec<u8>>`, …)
+  --> src/main.rs:43:9
+   |
+43 |         ShowerComponent: u8,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = help: wire the component to a provider whose requirements do not grow with each step
+
+For more information about this error, try `rustc --explain E0275`.

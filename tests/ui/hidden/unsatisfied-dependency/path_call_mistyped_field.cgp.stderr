@@ -1,0 +1,31 @@
+error[E0271]: type mismatch resolving `<CopyField as ValueGetter<App, Symbol!("volume")>>::Value == u8`
+  --> src/main.rs:40:6
+   |
+40 |     <App as CanShow<u8>>::show(&App { volume: 1.0 }, 1);
+   |      ^^^ expected `u8`, found `f32`
+   |
+note: required for the provider `ShowVolume` to implement the provider trait `Shower` for the context `App`
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_impl(new ShowVolume)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: 1 redundant requirement hidden
+   = note: required for the provider `App` to implement the provider trait `Shower` for the context `App`
+note: required for `App` to implement `Shower<App, u8>`
+  --> src/main.rs:16:1
+   |
+16 |   #[cgp_component(Shower)]
+   |  _^^^^^^^^^^^^^^^^^^^^^^^^
+17 | | pub trait CanShow<T> {
+   | |____________________^
+note: required for `App` to implement `CanShow<u8>`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_component(Shower)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+17 | pub trait CanShow<T> {
+   |           ^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

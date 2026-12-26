@@ -1,0 +1,40 @@
+error[E0271]: type mismatch resolving `<Rectangle as HasField<Symbol<6, Chars<..>>>>::Value == f64`
+  --> src/main.rs:46:9
+   |
+46 |         AreaCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<Rectangle as HasField<Symbol<6, Chars<..>>>>::Value == f64`
+   |
+note: expected this to be `f64`
+  --> src/main.rs:35:17
+   |
+35 |     pub height: i32,
+   |                 ^^^
+note: required for `Rectangle` to implement `HasSize`
+  --> src/main.rs:13:1
+   |
+13 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+14 | pub trait HasSize {
+   |           ^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+note: required for `RectangleArea` to implement `IsProviderFor<AreaCalculatorComponent, Rectangle>`
+  --> src/main.rs:25:1
+   |
+25 | #[cgp_impl(new RectangleArea)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 | #[uses(HasSize)]
+   |        ------- unsatisfied trait bound introduced here
+   = note: required for `Rectangle` to implement `CanUseComponent<AreaCalculatorComponent>`
+note: required by a bound in `__CheckRectangle`
+  --> src/main.rs:44:1
+   |
+44 | / check_components! {
+45 | |     Rectangle {
+46 | |         AreaCalculatorComponent,
+47 | |     }
+48 | | }
+   | |_^ required by this bound in `__CheckRectangle`
+   = note: this error originates in the attribute macro `cgp_auto_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.
