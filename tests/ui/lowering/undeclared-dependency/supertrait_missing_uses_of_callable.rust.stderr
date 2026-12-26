@@ -1,0 +1,37 @@
+error[E0277]: expected `Fn(&u8)` signature, found `__Context__`
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_impl(new RunNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Fn(&u8)` signature, found `__Context__`
+   |
+note: required by a bound in `Runner`
+  --> src/main.rs:23:19
+   |
+22 | #[cgp_component(Runner)]
+23 | #[extend(HasName, Fn(&u8) -> u8)]
+   |                   ^^^^^^^^^^^^^ required by this bound in `Runner`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasName` is not satisfied
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_impl(new RunNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasName`
+  --> src/main.rs:17:1
+   |
+17 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+18 | pub trait HasName {
+   |           ^^^^^^^
+note: required by a bound in `Runner`
+  --> src/main.rs:23:10
+   |
+22 | #[cgp_component(Runner)]
+23 | #[extend(HasName, Fn(&u8) -> u8)]
+   |          ^^^^^^^ required by this bound in `Runner`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
