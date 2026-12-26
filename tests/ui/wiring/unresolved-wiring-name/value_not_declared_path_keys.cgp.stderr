@@ -1,0 +1,117 @@
+error[E0425]: [CGP-E043] the provider `SquareArea` wired for `delegate_components! {
+                  App {
+                      open AreaCalculatorComponent;
+              
+                      @AreaCalculatorComponent.Square: SquareArea,
+                      @AreaCalculatorComponent.{ Circle, u32 }: OtherArea,
+                      @AreaCalculatorComponent.<Shape> Scaled<Shape>: ScaledArea,
+                      @app.std::string::String: TextArea,
+                      <'a> @app.names.&'a str: NameArea,
+                      @app.Hexagon: HexagonArea,
+                  }
+              }` is not declared
+  --> src/main.rs:34:42
+   |
+34 |         @AreaCalculatorComponent.Square: SquareArea,
+   |                                          ^^^^^^^^^^
+
+error[E0425]: [CGP-E043] the provider `OtherArea` wired for `delegate_components! {
+                  App {
+                      open AreaCalculatorComponent;
+              
+                      @AreaCalculatorComponent.Square: SquareArea,
+                      @AreaCalculatorComponent.{ Circle, u32 }: OtherArea,
+                      @AreaCalculatorComponent.<Shape> Scaled<Shape>: ScaledArea,
+                      @app.std::string::String: TextArea,
+                      <'a> @app.names.&'a str: NameArea,
+                      @app.Hexagon: HexagonArea,
+                  }
+              }` is not declared
+  --> src/main.rs:35:51
+   |
+35 |         @AreaCalculatorComponent.{ Circle, u32 }: OtherArea,
+   |                                                   ^^^^^^^^^
+
+error[E0425]: [CGP-E043] the provider `ScaledArea` wired for `delegate_components! {
+                  App {
+                      open AreaCalculatorComponent;
+              
+                      @AreaCalculatorComponent.Square: SquareArea,
+                      @AreaCalculatorComponent.{ Circle, u32 }: OtherArea,
+                      @AreaCalculatorComponent.<Shape> Scaled<Shape>: ScaledArea,
+                      @app.std::string::String: TextArea,
+                      <'a> @app.names.&'a str: NameArea,
+                      @app.Hexagon: HexagonArea,
+                  }
+              }` is not declared
+  --> src/main.rs:36:57
+   |
+36 |         @AreaCalculatorComponent.<Shape> Scaled<Shape>: ScaledArea,
+   |                                                         ^^^^^^^^^^
+
+error[E0425]: [CGP-E043] the provider `TextArea` wired for `delegate_components! {
+                  App {
+                      open AreaCalculatorComponent;
+              
+                      @AreaCalculatorComponent.Square: SquareArea,
+                      @AreaCalculatorComponent.{ Circle, u32 }: OtherArea,
+                      @AreaCalculatorComponent.<Shape> Scaled<Shape>: ScaledArea,
+                      @app.std::string::String: TextArea,
+                      <'a> @app.names.&'a str: NameArea,
+                      @app.Hexagon: HexagonArea,
+                  }
+              }` is not declared
+  --> src/main.rs:37:35
+   |
+37 |         @app.std::string::String: TextArea,
+   |                                   ^^^^^^^^
+
+error[E0425]: [CGP-E043] the provider `NameArea` wired for `delegate_components! {
+                  App {
+                      open AreaCalculatorComponent;
+              
+                      @AreaCalculatorComponent.Square: SquareArea,
+                      @AreaCalculatorComponent.{ Circle, u32 }: OtherArea,
+                      @AreaCalculatorComponent.<Shape> Scaled<Shape>: ScaledArea,
+                      @app.std::string::String: TextArea,
+                      <'a> @app.names.&'a str: NameArea,
+                      @app.Hexagon: HexagonArea,
+                  }
+              }` is not declared
+  --> src/main.rs:38:34
+   |
+38 |         <'a> @app.names.&'a str: NameArea,
+   |                                  ^^^^^^^^
+
+error[E0425]: [CGP-E044] the type `Hexagon` in a wiring path is not declared
+  --> src/main.rs:39:14
+   |
+39 |         @app.Hexagon: HexagonArea,
+   |              ^^^^^^^ not found in this scope
+   |
+   = help: declare or import the type `Hexagon`, or write the segment in lowercase to make it a symbol
+
+error[E0425]: [CGP-E043] the provider `HexagonArea` wired for `delegate_components! {
+                  App {
+                      open AreaCalculatorComponent;
+              
+                      @AreaCalculatorComponent.Square: SquareArea,
+                      @AreaCalculatorComponent.{ Circle, u32 }: OtherArea,
+                      @AreaCalculatorComponent.<Shape> Scaled<Shape>: ScaledArea,
+                      @app.std::string::String: TextArea,
+                      <'a> @app.names.&'a str: NameArea,
+                      @app.Hexagon: HexagonArea,
+                  }
+              }` is not declared
+  --> src/main.rs:39:23
+   |
+39 |         @app.Hexagon: HexagonArea,
+   |                       ^^^^^^^^^^^
+
+error[E0425]: [CGP-E043] the provider `MacroArea` wired for `delegate_components! { $context { @app.$shape.greeter: $provider } }` is not declared
+  --> src/main.rs:51:29
+   |
+51 | wire_path!(ByMacro, Square, MacroArea);
+   |                             ^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0425`.

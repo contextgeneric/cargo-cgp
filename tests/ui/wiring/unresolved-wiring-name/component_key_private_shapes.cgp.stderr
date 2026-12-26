@@ -1,0 +1,32 @@
+error[E0425]: cannot find type `SealerComponent` in crate `library`
+  --> src/main.rs:24:15
+   |
+24 | impl library::Sealer {
+   |               ^^^^^^ not found in `library`
+
+error[E0425]: cannot find type `SealerComponent` in crate `cgp_test_component_library`
+  --> src/main.rs:29:43
+   |
+29 | impl<Context> cgp_test_component_library::Sealer<Context> for SealByInk {
+   |                                           ^^^^^^ not found in `cgp_test_component_library`
+
+error[E0425]: [CGP-E070] the header derives the component `StamperComponent` from the trait name `Stamper`, but the component of `Sealer` is `SealerComponent`
+  --> src/main.rs:34:6
+   |
+34 | impl Stamper {
+   |      ^^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new SealByStamp: SealerComponent)]`
+
+error[E0425]: cannot find type `SealerComponent` in this scope
+  --> src/main.rs:44:45
+   |
+42 | macro_rules! wire_sealer {
+43 |     ($($context:ident)*) => {
+44 |         $(delegate_components! { $context { SealerComponent: SealByWax } })*
+   |                                             ^^^^^^^^^^^^^^^ not found in this scope
+...
+48 | wire_sealer!(Letter Parcel);
+   | --------------------------- in this macro invocation
+
+For more information about this error, try `rustc --explain E0425`.
