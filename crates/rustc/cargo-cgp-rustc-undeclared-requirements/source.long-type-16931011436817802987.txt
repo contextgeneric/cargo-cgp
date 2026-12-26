@@ -1,1 +1,0 @@
-cgp::macro_prelude::IsProviderFor<GreeterComponent, __Context__, (cgp::macro_prelude::Life<'a>, cgp::macro_prelude::Life<'b>, K)>

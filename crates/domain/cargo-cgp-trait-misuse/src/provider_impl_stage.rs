@@ -41,9 +41,8 @@ pub trait HasMissingMarkerImpls {
 /// it; the reshape names the provider, carries the macro in a help, and keeps the caret on the
 /// impl.
 ///
-/// The stage collects the impl before any diagnostic is transformed, so
-/// a check that restates the mistake is known ([`FollowsFromMissingMacro`]) even when the check
-/// arrived first.
+/// The stage collects the impl before any diagnostic is transformed, so a check that restates the
+/// mistake is known ([`FollowsFromMissingMacro`]) even when the check arrived first.
 #[cgp_impl(new ReportMacrolessProvider)]
 #[uses(
     HasMissingMarkerImpls,

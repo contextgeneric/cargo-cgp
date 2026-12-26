@@ -42,7 +42,7 @@ pub mod definition_types {
     pub enum ItemAround {
         /// An impl, of a trait or of a type's own methods.
         Impl(DefId),
-        /// The trait that declares the method.
+        /// A trait.
         Trait(DefId),
     }
 }

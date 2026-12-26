@@ -115,9 +115,9 @@ pub fn resolve_or_rewrite(
 
 /// Whether `resolved` is the downstream check re-report of a detected consumer-trait mistake:
 /// every cause a `NotAProvider` leaf of a type that is none because of the impl with that mistake.
-/// Such a failure is a consequence of the `[CGP-E032]` already
-/// shown. A requirement of that impl which fails on its own, such as a field the context lacks,
-/// resolves to its own cause through the impl as written, so a report carrying it is kept.
+/// Such a failure is a consequence of the `[CGP-E032]` already shown. A requirement of that impl
+/// which fails on its own, such as a field the context lacks, resolves to its own cause through the
+/// impl as written, so a report carrying it is kept.
 #[cgp_fn]
 #[uses(IsMisdirectedImpl)]
 pub fn restates_cgp_impl_misuse(&self, resolved: &Resolved) -> bool {

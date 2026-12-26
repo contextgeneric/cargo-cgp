@@ -5,3 +5,6 @@ target/
 
 # The crash report rustc (and a panicking test of the driver) writes into the working directory
 rustc-ice-*.txt
+
+# The whole text of a type that rustc shortens in a message, which a test of a reader can write
+*.long-type-*.txt
