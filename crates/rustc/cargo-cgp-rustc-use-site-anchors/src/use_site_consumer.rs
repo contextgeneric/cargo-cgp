@@ -32,7 +32,7 @@ use crate::context_candidates::context_candidates_from_spans;
 #[uses(ResolveFromNamedTrait<'tcx>)]
 impl<'tcx> AnchorResolver {
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
-        self.resolve_from_named_trait(&input.spans, TraitKind::CgpConsumer)
+        self.resolve_from_named_trait(&input.spans, input.primary_spans, TraitKind::CgpConsumer)
     }
 }
 
@@ -55,7 +55,7 @@ impl HasAnchorRule for UseSiteConsumer {
 #[uses(ResolveFromNamedTrait<'tcx>)]
 impl<'tcx> AnchorResolver {
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
-        self.resolve_from_named_trait(&input.spans, TraitKind::Blanket)
+        self.resolve_from_named_trait(&input.spans, input.primary_spans, TraitKind::Blanket)
     }
 }
 
@@ -81,12 +81,21 @@ enum TraitKind {
     Blanket,
 }
 
-/// Recover the context and the named trait of `kind` from the diagnostic's spans, seed
+/// Recover the context and the named trait of `kind` from the diagnostic's places, seed
 /// `Ctx: Trait`, and walk it: the shared body of the two anchors above. A [`TraitKind::Blanket`]
 /// result has the wrapper class or a builder step's, since such a trait is not a CGP component.
+///
+/// `places` are all of the diagnostic's, which name the trait and the definitions. `caret` holds
+/// the primary ones alone. The failing value can only be there, since a note can point at a body
+/// that the failure passed through, such as a provider's.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
-fn resolve_from_named_trait<'tcx>(&self, spans: &[Span], kind: TraitKind) -> Option<Resolved> {
+fn resolve_from_named_trait<'tcx>(
+    &self,
+    places: &[Span],
+    caret: &[Span],
+    kind: TraitKind,
+) -> Option<Resolved> {
     let tcx = self.tcx();
     // The failing context, from a struct-definition span (an `E0599` "method not found for this
     // struct"), unioned with the *expression* whose type fails (a bound's `E0277` on a call
@@ -94,9 +103,9 @@ fn resolve_from_named_trait<'tcx>(&self, spans: &[Span], kind: TraitKind) -> Opt
     // builder step runs on the value its call passes. A struct-definition span names a struct whose
     // definition a note or help points at, such as the builder's target. A step therefore tries the
     // expressions first.
-    let from_definitions = context_candidates_from_spans(tcx, spans);
-    let from_expressions = contexts_at_spans(tcx, spans);
-    for trait_did in local_traits_from_spans(tcx, spans, kind) {
+    let from_definitions = context_candidates_from_spans(tcx, places);
+    let from_expressions = contexts_at_spans(tcx, caret);
+    for trait_did in local_traits_from_spans(tcx, places, kind) {
         // `count() == 1` is `Self` alone, so the obligation is simply `Ctx: Trait` (no params).
         if tcx.generics_of(trait_did).count() != 1 {
             continue;

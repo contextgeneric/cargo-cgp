@@ -1,15 +1,13 @@
 //! A consumer method called through its trait's path, on a variable with a longer name than the
 //! type that the method returns.
 //!
-//! `App` lacks the field `name`. The tool names `Mark`, the type that the method returns, as the
-//! context that is not wired. With a variable named `app`, the output names the missing field on
-//! `App`.
+//! `App` lacks the field `name`. The output names that field on `App`, as it does for a variable
+//! named `app`, and not `Mark`, the type that the method returns.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E113
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E110
 
 use cgp::prelude::*;
 
