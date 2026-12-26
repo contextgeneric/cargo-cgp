@@ -20,9 +20,9 @@ use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 /// The places in the wiring entries and the `#[cgp_impl]` headers that are exactly the type at
-/// `span`: the trait argument or the `Delegate` type of a `DelegateComponent` impl (by `DefId`,
-/// from the `cgp-component` crate), a type inside the `@`-path of either, or the unresolved `Self`
-/// type of an impl declaring the reserved `__Context__` parameter.
+/// `span`: the trait argument or the unresolved `Delegate` type of a `DelegateComponent` impl (by
+/// `DefId`, from the `cgp-component` crate), a type inside the `@`-path of either, or the
+/// unresolved `Self` type of an impl declaring the reserved `__Context__` parameter.
 pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcFactTypes<'tcx>>> {
     let mut slots: Vec<NameSlot<RustcFactTypes<'tcx>>> = Vec::new();
     for local in local_trait_impls(tcx) {
@@ -45,7 +45,11 @@ pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcF
                         ImplItemKind::Type(value) => Some(value),
                         _ => None,
                     });
-            if values.clone().any(|value| same_range(value.span, span)) {
+            let is_unresolved = |value: &rustc_hir::Ty<'_>| matches!(value.kind, TyKind::Path(QPath::Resolved(None, path)) if path.res == Res::Err);
+            if values
+                .clone()
+                .any(|value| same_range(value.span, span) && is_unresolved(value))
+            {
                 slots.push(NameSlot::<RustcFactTypes<'tcx>>::Value { key, impl_did });
             }
             let paths = std::iter::once((key_ty, false)).chain(values.map(|value| (value, true)));

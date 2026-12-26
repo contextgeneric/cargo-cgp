@@ -1,14 +1,12 @@
 //! Entries that a macro of the program writes for two contexts, with a value that nothing declares.
 //!
-//! The two entries share the place in the macro's body, so the tool reads both errors as one
-//! entry's and reports the first alone. It expects the overflow (`E0275`) of the first context
-//! alone, so the call on `Shop` keeps its overflow.
+//! The two entries share the place in the macro's body. Each call of the macro gives a
+//! `[CGP-E043]` that names the call. The calls on `App` and on `Shop` overflow (`E0275`) only
+//! because the value resolves to nothing, so the tool drops both errors.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E043
 
 use cgp::prelude::*;

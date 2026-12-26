@@ -1,57 +1,57 @@
 error[E0425]: cannot find type `GreetHi` in this scope
-  --> src/main.rs:25:35
+  --> src/main.rs:23:35
    |
-21 | macro_rules! wire_value {
+19 | macro_rules! wire_value {
 ...
-25 |                 GreeterComponent: GreetHi,
+23 |                 GreeterComponent: GreetHi,
    |                                   ^^^^^^^ not found in this scope
 ...
-33 | wire_value!(App);
+31 | wire_value!(App);
    | ---------------- in this macro invocation
    |
 note: similarly named trait `Greeter` defined here
-  --> src/main.rs:17:1
+  --> src/main.rs:15:1
    |
-17 | pub trait CanGreet {
+15 | pub trait CanGreet {
    | ^^^^^^^^^^^^^^^^^^
 help: a trait with a similar name exists
    |
-25 -                 GreeterComponent: GreetHi,
-25 +                 GreeterComponent: Greeter,
+23 -                 GreeterComponent: GreetHi,
+23 +                 GreeterComponent: Greeter,
    |
 
 error[E0425]: cannot find type `GreetHi` in this scope
-  --> src/main.rs:25:35
+  --> src/main.rs:23:35
    |
-21 | macro_rules! wire_value {
+19 | macro_rules! wire_value {
 ...
-25 |                 GreeterComponent: GreetHi,
+23 |                 GreeterComponent: GreetHi,
    |                                   ^^^^^^^ not found in this scope
 ...
-37 | wire_value!(Shop);
+35 | wire_value!(Shop);
    | ----------------- in this macro invocation
    |
 note: similarly named trait `Greeter` defined here
-  --> src/main.rs:17:1
+  --> src/main.rs:15:1
    |
-17 | pub trait CanGreet {
+15 | pub trait CanGreet {
    | ^^^^^^^^^^^^^^^^^^
 help: a trait with a similar name exists
    |
-25 -                 GreeterComponent: GreetHi,
-25 +                 GreeterComponent: Greeter,
+23 -                 GreeterComponent: GreetHi,
+23 +                 GreeterComponent: Greeter,
    |
 
 error[E0275]: overflow evaluating the requirement `App: CanGreet`
-  --> src/main.rs:40:9
+  --> src/main.rs:38:9
    |
-40 |     App.greet();
+38 |     App.greet();
    |         ^^^^^
 
 error[E0275]: overflow evaluating the requirement `Shop: CanGreet`
-  --> src/main.rs:41:10
+  --> src/main.rs:39:10
    |
-41 |     Shop.greet();
+39 |     Shop.greet();
    |          ^^^^^
 
 Some errors have detailed explanations: E0275, E0425.

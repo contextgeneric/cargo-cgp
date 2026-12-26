@@ -14,11 +14,12 @@ use cgp::prelude::*;
 
 use crate::{
     CanFindKeyedConsumer, CanFindNamedDefinitions, CanFindOtherEntry, CanFindProviderHeader,
-    CanListComponents, CanListProviderNames, CanNameComponentOfConsumer, CanPrintRequirement,
-    CanReadScope, CgpImplProviderNotDeclared, Component, ComponentNotImported, DerivedComponentFix,
-    EntryKey, HasComponentType, HasNameSlotType, HasProviderHeaderType, HeaderComponentMistake,
-    ImportFix, KeyNamesNoComponent, MisspelledKey, NameSlot, NameSlotAt, PathTypeNotDeclared,
-    ProviderHeader, ProviderNotDeclared, SimilarComponentFix, UnresolvedWiringName,
+    CanListComponents, CanListNameSlots, CanListProviderNames, CanNameComponentOfConsumer,
+    CanPrintRequirement, CanReadScope, CgpImplProviderNotDeclared, Component, ComponentNotImported,
+    DerivedComponentFix, EntryKey, HasComponentType, HasNameSlotType, HasProviderHeaderType,
+    HeaderComponentMistake, ImportFix, KeyNamesNoComponent, MisspelledKey, NameSlot, NameSlotAt,
+    PathTypeNotDeclared, ProviderHeader, ProviderNotDeclared, SimilarComponentFix,
+    UnresolvedWiringName,
 };
 
 /// A name that does not resolve, and what to do with the error on it, over the context's types.
@@ -187,10 +188,8 @@ pub fn plan_unresolved_names(&self, candidates: &[UnresolvedNameCandidate]) -> U
     for (index, (candidate, slot)) in candidates.iter().zip(&slots).enumerate() {
         let repeat = self.repeats_earlier_name(candidates, index);
         let UnresolvedNameCandidate { span, name, .. } = candidate;
-        if let Some(slot) = slot
-            && !repeat
-        {
-            self.record_unprovable(&mut planner, name, slot);
+        if candidate.module.is_none() && !repeat {
+            self.record_unprovable(&mut planner, candidate);
         }
         actions.push(match slot {
             None => self.plan_header_name(candidate, repeat),
@@ -213,14 +212,19 @@ pub fn plan_unresolved_names(&self, candidates: &[UnresolvedNameCandidate]) -> U
     }
 }
 
-/// Records what the entry with `name` at `slot` leaves unprovable, whatever becomes of the error on
-/// the name, since the name resolves to nothing either way. An entry without a value leaves its
-/// key's component unprovable, and one without a key the component that the key means.
+/// Records what each entry with the name of `candidate` leaves unprovable, once, whatever becomes
+/// of the error on the name, since the name resolves to nothing either way. An entry without a
+/// value leaves its key's component unprovable, and one without a key the component that the key
+/// means.
+///
+/// A macro of the program can write several entries at one place, and the name can resolve in the
+/// module of one of them. That entry is wired, so it records nothing.
 ///
 /// A component that the context also wires by another entry is left out for a key: its overflow has
 /// a cause of its own, such as a cycle.
 #[cgp_fn]
 #[uses(
+    CanListNameSlots,
     CanListComponents,
     CanNameItem,
     CanFindOtherEntry,
@@ -232,34 +236,39 @@ pub fn plan_unresolved_names(&self, candidates: &[UnresolvedNameCandidate]) -> U
     HasNameSlotType.{open NameSlot, open EntryKey},
     HasComponentType.{open Component},
     HasNamesPlannerType.{open NamesPlanner},
+    HasNamesPlanType.{open UnresolvedNameCandidate},
 )]
-pub fn record_unprovable(&self, planner: &mut NamesPlanner, name: &str, slot: &NameSlot) {
-    let (impl_did, markers): (DefId, Vec<DefId>) = match slot {
-        NameSlot::Value { key, impl_did }
-        | NameSlot::Inside {
-            key,
-            impl_did,
-            in_value: true,
-            ..
-        } => (*impl_did, key.item.into_iter().collect()),
-        NameSlot::Key { impl_did, .. } => {
-            let Some(meant) = self.component_meant(planner, name) else {
-                return;
-            };
-            let components = planner.components.get_or_insert_with(|| self.components());
-            let markers = components
-                .iter()
-                .map(|component| component.marker)
-                .filter(|&marker| self.item_name(marker) == meant.name())
-                .filter(|&marker| !self.has_other_entry(*impl_did, marker));
-            (*impl_did, markers.collect())
+pub fn record_unprovable(&self, planner: &mut NamesPlanner, candidate: &UnresolvedNameCandidate) {
+    for slot in self.name_slots_at(candidate.span) {
+        let (impl_did, markers): (DefId, Vec<DefId>) = match slot {
+            NameSlot::Value { key, impl_did }
+            | NameSlot::Inside {
+                key,
+                impl_did,
+                in_value: true,
+                ..
+            } => (impl_did, key.item.into_iter().collect()),
+            NameSlot::Key { key, impl_did } if key.item.is_none() && key.trait_did.is_none() => {
+                let Some(meant) = self.component_meant(planner, &candidate.name) else {
+                    continue;
+                };
+                let components = planner.components.get_or_insert_with(|| self.components());
+                let markers = components
+                    .iter()
+                    .map(|component| component.marker)
+                    .filter(|&marker| self.item_name(marker) == meant.name())
+                    .filter(|&marker| !self.has_other_entry(impl_did, marker));
+                (impl_did, markers.collect())
+            }
+            _ => continue,
+        };
+        for marker in markers {
+            for requirement in self.unprovable_requirements(marker, impl_did) {
+                if !planner.overflow_requirements.contains(&requirement) {
+                    planner.overflow_requirements.push(requirement);
+                }
+            }
         }
-        _ => return,
-    };
-    for marker in markers {
-        planner
-            .overflow_requirements
-            .extend(self.unprovable_requirements(marker, impl_did));
     }
 }
 

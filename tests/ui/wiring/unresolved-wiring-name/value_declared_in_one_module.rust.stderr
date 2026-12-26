@@ -1,29 +1,29 @@
 error[E0425]: cannot find type `GreetAround` in this scope
-  --> src/main.rs:40:35
+  --> src/main.rs:38:35
    |
-36 | macro_rules! wire_value {
+34 | macro_rules! wire_value {
 ...
-40 |                 GreeterComponent: GreetAround,
+38 |                 GreeterComponent: GreetAround,
    |                                   ^^^^^^^^^^^ not found in this scope
 ...
-64 |     wire_value!(Mall);
+62 |     wire_value!(Mall);
    |     ----------------- in this macro invocation
    |
 help: consider importing this struct
    |
-58 +     use crate::parts::GreetAround;
+56 +     use crate::parts::GreetAround;
    |
 
 error[E0275]: overflow evaluating the requirement `Shop: CanGreet`
-  --> src/main.rs:68:16
+  --> src/main.rs:66:16
    |
-68 |     shop::Shop.greet();
+66 |     shop::Shop.greet();
    |                ^^^^^
 
 error[E0275]: overflow evaluating the requirement `Mall: CanGreet`
-  --> src/main.rs:69:16
+  --> src/main.rs:67:16
    |
-69 |     mall::Mall.greet();
+67 |     mall::Mall.greet();
    |                ^^^^^
 
 Some errors have detailed explanations: E0275, E0425.

@@ -2,7 +2,7 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_wiring_names::{
-    CgpImplProviderNotDeclared, ComponentNotImported, KeyNamesNoComponent, MisspelledKey,
+    CgpImplProviderNotDeclared, ComponentNotImported, EntryKey, KeyNamesNoComponent, MisspelledKey,
     NameAction, NameSlot, PathTypeNotDeclared, PlanUnresolvedNames as _, ProviderHeader,
     ProviderNotDeclared, UnresolvedNameCandidate, UnresolvedNamesPlan, UnresolvedWiringName,
 };
@@ -107,7 +107,6 @@ fn a_key_leaves_the_component_that_it_names_unprovable() {
     });
     let imported = || Some((not_imported(GREETER.marker), true));
     let greeter = || requirements("Person");
-    let both = [greeter(), greeter()].concat();
     for (written, trios, private, expected, unprovable) in [
         (
             "GreeterComponent",
@@ -121,7 +120,7 @@ fn a_key_leaves_the_component_that_it_names_unprovable() {
             vec![GREETER, TWIN],
             vec![],
             None,
-            both.clone(),
+            greeter(),
         ),
         (
             "GreeterComponent",
@@ -219,6 +218,52 @@ fn a_component_wired_by_another_entry_keeps_its_overflow() {
                 "`{written}` beside an entry of `{context}`"
             );
         }
+    }
+}
+
+// Property: each entry at the place of a name records what it leaves unprovable, once however often
+//   the name is reported there, and an entry whose key resolves records nothing.
+// Concern: a macro of the program can write an entry in two modules, and one of them can have the
+//   name. The cycle of that entry would be dropped as the consequence of the other's error.
+// Handled: a key that names something is passed, and a value that resolves is no place.
+#[test]
+fn each_entry_at_a_place_records_its_requirements_once() {
+    let of = |key: EntryKey<NamesCx>, context| {
+        let impl_did = context;
+        NameSlot::<NamesCx>::Key { key, impl_did }
+    };
+    let resolved = Some(GREETER.marker);
+    let both = [requirements("Person"), requirements("Robot")].concat();
+    for (written, slots, expected) in [
+        (
+            "GreetHi",
+            vec![as_value(resolved, "Person"), as_value(resolved, "Robot")],
+            both.clone(),
+        ),
+        (
+            "GreeterComponent",
+            vec![of(key(KEY, None), "Person"), of(key(KEY, None), "Robot")],
+            both.clone(),
+        ),
+        (
+            "GreeterComponent",
+            vec![
+                of(key(KEY, resolved), "Person"),
+                of(key(KEY, None), "Robot"),
+            ],
+            requirements("Robot"),
+        ),
+    ] {
+        let at = At(10, written);
+        let cx = NamesCx {
+            slots: slots.into_iter().map(|slot| (at, slot)).collect(),
+            ..program(&[GREETER])
+        };
+        assert_eq!(
+            plan(&cx, &[at, at]).overflow_requirements,
+            expected,
+            "`{written}`"
+        );
     }
 }
 

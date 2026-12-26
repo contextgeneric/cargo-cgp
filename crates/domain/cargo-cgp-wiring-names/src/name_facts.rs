@@ -28,14 +28,15 @@ pub mod name_slot_types {
     /// Where a name sits in the wiring.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub enum NameSlot {
-        /// The name is the key of a wiring entry.
+        /// The name is the key of a wiring entry. The key names nothing when the name does not
+        /// resolve.
         Key {
             /// The key.
             key: EntryKey,
             /// The impl that the entry stands for.
             impl_did: DefId,
         },
-        /// The name is the value of a wiring entry.
+        /// The name is the value of a wiring entry, and resolves to nothing.
         Value {
             /// The key of the entry.
             key: EntryKey,
@@ -126,6 +127,7 @@ pub trait CanListNameSlots {
     ///
     /// Several impls share a place when one macro writes them: a `#[cgp_impl]` writes two, which
     /// both give the place of its provider, and a macro of the program can write several entries.
+    /// The name can resolve in the module of one entry and not in that of another.
     /// A type in an argument that is no path, such as a provider's own, has no place, and neither
     /// has one in a tuple, nor the provider of an impl that names its context.
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot>;

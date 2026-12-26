@@ -1,16 +1,14 @@
 //! Entries that a macro of the program writes in two modules, with a value that one of them has.
 //!
-//! The entries share the place in the macro's body. In `shop`, `GreetAround` is imported, and it
-//! leads back to itself, so the call on `Shop` is a cycle. In `mall`, the name does not resolve, so
-//! the call on `Mall` overflows (`E0275`) only for that. The tool takes the error on the name for
-//! the first entry's. It drops the cycle of `Shop`, and keeps the overflow of `Mall`.
+//! The entries share the place in the macro's body. In `mall`, `GreetAround` is not imported, so
+//! rustc's `E0425` stays with its import, and the overflow (`E0275`) of the call on `Mall` is
+//! dropped as its consequence. In `shop`, the name resolves to a provider that leads back to
+//! itself. The error on the name does not explain that cycle, so the tool keeps its `[CGP-E020]`.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: hidden
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E020
 
 use cgp::prelude::*;
 

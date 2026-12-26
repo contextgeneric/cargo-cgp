@@ -74,8 +74,8 @@ fn check_slots(items: &str, expected: &[(&str, &[&str])]) {
     });
 }
 
-// Property: a key and a value are found by their place, resolved or not, with what the key names. A
-//   type in a provider's own arguments has no place.
+// Property: a key is found by its place, resolved or not, with what it names, and a value when it
+//   resolves to nothing. A type in a provider's own arguments has no place.
 #[test]
 fn a_name_is_found_as_the_key_or_the_value_of_an_entry() {
     check_slots(
@@ -87,8 +87,14 @@ fn a_name_is_found_as_the_key_or_the_value_of_an_entry() {
             MissingComponent: UseType<Lost>,
             CanGreet: GreetTrait,
             u32: GreetNumber,
+            u64: Person,
         } }",
         &[
+            (
+                "GreeterComponent",
+                &["key Some(\"GreeterComponent\") trait None"],
+            ),
+            ("Person", &[]),
             (
                 "GreetNobody",
                 &["value of `GreeterComponent` Some(\"GreeterComponent\")"],
