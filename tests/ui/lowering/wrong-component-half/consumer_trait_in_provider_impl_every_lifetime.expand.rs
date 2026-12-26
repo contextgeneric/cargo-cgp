@@ -3,12 +3,11 @@
 //! context over every lifetime.
 //!
 //! `ViewWith` requires `Inner: for<'a> Greeter<View<'a>>`. The impl of `GreetUnit` names
-//! `CanGreet`, and needs a `Unit` of `u8` where it is `u16`. The tool panics on the lifetime of
-//! `View<'a>`, so rustc's error on the check stays beside the `[CGP-E032]`, with a note that asks
-//! to report a bug.
+//! `CanGreet`, and needs a `Unit` of `u8` where it is `u16`. The tool reports the header as
+//! `[CGP-E032]`, and the type of `Unit` as the cause of the failing check, which outlives the
+//! correction of the header.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

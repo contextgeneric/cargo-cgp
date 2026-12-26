@@ -97,10 +97,6 @@ pub mod select_node_children {
     /// clause asks `Self` for a data trait whose derive cannot apply to it
     /// (`needs_underivable_data_trait`). The obligation then ends as the leaf, or with no cause at
     /// the walk's root. A data operation's obligation keeps its impl.
-    ///
-    /// A provider that serves a context over every lifetime, as `Inner: for<'a> Greeter<View<'a>>`
-    /// asks, breaks the precondition of `misdirected_mismatch`, which panics. The emitter then
-    /// shows rustc's own diagnostic.
     pub fn select_children(
         &self,
         erased: Obligation,

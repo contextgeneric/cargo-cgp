@@ -6,7 +6,7 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, trait_ref_outside_binder};
 use cargo_cgp_rustc_impls::{local_trait_impls, owner_has_impl_of};
 use cargo_cgp_rustc_solver::{unmet_projection, written_order_clauses};
 use cargo_cgp_walk::{MisdirectedImplReader, MisdirectedImplReaderComponent};
@@ -25,6 +25,9 @@ use rustc_span::def_id::DefId;
 /// the context lacks, that would remain once the header is fixed. `None` when `provider_ref` is not
 /// a provider-trait obligation on a local provider struct, when the provider implements the
 /// provider trait itself, or when it has no such impl, or several.
+///
+/// Precondition: `provider_ref` holds no lifetime that a `for<'a>` around it introduces, since the
+/// clauses would keep that lifetime in the context, and the solver panics on it.
 pub fn misdirected_impl_clauses<'tcx>(
     tcx: TyCtxt<'tcx>,
     provider_ref: ty::TraitRef<'tcx>,
@@ -124,13 +127,15 @@ fn is_misdirected_impl(
 )]
 impl<'tcx> MisdirectedImplReader {
     fn misdirected_obligations(&self, obligation: Obligation) -> Option<Vec<Obligation>> {
-        let clauses = misdirected_impl_clauses(self.tcx(), obligation.skip_binder().trait_ref)?;
+        let provider_ref = trait_ref_outside_binder(self.tcx(), obligation);
+        let clauses = misdirected_impl_clauses(self.tcx(), provider_ref)?;
         let bounds = clauses.iter().filter_map(|clause| clause.as_trait_clause());
         Some(bounds.collect())
     }
 
     fn misdirected_mismatch(&self, obligation: Obligation) -> Option<ProjectionMismatch> {
-        let clauses = misdirected_impl_clauses(self.tcx(), obligation.skip_binder().trait_ref)?;
+        let provider_ref = trait_ref_outside_binder(self.tcx(), obligation);
+        let clauses = misdirected_impl_clauses(self.tcx(), provider_ref)?;
         unmet_projection(self.tcx(), clauses)
     }
 }
