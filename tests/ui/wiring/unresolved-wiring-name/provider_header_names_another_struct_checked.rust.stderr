@@ -1,0 +1,144 @@
+error[E0107]: missing generics for struct `ShowerComponent`
+  --> src/main.rs:49:13
+   |
+49 | impl<Value> Shower<Value> {
+   |             ^^^^^^ expected 1 generic argument
+   |
+note: struct defined here, with 1 generic parameter: `Style`
+  --> src/main.rs:41:12
+   |
+41 | pub struct ShowerComponent<Style>(pub Style);
+   |            ^^^^^^^^^^^^^^^ -----
+help: add missing generic argument
+   |
+49 | impl<Value, Style> Shower<Style><Value> {
+   |           +++++++        +++++++
+
+error[E0277]: the trait bound `GreetWith<T>: IsProviderFor<GreetKey, __Context__>` is not satisfied
+  --> src/main.rs:43:16
+   |
+43 | #[cgp_impl(new GreetWith<T>)]
+   |                ^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreetKey, _, ()>` is not implemented for `GreetWith<T>`
+      but trait `IsProviderFor<GreeterComponent, _, ()>` is implemented for it
+  --> src/main.rs:44:1
+   |
+44 | / impl<T> Greeter {
+45 | |     fn greet(&self) {}
+46 | | }
+   | |_^
+   = help: for that trait implementation, expected `GreeterComponent`, found `GreetKey`
+note: required by a bound in `Greeter`
+  --> src/main.rs:18:1
+   |
+18 | / #[cgp_component {
+19 | |     name: GreetKey,
+20 | |     provider: Greeter,
+21 | | }]
+   | |__^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowAs<Value>: IsProviderFor<ShowKey, __Context__, Value>` is not satisfied
+  --> src/main.rs:48:16
+   |
+48 | #[cgp_impl(new ShowAs<Value>)]
+   |                ^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowKey, __Context__, Value>` is not implemented for `ShowAs<Value>`
+  --> src/main.rs:48:16
+   |
+48 | #[cgp_impl(new ShowAs<Value>)]
+   |                ^^^^^^
+note: required by a bound in `Shower`
+  --> src/main.rs:26:1
+   |
+26 | / #[cgp_component {
+27 | |     name: ShowKey,
+28 | |     provider: Shower,
+29 | | }]
+   | |__^ required by this bound in `Shower`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `GreetWith<u8>: IsProviderFor<GreetKey, App>` is not satisfied
+  --> src/main.rs:65:9
+   |
+65 |         GreetKey,
+   |         ^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreetKey, App, ()>` is not implemented for `GreetWith<u8>`
+      but trait `IsProviderFor<GreeterComponent, App, ()>` is implemented for it
+  --> src/main.rs:44:1
+   |
+44 | / impl<T> Greeter {
+45 | |     fn greet(&self) {}
+46 | | }
+   | |_^
+   = help: for that trait implementation, expected `GreeterComponent`, found `GreetKey`
+   = note: required for `App` to implement `CanUseComponent<GreetKey>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:63:1
+   |
+63 | / check_components! {
+64 | |     App {
+65 | |         GreetKey,
+66 | |         ShowKey: u8,
+...  |
+69 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowAs<u8>: IsProviderFor<ShowKey, App, u8>` is not satisfied
+  --> src/main.rs:66:9
+   |
+66 |         ShowKey: u8,
+   |         ^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowKey, App, u8>` is not implemented for `ShowAs<u8>`
+  --> src/main.rs:48:16
+   |
+48 | #[cgp_impl(new ShowAs<Value>)]
+   |                ^^^^^^
+   = note: required for `App` to implement `CanUseComponent<ShowKey, u8>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:63:1
+   |
+63 | / check_components! {
+64 | |     App {
+65 | |         GreetKey,
+66 | |         ShowKey: u8,
+...  |
+69 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `GreetWith<u8>: IsProviderFor<RunnerComponent, App>` is not satisfied
+  --> src/main.rs:67:9
+   |
+67 |         RunnerComponent,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<RunnerComponent, App, ()>` is not implemented for `GreetWith<u8>`
+      but trait `IsProviderFor<GreeterComponent, App, ()>` is implemented for it
+  --> src/main.rs:44:1
+   |
+44 | / impl<T> Greeter {
+45 | |     fn greet(&self) {}
+46 | | }
+   | |_^
+   = help: for that trait implementation, expected `GreeterComponent`, found `RunnerComponent`
+   = note: required for `App` to implement `CanUseComponent<RunnerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:63:1
+   |
+63 | / check_components! {
+64 | |     App {
+65 | |         GreetKey,
+66 | |         ShowKey: u8,
+...  |
+69 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0107, E0277.
+For more information about an error, try `rustc --explain E0107`.
