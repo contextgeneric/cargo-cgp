@@ -38,8 +38,9 @@ with_tcx("use cgp::prelude::*; pub trait HasField {}", |tcx| {
 `crate_uses_cgp` says whether the program uses CGP at all, or nothing while the compiler is still
 resolving names, when the question itself could make it panic. The other providers answer what the
 handle knows at once: the name and the place of a definition, the name of a type, the bytes and the
-text of a place in the source, the parameters of a trait, and the parts of a bound. `RustcFactTypes`
-stands for the compiler's types where a function has the handle and no context.
+text of a place in the source, the parameters of a trait, and the parts of a bound. `trait_name`
+writes a trait as a message does, with its module where another item has the same name.
+`RustcFactTypes` stands for the compiler's types where a function has the handle and no context.
 `trait_ref_outside_binder` takes a bound such as `for<'a> App: CanRead<'a>` out of its `for<'a>`,
 without the lifetime, since the solver panics on one that has left it.
 `is_local_to_orphan_rule` says whether Rust's orphan rule takes a type as one of your crate, as it does
