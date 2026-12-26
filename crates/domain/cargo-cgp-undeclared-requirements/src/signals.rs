@@ -8,6 +8,8 @@
 
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
 
+use crate::lifetime_instance::split_binder;
+
 /// The associated type and the trait an `E0576`
 /// ``cannot find associated type `Name` in trait `Trait` `` message names, or `None` for any other
 /// message.
@@ -21,18 +23,11 @@ pub fn unresolved_assoc_type_in_text(text: &str) -> Option<(&str, &str)> {
 /// `for<'b> __Context__: CanBorrow<'b>` for one over every lifetime.
 pub fn names_context_bound_text(text: &str) -> bool {
     text.split('`').skip(1).step_by(2).any(|quoted| {
-        without_binder(quoted)
+        let (_, on_type) = split_binder(quoted);
+        on_type
             .strip_prefix(CGP_IMPL_CONTEXT_PARAM)
             .is_some_and(|rest| rest.starts_with(": "))
     })
-}
-
-/// `bound` without the `for<'a, 'b>` that it starts with, if any.
-fn without_binder(bound: &str) -> &str {
-    let after_binder = bound
-        .strip_prefix("for<")
-        .and_then(|rest| rest.split_once("> "));
-    after_binder.map_or(bound, |(_, rest)| rest)
 }
 
 /// The type and the trait of a ``required for `App` to implement `HasName` `` note, which names a

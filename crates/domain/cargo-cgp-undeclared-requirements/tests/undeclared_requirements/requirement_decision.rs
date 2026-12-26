@@ -327,7 +327,8 @@ fn a_requirement_says_whether_an_import_declares_it() {
 
 // Property: for all messages of an error, `names_requirement_text` holds exactly when the bound
 //   that fails, or one that fails for that reason, is a requirement or a supertrait of one, with
-//   the same arguments and on the context.
+//   the same arguments and on the context. A requirement over every lifetime counts for each.
+// Relies on: the tests of `is_instance_over_lifetimes` in `lifetime_instance.rs`.
 #[test]
 fn a_message_names_a_requirement_by_its_whole_bound() {
     let mut program = shop();
@@ -340,10 +341,14 @@ fn a_message_names_a_requirement_by_its_whole_bound() {
             PROVIDER_IMPL,
             requires("shop::HasMore", "one::HasMore", "?Context"),
         ),
+        (
+            PROVIDER_IMPL,
+            requires("shop::CanBorrow", "for<'b> CanBorrow<'b>", "?Context"),
+        ),
     ];
     program.supertraits = vec![("one::HasMore", "HasBase"), ("HasOther", "HasName")];
     let found = program.classify_undeclared_requirement(HEADER);
-    let requirements = found.expect("two requirements are unmet").requirements;
+    let requirements = found.expect("no requirement is declared").requirements;
     let names = |text: &str| names_requirement_text(text, &requirements);
     for bound in ["TagFor<__Context__, u32>", "one::HasMore", "HasBase"] {
         let unmet = format!("the trait bound `__Context__: {bound}` is not satisfied");
@@ -363,6 +368,14 @@ fn a_message_names_a_requirement_by_its_whole_bound() {
         let behind = format!("required for `__Context__` to implement `{bound}`");
         assert!(!names(&behind), "{behind}");
     }
+    for (binder, path) in [("", "CanBorrow<'static>"), ("for<'c> ", "CanBorrow<'c>")] {
+        let unmet = format!("the trait bound `{binder}__Context__: {path}` is not satisfied");
+        assert!(names(&unmet), "{unmet}");
+        let behind = format!("required for `__Context__` to implement `{binder}{path}`");
+        assert!(names(&behind), "{behind}");
+    }
+    let on_other = "the trait bound `for<'b> Item: CanBorrow<'b>` is not satisfied";
+    assert!(!names(on_other), "{on_other}");
     assert!(!names_requirement_text::<&str>(
         "the trait bound `__Context__: HasBase` is not satisfied",
         &[]

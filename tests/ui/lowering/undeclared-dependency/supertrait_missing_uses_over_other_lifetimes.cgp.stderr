@@ -1,87 +1,39 @@
 error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> CanBorrow<'b>` of the context, but the provider `GreetOnce` does not declare it
-  --> src/main.rs:42:1
+  --> src/main.rs:40:1
    |
-42 | #[cgp_impl(new GreetOnce)]
+40 | #[cgp_impl(new GreetOnce)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(for<'b> CanBorrow<'b>)]`
 
-error[E0277]: the trait bound `__Context__: CanBorrow<'static>` is not satisfied
-  --> src/main.rs:44:5
-   |
-44 |     type Output = Option<Once<Self>>;
-   |     ^^^^^^^^^^^ the trait `CanBorrow<'static>` is not implemented for `__Context__`
-   |
-note: required by a bound in `Once`
-  --> src/main.rs:28:20
-   |
-28 | pub struct Once<T: CanBorrow<'static>>(pub T);
-   |                    ^^^^^^^^^^^^^^^^^^ required by this bound in `Once`
-
 error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> CanBorrow<'b>` of the context, but the provider `GreetAlways<Item>` does not declare it
-  --> src/main.rs:49:1
+  --> src/main.rs:47:1
    |
-49 | #[cgp_impl(new GreetAlways<Item>)]
+47 | #[cgp_impl(new GreetAlways<Item>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(for<'b> CanBorrow<'b>)]`
 
-error[E0277]: the trait bound `for<'c> __Context__: CanBorrow<'c>` is not satisfied
-  --> src/main.rs:51:5
-   |
-51 |     type Output = Option<Always<Self>>;
-   |     ^^^^^^^^^^^ the trait `for<'c> CanBorrow<'c>` is not implemented for `__Context__`
-   |
-note: required by a bound in `Always`
-  --> src/main.rs:30:22
-   |
-30 | pub struct Always<T: for<'c> CanBorrow<'c>>(pub T);
-   |                      ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Always`
-
-error[E0277]: the trait bound `__Context__: CanBorrow<'static>` is not satisfied
-  --> src/main.rs:54:20
-   |
-54 |         let _once: Option<Once<Self>> = None;
-   |                    ^^^^^^^^^^^^^^^^^^ the trait `CanBorrow<'static>` is not implemented for `__Context__`
-   |
-note: required by a bound in `Once`
-  --> src/main.rs:28:20
-   |
-28 | pub struct Once<T: CanBorrow<'static>>(pub T);
-   |                    ^^^^^^^^^^^^^^^^^^ required by this bound in `Once`
-
 error[E0277]: [CGP-E036] the provider trait `Pairer` requires `for<'x, 'y> CanPair<'x, 'y>` of the context, but the provider `JoinWithin` does not declare it
-  --> src/main.rs:64:1
+  --> src/main.rs:62:1
    |
-64 | #[cgp_impl(new JoinWithin)]
+62 | #[cgp_impl(new JoinWithin)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(for<'x, 'y> CanPair<'x, 'y>)]`
 
-error[E0277]: the trait bound `for<'c> __Context__: CanPair<'c, 'static>` is not satisfied
-  --> src/main.rs:67:22
-   |
-67 |         let _paired: Option<Paired<'static, Self>> = None;
-   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `for<'c> CanPair<'c, 'static>` is not implemented for `__Context__`
-   |
-note: required by a bound in `Paired`
-  --> src/main.rs:32:26
-   |
-32 | pub struct Paired<'a, T: for<'c> CanPair<'c, 'a>>(pub &'a u8, pub T);
-   |                          ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Paired`
-
 error[E0277]: [CGP-E036] the provider trait `Failer` requires `for<'b> CanFail<'b>` of the context, but the provider `StopOnError` does not declare it
-  --> src/main.rs:77:1
+  --> src/main.rs:75:1
    |
-77 | #[cgp_impl(new StopOnError)]
+75 | #[cgp_impl(new StopOnError)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(for<'b> CanFail<'b>)]`
 
 error[E0277]: [CGP-E036] the provider trait `Lender` requires `for<'b> CanLend<'b>` of the context, but the provider `OfferNothing` does not declare it
-  --> src/main.rs:90:1
+  --> src/main.rs:88:1
    |
-90 | #[cgp_impl(new OfferNothing)]
+88 | #[cgp_impl(new OfferNothing)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(for<'b> CanLend<'b>)]`

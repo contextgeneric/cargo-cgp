@@ -6,6 +6,7 @@ mod code;
 mod definition_facts;
 mod enclosing_definition;
 mod ill_formed_type_stage;
+mod lifetime_instance;
 mod misspelling_decision;
 mod requirement;
 mod requirement_decision;
@@ -32,6 +33,7 @@ pub use definition_facts::{
 };
 pub use enclosing_definition::{EnclosingDefinition, ImportableType};
 pub use ill_formed_type_stage::IllFormedTypeStage;
+pub use lifetime_instance::is_instance_over_lifetimes;
 pub use misspelling_decision::{ClassifyUseTypeMisspelling, MeantAssociatedType, imports_type};
 pub use requirement::{
     PlanUndeclaredRequirement, Requirement, UndeclaredRequirement, plan_undeclared_requirement,

@@ -2,14 +2,12 @@
 //! Requirements over every lifetime, in providers that need the same trait for other lifetimes too.
 //!
 //! `#[uses(for<'b> CanBorrow<'b>)]` declares the trait for `'static`, for a lifetime of the
-//! provider, and for a `for<'c>` under another name. It also brings along `HasErrorType`, a
-//! supertrait of `CanLend`. rustc reports each need by itself, and none of them needs a second
-//! declaration. `CanLend` holds for each type with `CanBorrow`, and its requirement is reported as
-//! `CanLend` all the same.
+//! provider, and for a `for<'c>` under another name. A declaration of `CanFail` brings along its
+//! supertrait `HasErrorType`. rustc reports each need by itself, and one `[CGP-E036]` for each
+//! provider stands for all of its errors. `CanLend` holds for each type with `CanBorrow`, and its
+//! requirement is reported as `CanLend` all the same.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

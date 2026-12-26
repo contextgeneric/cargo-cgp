@@ -1,0 +1,58 @@
+//! Tests for the comparison of a bound with one over every lifetime, over the compiler's texts.
+
+use cargo_cgp_undeclared_requirements::is_instance_over_lifetimes;
+
+// Property: the postcondition of `is_instance_over_lifetimes`.
+// Concern: an error on a bound that the declaration leaves would be dropped, and nothing else would
+//   name its cause.
+// Handled: a lifetime of the binder stands for one lifetime alone, and every other part is
+//   compared.
+#[test]
+fn a_bound_is_an_instance_by_the_lifetimes_of_the_binder_alone() {
+    let every = "for<'b> C: Borrow<'b>";
+    let twice = "for<'b> C: Pair<'b, 'b>";
+    let two = "for<'x, 'y> C: Pair<'x, 'y>";
+    let beside = "for<'b> C: Pair<'b, 'text>";
+    for (bound, declared, expected) in [
+        (every, every, true),
+        ("for<'c> C: Borrow<'c>", every, true),
+        ("C: Borrow<'static>", every, true),
+        ("C: Borrow<'_>", every, true),
+        ("C: Lend<'b>", every, false),
+        ("D: Borrow<'b>", every, false),
+        ("C: Borrow", every, false),
+        ("C: Pair<'a, 'a>", twice, true),
+        ("C: Pair<'a, 'c>", twice, false),
+        ("C: Pair<'_, '_>", twice, false),
+        (two, twice, false),
+        (twice, two, true),
+        ("for<'c> C: Pair<'c, 'static>", two, true),
+        ("C: Pair<'static, 'text>", beside, true),
+        ("C: Pair<'text, 'static>", beside, false),
+        (every, "C: Borrow<'static>", false),
+        ("C: Borrow<'static>", "C: Borrow<'static>", true),
+        ("C: Tag<&'static u8>", "for<'b> C: Tag<&'b u8>", true),
+        ("C: Tag<&'static u16>", "for<'b> C: Tag<&'b u8>", false),
+        ("C: Tag<&'static mut u8>", "for<'b> C: Tag<&'b u8>", false),
+        ("Borrow<'static>", "for<'b> Borrow<'b>", true),
+        ("C: HasName", "C: HasName", true),
+    ] {
+        let found = is_instance_over_lifetimes(bound, declared);
+        assert_eq!(found, expected, "`{bound}` of `{declared}`");
+    }
+}
+
+// Property: a character of a field's name is no lifetime, so it is compared as it is.
+// Concern: the compiler writes a name as `Chars<'b', …>`, in the quotes of a lifetime's start.
+#[test]
+fn a_character_is_no_lifetime() {
+    let declared = "for<'b> C: Has<Chars<'b', Chars<'_', Nil>>, 'b>";
+    for (bound, expected) in [
+        ("C: Has<Chars<'b', Chars<'_', Nil>>, 'static>", true),
+        ("C: Has<Chars<'c', Chars<'_', Nil>>, 'static>", false),
+        ("C: Has<Chars<'b', Chars<' ', Nil>>, 'static>", false),
+    ] {
+        let found = is_instance_over_lifetimes(bound, declared);
+        assert_eq!(found, expected, "{bound}");
+    }
+}

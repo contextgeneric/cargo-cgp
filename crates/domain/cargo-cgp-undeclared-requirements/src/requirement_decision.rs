@@ -16,7 +16,7 @@ use crate::signals::{ill_formed_type_in_text, required_impl_in_text};
 use crate::{
     BareUses, CanListContextParamImpls, CanListTraitRequirements, CanPrintContextBound,
     CanPrintErrorBounds, ContextParamImpl, ErrorBound, HasDefinitionTypes, ImportableType,
-    TraitRequirement,
+    TraitRequirement, is_instance_over_lifetimes,
 };
 
 /// A provider with the requirements that it does not declare.
@@ -188,16 +188,17 @@ pub fn unmet_requirements(&self, impl_did: DefId, context: Ty) -> Vec<UnmetRequi
 ///
 /// The main message of an error names the bound that fails, and each note above it a bound that
 /// fails for that reason. A missing getter fails at its field, so the getter stands in a note
-/// alone. An error on another bound of the context has no such message, also one on the same trait
-/// with other arguments.
+/// alone. A requirement over every lifetime makes the bound hold for each one of them. An error on
+/// another bound of the context has no such message, also one on the same trait with other
+/// arguments.
 pub fn names_requirement_text<DefId>(text: &str, requirements: &[UnmetRequirement<DefId>]) -> bool {
     let mut declared = requirements.iter().flat_map(|unmet| &unmet.error_bounds);
     if let Some(bound) = unmet_bound_in_text(text) {
-        return declared.any(|declared| declared.bound == bound);
+        return declared.any(|declared| is_instance_over_lifetimes(bound, &declared.bound));
     }
     required_impl_in_text(text).is_some_and(|(for_type, trait_path)| {
         for_type == CGP_IMPL_CONTEXT_PARAM
-            && declared.any(|declared| declared.trait_path == trait_path)
+            && declared.any(|declared| is_instance_over_lifetimes(trait_path, &declared.trait_path))
     })
 }
 

@@ -6,23 +6,11 @@ error[E0277]: [CGP-E036] the provider trait `Viewer` requires `for<'b> HasView<'
    |
    = help: declare it as a dependency with `#[uses(for<'b> HasView<'b>)]`
 
-error[E0277]: the trait bound `__Context__: HasView<'static>` is not satisfied
-  --> src/main.rs:26:1
-   |
-26 | #[cgp_impl(new ViewOnce)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `HasView<'static>` is not implemented for `__Context__`
-
 error: the type `Option<<__Context__ as HasView<'static>>::View>` is not well-formed
   --> src/main.rs:29:20
    |
 29 |         let _view: Option<<Self as HasView<'static>>::View> = None;
    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-error[E0277]: the trait bound `__Context__: HasView<'static>` is not satisfied
-  --> src/main.rs:29:20
-   |
-29 |         let _view: Option<<Self as HasView<'static>>::View> = None;
-   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `HasView<'static>` is not implemented for `__Context__`
 
 error[E0277]: [CGP-E036] the provider trait `Viewer` requires `for<'b> HasView<'b>` of the context, but the provider `ViewAlways` does not declare it
   --> src/main.rs:33:1
@@ -31,15 +19,6 @@ error[E0277]: [CGP-E036] the provider trait `Viewer` requires `for<'b> HasView<'
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(for<'b> HasView<'b>)]`
-
-error[E0277]: the trait bound `for<'c> __Context__: HasView<'c>` is not satisfied
-  --> src/main.rs:36:13
-   |
-36 |         let _view: Option<for<'c> fn(<Self as HasView<'c>>::View)> = None;
-   |             ^^^^^                    ---------------------------     ---- also required here
-   |             |                        |
-   |             |                        also required here
-   |             the trait `for<'c> HasView<'c>` is not implemented for `__Context__`
 
 error: the type `Option<for<'c> fn(<__Context__ as HasView<'c>>::View)>` is not well-formed
   --> src/main.rs:36:20
