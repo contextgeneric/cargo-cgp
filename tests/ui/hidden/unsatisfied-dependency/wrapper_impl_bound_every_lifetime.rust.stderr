@@ -1,29 +1,29 @@
 error[E0277]: the trait bound `Wrapper<App>: Served` is not satisfied
-  --> src/main.rs:52:17
+  --> src/main.rs:50:17
    |
-52 | impl Serves for Wrapper<App> {}
+50 | impl Serves for Wrapper<App> {}
    |                 ^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `Served` is not implemented for `Wrapper<App>`
-  --> src/main.rs:39:1
+  --> src/main.rs:37:1
    |
-39 | pub struct Wrapper<C>(pub C);
+37 | pub struct Wrapper<C>(pub C);
    | ^^^^^^^^^^^^^^^^^^^^^
 help: the trait `Served` is conditionally implemented for `Wrapper<C>`
-  --> src/main.rs:43:1
+  --> src/main.rs:41:1
    |
-43 | / impl<C> Served for Wrapper<C>
-44 | | where
-45 | |     C: for<'a> CanView<'a>,
+41 | / impl<C> Served for Wrapper<C>
+42 | | where
+43 | |     C: for<'a> CanView<'a>,
    | |        ------------------- unsatisfied requirement introduced here: `for<'a> _: CanView<'a>`
-46 | |     for<'a> <C as CanView<'a>>::Out: Send,
+44 | |     for<'a> <C as CanView<'a>>::Out: Send,
    | |______________________________________----^
    |                                        |
    |                                        unsatisfied requirement introduced here: `for<'a> <_ as CanView<'a>>::Out: Send`
 note: required by a bound in `Serves`
-  --> src/main.rs:50:19
+  --> src/main.rs:48:19
    |
-50 | pub trait Serves: Served {}
+48 | pub trait Serves: Served {}
    |                   ^^^^^^ required by this bound in `Serves`
 
 For more information about this error, try `rustc --explain E0277`.

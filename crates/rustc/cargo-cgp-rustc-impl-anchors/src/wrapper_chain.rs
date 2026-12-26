@@ -219,7 +219,8 @@ fn consumer_handoff_causes<'tcx>(
 
 /// The obligations to descend from an unmet ordinary-trait bound: the `where`-clause obligations of
 /// the impl that would satisfy it, with each associated-type bound replaced by its *base* trait ref
-/// (`<App as CanHandleApi<Api>>::Response: Send` → `App: CanHandleApi<Api>`). A projection bound
+/// (`<App as CanHandleApi<Api>>::Response: Send` → `App: CanHandleApi<Api>`), without the lifetimes
+/// that the bound's own `for<'a>` introduces. A projection bound
 /// really rests on the base, and it is concrete even when the projected type itself is not, which
 /// is exactly why the ordinary
 /// [`impl_where_obligations`](cargo_cgp_rustc_solver::impl_where_obligations) (which normalizes,
@@ -252,10 +253,12 @@ fn wrapper_chain_children<'tcx>(
             };
             // An associated-type bound (`<App as CanHandleApi<Api>>::Response: Send`) descends to
             // the projection's base trait (`App: CanHandleApi<Api>`) (what it truly rests on)
-            // rather than the bound itself.
+            // rather than the bound itself. The base leaves the binder of a bound over every
+            // lifetime (`for<'a> <App as CanView<'a>>::Out: Send`), so its lifetimes are erased.
             let child = match tp.self_ty().skip_binder().kind() {
                 ty::Alias(_, alias) if matches!(alias.kind, ty::AliasTyKind::Projection { .. }) => {
-                    ty::Binder::dummy(alias.trait_ref(tcx)).upcast(tcx)
+                    let base = tp.self_ty().rebind(alias.trait_ref(tcx));
+                    ty::Binder::dummy(tcx.instantiate_bound_regions_with_erased(base)).upcast(tcx)
                 }
                 _ => tp,
             };
