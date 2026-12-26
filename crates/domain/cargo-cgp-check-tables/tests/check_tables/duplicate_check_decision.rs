@@ -8,13 +8,14 @@ use cargo_cgp_check_tables::{
 use cargo_cgp_claim::Claim;
 
 use crate::check_tables::check_cx::{
-    CONFLICT, CheckCx, EARLIER, ENTRY, PlacedImpl, hand_check, table_check, unit_check,
+    CONFLICT, CheckCx, EARLIER, ENTRY, PlacedImpl, hand_check, provider_check, table_check,
+    unit_check,
 };
 
 /// A message that names neither the trait nor the type.
 const UNNAMED: NamedConflict<'_> = NamedConflict {
     check_trait: None,
-    context: None,
+    checked: None,
 };
 
 /// A program whose impls at [`CONFLICT`] are `placed`.
@@ -110,6 +111,114 @@ fn a_check_tells_what_it_conflicts_with() {
             panic!("no mistake: {why}");
         };
         assert_eq!(mistake.conflict, expected, "{why}");
+    }
+}
+
+// Property: two checks of a provider at one place conflict by their entries, as the checks of a
+//   context do. Two at different places conflict by their providers: the mistake names the provider
+//   when both name it, and there is none when the providers only overlap.
+// Concern: each mention of a provider has a check for each entry, so a `help` to remove an entry
+//   would be wrong for a provider that is named twice.
+// Handled: the checks of one mention share its place, so another place is another mention.
+#[test]
+fn a_repeated_provider_is_told_from_a_repeated_entry() {
+    let check =
+        |impl_did, provider| provider_check(impl_did, provider, "App", "GreeterComponent", None);
+    let of_provider = Some(Claim::Take(DuplicateCheck {
+        context: "App".to_owned(),
+        entry: "Greet".to_owned(),
+        form: CheckForm::CheckComponents,
+        conflict: CheckConflict::RepeatedProvider,
+    }));
+    let by_hand = || {
+        Some(Claim::Take(DuplicateCheck {
+            context: "App".to_owned(),
+            entry: "GreeterComponent".to_owned(),
+            form: CheckForm::CheckComponents,
+            conflict: CheckConflict::ImplByHand,
+        }))
+    };
+    for (earlier, other, expected, why) in [
+        (
+            vec![],
+            Some(CONFLICT),
+            mistake("App", "GreeterComponent"),
+            "one place",
+        ),
+        (
+            vec![],
+            None,
+            mistake("App", "GreeterComponent"),
+            "no other place",
+        ),
+        (
+            vec![check("earlier", "Greet")],
+            Some(EARLIER),
+            of_provider,
+            "the provider again",
+        ),
+        (
+            vec![check("earlier", "Greet<T>")],
+            Some(EARLIER),
+            None,
+            "another provider",
+        ),
+        (
+            vec![hand_check("by hand", "App", "GreeterComponent")],
+            Some(EARLIER),
+            by_hand(),
+            "an impl by hand",
+        ),
+    ] {
+        let program = CheckCx {
+            earlier,
+            ..program(vec![check("first", "Greet"), check("later", "Greet")])
+        };
+        let claim = program.classify_duplicate_check(CONFLICT, other, UNNAMED);
+        assert_eq!(claim, expected, "{why}");
+    }
+}
+
+// Property: of the checks of one provider at its place, the one whose component and parameters the
+//   message names decides, also where the message writes the context with other arguments.
+// Concern: every entry of the table stands at that place, so the first one would be named for a
+//   conflict of a later one.
+// Handled: the component and the parameters are read apart from the context between them. Where the
+//   message names other parameters than any entry, the component is named alone.
+#[test]
+fn the_entry_of_a_provider_check_is_read_off_the_message() {
+    let check = |impl_did, component, params| {
+        let mut found = provider_check(impl_did, "Show", "App<T>", component, params);
+        found.check.as_mut().expect("a check").times = 1;
+        found
+    };
+    let entries = [
+        check("greeter", "Greeter", None),
+        check("list", "Shower", Some("Vec<T>")),
+        check("byte", "Shower", Some("u8")),
+        check("pair", "Pricer", Some("Pair<Greeter, u8>")),
+    ];
+    for (args, expected) in [
+        ("Greeter, App<u8>, ()", "Greeter"),
+        ("Shower, App<u8>, u8", "Shower: u8"),
+        ("Shower, App<u8>, Vec<u8>", "Shower"),
+        (
+            "Pricer, App<_>, Pair<Greeter, u8>",
+            "Pricer: Pair<Greeter, u8>",
+        ),
+    ] {
+        let message =
+            format!("conflicting implementations of trait `__CheckApp<{args}>` for type `Show`");
+        let mut placed = entries.to_vec();
+        for _ in 0..2 {
+            let conflict = named_conflict_in_text(&message);
+            let claim = program(placed.clone()).classify_duplicate_check(CONFLICT, None, conflict);
+            let Some(Claim::Take(mistake)) = claim else {
+                panic!("no mistake: {args}");
+            };
+            assert_eq!(mistake.entry, expected, "{args}");
+            placed.reverse();
+        }
     }
 }
 

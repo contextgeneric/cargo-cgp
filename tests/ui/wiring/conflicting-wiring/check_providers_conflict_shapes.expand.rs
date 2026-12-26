@@ -1,13 +1,13 @@
 #![feature(prelude_import)]
 //! Tables with `#[check_providers]` whose checks conflict in other ways than one repeated entry.
 //!
-//! The tool leaves each of rustc's `E0119`s. They name the generated check trait, and their carets
-//! are on the table and its attribute. An entry that is listed twice gives one for each provider,
-//! and a provider that is named twice gives one for each entry.
+//! Each mistake has one `[CGP-E015]`. An entry that is listed twice conflicts once for each
+//! provider, and a provider that is named twice once for each entry. The second kind is told by its
+//! two places in the attribute, and its help asks to name the provider once. The overlap in `Kiosk`
+//! names its own entry and not the first of the table. That in `Booth` names the component alone,
+//! since rustc's message has `(u8, u8)`, which no entry writes.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -209,6 +209,15 @@ impl<T> __CheckKiosk<GreeterComponent, Kiosk<T>, ()> for ShowOne {}
 impl<T> __CheckKiosk<ShowerComponent, Kiosk<T>, Vec<T>> for ShowOne {}
 impl<T> __CheckKiosk<ShowerComponent, Kiosk<T>, u16> for ShowOne {}
 impl<T> __CheckKiosk<ShowerComponent, Kiosk<T>, Vec<u8>> for ShowOne {}
+pub struct Booth<T, U>(pub T, pub U);
+trait __CheckBooth<
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+>: IsProviderFor<__Component__, __Context__, __Params__> {}
+impl<T, U> __CheckBooth<ShowerComponent, Booth<T, U>, u16> for ShowOne {}
+impl<T, U> __CheckBooth<ShowerComponent, Booth<T, U>, (T, u8)> for ShowOne {}
+impl<T, U> __CheckBooth<ShowerComponent, Booth<T, U>, (u8, U)> for ShowOne {}
 pub struct Shop;
 trait __CheckShop<
     __Component__,

@@ -319,8 +319,9 @@ fn impl_of(cx: ReaderCx<'_>, trait_name: &str) -> DefId {
     local.expect("the program has an impl of the trait")
 }
 
-// Property: the check of an impl is the one that is found at its entry. An impl of a trait without
-//   `CanUseComponent` among its own supertraits stands for none.
+// Property: the check of an impl is the one that is found at its entry. In a table that checks
+//   providers, it names the provider beside the context. An impl of a trait that is no check trait
+//   by its own supertraits stands for none, and neither does an ordinary impl of a provider.
 // Concern: a trait whose supertrait is a check trait makes the same demand of the context.
 // Handled: only the supertraits that the trait's declaration lists count.
 #[test]
@@ -366,7 +367,21 @@ fn a_check_is_read_off_its_impl() {
             assert_eq!(named.as_deref(), params, "`{name}`");
             assert_eq!(check.form, None, "`{name}`");
         }
-        for name in ["CheckSome", "Above", "DelegateComponent"] {
+        let of_provider = cx.check_impl_of(impl_of(cx, "CheckSome")).expect("a check");
+        let provider = of_provider.provider.expect("the table checks a provider");
+        assert_eq!(cx.print_ty_by_own_name(provider), "ShowSome");
+        assert_eq!(cx.print_ty_by_own_name(of_provider.context), "App");
+        assert_eq!(
+            cx.print_ty_by_own_name(of_provider.component),
+            "ShowerComponent"
+        );
+        let params = of_provider
+            .params
+            .map(|params| cx.print_ty_by_own_name(params));
+        assert_eq!(params.as_deref(), Some("u8"));
+        assert_eq!(of_provider.form, Some(CheckForm::CheckComponents));
+        assert_eq!(of_provider.times, 1);
+        for name in ["Shower", "Above", "DelegateComponent"] {
             assert_eq!(cx.check_impl_of(impl_of(cx, name)), None, "`{name}`");
         }
     });

@@ -35,7 +35,8 @@ pub enum CheckMistake {
 pub struct DuplicateCheck {
     /// The context the table checks.
     pub context: String,
-    /// The entry, in the form of a table, with each type as the compiler prints it.
+    /// What is checked, with each type as the compiler prints it: the entry in the form of a table,
+    /// or the provider for a [`CheckConflict::RepeatedProvider`].
     pub entry: String,
     /// The macro of the table.
     pub form: CheckForm,
@@ -56,6 +57,8 @@ pub enum CheckConflict {
     Overlapping,
     /// An impl of the table's check trait that the program writes itself.
     ImplByHand,
+    /// The check of the same provider, which `#[check_providers]` names more than once.
+    RepeatedProvider,
 }
 
 /// Two check tables in one module generate check traits of the same name, either both derived
@@ -152,6 +155,12 @@ pub fn plan_duplicate_check(mistake: &DuplicateCheck) -> String {
                 "[{DUPLICATE_CHECK}] the check of `{entry}` for `{context}` conflicts with an impl that the program writes"
             );
         }
+        CheckConflict::RepeatedProvider => {
+            return format!(
+                "[{DUPLICATE_CHECK}] `{}` checks the provider `{entry}` more than once for `{context}`",
+                form.macro_name()
+            );
+        }
         CheckConflict::Repeated { times: 0..=2 } => "twice".to_owned(),
         CheckConflict::Repeated { times } => format!("{times} times"),
     };
@@ -180,6 +189,9 @@ pub fn duplicate_check_help(mistake: &DuplicateCheck) -> String {
         }
         (CheckConflict::Overlapping, _) => {
             format!("remove `{entry}`, or the check that it overlaps")
+        }
+        (CheckConflict::RepeatedProvider, _) => {
+            "name each provider once in `#[check_providers(...)]`".to_owned()
         }
         (CheckConflict::ImplByHand, form) => format!(
             "remove that impl, since `{}` writes each impl of its check trait",

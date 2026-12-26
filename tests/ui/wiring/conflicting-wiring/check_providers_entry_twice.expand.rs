@@ -2,12 +2,11 @@
 //! A `#[check_providers]` table that lists one entry twice.
 //!
 //! Its check trait asserts `IsProviderFor` on the provider, and not `CanUseComponent` on the
-//! context. So its impls are not the ones that `[CGP-E015]` recognizes, and rustc's `E0119` stays,
-//! which names the generated `__CheckApp` with both carets on the table and not on the entry.
+//! context. The `[CGP-E015]` names the entry and the context all the same, and not the generated
+//! `__CheckApp`. Both carets stay on the provider in the attribute, where the macro puts every
+//! check of it.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

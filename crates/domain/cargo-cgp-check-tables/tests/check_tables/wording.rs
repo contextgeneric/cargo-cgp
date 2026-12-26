@@ -14,7 +14,7 @@ use cargo_cgp_check_tables::{
 
 // Property: a conflict names the entry as the table wrote it and the context, and says what it is
 //   with. The `help` names two entries only where the table has two, and the attribute where the
-//   table repeats a parameter there.
+//   table repeats a parameter or a provider there.
 #[test]
 fn a_conflict_of_a_check_names_its_kind() {
     let repeated = |times| CheckConflict::Repeated { times };
@@ -69,6 +69,20 @@ fn a_conflict_of_a_check_names_its_kind() {
         assert_eq!(plan_duplicate_check(&mistake), header);
         assert_eq!(duplicate_check_help(&mistake), help);
     }
+    let of_provider = DuplicateCheck {
+        context: "App".to_owned(),
+        entry: "GreetHello".to_owned(),
+        form: checked,
+        conflict: CheckConflict::RepeatedProvider,
+    };
+    assert_eq!(
+        plan_duplicate_check(&of_provider),
+        "[CGP-E015] `check_components!` checks the provider `GreetHello` more than once for `App`"
+    );
+    assert_eq!(
+        duplicate_check_help(&of_provider),
+        "name each provider once in `#[check_providers(...)]`"
+    );
 }
 
 // Property: for all contexts c and check macros m, two tables of m deriving one check trait for

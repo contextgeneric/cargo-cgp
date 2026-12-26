@@ -75,12 +75,27 @@ pub fn table_check(
         check: Some(CheckImpl::<CheckCx> {
             impl_did,
             context,
+            provider: None,
             component,
             params,
             form: Some(CheckForm::CheckComponents),
             times: 2,
         }),
     }
+}
+
+/// The check of `component` on `context` for `provider`, by an impl of the name `impl_did` that a
+/// table with `#[check_providers]` gives.
+pub fn provider_check(
+    impl_did: &'static str,
+    provider: &'static str,
+    context: &'static str,
+    component: &'static str,
+    params: Option<&'static str>,
+) -> PlacedImpl {
+    let mut found = table_check(impl_did, context, component, params);
+    found.check.as_mut().expect("a check").provider = Some(provider);
+    found
 }
 
 /// The check of `component` at the unit parameters on `context`, by an impl of the name `impl_did`
@@ -102,6 +117,7 @@ pub fn unit_check(passing: &[&'static str]) -> CheckCx {
         check: CheckImpl::<CheckCx> {
             impl_did: "the check",
             context: "shop::App",
+            provider: None,
             component: "shop::ShowerComponent",
             params: None,
             form: Some(CheckForm::CheckComponents),

@@ -15,9 +15,13 @@ use cargo_cgp_item_names::{
     DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
 };
 use cargo_cgp_macro_names::invokes_macro;
-use cargo_cgp_rustc_check_impls::{can_use_component_supertrait, check_impls_at};
+use cargo_cgp_rustc_check_impls::{
+    can_use_component_supertrait, check_impls_at, impl_self_ty_span, provider_check_supertrait,
+};
 use cargo_cgp_rustc_components::marker_to_consumer;
-use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait, trait_ref_outside_binder};
+use cargo_cgp_rustc_handle::{
+    HasTcx, RustcFactTypes, byte_range, find_cgp_trait, is_cgp_item, trait_ref_outside_binder,
+};
 use cargo_cgp_rustc_macro_impls::is_from_macro_of_cgp;
 use cargo_cgp_rustc_solver::fresh_impl_ref;
 use cgp::prelude::*;
@@ -48,8 +52,8 @@ impl<'tcx> CheckImplFinder {
     }
 }
 
-/// Reads the check off the supertrait of the impl's trait that [`can_use_component_supertrait`]
-/// finds.
+/// Reads the check off the supertrait of the impl's trait that [`can_use_component_supertrait`] or
+/// [`provider_check_supertrait`] finds.
 #[cgp_impl(new ReadCheckSupertrait)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
@@ -64,36 +68,53 @@ impl<'tcx> CheckImplReader {
             .impl_trait_ref(impl_did)
             .instantiate_identity()
             .skip_norm_wip();
-        let supertrait = can_use_component_supertrait(tcx, trait_ref.def_id)?;
+        let supertrait = can_use_component_supertrait(tcx, trait_ref.def_id)
+            .or_else(|| provider_check_supertrait(tcx, trait_ref.def_id))?;
         let asserted = supertrait.instantiate_supertrait(tcx, ty::Binder::dummy(trait_ref));
         read_check(tcx, impl_did, asserted)
     }
 }
 
 /// The check of the impl `impl_did`, whose trait has the supertrait `asserted`,
-/// `Context: CanUseComponent<Component, Params>`.
+/// `Context: CanUseComponent<Component, Params>` or
+/// `Provider: IsProviderFor<Component, Context, Params>`.
 fn read_check<'tcx>(
     tcx: TyCtxt<'tcx>,
     impl_did: DefId,
     asserted: ty::Clause<'tcx>,
 ) -> Option<CheckImpl<RustcFactTypes<'tcx>>> {
-    let can_use = asserted.as_trait_clause()?.skip_binder().trait_ref;
+    let asserted = asserted.as_trait_clause()?.skip_binder().trait_ref;
+    let args = asserted.args;
+    let (provider, context, params) = if is_cgp_item(
+        tcx,
+        asserted.def_id,
+        IS_PROVIDER_FOR_TRAIT,
+        CGP_COMPONENT_CRATE,
+    ) {
+        (Some(args.type_at(0)), args.type_at(2), args.type_at(3))
+    } else {
+        (None, args.type_at(0), args.type_at(2))
+    };
     let trait_ref = |did| {
         tcx.impl_trait_ref(did)
             .instantiate_identity()
             .skip_norm_wip()
     };
     let checked = trait_ref(impl_did);
-    // A repeated entry gives an equal impl, whose parameters have the same names and places.
-    let repeats = tcx
-        .all_impls(checked.def_id)
-        .filter(|&other| trait_ref(other) == checked && table_macro_of(tcx, other).is_some());
-    // The args are `[Context, Component, Params]`.
-    let params = can_use.args.type_at(2);
+    // A repeated entry gives an equal impl, whose parameters have the same names and places. Each
+    // check of a provider has its place in the attribute, so another place is a repeated provider.
+    // The bytes are compared, since an incremental compilation marks a span with its item.
+    let place = |did| impl_self_ty_span(tcx, did).map(byte_range);
+    let repeats = tcx.all_impls(checked.def_id).filter(|&other| {
+        trait_ref(other) == checked
+            && table_macro_of(tcx, other).is_some()
+            && (provider.is_none() || place(other) == place(impl_did))
+    });
     Some(CheckImpl::<RustcFactTypes<'tcx>> {
         impl_did,
-        context: can_use.self_ty(),
-        component: can_use.args.type_at(1),
+        context,
+        provider,
+        component: args.type_at(1),
         params: (!params.is_unit()).then_some(params),
         form: table_macro_of(tcx, impl_did),
         times: repeats.count(),

@@ -2,7 +2,8 @@
 //! A `#[check_providers]` table that names two providers which some types make equal.
 //!
 //! rustc's `E0119` stays, which names the generated `__CheckApp`. Its two carets end on the two
-//! providers.
+//! providers. The `[CGP-E015]` covers a provider that is named twice and entries that conflict, and
+//! has no wording for this one.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 //!

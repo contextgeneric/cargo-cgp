@@ -1,4 +1,4 @@
-error[E0119]: conflicting implementations of trait `__CheckApp<ShowerComponent, App, u8>` for type `ShowOne`
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `App`
   --> src/main.rs:61:1
    |
 61 | / check_components! {
@@ -8,21 +8,10 @@ error[E0119]: conflicting implementations of trait `__CheckApp<ShowerComponent, 
    | |_____________________________first implementation here
    |                               conflicting implementation for `ShowOne`
    |
+   = help: remove one of the two `ShowerComponent: u8` entries
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0119]: conflicting implementations of trait `__CheckApp<ShowerComponent, App, u8>` for type `ShowTwo`
-  --> src/main.rs:61:1
-   |
-61 | / check_components! {
-62 | |     #[check_providers(ShowOne, ShowTwo)]
-   | |                                      ^
-   | |                                      |
-   | |______________________________________first implementation here
-   |                                        conflicting implementation for `ShowTwo`
-   |
-   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0119]: conflicting implementations of trait `__CheckMall<GreeterComponent, Mall, ()>` for type `ShowOne`
+error[E0119]: [CGP-E015] `check_components!` checks the provider `ShowOne` more than once for `Mall`
   --> src/main.rs:73:1
    |
 73 | // check_components! {
@@ -31,20 +20,10 @@ error[E0119]: conflicting implementations of trait `__CheckMall<GreeterComponent
    | |______________________________|
    |                                first implementation here
    |
+   = help: name each provider once in `#[check_providers(...)]`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0119]: conflicting implementations of trait `__CheckMall<ShowerComponent, Mall, u8>` for type `ShowOne`
-  --> src/main.rs:73:1
-   |
-73 | // check_components! {
-74 | ||     #[check_providers(ShowOne, ShowOne)]
-   | ||_____________________________-________^ conflicting implementation for `ShowOne`
-   | |______________________________|
-   |                                first implementation here
-   |
-   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0119]: conflicting implementations of trait `__CheckKiosk<ShowerComponent, Kiosk<u8>, Vec<u8>>` for type `ShowOne`
+error[E0119]: [CGP-E015] the check of `ShowerComponent: Vec<u8>` for `Kiosk<T>` overlaps another one
   --> src/main.rs:84:1
    |
 84 | / check_components! {
@@ -54,18 +33,33 @@ error[E0119]: conflicting implementations of trait `__CheckKiosk<ShowerComponent
    | |_____________________________first implementation here
    |                               conflicting implementation for `ShowOne`
    |
+   = help: remove `ShowerComponent: Vec<u8>`, or the check that it overlaps
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0119]: conflicting implementations of trait `__CheckShop<GreeterComponent, Shop, ()>` for type `ShowOne`
-   --> src/main.rs:96:1
+error[E0119]: [CGP-E015] the check of `ShowerComponent` for `Booth<T, U>` overlaps another one
+  --> src/main.rs:97:1
+   |
+97 | / check_components! {
+98 | |     #[check_providers(ShowOne)]
+   | |                             ^
+   | |                             |
+   | |_____________________________first implementation here
+   |                               conflicting implementation for `ShowOne`
+   |
+   = help: remove `ShowerComponent`, or the check that it overlaps
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] the check of `GreeterComponent` for `Shop` conflicts with an impl that the program writes
+   --> src/main.rs:108:1
     |
- 96 | / check_components! {
- 97 | |     #[check_providers(ShowOne)]
+108 | / check_components! {
+109 | |     #[check_providers(ShowOne)]
     | |_____________________________^ conflicting implementation for `ShowOne`
 ...
-104 |   impl __CheckShop<GreeterComponent, Shop, ()> for ShowOne {}
+116 |   impl __CheckShop<GreeterComponent, Shop, ()> for ShowOne {}
     |   -------------------------------------------------------- first implementation here
     |
+    = help: remove that impl, since `check_components!` writes each impl of its check trait
     = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0119`.

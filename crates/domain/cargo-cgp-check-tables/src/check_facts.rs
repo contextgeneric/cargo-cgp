@@ -11,14 +11,17 @@ use crate::CheckForm;
 pub mod check_impl_types {
     use super::{CheckForm, HasDefIdType, HasTyType};
 
-    /// An impl of a check trait, which has `CanUseComponent` as a supertrait. The compiler accepts
-    /// the impl only when the context can use the component.
+    /// An impl of a check trait, which has `CanUseComponent` as a supertrait, or `IsProviderFor`
+    /// for a table with `#[check_providers]`. The compiler accepts the impl only when the context
+    /// can use the component, or when the provider provides it for the context.
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub struct CheckImpl {
         /// The impl.
         pub impl_did: DefId,
         /// The context that the entry checks.
         pub context: Ty,
+        /// The provider that the entry checks, in a table with `#[check_providers]`.
+        pub provider: Option<Ty>,
         /// The key of the component that the entry checks.
         pub component: Ty,
         /// The parameters that the entry checks the component at, a tuple for several. `None` at
@@ -32,6 +35,8 @@ pub mod check_impl_types {
         /// How many impls of the check trait are for the same types and come from a check macro of
         /// CGP's, this one included when it does. So it is one for an entry that is listed once,
         /// and each repeat gives one more. An impl that the program writes by hand does not count.
+        /// For a check of a provider, only the impls for the same mention of the provider count, so
+        /// a repeat of the provider in `#[check_providers]` gives none.
         pub times: usize,
     }
 }
@@ -100,9 +105,11 @@ pub trait CanReadCheckMacro {
 #[cgp_component(CheckImplReader)]
 #[use_type(HasDefIdType.DefId, HasCheckImplType.CheckImpl)]
 pub trait CanReadCheckImpl {
-    /// The check that the trait impl `impl_did` stands for, or `None` when `CanUseComponent` is not
-    /// among the supertraits that the declaration of its trait lists. A table with
-    /// `#[check_providers]` gives such a trait, so its impls stand for no check of a context.
+    /// The check that the trait impl `impl_did` stands for, or `None` when its trait is no check
+    /// trait. The declaration of a check trait lists `CanUseComponent` among its supertraits, or
+    /// `IsProviderFor` over a parameter of its own for the component, as a table with
+    /// `#[check_providers]` gives it. A component's provider trait names its component there, so an
+    /// ordinary impl of a provider is no check.
     ///
     /// A trait of the program's own can list `CanUseComponent` more than once. The check is then of
     /// the component that comes first.
