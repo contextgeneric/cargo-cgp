@@ -1,0 +1,9 @@
+error[E0275]: [CGP-E021] the wiring for the consumer trait `CanGreet` on context `App` never resolves, because each step requires it for a larger type (`Repeat<()>`, …)
+  --> src/main.rs:37:9
+   |
+37 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = help: wire the component to a provider whose requirements do not grow with each step
+
+For more information about this error, try `rustc --explain E0275`.
