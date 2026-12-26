@@ -1206,7 +1206,6 @@ dependencies = [
  "cargo-cgp-providers",
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-handle",
- "cargo-cgp-rustc-impls",
  "cargo-cgp-rustc-import-paths",
  "cargo-cgp-rustc-render",
  "cargo-cgp-rustc-solver",

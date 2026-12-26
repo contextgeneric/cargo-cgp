@@ -3,27 +3,25 @@
 
 use cargo_cgp_providers::{
     CanFindOtherArguments as _, CanNameTrait as _, CanReadUnmetLookup as _,
-    CanRecognizeBlanketDeadEnd as _, ProviderForOtherArguments, UnmetLookup,
+    ProviderForOtherArguments, UnmetLookup,
 };
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_testing::bound_on;
+use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
-use rustc_middle::ty::{self, Ty};
 
-use crate::rustc_providers::support::{ReaderCx, trait_named, with_subject};
+use crate::rustc_providers::support::{trait_named, with_subject};
 
 /// A component with a parameter, and its providers: `ShowText` has two impls, both for `App`,
-/// `ShowEach` one for each context with another value, `ShowList` and `Dispatch` one for `App`,
-/// `ShowAll` one for every context and value, and `Table` none. `ShowOwn` has one for the value
-/// that `App` names, `ShowBeside` for any type beside the one that it names, and `ShowOfContext`
-/// for the one that its context names. `Plain` is an ordinary trait.
-const SHOP: &str = "use std::marker::PhantomData;\n\
-                    #[cgp_component(Shower)]\n\
+/// `ShowEach` one for each context with another value, `ShowList` one for `App`, `ShowAll` one for
+/// every context and value, and `Table` none. `ShowOwn` has one for the value that `App` names,
+/// `ShowBeside` for any type beside the one that it names, and `ShowOfContext` for the one that its
+/// context names. `Plain` is an ordinary trait.
+const SHOP: &str = "#[cgp_component(Shower)]\n\
                     pub trait CanShow<Value> { fn show(&self, value: Value); }\n\
                     pub struct App;\n\
                     pub struct Other;\n\
                     pub struct Table;\n\
-                    pub struct Dispatch<T>(pub PhantomData<T>);\n\
                     #[cgp_impl(new ShowText)]\n\
                     impl Shower<String> for App { fn show(&self, _value: String) {} }\n\
                     #[cgp_impl(ShowText)]\n\
@@ -36,8 +34,6 @@ const SHOP: &str = "use std::marker::PhantomData;\n\
                     impl Shower<Product![String, u8]> for App {\n\
                         fn show(&self, _value: Product![String, u8]) {}\n\
                     }\n\
-                    #[cgp_impl(Dispatch<T>)]\n\
-                    impl<T> Shower<String> for App { fn show(&self, _value: String) {} }\n\
                     pub trait HasValue { type Value; }\n\
                     impl HasValue for App { type Value = String; }\n\
                     #[cgp_impl(new ShowOwn)]\n\
@@ -57,61 +53,12 @@ const SHOP: &str = "use std::marker::PhantomData;\n\
                     #[cgp_impl(new ShowAll)]\n\
                     impl<Value> Shower<Value> { fn show(&self, _value: Value) {} }";
 
-/// Run `check` with the types that `types` lists, as a source writes them, and with the obligation
-/// `provider: Shower<context, value>` of the last three.
-fn with_parent(
-    types: &str,
-    check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, &[Ty<'tcx>], ty::TraitRef<'tcx>) + Send,
-) {
-    with_subject(SHOP, &format!("Subject = ({types})"), |cx, tuple, _| {
-        let types: Vec<_> = tuple.tuple_fields().iter().collect();
-        let shower = trait_named(cx.tcx, "Shower");
-        let parent = ty::TraitRef::new(cx.tcx, shower, types[types.len() - 3..].iter().copied());
-        check(cx, &types, parent);
-    });
-}
-
-/// Check whether a lookup on `owner` under `parent`, the types of an obligation as [`with_parent`]
-/// takes them, is a blanket dead-end.
-fn check_dead_end(owner: &str, parent: &str, expected: bool) {
-    with_parent(&format!("{owner}, {parent}"), |cx, types, parent_ref| {
-        assert_eq!(
-            cx.is_blanket_dead_end(types[0], parent_ref),
-            expected,
-            "`{owner}` under `{parent}`"
-        );
-    });
-}
-
-// Property: a lookup is a blanket dead-end exactly when the obligation above it is on its owner and
-//   the owner has an impl of the trait of its own, whatever arguments that impl takes.
-#[test]
-fn a_dead_end_is_a_provider_with_an_impl_of_its_own() {
-    check_dead_end("ShowText", "ShowText, Other, u8", true);
-    check_dead_end("ShowText", "ShowText, App, String", true);
-    check_dead_end("Table", "Table, App, String", false);
-    check_dead_end("ShowText", "Dispatch<ShowText>, App, String", false);
-}
-
-// Concern: the owner of a lookup comes with its lifetimes erased, and the obligation above it may
-//   keep its own.
-// Handled: the question erases the obligation's before it compares.
-#[test]
-fn a_lifetime_of_the_obligation_does_not_hide_the_owner() {
-    let owner = "Dispatch<&'static u8>";
-    with_parent(
-        &format!("{owner}, {owner}, App, u8"),
-        |cx, types, parent| {
-            let erased = cx.tcx.erase_and_anonymize_regions(types[0]);
-            assert_ne!(erased, types[0], "the obligation keeps a lifetime");
-            assert!(cx.is_blanket_dead_end(erased, parent));
-        },
-    );
-}
-
-/// Check the cause that the compiler's context finds for `parent`, as [`with_parent`] takes it.
+/// Check the cause that the compiler's context finds for the obligation
+/// `provider: Shower<context, value>` over the three types of `parent`, as a source writes them.
 fn check_other_arguments(parent: &str, expected: Option<ProviderForOtherArguments>) {
-    with_parent(parent, |cx, _, parent_ref| {
+    with_subject(SHOP, &format!("Subject = ({parent})"), |cx, types, _| {
+        let shower = trait_named(cx.tcx, "Shower");
+        let parent_ref = ty::TraitRef::new(cx.tcx, shower, types.tuple_fields().iter());
         assert_eq!(
             with_forced_trimmed_paths!(cx.provider_for_other_arguments(parent_ref)),
             expected,

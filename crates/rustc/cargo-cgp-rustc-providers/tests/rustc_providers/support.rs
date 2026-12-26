@@ -7,11 +7,11 @@ use cargo_cgp_facts::{
     WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
-    AdapterReaderComponent, BlanketDeadEndRecognizerComponent, CoreProviderReaderComponent,
-    ImplMatcherComponent, JudgeEachArgument, KeyMatcherComponent, OtherArgumentsFinderComponent,
-    ProvidedTraitFinderComponent, ProviderForImplFinderComponent,
-    ProviderRequirementReaderComponent, ProviderSlotReaderComponent, SlotCheckerComponent,
-    TraitNamerComponent, UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
+    AdapterReaderComponent, CoreProviderReaderComponent, ImplMatcherComponent, JudgeEachArgument,
+    KeyMatcherComponent, OtherArgumentsFinderComponent, ProvidedTraitFinderComponent,
+    ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
+    ProviderSlotReaderComponent, SlotCheckerComponent, TraitNamerComponent,
+    UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_components::{
     ReadProviderBlanket, ReadProviderGenerics, SearchConsumerBlankets,
@@ -20,8 +20,7 @@ use cargo_cgp_rustc_handle::NameItemByDefId;
 use cargo_cgp_rustc_providers::{
     AskWithProvider, CompareKeyDefinitions, MatchOneArgument, NameTraitOfObligation,
     ReadAdaptingImpls, ReadDelegateBound, ReadIsProviderFor, ReadKnownObligation,
-    ReadUnexpandedImpl, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, SearchEveryTrait,
-    SearchProviderForImpls,
+    ReadUnexpandedImpl, RecognizeByDefinition, SearchEveryTrait, SearchProviderForImpls,
 };
 use cargo_cgp_rustc_render::RenderTyWithMacros;
 pub use cargo_cgp_rustc_testing::trait_named;
@@ -44,7 +43,6 @@ delegate_components! {
         TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         AdapterReaderComponent: ReadAdaptingImpls,
-        BlanketDeadEndRecognizerComponent: RecognizeDeadEndByOwnImpl,
         ComponentKeyReaderComponent: ReadProviderBlanket,
         ComponentParamsReaderComponent: ReadProviderGenerics,
         ConsumerTraitFinderComponent: SearchConsumerBlankets,

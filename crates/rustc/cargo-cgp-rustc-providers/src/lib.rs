@@ -27,6 +27,4 @@ pub use hand_wiring::{
 pub use known::{ReadKnownObligation, known_obligation};
 pub use other_arguments::MatchOneArgument;
 pub use provided_components::SearchEveryTrait;
-pub use reportable::{
-    NameTraitOfObligation, ReadDelegateBound, RecognizeDeadEndByOwnImpl, is_blanket_dead_end,
-};
+pub use reportable::{NameTraitOfObligation, ReadDelegateBound};

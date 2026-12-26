@@ -14,8 +14,7 @@ use cargo_cgp_facts::{
     WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
-    AdapterReader, AdapterReaderComponent, BlanketDeadEndRecognizer,
-    BlanketDeadEndRecognizerComponent, CoreProvider, CoreProviderReader,
+    AdapterReader, AdapterReaderComponent, CoreProvider, CoreProviderReader,
     CoreProviderReaderComponent, HasProviderSlotType, HasUnmetLookupType, ImplMatcher,
     ImplMatcherComponent, JudgeEachArgument, KeyMatcher, KeyMatcherComponent, NotAProvider,
     OtherArgumentsFinderComponent, ProvidedTraitFinder, ProvidedTraitFinderComponent,
@@ -474,14 +473,6 @@ impl BoundPartsReader {
 }
 
 #[cgp_impl(AnswerFromLists)]
-#[use_type(HasTyType.{Ty = TestTy}, HasTraitRefType.{TraitRef = TestBound})]
-impl BlanketDeadEndRecognizer for TestFactCx {
-    fn is_blanket_dead_end(&self, owner: Ty, parent: TraitRef) -> bool {
-        parent.ty == owner && self.has_impl(owner, parent.trait_name)
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
 #[use_type(
     HasDefIdType.{DefId = &'static str},
     HasTyType.{Ty = TestTy},
@@ -540,7 +531,6 @@ delegate_components! {
             ConsumerTraitFinderComponent,
             OwnerImplFinderComponent,
             BoundPartsReaderComponent,
-            BlanketDeadEndRecognizerComponent,
             UnmetLookupReaderComponent,
             TraitNamerComponent,
             KeyDescriberComponent,

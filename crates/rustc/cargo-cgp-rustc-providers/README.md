@@ -53,9 +53,9 @@ with_subject(program, "Subject = (UseDispatch, u8)", |tcx, types, _| {
 
 The other providers find the types that adapt a provider to a component, the components that a type
 does provide, and the arguments that its impls take. They also read what is known of a requirement,
-whether a table was wired by an impl that the program wrote, and whether an unmet lookup in a table
-is a cause or only a wrong turn of the search. Whether another type would serve in a provider's
-place is a question to the trait solver.
+whether a table was wired by an impl that the program wrote, and which key of which table an unmet
+lookup asks for. Whether another type would serve in a provider's place is a question to the trait
+solver.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

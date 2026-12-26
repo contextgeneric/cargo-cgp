@@ -17,7 +17,6 @@ cargo-cgp-facts = { workspace = true }
 cargo-cgp-item-names = { workspace = true }
 cargo-cgp-providers = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
-cargo-cgp-rustc-impls = { workspace = true }
 cargo-cgp-rustc-import-paths = { workspace = true }
 cargo-cgp-rustc-render = { workspace = true }
 cargo-cgp-rustc-solver = { workspace = true }

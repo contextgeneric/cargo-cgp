@@ -53,19 +53,6 @@ pub trait CanNameTrait {
     fn trait_name(&self, obligation: TraitRef) -> String;
 }
 
-/// Recognizing a lookup that the compiler tried only because a provider's own impl did not match.
-#[cgp_component(BlanketDeadEndRecognizer)]
-#[use_type(HasTyType.Ty, HasTraitRefType.TraitRef)]
-pub trait CanRecognizeBlanketDeadEnd {
-    /// Whether `parent`, the obligation above a lookup on `owner`, is on `owner` itself, and
-    /// `owner` has an impl of `parent`'s trait of its own. The lookup then comes from the blanket
-    /// impl that forwards a provider trait to a table, which the compiler tried because the
-    /// provider's own impl does not match `parent`.
-    ///
-    /// Precondition: the lifetimes of `owner` are erased.
-    fn is_blanket_dead_end(&self, owner: Ty, parent: TraitRef) -> bool;
-}
-
 /// Finding the arguments for which a provider implements its trait, when they are not the wanted
 /// ones.
 #[cgp_component(OtherArgumentsFinder)]
