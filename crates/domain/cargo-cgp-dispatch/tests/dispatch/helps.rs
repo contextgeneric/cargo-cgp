@@ -85,3 +85,43 @@ fn local_payloads_of_two_enums_get_a_help_each() {
         ]
     );
 }
+
+// Property: the payload struct for a foreign type is one that the program can write. It has the
+//   name of the variant, and a longer one where the payload names a type like the variant. For a
+//   payload that is printed without its lifetime, the `help` writes no struct (the error-code
+//   catalog's `CGP-E130`).
+#[test]
+fn a_foreign_payload_gets_a_struct_that_can_hold_it() {
+    let help = |payload: &str, variant: &str| {
+        let leaf = payload_without_trait(payload, variant, Some("Shape"), false);
+        fix_help_messages(&[app_cause(leaf)]).join("\n")
+    };
+    for (payload, variant, name) in [
+        ("String", "Named", "Named"),
+        ("String", "String", "StringPayload"),
+        ("Vec<Line>", "Line", "LinePayload"),
+        ("Vec<Lines>", "Line", "Line"),
+        ("Vec<line_Line>", "Line", "Line"),
+        ("std::rc::Rc<u8>", "Rc", "RcPayload"),
+        ("Box<dyn for<'a> Fn(&'a str)>", "Run", "Run"),
+    ] {
+        assert_eq!(
+            help(payload, variant),
+            format!(
+                "hold `{payload}` in a payload struct, as `{variant}({name})` with \
+                 `pub struct {name}(pub {payload});`, and implement `HasArea` for `{name}`; an \
+                 impl for `{payload}` conflicts with the macro's blanket impl"
+            )
+        );
+    }
+    for payload in ["&str", "&mut String", "Cow<'_, str>", "Vec<&u8>"] {
+        assert_eq!(
+            help(payload, "Label"),
+            format!(
+                "hold `{payload}` in a payload struct that the variant `Label` takes in its \
+                 place, and implement `HasArea` for that struct; an impl for `{payload}` \
+                 conflicts with the macro's blanket impl"
+            )
+        );
+    }
+}

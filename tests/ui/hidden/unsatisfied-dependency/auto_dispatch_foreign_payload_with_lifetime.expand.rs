@@ -2,11 +2,10 @@
 //! `#[cgp_auto_dispatch]` payloads of foreign types that hold a lifetime.
 //!
 //! The variants hold a `&'static str` and a `Cow<'static, str>`, which do not implement `HasArea`.
-//! The `help` writes a payload struct for each without the lifetime, as
-//! `pub struct Label(pub &str);`, which does not compile.
+//! The tool prints both types without their lifetime, and a struct cannot have a field of such a
+//! type. The `help` for each therefore asks for a payload struct without writing it.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

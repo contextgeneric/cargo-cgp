@@ -1,14 +1,13 @@
 //! `#[cgp_auto_dispatch]` payloads of foreign types that name their variants.
 //!
 //! The variant `String` holds a `String`, and `Line` a `Vec<Line>`. Neither payload implements
-//! `HasArea`, and an impl for either conflicts with the macro's blanket impl. The `help` names each
-//! payload struct after its variant, so `pub struct String(pub String);` holds itself and does not
-//! compile.
+//! `HasArea`, and an impl for either conflicts with the macro's blanket impl. A payload struct with
+//! the name of its variant would hold itself here, so the `help` names them `StringPayload` and
+//! `LinePayload`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E003 CGP-E104 CGP-E105 CGP-E130
 
 use cgp::prelude::*;

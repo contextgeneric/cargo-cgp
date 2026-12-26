@@ -1,7 +1,7 @@
 error[E0599]: [CGP-E003] the payloads `&str` and `Cow<'_, str>` do not implement `HasArea`
-  --> src/main.rs:38:35
+  --> src/main.rs:37:35
    |
-38 |     let _ = Shape::Circle(Circle).area();
+37 |     let _ = Shape::Circle(Circle).area();
    |                                   ^^^^
    |
    = note: root causes:
@@ -13,7 +13,7 @@ error[E0599]: [CGP-E003] the payloads `&str` and `Cow<'_, str>` do not implement
              │ └─ [CGP-E130] the payload `&str` of the variant `Label` does not implement `HasArea`
              └─ [CGP-E105] the dispatch of `area` to the variant `Note`
                └─ [CGP-E130] the payload `Cow<'_, str>` of the variant `Note` does not implement `HasArea`
-   = help: hold `&str` in a payload struct, as `Label(Label)` with `pub struct Label(pub &str);`, and implement `HasArea` for `Label`; an impl for `&str` conflicts with the macro's blanket impl
-   = help: hold `Cow<'_, str>` in a payload struct, as `Note(Note)` with `pub struct Note(pub Cow<'_, str>);`, and implement `HasArea` for `Note`; an impl for `Cow<'_, str>` conflicts with the macro's blanket impl
+   = help: hold `&str` in a payload struct that the variant `Label` takes in its place, and implement `HasArea` for that struct; an impl for `&str` conflicts with the macro's blanket impl
+   = help: hold `Cow<'_, str>` in a payload struct that the variant `Note` takes in its place, and implement `HasArea` for that struct; an impl for `Cow<'_, str>` conflicts with the macro's blanket impl
 
 For more information about this error, try `rustc --explain E0599`.
