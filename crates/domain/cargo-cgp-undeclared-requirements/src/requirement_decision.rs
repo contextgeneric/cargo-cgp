@@ -4,9 +4,9 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
-    CanCheckHoldsUnder, CanNameItem, CanPrintTyByOwnName, CanReadByteRange, CanReadComponentKey,
-    CanReadImplHeader, CanRecognizeParam, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType,
-    ImplHeader,
+    CanCheckHoldsUnder, CanNameInScope, CanNameItem, CanPrintTyByOwnName, CanReadByteRange,
+    CanReadComponentKey, CanReadImplHeader, CanRecognizeParam, HasDefIdType, HasImplHeaderType,
+    HasSpanType, HasTyType, ImplHeader,
 };
 use cgp::prelude::*;
 
@@ -18,7 +18,8 @@ use crate::{
 /// A provider with the requirements that it does not declare.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DetectedUndeclaredRequirement<DefId> {
-    /// The name of the provider trait.
+    /// The name of the provider trait, as the module of the impl has it, or else as its declaration
+    /// does.
     pub provider_trait: String,
     /// The provider, with its arguments.
     pub provider: String,
@@ -35,7 +36,8 @@ pub struct DetectedUndeclaredRequirement<DefId> {
 pub struct UnmetRequirement<DefId> {
     /// The required trait.
     pub trait_did: DefId,
-    /// The trait with its arguments, as a bound writes it.
+    /// The trait with its arguments, as a bound writes it, by the name that the module of the impl
+    /// has for it, or else by its public one.
     pub bound: String,
     /// The name of the abstract type that the trait declares, when `#[use_type]` can import it.
     pub type_name: Option<String>,
@@ -56,6 +58,7 @@ pub struct UnmetRequirement<DefId> {
     CanReadComponentKey,
     CanRecognizeParam,
     UnmetRequirements,
+    CanNameInScope,
     CanNameItem,
     CanPrintTyByOwnName
 )]
@@ -90,7 +93,9 @@ pub fn classify_undeclared_requirement(
         return None;
     }
     Some(DetectedUndeclaredRequirement {
-        provider_trait: self.item_name(header.trait_did),
+        provider_trait: self
+            .name_in_scope(header.trait_did, provider.impl_did)
+            .unwrap_or_else(|| self.item_name(header.trait_did)),
         provider: self.print_ty_by_own_name(header.self_type),
         impl_did: provider.impl_did,
         impl_range: provider.range,
@@ -106,6 +111,7 @@ pub fn classify_undeclared_requirement(
     CanListTraitRequirements,
     CanCheckHoldsUnder,
     CanPrintContextBound,
+    CanNameInScope,
     ImportableType
 )]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty, HasDefinitionTypes.{open TraitRequirement})]
@@ -116,10 +122,13 @@ pub fn unmet_requirements(&self, impl_did: DefId, context: Ty) -> Vec<UnmetRequi
         .filter(|required| {
             required.bounded == context && !self.holds_under(required.obligation, impl_did)
         })
-        .map(|required| UnmetRequirement {
-            trait_did: required.trait_did,
-            bound: self.print_context_bound(required.obligation, context),
-            type_name: self.importable_type(required.trait_did),
+        .map(|required| {
+            let name = self.name_in_scope(required.trait_did, impl_did);
+            UnmetRequirement {
+                trait_did: required.trait_did,
+                bound: self.print_context_bound(required.obligation, context, name.as_deref()),
+                type_name: self.importable_type(required.trait_did),
+            }
         })
         .collect()
 }

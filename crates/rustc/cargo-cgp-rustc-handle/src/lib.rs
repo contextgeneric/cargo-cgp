@@ -22,6 +22,7 @@ mod param;
 mod source_text;
 mod tcx;
 mod trait_params;
+mod trait_path;
 
 pub use bound::{BindBound, ReadBoundParts, ReadContextArgument};
 pub use byte_range::{ReadRangeOfSpan, byte_range, same_range};
@@ -38,3 +39,4 @@ pub use param::{NameParamByKind, RecognizeParamByKind};
 pub use source_text::ReadSourceMap;
 pub use tcx::HasTcx;
 pub use trait_params::ReadTraitGenerics;
+pub use trait_path::trait_path_named;

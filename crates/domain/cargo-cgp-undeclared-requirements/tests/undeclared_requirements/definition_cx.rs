@@ -257,8 +257,15 @@ impl HoldsUnderChecker {
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasObligationType.{Obligation = Bound}, HasTyType.{Ty = &'static str})]
 impl ContextBoundPrinter {
-    fn print_context_bound(&self, obligation: Obligation, context: Ty) -> String {
-        obligation.0.replace(context, "Self")
+    fn print_context_bound(
+        &self,
+        obligation: Obligation,
+        context: Ty,
+        name: Option<&str>,
+    ) -> String {
+        let bound = obligation.0.replace(context, "Self");
+        let arguments = bound.find('<').map_or("", |start| &bound[start..]);
+        name.map_or(bound.clone(), |name| format!("{name}{arguments}"))
     }
 }
 

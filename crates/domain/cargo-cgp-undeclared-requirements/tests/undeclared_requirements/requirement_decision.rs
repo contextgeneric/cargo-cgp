@@ -131,6 +131,30 @@ fn only_an_unmet_bound_on_the_context_is_a_requirement() {
     assert_eq!(all_declared.classify_undeclared_requirement(HEADER), None);
 }
 
+// Property: the provider trait and each requirement have the name that the module around the impl
+//   has for the trait, with the arguments of the bound, and any other name where it has none.
+#[test]
+fn a_requirement_has_the_name_that_the_module_gives_it() {
+    let mut program = shop();
+    let compares = requires("shop::CanCompare", "CanCompare<?Context>", "?Context");
+    program.required = vec![(PROVIDER_IMPL, compares), program.required[1]];
+    program.module_names = vec![
+        (PROVIDER_IMPL, "shop::Greeter", "GreetProvider"),
+        (PROVIDER_IMPL, "shop::CanCompare", "Compares"),
+        ("another impl", "cgp::HasErrorType", "FailsWith"),
+    ];
+    let found = program.classify_undeclared_requirement(HEADER);
+    let found = found.expect("two requirements are unmet");
+    assert_eq!(found.provider_trait, "GreetProvider");
+    assert_eq!(
+        found.requirements,
+        [
+            unmet("shop::CanCompare", "Compares<Self>", None),
+            unmet("cgp::HasErrorType", "HasErrorType", Some("Error")),
+        ]
+    );
+}
+
 // Property: the message names the provider with its arguments and each bound with the context as
 //   `Self`. A bound has a type to import exactly when its trait is an abstract type's without a
 //   parameter of its own.

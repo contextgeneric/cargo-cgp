@@ -40,6 +40,7 @@ resolving names, when the question itself could make it panic. The other provide
 handle knows at once: the name and the place of a definition, the name of a type, the bytes and the
 text of a place in the source, the parameters of a trait, and the parts of a bound. `trait_name`
 writes a trait as a message does, with its module where another item has the same name.
+`trait_path_named` writes one with its arguments, as a bound does, by a name of the caller's choice.
 `RustcFactTypes` stands for the compiler's types where a function has the handle and no context.
 `trait_ref_outside_binder` takes a bound such as `for<'a> App: CanRead<'a>` out of its `for<'a>`,
 without the lifetime, since the solver panics on one that has left it.

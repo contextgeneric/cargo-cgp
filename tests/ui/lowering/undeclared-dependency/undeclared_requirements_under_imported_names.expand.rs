@@ -3,12 +3,10 @@
 //! other names than their declarations'.
 //!
 //! `GreetNothing` declares neither requirement, and `TakeNothing` writes a bare `Item` that
-//! `HasItemType` declares. The first provider trait has another name as well. The help has to write
-//! the names that the module has, since `HasTag` and `HasItemType` are not in scope.
+//! `HasItemType` declares. The messages write each trait, the first provider trait included, by the
+//! name that the module has, so `#[uses(Tagged<u8>)]` and `#[use_type(Items.Item)]` compile there.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -29,8 +29,11 @@ fn bounds_on<'tcx>(cx: ReaderCx<'tcx>, impl_did: DefId, bounded: Ty<'tcx>) -> Ve
     let requirements = cx.trait_requirements(impl_did).into_iter();
     let on_type = requirements.filter(|found| found.bounded == bounded);
     let printed = on_type.map(|found| {
-        let bound = cx.print_context_bound(found.obligation, context);
-        assert!(bound.starts_with(&cx.item_name(found.trait_did)));
+        let bound = cx.print_context_bound(found.obligation, context, None);
+        let own = cx.item_name(found.trait_did);
+        assert!(bound.starts_with(&own));
+        let renamed = cx.print_context_bound(found.obligation, context, Some("Renamed"));
+        assert_eq!(renamed, bound.replacen(&own, "Renamed", 1));
         bound
     });
     printed.collect()

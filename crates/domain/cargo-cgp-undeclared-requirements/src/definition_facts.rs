@@ -80,12 +80,18 @@ pub trait CanListTraitRequirements {
 pub trait CanPrintContextBound {
     /// The trait of `obligation` with its arguments, as a bound writes it: `TagFor<u32>`. Each
     /// `context` among the arguments reads as `Self`. A bound over every lifetime, such as
-    /// `for<'a> CanBorrow<'a>`, reads without its `for<'a>`.
+    /// `for<'a> CanBorrow<'a>`, reads without its `for<'a>`. The trait has the name `name` where
+    /// one is given.
     ///
-    /// Each name is without its path. A definition of another crate has the name on the shortest
-    /// public path to it, which a re-export can change, whatever name the program imports it by.
-    /// Arguments at the end are left out where they equal the defaults of their parameters.
-    fn print_context_bound(&self, obligation: Obligation, context: Ty) -> String;
+    /// Every other name is without its path. A definition of another crate has the name on the
+    /// shortest public path to it, which a re-export can change, whatever name the program imports
+    /// it by. Arguments at the end are left out where they equal the defaults of their parameters.
+    fn print_context_bound(
+        &self,
+        obligation: Obligation,
+        context: Ty,
+        name: Option<&str>,
+    ) -> String;
 }
 
 /// Finding the definitions around a place.

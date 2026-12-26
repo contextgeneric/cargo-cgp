@@ -8,7 +8,7 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{HasDefIdType, HasObligationType, HasSpanType, HasTyType};
-use cargo_cgp_rustc_handle::{HasTcx, byte_range};
+use cargo_cgp_rustc_handle::{HasTcx, byte_range, trait_path_named};
 use cargo_cgp_rustc_impls::local_trait_impls;
 use cargo_cgp_rustc_macro_impls::context_param_span;
 use cargo_cgp_rustc_method_traits::trait_items_named;
@@ -23,7 +23,6 @@ use cargo_cgp_undeclared_requirements::{
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_hir::{ImplItemKind, ItemKind};
-use rustc_middle::ty::print::{PrintTraitRefExt as _, with_forced_trimmed_paths};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeFoldable as _};
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::{Span, Symbol, kw};
@@ -80,7 +79,7 @@ impl<'tcx> TraitRequirementLister {
     }
 }
 
-/// Prints the bound's trait under `with_forced_trimmed_paths!`, with `Self` in place of the
+/// Writes the bound as [`trait_path_named`] does, with `Self` in place of the
 /// context, the name that a provider's `#[uses(…)]` gives it.
 #[cgp_impl(new PrintBoundOnSelf)]
 #[uses(HasTcx<'tcx>)]
@@ -89,9 +88,14 @@ impl<'tcx> TraitRequirementLister {
     HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
 )]
 impl<'tcx> ContextBoundPrinter {
-    fn print_context_bound(&self, obligation: Obligation, context: Ty) -> String {
+    fn print_context_bound(
+        &self,
+        obligation: Obligation,
+        context: Ty,
+        name: Option<&str>,
+    ) -> String {
         let bound = context_as_self(self.tcx(), obligation.skip_binder().trait_ref, context);
-        with_forced_trimmed_paths!(bound.print_only_trait_path().to_string())
+        trait_path_named(bound, name)
     }
 }
 
