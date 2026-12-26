@@ -1,0 +1,78 @@
+error[E0277]: the trait bound `Item: Copy` is not satisfied
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_getter]
+   | ^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Item`
+   |
+note: required by a bound in `copy_value`
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+   |
+ 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+   |                      ^^^^ required by this bound in `copy_value`
+   = note: this error originates in the attribute macro `cgp_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `Item` with trait `Copy`
+   |
+23 | #[cgp_getter], Item: std::marker::Copy
+   |              +++++++++++++++++++++++++
+
+error[E0277]: the trait bound `Title: Copy` is not satisfied
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_getter]
+   | ^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Title`
+   |
+note: required by a bound in `copy_value`
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+   |
+ 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+   |                      ^^^^ required by this bound in `copy_value`
+   = note: this error originates in the attribute macro `cgp_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting type parameter `Title` with trait `Copy`
+   |
+30 |     type Title: Clone + std::marker::Copy;
+   |                       +++++++++++++++++++
+
+error[E0277]: the trait bound `<__Context__ as HasRequestType>::Request: Copy` is not satisfied
+  --> src/main.rs:35:1
+   |
+35 | #[cgp_getter]
+   | ^^^^^^^^^^^^^ the trait `Copy` is not implemented for `<__Context__ as HasRequestType>::Request`
+   |
+note: required by a bound in `copy_value`
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+   |
+ 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+   |                      ^^^^ required by this bound in `copy_value`
+   = note: this error originates in the attribute macro `cgp_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider further restricting the associated type
+   |
+38 |     fn request(&mut self) -> Request where <__Context__ as HasRequestType>::Request: Copy;
+   |                                      ++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `Vec<u8>: Copy` is not satisfied
+  --> src/main.rs:41:1
+   |
+41 | #[cgp_getter]
+   | ^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Vec<u8>`
+   |
+note: required by a bound in `copy_value`
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+   |
+ 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+   |                      ^^^^ required by this bound in `copy_value`
+   = note: this error originates in the attribute macro `cgp_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:46:1
+   |
+46 | #[cgp_getter]
+   | ^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
+   |
+note: required by a bound in `copy_value`
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+   |
+ 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+   |                      ^^^^ required by this bound in `copy_value`
+   = note: this error originates in the attribute macro `cgp_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
