@@ -19,7 +19,7 @@ use cgp::prelude::*;
     HasNodeStepType.{open NodeStep},
 )]
 #[uses(
-    HasLeafType<Leaf: Clone>,
+    HasLeafType<Leaf: Clone + PartialEq>,
     HasDepthCap,
     CanKeepNode,
     CanJudgeObligation,
@@ -116,11 +116,11 @@ pub mod walk_nodes {
                     self.merge_children(erased, context, prefix, depth, children, self_fp);
                 result.causes.extend(own.causes);
                 result.reachable.extend(own.reachable);
-                self.cache_if_complete(key, result)
+                self.cache_if_complete(key, self.with_nearest_routes(result))
             }
             NodeStep::Descend(children) => {
                 let result = self.merge_children(erased, context, prefix, depth, children, self_fp);
-                self.cache_if_complete(key, result)
+                self.cache_if_complete(key, self.with_nearest_routes(result))
             }
         }
     }
@@ -284,6 +284,29 @@ pub mod walk_nodes {
             incomplete,
             cut,
         }
+    }
+
+    /// `result` with the shortest route alone to each cause, where a lookup below grows until the
+    /// walk gives up, and the causes in the order that they had. A provider of such a lookup is
+    /// asked again for every larger type, so what it lacks would come back at each step. Any other
+    /// result is left as it is, since two routes to a cause are then two places that need it.
+    pub fn with_nearest_routes(&self, mut result: SubResult) -> SubResult {
+        if !matches!(result.cut, Some(WiringOverflow::Growing { .. })) {
+            return result;
+        }
+        let causes = std::mem::take(&mut result.causes);
+        let is_nearest = |at: usize, cause: &SubCause| {
+            causes.iter().enumerate().all(|(other_at, other)| {
+                other.leaf != cause.leaf || (cause.path.len(), at) <= (other.path.len(), other_at)
+            })
+        };
+        result.causes = causes
+            .iter()
+            .enumerate()
+            .filter(|(at, cause)| is_nearest(*at, cause))
+            .map(|(_, cause)| cause.clone())
+            .collect();
+        result
     }
 
     /// Store `result` under `key` when it is complete (untainted by a cycle or depth cut), and

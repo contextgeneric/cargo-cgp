@@ -5,7 +5,7 @@ use cargo_cgp_walk::{CanKeepNode as _, CanWalk as _, SubResult};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 
 use crate::walk::fact_cx::TestTy::{Error, Named, Nested, Pair};
-use crate::walk::fact_cx::{TestBound, TestFactCx, TestTy, bound, program};
+use crate::walk::fact_cx::{Impls, TestBound, TestFactCx, TestTy, bound, program};
 use crate::walk::shop::{APP, causes, cycle, field, paths, shop, shown, step, walk};
 
 /// Whether the cache of `cx` holds the result of `node` below `context`.
@@ -115,6 +115,39 @@ fn a_cut_leaves_the_causes_beside_it() {
         assert_eq!(result.incomplete, cut, "{ty:?}");
         assert_eq!(is_kept(&cx, shown(ty), APP), !cut, "{ty:?}");
     }
+}
+
+// Property: what the provider of a growing lookup lacks is reported once, by the route from the
+//   first step, whether it is a trait or an associated type. A cause of a larger type is another
+//   one. Without growth, each route to a cause stays.
+#[test]
+fn a_growing_lookup_reports_what_it_lacks_once() {
+    let impls: Impls = |node| match (node.trait_name, node.ty, node.args) {
+        ("Shower", Named("ShowAll"), [_, Some(Nested(depth))]) => {
+            Some(vec![shown(Nested(depth + 1)), bound("HasName", APP, &[])])
+        }
+        _ => shop(node),
+    };
+    let steps = |depth| bound("Shower", Named("ShowAll"), &[APP, Nested(depth)]);
+    let cx = TestFactCx {
+        mismatches: (0..20)
+            .map(|depth| (steps(depth), bound("HasUnit", APP, &[])))
+            .collect(),
+        ..program(impls)
+    };
+    let result = walk(&cx, shown(Nested(0)));
+    let above = ["CanShow<Grow> of App", "Shower<App, Grow> of ShowAll"];
+    let name = [
+        above[0],
+        above[1],
+        "HasName of App",
+        "HasField<name> of App",
+    ];
+    let unit = [above[0], above[1], "HasUnit of App is no u8"];
+    assert_eq!(paths(&result), [name.to_vec(), unit.to_vec()]);
+    assert_eq!(result.cut, Some(growing("Grow", "Grow<Grow>")));
+    let twice = walk(&program(shop), shown(Pair("Named", "Other")));
+    assert_eq!(causes(&twice), ["HasField<name> of App"; 2]);
 }
 
 // Property: of two branches that are cut, a lookup that leads back to itself is the reason before
