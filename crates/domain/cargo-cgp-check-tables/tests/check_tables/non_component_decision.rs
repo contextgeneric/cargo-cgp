@@ -41,7 +41,7 @@ fn a_mistake_is_read_only_with_each_of_its_signs() {
             None
         };
         assert_eq!(
-            program.classify_check_of_non_component(caret),
+            program.classify_check_of_non_component(caret, None),
             expected,
             "on a check: {on_check}, of a table: {is_of_table}, a key: {is_key}, \
              parameters: {has_params}"
@@ -66,7 +66,7 @@ fn an_associated_type_counts_as_what_it_stands_for() {
         program.associated = vec![("shop::NotAKey", stands_for)];
         let expected = mistake().filter(|_| is_mistake);
         assert_eq!(
-            program.classify_check_of_non_component(ENTRY),
+            program.classify_check_of_non_component(ENTRY, None),
             expected,
             "stands for {stands_for:?}"
         );
@@ -106,9 +106,59 @@ fn an_entry_beside_another_check_is_left() {
         let mut program = program();
         program.beside = vec![beside];
         assert_eq!(
-            program.classify_check_of_non_component(ENTRY),
+            program.classify_check_of_non_component(ENTRY, None),
             expected,
             "{why}"
+        );
+    }
+}
+
+// Property: where the checks of several contexts share a place, those of the context that the
+//   message names decide, and each of them still has to be of one type.
+// Concern: one macro of the program can write the tables of several contexts, so the first check
+//   there can be another context's.
+// Handled: the message names the context of the requirement.
+#[test]
+fn the_context_that_the_message_names_is_read_alone() {
+    let mall = |impl_did, component| table_check(impl_did, "shop::Mall", component, None);
+    let on = |context: &str| {
+        Some(CheckOfNonComponent {
+            context: context.to_owned(),
+            ..mistake().expect("a mistake")
+        })
+    };
+    let for_mall = "shop::Mall: CanUseComponent<shop::NotAKey>";
+    let beside_key = || {
+        vec![
+            mall("no key", "shop::NotAKey"),
+            mall("key", "shop::ShowerComponent"),
+        ]
+    };
+    for (beside, unmet, expected) in [
+        (
+            vec![mall("mall", "shop::NotAKey")],
+            Some(for_mall),
+            on("Mall"),
+        ),
+        (
+            vec![mall("mall", "shop::NotAKey")],
+            Some("Greet: IsProviderFor<shop::NotAKey, shop::App>"),
+            on("App"),
+        ),
+        (beside_key(), Some(for_mall), None),
+        (
+            beside_key(),
+            Some("shop::App: CanUseComponent<shop::NotAKey>"),
+            on("App"),
+        ),
+        (vec![mall("mall", "shop::NotAKey")], Some("u8: Clone"), None),
+    ] {
+        let mut program = program();
+        program.beside = beside;
+        assert_eq!(
+            program.classify_check_of_non_component(ENTRY, unmet),
+            expected,
+            "{unmet:?}"
         );
     }
 }

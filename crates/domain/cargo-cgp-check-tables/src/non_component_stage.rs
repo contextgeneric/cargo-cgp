@@ -7,7 +7,9 @@ use cargo_cgp_stage::{
 };
 use cgp::prelude::*;
 
-use crate::{CheckMistake, ClassifyCheckOfNonComponent, ReportCheckMistake};
+use crate::{
+    CheckMistake, ClassifyCheckOfNonComponent, ReportCheckMistake, unmet_requirement_in_text,
+};
 
 /// Reports a check entry that names a type which is no component's key, from the `E0277` of the
 /// check.
@@ -27,9 +29,10 @@ where
             return None;
         }
         let caret = Self::primary_span(diag)?;
+        let unmet = Self::main_message(diag).and_then(unmet_requirement_in_text);
         let mistake = self
             .fact_cx(handle?)
-            .classify_check_of_non_component(caret)?;
+            .classify_check_of_non_component(caret, unmet)?;
         Some(self.report_check_mistake(CheckMistake::CheckOfNonComponent(mistake)))
     }
 }

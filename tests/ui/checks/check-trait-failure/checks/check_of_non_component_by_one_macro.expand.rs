@@ -1,8 +1,8 @@
 #![feature(prelude_import)]
 //! Checks of a type that is no component's key, in tables that one macro of the program writes.
 //!
-//! The entries of `App` and `Shop` have one place, which is the key in the macro. The tool reports
-//! a type there only when each check at the place is of one context, so rustc's two errors stay.
+//! The entries of `App` and `Shop` have one place, which is the key in the macro. The compiler's
+//! message names the context of each error, so each gets its own `[CGP-E062]`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

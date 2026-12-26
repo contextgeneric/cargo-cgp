@@ -7,23 +7,11 @@ use cargo_cgp_facts::{
 };
 use cgp::prelude::*;
 
+use crate::unmet_requirement::is_for_context;
 use crate::{
     CanFindCheckImpls, CanListPassingParams, CanRecognizeParameterizedComponent,
     CheckAtUnitParameters, CheckImpl, HasCheckImplType,
 };
-
-/// The requirement that the main message `text` of an `E0277` says is not met, such as
-/// `ShowByte: IsProviderFor<ShowerComponent, App>`, or `None` for any other message.
-pub fn unmet_requirement_in_text(text: &str) -> Option<&str> {
-    let (requirement, _) = text.strip_prefix("the trait bound `")?.split_once('`')?;
-    Some(requirement)
-}
-
-/// Whether `requirement` is on the context that is printed as `context`, or on a provider for it.
-fn is_for_context(requirement: &str, context: &str) -> bool {
-    requirement.starts_with(&format!("{context}: "))
-        || requirement.ends_with(&format!(", {context}>"))
-}
 
 /// The check entry at `caret` that names no parameters for a component that takes some, or `None`
 /// when the failed check there is not such an entry, which leaves the diagnostic to the later
