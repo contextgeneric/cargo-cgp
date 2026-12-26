@@ -1,0 +1,378 @@
+error[E0277]: the trait bound `Option<&str>: LogValue` is not satisfied in `Option<&str>`
+   --> src/main.rs:29:13
+    |
+ 29 |     log_info!(nick = nick; "option");
+    |             ^ within `Option<&str>`, the trait `LogValue` is not implemented for `Option<&str>`
+    |
+    = help: the following other types implement trait `LogValue`:
+              &T
+              &mut T
+              (dyn std::error::Error + 'static)
+              (dyn std::error::Error + Send + 'static)
+              (dyn std::error::Error + Send + Sync + 'static)
+              (dyn std::error::Error + Sync + 'static)
+              Arguments<'_>
+              Box<T>
+              LogDebug<T>
+              LogDisplay<T>
+              NonZero<i128>
+              NonZero<i16>
+              NonZero<i32>
+              NonZero<i64>
+              NonZero<i8>
+              NonZero<isize>
+              NonZero<u128>
+              NonZero<u16>
+              NonZero<u32>
+              NonZero<u64>
+              NonZero<u8>
+              NonZero<usize>
+              String
+              Wrapping<T>
+              bool
+              cgp::cgp_core::log::LogOption<T>
+              f32
+              f64
+              i128
+              i16
+              i32
+              i64
+              i8
+              isize
+              str
+              u128
+              u16
+              u32
+              u64
+              u8
+              usize
+note: required because it appears within the type `Option<&str>`
+   --> $SYSROOT/lib/rustlib/src/rust/library/core/src/option.rs:598:10
+    |
+598 | pub enum Option<T> {
+    |          ^^^^^^
+    = note: required for the cast from `&Option<&str>` to `&dyn LogValue`
+    = note: cargo-cgp could not transform this diagnostic because of an internal error, so it is shown as the compiler reported it: `<std::option::Option<&str> as cgp::macro_prelude::LogValue>` has escaping bound vars, so it cannot be wrapped in a dummy binder. (at crates/rustc/cargo-cgp-rustc-body-mistakes/src/body_mistake.rs:414:5)
+            this is a bug in cargo-cgp; please report it at https://github.com/contextgeneric/cargo-cgp/issues
+
+error[E0277]: the trait bound `[&str]: LogValue` is not satisfied
+  --> src/main.rs:35:13
+   |
+35 |     log_info!(names = names; "slice");
+   |             ^ the trait `LogValue` is not implemented for `[&str]`
+   |
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+             LogDebug<T>
+             LogDisplay<T>
+             NonZero<i128>
+             NonZero<i16>
+             NonZero<i32>
+             NonZero<i64>
+             NonZero<i8>
+             NonZero<isize>
+             NonZero<u128>
+             NonZero<u16>
+             NonZero<u32>
+             NonZero<u64>
+             NonZero<u8>
+             NonZero<usize>
+             String
+             Wrapping<T>
+             bool
+             cgp::cgp_core::log::LogOption<T>
+             f32
+             f64
+             i128
+             i16
+             i32
+             i64
+             i8
+             isize
+             str
+             u128
+             u16
+             u32
+             u64
+             u8
+             usize
+   = note: required for `&[&str]` to implement `LogValue`
+   = note: required because it appears within the type `&[&str]`
+   = note: required for the cast from `&&[&str]` to `&dyn LogValue`
+   = note: cargo-cgp could not transform this diagnostic because of an internal error, so it is shown as the compiler reported it: `<[&str] as cgp::macro_prelude::LogValue>` has escaping bound vars, so it cannot be wrapped in a dummy binder. (at crates/rustc/cargo-cgp-rustc-body-mistakes/src/body_mistake.rs:414:5)
+           this is a bug in cargo-cgp; please report it at https://github.com/contextgeneric/cargo-cgp/issues
+
+error[E0277]: the trait bound `Vec<&str>: LogValue` is not satisfied in `Vec<&str>`
+   --> src/main.rs:41:13
+    |
+ 41 |     log_info!(names = names; "vec");
+    |             ^ within `Vec<&str>`, the trait `LogValue` is not implemented for `Vec<&str>`
+    |
+    = help: the following other types implement trait `LogValue`:
+              &T
+              &mut T
+              (dyn std::error::Error + 'static)
+              (dyn std::error::Error + Send + 'static)
+              (dyn std::error::Error + Send + Sync + 'static)
+              (dyn std::error::Error + Sync + 'static)
+              Arguments<'_>
+              Box<T>
+              LogDebug<T>
+              LogDisplay<T>
+              NonZero<i128>
+              NonZero<i16>
+              NonZero<i32>
+              NonZero<i64>
+              NonZero<i8>
+              NonZero<isize>
+              NonZero<u128>
+              NonZero<u16>
+              NonZero<u32>
+              NonZero<u64>
+              NonZero<u8>
+              NonZero<usize>
+              String
+              Wrapping<T>
+              bool
+              cgp::cgp_core::log::LogOption<T>
+              f32
+              f64
+              i128
+              i16
+              i32
+              i64
+              i8
+              isize
+              str
+              u128
+              u16
+              u32
+              u64
+              u8
+              usize
+note: required because it appears within the type `Vec<&str>`
+   --> $SYSROOT/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:449:12
+    |
+449 | pub struct Vec<T, #[stable(feature = "allocator_api", since = "1.100.0")] A: Allocator = Global> {
+    |            ^^^
+    = note: required for the cast from `&Vec<&str>` to `&dyn LogValue`
+    = note: cargo-cgp could not transform this diagnostic because of an internal error, so it is shown as the compiler reported it: `<std::vec::Vec<&str> as cgp::macro_prelude::LogValue>` has escaping bound vars, so it cannot be wrapped in a dummy binder. (at crates/rustc/cargo-cgp-rustc-body-mistakes/src/body_mistake.rs:414:5)
+            this is a bug in cargo-cgp; please report it at https://github.com/contextgeneric/cargo-cgp/issues
+
+error[E0277]: the trait bound `Name<'_>: LogValue` is not satisfied in `Name<'_>`
+  --> src/main.rs:47:13
+   |
+47 |     log_info!(name = name; "struct");
+   |             ^ unsatisfied trait bound
+   |
+help: within `Name<'_>`, the trait `LogValue` is not implemented for `Name<'_>`
+  --> src/main.rs:22:1
+   |
+22 | pub struct Name<'a>(pub &'a str);
+   | ^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+             LogDebug<T>
+             LogDisplay<T>
+             NonZero<i128>
+             NonZero<i16>
+             NonZero<i32>
+             NonZero<i64>
+             NonZero<i8>
+             NonZero<isize>
+             NonZero<u128>
+             NonZero<u16>
+             NonZero<u32>
+             NonZero<u64>
+             NonZero<u8>
+             NonZero<usize>
+             String
+             Wrapping<T>
+             bool
+             cgp::cgp_core::log::LogOption<T>
+             f32
+             f64
+             i128
+             i16
+             i32
+             i64
+             i8
+             isize
+             str
+             u128
+             u16
+             u32
+             u64
+             u8
+             usize
+note: required because it appears within the type `Name<'_>`
+  --> src/main.rs:22:12
+   |
+22 | pub struct Name<'a>(pub &'a str);
+   |            ^^^^
+   = note: required for the cast from `&Name<'_>` to `&dyn LogValue`
+   = note: cargo-cgp could not transform this diagnostic because of an internal error, so it is shown as the compiler reported it: `<Name<'_> as cgp::macro_prelude::LogValue>` has escaping bound vars, so it cannot be wrapped in a dummy binder. (at crates/rustc/cargo-cgp-rustc-body-mistakes/src/body_mistake.rs:414:5)
+           this is a bug in cargo-cgp; please report it at https://github.com/contextgeneric/cargo-cgp/issues
+
+error[E0277]: the trait bound `dyn std::fmt::Debug: LogValue` is not satisfied
+   --> src/main.rs:53:13
+    |
+ 53 |     log_info!(shown = shown; "object");
+    |             ^ the trait `LogValue` is not implemented for `dyn std::fmt::Debug`
+    |
+help: the following other types implement trait `LogValue`
+   --> $CGP/crates/core/cgp-log-extra/src/value.rs:165:11
+    |
+165 |           $(impl LogValue for $ty {
+    |             ^^^^^^^^^^^^^^^^^^^^^
+    |             |
+    |             `dyn std::error::Error + Send + Sync`
+    |             `dyn std::error::Error + Send`
+    |             `dyn std::error::Error + Sync`
+    |             `dyn std::error::Error`
+...
+173 | / error!(
+174 | |     dyn Error + 'static,
+175 | |     dyn Error + Send + 'static,
+176 | |     dyn Error + Sync + 'static,
+177 | |     dyn Error + Send + Sync + 'static
+178 | | );
+    | |_- in this macro invocation
+    = note: required for `&dyn std::fmt::Debug` to implement `LogValue`
+    = note: required because it appears within the type `&dyn std::fmt::Debug`
+    = note: required for the cast from `&&dyn std::fmt::Debug` to `&dyn LogValue`
+    = note: cargo-cgp could not transform this diagnostic because of an internal error, so it is shown as the compiler reported it: `<dyn std::fmt::Debug as cgp::macro_prelude::LogValue>` has escaping bound vars, so it cannot be wrapped in a dummy binder. (at crates/rustc/cargo-cgp-rustc-body-mistakes/src/body_mistake.rs:414:5)
+            this is a bug in cargo-cgp; please report it at https://github.com/contextgeneric/cargo-cgp/issues
+    = note: this error originates in the macro `error` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `User: LogValue` is not satisfied
+  --> src/main.rs:59:13
+   |
+59 |     log_info!(text = text, user = user; "beside");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:24:1
+   |
+24 | pub struct User;
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+             LogDebug<T>
+             LogDisplay<T>
+             NonZero<i128>
+             NonZero<i16>
+             NonZero<i32>
+             NonZero<i64>
+             NonZero<i8>
+             NonZero<isize>
+             NonZero<u128>
+             NonZero<u16>
+             NonZero<u32>
+             NonZero<u64>
+             NonZero<u8>
+             NonZero<usize>
+             String
+             Wrapping<T>
+             bool
+             cgp::cgp_core::log::LogOption<T>
+             f32
+             f64
+             i128
+             i16
+             i32
+             i64
+             i8
+             isize
+             str
+             u128
+             u16
+             u32
+             u64
+             u8
+             usize
+   = note: required for `&User` to implement `LogValue`
+   = note: required because it appears within the type `&User`
+   = note: required for the cast from `&&User` to `&dyn LogValue`
+   = note: cargo-cgp could not transform this diagnostic because of an internal error, so it is shown as the compiler reported it: `<std::fmt::Arguments<'_> as cgp::macro_prelude::LogValue>` has escaping bound vars, so it cannot be wrapped in a dummy binder. (at crates/rustc/cargo-cgp-rustc-body-mistakes/src/body_mistake.rs:414:5)
+           this is a bug in cargo-cgp; please report it at https://github.com/contextgeneric/cargo-cgp/issues
+
+error[E0277]: the trait bound `Option<&str>: LogValue` is not satisfied in `Option<&str>`
+   --> src/main.rs:71:17
+    |
+ 71 |         log_info!(nick = nick; "declared");
+    |                 ^ within `Option<&str>`, the trait `LogValue` is not implemented for `Option<&str>`
+    |
+    = help: the following other types implement trait `LogValue`:
+              &T
+              &mut T
+              (dyn std::error::Error + 'static)
+              (dyn std::error::Error + Send + 'static)
+              (dyn std::error::Error + Send + Sync + 'static)
+              (dyn std::error::Error + Sync + 'static)
+              Arguments<'_>
+              Box<T>
+              LogDebug<T>
+              LogDisplay<T>
+              NonZero<i128>
+              NonZero<i16>
+              NonZero<i32>
+              NonZero<i64>
+              NonZero<i8>
+              NonZero<isize>
+              NonZero<u128>
+              NonZero<u16>
+              NonZero<u32>
+              NonZero<u64>
+              NonZero<u8>
+              NonZero<usize>
+              String
+              Wrapping<T>
+              bool
+              cgp::cgp_core::log::LogOption<T>
+              f32
+              f64
+              i128
+              i16
+              i32
+              i64
+              i8
+              isize
+              str
+              u128
+              u16
+              u32
+              u64
+              u8
+              usize
+note: required because it appears within the type `Option<&str>`
+   --> $SYSROOT/lib/rustlib/src/rust/library/core/src/option.rs:598:10
+    |
+598 | pub enum Option<T> {
+    |          ^^^^^^
+    = note: required for the cast from `&Option<&str>` to `&dyn LogValue`
+    = note: cargo-cgp could not transform this diagnostic because of an internal error, so it is shown as the compiler reported it: `<std::option::Option<&'a str> as cgp::macro_prelude::LogValue>` has escaping bound vars, so it cannot be wrapped in a dummy binder. (at crates/rustc/cargo-cgp-rustc-body-mistakes/src/body_mistake.rs:414:5)
+            this is a bug in cargo-cgp; please report it at https://github.com/contextgeneric/cargo-cgp/issues
+
+For more information about this error, try `rustc --explain E0277`.
