@@ -288,6 +288,39 @@ Two catalogs in the knowledge base describe what a fixture shows, so a new fixtu
   correct the entry where they differ. An entry names no single fixture, so search the catalog for
   the code.
 
+## Programs to try with a change
+
+A change to the tool can read right on the program it was written for and still hide the error of
+another one. Before you add a fixture, try variants of its program with the tool from before your
+change and with the new one, and compare the two outputs. An error that only the old output has
+needs an explanation, namely another error of the same program that covers its cause.
+
+These variants have found the most mistakes:
+
+- **A second mistake:** beside the mistake that your change words, give the program a missing
+  field, a field of another type, a bound that is not met, or a component that is not wired. Both
+  mistakes should still show, since a change that drops an error can take a second one with it.
+- **Other instances:** use the same provider for another type, component, or argument, and give one
+  of the uses a mistake that the others lack.
+- **Renamed imports:** import the trait, the macro, or the component's key under another name,
+  through a glob, or inside a function. A program can also have two items of one name in two
+  modules.
+- **Macros of the program:** let a `macro_rules!` macro write the whole definition, take the name
+  as an argument, or write two items in one call, and call one macro twice. All that one call
+  writes can share a place in the source.
+- **Other definitions:** put the mistake into each kind of definition that can hold it, such as a
+  `#[cgp_fn]`, a `#[cgp_impl]`, a `#[cgp_module]`, and the default method of a component, and also
+  into a closure or a nested function.
+- **Generic contexts:** give the context a type parameter, a lifetime, or a `where` clause, and
+  check a provider with a parameter of its own.
+- **Incremental builds:** run the fixture with `CARGO_INCREMENTAL=1` when your change compares
+  places in the source, because rustc then marks each place inside a function with the function's
+  item.
+- **Threads:** run it with `--threads default --iterations 6` when two errors are at one place,
+  since their order can vary.
+
+A variant that shows something new becomes a fixture. One fixture for each finding is enough.
+
 ## Rules for the fixtures
 
 Each fixture pins one class and today's output, so a change to the tool shows up as a reviewed
