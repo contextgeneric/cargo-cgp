@@ -1,18 +1,18 @@
 error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
-  --> src/main.rs:29:29
+  --> src/main.rs:28:29
    |
-29 | pub fn get_scalar(&self) -> Scalr {
+28 | pub fn get_scalar(&self) -> Scalr {
    |                             ^^^^^ not found in `HasScalarType`
    |
 note: similarly named associated type `Scalar` defined here
-  --> src/main.rs:24:5
+  --> src/main.rs:23:5
    |
-24 |     type Scalar;
+23 |     type Scalar;
    |     ^^^^^^^^^^^^
 note: associated type `Scalar` defined here
-  --> src/main.rs:24:5
+  --> src/main.rs:23:5
    |
-24 |     type Scalar;
+23 |     type Scalar;
    |     ^^^^^^^^^^^^
    = help: rename `Scalr` to `Scalar` in the `#[use_type]` import from `HasScalarType` and in each use of `Scalr`
 
