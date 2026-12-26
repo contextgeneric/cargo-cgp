@@ -1,0 +1,62 @@
+error[E0599]: [CGP-E030] the trait `CanPair` is used but not declared as a dependency
+  --> src/main.rs:23:10
+   |
+23 |     self.pair(1_u8) + self.pair(true)
+   |          ^^^^              ---- also required here
+   |
+   = help: declare it as a dependency with `#[uses(CanPair<u8>)]`
+
+error[E0599]: [CGP-E030] the trait `CanPair` is used but not declared as a dependency
+  --> src/main.rs:28:10
+   |
+28 |     self.pair(1_u8) + self.pair(2_u8)
+   |          ^^^^              ---- also required here
+   |
+   = help: declare it as a dependency with `#[uses(CanPair<u8>)]`
+
+error[E0599]: the method `pair` exists for struct `String`, but its trait bounds were not satisfied
+   --> src/main.rs:33:19
+    |
+ 33 |     String::new().pair(1_u8)
+    |                   ^^^^ this is an associated function, not a method
+    |
+   ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/string.rs:357:1
+    |
+357 | pub struct String {
+    | ----------------- doesn't satisfy `String: CanPair<_>` or `String: Pairer<String, _>`
+    |
+    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Pairer`
+   --> src/main.rs:18:5
+    |
+ 17 | pub trait CanPair<A> {
+ 18 |     fn pair(&self, first: A) -> u32;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 19 | }
+    |
+note: the following trait bounds were not satisfied:
+      `String: Pairer<String, _>`
+      `str: Sized`
+   --> src/main.rs:16:1
+    |
+ 16 |   #[cgp_component(Pairer)]
+    |  _^^^^^^^^^^^^^^^^^^^^^^^^
+ 17 | | pub trait CanPair<A> {
+    | |           ^^^^^^^^^^
+    | |____________________|
+    |                      unsatisfied trait bound introduced here
+    = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanPair` defines an item `pair`, perhaps you need to implement it
+   --> src/main.rs:17:1
+    |
+ 17 | pub trait CanPair<A> {
+    | ^^^^^^^^^^^^^^^^^^^^
+ 18 |     fn pair(&self, first: A) -> u32;
+    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+    |
+ 33 -     String::new().pair(1_u8)
+ 33 +     String::pair(1_u8)
+    |
+
+For more information about this error, try `rustc --explain E0599`.
