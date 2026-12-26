@@ -1,0 +1,19 @@
+error[E0119]: [CGP-E010] conflicting wiring: `App` wires component `KeyedComponent` twice
+  --> src/main.rs:36:9
+   |
+34 |         <I> KeyedComponent<I>: KeyAny,
+   |             ----------------- first implementation here
+35 |         #[check_params(u8)]
+36 |         KeyedComponent<u8>: KeyAny,
+   |         ^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+
+error[E0119]: [CGP-E010] conflicting wiring: `Shop` wires component `KeyedComponent` twice
+  --> src/main.rs:48:13
+   |
+46 |         KeyedComponent<u8>: KeyAny,
+   |         ------------------ first implementation here
+47 |         #[check_params(u8)]
+48 |         <I> KeyedComponent<I>: KeyAny,
+   |             ^^^^^^^^^^^^^^^^^ conflicting implementation for `Shop`
+
+For more information about this error, try `rustc --explain E0119`.

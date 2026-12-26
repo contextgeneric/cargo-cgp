@@ -1,0 +1,46 @@
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `App`
+  --> src/main.rs:49:1
+   |
+49 | / check_components! {
+50 | |     #[check_trait(CheckApp)]
+51 | |     App {
+52 | |         ShowerComponent: u8,
+   | |_______________________^ conflicting implementation for `App`
+...
+57 |   impl<T> CheckApp<ShowerComponent, T> for App {}
+   |   -------------------------------------------- first implementation here
+   |
+   = help: remove one of the two `ShowerComponent: u8` entries
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] `check_components!` checks `GreeterComponent` twice for `Shop<T>`
+  --> src/main.rs:67:1
+   |
+67 | / check_components! {
+68 | |     #[check_trait(CheckShop)]
+69 | |     <T> Shop<T> {
+70 | |         GreeterComponent,
+   | |________________________^ conflicting implementation for `Shop<_>`
+...
+75 |   impl<Item> CheckShop<GreeterComponent, ()> for Shop<Item> {}
+   |   --------------------------------------------------------- first implementation here
+   |
+   = help: remove one of the two `GreeterComponent` entries
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] `check_components!` checks `GreeterComponent` twice for `Mall`
+  --> src/main.rs:86:1
+   |
+86 | / check_components! {
+87 | |     #[check_trait(CheckMall)]
+88 | |     Mall {
+89 | |         GreeterComponent,
+   | |________________________^ conflicting implementation for `Mall`
+...
+95 |   impl CheckMall<GreeterComponent, ()> for Mall {}
+   |   --------------------------------------------- first implementation here
+   |
+   = help: remove one of the two `GreeterComponent` entries
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.

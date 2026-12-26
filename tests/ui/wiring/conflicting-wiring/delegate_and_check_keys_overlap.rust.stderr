@@ -1,0 +1,65 @@
+error[E0119]: conflicting implementations of trait `IsProviderFor<KeyedComponent<u8>, _, _>` for type `App`
+  --> src/main.rs:36:9
+   |
+34 |         <I> KeyedComponent<I>: KeyAny,
+   |             ----------------- first implementation here
+35 |         #[check_params(u8)]
+36 |         KeyedComponent<u8>: KeyAny,
+   |         ^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<KeyedComponent<u8>, _, _>` for type `Shop`
+  --> src/main.rs:48:13
+   |
+46 |         KeyedComponent<u8>: KeyAny,
+   |         ------------------ first implementation here
+47 |         #[check_params(u8)]
+48 |         <I> KeyedComponent<I>: KeyAny,
+   |             ^^^^^^^^^^^^^^^^^ conflicting implementation for `Shop`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<KeyedComponent<u8>>` for type `App`
+  --> src/main.rs:36:9
+   |
+34 |         <I> KeyedComponent<I>: KeyAny,
+   |             ----------------- first implementation here
+35 |         #[check_params(u8)]
+36 |         KeyedComponent<u8>: KeyAny,
+   |         ^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<KeyedComponent<u8>>` for type `Shop`
+  --> src/main.rs:48:13
+   |
+46 |         KeyedComponent<u8>: KeyAny,
+   |         ------------------ first implementation here
+47 |         #[check_params(u8)]
+48 |         <I> KeyedComponent<I>: KeyAny,
+   |             ^^^^^^^^^^^^^^^^^ conflicting implementation for `Shop`
+
+error[E0119]: conflicting implementations of trait `__CanUseApp<KeyedComponent<u8>, u8>` for type `App`
+  --> src/main.rs:31:1
+   |
+31 | // delegate_and_check_components! {
+32 | ||     App {
+33 | ||         #[check_params(u8)]
+34 | ||         <I> KeyedComponent<I>: KeyAny,
+   | ||_____________________________- first implementation here
+35 | |          #[check_params(u8)]
+36 | |          KeyedComponent<u8>: KeyAny,
+   | |___________________________^ conflicting implementation for `App`
+   |
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CanUseShop<KeyedComponent<u8>, u8>` for type `Shop`
+  --> src/main.rs:43:1
+   |
+43 | // delegate_and_check_components! {
+44 | ||     Shop {
+45 | ||         #[check_params(u8)]
+46 | ||         KeyedComponent<u8>: KeyAny,
+   | ||__________________________- first implementation here
+47 | |          #[check_params(u8)]
+48 | |          <I> KeyedComponent<I>: KeyAny,
+   | |______________________________^ conflicting implementation for `Shop`
+   |
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.
