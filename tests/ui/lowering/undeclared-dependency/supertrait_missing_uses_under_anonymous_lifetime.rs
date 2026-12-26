@@ -2,7 +2,8 @@
 //!
 //! The component requires `TagFor<&'a K>` of the context. The provider has no name for that
 //! lifetime, so the help writes `#[uses(TagFor<&K>)]`, which gives an `E0637`. The fix is to name
-//! the lifetime, as `impl<'a, K> Keeper<'a, K>`, and to declare `TagFor<&'a K>`. Nothing says so.
+//! the lifetime, as `impl<'a, K: 'a> Keeper<'a, K>`, and to declare `TagFor<&'a K>`. Nothing says
+//! so.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!
