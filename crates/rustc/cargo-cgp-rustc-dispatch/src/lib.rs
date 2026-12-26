@@ -14,6 +14,5 @@ mod dispatch_payload;
 
 pub use dispatch_mismatch::RecognizeUseContextByDefId;
 pub use dispatch_payload::{
-    LookUpImplsOfKind, ReadVariantNames, RecognizeByWalkImpl, RecognizeFundamental,
-    is_local_payload,
+    LookUpImplsOfKind, ReadVariantNames, RecognizeByOrphanRule, RecognizeByWalkImpl,
 };

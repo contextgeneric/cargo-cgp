@@ -83,14 +83,15 @@ fn only_an_enum_declares_a_variant() {
     }
 }
 
-// Property: a payload is local when it is a type that this crate defines, also inside `Box` or
-//   `Pin` at any depth. Another container of one is not, and neither is a reference, inside a `Pin`
-//   either.
+// Property: a payload is local when it is a type that this crate defines, or an object of one of
+//   its traits, also behind a reference and inside `Box` or `Pin` at any depth. Another container
+//   of one is not.
 #[test]
 fn a_payload_is_local_by_the_type_that_it_holds() {
     let items = "use std::pin::Pin;\n\
                  pub struct Square;\n\
                  pub struct Tagged<T>(pub T);\n\
+                 pub trait Draw {}\n\
                  pub union Bits { pub byte: u8 }";
     for (ty, expected) in [
         ("Square", true),
@@ -100,8 +101,13 @@ fn a_payload_is_local_by_the_type_that_it_holds() {
         ("Pin<Box<Square>>", true),
         ("Box<String>", false),
         ("Vec<Square>", false),
-        ("&'static Square", false),
-        ("Pin<&'static Square>", false),
+        ("&'static Square", true),
+        ("&'static mut Square", true),
+        ("Pin<&'static Square>", true),
+        ("&'static String", false),
+        ("Box<dyn Draw>", true),
+        ("Box<dyn std::fmt::Display>", false),
+        ("Vec<&'static Square>", false),
         ("(Square,)", false),
         ("u8", false),
     ] {

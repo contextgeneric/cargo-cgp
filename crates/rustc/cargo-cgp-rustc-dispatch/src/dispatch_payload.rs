@@ -7,7 +7,7 @@ use cargo_cgp_dispatch::{
 };
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
 use cargo_cgp_rustc_dispatch_walks::is_auto_dispatch_trait;
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, is_local_to_orphan_rule};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty};
 use rustc_span::def_id::DefId;
@@ -48,25 +48,11 @@ impl<'tcx> VariantChecker {
     }
 }
 
-/// Recognizes the payload by the crate of its definition, as [`is_local_payload`] does.
-#[cgp_impl(new RecognizeFundamental)]
+/// Recognizes the payload by the orphan rule, as [`is_local_to_orphan_rule`] reads it.
+#[cgp_impl(new RecognizeByOrphanRule)]
 #[use_type(HasTyType.{Ty = Ty<'tcx>})]
 impl<'tcx> LocalPayloadRecognizer {
     fn is_local_payload(&self, payload: Ty) -> bool {
-        is_local_payload(payload)
-    }
-}
-
-/// Whether the checked crate may implement a trait for `payload` beside a blanket impl over types
-/// an upstream crate could extend: a type of the checked crate, behind any `#[fundamental]`
-/// wrappers such as `Box`, which count as local for coherence. A reference is fundamental too, and
-/// is not looked into.
-pub fn is_local_payload(payload: Ty<'_>) -> bool {
-    match payload.kind() {
-        ty::Adt(def, args) if def.is_fundamental() => {
-            args.types().next().is_some_and(is_local_payload)
-        }
-        ty::Adt(def, _) => def.did().is_local(),
-        _ => false,
+        is_local_to_orphan_rule(payload)
     }
 }

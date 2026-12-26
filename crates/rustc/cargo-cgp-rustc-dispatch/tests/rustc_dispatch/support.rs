@@ -6,7 +6,7 @@ use cargo_cgp_dispatch::{
 };
 use cargo_cgp_facts::{DefIdTypeProviderComponent, TyTypeProviderComponent};
 use cargo_cgp_rustc_dispatch::{
-    LookUpImplsOfKind, ReadVariantNames, RecognizeFundamental, RecognizeUseContextByDefId,
+    LookUpImplsOfKind, ReadVariantNames, RecognizeByOrphanRule, RecognizeUseContextByDefId,
 };
 pub use cargo_cgp_rustc_testing::trait_named;
 use cgp::prelude::*;
@@ -24,7 +24,7 @@ delegate_components! {
     <'tcx> ReaderCx<'tcx> {
         TyTypeProviderComponent: UseType<Ty<'tcx>>,
         DefIdTypeProviderComponent: UseType<DefId>,
-        LocalPayloadRecognizerComponent: RecognizeFundamental,
+        LocalPayloadRecognizerComponent: RecognizeByOrphanRule,
         PayloadImplFinderComponent: LookUpImplsOfKind,
         UseContextRecognizerComponent: RecognizeUseContextByDefId,
         VariantCheckerComponent: ReadVariantNames,

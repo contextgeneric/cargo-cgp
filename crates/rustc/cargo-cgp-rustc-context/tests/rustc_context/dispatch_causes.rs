@@ -48,7 +48,7 @@ fn payload(payload: &str, owner: Option<&str>, local: bool) -> Option<Leaf> {
 }
 
 // Property: a payload without the trait names its variant and the enum. It counts as local when it
-//   is a type of the crate, also in a `Box`, and not behind a reference.
+//   is a type of the crate, also in a `Box` and behind a reference.
 #[test]
 fn a_payload_without_the_trait_names_its_variant() {
     for (ty, local) in [
@@ -59,7 +59,8 @@ fn a_payload_without_the_trait_names_its_variant() {
         ("Vec<Square>", false),
         ("String", false),
         ("u8", false),
-        ("&'static Square", false),
+        ("&'static Square", true),
+        ("&'static String", false),
     ] {
         let found = below_step("Shape", "HasArea", ty, ty);
         // The lifetime of a payload is erased.

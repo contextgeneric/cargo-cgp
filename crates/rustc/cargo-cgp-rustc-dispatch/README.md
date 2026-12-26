@@ -15,18 +15,36 @@ crate tells the two apart:
 ```rust
 #![feature(rustc_private)]
 
-use cargo_cgp_rustc_dispatch::is_local_payload;
-use cargo_cgp_rustc_testing::with_subject;
+extern crate rustc_middle;
 
-for (ty, local) in [("Circle", true), ("Box<Circle>", true), ("String", false)] {
+use std::marker::PhantomData;
+
+use cargo_cgp_dispatch::{CanRecognizeLocalPayload, LocalPayloadRecognizerComponent};
+use cargo_cgp_facts::TyTypeProviderComponent;
+use cargo_cgp_rustc_dispatch::RecognizeByOrphanRule;
+use cargo_cgp_rustc_testing::with_subject;
+use cgp::prelude::*;
+use rustc_middle::ty::Ty;
+
+/// A context that answers this one question.
+struct App<'tcx>(PhantomData<Ty<'tcx>>);
+
+delegate_components! {
+    <'tcx> App<'tcx> {
+        TyTypeProviderComponent: UseType<Ty<'tcx>>,
+        LocalPayloadRecognizerComponent: RecognizeByOrphanRule,
+    }
+}
+
+for (ty, local) in [("Circle", true), ("&'static Circle", true), ("String", false)] {
     with_subject("pub struct Circle;", &format!("Subject = {ty}"), |_, payload, _| {
-        assert_eq!(is_local_payload(payload), local);
+        assert_eq!(App(PhantomData).is_local_payload(payload), local);
     });
 }
 ```
 
-`Box` and `Pin` pass Rust's rule for such an impl on to the type inside them, so a boxed type of the
-program counts as its own. A reference is not looked into.
+A reference, `Box`, and `Pin` pass Rust's rule for such an impl on to the type inside them, so a
+borrowed or boxed type of the program counts as its own. A trait object counts for its trait.
 
 The decisions are in the crate `cargo-cgp-dispatch`, which uses no compiler. It asks its context for
 each fact, and the providers of this crate answer. They tell whether a trait is dispatched by

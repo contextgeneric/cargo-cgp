@@ -33,11 +33,11 @@ pub trait CanCheckVariant {
 #[use_type(HasTyType.Ty)]
 pub trait CanRecognizeLocalPayload {
     /// Whether `payload` is a struct, an enum, or a union that the crate being compiled defines,
-    /// also inside `Box` or `Pin`, at any depth. The compiler accepts an impl for such a type
-    /// beside the one that `#[cgp_auto_dispatch]` writes for a type parameter, as long as the type
-    /// does not meet the bounds of that one.
+    /// or a trait object of one of its traits, also behind a reference and inside `Box` or `Pin`,
+    /// at any depth. The compiler accepts an impl for such a type beside the one that
+    /// `#[cgp_auto_dispatch]` writes for a type parameter, as long as the type does not meet the
+    /// bounds of that one.
     ///
-    /// The answer is `false` for a reference to such a type, although the compiler lets the crate
-    /// implement a trait for it in the same way.
+    /// The answer is `false` for an associated type, also where it stands for such a type.
     fn is_local_payload(&self, payload: Ty) -> bool;
 }

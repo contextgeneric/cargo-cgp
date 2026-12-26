@@ -44,7 +44,7 @@ use cargo_cgp_rustc_data::{
 };
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_dispatch::{
-    LookUpImplsOfKind, ReadVariantNames, RecognizeByWalkImpl, RecognizeFundamental,
+    LookUpImplsOfKind, ReadVariantNames, RecognizeByOrphanRule, RecognizeByWalkImpl,
     RecognizeUseContextByDefId,
 };
 use cargo_cgp_rustc_errors::{AskSolverForFormat, ReadRaiserDelegate, ReadRaiserObligation};
@@ -124,7 +124,7 @@ delegate_components! {
         UseContextRecognizerComponent: RecognizeUseContextByDefId,
         PayloadImplFinderComponent: LookUpImplsOfKind,
         VariantCheckerComponent: ReadVariantNames,
-        LocalPayloadRecognizerComponent: RecognizeFundamental,
+        LocalPayloadRecognizerComponent: RecognizeByOrphanRule,
         RaisedSourceReaderComponent: ReadRaiserObligation,
         FormatCheckerComponent: AskSolverForFormat,
         RaiserEntryReaderComponent: ReadRaiserDelegate,

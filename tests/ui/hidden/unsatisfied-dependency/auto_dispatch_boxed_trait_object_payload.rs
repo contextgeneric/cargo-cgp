@@ -1,13 +1,12 @@
 //! A `#[cgp_auto_dispatch]` payload that is a boxed trait object of the crate's own trait.
 //!
-//! The variant `Drawn` holds a `Box<dyn Draw>`, which does not implement `HasArea`. The tool treats
-//! the payload as a foreign type, and its `help` says that an impl for it conflicts with the
-//! macro's blanket impl. It does not: with `impl HasArea for Box<dyn Draw>`, the program compiles.
+//! The variant `Drawn` holds a `Box<dyn Draw>`, which does not implement `HasArea`. The crate
+//! defines `Draw`, so an impl for the box does not conflict with the macro's blanket impl. The
+//! `help` says to implement `HasArea` for `Box<dyn Draw>`. With that impl, the program compiles.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E003 CGP-E104 CGP-E105 CGP-E130
 
 use cgp::prelude::*;

@@ -1,31 +1,31 @@
 error[E0599]: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied
-  --> src/main.rs:39:35
+  --> src/main.rs:37:35
    |
-33 | pub enum Shape {
+31 | pub enum Shape {
    | -------------- method `area` not found for this enum because it doesn't satisfy `Shape: HasArea`
 ...
-39 |     let _ = Shape::Circle(Circle).area();
+37 |     let _ = Shape::Circle(Circle).area();
    |                                   ^^^^ method cannot be called on `Shape` due to unsatisfied trait bounds
    |
 note: trait bound `&'static Square: HasArea` was not satisfied
-  --> src/main.rs:18:11
+  --> src/main.rs:16:11
    |
-17 | #[cgp_auto_dispatch]
+15 | #[cgp_auto_dispatch]
    | --------------------
-18 | pub trait HasArea {
+16 | pub trait HasArea {
    |           ^^^^^^^ unsatisfied trait bound introduced here
 note: the method `area` exists on the type `Circle`
-  --> src/main.rs:19:5
+  --> src/main.rs:17:5
    |
-19 |     fn area(&self) -> f64;
+17 |     fn area(&self) -> f64;
    |     ^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `HasArea` defines an item `area`, perhaps you need to implement it
-  --> src/main.rs:18:1
+  --> src/main.rs:16:1
    |
-18 | pub trait HasArea {
+16 | pub trait HasArea {
    | ^^^^^^^^^^^^^^^^^
-19 |     fn area(&self) -> f64;
+17 |     fn area(&self) -> f64;
    |
 
 For more information about this error, try `rustc --explain E0599`.
