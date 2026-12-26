@@ -1,0 +1,50 @@
+error[E0599]: [CGP-E030] the trait `CanDescribeFirst` is used but not declared as a dependency
+  --> src/main.rs:39:15
+   |
+39 |         Self::describe(self)
+   |               ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribeFirst)]`
+
+error[E0599]: [CGP-E030] the trait `CanDescribeFirst` is used but not declared as a dependency
+  --> src/main.rs:50:15
+   |
+50 |         Self::describe(self)
+   |               ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribeFirst)]`
+
+error[E0599]: [CGP-E030] the trait `CanDescribeFirst` is used but not declared as a dependency
+  --> src/main.rs:61:30
+   |
+61 |         Some(self).map(Self::describe).unwrap()
+   |                              ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribeFirst)]`
+
+error[E0599]: [CGP-E030] the trait `CanDescribeFirst` is used but not declared as a dependency
+  --> src/main.rs:70:15
+   |
+70 |         Self::describe(self)
+   |               ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribeFirst)]`
+
+error[E0599]: no method named `describe` found for type parameter `Inner` in the current scope
+  --> src/main.rs:87:20
+   |
+85 |     impl<Inner> Greeter {
+   |          ----- associated function or constant `describe` not found for this type parameter
+86 |         fn greet(&self) -> String {
+87 |             Inner::describe(self)
+   |                    ^^^^^^^^ associated function or constant not found in `Inner`
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+85 |     impl<Inner: CanDescribeFirst> Greeter {
+   |               ++++++++++++++++++
+85 |     impl<Inner: CanDescribeSecond> Greeter {
+   |               +++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

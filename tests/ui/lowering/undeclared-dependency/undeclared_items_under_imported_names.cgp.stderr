@@ -1,0 +1,58 @@
+error[E0599]: [CGP-E030] the trait `CanFormat` is used but not declared as a dependency
+  --> src/main.rs:40:14
+   |
+40 |         self.format(1_u8)
+   |              ^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanFormat<u8>)]`
+
+error[E0599]: [CGP-E030] the trait `CanFormat` is used but not declared as a dependency
+  --> src/main.rs:48:19
+   |
+48 |             Self::format(self, true)
+   |                   ^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanFormat<Value>)]`, with the type the call uses in place of `Value`
+
+error[E0599]: [CGP-E030] the trait `CanFormat` is used but not declared as a dependency
+  --> src/main.rs:60:14
+   |
+60 |         self.format('a')
+   |              ^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanFormat<char>)]`
+
+error[E0599]: [CGP-E030] the trait `CanCount` is used but not declared as a dependency
+  --> src/main.rs:70:14
+   |
+70 |         self.count_all() * 2
+   |              ^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Count)]`
+
+error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
+  --> src/main.rs:84:20
+   |
+84 |             Inner::format(self, 2_u8)
+   |                    ^^^^^^
+   |
+   = help: import it with `#[use_provider(Inner: Formatter<u8>)]`
+
+warning: unused import: `super::traits::HasNameType as NameType`
+  --> src/main.rs:92:9
+   |
+92 |     use super::traits::HasNameType as NameType;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0220]: [CGP-E035] the abstract type `Name` is used but not imported
+  --> src/main.rs:96:32
+   |
+96 |         let name: Option<Self::Name> = None;
+   |                                ^^^^
+   |
+   = help: import it with `#[use_type(HasNameType.Name)]`
+
+Some errors have detailed explanations: E0220, E0599.
+For more information about an error, try `rustc --explain E0220`.
